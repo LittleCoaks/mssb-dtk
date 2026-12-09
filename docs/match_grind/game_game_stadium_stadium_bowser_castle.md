@@ -50,7 +50,7 @@ From report.json, updated after every function (2026-09-22 session).
 | thwomp_slamControl                 | pending   | 97.2772% |
 | fn_3_C77AC                         | pending   | 91.3487% |
 | thwomp_smokeRelated                | matched   | 100.0% |
-| thwomp_bounceOffSoundAndVisualFx   | exhausted | 99.5775% |
+| thwomp_bounceOffSoundAndVisualFx   | matched   | 100.0% |
 | fn_3_C7444                         | matched   | 100.0% |
 | stadiumObjRelated_Castle           | pending   | 98.8608% |
 | flameControl                       | pending   | 99.7821% |
@@ -68,12 +68,12 @@ From report.json, updated after every function (2026-09-22 session).
 | fn_3_C4724                         | matched   | 100.0% |
 | fn_3_C444C                         | matched   | 100.0% |
 | stadiumObjCollision_Castle         | exhausted | 99.0094% |
-| bowserCastleStarPadsContaactFn     | exhausted | 98.7209% |
+| bowserCastleStarPadsContaactFn     | matched   | 100.0% |
 | fn_3_C40EC                         | matched   | 100.0% |
 | fn_3_C4068                         | matched   | 100.0% |
-| fn_3_C3F70                         | exhausted | 99.3548% |
+| fn_3_C3F70                         | matched   | 100.0% |
 | fn_3_C3E94                         | matched   | 100.0% |
-| fn_3_C3C2C                         | exhausted | 97.2013% |
+| fn_3_C3C2C                         | exhausted | 98.99% |
 | thwomp_screenShake                 | matched   | 100.0% |
 | bowserCastleSomething              | matched   | 100.0% |
 | fn_3_C366C                         | matched   | 100.0% |
@@ -2621,3 +2621,38 @@ fn_3_C3C2C (exhausted).
 Moved .data 0x17508-0x17898 into the unit (CastlePadTable holds pad entries + object-type list; CastleCameraSlot gets its draw callback): .data 100%, loadBowserCastle 90.82 -> 91.76. Re-declared .bss statics in reverse address order with gap bytes and 9DA0[0x40]: layout now identical to target; small gains (loadBowserCastle 91.78, fn_3_C3C2C 97.27, bowserCastleRelated 98.07). Chained _34 alloc: -0.01, not applied.
 
 Matched 29/49; .text 97.92%.
+
+## Exhausted-function follow-up (2026-12-09)
+
+Three of the functions marked exhausted above now match. Whole-report diff
+against the previous build: these three gained, nothing lost.
+
+fn_3_C3F70 (was exhausted @ 99.35%)
+  [1] locals hoisted to function scope and declared in the order
+      root, holder, i, j, entry; `if (lbl_3_bss_9D88 == 0) { ... }` wrapping
+      the loops instead of the early return; `entry++` as the last statement
+      of the inner body rather than in the for-increment. Applied together
+      (not bisected); swaps the i/holder registers (r9/r8) to the target's
+                                                             -> 100% (248 vs 248)
+  readability pass: done.
+
+thwomp_bounceOffSoundAndVisualFx (was exhausted @ 99.58%)
+  [1] the four hit-marker stores are an inline helper taking the slot as an
+      argument, `castleQueueHitMarker((... != 0) + 2)`, instead of a local
+      `idx` plus open-coded stores. The argument temp gets the target's
+      r6/r8 assignment                                       -> 100% (284 vs 284)
+  readability pass: done.
+
+bowserCastleStarPadsContaactFn (was exhausted @ 98.72%)
+  [1] same helper for the `+ 6` slot                         -> 99.07%
+  [2] `hazardType == 5 && starSkillsSetting != 0` / `else if (hazardType == 4
+      && ...)` instead of nested ifs (the target falls through to the type-4
+      test when stars are off), and `u8 awarded`: the target tests it with
+      `clrlwi.`, so the flag is a byte local, not an int      -> 100% (344 vs 344)
+  readability pass: done. `awarded` stays `u8` with TRUE/FALSE; `BOOL` gives
+  `cmpwi` where the target has `clrlwi.`. hazardType 4 / 5 / 6 left raw: no
+  enum for the castle hazard types in the headers.
+
+fn_3_C3C2C stays exhausted (98.99%): walking `lbl_3_bss_9E48`/`lbl_3_bss_9DE8`
+with `u8* state` / `Vec* pos` locals declared before `item` scores the same;
+the target keeps the .bss base in r31 and `item` in r28, ours has `item` in r31.
