@@ -850,7 +850,7 @@ config.libs = [
             Object(Matching, "game/match_setup/scene_skip.c"),
             Object(Matching, "game/match_setup/controller_input.c"),
             Object(NonMatching, "game/stats/stat_lookups.c"),
-            Object(NonMatching, "game/match_setup/roster_init.c"),
+            Object(Matching, "game/match_setup/roster_init.c"),
             Object(NonMatching, "game/pitching/pitcher.c"),
             Object(NonMatching, "game/stats/result_stats.c"),
             Object(NonMatching, "game/baserunning/play_result_tracking.c"),

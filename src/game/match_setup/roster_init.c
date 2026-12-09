@@ -1,3 +1,4 @@
+#define REP_HEADER_DATA_FN getRepHeaderData_rosterInit
 #define SQRT2_LINKAGE static
 #include "game/match_setup/roster_init.h"
 #include "header_rep_data.h"
@@ -209,8 +210,9 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         g_Pitcher.scoutFlagRelated = -1;
-        for (index = 0; index < 54; index++) {
-            if ((g_Pitcher.charID == index) && (starMissions[index].variantClassification <= 3)) {
+        for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
+            if ((g_Pitcher.charID == index) &&
+                (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
                 g_Pitcher.scoutFlagRelated = index;
                 break;
             }
@@ -245,6 +247,7 @@ void setFielderValues(int rosterID, int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     CharacterStats* charStats = &inMemRoster[g_GameLogic.teamFielding][rosterID];
     ChallengeTrackingStruct* starMissions = g_Challenge.characters;
+    GameControlsStruct* gameLogic = &g_GameLogic;
     s16 charID;
     int index;
     int lower;
@@ -275,9 +278,10 @@ void setFielderValues(int rosterID, int fielderIndex) {
     }
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        fielder->unused_missionRelated = -1;
-        for (index = 0; index < 54; index++) {
-            if ((fielder->CharID == index) && (starMissions[index].variantClassification <= 3)) {
+        fielder->unused_missionRelated = CHAR_ID_NONE;
+        for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
+            if ((fielder->CharID == index) &&
+                (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
                 fielder->unused_missionRelated = index;
                 break;
             }
@@ -291,10 +295,10 @@ void setFielderValues(int rosterID, int fielderIndex) {
         }
     }
 
-    if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == fielder->rosterLocation) {
+    if (gameLogic->Team_CaptainRosterLoc[gameLogic->teamFielding] == fielder->rosterLocation) {
         fielder->rosterLocSkippingCap = 0;
     } else {
-        fielder->rosterLocSkippingCap = ++g_GameLogic.rosterLoc_skippingCap;
+        fielder->rosterLocSkippingCap = ++gameLogic->rosterLoc_skippingCap;
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
@@ -431,8 +435,9 @@ void setInMemBatterConstants(int rosterID) {
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         g_Batter.charIDForScoutFlagMission = -1;
-        for (index = 0; index < 54; index++) {
-            if ((g_Batter.charID == index) && (starMissions[index].variantClassification <= 3)) {
+        for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
+            if ((g_Batter.charID == index) &&
+                (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
                 g_Batter.charIDForScoutFlagMission = index;
                 break;
             }
@@ -486,8 +491,9 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         runner->unused_starMissionCharID = -1;
-        for (index = 0; index < 54; index++) {
-            if ((runner->charID == index) && (starMissions[index].variantClassification <= 3)) {
+        for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
+            if ((runner->charID == index) &&
+                (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
                 runner->unused_starMissionCharID = index;
                 break;
             }
