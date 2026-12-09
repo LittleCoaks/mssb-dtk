@@ -1,8 +1,8 @@
 # main/Unknown/File_0x80021ac8
 
-Status: in progress ([O3] 2026-12-04: .data defined in C; unit 91.17 -> 99.98; 16/17 at 100, fn_800227A0 98.82 exhausted; not flipped)
+Status: in progress ([O3] 2026-12-04: .data defined in C; unit 91.17 -> 99.98; 2026-12-09: fn_800227A0 matched, 17/17 at 100; not flipped)
 
-Unit: 20.84% -> 85.85%.  Sections: .text 84.6%, .bss 100% (lbl_8017E320 defined), .sdata 100% (lbl_803CB7E0 defined), .data 0% (30864 B of file-descriptor tables, not defined in C).
+Unit: 20.84% -> 85.85% (first pass; now .text 100%, .data 100%, see below).  First-pass sections: .text 84.6%, .bss 100% (lbl_8017E320 defined), .sdata 100% (lbl_803CB7E0 defined), .data 0% (30864 B of file-descriptor tables, not defined in C).
 
 | Function | Size | Before | After | Status |
 |---|---|---|---|---|
@@ -118,5 +118,20 @@ before they can match. A struct overlay or a `u8*` base does not reproduce it (M
 | loadCharacterHandItem | matched | 100 |
 | fn_8002204C | matched | 100 |
 | fn_800227E4 | matched | 100 |
-| fn_800227A0 | exhausted | 98.82 |
+| fn_800227A0 | matched | 100 |
 | all other 13 | matched | 100 |
+
+## fn_800227A0 follow-up (2026-12-09)
+
+fn_800227A0 (was exhausted @ 98.82%)
+  [1] read the flag byte into a `u8 flags` local before the `unk1E9 = 0` store
+      and write the first bit as `q->flags1EA = flags | 1;` (the other three
+      stay `|=`). The target loads flags1EA ahead of the zero store, which is
+      the order this gives                                   -> 100% (68 vs 68)
+  readability pass: done (flag bits 1/2/4/8 have no enum in the headers; left
+  as literals).
+
+All 17 functions are now at 100% (.text, .data, .bss, .sdata 100%). The unit
+is not flipped: extab is 97.73% and extabindex does not match, and a trial
+`Object(Matching, ...)` flip fails the sha1 check (main.dol), so it stays
+NonMatching until the exception tables are sorted out.

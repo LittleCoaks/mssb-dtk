@@ -2216,9 +2216,10 @@ void maybe_somethingAnimRelated(void) {
 
 void fn_800227A0(void* src, void* dest, u32 key) {
     HandItemQueue* q = &lbl_803716B8;
+    u8 flags = q->flags1EA;
 
     q->unk1E9 = 0;
-    q->flags1EA |= 1;
+    q->flags1EA = flags | 1;
     q->flags1EA |= 2;
     q->flags1EA |= 4;
     q->flags1EA |= 8;
