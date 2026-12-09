@@ -18,8 +18,8 @@ Unit fuzzy 80.46 -> 86.0 (session 1, second commit).
 | fn_2_74D8C                        | matched   | 100            |
 | fn_2_74CD8                        | matched   | 91.56 -> 100   |
 | fn_2_747FC                        | pending   | 87.26          |
-| fn_2_7463C                        | exhausted | 89.15 -> 99.29 |
-| fn_2_74564                        | exhausted | 82.96 -> 99.26 |
+| fn_2_7463C                        | matched   | 100.0% |
+| fn_2_74564                        | matched   | 100.0% |
 | fn_2_74518                        | matched   | 91.32 -> 100   |
 | fn_2_744C8                        | matched   | 91.75 -> 100   |
 
@@ -47,3 +47,19 @@ fn_2_74564/7463C: menuCursors[0] read into a function-scope local before the loc
 fn_2_74CD8: `addGraphicsElementToScene(node = currentDrawingItem, ...)` (target loads straight into r31) -> 100;
   a separate `node = currentDrawingItem;` statement or initializer gives lwz+mr (91.6).
 gfxObject body operand order (`index + firstHandle`) reverted: no effect once the other changes were in.
+
+
+## Exhausted-function follow-up (2026-12-09)
+
+fn_2_74564 (was exhausted @ 99.26)
+  [1] `int i; int ready; int hits;` at function scope ahead of
+      `int cursor = menuCursors[0];`, with ready/hits zeroed inside the
+      lock-state test -> 100 (216 vs 216). Swaps the cursor / i registers
+      (r27/r30) to the target's.
+fn_2_7463C (was exhausted @ 99.29)
+  [1] the per-row objects fetched with the existing gfxObject2(scene, 3, i) /
+      gfxObject2(scene, 0x18, i) (`firstHandle + base + index`) instead of
+      gfxObject(scene, i + 3) -> 100 (448 vs 448). The target adds i to
+      firstHandle + base; the fixed slot 0x20 stays on gfxObject.
+readability pass: done for both (no bare values introduced; the 0x5C / 0x68
+object offsets and process code 0x57 are as before).
