@@ -1,11 +1,25 @@
 #include "menus/text_00110.h"
 
+#include "Dolphin/pad.h"
 #include "menus/yd_step.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/game_set_up_step.h"
 
 extern Text00110Ctl *menuControlVariables;
-extern u8 AtBat_ButtonInput1[];
+// One controller's entry in AtBat_ButtonInput1.
+typedef struct MenuPadInput {
+    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
+    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
+    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
+    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
+    /* 0x08 */ u8 _08[0x20 - 0x08];
+} MenuPadInput; // size: 0x20
+
+typedef struct MenuPadInputs {
+    MenuPadInput pads[4];
+} MenuPadInputs;
+
+extern MenuPadInputs AtBat_ButtonInput1;
 extern u8 g_d_GameSettings[];
 extern GameSetUpStep gameSetUpStep;
 extern u8 Static_Stats_Tables[];
@@ -27,7 +41,7 @@ void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
-#define AT_BAT_U16(idx, off) (*(u16 *)(AtBat_ButtonInput1 + (idx) * 0x20 + (off)))
+#define AT_BAT_U16(idx, off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (idx) * 0x20 + (off)))
 #define CURSOR_WRAP(x) ((x) % 32)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
@@ -249,34 +263,34 @@ s32 fn_2_1A8(u8 index, u8 mode, u16 mask) {
 
     switch (mode) {
     case 0:
-        value = AT_BAT_U16(index, 0x0);
+        value = AtBat_ButtonInput1.pads[index].hold;
         break;
     case 1:
         value = menuControlVariables->slots[index];
         break;
     case 2:
-        value = AT_BAT_U16(index, 0x4);
+        value = AtBat_ButtonInput1.pads[index].rep;
         break;
     }
     value &= mask;
     if (mode == 1) {
         menuControlVariables->flags10 |= (1 << index);
     }
-    if (value & 0x100) {
+    if (value & PAD_BUTTON_A) {
         result = 4;
-    } else if (value & 0x200) {
+    } else if (value & PAD_BUTTON_B) {
         result = 5;
-    } else if (value & 0x8) {
+    } else if (value & PAD_BUTTON_UP) {
         result = 0;
-    } else if (value & 0x4) {
+    } else if (value & PAD_BUTTON_DOWN) {
         result = 1;
-    } else if (value & 0x1) {
+    } else if (value & PAD_BUTTON_LEFT) {
         result = 2;
-    } else if (value & 0x2) {
+    } else if (value & PAD_BUTTON_RIGHT) {
         result = 3;
-    } else if (value & 0x40) {
+    } else if (value & PAD_TRIGGER_L) {
         result = 6;
-    } else if (value & 0x20) {
+    } else if (value & PAD_TRIGGER_R) {
         result = 7;
     }
     return result;
