@@ -1214,7 +1214,7 @@ void fn_3_E5E70(u8* out, u8 formatBits, void* src) {
         out[3] = 0xFF;
         break;
     case GX_RGBA6:
-        out[0] = (*(u16*)src >> 16) & 0xFC;
+        out[0] = (*(u16*)src & 0xFC0000) >> 16;
         out[1] = (*(u16*)src >> 10) & 0xFC;
         out[2] = (*(u16*)src >> 4) & 0xFC;
         out[3] = *(u16*)src << 2;
