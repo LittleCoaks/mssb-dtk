@@ -8,7 +8,7 @@ Unit fuzzy 80.43 -> 97.88. .data 0 -> 100 (objdiff diff).
 | fn_2_44504  | exhausted | 42.31 -> 99.01   |
 | fn_2_44414  | matched   | 100              |
 | fn_2_44368  | matched   | 100              |
-| fn_2_442E8  | exhausted | 98.28            |
+| fn_2_442E8  | matched   | 100.0%            |
 | fn_2_44238  | matched   | 100              |
 | fn_2_44184  | matched   | 100              |
 | fn_2_44014  | exhausted | 96.36            |
@@ -44,3 +44,19 @@ fn_2_4358C (90.82): mode-3 is a switch on type (0x49, 0x42); s8 reads of work+0x
 Family (42BE8/42EB0/42FC8/430F4/432EC/43404/439D0/43E8C/44014): `type` read before `mode` (+1.7 on 439D0); (s8) shownOnPauseMenu (except 42EB0 where it scores lower);
   `rule->_8` hoisted to a local in 42BE8; req/rule declaration swap no effect; walking cs pointer helps 43E8C only (kept there), hurts all others.
   Remaining is the same IV numbering in all of them (target: cs=r3, i*0x34=r4, i=r5; ours shifted).
+
+
+## Exhausted-function follow-up (2026-12-09)
+
+- fn_2_442E8 (was exhausted @ 98.28): `s32 k;` declared before `s32 count = 0;`
+  -> 100 (128 vs 128). The count/k registers (r5/r4) follow declaration order.
+  readability pass: done (CHAR_ID_MARIO / CHAR_ID_LUIGI, ARRAY_COUNT, TRUE/FALSE
+  were already in place).
+- fn_2_42EB0 and fn_2_43E8C stay exhausted. Tried on both: `u8 *row` at function
+  scope declared first, `cs = &characterStaticIndexes[i]` inside the loop
+  instead of a walking pointer, no `pair` local (tracker indexed directly),
+  rule/req locals in the other order, `(s8)` on shownOnPauseMenu -> 94.93 /
+  95.31, below the current forms. In every variant the target keeps i, the
+  i * 0x34 offset and the cs pointer as three induction variables initialised
+  in that order; ours initialises the cs pointer first. An unsized
+  `characterStaticIndexes[]` extern makes no difference. Reverted.
