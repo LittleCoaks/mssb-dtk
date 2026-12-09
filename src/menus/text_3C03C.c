@@ -320,17 +320,15 @@ void fn_2_3DC60(void) {
 }
 
 void fn_2_3DAB8(void) {
-    u8 *settings = g_d_GameSettings;
     TextItem *item = (TextItem *)currentDrawingItem;
+    u8 *settings = g_d_GameSettings;
     s8 phase = item->phase;
 
     switch (phase) {
     case 0: {
         u8 *flag = settings + lbl_2_data_3CC8[lbl_2_bss_1A8248[0x441C]];
 
-        flag += 0x1A;
-
-        if (*flag == 0) {
+        if (*(flag += 0x1A) == 0) {
             *flag = 1;
             FLAGS[0x264D] = 1;
             item->timer = 0x10;
