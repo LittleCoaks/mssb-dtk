@@ -1877,17 +1877,15 @@ s32 fn_2_8794(s32 arg0, s32 arg1) {
 
 // .text:0x000087A8 size:0x194 mapped:0x8064783C
 void fn_2_87A8(void) {
-    u8 *pad;
-    u32 held;
     s32 v = *(s32 *)&menuCursors[0x4C];
+    s32 port;
 
     if (gameSetUpStep[0x55] != 0 || gameSetUpStep[0x56] != 0) {
         return;
     }
 
-    pad = (u8 *)&AtBat_ButtonInput1 + (s8)Static_Stats_Tables.playerNumberByPort[0] * 0x20;
-    held = *(u16 *)(pad + 4);
-    if (held & 8) {
+    port = (s8)Static_Stats_Tables.playerNumberByPort[0];
+    if (AtBat_ButtonInput1.pads[port].rep & PAD_BUTTON_UP) {
         *(s32 *)&menuCursors[0x4C] = v - 1;
         if (*(s32 *)&menuCursors[0x4C] < 0) {
             *(s32 *)&menuCursors[0x4C] = 3;
@@ -1895,8 +1893,8 @@ void fn_2_87A8(void) {
         if (v != *(s32 *)&menuCursors[0x4C]) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
-        cursorSndFx(8);
-    } else if (held & 4) {
+        cursorSndFx(PAD_BUTTON_UP);
+    } else if (AtBat_ButtonInput1.pads[port].rep & PAD_BUTTON_DOWN) {
         *(s32 *)&menuCursors[0x4C] = v + 1;
         if (*(s32 *)&menuCursors[0x4C] == 4) {
             *(s32 *)&menuCursors[0x4C] = 0;
@@ -1904,21 +1902,21 @@ void fn_2_87A8(void) {
         if (v != *(s32 *)&menuCursors[0x4C]) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
-        cursorSndFx(4);
-    } else if (*(u16 *)(pad + 2) & 0x200) {
+        cursorSndFx(PAD_BUTTON_DOWN);
+    } else if (AtBat_ButtonInput1.pads[port].trg & PAD_BUTTON_B) {
         CSS_WORK_VIEW.cpuDifficultyStep = 2;
         CSS_WORK_VIEW.cpuDifficultyMenuOpened = 0;
         CSS_WORK_VIEW.cpuDifficultyCancelled = 1;
         ((u8 *)&g_MatchInfo)[0xE] = 1;
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL);
-        cursorSndFx(0x200);
-    } else if (*(u16 *)(pad + 2) & 0x100) {
+        cursorSndFx(PAD_BUTTON_B);
+    } else if (AtBat_ButtonInput1.pads[port].trg & PAD_BUTTON_A) {
         ((u8 *)&inningSetting)[3] = lbl_803CB8D0[v];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
         CSS_WORK_VIEW.cpuDifficultyStep = 2;
         CSS_WORK_VIEW.cpuDifficultyMenuOpened = 0;
         CSS_WORK_VIEW.cpuDifficultyCancelled = 0;
-        cursorSndFx(0x100);
+        cursorSndFx(PAD_BUTTON_A);
     }
 }
 

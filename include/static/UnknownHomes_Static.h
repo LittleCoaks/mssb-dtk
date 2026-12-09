@@ -107,22 +107,34 @@ extern camera_803c639c_s* fn_80052768_getCamera(int);
 extern int loadAndAnimateCharacter(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 
+// One controller's entry in AtBat_ButtonInput1.
 typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    artificial_padding(2, 0x22, u16);
-    /* 0x22 */ u16 _22;
-    artificial_padding(0x22, 0x42, u16);
-    /* 0x42 */ u16 _42;
-    artificial_padding(0x42, 0x62, u16);
-    /* 0x62 */ u16 _62;
-    artificial_padding(0x62, 0x70, u16);
-    /* 0x70 */ s8 _70; // controller 4 stickX
-    /* 0x71 */ s8 _71; // controller 4 stickY
-    /* 0x72 */ s8 _72; // controller 4 substickX
-    /* 0x73 */ s8 _73; // controller 4 substickY
-    /* 0x74 */ u8 _74; // controller 4 triggerL
-    /* 0x75 */ u8 _75; // controller 4 triggerR
+    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
+    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
+    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
+    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
+    /* 0x08 */ u8 _08[0x20 - 0x08];
+} AtBatPadInput; // size: 0x20
+
+typedef union {
+    struct {
+        /* 0x00 */ u16 _00;
+        /* 0x02 */ u16 _02;
+        artificial_padding(2, 0x22, u16);
+        /* 0x22 */ u16 _22;
+        artificial_padding(0x22, 0x42, u16);
+        /* 0x42 */ u16 _42;
+        artificial_padding(0x42, 0x62, u16);
+        /* 0x62 */ u16 _62;
+        artificial_padding(0x62, 0x70, u16);
+        /* 0x70 */ s8 _70; // controller 4 stickX
+        /* 0x71 */ s8 _71; // controller 4 stickY
+        /* 0x72 */ s8 _72; // controller 4 substickX
+        /* 0x73 */ s8 _73; // controller 4 substickY
+        /* 0x74 */ u8 _74; // controller 4 triggerL
+        /* 0x75 */ u8 _75; // controller 4 triggerR
+    };
+    AtBatPadInput pads[4];
 } lbl_803C77B8_s;
 extern lbl_803C77B8_s AtBat_ButtonInput1;
 

@@ -50,7 +50,7 @@ Baseline (session 1, 2026-11-09): .text 80.708%, 19/67 at 100% (report says 81.5
 | fn_2_9F70 | pending | 97.79% | 97.79% |
 | copyInfoToInMemRoster | pending | 98.27% | 98.27% |
 | fn_2_A50C | pending | 98.54% | 98.54% |
-| fn_2_87A8 | pending | 99.31% | 99.31% |
+| fn_2_87A8 | matched | 99.31% | 100% |
 | teamSelectScreenMain | pending | 99.90% | 99.90% |
 | closeZMenu | matched | 100.00% | 100.00% |
 | fn_2_57E8 | matched | 100.00% | 100.00% |
@@ -406,7 +406,7 @@ Baseline: configured per-unit objdiff, left target / right ours; rebuild succeed
 | fn_2_86EC | matched | 91.35135 | 100.0 |
 | fn_2_8780 | matched (pre-existing) | 100.0 | 100.0 |
 | fn_2_8794 | matched (pre-existing) | 100.0 | 100.0 |
-| fn_2_87A8 | exhausted | 98.11881 | 99.30693 |
+| fn_2_87A8 | matched | 98.11881 | 100 |
 | fn_2_893C | matched (pre-existing) | 100.0 | 100.0 |
 | copyInfoToInMemRoster | pending | 76.10084 | 98.27311 |
 | fn_2_8CF8 | pending | 73.52817 | 77.61268 |
@@ -760,3 +760,23 @@ fn_2_87A8 [8] Widen loaded input local to u32 while preserving lhz access ->99.3
   [10] Inline pointer-getter boundary (common PAD-record chain also present in menus/rep_1028.c and rep_0788.c) ->99.30693 unchanged, removed. Supported stop: same instructions/order/widths, residual player-address preheader register permutation; direct-expression, temp scopes, pointer view, declaration grouping, input width and plausible getter boundary all measured. Mark exhausted until new inline/TU evidence.
 
 Final current checkpoint reconciliation: .text80.51268%,19/66 matched,42/51 initially unmatched improved, no original or accepted-best regression. 87A8 supported exhausted99.30693;46 other functions remain pending, so this is resumable work, not full-file completion. Header parameter-width hypothesis still coordinated with root; no header/config edits.
+
+## fn_2_87A8 follow-up (2026-12-09)
+
+fn_2_87A8 [11] (was exhausted @ 99.30693) lbl_803C77B8_s in
+static/UnknownHomes_Static.h is now a union of its existing fields and
+`AtBatPadInput pads[4]` (0x20 bytes per controller: hold 0x0, trg 0x2,
+rep 0x4, prev 0x6, the names PadInput uses in text_3C03C.c). The function
+keeps the port in an `s32 port` local and reads
+`AtBat_ButtonInput1.pads[port].rep` / `.trg` at each test, with no `pad`
+or `held` locals ->100% (404 vs 404). This corrects the note in [3]: the +4
+field is the per-controller auto-repeat word (0x0 current, 0x2 newly
+pressed, 0x4 repeat, 0x6 previous, as fn_800A9520 fills them).
+Header dependents: whole-report diff
+shows fn_2_87A8 as the only function that moved in any unit.
+readability pass: done. The held / pressed masks and the cursorSndFx arguments
+use PAD_BUTTON_UP / _DOWN / _B / _A, the names this file already uses for pad
+bits (it includes Dolphin/pad.h, not game/UnknownHomes_Game.h); still 100%.
+Left raw: the cpuDifficulty step / opened / cancelled stores (2, 0, 1), the
+`menuCursors[0x4C]`, `gameSetUpStep[0x55]` / `[0x56]`, `g_MatchInfo` + 0xE and
+`inningSetting` + 3 byte-offset accesses, which this file has no fields for.
