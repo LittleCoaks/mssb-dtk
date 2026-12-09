@@ -170,7 +170,7 @@ f32 fn_2_4A18C(f32 angle);
 void fn_2_8CD58(s32 idx, s16 a, u8 b, s32 c, s16 d, s32 e, s32 f);
 s32 fn_2_4A2C4(f32 angle);
 s16 fn_2_4A150(s16 angle);
-f32 fn_2_4A1E8(f32 x);
+f32 fn_2_4A1E8(f32 x, f32 y);
 s16 fn_2_4A234(f32 x, f32 y);
 s16 fn_2_4A310(s16 a, s16 b);
 
@@ -1732,12 +1732,12 @@ void fn_2_6A708(void) {
     Vec v;
     memcpy(&tmp, slot, sizeof(Vec));
     PSVECSubtract(&tmp, (Vec *)lbl_2_data_2A340, &v);
-    v.z *= -1.0f;
     v.x *= -1.0f;
+    v.z *= -1.0f;
     tmp.x += (s8)AtBat_ButtonInput1[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
     tmp.z += (s8)AtBat_ButtonInput1[(s8)ANIM->unk197863 * 0x20 + 0x11] / 768.0f;
     if (v.x != 0.0f || v.z != 0.0f) {
-        lbl_2_bss_A170 = fn_2_4A1E8(v.z);
+        lbl_2_bss_A170 = fn_2_4A1E8(v.z, v.x);
     }
     memcpy(lbl_2_data_2A340, slot, sizeof(Vec));
     slot->pos.x = tmp.x;
@@ -2227,10 +2227,12 @@ void fn_2_68F08(s32 idx, u8 val) {
 
 // .text:0x00068E68 size:0xA0 mapped:0x806A7EFC
 void fn_2_68E68(void) {
+    Rep0B08Slot *slot;
+    u8 *dst;
     s32 i;
     for (i = 0; i < ANIM->unk197746; i++) {
-        Rep0B08Slot *slot = REP_SLOT(i);
-        u8 *dst = hugeAnimStruct.pool[i];
+        dst = hugeAnimStruct.pool[i];
+        slot = REP_SLOT(i);
         memcpy(dst + 0x34, slot, 12);
         *(f32 *)(dst + 0x44) = slot->unk4C;
         dst[0x25D] = slot->unkC0;

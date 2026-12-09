@@ -70,10 +70,10 @@ fn_2_709A0 99.75: kind-block register naming (tried base local variants, direct 
 ## Session 2 end state (Opus): report 99.88% (127/132), .text 99.88, .rodata 100, .data 100
 | function   | status    | pct    |
 |------------|-----------|--------|
-| fn_2_68E68 | exhausted | 96.95% |
+| fn_2_68E68 | matched   | 100.0% |
 | fn_2_6F104 | pending   | 98.45% |
-| fn_2_6A708 | exhausted | 98.67% |
-| fn_2_6A87C | exhausted | 99.13% (inherits 6A708 inline) |
+| fn_2_6A708 | matched   | 100.0% |
+| fn_2_6A87C | matched   | 100.0% |
 | fn_2_6E1D0 | pending   | 99.50% |
 All other functions matched (readability pass: done for the functions touched this session;
 `kind == 5` (bss+0x441C) and fn_80062890's 0/1 argument are enum/bool-shaped but unproven).
@@ -89,3 +89,27 @@ fn_2_6A708: `/ -1.0f` 82%; Vec types = same; f2/f8 vs f1/f7 register naming rema
 fn_2_6E1D0: n/row/chosen register naming (target coalesces row with chosen); tried decl orders,
  s32 n/chosen/pick, no chosen local (98.1), compare order: no gain.
 fn_2_6F104: idx copy (mr r28) + j counter r9 order; EnableSlot vs EnableObj same; zero-init order kept.
+
+
+## Exhausted-function follow-up (2026-12-09)
+
+fn_2_6A708 (was exhausted @ 98.67%)
+  [1] REAL BUG: fn_2_4A1E8 takes two floats (its definition in rep_08E8.c is
+      `f32 fn_2_4A1E8(f32 x, f32 y)`); this file's extern declared one. Extern
+      corrected and the call is `fn_2_4A1E8(v.z, v.x)`. The f1/f2 "swap" was
+      v.x being loaded as the second argument.
+  [2] with [1], `v.x *= -1.0f;` before `v.z *= -1.0f;`      -> 100% (372 vs 372);
+      z first stays at 99.74. `0.0f != v.x` operand order makes no difference.
+  fn_2_6A87C, which inlines fn_2_6A708, goes 99.13% -> 100% with it.
+  The correct prototype is in include/menus/rep_08E8.h, but that header
+  cannot be included here (its `fn_2_46C88(void *self)` conflicts with this
+  file's `fn_2_46C88(s32, s32)`), so the local extern is corrected instead.
+  The one-argument declaration is still in include/menus/rep_0DE0.h (line
+  61) and as local externs in rep_0F60.c and rep_1028.c; not touched here.
+
+fn_2_68E68 (was exhausted @ 96.95%)
+  [1] `Rep0B08Slot *slot; u8 *dst; s32 i;` at function scope in that order,
+      and `dst` assigned before `slot` inside the loop      -> 100% (160 vs 160).
+
+readability pass: done for all three (no bare values introduced; the 0x34 /
+0x44 / 0x25D / 0x277 offsets into the hugeAnimStruct pool entry are as before).
