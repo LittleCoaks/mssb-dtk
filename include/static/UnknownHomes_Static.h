@@ -110,24 +110,37 @@ extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 
 /* g_PadInput: the pad state readControllers fills each frame, 0x20 bytes per port.
  * Per port: +0x00 held buttons, +0x02 newly pressed buttons, +0x04 repeat buttons
  * (rep_7BF0.c passes the three to menuInput), +0x10/+0x11 stick X/Y and
- * +0x14/+0x15 triggers L/R (UpdateControllerInputs). Only the fields read
- * directly are declared; other code indexes it by port * 0x20. */
+ * +0x14/+0x15 triggers L/R (UpdateControllerInputs). The anonymous struct keeps
+ * the fixed-offset names older code uses; pads[] gives the per-port view. */
+
+// One controller's entry in g_PadInput.
 typedef struct {
-    /* 0x00 */ u16 _00; // controller 1 held
-    /* 0x02 */ u16 _02; // controller 1 newly pressed
-    artificial_padding(2, 0x22, u16);
-    /* 0x22 */ u16 _22; // controller 2 newly pressed
-    artificial_padding(0x22, 0x42, u16);
-    /* 0x42 */ u16 _42; // controller 3 newly pressed
-    artificial_padding(0x42, 0x62, u16);
-    /* 0x62 */ u16 _62; // controller 4 newly pressed
-    artificial_padding(0x62, 0x70, u16);
-    /* 0x70 */ s8 _70; // controller 4 stickX
-    /* 0x71 */ s8 _71; // controller 4 stickY
-    /* 0x72 */ s8 _72; // controller 4 substickX
-    /* 0x73 */ s8 _73; // controller 4 substickY
-    /* 0x74 */ u8 _74; // controller 4 triggerL
-    /* 0x75 */ u8 _75; // controller 4 triggerR
+    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
+    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
+    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
+    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
+    /* 0x08 */ u8 _08[0x20 - 0x08];
+} PadPortInput; // size: 0x20
+
+typedef union {
+    struct {
+        /* 0x00 */ u16 _00; // controller 1 held
+        /* 0x02 */ u16 _02; // controller 1 newly pressed
+        artificial_padding(2, 0x22, u16);
+        /* 0x22 */ u16 _22; // controller 2 newly pressed
+        artificial_padding(0x22, 0x42, u16);
+        /* 0x42 */ u16 _42; // controller 3 newly pressed
+        artificial_padding(0x42, 0x62, u16);
+        /* 0x62 */ u16 _62; // controller 4 newly pressed
+        artificial_padding(0x62, 0x70, u16);
+        /* 0x70 */ s8 _70; // controller 4 stickX
+        /* 0x71 */ s8 _71; // controller 4 stickY
+        /* 0x72 */ s8 _72; // controller 4 substickX
+        /* 0x73 */ s8 _73; // controller 4 substickY
+        /* 0x74 */ u8 _74; // controller 4 triggerL
+        /* 0x75 */ u8 _75; // controller 4 triggerR
+    };
+    PadPortInput pads[4];
 } PadInputBuffer;
 extern PadInputBuffer g_PadInput;
 

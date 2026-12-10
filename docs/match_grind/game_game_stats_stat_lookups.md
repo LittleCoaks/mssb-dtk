@@ -463,3 +463,9 @@ int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charId
 ## Astra follow-up final (2026-10-13)
 
 Fresh primary-source rebuild/full-unit diff remains calculateChemistry 97.41936%, other two functions 100%, .text 99.13043% (368 bytes). Source unchanged; no data/BSS/rodata sections. New combinations tested: move the flag read into an explicit inline argument (first/last, u8/u32/int/s8), isolate row multiplication in a typed helper (int/unsigned return, u8/s8/u32 flag cache), compound-mutate charIdA inside the address or before lookup with each cache width, and pass the typed row pointer into a lookup helper. All tie or regress; exact whole-unit results and candidate paths logged above. No shared-file changes. The four residual instructions described at the top remain unchanged. Exhausted for this follow-up; retain the existing source and do not flip Matching.
+
+calculateChemistry follow-up (2026-12-09), still exhausted @ 97.42%
+
+- No cache local, `!g_d_GameSettings.exhibitionMatchInd` tested in place, chemistry read in the declaration: 92.90323; reverted.
+- Same with `int chem;` and the read as a separate statement: 92.90323; reverted.
+- Note: the target tests the flag with `cmplwi` after an early `lbz` (an unsigned byte read before the multiply). A build of this function that does reach 100% elsewhere declares the character table as a bare `CharacterStats[]` symbol at the address of Static_Stats_Tables rather than as the first member of Static_MSSB_Data; with that the table address is formed after the flag load. Not applicable here without changing how Static_Stats_Tables is declared.

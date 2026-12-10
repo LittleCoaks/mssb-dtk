@@ -180,8 +180,9 @@ BOOL fn_2_44368(void) {
 }
 
 BOOL fn_2_442E8(void) {
-    s32 count = 0;
     s32 k;
+    s32 count = 0;
+
     for (k = 0; k < (s32)ARRAY_COUNT(lbl_2_bss_1A8248->savedLineup); k++) {
         s32 id = lbl_2_bss_1A8248->savedLineup[k].charID;
         if (id == CHAR_ID_MARIO || id == CHAR_ID_LUIGI) {

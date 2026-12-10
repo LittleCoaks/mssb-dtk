@@ -48,7 +48,7 @@ From report.json, updated after every function (2026-09-22 session).
 | fn_3_E64A8                         | matched   | 100.0% |
 | fn_3_E6410                         | matched   | 100.0% |
 | fn_3_E5FEC                         | matched   | 100.0% |
-| fn_3_E5E70                         | exhausted | 98.3158% |
+| fn_3_E5E70                         | matched   | 100.0% |
 | fn_3_E5E14                         | matched   | 100.0% |
 | fn_3_E5CBC                         | matched   | 100.0% |
 | fn_3_E5A84                         | exhausted | 99.7887% |
@@ -147,3 +147,21 @@ fn_3_E68A8 (obj/extraRoot register swap).
 Added `#define SQRT2_LINKAGE static` and reversed the function definitions to descending address
 order. .rodata 100% (data 85.14 -> 93.48). fn_3_E7B20 93.29 -> 93.25 from the reorder; everything
 else unchanged. .bss is still 3.47% (the static layout was not looked at).
+
+## Exhausted-function follow-up (2026-12-09)
+
+fn_3_E5E70 (was exhausted @ 98.32%)
+  [1] RGBA6 red channel written as `(*(u16*)src & 0xFC0000) >> 16`. Masking
+      before the shift keeps the load and gives the target's
+      `lhz` + `rlwinm r0,r0,16,24,29`; shift-then-mask folds to 0. No bitfield
+      needed                                                 -> 100% (380 vs 380)
+  readability pass: done (GX_* texel formats already used for the cases).
+
+fn_3_E5A84 stays exhausted (99.79%). Tried here:
+  [1] `u8 drawFlags` temp for each fn_800B3C04 result          -> same
+  [2] plus a `camera_803c639c_s* cam` local for the view       -> same
+  [3] fn_800B3C04 declared as returning `u8` (header, act.c definition and
+      the rep_08E8 extern) -> fn_3_E5A84 100%, but fn_800B3C04 itself drops
+      98.69 -> 98.39, fn_3_E6D90 99.93 -> 64.51, fn_3_E6A48 99.88 -> 38.08,
+      and with the rep_0610 extern changed as well fn_1_12F8C loses its
+      match. Reverted.

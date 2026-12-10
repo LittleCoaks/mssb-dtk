@@ -556,10 +556,10 @@ void batterAIFrameToSwingAndStickInput(void) {
     int idx;
     int flag;
     int adj;
-    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == 3) {
+    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == BAT_CONTACT_TYPE_BUNT) {
         return;
     }
-    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == 0) {
+    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == BAT_CONTACT_TYPE_SLAP) {
         idx = RandomIndexFromWeights(lbl_3_data_1B50[g_AiLogic.aIBatterDifficulty][0], 9);
         flag = 0;
     } else {
@@ -568,27 +568,32 @@ void batterAIFrameToSwingAndStickInput(void) {
     }
     g_AiLogic.aIDesiredFrameToSwing = g_AiLogic.frameToStartSwing = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter - swingSoundFrame[flag][1];
     g_AiLogic.frameToStartSwing = idx - 4 + g_AiLogic.aIDesiredFrameToSwing;
-    if (g_Pitcher.starPitchType == 7 || g_Pitcher.starPitchType == 8) {
+    if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) {
         if (RandomInt_Game(100) >= lbl_3_data_1BD4[g_AiLogic.aIBatterDifficulty]) {
             g_AiLogic.frameToStartSwing += g_Pitcher.bulletPitchLoopFrames;
         }
     }
-    if (g_Pitcher.starPitchType == 1 || g_Pitcher.starPitchType == 2) {
+    if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_MARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_LUIGI) {
         adj = RandomInt_Game_Range(lbl_3_data_1BC4[g_AiLogic.aIBatterDifficulty][0], lbl_3_data_1BC4[g_AiLogic.aIBatterDifficulty][1]);
         if (adj > 5) {
             adj = 5;
         }
         g_AiLogic.frameToStartSwing += adj;
-    } else if (g_Pitcher.starPitchType == 0xB || g_Pitcher.starPitchType == 0xC) {
+    } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH ||
+               g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
         g_AiLogic.frameToStartSwing += RandomInt_Game_Range(lbl_3_data_1BBC[g_AiLogic.aIBatterDifficulty][0], lbl_3_data_1BBC[g_AiLogic.aIBatterDifficulty][1]);
-    } else if (g_Pitcher.starPitchType == 9 || g_Pitcher.starPitchType == 0xA) {
+    } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI ||
+               g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
         g_AiLogic.frameToStartSwing += RandomInt_Game_Range(lbl_3_data_1BCC[g_AiLogic.aIBatterDifficulty][0], lbl_3_data_1BCC[g_AiLogic.aIBatterDifficulty][1]);
     } else if (g_AiLogic.batterAISwingEarly1OrLate2 == 0) {
         if (RandomInt_Game(100) < lbl_3_data_1B98[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
             g_AiLogic.frameToStartSwing += lbl_3_data_1BA8[g_AiLogic.aIBatterDifficulty];
         }
     } else {
-        g_AiLogic.frameToStartSwing += RandomInt_Game_Range(lbl_3_data_1BAC[g_AiLogic.batterAISwingEarly1OrLate2 != 1][g_AiLogic.aIBatterDifficulty][0], lbl_3_data_1BAC[g_AiLogic.batterAISwingEarly1OrLate2 != 1][g_AiLogic.aIBatterDifficulty][1]);
+        s8 (*ranges)[2] = lbl_3_data_1BAC[g_AiLogic.batterAISwingEarly1OrLate2 != 1];
+
+        adj = RandomInt_Game_Range(ranges[g_AiLogic.aIBatterDifficulty][0], ranges[g_AiLogic.aIBatterDifficulty][1]);
+        g_AiLogic.frameToStartSwing += adj;
     }
     g_AiLogic.batterAILeftRightInput = RandomIndexFromWeights(lbl_3_data_1BD8[g_Batter.characterClass], 3);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

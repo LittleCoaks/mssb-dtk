@@ -8,7 +8,7 @@ Unit fuzzy 76.51 -> 99.13. .text 76.3 -> 99.1 (objdiff diff). .data 0% (jump tab
 | fn_2_3DF28  | matched   | 98.95 -> 100     |
 | fn_2_3DDC4  | matched   | 99.10 -> 100     |
 | fn_2_3DC60  | matched   | 99.10 -> 100     |
-| fn_2_3DAB8  | exhausted | 93.16 -> 99.24   |
+| fn_2_3DAB8  | matched   | 100.0%   |
 | fn_2_3D878  | matched   | 84.44 -> 100     |
 | fn_2_3D5C4  | matched   | 97.53 -> 100     |
 | fn_2_3CD34  | exhausted | 47.40 -> 99.97   |
@@ -51,3 +51,16 @@ fn_2_3DAB8 (93.16)
   [3] repeated global expr, fake struct field, &struct.characterUnlocked[idx], function-scope pointer -> 98.68 (no change)
   [4] including static/UnknownHomes_Static.h for GameInitVariables conflicts with the PadInput AtBat_ButtonInput1 decl; cast macro loses the pad lis order
   left: target `lbzu r0,0x1a(r4)` + `stb 0(r4)`; ours lbz 0x1a / stb 0x1a; g_d_GameSettings vs currentDrawingItem lis order.
+
+
+## fn_2_3DAB8 follow-up (2026-12-09)
+
+fn_2_3DAB8 (was exhausted @ 99.24)
+  [5] `item` declared before `settings` -> 98.87 (fixes the g_d_GameSettings /
+      currentDrawingItem lis order)
+  [6] [5] plus the unlock test written `if (*(flag += 0x1A) == 0)`, the advance
+      folded into the read -> 100 (424 vs 424): gives `lbzu r0,0x1a(r4)` and
+      the `stb 0(r4)` store through the advanced pointer.
+  readability pass: done (INPUT_BUTTON_A | INPUT_BUTTON_B already used; the
+  0x1A offset is GameInitVariables' character-unlock table, which this file
+  cannot name, see [4]).

@@ -7,10 +7,10 @@ Baseline (objdiff diff, 2026-11-02): unit n100 140/231 (diff count).
 | function | status | pct |
 |---|---|---|
 | fielderMovement_findWallBounceInterceptSpot (was fn_3_50898) | matched | 100% |
-| fielderMovement_adjustPlaceToStandForBallBouncingOffWall | exhausted | 99.27 (report) |
+| fielderMovement_adjustPlaceToStandForBallBouncingOffWall | matched   | 100.0% |
 | fielderMovement_updateWallBounceApproach (was fn_3_50DD8) | matched | 100% |
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 97.09 (report) |
-| setCatcherCatchStrategy_distToLandingSpot | exhausted | 94.93 (report) |
+| setCatcherCatchStrategy_distToLandingSpot | matched   | 100.0% |
 
 ### fielderMovement_adjustPlaceToStandForBallBouncingOffWall
   baseline 98.78 (only FPR alloc in the two x/d,z/d push-out blocks)
@@ -234,10 +234,10 @@ updateFielderPosition_checkFielderCollision 99.72, updateFielderPositionAndVeloc
 | fielderPathDistanceToPoint (was fn_3_52084) | matched | 100 |
 | fielding_handleCollisionsAndSpecialActions | matched | 100 |
 | updateFielderPosition_checkFielderCollision | matched | 100 |
-| updateFielderPositionAndVelocityForSpecialActions | exhausted | 99.97 |
-| minigameFieldingRelated_collisions | exhausted | 99.15 |
+| updateFielderPositionAndVelocityForSpecialActions | matched   | 100.0% |
+| minigameFieldingRelated_collisions | matched   | 100.0% |
 | updateFielderDirectionFacing | exhausted | 99.11 |
-| adjustPlayerPosOutsideFoulLine | exhausted | 98.61 |
+| adjustPlayerPosOutsideFoulLine | matched   | 100.0% |
 | setStandingOnBaseVariables | exhausted | 94.83 |
   section: 11/16 at 100, 99.14% size-weighted, ~138 wrong bytes (was ~390). unit 98.66%, 144/225.
 
@@ -255,7 +255,7 @@ fn_3_4597C 99.54; autoMovement5, fn_3_483CC, fn_3_480B8, fn_3_47628, fn_3_468DC,
 | setFielderAutoCoordsOnThrowLine (was fn_3_4597C) | matched | 100% |
 | autoMovement25_readyToInterceptThrownBall | matched | 100% |
 | autoMovement11_cutoff_setInitialLocation | matched | 100% |
-| checkIfCutoffIsntAtThrowDestination | exhausted | 97.99% |
+| checkIfCutoffIsntAtThrowDestination | matched   | 100.0% |
 
 ### updateFielderValuesSubFunction1_cuttoffRelated
   baseline 91.32
@@ -727,7 +727,7 @@ Unit: 99.453 -> 99.541, 176 -> 177/225.
 |---|---|---|
 | runOffBaseOverride | exhausted | 97.43 (was 96.41) |
 | autoMovement9_OffBase_coverHome | matched | 100 (was 97.28) |
-| checkIfPlayerNeedsToMoveToCatchBall | exhausted | 99.71 (was 97.99) |
+| checkIfPlayerNeedsToMoveToCatchBall | matched   | 100.0% |
 | autoMovement14_infieldSupport | matched | 100 (was 99.17) |
 | autoMovement17_runningOffField | matched | 100 (was 99.91) |
 | other 8 (incl. trySendOutfielderAfterHitBall) | matched | 100 |
@@ -764,7 +764,7 @@ Renames (medium): fn_3_3B99C -> recordFielderAPress, fn_3_3ABF0 -> stopFielderIf
 |---|---|---|
 | liveBallFielderControlHumanTeam | matched | 100 (was 96.90) |
 | autoMovement21_23_humanControlInitialSelectedFielders | matched | 100 (was 97.03) |
-| updateFielderMovementIfNoBall | exhausted | 98.82 |
+| updateFielderMovementIfNoBall | matched   | 100.0% |
 | other 8 | matched | 100 |
 Unit after: 99.6253, 182/225.
 
@@ -884,3 +884,94 @@ Unit after: 99.6335, 185/225.
 | all other below-100 functions | exhausted | unchanged (type sweeps + 30-swap decl walks, no gain) |
 Chooser notes: chooseSecondary ternary/if-else/f7-> forms, pointer per branch, mag[2]/diff[2] arrays -> no gain.
 initFielders: no aiIndex local / `if (aiIndex)` -> same.
+
+
+## Exhausted-function follow-up (2026-12-09)
+
+Eight functions marked exhausted above now match. Whole-report diff against
+the previous build: these eight gained, nothing else moved.
+
+### updateFielderMovementIfNoBall 98.82 -> 100 (MATCHED)
+  [4] flat guard list inside `do { ... } while (0);` instead of the nested
+      ifs: each condition that starts tracking is `break;`, each that does
+      not is `return;`, with a single `return;` after the run-angle if/else
+      as the last statement of the block and the two stores after it (the
+      idiom fielder_ai.c already uses). No framesSinceHit / stickDir /
+      runAngle locals (the fields are read where used)        -> 100. Gives the
+      target's `blt set; b return; set:` tail; the structured forms in
+      [1]-[3] above and the duplicated-tail form all stay at 98.82 or lower.
+  [5] the nested-if structure again, but with the fields read directly (no
+      framesSinceHit / stickDir / runAngle locals)            -> 98.82 (same
+      `bge return` tail as before; the locals are not the cause)
+  [6] the guard list as a `static inline BOOL` helper returning TRUE/FALSE,
+      with the two stores under `if (helper(fielder, fielderIndex))` (the
+      lead noted above)                                       -> 74.02 (the
+      result is materialised with li/b at every exit; 116 vs 93 instructions)
+  [7] `BOOL start = FALSE;` set in the branches, stores under `if (start)`
+                                                              -> 81.12
+  [8] one condition, `a || (b && c && (d || e || f || (g && (h ? i : j))))`
+                                                              -> 88.12
+  [9] [8] with the ternary written as two `||` terms          -> 95.22
+  [10] early returns, with the middle three tests folded into one `&&` and
+      the last two as negated returns                         -> 98.82
+  [11] [10] with the two stores duplicated in both run-angle arms -> 91.18
+  [12] [4] as `while (TRUE) { ... }` / `for (;;) { ... }` with the same
+      breaks                                                  -> 100 / 100
+      (same code; do-while(0) kept as the form already used in this tree)
+  [13] [4] with `goto startTracking;` and a label instead of the block and
+      breaks                                                  -> 100 (same
+      code; not used, the block form needs no goto)
+  readability pass: done (ACTIVE_TUTORIAL(), FIELDING_POSITION_LEFT_FIELD /
+  _RIGHT_FIELD, INPUT_BUTTON_B). fielderTrackingBallState 2 left literal.
+
+### checkIfPlayerNeedsToMoveToCatchBall / checkIfCutoffIsntAtThrowDestination 99.71 -> 100 (MATCHED, both)
+  [4] one `if (framesSinceThrowStarted == 5 && ballVelocity != 0.0f)`;
+      `t` at function scope; predX and predZ both `vel * t + pos`; and the
+      distance written as one expression,
+      `fielderSqrt((pos.x - predX) * (pos.x - predX) + (pos.z - predZ) * (pos.z - predZ))`,
+      compared directly against hitbox[0] with no dx/dz/sq/dist locals.
+      Applied together (not bisected); the vel.x load now precedes the fdivs
+      and dz stays in pos.z's register, the two residuals noted above.
+  readability pass: done (nothing enum-shaped; the Ind fields left as 0/1).
+
+### setCatcherCatchStrategy_distToLandingSpot 99.84 -> 100 (MATCHED)
+  [1] `f32* y; f32* z; f32* x;` locals (declared in that order) pointing at
+      futureCoordsAndDist[frame].pos, set as the loop reaches each use and
+      dereferenced for the height tests, the running-time call and the
+      origin-distance test (now part of the `&&` chain)       -> 99.95
+  [2] final test written as `runners + 30 > framesToGet + 60 + throwFrames(lx, lz, ...)`
+      with no `arrival` local                                 -> 100
+  [3] same as [2] but without the landingFrame/lx/lz locals   -> 94.87 (the
+      landing-distance block loses its &futureCoords base); not used.
+  readability pass: done (CATCH_STRATEGY_* already used; `found` and
+  `closeEnough` are BOOL with TRUE/FALSE, as in the sibling strategy
+  function; still 100%).
+
+### fielderMovement_adjustPlaceToStandForBallBouncingOffWall 99.27 -> 100 (MATCHED)
+  [1] pushOutFromHome body as two initialised locals (`pos / dist`) -> 98.78
+  [2] angle arguments passed directly (no dx/dz locals), helper kept -> 99.27
+  [3] [2] plus the helper written out at both call sites with function-scope
+      `xOverD` / `zOverD`                                     -> 100
+  pushOutFromHome had no other caller and is removed.
+  readability pass: done (FIELDING_POSITION_* already used).
+
+### adjustPlayerPosOutsideFoulLine 99.70 -> 100 (MATCHED)
+  [1] one function-scope `half` and `d`; `d = -x` reused for the left-side
+      test; `negX = -x` taken between the two mound tests (nested ifs rather
+      than `&&`) and reused in the else arm; halves written `0.5f * (...)`;
+      base_MoundCoordinates[COVER_LOCATION_SECOND].x compared directly.
+  readability pass: done.
+
+### updateFielderPositionAndVelocityForSpecialActions 99.97 -> 100 (MATCHED)
+  [3] REAL BUG: the final return is `lockoutDuration > framesSinceHit`. The
+      draft had `<`; the target's xor/srawi/and/subf sequence ands with the
+      lockout byte (r4), which is the `a > b` form with a = lockoutDuration.
+      Behaviour change, not a score choice.
+  readability pass: done (unchanged from the earlier note).
+
+### minigameFieldingRelated_collisions 99.15 -> 100 (MATCHED)
+  [1] separate `nx` / `nz` for the normal instead of reusing dx/dz, centre
+      and push-out sums written position first (`outer->pos.x + frac * (...)`,
+      `outer->pos.x + nx * (...)`, `cx + nx * r`).
+  readability pass: done (MINI_GAME_ID_STAR_DASH already used; stun type 1
+  and the 0x18f2 roster-id offset left as they were).

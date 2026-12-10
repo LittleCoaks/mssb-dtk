@@ -523,6 +523,14 @@ static const Vec lbl_3_rodata_202C[6] = {
     { 36.5f, -17.9f, -22.8f },
 };
 
+// Queues the hit marker in `slot` at the ball's contact position.
+static inline void castleQueueHitMarker(int slot) {
+    lbl_3_bss_9E48[slot] = 1;
+    lbl_3_bss_9DE8[slot].x = g_Ball.AtBat_Contact_BallPos.x;
+    lbl_3_bss_9DE8[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
+    lbl_3_bss_9DE8[slot].z = g_Ball.AtBat_Contact_BallPos.z;
+}
+
 // .text:0x000C3C2C size:0x268 mapped:0x80702CC0
 static inline BOOL castleGfxFinished(CastleGfxObject* obj) {
     return obj->scale == 2 ? TRUE : FALSE;
@@ -1165,16 +1173,12 @@ BOOL thwomp_smokeRelated(CastleSmokeEmitter* smoke) {
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
 void thwomp_bounceOffSoundAndVisualFx(void) {
-    int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2;
     int stadiumID;
     u8 vol;
     u8 val;
     SND_VOICEID voice;
 
-    lbl_3_bss_9E48[idx] = 1;
-    lbl_3_bss_9DE8[idx].x = g_Ball.AtBat_Contact_BallPos.x;
-    lbl_3_bss_9DE8[idx].y = -g_Ball.AtBat_Contact_BallPos.y;
-    lbl_3_bss_9DE8[idx].z = g_Ball.AtBat_Contact_BallPos.z;
+    castleQueueHitMarker((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2);
 
     stadiumID = g_d_GameSettings.StadiumID;
     vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[8]
@@ -1851,31 +1855,22 @@ void stadiumObjCollision_Castle(s32* idx, s32* count) {
 void bowserCastleStarPadsContaactFn(int offset) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
     Vec trans;
-    BOOL awarded = FALSE;
+    u8 awarded = FALSE;
 
     CTRLGetTranslation((Control*)obj, &trans.x, &trans.y, &trans.z);
     if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED) {
-        if (((CastleHazardObj*)obj)->hazardType == 5) {
-            if (inningSetting.starSkillsSetting != 0) {
-                stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
-                ((CastleHazardObj*)obj)->hazardType = 6;
-                awarded = TRUE;
-            }
-        } else if (((CastleHazardObj*)obj)->hazardType == 4) {
-            if (inningSetting.starSkillsSetting != 0) {
-                stadiumStarAwarded(trans.x, trans.y, trans.z - 5.0f);
-                ((CastleHazardObj*)obj)->hazardType = 6;
-                awarded = TRUE;
-            }
+        if (((CastleHazardObj*)obj)->hazardType == 5 && inningSetting.starSkillsSetting != 0) {
+            stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
+            ((CastleHazardObj*)obj)->hazardType = 6;
+            awarded = TRUE;
+        } else if (((CastleHazardObj*)obj)->hazardType == 4 && inningSetting.starSkillsSetting != 0) {
+            stadiumStarAwarded(trans.x, trans.y, trans.z - 5.0f);
+            ((CastleHazardObj*)obj)->hazardType = 6;
+            awarded = TRUE;
         }
     }
     if (awarded) {
-        int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 6;
-
-        lbl_3_bss_9E48[idx] = 1;
-        lbl_3_bss_9DE8[idx].x = g_Ball.AtBat_Contact_BallPos.x;
-        lbl_3_bss_9DE8[idx].y = -g_Ball.AtBat_Contact_BallPos.y;
-        lbl_3_bss_9DE8[idx].z = g_Ball.AtBat_Contact_BallPos.z;
+        castleQueueHitMarker((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 6);
     }
 }
 
@@ -1913,7 +1908,10 @@ void fn_3_C4068(StadiumObject* obj) {
 // .text:0x000C3F70 size:0xF8 mapped:0x80703004
 void fn_3_C3F70(StadiumObject* obj) {
     CastleMaterialRoot* root = (CastleMaterialRoot*)obj->model->root;
+    CastleMaterialListHolder* holder;
     u32 i;
+    u32 j;
+    CastleMaterialEntry* entry;
 
     if (lbl_3_bss_9D88++ > 4) {
         lbl_3_data_177F0++;
@@ -1922,20 +1920,17 @@ void fn_3_C3F70(StadiumObject* obj) {
         }
         lbl_3_bss_9D88 = 0;
     }
-    if (lbl_3_bss_9D88 != 0) {
-        return;
-    }
-    for (i = 0; i < root->groupCount; i++) {
-        CastleMaterialListHolder* holder = root->groups[i]->holder;
-
-        if (holder != NULL) {
-            CastleMaterialEntry* entry = holder->list->entries;
-            u32 j;
-
-            for (j = 0; j < holder->list->count; entry++, j++) {
-                if (entry->kind == 1) {
-                    entry->animState &= ~0x1FFF;
-                    entry->animState |= lbl_3_data_177F0;
+    if (lbl_3_bss_9D88 == 0) {
+        for (i = 0; i < root->groupCount; i++) {
+            holder = root->groups[i]->holder;
+            if (holder != NULL) {
+                entry = holder->list->entries;
+                for (j = 0; j < holder->list->count; j++) {
+                    if (entry->kind == 1) {
+                        entry->animState &= ~0x1FFF;
+                        entry->animState |= lbl_3_data_177F0;
+                    }
+                    entry++;
                 }
             }
         }

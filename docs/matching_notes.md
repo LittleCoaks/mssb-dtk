@@ -6577,3 +6577,13 @@ involved.
 - Moving callers above callees means functions are used before they are defined. A forward
   declaration block for the unit's functions above the first definition fixes the compile and does
   not change codegen.
+
+## A global's base register that outlives its uses needs a pointer local (2026-12-09)
+
+`setFielderValues` (roster_init) read `g_GameLogic` fields early and again near the end. The
+target kept the `g_GameLogic` address in one callee-saved register (r30) for the whole function;
+ours re-formed it with `lis`/`addi` at the late use (+2 instructions, 99.64%). Operand order,
+casts and retyping the field did nothing. Declaring `GameControlsStruct* gameLogic = &g_GameLogic;`
+with the other pointer locals and using it only at the late site gave the target's code. Where a
+big function is two instructions long on a re-materialised global address, try a pointer local
+for just the uses that should share the base.

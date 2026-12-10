@@ -542,15 +542,15 @@ void fn_2_7463C(MenuScene *scene) {
     if (cursorLockStateIs(0)) {
         for (i = 0; i < 7; i++) {
             if (cursor == i) {
-                gfxObject(scene, i + 3)->flags |= 2;
-                *(u32 *)((u8 *)gfxObject(scene, i + 3) + 0x5C) = 0;
-                *(u8 *)((u8 *)gfxObject(scene, i + 3) + 0x68) = 1;
-                *(u32 *)((u8 *)gfxObject(scene, i + 0x18) + 0x5C) = 0;
-                *(u8 *)((u8 *)gfxObject(scene, i + 0x18) + 0x68) = 1;
+                gfxObject2(scene, 3, i)->flags |= 2;
+                *(u32 *)((u8 *)gfxObject2(scene, 3, i) + 0x5C) = 0;
+                *(u8 *)((u8 *)gfxObject2(scene, 3, i) + 0x68) = 1;
+                *(u32 *)((u8 *)gfxObject2(scene, 0x18, i) + 0x5C) = 0;
+                *(u8 *)((u8 *)gfxObject2(scene, 0x18, i) + 0x68) = 1;
             } else {
-                *(u32 *)((u8 *)gfxObject(scene, i + 0x18) + 0x5C) = 0;
-                *(u8 *)((u8 *)gfxObject(scene, i + 0x18) + 0x68) = 0;
-                gfxObject(scene, i + 3)->flags &= ~2;
+                *(u32 *)((u8 *)gfxObject2(scene, 0x18, i) + 0x5C) = 0;
+                *(u8 *)((u8 *)gfxObject2(scene, 0x18, i) + 0x68) = 0;
+                gfxObject2(scene, 3, i)->flags &= ~2;
             }
         }
         if (lbl_8037169C[0x10] != 0) {
@@ -565,13 +565,14 @@ void fn_2_7463C(MenuScene *scene) {
 
 // .text:0x00074564 size:0xD8 mapped:0x806B35F8
 void fn_2_74564(MenuScene *scene) {
+    int i;
+    int ready;
+    int hits;
     int cursor = menuCursors[0];
 
     if (cursorLockStateIs(1)) {
-        int ready = 0;
-        int hits = 0;
-        int i;
-
+        ready = 0;
+        hits = 0;
         for (i = 0; i < 7; i++) {
             if (cursor == i) {
                 hits++;
