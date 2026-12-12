@@ -416,7 +416,7 @@ void toyfield_drawHud(void) {
     }
     if (g_Minigame.panelHitInd != 0 && animRelated[0xD6] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         ((MinigameHudScene*)insertSceneTask(fn_3_EA8FC, 2))->_18 = 1;
-        insertSceneTask(fn_3_EAEF4, 2);
+        insertSceneTask(toyField_updateScoreHud, 2);
     }
     if (g_Minigame.toyField_turnEndState != 0 && g_Minigame.toyField_turnEndFrames == 1) {
         insertSceneTask(fn_3_ED2A8, 2);
@@ -1010,6 +1010,8 @@ void fn_3_EB6E0(void) {
     u32 changed = FALSE;
     u32 i;
     u32 count;
+    int leader;
+    u32 tied;
 
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
         if (minigameHudShouldRemove()) {
@@ -1150,45 +1152,42 @@ void fn_3_EB6E0(void) {
                 if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
                     minigameHudSeekRecordFrame(scene, 0, 10);
                 } else {
-                    int leader;
-                    u32 tied;
-
                     minigameHudSeekRecordFrame(scene, 0, 0);
-                    leader = minigame_getLeadingPlayer();
-                    tied = minigame_displayedPointsAllTied();
-                    i = 0;
-                    do {
-                        int slot =
-                            g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
-                        int character = g_Minigame.minigameControlStruct[0].characterIndex[slot];
-                        u32 points;
-
-                        load_Icon(scene, 5 + i, 1, 0x65, character);
-                        OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = inMemRoster[0][character].stats.CharID << 16;
-                        points = g_Minigame.minigamePoints_current_Latest[slot][0];
-                        if ((OFFSCREEN_RECORD_AT(scene, 1, i)->frame >> 16) == 0) {
-                            if (points > 9999) {
-                                points = 9999;
-                            }
-                        } else if (points > 999) {
-                            points = 999;
-                        }
-                        load_Icon(scene, 0x19 + i * 4, 1, 0x66, points % 10000 / 1000);
-                        load_Icon(scene, 0x1A + i * 4, 1, 0x66, points % 1000 / 100);
-                        load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 100 / 10);
-                        load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 10);
-                        if (tied == 0 && g_Minigame.minigamePoints_current_Latest[slot][0] ==
-                                             g_Minigame.minigamePoints_current_Latest[leader][0]) {
-                            OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
-                        } else {
-                            OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
-                        }
-                        i++;
-                    } while (i < g_Minigame.miniGameNumberOfParticipants);
                 }
             }
             break;
     }
+    leader = minigame_getLeadingPlayer();
+    tied = minigame_displayedPointsAllTied();
+    i = 0;
+    do {
+        int slot =
+            g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
+        int character = g_Minigame.minigameControlStruct[0].characterIndex[slot];
+        u32 points;
+
+        load_Icon(scene, 5 + i, 1, 0x65, character);
+        OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = inMemRoster[0][character].stats.CharID << 16;
+        points = g_Minigame.minigamePoints_current_Latest[slot][0];
+        if ((OFFSCREEN_RECORD_AT(scene, 1, i)->frame >> 16) == 0) {
+            if (points > 9999) {
+                points = 9999;
+            }
+        } else if (points > 999) {
+            points = 999;
+        }
+        load_Icon(scene, 0x19 + i * 4, 1, 0x66, points % 10000 / 1000);
+        load_Icon(scene, 0x1A + i * 4, 1, 0x66, points % 1000 / 100);
+        load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 100 / 10);
+        load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 10);
+        if (tied == 0 && g_Minigame.minigamePoints_current_Latest[slot][0] ==
+                             g_Minigame.minigamePoints_current_Latest[leader][0]) {
+            OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
+        } else {
+            OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
+        }
+        i++;
+    } while (i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
         sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
     }
@@ -1207,14 +1206,18 @@ u32 fn_3_EB684(void) {
 }
 
 // .text:0x000EAEF4 size:0x790
-void fn_3_EAEF4(void) {
+void toyField_updateScoreHud(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
-    MiniGameStruct* mg = &g_Minigame;
     u32 changed = FALSE;
-    u32 i;
-    int leader;
+    MinigameHudScene* node = (MinigameHudScene*)currentDrawingItem;
+    u8* flags = g_Minigame.hudPulseInd;
+    s32 leader;
     u32 tied;
-    u8* p;
+    u32 points;
+    s32 diff;
+    s32 step;
+    s32 character;
+    u32 i;
 
     if (fn_3_EB684()) {
         animRelated[0xD6] = 0;
@@ -1223,52 +1226,45 @@ void fn_3_EAEF4(void) {
         return;
     }
     switch (scene->state) {
-        case 0: {
-            u8* p = mg->hudPulseInd;
+        case 0:
             i = 0;
             do {
-                *p = 0;
-                p++;
-                i++;
-            } while (i < 4);
-        }
+                flags[i] = 0;
+            } while (++i < 4);
             animRelated[0xD6] = 1;
             animRelated[0xB7] = 0;
             addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_1A168);
             i = 0;
             do {
-                int character = g_Minigame.minigameControlStruct[0].characterIndex[i];
+                character = g_Minigame.minigameControlStruct[0].characterIndex[i];
 
                 load_Icon(scene, 9 + i, 1, 0x65, character);
                 OFFSCREEN_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][character].stats.CharID << 16;
-                i++;
-            } while (i < g_Minigame.miniGameNumberOfParticipants);
+            } while (++i < g_Minigame.miniGameNumberOfParticipants);
             i = 0;
             do {
                 OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
-                i++;
-            } while (i < 4);
+            } while (++i < 4);
             scene->state = 1;
             break;
         case 1:
             g_Minigame.toyField_pointsCountingInd = 0;
             i = 0;
             do {
-                int diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+                diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
                 if (diff < 0) {
                     g_Minigame.toyField_pointsCountingInd = 1;
                     if ((OFFSCREEN_RECORD(scene, 0)->frame >> 16) >= 10) {
-                        int step = diff / 8;
+                        step = diff / 8;
                         if (step != 0) {
                             g_Minigame.minigamePoints_current_Latest[i][0] += step;
                         } else {
-                            g_Minigame.minigamePoints_current_Latest[i][0] += diff / ABS(diff);
+                            g_Minigame.minigamePoints_current_Latest[i][0] += diff / __abs(diff);
                         }
-                        changed = TRUE;
                     }
+                    changed = TRUE;
                 }
-                i++;
-            } while (i < g_Minigame.miniGameNumberOfParticipants);
+            } while (++i < g_Minigame.miniGameNumberOfParticipants);
             if (g_Minigame.toyField_pointsCountingInd == 0) {
                 i = 0;
                 do {
@@ -1276,45 +1272,42 @@ void fn_3_EAEF4(void) {
                         g_Minigame.toyField_pointsCountingInd = 1;
                         scene->state = 2;
                     }
-                    i++;
-                } while (i < g_Minigame.miniGameNumberOfParticipants);
+                } while (++i < g_Minigame.miniGameNumberOfParticipants);
             }
             break;
         case 2:
             g_Minigame.toyField_pointsCountingInd = 0;
             i = 0;
             do {
-                int diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+                diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
                 if (diff > 0) {
                     g_Minigame.toyField_pointsCountingInd = 1;
-                    scene->scratch[i] = 1;
+                    node->scratch[i] = 1;
                     if ((OFFSCREEN_RECORD(scene, 0)->frame >> 16) >= 10) {
-                        int step = diff / 8;
+                        step = diff / 8;
                         if (step != 0) {
                             g_Minigame.minigamePoints_current_Latest[i][0] += step;
                         } else {
-                            g_Minigame.minigamePoints_current_Latest[i][0] += diff / ABS(diff);
+                            g_Minigame.minigamePoints_current_Latest[i][0] += diff / __abs(diff);
                         }
-                        changed = TRUE;
                     }
-                } else if (diff == 0 && scene->scratch[i] != 0) {
-                    scene->scratch[i] = 0;
+                    changed = TRUE;
+                } else if (diff == 0 && node->scratch[i] != 0) {
+                    node->scratch[i] = 0;
                     OFFSCREEN_RECORD_AT(scene, 0x19, i)->frame = 0;
                     OFFSCREEN_RECORD_AT(scene, 0x19, i)->playMode = UI_PLAY_FORWARD;
                     OFFSCREEN_RECORD_AT(scene, 0x1D, i * 3)->frame = 0;
                     OFFSCREEN_RECORD_AT(scene, 0x1E, i * 3)->frame = 0;
                     OFFSCREEN_RECORD_AT(scene, 0x1F, i * 3)->frame = 0;
                 }
-                i++;
-            } while (i < g_Minigame.miniGameNumberOfParticipants);
+            } while (++i < g_Minigame.miniGameNumberOfParticipants);
             if (g_Minigame.toyField_pointsCountingInd == 0) {
                 i = 0;
                 do {
                     if (g_Minigame.miniGameCurrentPoints[i] != g_Minigame.minigamePoints_current_Latest[i][0]) {
                         g_Minigame.toyField_pointsCountingInd = 1;
                     }
-                    i++;
-                } while (i < g_Minigame.miniGameNumberOfParticipants);
+                } while (++i < g_Minigame.miniGameNumberOfParticipants);
                 scene->state = 1;
             }
             break;
@@ -1332,7 +1325,7 @@ void fn_3_EAEF4(void) {
     tied = minigame_displayedPointsAllTied();
     i = 0;
     do {
-        u32 points = g_Minigame.minigamePoints_current_Latest[i][0];
+        points = g_Minigame.minigamePoints_current_Latest[i][0];
 
         if (points > 999) {
             points = 999;
@@ -1346,15 +1339,11 @@ void fn_3_EAEF4(void) {
         } else {
             OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        i++;
-    } while (i < g_Minigame.miniGameNumberOfParticipants);
-    p = mg->hudPulseInd;
+    } while (++i < g_Minigame.miniGameNumberOfParticipants);
     i = 0;
     do {
-        u8 state = *p;
-
-        if (state != 0) {
-            switch (state) {
+        if (flags[i] != 0) {
+            switch (flags[i]) {
                 case 1:
                     OFFSCREEN_RECORD_AT(scene, 0xD, i)->elementIndex = 0x60;
                     break;
@@ -1364,11 +1353,9 @@ void fn_3_EAEF4(void) {
             }
             OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = 0;
             OFFSCREEN_RECORD_AT(scene, 0xD, i)->playMode = UI_PLAY_FORWARD;
-            *p = 0;
+            flags[i] = 0;
         }
-        p++;
-        i++;
-    } while (i < g_Minigame.miniGameNumberOfParticipants);
+    } while (++i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.toyField_coinsRemaining == 0) {
         sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
     }
@@ -1470,10 +1457,11 @@ void fn_3_EA8FC(void) {
 
 // .text:0x000EA454 size:0x4A8
 void fn_3_EA454(void) {
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u8 order[4][2];
     u32 i;
     u32 j;
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    s16 points;
 
     if (animRelated[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1511,7 +1499,7 @@ void fn_3_EA454(void) {
                     lbl_3_data_1AF90[g_Minigame.miniGameNumberOfParticipants - 1];
                 i = 0;
                 do {
-                    int character = g_Minigame.minigameControlStruct[0].characterIndex[i];
+                    s32 character = g_Minigame.minigameControlStruct[0].characterIndex[i];
 
                     OFFSCREEN_RECORD_AT(scene, 3, i)->frame = lbl_3_data_1AF98[g_Minigame.GameMode_MiniGame] << 16;
                     OFFSCREEN_RECORD_AT(scene, 7, i)->frame = character << 16;
@@ -1524,25 +1512,17 @@ void fn_3_EA454(void) {
                                 OFFSCREEN_RECORD_AT(scene, 0x13, i)->elementIndex = lbl_3_data_1AFA8[order[j][1]];
                                 break;
                             }
-                            j++;
-                        } while (j < g_Minigame.miniGameNumberOfParticipants);
+                        } while (++j < g_Minigame.miniGameNumberOfParticipants);
                     }
-                    {
-                        s16 points = g_Minigame.miniGameCurrentPoints[i];
-                        s16 limit = lbl_80109410[g_Minigame.GameMode_MiniGame];
-                        int value;
-
-                        if (points > limit) {
-                            points = limit;
-                        }
-                        value = points;
-                        load_Icon(scene, 0x1B + i * 4, 1, 0x66, value % 10000 / 1000);
-                        load_Icon(scene, 0x1C + i * 4, 1, 0x66, value % 1000 / 100);
-                        load_Icon(scene, 0x1D + i * 4, 1, 0x66, value % 100 / 10);
-                        load_Icon(scene, 0x1E + i * 4, 1, 0x66, value % 10);
+                    points = g_Minigame.miniGameCurrentPoints[i];
+                    if (points > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
+                        points = lbl_80109410[g_Minigame.GameMode_MiniGame];
                     }
-                    i++;
-                } while (i < g_Minigame.miniGameNumberOfParticipants);
+                    load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 10000 / 1000);
+                    load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 1000 / 100);
+                    load_Icon(scene, 0x1D + i * 4, 1, 0x66, points % 100 / 10);
+                    load_Icon(scene, 0x1E + i * 4, 1, 0x66, points % 10);
+                } while (++i < g_Minigame.miniGameNumberOfParticipants);
                 scene->state = 1;
                 break;
             case 1:
@@ -1678,16 +1658,24 @@ void toyfield_offScreenCharacterImage(void) {
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 _00[0x24];
+    /* 0x24 */ u16 shown[4];
+    /* 0x2C */ u16 pending[4];
+    /* 0x34 */ u8 highlight;
+    /* 0x35 */ u8 highlightTicks;
+} MinigamePointsTally;
+
 // .text:0x000E911C size:0xC14
-#define NODE_SHOWN(i) (((u16*)node)[0x12 + (i)])
 void minigame_pointsTally(void) {
-    DrawingSceneStruct* node = currentDrawingItem;
-    MinigameHudScene* scene = (MinigameHudScene*)node;
-    u8 order[8][2];
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    MinigamePointsTally* tally = (MinigamePointsTally*)currentDrawingItem;
     u32 tick = FALSE;
-    u32 i;
-    u32 j;
+    u8 order[4][2];
+    u32 player;
     u32 count;
+    s32 slot;
+    u32 i;
 
     if (scene->_18 != 0) {
         if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
@@ -1758,8 +1746,8 @@ void minigame_pointsTally(void) {
             OFFSCREEN_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
             i = 0;
             do {
-                int player = order[i][0];
-                int slot = g_Minigame.playerSlots.characterIndex[player];
+                player = order[i][0];
+                slot = g_Minigame.playerSlots.characterIndex[player];
 
                 OFFSCREEN_RECORD_AT(scene, 3, i)->frame = scene->_1E << 16;
                 OFFSCREEN_RECORD_AT(scene, 7, i)->frame = slot << 16;
@@ -1769,12 +1757,12 @@ void minigame_pointsTally(void) {
                 OFFSCREEN_RECORD_AT(scene, 0x1C, i)->elementIndex = lbl_3_data_1AFA8[order[i][1]];
                 if (scene->_18 != 0) {
                     if (scene->_20 != 0) {
-                        NODE_SHOWN(i) = g_Minigame.grandPrixTotals[player];
+                        tally->shown[i] = g_Minigame.grandPrixTotals[player];
                     } else {
-                        NODE_SHOWN(i) = g_Minigame.grandPrixPrevTotals[player];
+                        tally->shown[i] = g_Minigame.grandPrixPrevTotals[player];
                     }
                 } else {
-                    NODE_SHOWN(i) = g_Minigame.miniGameCurrentPoints[player];
+                    tally->shown[i] = g_Minigame.miniGameCurrentPoints[player];
                 }
                 OFFSCREEN_RECORD_AT(scene, 0x24, i * 3)->frame = 0;
                 OFFSCREEN_RECORD_AT(scene, 0x25, i * 3)->frame = 0;
@@ -1783,8 +1771,8 @@ void minigame_pointsTally(void) {
                 OFFSCREEN_RECORD_AT(scene, 0x25, i * 3)->playMode = UI_PLAY_FORWARD;
                 OFFSCREEN_RECORD_AT(scene, 0x26, i * 3)->playMode = UI_PLAY_FORWARD;
                 if (scene->_18 != 0 && scene->_20 == 0) {
-                    NODE_SHOWN(4 + i) = g_Minigame.grandPrixTotals[player] - g_Minigame.grandPrixPrevTotals[player];
-                    count = NODE_SHOWN(4 + i);
+                    tally->pending[i] = g_Minigame.grandPrixTotals[player] - g_Minigame.grandPrixPrevTotals[player];
+                    count = tally->pending[i];
                     if (count > 99) {
                         count = 99;
                     }
@@ -1831,22 +1819,22 @@ void minigame_pointsTally(void) {
             scene->_22++;
             if (scene->_22 >= 4) {
                 scene->_22 = 0;
-                scene->scratch[0x10]++;
-                if (scene->scratch[0x10] >= 4) {
-                    scene->scratch[0x10] = 0;
+                tally->highlight++;
+                if (tally->highlight >= 4) {
+                    tally->highlight = 0;
                 }
-                j = 0;
+                i = 0;
                 do {
-                    if (j == scene->scratch[0x10]) {
-                        OFFSCREEN_RECORD_AT(scene, 0x38, j)->flags |= UI_FLAG_VISIBLE;
+                    if (i == tally->highlight) {
+                        OFFSCREEN_RECORD_AT(scene, 0x38, i)->flags |= UI_FLAG_VISIBLE;
                     } else {
-                        OFFSCREEN_RECORD_AT(scene, 0x38, j)->flags &= ~UI_FLAG_VISIBLE;
+                        OFFSCREEN_RECORD_AT(scene, 0x38, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
-                    j++;
-                } while (j < 4);
-                if (scene->scratch[0x10] == g_Minigame.rosterID) {
-                    scene->scratch[0x11]++;
-                    if (scene->scratch[0x11] >= 5) {
+                    i++;
+                } while (i < 4);
+                if (tally->highlight == g_Minigame.rosterID) {
+                    tally->highlightTicks++;
+                    if (tally->highlightTicks >= 5) {
                         OFFSCREEN_RECORD_AT(scene, 0x38, g_Minigame.rosterID)->playMode = UI_PLAY_FORWARD;
                         scene->state = 4;
                     }
@@ -1857,7 +1845,7 @@ void minigame_pointsTally(void) {
         case 5:
             i = 0;
             do {
-                if (NODE_SHOWN(4 + i) != 0) {
+                if (tally->pending[i] != 0) {
                     UIRecord* rec = OFFSCREEN_RECORD_AT(scene, 0x3C, i);
 
                     if ((rec->frame >> 16) >= 9) {
@@ -1876,10 +1864,10 @@ void minigame_pointsTally(void) {
             if (scene->_22 >= 4) {
                 i = 0;
                 do {
-                    if (NODE_SHOWN(4 + i) != 0) {
-                        NODE_SHOWN(i)++;
+                    if (tally->pending[i] != 0) {
+                        tally->shown[i]++;
                         tick = TRUE;
-                        NODE_SHOWN(4 + i)--;
+                        tally->pending[i]--;
                     }
                     i++;
                 } while (i < g_Minigame.miniGameNumberOfParticipants);
@@ -1887,7 +1875,7 @@ void minigame_pointsTally(void) {
             }
             i = 0;
             do {
-                if (NODE_SHOWN(4 + i) != 0) {
+                if (tally->pending[i] != 0) {
                     break;
                 }
                 i++;
@@ -1910,6 +1898,9 @@ void minigame_pointsTally(void) {
                             scene->state = 1;
                         }
                         break;
+                    case 1:
+                    case 2:
+                        break;
                 }
             }
             break;
@@ -1917,7 +1908,7 @@ void minigame_pointsTally(void) {
     if (scene->state >= 1) {
         i = 0;
         do {
-            count = NODE_SHOWN(i);
+            count = tally->shown[i];
             if (scene->_18 != 0) {
                 if (count > 99) {
                     count = 99;
@@ -1935,4 +1926,3 @@ void minigame_pointsTally(void) {
         sndFXStartEx(0x1C1, lbl_800EFBA4[0xA], 0x3F, 0);
     }
 }
-#undef NODE_SHOWN

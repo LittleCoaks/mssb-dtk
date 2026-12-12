@@ -8,7 +8,7 @@ void toyfield_offScreenCharacterImage_loadFn(void);
 void minigame_pointsTally(void);
 void fn_3_EA454(void);
 void fn_3_EA8FC(void);
-void fn_3_EAEF4(void);
+void toyField_updateScoreHud(void);
 u32 fn_3_EB684(void);
 void fn_3_EB6E0(void);
 u32 fn_3_EBFD4(void);
