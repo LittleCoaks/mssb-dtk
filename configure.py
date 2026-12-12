@@ -722,7 +722,7 @@ config.libs = [
             Object(Matching, "Unknown/File_0x800a7ad8.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/graphic.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x800a8518.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x800a9520.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x800a9520.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "Unknown/File_0x800a983c.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/mcard.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800acf14.c"),

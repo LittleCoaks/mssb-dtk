@@ -17,6 +17,7 @@ typedef struct {
 } PadSettings;
 
 PadSettings lbl_80110080 = { 0, 12, 2, 0, 32, -50, 50 };
+PadInput g_PadInput[PAD_MAX_CONTROLLERS];
 
 void fn_800A94C4(void) {
     PadInput* port = g_PadInput;
@@ -32,24 +33,7 @@ void fn_800A94C4(void) {
     PADRecalibrate(mask);
 }
 
-/* Stick directions past the thresholds as d-pad bits (PAD_BUTTON_LEFT/RIGHT/
- * DOWN/UP): the main stick in the upper half, the C stick in the lower half. */
-static inline u32 StickButtons(PadInput* port, PadSettings* cfg) {
-    u32 bits;
-
-    bits = (port->stickY < cfg->stickMin) << 18;
-    bits |= (port->stickY > cfg->stickMax) << 19;
-    bits |= (port->stickX > cfg->stickMax) << 17;
-    bits |= (port->stickX < cfg->stickMin) << 16;
-    bits |= (port->substickX > cfg->stickMax) << 1;
-    bits |= (port->substickX < cfg->stickMin) << 0;
-    bits |= (port->substickY > cfg->stickMax) << 3;
-    bits |= (port->substickY < cfg->stickMin) << 2;
-    return bits;
-}
-
 void readControllers(void) {
-    s32 shift;
     u32 bits;
     u16 prev;
     PadSettings* cfg;
@@ -84,11 +68,21 @@ void readControllers(void) {
         }
         __memcpy(&port->triggerL, &in->triggerLeft, 4);
         __memcpy(&port->stickX, &in->stickX, 4);
-        shift = cfg->stickShift;
-        bits = StickButtons(port, cfg);
+
+        /* The main stick uses the high half of the mask and the C stick uses the low half. */
+        bits = 0;
+        bits |= (port->stickY < cfg->stickMin) << 18;
+        bits |= (port->stickY > cfg->stickMax) << 19;
+        bits |= (port->stickX < cfg->stickMin) << 16;
+        bits |= (port->stickX > cfg->stickMax) << 17;
+        bits |= (port->substickY < cfg->stickMin) << 2;
+        bits |= (port->substickY > cfg->stickMax) << 3;
+        bits |= port->substickX < cfg->stickMin;
+        bits |= (port->substickX > cfg->stickMax) << 1;
         port->stickButtons = bits;
         prev = port->prev;
-        port->hold = in->button | (bits >> shift);
+        bits >>= cfg->stickShift;
+        port->hold = in->button | bits;
         port->prev = port->hold;
         port->trg = port->hold & ~prev;
         port->rep = port->trg;
