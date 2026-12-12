@@ -2,6 +2,7 @@
 #include "game/minigame/bobomb_derby.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_bobombDerby
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/stl.h"
@@ -222,7 +223,7 @@ void bOD_LoadGame(void) {
         g_Minigame.turnNumberWithinRound = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.winLossResult = 0;
-        g_Minigame.minigamePlayerSelectedOrder = -1;
+        *(s8*)&g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.bOD_KingBombInd = FALSE;
@@ -233,22 +234,19 @@ void bOD_LoadGame(void) {
         g_Minigame.bOD_fireworksTimer = 30;
         g_Minigame.bODControllerInputAllowedInd = FALSE;
 
-        if (g_Minigame.multiPlayerInd == 0) {
-            int diff = g_Minigame.soloMinigameDifficulty;
-
+        if (!g_Minigame.multiPlayerInd) {
             g_Scores.inningLimit = 1;
-            g_Minigame.bODRoundStartingNumPitches = (u8)bOD_challenge_nPitches_Points[diff][0];
-            g_Minigame.pointsReqToWin_challenge = bOD_challenge_nPitches_Points[diff][1];
-            g_Minigame.minigameControlStruct[0].aIStrength[0] = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][diff];
-            g_Minigame.minigameControlStruct[0].aIStrength[1] = g_Minigame.minigameControlStruct[0].aIStrength[0];
-            g_Minigame.minigameControlStruct[0].aIStrength[2] = g_Minigame.minigameControlStruct[0].aIStrength[0];
-            g_Minigame.minigameControlStruct[0].aIStrength[3] = g_Minigame.minigameControlStruct[0].aIStrength[0];
+            g_Minigame.bODRoundStartingNumPitches = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][0];
+            g_Minigame.pointsReqToWin_challenge = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][1];
+            for (i = 0; i < 4; i++) {
+                g_Minigame.minigameControlStruct[0].aIStrength[i] =
+                    minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
+            }
         } else {
-            if (g_Minigame.grandPrixInd != 0) {
-                g_Minigame.minigameControlStruct[0].aIStrength[0] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[1] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[2] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[3] = minigameAIStrengthTable[7][0];
+            if (g_Minigame.grandPrixInd) {
+                for (i = 0; i < 4; i++) {
+                    g_Minigame.minigameControlStruct[0].aIStrength[i] = minigameAIStrengthTable[7][0];
+                }
             }
             g_Scores.inningLimit = bOD_multiInningsAndPitches[g_Minigame.miniGameNumberOfParticipants * 2 - 4];
             g_Minigame.bODRoundStartingNumPitches = bOD_multiInningsAndPitches[g_Minigame.miniGameNumberOfParticipants * 2 - 3];
@@ -303,8 +301,8 @@ void bOD_StartRound(void) {
 void bOD_PrepareNextBatter(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        g_GameLogic.pre_PostMiniGameInd = TRUE;
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
+        g_GameLogic.pre_PostMiniGameInd = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
         g_Minigame.pointsTargetReachedInd = 0;
         g_Minigame.bOD_HRStreak = 0;
