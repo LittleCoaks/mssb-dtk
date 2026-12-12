@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c1.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_staC1
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
@@ -502,7 +503,7 @@ static u8 lbl_3_bss_9DA0[0x40];
 static s32 lbl_3_bss_9D9C;
 static u32 lbl_3_bss_9D98;
 static s32 lbl_3_bss_9D94;
-static u32 lbl_3_bss_9D90;
+static CastleSparkScene* lbl_3_bss_9D90;
 static u32 thwompScreenShakeTimeRemaining;
 static u32 lbl_3_bss_9D88;
 static u32 lbl_3_bss_9D84;
@@ -524,6 +525,27 @@ static const Vec lbl_3_rodata_202C[6] = {
 };
 
 // Queues the hit marker in `slot` at the ball's contact position.
+static inline void playCastleSound(s32 sound) {
+    s32 stadium;
+    u8 vol;
+    SND_VOICEID voice;
+
+    stadium = g_d_GameSettings.StadiumID;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        vol = lbl_3_data_84B8[sound * 2];
+    } else {
+        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
+    }
+    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        vol = lbl_3_data_84B8[sound * 2 + 1];
+    } else {
+        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
+    }
+    sndFXCtrl(voice, 91, vol);
+}
+
 static inline void castleQueueHitMarker(int slot) {
     lbl_3_bss_9E48[slot] = 1;
     lbl_3_bss_9DE8[slot].x = g_Ball.AtBat_Contact_BallPos.x;
@@ -532,8 +554,8 @@ static inline void castleQueueHitMarker(int slot) {
 }
 
 // .text:0x000C3C2C size:0x268 mapped:0x80702CC0
-static inline BOOL castleGfxFinished(CastleGfxObject* obj) {
-    return obj->scale == 2 ? TRUE : FALSE;
+static inline BOOL castleGfxFinished(CastleGfxScene* scene, s32 i) {
+    return ((CastleGfxObject*)graphicsRelatedArray[scene->firstHandle + i].object)->scale == 2 ? TRUE : FALSE;
 }
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
@@ -757,7 +779,7 @@ void loadBowserCastle(void** files) {
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = (StadiumObjectEffect*)&lbl_3_bss_9EB0;
-            o->preDraw = fn_3_C56E8;
+            o->preDraw = preDrawCastleFireballParticles;
             o->postDraw = fn_3_C54D0;
             o->animActive = 1;
             o->animIndex = 4;
@@ -843,7 +865,7 @@ void loadBowserCastle(void** files) {
 
     stadiumObjectCollision.vertexDataArray = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        fn_3_C82B4();
+        initBowserCastleCollisionBoxes();
     }
     fn_800528AC(thwomp_screenShake);
     for (i = 0; i < 6; i++) {
@@ -857,13 +879,13 @@ void loadBowserCastle(void** files) {
 }
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
-void fn_3_C82B4(void) {
-    int idx;
-    u32 size = stadiumObjectCollision.objectCount * sizeof(VecSrcDst) +
-               stadiumObjectCollision.objectCount * sizeof(s32) +
-               stadiumObjectCollision.objectCount * sizeof(f32) +
-               stadiumObjectCollision.objectCount * sizeof(u16);
+void initBowserCastleCollisionBoxes(void) {
+    s32 idx;
+    s32 count;
+    s32 size;
 
+    size = stadiumObjectCollision.objectCount * sizeof(u16) + stadiumObjectCollision.objectCount * sizeof(s32) +
+           stadiumObjectCollision.objectCount * sizeof(f32) + stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
     if (stadiumObjectCollision.vertexDataArray == NULL) {
         stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
         stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
@@ -873,83 +895,9 @@ void fn_3_C82B4(void) {
     memset(stadiumObjectCollision.vertexDataArray, 0, size);
 
     idx = 0;
-    {
-        CastleSlotPlacement* cfg;
-        int off;
-        int i;
-        int j;
-        int k;
-        StadiumObject* obj;
-        CastleObjControl ctrl;
-        Mtx m;
-
-        for (i = 0; i < 5; i++) {
-            off = (u16)(stadiumObjectCollision.vertexOffsets[idx - 1] + stadiumObjectCollision.hazardData[idx - 1]);
-            stadiumObjectCollision.vertexOffsets[idx] = off;
-            initBoundingBoxLimits();
-            cfg = thwompStaticValues;
-            for (j = 0; j < 10; cfg++, j++) {
-                if (i == cfg->group && cfg->usedFlag != 7) {
-                    k = j + lbl_3_bss_9DE4;
-                    if (stadiumObjectCollision.objects[k]._90b1) {
-                        ((s32*)stadiumObjectCollision.vertexData)[off] = k;
-                        off++;
-                        stadiumObjectCollision.hazardData[idx]++;
-                        obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE4];
-                        ctrl = *(CastleObjControl*)obj;
-                        CTRLBuildMatrix((Control*)obj, m);
-                        transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                        CTRLSetTranslation(&ctrl.ctrl, cfg->x, -5.0f, cfg->z);
-                        CTRLBuildMatrix(&ctrl.ctrl, m);
-                        transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    }
-                }
-            }
-            if ((u32)stadiumObjectCollision.hazardData[idx] != 0) {
-                storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2],
-                                            &((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2 + 1]);
-                idx++;
-            }
-        }
-    }
-
-    {
-        CastleSlotPlacement* cfg;
-        int off;
-        int i;
-        int j;
-        int k;
-        StadiumObject* obj;
-        Mtx m;
-
-        for (i = 0; i < 5; i++) {
-            off = (u16)(stadiumObjectCollision.vertexOffsets[idx - 1] + stadiumObjectCollision.hazardData[idx - 1]);
-            stadiumObjectCollision.vertexOffsets[idx] = off;
-            initBoundingBoxLimits();
-            cfg = lbl_3_data_17704;
-            for (j = 0; j < 10; cfg++, j++) {
-                if (i == cfg->group && cfg->usedFlag != 7) {
-                    k = j + lbl_3_bss_9DE0;
-                    if (stadiumObjectCollision.objects[k]._90b1) {
-                        ((s32*)stadiumObjectCollision.vertexData)[off] = k;
-                        off++;
-                        stadiumObjectCollision.hazardData[idx]++;
-                        obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE0];
-                        CTRLBuildMatrix((Control*)obj, m);
-                        transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                        m[1][3] = m[1][3] * -100.0f;
-                        transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    }
-                }
-            }
-            if ((u32)stadiumObjectCollision.hazardData[idx] != 0) {
-                storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2],
-                                            &((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2 + 1]);
-                idx++;
-            }
-        }
-    }
-
+    count = 0;
+    processThwompBoundingBoxes(&idx, &count);
+    stadiumObjCollision_Castle(&idx, &count);
     stadiumObjectCollision.boundingBoxCount = idx;
 }
 
@@ -965,33 +913,29 @@ TriangleGroup* fn_3_C823C(int offset, Mtx m) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-void fn_3_C805C(s32* idx, s32* count) {
-    CastleSlotPlacement* cfg;
-    int off;
-    int i;
-    int j;
-    int k;
-    StadiumObject* obj;
-    CastleObjControl ctrl;
+void processThwompBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
+    CastleObjControl ctrl;
+    StadiumObject* obj;
+    s32 off;
+    s32 i;
+    s32 j;
 
     for (i = 0; i < 5; i++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1]);
-        stadiumObjectCollision.vertexOffsets[*idx] = off;
+        off = stadiumObjectCollision.vertexOffsets[*idx] =
+            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         initBoundingBoxLimits();
-        cfg = thwompStaticValues;
-        for (j = 0; j < 10; cfg++, j++) {
-            if (i == cfg->group && cfg->usedFlag != 7) {
-                k = j + lbl_3_bss_9DE4;
-                if (stadiumObjectCollision.objects[k]._90b1) {
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = k;
+        for (j = 0; j < 10; j++) {
+            if (i == thwompStaticValues[j].group && thwompStaticValues[j].usedFlag != 7) {
+                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE4]._90b1) {
+                    ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE4;
                     off++;
                     stadiumObjectCollision.hazardData[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE4];
                     ctrl = *(CastleObjControl*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, cfg->x, -5.0f, cfg->z);
+                    CTRLSetTranslation(&ctrl.ctrl, thwompStaticValues[j].x, -5.0f, thwompStaticValues[j].z);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     (*count)++;
@@ -1101,32 +1045,30 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
 // .text:0x000C77AC size:0x260 mapped:0x80706840
 void fn_3_C77AC(CastleFireballEmitter* handle, StadiumObject* obj) {
     CastleFlameParticle* p = handle->particles;
-    u32 idx = 0;
-    u32 i = 0;
+    u32 i;
     f32 ang;
+    f32 degrees;
 
     handle->targetPos = &((CastleFireballTarget*)obj)->anchorPos;
     handle->target = obj;
     handle->_10 = lbl_3_bss_9F0C[0];
     handle->_24 = 0x1e;
 
-    for (; p != NULL; p = p->next) {
-        p->_3C = 0.0f;
-        p->_38 = 0.0f;
+    for (i = 0; p != NULL; i++, p = p->next) {
+        p->_38 = p->_3C = 0.0f;
         p->scale = 8.0f - (rand() % 3);
-        ang = 3.1415927f * ((f32)idx + thwompStaticValues[((CastleHazardObj*)obj)->_A8].rotation) / 180.0f;
+        degrees = i * 30;
+        ang = degrees + thwompStaticValues[((CastleHazardObj*)obj)->_A8].rotation;
+        ang = 3.1415927f * ang / 180.0f;
         p->velX = 0.35f * cos(ang);
         p->_14 = -(rand() % 3);
         p->velZ = 0.35f * sin(ang);
-        idx += 0x1e;
         p->origin.x = handle->targetPos->x;
         p->origin.z = handle->targetPos->z;
-        p->_48 = i++ >> 2;
+        p->_48 = i / 4;
         p->_4D = 0x1c;
         p->_4E = 0;
-        p->_42 = 0x7f;
-        p->_41 = 0x7f;
-        p->_40 = 0x7f;
+        p->_40 = p->_41 = p->_42 = 0x7F;
         p->alphaByte = 0x99;
         p->_4A = 1;
     }
@@ -1209,43 +1151,39 @@ void fn_3_C7444(StadiumObject* obj) {
 
 // .text:0x000C71CC size:0x278 mapped:0x80706260
 void stadiumObjRelated_Castle(s32* idx, s32* count) {
-    CastleFireSpawner* cfg;
-    int off;
-    int i;
-    int j;
-    int k;
-    StadiumObject* obj;
-    CastleObjControl ctrl;
     Mtx m;
-    f32 scale = 84.09091186523438f;
-    f32 base = 15.556818962097168f;
-    f64 transY = -0.3 * scale + base;
+    CastleObjControl ctrl;
+    StadiumObject* obj;
+    s32 off;
+    s32 i;
+    s32 j;
+    f32 y;
+    f32 jitter;
+    f32 scale = 84.09091f;
+    f32 base = 15.556819f;
 
     for (i = 0; i < 5; i++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1]);
-        stadiumObjectCollision.vertexOffsets[*idx] = off;
+        off = stadiumObjectCollision.vertexOffsets[*idx] =
+            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         initBoundingBoxLimits();
-        cfg = BowserStadFireSpawners;
-        for (j = 0; j < 10; cfg++, j++) {
-            if (i == cfg->group && cfg->usedFlag != 7) {
-                k = *count;
-                if (stadiumObjectCollision.objects[k]._90b1) {
-                    f32 y;
-                    f32 jitter;
-
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = k;
+        for (j = 0; j < 10; j++) {
+            if (i == BowserStadFireSpawners[j].group && BowserStadFireSpawners[j].usedFlag != 7) {
+                if (stadiumObjectCollision.objects[*count]._90b1) {
+                    ((s32*)stadiumObjectCollision.vertexData)[off] = *count;
                     off++;
                     stadiumObjectCollision.hazardData[*idx]++;
                     obj = &stadiumObjectCollision.objects[*count];
                     ctrl = *(CastleObjControl*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    y = transY;
-                    jitter = flameXVelos[2] * 168.18182373046875f;
-                    CTRLSetTranslation(&ctrl.ctrl, jitter + cfg->x, y + cfg->y, jitter + cfg->z);
+                    y = -0.3 * scale + base;
+                    jitter = flameXVelos[2] * (2.0f * scale);
+                    CTRLSetTranslation(&ctrl.ctrl, jitter + BowserStadFireSpawners[j].x, y + BowserStadFireSpawners[j].y,
+                                       jitter + BowserStadFireSpawners[j].z);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, cfg->x - jitter, y + cfg->y, cfg->z - jitter);
+                    CTRLSetTranslation(&ctrl.ctrl, BowserStadFireSpawners[j].x - jitter, y + BowserStadFireSpawners[j].y,
+                                       BowserStadFireSpawners[j].z - jitter);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     (*count)++;
@@ -1272,10 +1210,7 @@ void flameControl(CastleFireObj* fire) {
     f32 ang;
     f32 speed;
     u32 i;
-    int stadiumID;
-    u8 vol;
-    u8 val;
-    SND_VOICEID voice;
+    u32 type;
     u8 hit = 0;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
@@ -1320,15 +1255,7 @@ void flameControl(CastleFireObj* fire) {
                 handle->_10 = lbl_3_bss_9F0C[0];
             }
             fire->launchTimer = rng(240) + 1;
-            stadiumID = g_d_GameSettings.StadiumID;
-            vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[6]
-                      : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 6];
-            voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 3, vol, 0x3f, 0);
-            val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[7]
-                      : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 7];
-            sndFXCtrl(voice, 0x5b, val);
+            playCastleSound(3);
         } else {
             fire->launchTimer--;
         }
@@ -1344,8 +1271,11 @@ void flameControl(CastleFireObj* fire) {
         PSVECCrossProduct(&dir, &up, &axis);
         C_QUATRotAxisRad(&q, &axis, acos(PSVECDotProduct(&dir, &up)));
         CTRLSetQuat((Control*)fire, q.x, q.y, q.z, q.w);
-        if (fire->velo.y < 0.0f && (u32)checkCollision(&seg, &hitInfo, 0, FALSE) != 0) {
-            hit = 1;
+        if (fire->velo.y < 0.0f) {
+            type = checkCollision(&seg, &hitInfo, 0, FALSE);
+            if (type != 0) {
+                hit = 1;
+            }
         }
         if (fn_3_C625C((StadiumObject*)fire)) {
             hit = 2;
@@ -1395,11 +1325,6 @@ void flameControl(CastleFireObj* fire) {
 E(u8, BOOL) fn_3_C625C(StadiumObject* obj) {
     Vec target = ((CastleFireballTarget*)obj)->anchorPos;
     Vec diff;
-    f32 dist;
-    int stadiumID;
-    u8 vol;
-    u8 val;
-    SND_VOICEID voice;
 
     if (g_Ball.ballState == BALL_STATE_HELD) {
         return FALSE;
@@ -1409,17 +1334,8 @@ E(u8, BOOL) fn_3_C625C(StadiumObject* obj) {
     }
     target.y *= -1.0f;
     PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &target, &diff);
-    dist = PSVECMag(&diff);
-    if (dist <= 2.6f) {
-        stadiumID = g_d_GameSettings.StadiumID;
-        vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[4]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 4];
-        voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 2, vol, 0x3f, 0);
-        val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[5]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 5];
-        sndFXCtrl(voice, 0x5b, val);
+    if (PSVECMag(&diff) <= 2.6f) {
+        playCastleSound(2);
         return TRUE;
     }
     return FALSE;
@@ -1427,37 +1343,37 @@ E(u8, BOOL) fn_3_C625C(StadiumObject* obj) {
 
 // .text:0x000C5DDC size:0x480 mapped:0x80704E70
 void bowserCastleRelated(void) {
+    CastleFireObj* fire;
+    CastleFireballEmitter* handle;
     u32 i;
 
     if (lbl_3_bss_9D82 != 0) {
         lbl_3_bss_9D82 = 0;
         removeCurrentDrawingItem();
-    } else {
-        for (i = 0; i < lbl_3_bss_9DE3; i++) {
-            StadiumObject* obj = &stadiumObjectCollision.objects[lbl_3_bss_9DE2 + i];
-
-            if (((CastleFireObj*)obj)->state == FLAME_FLYING && castleFireballMaybe(obj)) {
-                CastleFireballEmitter* handle =
-                    allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, ((CastleHazardObj*)obj)->_A8 + 0x34);
-
-                if (handle != NULL) {
-                    fn_3_C48D0(handle, ((CastleFireballTarget*)obj)->anchorPos);
-                    handle->_10 = lbl_3_bss_9F0C[0];
-                    handle->_24 = 0x1E;
-                }
-                ((CastleFireObj*)obj)->state = FLAME_EXPLODING;
-                ((CastleFireObj*)obj)->visible = FALSE;
-                ((CastleFireObj*)obj)->pos.y = 10.0f;
+        return;
+    }
+    for (i = 0; i < lbl_3_bss_9DE3; i++) {
+        fire = (CastleFireObj*)&stadiumObjectCollision.objects[lbl_3_bss_9DE2 + i];
+        if (fire->state == FLAME_FLYING && castleFireballMaybe(fire)) {
+            handle = allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, fire->id + 0x34);
+            if (handle != NULL) {
+                fn_3_C48D0(handle, fire->pos);
+                handle->_10 = lbl_3_bss_9F0C[0];
+                handle->_24 = 0x1E;
             }
+            fire->state = FLAME_EXPLODING;
+            fire->visible = FALSE;
+            fire->pos.y = 10.0f;
         }
     }
 }
 
+static const Vec initialFireballOffset = { 0.0f, 0.0f, 0.0f };
+
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
-BOOL castleFireballMaybe(StadiumObject* obj) {
-    Vec off = { 0.0f, 0.0f, 0.0f };
+E(u8, BOOL) castleFireballMaybe(CastleFireObj* fire) {
+    Vec off = initialFireballOffset;
     Vec diff;
-    f32 dist;
     u32 i;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_GameLogic.playOver) {
@@ -1466,9 +1382,8 @@ BOOL castleFireballMaybe(StadiumObject* obj) {
     for (i = 0; i < 9; i++) {
         memset(&off, 0, sizeof(Vec));
         getAnimationCollisionOffset(i, 4, &off);
-        PSVECSubtract(&off, &((CastleFireballTarget*)obj)->anchorPos, &diff);
-        dist = PSVECMag(&diff);
-        if (dist <= 2.6f) {
+        PSVECSubtract(&off, &fire->pos, &diff);
+        if (PSVECMag(&diff) <= 2.6f) {
             maybeCastleFireballBurn(i, 1);
             return TRUE;
         }
@@ -1494,7 +1409,7 @@ void fn_3_C597C(s32 objIndex) {
 }
 
 // .text:0x000C56E8 size:0x294 mapped:0x8070477C
-void fn_3_C56E8(StadiumObject* obj) {
+void preDrawCastleFireballParticles(StadiumObject* obj) {
     camera_803c639c_s* cam;
     Vec anchorView;
     CastleFireballEmitter* handle;
@@ -1512,9 +1427,9 @@ void fn_3_C56E8(StadiumObject* obj) {
         cam = returnFloatFromModeIndex(returnsCurrentMode());
         PSMTXMultVec(cam->view, &p->origin, &pView);
         if (anchorView.z >= pView.z) {
-            p->_50 = 1;
-        } else {
             p->_50 = 0;
+        } else {
+            p->_50 = 1;
         }
     }
 
@@ -1709,32 +1624,30 @@ void fn_3_C4B80(void) {
 // .text:0x000C48D0 size:0x2B0 mapped:0x80703964
 void fn_3_C48D0(CastleFireballEmitter* handle, Vec pos) {
     CastleFlameParticle* p;
-    u32 i = 0;
+    u32 i;
     f32 ang1;
     f32 ang2;
     f32 mag;
 
-    for (p = handle->particles; p != NULL; p = p->next) {
+    for (i = 0, p = handle->particles; p != NULL; p = p->next) {
         p->origin.x = pos.x;
         p->origin.y = pos.y;
         p->origin.z = pos.z;
-        ang1 = 3.1415927f * (f32)(rand() % 181) / 180.0f;
-        ang2 = 3.1415927f * (f32)(rand() % 360) / 180.0f;
-        mag = 0.5f - (f32)(rand() % 3) / 10.0f;
+        ang1 = rand() % 181;
+        ang1 = 3.1415927f * ang1 / 180.0f;
+        ang2 = rand() % 360;
+        ang2 = 3.1415927f * ang2 / 180.0f;
+        mag = 0.5f - (rand() % 3) / 10.0f;
         p->velX = mag * cos(ang1) * cos(ang2);
         p->_14 = -mag * sin(ang1);
         p->velZ = mag * sin(ang1) * cos(ang2);
-        p->_3C = 4.4f;
-        p->_38 = 4.4f;
+        p->_38 = p->_3C = 4.4f;
         p->_48 = i / 6;
-        i++;
         p->_4D = 0x1B;
         p->_4E = 0;
-        p->alphaByte = 0xFF;
-        p->_42 = 0xFF;
-        p->_41 = 0xFF;
-        p->_40 = 0xFF;
+        p->_40 = p->_41 = p->_42 = p->alphaByte = 0xFF;
         p->_4A = 1;
+        i++;
     }
 }
 
@@ -1780,64 +1693,59 @@ BOOL fn_3_C4724(CastleSparkEmitter* emitter) {
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
 void fn_3_C444C(CastleFireballEmitter* handle, StadiumObject* obj) {
     CastleFlameParticle* p = handle->particles;
-    f32 x = ((CastleFireballTarget*)obj)->anchorPos.x;
-    f32 y = ((CastleFireballTarget*)obj)->anchorPos.y;
-    f32 z = ((CastleFireballTarget*)obj)->anchorPos.z;
-    u32 i = 0;
+    u32 i;
+    Vec pos;
     f32 ang1;
     f32 ang2;
     f32 mag;
 
-    for (; p != NULL; p = p->next) {
-        p->origin.x = x;
-        p->origin.y = y;
-        p->origin.z = z;
-        ang1 = 3.1415927f * (f32)(rand() % 360) / 180.0f;
-        ang2 = 3.1415927f * (f32)(rand() % 360) / 180.0f;
-        mag = 0.5f - (f32)(rand() % 3) / 10.0f;
+    pos.x = ((CastleFireballTarget*)obj)->anchorPos.x;
+    pos.y = ((CastleFireballTarget*)obj)->anchorPos.y;
+    pos.z = ((CastleFireballTarget*)obj)->anchorPos.z;
+    for (i = 0; p != NULL; p = p->next) {
+        p->origin.x = pos.x;
+        p->origin.y = pos.y;
+        p->origin.z = pos.z;
+        ang1 = rand() % 360;
+        ang1 = 3.1415927f * ang1 / 180.0f;
+        ang2 = rand() % 360;
+        ang2 = 3.1415927f * ang2 / 180.0f;
+        mag = 0.5f - (rand() % 3) / 10.0f;
         p->velX = mag * cos(ang1) * cos(ang2);
         p->_14 = -mag * sin(ang1);
         p->velZ = mag * sin(ang1) * cos(ang2);
-        p->_3C = 4.4f;
-        p->_38 = 4.4f;
+        p->_38 = p->_3C = 4.4f;
         p->_48 = i / 6;
-        i++;
         p->_4D = 0x1B;
         p->_4E = 0;
-        p->alphaByte = 0xFF;
-        p->_42 = 0xFF;
-        p->_41 = 0xFF;
-        p->_40 = 0xFF;
+        p->_40 = p->_41 = p->_42 = p->alphaByte = 0xFF;
         p->_4A = 1;
+        i++;
     }
 }
 
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
 void stadiumObjCollision_Castle(s32* idx, s32* count) {
-    CastleSlotPlacement* cfg;
-    int off;
-    int i;
-    int j;
-    int k;
-    StadiumObject* obj;
     Mtx m;
+    StadiumObject* obj;
+    s32 off;
+    s32 i;
+    s32 j;
 
     for (i = 0; i < 5; i++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1]);
-        stadiumObjectCollision.vertexOffsets[*idx] = off;
+        off = stadiumObjectCollision.vertexOffsets[*idx] =
+            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         initBoundingBoxLimits();
-        cfg = lbl_3_data_17704;
-        for (j = 0; j < 10; cfg++, j++) {
-            if (i == cfg->group && cfg->usedFlag != 7) {
-                k = j + lbl_3_bss_9DE0;
-                if (stadiumObjectCollision.objects[k]._90b1) {
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = k;
+        for (j = 0; j < 10; j++) {
+            if (i == lbl_3_data_17704[j].group && lbl_3_data_17704[j].usedFlag != 7) {
+                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE0]._90b1) {
+                    ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE0;
                     off++;
                     stadiumObjectCollision.hazardData[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE0];
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    m[1][3] = m[1][3] * -100.0f;
+                    m[1][3] *= -100.0f;
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     (*count)++;
                 }
@@ -1949,40 +1857,24 @@ void fn_3_C3E94(Vec* p, int idx) {
 }
 
 void fn_3_C3C2C(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
+    CastleGfxScene* item = (CastleGfxScene*)currentDrawingItem;
     int i;
 
     for (i = 0; i < 8; i++) {
-        u8 state = lbl_3_bss_9E48[i];
-
-        switch (state) {
-        case 1: {
-            s16 sy;
-            s16 sx;
-
-            fn_800528C0(lbl_3_bss_9DE8[i].x, lbl_3_bss_9DE8[i].y, lbl_3_bss_9DE8[i].z, &sx, &sy);
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.x = (f32)sx;
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.y = (f32)sy;
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.z = 0.0f;
-            ((CastleGfxObject*)graphicsRelatedArray[((CastleGfxScene*)item)->firstHandle + i].object)->frameIndex = 0;
-            ((CastleGfxObject*)graphicsRelatedArray[((CastleGfxScene*)item)->firstHandle + i].object)->flags |= 2;
+        switch (lbl_3_bss_9E48[i]) {
+        case 1:
+            fn_3_C3E94(&lbl_3_bss_9DE8[i], i);
+            ((CastleGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->frameIndex = 0;
+            ((CastleGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->flags |= 2;
             lbl_3_bss_9E48[i] = 2;
             break;
-        }
-        case 2: {
-            s16 sy;
-            s16 sx;
-
-            fn_800528C0(lbl_3_bss_9DE8[i].x, lbl_3_bss_9DE8[i].y, lbl_3_bss_9DE8[i].z, &sx, &sy);
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.x = (f32)sx;
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.y = (f32)sy;
-            ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + i].object)->pos.z = 0.0f;
-            if (castleGfxFinished((CastleGfxObject*)graphicsRelatedArray[((CastleGfxScene*)item)->firstHandle + i].object)) {
-                ((CastleGfxObject*)graphicsRelatedArray[((CastleGfxScene*)item)->firstHandle + i].object)->flags &= ~2;
+        case 2:
+            fn_3_C3E94(&lbl_3_bss_9DE8[i], i);
+            if (castleGfxFinished(item, i)) {
+                ((CastleGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->flags &= ~2;
                 lbl_3_bss_9E48[i] = 0;
             }
             break;
-        }
         }
     }
     if (lbl_3_bss_9DE7 != 0) {
@@ -2178,63 +2070,51 @@ void fn_3_C2C80(CastleSparkParticle* p, StadiumLink* link) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-E(u8, BOOL) fn_3_C2AA0(Vec* p, f32 w, f32 h) {
-    camera_803c639c_s* cam;
+E(u8, BOOL) fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
+    Vec out;
     Vec corners[4];
-    Vec clip;
-    Vec* src;
-    u8 combined;
-    u8 code;
+    camera_803c639c_s* camera;
     u32 i;
+    u8 code;
+    u8 combined = 0;
     f32 left;
     f32 right;
-    f32 top;
     f32 bottom;
-    f32 z;
-    f32 halfW;
-    f32 halfH;
+    f32 top;
+    f32 x;
+    f32 y;
 
-    combined = 0;
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
-    PSMTXMultVec(cam->view, p, p);
-    z = p->z;
-    if (z > -1.0f || z < -512.0f) {
+    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    PSMTXMultVec(camera->view, pos, pos);
+    if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
-    halfH = h * 0.5f;
-    halfW = w * 0.5f;
-    left = p->x - halfW;
-    top = p->y - halfH;
-    right = p->x + halfW;
-    bottom = p->y + halfH;
-    corners[0].x = left;
-    corners[0].y = top;
-    corners[0].z = z;
-    corners[1].x = right;
-    corners[1].y = top;
-    corners[1].z = z;
-    corners[2].x = right;
-    corners[2].y = bottom;
-    corners[2].z = z;
-    corners[3].x = left;
-    corners[3].y = bottom;
-    corners[3].z = z;
-    src = corners;
-    for (i = 0; i < 4; i++, src++) {
-        PSMTX44MultVec(cam->proj, src, &clip);
-        code = (clip.x < -1.0f);
-        code |= (clip.x > 1.0f) << 1;
-        code |= (clip.y < -1.0f) << 2;
-        code |= (clip.y > 1.0f) << 3;
+    x = pos->x;
+    y = pos->y;
+    bottom = y - height / 2.0f;
+    right = x + width / 2.0f;
+    left = x - width / 2.0f;
+    top = y + height / 2.0f;
+    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    corners[0].x = corners[3].x = left;
+    corners[1].x = corners[2].x = right;
+    corners[0].y = corners[1].y = bottom;
+    corners[3].y = corners[2].y = top;
+    for (i = 0; i < 4; i++) {
+        PSMTX44MultVec(camera->proj, &corners[i], &out);
+        code = out.x < -1.0f;
+        code |= (out.x > 1.0f) << 1;
+        code |= (out.y < -1.0f) << 2;
+        code |= (out.y > 1.0f) << 3;
         if (code == 0) {
             return TRUE;
         }
         combined &= code;
     }
-    if ((u32)(combined & 3) == 1 || (u32)(combined & 3) == 2) {
+    if ((combined & 3U) == 1 || (combined & 3U) == 2) {
         return FALSE;
     }
-    if ((u32)(combined & 0xC) == 4 || (u32)(combined & 0xC) == 8) {
+    if ((combined & 0xCU) == 4 || (combined & 0xCU) == 8) {
         return FALSE;
     }
     return TRUE;
@@ -2276,30 +2156,28 @@ void fn_3_C2974(void) {
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
 void fn_3_C2644(void) {
-    if (!g_d_GameSettings.minigamesEnabled || g_GameLogic.gameStatus < GAME_STATUS_0x1B ||
-        g_GameLogic.gameStatus > 0x29) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-            lbl_3_bss_9D9C = 1;
-        }
-        if (lbl_3_bss_9D9C != 0) {
-            removeCurrentDrawingItem();
-        } else {
-            DrawingSceneStruct* item = currentDrawingItem;
-            s16 state = (item->state + 1) % 0x708;
+    DrawingSceneStruct* item;
 
-            item->state = state;
-            switch (state) {
-            case 300:
-            case 0x136:
-            case 0x4B0:
-                break;
-            default:
-                return;
-            }
-            item = insertSceneTask(fn_3_C24A0, 5);
-            item->state = 0x10;
-            fn_3_C19C8();
-        }
+    if (g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus >= GAME_STATUS_0x1B &&
+        g_GameLogic.gameStatus <= 0x29) {
+        return;
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
+        lbl_3_bss_9D9C = 1;
+    }
+    if (lbl_3_bss_9D9C != 0) {
+        removeCurrentDrawingItem();
+        return;
+    }
+    item = currentDrawingItem;
+    switch (item->state = (item->state + 1) % 1800) {
+    case 300:
+    case 310:
+    case 1200:
+        item = insertSceneTask(fn_3_C24A0, 5);
+        item->state = 16;
+        fn_3_C19C8();
+        break;
     }
 }
 
@@ -2393,7 +2271,7 @@ void fn_3_C2244(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     if (lbl_3_bss_9D9C != 0) {
-        lbl_3_bss_9D90 = 0;
+        lbl_3_bss_9D90 = NULL;
         removeCurrentDrawingItem();
         return;
     }
@@ -2406,23 +2284,22 @@ void fn_3_C2244(void) {
 
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
 void fn_3_C1C18(CastleCameraSlot* slot) {
-    Mtx ident = {
+    Vec pos;
+    Mtx m = {
         { 1.0f, 0.0f, 0.0f, 0.0f },
         { 0.0f, 1.0f, 0.0f, 0.0f },
         { 0.0f, 0.0f, 1.0f, 0.0f },
     };
-    Vec pos;
-    CastleSparkScene* scene;
-    u32 color;
-    f32 scale;
-    f32 halfWidth;
-    f32 height;
+    CastleSparkScene* scene = (CastleSparkScene*)slot->item;
+    s32 i;
+    s32 alpha;
+    s32 color;
     f32 dx;
     f32 dy;
-    int alpha;
-    int i;
+    f32 halfWidth;
+    f32 height;
+    f32 size;
 
-    scene = (CastleSparkScene*)slot->item;
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -2430,7 +2307,7 @@ void fn_3_C1C18(CastleCameraSlot* slot) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -2438,17 +2315,15 @@ void fn_3_C1C18(CastleCameraSlot* slot) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXLoadPosMtxImm(ident, GX_PNMTX0);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     for (i = 0; i <= 2; i++) {
         SetDisplayStateTexture((void*)(lbl_3_bss_9D98 + i * 0x20), i, i);
     }
-
     color = (s32)(scene->_2A * lbl_3_data_1787C) | 0xFFFFFF00;
     PSMTXMultVec(slot->mtx, &scene->pos, &pos);
-    scale = (100.0f + scene->baseSpread) / 100.0f;
-    halfWidth = 512.0f * scale * -pos.z / 1280.0f * 0.5f;
-    height = 256.0f * scale * -pos.z / 1280.0f;
+    halfWidth = 512.0f * ((100.0f + scene->baseSpread) / 100.0f) * -pos.z / 1280.0f / 2.0f;
+    height = 256.0f * ((100.0f + scene->baseSpread) / 100.0f) * -pos.z / 1280.0f;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(pos.x - halfWidth, pos.y - 0.25f * height, pos.z);
@@ -2463,63 +2338,64 @@ void fn_3_C1C18(CastleCameraSlot* slot) {
     GXPosition3f32(pos.x + halfWidth, pos.y - 0.25f * height, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 0);
-
-    height = 256.0f * -pos.z / 1280.0f;
+    GXEnd();
+    size = 256.0f * -pos.z / 1280.0f;
     color = scene->_2A | 0xFFFFFF00;
     for (i = scene->_29; i < 2; i++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, scene->spreadB[i], GX_COLOR0A0);
-        SetDisplayStateTexture((void*)(lbl_3_bss_9D98 + scene->spreadB[i] * 0x20), 0, 0);
-        dy = (100.0f + scene->spreadA[i]) / 100.0f * height * cos(0.0000958738f * scene->spread[i]);
-        dx = (100.0f + scene->spreadA[i]) / 100.0f * height * sin(0.0000958738f * scene->spread[i]);
+        SetDisplayStateTexture((void*)(lbl_3_bss_9D98 + (scene->spreadB[i] << 5)), 0, 0);
+        dx = (100.0f + scene->spreadA[i]) / 100.0f * size * cos(0.0000958738f * scene->spread[i]);
+        dy = (100.0f + scene->spreadA[i]) / 100.0f * size * sin(0.0000958738f * scene->spread[i]);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(pos.x, pos.y, pos.z);
         GXColor1u32(color);
         GXTexCoord2u16(0, 0);
-        GXPosition3f32(pos.x - dx, pos.y + dy, pos.z);
+        GXPosition3f32(pos.x - dy, pos.y + dx, pos.z);
         GXColor1u32(color);
         GXTexCoord2u16(0, 1);
-        GXPosition3f32(pos.x + dy - dx, dx + (pos.y + dy), pos.z);
+        GXPosition3f32(pos.x + dx - dy, pos.y + dx + dy, pos.z);
         GXColor1u32(color);
         GXTexCoord2u16(1, 1);
-        GXPosition3f32(pos.x + dy, pos.y + dx, pos.z);
+        GXPosition3f32(pos.x + dx, pos.y + dy, pos.z);
         GXColor1u32(color);
         GXTexCoord2u16(1, 0);
-        pos.x = 0.5f * (dy - dx) + pos.x;
-        pos.y = 0.5f * (dy + dx) + pos.y;
+        GXEnd();
+        pos.x += (dx - dy) / 2.0f;
+        pos.y += (dx + dy) / 2.0f;
     }
-
-    scene->_29 -= (scene->_29 != 0);
+    scene->_29 -= scene->_29 != 0;
     alpha = scene->_2A - (scene->_29 == 0) * 42;
-    scene->_2A = alpha * (alpha > 0);
+    alpha *= alpha > 0;
+    scene->_2A = alpha;
 }
 
 // .text:0x000C19C8 size:0x250 mapped:0x80700A5C
 void fn_3_C19C8(void) {
     int i;
 
-    if (lbl_3_bss_9D90 == 0) {
-        lbl_3_bss_9D90 = (u32)insertSceneTask(fn_3_C2244, 5);
+    if (lbl_3_bss_9D90 == NULL) {
+        lbl_3_bss_9D90 = (CastleSparkScene*)insertSceneTask(fn_3_C2244, 5);
     }
     if (currentDrawingItem->state != 0x136) {
         randomizeAndLoadSoundEffect(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
     }
-    ((CastleSparkScene*)lbl_3_bss_9D90)->_2A = 0xFF;
-    ((CastleSparkScene*)lbl_3_bss_9D90)->_29 = 2;
+    lbl_3_bss_9D90->_2A = 0xFF;
+    lbl_3_bss_9D90->_29 = 2;
 
     i = rand() % 3;
-    ((CastleSparkScene*)lbl_3_bss_9D90)->pos.x = (f32)lbl_3_data_17880[i].x;
-    ((CastleSparkScene*)lbl_3_bss_9D90)->pos.y = (f32)lbl_3_data_17880[i].y;
-    ((CastleSparkScene*)lbl_3_bss_9D90)->pos.z = (f32)lbl_3_data_17880[i].z;
+    lbl_3_bss_9D90->pos.x = (f32)lbl_3_data_17880[i].x;
+    lbl_3_bss_9D90->pos.y = (f32)lbl_3_data_17880[i].y;
+    lbl_3_bss_9D90->pos.z = (f32)lbl_3_data_17880[i].z;
 
-    ((CastleSparkScene*)lbl_3_bss_9D90)->baseSpread = 10 - (rand() % 20);
+    lbl_3_bss_9D90->baseSpread = 10 - (rand() % 20);
 
     i = 2;
     while (i-- != 0) {
-        s32 range = ((0x1FFF - (rand() * 0x3FFF) / 0x7FFF) >> (1 - i)) + 0x1FFF;
-        ((CastleSparkScene*)lbl_3_bss_9D90)->spread[i] = (s16)((rand() * range) / 0x7FFF);
-        ((CastleSparkScene*)lbl_3_bss_9D90)->spreadA[i] =
-            ((CastleSparkScene*)lbl_3_bss_9D90)->baseSpread + 2 - (rand() % 2);
-        ((CastleSparkScene*)lbl_3_bss_9D90)->spreadB[i] = (rand() % 2) + 1;
+        lbl_3_bss_9D90->spread[i] =
+            rand() * (((0x1FFF - rand() * 0x3FFF / 0x7FFF) >> (1 - i)) + 0x1FFF) / 0x7FFF;
+        lbl_3_bss_9D90->spreadA[i] =
+            lbl_3_bss_9D90->baseSpread + 2 - (rand() % 2);
+        lbl_3_bss_9D90->spreadB[i] = (rand() % 2) + 1;
     }
 }
 
