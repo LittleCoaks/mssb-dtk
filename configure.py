@@ -989,7 +989,7 @@ config.libs = [
             Object(Matching, "menus/rep_0B08.c"),
             Object(Matching, "menus/rep_0C50.c"),
             Object(Matching, "menus/rep_0CA0.c"),
-            Object(NonMatching, "menus/rep_0CF0.c"),
+            Object(Matching, "menus/rep_0CF0.c"),
             Object(NonMatching, "menus/rep_0D40.c"),
             Object(NonMatching, "menus/rep_0D90.c"),
             Object(NonMatching, "menus/text_71EC4.c"),
