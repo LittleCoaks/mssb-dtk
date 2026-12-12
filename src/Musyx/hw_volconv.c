@@ -185,6 +185,11 @@ static void CalcBusDPL2(float *vol_tab, float *fvl, float *fvr, float *rvl, floa
          ((1.f - pi->rpan_fm) * pan_tab_dpl2[pi->rpan_im] + pi->rpan_fm * pan_tab[pi->rpan_im + 1]);
 }
 
+static inline float PanFraction(float value)
+{
+  return fmod(value, 1.f);
+}
+
 void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 span, float auxa,
                    float auxb, u32 itd, u32 dpl2)
 {
@@ -216,9 +221,9 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 spa
 
   if (dpl2 != FALSE)
   {
-    pi.rpan_f = fmod(p, 1.f);
+    pi.rpan_f = PanFraction(p);
     pi.rpan_i = p;
-    pi.rpan_fm = fmod(2.f - p, 1.f);
+    pi.rpan_fm = PanFraction(2.f - p);
     pi.rpan_im = 2.f - p;
   }
 
@@ -227,15 +232,15 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 spa
     p = (p - 1.f) * 0.76604f + 1.f;
   }
 
-  pi.pan_f = fmod(p, 1.f);
+  pi.pan_f = PanFraction(p);
   pi.pan_i = p;
-  pi.span_f = fmod(sp, 1.f);
+  pi.span_f = PanFraction(sp);
   pi.span_i = sp;
   p = 2.f - p;
   sp = 2.f - sp;
-  pi.pan_fm = fmod(p, 1.f);
+  pi.pan_fm = PanFraction(p);
   pi.pan_im = p;
-  pi.span_fm = fmod(sp, 1.f);
+  pi.span_fm = PanFraction(sp);
   pi.span_im = sp;
 
   if (!dpl2)

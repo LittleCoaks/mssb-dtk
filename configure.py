@@ -780,7 +780,7 @@ config.libs = [
             Object(Matching, "Musyx/synth_vsamples.c"),
             Object(Matching, "Musyx/s_data.c"),
             Object(NonMatching, "Musyx/hw_dspctrl.c"),
-            Object(NonMatching, "Musyx/hw_volconv.c"),
+            Object(Matching, "Musyx/hw_volconv.c"),
             Object(Matching, "Musyx/snd3d.c"),
             Object(Matching, "Musyx/snd_init.c"),
             Object(Matching, "Musyx/snd_math.c"),
