@@ -950,6 +950,7 @@ config.libs = [
             Object(NonMatching, "menus/rep_0318.c"),
             Object(NonMatching, "menus/rep_0398.c"),
             Object(NonMatching, "menus/captain_select/teamselect.c"),
+            Object(Matching, "menus/captain_select/debug_unlocks.c"),
             Object(NonMatching, "menus/captain_select/captain_select.c"),
             Object(NonMatching, "menus/captain_select/captain_model_load.c"),
             Object(Matching, "menus/options_screen.c"),
