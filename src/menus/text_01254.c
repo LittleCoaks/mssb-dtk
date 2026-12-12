@@ -1,89 +1,37 @@
 #include "menus/text_01254.h"
-#include "game/challenge/star_mission_data.h"
-#include "static/UnknownHomes_Static.h"
-#include "header_rep_data.h"
-#include "musyx/musyx.h"
-#include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/mb_subfunc.h"
-#include "Unknown/File_0x800acf14.h"
 
-extern u32 lbl_803CB750[4];
-extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
-extern u8 lbl_800EFBA4[0x10];
-extern int menuCursors[0x16];
-extern u8 *menuControlVariables;
-extern u8 lbl_80366158[0x30];
-extern u8 lineUpInfoStruct[0x48];
-extern s16 lbl_2_data_E64[18];
-extern s16 lbl_2_data_E88[18];
-extern u8 lbl_2_bss_20[0x380];
-extern u8 lbl_803CBCD0[8];
-extern u8 cardCheck[0x5C];
-extern u8 audioFileDescriptors[0x39C];
-extern u8 lbl_2_data_180[0x4A4];
-extern u8 superstarUnlocked[0x130];
-extern u8 menuMusic[0x10];
-extern u8 *currentDrawingItem;
-
-void settingValuesTo0(void);
-void initializeUnknown(void);
-void fn_80062764(void *arg0);
-int fn_80022B68(void);
-void fn_2_12988(void);
-int fn_800697B0(void);
-void startMemoryCardCheck(void);
-void startMenuMusic(void);
-void *insertSceneTask(void (*func)(void), u32 priority);
-
-void fn_2_74D8C(void);
-void fn_80021AC8(void);
-void relatedToTeamSelection4(void);
-void fn_80062A74(void);
-void fn_80035B50(int arg0);
-void maybeLoadsGameSoundFiles(void);
-void changeScreenVariables(u16 screen);
-
-void fn_800670A0(u8 arg0);
-
-extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
-
-void fn_800684A4(void);
-void fn_800649BC(void);
-void copyInfoToInMemRoster(void);
-void teamLogoDetermination(int team);
-void unsure_FillRosterPositions(u8 team);
-void characterSelectScreen(u8 team);
-void setCaptainLocInRoster(void);
-void selectRandomStadium(void);
+extern u32 lbl_803CB750;
 
 // .text:0x00001554 size:0x24 mapped:0x806405E8
 u32 fn_2_1554(void) {
-    return (lbl_803CB750[0] = lbl_803CB750[0] * 0x5D588B65 + 1);
+    return (lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1);
+}
+
+static inline s32 nextMenuRandom(void) {
+    lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
+    return lbl_803CB750 >> 16;
 }
 
 // .text:0x000014F8 size:0x5C mapped:0x8064058C
 int stadiumRandomizer(int a, int b) {
     int lo;
-    int hi;
+    int value;
+    int count;
 
     if (a == b) {
         return a;
     }
-
     if (a <= b) {
         lo = a;
-        hi = b;
     } else {
         lo = b;
-        hi = a;
+        b = a;
     }
-
-    lbl_803CB750[0] = lbl_803CB750[0] * 0x5D588B65 + 1;
-    return (int)(lbl_803CB750[0] >> 16) % (hi - lo + 1) + lo;
+    value = nextMenuRandom();
+    count = b - lo + 1;
+    value %= count;
+    value += lo;
+    return value;
 }
 
 // .text:0x0000148C size:0x6C mapped:0x80640520
@@ -165,8 +113,8 @@ void fn_2_1354(Unk8Rec *arr, int n, int desc) {
 
 // .text:0x00001328 size:0x2C mapped:0x806403BC
 void fn_2_1328(u32 *p, u16 v) {
-    if (*p + v > 0x7FFFFFFF) {
-        *p = 0x7FFFFFFF;
+    if (*p + v > S32_MAX) {
+        *p = S32_MAX;
     } else {
         *p = *p + v;
     }
@@ -174,8 +122,8 @@ void fn_2_1328(u32 *p, u16 v) {
 
 // .text:0x000012F8 size:0x30 mapped:0x8064038C
 void fn_2_12F8(u16 *p, int v) {
-    if (*p + (u16)v > 0xFFFF) {
-        *p = 0xFFFF;
+    if (*p + (u16)v > U16_MAX) {
+        *p = U16_MAX;
     } else {
         *p = *p + v;
     }
@@ -183,8 +131,8 @@ void fn_2_12F8(u16 *p, int v) {
 
 // .text:0x000012CC size:0x2C mapped:0x80640360
 void fn_2_12CC(u8 *p, int v) {
-    if (*p + (u16)v > 0xFF) {
-        *p = 0xFF;
+    if (*p + (u16)v > U8_MAX) {
+        *p = U8_MAX;
     } else {
         *p = *p + v;
     }
@@ -192,10 +140,10 @@ void fn_2_12CC(u8 *p, int v) {
 
 // .text:0x000012A0 size:0x2C mapped:0x80640334
 void fn_2_12A0(s16 *p, int v) {
-    if (*p < 0x7FFF - (s16)v) {
+    if (*p < S16_MAX - (s16)v) {
         *p = *p + v;
     } else {
-        *p = 0x7FFF;
+        *p = S16_MAX;
     }
 }
 
@@ -205,7 +153,7 @@ u32 fn_2_1258(u8 *p, int off, int type) {
 
     switch (type) {
     case 1:
-        val = p[off];
+        val = *(u8 *)(off + (u32)p);
         break;
     case 2:
         val = *(u16 *)(p + off);
