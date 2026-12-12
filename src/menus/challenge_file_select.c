@@ -3,6 +3,8 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_file_select
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
+#include "menus/menu_work.h"
+#include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -34,7 +36,7 @@ enum {
 };
 
 extern int lbl_2_bss_1598;
-extern u8 *lbl_2_bss_1A823C;
+extern MenuControl *lbl_2_bss_1A823C;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 lbl_8037169C[0x1C];
@@ -45,7 +47,6 @@ void fn_2_4AB1C(void);
 int fn_2_46D00(void);
 
 #define WB(off) (lbl_2_bss_1A824C[(off)])
-#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
 
 DebugMenuText lbl_2_data_2B78 = {
     { "BAT FIRST", "BAT LAST" },
@@ -67,7 +68,7 @@ GXColor lbl_2_data_2E3C = { 0, 0, 0, 0 };
 BOOL fn_2_1A420(void) {
     BOOL found = FALSE;
 
-    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
+    if (lbl_2_bss_1A823C->sceneMode == 3) {
         fn_2_4AB1C();
         if ((s8)WB(0x197843) == 0) {
             if (lbl_2_bss_1A8248[0x441C] == 5) {
@@ -79,7 +80,7 @@ BOOL fn_2_1A420(void) {
             }
         }
     }
-    return found != 0;
+    return (u8)(found != 0);
 }
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
@@ -98,7 +99,7 @@ void fn_2_1A2AC(void) {
         }
         break;
     case FILE_TASK_STEP_WAIT_A:
-        if (PADH((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
+        if (g_PadInput[(s8)WB(0x190000 + MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
             changeScene(3, 6);
             task->step = FILE_TASK_STEP_WAIT_EXIT;
         }
