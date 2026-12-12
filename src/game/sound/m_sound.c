@@ -1481,7 +1481,7 @@ void fn_3_8D9C0(void) {
         PSVECNormalize(&lookDir, &lookDir);
     }
 
-    if (sndEmitter.listener.room != NULL) {
+    if (sndEmitter.listener.flags != 0) {
         sndUpdateListener(&sndEmitter.listener, (SND_FVECTOR*)&pos, (SND_FVECTOR*)&dir,
                            (SND_FVECTOR*)&lookDir, &lbl_3_data_8D70, 0x7f, NULL);
     }
@@ -1945,7 +1945,7 @@ void fn_3_8B9BC(SND_FVECTOR* pos) {
 
 // .text:0x0008B964 size:0x58 mapped:0x806CA9F8
 void fn_3_8B964(SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading) {
-    if (sndEmitter.listener.room != NULL) {
+    if (sndEmitter.listener.flags != 0) {
         sndUpdateListener(&sndEmitter.listener, pos, dir, heading, &lbl_3_data_8D70, 0x7f, NULL);
     }
 }
