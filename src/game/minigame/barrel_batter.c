@@ -3,8 +3,10 @@
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_barrelBatter
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
+#include "game/sound/m_sound.h"
 #include "game/match_setup/roster_init.h"
 #include "game/ball/ball_physics.h"
 #include "game/pitching/pitcher.h"
@@ -18,10 +20,11 @@
 #include "Unknown/File_0x800204cc.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
+#include "game/match_setup/match_main.h"
+#include "Unknown/File_0x8004c094.h"
 #include "game/minigame/minigame_effects.h"
 #include "Unknown/sub.h"
 
-extern void SetGameStatus(GAME_STATUS status);
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
@@ -44,15 +47,13 @@ typedef struct {
 extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
 
 extern float bB_barrelConsts[6];
-extern void fn_8004C108(VecXYZ *pos, BOOL flag);
-extern void callSfx(int soundId);
 
-typedef struct {
-    s16 baseBlowUpDelay;
-    s16 blowUpDelayIncrement;
-    s16 bombBarrelThreshold;
-} BB_dropConstsStruct;
-extern BB_dropConstsStruct bB_dropConsts;
+enum {
+    BB_BASE_BLOW_UP_DELAY,
+    BB_BLOW_UP_DELAY_INCREMENT,
+    BB_BOMB_BARREL_THRESHOLD
+};
+extern s16 bB_dropConsts[4];
 extern VecXYZ barrelBaseCoordinates[15];
 extern s16 bOD_bB_frameConsts[12];
 
@@ -156,52 +157,24 @@ void fn_3_1323CC(void) {
 
 // .text:0x001320BC size:0x310 mapped:0x80771150
 void bB_LoadGame(void) {
-    s8 value;
+    int i;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
-        g_Minigame.miniGameCurrentPoints[0] = 0;
-        g_Minigame.miniGameLatestPoints[0] = 0;
-        g_Minigame.minigamePoints_current_Latest[0][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[0][1] = 0;
-        g_Minigame.playerSlots.participantSlot[0] = -1;
-        ((s8 *)g_Minigame.minigameFielderIndex)[0] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[0] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[0] = -1;
-        g_Minigame.playerSlots.batterInd[0] = 1;
-
-        g_Minigame.miniGameCurrentPoints[1] = 0;
-        g_Minigame.miniGameLatestPoints[1] = 0;
-        g_Minigame.minigamePoints_current_Latest[1][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[1][1] = 0;
-        g_Minigame.playerSlots.participantSlot[1] = -1;
-        ((s8 *)g_Minigame.minigameFielderIndex)[1] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[1] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[1] = -1;
-        g_Minigame.playerSlots.batterInd[1] = 1;
-
-        g_Minigame.miniGameCurrentPoints[2] = 0;
-        g_Minigame.miniGameLatestPoints[2] = 0;
-        g_Minigame.minigamePoints_current_Latest[2][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[2][1] = 0;
-        g_Minigame.playerSlots.participantSlot[2] = -1;
-        ((s8 *)g_Minigame.minigameFielderIndex)[2] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[2] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[2] = -1;
-        g_Minigame.playerSlots.batterInd[2] = 1;
-
-        g_Minigame.miniGameCurrentPoints[3] = 0;
-        g_Minigame.miniGameLatestPoints[3] = 0;
-        g_Minigame.minigamePoints_current_Latest[3][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[3][1] = 0;
-        g_Minigame.playerSlots.participantSlot[3] = -1;
-        ((s8 *)g_Minigame.minigameFielderIndex)[3] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[3] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[3] = -1;
-        g_Minigame.playerSlots.batterInd[3] = 1;
+        for (i = 0; i < 4; i++) {
+            g_Minigame.miniGameCurrentPoints[i] = 0;
+            g_Minigame.miniGameLatestPoints[i] = 0;
+            g_Minigame.minigamePoints_current_Latest[i][0] = 0;
+            g_Minigame.minigamePoints_current_Latest[i][1] = 0;
+            g_Minigame.playerSlots.participantSlot[i] = -1;
+            g_Minigame.playerSlots.fielderIndex[i] = -1;
+            g_Minigame.playerSlots.runnerPlayerIndex[i] = -1;
+            g_Minigame.playerSlots.playerRunnerIndex[i] = -1;
+            g_Minigame.playerSlots.batterInd[i] = TRUE;
+        }
 
         g_Scores.Inning = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
@@ -213,22 +186,19 @@ void bB_LoadGame(void) {
         g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
 
         if (g_Minigame.multiPlayerInd == 0) {
-            value = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             g_Scores.inningLimit = 1;
-            g_Minigame.minigameControlStruct[0].aIStrength[0] = value;
-            g_Minigame.minigameControlStruct[0].aIStrength[1] = value;
-            g_Minigame.minigameControlStruct[0].aIStrength[2] = value;
-            g_Minigame.minigameControlStruct[0].aIStrength[3] = value;
+            for (i = 0; i < 4; i++) {
+                g_Minigame.playerSlots.aiStrength[i] =
+                    minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
+            }
             if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD) {
                 g_Minigame.pointsReqToWin_challenge = bB_challengePointsRequired[g_Minigame.soloMinigameDifficulty];
             }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                value = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[0] = value;
-                g_Minigame.minigameControlStruct[0].aIStrength[1] = value;
-                g_Minigame.minigameControlStruct[0].aIStrength[2] = value;
-                g_Minigame.minigameControlStruct[0].aIStrength[3] = value;
+                for (i = 0; i < 4; i++) {
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                }
             }
             g_Scores.inningLimit = cost_15_bB_pitchesPerRound_solo[5];
         }
@@ -404,7 +374,7 @@ void fn_3_13119C(void) {
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
-             checkForButtonPressToSkip(1, 0x1100))) {
+             checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(3, 6);
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
@@ -558,7 +528,7 @@ void barrelBatterLiveBallSubFun(void) {
 // .text:0x0012FFD4 size:0x2B4 mapped:0x8076F068
 void fn_3_12FFD4(void) {
     g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
-    fn_3_12EB10();
+    bB_collapseBlownUpBarrels();
 
     bB_chooseBombBarrel_dropNewBarrels();
     if (g_Minigame.pointsTargetReachedInd != 0) {
@@ -636,7 +606,7 @@ void fn_3_12F9D4(int barrelIndex) {
     if (barrel->currentPos.y < barrel->desiredPos.y) {
         barrel->currentPos.y = barrel->desiredPos.y;
         if (barrel->posAtStartOfTurn.y != barrel->desiredPos.y) {
-            VecXYZ pos;
+            Vec pos;
             pos.x = barrel->currentPos.x;
             pos.y = barrel->currentPos.y;
             pos.z = barrel->currentPos.z;
@@ -656,24 +626,19 @@ void fn_3_12F9D4(int barrelIndex) {
 
 // .text:0x0012F624 size:0x3B0 mapped:0x8076E6B8
 void bB_checkIfBarrelHitAndCalculateScore(void) {
+    BOOL barrelHitFlags[15];
     s32 counter;
     int barrelRow;
     int barrelColumn;
-    int barrelID;
     int delayToBlowUp;
     BOOL loopAgainInd;
-    int barrelHitFlags[15];
+    int barrelID;
+    const s16 *delays;
 
-    if (g_Ball.framesSinceHit <= 0) {
-        return;
-    }
-    if (g_Minigame.barrelBatter_scoreCalculatedInd != 0) {
-        return;
-    }
-    if (g_Ball.AtBat_Contact_BallPos.z < barrelBaseCoordinates[0].z - bB_barrelConsts[2]) {
-        return;
-    }
-    if (g_Batter.contactType < HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_LEFT_NICE) {
+    counter = g_Ball.framesSinceHit;
+    if (counter <= 0 || g_Minigame.barrelBatter_scoreCalculatedInd ||
+        g_Ball.AtBat_Contact_BallPos.z < barrelBaseCoordinates[0].z - bB_barrelConsts[2] ||
+        g_Batter.contactType < HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_LEFT_NICE) {
         return;
     }
 
@@ -696,11 +661,12 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
                 barrelHitFlags[counter] = FALSE;
             }
 
+            delays = bB_dropConsts;
             barrelID = g_Minigame.barrelBatter_hitBarrelID;
             g_Minigame.barrels[barrelID].barrelState = BB_BARREL_STATE_READY_TO_BLOW_UP;
-            delayToBlowUp = bB_dropConsts.baseBlowUpDelay + bB_dropConsts.blowUpDelayIncrement;
             g_Minigame.barrels[barrelID].animationCounter = 0;
-            g_Minigame.barrels[barrelID].delayUntilBlownUp = bB_dropConsts.baseBlowUpDelay;
+            g_Minigame.barrels[barrelID].delayUntilBlownUp = delays[BB_BASE_BLOW_UP_DELAY];
+            delayToBlowUp = delays[BB_BASE_BLOW_UP_DELAY] + delays[BB_BLOW_UP_DELAY_INCREMENT];
 
             if (g_Minigame.bB_bombBarrelID_bOD_hrPitch == barrelID && g_Minigame.barrels[barrelID].barrelColour == BB_BARREL_COLOUR_BROWN) {
                 g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw = TRUE;
@@ -725,7 +691,7 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
                 if (!loopAgainInd) {
                     break;
                 }
-                delayToBlowUp += bB_dropConsts.blowUpDelayIncrement;
+                delayToBlowUp += delays[BB_BLOW_UP_DELAY_INCREMENT];
             }
 
             if (g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw == 0 && g_Minigame.barrelBatter_barrelsHit >= 2) {
@@ -827,7 +793,7 @@ void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
         barrel->velo_bounceUpOnBlowUp = 0.0f;
         barrel->replacingBarrelInd = FALSE;
         if (barrel->barrelState != BB_BARREL_STATE_BLOWN_UP) {
-            VecXYZ pos;
+            Vec pos;
             pos.x = barrel->currentPos.x;
             pos.y = barrel->currentPos.y;
             pos.z = barrel->currentPos.z;
@@ -893,28 +859,30 @@ E(u8, BOOL) fn_3_12ED80(void) {
 }
 
 // .text:0x0012EB10 size:0x270 mapped:0x8076DBA4
-void fn_3_12EB10(void) {
+void bB_collapseBlownUpBarrels(void) {
+    int column;
     int row;
-    int pos;
     int k;
+    int index;
 
-    for (row = 0; row < 5; row++) {
-        for (pos = 0; pos < 2; pos++) {
+    for (column = 0; column < 5; column++) {
+        for (row = 0; row < 2; row++) {
             for (;;) {
-                if (g_Minigame.barrels[row * 3 + pos].barrelState != BB_BARREL_STATE_BLOWN_UP) {
+                index = column * 3 + row;
+                if (g_Minigame.barrels[index].barrelState != BB_BARREL_STATE_BLOWN_UP) {
                     break;
                 }
-                for (k = pos + 1; k < 3; k++) {
-                    bB_shiftBarrelDown(row * 3 + k);
+                for (k = row + 1; k < 3; k++) {
+                    bB_shiftBarrelDown(column * 3 + k);
                 }
             }
         }
     }
 
-    for (row = 0; row < 5; row++) {
-        u8 *state = &bB_getBarrel(row * 3 + 2)->barrelState;
-        if (*state == BB_BARREL_STATE_BLOWN_UP) {
-            *state = BB_BARREL_STATE_EMPTY;
+    for (column = 0; column < 5; column++) {
+        index = column * 3 + 2;
+        if (g_Minigame.barrels[index].barrelState == BB_BARREL_STATE_BLOWN_UP) {
+            g_Minigame.barrels[index].barrelState = BB_BARREL_STATE_EMPTY;
         }
     }
 }
@@ -925,7 +893,7 @@ void bB_chooseBombBarrel_dropNewBarrels(void) {
     int barrelsUntilBomb;
     int i;
 
-    if (g_Minigame.barrelBatterChargeMeter >= bB_dropConsts.bombBarrelThreshold) {
+    if (g_Minigame.barrelBatterChargeMeter >= bB_dropConsts[BB_BOMB_BARREL_THRESHOLD]) {
         for (i = 0, barrelsUntilBomb = 0; i < 15; i++) {
             if (g_Minigame.barrels[i].barrelState == BB_BARREL_STATE_EMPTY) {
                 barrelsUntilBomb++;
@@ -982,11 +950,11 @@ void fn_3_12E808(void) {
 }
 
 // .text:0x0012E384 size:0x484 mapped:0x8076D418
-u8 bB_countConnectedBarrels(u8 *barrels, s8 barrelIndex, u8 colour) {
+u8 bB_countConnectedBarrels(BB_SimBarrel *barrels, s8 barrelIndex, u8 colour) {
     u8 count;
 
-    if (colour == barrels[barrelIndex * 2 + 1] && barrels[barrelIndex * 2] == BB_BARREL_STATE_NEUTRAL) {
-        barrels[barrelIndex * 2] = BB_BARREL_STATE_EMPTY;
+    if (colour == barrels[barrelIndex].colour && barrels[barrelIndex].state == BB_BARREL_STATE_NEUTRAL) {
+        barrels[barrelIndex].state = BB_BARREL_STATE_EMPTY;
         count = 1;
         if (barrelIndex / 3 > 0) {
             count += bB_countConnectedBarrels(barrels, barrelIndex - 3, colour);
@@ -1007,32 +975,30 @@ u8 bB_countConnectedBarrels(u8 *barrels, s8 barrelIndex, u8 colour) {
 
 // .text:0x0012E17C size:0x208 mapped:0x8076D210
 void bB_scoreEachBarrelChoice(s8 *barrelsCleared, s16 *scores, u8 chainBonusInd) {
-    u8 simulated[15][2];
-    u8 scratch[15][2];
-    s8 i;
-    s8 pass;
-    s8 col;
-    s8 row;
+    BB_SimBarrel simulated[15];
+    BB_SimBarrel scratch[15];
     s8 j;
     s8 k;
-    s16 bestFollowUp;
+    s8 pass;
+    s8 i;
+    s8 col;
+    s8 row;
+    s8 n;
     s16 score;
-    int n;
+    s16 bestFollowUp;
 
     i = 0;
     do {
         j = 0;
         do {
-            simulated[j][0] = g_Minigame.barrels[j].barrelState;
-            simulated[j][1] = g_Minigame.barrels[j].barrelColour;
-            j++;
-        } while (j < 15);
-        barrelsCleared[i] = bB_countConnectedBarrels(&simulated[0][0], i, simulated[i][1]);
-        n = barrelsCleared[i];
-        if (n >= 2) {
-            scores[i] = (n - 1) * n;
+            simulated[j].state = g_Minigame.barrels[j].barrelState;
+            simulated[j].colour = g_Minigame.barrels[j].barrelColour;
+        } while (++j < 15);
+        barrelsCleared[i] = bB_countConnectedBarrels(simulated, i, simulated[i].colour);
+        if (barrelsCleared[i] >= 2) {
+            scores[i] = (barrelsCleared[i] - 1) * barrelsCleared[i];
         } else {
-            scores[i] = n;
+            scores[i] = barrelsCleared[i];
         }
 
         if (chainBonusInd) {
@@ -1042,26 +1008,22 @@ void bB_scoreEachBarrelChoice(s8 *barrelsCleared, s16 *scores, u8 chainBonusInd)
                 do {
                     row = 0;
                     do {
-                        if (simulated[col + row * 3][0] != BB_BARREL_STATE_NEUTRAL) {
-                            memcpy(&simulated[col + row * 3], &simulated[col + 1 + row * 3], 2);
-                            simulated[col + 1 + row * 3][0] = BB_BARREL_STATE_EMPTY;
+                        if (simulated[col + row * 3].state != BB_BARREL_STATE_NEUTRAL) {
+                            memcpy(&simulated[col + row * 3], &simulated[col + 1 + row * 3], sizeof(BB_SimBarrel));
+                            simulated[col + 1 + row * 3].state = BB_BARREL_STATE_EMPTY;
                         }
-                        row++;
-                    } while (row < 5);
-                    col++;
-                } while (col < 2);
-                pass++;
-            } while (pass < 2);
+                    } while (++row < 5);
+                } while (++col < 2);
+            } while (++pass < 2);
 
             bestFollowUp = 0;
             j = 0;
             do {
                 k = 0;
                 do {
-                    memcpy(&scratch[k], &simulated[k], 2);
-                    k++;
-                } while (k < 15);
-                n = (s8)bB_countConnectedBarrels(&scratch[0][0], j, scratch[j][1]);
+                    memcpy(&scratch[k], &simulated[k], sizeof(BB_SimBarrel));
+                } while (++k < 15);
+                n = (s8)bB_countConnectedBarrels(scratch, j, scratch[j].colour);
                 if (n >= 2) {
                     score = (n - 1) * n;
                 } else {
@@ -1070,12 +1032,10 @@ void bB_scoreEachBarrelChoice(s8 *barrelsCleared, s16 *scores, u8 chainBonusInd)
                 if (score > bestFollowUp) {
                     bestFollowUp = score;
                 }
-                j++;
-            } while (j < 15);
+            } while (++j < 15);
             scores[i] += bestFollowUp;
         }
-        i++;
-    } while (i < 15);
+    } while (++i < 15);
 }
 
 // .text:0x0012E084 size:0xF8 mapped:0x8076D118
@@ -1113,7 +1073,6 @@ void bB_AI_setSwingVariables(void) {
     s8 row;
     s8 col;
     u32 prefersFewestBarrels;
-    int direction;
     s8 i;
     s8 barrelsCleared[15];
     s16 scores[15];
@@ -1175,12 +1134,8 @@ void bB_AI_setSwingVariables(void) {
     }
 
     if (RandomInt_Game(100) < bBAI_chanceToMissTimeSwing[aiStrength]) {
-        if (RandomInt_Game(2) != 0) {
-            direction = 1;
-        } else {
-            direction = -1;
-        }
-        mg->bB_aiSwingFrame += direction * (RandomInt_Game(bBAI_framesMistimedBy[aiStrength]) + 1);
+        mg->bB_aiSwingFrame += (RandomInt_Game(2) ? 1 : -1) *
+                              (RandomInt_Game(bBAI_framesMistimedBy[aiStrength]) + 1);
     }
 
     if (RandomInt_Game(100) < bBAI_chanceToOverrideVertAngleToMiddleRow[aiStrength]) {
@@ -1209,7 +1164,7 @@ void bB_AI(void) {
 
     i = 0;
     do {
-        g_Minigame.isAIControlled[i] = 0;
+        g_Minigame.isAIControlled[i] = FALSE;
         i++;
     } while (i < 4);
 
@@ -1260,7 +1215,7 @@ void bB_clearAIControlled(void) {
 
     i = 0;
     do {
-        g_Minigame.isAIControlled[i] = 0;
+        g_Minigame.isAIControlled[(int)i] = FALSE;
         i++;
     } while (i < 4);
 }
