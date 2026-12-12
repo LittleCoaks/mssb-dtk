@@ -1,4 +1,7 @@
+#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
+#include "menus/captain_select/captain_model_load.h"
+#include "menus/captain_select/debug_unlocks.h"
 #include "menus/yd_step.h"
 #include "menus/debug_menu_text.h"
 #include "header_rep_data.h"
@@ -7,6 +10,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
 #include "Unknown/File_0x80052968.h"
+#include "Unknown/File_0x8001b918.h"
 #include "dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
@@ -17,14 +21,16 @@
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
 
+extern struct {
+    u8 _0000[0xCF5D];
+    /* 0xCF5D */ E(u8, BOOL) capSS_isRandomizingCursor[2];
+} g_TeamManagement;
+
 extern CapSelectState capSelectState;
 extern u8 captainIDOrderedOnCapSS[12];
 extern int menuCursors[0x16];
 
-void AnimateCharacter(u8 charId, int animId, int a2, int a3, int a4, int a5, int a6, int a7);
-void QueueCharacterAnimation(u8 charId, int animId, int a2, int a3, int a4, int a5, int a6);
 int stadiumRandomizer(int min, int max);
-void captainSelect_setShowModelOnLoad(u8 port, int arg1);
 void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
 
 void fn_2_1A88(void);
@@ -51,7 +57,17 @@ typedef struct {
 extern lbl_2_bss_1010C_t lbl_2_bss_1010C;
 extern float lbl_2_data_20F8[];
 
-extern s8 charSelectStruct[0x94];
+typedef struct CaptainPortState {
+    u8 _00[0x74];
+    u8 player[4];
+    u8 _78[7];
+    s8 choice[4];
+    u8 _83[0x94 - 0x83];
+} CaptainPortState;
+extern union {
+    s8 raw[0x94];
+    CaptainPortState ports;
+} charSelectStruct;
 extern u8 superstarUnlocked[0x130];
 extern u8 challengeCaptainCharIDArray[0xC];
 extern u8 mapCaptainCursorPositionToCharID[12];
@@ -69,12 +85,10 @@ extern u8 lbl_2_bss_100B4;
 
 extern menuControlStruct *menuControlVariables;
 
-void captainSelect_setModelVisible(u32 idx, int flag);
+void captainSelect_setModelVisible(int idx, int flag);
 void cursorSndFx(int arg0);
 
 void challengeCaptainRelated(void);
-
-void fn_2_14220(controllerInputStruct *input);
 
 void fn_8004D4F0(int team, int charID, BOOL add);
 
@@ -239,10 +253,12 @@ void onlySetPort1ToActiveOnInitialCapSSLoad(void) {
 
 // .text:0x00015E80 size:0x59C mapped:0x80654F14
 void captainSelect_handleInputs(int port) {
-    int cIdx4 = Static_Stats_Tables.playerNumberByPort[(u8)port] + 4;
-    int slot = gameSetUpStep.portCaptainSlot[(u8)port];
-    u8 p = (u8)port;
     controllerInputStruct input;
+    s32 prevVal, origVal, curVal, mappedID;
+    s32 i;
+    s32 cIdx4 = Static_Stats_Tables.playerNumberByPort[(u8)port] + 4;
+    s32 slot = gameSetUpStep.portCaptainSlot[(u8)port];
+    u8 p = (u8)port;
 
     if (capSelectState.initialModelsLoaded == 0 || capSelectState.modelLoadBusy != 0 ||
         gameSetUpStep.preventCursorMovement[p] != 0 ||
@@ -303,18 +319,18 @@ void captainSelect_handleInputs(int port) {
     }
 
 commonTail:
-    capSelectState.debugCameraMenu = 0;
-    capSelectState._4B = 0;
+    capSelectState.debugCameraMenu = FALSE;
+    capSelectState.debugUnlockMenu = FALSE;
 
     if (capSelectState.debugCameraMenu != 0) {
-        if (capSelectState.debugCameraMenu != 0) {
-            capSelectState.debugCameraMenu = 0;
-            return;
+        if (capSelectState.debugUnlockMenu != 0) {
+            capSelectState.debugCameraMenu = FALSE;
+        } else {
+            fn_2_14574(&input);
         }
-        fn_2_14574(&input);
         return;
     }
-    if (capSelectState.debugCameraMenu != 0) {
+    if (capSelectState.debugUnlockMenu != 0) {
         fn_2_14220(&input);
         return;
     }
@@ -322,7 +338,6 @@ commonTail:
     if (menuControlVariables->previousScreen == 0xA &&
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        int i;
         add_or_RemoveCharToATeam(0, mapCaptainCursorPositionToCharID[menuCursors[4]], TRUE);
         for (i = 0; i < 2; i++) {
             s8 cIdx = Static_Stats_Tables.playerNumberByPort[i];
@@ -343,17 +358,15 @@ commonTail:
         }
     }
 
-    if (capSelectState.captainLocked[slot] != 0 && input.currentHeldInput == 0 && input.newInput == 0) {
+    /* The original branches twice on the same test of newInput. */
+    if (capSelectState.captainLocked[slot] != 0 && input.currentHeldInput == 0 &&
+        input.newInput == 0 && input.newInput == 0) {
         goto callScreenInputs;
     }
 
+    cursorPositions.cursor[p] = menuCursors[4 + slot];
     {
-        int *cur = &menuCursors[slot];
-        cursorPositions.cursor[p] = cur[4];
-    }
-    {
-        int prevVal, curVal, mappedID;
-        int origVal = menuCursors[cIdx4];
+        origVal = menuCursors[cIdx4];
         do {
             prevVal = menuCursors[cIdx4];
             captainSelect_handleCursor(slot, &input);
@@ -415,7 +428,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
         }
         capIdx = tmpCapIdx[idxVal];
 
-        if ((u32)charSelectStruct[0x7F + capIdx] >> 31) {
+        if ((u32)charSelectStruct.raw[0x7F + capIdx] >> 31) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 val = captainSelect_processCursorMovement_getCharID(capIdx, currentHeldInput, newInput, processedInput);
                 for (i = 0; i < 12; i++) {
@@ -500,9 +513,7 @@ void fn_2_15A90(int *value, u8 port, int max) {
 }
 
 // .text:0x0001560C size:0x484 mapped:0x806546A0
-void captainSelect_APress(int idx) {
-    u32 c;
-    int charID;
+void captainSelect_APress(u8 port) {
     int val;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -510,55 +521,46 @@ void captainSelect_APress(int idx) {
             return;
         }
 
-        charID = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4]];
-        capSelectState.captainLocked[0] = 1;
-        Static_Stats_Tables.captainSelectedID[0] = charID;
-        capSelectState.playCaptainVoice[0] = 1;
-        fn_8004D4F0(Static_Stats_Tables.playerNumberByPort[0], charID, TRUE);
-        AnimateCharacter(0, 0x6A, 0, 1, 1, 0, 0, -1);
-        QueueCharacterAnimation(0, 0x6B, 1, 1, 0, 0, -1);
-        capSelectState.modelAnimSettled[0] = 0;
+        Static_Stats_Tables.captainSelectedID[0] =
+            (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4]];
+        capSelectState.captainLocked[0] = TRUE;
+        capSelectState.playCaptainVoice[0] = TRUE;
+        fn_8004D4F0(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
+        fn_2_14BB8(0, 0);
         menuControlVariables->currentState = 4;
         return;
     }
 
-    c = (u8)idx;
-
-    if (capSelectState.modelLoadDelay[c] != 0 || capSelectState.modelLoadQueued[c] != 0) {
+    if (capSelectState.modelLoadDelay[port] != 0 || capSelectState.modelLoadQueued[port] != 0) {
         return;
     }
 
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && *((u8 *)hugeAnimStruct.objects[c] + 0x25D) == 0 && c != 0) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && *((u8 *)hugeAnimStruct.objects[port] + 0x25D) == 0 && port != 0) {
         return;
     }
 
-    {
-        u8 a = idx;
-        AnimateCharacter(a, 0x6A, 0, 1, 1, 0, 0, -1);
-        QueueCharacterAnimation(a, 0x6B, 1, 1, 0, 0, -1);
-    }
-    capSelectState.modelAnimSettled[c] = 0;
-    if (capSelectState.captainLocked[c] != 0) {
+    fn_2_14BB8(port, 0);
+    if (capSelectState.captainLocked[port] != 0) {
         return;
     }
 
-    Static_Stats_Tables.captainSelectedID[c] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)idx]];
+    Static_Stats_Tables.captainSelectedID[port] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)port]];
 
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && (u8)idx != 0) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
         if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
-            add_or_RemoveCharToATeam(1, Static_Stats_Tables.captainSelectedID[c], TRUE);
+            add_or_RemoveCharToATeam(1, Static_Stats_Tables.captainSelectedID[port], TRUE);
         } else {
-            add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[c], TRUE);
+            add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[port], TRUE);
         }
     } else {
-        add_or_RemoveCharToATeam(Static_Stats_Tables.playerNumberByPort[c], Static_Stats_Tables.captainSelectedID[c], TRUE);
+        add_or_RemoveCharToATeam(Static_Stats_Tables.playerNumberByPort[port], Static_Stats_Tables.captainSelectedID[port], TRUE);
     }
 
-    capSelectState.captainLocked[c] = 1;
-    capSelectState.playCaptainVoice[c] = 1;
-    Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)idx]]] = TRUE;
+    capSelectState.captainLocked[port] = TRUE;
+    capSelectState.playCaptainVoice[port] = TRUE;
+    Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)port]]] = TRUE;
 
-    if ((u8)idx != 0) {
+    if (port != 0) {
         return;
     }
     if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_1_PLAYER_GAME) {
@@ -573,9 +575,9 @@ void captainSelect_APress(int idx) {
 
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_1P_CHOOSE_CPU);
 
-        gameSetUpStep.portCaptainSlot[c] = 1;
+        gameSetUpStep.portCaptainSlot[port] = 1;
         captainIdx = (Static_Stats_Tables.playerNumberByPort[0] == 0);
-        charSelectStruct[0x74 + captainIdx] = 1;
+        charSelectStruct.ports.player[captainIdx] = 1;
 
         if (menuCursors[4] == 0) {
             menuCursors[5] = 1;
@@ -605,149 +607,111 @@ void captainSelect_APress(int idx) {
 
     val = menuCursors[5];
     cursorPositions.cursor[1] = val;
-    if (val != -1) {
-        capSelectState.modelLoadDelay[1] = 1;
-        return;
-    }
-    if (capSelectState.modelLoadDelay[1] != 0) {
-        int t = capSelectState.modelLoadDelay[1] + 1;
-        capSelectState.modelLoadDelay[1] = t;
-        if ((u8)t >= 0xF) {
-            capSelectState.modelLoadRequested[1] = 1;
-            capSelectState.modelLoadDelay[1] = 0;
-            captainSelect_setShowModelOnLoad(1, 1);
-        }
-    }
+    loadNewCaptainModelOnCapSelectScreen(val, -1, 1, TRUE);
 }
 
 // .text:0x000151BC size:0x450 mapped:0x80654250
-void captainSelect_BPress(int idx) {
-    int c = (u8)idx;
+void captainSelect_BPress(u8 port) {
+    s32 i;
 
-    if (capSelectState.captainLocked[c] != 0) {
-        capSelectState.captainLocked[c] = 0;
-        capSelectState.playCaptainVoice[c] = 0;
-        Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[c]] = FALSE;
-        add_or_RemoveCharToATeam((u8)idx, Static_Stats_Tables.captainSelectedID[c], FALSE);
-        goto exit;
-    }
-
-    if ((u8)idx != 0) {
-        if (g_TeamManagement.capSS_isRandomizingCursor[c] != 0) {
-            g_TeamManagement.capSS_isRandomizingCursor[c] = 0;
+    if (capSelectState.captainLocked[port] != 0) {
+        capSelectState.captainLocked[port] = FALSE;
+        capSelectState.playCaptainVoice[port] = FALSE;
+        Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[port]] = FALSE;
+        add_or_RemoveCharToATeam(port, Static_Stats_Tables.captainSelectedID[port], FALSE);
+    } else if (port != 0) {
+        if (g_TeamManagement.capSS_isRandomizingCursor[port] != 0) {
+            g_TeamManagement.capSS_isRandomizingCursor[port] = FALSE;
         }
-
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-            int other;
-
-            captainSelect_setModelVisible((u8)idx, 0);
-            charSelectStruct[0x7F + Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
-            Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
-            capSelectState.captainLocked[0] = 0;
-            capSelectState.playCaptainVoice[0] = 0;
+            captainSelect_setModelVisible((u8)port, FALSE);
+            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[0]]] = -1;
+            capSelectState.captainLocked[0] = FALSE;
+            capSelectState.playCaptainVoice[0] = FALSE;
             gameSetUpStep.portCaptainSlot[0] = 0;
+            Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
             add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
             Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;
             Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_CANCEL);
-
-            other = (idx & 0xFF) ^ 1;
-            AnimateCharacter(other, 0x69, 1, 1, 1, 0, 0, -1);
-            capSelectState.modelAnimSettled[(u8)other] = 1;
+            fn_2_14BB8(port ^ 1, 1);
         } else {
-            u8 v10 = capSelectState.captainLocked[0];
-
             Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[1]] = 1;
-            if (v10 != 0) {
+            if (capSelectState.captainLocked[0] != 0) {
                 gameSetUpStep.portCaptainSlot[1] = 1;
                 gameSetUpStep.portCaptainSlot[0] = 1;
             } else {
                 gameSetUpStep.portCaptainSlot[1] = 0;
                 gameSetUpStep.portCaptainSlot[0] = 0;
             }
-
             g_MatchInfo.player2Ind2 = 0;
-            charSelectStruct[0x7F + Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[c]]] = -1;
-
-            if (menuControlVariables->previousScreen == 0xa && v10 == 0) {
+            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[port]]] = -1;
+            if (menuControlVariables->previousScreen == 10 && capSelectState.captainLocked[0] == 0) {
                 Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
                 add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
                 Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;
                 Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             }
-
-            capSelectState.captainLocked[c] = 0;
-            capSelectState.playCaptainVoice[c] = 0;
-            gameSetUpStep.portCaptainSlot[c] = 0;
-
+            capSelectState.captainLocked[port] = FALSE;
+            capSelectState.playCaptainVoice[port] = FALSE;
+            gameSetUpStep.portCaptainSlot[port] = 0;
             if (capSelectState.captainLocked[0] != 0) {
-                updateCharacterSelectProcessCode(idx & 0xFF, CHAR_SELECT_PROCESS_CAP_CANCEL_P1_LOCKED);
+                updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CAP_CANCEL_P1_LOCKED);
             } else {
-                updateCharacterSelectProcessCode(idx & 0xFF, CHAR_SELECT_PROCESS_CAP_CANCEL);
+                updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CAP_CANCEL);
             }
         }
-        goto exit;
-    }
-
-    charSelectStruct[0x7F + Static_Stats_Tables.playerNumberByPort[0]] = -1;
-    if (Static_Stats_Tables.playerNumberByPort[1] != -1) {
-        charSelectStruct[0x7F + Static_Stats_Tables.playerNumberByPort[1]] = -1;
-    }
-
-    g_TeamManagement.capSS_isRandomizingCursor[1] = 0;
-    g_TeamManagement.capSS_isRandomizingCursor[0] = 0;
-    lbl_2_bss_100B4 = 1;
-
-    {
-        int i;
+    } else {
+        charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[0]] = -1;
+        if (Static_Stats_Tables.playerNumberByPort[1] != -1) {
+            charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[1]] = -1;
+        }
+        g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
+        g_TeamManagement.capSS_isRandomizingCursor[0] = FALSE;
+        lbl_2_bss_100B4 = 1;
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             captainSelect_setModelVisible(i, 0);
         }
-    }
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        lbl_803CBBC4[0] = 2;
-    } else {
-        if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_EXIT);
-            updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_EXIT);
-        } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_EXIT);
-            updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_EXIT);
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+            lbl_803CBBC4[0] = 2;
+        } else {
+            if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+                updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_EXIT);
+                updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_EXIT);
+            } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
+                updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_EXIT);
+                updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_EXIT);
+            }
+            lbl_803CBCD8[2] = 20;
         }
-        lbl_803CBCD8[2] = 0x14;
+        cssWork.zMenuOpen[1] = 0;
+        cssWork.zMenuOpen[0] = 0;
+        menuControlVariables->currentState = 8;
     }
-
-    cssWork.zMenuOpen[1] = 0;
-    cssWork.zMenuOpen[0] = 0;
-    menuControlVariables->currentState = 8;
-
-exit:
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-        AnimateCharacter((u8)idx, 0x69, 1, 1, 1, 0, 0, -1);
-        capSelectState.modelAnimSettled[c] = 1;
+        fn_2_14BB8(port, 1);
     }
     cursorSndFx(INPUT_BUTTON_B);
 }
 
 // .text:0x00015104 size:0xB8 mapped:0x80654198
-BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, int port, int arg3) {
+BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, u8 port, int showModel) {
     if (newCharId != currentCharId) {
-        capSelectState.modelLoadDelay[(u8)port] = 1;
-    } else if (capSelectState.modelLoadDelay[(u8)port] != 0) {
-        if (++capSelectState.modelLoadDelay[(u8)port] >= 0xF) {
-            capSelectState.modelLoadRequested[(u8)port] = 1;
-            capSelectState.modelLoadDelay[(u8)port] = 0;
-            captainSelect_setShowModelOnLoad((u8)port, arg3);
+        capSelectState.modelLoadDelay[port] = 1;
+    } else if (capSelectState.modelLoadDelay[port] != 0) {
+        if (++capSelectState.modelLoadDelay[port] >= 0xF) {
+            capSelectState.modelLoadRequested[port] = TRUE;
+            capSelectState.modelLoadDelay[port] = 0;
+            captainSelect_setShowModelOnLoad(port, showModel);
         }
     }
-    return capSelectState.modelLoadDelay[(u8)port] == 0;
+    return capSelectState.modelLoadDelay[port] == 0;
 }
 
 // .text:0x000150D0 size:0x34 mapped:0x80654164
 void fn_2_150D0(u8 idx) {
     if (capSelectState.modelLoadRequested[idx] == 0) {
-        capSelectState.modelLoadRequested[idx] = 1;
+        capSelectState.modelLoadRequested[idx] = TRUE;
         capSelectState.modelLoadDelay[idx] = 0;
     }
 }
@@ -783,27 +747,27 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && (u8)port != 0) {
             captainIdx = (Static_Stats_Tables.playerNumberByPort[0] == 0);
-            charSelectStruct[0x74 + captainIdx] = 1;
+            charSelectStruct.ports.player[captainIdx] = 1;
         } else {
             captainIdx = Static_Stats_Tables.playerNumberByPort[(u8)port];
-            charSelectStruct[0x74 + captainIdx] = 0;
+            charSelectStruct.ports.player[captainIdx] = 0;
         }
 
         switch (captainIdx) {
         case 0:
-            val = menuCursors[4 + port];
+            val = menuCursors[4 + (u8)port];
             storeCursorLocOrCharIDs(0, val, -1, -1, -1);
             break;
         case 1:
-            val = menuCursors[4 + port];
+            val = menuCursors[4 + (u8)port];
             storeCursorLocOrCharIDs(0, -1, val, -1, -1);
             break;
         case 2:
-            val = menuCursors[4 + port];
+            val = menuCursors[4 + (u8)port];
             storeCursorLocOrCharIDs(0, -1, -1, val, -1);
             break;
         case 3:
-            val = menuCursors[4 + port];
+            val = menuCursors[4 + (u8)port];
             storeCursorLocOrCharIDs(0, -1, -1, -1, val);
             break;
         }
@@ -817,7 +781,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
                 break;
             }
         }
-        menuCursors[4 + port] = val;
+        menuCursors[4 + (u8)port] = val;
     } else {
         u8 *table;
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
@@ -835,30 +799,25 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
 }
 
 // .text:0x00014BB8 size:0xE8 mapped:0x80653C4C
-void fn_2_14BB8(int port, int state) {
+void fn_2_14BB8(u8 port, int state) {
     switch (state) {
-    case 0: {
-        u8 a = port;
-        AnimateCharacter(a, 0x6A, 0, 1, 1, 0, 0, -1);
-        QueueCharacterAnimation(a, 0x6B, 1, 1, 0, 0, -1);
-        capSelectState.modelAnimSettled[(u8)port] = 0;
+    case 0:
+        AnimateCharacter(port, 0x6A, 0, 1, 1, 0, 0, -1);
+        QueueCharacterAnimation(port, 0x6B, 1, 1, 0, 0, -1);
+        capSelectState.modelAnimSettled[port] = FALSE;
         break;
-    }
     case 1:
         AnimateCharacter(port, 0x69, 1, 1, 1, 0, 0, -1);
-        capSelectState.modelAnimSettled[(u8)port] = 1;
+        capSelectState.modelAnimSettled[port] = TRUE;
         break;
     }
 }
 
 // .text:0x00014790 size:0x428 mapped:0x80653824
 void checkForNewPlayer(void) {
-    s8 newPlayerPort;
-    s8 captainIdx;
-    int prevID;
-    int val;
-
-    newPlayerPort = -1;
+    s8 port = -1;
+    s32 i;
+    s32 prev;
 
     if (capSelectState.initialModelsLoaded == 0 || capSelectState.modelLoadBusy != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return;
@@ -866,103 +825,77 @@ void checkForNewPlayer(void) {
     if (gameSetUpStep.stepFlags[2][1] == SET_UP_STEP_PLAYING) {
         return;
     }
-
-    {
-        const u8 *inputBase = (const u8 *)&g_PadInput;
-        int i;
-        for (i = 1; i < 4; i++) {
-            if (Static_Stats_Tables.portsActiveInMatch[i] &&
-                (*(const u16 *)(inputBase + i * 0x20 + 2) & 0x100)) {
-                newPlayerPort = i;
-                break;
-            }
+    for (i = 1; i < 4; i++) {
+        if (Static_Stats_Tables.portsActiveInMatch[i] != 0 && (g_PadInput[i].trg & INPUT_BUTTON_A)) {
+            port = i;
+            break;
         }
     }
-    if (newPlayerPort == -1) {
-        return;
+    if (port != -1 && g_MatchInfo.player2Ind2 == 0) {
+        if (capSelectState.captainLocked[1] != 0) {
+            capSelectState.captainLocked[1] = FALSE;
+            capSelectState.playCaptainVoice[1] = FALSE;
+            add_or_RemoveCharToATeam(1, Static_Stats_Tables.captainSelectedID[1], FALSE);
+            Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[1]] = FALSE;
+            Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
+        }
+        Static_Stats_Tables.portsActiveInMatch[port] = 0;
+        g_MatchInfo.player2Ind2 = TRUE;
+        Static_Stats_Tables.playerNumberByPort[port] = Static_Stats_Tables.playerNumberByPort[1];
+        Static_Stats_Tables.playerNumberByPort[1] = port;
+        gameSetUpStep.portCaptainSlot[0] = 0;
+        gameSetUpStep.portCaptainSlot[1] = 1;
+        if (Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_MARIO] != 0 || menuCursors[4] == 0) {
+            cursorPositions.cursor[1] = 1;
+        } else {
+            cursorPositions.cursor[1] = 0;
+        }
+        charSelectStruct.ports.player[Static_Stats_Tables.playerNumberByPort[1]] = 0;
+        updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
+        g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_2_PLAYER_GAME;
+        g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
+        charSelectStruct.ports.choice[1] = -1;
+        if (menuCursors[4] == 0) {
+            menuCursors[5] = 1;
+        } else {
+            menuCursors[5] = 0;
+        }
+        charSelectStruct.ports.player[Static_Stats_Tables.playerNumberByPort[1]] = 0;
+        switch (Static_Stats_Tables.playerNumberByPort[1]) {
+        case 0:
+            storeCursorLocOrCharIDs(0, menuCursors[5], -1, -1, -1);
+            break;
+        case 1:
+            storeCursorLocOrCharIDs(0, -1, menuCursors[5], -1, -1);
+            break;
+        case 2:
+            storeCursorLocOrCharIDs(0, -1, -1, menuCursors[5], -1);
+            break;
+        case 3:
+            storeCursorLocOrCharIDs(0, -1, -1, -1, menuCursors[5]);
+            break;
+        }
+        prev = -1;
+        while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[5], prev, 1, 1)) {
+            prev = menuCursors[5];
+        }
+        Static_Stats_Tables.unk4704 = 0;
+        if (cssWork.zMenuOpen[1] != 0) {
+            cssWork.zMenuOpen[1] = 0;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        Static_Stats_Tables.controllerInputs[1].currentHeldInput = Static_Stats_Tables.controllerInputs[1].newInput = Static_Stats_Tables.controllerInputs[1].processedInput = 0;
+        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
     }
-
-    if (g_MatchInfo.player2Ind2 != 0) {
-        return;
-    }
-
-    if (capSelectState.captainLocked[1] != 0) {
-        capSelectState.captainLocked[1] = 0;
-        capSelectState.playCaptainVoice[1] = 0;
-        add_or_RemoveCharToATeam(1, Static_Stats_Tables.captainSelectedID[1], FALSE);
-        Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[1]] = FALSE;
-        Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
-    }
-
-    Static_Stats_Tables.portsActiveInMatch[newPlayerPort] = 0;
-    Static_Stats_Tables.playerNumberByPort[newPlayerPort] = Static_Stats_Tables.playerNumberByPort[1];
-    g_MatchInfo.player2Ind2 = 1;
-    Static_Stats_Tables.playerNumberByPort[1] = newPlayerPort;
-    gameSetUpStep.portCaptainSlot[0] = 0;
-    gameSetUpStep.portCaptainSlot[1] = 1;
-
-    if (Static_Stats_Tables.charOnCharacterGridSelected[0] != 0 || menuCursors[4] == 0) {
-        cursorPositions.cursor[1] = 1;
-    } else {
-        cursorPositions.cursor[1] = 0;
-    }
-
-    charSelectStruct[0x74 + Static_Stats_Tables.playerNumberByPort[1]] = 0;
-    updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
-
-    g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_2_PLAYER_GAME;
-    g_TeamManagement.capSS_isRandomizingCursor[1] = 0;
-    charSelectStruct[0x80] = -1;
-    if (menuCursors[4] == 0) {
-        menuCursors[5] = 1;
-    } else {
-        menuCursors[5] = 0;
-    }
-
-    captainIdx = Static_Stats_Tables.playerNumberByPort[1];
-    charSelectStruct[0x74 + captainIdx] = 0;
-    switch (captainIdx) {
-    case 0:
-        val = menuCursors[5];
-        storeCursorLocOrCharIDs(0, val, -1, -1, -1);
-        break;
-    case 1:
-        val = menuCursors[5];
-        storeCursorLocOrCharIDs(0, -1, val, -1, -1);
-        break;
-    case 2:
-        val = menuCursors[5];
-        storeCursorLocOrCharIDs(0, -1, -1, val, -1);
-        break;
-    case 3:
-        val = menuCursors[5];
-        storeCursorLocOrCharIDs(0, -1, -1, -1, val);
-        break;
-    }
-
-    prevID = -1;
-    while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[5], prevID, 1, 1)) {
-        prevID = menuCursors[5];
-    }
-
-    Static_Stats_Tables.unk4704 = 0;
-    if (cssWork.zMenuOpen[1] != 0) {
-        cssWork.zMenuOpen[1] = 0;
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    }
-    Static_Stats_Tables.controllerInputs[1].processedInput = 0;
-    Static_Stats_Tables.controllerInputs[1].newInput = 0;
-    Static_Stats_Tables.controllerInputs[1].currentHeldInput = 0;
-    sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
 }
 
-static f32 stepValueDown(f32 v) {
+static inline f32 stepValueDown(f32 v) {
     f32 t = 320.0f + v;
     t -= 0.1;
     return t - 320.0f;
 }
 
-static f32 stepValueUp(f32 v) {
+static inline f32 stepValueUp(f32 v) {
     f32 t = 320.0f + v;
     t += 0.1;
     return t - 320.0f;
