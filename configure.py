@@ -850,7 +850,7 @@ config.libs = [
             Object(Matching, "game/animation/defence_animation.c"),
             Object(NonMatching, "game/match_setup/match_transitions.c"),
             Object(Matching, "game/match_setup/transition_init.c"),
-            Object(NonMatching, "game/animation/offence_animation.c"),
+            Object(Matching, "game/animation/offence_animation.c"),
             Object(Matching, "game/match_setup/scene_skip.c"),
             Object(Matching, "game/match_setup/controller_input.c"),
             Object(NonMatching, "game/stats/stat_lookups.c"),

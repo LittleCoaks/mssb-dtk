@@ -13,7 +13,7 @@ typedef struct OffenceAnimObject {
     f32 orientation;
     f32 zeroB;
     u8 _04C[0x252 - 0x04C];
-    s8 animation;
+    E(s8, CHAR_ID) charId;
     u8 _253[0x25D - 0x253];
     u8 displayState;
     u8 _25E[0x275 - 0x25E];
@@ -32,39 +32,23 @@ extern void minigameUpdateResultsScene(void);
 extern BOOL fn_8004ACDC(BOOL flag);
 extern BOOL fn_8004ACC4(BOOL flag);
 extern void fn_3_6A254(void);
-extern void fn_3_6A2A4(s8 animation);
+extern void fn_3_6A2A4(E(s8, CHAR_ID) charId);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {
-    OffenceAnimObject* obj;
+    OffenceAnimObject* runnerObj;
     int i;
-    InMemRunnerType* runner;
-    E(u8, GAME_STATUS) status;
+    E(s8, CHAR_ID) charId;
 
     if (HUGE_ANIM_HIDE_RUNNERS != FALSE) {
-        for (i = 0; i < 4; i++) {
-            obj = ANIM_OBJ(i + 9);
-            if (obj != NULL) {
-                obj->displayState = FALSE;
-            }
-        }
-        resetAnimationRelatedPointers();
-        AnimBlr();
+        resetAnimationFlags2();
         return;
     }
 
-    status = g_GameLogic.gameStatus;
-    if (status != GAME_STATUS_DEFAULT && status != GAME_STATUS_AT_BAT &&
-        status != GAME_STATUS_LIVE_BALL && status != GAME_STATUS_TRANSITION &&
-        status != GAME_STATUS_STAR_CHANCE_VS) {
-        for (i = 0; i < 4; i++) {
-            obj = ANIM_OBJ(i + 9);
-            if (obj != NULL) {
-                obj->displayState = FALSE;
-            }
-        }
-        resetAnimationRelatedPointers();
-        AnimBlr();
+    if (g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
+        g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_TRANSITION &&
+        g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+        resetAnimationFlags2();
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
             minigameUpdateResultsScene();
         }
@@ -72,56 +56,49 @@ void animateOffence(void) {
     }
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING) {
-        for (i = 0; i < 4; i++) {
-            obj = ANIM_OBJ(i + 9);
-            if (obj != NULL) {
-                obj->displayState = FALSE;
-            }
-        }
-        resetAnimationRelatedPointers();
-        AnimBlr();
+        resetAnimationFlags2();
         return;
     }
 
     for (i = 0; i < 4; i++) {
-        OffenceAnimObject* runnerObj = ANIM_OBJ(i + 9);
-        runner = &g_Runners[i];
+        runnerObj = ANIM_OBJ(i + 9);
         if (runnerObj == NULL) {
             continue;
         }
-        runnerObj->terrain = runner->someCollisionCheck;
+        runnerObj->terrain = g_Runners[i].someCollisionCheck;
         if (i == 0) {
             runnerObj->firstRunner = TRUE;
         }
-        if (runner->runningToDugoutStage == 3) {
+        if (g_Runners[i].runningToDugoutStage == 3) {
             runnerObj->displayState = FALSE;
             continue;
         }
         if (i == 0 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
-            s8 animation = runnerObj->animation;
-            if (animation == 0x26) {
+            charId = runnerObj->charId;
+            if (charId == CHAR_ID_PETEY) {
                 if (fn_8004ACDC(TRUE)) {
                     fn_3_6A254();
                 }
-            } else if ((u8)(animation - 0x30) <= 2 || animation == 0x33) {
+            } else if (charId == CHAR_ID_DRYBONES_GRAY || charId == CHAR_ID_DRYBONES_GREEN ||
+                       charId == CHAR_ID_DRYBONES_RED || charId == CHAR_ID_DRYBONES_BLUE) {
                 runnerObj->displayState = 2;
                 if (fn_8004ACC4(TRUE)) {
-                    fn_3_6A2A4(runnerObj->animation);
+                    fn_3_6A2A4(runnerObj->charId);
                 }
                 continue;
             }
         }
-        if (runner->runnerStatus == RUNNER_STATUS_NONE || runner->rosterID < 0) {
+        if (g_Runners[i].runnerStatus == RUNNER_STATUS_NONE || g_Runners[i].rosterID < 0) {
             runnerObj->displayState = FALSE;
-        } else if (runner->runningToDugoutStage == 3) {
+        } else if (g_Runners[i].runningToDugoutStage == 3) {
             runnerObj->displayState = FALSE;
         } else {
             runnerObj->displayState = TRUE;
-            runnerObj->position.x = runner->position.x;
-            runnerObj->position.y = runner->position.y;
-            runnerObj->position.z = runner->position.z;
+            runnerObj->position.x = g_Runners[i].position.x;
+            runnerObj->position.y = g_Runners[i].position.y;
+            runnerObj->position.z = g_Runners[i].position.z;
             runnerObj->zeroA = 0.0f;
-            runnerObj->orientation = runner->runningAngle;
+            runnerObj->orientation = g_Runners[i].runningAngle;
             runnerObj->zeroB = 0.0f;
         }
         if (g_Stats.replayInd != FALSE) {
@@ -146,9 +123,8 @@ void resetAnimationFlags2(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        OffenceAnimObject* obj = ANIM_OBJ(i + 9);
-        if (obj != NULL) {
-            obj->displayState = FALSE;
+        if (ANIM_OBJ(i + 9) != NULL) {
+            ANIM_OBJ(i + 9)->displayState = FALSE;
         }
     }
     resetAnimationRelatedPointers();
