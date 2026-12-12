@@ -12,7 +12,7 @@ typedef struct {
 
 extern MatchFileDescriptor sequencedSongsFileDescriptor[];
 extern MatchFileDescriptor lbl_3_data_3D70;
-extern MatchFileDescriptor CommonUIFiles_inGame[0x43];
+extern MatchFileDescriptor CommonUIFiles_inGame[0x3E];
 
 void QueueTextToDisplay(int arg0);
 void initializeSomethingDuringTransition(void);

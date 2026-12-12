@@ -11,6 +11,7 @@
 #include "Unknown/File_0x80035838.h"
 #include "Unknown/dvdsys.h"
 #include "game/stadium/stadium_draw.h"
+#include "Unknown/mb_subfunc.h"
 #include "HugeAnimStruct.h"
 
 typedef struct {
@@ -41,7 +42,7 @@ extern int fn_80022B68(void);
 extern void fn_80022CB4(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
 extern void fn_8001AAA4(void);
 extern void fn_3_6AEC0(void);
-extern void fn_800216F8(int id, void (*callback)(void));
+extern void fn_800216F8(u8 id, void* callback);
 extern void fn_3_90764(void);
 extern void fn_3_90798(void);
 extern void fn_3_90F48(void);
@@ -63,14 +64,13 @@ extern void fn_800111B4(TextBank* bank);
 extern int calledWhenStartingMatch(void);
 extern int fn_80020218(void);
 extern int fn_80020278(int);
-extern int findCharacterID(s16);
 extern int fn_80069B68(void);
 
 MatchFileDescriptor sequencedSongsFileDescriptor[1] = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
 
 MatchFileDescriptor lbl_3_data_3D70 = { 0x0000040B, 0x40000970, 0x07741800, 0x00000368 };
 
-MatchFileDescriptor CommonUIFiles_inGame[0x43] = {
+MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
     { 0x0000040B, 0x4013764C, 0x1A635000, 0x0007DB48 },
     { 0x0000040B, 0x4003E3DC, 0x1A6B3000, 0x00021420 },
     { 0x0000040B, 0x4002EC10, 0x1A6D4800, 0x00013108 },
@@ -133,12 +133,19 @@ MatchFileDescriptor CommonUIFiles_inGame[0x43] = {
     { 0x00000000, 0x00028240, 0x1ACB8000, 0x00028240 },
     { 0x00000000, 0x00028240, 0x1ACE0800, 0x00028240 },
     { 0x00000000, 0x00028240, 0x1AD09000, 0x00028240 },
+};
+
+static MatchFileDescriptor lbl_3_data_4160[5] = {
     { 0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 },
     { 0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 },
     { 0x00000000, 0x00000686, 0x08F20800, 0x00000688 },
     { 0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 },
     { 0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 },
 };
+
+static inline s16 getRosterSlotCharID(u8 slot) {
+    return inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
+}
 
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
 void fn_3_5A28C(void) {
@@ -172,9 +179,8 @@ void fn_3_5A28C(void) {
         }
         break;
     case 4: {
-        u8 idx = audioFileDescriptors[0x39A];
-        s16 charID = findCharacterID(inMemRoster[idx / PLAYERS_PER_TEAM][idx % PLAYERS_PER_TEAM].stats.CharID);
-        fn_800216F8((u8)(charID + 5), fn_3_90F48);
+        s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
+        fn_800216F8(charID + 5, fn_3_90F48);
         g_UnkSimulation_31AC0.step++;
         break;
     }
@@ -191,7 +197,7 @@ void fn_3_5A28C(void) {
         }
         break;
     case 6:
-        fn_800216F8((u8)(g_d_GameSettings.StadiumID + 0x27), fn_3_90798);
+        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, fn_3_90798);
         g_UnkSimulation_31AC0.step++;
         break;
     case 7:
@@ -256,7 +262,6 @@ void fn_3_5A28C(void) {
 
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
 void fn_3_59F40(void) {
-    MatchFileDescriptor* files = sequencedSongsFileDescriptor;
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_UnkSimulation_31AC0.step) {
@@ -280,7 +285,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 3:
-        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(files, 0, 0, 0);
+        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 4:
@@ -326,7 +331,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 12:
-        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&files[0x42], 0, 1, 0);
+        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
@@ -336,12 +341,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 14:
-        if (diskReadRelated(&files[2], 2)) {
+        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 15:
-        if (diskReadRelated(&files[5], 3)) {
+        if (diskReadRelated(&CommonUIFiles_inGame[3], 3)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_UnkSimulation_31AC0.step = 0x10;
             } else {
@@ -350,12 +355,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 16:
-        if (diskReadRelated(&files[6], 0xE)) {
+        if (diskReadRelated(&CommonUIFiles_inGame[4], 0xE)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 17:
-        if (diskReadRelated(&files[7], 0x14)) {
+        if (diskReadRelated(&CommonUIFiles_inGame[5], 0x14)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -382,7 +387,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 2:
-        fn_800216F8((u8)(g_d_GameSettings.StadiumID + 0x27), fn_3_90798);
+        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, fn_3_90798);
         g_UnkSimulation_31AC0.step++;
         break;
     case 3:
