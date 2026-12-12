@@ -6,11 +6,6 @@ extern f32 sndCos(f32 x);
 extern f32 sndSqrt(f32 v);
 extern u32 lbl_803CC35C;
 
-// SRC filter state inside DSPvoice; these bytes are not named in the struct (they overlap FILLER/FILLER2).
-#define VOICE_FILTER_ON(p) (*(u8*)((u8*)(p) + 0xd4))
-#define VOICE_FILTER_COEF_A(p) (*(u16*)((u8*)(p) + 0xd6))
-#define VOICE_FILTER_COEF_B(p) (*(u16*)((u8*)(p) + 0xd8))
-
 static volatile const u16 itdOffTab[128] = {
     0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3,  4,  4,  4,  4,
     5,  5,  5,  6,  6,  6,  7,  7,  7,  8,  8,  8,  9,  9,  9,  10, 10, 10, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 15, 15, 15, 16,
@@ -339,29 +334,29 @@ void hwLowPassFrqToCoef(u32 frq, unsigned short* _a0, unsigned short* _b1)
 void hwSetFilter(u32 v, unsigned char mode, unsigned short coefA, unsigned short coefB)
 {
   DSPvoice* dsp_vptr = &dspVoice[v];
-  if (VOICE_FILTER_ON(dsp_vptr) == 0)
+  if (dsp_vptr->filterSwitch == 0)
   {
     if (mode != 1)
     {
       return;
     }
 
-    VOICE_FILTER_ON(dsp_vptr) = 1;
-    VOICE_FILTER_COEF_A(dsp_vptr) = coefA;
-    VOICE_FILTER_COEF_B(dsp_vptr) = coefB;
+    dsp_vptr->filterSwitch = 1;
+    dsp_vptr->filterCoefA = coefA;
+    dsp_vptr->filterCoefB = coefB;
     dsp_vptr->changed[0] |= 0xc00;
     return;
   }
 
   if (mode == 1)
   {
-    VOICE_FILTER_COEF_A(dsp_vptr) = coefA;
-    VOICE_FILTER_COEF_B(dsp_vptr) = coefB;
+    dsp_vptr->filterCoefA = coefA;
+    dsp_vptr->filterCoefB = coefB;
     dsp_vptr->changed[0] |= 0x800;
     return;
   }
 
-  VOICE_FILTER_ON(dsp_vptr) = 0;
+  dsp_vptr->filterSwitch = 0;
   dsp_vptr->changed[0] |= 0x400;
 }
 
