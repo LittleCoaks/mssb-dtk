@@ -1,14 +1,12 @@
-# main/Unknown/particle_effects  (.text 98.82%, 41/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.09%, 47/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
-All 28 unmatched functions are exhausted. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 97.7.
+The remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 99.28.
 
 Functions are defined highest address first (`-inline deferred`), after the static inline helpers, the data and a forward-declaration block for all 69 functions. Insert new code at its address position. Each function that was inside a `#pragma dont_inline` range has its own on/reset pair; fn_800332B8 must stay `dont_inline` (callers lose 25 to 60 points when it inlines).
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800324EC | exhausted | 87.16 | target keeps two dead store blocks (camera Vec, 32-word colour fill) |
-| fn_80027918 | exhausted | 87.50 | target keeps the inline's cursor and g in separate registers (2 `mr`) |
 | fn_800328E0 | exhausted | 92.42 | corner stores through a second base register (gfx+0x1410); store order; registers |
 | fn_80027968 | exhausted | 94.51 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
 | fn_80031F34 | exhausted | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
@@ -25,30 +23,12 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | spawnPeachStarEffect | exhausted | 98.89 | angLo/spread FPR swap; one schedule difference in the size block |
 | fn_80028F48 | exhausted | 99.02 | node r24 / prevTex r27 swapped against the target |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
-| fn_8002E3DC | exhausted | 99.45 | alive and loop pointer register numbering |
-| fn_8002E828 | exhausted | 99.48 | alive/k/idx register numbering |
-| fn_8002A85C | exhausted | 99.61 | idx/tex in r27 (target r29) |
 | fn_80026998 | exhausted | 99.64 | linkNewGroup result copy (1220 vs 1216) |
 | fn_8002D82C | exhausted | 99.67 | colour-step loop registers (i/node/byte pointer) |
 | fn_8002AC68 | exhausted | 99.81 | 0.5 constant in f6 (target f5) |
-| fn_8002F9FC | exhausted | 99.81 | transform loop counter/pointer swap (r23/r22) |
 | fn_8002ECA0 | exhausted | 99.86 | alive (target r28) and link (target r25) swapped |
 | fn_800317C4 | exhausted | 99.94 | f20/f21 swap between the sin and cos values |
 | fn_8002C56C | exhausted | 99.98 | one `add` with swapped operands in the `total` sum |
-
-## fn_800324EC
-dead ends:
-- Volatile colour array (85.62, current); non-volatile array: the stores vanish (68.39). u32 index 67.86 to 78.98.
-- Helpers getMtxTrans / fillWords: 85.62 / 78.98. `volatile Vec cam` 85.42. An empty inline taking (&cam, colors): 68.39.
-- `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];`: 85.07, the closest loop shape (30 unrolled + remainder), but an entry test remains.
-next: why the target keeps both dead blocks. The remainder loop reloads colors[0] and the trip count is 32, which suggests a fill whose first value MWCC does not treat as a known constant, and a cam address taken where the optimiser cannot see. See docs/matching/unsolved.md.
-
-## fn_80027918
-dead ends:
-- Calling fn_800339F0 (deferred-inlined) with ParticleGroup*, void* or int loop variables: 87.50 / 87.50 / 84.75.
-- Separate cursor or result locals: same. `return g` in the loop: 77.00. Ternary initial cursor: 82.00.
-- for, do/while, while(TRUE), goto-entered loops, a hand-expanded cursor, u8 id copy: 24.2 to 87.50. Sweep: nothing.
-next: none. No spelling keeps the cursor and g apart.
 
 ## fn_800328E0
 dead ends:
@@ -182,29 +162,6 @@ worked:
 - velRange, velLo, scaleLo declared first and `sign` last; cs/sn locals; the radius form from spawnPeachStarEffect; ranges from the lo locals (`lifeRange = c[10] - lifeLo`).
 next: none. Very order-sensitive; the current order is the best seen.
 
-## fn_8002E3DC
-dead ends:
-- Draw loop through a walking Vec*, separate j counter, `return !alive`, literal 0.5f/0.0f, alive assigned late: same. Node after GXSetBlendMode 97.55; idx inlined 98.18.
-- Texture setup as a loadNodeTexture inline: 97.98.
-worked:
-- Size fraction re-reads the life field; h before w; idx read right after base; alive first; `life -= (life > 0) & (paused == 0)`; size as one expression; drawQuadVerts; fn_8003403C for the corners.
-next: none. Target alive r22, transform pointer r20, k/idx/tex r25.
-
-## fn_8002E828
-dead ends:
-- Declaration orders of alive/k/idx: 98.20 to 98.46. Literal constants: same. w before h 98.88; z stores first 98.52; qp pointer 98.44.
-- Corner stores y before x 99.09; h declared first 99.20; corners from the node 96.05 or from `sz` 95.64.
-worked:
-- fn_8002E3DC's recipes; drawQuadVerts; fn_8003403C for the corners (99.41).
-next: none. alive/k/idx register numbering.
-
-## fn_8002A85C
-worked:
-- fn_8003403C with the node fields passed directly; drawQuadVerts(item, lbl_80180010) in place of the nested 2x2 loop; declarations idx, tex, base, alpha (best of all 24 orders).
-dead ends:
-- Quad assigned before or after GXBegin 95.84 / 96.03.
-next: none. idx/tex in r27 (target r29).
-
 ## fn_80026998
 dead ends:
 - linkNewGroupOrNull in the new-group branch (with ng, g, found, nested): 98.68. Single-exit fn_800337CC: costs fn_8002955C/fn_8002C2D0. Calling allocParticleEffect: identical code.
@@ -227,14 +184,6 @@ dead ends:
 worked:
 - `s32 idx = item[0x4D]` with the TextureBody index form; x/z corner stores first, then y in reverse; corners read straight from the item.
 next: none. 0.5 lands in f6, target f5.
-
-## fn_8002F9FC
-dead ends:
-- transformQuad inline 99.41; `s32 k` first or last, block-local k, `lbl_80180010 + k`: same. Sweep: 41 variants.
-- fn_8003403C for the corners: 99.41. multVecArray: 98.77. loadNodeTexture inline: 99.23.
-worked:
-- h before w; idx read right after base; drawQuadVerts.
-next: none. Transform loop counter/pointer r23/r22 swapped.
 
 ## fn_8002ECA0
 dead ends:
