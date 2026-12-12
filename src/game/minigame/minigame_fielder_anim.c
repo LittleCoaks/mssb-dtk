@@ -459,15 +459,20 @@ void charSelectPlaceFielders(void) {
 
 // .text:0x000E07DC size:0xA04
 void minigameUpdateResultsScene(void) {
+    MinigameAnimObj* obj;
     Vec v;
     s32 values[4];
+    BOOL showWinners = FALSE;
+    BOOL canShow = TRUE;
+    BOOL tWon = g_Minigame.challenge_minigame_haven_tWonYetIndicator;
     int i;
+    int count;
+    s32* out;
+    int best;
+    int j;
+    int idx;
     int k;
     int participants;
-    BOOL canShow = TRUE;
-    int count;
-    BOOL showWinners = FALSE;
-    BOOL tWon = g_Minigame.challenge_minigame_haven_tWonYetIndicator;
 
     if (g_d_GameSettings.minigamesEnabled != 0) {
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == 0) {
@@ -520,7 +525,7 @@ void minigameUpdateResultsScene(void) {
     if (showWinners) {
         count = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 || g_Minigame.grandPrixFinalInd != 0) {
-            int best = -1;
+            best = -1;
 
             for (i = 0; i < 4; i++) {
                 if (MG_RESULT->score[i] > best) {
@@ -538,11 +543,11 @@ void minigameUpdateResultsScene(void) {
                     }
                 }
             } else {
-                s32 *out = values;
+                out = values;
 
-                for (i = 0; i < 4; i++) {
-                    if (MG_RESULT->score[i] == best) {
-                        *out++ = i;
+                for (j = 0; j < 4; j++) {
+                    if (MG_RESULT->score[j] == best) {
+                        *out++ = j;
                         count++;
                     }
                 }
@@ -554,7 +559,7 @@ void minigameUpdateResultsScene(void) {
                 canShow = FALSE;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants > 1) {
-            s32 *out = values;
+            out = values;
 
             for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
                 if (g_Minigame.playerSlots.rank[i] == 1) {
@@ -619,29 +624,27 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (g_d_GameSettings.minigamesEnabled == 0) {
-        int idx;
-        HugeAnimStruct *h = &hugeAnimStruct;
-
+        obj = (MinigameAnimObj*)hugeAnimStruct.pool[9];
         for (idx = 0; idx < 6; idx++) {
             if (g_d_GameSettings.StadiumID == mapping_minigame_Stadium[idx]) {
                 break;
             }
         }
-        ((MinigameAnimObj*)h->pool[9])->_25D = 1;
+        obj->_25D = 1;
         rotate2DByAngle(resultsFielderMinigameOffsets[idx][3], resultsFielderMinigameOffsets[idx][0], resultsFielderMinigameOffsets[idx][2], &v.x, &v.z);
         v.y = resultsFielderMinigameOffsets[idx][1];
-        ((MinigameAnimObj*)h->pool[9])->_34 = v.x + resultsFielderOffsets[0][0][0];
-        ((MinigameAnimObj*)h->pool[9])->_38 = v.y + resultsFielderOffsets[0][0][1];
-        ((MinigameAnimObj*)h->pool[9])->_3C = v.z + resultsFielderOffsets[0][0][2];
-        ((MinigameAnimObj*)h->pool[9])->_38 = -((MinigameAnimObj*)h->pool[9])->_38;
-        ((MinigameAnimObj*)h->pool[9])->_44 = resultsFielderMinigameOffsets[idx][3];
+        obj->_34 = v.x + resultsFielderOffsets[0][0][0];
+        obj->_38 = v.y + resultsFielderOffsets[0][0][1];
+        obj->_3C = v.z + resultsFielderOffsets[0][0][2];
+        obj->_38 = -obj->_38;
+        obj->_44 = resultsFielderMinigameOffsets[idx][3];
         return;
     }
 
     k = 0;
     participants = g_Minigame.miniGameNumberOfParticipants;
     for (i = 0; i < 4; i++) {
-        MinigameAnimObj *obj = ANIM_OBJ(i);
+        obj = ANIM_OBJ(i);
 
         if (obj == NULL) {
             continue;
