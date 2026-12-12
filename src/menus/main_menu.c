@@ -1,8 +1,10 @@
 #include "menus/main_menu.h"
+#include "menus/debug_menu_text.h"
+#include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
+#define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
-#include "header_rep_data.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "Unknown/File_0x800204cc.h"
@@ -25,7 +27,6 @@ extern u8 lbl_2_bss_20[0x380];
 extern u8 lbl_803CBCE0[0x8];
 extern u8 cardCheck[0x5C];
 extern u8 audioFileDescriptors[0x39C];
-extern u8 lbl_2_data_180[0x4A4];
 extern u8 superstarUnlocked[0x130];
 extern u8 menuMusic[0x10];
 extern u8 *currentDrawingItem;
@@ -61,44 +62,90 @@ void characterSelectScreen(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
+DebugMenuText lbl_2_data_180 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+MatchFileDescriptor MenuCommonTexFiles_mainMenu[1] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+};
+static MatchFileDescriptor lbl_2_data_454[1] = {
+    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+};
+static MatchFileDescriptor lbl_2_data_464[1] = {
+    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+};
+static MatchFileDescriptor lbl_2_data_474[13] = {
+    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
+    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
+    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
+    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
+    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
+    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
+    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
+    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
+    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
+    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
+    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
+    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
+    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+};
+
+
+char lbl_2_data_544[7][0x20] = {
+    "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "RECORD", "GAME OPTION",
+};
+
 // .text:0x00003204 size:0x38 mapped:0x80642298
 void fn_2_3204(void) {
-    loadDemoMatch(g_TeamManagement.loadMatchRelInd, 1, 1);
+    loadDemoMatch(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
+}
+
+static inline void markLockedCharactersTaken(void) {
+    s32 i;
+    s32 j;
+    s32 locked;
+
+    for (i = 0; i < 6; i++) {
+        locked = !g_d_GameSettings.characterUnlocked[i];
+        for (j = 0; j < NUM_CHOOSABLE_CHARACTERS; j++) {
+            if (unlockableCharacter_noDupeNoGapCharID[i] == characterStaticIndexes[j].requirementRow) {
+                Static_Stats_Tables.charOnCharacterGridSelected[j] = locked;
+            }
+        }
+    }
 }
 
 // .text:0x00002FC0 size:0x244 mapped:0x80642054
-void loadDemoMatch(u8 mode, int a, int b) {
-    int v;
-    u8 want;
-    int j;
-    int i;
-    u8 *flags;
+void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
+    int team;
+    u8 *taken;
 
     switch (mode) {
     case 9:
         fn_800684A4();
-        if (b == 0) {
+        if (!rebuild) {
             break;
         }
         /* fallthrough */
     case 0xA:
-        flags = Static_Stats_Tables.charOnCharacterGridSelected;
-        memset(flags, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
-        flags[Static_Stats_Tables.captainSelectedID[0]] = TRUE;
-        flags[Static_Stats_Tables.captainSelectedID[1]] = TRUE;
-
-        for (i = 0; i < 6; i++) {
-            v = (g_d_GameSettings.characterUnlocked[i] == 0);
-            want = unlockableCharacter_noDupeNoGapCharID[i];
-
-            for (j = 0; j < NUM_CHOOSABLE_CHARACTERS; j++) {
-                if (want == characterStaticIndexes[j].requirementRow) {
-                    Static_Stats_Tables.charOnCharacterGridSelected[j] = v;
-                }
-            }
-
-            unlockableCharacter_noDupeNoGapCharID[i] = want;
+        taken = Static_Stats_Tables.charOnCharacterGridSelected;
+        memset(taken, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
+        for (team = 0; team < 2; team++) {
+            E(int, CHAR_ID) captain = Static_Stats_Tables.captainSelectedID[team];
+            taken[captain] = TRUE;
         }
+        markLockedCharactersTaken();
 
         DraftRandomTeamDemo(0);
         DraftRandomTeamDemo(1);
@@ -111,17 +158,18 @@ void loadDemoMatch(u8 mode, int a, int b) {
         characterSelectScreen(1);
         setCaptainLocInRoster();
 
-        if (b == 0) {
+        if (!rebuild) {
             break;
         }
         /* fallthrough */
     case 0xC:
         selectRandomStadium();
-        if (a != 0) {
+        if (finish) {
             fn_800649BC();
         }
         break;
     case 0xB:
+    default:
         break;
     }
 }
@@ -130,25 +178,25 @@ void loadDemoMatch(u8 mode, int a, int b) {
 void fn_2_2D1C(void) {
     s32 t;
     s32 i;
-    E(s16, CHAR_ID) id;
 
     Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_WARIO;
     Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_DK;
 
     for (t = 0; t < 2; t++) {
         for (i = 0; i < 9; i++) {
-            id = lbl_2_data_E64[t][i];
-            cursorPositions.roster.rosterCharID[t][i] = id;
+            cursorPositions.roster.rosterCharID[t][i] = lbl_2_data_E64[t][i];
             cursorPositions.roster.chemWCaptain[t][i] =
                 ((u8 *)&Static_Stats_Tables)[Static_Stats_Tables.captainSelectedID[t] +
-                                             (id / 9) * 0x5A0 + (id % 9) * 0xA0 + 0x3B];
+                                             (lbl_2_data_E64[t][i] / 9) * sizeof(Static_Stats_Tables.characterStats[0]) +
+                                             (lbl_2_data_E64[t][i] % 9) * sizeof(CharacterStats) + sizeof(StatTable)];
         }
     }
 
     for (t = 0; t < 2; t++) {
         for (i = 0; i < 9; i++) {
-            lineUpInfoStruct[t * 0x24 + i * 4 + 0] = lineUpInfoStruct[t * 0x24 + i * 4 + 1] =
-                lineUpInfoStruct[t * 0x24 + i * 4 + 2] = i;
+            lineUpInfoStruct[t * 0x24 + i * 4 + 2] = i;
+            lineUpInfoStruct[t * 0x24 + i * 4 + 1] = i;
+            lineUpInfoStruct[t * 0x24 + i * 4 + 0] = i;
         }
     }
 }
@@ -187,7 +235,6 @@ void fn_2_2BB8(void) {
 void mainMenuScreen(void) {
     u16 state;
     s16 k;
-    u8 *tbl = lbl_2_data_180;
 
     state = lbl_2_bss_20[0];
 
@@ -205,7 +252,7 @@ void mainMenuScreen(void) {
             lbl_2_bss_20[0] = 0xC;
             return;
         case 15:
-            if (((u8 *)&Static_Stats_Tables)[0x4756] == 0) {
+            if (Static_Stats_Tables._4744[0x12] == 0) {
                 lbl_2_bss_20[0] = 0xC;
                 return;
             }
@@ -213,16 +260,16 @@ void mainMenuScreen(void) {
         }
 
         initializeUnknown();
-        ((u8 *)&Static_Stats_Tables)[0x4700] = 0;
         fn_2_1D28();
-        ((u8 *)&Static_Stats_Tables)[0x4701] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4702] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4703] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4704] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4705] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4706] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4707] = 0;
-        ((u8 *)&Static_Stats_Tables)[0x4700] = 1;
+        Static_Stats_Tables._4700[0] = 0;
+        Static_Stats_Tables._4700[1] = 0;
+        Static_Stats_Tables._4700[2] = 0;
+        Static_Stats_Tables._4700[3] = 0;
+        Static_Stats_Tables.unk4704 = 0;
+        Static_Stats_Tables._4705[0] = 0;
+        Static_Stats_Tables._4705[1] = 0;
+        Static_Stats_Tables._4705[2] = 0;
+        Static_Stats_Tables._4700[0] = 1;
 
         if (*(u16 *)(menuControlVariables + 6) != 1) {
             fn_80062764(currentDrawingItem);
@@ -252,25 +299,25 @@ void mainMenuScreen(void) {
         break;
 
     case 5:
-        if (diskReadRelated(&tbl[0x2C4], 6) != 0) {
+        if (diskReadRelated(MenuCommonTexFiles_mainMenu, 6) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 6:
-        if (diskReadRelated(&tbl[0x2D4], 9) != 0) {
+        if (diskReadRelated(lbl_2_data_454, 9) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 7:
-        if (diskReadRelated(&tbl[0x2E4], 0x12) != 0) {
+        if (diskReadRelated(lbl_2_data_464, 0x12) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 8:
-        if (diskReadRelated(&tbl[0x2F4], 0xF) != 0) {
+        if (diskReadRelated(lbl_2_data_474, 0xF) != 0) {
             if (*(u16 *)(menuControlVariables + 6) == 1) {
                 lbl_2_bss_20[0] = 0xB;
             } else {
@@ -341,10 +388,10 @@ void mainMenuRelated(void) {
         memset(&g_MatchInfo, 0, 0x3A);
         memset(Static_Stats_Tables.charIsStarred, 0, sizeof(Static_Stats_Tables.charIsStarred));
         memset(menuNumber, 0, 0x28);
-        p2 = &((u8 *)&Static_Stats_Tables)[0x4712];
+        p2 = &Static_Stats_Tables._4711[1];
         memset(p2, 0, 2);
         menuCursors[0] = p2[0];
-        menuCursors[1] = ((u8 *)&Static_Stats_Tables)[0x4713];
+        menuCursors[1] = Static_Stats_Tables._4711[2];
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
         gameSetUpStep.screen = 0;
         memset(p1, 0, 6);
@@ -440,8 +487,8 @@ void mainMenuRelated(void) {
         if (gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
-        ((u8 *)&Static_Stats_Tables)[0x4712] = menuCursors[0];
-        ((u8 *)&Static_Stats_Tables)[0x4713] = menuCursors[1];
+        Static_Stats_Tables._4711[1] = menuCursors[0];
+        Static_Stats_Tables._4711[2] = menuCursors[1];
 
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case 0:
@@ -468,7 +515,7 @@ void mainMenuRelated(void) {
             *(u16 *)(menuControlVariables + 4) = 0xA;
             break;
         case 1:
-            ((u8 *)&Static_Stats_Tables)[0x4756] = 0;
+            Static_Stats_Tables._4744[0x12] = 0;
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
             changeScene(3, 6);
@@ -629,9 +676,9 @@ void fn_2_1D54(int *cursor, u8 port, int count) {
 // .text:0x00001D28 size:0x2C mapped:0x80640DBC
 void fn_2_1D28(void) {
     Static_Stats_Tables.sceneAlive = 0xFF;
-    ((u8 *)&Static_Stats_Tables)[0x4756] = 0;
-    ((u8 *)&Static_Stats_Tables)[0x4754] = 0;
-    ((u8 *)&Static_Stats_Tables)[0x4755] = 3;
+    Static_Stats_Tables._4744[0x12] = 0;
+    Static_Stats_Tables._4744[0x10] = 0;
+    Static_Stats_Tables._4744[0x11] = 3;
     Static_Stats_Tables.unk48B3 = 0;
 }
 
