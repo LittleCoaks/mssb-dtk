@@ -8,18 +8,89 @@
 #include "menus/text_37F04.h"
 #include "menus/rep_08E8.h"
 #include "menus/menu_work.h"
+#include "menus/text_50898.h"
 
-extern u8 *lbl_2_bss_1A8234;
-typedef struct MenuScriptWork {
-    u8 _00[0x18];
-    s32 script[0x1000];
-    u16 formattedCounts[2];
-    u16 textCounts[2];
-    u16 formattedText[2][0x100];
-    u16 text[2][0x100];
-} MenuScriptWork;
+typedef struct MenuScriptState {
+    /* 0x000000 */ u8 _000000[0x195424];
+    /* 0x195424 */ u32 memoryLow;
+    /* 0x195428 */ u32 memoryHigh;
+    /* 0x19542C */ u8 _19542C[0x196F1C - 0x19542C];
+    /* 0x196F1C */ s32 *pc;
+    /* 0x196F20 */ s32 savedOpcode;
+    /* 0x196F24 */ s32 delay;
+    /* 0x196F28 */ s32 waitCounter;
+    /* 0x196F2C */ u8 _196F2C[0x196F30 - 0x196F2C];
+    /* 0x196F30 */ s32 _196F30;
+    /* 0x196F34 */ s32 _196F34;
+    /* 0x196F38 */ s32 variables[0x20];
+    /* 0x196FB8 */ s32 windowValues[2];
+    /* 0x196FC0 */ s16 activeWindow;
+    /* 0x196FC2 */ u8 _196FC2[0x196FCA - 0x196FC2];
+    /* 0x196FCA */ s16 _196FCA[2];
+    /* 0x196FCE */ u8 _196FCE[0x196FD2 - 0x196FCE];
+    /* 0x196FD2 */ s16 _196FD2;
+    /* 0x196FD4 */ s16 _196FD4;
+    /* 0x196FD6 */ s16 scriptID;
+    /* 0x196FD8 */ u8 _196FD8[0x196FE0 - 0x196FD8];
+    /* 0x196FE0 */ s16 _196FE0;
+    /* 0x196FE2 */ u8 _196FE2[0x196FE4 - 0x196FE2];
+    /* 0x196FE4 */ s16 _196FE4;
+    /* 0x196FE6 */ u8 _196FE6[0x196FE8 - 0x196FE6];
+    /* 0x196FE8 */ s16 _196FE8[0xA8];
+    /* 0x197138 */ u8 _197138[0x197294 - 0x197138];
+    /* 0x197294 */ s16 glyphCounts[2];
+    /* 0x197298 */ s16 _197298[2];
+    /* 0x19729C */ s16 enableWindow[2];
+    /* 0x1972A0 */ s16 textHandles[2];
+    /* 0x1972A4 */ s16 _1972A4[2];
+    /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
+    /* 0x1972AA */ s16 _1972AA;
+    /* 0x1972AC */ s16 _1972AC[2];
+    /* 0x1972B0 */ s16 choice;
+    /* 0x1972B2 */ s16 choosing;
+    /* 0x1972B4 */ s16 _1972B4;
+    /* 0x1972B6 */ u8 _1972B6;
+    /* 0x1972B7 */ u8 _1972B7;
+    /* 0x1972B8 */ u8 textBank;
+    /* 0x1972B9 */ u8 windowVisible[2];
+    /* 0x1972BB */ u8 _1972BB[0x1976DE - 0x1972BB];
+    /* 0x1976DE */ s16 _1976DE;
+    /* 0x1976E0 */ u8 _1976E0[0x1977A0 - 0x1976E0];
+    /* 0x1977A0 */ s16 cancelScriptID;
+    /* 0x1977A2 */ u8 _1977A2[0x19783F - 0x1977A2];
+    /* 0x19783F */ u8 forceExit;
+    /* 0x197840 */ u8 cancelled;
+    /* 0x197841 */ u8 _197841;
+    /* 0x197842 */ u8 canCancel;
+    /* 0x197843 */ s8 _197843;
+    /* 0x197844 */ u8 _197844[0x190000 + MENU_WORK_ACTIVE_PORT - 0x197844];
+    /* 0x197863 */ s8 activePort;
+} MenuScriptState;
 
-extern MenuScriptWork lbl_2_bss_55E8;
+extern MenuScriptState *lbl_2_bss_1A824C;
+#define SCRIPT lbl_2_bss_1A824C
+
+extern struct {
+    /* 0x000000 */ u8 _000000[0x162658];
+    /* 0x162658 */ u8 _162658;
+    /* 0x162659 */ u8 _162659[0x162687 - 0x162659];
+    /* 0x162687 */ u8 windowActive[2];
+    /* 0x162689 */ u8 _162689;
+    /* 0x16268A */ u8 _16268A[0x162842 - 0x16268A];
+    /* 0x162842 */ u8 _162842;
+    /* 0x162843 */ u8 _162843[0x162871 - 0x162843];
+    /* 0x162871 */ u8 _162871;
+    /* 0x162872 */ u8 _162872;
+    /* 0x162873 */ u8 _162873;
+} *lbl_2_bss_1A8234;
+
+u16 lbl_2_bss_9A08[2][0x100];
+u16 lbl_2_bss_9608[2][0x100];
+u16 lbl_2_bss_9604[2];
+u16 lbl_2_bss_9600[2];
+s32 lbl_2_bss_5600[0x1000];
+u8 lbl_2_bss_55E8[0x18];
+
 extern void *lbl_2_data_1E99C[];
 extern s16 lbl_2_data_38CC[];
 extern u8 lbl_800EFBA4[];
@@ -29,7 +100,6 @@ void *_OSAllocFromHeap(s32 alignment, s32 size);
 void fn_800ACFB0(void *block);
 
 extern u8 *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_1323C[];
 extern u8 challengeCaptainCharIDs[];
@@ -71,548 +141,689 @@ static inline void backupMissionRecords(void) {
     }
 }
 
-// .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
-
-#define SCRIPT_FIELD(type, offset) (*(type *)(lbl_2_bss_1A824C + 0x190000 + (offset)))
-
-#define SCRIPT_ARRAY(type, offset) ((type *)(lbl_2_bss_1A824C + 0x190000 + (offset)))
-
-#define SCRIPT_PC SCRIPT_FIELD(s32 *, 0x6F1C)
-
-static inline void advanceMenuScript(s32 words) {
-    SCRIPT_PC += words;
+static inline void reloadMenuScript(void) {
+    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[SCRIPT->scriptID], sizeof(lbl_2_bss_5600));
+    SCRIPT->pc = lbl_2_bss_5600;
 }
 
-static inline void waitMenuScript(s32 opcode) {
-    SCRIPT_FIELD(s32, 0x6F20) = SCRIPT_PC[0];
-    SCRIPT_PC[0] = opcode;
+static inline void cancelMenuScript(void) {
+    SCRIPT->cancelled = TRUE;
+    SCRIPT->scriptID = SCRIPT->cancelScriptID;
+    reloadMenuScript();
 }
 
-static inline void restoreMenuScript(void) {
-    SCRIPT_PC[0] = SCRIPT_FIELD(s32, 0x6F20);
-}
-
-static inline void reloadMenuScript(MenuScriptWork *work) {
-    memcpy(work->script, lbl_2_data_1E99C[SCRIPT_FIELD(s16, 0x6FD6)], 0x4000);
-    SCRIPT_PC = work->script;
-}
-
-static inline void cancelMenuScript(MenuScriptWork *work) {
-    SCRIPT_FIELD(u8, 0x7840) = TRUE;
-    SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_FIELD(s16, 0x77A0);
-    reloadMenuScript(work);
-}
-
-static inline u16 scriptButtonInput(s32 offset) {
-    return *(u16 *)((u8 *)&g_PadInput + offset + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20);
-}
-
-static inline void markScriptWindow(s32 window) {
-    if (window == 0) {
-        lbl_2_bss_1A8234[0x162687] = TRUE;
-    } else {
-        lbl_2_bss_1A8234[0x162688] = TRUE;
-    }
-}
-
-static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
-    SCRIPT_ARRAY(s32, 0x6FB8)[window] = value;
-    markScriptWindow(window);
-    SCRIPT_ARRAY(s16, 0x7298)[window] = 0;
-    SCRIPT_FIELD(s16, 0x6FC0) = window;
-    waitMenuScript(waitOpcode);
+static inline void waitMenuScript(s32 waitOpcode) {
+    SCRIPT->savedOpcode = SCRIPT->pc[0];
+    SCRIPT->pc[0] = waitOpcode;
 }
 
 static inline void activateScriptScene(void) {
-    lbl_2_bss_1A8234[0x162842] = TRUE;
-    lbl_2_bss_1A8234[0x162871] = TRUE;
-    lbl_2_bss_1A8234[0x162872] = TRUE;
+    lbl_2_bss_1A8234->_162842 = TRUE;
+    lbl_2_bss_1A8234->_162871 = TRUE;
+    lbl_2_bss_1A8234->_162872 = TRUE;
 }
 
-static inline void copyScriptGlyphs(u16 *destination, u16 *count, const u16 *source) {
-    u16 glyph;
-    do {
-        s32 index = *count;
-        glyph = *source++;
-        (*count)++;
-        destination[index] = glyph;
-    } while (*count != 0x100 && ((glyph & 0x4000) == 0 || (glyph & 0x3FFF) != 0));
-}
-
-static inline void appendScriptGlyphs(u16 *destination, u16 *count, const u16 *source) {
-    if (*count != 0) {
-        (*count)--;
-    }
-    copyScriptGlyphs(destination, count, source);
-}
-
-static inline void appendScriptString(MenuScriptWork *work, s32 window, s32 stringID) {
-    u16 *source;
-    u16 **strings = screenTextArray.textBanks[SCRIPT_FIELD(u8, 0x72B8)]->strings;
-    if (work->textCounts[window] != 0) {
-        work->textCounts[window]--;
-    }
-    if (stringID == -1) {
-        source = NULL;
+static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
+    SCRIPT->windowValues[window] = value;
+    if (window == 0) {
+        lbl_2_bss_1A8234->windowActive[0] = TRUE;
     } else {
-        source = strings[stringID];
+        lbl_2_bss_1A8234->windowActive[1] = TRUE;
     }
-    copyScriptGlyphs(work->text[window],
-        &work->textCounts[window], source);
+    SCRIPT->_197298[window] = 0;
+    SCRIPT->activeWindow = window;
+    waitMenuScript(waitOpcode);
 }
 
-s16 fn_2_4EB9C(void) {
-    MenuScriptWork *work = &lbl_2_bss_55E8;
-    DrawingSceneStruct *owner = currentDrawingItem;
-    s32 textHandles[2];
+// .text:0x000512B8 size:0x8
+u32 fn_2_512B8(void) {
+    return 0;
+}
 
-    if (SCRIPT_FIELD(s32, 0x6F24) != 0) {
-        SCRIPT_FIELD(s32, 0x6F24)--;
-        return FALSE;
+// .text:0x000512B4 size:0x4
+void fn_2_512B4(void) {
+}
+
+// .text:0x00051190 size:0x124
+void fn_2_51190(u32 arg0, u32 arg1) {
+    s32 i;
+
+    SCRIPT->_196FE0 = 1;
+    SCRIPT->_196FE4 = 1;
+    for (i = 0; i < 0xA8; i++) {
+        SCRIPT->_196FE8[i] = 0;
     }
-    textHandles[0] = SCRIPT_FIELD(s16, 0x72A0);
-    textHandles[1] = SCRIPT_FIELD(s16, 0x72A2);
+    SCRIPT->windowValues[0] = arg0;
+    SCRIPT->_196F30 = arg1;
+    SCRIPT->_196FCA[0] = 0;
+    SCRIPT->_197298[0] = 0;
+    SCRIPT->enableWindow[0] = 0;
+}
+
+// .text:0x0005118C size:0x4
+void fn_2_5118C(void) {
+}
+
+// .text:0x000510A8 size:0xE4
+void fn_2_510A8(void) {
+    s32 i;
+
+    lbl_2_bss_9604[1] = 0;
+    lbl_2_bss_9604[0] = 0;
+    SCRIPT->_196FCA[1] = 1;
+    SCRIPT->_196FCA[0] = 1;
+    for (i = 0; i < 0x100; i++) {
+        lbl_2_bss_9A08[0][i] = 0;
+        lbl_2_bss_9A08[1][i] = 0;
+    }
+}
+
+// .text:0x00050FC8 size:0xE0
+void fn_2_50FC8(s32 idx) {
+    s32 i;
+
+    lbl_2_bss_9604[idx] = 0;
+    SCRIPT->_196FCA[idx] = 1;
+    for (i = 0; i < 0x100; i++) {
+        lbl_2_bss_9A08[idx][i] = 0;
+    }
+}
+
+// .text:0x00050F20 size:0xA8
+void fn_2_50F20(s32 idx, s32 sel, u16 *p) {
+    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+    u16 c;
+
+    if (lbl_2_bss_9604[idx] != 0) {
+        lbl_2_bss_9604[idx]--;
+    }
+    p = sel == -1 ? p : table[sel];
+    do {
+        c = *p++;
+        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
+        lbl_2_bss_9604[idx]++;
+        if (lbl_2_bss_9604[idx] == 0x100) {
+            return;
+        }
+    } while (!(c & 0x4000) || (c & 0x3FFF));
+}
+
+// .text:0x00050E5C size:0xC4
+void fn_2_50E5C(s32 idx) {
+    s32 i;
+
+    lbl_2_bss_9600[idx] = 0;
+    for (i = 0; i < 0x100; i++) {
+        lbl_2_bss_9608[idx][i] = 0;
+    }
+}
+
+// .text:0x00050DB4 size:0xA8
+void fn_2_50DB4(s32 idx, s32 sel, u16 *p) {
+    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+    u16 *src;
+    u16 c;
+
+    if (lbl_2_bss_9600[idx] != 0) {
+        lbl_2_bss_9600[idx]--;
+    }
+    src = sel == -1 ? p : table[sel];
+    do {
+        c = *src++;
+        lbl_2_bss_9608[idx][lbl_2_bss_9600[idx]] = c;
+        lbl_2_bss_9600[idx]++;
+        if (lbl_2_bss_9600[idx] == 0x100) {
+            return;
+        }
+    } while (!(c & 0x4000) || (c & 0x3FFF));
+}
+
+// .text:0x00050D40 size:0x74
+void fn_2_50D40(s32 idx) {
+    u16 *src;
+    u16 c;
+
+    if (lbl_2_bss_9604[idx] != 0) {
+        lbl_2_bss_9604[idx]--;
+    }
+    src = lbl_2_bss_9608[idx];
+    do {
+        c = *src++;
+        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
+        lbl_2_bss_9604[idx]++;
+        if (lbl_2_bss_9604[idx] == 0x100) {
+            return;
+        }
+    } while (!(c & 0x4000) || (c & 0x3FFF));
+}
+
+// .text:0x00050CC0 size:0x80
+void fn_2_50CC0(s16 arg0) {
+    DrawingSceneStruct *task;
+
+    SCRIPT->scriptID = arg0;
+    SCRIPT->_196FCA[1] = 0;
+    SCRIPT->_196FCA[0] = 0;
+    SCRIPT->enableWindow[1] = 0;
+    SCRIPT->enableWindow[0] = 0;
+    task = insertSceneTask(fn_2_509A4, 4);
+    *(s8 *)&task->unk_28 = 0;
+}
+
+// .text:0x00050BF4 size:0xCC
+void fn_2_50BF4(s16 arg0) {
+    SCRIPT->_196FD4 = 0;
+    SCRIPT->_196FD2 = 0;
+    SCRIPT->scriptID = arg0;
+    SCRIPT->_196FCA[1] = 0;
+    SCRIPT->_196FCA[0] = 0;
+    SCRIPT->enableWindow[1] = 0;
+    SCRIPT->enableWindow[0] = 0;
+    reloadMenuScript();
+    fn_2_4EB9C();
+}
+
+// .text:0x00050B0C size:0xE8
+void fn_2_50B0C(s16 arg0, s16 arg1) {
+    SCRIPT->_196FD4 = 0;
+    SCRIPT->_196FD2 = 0;
+    SCRIPT->scriptID = arg0;
+    SCRIPT->_196F30 = SCRIPT->_196F34 = arg1;
+    SCRIPT->_196FCA[1] = 0;
+    SCRIPT->_196FCA[0] = 0;
+    SCRIPT->enableWindow[1] = 0;
+    SCRIPT->enableWindow[0] = 0;
+    reloadMenuScript();
+    fn_2_4EB9C();
+}
+
+// .text:0x000509A4 size:0x168
+void fn_2_509A4(void) {
+    DrawingSceneStruct *task = currentDrawingItem;
+    s16 result;
+
+    switch (*(s8 *)&task->unk_28) {
+    case 0:
+        SCRIPT->_196FD4 = 0;
+        SCRIPT->_196FD2 = 0;
+        reloadMenuScript();
+        (*(s8 *)&task->unk_28)++;
+    case 1:
+        result = fn_2_4EB9C();
+        if (result != 0) {
+            switch (result) {
+            case 1:
+                currentDrawingItem->currentDrawingItem->state = 1;
+                removeCurrentDrawingItem();
+                break;
+            default:
+                currentDrawingItem->currentDrawingItem->state = 1;
+                removeCurrentDrawingItem();
+                break;
+            }
+            *(s8 *)&task->unk_28 = 0;
+        }
+        break;
+    case 2:
+        break;
+    }
+    if (SCRIPT->forceExit == 1) {
+        currentDrawingItem->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        *(s8 *)&task->unk_28 = 0;
+    }
+}
+
+// .text:0x00050898 size:0x10C
+void fn_2_50898(u32 arg0) {
+    s32 i;
+
+    SCRIPT->windowValues[0] = arg0;
+    SCRIPT->_196FE0 = 1;
+    SCRIPT->_196FE4 = 1;
+    for (i = 0; i < 0xA8; i++) {
+        SCRIPT->_196FE8[i] = 0;
+    }
+    SCRIPT->_196FD2 = 1;
+    SCRIPT->_196F30 = 1;
+    SCRIPT->_197298[0] = 0;
+}
+
+// .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
+s16 fn_2_4EB9C(void) {
+    DrawingSceneStruct *task = currentDrawingItem;
+    DrawingSceneStruct *child;
+    s32 textHandles[2];
+    s32 idx;
+    s32 val;
+    s32 key;
+    BOOL confirmed;
+    s32 flags;
+    u16 *text;
+
+    if (SCRIPT->delay != 0) {
+        SCRIPT->delay--;
+        return 0;
+    }
+    textHandles[0] = SCRIPT->textHandles[0];
+    textHandles[1] = SCRIPT->textHandles[1];
     for (;;) {
-        switch ((u32)SCRIPT_PC[0]) {
-        case 0:
-            SCRIPT_FIELD(s16, 0x72B0) = 0;
-            SCRIPT_FIELD(s16, 0x729A) = 0;
-            SCRIPT_FIELD(s16, 0x7298) = 0;
-            SCRIPT_FIELD(s16, 0x77A0) = 0;
-            SCRIPT_FIELD(u8, 0x7840) = FALSE;
-            advanceMenuScript(1);
+        switch (SCRIPT->pc[0]) {
+        case 0x0:
+            SCRIPT->choice = 0;
+            SCRIPT->_197298[1] = 0;
+            SCRIPT->_197298[0] = 0;
+            SCRIPT->cancelScriptID = 0;
+            SCRIPT->cancelled = FALSE;
+            SCRIPT->pc++;
             continue;
-        case 1:
-            SCRIPT_FIELD(u8, 0x7840) = FALSE;
-            return TRUE;
-        case 11:
-            openScriptWindow(SCRIPT_PC[1], SCRIPT_PC[2], 13);
+        case 0x1:
+            SCRIPT->cancelled = FALSE;
+            return 1;
+        case 0xB:
+            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], 0xD);
             break;
-        case 37:
-            openScriptWindow(SCRIPT_PC[1], SCRIPT_PC[2], 38);
+        case 0x25:
+            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], 0x26);
             break;
-        case 8:
-            SCRIPT_FIELD(s32, 0x6FB8) = SCRIPT_PC[1];
-            lbl_2_bss_1A8234[0x162687] = TRUE;
-            SCRIPT_FIELD(s16, 0x7298) = 0;
-            advanceMenuScript(2);
+        case 0x8:
+            SCRIPT->windowValues[0] = SCRIPT->pc[1];
+            lbl_2_bss_1A8234->windowActive[0] = 1;
+            SCRIPT->_197298[0] = 0;
+            SCRIPT->pc += 2;
             continue;
-        case 28:
-            openScriptWindow(0, SCRIPT_PC[1], 29);
+        case 0x1C:
+            idx = 0;
+            SCRIPT->windowValues[idx] = SCRIPT->pc[1];
+            if (idx == 0) {
+                lbl_2_bss_1A8234->windowActive[0] = TRUE;
+            } else {
+                lbl_2_bss_1A8234->windowActive[1] = TRUE;
+            }
+            SCRIPT->_197298[idx] = 0;
+            SCRIPT->activeWindow = idx;
+            waitMenuScript(0x1D);
             break;
-        case 13:
-            if (screenTextArray.blocks[textHandles[SCRIPT_FIELD(s16, 0x6FC0)]].unk34 == 1) {
-                SCRIPT_PC[0] = 12;
-            } else if ((scriptButtonInput(2) & PAD_BUTTON_START) && SCRIPT_FIELD(u8, 0x7842) == 1) {
-                cancelMenuScript(work);
+        case 0xD:
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+                SCRIPT->pc[0] = 0xC;
+            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+                cancelMenuScript();
             }
             break;
-        case 38:
-            if (screenTextArray.blocks[textHandles[SCRIPT_FIELD(s16, 0x6FC0)]].unk34 == 1) {
-                restoreMenuScript();
-                advanceMenuScript(3);
-            } else if ((scriptButtonInput(2) & PAD_BUTTON_START) && SCRIPT_FIELD(u8, 0x7842) == 1) {
-                cancelMenuScript(work);
+        case 0x26:
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 3;
+            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+                cancelMenuScript();
             }
             break;
-        case 29:
-            if (screenTextArray.blocks[textHandles[SCRIPT_FIELD(s16, 0x6FC0)]].unk34 == 1) {
-                restoreMenuScript();
-                advanceMenuScript(2);
-            } else if ((scriptButtonInput(2) & PAD_BUTTON_START) && SCRIPT_FIELD(u8, 0x7842) == 1) {
-                cancelMenuScript(work);
+        case 0x1D:
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 2;
+            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+                cancelMenuScript();
             }
             break;
-        case 12: {
-            s32 window = SCRIPT_FIELD(s16, 0x6FC0);
-            u16 buttons;
-            SCRIPT_ARRAY(s16, 0x7298)[window] = 1;
-            buttons = scriptButtonInput(2);
-            if (buttons & PAD_BUTTON_A) {
-                SCRIPT_FIELD(s16, 0x6FCC) = 0;
-                SCRIPT_FIELD(s16, 0x6FCA) = 0;
-                SCRIPT_ARRAY(s16, 0x7298)[window] = 0;
-                restoreMenuScript();
-                advanceMenuScript(3);
-            } else if ((buttons & PAD_BUTTON_START) && SCRIPT_FIELD(u8, 0x7842) == 1) {
-                cancelMenuScript(work);
+        case 0xC:
+            idx = SCRIPT->activeWindow;
+            SCRIPT->_197298[idx] = 1;
+            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
+                SCRIPT->_196FCA[1] = 0;
+                SCRIPT->_196FCA[0] = 0;
+                SCRIPT->_197298[idx] = 0;
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 3;
+            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+                cancelMenuScript();
             }
             break;
-        }
-        case 20: {
-            BOOL confirmed = FALSE;
-            u16 buttons;
-            SCRIPT_FIELD(s16, 0x72B2) = 1;
-            buttons = scriptButtonInput(4);
-            if (buttons & PAD_BUTTON_UP) {
-                SCRIPT_FIELD(s16, 0x72B0) = (SCRIPT_FIELD(s16, 0x72B0) + 1) % 2;
+        case 0x14:
+            SCRIPT->choosing = TRUE;
+            confirmed = FALSE;
+            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
+                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (buttons & PAD_BUTTON_DOWN) {
-                SCRIPT_FIELD(s16, 0x72B0) = (SCRIPT_FIELD(s16, 0x72B0) + 1) % 2;
+            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
+                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-            buttons = scriptButtonInput(2);
-            if (buttons & PAD_BUTTON_A) {
+            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (buttons & PAD_BUTTON_B) {
-                if (SCRIPT_FIELD(s16, 0x72B0) == 0) {
-                    SCRIPT_FIELD(s16, 0x72B0) = 1;
+            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
+                if (SCRIPT->choice == 0) {
+                    SCRIPT->choice = 1;
                 } else {
                     confirmed = TRUE;
                 }
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT_FIELD(s16, 0x6FCC) = 0;
-                SCRIPT_FIELD(s16, 0x6FCA) = 0;
-                SCRIPT_FIELD(s16, 0x72B2) = 0;
-                advanceMenuScript(1);
+                SCRIPT->_196FCA[1] = 0;
+                SCRIPT->_196FCA[0] = 0;
+                SCRIPT->choosing = FALSE;
+                SCRIPT->pc++;
             }
             break;
-        }
-        case 25: {
-            BOOL confirmed = FALSE;
-            u16 buttons;
-            SCRIPT_FIELD(s16, 0x72B2) = 1;
-            buttons = scriptButtonInput(4);
-            if (buttons & PAD_BUTTON_UP) {
-                SCRIPT_FIELD(s16, 0x72B0) = (SCRIPT_FIELD(s16, 0x72B0) + 2) % 3;
+        case 0x19:
+            SCRIPT->choosing = TRUE;
+            confirmed = FALSE;
+            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
+                SCRIPT->choice = (SCRIPT->choice + 2) % 3;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (buttons & PAD_BUTTON_DOWN) {
-                SCRIPT_FIELD(s16, 0x72B0) = (SCRIPT_FIELD(s16, 0x72B0) + 1) % 3;
+            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
+                SCRIPT->choice = (SCRIPT->choice + 1) % 3;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-            buttons = scriptButtonInput(2);
-            if (buttons & PAD_BUTTON_A) {
+            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (buttons & PAD_BUTTON_B) {
-                if (SCRIPT_FIELD(s16, 0x72B0) == 0 || SCRIPT_FIELD(s16, 0x72B0) == 1) {
-                    SCRIPT_FIELD(s16, 0x72B0) = 2;
+            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
+                if (SCRIPT->choice == 0 || SCRIPT->choice == 1) {
+                    SCRIPT->choice = 2;
                 } else {
                     confirmed = TRUE;
                 }
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT_FIELD(s16, 0x6FCC) = 0;
-                SCRIPT_FIELD(s16, 0x6FCA) = 0;
-                SCRIPT_FIELD(s16, 0x72B2) = 0;
-                advanceMenuScript(1);
+                SCRIPT->_196FCA[1] = 0;
+                SCRIPT->_196FCA[0] = 0;
+                SCRIPT->choosing = FALSE;
+                SCRIPT->pc++;
             }
             break;
-        }
-        case 2:
-            SCRIPT_FIELD(s32, 0x6F24) = SCRIPT_PC[1];
-            advanceMenuScript(2);
+        case 0x2:
+            SCRIPT->delay = SCRIPT->pc[1];
+            SCRIPT->pc += 2;
             break;
-        case 21:
-            if (SCRIPT_FIELD(s32, 0x6F28)-- == 0) {
-                restoreMenuScript();
-            }
-            break;
-        case 22:
-            if (owner->state == 1) {
-                restoreMenuScript();
+        case 0x15:
+            if (SCRIPT->waitCounter-- == 0) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
             }
             break;
-        case 32: {
-            s32 i;
-            work->textCounts[1] = 0;
-            work->textCounts[0] = 0;
-            SCRIPT_FIELD(s16, 0x6FCC) = 1;
-            SCRIPT_FIELD(s16, 0x6FCA) = 1;
-            for (i = 0; i < 0x100; i++) {
-                work->text[0][i] = 0;
-                work->text[1][i] = 0;
-            }
-            advanceMenuScript(1);
-            continue;
-        }
-        case 3: {
-            s32 window = SCRIPT_PC[1];
-            s32 i;
-            work->textCounts[window] = 0;
-            SCRIPT_FIELD(s16, 0x6FCA + window * 2) = 1;
-            for (i = 0; i < 0x100; i++) {
-                (work->text[window])[i] = 0;
-            }
-            advanceMenuScript(2);
-            continue;
-        }
-        case 4:
-            appendScriptString(work, SCRIPT_PC[1], SCRIPT_PC[2]);
-            advanceMenuScript(3);
-            continue;
-        case 5:
-            SCRIPT_FIELD(s32, 0x6F30) = 1;
-            advanceMenuScript(1);
-            continue;
-        case 6:
-            appendScriptString(work, SCRIPT_PC[1], SCRIPT_PC[2] + SCRIPT_FIELD(s32, 0x6F38 + SCRIPT_PC[3] * 4));
-            advanceMenuScript(4);
-            continue;
-        case 7:
-            appendScriptString(work, SCRIPT_PC[1], SCRIPT_PC[2] + SCRIPT_PC[3]);
-            advanceMenuScript(4);
-            continue;
-        case 9:
-            advanceMenuScript(4);
-            continue;
-        case 14: {
-            DrawingSceneStruct *node = insertSceneTask(fn_2_38A40, 2);
-            *(u8 *)&node->unk_28 = 0;
-            SCRIPT_FIELD(s16, 0x729C) = SCRIPT_PC[1];
-            SCRIPT_FIELD(s16, 0x729E) = SCRIPT_PC[2];
-            SCRIPT_FIELD(s16, 0x72AA) = SCRIPT_PC[3];
-            owner->state = 0;
-            waitMenuScript(15);
-            continue;
-        }
-        case 15:
-            if (owner->state == 1) {
-                if (SCRIPT_FIELD(s16, 0x729C) == 1) SCRIPT_FIELD(u8, 0x72B9) = 1;
-                if (SCRIPT_FIELD(s16, 0x729E) == 1) SCRIPT_FIELD(u8, 0x72BA) = 1;
-                restoreMenuScript();
-                advanceMenuScript(4);
+        case 0x16:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
             }
             break;
-        case 26: {
-            DrawingSceneStruct *node = insertSceneTask(fn_2_38824, 2);
-            *(u8 *)&node->unk_28 = 0;
-            *(s16 *)((u8 *)node + 0x1A) = 0;
-            *(s16 *)((u8 *)node + 0x18) = 0;
-            if (SCRIPT_PC[1] == 0) {
-                SCRIPT_FIELD(s16, 0x72A4) = 1;
-                SCRIPT_FIELD(s16, 0x72AC) = SCRIPT_PC[2];
-                *(s16 *)((u8 *)node + 0x18) = 1;
-            } else if (SCRIPT_PC[1] == 1) {
-                SCRIPT_FIELD(s16, 0x72A6) = 1;
-                SCRIPT_FIELD(s16, 0x72AE) = SCRIPT_PC[2];
-                *(s16 *)((u8 *)node + 0x1A) = 1;
-            }
-            owner->state = 0;
-            waitMenuScript(27);
+        case 0x20:
+            fn_2_510A8();
+            SCRIPT->pc++;
             continue;
-        }
-        case 27:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(3);
+        case 0x3:
+            val = SCRIPT->pc[1];
+            fn_2_50FC8(val);
+            SCRIPT->pc += 2;
+            continue;
+        case 0x4:
+            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
+            SCRIPT->pc += 3;
+            continue;
+        case 0x5:
+            SCRIPT->_196F30 = 1;
+            SCRIPT->pc++;
+            continue;
+        case 0x6:
+            idx = SCRIPT->pc[1];
+            fn_2_50F20(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
+            SCRIPT->pc += 4;
+            continue;
+        case 0x7:
+            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
+            SCRIPT->pc += 4;
+            continue;
+        case 0x9:
+            SCRIPT->pc += 4;
+            continue;
+        case 0xE:
+            child = insertSceneTask(fn_2_38A40, 2);
+            *(s8 *)&child->unk_28 = 0;
+            SCRIPT->enableWindow[0] = SCRIPT->pc[1];
+            SCRIPT->enableWindow[1] = SCRIPT->pc[2];
+            SCRIPT->_1972AA = SCRIPT->pc[3];
+            task->state = 0;
+            waitMenuScript(0xF);
+            continue;
+        case 0xF:
+            if (task->state == 1) {
+                if (SCRIPT->enableWindow[0] == 1) {
+                    SCRIPT->windowVisible[0] = TRUE;
+                }
+                if (SCRIPT->enableWindow[1] == 1) {
+                    SCRIPT->windowVisible[1] = TRUE;
+                }
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 4;
             }
             break;
-        case 16: {
-            DrawingSceneStruct *node;
-            if (SCRIPT_FIELD(s16, 0x729C) == 1) SCRIPT_FIELD(u8, 0x72B9) = 0;
-            if (SCRIPT_FIELD(s16, 0x729E) == 1) SCRIPT_FIELD(u8, 0x72BA) = 0;
+        case 0x1A:
+            child = insertSceneTask(fn_2_38824, 2);
+            *(s8 *)&child->unk_28 = 0;
+            ((s16 *)&child->unk_18)[1] = 0;
+            ((s16 *)&child->unk_18)[0] = 0;
+            if (SCRIPT->pc[1] == 0) {
+                SCRIPT->_1972A4[0] = 1;
+                SCRIPT->_1972AC[0] = SCRIPT->pc[2];
+                ((s16 *)&child->unk_18)[0] = 1;
+            } else if (SCRIPT->pc[1] == 1) {
+                SCRIPT->_1972A4[1] = 1;
+                SCRIPT->_1972AC[1] = SCRIPT->pc[2];
+                ((s16 *)&child->unk_18)[1] = 1;
+            }
+            task->state = 0;
+            waitMenuScript(0x1B);
+            continue;
+        case 0x1B:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 3;
+            }
+            break;
+        case 0x10:
+            if (SCRIPT->enableWindow[0] == 1) {
+                SCRIPT->windowVisible[0] = FALSE;
+            }
+            if (SCRIPT->enableWindow[1] == 1) {
+                SCRIPT->windowVisible[1] = FALSE;
+            }
             activateScriptScene();
-            node = insertSceneTask(fn_2_38538, 2);
-            *(u8 *)&node->unk_28 = 0;
-            owner->state = 0;
-            waitMenuScript(17);
+            child = insertSceneTask(fn_2_38538, 2);
+            *(s8 *)&child->unk_28 = 0;
+            task->state = 0;
+            waitMenuScript(0x11);
             continue;
-        }
-        case 17:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(1);
+        case 0x11:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc++;
             }
             break;
-        case 18:
-            lbl_2_bss_1A8234[0x162658] = 1;
-            advanceMenuScript(1);
+        case 0x12:
+            lbl_2_bss_1A8234->_162658 = 1;
+            SCRIPT->pc++;
             continue;
-        case 19:
-            lbl_2_bss_1A8234[0x162842] = 1;
-            advanceMenuScript(1);
+        case 0x13:
+            lbl_2_bss_1A8234->_162842 = 1;
+            SCRIPT->pc++;
             continue;
-        case 47:
-            lbl_2_bss_1A8234[0x162689] = 1;
-            advanceMenuScript(1);
+        case 0x2F:
+            lbl_2_bss_1A8234->_162689 = 1;
+            SCRIPT->pc++;
             continue;
-        case 48:
-            lbl_2_bss_1A8234[0x162873] = 1;
-            advanceMenuScript(1);
+        case 0x30:
+            lbl_2_bss_1A8234->_162873 = 1;
+            SCRIPT->pc++;
             continue;
-        case 23:
-            reloadMenuScript(work);
+        case 0x17:
+            reloadMenuScript();
             break;
-        case 24:
-            SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[1];
-            reloadMenuScript(work);
+        case 0x18:
+            SCRIPT->scriptID = SCRIPT->pc[1];
+            reloadMenuScript();
             break;
-        case 30:
-            if (SCRIPT_FIELD(s16, 0x72B0) == 0) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[1];
-                reloadMenuScript(work);
+        case 0x1E:
+            if (SCRIPT->choice == 0) {
+                SCRIPT->scriptID = SCRIPT->pc[1];
+                reloadMenuScript();
             } else {
-                advanceMenuScript(2);
+                SCRIPT->pc += 2;
             }
             break;
-        case 33: {
-            s32 window = SCRIPT_PC[1];
-            s32 variable = SCRIPT_PC[2];
-            s32 format = SCRIPT_PC[3];
-            s32 i;
-            s32 value;
-            u16 *temporary;
-            u16 *formatted = work->formattedText[window];
-            work->formattedCounts[window] = 0;
-            for (i = 0; i < 0x100; i++) formatted[i] = 0;
-            value = SCRIPT_FIELD(s32, 0x6F38 + variable * 4);
-            temporary = _OSAllocFromHeap(0x10, 0xC);
-            fn_2_4917C(temporary, value, format, 4, 1);
-            appendScriptGlyphs(formatted, &work->formattedCounts[window], temporary);
-            appendScriptGlyphs(work->text[window],
-                &work->textCounts[window], formatted);
-            if (temporary != NULL) fn_800ACFB0(temporary);
-            advanceMenuScript(4);
+        case 0x21:
+            idx = SCRIPT->pc[1];
+            key = SCRIPT->pc[2];
+            flags = SCRIPT->pc[3];
+            fn_2_50E5C(idx);
+            val = SCRIPT->variables[key];
+            text = _OSAllocFromHeap(0x10, 0xC);
+            fn_2_4917C(text, val, flags, 4, 1);
+            fn_2_50DB4(idx, -1, text);
+            fn_2_50D40(idx);
+            if (text != NULL) {
+                fn_800ACFB0(text);
+            }
+            SCRIPT->pc += 4;
             continue;
-        }
-        case 34: {
-            DrawingSceneStruct *node;
-            SCRIPT_FIELD(s16, 0x72B4) = SCRIPT_PC[1];
-            SCRIPT_FIELD(u8, 0x72B6) = lbl_2_data_38CC[SCRIPT_FIELD(s16, 0x72B4)];
-            SCRIPT_FIELD(u8, 0x72B7) = 0;
-            node = insertSceneTask(fn_2_39408, 2);
-            *(u8 *)&node->unk_28 = 0;
-            owner->state = 0;
-            advanceMenuScript(2);
+        case 0x22:
+            SCRIPT->_1972B4 = SCRIPT->pc[1];
+            SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
+            SCRIPT->_1972B7 = 0;
+            child = insertSceneTask(fn_2_39408, 2);
+            *(s8 *)&child->unk_28 = 0;
+            task->state = 0;
+            SCRIPT->pc += 2;
             continue;
-        }
-        case 35:
-            if (owner->state != 0) advanceMenuScript(1);
-            break;
-        case 36:
-            if (owner->state == 1) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[1];
-                reloadMenuScript(work);
-            } else if (owner->state == 2 || owner->state == 3) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[2];
-                reloadMenuScript(work);
+        case 0x23:
+            if (task->state != 0) {
+                SCRIPT->pc++;
             }
             break;
-        case 39:
-            if (SCRIPT_FIELD(s16, 0x72B0) == 0) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[1];
-                reloadMenuScript(work);
+        case 0x24:
+            if (task->state == 1) {
+                SCRIPT->scriptID = SCRIPT->pc[1];
+                reloadMenuScript();
+            } else if (task->state == 2 || task->state == 3) {
+                SCRIPT->scriptID = SCRIPT->pc[2];
+                reloadMenuScript();
+            }
+            break;
+        case 0x27:
+            if (SCRIPT->choice == 0) {
+                SCRIPT->scriptID = SCRIPT->pc[1];
+                reloadMenuScript();
             } else {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[2];
-                reloadMenuScript(work);
+                SCRIPT->scriptID = SCRIPT->pc[2];
+                reloadMenuScript();
             }
             break;
-        case 31:
-            if (SCRIPT_FIELD(s16, 0x72B0) == 0) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[1];
-                reloadMenuScript(work);
-            } else if (SCRIPT_FIELD(s16, 0x72B0) == 1) {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[2];
-                reloadMenuScript(work);
+        case 0x1F:
+            if (SCRIPT->choice == 0) {
+                SCRIPT->scriptID = SCRIPT->pc[1];
+                reloadMenuScript();
+            } else if (SCRIPT->choice == 1) {
+                SCRIPT->scriptID = SCRIPT->pc[2];
+                reloadMenuScript();
             } else {
-                SCRIPT_FIELD(s16, 0x6FD6) = SCRIPT_PC[3];
-                reloadMenuScript(work);
+                SCRIPT->scriptID = SCRIPT->pc[3];
+                reloadMenuScript();
             }
             break;
-        case 40: {
-            s32 value = SCRIPT_PC[1];
-            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
-            *(u8 *)&node->unk_28 = 0;
-            *(s16 *)((u8 *)node + 0x16) = value;
-            owner->state = 0;
+        case 0x28:
+            val = SCRIPT->pc[1];
+            child = insertSceneTask(fn_2_382A0, 2);
+            *(s8 *)&child->unk_28 = 0;
+            *(s16 *)((u8 *)child + 0x16) = val;
+            task->state = 0;
             activateScriptScene();
-            waitMenuScript(41);
+            waitMenuScript(0x29);
             continue;
-        }
-        case 41:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(2);
+        case 0x29:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 2;
             }
             break;
-        case 50: {
-            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
-            *(u8 *)&node->unk_28 = 0;
-            *(s16 *)((u8 *)node + 0x16) = 2;
-            owner->state = 0;
+        case 0x32:
+            child = insertSceneTask(fn_2_382A0, 2);
+            *(s8 *)&child->unk_28 = 0;
+            *(s16 *)((u8 *)child + 0x16) = 2;
+            task->state = 0;
             activateScriptScene();
-            waitMenuScript(51);
+            waitMenuScript(0x33);
             continue;
-        }
-        case 51:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(1);
+        case 0x33:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc++;
             }
             break;
-        case 42: {
-            DrawingSceneStruct *node = insertSceneTask(fn_2_381A8, 2);
-            *(u8 *)&node->unk_28 = 0;
-            *(s16 *)((u8 *)node + 0x16) = 0;
-            owner->state = 0;
+        case 0x2A:
+            child = insertSceneTask(fn_2_381A8, 2);
+            *(s8 *)&child->unk_28 = 0;
+            *(s16 *)((u8 *)child + 0x16) = 0;
+            task->state = 0;
             activateScriptScene();
-            waitMenuScript(43);
+            waitMenuScript(0x2B);
             continue;
-        }
-        case 43:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(1);
+        case 0x2B:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc++;
             }
             break;
-        case 44: {
-            DrawingSceneStruct *node;
-            SCRIPT_FIELD(s16, 0x72AA) = SCRIPT_PC[1];
-            node = insertSceneTask(fn_2_380B0, 2);
-            *(u8 *)&node->unk_28 = 0;
-            *(s16 *)((u8 *)node + 0x16) = 0;
-            owner->state = 0;
+        case 0x2C:
+            SCRIPT->_1972AA = SCRIPT->pc[1];
+            child = insertSceneTask(fn_2_380B0, 2);
+            *(s8 *)&child->unk_28 = 0;
+            *(s16 *)((u8 *)child + 0x16) = 0;
+            task->state = 0;
             activateScriptScene();
-            waitMenuScript(45);
+            waitMenuScript(0x2D);
             continue;
-        }
-        case 45:
-            if (owner->state == 1) {
-                restoreMenuScript();
-                advanceMenuScript(2);
+        case 0x2D:
+            if (task->state == 1) {
+                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                SCRIPT->pc += 2;
             }
             break;
-        case 46:
-            SCRIPT_FIELD(s16, 0x76DE) = 1;
-            advanceMenuScript(1);
+        case 0x2E:
+            SCRIPT->_1976DE = 1;
+            SCRIPT->pc++;
             continue;
-        case 52:
-            SCRIPT_FIELD(u8, 0x7842) = SCRIPT_PC[1];
-            if (SCRIPT_FIELD(u8, 0x7842) == 1) SCRIPT_FIELD(s16, 0x77A0) = SCRIPT_PC[2];
-            advanceMenuScript(3);
+        case 0x34:
+            SCRIPT->canCancel = SCRIPT->pc[1];
+            if (SCRIPT->canCancel == 1) {
+                SCRIPT->cancelScriptID = SCRIPT->pc[2];
+            }
+            SCRIPT->pc += 3;
             continue;
-        case 53:
-            SCRIPT_FIELD(s16, 0x7298) = 1;
-            advanceMenuScript(1);
+        case 0x35:
+            SCRIPT->_197298[0] = 1;
+            SCRIPT->pc++;
             continue;
-        case 54:
-            SCRIPT_FIELD(s16, 0x7298) = 0;
-            advanceMenuScript(1);
+        case 0x36:
+            SCRIPT->_197298[0] = 0;
+            SCRIPT->pc++;
             continue;
-        case 55:
-            SCRIPT_FIELD(s16, 0x729A) = 1;
-            advanceMenuScript(1);
+        case 0x37:
+            SCRIPT->_197298[1] = 1;
+            SCRIPT->pc++;
             continue;
-        case 56:
-            SCRIPT_FIELD(s16, 0x729A) = 1;
-            advanceMenuScript(1);
+        case 0x38:
+            SCRIPT->_197298[1] = 1;
+            SCRIPT->pc++;
             continue;
-        case 57:
-            SCRIPT_FIELD(s16, 0x7298) = 0;
-            SCRIPT_FIELD(s16, 0x729A) = 0;
-            advanceMenuScript(1);
+        case 0x39:
+            SCRIPT->_197298[0] = 0;
+            SCRIPT->_197298[1] = 0;
+            SCRIPT->pc++;
             continue;
-        case 10:
-        case 49:
-        default:
-            break;
         }
-        return FALSE;
+        return 0;
     }
 }
 
@@ -724,13 +935,13 @@ void fn_2_4E858(void *node) {
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
 void fn_2_4E824(void) {
-    *(u32 *)(lbl_2_bss_1A824C + 0x195424) = memoryUsedOrStorage[1];
-    *(u32 *)(lbl_2_bss_1A824C + 0x195428) = memoryUsedOrStorage[2];
+    SCRIPT->memoryLow = memoryUsedOrStorage[1];
+    SCRIPT->memoryHigh = memoryUsedOrStorage[2];
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
 void fn_2_4E7EC(void) {
-    fn_800AD054(*(s32 *)(lbl_2_bss_1A824C + 0x195424), *(s32 *)(lbl_2_bss_1A824C + 0x195428));
+    fn_800AD054(SCRIPT->memoryLow, SCRIPT->memoryHigh);
 }
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
@@ -741,7 +952,7 @@ void fn_2_4E7A4(void) {
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
 void fn_2_4E1C0(void) {
     if (((ChallengeState *)lbl_2_bss_1A8248)->_44EF == 0) {
-        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+        SCRIPT->_197843 = -1;
         ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain =
             lbl_2_bss_1A8248[((ChallengeState *)lbl_2_bss_1A8248)->_16C2 * 10 + 0x40F3];
         ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID =
@@ -751,7 +962,7 @@ void fn_2_4E1C0(void) {
         backupScoutFlags();
         backupMissionRecords();
     } else {
-        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+        SCRIPT->_197843 = -1;
         ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
         ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_MARIO;
         fn_2_4C3EC();
@@ -763,7 +974,7 @@ void fn_2_4E1C0(void) {
 
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
 void fn_2_4DEE8(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    SCRIPT->_197843 = -1;
     ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
     lbl_2_bss_1A8248[0x444A] = 0;
@@ -773,7 +984,7 @@ void fn_2_4DEE8(void) {
 
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
 void fn_2_4DC24(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    SCRIPT->_197843 = -1;
     ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
@@ -781,7 +992,7 @@ void fn_2_4DC24(void) {
 
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
 void fn_2_4D960(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    SCRIPT->_197843 = -1;
     ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
