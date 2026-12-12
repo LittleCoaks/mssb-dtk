@@ -1,5 +1,6 @@
 #include "menus/rep_0B08.h"
 #include "menus/text_71EC4.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0B08
 #include "header_rep_data.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
@@ -95,6 +96,14 @@ typedef void (*Rep0B08StateFn)(Rep0B08Slot *obj);
 typedef struct {
     /* 0x0000 */ u8 _0000[0x1610];
     /* 0x1610 */ Rep0B08Slot slots[8];
+    u8 _1CD0[0x40EE - 0x1CD0];
+    /* 0x40EE */ struct {
+        u8 _0[4];
+        u8 kind;
+        u8 _5;
+        u8 _6;
+        u8 _7[3];
+    } candidates[50];
 } Rep0B08Menu;
 
 #define MENU ((Rep0B08Menu *)lbl_2_bss_1A8248)
@@ -174,7 +183,7 @@ f32 fn_2_4A1E8(f32 x, f32 y);
 s16 fn_2_4A234(f32 x, f32 y);
 s16 fn_2_4A310(s16 a, s16 b);
 
-extern u8 lbl_2_data_2A340[];
+Vec lbl_2_data_2A340 = { 0.0f, 0.0f, 0.0f };
 extern u8 g_PadInput[];
 extern f32 lbl_2_bss_A170;
 s32 fn_2_8CC88(s32 p);
@@ -186,13 +195,13 @@ int rand(void);
 void fn_2_92654(s32 slot, u8 value);
 void fn_2_8F73C(s32 idx, u8 val);
 
-static void rep0B08TransitionSlot(s32 idx, u8 state) {
+static inline void rep0B08TransitionSlot(s32 idx, u8 state) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     slot->state = state;
     slot->mode = 0;
 }
 
-static void rep0B08EnableSlot(s32 idx) {
+static inline void rep0B08EnableSlot(s32 idx) {
     ((Rep0B08Slot *)(lbl_2_bss_1A8248 + idx * sizeof(Rep0B08Slot) + 0x1610))->unkC0 = 1;
 }
 
@@ -628,35 +637,35 @@ void fn_2_6F6F4(Rep0B08Slot *obj) {
 
 // .text:0x0006F104 size:0x5F0 mapped:0x806AE198
 void fn_2_6F104(Rep0B08Slot *obj) {
-    s32 idx = obj->index;
-    s32 other = MENU->slots[0].index;
-    s16 cand[4];
+    s16 candidates[4];
     s32 count = 0;
+    s32 idx;
+    s32 other = MENU->slots[0].index;
     s32 j;
-    cand[3] = 0;
-    cand[2] = 0;
-    cand[1] = 0;
-    cand[0] = 0;
+    s16 id;
+    s16 pick;
+
+    candidates[0] = candidates[1] = candidates[2] = candidates[3] = 0;
+    idx = obj->index;
     rep0B08EnableObj(obj);
     for (j = 0; j < 4; j++) {
-        s16 c = lbl_2_data_3D30[MENU->slots[idx].unkB2][j];
-        if (c != -1) {
-            u8 *rec = lbl_2_bss_1A8248 + c * 10;
-            if (rec[0x40F4] == 0 && rec[0x40F2] != 7 && rec[0x40F2] != 8) {
-                cand[count] = c;
-                count++;
-            }
+        id = lbl_2_data_3D30[MENU->slots[idx].unkB2][j];
+        if (id != -1 && MENU->candidates[id]._6 == 0 &&
+            MENU->candidates[id].kind != 7 && MENU->candidates[id].kind != 8) {
+            candidates[count] = id;
+            count++;
         }
     }
-    SLOTS[idx].unkB0 = cand[(s16)(rand() % count)];
+    pick = rand() % count;
+    SLOTS[idx].unkB0 = candidates[pick];
     memcpy(&obj->unk74, lbl_2_data_2EA4 + SLOTS[idx].unkB0 * 12, 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
     fn_2_69E1C(idx);
     fn_2_68FBC(idx, 0);
     if (idx >= 2 && idx <= 6) {
-        s32 b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
+        s32 slot = fn_2_68690(0);
+        if (fn_2_68670(0) == 1 && slot == idx) {
             fn_2_68FBC(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
@@ -820,19 +829,23 @@ void fn_2_6E848(Rep0B08Slot *obj) {
 void fn_2_6E1D0(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
-    s16 *row;
-    s16 n;
+    s16 count;
     s16 pick;
     s16 chosen;
+    s16 *row;
+
     rep0B08EnableObj(obj);
-    n = lbl_2_data_3C20[idx - 2];
+    count = lbl_2_data_3C20[idx - 2];
     row = lbl_2_data_3C2C[idx - 2];
-    pick = rand() % n;
+    pick = rand() % count;
     if (obj->unkCF == -1) {
-        pick = 0;
         obj->unkCF = 0;
-    } else if (row[pick] == obj->unkB2) {
-        pick ^= 1;
+        pick = 0;
+    } else {
+        chosen = row[pick];
+        if (chosen == obj->unkB2) {
+            pick ^= 1;
+        }
     }
     chosen = row[pick];
     SLOTS[idx].unkB0 = chosen;
@@ -842,8 +855,8 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
     fn_2_69E1C(idx);
     fn_2_68FBC(idx, 0);
     if (idx >= 2 && idx <= 6) {
-        s32 b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
+        s32 slot = fn_2_68690(0);
+        if (fn_2_68670(0) == 1 && slot == idx) {
             fn_2_68FBC(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
@@ -860,9 +873,10 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
             return;
         }
         if (idx >= 2 && idx <= 6) {
-            s16 target = SLOTS[idx].unkB2;
-            if ((target == chosen && SLOTS[idx].unkB0 == chosen) ||
-                (target == lbl_2_data_3ED4[idx - 2] && SLOTS[idx].unkB0 == lbl_2_data_3ED4[idx - 2])) {
+            Rep0B08Menu **menu = (Rep0B08Menu **)&lbl_2_bss_1A8248;
+
+            if (((*menu)->slots[idx].unkB2 == chosen && (*menu)->slots[idx].unkB0 == chosen) ||
+                ((*menu)->slots[idx].unkB2 == lbl_2_data_3ED4[idx - 2] && (*menu)->slots[idx].unkB0 == lbl_2_data_3ED4[idx - 2])) {
                 if (obj->unk50 <= 0.01f) {
                     obj->unkA2 = 120;
                     fn_2_68FBC(idx, 1);
@@ -1731,7 +1745,7 @@ void fn_2_6A708(void) {
     Vec tmp;
     Vec v;
     memcpy(&tmp, slot, sizeof(Vec));
-    PSVECSubtract(&tmp, (Vec *)lbl_2_data_2A340, &v);
+    PSVECSubtract(&tmp, &lbl_2_data_2A340, &v);
     v.x *= -1.0f;
     v.z *= -1.0f;
     tmp.x += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
@@ -1739,7 +1753,7 @@ void fn_2_6A708(void) {
     if (v.x != 0.0f || v.z != 0.0f) {
         lbl_2_bss_A170 = fn_2_4A1E8(v.z, v.x);
     }
-    memcpy(lbl_2_data_2A340, slot, sizeof(Vec));
+    memcpy(&lbl_2_data_2A340, slot, sizeof(Vec));
     slot->pos.x = tmp.x;
     slot->pos.y = tmp.y;
     slot->pos.z = tmp.z;
