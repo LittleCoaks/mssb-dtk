@@ -835,7 +835,7 @@ config.libs = [
             Object(Matching, "game/batting/batter_ai.c"),
             Object(Matching, "game/pitching/pitcher_ai.c"),
             Object(Matching, "game/hud/runner_items.c"),
-            Object(NonMatching, "game/match_setup/versus_screens.c"),
+            Object(Matching, "game/match_setup/versus_screens.c"),
             Object(Matching, "game/animation/animation_init.c"),
             Object(NonMatching, "game/fielding/fielder.c"),
             Object(Matching, "game/match_setup/match_loading.c"),
