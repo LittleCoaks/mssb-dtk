@@ -1,4 +1,5 @@
 #include "menus/text_5E84C.h"
+#include "menus/records_work.h"
 #include "text/text.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80034e20.h"
@@ -16,28 +17,16 @@ void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_8006C268(void *p);
 u32 fn_8006C100(s32 value);
 
-extern u8 *lbl_2_bss_1A824C;
-extern u8 *lbl_2_bss_1A8244;
-extern u8 *lbl_2_bss_1A8240;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 lbl_2_bss_33FBF0[];
 extern u8 lbl_2_bss_33FBF5[];
-extern s16 lbl_2_data_20C48[];
 extern u8 recordsScreenTextFileDescriptor[];
 extern u8 menuBarsFileDescriptorRecordsScreen[];
 
-// Work area behind lbl_2_bss_1A824C (the 0x190000 window).
-#define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
 #define SCREEN_TEXT_7A0 (*(void **)((u8 *)&screenTextArray + 0x7A0))
 #define ITEM_STATE(item) (*(s8 *)((u8 *)(item) + 0x28))
 #define REC_UNK6(rec) (*(s16 *)((u8 *)(rec) + 0x6))
 #define NUMBER_BLANK_FRAME 10
-
-typedef struct CopyRec {
-    u32 value;
-    s16 a;
-    s16 b;
-} CopyRec;
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
     return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
@@ -68,24 +57,24 @@ static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
 }
 
 // Makes the record visible from its first frame and leaves it in the shown state.
-static void showRecord(TextScene *scene, TextHandleRec *rec) {
+static inline void showRecord(TextScene *scene, TextHandleRec *rec) {
     nodeSetFrame(nodeOf(scene, rec), 0);
     nodeShow(nodeOf(scene, rec));
     nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
     rec->state = 0x25;
 }
 
-static void hideRecord(TextScene *scene, TextHandleRec *rec) {
+static inline void hideRecord(TextScene *scene, TextHandleRec *rec) {
     nodeHide(nodeOf(scene, rec));
     rec->state = 0x26;
 }
 
-static void startCountdown(TextHandleRec *rec) {
+static inline void startCountdown(TextHandleRec *rec) {
     REC_UNK6(rec) = 10;
     rec->state = 6;
 }
 
-static void tickCountdown(TextScene *scene, TextHandleRec *rec) {
+static inline void tickCountdown(TextScene *scene, TextHandleRec *rec) {
     s16 remaining = REC_UNK6(rec);
     REC_UNK6(rec) = remaining - 1;
     if (remaining <= 0) {
@@ -180,7 +169,7 @@ void fn_2_60C78(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         nodeShow(nodeOf(scene, rec));
-        nodeSetFrame(nodeOf(scene, rec), (u32)*(u8 *)(WORK_BASE() + 0x7418) << 16);
+        nodeSetFrame(nodeOf(scene, rec), (u32)lbl_2_bss_1A824C->character._14 << 16);
         rec->state = 0x25;
         break;
     case 1:
@@ -262,7 +251,7 @@ void fn_2_607DC(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        s16 value = fn_8006C268(WORK_BASE() + 0x7430);
+        s16 value = fn_8006C268(lbl_2_bss_1A824C->summary);
         nodeSetFrame(nodeOf(scene, rec), (fn_8006C100(value) & 0xFF) << 16);
         nodeShow(nodeOf(scene, rec));
         rec->state = 0x25;
@@ -293,7 +282,7 @@ void fn_2_6051C(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        drawBlanked4(scene, rec, fn_8006C268(WORK_BASE() + 0x7430), 0x74);
+        drawBlanked4(scene, rec, fn_8006C268(lbl_2_bss_1A824C->summary), 0x74);
         showRecord(scene, rec);
         break;
     }
@@ -408,11 +397,11 @@ void fn_2_5FDC4(TextScene *scene, TextHandleRec *rec) {
 
         /* The original leaves value unset for any other unitIndex. */
         if (unitIndex >= 0 && unitIndex <= 5) {
-            value = ((s16 *)(WORK_BASE() + 0x7430))[unitIndex];
+            value = lbl_2_bss_1A824C->summary[unitIndex];
         } else if (unitIndex == 6) {
-            value = *(s16 *)(WORK_BASE() + 0x743C);
+            value = lbl_2_bss_1A824C->summary[6];
         } else if (unitIndex == 7) {
-            value = *(s16 *)(WORK_BASE() + 0x743E);
+            value = lbl_2_bss_1A824C->summary[7];
         }
         drawBlanked3(scene, rec, value, 0x74);
         showRecord(scene, rec);
@@ -445,7 +434,7 @@ void fn_2_5F458(TextScene *scene, TextHandleRec *rec) {
     case 2: {
         s16 unitIndex = rec->unkA;
         if (unitIndex >= 0 && unitIndex <= 5) {
-            s32 value = ((s16 *)(WORK_BASE() + 0x7404))[unitIndex];
+            s32 value = lbl_2_bss_1A824C->character.values[unitIndex];
             switch (unitIndex) {
             case 0:
                 nodeSetElement(nodeOf(scene, rec), 0x75);
@@ -525,7 +514,7 @@ void fn_2_5F2A8(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x71, *(u8 *)(WORK_BASE() + 0x7416));
+        load_Icon(scene, rec->handle, 1, 0x71, lbl_2_bss_1A824C->character._12);
         showRecord(scene, rec);
         break;
     case 1:
@@ -553,7 +542,7 @@ void fn_2_5F08C(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        s32 value = *(u8 *)(WORK_BASE() + 0x7417);
+        s32 value = lbl_2_bss_1A824C->character._13;
         load_Icon(scene, rec->handle, 1, 6, value % 10);
         load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
         showRecord(scene, rec);
@@ -610,8 +599,8 @@ void fn_2_5EEBC(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x0005EE34 size:0x88 mapped:0x8069DEC8
 void fn_2_5EE34(void) {
-    WORK_BASE()[0x72BC] = 1;
-    WORK_BASE()[0x72C0] = 1;
+    lbl_2_bss_1A824C->_1972BC = 1;
+    lbl_2_bss_1A824C->_1972C0 = 1;
     resetGameStadiumStateOnExit();
     fn_80035B50(10);
     if (SCREEN_TEXT_7A0 != NULL) {
@@ -653,109 +642,63 @@ void fn_2_5ED3C(void) {
 // .text:0x0005EB78 size:0x1C4 mapped:0x8069DC0C
 void fn_2_5EB78(void) {
     u8 flags[4];
-    u8 *flag = flags;
     s32 i;
-    s32 k;
-    u8 *src;
+    s32 j;
 
     lbl_2_bss_33FBF5[0] = 0;
-    src = lbl_2_bss_1A8244;
-    flags[0] = FALSE;
-    flags[1] = FALSE;
-    flags[2] = FALSE;
-    flags[3] = FALSE;
-    for (i = 0; i < 4; i++, flag++) {
-        for (k = 0; k < 5; k++) {
-            if (src[0xC6 + i + 4 * k] != 0) {
-                *flag = TRUE;
+    for (i = 0; i < 4; i++) {
+        flags[i] = FALSE;
+    }
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 5; j++) {
+            if (lbl_2_bss_1A8244->flags[j][i] != 0) {
+                flags[i] = TRUE;
             }
         }
     }
-
-    lbl_2_bss_33FBF0[0] = flags[0];
-    lbl_2_bss_33FBF0[1] = flags[1];
-    lbl_2_bss_33FBF0[2] = flags[2];
-    lbl_2_bss_33FBF0[3] = flags[3];
-
-    if ((s32)WORK_BASE()[0x7862] == 1) {
-        *(u32 *)(lbl_2_bss_1A8240 + 0x00) = 9999;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x08) = 123;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x10) = 45;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x18) = 6;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x20) = 0;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x06) = 0;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x0E) = 1;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x16) = 2;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x1E) = 3;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x26) = 4;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x28) = 9876;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x30) = 543;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x38) = 21;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x40) = 1;
-        *(u32 *)(lbl_2_bss_1A8240 + 0x48) = 0;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x2E) = 0;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x36) = 1;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x3E) = 2;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x46) = 3;
-        *(s16 *)(lbl_2_bss_1A8240 + 0x4E) = 4;
+    for (i = 0; i < 4; i++) {
+        lbl_2_bss_33FBF0[i] = flags[i];
     }
-}
 
-static inline u8 *recordCopyDestination(s32 fieldOffset, s32 recordOffset, s32 base) {
-    u8 *address = lbl_2_bss_1A824C + fieldOffset;
-    address += base;
-    address += recordOffset;
-    return address;
+    if (lbl_2_bss_1A824C->showSampleRecords == TRUE) {
+        lbl_2_bss_1A8240->rankings.overall[0].value = 9999;
+        lbl_2_bss_1A8240->rankings.overall[1].value = 123;
+        lbl_2_bss_1A8240->rankings.overall[2].value = 45;
+        lbl_2_bss_1A8240->rankings.overall[3].value = 6;
+        lbl_2_bss_1A8240->rankings.overall[4].value = 0;
+        lbl_2_bss_1A8240->rankings.overall[0].index = 0;
+        lbl_2_bss_1A8240->rankings.overall[1].index = 1;
+        lbl_2_bss_1A8240->rankings.overall[2].index = 2;
+        lbl_2_bss_1A8240->rankings.overall[3].index = 3;
+        lbl_2_bss_1A8240->rankings.overall[4].index = 4;
+        lbl_2_bss_1A8240->rankings.groups[0][0].value = 9876;
+        lbl_2_bss_1A8240->rankings.groups[0][1].value = 543;
+        lbl_2_bss_1A8240->rankings.groups[0][2].value = 21;
+        lbl_2_bss_1A8240->rankings.groups[0][3].value = 1;
+        lbl_2_bss_1A8240->rankings.groups[0][4].value = 0;
+        lbl_2_bss_1A8240->rankings.groups[0][0].index = 0;
+        lbl_2_bss_1A8240->rankings.groups[0][1].index = 1;
+        lbl_2_bss_1A8240->rankings.groups[0][2].index = 2;
+        lbl_2_bss_1A8240->rankings.groups[0][3].index = 3;
+        lbl_2_bss_1A8240->rankings.groups[0][4].index = 4;
+    }
 }
 
 // .text:0x0005E84C size:0x32C mapped:0x8069D8E0
 void fn_2_5E84C(void) {
-    {
-        s32 i;
-        s32 recordOffset = 0;
-        s32 fieldOffset;
+    s32 i;
+    s32 j;
 
-        i = 0;
-
-        do {
-            if (i == 6) {
-                *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972EC) = *(u32 *)(lbl_2_bss_1A8240 + 0x118);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F0) = *(s16 *)(lbl_2_bss_1A8240 + 0x11C);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F2) = *(s16 *)(lbl_2_bss_1A8240 + 0x11E);
-                *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F4) = *(u32 *)(lbl_2_bss_1A8240 + 0x120);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F8) = *(s16 *)(lbl_2_bss_1A8240 + 0x124);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972FA) = *(s16 *)(lbl_2_bss_1A8240 + 0x126);
-                *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972FC) = *(u32 *)(lbl_2_bss_1A8240 + 0x128);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197300) = *(s16 *)(lbl_2_bss_1A8240 + 0x12C);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197302) = *(s16 *)(lbl_2_bss_1A8240 + 0x12E);
-                *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x197304) = *(u32 *)(lbl_2_bss_1A8240 + 0x130);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197308) = *(s16 *)(lbl_2_bss_1A8240 + 0x134);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x19730A) = *(s16 *)(lbl_2_bss_1A8240 + 0x136);
-                *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x19730C) = *(u32 *)(lbl_2_bss_1A8240 + 0x138);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197310) = *(s16 *)(lbl_2_bss_1A8240 + 0x13C);
-                *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197312) = *(s16 *)(lbl_2_bss_1A8240 + 0x13E);
-            } else {
-                for (fieldOffset = 0; fieldOffset < 0x28; fieldOffset += 8) {
-                    *(u32 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972EC) =
-                    *(u32 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x28);
-                    *(s16 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972F0) =
-                    *(s16 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x2C);
-                    *(s16 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972F2) =
-                    *(s16 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x2E);
-                }
+    for (i = 0; i < 7; i++) {
+        if (i == 6) {
+            for (j = 0; j < 5; j++) {
+                copyLastScore(i, j);
             }
-            i++;
-            recordOffset += 0x28;
-        } while (i < 7);
+        } else {
+            for (j = 0; j < 5; j++) {
+                copyMappedScore(i, j);
+            }
+        }
     }
-    *(u32 *)(lbl_2_bss_1A824C + 0x1972C4) = *(u32 *)(lbl_2_bss_1A8240 + 0x0);
-    *(s16 *)(lbl_2_bss_1A824C + 0x1972CA) = *(s16 *)(lbl_2_bss_1A8240 + 0x6);
-    *(u32 *)(lbl_2_bss_1A824C + 0x1972CC) = *(u32 *)(lbl_2_bss_1A8240 + 0x8);
-    *(s16 *)(lbl_2_bss_1A824C + 0x1972D2) = *(s16 *)(lbl_2_bss_1A8240 + 0xE);
-    *(u32 *)(lbl_2_bss_1A824C + 0x1972D4) = *(u32 *)(lbl_2_bss_1A8240 + 0x10);
-    *(s16 *)(lbl_2_bss_1A824C + 0x1972DA) = *(s16 *)(lbl_2_bss_1A8240 + 0x16);
-    *(u32 *)(lbl_2_bss_1A824C + 0x1972DC) = *(u32 *)(lbl_2_bss_1A8240 + 0x18);
-    *(s16 *)(lbl_2_bss_1A824C + 0x1972E2) = *(s16 *)(lbl_2_bss_1A8240 + 0x1E);
-    *(u32 *)(lbl_2_bss_1A824C + 0x1972E4) = *(u32 *)(lbl_2_bss_1A8240 + 0x20);
-    *(s16 *)(lbl_2_bss_1A824C + 0x1972EA) = *(s16 *)(lbl_2_bss_1A8240 + 0x26);
+    copyOverallRecords();
 }
