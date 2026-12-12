@@ -64,31 +64,32 @@ int practiceModel_loadStep(void) {
     return FALSE;
 }
 
-static void setEffectAnim(PracticeModelEffect* effect, u32* packed, u32* offsets) {
-    effect->animation = (u8*)packed + offsets[0];
-    effect->animationData = (u8*)packed + offsets[1];
-}
-
-#pragma dont_inline on
 // .text:0x00166448 size:0x19C mapped:0x807A54DC
 void practiceModel_setup(void) {
     PracticeModelEffect* effect = &animRelated;
+    u32* offsets;
     u32* packed = hugeAnimStruct.archive;
     void* layout;
     void* geometry;
     void* texture;
-    s32 i, j;
+    s32 i;
+    s32 j;
+    s32 part;
 
-    for (i = 0; i < 3; i++) {
-        ((void**)hugeAnimStruct.sources)[i] = (u8*)packed + packed[i];
+    i = 0;
+    for (j = 0; j < 1; j++) {
+        for (part = 0; part < 3; part++) {
+            ((void**)&hugeAnimStruct.sources[j])[part] = (u8*)packed + packed[i++];
+        }
     }
-    setEffectAnim(effect, packed, packed + i++);
-    layout = ((void**)hugeAnimStruct.sources)[0];
-    geometry = ((void**)hugeAnimStruct.sources)[1];
-    texture = ((void**)hugeAnimStruct.sources)[2];
-
+    offsets = &packed[i];
+    effect->animation = (u8*)packed + offsets[0];
+    effect->animationData = (u8*)packed + offsets[1];
+    layout = hugeAnimStruct.sources[0].layout;
+    geometry = hugeAnimStruct.sources[0].geometry;
+    texture = hugeAnimStruct.sources[0].texture;
     LoadActorLayout(layout);
-    convertGeometryAndSknHeader(geometry, 0);
+    convertGeometryAndSknHeader(geometry, NULL);
     haveActLayoutPointToGeoHeader(layout, geometry);
     convertTextureHeader(texture);
     UpdateTexturePalettePointers(geometry, texture);
@@ -98,7 +99,7 @@ void practiceModel_setup(void) {
         actRelated(effect->animation, &effect->animationData);
         actorRelated(&effect->animationData, 0, 0);
         if (j == 0) {
-            effect->active = 1;
+            effect->active = TRUE;
         }
     }
 
@@ -110,4 +111,3 @@ void practiceModel_setup(void) {
     animRelated.speed = lbl_3_rodata_3E50;
     ACTActorRelated(animRelated.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
 }
-#pragma dont_inline reset
