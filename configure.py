@@ -822,7 +822,7 @@ config.libs = [
         [
             Object(Matching, "game/match_setup/game_rel_entry.c"),
             Object(Matching, "game/match_setup/loading_state.c"),
-            Object(NonMatching, "game/ball/collision_primitives.c"),
+            Object(Matching, "game/ball/collision_primitives.c"),
             Object(NonMatching, "game/math/spline.c"),
             Object(NonMatching, "game/stadium/stadium_draw.c"),
             Object(NonMatching, "game/ball/ball_physics.c"),

@@ -19,6 +19,7 @@ typedef struct _AABB_Box {
 
 typedef struct _CollisionBox {
     AABB_Box* boundingBox;
+    struct _TriangleGroup* triangleGroups[];
 } CollisionBox;
 
 typedef struct _UNK_StadiumCollision {
@@ -72,9 +73,9 @@ typedef enum _BALL_COLLISION_TYPE {
 } BALL_COLLISION_TYPE;
 
 BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollision, int collisionCheckType, BOOL useBallCoords);
-BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, Vec* v);
+BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, int* hitObject);
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,
-                                                int boxCount);
-bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* triangleGroup);
+                                                s16 boxCount);
+BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* triangleGroup);
 
 #endif // !__GAME_BALL_COLLISION_PRIMITIVES_H_
