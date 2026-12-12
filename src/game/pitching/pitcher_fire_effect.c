@@ -48,101 +48,109 @@ extern struct {
 } lbl_80366158;
 
 // Four sets of three emitter slots.
-static FireEmitterSlot lbl_3_data_17DC0[12] = {
+static FireEmitterSlot lbl_3_data_17DC0[4][3] = {
     {
-        0x0, 0x15,
         {
-            0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2,
-            0x1D4C0, 0x15F90, 0x0, 0x80, 0xF4240, 0xF4240,
-            0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
+            0x0, 0x15,
+            {
+                0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2,
+                0x1D4C0, 0x15F90, 0x0, 0x80, 0xF4240, 0xF4240,
+                0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
+            },
+        },
+        {
+            0x0, 0x7,
+            {
+                0xA, 0x130B0, 0xEA60, 0xC350, 0xC, 0x6,
+                0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
+                0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            },
+        },
+        {
+            0x0, 0x4,
+            {
+                0x3, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
+                0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
+                0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            },
         },
     },
     {
-        0x0, 0x7,
         {
-            0xA, 0x130B0, 0xEA60, 0xC350, 0xC, 0x6,
-            0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
-            0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            0x0, 0x15,
+            {
+                0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2,
+                0x1D4C0, 0x15F90, 0x0, 0x80, 0x7A120, 0xF4240,
+                0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
+            },
+        },
+        {
+            0x0, 0x7,
+            {
+                0xA, 0x130B0, 0xEA60, 0xC350, 0xC, 0x6,
+                0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
+                0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            },
+        },
+        {
+            0x0, 0x4,
+            {
+                0x3, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
+                0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
+                0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            },
         },
     },
     {
-        0x0, 0x4,
         {
-            0x3, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
-            0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
-            0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            0x0, 0x15,
+            {
+                0x5, 0x55730, 0x0, 0x0, 0x4, 0x2,
+                0x1D4C0, 0x15F90, 0x0, 0x3C, 0x7A120, 0xF4240,
+                0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF3CB0, 0x1,
+            },
+        },
+        {
+            0x0, 0x7,
+            {
+                0xA, 0x11170, 0x13880, 0xC350, 0x14, 0xA,
+                0x1A9C8, 0x1ADB0, 0x0, 0x28, 0x44AA20, 0x895440,
+                0xFFBB55E0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            },
+        },
+        {
+            0x0, 0x4,
+            {
+                0x5, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
+                0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
+                0x44AA20, 0xFFBB55E0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            },
         },
     },
     {
-        0x0, 0x15,
         {
-            0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2,
-            0x1D4C0, 0x15F90, 0x0, 0x80, 0x7A120, 0xF4240,
-            0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
+            0x0, 0x15,
+            {
+                0x3, 0x222E0, 0x0, 0x0, 0x10, 0x2,
+                0x1D4C0, 0x15F90, 0x0, 0x80, 0xF4240, 0xF4240,
+                0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
+            },
         },
-    },
-    {
-        0x0, 0x7,
         {
-            0xA, 0x130B0, 0xEA60, 0xC350, 0xC, 0x6,
-            0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
-            0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            0x0, 0x7,
+            {
+                0xA, 0x9858, 0x7530, 0xC350, 0xC, 0x6,
+                0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
+                0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
+            },
         },
-    },
-    {
-        0x0, 0x4,
         {
-            0x3, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
-            0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
-            0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
-        },
-    },
-    {
-        0x0, 0x15,
-        {
-            0x5, 0x55730, 0x0, 0x0, 0x4, 0x2,
-            0x1D4C0, 0x15F90, 0x0, 0x3C, 0x7A120, 0xF4240,
-            0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF3CB0, 0x1,
-        },
-    },
-    {
-        0x0, 0x7,
-        {
-            0xA, 0x11170, 0x13880, 0xC350, 0x14, 0xA,
-            0x1A9C8, 0x1ADB0, 0x0, 0x28, 0x44AA20, 0x895440,
-            0xFFBB55E0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
-        },
-    },
-    {
-        0x0, 0x4,
-        {
-            0x5, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA,
-            0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
-            0x44AA20, 0xFFBB55E0, 0x3C3C3C00, 0x0, 0x0, 0x0,
-        },
-    },
-    {
-        0x0, 0x15,
-        {
-            0x3, 0x222E0, 0x0, 0x0, 0x10, 0x2,
-            0x1D4C0, 0x15F90, 0x0, 0x80, 0xF4240, 0xF4240,
-            0xFFF85EE0, 0x7A120, 0xFFFFFF00, 0x0, 0xFFFF92A0, 0x1,
-        },
-    },
-    {
-        0x0, 0x7,
-        {
-            0xA, 0x9858, 0x7530, 0xC350, 0xC, 0x6,
-            0x1A9C8, 0x18A88, 0x0, 0x28, 0x44AA20, 0x90F560,
-            0xFFF0BDC0, 0x44AA20, 0xFFFFFF00, 0x0, 0x0, 0x0,
-        },
-    },
-    {
-        0x0, 0x4,
-        {
-            0x3, 0xAFC8, 0xC350, 0x2710, 0x14, 0xA,
-            0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
-            0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            0x0, 0x4,
+            {
+                0x3, 0xAFC8, 0xC350, 0x2710, 0x14, 0xA,
+                0x19258, 0x19E0F, 0x0, 0x3C, 0x989680, 0x112A880,
+                0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0x0, 0x0, 0x0,
+            },
         },
     },
 };
@@ -195,6 +203,7 @@ static FireEmitterConfig lbl_3_data_18268 = {
 };
 extern u16 lbl_3_data_6660[];
 static u32 lbl_3_bss_9FDC[0xF];
+static u32 lbl_3_bss_9FD8;
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, FireEmitterHeader* header);
 extern void fn_80030D88(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
@@ -226,78 +235,52 @@ void fn_3_CB6B4(void* arg) {
 // .text:0x000CB538 size:0x17C mapped:0x8070A5CC
 void fn_3_CB538(int mode) {
     Vec dir;
-    Vec end;
-    Vec* start;
-    int i;
-    FireEmitterHeader* hdr;
-    int set;
-    FireEmitterSlot* slot;
-    FireEmitterSlot* it;
-    Vec* last;
-    u32 tex;
+    Vec back;
+    s32 state;
+    s32 i;
 
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        set = 2;
+        state = 2;
     } else {
-        set = g_Ball.framesSinceHit > 0;
+        state = g_Ball.framesSinceHit > 0;
     }
-    last = &lbl_3_common_bss_35154.trailEnd;
-    start = &lbl_3_common_bss_35154.trailStart;
-    PSVECSubtract(last, start, &dir);
+    PSVECSubtract(&lbl_3_common_bss_35154.trailEnd, &lbl_3_common_bss_35154.trailStart, &dir);
     if (PSVECMag(&dir)) {
-        tex = lbl_3_common_bss_35154.burstTexture;
-        hdr = &lbl_3_data_18180[set];
-        slot = &lbl_3_data_17DC0[set * 3];
-        slot[2].texture = tex;
-        slot[1].texture = tex;
-        hdr->texture = tex;
-        slot[0].texture = tex;
+        lbl_3_data_17DC0[state][0].texture = lbl_3_data_17DC0[state][1].texture = lbl_3_data_17DC0[state][2].texture =
+            lbl_3_data_18180[state].texture = lbl_3_common_bss_35154.burstTexture;
         if (mode == 2) {
-            slot[0].effectId = 0x1B;
-            slot[1].effectId = 0x1C;
+            lbl_3_data_17DC0[state][0].effectId = 0x1B;
+            lbl_3_data_17DC0[state][1].effectId = 0x1C;
         } else {
-            slot[0].effectId = 0x15;
-            slot[1].effectId = 7;
+            lbl_3_data_17DC0[state][0].effectId = 0x15;
+            lbl_3_data_17DC0[state][1].effectId = 7;
         }
-        fn_8002F5F4(start, &dir, hdr);
+        fn_8002F5F4(&lbl_3_common_bss_35154.trailStart, &dir, &lbl_3_data_18180[state]);
         if (lbl_80366158._28 == 0) {
-            it = &slot[1];
-            i = 1;
-            do {
-                fn_80030D88(start, &dir, it, 5);
-                i++;
-                it++;
-            } while (i < 3);
+            for (i = 1; i < 3; i++) {
+                fn_80030D88(&lbl_3_common_bss_35154.trailStart, &dir, &lbl_3_data_17DC0[state][i], 5);
+            }
             PSVECNormalize(&dir, &dir);
-            PSVECSubtract(start, last, &end);
-            fn_80030470(start, &dir, &end, slot, 5);
+            PSVECSubtract(&lbl_3_common_bss_35154.trailStart, &lbl_3_common_bss_35154.trailEnd, &back);
+            fn_80030470(&lbl_3_common_bss_35154.trailStart, &dir, &back, &lbl_3_data_17DC0[state][0], 5);
         }
     }
 }
 
 // .text:0x000CB3AC size:0x18C mapped:0x8070A440
 void animatePitchersHandOnFire(void) {
-    FireAnimActor* actor = ANIM_OBJ(0);
-    FireEmitterSlot* slot0;
-    FireEmitterSlot* slot2;
-    FireEmitterSlot* slot1;
-    FireEmitterSlot* slots;
     Vec pos;
-    int i;
+    FireAnimActor* actor = ANIM_OBJ(0);
+    s32 i;
     u16 anim;
 
     if (PSVECMag(&lbl_3_data_1824C) && actor != NULL) {
-        slots = lbl_3_data_17DC0;
-        slot2 = &slots[11];
-        slot0 = &slots[9];
-        slot1 = &slots[10];
-        slot2->texture = lbl_3_common_bss_35154.burstTexture;
-        slot1->texture = lbl_3_common_bss_35154.burstTexture;
-        slot0->texture = lbl_3_common_bss_35154.burstTexture;
-        slot0->effectId = 0x15;
-        slot1->effectId = 7;
+        lbl_3_data_17DC0[3][0].texture = lbl_3_data_17DC0[3][1].texture = lbl_3_data_17DC0[3][2].texture =
+            lbl_3_common_bss_35154.burstTexture;
+        lbl_3_data_17DC0[3][0].effectId = 0x15;
+        lbl_3_data_17DC0[3][1].effectId = 7;
         anim = 0x1A;
-        if (actor->mirrored != 0) {
+        if (actor->mirrored) {
             i = 0;
             do {
                 if (lbl_3_data_6660[i * 2] == 0x1A) {
@@ -313,9 +296,9 @@ void animatePitchersHandOnFire(void) {
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &lbl_3_data_18258, &pos);
         if (lbl_80366158._28 == 0) {
-            fn_80030D88(&pos, &lbl_3_data_1824C, slot1, 5);
-            fn_80030D88(&pos, &lbl_3_data_1824C, slot2, 5);
-            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, slot0, 5);
+            fn_80030D88(&pos, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][1], 5);
+            fn_80030D88(&pos, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][2], 5);
+            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][0], 5);
         }
     }
 }
