@@ -41,6 +41,7 @@ seen: menus/captain_select/captain_select, menus/rep_0788, menus/yd_step, debug/
 
 ### `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
+For adjacent linked objects, leave alignment outside both splits. In game.rel, end star_effect_glow at 0x273DC and start stat_book at 0x273E0. Assigning the four bytes to stat_book scores 99.91% for its .data. The gap gives both objects 100% and all four hashes pass.
 seen: data_only/rep_3B70, data_only/rep_3C80, debug REL (rep_0010)
 
 ### `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`

@@ -245,13 +245,13 @@ Unknown/orderchange.c:
 	.text       start:0x80042598 end:0x8004617C
 	.rodata     start:0x800E6920 end:0x800E6950
 	.data       start:0x800FB3F8 end:0x800FB488
+	.bss        start:0x802E4B00 end:0x802E4B28
 
 Unknown/File_0x8004617c.c:
 	extab       start:0x80006018 end:0x80006038
 	extabindex  start:0x80007B84 end:0x80007BB4
 	.text       start:0x8004617C end:0x800486E0
 	.data       start:0x800FB488 end:0x800FB4C8
-	.bss        start:0x802E4B00 end:0x802E4B28
 	.sbss       start:0x803CBCC8 end:0x803CBCD8
 
 Unknown/File_0x800486e0.c:
@@ -1626,6 +1626,7 @@ Musyx/hw_volconv.c:
 
 Musyx/snd3d.c:
 	.text       start:0x800D7794 end:0x800D9C10
+	.bss        start:0x8031E3D0 end:0x8031F620
 	.sbss       start:0x803CC378 end:0x803CC398
 	.sdata2     start:0x803CD1F8 end:0x803CD248
 
