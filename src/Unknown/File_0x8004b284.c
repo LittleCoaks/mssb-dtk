@@ -84,7 +84,7 @@ extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
-extern void fn_8002955C(Vec* pos, Vec* dir);
+extern void fn_8002955C(Vec* pos, Vec* dir, u8* cfg);
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
 void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
@@ -94,7 +94,7 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     f32 hi;
     s32 idx;
     ParticleBurstParams* burst;
-    u32* aux;
+    ImpactAuxParams* aux;
     s32 ch;
 
     if (lbl_80366158._28 == 1) {
@@ -166,26 +166,26 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     case 0x32:
     case 0x33:
     case 0x34:
-        aux = (u32*)&lbl_800FC000.texture;
+        aux = &lbl_800FC000;
         break;
     case 0x1A:
     case 0x1B:
-        aux = (u32*)&lbl_800FC054.texture;
+        aux = &lbl_800FC054;
         break;
     case 0x30:
-        aux = (u32*)&lbl_800FC0A8.texture;
+        aux = &lbl_800FC0A8;
         break;
     }
 
     burst->texture = lbl_803CBD0C;
     burst->color = ((u8)lbl_800FC0FC[colorIndex][0] << 24) | ((u8)lbl_800FC0FC[colorIndex][1] << 16) |
                    ((u8)lbl_800FC0FC[colorIndex][2] << 8);
-    *aux = (u32)lbl_803CBD0C;
+    aux->texture = lbl_803CBD0C;
     switch (colorIndex) {
     case 1:
     case 3:
     case 7:
-        fn_8002955C(&pos, &dir);
+        fn_8002955C(&pos, &dir, (u8*)aux);
         /* fall through */
     case 0:
     case 2:
