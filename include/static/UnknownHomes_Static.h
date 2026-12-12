@@ -309,9 +309,12 @@ extern StatsTableEntryB lbl_803532A8[2][100];
 extern StatisticsPitcher PitcherStats_P1_P2[2][9]; // 0x803535C8
 extern StatisticsBatter BatterStats_P1_P2[2][9];   // 0x803537E4
 
-typedef struct {
-    /* 0x00 */ u16 total;
-    /* 0x02 */ u16 byInning[18];
+typedef union {
+    struct {
+        /* 0x00 */ u16 total;
+        /* 0x02 */ u16 byInning[18];
+    };
+    u16 all[19];
 } StatsScreenScore; // size: 0x26
 
 // Copies of g_Scores kept for the stats screens (0x80353A90).

@@ -170,8 +170,15 @@ typedef struct _PBADPCMLOOP {
   u16 loop_yn2;        // offset 0x4, size 0x2
 } _PBADPCMLOOP;
 
+typedef struct _PBLPF {
+  u16 enabled;
+  s16 yn1;
+  u16 a0;
+  u16 b1;
+} _PBLPF;
+
 typedef struct _PB {
-  // total size: 0xBC
+  // total size: 0xC4
   u16 nextHi;             // offset 0x0, size 0x2
   u16 nextLo;             // offset 0x2, size 0x2
   u16 currHi;             // offset 0x4, size 0x2
@@ -191,7 +198,8 @@ typedef struct _PB {
   _PBADPCM adpcm;         // offset 0x7E, size 0x28
   _PBSRC src;             // offset 0xA6, size 0xE
   _PBADPCMLOOP adpcmLoop; // offset 0xB4, size 0x6
-  u16 streamLoopCnt;      // offset 0xBA, size 0x2
+  _PBLPF lpf;             // offset 0xBA, size 0x8
+  u16 streamLoopCnt;      // offset 0xC2, size 0x2
 } _PB;
 
 typedef struct SAMPLE_INFO {
@@ -338,8 +346,9 @@ typedef struct DSPvoice {
   u16 srcCoefSelect;
   u16 itdShiftL;
   u16 itdShiftR;
-  u32 FILLER;
-  u8 FILLER2[2];
+  u8 filterSwitch; // offset 0xD4
+  u16 filterCoefA; // offset 0xD6
+  u16 filterCoefB; // offset 0xD8
   u8 singleOffset;
   struct {
     u32 posHi;
