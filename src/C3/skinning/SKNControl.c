@@ -83,6 +83,57 @@ loop:
 }
 #endif // clang-format on
 
+enum { SKN_STRIDE_S16 = 6 * sizeof(s16), SKN_STRIDE_F32 = 6 * sizeof(f32) };
+
+static sAccBuffers* GetAccBuffer(u8 buffer) {
+    return &SKAccBuffers[buffer];
+}
+
+static inline void SKNLCAccTouchDataS16(u8 buffer, s16* src, u16* indices, u8* weights, u32 count) {
+    u32 size = ((count * SKN_STRIDE_S16) + 0x1F) >> 5;
+
+    LCLoadBlocks(GetAccBuffer(buffer)->src, src, size);
+    size = ((count * 2) + 0x1F) >> 5;
+    LCLoadBlocks(GetAccBuffer(buffer)->indices, indices, size);
+    LCLoadBlocks(GetAccBuffer(buffer)->weights, weights, (count + 31) >> 5);
+}
+
+static inline void Skin1S16(SK1List* entry, void* vtx, u8 buffer, u32 size) {
+    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+
+    fn_800BFF9C(entry->m, vertices, vertices, entry->count);
+    LCStoreData((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+}
+
+static inline void Skin2S16(SK2List* entry, void* vtx, u8 buffer, u32 size) {
+    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+
+    fn_800C02C8(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
+    LCStoreBlocks((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+}
+
+static inline void LoadNextSK2(sHdr* hdr, u32 i, u16* sizes, u32 stride, u8 nextBuffer) {
+    u32 blocks;
+    blocks = (hdr->sk2ListArray[i + 1].count * stride + hdr->sk2ListArray[i + 1].vertSrcOffset + 31u) >> 5;
+    LCLoadBlocks(SKBuffers[nextBuffer], hdr->sk2ListArray[i + 1].vertSrc, blocks);
+    sizes[(i + 1) & 1] = blocks;
+    SKNLC2TouchData(nextBuffer + 1, hdr->sk2ListArray[i + 1].weights, hdr->sk2ListArray[i + 1].count * 2);
+}
+
+static inline void Skin1F32(SK1List* entry, void* vtx, u8 buffer, u32 size) {
+    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+
+    SKN1Vecs16Norms16(entry->m, vertices, vertices, entry->count);
+    LCStoreData((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+}
+
+static inline void Skin2F32(SK2List* entry, void* vtx, u8 buffer, u32 size) {
+    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+
+    SKN2Vecs16Norms16NoTouch(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
+    LCStoreBlocks((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+}
+
 void SKNInit(void) {
     if (!(PPCMfhid2() & 0x10000000)) {
         DCInvalidateRange((void*)LC_BASE, 0x4000);
@@ -104,50 +155,122 @@ void SKNInit(void) {
     GQRSetup5(8, 4, 8, 4);
 }
 
-void SKNIt(sBone** bones, sHdr* hdr, void* vtx) {
+void processModelDataRelated(sBone** bones, sHdr* hdr, void* vtx) {
     u16 sizes[2];
     SK1List* sk1;
-    SK2List* sk2;
     SKAccList* acc;
     u32 i;
+    SK2List* sk2;
 
-    GQRSetup7(hdr->posNrmShift, 0, hdr->posNrmShift, 0);
+    GQRSetup6(hdr->posNrmShift, 7, hdr->posNrmShift, 7);
 
     if (hdr->numSk1List != 0) {
-        sizes[0] = SKNLCTouchData(0, hdr->sk1ListArray[0].vertSrc,
-                                  hdr->sk1ListArray[0].vertSrcOffset + hdr->sk1ListArray[0].count * 0x18);
+        u32 firstBytes = hdr->sk1ListArray[0].vertSrcOffset + hdr->sk1ListArray[0].count * SKN_STRIDE_S16;
+        LCLoadData(SKBuffers[0], hdr->sk1ListArray[0].vertSrc, firstBytes);
+        sizes[0] = firstBytes;
         for (i = 0; i < hdr->numSk1List - 1; i++) {
-            sizes[(i + 1) & 1] = SKNLCTouchData(((i + 1) & 1) * 2, hdr->sk1ListArray[i + 1].vertSrc,
-                                                hdr->sk1ListArray[i + 1].vertSrcOffset + hdr->sk1ListArray[i + 1].count * 0x18);
+            u32 nextBytes = hdr->sk1ListArray[i + 1].vertSrcOffset + hdr->sk1ListArray[i + 1].count * SKN_STRIDE_S16;
+            LCLoadData(SKBuffers[((i + 1) & 1) * 2], hdr->sk1ListArray[i + 1].vertSrc, nextBytes);
+            sizes[(i + 1) & 1] = nextBytes;
             sk1 = &hdr->sk1ListArray[i];
             PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
             LCQueueWait(1);
-            SKNLC1Vecs16Norms16(sk1->m, (s16*)((u32)sk1->vertDst + (u32)vtx), sk1->count, (i & 1) * 2, sk1->vertSrcOffset, sizes[i & 1]);
+            Skin1S16(sk1, vtx, (i & 1) * 2, sizes[i & 1]);
         }
         sk1 = &hdr->sk1ListArray[i];
         PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
-        SKNLC1Vecs16Norms16(sk1->m, (s16*)((u32)sk1->vertDst + (u32)vtx), sk1->count, (i & 1) * 2, sk1->vertSrcOffset, sizes[i & 1]);
+        Skin1S16(sk1, vtx, (i & 1) * 2, sizes[i & 1]);
     }
 
     if (hdr->numSk2List != 0) {
-        sizes[0] = SKNLC2TouchData(0, hdr->sk2ListArray[0].vertSrc,
-                                   hdr->sk2ListArray[0].vertSrcOffset + hdr->sk2ListArray[0].count * 0x18);
+        u32 firstBytes = hdr->sk2ListArray[0].vertSrcOffset + hdr->sk2ListArray[0].count * SKN_STRIDE_S16;
+        sizes[0] = SKNLC2TouchData(0, hdr->sk2ListArray[0].vertSrc, firstBytes);
         SKNLC2TouchData(1, hdr->sk2ListArray[0].weights, hdr->sk2ListArray[0].count * 2);
         for (i = 0; i < hdr->numSk2List - 1; i++) {
             sk2 = &hdr->sk2ListArray[i];
-            sizes[(i + 1) & 1] = SKNLC2TouchData(((i + 1) & 1) * 2, hdr->sk2ListArray[i + 1].vertSrc,
-                                                 hdr->sk2ListArray[i + 1].vertSrcOffset + hdr->sk2ListArray[i + 1].count * 0x18);
-            SKNLC2TouchData(((i + 1) & 1) * 2 + 1, hdr->sk2ListArray[i + 1].weights, hdr->sk2ListArray[i + 1].count * 2);
+            LoadNextSK2(hdr, i, sizes, SKN_STRIDE_S16, ((i + 1) & 1) * 2);
             PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
             PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
             LCQueueWait(2);
-            SKNLC2Vecs16Norms16(sk2->m0, sk2->m1, (i & 1) * 2, (s16*)((u32)sk2->vertDst + (u32)vtx), sk2->count, sk2->vertSrcOffset, sizes[i & 1]);
+            Skin2S16(sk2, vtx, (i & 1) * 2, sizes[i & 1]);
         }
         sk2 = &hdr->sk2ListArray[i];
         PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
         PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
         LCQueueWait(0);
-        SKNLC2Vecs16Norms16(sk2->m0, sk2->m1, (i & 1) * 2, (s16*)((u32)sk2->vertDst + (u32)vtx), sk2->count, sk2->vertSrcOffset, sizes[i & 1]);
+        Skin2S16(sk2, vtx, (i & 1) * 2, sizes[i & 1]);
+    }
+
+    if (hdr->numSkAccList != 0) {
+        if (hdr->skBzeroSize != 0) {
+            SKNBzero32B((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+        }
+        SKNLCAccTouchDataS16(0, hdr->skAccListArray[0].vertSrc, hdr->skAccListArray[0].vertIndices,
+                             hdr->skAccListArray[0].weights, hdr->skAccListArray[0].count);
+        LCQueueWait(0);
+        for (i = 0; i < hdr->numSkAccList - 1; i++) {
+            SKNLCAccTouchDataS16((i + 1) & 1, hdr->skAccListArray[i + 1].vertSrc, hdr->skAccListArray[i + 1].vertIndices,
+                                 hdr->skAccListArray[i + 1].weights, hdr->skAccListArray[i + 1].count);
+            acc = &hdr->skAccListArray[i];
+            PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
+            SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+                                     SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
+        }
+        acc = &hdr->skAccListArray[i];
+        PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
+        SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+                                 SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
+        DCStoreRange((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+        if (hdr->flushCount != 0) {
+            SKNFlushByIndex2(hdr->flushIndices, hdr->flushCount, (void*)((u32)hdr->skAccListArray->vertDst + (u32)vtx));
+        }
+    }
+}
+
+void SKNIt(sBone** bones, sHdr* hdr, void* vtx) {
+    u16 sizes[2];
+    SK1List* sk1;
+    SKAccList* acc;
+    u32 i;
+    SK2List* sk2;
+
+    GQRSetup7(hdr->posNrmShift, 0, hdr->posNrmShift, 0);
+
+    if (hdr->numSk1List != 0) {
+        u32 firstBytes = hdr->sk1ListArray[0].vertSrcOffset + hdr->sk1ListArray[0].count * SKN_STRIDE_F32;
+        LCLoadData(SKBuffers[0], hdr->sk1ListArray[0].vertSrc, firstBytes);
+        sizes[0] = firstBytes;
+        for (i = 0; i < hdr->numSk1List - 1; i++) {
+            u32 nextBytes = hdr->sk1ListArray[i + 1].vertSrcOffset + hdr->sk1ListArray[i + 1].count * SKN_STRIDE_F32;
+            LCLoadData(SKBuffers[((i + 1) & 1) * 2], hdr->sk1ListArray[i + 1].vertSrc, nextBytes);
+            sizes[(i + 1) & 1] = nextBytes;
+            sk1 = &hdr->sk1ListArray[i];
+            PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
+            LCQueueWait(1);
+            Skin1F32(sk1, vtx, (i & 1) * 2, sizes[i & 1]);
+        }
+        sk1 = &hdr->sk1ListArray[i];
+        PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
+        Skin1F32(sk1, vtx, (i & 1) * 2, sizes[i & 1]);
+    }
+
+    if (hdr->numSk2List != 0) {
+        u32 firstBytes = hdr->sk2ListArray[0].vertSrcOffset + hdr->sk2ListArray[0].count * SKN_STRIDE_F32;
+        sizes[0] = SKNLC2TouchData(0, hdr->sk2ListArray[0].vertSrc, firstBytes);
+        SKNLC2TouchData(1, hdr->sk2ListArray[0].weights, hdr->sk2ListArray[0].count * 2);
+        for (i = 0; i < hdr->numSk2List - 1; i++) {
+            sk2 = &hdr->sk2ListArray[i];
+            LoadNextSK2(hdr, i, sizes, SKN_STRIDE_F32, ((i + 1) & 1) * 2);
+            PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
+            PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
+            LCQueueWait(2);
+            Skin2F32(sk2, vtx, (i & 1) * 2, sizes[i & 1]);
+        }
+        sk2 = &hdr->sk2ListArray[i];
+        PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
+        PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
+        LCQueueWait(0);
+        Skin2F32(sk2, vtx, (i & 1) * 2, sizes[i & 1]);
     }
 
     if (hdr->numSkAccList != 0) {
@@ -172,97 +295,6 @@ void SKNIt(sBone** bones, sHdr* hdr, void* vtx) {
         DCStoreRange((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         if (hdr->flushCount != 0) {
             SKNFlushByIndex1(hdr->flushIndices, hdr->flushCount, (void*)((u32)hdr->skAccListArray->vertDst + (u32)vtx));
-        }
-    }
-}
-
-static inline void SKNLCAccTouchDataS16(u8 buffer, s16* src, u16* indices, u8* weights, u32 count) {
-    u32 size = ((count * 3 * 2 * 2) + 0x1F) >> 5;
-
-    LCLoadBlocks(SKAccBuffers[buffer].src, src, size);
-    size = ((count * 2) + 0x1F) >> 5;
-    LCLoadBlocks(SKAccBuffers[buffer].indices, indices, size);
-    LCLoadBlocks(SKAccBuffers[buffer].weights, weights, (count + 31) >> 5);
-}
-
-static inline void SKNLC2Vecs16Norms16S16(Mtx34 m0, Mtx34 m1, u8 buffer, s16* destination, u32 count, u8 offset, u32 size) {
-    fn_800C02C8(m0, m1, SKBuffers[buffer + 1], (void*)((u32)SKBuffers[buffer] + offset), (void*)((u32)SKBuffers[buffer] + offset), count);
-    LCStoreBlocks(destination, SKBuffers[buffer], size);
-}
-
-static inline void SKNLC1Vecs16Norms16S16(Mtx34 m, s16* destination, u32 count, u8 buffer, u8 offset, u32 size) {
-    fn_800BFF9C(m, (void*)((u32)SKBuffers[buffer] + offset), (void*)((u32)SKBuffers[buffer] + offset), count);
-    LCStoreData(destination, SKBuffers[buffer], size);
-}
-
-void processModelDataRelated(sBone** bones, sHdr* hdr, void* vtx) {
-    u16 sizes[2];
-    SK1List* sk1;
-    SK2List* sk2;
-    SKAccList* acc;
-    u32 i;
-
-    GQRSetup6(hdr->posNrmShift, 7, hdr->posNrmShift, 7);
-
-    if (hdr->numSk1List != 0) {
-        sizes[0] = SKNLCTouchData(0, hdr->sk1ListArray[0].vertSrc,
-                                  hdr->sk1ListArray[0].vertSrcOffset + hdr->sk1ListArray[0].count * 0xC);
-        for (i = 0; i < hdr->numSk1List - 1; i++) {
-            sizes[(i + 1) & 1] = SKNLCTouchData(((i + 1) & 1) * 2, hdr->sk1ListArray[i + 1].vertSrc,
-                                                hdr->sk1ListArray[i + 1].vertSrcOffset + hdr->sk1ListArray[i + 1].count * 0xC);
-            sk1 = &hdr->sk1ListArray[i];
-            PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
-            LCQueueWait(1);
-            SKNLC1Vecs16Norms16S16(sk1->m, (s16*)((u32)sk1->vertDst + (u32)vtx), sk1->count, (i & 1) * 2, sk1->vertSrcOffset, sizes[i & 1]);
-        }
-        sk1 = &hdr->sk1ListArray[i];
-        PSMTXReorder(bones[sk1->boneIndex]->skinMtx, (f32 (*)[3])sk1->m);
-        SKNLC1Vecs16Norms16S16(sk1->m, (s16*)((u32)sk1->vertDst + (u32)vtx), sk1->count, (i & 1) * 2, sk1->vertSrcOffset, sizes[i & 1]);
-    }
-
-    if (hdr->numSk2List != 0) {
-        sizes[0] = SKNLC2TouchData(0, hdr->sk2ListArray[0].vertSrc,
-                                   hdr->sk2ListArray[0].vertSrcOffset + hdr->sk2ListArray[0].count * 0xC);
-        SKNLC2TouchData(1, hdr->sk2ListArray[0].weights, hdr->sk2ListArray[0].count * 2);
-        for (i = 0; i < hdr->numSk2List - 1; i++) {
-            sk2 = &hdr->sk2ListArray[i];
-            sizes[(i + 1) & 1] = SKNLC2TouchData(((i + 1) & 1) * 2, hdr->sk2ListArray[i + 1].vertSrc,
-                                                 hdr->sk2ListArray[i + 1].vertSrcOffset + hdr->sk2ListArray[i + 1].count * 0xC);
-            SKNLC2TouchData(((i + 1) & 1) * 2 + 1, hdr->sk2ListArray[i + 1].weights, hdr->sk2ListArray[i + 1].count * 2);
-            PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
-            PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
-            LCQueueWait(2);
-            SKNLC2Vecs16Norms16S16(sk2->m0, sk2->m1, (i & 1) * 2, (s16*)((u32)sk2->vertDst + (u32)vtx), sk2->count, sk2->vertSrcOffset, sizes[i & 1]);
-        }
-        sk2 = &hdr->sk2ListArray[i];
-        PSMTXReorder(bones[sk2->bone0Index]->skinMtx, (f32 (*)[3])sk2->m0);
-        PSMTXReorder(bones[sk2->bone1Index]->skinMtx, (f32 (*)[3])sk2->m1);
-        LCQueueWait(0);
-        SKNLC2Vecs16Norms16S16(sk2->m0, sk2->m1, (i & 1) * 2, (s16*)((u32)sk2->vertDst + (u32)vtx), sk2->count, sk2->vertSrcOffset, sizes[i & 1]);
-    }
-
-    if (hdr->numSkAccList != 0) {
-        if (hdr->skBzeroSize != 0) {
-            SKNBzero32B((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
-        }
-        SKNLCAccTouchDataS16(0, hdr->skAccListArray[0].vertSrc, hdr->skAccListArray[0].vertIndices,
-                          hdr->skAccListArray[0].weights, hdr->skAccListArray[0].count);
-        LCQueueWait(0);
-        for (i = 0; i < hdr->numSkAccList - 1; i++) {
-            SKNLCAccTouchDataS16((i + 1) & 1, hdr->skAccListArray[i + 1].vertSrc, hdr->skAccListArray[i + 1].vertIndices,
-                              hdr->skAccListArray[i + 1].weights, hdr->skAccListArray[i + 1].count);
-            acc = &hdr->skAccListArray[i];
-            PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-            SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
-                                     SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
-        }
-        acc = &hdr->skAccListArray[i];
-        PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-        SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
-                                 SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
-        DCStoreRange((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
-        if (hdr->flushCount != 0) {
-            SKNFlushByIndex2(hdr->flushIndices, hdr->flushCount, (void*)((u32)hdr->skAccListArray->vertDst + (u32)vtx));
         }
     }
 }
