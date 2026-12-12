@@ -1,4 +1,5 @@
 #include "game/ball/collision_primitives.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_collision_primitives
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
 #define SQRT2_LINKAGE static
@@ -17,16 +18,8 @@ Vec lbl_3_data_21C = {0.f, 0.f, 0.f};
 
 BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision);
 
-BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision) {
-    if (g_UNK_StadiumDetails.pCollisionBoxes_778 != NULL) {
-        return didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails.pCollisionBoxes_778,
-                                           g_UNK_StadiumDetails.numCollisionBoxes_77C);
-    }
-    return BALL_COLLISION_TYPE_NONE;
-}
-
 // .text:0x000010E0 size:0x3C4 mapped:0x80640174
-bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* _triangleGroup) {
+BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* _triangleGroup) {
 #define O_GROUP ((TriangleGroup*)_triangleGroup)
 #define O_TRI ((CollisionTriangle*)_triangleGroup)
 
@@ -36,7 +29,7 @@ bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
     u32 didVecPassTriangle;
     u32 isBackwardsTriangle;
 
-    bool ret = false;
+    BOOL ret = FALSE;
     f32 d;
     while (true) {
         bool isList;
@@ -64,7 +57,7 @@ bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
                     d = -VECDotProduct(&dist[2], &tri[00]) / dist[2].z;
                     if (d >= 0.f && collisionData->collisionDistance > d) {
                         collisionData->collisionDistance = d;
-                        ret = true;
+                        ret = TRUE;
                         collisionData->collisionType = O_TRI[2].collisionType;
                         collisionData->normal = dist[2];
                     }
@@ -105,7 +98,7 @@ bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
                             collisionData->normal.y = -dist[2].y;
                             collisionData->normal.z = -dist[2].z;
                         }
-                        ret = true;
+                        ret = TRUE;
                     }
                 }
                 tri[00] = tri[01];
@@ -121,22 +114,23 @@ bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
 
 // .text:0x00000DF0 size:0x2F0 mapped:0x8063FE84
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,
-                                                int boxCount) {
+                                                s16 boxCount) {
     TriangleCollisionStruct collisionData;
     Vec diff[4];
     Mtx inverse;
     u8 flags[256];
-    u8* flag;
-    CollisionBox* box;
-    AABB_Box* bounds = boxes[0].boundingBox;
-    f32 length;
+    TriangleGroup** group;
+    int count = boxCount;
     int i;
-    BOOL allOutside;
+    u32 allOutside;
+    AABB_Box* bounds = boxes->boundingBox;
+    u8* flag;
+    f32 length;
 
-    memset(flags, 1, (s16)boxCount);
-    allOutside = TRUE;
-    i = (s16)boxCount;
+    memset(flags, 1, count);
+    i = count;
     flag = flags;
+    allOutside = TRUE;
     do {
         VECSubtract(&inVec->src, &bounds->a, &diff[0]);
         VECSubtract(&bounds->b, &inVec->src, &diff[1]);
@@ -148,8 +142,8 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
             *flag = FALSE;
             allOutside = FALSE;
         }
-        flag++;
         bounds++;
+        flag++;
     } while (--i);
     if (allOutside) return BALL_COLLISION_TYPE_NONE;
 
@@ -159,14 +153,13 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
     collisionData.collisionDistance = length;
     collisionData.collisionType = BALL_COLLISION_TYPE_NONE;
     flag = flags;
-    box = boxes + 1;
-    i = (s16)boxCount;
+    group = boxes->triangleGroups;
     do {
         if (*flag++ == FALSE) {
-            checkTriangleCollisions(&collisionData, (TriangleGroup*)box->boundingBox);
+            checkTriangleCollisions(&collisionData, *group);
         }
-        box++;
-    } while (--i);
+        group++;
+    } while (--count);
     if (collisionData.collisionType != BALL_COLLISION_TYPE_NONE) {
         PSMTXInverse(collisionData.mtx1, inverse);
         Zneg.z = -collisionData.collisionDistance;
@@ -180,7 +173,7 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
 }
 
 // .text:0x00000A6C size:0x384 mapped:0x8063FB00
-BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, Vec* v) {
+BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, int* hitObject) {
     TriangleCollisionStruct collisionData;
     Vec diff[4];
     Mtx inverse;
@@ -188,19 +181,20 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     Vec boxMin, boxMax;
     u8 flags[256];
     int count = stadiumObjectCollision.boundingBoxCount;
-    u32 i, j;
+    u32 area;
     u32 allOutside;
     u8* flag;
+    u32 i, j;
     void* hazardData;
     TriangleGroup* group;
     f32 length;
 
     memset(flags, 1, count);
-    allOutside = TRUE;
-    i = stadiumObjectCollision.boundingBoxCount;
+    area = stadiumObjectCollision.boundingBoxCount;
     flag = flags;
-    while (i--) {
-        CopyOutVecSrcDst(i, &boxMin, &boxMax);
+    allOutside = TRUE;
+    while (area--) {
+        CopyOutVecSrcDst(area, &boxMin, &boxMax);
         VECSubtract(&inVec->src, &boxMin, &diff[0]);
         VECSubtract(&boxMax, &inVec->src, &diff[1]);
         VECSubtract(&inVec->dst, &boxMin, &diff[2]);
@@ -221,8 +215,8 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     collisionData.collisionDistance = length;
     collisionData.collisionType = BALL_COLLISION_TYPE_NONE;
 
-    flag = flags;
     i = stadiumObjectCollision.boundingBoxCount;
+    flag = flags;
     while (i--) {
         if (*flag++ != FALSE) continue;
         j = calculateHazardDataAddress(i, &hazardData);
@@ -231,9 +225,8 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
                                               collisionData.mtx1);
             if (group != NULL) {
                 PSMTXConcat(lookAt, collisionData.mtx1, collisionData.mtx1);
-                if (((BOOL (*)(TriangleCollisionStruct*, TriangleGroup*))checkTriangleCollisions)(
-                        &collisionData, *(TriangleGroup**)((u8*)group + 8))) {
-                    *(int*)v = ((int*)hazardData)[j];
+                if (checkTriangleCollisions(&collisionData, *(TriangleGroup**)((u8*)group + 8))) {
+                    *hitObject = ((int*)hazardData)[j];
                 }
             }
         }
@@ -257,29 +250,41 @@ BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollisi
     VecSrcDst p;
     int objectIndex;
     BALL_COLLISION_TYPE ret = 0;
-    if (collisionCheckType) {
-        if (useBallCoords && (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE ||
-                              g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK ||
-                              g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE)) {
-            memcpy(&p.src, &g_Ball.AtBat_Contact_BallPos, sizeof(p.src));
-            memcpy(&p.dst, &g_Ball.pastCoordinates[4], sizeof(p.dst));
-            p.src.y *= -1.f;
-            p.dst.y *= -1.f;
-        } else {
-            memcpy(&p, inVec, sizeof(p));
-        }
-        ret = checkStatiumHazardCollisions(&p, outCollision, (Vec*)&objectIndex);
-        if (ret) {
-            if (collisionCheckType == 2 && (ret & BALL_COLLISION_TYPE_FOUL)) {
-                ret = BALL_COLLISION_TYPE_NONE;
+    do {
+        if (collisionCheckType) {
+            if (useBallCoords && (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE ||
+                                  g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK ||
+                                  g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE)) {
+                memcpy(&p.dst, &g_Ball.AtBat_Contact_BallPos, sizeof(p.dst));
+                memcpy(&p.src, &g_Ball.pastCoordinates[4], sizeof(p.src));
+                p.src.y *= -1.f;
+                p.dst.y *= -1.f;
             } else {
-                processStadiumObjectFunction(g_d_GameSettings.StadiumID, objectIndex, ret, outCollision);
+                memcpy(&p, inVec, sizeof(p));
+            }
+            ret = checkStatiumHazardCollisions(&p, outCollision, &objectIndex);
+            if (ret) {
+                if (collisionCheckType == 2 && (ret & BALL_COLLISION_TYPE_FOUL)) {
+                    ret = BALL_COLLISION_TYPE_NONE;
+                } else {
+                    processStadiumObjectFunction(g_d_GameSettings.StadiumID, objectIndex, ret, outCollision);
+                    break;
+                }
             }
         }
-    }
-    if (collisionCheckType != 3) {
-        ret = didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails.pCollisionBoxes,
-                                          g_UNK_StadiumDetails.numCollisionBoxes);
-    }
+        if (collisionCheckType != 3) {
+            ret = didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails.pCollisionBoxes,
+                                              g_UNK_StadiumDetails.numCollisionBoxes);
+        }
+    } while (0);
     return ret;
+}
+
+// .text:0x000008D4 size:0x40 mapped:0x8063F968
+BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision) {
+    if (g_UNK_StadiumDetails.pCollisionBoxes_778 != NULL) {
+        return didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails.pCollisionBoxes_778,
+                                           g_UNK_StadiumDetails.numCollisionBoxes_77C);
+    }
+    return BALL_COLLISION_TYPE_NONE;
 }

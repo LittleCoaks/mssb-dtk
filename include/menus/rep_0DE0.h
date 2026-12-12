@@ -9,9 +9,7 @@
 typedef struct {
     /* 0x00 */ void (*unk0)(s32);
     /* 0x04 */ Vec pos;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x10 */ Vec rotation;
     /* 0x1C */ u8 _pad0[0x26 - 0x1C];
     /* 0x26 */ u8 unk26;
     /* 0x27 */ u8 _pad1;
@@ -33,14 +31,6 @@ typedef struct {
     /* 0x54 */ s32 unk54;
 } Rep0DEMtxBlock; // size 0x5C
 
-typedef struct {
-    /* 0x000 */ s16 cells[4][30][3];
-    /* 0x2D0 */ s16 unk2D0[6];
-    /* 0x2DC */ s16 unk2DC[6];
-    /* 0x2E8 */ s16 unk2E8[5][8];
-    /* 0x338 */ s8 unk338[4];
-} Rep0DELayout; // size 0x33C
-
 extern HugeAnimStruct *lbl_2_bss_340140;
 extern Rep0DEMtxBlock lbl_2_bss_1A81D4;
 extern u8 drawBufferIndex;
@@ -48,7 +38,6 @@ extern Vec lbl_2_data_2E9D0;
 extern f32 lbl_2_bss_B29C;
 extern f32 lbl_2_data_2E9C4[];
 extern f32 lbl_2_data_2E944[][6];
-extern Rep0DELayout lbl_2_data_2E608;
 extern Vec lbl_2_data_2E9E8;
 extern f32 lbl_2_data_2E9DC[];
 extern f32 lbl_2_bss_B2A0;
@@ -57,8 +46,6 @@ extern s8 lbl_2_bss_33FBF5;
 extern u8 lbl_2_bss_B2A4;
 extern u8 lbl_2_bss_B2A5;
 
-void fn_2_48D54(void);
-f32 fn_2_4A1E8(f32 z);
 void fn_2_190DC(void *table, void *view);
 
 void fn_2_8563C(Rep0DEMtxBlock *self);
@@ -77,6 +64,6 @@ void fn_2_870D4(f32 arg);
 void fn_2_87114(void);
 void fn_2_87118(void);
 void fn_2_87350(void);
-void fn_2_87654(s32 unused, s32 start, s32 count, s32 a, s32 b);
+void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin);
 
 #endif // !__MENUS_REP_0DE0_H_

@@ -11,20 +11,26 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 
+void animateScoreBoardCheck(void* texture, int subTexture);
+void fn_3_16E328(void);
+void fn_3_16E2FC(void* texture, int subTexture);
 void fn_3_16DFC4(void);
 void fn_3_16E1A0(void);
 void animateScoreBoard(void);
 void fn_3_16DB6C(u8 digit);
 void fn_3_16D9B0(void);
 
-f32 lbl_3_data_2A448[12] = {
-    0.0f, 0.0f, 101.785f, 1.8f,
-    0.0f, 101.785f, 1.8f, 2.28f,
-    101.785f, 0.0f, 2.28f, 101.785f,
+f32 lbl_3_data_2A448[4][3] = {
+    {0.0f, 0.0f, 101.785f},
+    {1.8f, 0.0f, 101.785f},
+    {1.8f, 2.28f, 101.785f},
+    {0.0f, 2.28f, 101.785f},
 };
-f32 lbl_3_data_2A478[8] = {
-    0.0f, 0.0f, 0.09765625f, 0.0f,
-    0.09765625f, 1.0f, 0.0f, 1.0f,
+f32 lbl_3_data_2A478[4][2] = {
+    {0.0f, 0.0f},
+    {0.09765625f, 0.0f},
+    {0.09765625f, 1.0f},
+    {0.0f, 1.0f},
 };
 extern void fn_80033B58(void*, int, int, int);
 extern void addDrawCallback(int, void*);
@@ -34,32 +40,11 @@ void* lbl_3_data_2A498[2][2] = {
     {0, (void*)fn_3_16DFC4},
 };
 
-static const u32 lbl_3_rodata_4188 = 0xffffffff;
-static const f32 lbl_3_rodata_418C = 50.0f;
-static const f32 lbl_3_rodata_4190 = 0.001953125f;
-
 static s32 lbl_3_bss_D6F0[9];
 static u8 lbl_3_bss_D6EC;
 static s32 objOrTextureCount;
 static void* lbl_3_bss_D6E4;
 static u8 lbl_3_bss_D6E0;
-
-#define DRAW_SCORE_DIGIT(width, x, y) do { \
-    GXColor color = *(GXColor*)&lbl_3_rodata_4188; \
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4); \
-    GXPosition3f32(x + lbl_3_data_2A448[0], y + lbl_3_data_2A448[1], lbl_3_data_2A448[2]); \
-    GXColor1u32(*(u32*)&color); \
-    GXTexCoord2f32(width + lbl_3_data_2A478[0], lbl_3_data_2A478[1]); \
-    GXPosition3f32(x + lbl_3_data_2A448[3], y + lbl_3_data_2A448[4], lbl_3_data_2A448[5]); \
-    GXColor1u32(*(u32*)&color); \
-    GXTexCoord2f32(width + lbl_3_data_2A478[2], lbl_3_data_2A478[3]); \
-    GXPosition3f32(x + lbl_3_data_2A448[6], y + lbl_3_data_2A448[7], lbl_3_data_2A448[8]); \
-    GXColor1u32(*(u32*)&color); \
-    GXTexCoord2f32(width + lbl_3_data_2A478[4], lbl_3_data_2A478[5]); \
-    GXPosition3f32(x + lbl_3_data_2A448[9], y + lbl_3_data_2A448[10], lbl_3_data_2A448[11]); \
-    GXColor1u32(*(u32*)&color); \
-    GXTexCoord2f32(width + lbl_3_data_2A478[6], lbl_3_data_2A478[7]); \
-} while (0)
 
 // .text:0x0016E338 size:0x6C mapped:0x807AD3CC
 void animateScoreBoardCheck(void* texture, int subTexture) {
@@ -128,6 +113,8 @@ void fn_3_16DB6C(u8 digit) {
     f32 x;
     f32 y;
     int value;
+    int tens;
+
     switch (digit) {
     case 0:
         x = -15.438f;
@@ -162,16 +149,12 @@ void fn_3_16DB6C(u8 digit) {
     default:
         return;
     }
-    if ((value % 100) / 10 != 0) {
-
-    f32 width = (f32)((value % 100) / 10) * lbl_3_rodata_418C / 512.0f;
-    DRAW_SCORE_DIGIT(width, x, y);
+    tens = (value % 100) / 10;
+    if (tens != 0) {
+        fn_3_16D810(tens, x, y);
     }
     x += 1.8f;
-    {
-    f32 width = (f32)(value % 10) * lbl_3_rodata_418C / 512.0f;
-    DRAW_SCORE_DIGIT(width, x, y);
-    }
+    fn_3_16D810(value % 10, x, y);
 }
 
 // .text:0x0016D9B0 size:0x1BC mapped:0x807ACA44
@@ -203,6 +186,15 @@ void fn_3_16D9B0(void) {
 
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4
 void fn_3_16D810(int digit, f32 x, f32 y) {
-    f32 width = (f32)digit * lbl_3_rodata_418C * lbl_3_rodata_4190;
-    DRAW_SCORE_DIGIT(width, x, y);
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    f32 u = 50.0f * digit / 512.0f;
+    int i;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    for (i = 0; i < 4; i++) {
+        GXPosition3f32(x + lbl_3_data_2A448[i][0], y + lbl_3_data_2A448[i][1], lbl_3_data_2A448[i][2]);
+        GXColor1u32(*(u32*)&color);
+        GXTexCoord2f32(u + lbl_3_data_2A478[i][0], lbl_3_data_2A478[i][1]);
+    }
+    GXEnd();
 }

@@ -4,6 +4,7 @@
 #include "C3/geoPalette.h"
 #include "C3/skinning.h"
 #include "Unknown/File_0x800acf14.h"
+#include "Dolphin/OS/OSError.h"
 #include "string.h"
 
 /* Size of each actor buffer in lbl_8017EB40 (cf. ACTOR_BUFFER_SIZE for lbl_8017EBB0). */
@@ -15,23 +16,30 @@ extern u32 lbl_803CBC58;
 void fn_800B4724(Actor* actor, int value);
 u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
 
-#define COPY_WORDS8(dst, src)                                                                       \
-    do {                                                                                            \
-        ((u32*)(dst))[0] = ((const u32*)(src))[0];                                                  \
-        ((u32*)(dst))[1] = ((const u32*)(src))[1];                                                  \
-    } while (0)
+#define OBJ_ALIGN32(size) (((size) + 0x1F) & ~0x1F)
 
-#define COPY_WORDS12(dst, src)                                                                      \
-    do {                                                                                            \
-        COPY_WORDS8(dst, src);                                                                      \
-        ((u32*)(dst))[2] = ((const u32*)(src))[2];                                                  \
-    } while (0)
+static inline void* objAlloc(u8** cursor, u32 size) {
+    void* block = *cursor;
+    *cursor += size;
+    return block;
+}
 
-#define COPY_WORDS16(dst, src)                                                                      \
-    do {                                                                                            \
-        COPY_WORDS12(dst, src);                                                                     \
-        ((u32*)(dst))[3] = ((const u32*)(src))[3];                                                  \
-    } while (0)
+static inline u8* getDisplayObj(struct DODisplayObj** obj, DODisplayDataPtr pal, u16 id, u8* cursor) {
+    u8** heap = &cursor;
+    u8* result;
+    DODisplayLayout* layout;
+
+    if (id >= pal->numDescriptors) {
+        OSReport("Display object id %d is greater than number of objects %d", id, pal->numDescriptors);
+        *obj = NULL;
+        result = cursor;
+    } else {
+        layout = pal->descriptorArray[id].layout;
+        *obj = objAlloc(heap, OBJ_ALIGN32(sizeof(struct DODisplayObj)));
+        result = *heap = fn_80023078(*obj, layout, *heap);
+    }
+    return result;
+}
 
 u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* bones, u8* cursor) {
     sBone* bone;
@@ -52,13 +60,7 @@ u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* 
 
         bone->dispObj = NULL;
         if (node->geoFileID != 0xFFFF) {
-            if (node->geoFileID < actor->pal->numDescriptors) {
-                bone->dispObj = (struct DODisplayObj*)cursor;
-                cursor = fn_80023078(bone->dispObj, actor->pal->descriptorArray[node->geoFileID].layout, cursor + 0x80);
-            } else {
-                OSReport("Display object id %d is greater than number of objects %d", node->geoFileID,
-                         actor->pal->numDescriptors);
-            }
+            cursor = getDisplayObj(&bone->dispObj, actor->pal, node->geoFileID, cursor);
         }
 
         bone->unk18 = bone->dispObj;
@@ -72,24 +74,24 @@ u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* 
         bone->animPipe->unk08 = 1.0f;
         bone->animPipe->currentTrack = NULL;
         bone->animPipe->control = NULL;
-        bone->animPipe->unk14 = 0;
         bone->animPipe->replaceHierarchyCtrl = 0;
         bone->animPipe->unk17 = 1;
         bone->animPipe->unk18 = 1;
+        bone->animPipe->unk14 = 0;
 
         bone->unk134 = 1;
         bone->unk136 = 0;
         bone->unk137 = 0;
 
-        bone->forwardMtx = actor->forwardMtxArray + *index;
+        bone->forwardMtx = (MtxPtr)((u8*)actor->forwardMtxArray + *index * sizeof(Mtx));
         PSMTXIdentity(bone->forwardMtx);
         if (actor->skinObject != NULL) {
-            bone->skinMtx = actor->skinMtxArray + *index;
+            bone->skinMtx = (MtxPtr)((u8*)actor->skinMtxArray + *index * sizeof(Mtx));
             PSMTXIdentity(bone->skinMtx);
-            bone->orientationInvMtx = actor->orientationInvMtxArray + *index;
+            bone->orientationInvMtx = (MtxPtr)((u8*)actor->orientationInvMtxArray + *index * sizeof(Mtx));
             PSMTXIdentity(bone->orientationInvMtx);
             if (actor->skinObject->lightingData != NULL) {
-                bone->skinInvTransposeMtx = actor->skinInvTransposeMtxArray + *index;
+                bone->skinInvTransposeMtx = (MtxPtr)((u8*)actor->skinInvTransposeMtxArray + *index * sizeof(Mtx));
                 PSMTXIdentity(bone->skinInvTransposeMtx);
             } else {
                 bone->skinInvTransposeMtx = NULL;
@@ -110,56 +112,47 @@ u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* 
 }
 
 u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor) {
-    u8* next = cursor;
+    u8** heap = &cursor;
+    u16 i;
+    u32 count;
 
     if (layout->positionData != NULL) {
-        dispObj->positionData = (PositionData*)cursor;
-        COPY_WORDS8(dispObj->positionData, layout->positionData);
-        next = cursor + 0x20;
+        dispObj->positionData = objAlloc(heap, OBJ_ALIGN32(sizeof(PositionData)));
+        *dispObj->positionData = *layout->positionData;
     } else {
         dispObj->positionData = NULL;
     }
-
     if (layout->colorData != NULL) {
-        dispObj->colorData = (ColorData*)next;
-        next += 0x20;
-        COPY_WORDS8(dispObj->colorData, layout->colorData);
+        dispObj->colorData = objAlloc(heap, OBJ_ALIGN32(sizeof(ColorData)));
+        *dispObj->colorData = *layout->colorData;
     } else {
         dispObj->colorData = NULL;
     }
-
     if (layout->textureData != NULL && layout->numTextureChannels != 0) {
-        u16 i;
-        u8 count = layout->numTextureChannels;
-
-        dispObj->textureData = (TextureData*)next;
+        dispObj->textureData = (TextureData*)*heap;
+        count = layout->numTextureChannels;
         dispObj->numTextureChannels = count;
-        next += (count * 0x10 + 0x1F) & ~0x1F;
-        for (i = 0; i < count; i++) {
-            COPY_WORDS16((u8*)dispObj->textureData + i * 0x10, (u8*)layout->textureData + i * 0x10);
+        *heap += OBJ_ALIGN32(count * sizeof(TextureData));
+        for (i = 0; i < layout->numTextureChannels; i++) {
+            dispObj->textureData[i] = layout->textureData[i];
         }
     } else {
         dispObj->textureData = NULL;
         dispObj->numTextureChannels = 0;
     }
-
     if (layout->lightingData != NULL) {
-        dispObj->lightingData = (LightingData*)next;
-        next += 0x20;
-        COPY_WORDS12(dispObj->lightingData, layout->lightingData);
+        dispObj->lightingData = objAlloc(heap, OBJ_ALIGN32(sizeof(LightingData)));
+        *dispObj->lightingData = *layout->lightingData;
     } else {
         dispObj->lightingData = NULL;
     }
-
     if (layout->displayData != NULL) {
-        dispObj->displayData = (DisplayData*)next;
-        next += 0x20;
-        COPY_WORDS12(dispObj->displayData, layout->displayData);
+        dispObj->displayData = objAlloc(heap, OBJ_ALIGN32(sizeof(DisplayData)));
+        *dispObj->displayData = *layout->displayData;
     } else {
         dispObj->displayData = NULL;
     }
-
-    dispObj->visibility = 1;
+    dispObj->visibility = TRUE;
     PSMTXIdentity(dispObj->worldMatrix);
     dispObj->shaderFunc = NULL;
     dispObj->shaderData = NULL;
@@ -170,58 +163,49 @@ u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* curso
     memcpy(&dispObj->unk5C, layout->unk24, 4);
     memcpy(&dispObj->unk68, layout->unk30, 4);
     memcpy(&dispObj->unk64, layout->unk2C, 4);
-    return next;
+    return cursor;
 }
 
-#pragma dont_inline on
-Actor* f_InitActorWithLayout(ActorLayout* layout, void* buffer) {
-    u8* cursor = buffer;
+Actor* f_InitActorWithLayout(ActorLayout* layout, void* mem) {
     Actor* actor;
-    u16 boneCount = 0;
-    Mtx worldMtx;
-    struct DODisplayObj* skinObj = NULL;
-    u32 skinMtxSize = 0;
-    u32 orientationInvSize = 0;
-    u32 skinInvTransposeSize = 0;
     u32 boneArraySize;
-    u32 mtxSize;
-    u32 total;
-    u32 boneSize;
+    u32 forwardSize;
+    u32 skinSize;
+    u32 orientationInvSize;
+    u32 skinInvTransposeSize;
+    u16 boneCount;
+    u32 size;
     sBone* bones;
-    s32 normalOffset;
-    u32 i;
+    Actor header;
+    Mtx worldMtx;
+    struct DODisplayObj** skin = &header.skinObject;
 
-    boneArraySize = (layout->totalBones * 4 + 0x1F) & ~0x1F;
-    mtxSize = (layout->totalBones * 0x30 + 0x1F) & ~0x1F;
+    *skin = NULL;
+    boneCount = 0;
+    skinSize = 0;
+    orientationInvSize = 0;
+    skinInvTransposeSize = 0;
+    boneArraySize = OBJ_ALIGN32(layout->totalBones * sizeof(sBone*));
+    forwardSize = OBJ_ALIGN32(layout->totalBones * sizeof(Mtx));
 
     if (layout->skinFileID != 0xFFFF) {
-        DODisplayDataPtr pal = (DODisplayDataPtr)layout->geoPaletteName;
-
-        if (layout->skinFileID < pal->numDescriptors) {
-            skinObj = (struct DODisplayObj*)cursor;
-            cursor = fn_80023078(skinObj, pal->descriptorArray[layout->skinFileID].layout, cursor + 0x80);
-        } else {
-            OSReport("Display object id %d is greater than number of objects %d", layout->skinFileID,
-                     pal->numDescriptors);
-            skinObj = NULL;
-        }
-        skinMtxSize = (layout->totalBones * 0x30 + 0x1F) & ~0x1F;
-        orientationInvSize = skinMtxSize;
-        if (skinObj->lightingData != NULL) {
-            skinInvTransposeSize = skinMtxSize;
+        mem = getDisplayObj(skin, (DODisplayDataPtr)layout->geoPaletteName, layout->skinFileID, mem);
+        size = OBJ_ALIGN32(layout->totalBones * sizeof(Mtx));
+        skinSize = size;
+        orientationInvSize = size;
+        if ((*skin)->lightingData != NULL) {
+            skinInvTransposeSize = size;
         }
     }
 
-    actor = (Actor*)cursor;
-    actor->boneArray = (sBone**)(cursor + 0xA0);
+    actor = (Actor*)mem;
+    size = OBJ_ALIGN32(layout->totalBones * sizeof(sBone));
+    mem = (u8*)mem + OBJ_ALIGN32(boneArraySize + forwardSize + skinSize + orientationInvSize +
+                                skinInvTransposeSize + size + sizeof(Actor));
+    actor->boneArray = (sBone**)(actor + 1);
     actor->forwardMtxArray = (MtxPtr)((u8*)actor->boneArray + boneArraySize);
-    actor->skinObject = skinObj;
-
-    total = boneArraySize + mtxSize + skinMtxSize + orientationInvSize + skinInvTransposeSize;
-    boneSize = (layout->totalBones * 0x140 + 0x1F) & ~0x1F;
-    cursor += (total + boneSize + 0xBF) & ~0x1F;
+    actor->skinObject = *skin;
     actor->skHeader = NULL;
-
     PSMTXIdentity(worldMtx);
     actor->actorID = layout->actorID;
     actor->layout = layout;
@@ -235,24 +219,26 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* buffer) {
 
     if (layout->skinFileID != 0xFFFF) {
         DOSetWorldMatrix(actor->skinObject, worldMtx);
-        actor->skinMtxArray = (MtxPtr)((u8*)actor->forwardMtxArray + mtxSize);
-        actor->orientationInvMtxArray = (MtxPtr)((u8*)actor->skinMtxArray + skinMtxSize);
+        actor->skinMtxArray = (MtxPtr)((u8*)actor->forwardMtxArray + forwardSize);
+        actor->orientationInvMtxArray = (MtxPtr)((u8*)actor->skinMtxArray + skinSize);
 
         {
+            PositionData* pos = actor->skinObject->positionData;
             DODisplayDataPtr pal = (DODisplayDataPtr)layout->geoPaletteName;
-            normalOffset = (char*)actor->skinObject->lightingData->normalArray -
-                           (char*)actor->skinObject->positionData->positionArray;
-            for (i = 0; i < pal->numDescriptors; i++) {
-                PositionData* pos = pal->descriptorArray[i].layout->positionData;
+            DODescriptor* desc = pal->descriptorArray;
+            s32 normalOffset = (u32)actor->skinObject->lightingData->normalArray - (u32)pos->positionArray;
+            u32 i;
 
-                if (pos->compCount == 6) {
-                    actor->skinObject->positionData->positionArray = pos->positionArray;
-                    actor->skinObject->lightingData->normalArray = pos->positionArray + normalOffset;
+            for (i = 0; i < pal->numDescriptors; i++, desc++) {
+                PositionData* p = desc->layout->positionData;
+                if (p->compCount == 6) {
+                    char* array = p->positionArray;
+                    pos->positionArray = array;
+                    actor->skinObject->lightingData->normalArray = array + normalOffset;
                     break;
                 }
             }
         }
-
         if (actor->skinObject->lightingData != NULL) {
             actor->skinInvTransposeMtxArray = (MtxPtr)((u8*)actor->orientationInvMtxArray + orientationInvSize);
         } else {
@@ -265,10 +251,10 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* buffer) {
         actor->skinInvTransposeMtxArray = NULL;
     }
 
+    bones = (sBone*)((u8*)actor->forwardMtxArray + forwardSize + skinSize + orientationInvSize + skinInvTransposeSize);
     actor->worldControl.type = 0;
-    bones = (sBone*)((u8*)actor->forwardMtxArray + mtxSize + skinMtxSize + orientationInvSize + skinInvTransposeSize);
     if (layout->hierarchy.Root != NULL) {
-        f_InitBone(NULL, (ActorBone*)layout->hierarchy.Root, actor, &boneCount, bones, cursor);
+        f_InitBone(NULL, (ActorBone*)layout->hierarchy.Root, actor, &boneCount, bones, mem);
     }
     if (boneCount != actor->totalBones) {
         OSPanic("objinit.c", 521, "Incorrect number of bones in actor");
@@ -289,7 +275,6 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* buffer) {
     actor->unk94 = NULL;
     return actor;
 }
-#pragma dont_inline reset
 
 void BuildBoneSkinOrientationMatrix(sBone* node, MtxPtr out) {
     Mtx local;
@@ -311,28 +296,26 @@ void BuildBoneSkinOrientationMatrix(sBone* node, MtxPtr out) {
 }
 
 void fn_800238E0(ActorObjectTable* table, u16 index, u16 slot, ActorLayout* layout) {
-    ActorObjectEntry* entry = &table->entries[index];
-
     memset(lbl_8017EB40[index], 0, lbl_803CBC58);
     layout->actorID = slot;
-    entry->actor = f_InitActorWithLayout(layout, lbl_8017EB40[index]);
-    entry->seqNum = 0;
-    entry->speed = 1.0f;
-    entry->unk64 = 0;
-    entry->unk66 = 0;
-    entry->unk68 = 0;
-    entry->drawArgCount = 0;
-    entry->drawArgs[0] = 0;
-    entry->drawArgs[1] = 0;
-    entry->drawArgs[2] = 0;
-    entry->drawArgs[3] = 0;
-    entry->drawArgs[4] = 0;
-    entry->drawArgs[5] = 0;
-    entry->drawArgs[6] = 0;
-    entry->drawArgs[7] = 0;
-    entry->slot = slot;
-    entry->applyControl = 1;
-    entry->callback = NULL;
+    table->entries[index].actor = f_InitActorWithLayout(layout, lbl_8017EB40[index]);
+    table->entries[index].seqNum = 0;
+    table->entries[index].speed = 1.0f;
+    table->entries[index].unk64 = 0;
+    table->entries[index].unk66 = 0;
+    table->entries[index].unk68 = 0;
+    table->entries[index].drawArgCount = 0;
+    table->entries[index].drawArgs[0] = 0;
+    table->entries[index].drawArgs[1] = 0;
+    table->entries[index].drawArgs[2] = 0;
+    table->entries[index].drawArgs[3] = 0;
+    table->entries[index].drawArgs[4] = 0;
+    table->entries[index].drawArgs[5] = 0;
+    table->entries[index].drawArgs[6] = 0;
+    table->entries[index].drawArgs[7] = 0;
+    table->entries[index].slot = slot;
+    table->entries[index].applyControl = 1;
+    table->entries[index].callback = NULL;
 }
 
 void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim,

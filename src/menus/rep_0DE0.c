@@ -1,7 +1,9 @@
 #define SQRT2_LINKAGE static
 #include "menus/rep_0DE0.h"
+#include "menus/rep_08E8.h"
 #include "Unknown/graphic.h"
 #include "game/match_setup/match_loading.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0DE0
 #include "header_rep_data.h"
 #include "C3/light/light.h"
 #include "C3/control.h"
@@ -20,148 +22,155 @@
 #include "static/UnknownHomes_Static.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 
-Rep0DELayout lbl_2_data_2E608 = {
+typedef struct {
+    s16 frame;
+    u8 _02[0x20 - 2];
+} Rep0DETextureFrame;
+
+typedef struct {
+    s16 file;
+    s16 row;
+    E(s16, BOOL) animated;
+} Rep0DEModelCell;
+
+static Rep0DEModelCell lbl_2_data_2E608[4][30] = {
     {
-        {
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-        },
-        {
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-        },
-        {
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-            { 0, 0, FALSE },
-        },
-        {
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 0, 0, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 1, 1, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 2, 2, TRUE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 3, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-            { 4, 0, FALSE },
-        },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
     },
-    { 1, 1, 1, 10, 11, 0 },
-    { 8, 8, 8, 4, 7, 0 },
     {
-        { 8, 9, 10, 11, 4, 12, 6, 7 },
-        { 0, 1, 2, 3, 4, 5, 6, 7 },
-        { 13, 14, 15, 16, 4, 17, 6, 7 },
-        { 0, 0, 0, 0, 0, 0, 0, 0 },
-        { 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
     },
-    { 20, 24, 25, 30 },
+    {
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+        { 0, 0, FALSE },
+    },
+    {
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 0, 0, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 1, 1, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 2, 2, TRUE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 3, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+        { 4, 0, FALSE },
+    },
 };
+static s16 lbl_2_data_2E8D8[5] = { 1, 1, 1, 10, 11 };
+static s16 lbl_2_data_2E8E4[5] = { 8, 8, 8, 4, 7 };
+static s16 lbl_2_data_2E8F0[5][8] = {
+    { 8, 9, 10, 11, 4, 12, 6, 7 },
+    { 0, 1, 2, 3, 4, 5, 6, 7 },
+    { 13, 14, 15, 16, 4, 17, 6, 7 },
+};
+static s8 lbl_2_data_2E940[4] = { 20, 24, 25, 30 };
 
 f32 lbl_2_data_2E944[4][6] = {
     { 1.1f, -10.47f, -0.56f, 1.1f, -9.47f, -0.52f },
@@ -187,31 +196,31 @@ static inline void initLightColor(void *light, GXColor color) {
 }
 
 // .text:0x00087654 size:0x1D8 mapped:0x806C66E8
-void fn_2_87654(s32 unused, s32 start, s32 count, s32 a, s32 b) {
+void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin) {
     s32 i;
+    s32 bone;
+    s32 frame;
+    s32 file;
+    s32 row;
+    BOOL animated;
+    s16 *frames;
+    TextureData *tex;
 
     for (i = start; i < start + count; i++) {
-        s16 *cell = lbl_2_data_2E608.cells[lbl_2_bss_33FBF5][i];
-        s32 cell0 = cell[0];
-        s32 cell1 = cell[1];
-        s32 cell2 = cell[2];
-
-        animateBallRelated(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[cell0].layout, a, b);
+        file = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].file;
+        row = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].row;
+        animated = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].animated;
+        animateBallRelated(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[file].layout, animation, skin);
         fn_800BD548(&lbl_2_bss_340140->actorTables[2]->entries[i], 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
                     lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
         CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, -90.0f, 0.0f, 0.0f);
-
-        if (cell2 != 0) {
-            s32 k;
-            s32 j;
-
-            for (k = 0; k < lbl_2_data_2E608.unk2D0[cell0]; k++) {
-                TextureData *tex = lbl_2_bss_340140->actorTables[2]->entries[i].actor->boneArray[k]->dispObj->textureData;
-                s16 *src = lbl_2_data_2E608.unk2E8[cell1];
-
-                for (j = 0; j < lbl_2_data_2E608.unk2DC[cell0]; j++) {
-                    *(s16 *)((u8 *)tex->texturePalette + 0x20 + j * 0x20) = k + src[j];
+        if (animated) {
+            for (bone = 0; bone < lbl_2_data_2E8D8[file]; bone++) {
+                frames = lbl_2_data_2E8F0[row];
+                tex = lbl_2_bss_340140->actorTables[2]->entries[i].actor->boneArray[bone]->dispObj->textureData;
+                for (frame = 0; frame < lbl_2_data_2E8E4[file]; frame++) {
+                    ((Rep0DETextureFrame *)tex->texturePalette)[frame + 1].frame = bone + frames[frame];
                 }
             }
         }
@@ -222,30 +231,26 @@ void fn_2_87654(s32 unused, s32 start, s32 count, s32 a, s32 b) {
 void fn_2_87350(void) {
     s32 i;
 
-    lbl_2_bss_340140->actorCount = lbl_2_data_2E608.unk338[lbl_2_bss_33FBF5];
-    (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries) = _OSAllocFromHeap(0x20, lbl_2_bss_340140->actorCount * sizeof(Rep0DERec28));
-    lbl_2_bss_340140->actorTables[2] = ActorObjectInitTable(lbl_2_bss_340140->actorCount);
-    fn_2_87654(0, 0, lbl_2_bss_340140->actorCount, 0, 0);
-
+    fn_2_87118();
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].pos.x = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].pos.y = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].pos.z = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].unk10 = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].unk14 = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].unk18 = 0.0f;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].unk26 = 0;
-        (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i].unk0 = NULL;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.x = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.y = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.z = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.x = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.y = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.z = 0.0f;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].unk26 = 0;
+        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].unk0 = NULL;
         lbl_2_bss_340140->actorTables[2]->entries[i].applyControl = 0;
     }
 }
 
 // .text:0x00087118 size:0x238 mapped:0x806C61AC
 void fn_2_87118(void) {
-    lbl_2_bss_340140->actorCount = lbl_2_data_2E608.unk338[lbl_2_bss_33FBF5];
-    (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries) = _OSAllocFromHeap(0x20, lbl_2_bss_340140->actorCount * sizeof(Rep0DERec28));
+    lbl_2_bss_340140->actorCount = lbl_2_data_2E940[lbl_2_bss_33FBF5];
+    lbl_2_bss_340140->actorEntries = _OSAllocFromHeap(0x20, lbl_2_bss_340140->actorCount * sizeof(Rep0DERec28));
     lbl_2_bss_340140->actorTables[2] = ActorObjectInitTable(lbl_2_bss_340140->actorCount);
-    fn_2_87654(0, 0, lbl_2_bss_340140->actorCount, 0, 0);
+    fn_2_87654(NULL, 0, lbl_2_bss_340140->actorCount, 0, 0);
 }
 
 // .text:0x00087114 size:0x4 mapped:0x806C61A8
@@ -282,13 +287,15 @@ void fn_2_86FEC(void) {
 // .text:0x00086F40 size:0xAC mapped:0x806C5FD4
 void fn_2_86F40(void) {
     ActorObjectEntry *entry;
+    ActorObjectTable *table;
     s32 i;
 
     for (i = 0; i < hugeAnimStruct.actorTables[2]->count; i++) {
-        entry = &hugeAnimStruct.actorTables[2]->entries[i];
-        if (hugeAnimStruct.actorTables[2]->entries[i].actor != NULL && hugeAnimStruct.actorTables[2]->entries[i].applyControl) {
-            if ((*(Rep0DERec28**)&hugeAnimStruct.actorEntries)[i].unk0 != NULL) {
-                (*(Rep0DERec28**)&hugeAnimStruct.actorEntries)[i].unk0(i);
+        table = hugeAnimStruct.actorTables[2];
+        entry = &table->entries[i];
+        if (entry->actor != NULL && table->entries[i].applyControl != FALSE) {
+            if (((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0 != NULL) {
+                ((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0(i);
             }
             sknRelated(entry, fn_80052768_getCamera(0)->view);
         }
@@ -365,13 +372,13 @@ void fn_2_869B4(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        Rep0DERec28 *rec = &(*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i];
+        Rep0DERec28 *rec = &((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i];
         rec->pos.x = 0.0f;
         rec->pos.y = 0.0f;
         rec->pos.z = 0.0f;
-        rec->unk10 = 0.0f;
-        rec->unk14 = 0.0f;
-        rec->unk18 = 0.0f;
+        rec->rotation.x = 0.0f;
+        rec->rotation.y = 0.0f;
+        rec->rotation.z = 0.0f;
     }
 }
 
@@ -380,22 +387,29 @@ void fn_2_869B4(void) {
 void fn_2_868C8(void) {
     Vec prev;
     Vec delta;
-    Rep0DERec28 *rec = (*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries);
+    Rep0DERec28 *rec = ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries);
 
     memcpy(&prev, &rec->pos, sizeof(Vec));
     PSVECSubtract(&prev, &lbl_2_data_2E9D0, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (delta.x != 0.0f || delta.z != 0.0f) {
-        lbl_2_bss_B29C = fn_2_4A1E8(delta.z);
+        lbl_2_bss_B29C = fn_2_4A1E8(delta.z, delta.x);
     }
     memcpy(&lbl_2_data_2E9D0, &rec->pos, sizeof(Vec));
     rec->pos.x = prev.x;
     rec->pos.y = prev.y;
     rec->pos.z = prev.z;
-    rec->unk10 = lbl_2_data_2E9C4[0];
-    rec->unk14 = lbl_2_bss_B29C;
-    rec->unk18 = lbl_2_data_2E9C4[2];
+    rec->rotation.x = lbl_2_data_2E9C4[0];
+    rec->rotation.y = lbl_2_bss_B29C;
+    rec->rotation.z = lbl_2_data_2E9C4[2];
+}
+
+static inline void placeInGrid(s32 i, Vec *pos, s32 columns, f32 dx, f32 dz) {
+    f32 x = i % columns;
+    f32 z = i / columns;
+
+    CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos->x + x * dx, pos->y, pos->z - z * dz);
 }
 
 // .text:0x00086470 size:0x458 mapped:0x806C5504
@@ -403,7 +417,7 @@ void fn_2_86470(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        Rep0DERec28 *rec = &(*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[i];
+        Rep0DERec28 *rec = &((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i];
         Vec pos;
         Vec delta;
 
@@ -412,28 +426,24 @@ void fn_2_86470(void) {
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            lbl_2_bss_B2A0 = fn_2_4A1E8(delta.z);
+            lbl_2_bss_B2A0 = fn_2_4A1E8(delta.z, delta.x);
         }
         memcpy(&lbl_2_data_2E9E8, &rec->pos, sizeof(Vec));
         rec->pos.x = pos.x;
         rec->pos.y = pos.y;
         rec->pos.z = pos.z;
-        rec->unk10 = lbl_2_data_2E9DC[0];
-        rec->unk14 = lbl_2_data_2E9DC[1];
-        rec->unk18 = lbl_2_data_2E9DC[2];
+        rec->rotation.x = lbl_2_data_2E9DC[0];
+        rec->rotation.y = lbl_2_data_2E9DC[1];
+        rec->rotation.z = lbl_2_data_2E9DC[2];
 
         if (lbl_2_bss_33FBF5 == 0) {
-            CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos.x + (i % 5) * 0.79f, pos.y,
-                               pos.z - (i / 5) * 0.614f);
+            placeInGrid(i, &pos, 5, 0.79f, 0.614f);
         } else if (lbl_2_bss_33FBF5 == 1) {
-            CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos.x + (i % 6) * 0.75f, pos.y,
-                               pos.z - (i / 6) * 0.69f);
+            placeInGrid(i, &pos, 6, 0.75f, 0.69f);
         } else if (lbl_2_bss_33FBF5 == 2) {
-            CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos.x + (i % 5) * 0.89f, pos.y,
-                               pos.z - (i / 5) * 0.544f);
+            placeInGrid(i, &pos, 5, 0.89f, 0.544f);
         } else {
-            CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos.x + (i % 6) * 0.742f, pos.y,
-                               pos.z - (i / 6) * 0.542f);
+            placeInGrid(i, &pos, 6, 0.742f, 0.542f);
         }
 
         CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, RAD2DEG * lbl_2_data_2E9DC[0],

@@ -226,7 +226,7 @@ s32 fn_800A6870(u8 enable, s32 count)
 {
     s32 prev;
 
-    lbl_803C6CF8._6D8 = enable;
+    lbl_803C6CF8.timeoutOn = enable;
     prev = LS(s32, 0x6D0);
     if (enable)
     {

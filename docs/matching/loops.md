@@ -3,6 +3,7 @@
 Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and loop guards that the target keeps or drops.
 
 ## Index
+- A projected distance misses the next frame → check when the velocity changes
 - Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 - Target keeps a rolled loop that ours unrolls or folds → write `do { } while (++i < N)`, or `i = N; do { } while (i-- != 0)`
 - Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
@@ -130,3 +131,7 @@ seen: main/Unknown/File_0x8004207c
 ### Loop pointer set up as `addi r0, base, N; mr rX, r0` → index a local pointer built with integer arithmetic
 `bones = (ActorBone*)((u32)layout + sizeof(ActorLayout));` with `bones[i].field` gave the extra copy (LoadActorLayout, 98.02 to 100). The same cast with a walking pointer, or `bones = layout->bones` with `bones[i]`, gave a single `addi`.
 seen: main/C3/actor/act
+
+### A projected distance misses the next frame → check when the velocity changes
+In tagOutValues, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
+seen: game/game/fielding/fielder_ai

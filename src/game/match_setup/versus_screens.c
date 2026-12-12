@@ -2,6 +2,7 @@
 #include "game/match_setup/versus_screens.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_versus_screens
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
@@ -389,12 +390,10 @@ static s32 lbl_3_bss_9C;
 static s32 pad_05_00000098_bss;
 
 static inline void vsScreenAdvanceFrame(void) {
-    VsScreenState *state = lbl_3_common_bss_1323C;
-
-    if (state->frame < 0x7FFE) {
-        state->frame++;
+    if (lbl_3_common_bss_1323C->frame < 0x7FFE) {
+        lbl_3_common_bss_1323C->frame++;
     } else {
-        state->frame = 0x7FFF;
+        lbl_3_common_bss_1323C->frame = 0x7FFF;
     }
 }
 
@@ -922,11 +921,10 @@ int fn_3_22ABC(void) {
     GameScoresControlsStruct *scores = &g_Scores;
     BOOL trailing = FALSE;
     int runners;
-    int lead;
 
     runners = 0;
     if (g_Runners[1].rosterID != -1) {
-        runners = 1;
+        runners++;
     }
     if (g_Runners[2].rosterID != -1) {
         runners++;
@@ -934,27 +932,23 @@ int fn_3_22ABC(void) {
     if (g_Runners[3].rosterID != -1) {
         runners++;
     }
-    lead = scores->_A6;
-    if (ABS(lead) <= 4 && runners == 3) {
-        if (scores->scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <=
+    if (__abs(scores->_A6) <= 4 && runners == 3 &&
+        scores->scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <=
             scores->scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
-            trailing = TRUE;
-        }
+        trailing = TRUE;
     }
 
     runners = 0;
     if (g_Runners[2].rosterID != -1) {
-        runners = 1;
+        runners++;
     }
     if (g_Runners[3].rosterID != -1) {
         runners++;
     }
-    lead = scores->_A6;
-    if (ABS(lead) <= runners && runners > 0) {
-        if (scores->scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <=
+    if (__abs(scores->_A6) <= runners && runners > 0 &&
+        scores->scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <=
             scores->scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
-            trailing = TRUE;
-        }
+        trailing = TRUE;
     }
 
     if (trailing) {
@@ -969,17 +963,18 @@ int fn_3_22ABC(void) {
 
 // .text:0x00022A20 size:0x9C mapped:0x80661AB4
 BOOL fn_3_22A20(void) {
-    if (g_Batter.aiControlledInd != 0) {
-        return g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total >=
-               g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
-    } else {
+    if (g_Batter.aiControlledInd) {
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <
             g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
-            return TRUE;
-        } else {
             return FALSE;
         }
+        return TRUE;
     }
+    if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <
+        g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x00022948 size:0xD8 mapped:0x806619DC
@@ -1037,12 +1032,15 @@ BOOL fn_3_2273C(void) {
 
 // .text:0x00021F14 size:0x828 mapped:0x80660FA8
 BOOL chooseVsScreenSituation(void) {
-    GameInitVariables *settings = &g_d_GameSettings;
-    ChallengeState *tracker = &g_Challenge;
-    ScoutState *scout = &scoutState;
+    ChallengeState* tracker = &g_Challenge;
+    GameInitVariables* settings = &g_d_GameSettings;
+    ScoutState* scout = &scoutState;
     BOOL scoutMission = FALSE;
-    VsScreenState *state;
-    s32 i;
+    BOOL ok;
+    int i;
+    int result;
+    VsScreenState* state;
+    s8 idx;
 
     if (settings->exhibitionMatchInd == 0) {
         if (tracker->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER ||
@@ -1066,119 +1064,99 @@ BOOL chooseVsScreenSituation(void) {
 
     lbl_3_common_bss_1323C->situation = -1;
     for (i = 0; i < VS_SITUATION_COUNT; i++) {
-        VsSituation *s;
-        BOOL ok;
-        int result;
-
         if (i == 45) {
             i = 45;
         }
-        s = &vsSituations[i];
         ok = TRUE;
 
-        if (g_Scores._pad_AC != s->inningPhase) {
-            if (s->inningPhase == 1 && g_Scores._pad_AC != 1 && g_Scores._pad_AC != 0) {
+        if (g_Scores._pad_AC != vsSituations[i].inningPhase) {
+            if (vsSituations[i].inningPhase == 1 && g_Scores._pad_AC != 1 && g_Scores._pad_AC != 0) {
                 ok = FALSE;
-            } else if (s->inningPhase != 1 && (g_Scores._pad_AC == 1 || g_Scores._pad_AC == 0)) {
+            } else if (vsSituations[i].inningPhase != 1 && (g_Scores._pad_AC == 1 || g_Scores._pad_AC == 0)) {
                 ok = FALSE;
-            } else if (s->inningPhase == 2 && g_Scores._pad_AC != 2) {
+            } else if (vsSituations[i].inningPhase == 2 && g_Scores._pad_AC != 2) {
                 ok = FALSE;
-            } else if (s->inningPhase != 2 && g_Scores._pad_AC == 2) {
+            } else if (vsSituations[i].inningPhase != 2 && g_Scores._pad_AC == 2) {
                 ok = FALSE;
-            } else if (s->inningPhase == 3 && g_Scores._pad_AC != 3) {
+            } else if (vsSituations[i].inningPhase == 3 && g_Scores._pad_AC != 3) {
                 ok = FALSE;
-            } else if (s->inningPhase != 3 && g_Scores._pad_AC == 3) {
+            } else if (vsSituations[i].inningPhase != 3 && g_Scores._pad_AC == 3) {
                 ok = FALSE;
-            } else if (s->inningPhase == 4 && g_Scores._pad_AC < 4) {
+            } else if (vsSituations[i].inningPhase == 4 && g_Scores._pad_AC < 4) {
                 ok = FALSE;
-            } else if (s->inningPhase != 4 && g_Scores._pad_AC >= 4) {
+            } else if (vsSituations[i].inningPhase != 4 && g_Scores._pad_AC >= 4) {
                 ok = FALSE;
             }
         }
 
-        if (s->outs != -1 && g_BallsStrikesOuts.outs != s->outs) {
+        if (vsSituations[i].outs != -1 && g_BallsStrikesOuts.outs != vsSituations[i].outs) {
             ok = FALSE;
         }
 
-        if (s->runnerOnFirst != -1) {
-            if (s->runnerOnFirst == 1 && g_Runners[1].rosterID == -1) {
+        if (vsSituations[i].runnerOnFirst != -1) {
+            if (vsSituations[i].runnerOnFirst == 1 && g_Runners[1].rosterID == -1) {
                 ok = FALSE;
-            } else if (s->runnerOnFirst == 0 && g_Runners[1].rosterID != -1) {
-                ok = FALSE;
-            }
-        }
-        if (s->runnerOnSecond != -1) {
-            if (s->runnerOnSecond == 1 && g_Runners[2].rosterID == -1) {
-                ok = FALSE;
-            } else if (s->runnerOnSecond == 0 && g_Runners[2].rosterID != -1) {
+            } else if (vsSituations[i].runnerOnFirst == 0 && g_Runners[1].rosterID != -1) {
                 ok = FALSE;
             }
         }
-        if (s->runnerOnThird != -1) {
-            if (s->runnerOnThird == 1 && g_Runners[3].rosterID == -1) {
+        if (vsSituations[i].runnerOnSecond != -1) {
+            if (vsSituations[i].runnerOnSecond == 1 && g_Runners[2].rosterID == -1) {
                 ok = FALSE;
-            } else if (s->runnerOnThird == 0 && g_Runners[3].rosterID != -1) {
+            } else if (vsSituations[i].runnerOnSecond == 0 && g_Runners[2].rosterID != -1) {
+                ok = FALSE;
+            }
+        }
+        if (vsSituations[i].runnerOnThird != -1) {
+            if (vsSituations[i].runnerOnThird == 1 && g_Runners[3].rosterID == -1) {
+                ok = FALSE;
+            } else if (vsSituations[i].runnerOnThird == 0 && g_Runners[3].rosterID != -1) {
                 ok = FALSE;
             }
         }
 
-        if (s->leadRequirement != -1) {
+        if (vsSituations[i].leadRequirement != -1) {
             result = fn_3_22ABC();
-            if (s->leadRequirement == 0 && result != 0) {
+            if (vsSituations[i].leadRequirement == 0 && result != 0) {
                 ok = FALSE;
             }
-            if (s->leadRequirement == 1 && result != 1) {
+            if (vsSituations[i].leadRequirement == 1 && result != 1) {
                 ok = FALSE;
             }
-            if (s->leadRequirement == 2 && result != 2) {
+            if (vsSituations[i].leadRequirement == 2 && result != 2) {
                 ok = FALSE;
             }
         }
 
-        if (s->scoreOrder != -1) {
+        if (vsSituations[i].scoreOrder != -1) {
             result = fn_3_22A20();
-            if (s->scoreOrder == 0 && result != 0) {
+            if (vsSituations[i].scoreOrder == 0 && result != 0) {
                 ok = FALSE;
-            } else if (s->scoreOrder == 1 && result != 1) {
+            } else if (vsSituations[i].scoreOrder == 1 && result != 1) {
                 ok = FALSE;
             }
         }
 
-        if (s->captainMatchup != -1) {
-            int batter = g_Batter.charID;
-            int pitcher = g_Pitcher.charID;
-
-            if (s->captainMatchup == 1) {
-                if (lbl_3_data_2BD8[batter][pitcher] == 0) {
-                    if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] != batter ||
-                        g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] != pitcher) {
-                        ok = FALSE;
-                    }
-                }
-            } else if (s->captainMatchup == 0) {
-                if (lbl_3_data_2BD8[batter][pitcher] == 1) {
+        if (vsSituations[i].captainMatchup != -1) {
+            if (vsSituations[i].captainMatchup == 1 && lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 0) {
+                if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] != g_Batter.charID ||
+                    g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] != g_Pitcher.charID) {
                     ok = FALSE;
                 }
+            } else if (vsSituations[i].captainMatchup == 0 &&
+                       lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                ok = FALSE;
             }
         }
-
-        if (s->_24 != -1 && s->_24 != 0 && s->_34 != 0) {
+        if (vsSituations[i]._24 != -1 && vsSituations[i]._24 != 0 && vsSituations[i]._34 != 0) {
             ok = FALSE;
         }
-
-        if (s->_28 != -1 && s->_28 != 0) {
-            if (s->_38 != 0) {
-                if (s->captainMatchup == 1) {
-                    int batter = g_Batter.charID;
-                    int pitcher = g_Pitcher.charID;
-
-                    if (lbl_3_data_2BD8[batter][pitcher] == 1) {
-                        if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == batter &&
-                            g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == pitcher) {
-                            if (s->_3C != 0) {
-                                ok = FALSE;
-                            }
-                        } else {
+        if (vsSituations[i]._28 != -1 && vsSituations[i]._28 != 0) {
+            if (vsSituations[i]._38 != 0) {
+                if (vsSituations[i].captainMatchup == 1 && lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                    if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
+                        g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
+                        if (vsSituations[i]._3C != 0) {
                             ok = FALSE;
                         }
                     } else {
@@ -1187,43 +1165,34 @@ BOOL chooseVsScreenSituation(void) {
                 } else {
                     ok = FALSE;
                 }
-            } else if (lbl_3_common_bss_1323C->_27B >= s->_30) {
+            } else if (lbl_3_common_bss_1323C->_27B >= vsSituations[i]._30) {
                 ok = FALSE;
             }
         }
-
         if (ok) {
             lbl_3_common_bss_1323C->situation = i;
         }
     }
-
     state = lbl_3_common_bss_1323C;
-    if (state->situation != -1) {
-        if (settings->exhibitionMatchInd == 0 && lbl_3_data_1F50[state->situation] == 1) {
+    idx = state->situation;
+    if (idx != -1) {
+        if (!settings->exhibitionMatchInd && lbl_3_data_1F50[idx] == 1) {
             state->situation = -1;
             return FALSE;
         }
-
-        if (vsSituations[state->situation]._24 == 1) {
-            vsSituations[state->situation]._34 = 1;
+        if (vsSituations[idx]._24 == 1) {
+            vsSituations[idx]._34 = 1;
         }
         if (vsSituations[state->situation]._28 == 1) {
-            VsSituation *s = &vsSituations[state->situation];
-
-            s->_38 = 1;
-            s = &vsSituations[state->situation];
-            if (s->captainMatchup == 1) {
-                int batter = g_Batter.charID;
-                int pitcher = g_Pitcher.charID;
-
-                if (lbl_3_data_2BD8[batter][pitcher] == 1) {
-                    if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == batter &&
-                        g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == pitcher) {
-                        s->_3C = 1;
-                    }
-                    animRelated[0xAE] = 1;
-                    animRelated[0xAF] = g_Pitcher.rosterID;
+            vsSituations[state->situation]._38 = 1;
+            if (vsSituations[state->situation].captainMatchup == 1 &&
+                lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
+                    g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
+                    vsSituations[state->situation]._3C = 1;
                 }
+                animRelated[0xAE] = 1;
+                animRelated[0xAF] = g_Pitcher.rosterID;
             }
         }
         state->_27B = vsSituations[state->situation]._30;
@@ -1268,6 +1237,8 @@ void fn_3_21DE4(void) {
             lbl_3_bss_9C = 0;
         }
         break;
+    case 2:
+        break;
     }
 }
 
@@ -1308,6 +1279,8 @@ void fn_3_21C90(void) {
         } else {
             item->alpha = 0xFF - (item->frame * 0xFF) / *(u16 *)((u8 *)g_pCamera + 0xAAC);
         }
+        break;
+    case 2:
         break;
     }
 }

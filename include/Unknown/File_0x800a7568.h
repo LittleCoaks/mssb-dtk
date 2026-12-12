@@ -3,7 +3,10 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/dvd.h"
-#include "Dolphin/OS/OSThread.h"
+#include "Dolphin/ar.h"
+#include "Dolphin/os.h"
+
+struct AssetLoadInstructions;
 
 typedef void (*DriveStatusHandler)(void);
 
@@ -13,24 +16,43 @@ typedef void (*DriveStatusHandler)(void);
 typedef struct {
     /* 0x000 */ OSThread readThread;
     /* 0x318 */ OSThread thread2;
-    /* 0x630 */ u8 _630[0x6CC - 0x630];
+    /* 0x630 */ OSSemaphore aramSem;
+    /* 0x63C */ ARQRequest aramReq[4];
+    /* 0x6BC */ u8* aramBufEnd;
+    /* 0x6C0 */ u32 aramAddr;
+    /* 0x6C4 */ u32 aramBase;
+    /* 0x6C8 */ u8 aramReqIndex;
     /* 0x6CC */ DriveStatusHandler* driveStatusHandlers; // indexed by DVDGetDriveStatus() + 1
-    /* 0x6D0 */ u8 _6D0[0x6D8 - 0x6D0];
-    /* 0x6D8 */ u8 _6D8;
+    /* 0x6D0 */ u32 timeoutReset;
+    /* 0x6D4 */ u32 timeout;
+    /* 0x6D8 */ u8 timeoutOn;
     /* 0x6D9 */ u8 _6D9[0x6DC - 0x6D9];
     /* 0x6DC */ DVDFileInfo* fileInfo;
-    /* 0x6E0 */ u8 _6E0[0x6FC - 0x6E0];
+    /* 0x6E0 */ u32 diskSize;
+    /* 0x6E4 */ u32 diskOffset;
+    /* 0x6E8 */ u32 readOffset;
+    /* 0x6EC */ u32 readSize;
+    /* 0x6F0 */ s32 remaining;
+    /* 0x6F4 */ s32 chunk;
+    /* 0x6F8 */ u8* bufStart;
     /* 0x6FC */ void* pendingBlock;
-    /* 0x700 */ u8 _700[0x714 - 0x700];
+    /* 0x700 */ u8* bufEnd;
+    /* 0x704 */ u8* writePtr;
+    /* 0x708 */ u8* readPtr;
+    /* 0x70C */ s32 streamSize;
+    /* 0x710 */ s32 streamDone;
     /* 0x714 */ union {
-        u16 cancelRequested;
+        volatile u16 cancelRequested;
+        volatile u8 flags[2];
         volatile s8 bytes[2]; // [1] is 1 once a cancel callback has run
     } cancel;
     /* 0x716 */ u8 _716;
     /* 0x717 */ u8 loadType;
     /* 0x718 */ s32 entryNum; // DVD entry number used by DVDFastOpen
-    /* 0x71C */ u8 _71C[0x722 - 0x71C];
-    /* 0x722 */ u8 unk722;
+    /* 0x71C */ struct AssetLoadInstructions* instr;
+    /* 0x720 */ s16 compressionConstants;
+    /* 0x722 */ u8 driveStatus;
+    /* 0x723 */ u8 streamEnd;
 } LoadState;
 
 extern LoadState lbl_803C6CF8;

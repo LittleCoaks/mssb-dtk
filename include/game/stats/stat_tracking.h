@@ -12,7 +12,7 @@ void updatePitcherStatsOnScoreChange(void);
 void postPitchStatUpdating(int arg);
 void incrementPitchCount(void);
 void postPitchStatRelated(int arg);
-void fn_3_7AD68(void);
+void updatePitcherFieldingPositions(void);
 int fn_3_7AEA8(void);
 void fn_3_7AEE8(void);
 void setRunnerOnBaseIndicators2(void);

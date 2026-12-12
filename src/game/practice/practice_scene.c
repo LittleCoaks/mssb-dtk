@@ -803,11 +803,10 @@ void practiceGoalHud_update(void) {
 }
 
 void practiceGoalHud_updateCounter(PracticeScene* scene) {
-    int threshold = guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel];
-    int count;
+    int count = guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel];
 
-    load_Icon(scene, 1, 3, 0x32, threshold);
-    load_Icon(scene, 1, 4, 0x32, threshold);
+    load_Icon(scene, 1, 3, 0x32, count);
+    load_Icon(scene, 1, 4, 0x32, count);
     count = g_Practice.guidedPracticeCounter;
     load_Icon(scene, 1, 1, 0x32, count);
     load_Icon(scene, 1, 2, 0x32, count);

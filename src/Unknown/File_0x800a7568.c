@@ -7,7 +7,7 @@ void handleDVDCancelAndARQRemoval(void) {
     DVDCBCallback callback;
 
     lbl_803C6CF8.cancel.bytes[0] = 0;
-    lbl_803C6CF8.unk722 = 0;
+    lbl_803C6CF8.driveStatus = 0;
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         return;
     }

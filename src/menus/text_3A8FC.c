@@ -1,8 +1,13 @@
 #include "menus/text_3A8FC.h"
 #include "Unknown/File_0x800b0a14.h"
+#define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "static/UnknownHomes_Static.h"
 #include "game/challenge/star_mission_data.h"
+#include "Unknown/File_0x800204cc.h"
+#include "challenge/challenge_progress.h"
 #include "menus/text_44F14.h"
+#include "menus/text_71EC4.h"
 #include "menus/menu_work.h"
 
 typedef struct MenuFlowItem {
@@ -18,9 +23,8 @@ typedef struct MenuFlowItem {
 } MenuFlowItem;
 
 extern u8 *lbl_2_bss_1A824C;
-extern u8 *lbl_2_bss_1A8248;
+extern ChallengeState *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
-extern u8 g_PadInput[];
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 fn_80062890(s32 value);
@@ -31,24 +35,28 @@ s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 
 extern s16 lbl_2_data_373C[];
 extern s16 lbl_2_data_296B8[];
+extern s16 lbl_2_data_29700[];
 extern E(u8, CHAR_ID) lbl_800E869C[];
-extern u8 lbl_8037169C[];
+extern SceneChangeState lbl_8037169C;
 extern u8 menuNumber[];
 extern struct {
     u8 unk0[8];
     u16 label;
     u8 unkA[6];
 } lbl_800FEF70[];
-void changeScene(u8 scene, u16 arg);
 void fn_80053FE8(void);
-BOOL challenge_isCharRecruited(s32 charID);
 
 #define WORK(off) (lbl_2_bss_1A824C + 0x190000 + (off))
 #define WORK_S16(off) (*(s16 *)WORK(off))
 #define UI(off) (lbl_2_bss_1A8234 + 0x160000 + (off))
 
+#define RECORD_SELECTED WORK_S16(0x7706)
+#define RECORD_COLUMN WORK_S16(0x7708)
+#define RECORD_ROW WORK_S16(0x770A)
+#define RECORD_MENU_SIZE WORK_S16(0x7714)
+
 static inline void setRecordAnimation(s32 normalOffset, s32 alternateOffset) {
-    if ((s8)lbl_2_bss_1A8248[0x44F4] == 0) *UI(normalOffset) = TRUE;
+    if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) *UI(normalOffset) = TRUE;
     else *UI(alternateOffset) = TRUE;
 }
 
@@ -61,14 +69,11 @@ static inline void finishCancelledItem(MenuFlowItem *item) {
 }
 
 static inline u16 pressedButtons(void) {
-    s8 index = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    return *(u16 *)(g_PadInput + index * 0x20 + 2);
+    return g_PadInput[(s8)*WORK(MENU_WORK_ACTIVE_PORT)].trg;
 }
 
-static inline s16 recordMenuSize(s32 index, s32 offset) {
-    u8 *sizes = (u8 *)starMenuSizes + offset;
-    sizes += index * sizeof(s16);
-    return *(s16 *)sizes;
+static inline u16 repeatButtons(void) {
+    return g_PadInput[(s8)*WORK(MENU_WORK_ACTIVE_PORT)].rep;
 }
 
 static inline void setMenu(s32 menu) {
@@ -78,47 +83,44 @@ static inline void setMenu(s32 menu) {
 }
 
 static inline void updateRecordGridCursor(void) {
-    u16 *repeat = (u16 *)(g_PadInput + 4);
-    s8 idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    u16 pad = repeat[idx * 16];
+    u16 pad = repeatButtons();
 
     if (pad & INPUT_BUTTON_LEFT) {
-        WORK_S16(0x7708)--;
-        if (WORK_S16(0x7708) == 0 && (WORK_S16(0x770A) == 0 || WORK_S16(0x770A) == 5)) {
-            WORK_S16(0x7708) = 4;
-        } else if (WORK_S16(0x7708) < 0) {
-            WORK_S16(0x7708) = 5;
+        RECORD_COLUMN--;
+        if (RECORD_COLUMN == 0 && (RECORD_ROW == 0 || RECORD_ROW == 5)) {
+            RECORD_COLUMN = 4;
+        } else if (RECORD_COLUMN < 0) {
+            RECORD_COLUMN = 5;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_RIGHT) {
-        WORK_S16(0x7708)++;
-        if (WORK_S16(0x7708) == 5 && (WORK_S16(0x770A) == 0 || WORK_S16(0x770A) == 5)) {
-            WORK_S16(0x7708) = 1;
-        } else if (WORK_S16(0x7708) > 5) {
-            WORK_S16(0x7708) = 0;
+        RECORD_COLUMN++;
+        if (RECORD_COLUMN == 5 && (RECORD_ROW == 0 || RECORD_ROW == 5)) {
+            RECORD_COLUMN = 1;
+        } else if (RECORD_COLUMN > 5) {
+            RECORD_COLUMN = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    pad = repeat[idx * 16];
+    pad = repeatButtons();
     if (pad & INPUT_BUTTON_UP) {
-        WORK_S16(0x770A)--;
-        if (WORK_S16(0x770A) == 0 && (WORK_S16(0x7708) == 0 || WORK_S16(0x7708) == 5)) {
-            WORK_S16(0x770A) = 4;
-        } else if (WORK_S16(0x770A) < 0) {
-            WORK_S16(0x770A) = 5;
+        RECORD_ROW--;
+        if (RECORD_ROW == 0 && (RECORD_COLUMN == 0 || RECORD_COLUMN == 5)) {
+            RECORD_ROW = 4;
+        } else if (RECORD_ROW < 0) {
+            RECORD_ROW = 5;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_DOWN) {
-        WORK_S16(0x770A)++;
-        if (WORK_S16(0x770A) == 5 && (WORK_S16(0x7708) == 0 || WORK_S16(0x7708) == 5)) {
-            WORK_S16(0x770A) = 1;
-        } else if (WORK_S16(0x770A) > 5) {
-            WORK_S16(0x770A) = 0;
+        RECORD_ROW++;
+        if (RECORD_ROW == 5 && (RECORD_COLUMN == 0 || RECORD_COLUMN == 5)) {
+            RECORD_ROW = 1;
+        } else if (RECORD_ROW > 5) {
+            RECORD_ROW = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    WORK_S16(0x7706) = lbl_2_data_296B8[WORK_S16(0x7708) + WORK_S16(0x770A) * 6];
+    RECORD_SELECTED = lbl_2_data_296B8[RECORD_COLUMN + RECORD_ROW * 6];
 }
 
 // .text:0x0003BC24 size:0x164 mapped:0x8067ACB8
@@ -126,7 +128,7 @@ void fn_2_3BC24(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
     switch (item->phase) {
     case 0:
-        lbl_2_bss_1A8248[0x442A] = TRUE;
+        lbl_2_bss_1A8248->_4423[7] = TRUE;
         item->timer = 60;
         item->phase = 1;
         break;
@@ -196,25 +198,28 @@ void fn_2_3AF08(void) {
     u16 buttons;
     switch (item->phase) {
     case 0:
-        for (i = 0, count = 0; i < 20; i++) {
-            if ((s8)lbl_2_bss_1A8248[0x43C2 + i] == 1 && lbl_2_data_373C[i] == 0)
+        for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
+        }
+        count = 0;
+        for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
+            if (lbl_2_bss_1A8248->_43C2[i] == TRUE && lbl_2_data_373C[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
         changeScene(3, 6);
         item->phase = 1;
         break;
     case 1:
-        if (lbl_8037169C[0x13] != 0) item->phase = 2;
+        if (lbl_8037169C.covered) item->phase = 2;
         break;
     case 2:
         WORK_S16(0x7730) = 6;
-        lbl_2_bss_1A8248[0x44F2] = 2;
-        WORK_S16(0x7706) = 0;
-        WORK_S16(0x7708) = 1;
-        WORK_S16(0x770A) = 0;
+        lbl_2_bss_1A8248->_44F2 = 2;
+        RECORD_SELECTED = 0;
+        RECORD_COLUMN = 1;
+        RECORD_ROW = 0;
         *UI(0x267B) = TRUE;
         *UI(0x267E) = TRUE;
-        menuNumber[3] = lbl_2_bss_1A8248[0x4415];
+        menuNumber[3] = lbl_2_bss_1A8248->difficulty;
         insertSceneTask(fn_80053FE8, 0);
         menuNumber[0] = 14;
         setMenu(14);
@@ -223,7 +228,7 @@ void fn_2_3AF08(void) {
         break;
     case 3:
         item->timer--;
-        if (lbl_8037169C[0x12] != 0) item->phase = 4;
+        if (lbl_8037169C.done) item->phase = 4;
         break;
     case 4:
         item->timer = 40;
@@ -251,12 +256,12 @@ void fn_2_3AF08(void) {
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_BUTTON_A) {
-            if (challenge_isCharRecruited(lbl_800E869C[WORK_S16(0x7706)]) == TRUE) {
+            if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
                 WORK_S16(0x7712) = 0;
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                WORK_S16(0x7714) = recordMenuSize(fn_2_44F14(lbl_800E869C[WORK_S16(0x7706)]), 12);
+                RECORD_MENU_SIZE = starRecordMenuSizes[fn_2_44F14(lbl_800E869C[RECORD_SELECTED])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 item->phase = 8;
             } else {
@@ -326,10 +331,10 @@ void fn_2_3AF08(void) {
         }
         break;
     case 15:
-        if (lbl_8037169C[0x13] != 0) item->phase = 16;
+        if (lbl_8037169C.covered) item->phase = 16;
         break;
     case 16:
-        lbl_2_bss_1A8248[0x44F2] = 0;
+        lbl_2_bss_1A8248->_44F2 = 0;
         menuNumber[0x26] = TRUE;
         *UI(0x2865) = TRUE;
         *UI(0x2868) = TRUE;
@@ -339,7 +344,7 @@ void fn_2_3AF08(void) {
         break;
     case 17:
         item->timer--;
-        if (lbl_8037169C[0x12] != 0) item->phase = 18;
+        if (lbl_8037169C.done) item->phase = 18;
         break;
     case 18:
         item->parent->state = 1;
@@ -353,7 +358,6 @@ void fn_2_3AF08(void) {
 // .text:0x0003A8FC size:0x60C mapped:0x80679990
 void fn_2_3A8FC(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
-    u16 *repeat;
     u16 buttons;
     switch (item->phase) {
     case 0:
@@ -365,44 +369,43 @@ void fn_2_3A8FC(void) {
         if (item->timer-- == 0) item->phase = 2;
         break;
     case 2:
-        repeat = (u16 *)(g_PadInput + 4);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_LEFT) {
             WORK_S16(0x7712) = WORK_S16(0x7710);
             WORK_S16(0x770C)--;
             if (WORK_S16(0x770C) < 0)
-                WORK_S16(0x770C) = lbl_2_data_122A8[WORK_S16(0x7714)][0];
+                WORK_S16(0x770C) = lbl_2_data_122A8[RECORD_MENU_SIZE][0];
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (buttons & INPUT_BUTTON_RIGHT) {
             WORK_S16(0x7712) = WORK_S16(0x7710);
             WORK_S16(0x770C)++;
-            if (WORK_S16(0x770C) > lbl_2_data_122A8[WORK_S16(0x7714)][0])
+            if (WORK_S16(0x770C) > lbl_2_data_122A8[RECORD_MENU_SIZE][0])
                 WORK_S16(0x770C) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_UP) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
                 WORK_S16(0x7712) = WORK_S16(0x7710);
                 WORK_S16(0x770E)--;
                 if (WORK_S16(0x770E) < 0)
-                    WORK_S16(0x770E) = lbl_2_data_122A8[WORK_S16(0x7714)][1];
+                    WORK_S16(0x770E) = lbl_2_data_122A8[RECORD_MENU_SIZE][1];
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
                 WORK_S16(0x7712) = WORK_S16(0x7710);
                 WORK_S16(0x770E)++;
-                if (WORK_S16(0x770E) > lbl_2_data_122A8[WORK_S16(0x7714)][1])
+                if (WORK_S16(0x770E) > lbl_2_data_122A8[RECORD_MENU_SIZE][1])
                     WORK_S16(0x770E) = 0;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         }
         WORK_S16(0x7710) = WORK_S16(0x770C) + WORK_S16(0x770E) *
-            (lbl_2_data_122A8[WORK_S16(0x7714)][0] + 1);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+            (lbl_2_data_122A8[RECORD_MENU_SIZE][0] + 1);
+        buttons = repeatButtons();
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
                 setRecordAnimation(0x270B, 0x26DD);
                 item->phase = 3;
                 break;
@@ -438,4 +441,296 @@ void fn_2_3A8FC(void) {
         break;
     }
     finishCancelledItem(item);
+}
+
+// .text:0x000399C0 size:0xF3C mapped:0x80678A54
+void fn_2_399C0(void) {
+    MenuFlowItem *cur = (MenuFlowItem *)currentDrawingItem;
+    GameInitVariables *settings = &g_d_GameSettings;
+    MenuFlowItem *child;
+    s32 i;
+
+    switch (cur->phase) {
+    case 0:
+        fn_2_45204();
+        fn_2_45A84();
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            if ((s8)lbl_2_bss_1A8248->recruitedChar[i] == TRUE) {
+                *WORK(0x78F8) = TRUE;
+            }
+            if (lbl_2_bss_1A8248->_44B9[i] == TRUE) {
+                *WORK(0x78F9) = TRUE;
+            }
+        }
+        if (*WORK(0x78F7) == 2) {
+            cur->phase = 17;
+        } else {
+            changeScene(3, 6);
+            cur->phase = 1;
+        }
+        break;
+    case 1:
+        if (lbl_8037169C.covered) {
+            cur->phase = 2;
+        }
+        break;
+    case 2:
+        lbl_2_bss_1A8248->_44F2 = 2;
+        *WORK(0x78F6) = FALSE;
+        RECORD_SELECTED = 0;
+        RECORD_COLUMN = 1;
+        RECORD_ROW = 0;
+        if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+            *UI(0x2681) = TRUE;
+            *UI(0x2682) = TRUE;
+        } else {
+            *UI(0x2652) = TRUE;
+            *UI(0x2653) = TRUE;
+        }
+        if (*WORK(0x78F7) == 0) {
+            *WORK(0x78F6) = FALSE;
+        } else {
+            *WORK(0x78F6) = TRUE;
+        }
+        changeScene(1, 6);
+        cur->phase = 3;
+        break;
+    case 3:
+        cur->timer--;
+        if (lbl_8037169C.done) {
+            cur->phase = 4;
+        }
+        break;
+    case 4:
+        cur->timer = 40;
+        if (*WORK(0x78F7) == 0) {
+            menuNumber[3] = lbl_2_bss_1A8248->difficulty;
+            insertSceneTask(fn_80053FE8, 0);
+            if (*WORK(0x78F8) == TRUE) {
+                if (*(s8 *)WORK(0x7843) == 0) {
+                    if (settings->someChallengeModeFlag == TRUE) {
+                        setMenu(40);
+                    } else {
+                        setMenu(39);
+                    }
+                }
+                fn_80062890(57);
+            } else if (*(s8 *)WORK(0x7843) == 0) {
+                setMenu(41);
+            } else if (*(s8 *)WORK(0x7843) == 1) {
+                setMenu(42);
+            } else {
+                setMenu(42);
+            }
+            *WORK(0x78F6) = FALSE;
+        } else {
+            menuNumber[3] = lbl_2_bss_1A8248->difficulty;
+            insertSceneTask(fn_80053FE8, 0);
+            if (*WORK(0x78F9) == TRUE) {
+                setMenu(43);
+                fn_80062890(63);
+            } else {
+                setMenu(44);
+            }
+            if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+                *UI(0x2685) = TRUE;
+                *UI(0x270E) = TRUE;
+            } else {
+                *UI(0x2656) = TRUE;
+                *UI(0x26DF) = TRUE;
+            }
+            *WORK(0x78F6) = TRUE;
+        }
+        if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+            *UI(0x2684) = TRUE;
+        } else {
+            *UI(0x2655) = TRUE;
+        }
+        cur->phase = 5;
+        break;
+    case 5:
+        if (cur->timer-- <= 0) {
+            if (*WORK(0x78F7) == 0) {
+                cur->phase = 6;
+            } else {
+                cur->phase = 8;
+            }
+        }
+        break;
+    case 6:
+        if (pressedButtons() & INPUT_BUTTON_A) {
+            cur->timer = 10;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            cur->phase = 7;
+        }
+        break;
+    case 7:
+        if (cur->timer-- == 0) {
+            *WORK(0x78F6) = TRUE;
+            if (*WORK(0x78F9) == TRUE) {
+                setMenu(43);
+                fn_80062890(63);
+            } else {
+                setMenu(44);
+            }
+            if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+                *UI(0x2685) = TRUE;
+                *UI(0x270E) = TRUE;
+                *UI(0x2710) = TRUE;
+            } else {
+                *UI(0x2656) = TRUE;
+                *UI(0x26DF) = TRUE;
+                *UI(0x26E1) = TRUE;
+            }
+            cur->phase = 8;
+        }
+        break;
+    case 8:
+        if (repeatButtons() & INPUT_BUTTON_LEFT) {
+            RECORD_COLUMN--;
+            if (RECORD_COLUMN == 0 && RECORD_ROW == 0) {
+                RECORD_COLUMN = 5;
+            } else if (RECORD_COLUMN == 0 && RECORD_ROW == 5) {
+                RECORD_COLUMN = 4;
+            } else if (RECORD_COLUMN < 0) {
+                RECORD_COLUMN = 5;
+            }
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (repeatButtons() & INPUT_BUTTON_RIGHT) {
+            RECORD_COLUMN++;
+            if (RECORD_COLUMN == 6 && RECORD_ROW == 0) {
+                RECORD_COLUMN = 1;
+            } else if (RECORD_COLUMN == 5 && RECORD_ROW == 5) {
+                RECORD_COLUMN = 1;
+            } else if (RECORD_COLUMN > 5) {
+                RECORD_COLUMN = 0;
+            }
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+        if (repeatButtons() & INPUT_BUTTON_UP) {
+            RECORD_ROW--;
+            if (RECORD_ROW == 0 && RECORD_COLUMN == 0) {
+                RECORD_ROW = 4;
+            } else if (RECORD_ROW < 0 && RECORD_COLUMN == 5) {
+                RECORD_ROW = 4;
+            } else if (RECORD_ROW < 0) {
+                RECORD_ROW = 5;
+            }
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (repeatButtons() & INPUT_BUTTON_DOWN) {
+            RECORD_ROW++;
+            if (RECORD_ROW == 5 && RECORD_COLUMN == 0) {
+                RECORD_ROW = 1;
+            } else if (RECORD_ROW == 5 && RECORD_COLUMN == 5) {
+                RECORD_ROW = 0;
+            } else if (RECORD_ROW > 5) {
+                RECORD_ROW = 0;
+            }
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+        RECORD_SELECTED = lbl_2_data_29700[RECORD_COLUMN + RECORD_ROW * 6];
+        if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
+            (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
+            if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+                *UI(0x27E3) = TRUE;
+            } else {
+                *UI(0x27B4) = TRUE;
+            }
+            cur->phase = 9;
+        } else if (pressedButtons() & INPUT_BUTTON_A) {
+            if (RECORD_ROW == 0 && RECORD_COLUMN == 5) {
+                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                cur->phase = 12;
+            } else if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
+                WORK_S16(0x7712) = 0;
+                WORK_S16(0x7710) = 0;
+                WORK_S16(0x770C) = 0;
+                WORK_S16(0x770E) = 0;
+                RECORD_MENU_SIZE = starRecordMenuSizes[fn_2_44F14(lbl_800E869C[RECORD_SELECTED])];
+                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                cur->phase = 10;
+            } else {
+                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+            }
+        } else if ((pressedButtons() & INPUT_BUTTON_B) && (RECORD_ROW != 0 || RECORD_COLUMN != 5)) {
+            RECORD_ROW = 0;
+            RECORD_COLUMN = 5;
+            RECORD_SELECTED = lbl_2_data_29700[RECORD_COLUMN + RECORD_ROW * 6];
+            if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+                *UI(0x27E3) = TRUE;
+            } else {
+                *UI(0x27B4) = TRUE;
+            }
+            cur->phase = 9;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 9:
+        cur->phase = 8;
+        break;
+    case 10:
+        child = (MenuFlowItem *)insertSceneTask(fn_2_3A8FC, 2);
+        child->phase = 0;
+        cur->state = 0;
+        cur->phase = 11;
+        break;
+    case 11:
+        if (cur->state == 1) {
+            cur->phase = 8;
+        }
+        break;
+    case 12:
+        if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+            *UI(0x286F) = TRUE;
+            *UI(0x286E) = TRUE;
+            cur->timer = 40;
+            cur->phase = 13;
+        } else {
+            cur->timer = 10;
+            cur->phase = 18;
+        }
+        break;
+    case 13:
+        if (cur->timer-- == 0) {
+            changeScene(3, 6);
+            cur->phase = 14;
+        }
+        break;
+    case 14:
+        if (lbl_8037169C.covered) {
+            cur->phase = 15;
+        }
+        break;
+    case 15:
+        menuNumber[0x26] = TRUE;
+        lbl_2_bss_1A8248->_44F2 = 0;
+        if ((s8)lbl_2_bss_1A8248->_44F3[1] == 0) {
+            *UI(0x286B) = TRUE;
+            *UI(0x286C) = TRUE;
+            cur->timer = 50;
+        } else {
+            cur->timer = 1;
+        }
+        changeScene(1, 6);
+        fn_2_72054(0, 4);
+        cur->phase = 16;
+        break;
+    case 16:
+        cur->timer--;
+        if (lbl_8037169C.done) {
+            cur->phase = 17;
+        }
+        break;
+    case 17:
+        cur->parent->state = 1;
+        removeCurrentDrawingItem();
+        cur->phase = 0;
+        break;
+    case 18:
+        if (cur->timer-- == 0) {
+            cur->phase = 17;
+        }
+        break;
+    }
+    finishCancelledItem(cur);
 }

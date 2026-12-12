@@ -1,6 +1,7 @@
 #include "menus/text_3C03C.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "menus/menu_work.h"
+#include "static/UnknownHomes_Static.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 
@@ -18,27 +19,33 @@ typedef struct TextItem {
     /* 0x28 */ s8 phase;
 } TextItem;
 
-extern u8 *lbl_2_bss_1A824C;
+typedef enum ShopSlotState {
+    SHOP_SLOT_AVAILABLE,
+    SHOP_SLOT_PURCHASED,
+    SHOP_SLOT_LOCKED,
+} ShopSlotState;
+
+typedef struct ChallengeShopWork {
+    u8 _00[0x197726];
+    /* 0x197726 */ E(s16, CHALLENGE_SHOP_ITEM) selected;
+    /* 0x197728 */ s16 cursorRow;
+    /* 0x19772A */ s16 scrollOffset;
+    /* 0x19772C */ s16 itemCount;
+    u8 _19772E[0x19789F - 0x19772E];
+    /* 0x19789F */ E(s8, ShopSlotState) slots[CHALLENGE_SHOP_ITEM_COUNT];
+} ChallengeShopWork;
+
+extern ChallengeShopWork *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A8230;
 extern s16 lbl_2_data_3CE8[][6];
 extern s16 lbl_2_data_373C[];
-extern u8 lbl_2_data_3764[];
+extern s16 lbl_2_data_3764[CHALLENGE_SHOP_ITEM_COUNT][4];
 extern s16 lbl_2_data_1056C[][6];
 extern u32 lbl_2_data_3C40[];
 extern u8 lbl_2_data_3CC8[];
 extern u8 lbl_800EFBA4[];
-
-typedef struct PadInput {
-    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
-    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
-    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
-    /* 0x06 */ u8 _06[0x20 - 0x06];
-} PadInput;
-
-extern PadInput g_PadInput[4];
-extern u8 g_d_GameSettings[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);
 void menuCamera_setFollowSlot(s32 arg);
@@ -70,7 +77,6 @@ void fn_2_3F66C(void);
 void fn_2_38538(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
-#define WB(off) (lbl_2_bss_1A824C[(off)])
 #define WORK ((u8 *)lbl_2_bss_1A824C + 0x190000)
 #define WORK_S8(off) (*(s8 *)(WORK + (off)))
 #define WORK_S16(off) (*(s16 *)(WORK + (off)))
@@ -105,15 +111,14 @@ static inline void checkTableEntry(s16 value, s32 off) {
 
 static inline void setIfNotRecruited(s32 index, s32 charID) {
     if (challenge_isCharRecruited(charID) == 0) {
-        WB(0x19789F + index) = 2;
+        lbl_2_bss_1A824C->slots[index] = SHOP_SLOT_LOCKED;
     }
 }
 
 static inline void showSlotMessage(void) {
-    u8 *w = WORK;
-    s16 slot = *(s16 *)(w + 0x7726);
+    s16 slot = lbl_2_bss_1A824C->selected;
 
-    if ((s32)(w + slot)[0x789F] == 2) {
+    if (lbl_2_bss_1A824C->slots[slot] == SHOP_SLOT_LOCKED) {
         fn_2_50B0C(0x26C, 0);
     } else {
         fn_2_50B0C(slot + 0x26D, 0);
@@ -321,14 +326,14 @@ void fn_2_3DC60(void) {
 
 void fn_2_3DAB8(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
-    u8 *settings = g_d_GameSettings;
+    u8 *settings = (u8 *)&g_d_GameSettings;
     s8 phase = item->phase;
 
     switch (phase) {
     case 0: {
         u8 *flag = settings + lbl_2_data_3CC8[lbl_2_bss_1A8248[0x441C]];
 
-        if (*(flag += 0x1A) == 0) {
+        if (*(flag += OFFSET_OF(GameInitVariables, characterUnlocked)) == 0) {
             *flag = 1;
             FLAGS[0x264D] = 1;
             item->timer = 0x10;
@@ -496,10 +501,10 @@ void fn_2_3CD34(void) {
         fn_2_42638();
         fn_2_45E48();
         fn_2_3C7DC();
-        WORK_S16(0x7726) = 0;
-        WORK_S16(0x772A) = 0;
-        WORK_S16(0x7728) = 0;
-        WORK_S16(0x772C) = 0x14;
+        lbl_2_bss_1A824C->selected = CHALLENGE_SHOP_ITEM_NICE_BAT;
+        lbl_2_bss_1A824C->scrollOffset = 0;
+        lbl_2_bss_1A824C->cursorRow = 0;
+        lbl_2_bss_1A824C->itemCount = CHALLENGE_SHOP_ITEM_COUNT;
         item->timer = 0x12;
         FLAGS[0x2675] = 1;
         item->phase = 1;
@@ -513,28 +518,26 @@ void fn_2_3CD34(void) {
     case 2:
         if (repeatButtonsOfCurrent() == INPUT_BUTTON_UP || repeatButtonsOfCurrent() == INPUT_BUTTON_DOWN) {
             FLAGS[0x27D3] = 1;
-            fn_2_46D94(&WORK_S16(0x7728), &WORK_S16(0x772A), WORK_S16(0x772C), 6, 9);
-            WORK_S16(0x7726) = WORK_S16(0x7728) + WORK_S16(0x772A);
+            fn_2_46D94(&lbl_2_bss_1A824C->cursorRow, &lbl_2_bss_1A824C->scrollOffset, lbl_2_bss_1A824C->itemCount, 6, 9);
+            lbl_2_bss_1A824C->selected = lbl_2_bss_1A824C->cursorRow + lbl_2_bss_1A824C->scrollOffset;
             showSlotMessage();
             item->phase = 3;
         } else {
             u16 buttons;
 
-            WORK_S16(0x7726) = WORK_S16(0x7728) + WORK_S16(0x772A);
+            lbl_2_bss_1A824C->selected = lbl_2_bss_1A824C->cursorRow + lbl_2_bss_1A824C->scrollOffset;
             buttons = atBatButtonsOfCurrent();
             if (buttons & INPUT_BUTTON_A) {
-                u8 *w = WORK;
-                s16 slot = *(s16 *)(w + 0x7726);
-                s8 v = (w + slot)[0x789F];
+                s16 slot = lbl_2_bss_1A824C->selected;
 
-                if (v == 2) {
+                if (lbl_2_bss_1A824C->slots[slot] == SHOP_SLOT_LOCKED) {
                     fn_2_50B0C(0x267, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
-                } else if (v == 1) {
+                } else if (lbl_2_bss_1A824C->slots[slot] == SHOP_SLOT_PURCHASED) {
                     fn_2_50B0C(0x269, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
-                } else if (v == 0 &&
-                           *(s16 *)(lbl_2_data_3764 + slot * 8 + lbl_2_bss_1A8248[0x4415] * 2) >
+                } else if (lbl_2_bss_1A824C->slots[slot] == SHOP_SLOT_AVAILABLE &&
+                           lbl_2_data_3764[slot][lbl_2_bss_1A8248[0x4415]] >
                                *(s16 *)(lbl_2_bss_1A8248 + 0x43BC)) {
                     fn_2_50B0C(0x268, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -552,7 +555,7 @@ void fn_2_3CD34(void) {
         }
         break;
     case 7:
-        if ((s8)lbl_2_bss_1A8248[0x444B] == -1 || lbl_2_data_373C[WORK_S16(0x7726)] == 0) {
+        if ((s8)lbl_2_bss_1A8248[0x444B] == -1 || lbl_2_data_373C[lbl_2_bss_1A824C->selected] == 0) {
             fn_2_50CC0(0x264);
         } else {
             fn_2_50CC0(0x265);
@@ -564,18 +567,18 @@ void fn_2_3CD34(void) {
         if (item->state == 1 && WORK_S16(0x72B0) == 0) {
             FLAGS[0x2701] = 1;
             fn_2_50B0C(0x26A, 0);
-            if (lbl_2_data_373C[WORK_S16(0x7726)] == 1) {
+            if (lbl_2_data_373C[lbl_2_bss_1A824C->selected] == 1) {
                 FLAGS[0x2704] = 1;
                 lbl_2_bss_1A8248[0x444A] = 1;
-                lbl_2_bss_1A8248[0x444B] = WORK_S16(0x7726);
+                lbl_2_bss_1A8248[0x444B] = lbl_2_bss_1A824C->selected;
             }
-            (lbl_2_bss_1A8248 + WORK_S16(0x7726))[0x43C2] = 1;
+            (lbl_2_bss_1A8248 + lbl_2_bss_1A824C->selected)[0x43C2] = 1;
             fn_2_3C7DC();
-            if (WORK_S16(0x7726) == 0x12) {
+            if (lbl_2_bss_1A824C->selected == CHALLENGE_SHOP_ITEM_SECRET_MAP) {
                 WORK[0x789E] = 1;
             }
             WORK[0x78F4] = 1;
-            WORK[0x78F5] = WORK_S16(0x7726);
+            WORK[0x78F5] = lbl_2_bss_1A824C->selected;
             *(s32 *)(WORK + 0x76A8) = fn_80062890(0xC);
             item->timer = 0x10;
             item->phase = 4;
@@ -593,7 +596,7 @@ void fn_2_3CD34(void) {
         }
         break;
     case 5:
-        fn_2_46D34(-*(s16 *)(lbl_2_data_3764 + WORK_S16(0x7726) * 8 + lbl_2_bss_1A8248[0x4415] * 2));
+        fn_2_46D34(-lbl_2_data_3764[lbl_2_bss_1A824C->selected][lbl_2_bss_1A8248[0x4415]]);
         if (*(s16 *)(lbl_2_bss_1A8248 + 0x43BE) > 0) {
             TextItem *node = (TextItem *)insertSceneTask(fn_2_3F66C, 2);
 
@@ -606,7 +609,7 @@ void fn_2_3CD34(void) {
         break;
     case 6:
         if (item->state == 1) {
-            if (lbl_2_data_373C[WORK_S16(0x7726)] == 1) {
+            if (lbl_2_data_373C[lbl_2_bss_1A824C->selected] == 1) {
                 lbl_2_bss_1A8248[0x444C] = lbl_2_bss_1A8248[0x444B];
             }
             item->phase = 2;
@@ -662,62 +665,62 @@ void fn_2_3CD34(void) {
 void fn_2_3C7DC(void) {
     s32 i;
 
-    for (i = 0; i < 0x14; i++) {
-        WB(0x19789F + i) = 0;
+    for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
+        lbl_2_bss_1A824C->slots[i] = SHOP_SLOT_AVAILABLE;
     }
 
     challenge_countRecruitedCharacters();
 
-    for (i = 0; i < 0x14; i++) {
+    for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
         if (lbl_2_data_373C[i] == 1) {
-            if (i == 5 && lbl_2_bss_1A8248[0x442C] == 0) {
-                WB(0x19789F + i) = 2;
-            } else if (i == 0x13 && !CHALLENGE_FLAGS_ALL_SET()) {
-                WB(0x19789F + i) = 2;
+            if (i == CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM && lbl_2_bss_1A8248[0x442C] == 0) {
+                lbl_2_bss_1A824C->slots[i] = SHOP_SLOT_LOCKED;
+            } else if (i == CHALLENGE_SHOP_ITEM_SUPERSTAR && !CHALLENGE_FLAGS_ALL_SET()) {
+                lbl_2_bss_1A824C->slots[i] = SHOP_SLOT_LOCKED;
             }
         } else if (lbl_2_data_373C[i] == 0 && (s8)lbl_2_bss_1A8248[0x43C2 + i] == 1) {
-            WB(0x19789F + i) = 1;
+            lbl_2_bss_1A824C->slots[i] = SHOP_SLOT_PURCHASED;
         } else if (lbl_2_data_373C[i] == 0 && (s8)lbl_2_bss_1A8248[0x43C2 + i] == 0) {
             switch (i) {
-            case 6:
+            case CHALLENGE_SHOP_ITEM_RED_FIREBALL:
                 setIfNotRecruited(i, CHAR_ID_MARIO);
                 break;
-            case 8:
+            case CHALLENGE_SHOP_ITEM_LOVELY_HEART:
                 setIfNotRecruited(i, CHAR_ID_PEACH);
                 break;
-            case 10:
+            case CHALLENGE_SHOP_ITEM_GNARLY_GARLIC:
                 setIfNotRecruited(i, CHAR_ID_WARIO);
                 break;
-            case 12:
+            case CHALLENGE_SHOP_ITEM_EGG:
                 setIfNotRecruited(i, CHAR_ID_YOSHI);
                 break;
-            case 14:
+            case CHALLENGE_SHOP_ITEM_KING_BANANA:
                 setIfNotRecruited(i, CHAR_ID_DK);
                 break;
-            case 16:
+            case CHALLENGE_SHOP_ITEM_BULLET_BILL:
                 setIfNotRecruited(i, CHAR_ID_BOWSER);
                 break;
-            case 7:
+            case CHALLENGE_SHOP_ITEM_GREEN_FIREBALL:
                 setIfNotRecruited(i, CHAR_ID_LUIGI);
                 break;
-            case 9:
+            case CHALLENGE_SHOP_ITEM_PRETTY_FLOWERS:
                 setIfNotRecruited(i, CHAR_ID_DAISY);
                 break;
-            case 11:
+            case CHALLENGE_SHOP_ITEM_WHISKERED_EGGPLANT:
                 setIfNotRecruited(i, CHAR_ID_WALUIGI);
                 break;
-            case 13:
+            case CHALLENGE_SHOP_ITEM_PINK_EGG:
                 setIfNotRecruited(i, CHAR_ID_BIRDO);
                 break;
-            case 15:
+            case CHALLENGE_SHOP_ITEM_CHIMP_BANANA:
                 setIfNotRecruited(i, CHAR_ID_DIDDY);
                 break;
-            case 17:
+            case CHALLENGE_SHOP_ITEM_JR_MASK:
                 setIfNotRecruited(i, CHAR_ID_BOWSERJR);
                 break;
-            case 18:
+            case CHALLENGE_SHOP_ITEM_SECRET_MAP:
                 if (lbl_2_bss_1A8248[0x4428] != 0x1F) {
-                    WB(0x19789F + i) = 2;
+                    lbl_2_bss_1A824C->slots[i] = SHOP_SLOT_LOCKED;
                 }
                 break;
             }

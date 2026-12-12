@@ -1,7 +1,38 @@
 #include "Dolphin/os.h"
+#include "Dolphin/GX/GXEnum.h"
 #include "math.h"
 #include "C3/anim/animPipe.h"
 #include "C3/charPipeline.h"
+
+enum {
+    ANIM_TYPE_TRANS = 1 << 0,
+    ANIM_TYPE_SCALE = 1 << 1,
+    ANIM_TYPE_ROT_EULER = 1 << 2,
+    ANIM_TYPE_ROT_QUAT = 1 << 3,
+    ANIM_TYPE_MTX = 1 << 4,
+    ANIM_TYPE_SCALE_QUAT = 1 << 5
+};
+
+enum {
+    ANIM_HOLD = 0,
+    ANIM_LINEAR = 1,
+    ANIM_BEZIER = 2,
+    ANIM_HERMITE = 3,
+    ANIM_SQUAD = 4,
+    ANIM_SQUAD_EASE = 5,
+    ANIM_SLERP = 6
+};
+
+typedef struct AnimationEase {
+    s16 incoming;
+    s16 outgoing;
+} AnimationEase;
+
+typedef struct AnimationQuatAux {
+    s16 incoming[4];
+    s16 outgoing[4];
+    AnimationEase ease;
+} AnimationQuatAux;
 
 static const Quaternion sIdentityQuat0 = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Quaternion sIdentityQuat1 = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -9,499 +40,511 @@ static const Quaternion sIdentityQuat2 = {0.0f, 0.0f, 0.0f, 1.0f};
 
 f32 lbl_803CBB48 = 1.0f / 16384.0f;
 f32 lbl_803CBB4C = 1.0f / 16384.0f;
-u8 lbl_803CBB50 = 3;
-u8 lbl_803CBB51 = 3;
-static inline void SlerpQuat(f32* p, f32* q, f32 t, f32* r) {
-    f32 cosom;
-    f32 omega;
-    f32 tOmega;
-    f32 inv;
-    f32 scale0;
-    f32 scale1;
+u8 lbl_803CBB50 = GX_S16;
+u8 lbl_803CBB51 = GX_S16;
 
-    cosom = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3];
-    if (1.0f + cosom > 0.000001f) {
-        if (1.0f - cosom > 0.000001f) {
-            omega = acos(cosom);
-            tOmega = t * omega;
-            inv = 1.0f / (f32)sin(omega);
-            scale0 = inv * (f32)sin(omega - tOmega);
-            scale1 = inv * (f32)sin(tOmega);
+static inline f32 sinF(f32 angle) {
+    return sin(angle);
+}
+
+static inline void SlerpQuat(Quaternion* from, Quaternion* to, Quaternion* out, f32 time) {
+    f32 cosine = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+    f32 step;
+    f32 angle;
+    f32 reciprocal;
+    f32 first;
+    f32 second;
+
+    if (1.0f + cosine > 0.000001f) {
+        if (1.0f - cosine > 0.000001f) {
+            angle = (f32)acos(cosine);
+            step = time * angle;
+            reciprocal = 1.0f / sinF(angle);
+            first = reciprocal * sinF(angle - step);
+            second = reciprocal * sinF(step);
         } else {
-            scale0 = 1.0f - t;
-            scale1 = t;
+            first = 1.0f - time;
+            second = time;
         }
-        r[0] = scale0 * p[0] + scale1 * q[0];
-        r[1] = scale0 * p[1] + scale1 * q[1];
-        r[2] = scale0 * p[2] + scale1 * q[2];
-        r[3] = scale0 * p[3] + scale1 * q[3];
+        out->x = first * from->x + second * to->x;
+        out->y = first * from->y + second * to->y;
+        out->z = first * from->z + second * to->z;
+        out->w = first * from->w + second * to->w;
     } else {
-        r[0] = -q[1];
-        r[1] = q[0];
-        r[2] = -q[3];
-        r[3] = q[2];
-        tOmega = 1.5707964f * t;
-        scale0 = sin(1.5707964f - tOmega);
-        scale1 = sin(tOmega);
-        r[0] = scale0 * p[0] + scale1 * r[0];
-        r[1] = scale0 * p[1] + scale1 * r[1];
-        r[2] = scale0 * p[2] + scale1 * r[2];
-        r[3] = scale0 * p[3] + scale1 * r[3];
+        out->x = -to->y;
+        out->y = to->x;
+        out->z = -to->w;
+        out->w = to->z;
+        step = 1.5707964f * time;
+        first = sinF(1.5707964f - step);
+        second = sinF(step);
+        out->x = first * from->x + second * out->x;
+        out->y = first * from->y + second * out->y;
+        out->z = first * from->z + second * out->z;
+        out->w = first * from->w + second * out->w;
     }
 }
-void Squad(f32* q0, f32 t, f32* a, f32* b, f32* q1, f32* out) {
-    f32 tmp0[4];
-    f32 tmp1[4];
+
+void Squad(Quaternion* q0, Quaternion* a, Quaternion* b, Quaternion* q1, Quaternion* out, f32 t) {
+    Quaternion tmp0;
+    Quaternion tmp1;
     f32 h;
 
     h = 2.0f * (1.0f - t) * t;
-    SlerpQuat(q0, q1, t, tmp0);
-    SlerpQuat(a, b, t, tmp1);
-    SlerpQuat(tmp0, tmp1, h, out);
+    SlerpQuat(q0, q1, &tmp0, t);
+    SlerpQuat(a, b, &tmp1, t);
+    SlerpQuat(&tmp0, &tmp1, out, h);
 }
+
 void GetData(u8 type, void* src, f32* dst, f32 scale, u8 count) {
     u8 i;
 
     switch (type) {
-    case 0:
+    case GX_U8:
         for (i = 0; i < count; i++) {
             dst[i] = (f32)((u8*)src)[i] * scale;
         }
         break;
-    case 1:
+    case GX_S8:
         for (i = 0; i < count; i++) {
             dst[i] = (f32)((s8*)src)[i] * scale;
         }
         break;
-    case 2:
+    case GX_U16:
         for (i = 0; i < count; i++) {
             dst[i] = (f32)((u16*)src)[i] * scale;
         }
         break;
-    case 3:
+    case GX_S16:
         for (i = 0; i < count; i++) {
             dst[i] = (f32)((s16*)src)[i] * scale;
         }
         break;
-    case 4:
+    case GX_F32:
         for (i = 0; i < count; i++) {
             dst[i] = ((f32*)src)[i];
         }
         break;
     }
 }
+
 static inline u32 GetTypeSize(u8 type) {
     switch (type) {
-    case 0:
-    case 1:
+    case GX_U8:
+    case GX_S8:
         return 1;
-    case 2:
-    case 3:
+    case GX_U16:
+    case GX_S16:
         return 2;
-    case 4:
+    case GX_F32:
         return 4;
     default:
         return 0;
     }
 }
 
-static inline f32 GetFraction(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame) {
-    f32 elapsed = animPipe->time - currentFrame->time;
+static inline s32 GetScaleInterpolationSize(struct ANIMAnimTrack* track, s32 vectorSize) {
+    s32 size = 0;
 
-    if (!elapsed) {
-        return 0.0f;
+    if (track->animType & ANIM_TYPE_SCALE) {
+        u32 mode = (track->interpolationType >> 2) & 3;
+        if (mode == ANIM_BEZIER) {
+            size = vectorSize * 2;
+        }
+        if (mode == ANIM_HERMITE) {
+            size = vectorSize * 2 + sizeof(AnimationEase);
+        }
     }
-    if (nextFrame->time > currentFrame->time) {
-        return elapsed / (nextFrame->time - currentFrame->time);
-    }
-    if (animPipe->currentTrack->animTime >= currentFrame->time) {
-        return 1.0f;
-    }
-    return elapsed / (animPipe->currentTrack->animTime - currentFrame->time);
+    return size;
 }
 
-static inline f32 EaseTime(f32 t, f32 easeOut, f32 easeIn) {
-    f32 sum = easeOut + easeIn;
-    f32 inv;
-    f32 k;
+static inline f32 GetFraction(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
+    f32 time = 0.0f;
+    f32 elapsed = pipe->time - current->time;
+    f32 start = current->time;
 
-    if (t == 0.0f || t == 1.0f || sum == 0.0f) {
-        return t;
-    }
-    if (sum > 1.0f) {
-        inv = 1.0f / sum;
-        easeOut *= inv;
-        easeIn *= inv;
-        k = 0.5f - inv;
+    if (elapsed == time) {
+        return time;
+    } else if (next->time > start) {
+        time = elapsed / (next->time - start);
+    } else if (pipe->currentTrack->animTime >= start) {
+        time = 1.0f;
     } else {
-        k = 0.5f - 1.0f / sum;
+        time = elapsed / (pipe->currentTrack->animTime - start);
     }
-    if (t < easeOut) {
-        return t * (t * (k / easeOut));
-    }
-    if (t < 1.0f - easeIn) {
-        return k * (2.0f * t - easeOut);
-    }
-    t = 1.0f - t;
-    return 1.0f - t * (t * (k / easeIn));
+    return time;
 }
 
-static inline void LerpVec(f32 t, f32* a, f32* b, f32* out) {
-    s32 i;
+static inline f32 EaseTime(f32 time, f32 easeOut, f32 easeIn) {
+    f32 sum = easeOut + easeIn;
+    f32 coefficient;
+    f32 reciprocal;
+    f32 remaining;
 
-    for (i = 0; i < 3; i++) {
-        out[i] = t * b[i] + (1.0f - t) * a[i];
+    if (time != 0.0f && time != 1.0f) {
+        if (sum == 0.0f) {
+            return time;
+        } else {
+            if (sum > 1.0f) {
+                reciprocal = 1.0f / sum;
+                easeOut *= reciprocal;
+                easeIn *= reciprocal;
+                coefficient = 0.5f - reciprocal;
+            } else {
+                coefficient = 0.5f - (1.0f / sum);
+            }
+            if (time < easeOut) {
+                time *= time * (coefficient / easeOut);
+            } else if (time < 1.0f - easeIn) {
+                time = coefficient * (2.0f * time - easeOut);
+            } else {
+                remaining = 1.0f - time;
+                time = -(remaining * (remaining * (coefficient / easeIn)) - 1.0f);
+            }
+        }
+    }
+    return time;
+}
+
+static inline f32 BezierAxis(f32 from, f32 to, f32 outgoing, f32 incoming, f32 tripleTime,
+                             f32 inverseTime, f32 tripleSquare, f32 cube) {
+    f32 last = cube * to;
+    f32 first = inverseTime * from + tripleTime * (outgoing + from);
+    f32 second = tripleSquare * (incoming + to) + inverseTime * first;
+    return last + inverseTime * second;
+}
+
+// Samples cubic Bezier control offsets for a three-component animation channel.
+static inline void BezierVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
+                             const f32* incoming, f32 time) {
+    s32 axis;
+    f32 tripleTime;
+    f32 cube;
+    f32 tripleSquare;
+    f32 inverseTime;
+    f32 square = time * time;
+
+    cube = time * square;
+    inverseTime = 1.0f - time;
+    tripleTime = 3.0f * time;
+    tripleSquare = 3.0f * square;
+    for (axis = 0; axis < 3; axis++) {
+        result[axis] = BezierAxis(from[axis], to[axis], outgoing[axis], incoming[axis],
+                                  tripleTime, inverseTime, tripleSquare, cube);
     }
 }
 
-static inline void BezierVec(f32 t, f32* p0, f32* tan0, f32* tan1, f32* p1, f32* out) {
-    f32 tt = t * t;
-    f32 t3 = 3.0f * t;
-    f32 ttt = t * tt;
-    f32 omt = 1.0f - t;
-    f32 tt3 = 3.0f * tt;
-    f32 f;
-    s32 i;
+static inline void HermiteVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
+                             const f32* incoming, f32 time) {
+    f32 square = time * time;
+    f32 cube = square * time;
+    f32 difference = 2.0f * cube - 3.0f * square;
+    f32 nextTangentWeight;
+    f32 currentTangentWeight;
+    f32 nextWeight;
+    f32 currentWeight;
+    s32 axis;
 
-    for (i = 0; i < 3; i++) {
-        f = omt * p0[i] + t3 * (tan0[i] + p0[i]);
-        f = tt3 * (tan1[i] + p1[i]) + omt * f;
-        out[i] = omt * f + ttt * p1[i];
+    nextTangentWeight = -square + cube;
+    nextWeight = -difference;
+    currentWeight = 1.0f + difference;
+    currentTangentWeight = -(2.0f * square - time);
+    currentTangentWeight = cube + currentTangentWeight;
+    for (axis = 0; axis < 3; axis++) {
+        result[axis] = nextTangentWeight * incoming[axis] +
+                       (currentTangentWeight * outgoing[axis] +
+                        (currentWeight * from[axis] + nextWeight * to[axis]));
     }
 }
 
-static inline void HermiteVec(f32 t, f32* p0, f32* tan0, f32* tan1, f32* p1, f32* out) {
-    f32 tt = t * t;
-    f32 ttt = tt * t;
-    f32 a = 2.0f * ttt - 3.0f * tt;
-    f32 h00 = a + 1.0f;
-    f32 h01 = -a;
-    f32 h10 = ttt + (t - 2.0f * tt);
-    f32 h11 = -tt + ttt;
-    s32 i;
-
-    for (i = 0; i < 3; i++) {
-        out[i] = h00 * p0[i] + h01 * p1[i] + h10 * tan0[i] + h11 * tan1[i];
-    }
-}
-void DoTranslationAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame) {
-    f32 v[5][3];
-    f32 easeOut;
-    f32 easeIn;
-    u32 vecSize;
-    f32 scale;
+void DoTranslationAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
+    f32 from[3];
+    f32 to[3];
+    f32 result[3];
+    f32 outgoing[3];
+    f32 incoming[3];
+    f32 currentEase;
+    f32 nextEase;
+    f32 scale = 1.0f / (f32)(1 << (pipe->currentTrack->quantizeInfo & 0xF));
+    s32 vectorSize;
     u8 type;
-    u32 offset;
-    f32 t;
-    u8 mode;
-    char* data;
+    s32 offset;
+    f32 time;
+    u32 scaleMode;
+    u32 rotationMode;
+    char* payload;
 
-    scale = 1.0f / (f32)(1 << (animPipe->currentTrack->quantizeInfo & 0xF));
-    type = animPipe->currentTrack->quantizeInfo >> 4;
-    vecSize = GetTypeSize(type) * 3;
-
+    type = pipe->currentTrack->quantizeInfo >> 4;
+    vectorSize = GetTypeSize(type) * 3;
     offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
+    if (pipe->currentTrack->animType & ANIM_TYPE_SCALE) {
         offset = GetTypeSize(type) * 3;
-        if (animPipe->currentTrack->animType & 0x20) {
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
             offset += GetTypeSize(type) * 4;
         }
     }
-    if (animPipe->currentTrack->animType & 4) {
-        offset += vecSize;
+    if (pipe->currentTrack->animType & ANIM_TYPE_ROT_EULER) {
+        offset += vectorSize;
     }
-    if (animPipe->currentTrack->animType & 8) {
-        offset += 8;
+    if (pipe->currentTrack->animType & ANIM_TYPE_ROT_QUAT) {
+        offset += sizeof(s16) * 4;
     }
-    GetData(type, (u8*)currentFrame->setting + offset, v[4], scale, 3);
-    GetData(type, (u8*)nextFrame->setting + offset, v[3], scale, 3);
-
-    t = GetFraction(animPipe, currentFrame, nextFrame);
-
+    GetData(type, &current->setting[offset], from, scale, 3);
+    GetData(type, &next->setting[offset], to, scale, 3);
+    time = GetFraction(pipe, current, next);
     offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
-        mode = (animPipe->currentTrack->interpolationType >> 2) & 3;
-        if (mode == 2) {
-            offset = vecSize * 2;
+    if (pipe->currentTrack->animType & ANIM_TYPE_SCALE) {
+        scaleMode = (u8)(pipe->currentTrack->interpolationType >> 2) & 3;
+        if (scaleMode == ANIM_BEZIER) {
+            offset = vectorSize * 2;
         }
-        if (mode == 3) {
-            offset = vecSize * 2 + 4;
-        }
-    }
-    if (animPipe->currentTrack->animType & 8) {
-        mode = (animPipe->currentTrack->interpolationType >> 4) & 7;
-        if (mode == 4) {
-            offset += 0x10;
-        }
-        if (mode == 5) {
-            offset += 0x14;
-        }
-    } else if (animPipe->currentTrack->animType & 4) {
-        mode = (animPipe->currentTrack->interpolationType >> 4) & 7;
-        if (mode == 2) {
-            offset += vecSize * 2;
-        }
-        if (mode == 3) {
-            offset += vecSize * 2 + 4;
+        if (scaleMode == ANIM_HERMITE) {
+            offset = vectorSize * 2 + sizeof(AnimationEase);
         }
     }
-
-    switch (animPipe->currentTrack->interpolationType & 3) {
-    case 0:
-        v[2][0] = v[4][0];
-        v[2][1] = v[4][1];
-        v[2][2] = v[4][2];
+    if (pipe->currentTrack->animType & ANIM_TYPE_ROT_QUAT) {
+        rotationMode = (u8)(pipe->currentTrack->interpolationType >> 4) & 7;
+        if (rotationMode == ANIM_SQUAD) {
+            offset += sizeof(AnimationQuatAux) - sizeof(AnimationEase);
+        }
+        if (rotationMode == ANIM_SQUAD_EASE) {
+            offset += sizeof(AnimationQuatAux);
+        }
+    } else if (pipe->currentTrack->animType & ANIM_TYPE_ROT_EULER) {
+        rotationMode = (u8)(pipe->currentTrack->interpolationType >> 4) & 7;
+        if (rotationMode == ANIM_BEZIER) {
+            offset += vectorSize * 2;
+        }
+        if (rotationMode == ANIM_HERMITE) {
+            offset += vectorSize * 2 + sizeof(AnimationEase);
+        }
+    }
+    switch (pipe->currentTrack->interpolationType & 3) {
+    case ANIM_HOLD:
+        result[0] = from[0];
+        result[1] = from[1];
+        result[2] = from[2];
         break;
-    case 1:
-        LerpVec(t, v[4], v[3], v[2]);
+    case ANIM_LINEAR: {
+        f32 inverseTime = 1.0f - time;
+        result[0] = time * to[0] + inverseTime * from[0];
+        result[1] = time * to[1] + inverseTime * from[1];
+        result[2] = time * to[2] + inverseTime * from[2];
         break;
-    case 2:
-        GetData(type, currentFrame->interpolation + offset + vecSize, v[1], scale, 3);
-        GetData(type, nextFrame->interpolation + offset, v[0], scale, 3);
-        BezierVec(t, v[4], v[1], v[0], v[3], v[2]);
+    }
+    case ANIM_BEZIER:
+        GetData(type, current->interpolation + offset + vectorSize, outgoing, scale, 3);
+        GetData(type, &next->interpolation[offset], incoming, scale, 3);
+        BezierVec(result, from, to, outgoing, incoming, time);
         break;
-    case 3:
-        data = currentFrame->interpolation + offset + vecSize;
-        GetData(type, data, v[1], scale, 3);
-        GetData(lbl_803CBB51, data + vecSize + 2, &easeOut, lbl_803CBB4C, 1);
-        data = nextFrame->interpolation + offset;
-        GetData(type, data, v[0], scale, 3);
-        GetData(lbl_803CBB51, data + vecSize * 2, &easeIn, lbl_803CBB4C, 1);
-
-        t = EaseTime(t, easeOut, easeIn);
-
-        HermiteVec(t, v[4], v[1], v[0], v[3], v[2]);
+    case ANIM_HERMITE:
+        payload = current->interpolation + offset + vectorSize;
+        GetData(type, payload, outgoing, scale, 3);
+        GetData(lbl_803CBB51, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, lbl_803CBB4C, 1);
+        payload = &next->interpolation[offset];
+        GetData(type, payload, incoming, scale, 3);
+        GetData(lbl_803CBB51, &payload[vectorSize * 2], &nextEase, lbl_803CBB4C, 1);
+        time = EaseTime(time, currentEase, nextEase);
+        HermiteVec(result, from, to, outgoing, incoming, time);
         break;
     default:
         OSPanic("animPipe.c", 546, "Unknown pInterpolation pSetting!(未知の補間タイプが指定されています)");
         break;
     }
-
-    CTRLSetTranslation(animPipe->control, v[2][0], v[2][1], v[2][2]);
+    CTRLSetTranslation(pipe->control, result[0], result[1], result[2]);
 }
-void DoScaleAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame, u8 unk) {
-    f32 cur[3];
-    f32 next[3];
+
+void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, u8 mode) {
+    f32 from[3];
+    f32 to[3];
     f32 result[3];
-    f32 tanOut[3];
-    f32 tanIn[3];
-    Quaternion curQuat = sIdentityQuat0;
-    Quaternion nextQuat = sIdentityQuat1;
+    f32 outgoing[3];
+    f32 incoming[3];
+    Quaternion fromQuat = sIdentityQuat0;
+    Quaternion toQuat = sIdentityQuat1;
     Quaternion resultQuat = sIdentityQuat2;
-    f32 easeOut;
-    f32 easeIn;
-    u32 vecSize;
-    f32 scale;
+    f32 currentEase;
+    f32 nextEase;
+    f32 scale = 1.0f / (f32)(1 << (pipe->currentTrack->quantizeInfo & 0xF));
+    s32 vectorSize;
     u8 type;
-    f32 t;
-    char* data;
+    f32 time;
+    char* payload;
 
-    scale = 1.0f / (f32)(1 << (animPipe->currentTrack->quantizeInfo & 0xF));
-    type = animPipe->currentTrack->quantizeInfo >> 4;
-    vecSize = GetTypeSize(type) * 3;
-
-    GetData(type, currentFrame->setting, cur, scale, 3);
-    GetData(type, nextFrame->setting, next, scale, 3);
-    if (animPipe->currentTrack->animType & 0x20) {
-        GetData(type, currentFrame->setting + vecSize, (f32*)&curQuat, scale, 4);
-        GetData(type, nextFrame->setting + vecSize, (f32*)&nextQuat, scale, 4);
+    type = pipe->currentTrack->quantizeInfo >> 4;
+    vectorSize = GetTypeSize(type) * 3;
+    GetData(type, current->setting, from, scale, 3);
+    GetData(type, next->setting, to, scale, 3);
+    if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+        GetData(type, &current->setting[vectorSize], &fromQuat.x, scale, 4);
+        GetData(type, &next->setting[vectorSize], &toQuat.x, scale, 4);
     }
-
-    t = GetFraction(animPipe, currentFrame, nextFrame);
-
-    switch ((animPipe->currentTrack->interpolationType & 0xC) >> 2) {
-    case 0:
-        result[0] = cur[0];
-        result[1] = cur[1];
-        result[2] = cur[2];
-        if (animPipe->currentTrack->animType & 0x20) {
-            resultQuat.x = curQuat.x;
-            resultQuat.y = curQuat.y;
-            resultQuat.z = curQuat.z;
-            resultQuat.w = curQuat.w;
+    time = GetFraction(pipe, current, next);
+    switch ((pipe->currentTrack->interpolationType >> 2) & 3) {
+    case ANIM_HOLD:
+        result[0] = from[0];
+        result[1] = from[1];
+        result[2] = from[2];
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+            resultQuat.x = fromQuat.x;
+            resultQuat.y = fromQuat.y;
+            resultQuat.z = fromQuat.z;
+            resultQuat.w = fromQuat.w;
         }
         break;
-    case 1:
-        LerpVec(t, cur, next, result);
-        if (animPipe->currentTrack->animType & 0x20) {
-            SlerpQuat((f32*)&curQuat, (f32*)&nextQuat, t, (f32*)&resultQuat);
+    case ANIM_LINEAR: {
+        f32 inverseTime = 1.0f - time;
+        result[0] = time * to[0] + inverseTime * from[0];
+        result[1] = time * to[1] + inverseTime * from[1];
+        result[2] = time * to[2] + inverseTime * from[2];
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
         }
         break;
-    case 2:
-        GetData(type, currentFrame->interpolation + vecSize, tanOut, scale, 3);
-        GetData(type, nextFrame->interpolation, tanIn, scale, 3);
-        BezierVec(t, cur, tanOut, tanIn, next, result);
-        if (animPipe->currentTrack->animType & 0x20) {
-            SlerpQuat((f32*)&curQuat, (f32*)&nextQuat, t, (f32*)&resultQuat);
+    }
+    case ANIM_BEZIER:
+        GetData(type, &current->interpolation[vectorSize], outgoing, scale, 3);
+        GetData(type, next->interpolation, incoming, scale, 3);
+        BezierVec(result, from, to, outgoing, incoming, time);
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
         }
         break;
-    case 3:
-        data = currentFrame->interpolation + vecSize;
-        GetData(type, data, tanOut, scale, 3);
-        GetData(lbl_803CBB51, data + vecSize + 2, &easeOut, lbl_803CBB4C, 1);
-        GetData(type, nextFrame->interpolation, tanIn, scale, 3);
-        GetData(lbl_803CBB51, nextFrame->interpolation + vecSize * 2, &easeIn, lbl_803CBB4C, 1);
-        t = EaseTime(t, easeOut, easeIn);
-        HermiteVec(t, cur, tanOut, tanIn, next, result);
-        if (animPipe->currentTrack->animType & 0x20) {
-            SlerpQuat((f32*)&curQuat, (f32*)&nextQuat, t, (f32*)&resultQuat);
+    case ANIM_HERMITE:
+        payload = &current->interpolation[vectorSize];
+        GetData(type, payload, outgoing, scale, 3);
+        GetData(lbl_803CBB51, &((AnimationEase*)&payload[vectorSize])->outgoing, &currentEase, lbl_803CBB4C, 1);
+        GetData(type, next->interpolation, incoming, scale, 3);
+        GetData(lbl_803CBB51, &next->interpolation[vectorSize * 2], &nextEase, lbl_803CBB4C, 1);
+        time = EaseTime(time, currentEase, nextEase);
+        HermiteVec(result, from, to, outgoing, incoming, time);
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
         }
         break;
     default:
         OSPanic("animPipe.c", 424, "Unknown pInterpolation pSetting!(未知の補間タイプが指定されています)");
         break;
     }
-
-    CTRLSetScale(animPipe->control, result[0], result[1], result[2]);
-    CTRL_SetQuatUnk(animPipe->control, resultQuat.x, resultQuat.y, resultQuat.z, resultQuat.w);
+    CTRLSetScale(pipe->control, result[0], result[1], result[2]);
+    CTRL_SetQuatUnk(pipe->control, resultQuat.x, resultQuat.y, resultQuat.z, resultQuat.w);
 }
-void DoEulerAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame) {
-    f32 cur[3];
-    f32 next[3];
+
+void DoEulerAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
+    f32 from[3];
+    f32 to[3];
     f32 result[3];
-    f32 tanOut[3];
-    f32 tanIn[3];
-    u32 vecSize;
-    f32 scale;
+    f32 outgoing[3];
+    f32 incoming[3];
+    f32 scale = 1.0f / (f32)(1 << (pipe->currentTrack->quantizeInfo & 0xF));
+    s32 vectorSize;
     u8 type;
-    u32 offset;
-    f32 t;
-    u8 mode;
-    f32 tt;
-    f32 t3;
-    f32 ttt;
-    f32 omt;
-    f32 tt3;
-    s32 i;
+    s32 offset;
+    f32 time;
 
-    scale = 1.0f / (f32)(1 << (animPipe->currentTrack->quantizeInfo & 0xF));
-    type = animPipe->currentTrack->quantizeInfo >> 4;
-    vecSize = GetTypeSize(type) * 3;
-
+    type = pipe->currentTrack->quantizeInfo >> 4;
+    vectorSize = GetTypeSize(type) * 3;
     offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
-        offset = vecSize;
+    if (pipe->currentTrack->animType & ANIM_TYPE_SCALE) {
+        offset = vectorSize;
     }
-    GetData(type, (u8*)currentFrame->setting + offset, cur, scale, 3);
-    GetData(type, (u8*)nextFrame->setting + offset, next, scale, 3);
-
-    t = GetFraction(animPipe, currentFrame, nextFrame);
-
-    offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
-        mode = (animPipe->currentTrack->interpolationType & 0xC) >> 2;
-        if (mode == 2) {
-            offset = vecSize * 2;
-        }
-        if (mode == 3) {
-            offset = vecSize * 2 + 4;
-        }
-    }
-
-    switch ((animPipe->currentTrack->interpolationType & 0x70) >> 4) {
-    case 0:
-        result[0] = cur[0];
-        result[1] = cur[1];
-        result[2] = cur[2];
+    GetData(type, &current->setting[offset], from, scale, 3);
+    GetData(type, &next->setting[offset], to, scale, 3);
+    time = GetFraction(pipe, current, next);
+    offset = GetScaleInterpolationSize(pipe->currentTrack, vectorSize);
+    switch ((pipe->currentTrack->interpolationType >> 4) & 7) {
+    case ANIM_HOLD:
+        result[0] = from[0];
+        result[1] = from[1];
+        result[2] = from[2];
         break;
-    case 1:
-        for (i = 0; i < 3; i++) {
-            if (cur[i] - next[i] > 180.0f) {
-                cur[i] -= 360.0f;
-            } else if (cur[i] - next[i] < -180.0f) {
-                next[i] -= 360.0f;
+    case ANIM_LINEAR: {
+        f32* nextAxis = to;
+        f32* currentAxis = from;
+        f32* resultAxis = result;
+        s32 count;
+        f32 difference;
+        f32 inverseTime = 1.0f - time;
+        for (count = 0; count < 3; count++) {
+            difference = *currentAxis - *nextAxis;
+            if (difference > 180.0f) {
+                *currentAxis -= 360.0f;
+            } else if (difference < -180.0f) {
+                *nextAxis -= 360.0f;
             }
-            result[i] = t * next[i] + (1.0f - t) * cur[i];
+            *resultAxis++ = time * *nextAxis++ + inverseTime * *currentAxis++;
         }
         break;
-    case 2:
-        GetData(type, currentFrame->interpolation + offset + vecSize, tanOut, scale, 3);
-        GetData(type, (u8*)nextFrame->interpolation + offset, tanIn, scale, 3);
-        tt = t * t;
-        t3 = 3.0f * t;
-        ttt = t * tt;
-        omt = 1.0f - t;
-        tt3 = 3.0f * tt;
-        for (i = 0; i < 3; i++) {
-            result[i] = omt * (tt3 * (tanIn[i] + next[i]) + omt * (omt * cur[i] + t3 * (tanOut[i] + cur[i]))) + ttt * next[i];
-        }
+    }
+    case ANIM_BEZIER:
+        GetData(type, current->interpolation + offset + vectorSize, outgoing, scale, 3);
+        GetData(type, &next->interpolation[offset], incoming, scale, 3);
+        BezierVec(result, from, to, outgoing, incoming, time);
         break;
-    case 3:
+    case ANIM_HERMITE:
         OSPanic("animPipe.c", 301, "Hermite pInterpolation not yet supported for Euler angles(Hermite補間はオイラー角制御ではサポートされていません)");
         break;
     default:
         OSPanic("animPipe.c", 304, "Unknown pInterpolation pSetting!(未知の補間タイプが指定されています)");
         break;
     }
-
-    CTRLSetRotation(animPipe->control, result[0], result[1], result[2]);
+    CTRLSetRotation(pipe->control, result[0], result[1], result[2]);
 }
-void DoQuatAnimation(struct ANIMPipe* animPipe, KeyFrame* currentFrame, KeyFrame* nextFrame) {
-    f32 result[4];
-    f32 cur[4];
-    f32 next[4];
-    f32 tanOut[4];
-    f32 tanIn[4];
-    f32 easeIn;
-    f32 easeOut;
-    u32 vecSize;
-    u8 type;
-    u32 offset;
-    f32 t;
-    u8 mode;
 
-    type = animPipe->currentTrack->quantizeInfo >> 4;
-    vecSize = GetTypeSize(type) * 3;
+void DoQuatAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
+    Quaternion result;
+    Quaternion from;
+    Quaternion to;
+    Quaternion outgoing;
+    Quaternion incoming;
+    f32 nextEase;
+    f32 currentEase;
+    u8 type = pipe->currentTrack->quantizeInfo >> 4;
+    s32 vectorSize = GetTypeSize(type) * 3;
+    s32 settingOffset = 0;
+    s32 auxiliaryOffset;
+    f32 time;
+    f32 easedTime;
 
-    offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
-        offset = GetTypeSize(type) * 3;
-        if (animPipe->currentTrack->animType & 0x20) {
-            offset += GetTypeSize(type) * 4;
+    if (pipe->currentTrack->animType & ANIM_TYPE_SCALE) {
+        settingOffset = GetTypeSize(type) * 3;
+        if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
+            settingOffset += GetTypeSize(type) * 4;
         }
     }
-    GetData(lbl_803CBB50, (u8*)currentFrame->setting + offset, cur, lbl_803CBB48, 4);
-    GetData(lbl_803CBB50, (u8*)nextFrame->setting + offset, next, lbl_803CBB48, 4);
-
-    t = GetFraction(animPipe, currentFrame, nextFrame);
-
-    offset = 0;
-    if (animPipe->currentTrack->animType & 2) {
-        mode = (animPipe->currentTrack->interpolationType & 0xC) >> 2;
-        if (mode == 2) {
-            offset = vecSize * 2;
-        }
-        if (mode == 3) {
-            offset = vecSize * 2 + 4;
-        }
-    }
-
-    switch ((animPipe->currentTrack->interpolationType & 0x70) >> 4) {
-    case 0:
-        result[0] = cur[0];
-        result[1] = cur[1];
-        result[2] = cur[2];
-        result[3] = cur[3];
+    GetData(lbl_803CBB50, &current->setting[settingOffset], &from.x, lbl_803CBB48, 4);
+    GetData(lbl_803CBB50, &next->setting[settingOffset], &to.x, lbl_803CBB48, 4);
+    time = GetFraction(pipe, current, next);
+    easedTime = time;
+    auxiliaryOffset = GetScaleInterpolationSize(pipe->currentTrack, vectorSize);
+    switch ((pipe->currentTrack->interpolationType >> 4) & 7) {
+    case ANIM_SQUAD_EASE:
+        GetData(lbl_803CBB51, &((AnimationQuatAux*)&next->interpolation[auxiliaryOffset])->ease.incoming, &nextEase, lbl_803CBB4C, 1);
+        GetData(lbl_803CBB51, &((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->ease.outgoing, &currentEase, lbl_803CBB4C, 1);
+        time = EaseTime(time, currentEase, nextEase);
+        easedTime = time;
+        /* fallthrough */
+    case ANIM_SQUAD:
+        GetData(lbl_803CBB50, ((AnimationQuatAux*)&current->interpolation[auxiliaryOffset])->outgoing, &outgoing.x, lbl_803CBB48, 4);
+        GetData(lbl_803CBB50, &next->interpolation[auxiliaryOffset], &incoming.x, lbl_803CBB48, 4);
+        Squad(&from, &outgoing, &incoming, &to, &result, easedTime);
         break;
-    case 5:
-        GetData(lbl_803CBB51, nextFrame->interpolation + offset + 0x10, &easeIn, lbl_803CBB4C, 1);
-        GetData(lbl_803CBB51, currentFrame->interpolation + offset + 0x12, &easeOut, lbl_803CBB4C, 1);
-        t = EaseTime(t, easeOut, easeIn);
-    case 4:
-        GetData(lbl_803CBB50, currentFrame->interpolation + offset + 8, tanOut, lbl_803CBB48, 4);
-        GetData(lbl_803CBB50, nextFrame->interpolation + offset, tanIn, lbl_803CBB48, 4);
-        Squad(cur, t, tanOut, tanIn, next, result);
+    case ANIM_SLERP:
+        SlerpQuat(&from, &to, &result, time);
         break;
-    case 6:
-        SlerpQuat(cur, next, t, result);
+    case ANIM_HOLD:
+        result.x = from.x;
+        result.y = from.y;
+        result.z = from.z;
+        result.w = from.w;
         break;
     default:
         OSPanic("animPipe.c", 225, "Unknown pInterpolation pSetting!");
         break;
     }
-
-    CTRLSetQuat(animPipe->control, result[0], result[1], result[2], result[3]);
+    CTRLSetQuat(pipe->control, result.x, result.y, result.z, result.w);
 }
+
 void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
     KeyFrame* currentFrame;
     KeyFrame* nextFrame;
@@ -514,7 +557,7 @@ void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
 
     ANIMGetKeyFrameFromTrack(animPipe->currentTrack, animPipe->time, &currentFrame, &nextFrame, &animPipe->unk14);
 
-    if (animPipe->currentTrack->animType & 0x10) {
+    if (animPipe->currentTrack->animType & ANIM_TYPE_MTX) {
         frame = currentFrame;
         scale = 1.0f / (f32)(1 << (animPipe->currentTrack->quantizeInfo & 0xF));
         ((f32*)frame->setting)[0] *= scale;
@@ -533,15 +576,15 @@ void ANIMTick(struct ANIMPipe* animPipe, u8 unk) {
         return;
     }
 
-    if (animPipe->currentTrack->animType & 2) {
+    if (animPipe->currentTrack->animType & ANIM_TYPE_SCALE) {
         DoScaleAnimation(animPipe, currentFrame, nextFrame, unk);
     }
-    if (animPipe->currentTrack->animType & 8) {
+    if (animPipe->currentTrack->animType & ANIM_TYPE_ROT_QUAT) {
         DoQuatAnimation(animPipe, currentFrame, nextFrame);
-    } else if (animPipe->currentTrack->animType & 4) {
+    } else if (animPipe->currentTrack->animType & ANIM_TYPE_ROT_EULER) {
         DoEulerAnimation(animPipe, currentFrame, nextFrame);
     }
-    if (animPipe->currentTrack->animType & 1) {
+    if (animPipe->currentTrack->animType & ANIM_TYPE_TRANS) {
         DoTranslationAnimation(animPipe, currentFrame, nextFrame);
     }
 

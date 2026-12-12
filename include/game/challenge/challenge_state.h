@@ -2,6 +2,7 @@
 #define __CHALLENGE_STATE_H_
 
 #include "mssbTypes.h"
+#include "game/challenge/challenge_items.h"
 
 #define STAR_MISSIONS_PER_CHARACTER 10
 
@@ -106,7 +107,14 @@ typedef struct _ChallengeState {
     /*0x4422*/ u8 stage; // column of challengeIntermediateStarBUffs_CPU; >= 4 / >= 5 gate the Bowser fight handling
     /*0x4423*/ u8 _4423[0x4445 - 0x4423];
     /*0x4445*/ u8 resumeSavedTeams;
-    /*0x4446*/ u8 _4446[0x444D - 0x4446];
+    /*0x4446*/ union {
+        u8 _4446[0x444D - 0x4446];
+        struct {
+            u8 _4446Pad[0x444B - 0x4446];
+            /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // -1 if none
+            /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
+        };
+    };
     /*0x444D*/ E(u8, BOOL) recruitedChar[54];
     /*0x4483*/ u8 _4483[0x44B9 - 0x4483];
     /*0x44B9*/ s8 _44B9[54]; // indexed by CHAR_ID; menus compare it with 1

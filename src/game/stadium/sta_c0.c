@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c0.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_sta_c0
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
@@ -98,7 +99,7 @@ extern void animateScoreBoardCheck(void* file, int arg);
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
-static u8 lbl_3_bss_9FCC[0x10];
+static u8 lbl_3_bss_9FCC[0xC];
 static MarioActEffect waterEffect;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;
@@ -108,103 +109,34 @@ static int emitterID;
 static u32 scrollDelay;
 static u32 lbl_3_bss_9F38;
 
-static inline void applyMarioStadiumLights(void) {
-    int i;
-
-    for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD548(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
-                    stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
-                    stadiumObjectCollision.lights[3]);
-    }
-}
-
-static inline void initMarioCrowd(void) {
-    MarioCrowdSeat* seat;
-    int i;
-    int k;
-
-    stadiumObjectCollision.crowd->layout = lbl_3_data_10F7C;
-    seat = lbl_3_data_11048;
-    stadiumObjectCollision.crowd->sequence = lbl_3_data_10F88;
-    stadiumObjectCollision.crowd->frames = (u8*)g_UNK_StadiumDetails._00 + 0x60;
-    stadiumObjectCollision.crowd->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x40;
-    stadiumObjectCollision.crowd->fanCount = 0x20;
-    stadiumObjectCollision.crowd->framesPerLoop = 6;
-    stadiumObjectCollision.crowd->phaseRange = 5;
-    for (i = 0, k = 0; i < 0x20; i++, k += 3, seat++) {
-        stadiumObjectCollision.crowd->fans[k] = seat->type;
-        if (seat->frame < 6) {
-            stadiumObjectCollision.crowd->fans[k + 1] = seat->frame;
-        } else {
-            stadiumObjectCollision.crowd->fans[k + 1] = rand() % 6;
-        }
-        if (seat->phase < 5) {
-            stadiumObjectCollision.crowd->fans[k + 2] = seat->phase;
-        } else {
-            stadiumObjectCollision.crowd->fans[k + 2] = rand() % stadiumObjectCollision.crowd->phaseRange;
-        }
-    }
-}
-
-static inline void initMarioCrowdAlt(void) {
-    MarioCrowdSeat* seat;
-    int i;
-    int k;
-
-    stadiumObjectCollision.crowdAlt->layout = lbl_3_data_10F84;
-    seat = lbl_3_data_11108;
-    stadiumObjectCollision.crowdAlt->sequence = lbl_3_data_11008;
-    stadiumObjectCollision.crowdAlt->frames = (u8*)g_UNK_StadiumDetails._00 + 0xA0;
-    stadiumObjectCollision.crowdAlt->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x80;
-    stadiumObjectCollision.crowdAlt->fanCount = 0x10;
-    stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
-    stadiumObjectCollision.crowdAlt->phaseRange = 8;
-    for (i = 0, k = 0; i < 0x10; i++, k += 3, seat++) {
-        stadiumObjectCollision.crowdAlt->fans[k] = seat->type;
-        if (seat->frame < 2) {
-            stadiumObjectCollision.crowdAlt->fans[k + 1] = seat->frame;
-        } else {
-            stadiumObjectCollision.crowdAlt->fans[k + 1] = rand() % 6;
-        }
-        if (seat->phase < 8) {
-            stadiumObjectCollision.crowdAlt->fans[k + 2] = seat->phase;
-        } else {
-            stadiumObjectCollision.crowdAlt->fans[k + 2] = rand() % stadiumObjectCollision.crowdAlt->phaseRange;
-        }
-    }
-}
-
 // .text:0x000C9DB4 size:0xE00 mapped:0x80708E48
 void loadMarioStadium(void** files) {
-    int phase;
-    u32* ids;
-    int count;
-    u32 treeCount;
-    int shadowBit;
+    StadiumObject* object;
+    MarioStadiumObj* prop;
     StadiumCrowdWave* wave;
-    int i;
-    u32 size;
-    u8 done = FALSE;
-    MarioTreePlacement* cfg;
-    MarioStadiumObj* m;
-    int k;
-    StadiumObject* o;
-    int n;
-    int slot;
-    u32 t;
+    StadiumCrowdAnim* crowd;
+    MarioTreePlacement* tree;
+    u32* ids;
+    s32 size;
+    s32 i;
+    u32 treeCount;
+    s32 count;
+    u8 endOfTrees = FALSE;
+    s32 slot;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = manageMarioStadiumSoundEmmitters;
     emitterPaused = TRUE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x24);
+    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 9 * sizeof(*ids));
     processStadiumFileObjects(marioStadiumInputArray, 9, (u8*)files, ids);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         animateScoreBoardCheck(files[0], 0xB);
     }
 
-    for (treeCount = 0; treeCount < MARIO_TREE_COUNT; treeCount++) {
-        if (marioStadiumTrees[treeCount].usedFlag == MARIO_TREE_END) {
+    tree = marioStadiumTrees;
+    for (treeCount = 0; treeCount < MARIO_TREE_COUNT; treeCount++, tree++) {
+        if (tree->usedFlag == MARIO_TREE_END) {
             break;
         }
     }
@@ -221,7 +153,7 @@ void loadMarioStadium(void** files) {
         actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[2] + 2]);
     }
     slot++;
-    for (t = 0; t < treeCount; t++) {
+    for (i = 0; i < treeCount; slot++, i++) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
             actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[5] + 2]);
@@ -229,10 +161,13 @@ void loadMarioStadium(void** files) {
             animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
             actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[3] + 2]);
         }
-        slot++;
     }
     animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[6]], 0, 0);
-    applyMarioStadiumLights();
+    for (i = 0; i < stadiumObjectCollision.propCount; i++) {
+        fn_800BD548(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+                    stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
+                    stadiumObjectCollision.lights[3]);
+    }
     if (files[ids[7]] != NULL) {
         adjustInternalPointers(files[ids[7]]);
         ACTActorRelated(files[ids[7]], MARIO_ANIM_TABLE + 0x34);
@@ -241,8 +176,8 @@ void loadMarioStadium(void** files) {
         actorRelated(&waterEffect, 0, 0);
     }
 
+    size = 0x14 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? 0xEC : 0);
     stadiumObjectCollision.objectCount = 0x14;
-    size = (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? 0xEC : 0) + 0x14 * sizeof(StadiumObject);
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
     stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, size);
@@ -259,138 +194,159 @@ void loadMarioStadium(void** files) {
         stadiumObjectCollision.crowdWave = NULL;
     }
 
-    o = stadiumObjectCollision.objects;
-    m = (MarioStadiumObj*)o;
-    m->type = MARIO_OBJ_WATER;
-    m->variant = MARIO_OBJ_WATER;
-    o->model = (StadiumModel*)(MARIO_ANIM_TABLE + 0xC4);
-    o->triangles = NULL;
-    o->callback = (void (*)(StadiumObject*))fn_3_C9A60;
-    o->func = NULL;
-    o->hasShadow = 1;
-    shadowBit = 0;
-    if (o->hasShadow && o->triangles != NULL) {
-        shadowBit = 1;
-    }
-    o->_90b1 = shadowBit;
-    ((Control*)o)->type = 0;
-    CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
-    CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
-    o->fadeByDepth = 1;
-    o->alpha = 0xFF;
-    o->effect = NULL;
-    o->preDraw = NULL;
-    o->animActive = 0;
-    o->animIndex = -1;
-    o->drawPass = 1;
+    object = stadiumObjectCollision.objects;
+    prop = (MarioStadiumObj*)object;
+    prop->type = MARIO_OBJ_WATER;
+    prop->variant = MARIO_OBJ_WATER;
+    object->model = (StadiumModel*)(MARIO_ANIM_TABLE + 0xC4);
+    object->triangles = NULL;
+    object->callback = (void (*)(StadiumObject*))fn_3_C9A60;
+    object->func = NULL;
+    object->hasShadow = 1;
+    object->_90b1 = object->hasShadow && object->triangles != NULL;
+    ((Control*)object)->type = 0;
+    CTRLSetTranslation((Control*)object, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
+    object->fadeByDepth = 1;
+    object->alpha = 0xFF;
+    object->effect = NULL;
+    object->preDraw = NULL;
+    object->animActive = 0;
+    object->animIndex = -1;
+    object->drawPass = 1;
 
-    o++;
-    m = (MarioStadiumObj*)o;
-    m->type = MARIO_OBJ_NONE;
-    m->variant = MARIO_OBJ_NONE;
-    o->model = (StadiumModel*)(MARIO_ANIM_TABLE + 0x34);
-    o->triangles = NULL;
-    o->callback = (void (*)(StadiumObject*))fn_3_C9B5C;
-    o->func = NULL;
-    o->hasShadow = 1;
-    shadowBit = 0;
-    if (o->hasShadow && o->triangles != NULL) {
-        shadowBit = 1;
-    }
-    o->_90b1 = shadowBit;
-    ((Control*)o)->type = 0;
-    CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
-    CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
-    o->fadeByDepth = 1;
-    o->alpha = 0xFF;
-    o->effect = (StadiumObjectEffect*)&waterEffect;
-    o->preDraw = (void (*)(StadiumObject*))fn_3_C9AC8;
-    o->animActive = 0;
-    o->animIndex = -1;
-    o->drawPass = 1;
+    object++;
+    prop = (MarioStadiumObj*)object;
+    prop->type = MARIO_OBJ_NONE;
+    prop->variant = MARIO_OBJ_NONE;
+    object->model = (StadiumModel*)(MARIO_ANIM_TABLE + 0x34);
+    object->triangles = NULL;
+    object->callback = (void (*)(StadiumObject*))fn_3_C9B5C;
+    object->func = NULL;
+    object->hasShadow = 1;
+    object->_90b1 = object->hasShadow && object->triangles != NULL;
+    ((Control*)object)->type = 0;
+    CTRLSetTranslation((Control*)object, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
+    object->fadeByDepth = 1;
+    object->alpha = 0xFF;
+    object->effect = (StadiumObjectEffect*)&waterEffect;
+    object->preDraw = (void (*)(StadiumObject*))fn_3_C9AC8;
+    object->animActive = 0;
+    object->animIndex = -1;
+    object->drawPass = 1;
 
-    o++;
-    m = (MarioStadiumObj*)o;
+    object++;
+    prop = (MarioStadiumObj*)object;
     count = 2;
-    phase = 0;
-    cfg = marioStadiumTrees;
     for (i = 0; i < MARIO_TREE_COUNT; i++) {
-        if (cfg->usedFlag == MARIO_TREE_END) {
-            done = TRUE;
+        if (marioStadiumTrees[i].usedFlag == MARIO_TREE_END) {
+            endOfTrees = TRUE;
         }
-        if (done) {
-            for (k = i; k < MARIO_TREE_COUNT; k++) {
-                marioStadiumTrees[k].usedFlag = MARIO_TREE_END;
+        if (endOfTrees) {
+            for (; i < MARIO_TREE_COUNT; i++) {
+                marioStadiumTrees[i].usedFlag = MARIO_TREE_END;
             }
             break;
         }
-        m->type = MARIO_OBJ_TREE;
-        m->variant = MARIO_OBJ_TREE;
-        m->animOffset = phase;
-        o->model = (StadiumModel*)(MARIO_ANIM_TABLE + (i + 2) * 0x90 + 0x34);
-        o->triangles = NULL;
-        o->callback = (void (*)(StadiumObject*))fn_3_C99F8;
-        o->func = NULL;
-        o->hasShadow = 1;
-        shadowBit = 0;
-        if (o->hasShadow && o->triangles != NULL) {
-            shadowBit = 1;
-        }
-        o->_90b1 = shadowBit;
-        ((Control*)o)->type = 0;
-        CTRLSetScale((Control*)o, cfg->scale.x, cfg->scale.y, cfg->scale.z);
-        CTRLSetTranslation((Control*)o, cfg->pos.x, cfg->pos.y, cfg->pos.z);
-        CTRLSetRotation((Control*)o, 0.0f, cfg->rotation, 0.0f);
-        o->fadeByDepth = 0;
-        o->alpha = 0xFF;
+        prop->type = MARIO_OBJ_TREE;
+        prop->variant = MARIO_OBJ_TREE;
+        prop->animOffset = i * 100;
+        object->model = (StadiumModel*)(MARIO_ANIM_TABLE + (i + 2) * 0x90 + 0x34);
+        object->triangles = NULL;
+        object->callback = (void (*)(StadiumObject*))fn_3_C99F8;
+        object->func = NULL;
+        object->hasShadow = 1;
+        object->_90b1 = object->hasShadow && object->triangles != NULL;
+        ((Control*)object)->type = 0;
+        CTRLSetScale((Control*)object, marioStadiumTrees[i].scale.x, marioStadiumTrees[i].scale.y,
+                     marioStadiumTrees[i].scale.z);
+        CTRLSetTranslation((Control*)object, marioStadiumTrees[i].pos.x, marioStadiumTrees[i].pos.y, marioStadiumTrees[i].pos.z);
+        CTRLSetRotation((Control*)object, 0.0f, marioStadiumTrees[i].rotation, 0.0f);
+        object->fadeByDepth = 0;
+        object->alpha = 0xFF;
+        object->effect = NULL;
+        object->preDraw = NULL;
+        object->animActive = 0;
+        object->animIndex = -1;
+        object->drawPass = 1;
+        prop = (MarioStadiumObj*)++object;
         count++;
-        cfg++;
-        phase += 100;
-        o->effect = NULL;
-        o->preDraw = NULL;
-        o->animActive = 0;
-        o->animIndex = -1;
-        o->drawPass = 1;
-        o++;
-        m = (MarioStadiumObj*)o;
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        m->type = MARIO_OBJ_MINIGAME;
-        o->model = (StadiumModel*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34);
-        o->triangles = NULL;
-        o->callback = NULL;
-        o->func = NULL;
-        o->hasShadow = 1;
-        shadowBit = 0;
-        if (o->hasShadow && o->triangles != NULL) {
-            shadowBit = 1;
-        }
-        o->_90b1 = shadowBit;
-        ((Control*)o)->type = 0;
-        CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
-        o->fadeByDepth = 0;
+        prop->type = MARIO_OBJ_MINIGAME;
+        object->model = (StadiumModel*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34);
+        object->triangles = NULL;
+        object->callback = NULL;
+        object->func = NULL;
+        object->hasShadow = 1;
+        object->_90b1 = object->hasShadow && object->triangles != NULL;
+        ((Control*)object)->type = 0;
+        CTRLSetTranslation((Control*)object, 0.0f, 0.0f, 0.0f);
+        object->fadeByDepth = 0;
+        object->alpha = 0xFF;
+        object->effect = NULL;
+        object->preDraw = NULL;
+        object->animActive = 0;
+        object->animIndex = -1;
+        object->drawPass = 1;
+        prop = (MarioStadiumObj*)++object;
         count++;
-        o->alpha = 0xFF;
-        o->effect = NULL;
-        o->preDraw = NULL;
-        o->animActive = 0;
-        o->animIndex = -1;
-        o->drawPass = 1;
-        o++;
-        m = (MarioStadiumObj*)o;
     }
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        initMarioCrowd();
-        initMarioCrowdAlt();
+        stadiumObjectCollision.crowd->layout = lbl_3_data_10F7C;
+        stadiumObjectCollision.crowd->sequence = lbl_3_data_10F88;
+        stadiumObjectCollision.crowd->frames = (u8*)g_UNK_StadiumDetails._00 + 0x60;
+        stadiumObjectCollision.crowd->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x40;
+        stadiumObjectCollision.crowd->fanCount = 0x20;
+        stadiumObjectCollision.crowd->framesPerLoop = 6;
+        stadiumObjectCollision.crowd->phaseRange = 5;
+        for (i = 0; i < 0x20; i++) {
+            stadiumObjectCollision.crowd->fans[i * 3] = lbl_3_data_11048[i].type;
+            if (lbl_3_data_11048[i].frame < 6) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 1] = lbl_3_data_11048[i].frame;
+            } else {
+                stadiumObjectCollision.crowd->fans[i * 3 + 1] = rand() % 6;
+            }
+            if (lbl_3_data_11048[i].phase < 5) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 2] = lbl_3_data_11048[i].phase;
+            } else {
+                crowd = stadiumObjectCollision.crowd;
+                crowd->fans[i * 3 + 2] = rand() % crowd->phaseRange;
+            }
+        }
+
+        stadiumObjectCollision.crowdAlt->layout = lbl_3_data_10F84;
+        stadiumObjectCollision.crowdAlt->sequence = lbl_3_data_11008;
+        stadiumObjectCollision.crowdAlt->frames = (u8*)g_UNK_StadiumDetails._00 + 0xA0;
+        stadiumObjectCollision.crowdAlt->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x80;
+        stadiumObjectCollision.crowdAlt->fanCount = 0x10;
+        stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
+        stadiumObjectCollision.crowdAlt->phaseRange = 8;
+        for (i = 0; i < 0x10; i++) {
+            stadiumObjectCollision.crowdAlt->fans[i * 3] = lbl_3_data_11108[i].type;
+            if (lbl_3_data_11108[i].frame < 2) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = lbl_3_data_11108[i].frame;
+            } else {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = rand() % 6;
+            }
+            if (lbl_3_data_11108[i].phase < 8) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = lbl_3_data_11108[i].phase;
+            } else {
+                crowd = stadiumObjectCollision.crowdAlt;
+                crowd->fans[i * 3 + 2] = rand() % crowd->phaseRange;
+            }
+        }
+
         fn_3_35E4((int)fanAnimationRelated);
         wave = stadiumObjectCollision.crowdWave;
         wave->frames = g_UNK_StadiumDetails._00;
         wave->rowCount = 2;
         wave->cosAngle = cos(1.3962634801864624);
-        o++;
-        m = (MarioStadiumObj*)o;
+        object++;
+        prop = (MarioStadiumObj*)object;
         wave->pattern[0] = 8;
         wave->pattern[1] = 2;
         wave->pattern[2] = 7;
@@ -418,25 +374,25 @@ void loadMarioStadium(void** files) {
     }
 
     if (stadiumObjectCollision.objectCount > count) {
-        for (n = count; n < stadiumObjectCollision.objectCount; n++) {
-            m->type = MARIO_OBJ_NONE;
-            m->variant = MARIO_OBJ_NONE;
-            o->model = NULL;
-            o->triangles = NULL;
-            o->callback = NULL;
-            o->func = NULL;
-            o->hasShadow = 0;
-            o->_90b1 = 0;
-            o->fadeByDepth = 0;
-            ((Control*)o)->type = 0;
-            CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
-            CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
-            o->alpha = 0;
-            o->effect = NULL;
-            o->animActive = 0;
-            o->animIndex = -1;
-            o++;
-            m = (MarioStadiumObj*)o;
+        for (i = count; i < stadiumObjectCollision.objectCount; i++) {
+            prop->type = MARIO_OBJ_NONE;
+            prop->variant = MARIO_OBJ_NONE;
+            object->model = NULL;
+            object->triangles = NULL;
+            object->callback = NULL;
+            object->func = NULL;
+            object->hasShadow = 0;
+            object->_90b1 = 0;
+            object->fadeByDepth = 0;
+            ((Control*)object)->type = 0;
+            CTRLSetTranslation((Control*)object, 0.0f, 0.0f, 0.0f);
+            CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
+            object->alpha = 0;
+            object->effect = NULL;
+            object->animActive = 0;
+            object->animIndex = -1;
+            object++;
+            prop = (MarioStadiumObj*)object;
         }
     }
     stadiumObjectCollision.vertexDataArray = NULL;

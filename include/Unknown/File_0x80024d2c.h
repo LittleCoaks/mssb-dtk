@@ -101,56 +101,6 @@ typedef struct RelocFile {
     /*0x10*/ u32 _10;
 } RelocFile;
 
-typedef struct ActRelatedHeader {
-    /*0x00*/ u32 count0;
-    /*0x04*/ u32 ptr04;
-    /*0x08*/ u32 ptr08;
-    /*0x0C*/ u32 count2;
-} ActRelatedHeader;
-
-typedef struct ActRelatedDesc {
-    /*0x00*/ u16 h00;
-    /*0x02*/ u16 h02;
-    /*0x04*/ u32 ptr04;
-} ActRelatedDesc;
-
-typedef union ActRelatedWord18 {
-    u32 w;
-    struct {
-        u16 hi;
-        u16 lo;
-    } h;
-} ActRelatedWord18;
-
-typedef struct ActRelatedCtl {
-    /*0x00*/ f32 f00;
-    /*0x04*/ f32 f04;
-    /*0x08*/ s16 s08;
-    /*0x0A*/ u16 s0A;
-    /*0x0C*/ u16 s0C;
-    /*0x0E*/ s16 s0E;
-    /*0x10*/ u8 b10;
-    /*0x11*/ u8 flagHi : 1;
-    /*0x11*/ u8 flagMid : 2;
-    /*0x11*/ u8 flagLow : 2;
-    /*0x11*/ u8 flagTail : 3;
-    /*0x12*/ u8 _12[2];
-    /*0x14*/ u32 w14;
-    /*0x18*/ ActRelatedWord18 w18;
-    /*0x1C*/ u32 w1C;
-} ActRelatedCtl; // size 0x20
-
-typedef struct ActRelatedEffect {
-    /*0x00*/ ActRelatedHeader* header;
-    /*0x04*/ u32* arr1;
-    /*0x08*/ u32* arr2;
-    /*0x0C*/ ActRelatedCtl ctl;
-    /*0x2C*/ void* file;
-    /*0x30*/ u8* seqTables[10];
-    /*0x58*/ s8 cur;
-    /*0x59*/ u8 flag59;
-} ActRelatedEffect;
-
 /* One keyframe of an ActRelatedDesc track: 12-bit time, flags, blend weight
  * (0..255) and the key data slot to use. */
 typedef struct ActRelatedKey {
@@ -162,6 +112,53 @@ typedef struct ActRelatedKey {
     /* 0x02 */ u8 weight;
     /* 0x03 */ u8 slot;
 } ActRelatedKey;
+
+typedef struct EffectTrack {
+    /*0x00*/ u16 duration;
+    /*0x02*/ u16 keyCount;
+    /*0x04*/ ActRelatedKey keys[1];
+} EffectTrack;
+
+typedef struct ActRelatedHeader {
+    /*0x00*/ u32 trackCount;
+    /*0x04*/ EffectTrack** tracks;
+    /*0x08*/ s8** categories;
+    /*0x0C*/ u32 categoryCount;
+} ActRelatedHeader;
+
+typedef struct ActRelatedDesc {
+    /*0x00*/ u16 duration;
+    /*0x02*/ u16 keyCount;
+    /*0x04*/ ActRelatedKey* keys;
+} ActRelatedDesc;
+
+typedef struct ActRelatedCtl {
+    /*0x00*/ f32 f00;
+    /*0x04*/ f32 f04;
+    /*0x08*/ s16 s08;
+    /*0x0A*/ u16 s0A;
+    /*0x0C*/ u16 s0C;
+    /*0x0E*/ s16 s0E;
+    /*0x10*/ u8 b10;
+    /*0x11*/ u8 active : 1;
+    /*0x11*/ u8 flagMid : 2;
+    /*0x11*/ u8 flagLow : 2;
+    /*0x11*/ u8 flagTail : 3;
+    /*0x12*/ u8 _12[2];
+    /*0x14*/ u32 w14;
+    /*0x18*/ ActRelatedDesc track;
+} ActRelatedCtl; // size 0x20
+
+typedef struct ActRelatedEffect {
+    /*0x00*/ ActRelatedHeader* header;
+    /*0x04*/ EffectTrack** tracks;
+    /*0x08*/ s8** categories;
+    /*0x0C*/ ActRelatedCtl ctl;
+    /*0x2C*/ void* file;
+    /*0x30*/ s8* seqTables[10];
+    /*0x58*/ s8 cur;
+    /*0x59*/ u8 enabled;
+} ActRelatedEffect;
 
 /* A run of elements [start, start + count) in a morph target buffer; a list
  * ends at count == 0. */

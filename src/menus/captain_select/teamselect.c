@@ -1,3 +1,4 @@
+#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/teamselect.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
@@ -11,6 +12,7 @@
 #include "Unknown/File_0x80062a50.h"
 #include "Unknown/File_0x80062578.h"
 #include "Unknown/File_0x8004cc18.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
@@ -22,6 +24,10 @@
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"
 
+extern struct {
+    u8 _0000[0xCF5F];
+    u8 loadMatchRelInd;
+} g_TeamManagement;
 extern CapSelectState capSelectState;
 extern u8 lbl_2_bss_100B4;
 extern u16 lbl_2_bss_AE0;
@@ -36,7 +42,6 @@ void fn_8004D460(s32 team, s32 selection);
 extern u8 lbl_803CBBC4[8];
 void relatedToTeamSelection4(void);
 void fn_2_73758(void);
-void captainSelect_setShowModelOnLoad(u8 port, s32 active);
 void fn_8004EEF4(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void add_or_RemoveCharToATeam(s32 port, s32 characterID, s32 add);
 extern u8 menuNumber[0x28];
@@ -168,15 +173,18 @@ void captainSelectScreen_manager(void) {
             } else {
                 transition = relatedToTransitions(0);
             }
+            if (transition == 0) {
+                break;
+            }
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 transition = challengeTransitionRelated(1);
             } else {
                 transition = relatedToTransitions(2);
             }
-        }
-        if (transition == 0) {
-            break;
+            if (transition == 0) {
+                break;
+            }
         }
         menuControlVariables->currentState = 6;
     case 6:
@@ -191,7 +199,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
-            ((u8*)&Static_Stats_Tables)[0x4755] = 3;
+            Static_Stats_Tables._4744[0x11] = 3;
             fn_80062A74();
             maybeLoadsGameSoundFiles();
             unregisterObjectByID(15);
@@ -207,7 +215,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
-            ((u8*)&Static_Stats_Tables)[0x4755] = 3;
+            Static_Stats_Tables._4744[0x11] = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
                 fn_800AD038(Static_Stats_Tables._46E8[0]);
@@ -233,8 +241,8 @@ void captainSelectScreen_manager(void) {
                 }
                 fn_2_11EA8();
                 changeScene(4, 6);
-                Static_Stats_Tables._48AF[3] = 1;
                 menuNumber[0x26] = 1;
+                Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
                 fn_800AD038(Static_Stats_Tables._46E8[0]);
                 settingValuesTo0();
@@ -275,15 +283,15 @@ void captainSelectScreen_manager(void) {
             if (cardCheck[0x47] != 0) {
                 menuNumber[0x26] = 1;
             }
-            Static_Stats_Tables._48AF[2] = 1;
             lbl_803CBCD8[5] = 1;
+            Static_Stats_Tables._48AF[2] = 1;
             fn_800AD038(Static_Stats_Tables._46E8[0]);
             changeScreenVariables(12);
         } else {
             menuNumber[0x26] = 1;
             fn_80021AC4();
             Static_Stats_Tables._48AD = 1;
-            ((u8*)&Static_Stats_Tables)[0x4755] = 3;
+            Static_Stats_Tables._4744[0x11] = 3;
             gameSetUpStep.screen = 0;
             gameSetUpStep.portCaptainSlot[1] = 0;
             gameSetUpStep.portCaptainSlot[0] = 0;
@@ -346,8 +354,8 @@ void fn_2_12CD8(void) {
     } else {
         capSelectState.modelSlotCount = 2;
     }
-    ((u8*)&Static_Stats_Tables)[0x4755] = 0;
     gameSetUpStep.screen = 1;
+    Static_Stats_Tables._4744[0x11] = 0;
     fn_2_129AC();
     captainSelectLoadScreen();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -357,7 +365,7 @@ void fn_2_12CD8(void) {
         fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
         fn_8004D460(0, menuCursors[4]);
     }
-    ((u8*)&Static_Stats_Tables)[0x4701] = 1;
+    Static_Stats_Tables._4700[1] = 1;
 }
 
 void fn_2_12C34(void) {
@@ -559,9 +567,8 @@ void challengeCaptainRelated(void) {
         OSPanic("teamselect.c", 0x459, " Captain Not Found ");
     }
     for (i = 0; i < 9; i++) {
-        E(u8, CHAR_ID) characterID = Static_Stats_Tables.challengeRosters[captain].charID[i];
+        cursorPositions.roster.rosterCharID[0][i] = Static_Stats_Tables.challengeRosters[captain].charID[i];
         g_Challenge.savedLineup[i].fieldingPosition = i;
-        cursorPositions.roster.rosterCharID[0][i] = characterID;
         cursorPositions.roster.positionSwapMapping[0][i] = i;
     }
     teamLogoDetermination(0);

@@ -160,8 +160,14 @@ typedef struct CapSelectState {
     /* 0x42 */ u8 modelLoadQueued[4];
     /* 0x46 */ u8 showModelOnLoad[4];
     /* 0x4A */ u8 debugCameraMenu;
-    /* 0x4B */ u8 _4B;
-    /* 0x4C */ u8 _4C[0x54 - 0x4C];
+    /* 0x4B */ u8 debugUnlockMenu;
+    /* 0x4C */ s8 debugUnlockCharacter;
+    /* 0x4D */ E(s8, CHAR_ID) debugStarCharacter;
+    /* 0x4E */ s8 debugStadium;
+    /* 0x4F */ s8 debugDifficulty;
+    /* 0x50 */ s8 debugUnlockPage;
+    /* 0x51 */ s8 debugUnlockCursor;
+    /* 0x52 */ u8 _52[2];
 } CapSelectState; // size: 0x54
 
 /* Typed views for files that declare the blocks as u8[] (text_0323C.c). */

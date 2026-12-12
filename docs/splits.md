@@ -127,13 +127,13 @@ Later on 2026-10-08:
 
 Data sections link in splits.txt order, so an unowned `.data` block belongs to
 a unit that sits between its neighbours in link order. Blocks used by exactly
-one unit went to that unit: `0x118-0x1D0` -> `rep_0.c`, `0x273DC-0x27C98` ->
+one unit went to that unit: `0x118-0x1D0` -> `rep_0.c`, `0x273E0-0x27C98` ->
 `stat_book.c`, `0x281F0-0x28418` -> `rep_3D50.c`, `0x17898-0x17B98` ->
 `rep_21F8.c` (now `animation/keyframed_sprite_effect.c`; one 0x300-byte `lbl_3_data_17898`; the seven sub-symbols were
 merged because `fn_3_C937C`'s codegen depends on the full size),
 `0x2A448-0x2A4A8` -> `rep_4138.c`, `0x10AB0-0x111A8` (per-stadium tables) ->
-`stadium_framework.c`, `0xF4A4-0xF4E0` -> `hud_gauges.c`, and `.bss
-0x9FDC-0xA018` -> `pitcher_fire_effect.c`.
+`stadium_framework.c`, `0xF4A8-0xF4E0` -> `hud_gauges.c`, and `.bss
+0x9FD8-0xA018` -> `pitcher_fire_effect.c`.
 
 Four large shared tables have no code unit between their link-order
 neighbours, so each became a data-only unit (two were later found to be code
@@ -1766,8 +1766,8 @@ Not merged: `fn_80023AA4` and `File_0x80023b04` (`initActorArray`) share
 ### `0x8004617C-0x800569C8`: team management, its neighbour, and the menu-number code
 
 The second `.bss` block (`0x802E4B00-0x802E5200`, after `File_0x8003ae64`'s
-and before the SDK's) is per-TU too: `0x802E4B00`/`0x802E4B14`
-(`fn_800471F4`; the first also `transferStatsToInMemRoster`), `0x802E4B28`
+and before the SDK's) starts with `orderchange.c`'s pair at `0x802E4B00`
+and `0x802E4B14`. The next objects start at `0x802E4B28`
 (`fn_80048C28`, `fn_80048E00`), `0x802E4BB0` (`newMenuRelated`),
 `0x802E4BC0` (`fn_800638CC`, `maybeUpdateFielderTerrainStatus`,
 `fn_800639BC`), `0x802E4CE8` (`mb_subfunc.c`). The `0x8023DD80` block
@@ -1778,7 +1778,8 @@ only by `GetUITexture` ... `fn_8003A2EC`) then `lbl_802D3D80` (only
 
 | unit | sections | was | evidence |
 |---|---|---|---|
-| `Unknown/File_0x8004617c.c` (`NonMatching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.bss 0x802E4B00-0x802E4B28`, `.sbss 0x803CBCC8-0x803CBCD8` | `File_0x8004617c` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`pauseMenuSelection`) + `fn_800471F4` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`pauseMenuSelection`) and the words `0x803CBCCC`/`0x803CBCD0` (`fn_800471F4`) are packed in one 8-byte slot, `pauseMenuSelection`'s before `fn_800471F4`'s; the `.bss` pair `0x802E4B00`/`0x802E4B14` (`4 mod 8`) is `fn_800471F4`'s; `pauseMenuSelection`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
+| `Unknown/orderchange.c` (`Matching`) | `.bss 0x802E4B00-0x802E4B28` | from `Unknown/File_0x8004617c.c` | The Star Player and chemistry buffers share this unit. See the 2026-12-12 link tests below. |
+| `Unknown/File_0x8004617c.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `File_0x8004617c` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`pauseMenuSelection`) + `fn_800471F4` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`pauseMenuSelection`) and the words `0x803CBCCC`/`0x803CBCD0` (`fn_800471F4`) are packed in one 8-byte slot, `pauseMenuSelection`'s before `fn_800471F4`'s. `pauseMenuSelection`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
 | `Unknown/File_0x80048c14.c` | `.text 0x80048C14-0x80048EB8`, `extab 0x80006050-0x80006068`, `extabindex 0x80007BD8-0x80007BFC`, `.data 0x800FB4C8-0x800FB5B0`, `.bss 0x802E4B28-0x802E4BB0`, `.sdata 0x803CB838-0x803CB848`, `.sbss 0x803CBCE8-0x803CBCF0` | `fn_80048C14`, `fn_80048C1C`, `fn_80048C28`, `fn_80048D4C`, `fn_80048E00`, `fn_80048EA8` | every object is read only by these six and shared among them (`.sbss 0x803CBCE8`: four of them; `.sdata 0x803CB838`/`0x803CB83C`; `.bss 0x802E4B28`; `.data 0x800FB4C8`/`0x800FB554`), each run starting where the previous unit's ends; `fn_80048820`/`fn_80048BEC` (no data) stay unowned |
 | `Unknown/File_0x800542c4.c` (`NonMatching`) | `.text 0x800542C4-0x800569C8`, `extab 0x80006240-0x80006278`, `extabindex 0x80007EC0-0x80007F14`, `.data 0x800FF540-0x801000A8`, `.bss 0x802E4BB0-0x802E4BC0` | `File_0x80056120` (`newMenuRelated`) + `fn_800542C4`, `fn_80054910`, `fn_80054B00`, `fn_80055374`, `fn_80055798`, `fn_800559EC` | `newMenuRelated`'s `.data lbl_800FF540` comes before `fn_800559EC`'s jump table, the last object before the 4-byte hole; `fn_800559EC` is called only by `newMenuRelated`, `fn_80054910`/`fn_80054B00`/`fn_80055374`/`fn_80055798` only by `fn_800559EC`, `fn_800542C4` only by `fn_80054B00` |
 
@@ -1820,7 +1821,7 @@ these objects `extern`.
 | `s_data.c` | `.sbss 0x803CC328-0x803CC338` | three words read by `dataInitStack`, `InsertData`, `sndPushGroup`, `sndPopGroup`, `seqPlaySong`, `sndSeqPlayEx` |
 | `hw_dspctrl.c` | `.sbss` now `0x803CC338-0x803CC378` (was from `0x803CC330`, `s_data.c`'s word), `.rodata 0x800E8060-0x800E8098`, `.data 0x801133E0-0x80114E38` | `salBuildCommandList`'s tables |
 | `hw_volconv.c` | `.sdata2 0x803CD1C0-0x803CD1F8` | `salCalcVolume`'s pool |
-| `snd3d.c` | `.sbss 0x803CC378-0x803CC398`, `.sdata2 0x803CD1F8-0x803CD248` | the emitter/listener state and pool (`CalcEmitter` ... `s3dInit`, `maxVolume`) |
+| `snd3d.c` | `.bss 0x8031E3D0-0x8031F620`, `.sbss 0x803CC378-0x803CC398`, `.sdata2 0x803CD1F8-0x803CD248` | the emitter/listener state and pool (`CalcEmitter` ... `s3dInit`, `maxVolume`) |
 | `snd_midictrl.c` | `.rodata 0x800E8098-0x800E81B0`, `.data 0x80115060-0x801150F0`, `.sbss 0x803CC398-0x803CC3A0` | `inpResetMidiCtrl`'s tables, `inpGetAuxA`/`inpGetAuxB`'s objects and three jump tables, `inpResetChannelDefaults`/`inpInit`'s words |
 | `hardware.c` | `.sdata2` now from `0x803CD270` (was `0x803CD27C`, which cannot start a TU) | `hwLowPassFrqToCoef`'s `2, 2pi, 32000` |
 | `hw_dolphin.c` | `.data 0x80115900-0x801177C0`, `.sdata 0x803CBB88-0x803CBB8A` | `dspSlave`, `dspSlaveLength` (`salInitDsp`) |
@@ -1978,17 +1979,15 @@ now starts at `0xC8`.
   `.data` units start at `4 mod 8` in many places (dtk warns about seventeen),
   so the 8-alignment rule of the main DOL does not apply in this REL, and
   nothing says whether the word at `0x0` is the entry TU's or `text_00110`'s.
-- **`0x13BA4-0x14574`** (the captain-select debug-menu code) stays unowned for
-  the reason given on 2026-10-21: no `.rodata` header is free for it, so it is
-  the tail of `teamselect.c` or the head of `captain_select.c`, and its only
-  data is the shared `.bss` `capSelectState`.
+- **`0x13BA4-0x14574`** lacked a separate `.rodata` header. The six functions
+  now link in `menus/captain_select/debug_unlocks.c`. See 2026-12-12 below.
 
 Four functions moved; every function keeps its score.
 
 ### What is left, and why (2026-12-04)
 
-77 main-DOL functions (23,696 bytes) and the six menus functions at
-`0x13BA4` stay in `auto_*` units. None of the main-DOL ones reads an
+At this point 77 main-DOL functions (23,696 bytes) remained in `auto_*`
+units. None of the main-DOL ones reads an
 anonymous literal, a `.rodata` object or a `.data`/`.sdata` object of its
 own; what they touch is common `.bss` (`hugeAnimStruct`, `g_TeamManagement`,
 `cardCheck`, `lbl_803C6CF8`, ...) or named globals, which say nothing about
@@ -2172,8 +2171,8 @@ assignments: `.sbss lbl_803CBC58` is read only by `objinit.c`'s
 
 ### What is left, and why (2026-12-08)
 
-60 main-DOL functions (14,528 bytes) and the six menus functions at
-`0x13BA4` (2,512 bytes) stay in `auto_*` units. Apart from the leads above,
+At this point 60 main-DOL functions (14,528 bytes) remained in `auto_*`
+units. Apart from the leads above,
 none of them reads an anonymous literal, a `.rodata` object, a jump table or
 a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 `.bss` or globals that belong to other TUs. Per range:
@@ -2198,8 +2197,8 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 - `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: see above.
 - `fn_800A6870` ... `fn_800A7BAC`, `fn_800A84C4`, `fn_800A94C4`: only the
   common `lbl_803C6CF8`/`lbl_803C7420`/`AtBat_ButtonInput1`.
-- menus `0x13BA4-0x14574`: unchanged. The only data is `capSelectState`
-  (`.bss`) and main-DOL globals.
+- The menu functions at `0x13BA4-0x14574` use the shared `capSelectState`
+  (`.bss`) and main-DOL globals. They now belong to `debug_unlocks.c`.
 
 ## 2026-12-10: gap functions placed by default
 
@@ -2427,12 +2426,11 @@ instructions) are `bl`'d from `captain_select.c`, `teamselect.c` and `text_0323C
 (`-inline deferred` inlines such leaves within their own TU), that keeps them out of `captain_select`'s TU, so they
 stay with `fn_2_16870`. All five are drafted: four at 100%, `fn_2_16870` at 99.51%.
 
-**Left open.** `.text 0x13BA4-0x14574` is still unowned. It holds the captain-select debug menu: `fn_2_14220`, a
-five-state dispatcher called only from `captain_select.c`, `fn_2_13D70`, and four uncalled item handlers that it
-inlines (two toggle `superstarUnlocked` flags). They plausibly implement the items the debug table names ("STAR PLAYER
-SET", "KOOPA STA FLAG SET", ...). No `.rodata` table is free for it (teamselect's `0x438-0x4B0` and captain_select's
-`0x4B0-0x568` each hold one table and their own constants), so it is the tail of `teamselect.c` or the head of
-`captain_select.c`. No inlining, data or leaf-call evidence picks between the two.
+**Captain-select debug menu.** `menus/captain_select/debug_unlocks.c` now owns
+`.text 0x13BA4-0x14574`. The neighbouring `.rodata` ranges each contain one
+table and local constants. `teamselect.c` owns `0x438-0x4B0` and
+`captain_select.c` owns `0x4B0-0x568`. Neither table identifies the original
+owner of the debug menu. See the 2026-12-12 split below.
 
 ## 2026-12-10: the common `.bss` region
 
@@ -2593,3 +2591,61 @@ offsets from `lbl_800E81B0@ha`). They stay in an auto object with the other
   `inpDefaultLPFUpperFrq`: inpInit sets them to 80 and 16000, and
   inpResetChannelDefaults copies them to the channel's filter range. These two
   names are ours.
+
+## 2026-12-12 — roster buffers, REL alignment and menu code
+
+Ranges exclude the end address. DOL addresses are absolute. REL offsets
+start at the beginning of each section.
+
+### Main DOL
+
+- `Unknown/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. Each buffer
+  has two rows of nine bytes. `transferStatsToInMemRoster` copies the Star
+  Player flags to `0x802E4B00`. `fn_800471F4` in `Unknown/File_0x8004617c.c`
+  uses that buffer and the chemistry buffer at `0x802E4B14` during a swap.
+  Defining both in the swap unit reversed their addresses. Moving only the
+  first added four bytes of padding. Keeping both in `orderchange.c`
+  reproduces both addresses and leaves the next object at `0x802E4B28`.
+- `Musyx/snd3d.c` owns `.bss 0x8031E3D0-0x8031F620`. Its temporary emitter
+  `tmp_em` occupies `0x50` bytes. The arrays `startGroup`, `runList` and
+  `startList` take `0x400`, `0x600` and `0x800` bytes. Together they fill
+  the range up to `snd_midictrl.c`. The call counter stays in `.sbss`.
+
+### Game REL
+
+| Unit | Range | Evidence |
+|---|---|---|
+| `hud/hud_gauges.c` | `.data 0xF4A8-0xF4E0` | The first table has 40 bytes. Including the four zeros at `0xF4A4` duplicated the linker's alignment padding. |
+| `match_setup/pause_menu.c` | `.data 0xF510-0xFA68` | The first 40-byte table starts on an eight-byte boundary. `CommonUIFiles_pauseMenu` follows at `0xF538`. Leave `0xF50C-0xF510` unassigned. |
+| `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
+| `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
+| `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6A0` | The unused byte at `0xB698` and firework toggle at `0xB699` take eight bytes with alignment. Leave `0xB6A0-0xB6B8` in a generated object until its owner is known. |
+| `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
+| `stats/stat_book.c` | `.data 0x273E0-0x27C98` | The first UI record starts at `0x273E0`. An explicit four-byte pad in this unit shifts every record. Leave `0x273DC-0x273E0` unassigned so both compiled sections match. |
+
+### Menu REL
+
+`menus/captain_select/debug_unlocks.c` takes `.text 0x13BA4-0x14574`
+from the generated object. `captain_select.c` calls `fn_2_14220`, which
+dispatches the root page and the character, Star Player, stadium and
+difficulty pages. All six functions use the same menu state. The signed
+fields at `CapSelectState` offsets `0x4C-0x51` hold the selections, page
+and cursor. All six stadium rows toggle the Bowser's Castle flag. Keep
+`capSelectState` shared. The six functions link together, but the link
+cannot establish the original filename.
+
+| Unit in `menus/` | Range | Evidence |
+|---|---|---|
+| `main_menu.c` | `.data 0x180-0x71C` | The debug table, three single-file descriptors, a 13-entry group and menu names precede the jump tables at `0x624`. The compiler places the first jump table at the correct offset when all four descriptor arrays precede it. |
+| `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | The two `0x98`-byte jump tables end at the first movie descriptor. The movie code starts at `0x37460`. |
+| `rep_07F0.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | The movie descriptors, cues and callback table precede the jump table at `0x12274`. The callbacks point into this code. The decoder uses `MovieWork` at `0x15A0`. The last four bytes of that structure and the meaning of the two identical constant rows remain unknown. |
+| `text_37F04.c` | `.text 0x37D98-0x399C0` | The timer after the movie belongs with the Challenge screen tasks. The record grid table at `0x122B8-0x12304` moves to the next unit. This unit has no `.data`. |
+| `text_3A8FC.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | The two record grids use consecutive `0x4C`-byte jump tables. Starting an eight-byte-aligned section at the second table would move it from `0x12304`. Keep both in the section that starts at `0x122B8`. |
+| `text_4D960.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | The script interpreter inlines the glyph loops when built with their helpers. All 37 functions match. The two pairs of `u16` lengths at `0x9600` and `0x9604` index the text buffers at `0x9608` and `0x9A08`, respectively. |
+| `text_50898.c` | `.text 0x512C0-0x53408` | This is the remaining code after the glyph helpers. The unit is `NonMatching`. The link uses the extracted object, so `0x512C0` remains a provisional start for this unit. |
+| `rep_0B08.c` | `.data 0x2A340-0x2A3C0` | Selection code reads and writes the 12-byte vector at `0x2A340`. Its initial value is zero. The first jump table follows at `0x2A34C`. |
+
+The offsets in `text_37F04.c`, `text_3A8FC.c` and `text_50898.c` identify
+the earlier cuts. Keep these paths for the headers, build entries and
+matching checkpoints. Use `config/GYQE01/menus/splits.txt` to look up
+the current boundaries.

@@ -1,5 +1,6 @@
 #include "menus/menu_camera.h"
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_camera
 #include "header_rep_data.h"
 #include "stl/mem.h"
 #include "Unknown/File_0x800b0724.h"
@@ -37,7 +38,6 @@ typedef struct CamPreset {
 } CamPreset;
 
 extern CamPreset menuCameraPresets[];
-extern const f32 lbl_2_rodata_1140;
 
 extern PadInput g_PadInput[4];
 #define PAD_INPUTS g_PadInput
@@ -88,7 +88,7 @@ extern PadInput g_PadInput[4];
 #define CAMBLK_58            0x58 /* s32: cleared on snap; meaning unknown */
 #define CAMBLK_F(off)        (lbl_2_bss_1A81D4[(off) / 4])
 
-static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 k, f32 damping, f32 rest) {
+static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {
     Vec toTarget;
     Vec scaledPrev;
     Vec prevDir;
@@ -98,10 +98,10 @@ static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 k, f32 damping, 
     PSVECSubtract(&target, &pos, &toTarget);
     dist = PSVECDistance(&target, &pos);
     PSVECSubtract(&prev, &pos, &prevDir);
-    PSVECScale(&prevDir, 0.01f, &scaledPrev);
+    PSVECScale(&prevDir, scale, &scaledPrev);
     mag = k * (rest - dist) + damping * (PSVECDotProduct(&scaledPrev, &toTarget) / dist);
     PSVECNormalize(&toTarget, &toTarget);
-    PSVECScale(&toTarget, mag * lbl_2_rodata_1140, &toTarget);
+    PSVECScale(&toTarget, mag * scale, &toTarget);
     PSVECAdd(&target, &toTarget, &target);
     return target;
 }
@@ -419,33 +419,31 @@ void menuCamera_springEye(void *arg0, Vec *arg1) {
     Vec target;
     Vec pos;
     Vec prev;
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec eye;
 
     if (CAM[MENU_CAM_SPRING_ENABLED] != 0) {
-        x = CAM_F(MENU_CAM_EYE_X);
-        y = CAM_F(MENU_CAM_EYE_Y);
-        z = CAM_F(MENU_CAM_EYE_Z);
+        eye.x = CAM_F(MENU_CAM_EYE_X);
+        eye.y = CAM_F(MENU_CAM_EYE_Y);
+        eye.z = CAM_F(MENU_CAM_EYE_Z);
         target.x = CAM_F(MENU_CAM_EYE_SPRING_X);
         target.y = CAM_F(MENU_CAM_EYE_SPRING_Y);
         target.z = CAM_F(MENU_CAM_EYE_SPRING_Z);
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        pos.x = eye.x;
+        pos.y = eye.y;
+        pos.z = eye.z;
         prev.x = CAM_F(MENU_CAM_EYE_PREV_X);
         prev.y = CAM_F(MENU_CAM_EYE_PREV_Y);
         prev.z = CAM_F(MENU_CAM_EYE_PREV_Z);
-        result = springStep(target, pos, prev, CAM_F(MENU_CAM_EYE_SPRING_K), CAM_F(MENU_CAM_EYE_SPRING_DAMP), CAM_F(MENU_CAM_EYE_SPRING_REST));
+        result = springStep(target, pos, prev, 0.01f, CAM_F(MENU_CAM_EYE_SPRING_K), CAM_F(MENU_CAM_EYE_SPRING_DAMP), CAM_F(MENU_CAM_EYE_SPRING_REST));
         CAM_F(MENU_CAM_EYE_X) = result.x;
         CAM_F(MENU_CAM_EYE_Y) = result.y;
         CAM_F(MENU_CAM_EYE_Z) = result.z;
         CAM_F(MENU_CAM_EYE_SPRING_X) = result.x;
         CAM_F(MENU_CAM_EYE_SPRING_Y) = result.y;
         CAM_F(MENU_CAM_EYE_SPRING_Z) = result.z;
-        CAM_F(MENU_CAM_EYE_PREV_X) = x;
-        CAM_F(MENU_CAM_EYE_PREV_Y) = y;
-        CAM_F(MENU_CAM_EYE_PREV_Z) = z;
+        CAM_F(MENU_CAM_EYE_PREV_X) = eye.x;
+        CAM_F(MENU_CAM_EYE_PREV_Y) = eye.y;
+        CAM_F(MENU_CAM_EYE_PREV_Z) = eye.z;
     }
 }
 
@@ -468,7 +466,7 @@ void menuCamera_springTarget2D(void *arg0, Vec *arg1) {
         prev.x = CAM_F(MENU_CAM_TARGET_PREV_X);
         prev.y = CAM_F(MENU_CAM_TARGET_PREV_Y);
         prev.z = CAM_F(MENU_CAM_TARGET_PREV_Z);
-        result = springStep(target, pos, prev, CAM_F(MENU_CAM_TARGET_SPRING_K), CAM_F(MENU_CAM_TARGET_SPRING_DAMP), CAM_F(MENU_CAM_TARGET_SPRING_REST));
+        result = springStep(target, pos, prev, 0.01f, CAM_F(MENU_CAM_TARGET_SPRING_K), CAM_F(MENU_CAM_TARGET_SPRING_DAMP), CAM_F(MENU_CAM_TARGET_SPRING_REST));
         CAM_F(MENU_CAM_TARGET_PREV_X) = arg1->x;
         CAM_F(MENU_CAM_TARGET_PREV_Y) = arg1->y;
         CAM_F(MENU_CAM_TARGET_PREV_Z) = 0.0f;
@@ -497,7 +495,7 @@ void menuCamera_springTarget(void *arg0, Vec *arg1) {
         prev.x = CAM_F(MENU_CAM_TARGET_PREV_X);
         prev.y = CAM_F(MENU_CAM_TARGET_PREV_Y);
         prev.z = CAM_F(MENU_CAM_TARGET_PREV_Z);
-        result = springStep(target, pos, prev, CAM_F(MENU_CAM_TARGET_SPRING_K), CAM_F(MENU_CAM_TARGET_SPRING_DAMP), CAM_F(MENU_CAM_TARGET_SPRING_REST));
+        result = springStep(target, pos, prev, 0.01f, CAM_F(MENU_CAM_TARGET_SPRING_K), CAM_F(MENU_CAM_TARGET_SPRING_DAMP), CAM_F(MENU_CAM_TARGET_SPRING_REST));
         CAM_F(MENU_CAM_TARGET_PREV_X) = arg1->x;
         CAM_F(MENU_CAM_TARGET_PREV_Y) = arg1->y;
         CAM_F(MENU_CAM_TARGET_PREV_Z) = arg1->z;

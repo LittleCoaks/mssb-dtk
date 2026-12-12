@@ -856,8 +856,12 @@ s16 starRankTextIDs[34] = {
     660, 665, 669, 674, 678, 683, 687, 691, 695, 699, 703, 708, 712, 715, 718, 721, 725, 728, 732, 736, 740, 743, 746, 749, 752, 756, 759, 763, 767, 771, 774, 777, 780, 0,
 };
 
-s16 starMenuSizes[12] = {
-    10, 8, 6, 4, 0, 0, 3, 2, 1, 0, 0, 0,
+s16 starMenuSizes[6] = {
+    10, 8, 6, 4, 0, 0,
+};
+
+s16 starRecordMenuSizes[6] = {
+    3, 2, 1, 0, 0, 0,
 };
 
 s16 starRankByMissionCount[5][11] = {
@@ -919,7 +923,7 @@ BOOL challenge_hasRecruitedEnoughNonBowserCharacters(void) {
     int i;
     int count = 0;
 
-    for (i = 0; i < 45; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if ((int)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
             (int)g_Challenge.characters[i].challengeCaptain != CHALLENGE_CAPTAIN_BOWSER) {
             count++;
@@ -932,7 +936,7 @@ int challenge_countRecruitedCharacters(void) {
     int i;
     int count = 0;
 
-    for (i = 0; i < 48; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if ((int)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
             count++;
         }
@@ -951,29 +955,32 @@ u8 challengeCaptainCharIDs[6] = {
 };
 
 void challenge_leftoverTeammatesJoinBowserJr(void) {
-    BOOL captainJoined[6];
+    BOOL captainJoined[ARRAY_COUNT(challengeCaptainCharIDs)];
     ChallengeState* cs = &g_Challenge;
-    ChallengeTrackingStruct* t;
-    u8 captain = cs->captain;
-    int c;
+    ChallengeTrackingStruct* character;
     int k;
+    int c;
+    int captain = cs->captain;
 
-    for (k = 0; k < 6; k++) {
+    for (k = 0; k < (int)ARRAY_COUNT(challengeCaptainCharIDs); k++) {
         captainJoined[k] = FALSE;
     }
     for (c = 0; c < NUM_CHOOSABLE_CHARACTERS; c++) {
-        t = &cs->characters[c];
-        for (k = 0; k < 6; k++) {
-            if (c == challengeCaptainCharIDs[k] && (int)t->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED && k != captain) {
+        character = &cs->characters[c];
+        for (k = 0; k < (int)ARRAY_COUNT(challengeCaptainCharIDs); k++) {
+            if (c == challengeCaptainCharIDs[k] &&
+                (s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED && captain != k) {
                 captainJoined[k] = TRUE;
             }
         }
     }
-    for (k = 0; k < 6; k++) {
-        if (captainJoined[k] && (s8)t->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED) {
+    for (k = 0; k < (int)ARRAY_COUNT(challengeCaptainCharIDs); k++) {
+        if (captainJoined[k] && (s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED) {
             for (c = 0; c < NUM_CHOOSABLE_CHARACTERS; c++) {
-                if ((s8)cs->characters[c].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED && k == (s8)cs->characters[c].challengeCaptain) {
-                    cs->characters[c].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM;
+                character = &cs->characters[c];
+                if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED &&
+                    (s8)character->challengeCaptain == k) {
+                    character->recruitmentStatus = CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM;
                 }
             }
         }

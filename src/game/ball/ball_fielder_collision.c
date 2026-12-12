@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/ball/ball_fielder_collision.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_ball_fielder_collision
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
@@ -98,25 +99,16 @@ void processBallFielderCollision(u8 source) {
     }
     if (source) {
         fielder = &g_Fielders[source - 1];
-        if (!checkFielderCollisionPotential(threshold, source - 1)) {
+        if (!checkFielderCollisionPotential(threshold, source - 1) || fielder->currentVelocity < 0.1f) {
             return;
         }
-        if (fielder->currentVelocity < 0.1f) {
-            return;
-        } else {
-            memcpy(&pos, &fielder->pos, sizeof(Vec));
-            pos.y = threshold;
-        }
+        memcpy(&pos, &fielder->pos, sizeof(Vec));
+        pos.y = threshold;
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
-        if (!(g_Ball.AtBat_Contact_BallPos.y <= threshold)) {
-            return;
-        }
-        if ((g_Ball.maybeCollisionRelated & 0x7F) == BALL_COLLISION_TYPE_ROUGH_TERRAIN &&
-            !(g_Ball.pastCoordinates[0].y > threshold)) {
-            return;
-        }
-        if (speed >= 0.05) {
+        if (g_Ball.AtBat_Contact_BallPos.y <= threshold &&
+            ((g_Ball.maybeCollisionRelated & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+             g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
             memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
         } else {
             return;
@@ -154,7 +146,7 @@ void fn_3_16CC2C(Vec* pos, u8 source) {
     DustEmitter* added;
     DustEmitter* emitter;
     DustParticle* tail;
-    u8 stadiumID;
+    E(u32, STADIUM_ID) stadiumID;
     SND_VOICEID voice;
 
     if (source) {
@@ -239,13 +231,13 @@ void fn_3_16C878(Vec* pos, DustEmitter* emitter, int count) {
         p->rot = 0.0f;
         p->rotLimit = lbl_3_data_2A408.rotLimit - (rand() % 30 + 1);
         p->rotDir = rand() % 2 * -2 + 1;
-        shade = lbl_3_data_2A408.shadeBase + (rand() % lbl_3_data_2A408.shadeRange + 1);
-        i++;
-        p->color[0] = p->color[1] = p->color[2] = shade;
+        shade = rand() % lbl_3_data_2A408.shadeRange + 1;
+        p->color[0] = p->color[1] = p->color[2] = lbl_3_data_2A408.shadeBase + shade;
         p->alpha = 0xFF;
         p->lifetime = lbl_3_data_2A408.lifetime;
         p->_4D = lbl_3_data_2A408._00;
         p->_4E = 0;
+        i++;
     }
 }
 

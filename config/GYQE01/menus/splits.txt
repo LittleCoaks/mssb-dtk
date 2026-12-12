@@ -55,7 +55,7 @@ menus/text_01254.c:
 
 menus/main_menu.c:
 	.text       start:0x00001578 end:0x0000323C
-	.data       start:0x00000624 end:0x0000071C
+	.data       start:0x00000180 end:0x0000071C
 
 menus/text_0323C.c:
 	.text       start:0x0000323C end:0x000112F4
@@ -69,6 +69,9 @@ menus/captain_select/teamselect.c:
 	.text       start:0x00012238 end:0x00013BA4
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E4
+
+menus/captain_select/debug_unlocks.c:
+	.text       start:0x00013BA4 end:0x00014574
 
 menus/captain_select/captain_select.c:
 	.text       start:0x00014574 end:0x00016870
@@ -110,24 +113,26 @@ menus/rep_0788.c:
 	.rodata     start:0x00000788 end:0x000007F0
 	.data       start:0x000107CC end:0x00011F10
 
-menus/rep_07F0.c:
-	.rodata     start:0x000007F0 end:0x00000840
-
 menus/text_33E70.c:
 	.text       start:0x00033E70 end:0x00035EC0
 	.data       start:0x00011F10 end:0x00012040
 
 menus/text_35EC0.c:
-	.text       start:0x00035EC0 end:0x00037F04
-	.data       start:0x00012040 end:0x00012298
+	.text       start:0x00035EC0 end:0x00037460
+	.data       start:0x00012040 end:0x00012170
+
+menus/rep_07F0.c:
+	.text       start:0x00037460 end:0x00037D98
+	.rodata     start:0x000007F0 end:0x00000840
+	.data       start:0x00012170 end:0x00012298
+	.bss        start:0x000015A0 end:0x000015B8
 
 menus/text_37F04.c:
-	.text       start:0x00037F04 end:0x0003A8FC
-	.data       start:0x000122B8 end:0x00012304
+	.text       start:0x00037D98 end:0x000399C0
 
 menus/text_3A8FC.c:
-	.text       start:0x0003A8FC end:0x0003BD88
-	.data       start:0x00012304 end:0x00012350
+	.text       start:0x000399C0 end:0x0003BD88
+	.data       start:0x000122B8 end:0x00012350
 
 menus/rep_0840.c:
 	.text       start:0x0003BD88 end:0x0003C03C
@@ -170,11 +175,12 @@ menus/text_4B1AC.c:
 	.text       start:0x0004B1AC end:0x0004D960
 
 menus/text_4D960.c:
-	.text       start:0x0004D960 end:0x00050898
+	.text       start:0x0004D960 end:0x000512C0
 	.data       start:0x0001F3F0 end:0x0001F4D8
+	.bss        start:0x000055E8 end:0x00009E08
 
 menus/text_50898.c:
-	.text       start:0x00050898 end:0x00053408
+	.text       start:0x000512C0 end:0x00053408
 	.data       start:0x0001F8A4 end:0x0001F8EC
 
 menus/text_53408.c:
@@ -213,7 +219,7 @@ menus/text_65E50.c:
 menus/rep_0B08.c:
 	.text       start:0x0006832C end:0x00071EC4
 	.rodata     start:0x00000B08 end:0x00000C50
-	.data       start:0x0002A34C end:0x0002A3C0
+	.data       start:0x0002A340 end:0x0002A3C0
 
 menus/rep_0C50.c:
 	.rodata     start:0x00000C50 end:0x00000CA0

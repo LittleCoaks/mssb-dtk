@@ -4,15 +4,16 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
 
 
 // .text:0x00020AE0 size:0x50 mapped:0x8065FB74
 void resetBatterAIBoxPosition(void) {
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
     g_AiLogic._10 = 30.0f;
     g_AiLogic._14 = 40.0f;
+    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
+    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
     g_AiLogic._18 = 30.0f;
     g_AiLogic._1C = 40.0f;
     g_AiLogic.batterAIDesiredXPosInBox = 0.0f;

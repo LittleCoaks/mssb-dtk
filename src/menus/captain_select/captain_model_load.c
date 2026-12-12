@@ -115,7 +115,7 @@ typedef struct {
     /* 0x10 */ s16 _10;
     /* 0x12 */ u8 _12[2];
     /* 0x14 */ CapSlot *slot;
-    /* 0x18 */ E(u8, CHAR_ID) charIDs[CAP_PORT_COUNT];
+    /* 0x18 */ E(s8, CHAR_ID) charIDs[CAP_PORT_COUNT];
     /* 0x1C */ u8 stage;
     /* 0x1D */ u8 step;
     /* 0x1E */ u8 index;
@@ -288,16 +288,15 @@ void fn_2_190B8(ActorObjectEntry *entry);
 void fn_2_18398(void);
 void fn_2_18748(void);
 void fn_2_188EC(void);
-BOOL fn_2_18650(int port);
+BOOL fn_2_18650(s32 port);
 void fn_2_18148(CapLoadTask *task);
 void fn_2_17ED8(void);
 void fn_2_16F78(u8 idx);
 void fn_2_16DA8(void);
 void fn_2_16CE0(void);
-void fn_2_16A98(int idx, int anim, u8 loop, u8 val, s16 frameScale, int unused, u8 speedDiv);
+void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, u8 speedDiv);
 void captainSelect_setModelVisible(int idx, int flag);
 u8 captainSelect_isModelVisible(int idx);
-void captainSelect_setShowModelOnLoad(int port, int value);
 u8 captainSelect_getShowModelOnLoad(int port);
 void fn_2_16870(void);
 
@@ -412,7 +411,7 @@ void captainSelectLoadScreen(void) {
     int i;
 
     capSelectState.initialModelsLoaded = 0;
-    capSelectState.modelLoaderIdle = 1;
+    capSelectState.modelLoaderIdle = TRUE;
     if (Static_Stats_Tables._4700[1] == 0) {
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             capSelectState.loadingSlot[i] = -1;
@@ -420,7 +419,7 @@ void captainSelectLoadScreen(void) {
         ((CapLoadTask *)task)->stage = 0;
     } else {
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
-            capSelectState.modelLoadRequested[i] = 0;
+            capSelectState.modelLoadRequested[i] = FALSE;
         }
         ((CapLoadTask *)task)->stage = 0;
     }
@@ -442,10 +441,10 @@ void captainSelectLoadScreen(void) {
 
 // .text:0x000188EC size:0x6D0 mapped:0x80657980
 void fn_2_188EC(void) {
-    CapLoadTask *task;
-    int i;
+    CapLoadTask *task = TASK;
+    CapLoadTask *t;
+    s32 i;
 
-    task = TASK;
     hugeAnimStruct._307A = 0;
     hugeAnimStruct._307C = 0;
     switch (task->stage) {
@@ -456,14 +455,13 @@ void fn_2_188EC(void) {
         fn_2_16DA8();
         task->stage++;
         break;
-    case 1: {
-        CapLoadTask *t = (CapLoadTask *)insertSceneTask(fn_2_18748, 0);
+    case 1:
+        t = (CapLoadTask *)insertSceneTask(fn_2_18748, 0);
         t->step = 0;
         t->_1F = 0;
         t->index = 0;
         task->stage++;
         break;
-    }
     case 2:
         if (lbl_2_bss_100B4 != 0) {
             for (i = 0; i < capSelectState.modelSlotCount; i++) {
@@ -494,7 +492,7 @@ void fn_2_18748(void) {
     case 0:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                task->charIDs[i] = challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6 + menuCursors[4 + task->index]];
+                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + task->index]];
             } else {
                 task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors[4 + task->index]];
             }
@@ -508,7 +506,7 @@ void fn_2_18748(void) {
     case 1:
         fn_2_18148(task);
         if (capSelectState.modelLoadDone != 0) {
-            capSelectState.modelLoadDone = 0;
+            capSelectState.modelLoadDone = FALSE;
             capSelectState._32 = 0;
             task->loadStep = 0;
             task->_10 = 0;
@@ -531,7 +529,7 @@ void fn_2_18748(void) {
 }
 
 // .text:0x00018650 size:0xF8 mapped:0x806576E4
-BOOL fn_2_18650(int port) {
+BOOL fn_2_18650(s32 port) {
     int head = ((s8)capSelectState.loadQueueHead + 1) % 10;
 
     if (head != (s8)capSelectState.loadQueueTail) {
@@ -554,35 +552,34 @@ BOOL fn_2_18650(int port) {
 // .text:0x00018398 size:0x2B8 mapped:0x8065742C
 void fn_2_18398(void) {
     CapLoadTask *task = TASK;
-    u8 mode;
     u8 gameMode;
+    u8 mode;
 
     switch (task->step) {
     case 0: {
-        s8 *queue = &capSelectState.loadQueue[0];
-        u8 port = queue[(s8)capSelectState.loadQueueTail];
-        if ((s8)port == -1) {
-            capSelectState.modelLoadDone = 0;
-            capSelectState.modelLoaderIdle = 1;
-            capSelectState.modelLoadBusy = 0;
+        s8 port = capSelectState.loadQueue[(s8)capSelectState.loadQueueTail];
+        if (port == -1) {
+            capSelectState.modelLoadDone = FALSE;
+            capSelectState.modelLoaderIdle = TRUE;
+            capSelectState.modelLoadBusy = FALSE;
             capSelectState._32 = 0;
             lbl_2_bss_1224 = NULL;
             removeCurrentDrawingItem();
             break;
         }
         task->index = port;
-        queue[(s8)capSelectState.loadQueueTail] = -1;
-        capSelectState.modelLoadBusy = 1;
-        capSelectState.modelLoaderIdle = 0;
+        capSelectState.loadQueue[(s8)capSelectState.loadQueueTail] = -1;
         capSelectState.loadQueueTail = ((s8)capSelectState.loadQueueTail + 1) % 10;
+        capSelectState.modelLoadBusy = TRUE;
+        capSelectState.modelLoaderIdle = FALSE;
         capSelectState.loadingSlot[task->index] = task->index;
         task->step = 1;
         task->_10 = 0;
-        mode = Static_Stats_Tables._4744[0x11];
         gameMode = g_d_GameSettings.GameModeSelected;
+        mode = Static_Stats_Tables._4744[0x11];
         if (mode == 0) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
-                task->charIDs[task->index] = challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6 + menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + (u8)task->index]];
             } else {
                 task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)task->index]];
             }
@@ -607,16 +604,16 @@ void fn_2_18398(void) {
     case 1:
         fn_2_18148(task);
         if (lbl_2_bss_100B4 != 0 && CAP_SELECT_MODEL_LOADING == 0) {
-            lbl_2_bss_1224 = NULL;
-            capSelectState.modelLoadDone = 0;
-            capSelectState.modelLoaderIdle = 1;
-            capSelectState.modelLoadBusy = 0;
+            capSelectState.modelLoadDone = FALSE;
+            capSelectState.modelLoaderIdle = TRUE;
+            capSelectState.modelLoadBusy = FALSE;
             capSelectState._32 = 0;
+            lbl_2_bss_1224 = NULL;
             task->step = 0;
             removeCurrentDrawingItem();
         } else if (capSelectState.modelLoadDone != 0) {
-            capSelectState.modelLoadDone = 0;
-            capSelectState.modelLoadBusy = 0;
+            capSelectState.modelLoadDone = FALSE;
+            capSelectState.modelLoadBusy = FALSE;
             task->step = 0;
         }
         break;
@@ -658,7 +655,7 @@ void fn_2_18148(CapLoadTask *task) {
             }
             task->loadStep = 0;
             capSelectState._32 = 1;
-            capSelectState.modelLoadDone = 1;
+            capSelectState.modelLoadDone = TRUE;
             CAP_SELECT_MODEL_LOADING = 0;
             capSelectState.modelLoadQueued[task->index] = 0;
         }
@@ -668,28 +665,7 @@ void fn_2_18148(CapLoadTask *task) {
 
 // .text:0x00017ED8 size:0x270 mapped:0x80656F6C
 void fn_2_17ED8(void) {
-    int t, j, i;
-    u32 maxSize = 0;
-    u32 size;
-
-    for (t = 0; t < 12; t++) {
-        for (j = 0; j < 9; j++) {
-            u32 sz;
-            if (t * 9 + j == CHAR_ID_MAX) {
-                goto done;
-            }
-            sz = lbl_2_data_241C[Static_Stats_Tables.characterStats[t][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
-            if (maxSize < sz) {
-                maxSize = sz;
-            }
-        }
-    }
-done:
-    size = (maxSize + 31) & ~31;
-    (*(u8**)&hugeAnimStruct.modelData) = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount);
-    for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        hugeAnimStruct.poolObjects[i].files = (u32 *)((*(u8**)&hugeAnimStruct.modelData) + size * i);
-    }
+    fn_2_17C88();
     fn_80014204(capSelectState.modelSlotCount);
     hugeAnimStruct._013C = fn_80023AA4();
     initActorArray(4);
@@ -697,27 +673,26 @@ done:
 
 // .text:0x00017C88 size:0x250 mapped:0x80656D1C
 void fn_2_17C88(void) {
-    int t, j, i;
+    s32 i, j;
     u32 maxSize = 0;
     u32 size;
 
-    for (t = 0; t < 12; t++) {
+    for (i = 0; i < 12; i++) {
         for (j = 0; j < 9; j++) {
-            u32 sz;
-            if (t * 9 + j == CHAR_ID_MAX) {
+            if (i * 9 + j == CHAR_ID_MAX) {
                 goto done;
             }
-            sz = lbl_2_data_241C[Static_Stats_Tables.characterStats[t][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
-            if (maxSize < sz) {
-                maxSize = sz;
+            size = lbl_2_data_241C[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
+            if (maxSize < size) {
+                maxSize = size;
             }
         }
     }
 done:
     size = (maxSize + 31) & ~31;
-    (*(u8**)&hugeAnimStruct.modelData) = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount);
+    hugeAnimStruct.modelData = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount);
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        hugeAnimStruct.poolObjects[i].files = (u32 *)((*(u8**)&hugeAnimStruct.modelData) + size * i);
+        hugeAnimStruct.poolObjects[i].files = (u32 *)((u8 *)hugeAnimStruct.modelData + size * i);
     }
 }
 
@@ -736,19 +711,19 @@ void fn_2_17AB8(void) {
 
 // .text:0x00017648 size:0x470 mapped:0x806566DC
 void fn_2_17648(void) {
-    int t, j, k, i;
+    s32 i, j, k;
     u32 maxSize = 0;
     u32 size;
 
-    for (t = 0; t < 12; t++) {
+    for (i = 0; i < 12; i++) {
         for (j = 0; j < 9; j++) {
-            if (t * 9 + j == CHAR_ID_MAX || j != 0) {
+            if (i * 9 + j == CHAR_ID_MAX || j != 0) {
                 goto done;
             }
             for (k = 0; k < 6; k++) {
-                u32 sz = lbl_2_data_277C[Static_Stats_Tables.characterStats[t][j].stats.CharID + k].sizeFlags & 0x0FFFFFFF;
-                if (maxSize < sz) {
-                    maxSize = sz;
+                size = lbl_2_data_277C[Static_Stats_Tables.characterStats[i][j].stats.CharID + k].sizeFlags & 0x0FFFFFFF;
+                if (maxSize < size) {
+                    maxSize = size;
                 }
             }
         }
@@ -761,48 +736,52 @@ done:
         hugeAnimStruct.recordObjects[i].bufs[1].buffer = lbl_2_bss_1228 + size * (i * 2 + 1);
     }
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        CapEntry *e = &hugeAnimStruct.recordObjects[i];
-        e->_CF = -1;
-        e->_D1 = -1;
-        e->_D0 = -1;
-        e->_CD = 0xFF;
-        e->_C8 = 0;
-        e->_CC = 0;
-        e->bufs[0].index = i * 2;
-        e->bufs[1].index = i * 2 + 1;
+        hugeAnimStruct.recordObjects[i]._CF = -1;
+        hugeAnimStruct.recordObjects[i]._D1 = -1;
+        hugeAnimStruct.recordObjects[i]._D0 = -1;
+        hugeAnimStruct.recordObjects[i]._CD = 0xFF;
+        hugeAnimStruct.recordObjects[i]._C8 = 0;
+        hugeAnimStruct.recordObjects[i]._CC = 0;
+        hugeAnimStruct.recordObjects[i].bufs[0].index = i * 2;
+        hugeAnimStruct.recordObjects[i].bufs[1].index = i * 2 + 1;
     }
 }
 
-static inline BOOL isSpecialHandChar(s8 id) {
+static inline u8 isSpecialHandChar(s8 id) {
+    BOOL result = FALSE;
+
     if (id == CHAR_ID_MONTY || id == CHAR_ID_PETEY || id == CHAR_ID_GOOMBA || id == CHAR_ID_PARAGOOMBA) {
-        return TRUE;
+        result = TRUE;
     }
-    return FALSE;
+    return result != FALSE;
+}
+
+static inline ActorObjectEntry *captainActor(u8 index) {
+    return &hugeAnimStruct.actorTables[0]->entries[index];
 }
 
 // .text:0x00016F78 size:0x6D0 mapped:0x8065600C
 void fn_2_16F78(u8 idx) {
     CapSlot *slot = &hugeAnimStruct.poolObjects[idx];
-    ActorObjectEntry *entry;
-    ActorObjectEntry *e;
-    u32 *base;
     void *tex;
     void *layout;
     void *geo;
     void *skn;
     void *anim;
-    void *bank;
+    ActorObjectEntry *entry;
+    u16 bones;
+    s32 id;
+    u16 boneID;
+    s32 k;
+    s32 handL;
+    u32 *base;
+    s32 handR;
+    CapEntry *capEntry;
+    VecXYZ *pos;
     void *file13;
     void *file14;
-    VecXYZ *pos;
-    CapEntry *capEntry;
-    int k;
-    int handL;
-    int handR;
-    int bones;
-    int id;
-    u16 boneID;
-    u8 port;
+    ActorObjectEntry *e;
+    void *bank;
 
     slot->entryIdx = idx;
     base = slot->files;
@@ -858,11 +837,13 @@ void fn_2_16F78(u8 idx) {
     slot->_38 = pos->y;
     slot->_3C = pos->z;
     slot->_4C = 0.5f;
-    slot->visible = 0;
-    *(void (**)(void))((u8 *)hugeAnimStruct.actorTables[0] + (idx * 0x90 + 0x3C)) = (void (*)(void))fn_2_190B8;
+    slot->visible = FALSE;
+    captainActor(idx)->callback = fn_2_190B8;
     slot->actor = entry->actor;
-    callDSInsertListObject((UnkB2B4C *)entry->actor, slot->boneSlots[19]);
-    callDSInsertListObject((UnkB2B4C *)entry->actor, slot->boneSlots[25]);
+    id = slot->boneSlots[19];
+    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
+    id = slot->boneSlots[25];
+    callDSInsertListObject((UnkB2B4C *)entry->actor, id);
 
     id = slot->boneSlots[3];
     if (id != BONE_SLOT_NONE) {
@@ -871,17 +852,17 @@ void fn_2_16F78(u8 idx) {
     id = slot->boneSlots[3];
     if (id != BONE_SLOT_NONE) {
         fn_800B2BA8(entry->actor, id, 0, 0);
-        *((u8 *)entry->actor->boneArray[(u16)id] + 0x136) = 1;
+        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[2];
     if (id != BONE_SLOT_NONE) {
         fn_800B2BA8(entry->actor, id, 0, 0);
-        *((u8 *)entry->actor->boneArray[(u16)id] + 0x136) = 1;
+        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[1];
     if (id != BONE_SLOT_NONE) {
         fn_800B2BA8(entry->actor, id, 0, 0);
-        *((u8 *)entry->actor->boneArray[(u16)id] + 0x136) = 1;
+        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[36];
     if (id != BONE_SLOT_NONE) {
@@ -890,7 +871,7 @@ void fn_2_16F78(u8 idx) {
     id = slot->boneSlots[46];
     if (id != BONE_SLOT_NONE) {
         fn_800B2BA8(entry->actor, id, 0, 0);
-        *((u8 *)entry->actor->boneArray[(u16)id] + 0x136) = 1;
+        entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
 
     capEntry = &hugeAnimStruct.recordObjects[slot->entryIdx];
@@ -902,7 +883,7 @@ void fn_2_16F78(u8 idx) {
         fn_800126EC(&capEntry->bufs[1], tex, &lbl_2_data_278C[1]);
     }
 
-    if (isSpecialHandChar(slot->charID)) {
+    if (isSpecialHandChar(slot->charID) & 1) {
         switch (slot->charID) {
         case CHAR_ID_MONTY:
             handL = 4;
@@ -922,15 +903,14 @@ void fn_2_16F78(u8 idx) {
         handL = 1;
         handR = 0;
     }
-    port = idx;
-    setHandModelAttached(port, handL, TRUE);
-    setHandModelAttached(port, handR, TRUE);
+    setHandModelAttached(idx, handL, TRUE);
+    setHandModelAttached(idx, handR, TRUE);
     file13 = (void *)slot->files[13];
     if (file13 != NULL) {
         file14 = (void *)slot->files[14];
         if (file14 != NULL) {
             adjustInternalPointers(file13);
-            fn_80014990(port, file13, file14);
+            fn_80014990(idx, file13, file14);
             ACTActorRelated(file13, entry);
         }
     }
@@ -946,19 +926,23 @@ void fn_2_16F78(u8 idx) {
         fn_8004B7B4(slot, entry);
         break;
     }
-    fn_2_16A98(port, 0, 1, 0, 0, 0, 0);
+    fn_2_16A98(idx, 0, TRUE, 0, 0, 0, 0);
 }
 
 // .text:0x00016F0C size:0x6C mapped:0x80655FA0
 void fn_2_16F0C(u8 idx) {
-    CapSlot *slot = &hugeAnimStruct.poolObjects[idx];
-    u8 a = hugeAnimStruct.poolObjects[idx].charID;
-    u8 b = hugeAnimStruct.poolObjects[idx]._254;
+    CapSlot *slot;
+    E(u8, CHAR_ID) charID;
+    u8 anim;
+
+    slot = &hugeAnimStruct.poolObjects[idx];
+    charID = slot->charID;
+    anim = slot->_254;
 
     if (hugeAnimStruct.recordObjects[idx]._D0 == -1) {
-        hugeAnimStruct.recordObjects[idx]._CF = a;
+        hugeAnimStruct.recordObjects[idx]._CF = charID;
         hugeAnimStruct.recordObjects[idx]._D1 = hugeAnimStruct.recordObjects[idx]._D0;
-        hugeAnimStruct.recordObjects[idx]._D0 = b;
+        hugeAnimStruct.recordObjects[idx]._D0 = anim;
         hugeAnimStruct.recordObjects[idx]._CD = slot->_265;
     }
     slot->entry = &hugeAnimStruct.recordObjects[idx];
@@ -980,11 +964,11 @@ void fn_2_16DA8(void) {
         p--;
     } while (i-- != 0);
     if (menuControlVariables->previousScreen == 5 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        capSelectState.showModelOnLoad[0] = 1;
-        capSelectState.showModelOnLoad[1] = 0;
+        capSelectState.showModelOnLoad[0] = TRUE;
+        capSelectState.showModelOnLoad[1] = FALSE;
     } else {
-        capSelectState.showModelOnLoad[0] = 1;
-        capSelectState.showModelOnLoad[1] = 1;
+        capSelectState.showModelOnLoad[0] = TRUE;
+        capSelectState.showModelOnLoad[1] = TRUE;
     }
 }
 
@@ -999,17 +983,19 @@ void fn_2_16D38(void) {
 
 // .text:0x00016CE0 size:0x58 mapped:0x80655D74
 void fn_2_16CE0(void) {
-    int i;
+    CapSlot *slot;
+    s32 i;
 
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        if (hugeAnimStruct.objectPtrs[i] != NULL && hugeAnimStruct.objectPtrs[i]->_62 == 0x6B) {
-            capSelectState.modelAnimSettled[i] = 1;
+        slot = hugeAnimStruct.objectPtrs[i];
+        if (slot != NULL && slot->_62 == 0x6B) {
+            capSelectState.modelAnimSettled[i] = TRUE;
         }
     }
 }
 
 // .text:0x00016A98 size:0x248 mapped:0x80655B2C
-void fn_2_16A98(int idx, int anim, u8 loop, u8 val, s16 frameScale, int unused, u8 speedDiv) {
+void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, u8 speedDiv) {
     CapSlot *obj;
     ActorObjectEntry *e;
     f32 speed = 0.0f;
@@ -1039,8 +1025,8 @@ void fn_2_16A98(int idx, int anim, u8 loop, u8 val, s16 frameScale, int unused, 
             actorRelated(obj->_2C + 4, 5, seq);
         }
         if (obj->entry != NULL && obj->entry->_CC != 0) {
-            actorRelated((u8 *)obj->entry + 0x68, 5, seq);
-            actorRelated((u8 *)obj->entry + 4, 5, seq);
+            actorRelated(obj->entry->bufs[1]._04, 5, seq);
+            actorRelated(obj->entry->bufs[0]._04, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
             void *bank = obj->_10[boneKind];
@@ -1090,13 +1076,11 @@ u8 captainSelect_getShowModelOnLoad(int port) {
 
 // .text:0x00016870 size:0x1C4 mapped:0x80655904
 void fn_2_16870(void) {
-    int i;
+    s32 i;
 
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        if (capSelectState.modelLoadRequested[i] != 0) {
-            if (fn_2_18650(i)) {
-                capSelectState.modelLoadRequested[i] = 0;
-            }
+        if (capSelectState.modelLoadRequested[i] != 0 && fn_2_18650(i)) {
+            capSelectState.modelLoadRequested[i] = FALSE;
         }
     }
     hugeAnimStruct._307A = 5;

@@ -3,17 +3,22 @@
 
 #include "mssbTypes.h"
 
+typedef struct {
+    E(u8, BB_BARREL_STATE) state;
+    E(u8, BB_BARREL_COLOUR) colour;
+} BB_SimBarrel;
+
 void bB_clearAIControlled(void);
 void bB_AI(void);
 BOOL bB_areAllBarrelsNeutral(void);
 void bB_AI_setSwingVariables(void);
 int bB_AI_compareCandidates(const void *a, const void *b);
 void bB_scoreEachBarrelChoice(s8 *barrelsCleared, s16 *scores, u8 chainBonusInd);
-u8 bB_countConnectedBarrels(u8 *barrels, s8 barrelIndex, u8 colour);
+u8 bB_countConnectedBarrels(BB_SimBarrel *barrels, s8 barrelIndex, u8 colour);
 void fn_3_12E808(void);
 void unused_BarrelBatterRelated(void);
 void bB_chooseBombBarrel_dropNewBarrels(void);
-void fn_3_12EB10(void);
+void bB_collapseBlownUpBarrels(void);
 E(u8, BOOL) fn_3_12ED80(void);
 void fn_3_12EE68(int barrelIndex);
 void bB_likelyReplaceBlownUpBarrels(int barrelIndex);

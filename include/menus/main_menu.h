@@ -16,7 +16,7 @@ void mainMenuRelated(void);
 void mainMenuScreen(void);
 void fn_2_2BB8(void);
 void fn_2_2D1C(void);
-void loadDemoMatch(u8 arg0, int arg1, int arg2);
+void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild);
 void fn_2_3204(void);
 
 #endif // !__MENUS_MAIN_MENU_H_

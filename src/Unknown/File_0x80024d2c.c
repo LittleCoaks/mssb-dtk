@@ -101,11 +101,11 @@ static inline int ctlLowActive(ActRelatedCtl* ctl) {
 u32 getHandTrackFlags(void* p) {
     ActRelatedCtl* ctl = p;
     ActRelatedDesc* desc = ACT_DESC(ctl);
-    s32 i = desc->h02;
+    s32 i = desc->keyCount;
 
     while (i-- != 0) {
-        if ((f32)((ActRelatedKey*)desc->ptr04)[i].time <= ctl->f00) {
-            return ((u32*)desc->ptr04)[i] & 0xF0000000;
+        if ((f32)desc->keys[i].time <= ctl->f00) {
+            return ((u32*)desc->keys)[i] & 0xF0000000;
         }
     }
     return 0;
@@ -122,7 +122,7 @@ s32 fn_80024DB0(void* p) {
     if (ctl->s0E == 0) {
         return 0;
     }
-    if (!ctl->flagHi) {
+    if (!ctl->active) {
         return 0;
     }
     atRest = 0.0f == ctl->f00;
@@ -131,23 +131,23 @@ s32 fn_80024DB0(void* p) {
     if (ctl != NULL) {
         ctl->flagMid = 3;
     }
-    done = ctl->f00 >= (f32)desc->h00;
+    done = ctl->f00 >= (f32)desc->duration;
     if (done) {
         if (ctl->s0E > 0) {
             ctl->s0E--;
         }
         if (ctl->s0E != 0) {
-            ctl->f00 = ctl->f00 - (f32)desc->h00;
-            ctl->s0C = desc->h02;
+            ctl->f00 = ctl->f00 - (f32)desc->duration;
+            ctl->s0C = desc->keyCount;
             do {
                 ctl->s0C--;
-                keys = (ActRelatedKey*)desc->ptr04;
+                keys = desc->keys;
             } while ((f32)keys[ctl->s0C].time > ctl->f00);
         } else {
-            ctl->f00 = (f32)desc->h00;
+            ctl->f00 = (f32)desc->duration;
         }
-    } else if (ctl->s0C < desc->h02 - 1) {
-        while (keys = (ActRelatedKey*)desc->ptr04, ctl->f00 >= (f32)keys[ctl->s0C + 1].time) {
+    } else if (ctl->s0C < desc->keyCount - 1) {
+        while (keys = desc->keys, ctl->f00 >= (f32)keys[ctl->s0C + 1].time) {
             ctl->s0C++;
         }
     }
@@ -215,8 +215,8 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
 
     idx = ctl->s0C;
-    count = desc->h02;
-    if (idx == count || (hold = ((ActRelatedKey*)desc->ptr04)[idx + 1].hold) != 0) {
+    count = desc->keyCount;
+    if (idx == count || (hold = desc->keys[idx + 1].hold) != 0) {
         if (!ctlLowActive(ctl)) {
             return;
         }
@@ -238,7 +238,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
         nodes = extra->nodes;
     }
 
-    keys = (ActRelatedKey*)desc->ptr04;
+    keys = desc->keys;
     next = idx + 1;
     t0 = (f32)keys[idx].time;
     if (next == count) {
@@ -458,10 +458,9 @@ void ACTActorRelated(void* file, void* actor) {
 }
 
 extern u8 lbl_803CB7E8[8];
-u32 lbl_803CB7F0 = 0x00640002;
-u32 lbl_803CB7F4 = (u32)lbl_803CB7E8;
+ActRelatedDesc lbl_803CB7F0 = { 100, 2, (ActRelatedKey*)lbl_803CB7E8 };
 
-static void initActRelatedCtl(ActRelatedCtl* ctl) {
+static inline void initActRelatedCtl(ActRelatedCtl* ctl) {
     f32 defaultA;
     f32 defaultB;
 
@@ -515,34 +514,28 @@ void adjustInternalPointers(void* file) {
     }
 }
 
-void actorRelated(void* effect, int arg1, int arg2) {
-    ActRelatedEffect* act = effect;
-    ActRelatedCtl* ctl = (ActRelatedCtl*)((u8*)effect + 0xC);
-    s8 cur = act->cur;
-    u8 id = act->seqTables[arg1][arg2];
-    s32 x;
+static inline void selectTrack(ActRelatedCtl* ctl, ActRelatedEffect* act, s32 id) {
+    if ((ctl->active = id > -1)) {
+        EffectTrack* track = act->tracks[id];
+        ctl->s0A = 0;
+        ctl->track.duration = track->duration;
+        ctl->track.keyCount = track->keyCount;
+        ctl->track.keys = track->keys;
+    } else {
+        ctl->track = lbl_803CB7F0;
+    }
+}
 
-    if (cur != -0x80 && (s8)id == cur) {
+void actorRelated(void* effect, int category, int animation) {
+    ActRelatedEffect* act = effect;
+    s8 id;
+    ActRelatedCtl* ctl = &act->ctl;
+
+    id = act->seqTables[category][animation];
+    if (act->cur != -0x80 && id == act->cur) {
         return;
     }
-    x = (s8)id ^ -1;
-    {
-        s32 t = x >> 1;
-
-        t -= x & (s8)id;
-        ctl->flagHi = t < 0; /* i.e. (s8)id >= 0; spelled this way to match */
-    }
-    if (ctl->flagHi) {
-        ActRelatedDesc* desc = (ActRelatedDesc*)act->arr1[(s8)id];
-        ctl->s0A = 0;
-        ctl->w18.h.hi = desc->h00;
-        ctl->w18.h.lo = desc->h02;
-        ctl->w1C = (u32)desc + 4;
-    } else {
-        ctl->w18.w = lbl_803CB7F0;
-        ctl->w1C = lbl_803CB7F4;
-    }
-
+    selectTrack(ctl, act, id);
     initActRelatedCtl(ctl);
     if (ctl != NULL) {
         ctl->flagMid = 3;
@@ -556,13 +549,9 @@ void actorRelated(void* effect, int arg1, int arg2) {
 void actRelated(void* file, void* effect) {
     ActRelatedEffect* act = effect;
     ActRelatedCtl* ctl;
-    s32 i;
-    s32 k;
+    u32 i;
 
-    if (file == NULL) {
-        return;
-    }
-    if (effect == NULL) {
+    if (file == NULL || effect == NULL) {
         return;
     }
     if (act->header == NULL) {
@@ -570,24 +559,23 @@ void actRelated(void* file, void* effect) {
     }
 
     act->file = file;
-    act->header->ptr04 = (u32)act->header + act->header->ptr04;
-    act->header->ptr08 = (u32)act->header + act->header->ptr08;
-    act->arr1 = (u32*)act->header->ptr04;
-    for (i = 0; i < act->header->count0; i++) {
-        act->arr1[i] = (u32)act->header + act->arr1[i];
+    act->header->tracks = (EffectTrack**)((u8*)act->header + (u32)act->header->tracks);
+    act->header->categories = (s8**)((u8*)act->header + (u32)act->header->categories);
+    act->tracks = act->header->tracks;
+    for (i = 0; i < act->header->trackCount; i++) {
+        act->tracks[i] = (EffectTrack*)((u8*)act->header + (u32)act->tracks[i]);
     }
-    act->arr2 = (u32*)act->header->ptr08;
-    for (k = 0; k < act->header->count2; k++) {
-        act->arr2[k] = (u32)act->header + act->arr2[k];
-        act->seqTables[k] = (u8*)act->arr2[k];
+    act->categories = act->header->categories;
+    for (i = 0; i < act->header->categoryCount; i++) {
+        act->categories[i] = (s8*)((u8*)act->header + (u32)act->categories[i]);
+        act->seqTables[i] = act->categories[i];
     }
 
     ctl = &act->ctl;
     initActRelatedCtl(ctl);
-    ctl->w18.w = lbl_803CB7F0;
-    ctl->w1C = lbl_803CB7F4;
+    ctl->track = lbl_803CB7F0;
     act->cur = -0x80;
-    act->flag59 = 1;
+    act->enabled = TRUE;
 }
 
 void fn_80026130(void) {

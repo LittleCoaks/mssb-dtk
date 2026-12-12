@@ -598,8 +598,8 @@ void practiceLogicRelatedPause(void) {
         } else {
             pauseControl._1D0 = 7;
         }
-        g_Practice.frames_onPauseScreen2 = 0;
         pauseControl.port = g_Practice.homeAway;
+        g_Practice.frames_onPauseScreen2 = 0;
         pauseControl.state = 1;
         break;
     }
@@ -851,8 +851,8 @@ void practicePauseRelated(void) {
         } else {
             practiceMenu_setScreen(0);
         }
-        g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
         g_Practice.returnToPracticeMenuState = 1;
+        g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
         g_Practice.totalFrames = 0;
         g_Practice.framesInCurrTransitionState = 0;
         g_Practice.practiceState = PRACTICE_STATE_0;
@@ -874,8 +874,8 @@ void practicePauseRelated(void) {
         }
         break;
     case 11:
-        g_Practice.pauseMenuActive = 0;
         pauseControl._1D9 = 2;
+        g_Practice.pauseMenuActive = FALSE;
         hugeAnimStruct._307D = 0;
         g_Practice.practiceLevel++;
         g_Practice.practiceState = PRACTICE_STATE_0;
@@ -1082,55 +1082,33 @@ void practiceRelatedInit(void) {
     g_Practice.diagramTitleTextIndex_stored = -1;
     g_Practice.cpuCommandDuration = 0;
     g_Practice.instructionNumber = 0;
-    g_Practice.currentMessageDoneTyping = 0;
+    g_Practice.currentMessageDoneTyping = FALSE;
     g_Practice.commandIndex = 0;
-    g_Practice.allInstructionsComplete = 0;
-    g_Practice.instructionComplete_readyToAdvance = 0;
-    g_Practice.allowPlayToEndIndicator = 0;
-    g_Practice.completionMenuActive = 0;
+    g_Practice.allInstructionsComplete = FALSE;
+    g_Practice.instructionComplete_readyToAdvance = FALSE;
+    g_Practice.allowPlayToEndIndicator = FALSE;
+    g_Practice.completionMenuActive = FALSE;
     g_Practice.guidedPracticeCompletionRelated = 0;
     g_Practice.guidedPracticeCounter = 0;
     g_Practice.diagramElement = 0;
     g_Practice.diagramFrame = 0;
     g_Practice.practice_runner_countInputForMashing = 0;
-    g_Practice.practice_fielding_enableSprinting = 0;
+    g_Practice.practice_fielding_enableSprinting = FALSE;
     g_Practice.scriptedSwingMode = 0;
-    g_Practice.diagramPanelShown = 0;
+    g_Practice.diagramPanelShown = FALSE;
     g_Practice.cpu_heldButtons[0] = 0;
     g_Practice.cpu_heldButtons[1] = 0;
     g_Practice.cpu_inputDuration[0] = 0;
     g_Practice.cpu_inputDuration[1] = 0;
     g_Practice.frames_sincePracticeCompleted = 0;
-    g_Practice.aIEnabled = 0;
-    g_Practice.practiceBatterHandedness = 0;
-    g_Practice.inputs[0].controlStickAngle = -1;
-    g_Practice.inputs[0].controlStickMagnitude = 0;
-    g_Practice.inputs[0].buttonInput = 0;
-    g_Practice.inputs[0].newButtonInput = 0;
-    g_Practice.inputs[0]._08 = 0;
-    g_Practice.inputs[0].right_left = 0;
-    g_Practice.inputs[0].up_down = 0;
-    g_Practice.inputs[0].rightTriggerDistance = 0;
-    g_Practice.inputs[0].leftTriggerDistance = 0;
-    g_Practice.inputs[1].controlStickAngle = -1;
-    g_Practice.inputs[1].controlStickMagnitude = 0;
-    g_Practice.inputs[1].buttonInput = 0;
-    g_Practice.inputs[1].newButtonInput = 0;
-    g_Practice.inputs[1]._08 = 0;
-    g_Practice.inputs[1].right_left = 0;
-    g_Practice.inputs[1].up_down = 0;
-    g_Practice.inputs[1].rightTriggerDistance = 0;
-    g_GameLogic.pitcherAIInd[1] = 0;
-    g_GameLogic.pitcherAIInd[0] = 0;
-    g_GameLogic.batterAIInd[1] = 0;
-    g_GameLogic.batterAIInd[0] = 0;
-    g_GameLogic.teamAIInd[1] = 0;
-    g_GameLogic.teamAIInd[0] = 0;
-    g_GameLogic.autoFielding[1] = 0;
-    g_GameLogic.autoFielding[0] = 0;
-    g_GameLogic.autoRunningInd[1] = 0;
-    g_GameLogic.autoRunningInd[0] = 0;
-    g_Practice.inputs[1].leftTriggerDistance = 0;
+    g_Practice.aIEnabled = FALSE;
+    g_Practice.practiceBatterHandedness = BATTING_HAND_RIGHT;
+    g_GameLogic.pitcherAIInd[0] = g_GameLogic.pitcherAIInd[1] = FALSE;
+    g_GameLogic.batterAIInd[0] = g_GameLogic.batterAIInd[1] = FALSE;
+    g_GameLogic.teamAIInd[0] = g_GameLogic.teamAIInd[1] = FALSE;
+    g_GameLogic.autoFielding[0] = g_GameLogic.autoFielding[1] = FALSE;
+    g_GameLogic.autoRunningInd[0] = g_GameLogic.autoRunningInd[1] = FALSE;
+    practiceResetInputs();
 }
 
 void practiceResetInputs(void) {

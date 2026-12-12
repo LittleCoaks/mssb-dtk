@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/hud/hud_gauges.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_hud_gauges
 #include "header_rep_data.h"
 #include "game/hud/hud_scoreboard.h"
 #include "game/UnknownHomes_Game.h"
@@ -21,8 +22,8 @@ extern UIRecordDescriptor lbl_3_data_C22C[];
 extern UIRecordDescriptor lbl_3_data_C34C[];
 extern UIRecordDescriptor lbl_3_data_C56C[2][0x33];
 extern u8 lbl_3_data_F430[][2];
-u8 lbl_3_data_F4A4[0x2C] = {
-    0x00, 0x00, 0x00, 0x00, 0x02, 0x05, 0x04, 0x03,
+u8 lbl_3_data_F4A8[0x28] = {
+    0x02, 0x05, 0x04, 0x03,
     0x08, 0x03, 0x04, 0x05, 0x02, 0x06, 0x00, 0x01,
     0x08, 0x06, 0x07, 0x01, 0x02, 0x00, 0x07, 0x04,
     0x04, 0x03, 0x01, 0x02, 0x05, 0x01, 0x02, 0x04,
@@ -470,17 +471,16 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 
 // .text:0x00099E10 size:0xA94 mapped:0x806D8EA4
 void draw_ongoingStarGuageHud(void) {
-    int j;
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
     s32 gainTeam = -1;
-    int loseTeam = -1;
-    int newStars = -1;
+    s32 loseTeam = -1;
+    s32 newStars = -1;
     s32 i;
-    int bannerFrame;
-    int frame;
-    int stars;
-    int slot;
-    int team;
+    s32 slot;
+    s32 bannerFrame;
+    s32 frame;
+    s32 stars;
+    s32 team;
 
     scene->frameCount++;
     if (animRelated[0x96] != 0 || g_GameLogic.hudLoadingRelated != 0 ||
@@ -516,10 +516,11 @@ void draw_ongoingStarGuageHud(void) {
     }
 
     for (team = 0; team < 2; team++) {
-        for (j = 0; j < 5; j++) {
-            slot = j + 0x27;
+        for (i = 0; i < 5; i++) {
             if (team == g_GameLogic.teamFielding) {
-                slot = j + 0x22;
+                slot = i + 0x22;
+            } else {
+                slot = i + 0x27;
             }
             stars = g_GameLogic.TeamStars[team];
             frame = HUD_RECORD(scene, slot)->frame >> 16;
@@ -531,8 +532,8 @@ void draw_ongoingStarGuageHud(void) {
                 }
                 newStars = stars;
             }
-            if (stars > j) {
-                if (scene->shownTeamStars[team] <= j) {
+            if (stars > i) {
+                if (scene->shownTeamStars[team] <= i) {
                     if (frame == 0) {
                         bannerFrame = HUD_RECORD(scene, 44)->frame >> 16;
                         if (bannerFrame == 0) {

@@ -186,7 +186,7 @@ typedef struct ScreenState {
 extern ScreenState* lbl_3_common_bss_1323C;
 
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
-#define MINIGAME_SELECTED_SLOT() (((s8*)&g_Minigame)[0x18CC + (s8)g_Minigame.minigamePlayerSelectedOrder])
+#define MINIGAME_SELECTED_SLOT() (g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder])
 #define MINIGAME_SLOT_OF(i) (((s8*)g_Minigame.minigameControlStruct[1].aIStrength)[(i)])
 
 static u8 lbl_3_data_65F0[0x10] = {
@@ -336,14 +336,30 @@ void setDefaultPlayTrackingVariables3(void) {
     lbl_3_common_bss_32220._04 = 0;
 }
 
+static inline int getAnimationBoneIndex(const AnimObject* object) {
+    return object != NULL ? object->boneIndex : 0xFFFF;
+}
+
+static inline int findMinigameFielderSlot(int fielder) {
+    int slot;
+
+    for (slot = 0; slot < 4; slot++) {
+        if ((s8)g_Minigame.minigameFielderIndex[slot] == fielder) {
+            break;
+        }
+    }
+    return slot;
+}
+
 // .text:0x000668BC size:0x874 mapped:0x806A5950
 void unsure_updateAnimations(void) {
+    f32 time;
     s32 i;
-    int j;
-    int idx;
-    AnimSlot* slot;
-    InMemFielder* fielder;
     AnimObject* obj;
+    s32 j;
+    s32 idx;
+    InMemFielder* fielder;
+    AnimSlot* slot;
     AnimObject* batterObj;
     AnimObject* pitcherObj;
     s16 animId;
@@ -367,12 +383,12 @@ void unsure_updateAnimations(void) {
 
     for (i = 0; i < 13; i++) {
         obj = ANIM_OBJ(i);
-        if (ANIM_OBJ(i) != NULL && ANIM_OBJ(i)->_25D != 0) {
-            f32 time = 1.0f;
-            int bone = (ANIM_OBJ(i) != NULL) ? ANIM_OBJ(i)->boneIndex : 0xFFFF;
+        if (ANIM_OBJ(i) != NULL && obj->_25D != 0) {
+            time = 1.0f;
+            idx = getAnimationBoneIndex(obj);
 
-            if (bone != 0xFFFF) {
-                time = getActorBoneAnimTime(*getAnimObjectActor(obj), bone);
+            if (idx != 0xFFFF) {
+                time = getActorBoneAnimTime(*getAnimObjectActor(obj), idx);
             }
             obj->framesLeft = time / obj->_4C;
         }
@@ -388,16 +404,12 @@ void unsure_updateAnimations(void) {
     for (i = 0; i < 9; i++) {
         fielder = &g_Fielders[i];
         slot = &g_UnkAnimation_31EAC[i];
-        VEC_COPY(&slot->prevPos, &slot->pos);
-        fielder->_020A = 0;
         idx = i;
         obj = ANIM_OBJ(i);
+        VEC_COPY(&slot->prevPos, &slot->pos);
+        fielder->_020A = FALSE;
         if (g_d_GameSettings.minigamesEnabled) {
-            for (j = 0; j < 4; j++) {
-                if ((s8)g_Minigame.minigameFielderIndex[j] == i) {
-                    break;
-                }
-            }
+            j = findMinigameFielderSlot(i);
             if (j >= 4) {
                 continue;
             }
@@ -495,7 +507,7 @@ void unsure_updateAnimations(void) {
     if (hugeAnimStruct._307D == 0) {
         batterObj = ANIM_OBJ(9);
         if (g_d_GameSettings.minigamesEnabled) {
-            batterObj = ANIM_POOL(((s8*)&g_Minigame)[0x18CC + (s8)g_Minigame.rosterID]);
+            batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
         }
 
         if (lbl_3_common_bss_32220._08 == 0) {
@@ -687,70 +699,62 @@ void minigameIdleAnimations(void) {
 
 // .text:0x000657E4 size:0x7FC mapped:0x806A4878
 void minigameEndOfGameAnimations(void) {
-    int k;
-    int trigger = 0;
-    u8 status = g_GameLogic.gameStatus;
-    int idx;
+    BOOL trigger = FALSE;
     BOOL flag;
-    int sound;
+    s32 k;
+    s32 idx;
+    E(s32, CHAR_ID) charId;
+    s8 player;
 
-    if (status == GAME_STATUS_MVP_END_GAME) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
         if (g_d_GameSettings.minigamesEnabled && g_GameLogic._125 == 1) {
-            trigger = 1;
+            trigger = TRUE;
         }
         if (!g_d_GameSettings.minigamesEnabled && g_GameLogic._125 == 3) {
-            trigger = 1;
+            trigger = TRUE;
         }
     }
-    if (status == GAME_STATUS_0x27 && g_GameLogic._125 == 0) {
-        trigger = 1;
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic._125 == 0) {
+        trigger = TRUE;
     }
 
-    if (trigger != 0) {
+    if (trigger) {
         if (!g_d_GameSettings.minigamesEnabled) {
-            u8 rank = StatsScreenScores.mvpKind;
-
-            if (rank == 2) {
+            if (StatsScreenScores.mvpKind == 2) {
                 us80893314[2] = 1;
-            } else if (rank == 3) {
+            } else if (StatsScreenScores.mvpKind == 3) {
                 us80893314[2] = 2;
             } else {
                 us80893314[2] = 0;
             }
-        } else if (status == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
-            s8 player = g_Minigame.soloPlayerSlot;
-            BOOL found = FALSE;
-            int k;
+        } else if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
+            player = g_Minigame.soloPlayerSlot;
+            flag = FALSE;
 
             for (k = 0; k < 4; k++) {
                 if (g_Minigame.grandPrixRanks[k][0] == player && g_Minigame.grandPrixRanks[k][1] == 0) {
-                    found = TRUE;
+                    flag = TRUE;
                     break;
                 }
             }
             if (g_Minigame.grandPrixRanks[0][1] == 0 && g_Minigame.grandPrixRanks[1][1] == 0 && g_Minigame.grandPrixRanks[2][1] == 0 &&
                 g_Minigame.grandPrixRanks[3][1] == 0) {
                 us80893314[2 + g_Minigame.soloPlayerSlot] = 2;
-            } else if (found) {
+            } else if (flag) {
                 us80893314[2 + g_Minigame.soloPlayerSlot] = 0;
             } else {
                 us80893314[2 + g_Minigame.soloPlayerSlot] = 1;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants == 1) {
-            u8 difficulty = g_Minigame.soloMinigameDifficulty;
-            u8 a = g_Minigame.newRecordInd;
-            u8 b = g_Minigame.winLossResult;
-            int k;
-
             for (k = 0; k < 4; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
-                    if (difficulty == 3) {
-                        if (a != 0) {
+                    if (g_Minigame.soloMinigameDifficulty == 3) {
+                        if (g_Minigame.newRecordInd != 0) {
                             us80893314[2 + k] = 0;
                         } else {
                             us80893314[2 + k] = 1;
                         }
-                    } else if (b == 1) {
+                    } else if (g_Minigame.winLossResult == 1) {
                         us80893314[2 + k] = 0;
                     } else {
                         us80893314[2 + k] = 1;
@@ -758,12 +762,9 @@ void minigameEndOfGameAnimations(void) {
                 }
             }
         } else {
-            u8 x = g_Minigame.challenge_minigame_haven_tWonYetIndicator;
-            int k;
-
             for (k = 0; k < 4; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
-                    if (x != 0) {
+                    if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
                         us80893314[2 + k] = 2;
                     } else if (g_Minigame.playerSlots.rank[k] == 1) {
                         us80893314[2 + k] = 0;
@@ -787,15 +788,11 @@ void minigameEndOfGameAnimations(void) {
                 idx = g_Minigame.playerSlots.characterIndex[k];
             }
             if (!g_d_GameSettings.minigamesEnabled) {
-                flag = 1;
+                flag = TRUE;
+            } else if (g_Minigame.selectSlots[k].loadedHandedness == 0 || g_Minigame.selectSlots[k].loadedHandedness == 2) {
+                flag = TRUE;
             } else {
-                s8 v = g_Minigame.selectSlots[k].loadedHandedness;
-
-                if (v == 0 || v == 2) {
-                    flag = 1;
-                } else {
-                    flag = 0;
-                }
+                flag = FALSE;
             }
             if (us80893314[2 + k] == 0) {
                 AnimateCharacter(idx, 0x69, 1, 1, 1, 0, flag, 0);
@@ -825,30 +822,26 @@ void minigameEndOfGameAnimations(void) {
                 continue;
             }
             if (!g_d_GameSettings.minigamesEnabled) {
-                sound = StatsScreenScores.mvpCharID;
-                flag = 1;
+                flag = TRUE;
+                charId = StatsScreenScores.mvpCharID;
+            } else if (g_Minigame.selectSlots[k].loadedHandedness == 0 || g_Minigame.selectSlots[k].loadedHandedness == 2) {
+                flag = TRUE;
+                charId = g_Minigame.playerSlots.charID[k];
             } else {
-                s8 v = g_Minigame.selectSlots[k].loadedHandedness;
-
-                if (v == 0 || v == 2) {
-                    sound = g_Minigame.playerSlots.charID[k];
-                    flag = 1;
-                } else {
-                    flag = 0;
-                    sound = g_Minigame.playerSlots.charID[k];
-                }
+                flag = FALSE;
+                charId = g_Minigame.playerSlots.charID[k];
             }
             if (us80893314[2 + k] == 0) {
                 AnimateCharacter(idx, 0x6D, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, 0x6B, 1, 1, 0, flag, -1);
-                playCharacterSound(sound, 7);
+                playCharacterSound(charId, 7);
             } else if (us80893314[2 + k] == 1) {
                 AnimateCharacter(idx, 0x70, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, 0x71, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
-                    playCharacterSoundScaled(sound, 9);
+                    playCharacterSoundScaled(charId, 9);
                 } else {
-                    playCharacterSound(sound, 9);
+                    playCharacterSound(charId, 9);
                 }
             } else {
                 AnimateCharacter(idx, 0x73, 0, 1, 1, 0, flag, -1);
@@ -1609,11 +1602,7 @@ void fielderAnimations(void) {
         slot->_40 = fielder->throwingHandedness;
 
         if (g_d_GameSettings.minigamesEnabled) {
-            for (j = 0; j < 4; j++) {
-                if ((s8)g_Minigame.minigameFielderIndex[j] == i) {
-                    break;
-                }
-            }
+            j = findMinigameFielderSlot(i);
             if (j >= 4) {
                 continue;
             }

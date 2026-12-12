@@ -1,27 +1,18 @@
-# main/Unknown/model  (.text 95.82%, 72/108 functions matched)
+# main/Unknown/model  (.text 96.17%, 85/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80011000 | pending | 96.66 | base address and loop counter swap r30/r31; third loop's offset induction form |
-| fn_800111FC | pending | 98.15 | 4 bytes short: target computes the chosen record in r5, stores it, then `mr r31` |
-| fn_80011A60 | exhausted | 99.00 | register swap r9/r10 between the slot pointer and the second part pointer |
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
 | fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
-| fn_80014204 | exhausted | 95.99 | buffer-loop registers |
-| fn_800145F8 | pending | 99.70 | buffer-loop remainder registers |
-| fn_80014990 | exhausted | 96.76 | extra `bne body; b exit` after the object test |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | exhausted | 97.49 | register numbering only |
 | fn_80016710 | pending | 93.55 | 24 bytes short; attach stores |
-| fn_80017098 | exhausted | 98.50 | found-block registers |
-| fn_80017340 | pending | 99.59 | two search-loop values in each other's registers |
-| fn_8001758C | pending | 92.06 | rec[0x252] reload |
 | fn_80017814 | pending | 99.91 | two register-allocation differences |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
@@ -29,43 +20,15 @@ functions are not recorded per function.
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | fn_80019C00 | pending | 99.86 | maxListedFileSize scan: ids pointer and dead counter swap registers |
 | fn_8001A3FC | exhausted | 98.73 | same scan swap as fn_80019C00; `1` in r4 vs r5 |
-| fn_8001AB10 | pending | 94.64 | entry/camera register swap |
-| fn_8001B4D8 | pending | 99.42 | registers of the two bones and the entry offset |
-| fn_8001B5EC | pending | 98.80 | callee-saved numbering differs per branch |
-| fn_8001BA44 | pending | 94.71 | object pointer register count; attach tail could share fn_8001B308 now |
-| fn_8001BE50 | pending | 96.99 | same as fn_8001BA44 |
+| fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
+| fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | fn_8001D2D4 | pending | 98.29 | register numbering |
-| fn_8001DB74 | exhausted | 99.30 | mode*3 uses the loop condition's truncated copy of mode |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
 | fn_8001F8A4 | exhausted | 98.70 | geo/i register swap |
 
-## fn_80011000
-dead ends:
-- Declaration orders, no `file` local, explicit four relocations, `i = 0; for (;...)`: 96.66 (same).
-- Separate counter for loop 1, 2 or 3 (95.41 for 2 or 3); `int i` 94.26, `u32 i` 93.45.
-- Pool pointer local (90.3-90.9); loops 1/2/3 as static inlines (95.4-96.66).
-- Loop 3 offset as (i + 1) * 0x20 (89.65), off counter (52-90), u16 array view (85.56), desc local (same).
-- Loop 2 without the tex local or with the call on the global (92.04).
-- A 0x20-byte descriptor struct `((T*)tex)[i + 1].count`: 96.79, not kept (shape not provable).
-next: what makes the screenTextArray base the first saved register; target's loop 3 keeps (i * 0x20 + 0x20) as one value and adds 0x20/0x40 for the unrolled copies.
-
-## fn_800111FC
-worked: `(flag != 0) * 4` (rlwinm form) 77.63 -> 85.17; records and object store through HA_SLOTS.pool/objects 98.15.
-dead ends:
-- Chained `objects[idx] = rec = ...` either way, record computed twice, `k` local, objects[] reload (85.9).
-- Whole body under `if (toy field)` with obj reassigned (93.32 / 96.89), prev/obj rename (94.87).
-- Static inline for the record select, the store, or the copy block: 98.15 (same).
-next: source that leaves the record in a scratch register for the store and the slot compare and copies it to r31 afterwards.
-
-## fn_80011A60
-worked: slot as &HA_SLOTS.objects[idx], s8 buffers: 98.98.
-next: -1 flag store (Open questions).
-
-2026-12-10: per-slot inline (92.2/95.6), a second part local, slot first, s8** part read, u8 parts, folded part load:
-no gain. Exhausted.
 ## fn_80011CA8
 dead ends:
 - First draft with a loop over snap pointers: 49.61%. Replaced by unrolled copies.
@@ -89,21 +52,6 @@ dead ends: RECORD(i) everywhere: 89.7; u8 match and selSet: 91.4.
 worked: target shape with for(;;) phases: 78.8; do/while actor loop: 86.3; parts walk *--p: 88.6; single-exit attachHandModel: 90.8; sel as s32: 91.96.
 next: parts lookup as add then lwz 0x34; free-slot stores recompute base.
 
-## fn_80014204
-worked: per-slot HA(i*0xD4) + offset buffer form (from fn_800145F8): 95.99.
-next: register set of the 8x buffer loop.
-
-2026-12-10: initialiser orders, chained initialiser (93.60), the unsigned max helper (88.22), s8 -1 markers (94.29). Exhausted.
-## fn_800145F8
-dead ends: running cursor: 46.97; per-iteration rec = HA(i*0xD4): 52.29.
-worked: per-slot pointers and final loop as HA(i*0xD4) + offset: 99.70.
-next: buffer-loop remainder registers.
-
-## fn_80014990
-dead ends: else-return forms: 96.76 / 93.53; while/break: 8.4.
-worked: body under if (index >= 0 && index < 13): 96.76.
-
-2026-12-10: nine branch shapes all 96.76; an object-getter inline 90.59. The extra jump costs 4 bytes. Exhausted.
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.
@@ -126,21 +74,6 @@ Exhausted.
 ## fn_80016710
 worked: typed HA_SLOTS addressing: 72.9 local; folded no-part test: 89.9; loadSlotAnimBank inline: 93.51.
 next: attach-store scheduling.
-
-## fn_80017098
-dead ends: slot read via objects in compare: 98.06.
-worked: no roster local: 97.79; objects[] clear and store: 98.15.
-
-2026-12-10: flag writes through HA_SLOTS.flags, s8 store, (u8*) compare: 98.50; 0x2D79 stored first 95.53. Exhausted.
-## fn_80017340
-dead ends: objects[9 + i]: 92.7 / 94.4.
-worked: j before i: 98.09.
-
-2026-12-10: object slot as base + index*4 + 0x2C50 (the HA_OBJ macro now has that form; same address) and
-`flags[0x2D89 - 0x2D6A + j] = -1` (98.09 -> 99.59). Other slot forms 92.5-94.3, flag local 99.20.
-## fn_8001758C
-worked: int record index b: 76.1; one shared failure exit with goto finish: 92.06.
-next: rec[0x252] reload before fn_8002204C.
 
 ## fn_80017814
 dead ends: u16 i: 93.65; count in loop condition: 92.88.
@@ -189,23 +122,6 @@ next: record-reset loop under an s8 view, then flags type (Open questions).
 2026-12-10: HA_SLOTS.flags is now s8 (see Open questions); `flags[slot] = -1; ((s8*)pool[slot])[0x257] = -1;`
 (98.73). Scan forms: ids/files from the global, `v > maxSize`, block-scope v, ternary max, while, s16 id: no gain.
 Exhausted.
-## fn_8001AB10
-worked: fn_8001DEA4 call (codegen identical); HA(slot*MODEL_RECORD_SIZE): 94.64.
-
-2026-12-10: after the address-order reorder fn_8001DEA4 is defined after this function, so its body is now
-`static inline drawActorEntry()` called by both (otherwise 53.79).
-## fn_8001B4D8
-dead ends: 60 declaration orders: no gain.
-worked: getRootBone s32: 98.12.
-
-2026-12-10: setActorBoneRange takes a `Vec* offset` out parameter and is called as in fn_8001B5EC (98.12 -> 99.42).
-Both lookups passed straight in 98.26; bone2 local 99.20.
-## fn_8001B5EC
-dead ends: all 120 declaration orders: 98.59.
-worked: setActorBoneRange inline: 98.61.
-
-2026-12-10: the second getRootBone passed straight to setActorBoneRange in both branches (98.80). Only in the mode-0
-branch: 98.99, not kept (the branches have the same shape).
 ## fn_8001BA44
 dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
 worked: bone and attach tails as inlines: 94.2.
@@ -213,12 +129,16 @@ next: object pointer in two registers.
 
 2026-12-10: bone-range tail calls setActorBoneRange as fn_8001B5EC does (94.59 -> 94.71). fn_8001B308 is now defined
 before this function, so the attach-tail lead can be tried.
+2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+
 ## fn_8001BE50
 dead ends: fn_8001B5EC call in place of inline: 92.80.
 worked: int anim parameter: 96.87.
 next: as fn_8001BA44.
 
 2026-12-10: as fn_8001BA44 (96.87 -> 96.99). A call to fn_8001B5EC 92.79.
+2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
 worked: goto attach: 98.52.
@@ -231,13 +151,6 @@ worked: flag80 bitfield: 94.58; fn_80011468 call: 96.75.
 
 2026-12-10: one counter `i` for all loops; unused `gs` removed; actor-table fields named (98.29). applyControl reset
 as an inline 96.7-96.9.
-## fn_8001DB74
-dead ends: shift passed from caller: 99.30 / 98.47.
-worked: updateActorVisibility inline: 95.74; updateBoneParam flag: 99.30.
-next: shift multiply uses loop-condition copy of mode.
-
-2026-12-10: inline parameter types u16/int 98.47, u32 99.30; shift assigned after the camera call 98.47; body written
-out 98.68. Exhausted.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
@@ -277,11 +190,11 @@ unchanged. The pre-reorder source is in build/.match_grind/model.c.prereorder (l
 - fn_80011000, fn_80011140 and fn_800111B4 touch only screenTextArray / TextBank (font-page textures, block and channel
   clear, TextBank relocation called from menus text code); they read like text_init.c code (text_init.c ends at
   0x80011000), not model code. The split was moved on hugeAnimStruct evidence, which only the other three show.
-- hugeAnimStruct+0x64 is now `ballActorTable` (25 entries, BALL_MODEL_COUNT); fn_80011358 uses entries 21 + hand
+- hugeAnimStruct+0x64 is now `actorTables[1]` (25 entries, BALL_MODEL_COUNT); fn_80011358 uses entries 21 + hand
   (hand 0-3, 4 = clear): the 21 is enum-shaped, no enum exists.
 - screenTextArray+0x780..0x797 is now unk780 (file of four offsets), unk784[4], unk794; TextBank+0 is `u16 count`.
 - HA_SLOTS.flags is s8 now (every read was already cast to s8; stores write -1). fn_8001196C and fn_80011BE4 matched.
-- .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 73.08%.
+- .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 is now 88.89%. The retail shadow callback has two translation calls, one per mode.
 - The byte at `*HA(0x307A)` is compared with 0, 3 and 5 (a mode value); no enum exists.
 - lbl_800EEA58: symbols.txt size 0x54, but fn_8001F8A4 reads 25 entries. One table or two is not provable.
 - Literals left: 13 object slots, 54 characters, 19 files per character, lbl_80118220 sentinels.

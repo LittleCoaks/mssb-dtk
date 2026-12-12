@@ -60,7 +60,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `batter.c` | `game_batter` | 19 (19) | 16,184 | Batter at-bat: swing/bunt decisions, contact and hit-type calculation, launch angle and power, star swings. Nearly fully named. | high |
 | `batter_ai.c` | `rep_8C8` + `auto_00_00020A60` | 18 (16) | 10,052 | Swing timing, stick input, ball tracking, RNG; the pre-at-bat bunt roll (`batterAIRollBuntIntent`) and pre-at-bat batter/last-pitch resets. | high |
 | `charge_effects.c` | `rep_1F58` | 13 (2) | 4,368 | Charge animation graphics. | med |
-| `star_effect_glow.c` | `data_only/rep_3B70` | 2 (2) | 964 | An additive glow quad at the captain star-effect position (shared effects block `+0x440`, set by `scene_effects.c` for star swings and star pitches): `starEffectGlow_queue` builds it, smaller before contact and larger once the ball is hit, and `starEffectGlow_draw` is its draw callback. Nothing calls `starEffectGlow_queue`, so it looks like leftover code; which captain it served is unknown (it links between `star_swing_peach_daisy.c` and `stat_book.c`). | inferred |
+| `star_effect_glow.c` | `data_only/rep_3B70` | 2 (2) | 964 | An additive glow quad at the captain star-effect position (shared effects block `+0x440`, set by `scene_effects.c` for star swings and star pitches): `starEffectGlow_queue` builds it, smaller before contact and larger once the ball is hit, and `starEffectGlow_draw` is its draw callback. Nothing calls `starEffectGlow_queue`, so it looks like leftover code; which captain it served is unknown (it links between `star_swing_peach_daisy.c` and `stat_book.c`). `.data 0x271A8-0x273DC` ends at the last eight-byte object. Leave the next four bytes unassigned for alignment. | inferred |
 | `star_hit_sprites.c` | `rep_F80` | 9 (2) | 3,100 | Star-hit and charge sprites. | med |
 | `star_swing_bowser.c` | `rep_3C28` | 1 (0) | 212 | Bowser / Bowser Jr. branch of the captain star-swing effect dispatch in `scene_effects.c`: an emitter along the ball path. | med |
 | `star_swing_peach_daisy.c` | `rep_3AE8` | 5 (5) | 2,708 | Peach/Daisy star-swing special case. | med |
@@ -73,7 +73,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `perfect_pitch_gfx.c` | `rep_2308` | 8 (1) | 2,040 | Perfect-pitch graphics. | med |
 | `pitcher.c` | `rep_1200` | 42 (23) | 25,812 | Windup, release, curve, physics constants, pickoffs, count/at-bat reset. | high |
 | `pitcher_ai.c` | `rep_940` | 10 (10) | 3,740 | Pitch selection, curve direction, mound movement, and the AI pickoff roll and execution (`pitcherAIDecidePickoff`, `aIPickoff`). | high |
-| `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). | med |
+| `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD8-0xA018` begins one word before the texture array at `0x9FDC`. | med |
 | `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`staminaRelated`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
 
 ## baserunning/ — 2 files, 86 fns (55 named)
@@ -114,7 +114,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. | high |
+| `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
 | `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
 | `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
 | `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
@@ -158,7 +158,7 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `match_main.c` | `match_flow.c` `0x5A684-0x5B220` + `rep_D18` | 9 (8) | 2,972 | Match top level: `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl`, `gameInitRelated`, `transferSomeValuesOnMatchLoad`, and the tiny `SetGameStatus`/`resetCount`/`configureTeamsForGame_Unused` used across the REL. `Matching`. | med |
 | `match_scene.c` | `rep_1720` + `auto_00_00097144` | 15 (14) | 8,804 | In-match scene orchestration: `manageEventStates` (event/text queue), `animateMatchScene` (per-frame HUD, pause, MVP and scoreboard dispatch), `initAnimStruct`, HUD teardown, and the pause menu (controls screen, option list, sub-panel, page indicator, team management). Code-only gap adopted by the header-only `rep_1720` TU. | high |
 | `match_transitions.c` | gap `0x6B4C8` | 6 (5) | 2,524 | Transition loaders used by `match_flow`/`versus_screens` (`loadMVPMaybe`, `loadRunnerActors`, `championshipScreenGraphics`) and `animateShadows_nonBall`. | med |
-| `pause_menu.c` | `rep_1A80` | ? | ? | Pause entry and teardown: `match_checkForPause`, `transitionToPauseScreen`, `loadPauseMenu`. | high |
+| `pause_menu.c` | `rep_1A80` | 22 (9) | 13,256 | Pause controls, position swaps and pitcher and catcher loading. `.data 0xF510-0xFA68` starts at the first table. Leave `0xF50C-0xF510` unassigned for alignment. | high |
 | `roster_init.c` | `rep_1188` | 7 (7) | 7,700 | Roster setup — stats into the in-memory batter/pitcher/fielder structs. | high |
 | `scene_skip.c` | `auto_00_0006C854` | 3 (3) | 1,332 | `checkForButtonPressToSkip` (first player to press a skip button, human/CPU and minigame-slot aware), its inlined per-player test `isSkipButtonPressedForPlayer`, and `setCharacterAnimations`. No .rodata of its own, so it may originally belong to a neighbouring TU. | med |
 | `transition_init.c` | `rep_1038` | 7 (5) | 1,388 | Transition initialisation, inning-end reset, non-minigame graphics. | med |
@@ -177,7 +177,7 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 |---|---|---|---|---|---|
 | `result_stats.c` | `auto_00_000759BC` | 6 (5) | 8,024 | Stats per at-bat result, steals/pickoffs, MVP calculation, winning/losing/save pitcher. | high |
 | `run_scoring.c` | `auto_00_0009C578` | 1 (1) | 860 | `runScored`: score, go-ahead/comeback, pitcher runs-allowed bookkeeping. | high |
-| `stat_book.c` | `rep_3BD8` + `auto_00_0015C5F4` | 11 (11) | 12,160 | Post-game stat book: `compileStatsForBook` (per-player batting/pitching page totals), `drawBookNumbers`, the page/team/scroll state machine (`statBook_init`/`_update`), MVP banner and MVP scoreboard scenes, `animateMVP_GameEnd`. `rep_3BD8` owned only the repHeaderData .rodata block; this code-only gap sits at the matching place in .text order and uses no float constants, so it is that TU's code. | high |
+| `stat_book.c` | `rep_3BD8` + `auto_00_0015C5F4` | 11 (11) | 12,160 | Post-game stat book: `compileStatsForBook` (per-player batting/pitching page totals), `drawBookNumbers`, the page/team/scroll state machine (`statBook_init`/`_update`), MVP banner and MVP scoreboard scenes, `animateMVP_GameEnd`. `rep_3BD8` owned only the repHeaderData .rodata block; this code-only gap sits at the matching place in .text order and uses no float constants, so it is that TU's code. `.data 0x273E0-0x27C98` starts at the first UI record. `0x273DC-0x273E0` is an alignment gap. | high |
 | `stat_lookups.c` | `auto_00_0006D4A0` | 3 (3) | 368 | Per-player stat lookups: `getAdjustedPitcherStamina`, `checkFieldingStat`, `calculateChemistry`. | high |
 | `stat_tracking.c` | `auto_00_0007976C` | 20 (15) | 9,396 | In-play stat bookkeeping: pitch counts, total bases, forced outs, save situations, new-inning resets, `initializeStats`. | high |
 
@@ -214,7 +214,7 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). | high |
+| `sta_c0.c` | `sta_c0` | 8 (4) | 5,232 | Mario Stadium (`loadMarioStadium`, fan animation). `.bss 0x9F38-0x9FD8` ends where `pitcher_fire_effect.c` begins. | high |
 | `sta_c1.c` | `rep_1FD8` | 49 (14) | 31,256 | Bowser Castle — thwomps, fireballs, star pads, screen shake. Filename inferred from the `sta_c<STADIUM_ID>` pattern. | high (name: inferred) |
 | `sta_c2.c` | `sta_c2` | 88 (23) | 53,608 | Wario Palace — chain chomp state machine, sand/star hazards, haze texture. | high |
 | `sta_c3.c` | `rep_2998` | 32 (15) | 15,388 | Yoshi Park — piranha plants (catch/spit/aim), nado. Filename inferred from the `sta_c<STADIUM_ID>` pattern. Also the park-plant draw (`drawParkPlants`). | high (name: inferred) |
@@ -231,7 +231,7 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `barrel_batter.c` | `rep_34B0` | 39 (19) | 21,384 | Barrel selection/replacement, hit scoring. | high |
-| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. | high |
+| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6A0` holds an unused byte and the firework toggle, then padding. `0xB6A0-0xB6B8` has no known owner. | high |
 | `chain_chomp_sprint.c` | `rep_36D8` | 37 (6) | 21,684 | Chain Chomp Sprint. | med |
 | `kinoko.c` | `stadium/kinoko.c` | 15 (1) | 13,260 | The power-up ribbon effect: six colour-cycling ribbons trail from a powered-up minigame player's hands, torso, head and feet, plus a pulsing TEV glow layer. Called only by Star Dash and Chain Chomp Sprint. | high |
 | `minigame_effects.c` | *(unchanged)* | 125 (5) | 68,304 | Shared effects and pitching-machine animation: 187 `rand`, `allocParticleEffect`, `GXSetBlendMode`/`ZMode`, `sin`/`cos`, 17 calls to `pitchingMachinePitching`. Named functions span Barrel Batter, Wall Ball and Bob-omb Derby, so this is common effect code rather than one minigame. | inferred |
@@ -316,23 +316,22 @@ category folder only once that category has more than one member -- `yd_step.c`
 below is named but unfoldered because the module has exactly one scene dispatcher.
 
 On 2026-10-19 every remaining unclaimed `.text` gap except `0x0-0x110`
-(`_prolog`/`_epilog`) and `0x13BA4-0x14574` (between the two
-`captain_select/` units) was cut into 35 `text_XXXXX.c` stub units, named by
+(`_prolog`/`_epilog`) and `0x13BA4-0x14574` (now
+`captain_select/debug_unlocks.c`) was cut into 35 `text_XXXXX.c` stub units, named by
 `.text` offset like `text_0323C.c`. These are address-window cuts of roughly
 8-10 KB at function boundaries, not recovered TU boundaries: a single gap may
 belong to the neighbouring `rep_XXXX` unit or to one of the rodata-only
 `repHeaderData` slots next to it, so expect merges and renames later.
 
-Of the 42 units, **23 are pure `.rodata`** (no `.text` at all -- each one is a
-single 0x50-byte `repHeaderData` table slot with no code to decompile) and
-**19 hold actual code**. The 23 rodata-only units are filler: `rep_0010,
-rep_0060, rep_00B0, rep_0100, rep_0150, rep_0278, rep_02C8, rep_0318,
-rep_0398, rep_06E0, rep_07F0,
-rep_0898, rep_09B8, rep_0A08, rep_0C50, rep_0CA0, rep_0CF0, rep_0D40,
-rep_0D90, rep_0F10, rep_0FD8, rep_11C0`. All 19 code units are already
-100% matched or already have a file below except these 9, still fully
-`fn_2_*`/unnamed and ranked here by current fuzzy-match % (2026-08 objdiff
-report) as a decompilation priority list for this module:
+The current split has 79 units. Of these, 58 contain code and 21 have
+only `.rodata`. The latter are `rep_0010`, `rep_0060`, `rep_00B0`,
+`rep_0100`, `rep_0150`, `rep_0278`, `rep_02C8`, `rep_0318`, `rep_0398`,
+`rep_06E0`, `rep_0898`, `rep_09B8`, `rep_0A08`, `rep_0C50`, `rep_0CA0`,
+`rep_0CF0`, `rep_0D40`, `rep_0D90`, `rep_0F10`, `rep_0FD8` and `rep_11C0`.
+The former `.rodata` unit `rep_07F0.c` now holds the movie code.
+
+The table below records the original priority list from the 2026-08
+objdiff report. For current scores, use the build report.
 
 | unit | fuzzy % | fns | notes |
 |---|---|---|---|
@@ -347,10 +346,28 @@ report) as a decompilation priority list for this module:
 | `rep_0AB0` | 0.23% | 12 | 1/12 named (`recordsScreen`) |
 | `rep_0730` | 0.12% | 1 | unnamed, single function |
 
-`rep_01A0` (98.50% fuzzy, 9/10 fns matched -- the menu sound layer: BGM/SFX
-`sndFX*`/`sndSeq*` calls) is one function short of closing out; that
-function (`fn_2_E84`) is confirmed-exhausted (see `matching_notes.md`), so
-it isn't a live target without new information.
+The 2026-08 report also placed `rep_01A0` at 98.50% fuzzy with 9/10
+functions matched. This menu sound unit now links as `Matching`.
+
+### Menu code and data boundaries
+
+Use `config/GYQE01/menus/splits.txt` for the current offsets. The filenames
+`text_37F04.c`, `text_3A8FC.c` and `text_50898.c` retain their earlier
+offsets so that headers, build entries and checkpoints use the same paths.
+See [the split history](splits.md) for the link evidence.
+
+| File | Section ranges | Purpose |
+|---|---|---|
+| `main_menu.c` | `.data 0x180-0x71C` | The debug table, file descriptors and menu names precede the jump tables at `0x624`. |
+| `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | Challenge screen controls and their two jump tables, up to the first movie descriptor. |
+| `rep_07F0.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | Movie playback, constants, file descriptors, callback table and decoder work area. |
+| `text_37F04.c` | `.text 0x37D98-0x399C0` | Challenge screen tasks, starting with the timer after the movie. The record grid table at `0x122B8-0x12304` now belongs to `text_3A8FC.c`. |
+| `text_3A8FC.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | Both record grids and the adjacent jump tables at `0x122B8` and `0x12304`. |
+| `text_4D960.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | Script interpreter, glyph helpers, script storage and text buffers. |
+| `text_50898.c` | `.text 0x512C0-0x53408` | Remaining code after the glyph helpers. This unit is `NonMatching`. The link uses the extracted object, so the start is provisional. |
+| `rep_0B08.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
+
+### Early menu screens
 
 The former ~69 KB unclaimed block (`.text:0x1254`-`0x12238`) that held most of
 the menu REL's well-known named functions -- `mainMenuScreen`, `optionsScreen`
@@ -367,7 +384,7 @@ other two are still address-window cuts, unconfirmed as real TUs:
 | unit | .text | fns (named) | bytes | what the names say |
 |---|---|---|---|---|
 | `text_01254.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
-| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,508 | `cursorSndFx`, `mainMenuRelated`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenuRelated`, states 0-10) |
+| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenuRelated`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenuRelated`, states 0-10) |
 | `text_0323C.c` | `0x323C`-`0x112F4` | 67 (22) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
 | `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `fn_2_11EA8` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
 
@@ -404,7 +421,7 @@ would leave no trace there.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `yd_step.c` | `rep_0200` | 7 (3) | 344 | Scene-dispatch state machine for the whole menu REL. `currentScreenFunctionChooser` steps the active screen by indexing the 18-entry `pCurrentScreenControlFunction` table (`.data:0x138`) with the current screen ID; `changeScreenVariables` performs a transition by shifting the current screen/state into the previous screen/state slots and resetting the state. Also holds the small step stubs the table points at, including `removedStep`, the panic stub wired into the two table slots whose screens were cut. | high |
-| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,508 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenuRelated` is an 11-state sub-dispatcher it delegates to. Also holds `loadDemoMatch` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
+| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenuRelated` is an 11-state sub-dispatcher it delegates to. Also holds `loadDemoMatch` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
 | `dictionary.c` | `rep_0A58` + `text_5597C` | 18 (17) | 11,780 | The Dictionary/Glossary screen (screen-table slot 7): a Japanese-release feature cut from GYQE01. A single 21-state function (`fn_2_54BB0`, still unnamed) implements 11 kana-row tabs (A/K/S/T/N/H/M/Y/R/W/D, the gojuon alphabetization scheme) over 231 entries, each with a 43-widget row-rendering system. The 17 row-widget callbacks after it (former `text_5597C.c`, `0x5597C-0x579B4`) were merged in on 2026-12-10: `fn_2_54BB0` installs them, and their jump tables follow its own in `.data` with no alignment gap. See "Naming note" below. | high (external verification) |
 
 `yd_step.c` is the one file in the tree whose name is not an inference at all: the
@@ -468,13 +485,14 @@ category sibling in this REL.
 | `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `settingValuesTo0`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `text_0323C` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
 | `challenge_file_select.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `challengeFileSelect` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
-### captain_select/ — 3 files, 47 fns (14 named)
+### captain_select/ — 4 files, 58 fns (18 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `captain_select.c` | `rep_04B0` | 17 (10) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
 | `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `challengeCaptainRelated`, `captainSelectDefaultProcess`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
-| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (2) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`fn_2_18398`/`fn_2_18748`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`fn_2_190DC`, `fn_2_19224`, `fn_2_1937C`). | med |
+| `debug_unlocks.c` | generated `.text 0x13BA4-0x14574` | 6 (0) | 2,512 | `fn_2_14220` dispatches the debug root and four unlock pages. `captain_select.c` calls it. The five handlers use `capSelectState` to select pages and edit character unlocks, Star Player flags, access to Bowser's Castle and difficulty clears. | inferred |
+| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`fn_2_18398`/`fn_2_18748`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`fn_2_190DC`, `fn_2_19224`, `fn_2_1937C`). | med |
 
 `captainSelect*` is a distinct symbol family from the much larger
 `characterSelect*`/`css*` one — `characterSelectBPress` (the CSS B handler) can return *to* captain
@@ -493,17 +511,20 @@ kept at top level because, unlike `yd_step.c`'s dispatcher, its functions
 are all `captainSelect*`-family code and belong with that category; the
 original developer filename and the repo's category-folder convention
 are two different, non-conflicting things. `captain_model_load.c` (renamed from `rep_0568`) is a
-`med` name, not a developer filename: only `captainSelectLoadScreen` is named,
-but the call graph agrees -- teamselect.c calls it, it calls
-`captain_select.c`'s `fn_2_14BB8`/`fn_2_166CC`/`captainSelect_setupCameraProjection`/
-`fn_2_16460`, it shares the `lbl_2_bss_100B8` per-port state block with
-`captain_select.c`, and its text and rodata sit directly after that unit
-(`.rodata` 0x568 start). Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `fn_2_16870` is
+`med` name. Its five named functions cover `captainSelectLoadScreen`,
+model loading and visibility. `teamselect.c` calls `captainSelectLoadScreen`.
+The loading tasks call `fn_2_14BB8`, `fn_2_166CC`,
+`captainSelect_setupCameraProjection` and `fn_2_16460` in `captain_select.c`.
+The two files share `capSelectState`. The loader follows `captain_select.c`
+in `.text` and `.rodata`. Its `.rodata` starts at `0x568`.
+Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `fn_2_16870` is
 the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `fn_2_16CE0` itself.
-The other un-split `.text` gap in this folder, `0x13BA4-0x14574` (the captain-select debug menu:
-`fn_2_14220`, called from `captain_select.c`, and the uncalled item handlers it inlines), belongs to
-`teamselect.c` or `captain_select.c`; nothing yet decides which. One further unit holds a
-`captainSelect*` symbol and would belong in this folder once its own evidence
+
+`debug_unlocks.c` is a descriptive name. All six symbols still have `fn_2_*`
+names. The call from `captain_select.c` and the shared state identify the
+screen. No separate `.rodata` table identifies the original file.
+
+One further unit holds a `captainSelect*` symbol and would belong in this folder once its own evidence
 supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 `.text:0x000800B0`.
 
@@ -522,19 +543,29 @@ completely disjoint, with nothing shared or common between them.
 |---|---|---|---|---|
 | `main` | the DOL | 480 named + ~600 `auto_*` | `src/Dolphin`, `src/Musyx`, `src/C3`, `src/Unknown` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
 | `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
-| `menus` | menu REL | 46 | `src/menus/**` | 46 units, 631 functions; 207 carry real names from Ghidra. 1 unit fully matched (`yd_step.c`, 7/7 functions); named files so far: `yd_step.c`/`main_menu.c`/`dictionary.c`/`stadium_select.c`/`options_screen.c`/`settings_reset.c`/`challenge_file_select.c` at top level, `captain_select/` (3 files) |
+| `menus` | menu REL | 79 | `src/menus/**` | 58 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
 | `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | stubs for all 13 units, 307 functions |
+
+### DOL roster and emitter buffers
+
+`Unknown/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
+buffer starts at `0x802E4B00` and the chemistry buffer at `0x802E4B14`.
+`Unknown/File_0x8004617c.c` uses both during swaps. It retains its own
+`.sbss 0x803CBCC8-0x803CBCD8`.
+
+`Musyx/snd3d.c` owns `.bss 0x8031E3D0-0x8031F620`. The temporary emitter
+`tmp_em` and the `startGroup`, `runList` and `startList` arrays fill this
+range up to `snd_midictrl.c`.
 
 ### The menu REL and debug.rel
 
-Both are known but unwritten, and until recently neither had anywhere to be
-written. `configure.py` declared `Object(NonMatching, "menus/rep_XXXX.c")` for
+Originally, `configure.py` declared `Object(NonMatching, "menus/rep_XXXX.c")` for
 every menu unit and the splits gave each one its address range, but not one of
 those files existed — the link consumed objects extracted from the original REL
 instead. `debug.rel` was worse off: splits and 2353 symbols, but no entry in
 `configure.py` at all.
 
-Both now have a source tree in the `src/game` style — one `.c` per unit with a
+Both started with a source tree in the `src/game` style — one `.c` per unit with a
 `return;` stub per function, one `.h` of prototypes, the `.text` offset, size and
 (for menus) mapped address on every stub. That is what makes a unit *scoreable*:
 objdiff can diff the compiled stub against the original, so progress on these

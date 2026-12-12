@@ -267,7 +267,7 @@ game/match_setup/match_scene.c:
 game/hud/hud_gauges.c:
 	.text       start:0x000993A8 end:0x0009C794
 	.rodata     start:0x00001770 end:0x000017E0
-	.data       start:0x0000F4A4 end:0x0000F4E0
+	.data       start:0x0000F4A8 end:0x0000F4E0
 
 game/stats/run_scoring.c:
 	.text       start:0x0009C794 end:0x0009CAF0
@@ -292,7 +292,7 @@ game/fielding/fielder_ai.c:
 game/match_setup/pause_menu.c:
 	.text       start:0x000AC9F8 end:0x000AFDC0
 	.rodata     start:0x00001A80 end:0x00001AD0
-	.data       start:0x0000F50C end:0x0000FA68
+	.data       start:0x0000F510 end:0x0000FA68
 
 game/practice/batting_fielding_practice.c:
 	.text       start:0x000AFDC0 end:0x000B1CB0
@@ -364,7 +364,7 @@ game/stadium/sta_c0.c:
 	.text       start:0x000C9744 end:0x000CABB4
 	.rodata     start:0x00002288 end:0x00002308
 	.data       start:0x00017B98 end:0x00017D08
-	.bss        start:0x00009F38 end:0x00009FDC
+	.bss        start:0x00009F38 end:0x00009FD8
 
 game/pitching/perfect_pitch_gfx.c:
 	.text       start:0x000CABB4 end:0x000CB3AC
@@ -375,7 +375,7 @@ game/pitching/pitcher_fire_effect.c:
 	.text       start:0x000CB3AC end:0x000CB738
 	.rodata     start:0x00002390 end:0x000023E8
 	.data       start:0x00017DC0 end:0x000182C0
-	.bss        start:0x00009FDC end:0x0000A018
+	.bss        start:0x00009FD8 end:0x0000A018
 
 game/stadium/stadium_star.c:
 	.text       start:0x000CB738 end:0x000CB8A8
@@ -441,7 +441,7 @@ game/minigame/bobomb_derby.c:
 	.text       start:0x001104A8 end:0x00113398
 	.rodata     start:0x000031F0 end:0x00003290
 	.data       start:0x000224E8 end:0x00022554
-	.bss        start:0x0000B698 end:0x0000B6B8
+	.bss        start:0x0000B698 end:0x0000B6A0
 
 game/minigame/wall_ball.c:
 	.text       start:0x00113398 end:0x0011669C
@@ -510,7 +510,7 @@ game/batting/star_effect_glow.c:
 game/stats/stat_book.c:
 	.text       start:0x0015C5F4 end:0x0015F574
 	.rodata     start:0x00003BD8 end:0x00003C28
-	.data       start:0x000273DC end:0x00027C98
+	.data       start:0x000273E0 end:0x00027C98
 
 game/batting/star_swing_bowser.c:
 	.text       start:0x0015F574 end:0x0015F648

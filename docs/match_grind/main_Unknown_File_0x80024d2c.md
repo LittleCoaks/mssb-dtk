@@ -1,11 +1,9 @@
-# main/Unknown/File_0x80024d2c  (.text 93.42%, 5/8 functions matched)
+# main/Unknown/File_0x80024d2c  (.text 94.64%, 7/8 functions matched)
 readability pass pending: ACTActorRelated, fn_80026130
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_80024FA4 | pending | 91.55 | nibble (kind 3) fmul/fmadds order; stack-slot order of the int-to-double magic stores; `size` local kept in a register, target stores it at each switch arm; early-return layout |
-| actorRelated | pending | 88.24 | id held in r0 vs extsb placement; flag byte reused from the register in the target |
-| actRelated | pending | 90.00 | no untried lead logged; see dead ends |
 
 ## fn_80024FA4
 dead ends:
@@ -21,23 +19,6 @@ worked:
 - Entry search as a do-while that resumes from the previous e. Entries pointer hoisted; count reloaded each iteration.
 - Types for the sweep: count s32, next u32, j u32.
 next: the nibble (kind 3) path. Check the fmul/fmadds order and the stack-slot order of the int-to-double magic stores. The target stores the stack `size` (0x88(r1)) at every switch arm. Ours keeps it in a register.
-
-## actorRelated
-dead ends:
-- flagHi from bit 15 of t (`& 0x8000`) in the first draft. It is wrong. The target inserts t's sign bit.
-- First draft with the sign-derived flag bit `(~v >> 1) - (~v & v)`: 54.03%, superseded by the bitfield form.
-worked:
-- ctl formed at the top. The sequence id kept as the raw byte `u8 id`, and stored back at the end. `x = (s8)id ^ -1`. Flag computed as `s32 t = x >> 1; t -= x & (s8)id;`.
-- flagHi as `t < 0`, which matches the target's sign-bit insert (rlwimi ..., 8, 24, 24).
-next: id held in r0 vs extsb placement. The target reuses the flag byte from the register.
-
-## actRelated
-dead ends:
-- Early-return forms (separate ifs, nested, ||, else-if): 88.57 to 90.00.
-- Inline initActRelatedCtl, or a ctl cast with no ctl local: no gain.
-- Declaration-order sweep (--perm): no gain.
-worked:
-- No hdr local. act->header is re-read at each use, as the target does.
 
 ## Open questions
 - lbl_803CC5B0 (0), 5B4 (1), 5BC (2^24) and 5C0 (2^16) are still extern. lbl_803CC5B8 is 100.0f. Defining them as const f32 would fix .sdata2, but it changes the literal pool order of the compiler-made magic doubles.

@@ -12,31 +12,39 @@ void graphicPreRetraceCallback(u32 retraceCount);
 extern u8 lbl_802ED140[];
 GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };
 
-void drawThreadMain(void) {
-    g_Graphic.drawPhase = 0;
-    while (1) {
-        GXRenderModeObj* rmode;
-        DrawCallbackNode* node;
-        u32 link;
+typedef void (*DrawCallback)(DrawCallbackNode* node);
 
+typedef struct DrawLink {
+    u32 next : 30;
+    u32 phase : 1;
+    u32 skip : 1;
+} DrawLink;
+
+void drawThreadMain(void) {
+    GXRenderModeObj* rmode;
+    DrawCallbackNode* node;
+    u32 link;
+
+    g_Graphic.drawPhase = 0;
+    while (TRUE) {
         OSSleepThread(&g_Graphic.wakeQueue);
         GXSetCurrentGXThread();
-        g_Graphic.drawing = TRUE;
         rmode = g_Graphic.renderMode;
+        g_Graphic.drawing = TRUE;
         if (rmode->field_rendering) {
             GXSetViewportJitter(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f, VIGetNextField());
         } else {
             GXSetViewport(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f);
         }
         GXInvalidateVtxCache();
-        node = g_Graphic.callbacks;
-        while (1) {
+        node = (DrawCallbackNode*)g_Graphic.callbacks;
+        while (TRUE) {
             link = node->link;
             if (link == 0) {
                 break;
             }
             if (!(link & 1) && (link & 2) == g_Graphic.drawPhase && node->func != NULL) {
-                node->func();
+                ((DrawCallback)node->func)(node);
             }
             node = (DrawCallbackNode*)(link & ~3);
         }
@@ -46,10 +54,10 @@ void drawThreadMain(void) {
 }
 
 void addDrawCallback(s32 slot, DrawCallbackNode* node) {
-    u32* slots = (u32*)g_Graphic.callbacks;
+    DrawLink* links = (DrawLink*)g_Graphic.callbacks;
 
-    node->link = (slots[slot] & ~3) | (node->link & 3);
-    slots[slot] = (u32)node | 1;
+    ((DrawLink*)node)->next = links[slot].next;
+    ((u32*)g_Graphic.callbacks)[slot] = (u32)node | 1;
 }
 
 void initDrawCallbackList(DrawCallbackNode* first, s32 count) {
@@ -72,54 +80,52 @@ void waitRetraceAndCopyDisp(void) {
     GXCopyDisp(g_Graphic.xfb, TRUE);
 }
 
-static void configureDisplayCopy(void) {
-    GXRenderModeObj* rmode;
-
-    VIConfigure(g_Graphic.renderMode);
-    VIFlush();
-    VIWaitForRetrace();
-    VIWaitForRetrace();
+static inline void configureDisplayCopy(void) {
     GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
-    rmode = g_Graphic.renderMode;
-    GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight);
-    GXSetDispCopyDst(rmode->fbWidth, rmode->xfbHeight);
-    GXSetDispCopyYScale((f32)rmode->xfbHeight / (f32)rmode->efbHeight);
-    GXSetScissor(0, 0, rmode->fbWidth, rmode->efbHeight);
-    GXSetCopyFilter(rmode->aa, rmode->sample_pattern, TRUE, rmode->vfilter);
+    GXSetDispCopySrc(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetDispCopyDst(g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight);
+    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
+    GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
 }
 
 void fn_800A7E00(void) {
-    GXAdjustForOverscan(&GXNtsc480Int, &g_Graphic.renderModeOverscan, 0, 0x10);
+    GXAdjustForOverscan(&GXNtsc480Int, &g_Graphic.renderModeOverscan, 0, 16);
     g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
+    VIConfigure(&g_Graphic.renderModeOverscan);
+    VIFlush();
+    VIWaitForRetrace();
+    VIWaitForRetrace();
     configureDisplayCopy();
 }
 
 void fn_800A7F10(s32 overscan) {
-    if (overscan != 0) {
-        GXAdjustForOverscan(&GXNtsc480Int, &g_Graphic.renderModeOverscan, 0, 0x10);
-        g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
-        configureDisplayCopy();
-    } else {
-        configureDisplayCopy();
+    if (overscan) {
+        fn_800A7E00();
+        return;
     }
+    VIConfigure(g_Graphic.renderMode);
+    VIFlush();
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+    configureDisplayCopy();
 }
 
-void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
+void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     void* arenaLo;
     void* arenaHi;
-    void* xfbEnd;
-    u32 xfbBytes;
-    GXRenderModeObj* mode;
+    u32 xfbSize;
+    u8* heapLo;
 
     g_Graphic.retraceInterval = 0;
     g_Graphic.retraceCountdown = 0;
-    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, lbl_802ED140 + 0x2000, 0x2000, 12, 1);
+    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, lbl_802ED140 + 0x2000, 0x2000, 12,
+                   OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);
     OSResumeThread(&g_Graphic.drawThread);
     OSInitThreadQueue(&g_Graphic.retraceQueue);
     VIInit();
-
     if (rmode != NULL) {
         g_Graphic.renderMode = rmode;
     } else {
@@ -134,27 +140,25 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
             g_Graphic.renderMode = &GXMpal480IntDf;
             break;
         default:
-            OSPanic("graphic.c", 0x60, "sNp_InitRenderMode: invalid TV format\n");
+            OSPanic("graphic.c", 96, "sNp_InitRenderMode: invalid TV format\n");
             break;
         }
         GXAdjustForOverscan(g_Graphic.renderMode, &g_Graphic.renderModeOverscan, 0, overscan);
         g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
     }
-
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();
-    mode = g_Graphic.renderMode;
+    xfbSize = ((u16)(g_Graphic.renderMode->fbWidth + 15) & ~15) * g_Graphic.renderMode->xfbHeight * 2;
     g_Graphic.xfb = (void*)(((u32)arenaLo + 0x1F) & ~0x1F);
-    xfbBytes = ((mode->fbWidth + 0xF) & ~0xF) * mode->xfbHeight * 2;
-    xfbEnd = (void*)(((u32)g_Graphic.xfb + xfbBytes + 0x1F) & ~0x1F);
-    g_Graphic.xfbEnd = xfbEnd;
-    g_Graphic.fifo = GXInit(xfbEnd, fifoSize);
-    g_Graphic.fifoEnd = (u8*)xfbEnd + fifoSize;
-    fn_800AD054((int)g_Graphic.fifoEnd, (int)arenaHi);
+    heapLo = (u8*)(((u32)g_Graphic.xfb + xfbSize + 0x1F) & ~0x1F);
+    g_Graphic.xfbEnd = heapLo;
+    g_Graphic.fifo = GXInit(heapLo, fifoSize);
+    heapLo += fifoSize;
+    fn_800AD054((int)heapLo, (int)arenaHi);
+    g_Graphic.fifoEnd = heapLo;
     g_Graphic.arenaHi = arenaHi;
-    g_Graphic.spareSize = ((u32)arenaHi - (u32)g_Graphic.fifoEnd + 0x1F) & ~0x1F;
+    g_Graphic.spareSize = (((u8*)arenaHi - heapLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(arenaHi);
-
     VIConfigure(g_Graphic.renderMode);
     VISetPreRetraceCallback(graphicPreRetraceCallback);
     if (g_Graphic.renderMode->aa) {
@@ -162,13 +166,12 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
     } else {
         GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     }
-    mode = g_Graphic.renderMode;
-    GXSetDispCopySrc(0, 0, mode->fbWidth, mode->efbHeight);
-    GXSetDispCopyDst(mode->fbWidth, mode->xfbHeight);
-    GXSetDispCopyYScale((f32)mode->xfbHeight / (f32)mode->efbHeight);
-    GXSetCopyFilter(mode->aa, mode->sample_pattern, TRUE, mode->vfilter);
+    GXSetDispCopySrc(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetDispCopyDst(g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight);
+    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
+    GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
     GXSetDispCopyGamma(GX_GM_1_0);
-    GXCopyDisp(g_Graphic.xfb, TRUE);
+    GXCopyDisp(g_Graphic.xfb, GX_TRUE);
     VISetNextFrameBuffer(g_Graphic.xfb);
     VIFlush();
     VIWaitForRetrace();
@@ -176,9 +179,8 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
         VIWaitForRetrace();
     }
     GXSetScissorBoxOffset(0, 0);
-    mode = g_Graphic.renderMode;
-    GXSetScissor(0, 0, mode->fbWidth, mode->efbHeight);
-    GXSetViewport(0.0f, 0.0f, mode->fbWidth, mode->efbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetViewport(0.0f, 0.0f, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight, 0.0f, 1.0f);
     GXSetCopyClear(lbl_803CBAD0, 0xFFFFFF);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     VISetBlack(FALSE);

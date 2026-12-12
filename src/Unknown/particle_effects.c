@@ -1,4 +1,5 @@
 #include "Unknown/particle_effects.h"
+#include "Unknown/sub.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
 #include "Dolphin/GX/GXTexture.h"
@@ -76,7 +77,73 @@ void* returnFloatFromModeIndex(int mode);
 extern f32 lbl_803CC6D0;
 extern f32 lbl_803CC6D4;
 BOOL fn_800328E0(u8* group);
-extern u32 lbl_800F787C[];
+
+typedef struct ParticleTextures {
+    u16 count;
+    u16 _02;
+    TextureBody entries[1];
+} ParticleTextures;
+
+typedef struct GlowParticle {
+    /* 0x00 */ ParticleNode* next;
+    /* 0x04 */ Vec pos;
+    /* 0x10 */ f32 growHA;
+    /* 0x14 */ f32 growHB;
+    /* 0x18 */ f32 growWA;
+    /* 0x1C */ f32 growWB;
+    /* 0x20 */ s16 fadeA;
+    /* 0x22 */ s16 fadeB;
+    /* 0x24 */ s16 switchAge;
+    /* 0x26 */ s16 life;
+    /* 0x28 */ u8 _28[0x38 - 0x28];
+    /* 0x38 */ f32 w;
+    /* 0x3C */ f32 h;
+    /* 0x40 */ u8 color[4];
+    /* 0x44 */ u8 _44[0x48 - 0x44];
+    /* 0x48 */ s16 delay;
+    /* 0x4A */ s16 remaining;
+    /* 0x4C */ u8 _4C;
+    /* 0x4D */ u8 tex;
+    /* 0x4E */ u8 texCoord;
+} GlowParticle;
+
+typedef struct FlareParams {
+    /*0x00*/ u32 texture;
+    /*0x04*/ s32 texIndex;
+    /*0x08*/ s32 size;
+    /*0x0C*/ s32 endSize;
+    /*0x10*/ s32 peakAlpha;
+    /*0x14*/ s32 life;
+    /*0x18*/ u8 _18[0x38 - 0x18];
+    /*0x38*/ u32 red;
+    /*0x3C*/ u32 green;
+    /*0x40*/ u32 blue;
+} FlareParams;
+
+typedef struct FlareNode {
+    /*0x00*/ struct FlareNode* next;
+    /*0x04*/ Vec pos;
+    /*0x10*/ f32 size;
+    /*0x14*/ f32 endSize;
+    /*0x18*/ s32 peakAlpha;
+    /*0x1C*/ s32 initialLife;
+    /*0x20*/ s32 halfLife;
+    /*0x24*/ u8 _24[0x38 - 0x24];
+    /*0x38*/ f32 sizeX;
+    /*0x3C*/ f32 sizeY;
+    /*0x40*/ union {
+        u32 color;
+        u8 rgba[4];
+    };
+    /*0x44*/ u8 _44[0x4A - 0x44];
+    /*0x4A*/ s16 life;
+    /*0x4C*/ u8 _4C;
+    /*0x4D*/ u8 texIndex;
+    /*0x4E*/ u8 uvIndex;
+    /*0x4F*/ u8 subtract;
+} FlareNode;
+
+extern FlareParams lbl_800F787C;
 extern u32 lbl_803CBD0C;
 extern f32 lbl_803CC614;
 void fn_8002A1CC();
@@ -92,7 +159,6 @@ extern u8 lbl_800F7860[];
 #include "Dolphin/GX/GXLight.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "HugeAnimStruct.h"
-#include "Unknown/sub.h"
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
 extern u8 lbl_800E6778[];
@@ -406,8 +472,8 @@ void fn_80034120(Mtx dest);
 void fn_800340F4(Mtx dest);
 void fn_8003403C(f32 x, f32 y);
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
-void fn_80033CC8(u8* item, u8* base);
-void fn_80033B58(u8* base, s32 idx, s32 wrapS, s32 wrapT);
+void fn_80033CC8(void* particle, int texture);
+void fn_80033B58(void* file, int idx, int wrapS, int wrapT);
 void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type);
 void* fn_800339F0(int arg0, u8 arg1);
 void freeParticleEffect(void* effect);
@@ -421,7 +487,7 @@ f32 fn_800335BC(s32 angle);
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
 void fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f32 f1, f32 f2);
 BOOL fn_800328E0(u8* group);
-void fn_800324EC(u16 id, s32 kind, s32 kind2, Vec* extra);
+void fn_800324EC(u16 id, s32 player, s32 other, void* extra);
 void fn_80032284(Vec* pos);
 void fn_80032064(Vec* pos, u8* params);
 s32 fn_80032038(const f32* a, const f32* b);
@@ -461,7 +527,7 @@ BOOL fn_80028F48(u8* group);
 void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag);
 void fn_8002852C(void);
 BOOL fn_80027968(u8* group);
-void* fn_80027918(u8 id, f32 value);
+void fn_80027918(u8 id, f32 value);
 void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id);
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
@@ -664,51 +730,35 @@ void setParticleXform(f32 scaleX, f32 scaleY, f32 rot) {
     }
 }
 
-void fn_80033CC8(u8* item, u8* base) {
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
-    s32 idx = item[0x4D];
-    u8* tex;
+void fn_80033CC8(void* particle, int texture) {
+    FlareNode* item = particle;
+    ParticleTextures* base = (ParticleTextures*)texture;
     s32 k;
 
-    if (base == NULL) {
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    } else {
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
-        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
-        if (*(void**)(tex + 0x4) != NULL) {
-            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
-            GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-            GXLoadTlut(&tlutObj, GX_TLUT0);
-        } else {
-            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE);
-        }
-        GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), GX_FALSE, GX_FALSE, 0);
-        GXLoadTexObj(&texObj, GX_TEXMAP1);
-    }
-
+    fn_80033B58(base, item->texIndex, GX_CLAMP, GX_CLAMP);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (k = 0; k < 4; k++) {
         u16* uv;
 
-        GXPosition3f32(*(f32*)(item + 0x4) + lbl_80180010[k].x, *(f32*)(item + 0x8) + lbl_80180010[k].y, *(f32*)(item + 0xC) + lbl_80180010[k].z);
-        GXColor1u32(*(u32*)(item + 0x40));
-        uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+        GXPosition3f32(item->pos.x + lbl_80180010[k].x, item->pos.y + lbl_80180010[k].y, item->pos.z + lbl_80180010[k].z);
+        GXColor1u32(item->color);
+        uv = (u16*)(lbl_800F7860 + (item->uvIndex + k) * 4);
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 }
 
-void fn_80033B58(u8* base, s32 idx, s32 wrapS, s32 wrapT) {
+void fn_80033B58(void* file, int idx, int wrapS, int wrapT) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
     TextureBody* tex;
+    ParticleTextures* base = file;
 
     if (base == NULL) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         return;
     }
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
-    tex = (TextureBody*)(base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4);
+    tex = &base->entries[base->entries[idx].unk1C];
     if (tex->tlut != NULL) {
         GXInitTexObjCI(&texObj, tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT, GX_FALSE, GX_TLUT0);
         GXInitTlutObj(&tlutObj, tex->tlut, tex->tlutFormat, tex->tlutEntries);
@@ -1133,125 +1183,116 @@ BOOL fn_800328E0(u8* group) {
     return alive == 0;
 }
 
-void fn_800324EC(u16 id, s32 kind, s32 kind2, Vec* extra) {
+void fn_800324EC(u16 id, s32 player, s32 other, void* extra) {
     Vec pos;
-    Vec cam;
-    volatile u32 colors[32];
+    Vec v;
+    u32 colors[32];
+    FlareParams* params;
     ParticleGroup* g;
-    u8* node;
-    u32 color;
-    s32 i;
+    FlareNode* node;
+    u32 i;
 
-    if (kind < 0 || kind >= 13 || hugeAnimStruct.objects[kind] == NULL) {
+    if (player < 0 || player >= HUGE_ANIM_OBJECT_COUNT || hugeAnimStruct.objects[player] == NULL) {
         return;
     }
-    getAnimRelatedCoordinates(kind, id, &pos);
-    if (kind2 >= 0 && kind2 < 13 && hugeAnimStruct.objects[kind2] != NULL) {
-        Vec pos2;
-
-        getAnimRelatedCoordinates(kind2, id, &pos2);
-        PSVECSubtract(&pos2, &pos, &pos2);
-        PSVECScale(&pos2, 0.5f, &pos2);
-        PSVECAdd(&pos, &pos2, &pos);
+    getAnimRelatedCoordinates(player, id, &pos);
+    if (other >= 0 && other < HUGE_ANIM_OBJECT_COUNT && hugeAnimStruct.objects[other] != NULL) {
+        getAnimRelatedCoordinates(other, id, &v);
+        PSVECSubtract(&v, &pos, &v);
+        PSVECScale(&v, 0.5f, &v);
+        PSVECAdd(&pos, &v, &pos);
     }
 
-    cam.x = lbl_8017FFE0[0][3];
-    cam.y = lbl_8017FFE0[1][3];
-    cam.z = lbl_8017FFE0[2][3];
-    color = (lbl_800F787C[14] << 24) | (lbl_800F787C[15] << 16) | (lbl_800F787C[16] << 8) | 0xFF;
-    for (i = 0; i < 32; i++) {
-        colors[i] = color;
+    v.x = lbl_8017FFE0[0][3];
+    v.y = lbl_8017FFE0[1][3];
+    v.z = lbl_8017FFE0[2][3];
+    colors[0] = (lbl_800F787C.red << 24) | (lbl_800F787C.green << 16) | (lbl_800F787C.blue << 8) | 0xFF;
+    for (i = 1; i < 32; i++) {
+        colors[i] = colors[0];
     }
-    lbl_800F787C[0] = lbl_803CBD0C;
-
-    g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroupOrNull(g, fn_8002E828, 6, 0x80, 0);
+    params = &lbl_800F787C;
+    params->texture = lbl_803CBD0C;
+    g = allocParticleEffect(fn_8002E828, 0x80, 0, 1, TRUE, 6);
     if (g != NULL) {
-        s16 life;
-
-        node = (u8*)g->nodes;
-        g->texture = lbl_800F787C[0];
-        ((f32*)node)[1] = pos.x;
-        ((f32*)node)[2] = pos.y;
-        ((f32*)node)[3] = pos.z;
-        *(s32*)(node + 0x40) = -0x100;
-        *(u32*)(node + 0x18) = lbl_800F787C[4];
-        life = lbl_800F787C[5];
-        *(s16*)(node + 0x4A) = life;
-        *(s32*)(node + 0x1C) = life;
-        *(s32*)(node + 0x20) = (s32)lbl_800F787C[5] / 2;
-        *(f32*)(node + 0x10) = (f32)(s32)lbl_800F787C[2] / 100000.0f;
-        *(f32*)(node + 0x3C) = *(f32*)(node + 0x38) = *(f32*)(node + 0x10);
-        *(f32*)(node + 0x14) = (f32)(s32)lbl_800F787C[3] / 100000.0f;
-        node[0x4D] = lbl_800F787C[1];
+        g->texture = params->texture;
+        node = (FlareNode*)g->nodes;
+        node->pos.x = pos.x;
+        node->pos.y = pos.y;
+        node->pos.z = pos.z;
+        node->color = 0xFFFFFF00;
+        node->peakAlpha = params->peakAlpha;
+        node->initialLife = node->life = params->life;
+        node->halfLife = params->life / 2;
+        node->sizeX = node->sizeY = node->size = params->size / 100000.0f;
+        node->endSize = params->endSize / 100000.0f;
+        node->texIndex = params->texIndex;
     }
-
     if (extra != NULL) {
-        fn_8002A1CC(&pos, (u8*)extra);
+        fn_8002A1CC(&pos, extra);
     }
 }
 
 void fn_80032284(Vec* pos) {
-    s32 cfg[0x11];
+    FlareParams cfg;
     ParticleGroup* g;
-    ParticleNode* node;
+    FlareNode* node;
     f32 size;
 
-    memcpy(cfg, lbl_800F787C, 0x44);
-    cfg[0] = lbl_803CBD0C;
-    cfg[4] = 0xFF;
-    cfg[2] = 500000;
-    cfg[3] = 700000;
-    cfg[5] = 0x20;
+    memcpy(&cfg, &lbl_800F787C, sizeof(cfg));
+    cfg.texture = lbl_803CBD0C;
+    cfg.peakAlpha = 0xFF;
+    cfg.size = 500000;
+    cfg.endSize = 700000;
+    cfg.life = 0x20;
 
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
     g = linkNewGroupOrNull(g, fn_8002E3DC, 7, 0x80, 0);
     if (g != NULL) {
-        g->texture = cfg[0];
-        node = g->nodes;
+        g->texture = cfg.texture;
+        node = (FlareNode*)g->nodes;
         node->pos.x = pos->x;
         node->pos.y = pos->y;
         node->pos.z = pos->z;
-        *(s32*)((u8*)node + 0x40) = -0x100;
-        *((u8*)node + 0x43) = (u8)cfg[4];
-        *(s32*)((u8*)node + 0x18) = cfg[4];
-        *(s32*)((u8*)node + 0x1C) = *(s16*)((u8*)node + 0x4A) = cfg[5];
-        *(s32*)((u8*)node + 0x20) = cfg[5] / 2;
-        size = (f32)cfg[2] / 100000.0f;
-        *(f32*)((u8*)node + 0x10) = size;
-        *(f32*)((u8*)node + 0x3C) = size;
-        *(f32*)((u8*)node + 0x38) = size;
-        *(f32*)((u8*)node + 0x14) = (f32)cfg[3] / 100000.0f;
-        *((u8*)node + 0x4D) = (u8)cfg[1];
+        node->color = 0xFFFFFF00;
+        node->rgba[3] = (u8)cfg.peakAlpha;
+        node->peakAlpha = cfg.peakAlpha;
+        node->initialLife = node->life = cfg.life;
+        node->halfLife = cfg.life / 2;
+        size = (f32)cfg.size / 100000.0f;
+        node->size = size;
+        node->sizeY = size;
+        node->sizeX = size;
+        node->endSize = (f32)cfg.endSize / 100000.0f;
+        node->texIndex = (u8)cfg.texIndex;
     }
 }
 
 void fn_80032064(Vec* pos, u8* params) {
-    s32* c = (s32*)lbl_800F787C;
+    FlareParams* cfg = &lbl_800F787C;
     ParticleGroup* g;
-    ParticleNode* node;
+    FlareNode* node;
     f32 size;
     f32 div = 100000.0f;
 
-    lbl_800F787C[0] = lbl_803CBD0C;
+    lbl_800F787C.texture = lbl_803CBD0C;
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
     g = linkNewGroupOrNull(g, fn_8002E828, 6, 0x80, 0);
     if (g != NULL) {
-        g->texture = c[0];
-        node = g->nodes;
+        g->texture = cfg->texture;
+        node = (FlareNode*)g->nodes;
         node->pos.x = pos->x;
         node->pos.y = pos->y;
         node->pos.z = pos->z;
-        *(s32*)((u8*)node + 0x40) = -0x100;
-        *(s32*)((u8*)node + 0x18) = c[4];
-        *(s32*)((u8*)node + 0x1C) = node->life = c[5];
-        *(s32*)((u8*)node + 0x20) = c[5] / 2;
-        size = (f32)c[2] / div;
-        *(f32*)((u8*)node + 0x10) = size;
+        node->color = 0xFFFFFF00;
+        node->peakAlpha = cfg->peakAlpha;
+        node->initialLife = node->life = cfg->life;
+        node->halfLife = cfg->life / 2;
+        size = (f32)cfg->size / div;
+        node->size = size;
         node->sizeY = size;
         node->sizeX = size;
-        *(f32*)((u8*)node + 0x14) = (f32)c[3] / div;
-        node->texIndex = c[1];
+        node->endSize = (f32)cfg->endSize / div;
+        node->texIndex = cfg->texIndex;
     }
 
     fn_8002A1CC(pos, params);
@@ -1760,68 +1801,21 @@ void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg) {
 }
 
 BOOL fn_8002F9FC(u8* group) {
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
-    u8* node = *(u8**)(group + 0xC);
-    u8* base;
-    u8* tex;
-    s32 k;
-    s32 idx;
-    f32 scale = 0.5f;
-    f32 zOff = 0.0f;
-    f32 w;
-    f32 h;
+    ParticleGroup* emitter = (ParticleGroup*)group;
+    FlareNode* node = (FlareNode*)emitter->nodes;
 
-    GXSetZMode(1, 3, 0);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
-        h = *(f32*)(node + 0x3C);
-        w = *(f32*)(node + 0x38);
-        lbl_80180010[0].x = scale * -w;
-        lbl_80180010[0].y = scale * -h;
-        lbl_80180010[0].z = zOff;
-        lbl_80180010[1].x = scale * w;
-        lbl_80180010[1].y = scale * -h;
-        lbl_80180010[1].z = zOff;
-        lbl_80180010[2].x = scale * w;
-        lbl_80180010[2].y = scale * h;
-        lbl_80180010[2].z = zOff;
-        lbl_80180010[3].x = scale * -w;
-        lbl_80180010[3].y = scale * h;
-        lbl_80180010[3].z = zOff;
-        for (k = 0; k < 4; k++) {
-            PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[k], &lbl_80180010[k]);
-        }
-
-        if (node[0x4F] != 0) {
-            GXSetBlendMode(3, 1, 1, 0);
+        fn_8003403C(node->sizeX, node->sizeY);
+        if (node->subtract != 0) {
+            GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
         } else {
-            GXSetBlendMode(1, 4, 1, 0);
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
         }
-
-        base = *(u8**)(group + 0x10);
-        idx = node[0x4D];
-        if (base == NULL) {
-            GXSetTevOrder(0, 0, 0, 4);
-        } else {
-            GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
-            if (*(void**)(tex + 0x4) != NULL) {
-                GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
-                GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-                GXLoadTlut(&tlutObj, 0);
-            } else {
-                GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
-            }
-            GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-            GXLoadTexObj(&texObj, 1);
-        }
-
-        GXBegin(0x80, 0, 4);
-        drawQuadVerts(node, lbl_80180010);
-
-        node = *(u8**)node;
+        fn_80033CC8(node, emitter->texture);
+        node = node->next;
     } while (node != NULL);
-    GXSetZMode(1, 3, 1);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     return TRUE;
 }
 
@@ -2035,116 +2029,48 @@ BOOL fn_8002ECA0(u8* group) {
     return alive == 0;
 }
 
-BOOL fn_8002E828(u8* group) {
+BOOL fn_8002E828(u8* arg) {
+    ParticleGroup* group = (ParticleGroup*)arg;
+    FlareNode* node = (FlareNode*)group->nodes;
     s32 alive = 0;
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
-    u8* node = *(u8**)(group + 0xC);
-    u8* base;
-    u8* tex;
-    s32 k;
-    s32 idx;
 
-    GXSetZMode(1, 7, 0);
-    GXSetBlendMode(1, 4, 5, 0);
-
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        *(s16*)(node + 0x4A) -= (*(s16*)(node + 0x4A) > 0) & (lbl_80366158[0x28] == 0);
-        if (*(s16*)(node + 0x4A) > *(s32*)(node + 0x20)) {
-            node[0x43] = (u8)((*(s32*)(node + 0x1C) - *(s16*)(node + 0x4A)) * *(s32*)(node + 0x18) / *(s32*)(node + 0x20));
+        node->life -= (node->life > 0) & (lbl_80366158[0x28] == 0);
+        if (node->life > node->halfLife) {
+            node->rgba[3] = node->peakAlpha * (node->initialLife - node->life) / node->halfLife;
         } else {
-            node[0x43] = (u8)(*(s32*)(node + 0x18) * *(s16*)(node + 0x4A) / *(s32*)(node + 0x20));
+            node->rgba[3] = node->peakAlpha * node->life / node->halfLife;
         }
-        {
-            f32 sz = *(f32*)(node + 0x10) +
-                     (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * (f32)(*(s32*)(node + 0x1C) - *(s16*)(node + 0x4A)) /
-                         (f32)*(s32*)(node + 0x1C);
-
-            *(f32*)(node + 0x3C) = sz;
-            *(f32*)(node + 0x38) = sz;
-        }
-
-        fn_8003403C(*(f32*)(node + 0x38), *(f32*)(node + 0x3C));
-
-        base = *(u8**)(group + 0x10);
-        idx = node[0x4D];
-        if (base == NULL) {
-            GXSetTevOrder(0, 0, 0, 4);
-        } else {
-            GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
-            if (*(void**)(tex + 0x4) != NULL) {
-                GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
-                GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-                GXLoadTlut(&tlutObj, 0);
-            } else {
-                GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
-            }
-            GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-            GXLoadTexObj(&texObj, 1);
-        }
-
-        GXBegin(0x80, 0, 4);
-        drawQuadVerts(node, lbl_80180010);
-
-        alive += (*(s16*)(node + 0x4A) > 0);
-        node = *(u8**)node;
+        node->sizeX = node->sizeY =
+            node->size + ((node->endSize - node->size) * (f32)(node->initialLife - node->life)) / (f32)node->initialLife;
+        fn_8003403C(node->sizeX, node->sizeY);
+        fn_80033CC8(node, group->texture);
+        alive += node->life > 0;
+        node = node->next;
     } while (node != NULL);
     return alive == 0;
 }
 
-BOOL fn_8002E3DC(u8* group) {
+BOOL fn_8002E3DC(u8* arg) {
+    ParticleGroup* group = (ParticleGroup*)arg;
+    FlareNode* node = (FlareNode*)group->nodes;
     s32 alive = 0;
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
-    u8* node = *(u8**)(group + 0xC);
-    u8* base;
-    u8* tex;
-    s32 k;
-    s32 idx;
 
-    GXSetZMode(1, 7, 0);
-    GXSetBlendMode(1, 4, 5, 0);
-
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (lbl_80366158[0x28] == 0) {
-            s16 life = *(s16*)(node + 0x4A);
-            life -= (life > 0) & (lbl_80366158[0x28] == 0);
-            *(s16*)(node + 0x4A) = life;
-            node[0x43] = (u8)(node[0x43] - *(s32*)(node + 0x18) / *(s32*)(node + 0x1C));
-            {
-                f32 sz = *(f32*)(node + 0x10) + (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * ((f32)(*(s32*)(node + 0x1C) - *(s16*)(node + 0x4A)) / (f32)*(s32*)(node + 0x1C));
-
-                *(f32*)(node + 0x3C) = sz;
-                *(f32*)(node + 0x38) = sz;
-            }
+            node->life -= (node->life > 0) & (lbl_80366158[0x28] == 0);
+            node->rgba[3] -= node->peakAlpha / node->initialLife;
+            node->sizeX = node->sizeY =
+                (node->endSize - node->size) * ((f32)(node->initialLife - node->life) / (f32)node->initialLife) + node->size;
         }
-
-        fn_8003403C(*(f32*)(node + 0x38), *(f32*)(node + 0x3C));
-
-        base = *(u8**)(group + 0x10);
-        idx = node[0x4D];
-        if (base == NULL) {
-            GXSetTevOrder(0, 0, 0, 4);
-        } else {
-            GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
-            if (*(void**)(tex + 0x4) != NULL) {
-                GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
-                GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-                GXLoadTlut(&tlutObj, 0);
-            } else {
-                GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
-            }
-            GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-            GXLoadTexObj(&texObj, 1);
-        }
-
-        GXBegin(0x80, 0, 4);
-        drawQuadVerts(node, lbl_80180010);
-
-        alive += (*(s16*)(node + 0x4A) > 0);
-        node = *(u8**)node;
+        fn_8003403C(node->sizeX, node->sizeY);
+        fn_80033CC8(node, group->texture);
+        alive += node->life > 0;
+        node = node->next;
     } while (node != NULL);
     return alive == 0;
 }
@@ -2984,59 +2910,35 @@ u8 fn_8002AC68(u8* group, u8* item) {
 }
 
 u8 fn_8002A85C(u8* group, u8* item) {
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
-    s32 idx;
-    u8* tex;
-    u8* base;
+    ParticleGroup* emitter = (ParticleGroup*)group;
+    GlowParticle* p = (GlowParticle*)item;
     s32 alpha;
 
-    GXSetZMode(1, 3, 0);
-    GXSetBlendMode(1, 4, 6, 0);
-    fn_8003403C(*(f32*)(item + 0x38), *(f32*)(item + 0x3C));
-
-    base = *(u8**)(group + 0x10);
-    idx = item[0x4D];
-    if (base == NULL) {
-        GXSetTevOrder(0, 0, 0, 4);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
+    fn_8003403C(p->w, p->h);
+    fn_80033CC8(p, emitter->texture);
+    alpha = p->color[3];
+    if (p->life - p->remaining < p->switchAge) {
+        p->w += p->growWA;
+        p->h += p->growHA;
+        alpha += p->fadeA;
+        p->pos.y -= p->growHA / 2;
     } else {
-        GXSetTevOrder(0, 0, 1, 4);
-        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
-        if (*(void**)(tex + 0x4) != NULL) {
-            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
-            GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-            GXLoadTlut(&tlutObj, 0);
-        } else {
-            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
-        }
-        GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-        GXLoadTexObj(&texObj, 1);
-    }
-
-    GXBegin(0x80, 0, 4);
-    drawQuadVerts(item, lbl_80180010);
-
-    alpha = item[0x43];
-    if (*(s16*)(item + 0x26) - *(s16*)(item + 0x4A) < *(s16*)(item + 0x24)) {
-        *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x18);
-        *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x10);
-        alpha += *(s16*)(item + 0x20);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x10) / 2.0f;
-    } else {
-        *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x1C);
-        *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x14);
-        alpha += *(s16*)(item + 0x22);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x14) / 2.0f;
+        p->w += p->growWB;
+        p->h += p->growHB;
+        alpha += p->fadeB;
+        p->pos.y -= p->growHB / 2;
     }
     if (alpha < 0) {
         alpha = 0;
     }
-    if (alpha > 0xFF) {
-        alpha = 0xFF;
+    if (alpha > 255) {
+        alpha = 255;
     }
-    item[0x43] = alpha;
-    *(s16*)(item + 0x4A) -= 1;
-    return *(s16*)(item + 0x4A) == 0;
+    p->color[3] = alpha;
+    p->remaining--;
+    return p->remaining == 0;
 }
 
 void fn_8002A1CC(Vec* pos, u8* cfg) {
@@ -3908,13 +3810,12 @@ BOOL fn_80027968(u8* group) {
     return alive == 0;
 }
 
-void* fn_80027918(u8 id, f32 value) {
-    ParticleGroup* g = NULL;
+void fn_80027918(u8 id, f32 value) {
+    void* group = NULL;
 
-    while ((g = findGroupAfter(g, id)) != NULL) {
-        g->_1C = value;
+    while ((group = findGroupAfter(group, id)) != NULL) {
+        ((ParticleGroup*)group)->_1C = value;
     }
-    return g;
 }
 
 void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {

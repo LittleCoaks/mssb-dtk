@@ -37,7 +37,7 @@ void initializeDVDSystem(void) {
     OSCreateThread(&lbl_803C6CF8.thread2, fn_800A77A0, NULL,
                    thread2Stack + sizeof(thread2Stack), sizeof(thread2Stack), 8, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&lbl_803C6CF8.thread2);
-    lbl_803C6CF8._6D8 = 0;
+    lbl_803C6CF8.timeoutOn = 0;
 }
 
 void* fn_800A77A0(void* param) {

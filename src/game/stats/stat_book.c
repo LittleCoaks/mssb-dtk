@@ -13,7 +13,6 @@
 
 extern u8 animRelated[0x124];
 extern u8 lineUpInfoStruct[2][9][4];
-static u8 pad_04_000273DC_data[4] = {0};
 
 UIRecordDescriptor lbl_3_data_273E0[2] = {
     {0x0000, 0x00BE, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0xFFFFFFFF, 0x00, 0x08, 0x00FF, 0x02, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0001, 0x0000},
@@ -263,14 +262,17 @@ void statBook_init(void) {
 // .text:0x0015DB44 size:0x12E8 mapped:0x8079CBD8
 void statBook_update(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
-    long i;
+    s32 i;
+    BOOL transitionDone;
     int j;
+    UIRecord* sprite;
 
     if (scene->timer < 0xFFFE) {
         scene->timer++;
     } else {
         scene->timer = 0xFFFF;
     }
+    transitionDone = FALSE;
     animRelated[0xD2] = 0;
     if (g_GameLogic._125 == 10) {
         goto remove;
@@ -282,22 +284,27 @@ void statBook_update(void) {
     } else if (scene->state == 1) {
         animRelated[0xD2] = 1;
         if (scene->statsDisplayed == 0) {
-            if ((REC(scene, 49)->frame >> 16) >= 10) {
-                REC(scene, 49)->playMode = UI_PLAY_STOP;
+            sprite = REC(scene, 49);
+            if ((sprite->frame >> 16) >= 10) {
+                sprite->playMode = UI_PLAY_STOP;
             }
-            if ((REC(scene, 50)->frame >> 16) >= 5) {
-                REC(scene, 50)->playMode = UI_PLAY_STOP;
+            sprite = REC(scene, 50);
+            if ((sprite->frame >> 16) >= 5) {
+                sprite->playMode = UI_PLAY_STOP;
             }
         } else {
-            if ((REC(scene, 49)->frame >> 16) >= 5) {
-                REC(scene, 49)->playMode = UI_PLAY_STOP;
+            sprite = REC(scene, 49);
+            if ((sprite->frame >> 16) >= 5) {
+                sprite->playMode = UI_PLAY_STOP;
             }
-            if ((REC(scene, 50)->frame >> 16) >= 10) {
-                REC(scene, 50)->playMode = UI_PLAY_STOP;
+            sprite = REC(scene, 50);
+            if ((sprite->frame >> 16) >= 10) {
+                sprite->playMode = UI_PLAY_STOP;
             }
         }
-        if ((REC(scene, 54)->frame >> 16) >= 10) {
-            REC(scene, 54)->playMode = UI_PLAY_STOP;
+        sprite = REC(scene, 54);
+        if ((sprite->frame >> 16) >= 10) {
+            sprite->playMode = UI_PLAY_STOP;
         }
         if (scene->timer >= 30) {
             REC(scene, 0)->playMode = UI_PLAY_STOP;
@@ -322,9 +329,8 @@ void statBook_update(void) {
             scene->state = 9;
         }
     } else if (scene->state == 3) {
-        int wrapped = 0;
-
         animRelated[0xD2] = 1;
+        transitionDone = FALSE;
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 0) {
             if (scene->timer == 1) {
                 REC(scene, 54)->frame = 0x15 << 16;
@@ -332,7 +338,7 @@ void statBook_update(void) {
             }
             if ((REC(scene, 54)->frame >> 16) >= 0x1F) {
                 REC(scene, 54)->playMode = UI_PLAY_STOP;
-                wrapped = 1;
+                transitionDone = TRUE;
             }
         } else {
             if (scene->timer == 1) {
@@ -341,19 +347,17 @@ void statBook_update(void) {
             }
             if ((REC(scene, 54)->frame >> 16) >= 0x14) {
                 REC(scene, 54)->playMode = UI_PLAY_STOP;
-                wrapped = 1;
+                transitionDone = TRUE;
             }
         }
         for (i = 2; i <= 0x2A; i++) {
             REC(scene, i)->playMode = UI_PLAY_BACKWARD;
         }
-        if (wrapped) {
+        if (transitionDone) {
             scene->state = 4;
             scene->timer = 0;
         }
     } else if (scene->state == 4) {
-        int done = 0;
-
         animRelated[0xD2] = 1;
         if (scene->timer == 1) {
             int team;
@@ -381,7 +385,7 @@ void statBook_update(void) {
             }
             if ((REC(scene, 54)->frame >> 16) <= 0x15) {
                 REC(scene, 54)->frame = 10 << 16;
-                done = 1;
+                transitionDone = TRUE;
                 REC(scene, 54)->playMode = UI_PLAY_STOP;
             }
         } else {
@@ -391,14 +395,14 @@ void statBook_update(void) {
             }
             if ((REC(scene, 54)->frame >> 16) <= 10) {
                 REC(scene, 54)->frame = 10 << 16;
-                done = 1;
+                transitionDone = TRUE;
                 REC(scene, 54)->playMode = UI_PLAY_STOP;
             }
         }
         for (i = 2; i <= 0x2A; i++) {
             REC(scene, i)->playMode = UI_PLAY_FORWARD;
         }
-        if (done) {
+        if (transitionDone) {
             scene->state = 2;
             scene->timer = 0;
         }
@@ -563,20 +567,19 @@ remove:
 
 // .text:0x0015D1D8 size:0x96C mapped:0x8079C26C
 void compileStatsForBook(StatBookScene* scene) {
-    int order[5];
-    int team;
-    int i;
-    int j;
-    int sum;
-    long k;
-    int sumAtBats;
-    int avg;
-    StatisticsBatter* batting;
-    StatisticsPitcher* pitching;
+    s32 order[5];
+    s32 i;
+    s32 j;
+    s32 sum;
+    s32 denominator;
+    s32 avg;
+    StatisticsBatter* batter;
+    StatisticsPitcher* pitcher;
+    s32 team;
 
     team = scene->teamDisplayed ^ g_GameLogic.homeTeamInd;
     for (i = 0; i < 5; i++) {
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (i + scene->scrollIndex == (s8)lineUpInfoStruct[team][j][1]) {
                 order[i] = j;
                 load_Icon(scene, i + 2, 1, 0xD, inMemRoster[team][j].stats.CharID);
@@ -586,132 +589,129 @@ void compileStatsForBook(StatBookScene* scene) {
     }
 
     if (scene->statsDisplayed == 0) {
-        batting = BatterStats_P1_P2[team];
         for (i = 0; i < 5; i++) {
-            StatisticsBatter* b = &batting[order[i]];
+            batter = &BatterStats_P1_P2[team][order[i]];
 
-            drawBookNumbers(scene, i + 7, b->Hits, 3);
-            drawBookNumbers(scene, i + 0xD, b->RBI, 3);
-            drawBookNumbers(scene, i + 0x13, b->HomeRuns, 3);
-            drawBookNumbers(scene, i + 0x19, b->BasesStolen, 3);
-            drawBookNumbers(scene, i + 0x1F, b->StarHitsActivated, 3);
-            if (b->AtBats == 0) {
+            drawBookNumbers(scene, i + 7, batter->Hits, 3);
+            drawBookNumbers(scene, i + 0xD, batter->RBI, 3);
+            drawBookNumbers(scene, i + 0x13, batter->HomeRuns, 3);
+            drawBookNumbers(scene, i + 0x19, batter->BasesStolen, 3);
+            drawBookNumbers(scene, i + 0x1F, batter->StarHitsActivated, 3);
+            if (batter->AtBats == 0) {
                 drawBookNumbers(scene, i + 0x25, 0, 0x16);
             } else {
-                avg = b->Hits * 10000 / b->AtBats;
-                if (avg % 10 >= 5) {
-                    avg += 10;
+                sum = batter->Hits * 10000 / batter->AtBats;
+                if (sum % 10 >= 5) {
+                    sum += 10;
                 }
-                drawBookNumbers(scene, i + 0x25, avg / 10, 10);
+                drawBookNumbers(scene, i + 0x25, sum / 10, 10);
             }
         }
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].Hits;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].Hits;
         }
         drawBookNumbers(scene, 0xC, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].RBI;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].RBI;
         }
         drawBookNumbers(scene, 0x12, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].HomeRuns;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].HomeRuns;
         }
         drawBookNumbers(scene, 0x18, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].BasesStolen;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].BasesStolen;
         }
         drawBookNumbers(scene, 0x1E, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].StarHitsActivated;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].StarHitsActivated;
         }
         drawBookNumbers(scene, 0x24, sum, 3);
         sum = 0;
-        sumAtBats = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].Hits;
-            sumAtBats += batting[k].AtBats;
+        denominator = 0;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].Hits;
+            denominator += BatterStats_P1_P2[team][j].AtBats;
         }
-        avg = sum * 10000 / sumAtBats;
+        avg = sum * 10000 / denominator;
         if (avg % 10 >= 5) {
             avg += 10;
         }
         drawBookNumbers(scene, 0x2A, avg / 10, 10);
     } else {
-        batting = BatterStats_P1_P2[team];
-        pitching = PitcherStats_P1_P2[team];
         for (i = 0; i < 5; i++) {
-            StatisticsBatter* b = &batting[order[i]];
-            StatisticsPitcher* p = &pitching[order[i]];
+            batter = &BatterStats_P1_P2[team][order[i]];
+            pitcher = &PitcherStats_P1_P2[team][order[i]];
 
-            drawBookNumbers(scene, i + 7, b->BigPlays, 3);
-            if (p->battersFaced == 0) {
+            drawBookNumbers(scene, i + 7, batter->BigPlays, 3);
+            if (pitcher->battersFaced == 0) {
                 drawBookNumbers(scene, i + 0xD, 0, 0x15);
                 drawBookNumbers(scene, i + 0x13, 0, 0x15);
                 drawBookNumbers(scene, i + 0x19, 0, 0x15);
                 drawBookNumbers(scene, i + 0x1F, 0, 0x15);
             } else {
-                drawBookNumbers(scene, i + 0xD, p->hitsAllowed, 3);
-                drawBookNumbers(scene, i + 0x13, p->strikeouts, 3);
-                drawBookNumbers(scene, i + 0x19, p->runsAllowed, 3);
-                drawBookNumbers(scene, i + 0x1F, p->starPitchesThrown, 3);
+                drawBookNumbers(scene, i + 0xD, pitcher->hitsAllowed, 3);
+                drawBookNumbers(scene, i + 0x13, pitcher->strikeouts, 3);
+                drawBookNumbers(scene, i + 0x19, pitcher->runsAllowed, 3);
+                drawBookNumbers(scene, i + 0x1F, pitcher->starPitchesThrown, 3);
             }
-            if (p->outsAsPitcher != 0) {
-                avg = p->earnedRunsAllowed * 27000 / p->outsAsPitcher;
+            if (pitcher->outsAsPitcher != 0) {
+                avg = pitcher->earnedRunsAllowed * 27000 / pitcher->outsAsPitcher;
                 if (avg % 10 >= 5) {
                     avg += 10;
                 }
                 avg = avg / 10;
-            } else if (p->battersFaced != 0) {
+            } else if (pitcher->battersFaced != 0) {
                 avg = 9999;
             } else {
                 avg = 0;
             }
-            if (p->battersFaced == 0) {
+            if (pitcher->battersFaced == 0) {
                 drawBookNumbers(scene, i + 0x25, 0, 0x16);
             } else {
                 drawBookNumbers(scene, i + 0x25, avg, 0xB);
             }
         }
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += batting[k].BigPlays;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += BatterStats_P1_P2[team][j].BigPlays;
         }
         drawBookNumbers(scene, 0xC, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += pitching[k].hitsAllowed;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += PitcherStats_P1_P2[team][j].hitsAllowed;
         }
         drawBookNumbers(scene, 0x12, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += pitching[k].strikeouts;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += PitcherStats_P1_P2[team][j].strikeouts;
         }
         drawBookNumbers(scene, 0x18, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += pitching[k].runsAllowed;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += PitcherStats_P1_P2[team][j].runsAllowed;
         }
         drawBookNumbers(scene, 0x1E, sum, 3);
         sum = 0;
-        for (k = 0; k < 9; k++) {
-            sum += pitching[k].starPitchesThrown;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += PitcherStats_P1_P2[team][j].starPitchesThrown;
         }
         drawBookNumbers(scene, 0x24, sum, 3);
         sum = 0;
-        sumAtBats = 0;
-        for (k = 0; k < 9; k++) {
-            sum += pitching[k].earnedRunsAllowed;
-            sumAtBats += pitching[k].outsAsPitcher;
+        denominator = 0;
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            sum += PitcherStats_P1_P2[team][j].earnedRunsAllowed;
+            denominator += PitcherStats_P1_P2[team][j].outsAsPitcher;
         }
-        if (sumAtBats == 0) {
+        if (denominator == 0) {
             avg = 9999;
         } else {
-            avg = sum * 27000 / sumAtBats;
+            avg = sum * 27000 / denominator;
             if (avg % 10 >= 5) {
                 avg += 10;
             }

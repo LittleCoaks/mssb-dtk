@@ -40,9 +40,9 @@ void fn_3_C4CF4(struct _CastleFlameEmitter* emitter, u8 group);
 BOOL fn_3_C4F00(struct _CastleFireballEmitter* handle);
 void fn_3_C5304(struct _CastleFireballEmitter* handle, StadiumObject* obj);
 void fn_3_C54D0(StadiumObject* obj);
-void fn_3_C56E8(StadiumObject* obj);
+void preDrawCastleFireballParticles(StadiumObject* obj);
 void fn_3_C597C(s32 objIndex);
-BOOL castleFireballMaybe(StadiumObject* obj);
+E(u8, BOOL) castleFireballMaybe(struct _CastleFireObj* fire);
 void bowserCastleRelated(void);
 E(u8, BOOL) fn_3_C625C(StadiumObject* obj);
 void flameControl(struct _CastleFireObj* fire);
@@ -52,9 +52,9 @@ void thwomp_bounceOffSoundAndVisualFx(void);
 BOOL thwomp_smokeRelated(struct _CastleSmokeEmitter* smoke);
 void fn_3_C77AC(struct _CastleFireballEmitter* handle, StadiumObject* obj);
 void thwomp_slamControl(struct _CastleThwompObj* thwomp);
-void fn_3_C805C(s32* idx, s32* count);
+void processThwompBoundingBoxes(s32* idx, s32* count);
 TriangleGroup* fn_3_C823C(int offset, Mtx m);
-void fn_3_C82B4(void);
+void initBowserCastleCollisionBoxes(void);
 void loadBowserCastle(void** files);
 
 #endif // !__GAME_STADIUM_STA_C1_H_

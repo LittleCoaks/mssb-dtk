@@ -11,6 +11,7 @@
 #include "Unknown/File_0x80052734.h"
 #include "Unknown/File_0x80052694.h"
 #include "Unknown/File_0x800b0a14.h"
+#include "Unknown/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>
@@ -61,7 +62,9 @@ typedef struct {
 extern u8 lbl_3_common_bss_35154[];
 
 typedef struct {
-    u8 _000[0x468];
+    u8 _000[4];
+    TextureHeader* textures;
+    u8 _008[0x468 - 8];
     u32 dimColor;
     u8 _46C[4];
     u8 active;
@@ -317,14 +320,12 @@ void minigameWinnerSpotlight_queue(int count, ...) {
     va_list args;
     int counts[4];
     int i;
-    SpotlightOverlay* overlay;
     f32 beamHeight;
 
-    overlay = getOverlay();
+    sOverlays[drawBufferIndex].beamCount = count;
     beamHeight = -((f32)sSettings.beamHeight / lbl_3_rodata_3D30);
-    overlay->beamCount = count;
-    overlay->groundTexture = *(u8**)(lbl_3_common_bss_35154 + 4) + 0x344; // textures->records[26]
-    overlay->dimColor = sState.dimColor;
+    sOverlays[drawBufferIndex].groundTexture = &sState.textures->records[26];
+    sOverlays[drawBufferIndex].dimColor = sState.dimColor;
     memset(counts, 0, sizeof(counts));
     va_start(args, count);
     for (i = 0; i < count; i++) {
