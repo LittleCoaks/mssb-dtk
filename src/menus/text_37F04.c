@@ -1,12 +1,11 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_37F04.h"
 #include "Unknown/File_0x800b0a14.h"
+#include "Unknown/File_0x800204cc.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/text_3A8FC.h"
+#include "static/UnknownHomes_Static.h"
 #include "menus/text_44F14.h"
-#include "menus/text_71EC4.h"
-#include "challenge/challenge_progress.h"
-#include "game/challenge/star_mission_data.h"
+#include "game/challenge/challenge_state.h"
 #include "menus/menu_work.h"
 
 // Per-scene flow node: the DrawingSceneStruct fields that these functions use
@@ -26,343 +25,41 @@ typedef struct FlowNode {
     /* 0x28 */ s8 state;
 } FlowNode;
 
+typedef struct ChallengeClearRecords {
+    u8 _00[0xDE];
+    /*0xDE*/ u8 clearsByCaptain[6];
+    /*0xE4*/ E(u8, BOOL) clearedDifficulty[4];
+    /*0xE8*/ E(u8, BOOL) clearedCaptain[6];
+} ChallengeClearRecords;
+
 extern u8 *lbl_2_bss_1A8234;
-extern u8 *lbl_2_bss_1A8244;
-extern u8 *lbl_2_bss_1A8248;
+extern ChallengeClearRecords *lbl_2_bss_1A8244;
+extern ChallengeState *lbl_2_bss_1A8248;
+extern SceneChangeState lbl_8037169C;
+BOOL fn_8006862C(u32 frames, u32 target);
 extern u8 *lbl_2_bss_1A824C;
-extern u8 g_d_GameSettings[];
 s32 fn_80062890(int sfx);
-BOOL fn_2_45A84(void);
-extern u8 g_PadInput[];
 int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
-extern u8 menuNumber[];
-extern u8 lbl_800FEF70[];
-extern u8 lbl_800E869C[];
-extern s16 lbl_2_data_29700[];
-extern u8 lbl_8037169C[];
-void fn_80053FE8(void);
-void changeScene(s32, s32);
 
 #define CUR_NODE() ((FlowNode *)currentDrawingItem)
 #define BSS_1A8234_U8(off) (lbl_2_bss_1A8234[0x160000 + (off)])
-#define BSS_1A8248_U8(off) (lbl_2_bss_1A8248[(off)])
 #define BSS_1A824C_U8(off) (lbl_2_bss_1A824C[0x190000 + (off)])
 #define BSS_1A824C_S16(off) (*(s16 *)&lbl_2_bss_1A824C[0x190000 + (off)])
 
-// .text:0x000399C0 size:0xF3C mapped:0x80678A54
-void fn_2_399C0(void) {
-    FlowNode *cur = CUR_NODE();
-    u8 *state;
-    u16 input;
-    s16 choice;
-    s16 row;
-    s16 col;
-    s32 i;
-    u8 oldMenuNumber;
+static inline u16 pressedButtons(void) {
+    return g_PadInput[(s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT)].trg;
+}
 
-    switch (cur->state) {
-    case 0:
-        fn_2_45204();
-        fn_2_45A84();
-        for (i = 0; i < 54; i++) {
-            if ((s8)BSS_1A8248_U8(0x444D + i) == 1) BSS_1A824C_U8(0x78F8) = TRUE;
-            if ((s8)BSS_1A8248_U8(0x44B9 + i) == 1) BSS_1A824C_U8(0x78F9) = TRUE;
-        }
-        if (BSS_1A824C_U8(0x78F7) == 2) {
-            cur->state = 17;
-        } else {
-            changeScene(3, 6);
-            cur->state = 1;
-        }
-        break;
-    case 1:
-        if (lbl_8037169C[0x13] != 0) cur->state = 2;
-        break;
-    case 2:
-        BSS_1A8248_U8(0x44F2) = 2;
-        BSS_1A824C_U8(0x78F6) = FALSE;
-        BSS_1A824C_S16(0x7706) = 0;
-        BSS_1A824C_S16(0x7708) = 1;
-        BSS_1A824C_S16(0x770A) = 0;
-        if ((s8)BSS_1A8248_U8(0x44F4) == 0) {
-            BSS_1A8234_U8(0x2681) = TRUE;
-            BSS_1A8234_U8(0x2682) = TRUE;
-        } else {
-            BSS_1A8234_U8(0x2652) = TRUE;
-            BSS_1A8234_U8(0x2653) = TRUE;
-        }
-        BSS_1A824C_U8(0x78F6) = BSS_1A824C_U8(0x78F7) == 0 ? FALSE : TRUE;
-        changeScene(1, 6);
-        cur->state = 3;
-        break;
-    case 3:
-        cur->timer--;
-        if (lbl_8037169C[0x12] != 0) cur->state = 4;
-        break;
-    case 4:
-        cur->timer = 40;
-        if (BSS_1A824C_U8(0x78F7) == 0) {
-            menuNumber[3] = BSS_1A8248_U8(0x4415);
-            insertSceneTask(fn_80053FE8, 0);
-            if (BSS_1A824C_U8(0x78F8) == 1) {
-                if ((s8)BSS_1A824C_U8(0x7843) == 0) {
-                    if (g_d_GameSettings[0x3B] == 1) {
-                        oldMenuNumber = menuNumber[8];
-                        menuNumber[0] = 0x28;
-                        menuNumber[9] = oldMenuNumber;
-                        menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x288);
-                    } else {
-                        oldMenuNumber = menuNumber[8];
-                        menuNumber[0] = 0x27;
-                        menuNumber[9] = oldMenuNumber;
-                        menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x278);
-                    }
-                }
-                fn_80062890(0x39);
-            } else {
-                if ((s8)BSS_1A824C_U8(0x7843) == 0) {
-                    oldMenuNumber = menuNumber[8];
-                    menuNumber[0] = 0x29;
-                    menuNumber[9] = oldMenuNumber;
-                    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x298);
-                } else if ((s8)BSS_1A824C_U8(0x7843) == 1) {
-                    oldMenuNumber = menuNumber[8];
-                    menuNumber[0] = 0x2A;
-                    menuNumber[9] = oldMenuNumber;
-                    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2A8);
-                } else {
-                    oldMenuNumber = menuNumber[8];
-                    menuNumber[0] = 0x2A;
-                    menuNumber[9] = oldMenuNumber;
-                    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2A8);
-                }
-            }
-            BSS_1A824C_U8(0x78F6) = FALSE;
-        } else {
-            menuNumber[3] = BSS_1A8248_U8(0x4415);
-            insertSceneTask(fn_80053FE8, 0);
-            if (BSS_1A824C_U8(0x78F9) == 1) {
-                oldMenuNumber = menuNumber[8];
-                menuNumber[0] = 0x2B;
-                menuNumber[9] = oldMenuNumber;
-                menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2B8);
-                fn_80062890(0x3F);
-            } else {
-                oldMenuNumber = menuNumber[8];
-                menuNumber[0] = 0x2C;
-                menuNumber[9] = oldMenuNumber;
-                menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2C8);
-            }
-            if ((s8)BSS_1A8248_U8(0x44F4) == 0) {
-                BSS_1A8234_U8(0x2685) = TRUE;
-                BSS_1A8234_U8(0x270E) = TRUE;
-            } else {
-                BSS_1A8234_U8(0x2656) = TRUE;
-                BSS_1A8234_U8(0x26DF) = TRUE;
-            }
-            BSS_1A824C_U8(0x78F6) = TRUE;
-        }
-        if ((s8)BSS_1A8248_U8(0x44F4) == 0) BSS_1A8234_U8(0x2684) = TRUE;
-        else BSS_1A8234_U8(0x2655) = TRUE;
-        cur->state = 5;
-        break;
-    case 5:
-        if (cur->timer-- <= 0) {
-            if (BSS_1A824C_U8(0x78F7) == 0) cur->state = 6;
-            else cur->state = 8;
-        }
-        break;
-    case 6:
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
-        if (input & INPUT_BUTTON_A) {
-            cur->timer = 10;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-            cur->state = 7;
-        }
-        break;
-    case 7:
-        if (cur->timer-- == 0) {
-            BSS_1A824C_U8(0x78F6) = TRUE;
-            if (BSS_1A824C_U8(0x78F9) == 1) {
-                oldMenuNumber = menuNumber[8];
-                menuNumber[0] = 0x2B;
-                menuNumber[9] = oldMenuNumber;
-                menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2B8);
-                fn_80062890(0x3F);
-            } else {
-                oldMenuNumber = menuNumber[8];
-                menuNumber[0] = 0x2C;
-                menuNumber[9] = oldMenuNumber;
-                menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x2C8);
-            }
-            if ((s8)BSS_1A8248_U8(0x44F4) == 0) {
-                BSS_1A8234_U8(0x2685) = TRUE;
-                BSS_1A8234_U8(0x270E) = TRUE;
-                BSS_1A8234_U8(0x2710) = TRUE;
-            } else {
-                BSS_1A8234_U8(0x2656) = TRUE;
-                BSS_1A8234_U8(0x26DF) = TRUE;
-                BSS_1A8234_U8(0x26E1) = TRUE;
-            }
-            cur->state = 8;
-        }
-        break;
-    case 8:
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
-        if (input & INPUT_BUTTON_LEFT) {
-            BSS_1A824C_S16(0x7708)--;
-            col = BSS_1A824C_S16(0x7708);
-            row = BSS_1A824C_S16(0x770A);
-            if (col == 0 && row == 0) BSS_1A824C_S16(0x7708) = 5;
-            else if (col == 0 && row == 5) BSS_1A824C_S16(0x7708) = 4;
-            else if (col < 0) BSS_1A824C_S16(0x7708) = 5;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input & INPUT_BUTTON_RIGHT) {
-            BSS_1A824C_S16(0x7708)++;
-            col = BSS_1A824C_S16(0x7708);
-            row = BSS_1A824C_S16(0x770A);
-            if (col == 6 && row == 0) BSS_1A824C_S16(0x7708) = 1;
-            else if (col == 5 && row == 5) BSS_1A824C_S16(0x7708) = 1;
-            else if (col > 5) BSS_1A824C_S16(0x7708) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        }
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
-        if (input & INPUT_BUTTON_UP) {
-            BSS_1A824C_S16(0x770A)--;
-            row = BSS_1A824C_S16(0x770A);
-            col = BSS_1A824C_S16(0x7708);
-            if (row == 0 && col == 0) BSS_1A824C_S16(0x770A) = 4;
-            else if (row < 0 && col == 5) BSS_1A824C_S16(0x770A) = 4;
-            else if (row < 0) BSS_1A824C_S16(0x770A) = 5;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input & INPUT_BUTTON_DOWN) {
-            BSS_1A824C_S16(0x770A)++;
-            row = BSS_1A824C_S16(0x770A);
-            col = BSS_1A824C_S16(0x7708);
-            if (row == 5 && col == 0) BSS_1A824C_S16(0x770A) = 1;
-            else if (row == 5 && col == 5) BSS_1A824C_S16(0x770A) = 0;
-            else if (row > 5) BSS_1A824C_S16(0x770A) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        }
-        BSS_1A824C_S16(0x7706) = lbl_2_data_29700[BSS_1A824C_S16(0x7708) + 6 * BSS_1A824C_S16(0x770A)];
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
-        if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_UP | INPUT_BUTTON_DOWN)) {
-            if ((s8)BSS_1A8248_U8(0x44F4) == 0) BSS_1A8234_U8(0x27E3) = TRUE;
-            else BSS_1A8234_U8(0x27B4) = TRUE;
-            cur->state = 9;
-            break;
-        }
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
-        if (input & INPUT_BUTTON_A) {
-            if (BSS_1A824C_S16(0x770A) == 0 && BSS_1A824C_S16(0x7708) == 5) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-                cur->state = 12;
-            } else {
-                choice = lbl_800E869C[BSS_1A824C_S16(0x7706)];
-                if (challenge_isCharRecruited(choice) == 1) {
-                    BSS_1A824C_S16(0x7712) = 0;
-                    BSS_1A824C_S16(0x7710) = 0;
-                    BSS_1A824C_S16(0x770C) = 0;
-                    BSS_1A824C_S16(0x770E) = 0;
-                    choice = lbl_800E869C[BSS_1A824C_S16(0x7706)];
-                    i = fn_2_44F14(choice);
-                    BSS_1A824C_S16(0x7714) = starMenuSizes[6 + i];
-                    sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
-                    cur->state = 10;
-                } else {
-                    sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
-                }
-            }
-        } else if (input & INPUT_BUTTON_B) {
-            if (BSS_1A824C_S16(0x770A) != 0 || BSS_1A824C_S16(0x7708) != 5) {
-                BSS_1A824C_S16(0x770A) = 0;
-                BSS_1A824C_S16(0x7708) = 5;
-                BSS_1A824C_S16(0x7706) = lbl_2_data_29700[BSS_1A824C_S16(0x7708) + 6 * BSS_1A824C_S16(0x770A)];
-                if ((s8)BSS_1A8248_U8(0x44F4) == 0) BSS_1A8234_U8(0x27E3) = TRUE;
-                else BSS_1A8234_U8(0x27B4) = TRUE;
-                cur->state = 9;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-            }
-        }
-        break;
-    case 9:
-        cur->state = 8;
-        break;
-    case 10:
-        state = (u8 *)insertSceneTask(fn_2_3A8FC, 2);
-        ((FlowNode *)state)->state = 0;
-        cur->_10 = 0;
-        cur->state = 11;
-        break;
-    case 11:
-        if (cur->_10 == 1) cur->state = 8;
-        break;
-    case 12:
-        if ((s8)BSS_1A8248_U8(0x44F4) == 0) {
-            BSS_1A8234_U8(0x286F) = TRUE;
-            BSS_1A8234_U8(0x286E) = TRUE;
-            cur->timer = 40;
-            cur->state = 13;
-        } else {
-            cur->timer = 10;
-            cur->state = 18;
-        }
-        break;
-    case 13:
-        if (cur->timer-- == 0) {
-            changeScene(3, 6);
-            cur->state = 14;
-        }
-        break;
-    case 14:
-        if (lbl_8037169C[0x13] != 0) cur->state = 15;
-        break;
-    case 15:
-        menuNumber[0x26] = TRUE;
-        BSS_1A8248_U8(0x44F2) = 0;
-        if ((s8)BSS_1A8248_U8(0x44F4) == 0) {
-            BSS_1A8234_U8(0x286B) = TRUE;
-            BSS_1A8234_U8(0x286C) = TRUE;
-            cur->timer = 50;
-        } else {
-            cur->timer = 1;
-        }
-        changeScene(1, 6);
-        fn_2_72054(0, 4);
-        cur->state = 16;
-        break;
-    case 16:
-        cur->timer--;
-        if (lbl_8037169C[0x12] != 0) cur->state = 17;
-        break;
-    case 17:
-        CUR_NODE()->child->_10 = 1;
-        removeCurrentDrawingItem();
-        cur->state = 0;
-        break;
-    case 18:
-        if (cur->timer-- == 0) cur->state = 17;
-        break;
-    }
-    if (BSS_1A824C_U8(0x783F) == 1) {
-        CUR_NODE()->child->_10 = 1;
-        removeCurrentDrawingItem();
-        cur->state = 0;
-    }
+static inline u16 repeatButtons(void) {
+    return g_PadInput[(s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT)].rep;
 }
 
 // .text:0x000397AC size:0x214 mapped:0x80678840
 void fn_2_397AC(void) {
     FlowNode *cur = CUR_NODE();
     u16 input;
-    u8 *state;
 
     switch (cur->state) {
     case 0:
@@ -376,15 +73,13 @@ void fn_2_397AC(void) {
         }
         break;
     case 2:
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76DC) == 1) {
             BSS_1A824C_S16(0x76DC) = 0;
         } else if ((input & INPUT_BUTTON_RIGHT) && BSS_1A824C_S16(0x76DC) == 0) {
             BSS_1A824C_S16(0x76DC) = 1;
         }
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
             cur->state = 3;
         } else if (input & INPUT_BUTTON_B) {
@@ -418,19 +113,18 @@ void fn_2_397AC(void) {
 void fn_2_39408(void) {
     FlowNode *cur = CUR_NODE();
     u16 input;
-    u8 *state;
 
     switch (cur->state) {
     case 0:
         switch (BSS_1A824C_U8(0x72B6)) {
         case 0:
-            BSS_1A8234_U8(0x266E) = 1;
+            BSS_1A8234_U8(0x266E) = TRUE;
             break;
         case 1:
-            BSS_1A8234_U8(0x266F) = 1;
+            BSS_1A8234_U8(0x266F) = TRUE;
             break;
         case 2:
-            BSS_1A8234_U8(0x2670) = 1;
+            BSS_1A8234_U8(0x2670) = TRUE;
             break;
         }
         cur->timer = 10;
@@ -444,8 +138,7 @@ void fn_2_39408(void) {
         }
         break;
     case 2:
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76DE) == 1) {
             BSS_1A824C_S16(0x76DE) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -453,8 +146,7 @@ void fn_2_39408(void) {
             BSS_1A824C_S16(0x76DE) = 1;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             cur->state = 3;
@@ -471,13 +163,13 @@ void fn_2_39408(void) {
     case 3:
         switch (BSS_1A824C_U8(0x72B6)) {
         case 0:
-            BSS_1A8234_U8(0x2858) = 1;
+            BSS_1A8234_U8(0x2858) = TRUE;
             break;
         case 1:
-            BSS_1A8234_U8(0x2859) = 1;
+            BSS_1A8234_U8(0x2859) = TRUE;
             break;
         case 2:
-            BSS_1A8234_U8(0x285A) = 1;
+            BSS_1A8234_U8(0x285A) = TRUE;
             break;
         }
         cur->timer = 10;
@@ -503,7 +195,6 @@ void fn_2_39408(void) {
 void fn_2_391B4(void) {
     FlowNode *cur = CUR_NODE();
     u16 input;
-    u8 *state;
 
     switch (cur->state) {
     case 0:
@@ -517,15 +208,13 @@ void fn_2_391B4(void) {
         }
         break;
     case 2:
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76E0) == 1) {
             BSS_1A824C_S16(0x76E0) = 0;
         } else if ((input & INPUT_BUTTON_RIGHT) && BSS_1A824C_S16(0x76E0) == 0) {
             BSS_1A824C_S16(0x76E0) = 1;
         }
-        state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
             cur->state = 3;
         } else if (input & INPUT_BUTTON_B) {
@@ -538,7 +227,7 @@ void fn_2_391B4(void) {
         if (cur->sub == 0) {
             initializeTextParameters(4, 0x2E0, 100, 200, 9, -1, 0);
         } else {
-            initializeTextParameters(4, lbl_2_bss_1A8248[0x4420] + 0x2ED, 100, 200, 9, -1, 0);
+            initializeTextParameters(4, lbl_2_bss_1A8248->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
     case 3:
@@ -562,29 +251,19 @@ void fn_2_391B4(void) {
 // .text:0x00038F48 size:0x26C mapped:0x80677FDC
 void fn_2_38F48(void) {
     FlowNode *cur = CUR_NODE();
-    u8 *menuState;
-    u8 *table;
     BOOL activate;
-    u8 selected;
 
     switch (cur->state) {
     case 0:
-        menuState = lbl_2_bss_1A8248;
-        table = lbl_2_bss_1A8244;
-        selected = menuState[0x4415];
-        activate = table[selected + 0xE4] == 0 && selected < 3;
-        menuState[0x4416] = selected;
-        table[menuState[0x4415] + 0xE4] = 1;
-        if (menuState[0x4415] < 3) {
-            if (table[menuState[0x441C] + 0xE8] == 0) {
-                table[menuState[0x441C] + 0xE8] = 1;
-            }
-            menuState[0x4415]++;
-            table[menuState[0x441C] + 0xDE]++;
+        activate = FALSE;
+        if (!lbl_2_bss_1A8244->clearedDifficulty[lbl_2_bss_1A8248->difficulty] &&
+            lbl_2_bss_1A8248->difficulty < 3) {
+            activate = TRUE;
         }
+        fn_2_38EA8();
         if (activate) {
             cur->timer = 18;
-            BSS_1A8234_U8(0x264F) = 1;
+            BSS_1A8234_U8(0x264F) = TRUE;
             fn_80062890(0x38);
             cur->state = 1;
         } else {
@@ -597,9 +276,9 @@ void fn_2_38F48(void) {
         }
         break;
     case 2:
-        if (*(u16 *)((u8 *)&g_PadInput + (s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT) * 0x20 + 2) & INPUT_BUTTON_A) {
+        if (pressedButtons() & INPUT_BUTTON_A) {
             cur->timer = 18;
-            BSS_1A8234_U8(0x2839) = 1;
+            BSS_1A8234_U8(0x2839) = TRUE;
             cur->state = 3;
         }
         break;
@@ -615,7 +294,7 @@ void fn_2_38F48(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -624,19 +303,15 @@ void fn_2_38F48(void) {
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
 void fn_2_38EA8(void) {
-    u8 *menuState = lbl_2_bss_1A8248;
-    u8 *table = lbl_2_bss_1A8244;
-
-    menuState[0x4416] = menuState[0x4415];
-    table[menuState[0x4415] + 0xE4] = 1;
-    if (menuState[0x4415] >= 3) {
-        return;
+    lbl_2_bss_1A8248->_4416[0] = lbl_2_bss_1A8248->difficulty;
+    lbl_2_bss_1A8244->clearedDifficulty[lbl_2_bss_1A8248->difficulty] = TRUE;
+    if (lbl_2_bss_1A8248->difficulty < 3) {
+        if (!lbl_2_bss_1A8244->clearedCaptain[lbl_2_bss_1A8248->captain]) {
+            lbl_2_bss_1A8244->clearedCaptain[lbl_2_bss_1A8248->captain] = TRUE;
+        }
+        lbl_2_bss_1A8248->difficulty++;
+        lbl_2_bss_1A8244->clearsByCaptain[lbl_2_bss_1A8248->captain]++;
     }
-    if (table[menuState[0x441C] + 0xE8] == 0) {
-        table[menuState[0x441C] + 0xE8] = 1;
-    }
-    menuState[0x4415]++;
-    table[menuState[0x441C] + 0xDE]++;
 }
 
 // .text:0x00038D44 size:0x164 mapped:0x80677DD8
@@ -645,7 +320,7 @@ void fn_2_38D44(void) {
 
     switch (cur->state) {
     case 0:
-        if (fn_2_45A84() == 1) {
+        if (fn_2_45A84() == TRUE) {
             cur->timer = 1;
             cur->state = 1;
         } else {
@@ -658,13 +333,13 @@ void fn_2_38D44(void) {
         }
         break;
     case 2:
-        BSS_1A8234_U8(0x2680) = 1;
+        BSS_1A8234_U8(0x2680) = TRUE;
         cur->timer = 0x5A;
         cur->state = 3;
         break;
     case 3:
         if (cur->timer-- == 0) {
-            BSS_1A8234_U8(0x286A) = 1;
+            BSS_1A8234_U8(0x286A) = TRUE;
             cur->state = 4;
         }
         break;
@@ -675,7 +350,7 @@ void fn_2_38D44(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -711,7 +386,7 @@ void fn_2_38C14(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -724,21 +399,21 @@ void fn_2_38A40(void) {
 
     switch (cur->state) {
     case 0:
-        BSS_1A8248_U8(0x44F2) = 3;
+        lbl_2_bss_1A8248->_44F2 = 3;
         cur->timer = 0xF;
         if (BSS_1A824C_S16(0x729C) != 0) {
-            BSS_1A8234_U8(0x264C) = 1;
-            BSS_1A8234_U8(0x264D) = 1;
-            BSS_1A8234_U8(0x264E) = 1;
+            BSS_1A8234_U8(0x264C) = TRUE;
+            BSS_1A8234_U8(0x264D) = TRUE;
+            BSS_1A8234_U8(0x264E) = TRUE;
         }
         if (BSS_1A824C_S16(0x729E) != 0) {
-            BSS_1A8234_U8(0x2652) = 1;
-            BSS_1A8234_U8(0x2653) = 1;
+            BSS_1A8234_U8(0x2652) = TRUE;
+            BSS_1A8234_U8(0x2653) = TRUE;
         }
-        if (BSS_1A824C_U8(0x78FA) == 0) {
+        if ((s8)BSS_1A824C_U8(0x78FA) == 0) {
             *(s32 *)&lbl_2_bss_1A824C[0x190000 + 0x76A8] = fn_80062890(0x11);
-            BSS_1A824C_U8(0x78FA) = 0;
         }
+        BSS_1A824C_U8(0x78FA) = FALSE;
         cur->state = 1;
         break;
     case 1:
@@ -753,7 +428,7 @@ void fn_2_38A40(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -771,14 +446,14 @@ void fn_2_38824(void) {
             cur->sub18 = 0;
             switch (BSS_1A824C_S16(0x72AC)) {
             case 0:
-                BSS_1A8234_U8(0x264F) = 1;
+                BSS_1A8234_U8(0x264F) = TRUE;
                 break;
             case 1:
-                BSS_1A8234_U8(0x2650) = 1;
+                BSS_1A8234_U8(0x2650) = TRUE;
                 break;
             case 2:
             case 3:
-                BSS_1A8234_U8(0x2651) = 1;
+                BSS_1A8234_U8(0x2651) = TRUE;
                 break;
             }
         }
@@ -786,14 +461,14 @@ void fn_2_38824(void) {
             cur->sub1A = 0;
             switch (BSS_1A824C_S16(0x72AE)) {
             case 0:
-                BSS_1A8234_U8(0x2654) = 1;
+                BSS_1A8234_U8(0x2654) = TRUE;
                 break;
             case 1:
-                BSS_1A8234_U8(0x2655) = 1;
+                BSS_1A8234_U8(0x2655) = TRUE;
                 break;
             case 2:
             case 3:
-                BSS_1A8234_U8(0x2656) = 1;
+                BSS_1A8234_U8(0x2656) = TRUE;
                 break;
             }
         }
@@ -811,7 +486,7 @@ void fn_2_38824(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -871,7 +546,7 @@ void fn_2_38538(void) {
         }
         break;
     case 2:
-        BSS_1A8248_U8(0x44F2) = 0;
+        lbl_2_bss_1A8248->_44F2 = 0;
         BSS_1A824C_S16(0x72A6) = 0;
         BSS_1A824C_S16(0x72A4) = 0;
         CUR_NODE()->child->_10 = 1;
@@ -880,7 +555,7 @@ void fn_2_38538(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -898,14 +573,14 @@ void fn_2_382A0(void) {
             if (BSS_1A824C_S16(0x72A4) != 0) {
                 switch (BSS_1A824C_S16(0x72AC)) {
                 case 0:
-                    BSS_1A8234_U8(0x2839) = 1;
+                    BSS_1A8234_U8(0x2839) = TRUE;
                     break;
                 case 1:
-                    BSS_1A8234_U8(0x283A) = 1;
+                    BSS_1A8234_U8(0x283A) = TRUE;
                     break;
                 case 2:
                 case 3:
-                    BSS_1A8234_U8(0x283B) = 1;
+                    BSS_1A8234_U8(0x283B) = TRUE;
                     break;
                 }
             }
@@ -914,14 +589,14 @@ void fn_2_382A0(void) {
             if (BSS_1A824C_S16(0x72A6) != 0) {
                 switch (BSS_1A824C_S16(0x72AE)) {
                 case 0:
-                    BSS_1A8234_U8(0x283E) = 1;
+                    BSS_1A8234_U8(0x283E) = TRUE;
                     break;
                 case 1:
-                    BSS_1A8234_U8(0x283F) = 1;
+                    BSS_1A8234_U8(0x283F) = TRUE;
                     break;
                 case 2:
                 case 3:
-                    BSS_1A8234_U8(0x2840) = 1;
+                    BSS_1A8234_U8(0x2840) = TRUE;
                     break;
                 }
             }
@@ -946,7 +621,7 @@ void fn_2_382A0(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -960,7 +635,7 @@ void fn_2_381A8(void) {
     switch (cur->state) {
     case 0:
         cur->timer = 0x15;
-        BSS_1A8234_U8(0x2838) = 1;
+        BSS_1A8234_U8(0x2838) = TRUE;
         cur->state = 1;
         break;
     case 1:
@@ -975,7 +650,7 @@ void fn_2_381A8(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -989,7 +664,7 @@ void fn_2_380B0(void) {
     switch (cur->state) {
     case 0:
         cur->timer = 0x15;
-        BSS_1A8234_U8(0x264E) = 1;
+        BSS_1A8234_U8(0x264E) = TRUE;
         cur->state = 1;
         break;
     case 1:
@@ -1004,7 +679,7 @@ void fn_2_380B0(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
@@ -1014,14 +689,15 @@ void fn_2_380B0(void) {
 // .text:0x00037F04 size:0x1AC mapped:0x80676F98
 void fn_2_37F04(void) {
     FlowNode *cur = CUR_NODE();
+    GameInitVariables *settings = &g_d_GameSettings;
 
     switch (cur->state) {
     case 0:
-        if ((s8)BSS_1A8248_U8(0x444B) == -1) {
-            cur->state = 4;
-        } else {
-            cur->timer = 0x14;
+        if (lbl_2_bss_1A8248->currentShopItem != -1) {
+            cur->timer = 20;
             cur->state = 1;
+        } else {
+            cur->state = 4;
         }
         break;
     case 1:
@@ -1033,12 +709,12 @@ void fn_2_37F04(void) {
         }
         break;
     case 2: {
-        s8 idx = (s8)BSS_1A8248_U8(0x444B);
+        s8 idx = lbl_2_bss_1A8248->currentShopItem;
 
-        g_d_GameSettings[0x3C + idx] = 0;
-        BSS_1A8248_U8(0x444C) = -1;
-        BSS_1A8248_U8(0x444B) = -1;
-        BSS_1A8234_U8(0x281C) = 1;
+        settings->challengeShopItemActive[idx] = FALSE;
+        lbl_2_bss_1A8248->previousShopItem = -1;
+        lbl_2_bss_1A8248->currentShopItem = -1;
+        BSS_1A8234_U8(0x281C) = TRUE;
         cur->timer = 0x3C;
         cur->state = 3;
         break;
@@ -1055,7 +731,53 @@ void fn_2_37F04(void) {
         break;
     }
 
-    if (BSS_1A824C_U8(0x783F) == 1) {
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
+        CUR_NODE()->child->_10 = 1;
+        removeCurrentDrawingItem();
+        cur->state = 0;
+    }
+}
+
+// .text:0x00037D98 size:0x16C mapped:0x80676E2C
+void fn_2_37D98(void) {
+    FlowNode *cur = CUR_NODE();
+
+    switch (cur->state) {
+    case 0:
+        changeScene(1, 6);
+        cur->timer = 0x26AE;
+        cur->sub = 0;
+        BSS_1A8234_U8(0x264B) = TRUE;
+        cur->state = 1;
+        break;
+    case 1: {
+        s16 old = cur->timer;
+
+        cur->timer = old - 1;
+        if (old == 0) {
+            cur->state = 2;
+        }
+        cur->sub += 1;
+        break;
+    }
+    case 2:
+        if ((u8)fn_8006862C(0x1A4, 0) == 0) {
+            cur->state = 3;
+        }
+        break;
+    case 3:
+        changeScene(3, 6);
+        cur->state = 4;
+        break;
+    case 4:
+        if (lbl_8037169C.covered) {
+            cur->child->_10 = 1;
+            removeCurrentDrawingItem();
+            cur->state = 0;
+        }
+        break;
+    }
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
         cur->state = 0;
