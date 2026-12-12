@@ -252,22 +252,25 @@ void fn_3_1678A8(void) {
             for (i = 0; i < 1; i++) {
                 p.texture = lbl_803CBD0C;
                 p.scaleEnd = p.scaleStart;
-                angle = 0.017453292f *
-                        ((f32)(45.0 * (2.0 * ((f32)rand() / 32767.0f - 0.5)) + 0.0f) - 57.29578f * item->obj->rot);
-                v.x = -(f32)sin(angle);
+                angle = 0.0f;
+                angle += 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
+                angle -= 57.29578f * item->obj->rot;
+                angle = 0.017453292f * angle;
+                v.x = -sinf_kludge(angle);
                 v.y = 1.0f;
-                v.z = (f32)cos(angle);
-                scale = (f32)(0.03f * (2.0 * ((f32)rand() / 32767.0f - 0.5)) + 0.1f);
+                v.z = cosf_kludge(angle);
+                scale = 0.1f + 0.03f * (2.0 * (rand() / 32767.0f - 0.5));
                 v.x *= scale;
                 v.z *= scale;
-                v.y *= (f32)(0.03f * (2.0 * ((f32)rand() / 32767.0f - 0.5)) + 0.1f);
+                scale = 0.1f + 0.03f * (2.0 * (rand() / 32767.0f - 0.5));
+                v.y *= scale;
                 memcpy(&p.vel, &v, sizeof(Vec));
                 p.unk1C = 1.0f;
                 p.unk28 = 0.0f;
                 p.unk20 = 0.0f;
                 p.unk24 = 1.0f;
                 p.unk2C = -0.0044f;
-                getAnimationCollisionOffset(item->obj->charIdx, (s8)lbl_3_data_28558[(u32)rand() % 23], &offset);
+                getAnimationCollisionOffset(item->obj->charIdx, (s8)lbl_3_data_28558[rand() % (sizeof(lbl_3_data_28558) - 1)], &offset);
                 memcpy(&p.pos, &offset, sizeof(Vec));
                 memset(&offset, 0, sizeof(Vec));
                 p.color[0] = rand() % 256;
@@ -301,8 +304,8 @@ void fn_3_1674D0(void) {
                 Vec vel;
                 Vec tmp;
                 getAnimationCollisionOffset(item->obj->charIdx, 0x2F, &offset);
-                vel.x = -1.0f * -(f32)sin(-item->obj->rot);
-                vel.z = -1.0f * (f32)cos(-item->obj->rot);
+                vel.x = -1.0f * -sinf_kludge(-item->obj->rot);
+                vel.z = -1.0f * cosf_kludge(-item->obj->rot);
                 vel.y = -g_Ball.AtBat_Contact_BallPos.y - offset.y;
                 vel.x = 5.0f * vel.x * ((f32)item->frame / 10.0f);
                 vel.z = 5.0f * vel.z * ((f32)item->frame / 10.0f);
@@ -312,8 +315,8 @@ void fn_3_1674D0(void) {
                 p.texture = lbl_803CBD0C;
                 PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
-                    tmp.x = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
-                    tmp.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
+                    tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
+                    tmp.y = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
                     tmp.z = 0.0f;
                     PSMTXMultVecSR(mtx, &tmp, &tmp);
                     PSVECAdd(&tmp, &vel, &tmp);
@@ -358,13 +361,13 @@ void fn_3_167178(void) {
         p.scaleEnd = p.scaleStart;
         for (i = 0; i < 20; i++) {
             angle = 18.0 * i;
-            angle += 9.0 * (2.0 * (((f32)rand() / 32767.0f) - 0.5));
+            angle += 9.0 * (2.0 * (rand() / 32767.0f - 0.5));
             angle = 0.017453292f * angle;
-            dir.x = (f32)cos(angle);
-            dir.y = (f32)sin(angle);
+            dir.x = cosf_kludge(angle);
+            dir.y = sinf_kludge(angle);
             dir.z = 0.0f;
             PSMTXMultVecSR(mtx, &dir, &dir);
-            speed = 0.03f * (2.0 * (((f32)rand() / 32767.0f) - 0.5)) + 0.1f;
+            speed = 0.03f * (2.0 * (rand() / 32767.0f - 0.5)) + 0.1f;
             memcpy(&p.vel, &dir, sizeof(Vec));
             p.unk1C = speed;
             p.color[0] = rand() % 256;

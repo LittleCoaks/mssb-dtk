@@ -922,7 +922,7 @@ config.libs = [
             Object(Matching, "game/batting/star_swing_wario_waluigi.c"),
             Object(NonMatching, "game/challenge/star_missions.c"),
             Object(Matching, "game/practice/practice_model_load.c"),
-            Object(NonMatching, "game/animation/star_sparks.c"),
+            Object(Matching, "game/animation/star_sparks.c"),
             Object(Matching, "game/animation/actor_transform.c"),
             Object(NonMatching, "game/minigame/kinoko.c"),
             Object(NonMatching, "game/ball/ball_fielder_collision.c"),
