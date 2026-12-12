@@ -918,7 +918,7 @@ config.libs = [
             Object(Matching, "game/stats/stat_book.c"),
             Object(Matching, "game/batting/star_swing_bowser.c"),
             Object(Matching, "game/ball/ball_contact_burst.c"),
-            Object(NonMatching, "game/minigame/minigame_winner_spotlight.c"),
+            Object(Matching, "game/minigame/minigame_winner_spotlight.c"),
             Object(Matching, "game/batting/star_swing_wario_waluigi.c"),
             Object(NonMatching, "game/challenge/star_missions.c"),
             Object(Matching, "game/practice/practice_model_load.c"),
