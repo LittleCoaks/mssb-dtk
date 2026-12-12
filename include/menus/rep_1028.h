@@ -24,7 +24,7 @@ typedef struct {
     /* 0x40 */ f32 unk40;
     /* 0x44 */ f32 unk44;
     /* 0x48 */ u8 _pad0[0x78 - 0x48];
-    /* 0x78 */ int index;
+    /* 0x78 */ s32 index;
     /* 0x7C */ int unk7C;
     /* 0x80 */ f32 unk80;
     /* 0x84 */ f32 unk84;
@@ -45,7 +45,7 @@ typedef struct {
     /* 0xAB */ u8 unkAB;
     /* 0xAC */ u8 unkAC;
     /* 0xAD */ u8 unkAD;
-    /* 0xAE */ u8 unkAE;
+    /* 0xAE */ s8 unkAE;
     /* 0xAF */ u8 _pad4[0xB2 - 0xAF];
     /* 0xB2 */ u8 unkB2;
     /* 0xB3 */ u8 unkB3;
@@ -129,7 +129,7 @@ void fn_2_8F3D4(int idx);
 void fn_2_8F528(int idx);
 void fn_2_8F640(void);
 void fn_2_8F688(void);
-void fn_2_8F6D0(int idx, int entryIdx);
+void fn_2_8F6D0(s32 idx, s32 entryIdx);
 int fn_2_8F720(int idx);
 void fn_2_8F73C(int idx, u8 val);
 void fn_2_8F758(int idx, u8 val);

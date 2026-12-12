@@ -1,4 +1,5 @@
 #include "menus/rep_1028.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_rep_1028
 #include "header_rep_data.h"
 #include "Dolphin/GX/GXTypes.h"
 #include "C3/light/light.h"
@@ -9,6 +10,7 @@
 #include "stl/math.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/menu_work.h"
+#include "menus/rep_08E8.h"
 
 extern u8 inputParams[0x268];
 
@@ -17,16 +19,13 @@ extern Unk340140 *lbl_2_bss_340140;
 extern Unk3401BC *lbl_2_bss_3401BC;
 
 extern DrawingSceneStruct *currentDrawingItem;
-extern u8 lbl_2_data_38BC[];
+extern s32 lbl_2_data_38BC[];
 extern u8 *lbl_2_bss_1A824C;
 
 extern Vec lbl_2_data_308F4;
 extern f32 lbl_2_bss_B640;
 
-f32 fn_2_4A1E8(f32 z);
-
 extern void fn_80062890(s32 arg0);
-void fn_2_46D34(void *arg);
 void fn_2_3FA14(void);
 
 extern UnkRec14 lbl_2_data_369C[];
@@ -49,192 +48,29 @@ extern void (*lbl_2_data_30810[])(UnkObjBC *);
 
 void fn_2_8AC84(int idx, int val);
 
-extern const f32 lbl_2_rodata_1078;
-extern const f32 lbl_2_rodata_1080;
-extern const f32 lbl_2_rodata_10A8;
-extern const f32 lbl_2_rodata_10AC;
-extern const f32 lbl_2_rodata_10B0;
-extern const f32 lbl_2_rodata_10B4;
-extern const f32 lbl_2_rodata_10B8;
-extern const f32 lbl_2_rodata_10BC;
-extern const f32 lbl_2_rodata_107C;
-extern const f32 lbl_2_rodata_1084;
-extern const f64 lbl_2_rodata_1088;
-extern const f32 lbl_2_rodata_1090;
-extern const f32 lbl_2_rodata_1094;
-extern const f32 lbl_2_rodata_1098;
-
 // .text:0x00091D74 size:0x620 mapped:0x806D0E08
 void fn_2_91D74(UnkObjBC *obj) {
-    int idx;
-    int v;
-    UnkElem90 *e;
-    UnkObjBC *o;
-    UnkRec28 *arr;
-
     fn_2_8AC84(obj->index, 1);
-    idx = obj->index;
-    if (idx >= 1 && idx <= 7) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unkC[idx];
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 8) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unkC[idx];
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx >= 0xA && idx <= 0xF) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk34;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x16) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk38;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x18) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk3C;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x1B) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk40;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x19) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk44;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x1A) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk48;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
-    } else if (idx == 0x1C) {
-        if (lbl_2_bss_3401BC != NULL) {
-            v = lbl_2_bss_3401BC->unk4C;
-            e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk4 = v;
-            e->unkE = 0;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk58 = 1;
-            e->unk59 = (v != 0);
-            e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
-            e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
-            e->unk59 = 1;
-            e->unk5B = 3;
-        }
+    if (obj->index >= 1 && obj->index <= 7) {
+        fn_2_8FB68(obj->index, 0);
+    } else if (obj->index == 8) {
+        fn_2_8FBF8(obj->index, 0);
+    } else if (obj->index >= 10 && obj->index <= 15) {
+        fn_2_8FAE0(obj->index, 0);
+    } else if (obj->index == 22) {
+        fn_2_8FA58(obj->index, 0);
+    } else if (obj->index == 24) {
+        fn_2_8F9D0(obj->index, 0);
+    } else if (obj->index == 27) {
+        fn_2_8F948(obj->index, 0);
+    } else if (obj->index == 25) {
+        fn_2_8F8C0(obj->index, 0);
+    } else if (obj->index == 26) {
+        fn_2_8F838(obj->index, 0);
+    } else if (obj->index == 28) {
+        fn_2_8F7B0(obj->index, 0);
     }
-    idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
-    arr = lbl_2_bss_340140->unk2D94;
-    if (arr != NULL) {
-        o->unkA6 = 0;
-        arr[idx].unk0 = (void *) lbl_2_data_30900[0];
-    }
+    fn_2_8F6D0(obj->index, 0);
     obj->state = 1;
 }
 
@@ -246,9 +82,9 @@ void fn_2_91C4C(UnkObjBC *obj) {
     if (obj->unkA8 == 1) {
         if (lbl_2_bss_3401BC != NULL) {
             e = &lbl_2_bss_340140->unk68->elems[idx];
-            e->unk54 = lbl_2_rodata_1080;
+            e->unk54 = 0.0f;
             e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk59 = 1;
             e->unk5B = 2;
             e->unk58 = 0;
@@ -256,12 +92,12 @@ void fn_2_91C4C(UnkObjBC *obj) {
         }
     } else if (obj->unkA8 == 2) {
         e = &lbl_2_bss_340140->unk68->elems[idx];
-        if (scanBoneAttachmentData(e->unk0) == lbl_2_rodata_1080) {
+        if (scanBoneAttachmentData(e->unk0) == 0.0f) {
             if (lbl_2_bss_3401BC != NULL) {
                 e = &lbl_2_bss_340140->unk68->elems[idx];
-                e->unk54 = lbl_2_rodata_1080;
+                e->unk54 = 0.0f;
                 e->unk5A = 1;
-                e->unk5C = lbl_2_rodata_1080;
+                e->unk5C = 0.0f;
                 e->unk59 = 1;
                 e->unk5B = 2;
                 e->unk58 = 0;
@@ -347,14 +183,14 @@ void fn_2_919CC(UnkObjBC *obj) {
         e = &lbl_2_bss_340140->unk68->elems[idx];
         e->unk4 = v;
         e->unkE = 0;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -429,14 +265,14 @@ void fn_2_91788(UnkObjBC *obj) {
         v = lbl_2_bss_3401BC->unkC[obj->index];
         e->unk4 = v;
         e->unkE = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -458,7 +294,7 @@ void fn_2_9177C(UnkObjBC *obj) {
 // .text:0x000916F8 size:0x84 mapped:0x806D078C
 void fn_2_916F8(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
-    if (scanBoneAttachmentData(e->unk0) == lbl_2_rodata_1080) {
+    if (scanBoneAttachmentData(e->unk0) == 0.0f) {
         UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
@@ -486,14 +322,14 @@ void fn_2_91518(UnkObjBC *obj) {
             e = &lbl_2_bss_340140->unk68->elems[idx];
             e->unk4 = v;
             e->unkE = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk58 = 1;
             e->unk59 = (v != 0);
             e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
+            e->unk60 = 0.0f;
+            e->unk54 = 1.0f;
             e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk59 = 1;
             e->unk5B = 3;
         }
@@ -503,14 +339,14 @@ void fn_2_91518(UnkObjBC *obj) {
             e = &lbl_2_bss_340140->unk68->elems[idx];
             e->unk4 = v;
             e->unkE = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk58 = 1;
             e->unk59 = (v != 0);
             e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
+            e->unk60 = 0.0f;
+            e->unk54 = 1.0f;
             e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk59 = 1;
             e->unk5B = 3;
         }
@@ -533,7 +369,7 @@ void fn_2_9150C(UnkObjBC *obj) {
 // .text:0x00091488 size:0x84 mapped:0x806D051C
 void fn_2_91488(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
-    if (scanBoneAttachmentData(e->unk0) == lbl_2_rodata_1080) {
+    if (scanBoneAttachmentData(e->unk0) == 0.0f) {
         UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
@@ -561,14 +397,14 @@ void fn_2_912A8(UnkObjBC *obj) {
             e = &lbl_2_bss_340140->unk68->elems[idx];
             e->unk4 = v;
             e->unkE = 3;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk58 = 1;
             e->unk59 = (v != 0);
             e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
+            e->unk60 = 0.0f;
+            e->unk54 = 1.0f;
             e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk59 = 1;
             e->unk5B = 3;
         }
@@ -578,14 +414,14 @@ void fn_2_912A8(UnkObjBC *obj) {
             e = &lbl_2_bss_340140->unk68->elems[idx];
             e->unk4 = v;
             e->unkE = 3;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk58 = 1;
             e->unk59 = (v != 0);
             e->unk5A = (v != 0);
-            e->unk60 = lbl_2_rodata_1080;
-            e->unk54 = lbl_2_rodata_1078;
+            e->unk60 = 0.0f;
+            e->unk54 = 1.0f;
             e->unk5A = 1;
-            e->unk5C = lbl_2_rodata_1080;
+            e->unk5C = 0.0f;
             e->unk59 = 1;
             e->unk5B = 3;
         }
@@ -608,7 +444,7 @@ void fn_2_9129C(UnkObjBC *obj) {
 // .text:0x00091218 size:0x84 mapped:0x806D02AC
 void fn_2_91218(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
-    if (scanBoneAttachmentData(e->unk0) == lbl_2_rodata_1080) {
+    if (scanBoneAttachmentData(e->unk0) == 0.0f) {
         UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
@@ -638,14 +474,14 @@ void fn_2_91058(UnkObjBC *obj) {
         e = &lbl_2_bss_340140->unk68->elems[idx];
         e->unk4 = v;
         e->unkE = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -657,10 +493,10 @@ void fn_2_91058(UnkObjBC *obj) {
         arr[idx].unk0 = (void *) lbl_2_data_30900[0];
     }
     obj->unkB5 = 1;
-    obj->unk88 = lbl_2_rodata_10BC;
-    obj->unk4 = lbl_2_rodata_1080;
-    obj->unk28 = lbl_2_rodata_1080;
-    obj->unk28 = lbl_2_rodata_1080;
+    obj->unk88 = 0.07f;
+    obj->unk4 = 0.0f;
+    obj->unk28 = 0.0f;
+    obj->unk28 = 0.0f;
     fn_80062890(0x40);
     a = base->unk1610.x - base->unk16E8.x;
     b = base->unk1610.z - base->unk16E8.z;
@@ -673,30 +509,17 @@ void fn_2_90EC4(UnkObjBC *obj) {
     DrawingSceneStruct *item = currentDrawingItem;
     Mtx m;
     Vec v;
-    f32 val;
 
-    if (obj->unkB5 != 0) {
-        f32 s = sin(obj->unk88);
-        val = lbl_2_rodata_10B8 * -s;
-        obj->unk88 += lbl_2_rodata_10BC;
-        if (val >= lbl_2_rodata_1080) {
-            obj->unk88 = lbl_2_rodata_1080;
-            obj->unkB5 = 0;
-            val = lbl_2_rodata_1080;
-        }
-        obj->unk4 = val;
-    } else {
-        obj->unk4 = lbl_2_rodata_1080;
-    }
+    fn_2_90DE4(obj, 0.0f);
     PSMTXRotRad(m, 'Y', obj->unk2C);
-    v.x = lbl_2_rodata_1080;
-    v.y = lbl_2_rodata_1080;
-    v.z = lbl_2_rodata_10A8;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.02f;
     PSMTXMultVec(m, &v, &v);
     obj->unk0 -= v.x;
     obj->unk8 -= v.z;
-    if (obj->unk4 >= lbl_2_rodata_1080) {
-        fn_2_46D34(*(void **) lbl_2_data_38BC);
+    if (obj->unk4 >= 0.0f) {
+        fn_2_46D34(lbl_2_data_38BC[0]);
         if (lbl_2_bss_1A8248->unk43BE < 999) {
             DrawingSceneStruct *d = insertSceneTask(fn_2_3FA14, 2);
             *((u8 *) d + 0x28) = 0;
@@ -720,16 +543,16 @@ void fn_2_90DE4(UnkObjBC *obj, f32 limit) {
     f32 v;
     if (obj->unkB5 != 0) {
         f32 s = sin(obj->unk88);
-        v = lbl_2_rodata_10B8 * -s;
-        obj->unk88 += lbl_2_rodata_10BC;
+        v = 1.5f * -s;
+        obj->unk88 += 0.07f;
         if (v >= limit) {
-            obj->unk88 = lbl_2_rodata_1080;
-            v = lbl_2_rodata_1080;
+            obj->unk88 = 0.0f;
+            v = 0.0f;
             obj->unkB5 = 0;
         }
         obj->unk4 = v;
     } else {
-        obj->unk4 = lbl_2_rodata_1080;
+        obj->unk4 = 0.0f;
     }
 }
 
@@ -751,14 +574,14 @@ void fn_2_90CD0(UnkObjBC *obj) {
         v = lbl_2_bss_3401BC->unkC[obj->index];
         e->unk4 = v;
         e->unkE = 0;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -775,7 +598,7 @@ void fn_2_90C4C(UnkObjBC *obj) {
     if (obj->unk9C-- != 0) {
         return;
     }
-    obj->unk8C = lbl_2_rodata_10B4;
+    obj->unk8C = 0.06f;
     obj->unkA0 = 0;
     idx = obj->index;
     o = &lbl_2_bss_1A8248->objs[idx];
@@ -821,14 +644,14 @@ void fn_2_90ABC(UnkObjBC *obj) {
         e = &lbl_2_bss_340140->unk68->elems[idx];
         e->unk4 = v;
         e->unkE = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -850,7 +673,7 @@ void fn_2_90AB0(UnkObjBC *obj) {
 // .text:0x00090A2C size:0x84 mapped:0x806CFAC0
 void fn_2_90A2C(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
-    if (scanBoneAttachmentData(e->unk0) == lbl_2_rodata_1080) {
+    if (scanBoneAttachmentData(e->unk0) == 0.0f) {
         UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
@@ -869,7 +692,7 @@ void fn_2_9094C(UnkObjBC *obj) {
     UnkRec28 *arr;
 
     fn_2_8AC84(obj->index, 0);
-    obj->unk8C = lbl_2_rodata_10B0;
+    obj->unk8C = 0.08f;
     obj->unkA0 = 0;
     fn_2_8AC84(obj->index, 1);
     idx = obj->index;
@@ -903,7 +726,7 @@ void fn_2_90888(UnkObjBC *obj) {
     UnkObjBC *o;
     UnkRec28 *arr;
 
-    obj->unk8C = lbl_2_rodata_10AC;
+    obj->unk8C = 0.8f;
     idx = obj->index;
     o = &lbl_2_bss_1A8248->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
@@ -947,14 +770,14 @@ void fn_2_90718(UnkObjBC *obj) {
         e = &lbl_2_bss_340140->unk68->elems[idx];
         e->unk4 = v;
         e->unkE = 2;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk58 = 1;
         e->unk59 = (v != 0);
         e->unk5A = (v != 0);
-        e->unk60 = lbl_2_rodata_1080;
-        e->unk54 = lbl_2_rodata_1078;
+        e->unk60 = 0.0f;
+        e->unk54 = 1.0f;
         e->unk5A = 1;
-        e->unk5C = lbl_2_rodata_1080;
+        e->unk5C = 0.0f;
         e->unk59 = 1;
         e->unk5B = 3;
     }
@@ -972,7 +795,7 @@ void fn_2_90698(UnkObjBC *obj) {
     if (obj->unk9C-- != 0) {
         return;
     }
-    obj->unk8C = lbl_2_rodata_10A8;
+    obj->unk8C = 0.02f;
     idx = obj->index;
     o = &lbl_2_bss_1A8248->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
@@ -1009,9 +832,9 @@ void fn_2_90538(void) {
         memset(o, 0, sizeof(UnkObjBC));
         o->index = i;
         o->unk7C = i;
-        o->unk84 = lbl_2_rodata_1080;
-        o->unk38 = lbl_2_rodata_1080;
-        o->unk3C = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
+        o->unk38 = 0.0f;
+        o->unk3C = 0.0f;
         o->unkAA = 0;
         o->unk92 = i;
         i++;
@@ -1019,10 +842,10 @@ void fn_2_90538(void) {
         o->unkA8 = 0;
         o->unkAB = 0;
         o->state = 0;
-        o->unkAE = 0xFF;
+        o->unkAE = -1;
         o->unkAC = 0;
         o->unkAD = 0;
-        o->unk80 = lbl_2_rodata_1080;
+        o->unk80 = 0.0f;
         o->unkA6 = 0;
         o->unkB2 = 0xFF;
         o->unkB4 = 0;
@@ -1037,19 +860,19 @@ void fn_2_904A8(void) {
         o = &lbl_2_bss_1A8248->objs[i];
         o->index = i;
         o->unk7C = i;
-        o->unk84 = lbl_2_rodata_1080;
-        o->unk38 = lbl_2_rodata_1080;
-        o->unk3C = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
+        o->unk38 = 0.0f;
+        o->unk3C = 0.0f;
         o->unkAA = 0;
         o->unk92 = i;
         o->unk94 = -1;
         o->unkA8 = 0;
         o->unkAB = 0;
         o->state = 0;
-        o->unkAE = 0xFF;
+        o->unkAE = -1;
         o->unkAC = 0;
         o->unkAD = 0;
-        o->unk80 = lbl_2_rodata_1080;
+        o->unk80 = 0.0f;
         o->unkA6 = 0;
         o->unkB2 = 0xFF;
         o->unkB4 = 0;
@@ -1060,7 +883,7 @@ void fn_2_904A8(void) {
 void fn_2_90428(int idx) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
     memcpy(o, &lbl_2_data_3198[idx], 0xC);
-    o->unk30 = lbl_2_rodata_1080;
+    o->unk30 = 0.0f;
     o->unk28 = lbl_2_data_3198[idx].unkC;
 }
 
@@ -1068,7 +891,7 @@ void fn_2_90428(int idx) {
 void fn_2_903A8(int idx) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
     memcpy(o, &lbl_2_data_369C[idx], 0xC);
-    o->unk30 = lbl_2_rodata_1080;
+    o->unk30 = 0.0f;
     o->unk28 = lbl_2_data_369C[idx].unkC;
 }
 
@@ -1077,63 +900,15 @@ void fn_2_9033C(int idx, void *src, f32 f) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
     memcpy(o, src, 0xC);
     o->unk28 = f;
-    o->unk30 = lbl_2_rodata_1080;
+    o->unk30 = 0.0f;
     o->unk28 = f;
 }
 
 // .text:0x0009007C size:0x2C0 mapped:0x806CF110
 void fn_2_9007C(void) {
     int idx = *(s16 *) &lbl_2_bss_1A824C[0x190000 + 0x72BE];
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
-    Vec pos;
-    Vec diff;
-    s8 port;
-    u8 *rec;
-    u16 flags;
-    memcpy(&pos, o, 0xC);
-    PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
-    diff.x = lbl_2_rodata_1090 * diff.x;
-    diff.z = lbl_2_rodata_1090 * diff.z;
-    port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &g_PadInput + port * 32;
-    pos.x = pos.x + (f32) (s8) rec[0x10] / lbl_2_rodata_1094;
-    pos.z = pos.z + (f32) (s8) rec[0x11] / lbl_2_rodata_1094;
-    if (!(diff.x == lbl_2_rodata_1080 && diff.z == lbl_2_rodata_1080)) {
-        lbl_2_bss_B640 = fn_2_4A1E8(diff.z);
-    }
-    port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &g_PadInput + port * 32;
-    flags = *(u16 *) (rec + 4);
-    if (flags & 0x40) {
-        pos.y = pos.y - lbl_2_rodata_1098;
-    } else if (flags & 0x20) {
-        pos.y = pos.y + lbl_2_rodata_1098;
-    }
-    memcpy(&lbl_2_data_308F4, o, 0xC);
-    o->unk0 = pos.x;
-    o->unk4 = pos.y;
-    o->unk8 = pos.z;
-    o->unk44 = lbl_2_bss_B640;
-
-    if (!(o->unk30 <= lbl_2_rodata_1080)) {
-        Mtx m;
-        Vec v;
-        PSMTXRotRad(m, 'Y', o->unk44);
-        v.x = lbl_2_rodata_1080;
-        v.y = lbl_2_rodata_1080;
-        v.z = -o->unk30;
-        PSMTXMultVec(m, &v, &v);
-        o->unk18 = v.x;
-        o->unk1C = v.z;
-        o->unk0 += o->unk18;
-        o->unk8 += o->unk1C;
-    }
-    o->unkC = o->unk0;
-    o->unk14 = o->unk8;
-    if (lbl_2_rodata_1080 == o->unk30) {
-        o->unk20 = lbl_2_rodata_1080;
-        o->unk24 = lbl_2_rodata_1080;
-    }
+    fn_2_8FE9C(idx);
+    fn_2_8FDB0(idx);
 }
 
 // .text:0x0008FE9C size:0x1E0 mapped:0x806CEF30
@@ -1141,27 +916,20 @@ void fn_2_8FE9C(int idx) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
     Vec pos;
     Vec diff;
-    s8 port;
-    u8 *rec;
-    u16 flags;
-    memcpy(&pos, o, 0xC);
+
+    memcpy(&pos, o, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
-    diff.x = lbl_2_rodata_1090 * diff.x;
-    diff.z = lbl_2_rodata_1090 * diff.z;
-    port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &g_PadInput + port * 32;
-    pos.x = pos.x + (f32) (s8) rec[0x10] / lbl_2_rodata_1094;
-    pos.z = pos.z + (f32) (s8) rec[0x11] / lbl_2_rodata_1094;
-    if (lbl_2_rodata_1080 != diff.x || lbl_2_rodata_1080 != diff.z) {
-        lbl_2_bss_B640 = fn_2_4A1E8(diff.z);
+    diff.x *= -1.0f;
+    diff.z *= -1.0f;
+    pos.x += g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].stickX / 768.0f;
+    pos.z += g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].stickY / 768.0f;
+    if (diff.x != 0.0f || diff.z != 0.0f) {
+        lbl_2_bss_B640 = fn_2_4A1E8(diff.z, diff.x);
     }
-    port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &g_PadInput + port * 32;
-    flags = *(u16 *) (rec + 4);
-    if (flags & 0x40) {
-        pos.y = pos.y - lbl_2_rodata_1098;
-    } else if (flags & 0x20) {
-        pos.y = pos.y + lbl_2_rodata_1098;
+    if (g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_L) {
+        pos.y -= 0.05f;
+    } else if (g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_R) {
+        pos.y += 0.05f;
     }
     memcpy(&lbl_2_data_308F4, o, 0xC);
     o->unk0 = pos.x;
@@ -1173,12 +941,12 @@ void fn_2_8FE9C(int idx) {
 // .text:0x0008FDB0 size:0xEC mapped:0x806CEE44
 void fn_2_8FDB0(int idx) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
-    if (!(o->unk30 <= lbl_2_rodata_1080)) {
+    if (!(o->unk30 <= 0.0f)) {
         Mtx m;
         Vec v;
         PSMTXRotRad(m, 'Y', o->unk44);
-        v.x = lbl_2_rodata_1080;
-        v.y = lbl_2_rodata_1080;
+        v.x = 0.0f;
+        v.y = 0.0f;
         v.z = -o->unk30;
         PSMTXMultVec(m, &v, &v);
         o->unk18 = v.x;
@@ -1188,24 +956,25 @@ void fn_2_8FDB0(int idx) {
     }
     o->unkC = o->unk0;
     o->unk14 = o->unk8;
-    if (lbl_2_rodata_1080 == o->unk30) {
-        o->unk20 = lbl_2_rodata_1080;
-        o->unk24 = lbl_2_rodata_1080;
+    if (0.0f == o->unk30) {
+        o->unk20 = 0.0f;
+        o->unk24 = 0.0f;
     }
 }
 
 // .text:0x0008FD14 size:0x9C mapped:0x806CEDA8
 void fn_2_8FD14(void) {
-    UnkRec28 *arr;
-    UnkObjBC *o;
-    int i;
+    UnkRec28 *entry;
+    UnkObjBC *obj;
+    s32 i;
+
     for (i = 0; i < lbl_2_bss_340140->unk3078; i++) {
-        arr = lbl_2_bss_340140->unk2D94;
-        if (arr != NULL) {
-            o = &lbl_2_bss_1A8248->objs[i];
-            memcpy(arr[i].unk4, o, 0xC);
-            arr[i].unk14 = o->unk28;
-            arr[i].unk26 = o->unkAA;
+        if (lbl_2_bss_340140->unk2D94 != NULL) {
+            entry = &lbl_2_bss_340140->unk2D94[i];
+            obj = &lbl_2_bss_1A8248->objs[i];
+            memcpy(entry->unk4, obj, sizeof(Vec));
+            entry->unk14 = obj->unk28;
+            entry->unk26 = obj->unkAA;
         }
     }
 }
@@ -1222,14 +991,14 @@ void fn_2_8FC88(int idx) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = 0;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1245,14 +1014,14 @@ void fn_2_8FBF8(int idx, s16 arg1) {
     v = lbl_2_bss_3401BC->unkC[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1268,14 +1037,14 @@ void fn_2_8FB68(int idx, s16 arg1) {
     v = lbl_2_bss_3401BC->unkC[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1291,14 +1060,14 @@ void fn_2_8FAE0(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1314,14 +1083,14 @@ void fn_2_8FA58(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1337,14 +1106,14 @@ void fn_2_8F9D0(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1360,14 +1129,14 @@ void fn_2_8F948(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1383,14 +1152,14 @@ void fn_2_8F8C0(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1406,14 +1175,14 @@ void fn_2_8F838(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1429,14 +1198,14 @@ void fn_2_8F7B0(int idx, s16 arg1) {
     e = &lbl_2_bss_340140->unk68->elems[idx];
     e->unk4 = v;
     e->unkE = arg1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk58 = 1;
     e->unk59 = (v != 0);
     e->unk5A = (v != 0);
-    e->unk60 = lbl_2_rodata_1080;
-    e->unk54 = lbl_2_rodata_1078;
+    e->unk60 = 0.0f;
+    e->unk54 = 1.0f;
     e->unk5A = 1;
-    e->unk5C = lbl_2_rodata_1080;
+    e->unk5C = 0.0f;
     e->unk59 = 1;
     e->unk5B = 3;
 }
@@ -1462,15 +1231,18 @@ int fn_2_8F720(int idx) {
     return ((u8 *) lbl_2_bss_1A8248)[idx * 0xBC + 0x2294];
 }
 
+static inline UnkRec28 *getShadows(void) {
+    return lbl_2_bss_340140->unk2D94;
+}
+
 // .text:0x0008F6D0 size:0x50 mapped:0x806CE764
-void fn_2_8F6D0(int idx, int entryIdx) {
+void fn_2_8F6D0(s32 idx, s32 entryIdx) {
     UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
-    UnkRec28 *arr = lbl_2_bss_340140->unk2D94;
-    if (arr == NULL) {
-        return;
+    UnkRec28 *arr = getShadows();
+    if (arr != NULL) {
+        o->unkA6 = 0;
+        arr[idx].unk0 = (void *) lbl_2_data_30900[entryIdx];
     }
-    o->unkA6 = 0;
-    arr[idx].unk0 = (void *) lbl_2_data_30900[entryIdx];
 }
 
 // .text:0x0008F688 size:0x48 mapped:0x806CE71C
@@ -1494,11 +1266,11 @@ void fn_2_8F528(int idx) {
     int v;
     switch (o->unkA6) {
     case 0:
-        o->unk84 = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
         o->unkA6 = 1;
     case 1:
-        o->unk84 = (f32) ((f64) o->unk84 + lbl_2_rodata_1088);
-        v = (int) (lbl_2_rodata_1084 * o->unk84);
+        o->unk84 += 0.02;
+        v = (int) (256.0f * o->unk84);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
@@ -1510,7 +1282,7 @@ void fn_2_8F528(int idx) {
         }
         break;
     case 2:
-        o->unk84 = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
         break;
     }
 }
@@ -1522,7 +1294,7 @@ void fn_2_8F3D4(int idx) {
     int v;
     switch (o->unkA6) {
     case 0:
-        o->unk84 = lbl_2_rodata_1078;
+        o->unk84 = 1.0f;
         o->unkA6 = 1;
         color.a = 0xFF;
         adjustLightingParams(1, color);
@@ -1530,7 +1302,7 @@ void fn_2_8F3D4(int idx) {
         o->unkA6 = 2;
     case 2:
         o->unk84 = o->unk84 - o->unk8C;
-        v = (int) (lbl_2_rodata_107C * o->unk84);
+        v = (int) (255.0f * o->unk84);
         if (v > 1) {
             color.a = v;
             adjustLightingParams(1, color);
@@ -1544,7 +1316,7 @@ void fn_2_8F3D4(int idx) {
         color.a = 0;
         adjustLightingParams(1, color);
         o->unkA0 = 1;
-        o->unk84 = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
         break;
     }
 }
@@ -1557,15 +1329,15 @@ void fn_2_8F27C(int idx) {
     switch (o->unkA6) {
     case 0:
         fn_2_8AC84(o->index, 1);
-        o->unk84 = lbl_2_rodata_1080;
-        v = (int) (lbl_2_rodata_1084 * o->unk84);
+        o->unk84 = 0.0f;
+        v = (int) (256.0f * o->unk84);
         color.a = v;
         adjustLightingParams(1, color);
         o->unkA6 = 1;
         break;
     case 1:
         o->unk84 = o->unk84 + o->unk8C;
-        v = (int) (lbl_2_rodata_1084 * o->unk84);
+        v = (int) (256.0f * o->unk84);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
@@ -1577,7 +1349,7 @@ void fn_2_8F27C(int idx) {
         }
         break;
     case 2:
-        o->unk84 = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
         break;
     }
 }
@@ -1589,13 +1361,13 @@ void fn_2_8F0F4(int idx) {
     int v;
     switch (o->unkA6) {
     case 0:
-        o->unk84 = lbl_2_rodata_1078;
+        o->unk84 = 1.0f;
         o->unkA6 = 1;
         color.a = 0xFF;
         adjustLightingParams(1, color);
     case 1:
         o->unk84 = o->unk84 - o->unk8C;
-        v = (int) (lbl_2_rodata_107C * o->unk84);
+        v = (int) (255.0f * o->unk84);
         if (v > 1) {
             color.a = v;
             adjustLightingParams(1, color);
@@ -1609,7 +1381,7 @@ void fn_2_8F0F4(int idx) {
         color.a = 0;
         adjustLightingParams(1, color);
         o->unkA0 = 1;
-        o->unk84 = lbl_2_rodata_1080;
+        o->unk84 = 0.0f;
         o->unkA6 = 3;
         break;
     case 3:
