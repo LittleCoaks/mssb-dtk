@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<rect width="760" height="320" rx="6" fill="#ffffff"/>
+<text x="48" y="24" font-size="15" font-weight="600" fill="#191919">Matched share of GYQE01 over time</text>
+<line x1="48" y1="42" x2="64" y2="42" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<text x="70" y="46" font-size="12" fill="#666666">Code bytes</text>
+<line x1="174" y1="42" x2="190" y2="42" stroke="#f47230" stroke-width="2" stroke-linecap="round"/>
+<text x="196" y="46" font-size="12" fill="#666666">Functions</text>
+<line x1="292" y1="42" x2="308" y2="42" stroke="#00b894" stroke-width="2" stroke-linecap="round"/>
+<text x="314" y="46" font-size="12" fill="#666666">Files</text>
+<line x1="48" y1="280.0" x2="610" y2="280.0" stroke="#bdbdbd" stroke-width="1"/>
+<text x="40" y="284.0" font-size="11" text-anchor="end" fill="#666666">0%</text>
+<line x1="48" y1="224.5" x2="610" y2="224.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40" y="228.5" font-size="11" text-anchor="end" fill="#666666">25%</text>
+<line x1="48" y1="169.0" x2="610" y2="169.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40" y="173.0" font-size="11" text-anchor="end" fill="#666666">50%</text>
+<line x1="48" y1="113.5" x2="610" y2="113.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40" y="117.5" font-size="11" text-anchor="end" fill="#666666">75%</text>
+<line x1="48" y1="58.0" x2="610" y2="58.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40" y="62.0" font-size="11" text-anchor="end" fill="#666666">100%</text>
+<line x1="64.4" y1="280" x2="64.4" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="64.4" y="298" font-size="11" text-anchor="middle" fill="#666666">Sep 2025</text>
+<line x1="170.7" y1="280" x2="170.7" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="170.7" y="298" font-size="11" text-anchor="middle" fill="#666666">Dec 2025</text>
+<line x1="275.9" y1="280" x2="275.9" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="275.9" y="298" font-size="11" text-anchor="middle" fill="#666666">Mar 2026</text>
+<line x1="383.3" y1="280" x2="383.3" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="383.3" y="298" font-size="11" text-anchor="middle" fill="#666666">Jun 2026</text>
+<line x1="490.8" y1="280" x2="490.8" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="490.8" y="298" font-size="11" text-anchor="middle" fill="#666666">Sep 2026</text>
+<line x1="597.1" y1="280" x2="597.1" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="597.1" y="298" font-size="11" text-anchor="middle" fill="#666666">Dec 2026</text>
+<polyline points="48.0,244.1 55.3,248.7 61.8,248.8 70.0,250.6 170.7,250.6 176.3,250.5 183.2,250.5 363.0,250.5 413.6,250.5 424.0,250.4 432.2,250.4 481.6,250.4 487.0,249.3 494.2,249.3 502.2,249.4 514.3,249.4 517.7,249.4 530.5,226.9 535.4,222.9 547.0,213.4 554.6,213.8 561.9,209.6 564.3,209.6 603.8,178.6 608.4,165.8 608.4,167.3 608.4,164.7 608.5,163.9 608.5,162.3 608.5,161.6 608.5,161.6 608.6,161.2 608.7,160.8 609.3,160.1 609.5,157.5 609.5,157.3 609.7,156.2 609.7,156.2 609.7,156.2 609.8,156.2 609.9,154.7 609.9,153.9 609.9,153.9 610.0,151.3" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="610.0" cy="151.3" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="48.0,233.8 55.3,232.1 61.8,231.9 70.0,231.8 170.7,231.8 176.3,231.5 183.2,231.5 363.0,231.5 413.6,230.1 424.0,229.2 432.2,228.9 481.6,228.1 487.0,223.6 494.2,219.7 502.2,217.6 514.3,211.3 517.7,205.4 530.5,176.0 535.4,158.7 547.0,151.5 554.6,133.6 561.9,121.0 564.3,121.0 603.8,102.2 608.4,97.8 608.4,98.3 608.4,98.0 608.5,97.9 608.5,97.7 608.5,97.7 608.5,97.7 608.6,96.9 608.7,96.8 609.3,96.8 609.5,96.1 609.5,96.1 609.7,95.1 609.7,95.1 609.7,95.1 609.8,95.1 609.9,94.0 609.9,93.7 609.9,93.7 610.0,92.5" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="610.0" cy="92.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="48.0,258.8 55.3,258.6 61.8,258.3 70.0,258.2 170.7,258.2 176.3,257.8 183.2,257.8 363.0,257.8 413.6,257.3 424.0,256.2 432.2,255.7 481.6,255.6 487.0,253.5 494.2,252.6 502.2,250.8 514.3,246.5 517.7,243.1 530.5,219.5 535.4,205.8 547.0,195.3 554.6,185.1 561.9,169.0 564.3,169.0 603.8,149.8 608.4,144.7 608.4,144.7 608.4,144.4 608.5,144.2 608.5,143.9 608.5,143.6 608.5,143.6 608.6,142.6 608.7,142.5 609.3,142.4 609.5,142.2 609.5,142.1 609.7,141.3 609.7,141.2 609.7,141.2 609.8,141.2 609.9,140.2 609.9,139.8 609.9,139.8 610.0,138.2" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="610.0" cy="138.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<line x1="620" y1="133.2" x2="620" y2="147.2" stroke="#257de0" stroke-width="3" stroke-linecap="round"/>
+<text x="628" y="138.2" font-size="12" fill="#191919"><tspan font-weight="600">63.9%</tspan> Code bytes</text>
+<text x="628" y="151.2" font-size="10.5" fill="#666666">1,999 / 3,130 KiB</text>
+<line x1="620" y1="87.5" x2="620" y2="101.5" stroke="#f47230" stroke-width="3" stroke-linecap="round"/>
+<text x="628" y="92.5" font-size="12" fill="#191919"><tspan font-weight="600">84.4%</tspan> Functions</text>
+<text x="628" y="105.5" font-size="10.5" fill="#666666">5,471 / 6,479</text>
+<line x1="620" y1="163.2" x2="620" y2="177.2" stroke="#00b894" stroke-width="3" stroke-linecap="round"/>
+<text x="628" y="168.2" font-size="12" fill="#191919"><tspan font-weight="600">58.0%</tspan> Files</text>
+<text x="628" y="181.2" font-size="10.5" fill="#666666">346 / 597</text>
+<text x="748" y="24" font-size="11" text-anchor="end" fill="#666666">Updated 2026-12-11 (8b6817c6)</text>
+</svg>
