@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
-s8 fn_2_44F14(s32 charID);
+s32 fn_2_44F14(s32 charID);
 BOOL fn_2_44F34(s32 charID);
 void fn_2_44F64(void);
 void fn_2_450E4(void);
