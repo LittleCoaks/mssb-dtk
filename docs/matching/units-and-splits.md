@@ -79,7 +79,8 @@ seen: game/game/fielding/fielder
 
 ### Wrong prototype in another unit's header → declare the correct prototype locally
 Three headers carried `void f(void)` for functions that take arguments. Local extern declarations avoid editing those headers. Check each prototype against the asm, since two others were correct.
-seen: game/game/fielding/fielder
+Check all declarations in the header before replacing a local extern. In rep_0B08, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of fn_2_46C88. The local declaration keeps all 132 functions exact.
+seen: menus/menus/rep_0B08, game/game/fielding/fielder
 
 ### Dolphin SDK functions in an Unknown split score 57-82% → set mw_version GC/1.2.5n
 Names such as DS* and TEX* point to SDK code. Under GC/2.6 the init functions schedule `li 0`/`subf` differently and fold indexed addressing. GC/1.2.5n reached 98%. Not every charPipeline function needs it: ANIMGetTrackFromSeq matched under 2.6.

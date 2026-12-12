@@ -52,7 +52,8 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
-seen: game/game/fielding/fielder, game/game/ball/ball_physics, game/game/minigame/chain_chomp_sprint, menus/menus/rep_1028 and 26 more
+In resetBatterAIBoxPosition, store the bounds at +0x10 and +0x14 before X and Z. This scored 100%. Storing X and Z first scored 82%.
+seen: game/game/batting/batter_ai, game/game/fielding/fielder, game/game/ball/ball_physics, game/game/minigame/chain_chomp_sprint, menus/menus/rep_1028 and 26 more
 
 ### Same statements, different register numbers or stack slots → change local declaration order
 MWCC assigns registers greedily in declaration order. That order also sets callee-saved numbers. Named locals rank in forward declaration order. Try one reversal of the small locals first. A full sweep helped some functions (one of 119 orders gave 100 in fn_3_1045A8) and did nothing in others, so stop after a full sweep of a small set. Each unit can need its own sweep: the same cos/sin pattern differed between camera.c and camera_script.c. A `register` hint had no effect at -O4. Renames and type changes that keep live ranges unchanged gave byte-identical output.
