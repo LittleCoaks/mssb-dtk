@@ -13,7 +13,7 @@ typedef struct DrawCallbackNode {
 
 void drawThreadMain(void);
 
-void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan);
+void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan);
 
 void addDrawCallback(s32 slot, DrawCallbackNode* node);
 void initDrawCallbackList(DrawCallbackNode* first, s32 count);
