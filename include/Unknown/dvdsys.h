@@ -5,6 +5,6 @@
 
 void manageFileReadingProcess(void);
 
-void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
+void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram);
 
 #endif // !__UNKNOWN_DVDSYS_H_
