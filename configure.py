@@ -888,7 +888,7 @@ config.libs = [
             Object(NonMatching, "game/batting/charge_effects.c"),
             Object(NonMatching, "game/stadium/sta_c1.c"),
             Object(Matching, "game/animation/keyframed_sprite_effect.c"),
-            Object(NonMatching, "game/stadium/sta_c0.c"),
+            Object(Matching, "game/stadium/sta_c0.c"),
             Object(Matching, "game/pitching/perfect_pitch_gfx.c"),
             Object(NonMatching, "game/pitching/pitcher_fire_effect.c"),
             Object(Matching, "game/stadium/stadium_star.c"),
