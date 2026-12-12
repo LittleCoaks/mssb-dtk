@@ -843,7 +843,7 @@ config.libs = [
             Object(Matching, "game/match_setup/match_main.c"),
             Object(NonMatching, "game/match_setup/match_end.c"),
             Object(NonMatching, "game/match_setup/match_flow.c"),
-            Object(NonMatching, "game/animation/animation_dispatch.c"),
+            Object(Matching, "game/animation/animation_dispatch.c"),
             Object(NonMatching, "game/ball/ball_visuals.c"),
             Object(Matching, "game/match_setup/character_constants.c"),
             Object(Matching, "game/batting/star_hit_sprites.c"),
