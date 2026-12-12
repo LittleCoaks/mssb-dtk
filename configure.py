@@ -876,7 +876,7 @@ config.libs = [
             Object(NonMatching, "game/fielding/fielder_ai.c"),
             Object(NonMatching, "game/match_setup/pause_menu.c"),
             Object(Matching, "game/practice/batting_fielding_practice.c"),
-            Object(NonMatching, "game/practice/guided_practice.c"),
+            Object(Matching, "game/practice/guided_practice.c"),
             Object(Matching, "game/practice/player_control_transition.c"),
             Object(Matching, "game/practice/practice_simulation.c"),
             Object(NonMatching, "game/practice/practice_menu.c"),
