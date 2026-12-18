@@ -875,7 +875,7 @@ config.libs = [
             Object(Matching, "game/stats/stat_tracking.c"),
             Object(Matching, "game/replay/replay_inputs.c", extra_cflags=["-common on"]),
             Object(Matching, "game/replay/replay_state.c", extra_cflags=["-common on"]),
-            Object(NonMatching, "game/baserunning/runner.c"),
+            Object(Matching, "game/baserunning/runner.c"),
             Object(Matching, "game/sound/m_sound.c", extra_cflags=["-common on"]),
             Object(Matching, "game/sound/sound_bank_loading.c"),
             Object(Matching, "game/hud/outs_indicator.c"),

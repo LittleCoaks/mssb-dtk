@@ -276,9 +276,9 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.ballVelocity.x = 0.0f;
     g_Pitcher.ballVelocity.y = 0.0f;
     g_Pitcher.ballVelocity.z = 0.0f;
-    g_Pitcher.pitchStartingPosition_AIMaxCurve = g_Pitcher.centerOfStrikeZone.x;
-    g_Pitcher.eggBallBounceYHeight = strikeZone[4];
-    g_Pitcher.frontOfPlateZ = g_Pitcher.centerOfStrikeZone.z;
+    g_Pitcher.pitchTarget.x = g_Pitcher.centerOfStrikeZone.x;
+    g_Pitcher.pitchTarget.y = strikeZone[4];
+    g_Pitcher.pitchTarget.z = g_Pitcher.centerOfStrikeZone.z;
     g_Pitcher.pitchTotalTimeCounter = 0;
     g_Pitcher.strikeZoneProcessNumber = 0;
     g_Pitcher.frameBallCanStartBeingControlled = 0;
@@ -680,20 +680,20 @@ void setNonCaptainStarPitchTypeCode(void) {
 
 // .text:0x00073FAC size:0x124 mapped:0x806B3040
 void initPitchStartCurve(void) {
-    g_Pitcher.eggBallBounceYHeight = g_Batter.boxPosition.y;
-    g_Pitcher.pitchStartingPosition_AIMaxCurve =
+    g_Pitcher.pitchTarget.y = g_Batter.boxPosition.y;
+    g_Pitcher.pitchTarget.x =
         LinearInterpolateToNewRange(g_Pitcher.pitcher.x, lbl_3_data_4474[0], lbl_3_data_4474[1], lbl_3_data_5EB0[0], lbl_3_data_5EB0[1]);
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
-        g_Pitcher.pitchStartingPosition_AIMaxCurve = 0.0f;
+        g_Pitcher.pitchTarget.x = 0.0f;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
-        g_Pitcher.pitchStartingPosition_AIMaxCurve = RandomF32_Game_Range(-eggConstants[3], eggConstants[3]);
-        g_Pitcher.eggBallBounceYHeight = eggConstants[0];
-        g_Pitcher.frontOfPlateZ = RandomF32_Game_Range(eggConstants[1], eggConstants[2]);
+        g_Pitcher.pitchTarget.x = RandomF32_Game_Range(-eggConstants[3], eggConstants[3]);
+        g_Pitcher.pitchTarget.y = eggConstants[0];
+        g_Pitcher.pitchTarget.z = RandomF32_Game_Range(eggConstants[1], eggConstants[2]);
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
         f32 m = bOD_bB_maxMovement[g_Minigame.soloMinigameDifficulty];
-        g_Pitcher.pitchStartingPosition_AIMaxCurve = RandomF32_Game_Range(-m, m);
+        g_Pitcher.pitchTarget.x = RandomF32_Game_Range(-m, m);
     }
 }
 
@@ -1137,7 +1137,7 @@ static inline void findFrameWhenUnhittable(f32 ballZ, f32 veloZ) {
         }
         veloZ = veloZ * g_Pitcher.decelerationFactor;
         ballZ = ballZ + veloZ;
-        if (ballZ <= g_Pitcher.frontOfPlateZ) {
+        if (ballZ <= g_Pitcher.pitchTarget.z) {
             g_Pitcher.frameWhenUnhittable = frame;
             break;
         }
@@ -1161,9 +1161,9 @@ void pitchSetPhysicsConstants(void) {
         controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
     }
     pc = pitchConstantsArray[g_Pitcher.specialPitchTypeCode];
-    dx = g_Pitcher.pitchStartingPosition_AIMaxCurve - g_Pitcher.ballCurrentPosition.x;
-    dy = g_Pitcher.eggBallBounceYHeight - g_Pitcher.ballCurrentPosition.y;
-    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.frontOfPlateZ;
+    dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
+    dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;
+    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z;
     g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     ballZ = g_Pitcher.ballCurrentPosition.z;
     veloZ = g_Pitcher.ballVelocity.z;
@@ -1409,8 +1409,8 @@ void pitchInAirFunction(void) {
             deltaZ = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z;
             deltaY = g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y;
             relX = g_Pitcher.pitchRelease.x;
-            g_Pitcher.frontOfPlateZ2 = g_Pitcher.frontOfPlateZ;
-            deltaPlateZ = g_Pitcher.frontOfPlateZ - g_Pitcher.pitchRelease.z;
+            g_Pitcher.frontOfPlateZ2 = g_Pitcher.pitchTarget.z;
+            deltaPlateZ = g_Pitcher.pitchTarget.z - g_Pitcher.pitchRelease.z;
             // Both projections use the release X coordinate as the base.
             g_Pitcher.pitchLinearInterpolateX = relX + (deltaX * deltaPlateZ) / deltaZ;
             g_Pitcher.pitchLinearInterpolateY = relX + (deltaY * deltaPlateZ) / deltaZ;
@@ -1548,20 +1548,20 @@ void eggPitch_setNextBounce(void) {
     f32 dy;
     f32 dx;
     if (g_Pitcher.eggBallBounceNumber == 0) {
-        g_Pitcher.pitchStartingPosition_AIMaxCurve = RandomF32_Game_Range(-eggConstants[6], eggConstants[6]);
-        g_Pitcher.eggBallBounceYHeight = eggConstants[0];
+        g_Pitcher.pitchTarget.x = RandomF32_Game_Range(-eggConstants[6], eggConstants[6]);
+        g_Pitcher.pitchTarget.y = eggConstants[0];
         g_Pitcher.eggBallBounceZLoc = RandomF32_Game_Range(eggConstants[4], eggConstants[5]);
-        g_Pitcher.frontOfPlateZ = 0.5f * (g_Pitcher.eggBallBounceZLoc + g_Pitcher.frontOfPlateZ);
+        g_Pitcher.pitchTarget.z = 0.5f * (g_Pitcher.eggBallBounceZLoc + g_Pitcher.pitchTarget.z);
     } else {
-        g_Pitcher.pitchStartingPosition_AIMaxCurve = RandomF32_Game_Range(-eggConstants[7], eggConstants[7]);
-        g_Pitcher.eggBallBounceYHeight = eggConstants[0];
-        g_Pitcher.frontOfPlateZ = g_Pitcher.centerOfStrikeZone.z;
+        g_Pitcher.pitchTarget.x = RandomF32_Game_Range(-eggConstants[7], eggConstants[7]);
+        g_Pitcher.pitchTarget.y = eggConstants[0];
+        g_Pitcher.pitchTarget.z = g_Pitcher.centerOfStrikeZone.z;
     }
     g_Pitcher.pitchSpeed = RandomInt_Game_Range(lbl_3_data_5F7C[4], lbl_3_data_5F7C[5]);
     g_Pitcher.eggBallBounceNumber++;
-    dx = g_Pitcher.pitchStartingPosition_AIMaxCurve - g_Pitcher.ballCurrentPosition.x;
-    dy = g_Pitcher.eggBallBounceYHeight - g_Pitcher.ballCurrentPosition.y;
-    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.frontOfPlateZ;
+    dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
+    dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;
+    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z;
     g_Pitcher.ballVelocity.z = -((f32)g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     g_Pitcher.framesSinceFirstEggBounce = 0;
     g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / dz);

@@ -44,8 +44,8 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
-Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version.
-seen: debug/debug/skin_test, game/game/batting/batter, game/game/batting/at_bat_results, game/batting/batter_ai and 11 more
+Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
+seen: debug/debug/skin_test, game/game/batting/batter, game/game/batting/at_bat_results, game/batting/batter_ai and 14 more
 
 ### Declaration-order sweep flat or small → sweep only the locals the diff names
 With 8 or fewer locals, sweep every order (8! is 40320, cheap with a scratch compile). Hill climbs stalled below the best order. With more locals, sweep the 2 or 3 the diff names. One pitcher function gave a best of 96.16 over 300 orders. Cap a sweep at 720 permutations, since 5040 runs past the 10-minute command limit.

@@ -43,6 +43,12 @@ These files already carry pragmas from earlier matching. Don't add new ones. Whe
 - `opt_unroll_factor_limit`: file/disk_read.c
 - `inline_max_size`: game/fielding/fielder.c
 
+### Modding-priority pragmas
+
+Added under the modding-priority exception in [../agents/match.md](../agents/match.md) to bring Gecko-code files to Matching. Each one is scoped to one function. Remove it when a source shape that matches without it turns up.
+
+- none at present
+
 ## Hazard
 
 The MSSB Editor repo's pytest suite rewrites `orig/GYQE01/sys/main.dol` when run against this checkout. If the sha1 check suddenly fails on the DOL, restore `main.dol` from the disc image before chasing a code cause.

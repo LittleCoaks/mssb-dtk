@@ -511,7 +511,8 @@ void stadiumSelectControls(u8 idx) {
 
     if (input0 & INPUT_BUTTON_LEFT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
-            v = menuCursors[0x11] - 1;
+            v = menuCursors[0x11];
+            v = v - 1;
             if (v < 0) {
                 v = 5;
             }
@@ -521,7 +522,8 @@ void stadiumSelectControls(u8 idx) {
         }
     } else if (input0 & INPUT_BUTTON_RIGHT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
-            v = menuCursors[0x11] + 1;
+            v = menuCursors[0x11];
+            v = v + 1;
             if (v == 6) {
                 v = 0;
             }

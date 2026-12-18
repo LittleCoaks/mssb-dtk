@@ -2,6 +2,7 @@
 #include "game/baserunning/runner.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_runner
 #include "header_rep_data.h"
 #include "game/math/spline.h"
 #include "game/fielding/fielder.h"
@@ -3800,6 +3801,10 @@ void running_updateRunner_roundBaseOrDugout(int runnerIdx) {
     }
 }
 
+static inline InMemFielder* getFielder(s32 fielderIndex) {
+    return &g_Fielders[fielderIndex];
+}
+
 // .text:0x0007F494 size:0x530 mapped:0x806BE528
 int running_triggerSlideOrBodyCheck(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
@@ -3880,7 +3885,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
               g_Ball.framesUntilThrowReachesDest < 15))) {
             int fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
             u8 weight = runner->weight;
-            u8 probability = bodyCheckProbabiliities[weight][g_Fielders[fielderIdx].Weight];
+            u8 probability = bodyCheckProbabiliities[weight][getFielder(fielderIdx)->Weight];
 
             g_Fielders[fielderIdx].bodyCheckResult = 1;
             g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;

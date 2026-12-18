@@ -361,9 +361,7 @@ typedef struct _InMemPitcherType {
     /*0x000*/ VecXYZ ballCurrentPosition;
     /*0x00C*/ VecXYZ ballLastPosition;
     /*0x018*/ VecXYZ ballVelocity;
-    /*0x024*/ f32 pitchStartingPosition_AIMaxCurve; // unsure
-    /*0x028*/ f32 eggBallBounceYHeight;             // unsure
-    /*0x02C*/ f32 frontOfPlateZ;                    // unsure
+    /*0x024*/ VecXYZ pitchTarget; // where the ball is aimed: strike zone, or the next egg bounce
     /*0x030*/ VecXYZ _30;
     /*0x03C*/ f32 _3C[6];
     /*0x054*/ VecXZ estimatedEndingPos;
