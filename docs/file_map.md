@@ -366,7 +366,7 @@ See [the split history](splits.md) for the link evidence.
 | File | Section ranges | Purpose |
 |---|---|---|
 | `main_menu.c` | `.data 0x180-0x71C` | The debug table, file descriptors and menu names precede the jump tables at `0x624`. |
-| `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Character selection tables, handedness and saved roster IDs. `NonMatching`. |
+| `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Character selection tables, handedness and saved roster IDs. |
 | `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | Challenge screen controls and their two jump tables, up to the first movie descriptor. |
 | `challenge/challenge_movie.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | Movie playback, constants, file descriptors, callback table and decoder work area. |
 | `text_37F04.c` | `.text 0x37D98-0x399C0` | Challenge screen tasks, starting with the timer after the movie. The record grid table at `0x122B8-0x12304` now belongs to `text_3A8FC.c`. |

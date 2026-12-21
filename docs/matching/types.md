@@ -37,6 +37,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
 - u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 - Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
+- Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
 - Field read again after a store, or a global read in each test → re-read the struct field at each use
 - Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
 - Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
@@ -255,3 +256,7 @@ seen: menus/menus/character_select/character_select
 ### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
 fn_3_19B3C is inlined twice into fn_3_19FA4. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
 seen: game/game/camera/camera
+
+### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
+fn_2_C7DC stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
+seen: menus/menus/character_select/character_select
