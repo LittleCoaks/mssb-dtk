@@ -81,6 +81,9 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target copies a temp into the local at the join (`mr r30, r3`), ours does not → assign the local on both paths
 - Byte loads and the state pointer of an unrolled loop's remainder take each other's registers → read the bytes with `*src++`, not `src[0]`, `src[1]` and `src += 2`
 - A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
+- One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct
+- Operands of a commutative `fmuls`, `fmadds` or `mullw` swapped, both source orders give one result → change an operand's cost
+- Loop cursors take volatile registers after the loop's other values, target before → index with a counter from 0, no cursor locals
 
 ### An inlined step's pointer is coloured before, or after, every copy's temporaries → write the pointer expression twice
 Two copies of one inline step: the target colours pointer1, count1, pointer2, count2. The count is a CSE temporary, which MWCC numbers below every inline local, so a pointer held only in a local is coloured before both counts (or after both, as a local of the caller). Writing the pointer's expression a second time makes it a CSE temporary too, numbered in program order with the count: `obj = objectPtrs[a + b]; if (find(obj, objectPtrs[a + b]->charId, a + b))`. practice_loadAllGraphics went from 99.84 to 100. `oracle.regdiff` prints the colouring order that shows this.
@@ -507,3 +510,15 @@ seen: main/main/ui/ui_draw
 ### A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
 Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In fn_800AD6BC `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
 seen: main/main/movie/movie
+
+### One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct
+Value numbering reuses a `li` only when both registers are compiler temporaries (`isCSEop` in mwcc-tools `gc2/src/optimizer/ValueNumbering.c` tests `first_fe_temporary_register`), so a named local always gets its own `li`, chained or not. The members of a local struct or array are made into temporaries, and so are an inlined helper's locals. In fn_80024FA4 (`li r3, 0; stw; stw`) `u32 extraVal; Node* nodes;` as locals gave two `li` in every spelling, and as members of a `MorphSource src` filled by a `static inline` helper gave the target's one. The spill slots showed the same thing: they are handed out in ascending virtual register order, so in one spill round the named locals come first and the temporaries after them. There `size` had a slot above two loop temporaries, so it was a struct member too.
+seen: main/main/model/actor_util
+
+### Operands of a commutative `fmuls`, `fmadds` or `mullw` swapped, both source orders give one result → change an operand's cost
+`optimizecomm` (mwcc-tools `gc2/src/frontend/CExpr.c`) puts the operand with the lower cost on the left, and swaps nothing when they are equal. A variable or a constant costs 1 or less, `*p` costs 1, and an operation costs one more than its operands when those are equal, otherwise the higher of the two. So `*(u16*)(srcB + off) * w` always becomes `fmuls f0, w, x`, whichever way it is written, and the target's `fmuls f0, x, w` means that x was cheap: `u16* b = (u16*)(srcB + off);` and then `*b * w`. In fn_80024FA4 the same rule gave `ratio` a local (`fmadds ratio, diff, a`), `start` a local, and `elemSize * comps` written out in each product. The right operand is evaluated first when the costs are equal, which also gives the order of two loads or products in a sum.
+seen: main/main/model/actor_util
+
+### Loop cursors take volatile registers after the loop's other values, target before → index with a counter from 0, no cursor locals
+A pointer or index local that the source steps itself (`*pa++`, `dst[di++]`) is a named local: low number, coloured after the loop's temporaries. When the source indexes with a counter (`a[i]`, `dst[comps * (start + j) + i]`), the loop optimizer makes the cursors, and its temporaries are coloured first; the inner loop's are the oldest. The counter itself vanishes. In fn_80024FA4 both forms gave the same instructions. The cursors were also the nodes whose removal let the saved registers simplify, so this change moved eight saved registers to the target's (244 to 199 rows). To keep the backend's 2x or 4x unrolling, count another local down: `for (i = 0, c = comps; c > 0; c--, i++)`. `i < comps` gives the optimizer's 8x unrolling.
+seen: main/main/model/actor_util
