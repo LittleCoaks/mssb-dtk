@@ -459,10 +459,9 @@ void stadiumSelectControls(u8 idx) {
     s32 v;
     u8 mode;
     u8 flag;
-    u16 input0;
-    u16 input1;
     s32 *cursor;
-    int next;
+    u16 pad[3];
+    u16 *p;
     int r;
     int i;
     u8 rerolling;
@@ -504,12 +503,13 @@ void stadiumSelectControls(u8 idx) {
         return;
     }
 
-    // Stepping right past the last stadium wraps back to the first one.
-    next = 0;
-    input0 = Static_Stats_Tables.controllerInputs[idx].processedInput;
-    input1 = Static_Stats_Tables.controllerInputs[idx].newInput;
+    p = pad;
+    p[0] = p[1] = p[2] = 0;
+    p[0] = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
+    p[1] = Static_Stats_Tables.controllerInputs[idx].newInput;
+    p[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
 
-    if (input0 & INPUT_BUTTON_LEFT) {
+    if (pad[2] & INPUT_BUTTON_LEFT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
             v = menuCursors[0x11];
             v--;
@@ -520,23 +520,23 @@ void stadiumSelectControls(u8 idx) {
             updateCharacterSelectProcessCode(0, 0x28);
             cursorSndFx(INPUT_BUTTON_LEFT);
         }
-    } else if (input0 & INPUT_BUTTON_RIGHT) {
+    } else if (pad[2] & INPUT_BUTTON_RIGHT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
             v = menuCursors[0x11];
             v++;
-            if (v != 6) {
-                next = v;
+            if (v == 6) {
+                v = 0;
             }
-            menuCursors[0x11] = next;
+            menuCursors[0x11] = v;
             updateCharacterSelectProcessCode(0, 0x28);
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
-    } else if (input1 & INPUT_TRIGGER_R) {
+    } else if (pad[1] & INPUT_TRIGGER_R) {
         if (mode != GAME_TYPE_CHALLENGE) {
             lbl_803CBCD8[0] = 1;
             lbl_803CBCD8[1] = 6;
         }
-    } else if (input1 & INPUT_BUTTON_A) {
+    } else if (pad[1] & INPUT_BUTTON_A) {
         cursor = &menuCursors[0x11];
         if (*cursor < 6) {
             if (superstarUnlocked[0xF5] == 0 &&
@@ -551,7 +551,7 @@ void stadiumSelectControls(u8 idx) {
                 *(u16*)(menuControlVariables + 4) = 4;
             }
         }
-    } else if (input1 & INPUT_BUTTON_B) {
+    } else if (pad[1] & INPUT_BUTTON_B) {
         if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
