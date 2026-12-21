@@ -2095,6 +2095,11 @@ static inline void linkHandItemNode(s32 playerIdx) {
     } while (i-- != 0);
 }
 
+/* Scale a colour channel by a fade factor. */
+static u8 fadeColorChannel(f32 fade, u8 value) {
+    return fade * (f32)value;
+}
+
 BOOL LoadModel(void* objPtr) {
     void* texPalette;
     ModelObject* obj = objPtr;
@@ -4470,7 +4475,7 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
         } else if (fade < 0.0f) {
             fade = 0.0f;
         }
-        color.r = color.g = color.b = (u8)(fade * (f32)fn_8003AE54());
+        color.r = color.g = color.b = fadeColorChannel(fade, fn_8003AE54());
         color.a = 0xFF;
     } else {
         if (obj->_25D != 1 || obj->shadowAlpha == 0) {
