@@ -61,6 +61,8 @@ extern void fn_800B2240(SpriteBufEntry* entry);
 extern s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height);
 void fn_800B117C(u8 value);
 void selectSpriteRenderState(s32 idx);
+void fn_800B27DC(Mtx44 m, GXProjectionType type);
+static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type);
 
 /* Display lists, the previous and current render-state sets, an unreferenced
  * block, projections and draw handles. */
@@ -117,33 +119,11 @@ SpriteVertex lbl_801115F0[4] = {
 
 /* ---- helpers ---- */
 
-static inline void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type) {
-    s32 col = (type == GX_ORTHOGRAPHIC) ? 3 : 2;
-
-    proj->type = type;
-    proj->p[0] = m[0][0];
-    proj->p[1] = m[0][col];
-    proj->p[2] = m[1][1];
-    proj->p[3] = m[1][col];
-    proj->p[4] = m[2][2];
-    proj->p[5] = m[2][3];
-}
-
 static inline s32 spriteListSize(u32* sizes, s32 i, s32 size) {
     if (sizes != NULL) {
         return sizes[i];
     }
     return size;
-}
-
-static inline BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
-    u32 reg = compareEnable | (func << 1) | (updateEnable << 4) | (0x40 << 24);
-
-    if (currentSpriteRenderState->zModeReg == reg) {
-        return FALSE;
-    }
-    currentSpriteRenderState->zModeReg = reg;
-    return TRUE;
 }
 
 static inline void spriteReserve(s32 size) {
@@ -351,7 +331,13 @@ void fn_800B21A8(int mode) {
 }
 
 BOOL fn_800B216C(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
-    return setSpriteZMode(compareEnable, func, updateEnable);
+    u32 reg = compareEnable | (func << 1) | (updateEnable << 4) | (0x40 << 24);
+
+    if (currentSpriteRenderState->zModeReg == reg) {
+        return FALSE;
+    }
+    currentSpriteRenderState->zModeReg = reg;
+    return TRUE;
 }
 
 void setTextRenderingMode(s32 mode) {
@@ -644,6 +630,21 @@ void DrawNullSprite(void* vtx, s32 count) {
     DrawSprite(GX_TRIANGLESTRIP, vtx, count, NULL, 0, 0);
 }
 
+/* Store a projection matrix in the form GXSetProjectionv reads.
+ * This helper is inferred: the DOL holds only inlined copies, in fn_800B1188, fn_800B27DC and fn_800B2854. Its place
+ * between DrawSprite and fn_800B1188 puts the int-to-float constant in the right slot of .sdata2. */
+static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type) {
+    s32 col = (type == GX_ORTHOGRAPHIC) ? 3 : 2;
+
+    proj->type = type;
+    proj->p[0] = m[0][0];
+    proj->p[1] = m[0][col];
+    proj->p[2] = m[1][1];
+    proj->p[3] = m[1][col];
+    proj->p[4] = m[2][2];
+    proj->p[5] = m[2][3];
+}
+
 void fn_800B1188(void) {
     SpriteProjection savedProjection;
     u8 savedMode;
@@ -658,9 +659,9 @@ void fn_800B1188(void) {
     lbl_801115F0[2].st[0] = one;
     lbl_801115F0[2].st[1] = one;
     lbl_801115F0[1].st[1] = one;
-    setSpriteProjection(&currentSpriteRenderState->projection, lbl_801115B0, GX_ORTHOGRAPHIC);
+    fn_800B27DC(lbl_801115B0, GX_ORTHOGRAPHIC);
     fn_800B117C(1);
-    setSpriteZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+    fn_800B216C(GX_TRUE, GX_ALWAYS, GX_TRUE);
     DrawSprite(GX_QUADS, lbl_801115F0, 4, NULL, 0, 0);
     memcpy(&currentSpriteRenderState->projection, &savedProjection, sizeof(SpriteProjection));
     currentSpriteRenderState->disableAlphaTest = savedMode;
@@ -779,31 +780,4 @@ void fn_800B0D38(s32 index, s32 mode) {
 void fn_800B0D28(u32* sizes) {
     lbl_803CC1D8[0] = sizes;
     lbl_803CC1D8[1] = sizes;
-}
-
-static GDCurrentDL (*spriteLists(void))[24] {
-    return lbl_803006F8;
-}
-
-static SpriteRenderState* spritePrevStates(void) {
-    return lbl_802FF978;
-}
-
-static SpriteRenderState* spriteStates(void) {
-    return lbl_802FEBF8;
-}
-
-static u8* spriteUnused(void) {
-    return lbl_802FEBB8;
-}
-
-static SpriteProjection* spriteProjections(void) {
-    return lbl_802FE918;
-}
-
-// MWCC places this file's .bss statics in the order functions first use them.
-// These unreferenced leaves use them in the target's order before any other
-// function; mwld dead-strips them.
-static u32* spriteHandles(void) {
-    return lbl_802FE8B8;
 }
