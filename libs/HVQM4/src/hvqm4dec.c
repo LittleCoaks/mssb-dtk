@@ -176,11 +176,11 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
     if (src != NULL) {
         if (mode == 1) {
             for (i = 0; i < channels; i++) {
-                u8 lo = src[1];
+                u8 hi = *src++;
+                u8 lo = *src++;
 
-                state[i].sample = (u16)(src[0] << 8) | (u8)(lo & ~0x7F);
+                state[i].sample = (u16)(hi << 8) | (u8)(lo & ~0x7F);
                 state[i].index = lo & 0x7F;
-                src += 2;
             }
             for (i = channels - 1; i >= 0; i--) {
                 *dst++ = state[i].sample;
@@ -1248,10 +1248,8 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     s32 dc;
     s32 contrast;
     u8 shift;
-    s32 rowOffset;
-    s32 col;
+    s32 row;
     u32 i;
-    u8* pixels;
     s32 mean;
 
     weighted = GetMCAotSum(w, acc, count - 1, base, blockStride, k);
@@ -1353,15 +1351,19 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     shift = w->shift;
     dc = ((readEscaped(w, reader) >> w->shift2) << shift) - weighted;
     contrast = ((s32*)(tbl + 0x240))[max - min] * (readEscaped(w, reader) >> w->shift2);
-    pixels = pred;
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (rowOffset = 0; rowOffset < 16; rowOffset += 4) {
-        for (col = 0; col < 4; col++) {
-            dst[col] = tbl[pixels[col] + (acc[rowOffset + col] >> shift) + 0x80];
-        }
-        pixels += 4;
+    i = 0;
+    for (row = 0; row < 4; row++) {
+        dst[0] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
+        i++;
+        dst[1] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
+        i++;
+        dst[2] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
+        i++;
+        dst[3] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
+        i++;
         dst += stride;
     }
 }
@@ -1464,6 +1466,11 @@ void MCBlockDecDCNest(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
     }
 }
 
+// Block-mode tag of fn_800E423C: the flag passed to decode_PB_cc, flipped at the end of each run.
+typedef struct HVQM4ModeTag {
+    BOOL flag;
+} HVQM4ModeTag;
+
 static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
     int bit = getBit(reader);
 
@@ -1494,7 +1501,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     const s32* transitions;
     s32 modeRun;
     s32 stateRun;
-    BOOL tagFlag;
+    HVQM4ModeTag mode;
     s32 state;
     s32 col;
     s32 row;
@@ -1502,7 +1509,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     s32 i;
 
     if (w->tagReader[0].ptr != NULL) {
-        tagFlag = readTagBit(&w->tagReader[0], 0);
+        mode.flag = readTagBit(&w->tagReader[0], 0);
         modeRun = 0;
         do {
             v = decodeHuff(&w->tagReader[0]);
@@ -1510,12 +1517,9 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         } while (v >= 0xFF);
     }
     if (w->tagReader[1].ptr != NULL) {
-        s32 hi;
-        s32 lo;
+        s32 hi = readTagBit(&w->tagReader[1], 1);
 
-        hi = readTagBit(&w->tagReader[1], 1);
-        lo = readTagBit(&w->tagReader[1], 0);
-        state = hi | lo;
+        state = hi | readTagBit(&w->tagReader[1], 0);
         stateRun = 0;
         do {
             v = decodeHuff(&w->tagReader[1]);
@@ -1550,7 +1554,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                 cursor[1].dc = 0x7F;
                 cursor[2].dc = 0x7F;
                 if (modeRun == 0) {
-                    tagFlag ^= 1;
+                    mode.flag ^= 1;
                     modeRun = 0;
                     do {
                         v = decodeHuff(&w->tagReader[0]);
@@ -1558,7 +1562,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     } while (v >= 0xFF);
                 }
                 modeRun--;
-                decode_PB_cc(w, cursor, tagFlag, state);
+                decode_PB_cc(w, cursor, mode.flag, state);
             }
             for (i = 0; i < 3; i++) {
                 HVQM4PlaneCursor* c = &cursor[i];

@@ -57,21 +57,17 @@ typedef struct SpriteRenderState {
     /*0x8D*/ u8 alphaMode;
 } SpriteRenderState;
 
-typedef struct SpritePool {
-    /*0x0000*/ u32 handles[24];
-    /*0x0060*/ SpriteProjection projections[24];
-    /*0x0300*/ u8 _300[0x40];
-    /*0x0340*/ SpriteRenderState states[48];
-    /*0x1E40*/ GDCurrentDL lists[2][24];
-} SpritePool; // size: 0x2140
-
 extern void fn_800B2240(SpriteBufEntry* entry);
 extern s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height);
 
-extern u32 lbl_802FE8B8[24];
-extern SpriteProjection lbl_802FE918[24];
-extern SpriteRenderState lbl_802FEBF8[24];
-extern SpriteRenderState lbl_802FF978[24];
+/* Draw handles, projections, an unreferenced block, the current and previous
+ * render-state sets and the display lists. */
+static u32 lbl_802FE8B8[24];
+static SpriteProjection lbl_802FE918[24];
+static u8 lbl_802FEBB8[0x40];
+static SpriteRenderState lbl_802FEBF8[24];
+static SpriteRenderState lbl_802FF978[24];
+static GDCurrentDL lbl_803006F8[2][24];
 extern SpriteVertex lbl_803C8A24[];
 
 extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
@@ -120,7 +116,7 @@ SpriteVertex lbl_801115F0[4] = {
 /* ---- helpers ---- */
 
 static inline void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type) {
-    s32 col = (type == GX_ORTHOGRAPHIC) + 2;
+    s32 col = (type == GX_ORTHOGRAPHIC) ? 3 : 2;
 
     proj->type = type;
     proj->p[0] = m[0][0];
@@ -129,6 +125,13 @@ static inline void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type
     proj->p[3] = m[1][col];
     proj->p[4] = m[2][2];
     proj->p[5] = m[2][3];
+}
+
+static inline s32 spriteListSize(u32* sizes, s32 i, s32 size) {
+    if (sizes != NULL) {
+        return sizes[i];
+    }
+    return size;
 }
 
 static inline BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
@@ -151,23 +154,52 @@ static inline void spriteReserve(s32 size) {
 }
 
 /* DrawSprite tests the first vertex colour and the quad's corner positions, then carries on the same way whatever
- * the result. Each check returns the dirty flag it was given on both paths. */
-static inline s32 spriteCheckColor(s32 dirty, SpriteVertex* v) {
+ * the result. The colour check merges the state changes into the dirty flag on both paths; the corner check returns
+ * the vertex count it was given on both paths. */
+static inline void spriteCheckColor(s32* dirty, s32 changed, SpriteVertex* v) {
     if (v[0].color == 0) {
-        return dirty;
+        *dirty |= changed;
+    } else {
+        *dirty |= changed;
     }
-    return dirty;
 }
 
-static inline s32 spriteCheckCorners(s32 dirty, SpriteVertex* v) {
+static inline s32 spriteCheckCorners(s32 count, SpriteVertex* v) {
     if ((v[0].pos.x == 0.0f && v[0].pos.y == 0.0f) || (v[1].pos.x == 0.0f && v[1].pos.y == 0.0f) ||
         (v[2].pos.x == 0.0f && v[2].pos.y == 0.0f) || v[3].pos.x == 0.0f) {
-        return dirty;
+        return count;
     }
-    return dirty;
+    return count;
 }
 
 /* ---- functions ---- */
+
+// MWCC places this file's .bss statics in the order functions first use them.
+// These unreferenced leaves use them in the target's order before any other
+// function; mwld dead-strips them.
+static u32* spriteHandles(void) {
+    return lbl_802FE8B8;
+}
+
+static SpriteProjection* spriteProjections(void) {
+    return lbl_802FE918;
+}
+
+static u8* spriteUnused(void) {
+    return lbl_802FEBB8;
+}
+
+static SpriteRenderState* spriteStates(void) {
+    return lbl_802FEBF8;
+}
+
+static SpriteRenderState* spritePrevStates(void) {
+    return lbl_802FF978;
+}
+
+static GDCurrentDL (*spriteLists(void))[24] {
+    return lbl_803006F8;
+}
 
 void fn_800B0D28(u32* sizes) {
     lbl_803CC1D8[0] = sizes;
@@ -470,6 +502,7 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     s32 changed;
     u8* cmd;
     u8* hdr;
+    u8* newHdr;
     u16 n;
     s32 size;
 
@@ -486,8 +519,8 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     if (changed == 0) {
         changed = updateSpriteZMode();
     }
-    dirty = spriteCheckColor(dirty | changed, verts);
-    dirty = spriteCheckCorners(dirty, verts);
+    spriteCheckColor(&dirty, changed, verts);
+    count = spriteCheckCorners(count, verts);
     if ((currentSpriteRenderState->textured == 1) == !tex) {
         cmd = lbl_803CBB20;
         if (tex == NULL) {
@@ -507,10 +540,10 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
             n < 0xFFFF - count) {
             size = count * sizeof(SpriteVertex);
             spriteReserve(size);
-            hdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
+            newHdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
             memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
             lbl_803CC1C0->pDisplayListData += size;
-            *(u16*)(hdr + 1) += count;
+            *(u16*)(newHdr + 1) += count;
             return;
         }
     }
@@ -658,24 +691,18 @@ void fn_800B2240(SpriteBufEntry* layer) {
 }
 
 void selectSpriteRenderState(s32 idx) {
-    SpriteRenderState* state = (SpriteRenderState*)lbl_802FEBF8 + idx;
-
     lbl_803CC1D4 = idx;
-    currentSpriteRenderState = state;
-    lbl_803CBB38 = state + 24;
-    lbl_803CBB40[0] = (SpriteProjection*)lbl_802FE918 + idx;
-    lbl_803CC1C0 = lbl_803CC1E4 + idx;
+    currentSpriteRenderState = &lbl_802FEBF8[idx];
+    lbl_803CBB38 = &lbl_802FEBF8[idx] + 24;
+    lbl_803CBB40[0] = &lbl_802FE918[idx];
+    lbl_803CC1C0 = &lbl_803CC1E4[idx];
 }
 
 void fn_800B251C(void) {
-    SpritePool* pool = (SpritePool*)lbl_802FE8B8;
-    u32* handle;
     s32 i;
     u32 len;
-    SpriteBufEntry* layer;
 
     if (lbl_803CC1C0 != NULL) {
-        handle = pool->handles;
         lbl_803CC1C0 = lbl_803CC1E4;
         for (i = 0; i < lbl_803CBB30; i++) {
             len = lbl_803CC1C0->pDisplayListData - lbl_803CC1C0->begin;
@@ -686,21 +713,15 @@ void fn_800B251C(void) {
                     lbl_803CC1C0->pDisplayListData++;
                 }
                 DCStoreRangeNoSync(lbl_803CC1C0->begin, len);
-                layer = &lbl_80111340[lbl_803CC1C4][i];
-                layer->rec = lbl_803CC1C0;
-                layer->fn = fn_800B2240;
-                addDrawCallback(*handle, layer);
+                lbl_80111340[lbl_803CC1C4][i].rec = lbl_803CC1C0;
+                lbl_80111340[lbl_803CC1C4][i].fn = fn_800B2240;
+                addDrawCallback(lbl_802FE8B8[i], &lbl_80111340[lbl_803CC1C4][i]);
             }
-            handle++;
             lbl_803CC1C0++;
         }
-        lbl_803CC1D4 = lbl_803CBB30;
         lbl_803CC1C4 ^= 1;
-        lbl_803CC1E4 = pool->lists[lbl_803CC1C4];
-        currentSpriteRenderState = &pool->states[lbl_803CBB30];
-        lbl_803CBB38 = currentSpriteRenderState + 24;
-        lbl_803CBB40[0] = &pool->projections[lbl_803CBB30];
-        lbl_803CC1C0 = &lbl_803CC1E4[lbl_803CBB30];
+        lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
+        selectSpriteRenderState(lbl_803CBB30);
         lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
         while (lbl_803CC1D4 != 0) {
             lbl_803CC1D4--;
@@ -745,44 +766,28 @@ void fn_800B27DC(Mtx44 m, GXProjectionType type) {
 }
 
 void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
-    SpritePool* pool = (SpritePool*)lbl_802FE8B8;
-    s32 half;
-    SpriteProjection* dst;
+    s32 n;
+    s32 i;
     u8* front;
     u8* back;
-    GDCurrentDL* dl;
-    s32 i;
-    s32 n;
 
     lbl_803CBB30 = count;
     lbl_803CC1E0 = size / 2;
-    memcpy(pool->handles, handles, count * sizeof(u32));
-    half = size;
-    half /= 2;
+    memcpy(lbl_802FE8B8, handles, count * sizeof(u32));
+    size /= 2;
     front = buf;
-    back = front + half;
-    dl = pool->lists[0];
-    half /= count;
+    back = buf + size;
+    size /= count;
     for (i = 0; i < count; i++) {
-        if (sizes != NULL) {
-            n = sizes[i];
-        } else {
-            n = half;
-        }
-        GDInitGDLObj(dl, front, n);
-        GDInitGDLObj(dl + 24, back, n);
-        dst = &lbl_803CBB40[0][i];
-        setSpriteProjection(dst, proj, projType);
+        n = spriteListSize(sizes, i, size);
+        GDInitGDLObj(&lbl_803006F8[0][i], front, n);
+        GDInitGDLObj(&lbl_803006F8[1][i], back, n);
+        setSpriteProjection(&lbl_803CBB40[0][i], proj, projType);
         front += n;
         back += n;
-        dl++;
     }
-    lbl_803CC1D4 = lbl_803CBB30;
-    currentSpriteRenderState = &pool->states[lbl_803CBB30];
-    lbl_803CBB38 = currentSpriteRenderState + 24;
-    lbl_803CC1E4 = pool->lists[lbl_803CC1C4];
-    lbl_803CC1C0 = &lbl_803CC1E4[lbl_803CBB30];
-    lbl_803CBB40[0] = &pool->projections[lbl_803CBB30];
+    lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
+    selectSpriteRenderState(lbl_803CBB30);
     lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
     while (lbl_803CC1D4 != 0) {
         lbl_803CC1D4--;
@@ -800,12 +805,3 @@ void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* ha
     lbl_803CC1D8[1] = NULL;
     lbl_803CC1D8[0] = NULL;
 }
-
-/* SpritePool's objects: draw handles, projections, an unreferenced block,
- * the two render-state sets and the display lists. */
-GDCurrentDL lbl_803006F8[2][24];
-SpriteRenderState lbl_802FF978[24];
-SpriteRenderState lbl_802FEBF8[24];
-u8 lbl_802FEBB8[0x40];
-SpriteProjection lbl_802FE918[24];
-u32 lbl_802FE8B8[24];

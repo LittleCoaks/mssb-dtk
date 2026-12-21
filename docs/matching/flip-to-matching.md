@@ -22,6 +22,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 - `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
+- `objdiff marks loads and stores whose text matches → the target lacks a symbol at that address; report.json and sha1 are unaffected`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -109,3 +110,7 @@ seen: main/main/file/character_files
 ### `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
 scene_effects declared `extern SceneFx g_SceneEffects;`, but its split owns the common `.bss` range that holds it (0x35154-0x355D4). After the flip no object defined the symbol, and `dtk rel make` failed while resolving game.plf. Defining `SceneFx g_SceneEffects;` in the unit and adding `extra_cflags=["-common on"]`, as its neighbours stadium_framework and minigame_framework have, linked with all four hashes passing. First check that the unit's other uninitialised globals are `static`: `-common on` would move the rest to the common area. See data-sections.md on common ranges. splits.txt gives stadium_draw a `common` .bss range, 0xD714-0xDE94, which is exactly `g_UNK_StadiumDetails` (0x780 bytes). The NonMatching build links dtk's split object, which defines it. Our C object only declared it through a header, so after the flip no module defined it and `dtk rel make` stopped. Define the global in the unit and add `extra_cflags=["-common on"]`, as the other common owners in game.rel do. In a REL, `-common on` makes every uninitialised non-static global common, so make the unit's other `.bss` globals `static` (`lbl_3_bss_18`, already `scope:local` in symbols.txt). All four hashes passed.
 seen: game/game/animation/scene_effects, game/game/stadium/stadium_draw
+
+### `objdiff marks loads and stores whose text matches → the target lacks a symbol at that address; report.json and sha1 are unaffected`
+dtk tags each base-register access (`0x10(r30)`) to a known symbol with an R_PPC_NONE relocation naming it. A byte with no symbols.txt entry gets no tag in the target, while our object names its static, so objdiff's function view marks the row although the instruction is the same. loadWarioPalace had four such rows for lbl_3_bss_A028 and A029; report.json scored it 100, and the flip linked with all four hashes passing. Adding the symbols with `scope:local` clears the rows.
+seen: game/game/stadium/sta_c2

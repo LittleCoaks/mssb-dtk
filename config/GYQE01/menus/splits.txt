@@ -74,6 +74,7 @@ menus/stadium_select/stadium_select.c:
 	.text       start:0x000112F4 end:0x00012238
 	.rodata     start:0x000003E8 end:0x00000438
 	.data       start:0x00001000 end:0x000015C8
+	.bss        start:0x00000758 end:0x00000AE0
 
 menus/captain_select/teamselect.c:
 	.text       start:0x00012238 end:0x00013BA4

@@ -1,12 +1,11 @@
-# main/main/ui/ui_draw  (.text 98.36%, 11/15 functions matched)
+# main/main/ui/ui_draw  (.text 98.54%, 12/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | updateMenuOrBackgroundUI | pending | 97.00 | `from`/`to` swapped (target r17/r18) and the modulate loop's volatile registers |
-| updateHUDRelatedUI | pending | 98.04 | the modulate loop's product schedule; `&block` set first for two calls |
+| updateHUDRelatedUI | pending | 98.37 | the modulate loop's schedule (rows 416-448) |
 | triggerDefaultHUDAction | pending | 94.02 | target spills `mtx` to the stack; ours keeps it in r14 |
-| fn_8000E2D4 | pending | 98.63 | float registers and load order of the first two MultVecRound calls |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
 
@@ -39,7 +38,8 @@ worked:
 - With case 3 written out and a count used only there, the count loads into r4 and is copied (`mr r21, r4`), and the function grows by 4 bytes; sharing `n` with case 2 removes the copy.
 - Case 3's destination recomputed as `(u8*)&frames[i] + 4` at each use: 94.03. A parameter (`frame`, `arg6`) as the destination: 97.50 to 97.67.
 - `&block` for `AddVec2iToQuad` and `SetSpriteRect`: a block-scope `s32* vec2i = (s32*)&block;` at the top of case 1, `(void*)&block`, `(s32*)block.corners`, `&block.corners[0].x`: no change.
-next: the products in the modulate loop are scheduled in another order (rows 416-448), and the target sets `&block` (r5, r6) before the other address arguments of `AddVec2iToQuad` in case 1 and `SetSpriteRect` in cases 4-7.
+- Those two calls take a function-scope `corners = (s32*)block.corners`, set before the part loop: 98.04 to 98.37. It is spilled in the first colouring round and rematerialized at each use, so the `addi` for the block comes first, as in the target (registers.md). Set at the top of the function: 98.34 (block 1's schedule changes); set inside the loop after `modulateColors` or before the switch: 97.76 to 97.85.
+next: only the modulate loop differs (rows 416-448). trace.target reports interfering values that the target gives one register (%343 and %356 both r17), so the target's schedule before colouring differs from ours, not only its colours.
 
 ## triggerDefaultHUDAction
 dead ends:
@@ -55,22 +55,8 @@ worked:
 - Interleaving the eight channel and tint loads can recover the matrix spill. The best gain for this caller was 0.95 points. The same helper lost 0.84 in updateMenuOrBackgroundUI and 0.76 in updateHUDRelatedUI. Changes to the part pointer, flags and record counters alone did not recover the spill.
 next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline. Ours gives `layout` r24, above the HUD base and the tints (target r14), and `mtx` r14; the target spills `colorTable` and `result` to 0x120/0x124 (ours 0x11c/0x118).
 
-## fn_8000E2D4
-worked:
-- Ported from nlopez99/mssb-decomp (src/static/static_8000BA3C.c): `Vec center, pt` with a `MultVecRound` inline (the old w0/w1 are the never-set `z` of each Vec), the loop indexing `verts[i]` and `colors[i]` from the top down (80.61 to 87.50).
-- `MultVecRound(&center)` before pt is set (87.58).
-- Parameters typed `Mtx mtx, UIDrawBlock* block` in place of `void*` and a cast local: the matrix rows load in the target's order (98.30). The same retyping in fn_8000D8A4 and fn_8000DC9C changes nothing there.
-- With the typed parameters, pt set before `MultVecRound(&center)` again (nlopez's order): 98.51; step before colors[1] 93.30.
-- The zero-fill loop counts with its own `j`, and `angle` and `step` are declared before `i`: every saved GPR matches (98.63). With `i` shared, the main loop's counter is a second live range of `i` and takes r25.
-dead ends:
-- (old draft, before the port) zero-fill as count-up `for` or do/while: only the count-down `for` with a walking pointer is exact.
-- MultVecRound writing `dst->x = (s32)(...)` directly, or each result stored before the next is computed: 57.01. Separate declarations or the src fields read into locals first: no change.
-- Caller orders: angle first or last, pt.y before pt.x: no change; center.y before center.x 85.81; step before colors[1] 86.20.
-- Permuter, 19 minutes in all: found the pt order above, then nothing below it.
-- Reading the flag into n, i or step, or `flag && arc == 0`: same code.
-- Float spellings with the GPRs matched: `Vec pt` declared before `center`, `center.x + 128.0f`, `verts` for `&verts[0]`: no change; pt.y set before pt.x 98.56; pt set after the first call 98.43.
-next: in the first MultVecRound the target loads the matrix by column (m01, m11, m21, then m00...) and evaluates rows 0, 1, 2; ours goes 1, 2, 0. The target keeps 128.0f in f3 and the unset `center.z` in f26 (later pt.y); ours has 128.0f in f26, center.z in f11 and pt.y in f30.
-
 ## Open questions
 - `fn_8000E2D4` reads `center.z` and `pt.z` before any write. The source keeps them unset, as the original game does.
-- `.sdata2` pool order depends on function order and first use; compare again after the function bodies settle.
+- The disc and sprite drawers read bit 0x80 of `UIAnimRecord` byte 0x25 and of the sprite's byte 0x29 through `SpriteFlagByte` casts. Neither flag has a field name yet.
+- `.sdata2` (96.30) holds the target's bytes in the target's order; the only difference is the 4-byte pad after `lbl_803CC488` (2pi/65536), which symbols.txt sizes 0x8. Sizing it 0x4 (as was done for `lbl_803CCF10`) should give 100; needs the symbols.txt owner.
+- `.rodata` and `.sbss` are defined in the source (the zero matrix `lbl_800E65D0`; `lbl_803CBBD8`-`lbl_803CBBE4`, declared from the highest address down): both 100.

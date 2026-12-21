@@ -131,38 +131,6 @@ void Squad(Quaternion* q0, Quaternion* a, Quaternion* b, Quaternion* q1, Quatern
     SlerpQuat(&tmp0, &tmp1, out, h);
 }
 
-void GetData(u8 type, void* src, f32* dst, f32 scale, u8 count) {
-    u8 i;
-
-    switch (type) {
-    case GX_U8:
-        for (i = 0; i < count; i++) {
-            dst[i] = (f32)((u8*)src)[i] * scale;
-        }
-        break;
-    case GX_S8:
-        for (i = 0; i < count; i++) {
-            dst[i] = (f32)((s8*)src)[i] * scale;
-        }
-        break;
-    case GX_U16:
-        for (i = 0; i < count; i++) {
-            dst[i] = (f32)((u16*)src)[i] * scale;
-        }
-        break;
-    case GX_S16:
-        for (i = 0; i < count; i++) {
-            dst[i] = (f32)((s16*)src)[i] * scale;
-        }
-        break;
-    case GX_F32:
-        for (i = 0; i < count; i++) {
-            dst[i] = ((f32*)src)[i];
-        }
-        break;
-    }
-}
-
 static inline u32 GetTypeSize(u8 type) {
     switch (type) {
     case GX_U8:
@@ -193,7 +161,10 @@ static inline s32 GetScaleInterpolationSize(struct ANIMAnimTrack* track, s32 vec
     return size;
 }
 
-static inline f32 GetFraction(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
+/* The interpolation helpers from here to WrapAngles are plain static functions.
+ * The compiler inlines them at every call and still emits a standalone copy of
+ * each, which the linker drops. */
+static f32 GetFraction(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
     f32 time = 0.0f;
     f32 elapsed = pipe->time - current->time;
     f32 start = current->time;
@@ -210,7 +181,7 @@ static inline f32 GetFraction(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame
     return time;
 }
 
-static inline f32 EaseTime(f32 time, f32 easeOut, f32 easeIn) {
+static f32 EaseTime(f32 time, f32 easeOut, f32 easeIn) {
     f32 sum = easeOut + easeIn;
     f32 coefficient;
     f32 reciprocal;
@@ -250,8 +221,8 @@ static inline f32 BezierAxis(f32 from, f32 to, f32 outgoing, f32 incoming, f32 t
 }
 
 // Samples cubic Bezier control offsets for a three-component animation channel.
-static inline void BezierVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
-                             const f32* incoming, f32 time) {
+static void BezierVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
+                      const f32* incoming, f32 time) {
     s32 axis;
     f32 tripleSquare;
     f32 tripleTime;
@@ -269,8 +240,8 @@ static inline void BezierVec(f32* result, const f32* from, const f32* to, const 
     }
 }
 
-static inline void HermiteVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
-                             const f32* incoming, f32 time) {
+static void HermiteVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
+                       const f32* incoming, f32 time) {
     f32 square = time * time;
     f32 cube = square * time;
     f32 difference = 2.0f * cube - 3.0f * square;
@@ -289,6 +260,48 @@ static inline void HermiteVec(f32* result, const f32* from, const f32* to, const
         result[axis] = nextTangentWeight * incoming[axis] +
                        (currentTangentWeight * outgoing[axis] +
                         (currentWeight * from[axis] + nextWeight * to[axis]));
+    }
+}
+
+static void WrapAngles(f32* current, f32* next) {
+    f32 difference = *current - *next;
+
+    if (difference > 180.0f) {
+        *current -= 360.0f;
+    } else if (difference < -180.0f) {
+        *next -= 360.0f;
+    }
+}
+
+void GetData(u8 type, void* src, f32* dst, f32 scale, u8 count) {
+    u8 i;
+
+    switch (type) {
+    case GX_U8:
+        for (i = 0; i < count; i++) {
+            dst[i] = (f32)((u8*)src)[i] * scale;
+        }
+        break;
+    case GX_S8:
+        for (i = 0; i < count; i++) {
+            dst[i] = (f32)((s8*)src)[i] * scale;
+        }
+        break;
+    case GX_U16:
+        for (i = 0; i < count; i++) {
+            dst[i] = (f32)((u16*)src)[i] * scale;
+        }
+        break;
+    case GX_S16:
+        for (i = 0; i < count; i++) {
+            dst[i] = (f32)((s16*)src)[i] * scale;
+        }
+        break;
+    case GX_F32:
+        for (i = 0; i < count; i++) {
+            dst[i] = ((f32*)src)[i];
+        }
+        break;
     }
 }
 
@@ -498,15 +511,9 @@ void DoEulerAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) 
         f32* currentAxis = from;
         f32* resultAxis = result;
         s32 count;
-        f32 difference;
         f32 inverseTime = 1.0f - time;
         for (count = 0; count < 3; count++) {
-            difference = *currentAxis - *nextAxis;
-            if (difference > 180.0f) {
-                *currentAxis -= 360.0f;
-            } else if (difference < -180.0f) {
-                *nextAxis -= 360.0f;
-            }
+            WrapAngles(currentAxis, nextAxis);
             *resultAxis++ = time * *nextAxis++ + inverseTime * *currentAxis++;
         }
         break;

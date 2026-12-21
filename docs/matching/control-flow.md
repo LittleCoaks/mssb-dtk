@@ -38,6 +38,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 - Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 - Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
+- Compares whose results nothing reads → a static inline that gives the same value on both paths
 
 ### Target has `bne body; b end` for the second of two early-return tests → one `if (a || b) return;`
 Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4).
@@ -224,3 +225,7 @@ the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
 stub. Compare the compiled bytes to the two adjacent retail ranges.
 For `fn_2_49F7C`, all 0xEC bytes match. The next function starts at 0x4A068.
 seen: menus challenge/challenge_message, menus/menus/rep_08E8
+
+### Compares whose results nothing reads → a static inline that gives the same value on both paths
+DrawSprite's target compares the first vertex colour (`cmplwi`) and the quad's corners against 0.0f (reloaded for each corner), then never branches on or stores the results. A plain test, an empty `if`, a dead flag store, an empty inline call and `do { } while (0)` with breaks are all deleted. An inline whose two paths return or assign the same live variable keeps the compares and drops the branches: `count = check(count, v)`, returning `count` either way. A `for` loop over the vertices kept the compares but loaded 0.0f once.
+seen: main/main/graphics/sprt
