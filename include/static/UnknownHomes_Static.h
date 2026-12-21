@@ -363,7 +363,8 @@ extern StatsScreenScoresStruct StatsScreenScores;
  * unrelated lineUpInfoStruct just past it, which only produces the
  * target's distinct @ha/@l relocation if it is its own symbol. Split out
  * in config/GYQE01/symbols.txt as lbl_80353B98. It has the same
- * per-team, per-slot lineup layout as lineUpInfoStruct. */
+ * per-team, per-slot lineup layout as lineUpInfoStruct, but its roster
+ * slot is unsigned (see LineUpInfoUnsignedSlot). */
 typedef struct {
     s8 rosterSlot;
     s8 battingOrder;
@@ -371,7 +372,15 @@ typedef struct {
     E(s8, BOOL) inLineup;
 } LineUpInfo;
 
-extern LineUpInfo lbl_80353B98[2][9];
+/* LineUpInfo with an unsigned roster slot. The other fields can hold -1. */
+typedef struct {
+    u8 rosterSlot;
+    s8 battingOrder;
+    E(s8, FIELDING_POSITION) fieldingPosition;
+    E(s8, BOOL) inLineup;
+} LineUpInfoUnsignedSlot;
+
+extern LineUpInfoUnsignedSlot lbl_80353B98[2][9];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
 extern u8 mapCaptainCursorPositionToCharID[12];

@@ -1355,14 +1355,12 @@ void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
     s32 k;
-    LineUpInfo* lineup;
 
 retry:
     if (slot == 0) {
         inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
         lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
-        lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
-        lineUpInfoStruct[team][slot].fieldingPosition = slot;
+        lineUpInfoStruct[team][slot].fieldingPosition = lbl_80353B98[team][slot].rosterSlot = lineUpInfoStruct[team][slot].rosterSlot = slot;
         lbl_80353B98[team][slot].fieldingPosition = slot;
         return;
     }
@@ -1381,12 +1379,8 @@ retry:
     }
 
     inMemRoster[team][slot].stats.CharID = pick;
-    lineup = lineUpInfoStruct[team];
-    lineup[slot].battingOrder = slot;
-    lineup[slot].rosterSlot = slot;
-    lineup[slot].fieldingPosition = slot;
-    lbl_80353B98[team][slot].rosterSlot = slot;
-    lbl_80353B98[team][slot].battingOrder = slot;
+    lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
+    lineUpInfoStruct[team][slot].fieldingPosition = lbl_80353B98[team][slot].rosterSlot = lineUpInfoStruct[team][slot].rosterSlot = slot;
     lbl_80353B98[team][slot].fieldingPosition = slot;
 
     fn_2_C698(slot, team);
