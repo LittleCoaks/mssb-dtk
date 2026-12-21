@@ -33,7 +33,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
 extern u8 menuHeaderScreens[0x5D0];
-extern u8 lbl_2_bss_758[0x388];
+u8 lbl_2_bss_758[0x388];
 
 void stadiumSelect_startUiTasks(void);
 void stadiumSelect_startScene(void);
