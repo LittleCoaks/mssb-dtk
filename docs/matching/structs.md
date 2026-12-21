@@ -14,6 +14,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
 - GC/1.2.5 frame has unused words below the lowest array → count the slots the source reserves
+- GC/1.2.5 frame has unused words above the array → a local declared before the array has no register
 - Struct size or padding wrong → fix the shared struct, not each field offset
 - A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
 - Several Vec locals reloaded after each store → one Vec array
@@ -86,6 +87,10 @@ seen: main/HVQM4/hvqm4dec, system/scene_task_run, game/game/stadium/sta_c5, main
 
 ### GC/1.2.5 frame has unused words below the lowest array → count the slots the source reserves
 Under GC/1.2.5 (the HVQM4 and SDK units) words below the lowest array that nothing reads are slots the source reserved, whatever the registers. Measured with that compiler: one per register parameter (stack parameters none), one per unused local, one per inlined call that returns a value. Loops vary: `for (i = 0; i < 16; i++) acc[i] = ...` took two, a fully unrolled `for (j = 0; j < 4; j++)` three, a do/while or a loop over a pointer the source walks none, so swap a loop for a do/while to see its share. In fn_800E3860 the target's 12 words were 8 parameters, 2 `readEscaped` calls and the sum loop. Ours had 3 more from the inner column loop and 2 from locals a rewrite left unused (frame 0x110 against 0x100).
+seen: main/HVQM4/hvqm4dec
+
+### GC/1.2.5 frame has unused words above the array → a local declared before the array has no register
+Under GC/1.2.5 a local that ends up without a register (unused, or folded into its one use) keeps its stack bytes, and a scalarized struct or array keeps all of its own. Locals declared before the array sit above it. Locals declared after it, the parameters and the inlined helpers' locals sit below it. The frame is `align8(8 + all of these) + align8(saved registers)`, so work out the byte range the target allows before guessing. fn_800E46D4 was 13 to 20 bytes short above its cursor array with every other instruction right. Two 8-byte run-length structs, the same pair its sibling fn_800E423C uses, declared before the array and used for the two tag values, gave the frame (99.98 to 100).
 seen: main/HVQM4/hvqm4dec
 
 ### Struct size or padding wrong → fix the shared struct, not each field offset
