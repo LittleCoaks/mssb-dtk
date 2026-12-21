@@ -116,18 +116,19 @@ static inline void modulateColors(UIDrawBlock* block, u32 tint) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        r[i] = block->colors[i].rgba >> 24;
-        g[i] = (block->colors[i].rgba >> 16) & 0xFF;
-        b[i] = (block->colors[i].rgba >> 8) & 0xFF;
-        a[i] = block->colors[i].rgba & 0xFF;
-        tintR[i] = tint >> 24;
-        tintG[i] = (tint >> 16) & 0xFF;
-        tintB[i] = (tint >> 8) & 0xFF;
-        tintA[i] = tint & 0xFF;
+        r[i] = (block->colors[i].rgba & 0xFF000000) >> 24;
+        g[i] = (block->colors[i].rgba & 0x00FF0000) >> 16;
+        b[i] = (block->colors[i].rgba & 0x0000FF00) >> 8;
+        a[i] = block->colors[i].rgba & 0x000000FF;
+        tintR[i] = (tint & 0xFF000000) >> 24;
+        tintG[i] = (tint & 0x00FF0000) >> 16;
+        tintB[i] = (tint & 0x0000FF00) >> 8;
+        tintA[i] = tint & 0x000000FF;
+
         tintR[i] = tintR[i] * r[i] / 255;
-        tintB[i] = b[i] * tintB[i] / 255;
-        tintA[i] = a[i] * tintA[i] / 255;
         tintG[i] = tintG[i] * g[i] / 255;
+        tintB[i] = tintB[i] * b[i] / 255;
+        tintA[i] = tintA[i] * a[i] / 255;
 
         block->colors[i].rgba = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
     }
@@ -212,8 +213,8 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     key = &keys->entries[i];
     *arg6 = 0;
 
+    /* The first part is the element's timeline, searched from its last key. */
     for (; i != 0; i--) {
-
         key--;
         if (frameVal >= (u32)key->key << 16) {
             *arg6 = (u32)key->payload;
@@ -249,7 +250,6 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
             sel[0] = rec;
             curTime = time;
             if (frameVal < time << 16) {
-
                 sel[1] = rec;
                 rec = advanceUIRecord(rec, (u32)part->subSize >> 2, layout->unk0[5]);
             } else {
@@ -302,7 +302,11 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                 }
 
                 from = &frames[0];
-                to = frames[1].mode == 0 ? from : &frames[1];
+                if (frames[1].mode == 0) {
+                    to = from;
+                } else {
+                    to = &frames[1];
+                }
                 if (frames[0].mode != 0) {
                     f32 t = 1.0f;
                     u32 num = frameVal - ((u32)frames[0].time << 16);
@@ -399,9 +403,8 @@ const Mtx lbl_800E65D0 = {0};
 
 #define HUD_SPRITE ((HUDSprite*)lbl_80366188)
 
-void fn_8000E030(u8* sprite, Mtx a, Mtx b);
-void fn_8000E030(u8* sprite, Mtx a, Mtx b);
-void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block);
+void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
+void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
 void fn_800B117C(u8 flag);
 void fn_800B1188(void);
 
@@ -446,7 +449,6 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     key = &keys->entries[i];
     *arg6 = 0;
 
-
     /* The first part is the element's timeline, searched from its last key. */
     for (; i != 0; i--) {
         key--;
@@ -482,7 +484,6 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
             sel[0] = rec;
             curTime = time;
             if (frameVal < time << 16) {
-
                 sel[1] = rec;
                 rec = advanceUIRecord(rec, (u32)part->subSize >> 2, layout->unk0[5]);
             } else {
@@ -535,7 +536,11 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                 }
 
                 from = &frames[0];
-                to = frames[1].mode == 0 ? from : &frames[1];
+                if (frames[1].mode == 0) {
+                    to = from;
+                } else {
+                    to = &frames[1];
+                }
                 if (frames[0].mode != 0) {
                     f32 t = 1.0f;
                     u32 num = frameVal - ((u32)frames[0].time << 16);
@@ -626,8 +631,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         }
                         break;
                     }
-                    case 2: {
-
+                    case UI_KEYFRAME_DISC: {
                         drawIt = 1;
                         if (frames[0].useCallback && HUD_SPRITE->callback != NULL) {
                             HUD_SPRITE->w70 = 0;
@@ -646,9 +650,9 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         }
                         if (drawIt != 0) {
                             if (0.0f == block.discRadius) {
-                                fn_8000E030((u8*)from, m1, (MtxPtr)&block);
+                                fn_8000E030(from, m1, &block);
                             } else {
-                                fn_8000D8A4((u8*)from, m1, &block);
+                                fn_8000D8A4(from, m1, &block);
                             }
                         }
                         break;
@@ -829,7 +833,7 @@ typedef struct UIAnimPart {
 } UIAnimPart;
 
 
-void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 arg4);
+void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits);
 void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
 void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
 void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* block, u32 arg4);
@@ -837,7 +841,6 @@ void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* b
 s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                             u32* arg6, TextureHeader* textures) {
     UIPartList* elem;
-    UIColorTable* colorTable;
     HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
@@ -851,11 +854,11 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     u32 drawIt;
     u32 childArg6;
     u32 result;
+    UIColorTable* colorTable;
     u32 curTime;
     s32 i;
     s32 remaining;
     s32 idx;
-
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
     frameVal = *frame;
@@ -893,9 +896,8 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     do {
         part = *partPtr--;
         remaining = idx = part->count;
-        rec = &((UIAnimPart*)part)->records[remaining];
-        next = rec - 1;
-
+        next = rec = &((UIAnimPart*)part)->records[remaining];
+        next--;
 
         while (remaining-- != 0) {
             u16 time;
@@ -907,7 +909,6 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
             curTime = time;
             if (frameVal < time << 16) {
                 next = rec;
-
             } else {
                 if (rec->flag20) {
                     UIAnimRecord* p = rec;
@@ -1078,7 +1079,7 @@ static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
 void drawSpriteFan(void* vtx, s32 count);
 void DrawNullSprite(void* vtx, s32 count);
 
-void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
+void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
     f32 outer[257][3];
     f32 inner[257][3];
@@ -1100,13 +1101,13 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
     f32 zOffset;
     u32 vertex;
 
-    if (((SpriteFlagByte*)(sprite + 0x29))->b80) {
+    if (((SpriteFlagByte*)&key->u.disc._29)->b80) {
         if (block->discArcSegments == 0) {
             return;
         }
     }
 
-    zOffset = *(s16*)(sprite + 0x1A);
+    zOffset = key->_1A;
     if (block->discRadius > 128.0f) {
         radii[1] = 128.0f;
         colors[1] = block->colors[1].rgba;
@@ -1122,7 +1123,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
     for (count = 0; count < 2; count++) {
         p.x = 128.0f + radii[count];
         p.y = 128.0f;
-        p.z = *(s16*)(sprite + 0x18) + zOffset;
+        p.z = key->z + zOffset;
         PSMTXMultVec(mtx, &p, &out);
         if (count != 0) {
             inner[0][0] = out.x;
@@ -1151,7 +1152,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
         for (edge = 0; edge < 2; edge++) {
             p.x = cs * radii[edge] + 128.0f;
             p.y = sn * radii[edge] + 128.0f;
-            p.z = *(s16*)(sprite + 0x18) + zOffset;
+            p.z = key->z + zOffset;
             PSMTXMultVec(mtx, &p, &out);
             if (edge != 0) {
                 inner[sample][0] = out.x;
@@ -1166,7 +1167,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
         sample++;
     } while (--count != 0);
 
-    if (!((SpriteFlagByte*)(sprite + 0x29))->b80) {
+    if (!((SpriteFlagByte*)&key->u.disc._29)->b80) {
         sample = block->discSegments;
         inner[sample][0] = inner[0][0];
         inner[sample][1] = inner[0][1];
@@ -1176,7 +1177,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
         outer[sample][2] = outer[0][2];
     }
 
-    if (((SpriteFlagByte*)(sprite + 0x29))->b80) {
+    if (((SpriteFlagByte*)&key->u.disc._29)->b80) {
         columns = (block->discArcSegments + 1) * 2;
     } else {
         columns = (block->discSegments + 1) * 2;
@@ -1307,8 +1308,7 @@ void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     DrawNullSprite(verts, columns);
 }
 
-void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
-    UIDrawBlock* block = (UIDrawBlock*)blockMtx;
+void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     Vec center;
     Vec p;
     SpriteVertex verts[259];
@@ -1321,7 +1321,7 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
     f32 f;
     f32 cs;
 
-    if (((SpriteFlagByte*)(rec + 0x29))->b80) {
+    if (((SpriteFlagByte*)&key->u.disc._29)->b80) {
         if (block->discArcSegments == 0) {
             return;
         }
@@ -1329,12 +1329,12 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
 
     center.x = 128.0f;
     center.y = 128.0f;
-    center.z = *(s16*)(rec + 0x1A);
+    center.z = key->_1A;
     PSMTXMultVec(mtx, &center, (Vec*)&verts[0]);
     verts[0].color = block->colors[0].rgba;
     p.x = 128.0f + center.x;
     p.y = center.y;
-    p.z = *(s16*)(rec + 0x18) + *(s16*)(rec + 0x1A);
+    p.z = key->z + key->_1A;
     PSMTXMultVec(mtx, &p, (Vec*)&verts[1]);
     verts[1].color = block->colors[1].rgba;
 
@@ -1355,7 +1355,7 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
         cs = cos(f);
         p.x = 128.0f * cs + center.x;
         p.y = 128.0f * sn + center.y;
-        p.z = *(s16*)(rec + 0x1A);
+        p.z = key->_1A;
         PSMTXMultVec(mtx, &p, (Vec*)&verts[j]);
         verts[j].color = block->colors[1].rgba;
         j++;
@@ -1458,9 +1458,8 @@ void getSinCos(f32 angle, f32* out) {
     out[1] = cos(angle);
 }
 
-void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
+void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits) {
     f32 quad[16];
-    s32* vec2i = (s32*)block;
     SpriteRectBuf* buf;
 
     quad[0] = 0.0f;
@@ -1471,25 +1470,25 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
     quad[3] = 0.0f;
     quad[4] = 0.0f;
     quad[5] = 256.0f;
-    AddVec2iToQuad(quad, (f32(*)[4])mtxA, vec2i);
+    AddVec2iToQuad(quad, mtx, (s32*)block->corners);
 
     buf = (SpriteRectBuf*)lbl_80366188;
     buf->unk7e = 0;
     *(UIAnimRecord**)(buf->unk74 + 4) = rec;
-    buf->verts[0].color = vec2i[8];
+    buf->verts[0].color = block->colors[0].rgba;
     SetVertexPos(&buf->verts[0], &quad[0]);
     SetVertexPos(&buf->verts[1], &quad[4]);
     SetVertexPos(&buf->verts[2], &quad[12]);
     SetVertexPos(&buf->verts[3], &quad[8]);
     buf->flags = rec->flag10 | (flagBits | (rec->drawOp == UI_DRAW_QUAD_CORNER_COLORS));
     if (buf->flags != 0) {
-        buf->verts[1].color = vec2i[11];
-        buf->verts[2].color = vec2i[10];
-        buf->verts[3].color = vec2i[9];
+        buf->verts[1].color = block->colors[3].rgba;
+        buf->verts[2].color = block->colors[2].rgba;
+        buf->verts[3].color = block->colors[1].rgba;
     } else {
-        buf->verts[1].color = vec2i[8];
-        buf->verts[2].color = vec2i[8];
-        buf->verts[3].color = vec2i[8];
+        buf->verts[1].color = block->colors[0].rgba;
+        buf->verts[2].color = block->colors[0].rgba;
+        buf->verts[3].color = block->colors[0].rgba;
     }
 }
 

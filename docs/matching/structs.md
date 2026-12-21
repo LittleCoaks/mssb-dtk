@@ -14,6 +14,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
 - GC/1.2.5 frame has unused words below the lowest array → count the slots the source reserves
+- GC/1.2.5 frame has unused words above the array → a local declared before the array has no register
 - Struct size or padding wrong → fix the shared struct, not each field offset
 - A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
 - Several Vec locals reloaded after each store → one Vec array
@@ -28,6 +29,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
 - Second struct view of one block gives the wrong code → derive the second view from the first
 - Field displacement differs on the same base → wrong member or padded offset, name it
+- Pointer cached from a global takes the higher register, the global's address the lower → point the local at the embedded struct whose fields it reads
 - Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 - Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
 - Object fields through void * are CSE'd into a saved register → use a typed struct pointer
@@ -87,6 +89,10 @@ seen: main/HVQM4/hvqm4dec, system/scene_task_run, game/game/stadium/sta_c5, main
 Under GC/1.2.5 (the HVQM4 and SDK units) words below the lowest array that nothing reads are slots the source reserved, whatever the registers. Measured with that compiler: one per register parameter (stack parameters none), one per unused local, one per inlined call that returns a value. Loops vary: `for (i = 0; i < 16; i++) acc[i] = ...` took two, a fully unrolled `for (j = 0; j < 4; j++)` three, a do/while or a loop over a pointer the source walks none, so swap a loop for a do/while to see its share. In fn_800E3860 the target's 12 words were 8 parameters, 2 `readEscaped` calls and the sum loop. Ours had 3 more from the inner column loop and 2 from locals a rewrite left unused (frame 0x110 against 0x100).
 seen: main/HVQM4/hvqm4dec
 
+### GC/1.2.5 frame has unused words above the array → a local declared before the array has no register
+Under GC/1.2.5 a local that ends up without a register (unused, or folded into its one use) keeps its stack bytes, and a scalarized struct or array keeps all of its own. Locals declared before the array sit above it. Locals declared after it, the parameters and the inlined helpers' locals sit below it. The frame is `align8(8 + all of these) + align8(saved registers)`, so work out the byte range the target allows before guessing. fn_800E46D4 was 13 to 20 bytes short above its cursor array with every other instruction right. Two 8-byte run-length structs, the same pair its sibling fn_800E423C uses, declared before the array and used for the two tag values, gave the frame (99.98 to 100).
+seen: main/HVQM4/hvqm4dec
+
 ### Struct size or padding wrong → fix the shared struct, not each field offset
 CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.
 seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/main/model/model, main/main/file/disk_read
@@ -142,6 +148,10 @@ seen: main/main/graphics/sprt
 ### Field displacement differs on the same base → wrong member or padded offset, name it
 A `lfs 0x50(rN)` against `0x58(rN)` was a source bug: the code read `joggingSpeed` where the original read `currentVelocity`. Similar bugs: `maybeMovementState` should be `fielderVeloAdjustmentCode`, and `0x248` should be `hitbox[3]`. In runner, `_pad_NN[offset]` hid wrong-field bugs. Name every padded offset the function touches.
 seen: game/game/fielding/fielder, game/game/baserunning/runner
+
+### Pointer cached from a global takes the higher register, the global's address the lower → point the local at the embedded struct whose fields it reads
+fn_3_FCF24 read some fields through a cached `ctx = CTX` and others through the global `CTX->`. Ours gave `lis r3; lwzu r4, unkStructPtr@l(r3)`, the target `lis r4; lwzu r3, unkStructPtr@l(r4)`. Every cached field lay in 0x1C-0x63, which is one embedded struct: `CamSpline* sp = &CTX->spline;` gave the target's registers. The outer pointer is then loaded into a code generator temporary, numbered after the global's address and so coloured before it, and the `addi 0x1C` folds into each load and store, so the instructions still show the outer offsets. A named `ctx` is numbered before the address. The sign to look for: one function mixes a cached pointer and the global, and the two sets of offsets don't overlap. The same local replaced a cast getter in fn_3_FCE38 (inlining.md).
+seen: game/game/camera/camera_script
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.

@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c5.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_sta_c5
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
@@ -201,26 +202,24 @@ static inline ActorObjectEntry* getJungleActor(u8 idx) {
 
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 void loadDKJungle(void** files) {
-    s32 barrelCount;
-    u8 done;
-    s32 i;
-    DKJungleBarrelLauncher* barrelCfg;
+    u8 barrelCount;
     StadiumObject* o;
     u32* ids;
     StadiumObject* entry;
     u8 barrelAnim;
     s32 n;
+    u8 done;
+    u8 barrelBase;
     u8 klapAnim;
     u8 idx;
-    DKJungleKlaptrapData* klapCfg;
-    s32 usedAnims;
+    s32 i;
     u8 propCount;
-    s32 klapCount;
-    s32 modelCount;
+    u8 klapCount;
     DKJungleCannon* c;
     DKJungleBarrel* b;
     u8 cannonAnim;
     u8 hazeAnim;
+    ActorObjectEntry* act;
     DKJungleKlaptrap* k;
 
     n = 0;
@@ -236,42 +235,44 @@ void loadDKJungle(void** files) {
     processStadiumFileObjects(lbl_3_data_1BA34, 0x12, (u8*)files, ids);
     lbl_3_bss_B560[0] = (u32)files[0];
 
-    barrelCfg = lbl_3_data_1B8FC;
     klapCount = 0;
-    for (barrelCount = 0; barrelCount < 5; barrelCount++) {
-        if (barrelCfg[barrelCount].usedFlag == 6) {
+    barrelCount = 0;
+    for (i = 0; i < 5; i++) {
+        if (lbl_3_data_1B8FC[i].usedFlag == 6) {
             break;
         }
+        barrelCount++;
     }
-    modelCount = barrelCount + 2;
-    klapCfg = jungleKlaptrapData;
-    for (; klapCount < 5; klapCount++) {
-        if (klapCfg[klapCount].usedFlag == 6) {
+    propCount = barrelCount;
+    propCount += 2;
+    for (i = 0; i < 5; i++) {
+        if (jungleKlaptrapData[i].usedFlag == 6) {
             break;
         }
+        klapCount++;
     }
-    modelCount += klapCount;
-    propCount = modelCount;
+    propCount += klapCount;
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable((u8)(propCount + 4));
     stadiumObjectCollision.propCount = propCount + 4;
 
     idx = 0;
-    lbl_3_bss_B219 = i = 0;
-    for (; i < (u8)barrelCount; idx++, i++) {
+    lbl_3_bss_B219 = barrelBase = idx;
+    for (i = 0; i < barrelCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
         actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[1] + 2]);
     }
     lbl_3_bss_B218 = idx;
     barrelAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
-    actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[2] + 2]);
+    act = getJungleActor(idx);
+    actorSetAnimBank((ACTActor*)act, (u32)files[ids[2] + 2]);
     getJungleActor(idx)->boneParam = 2;
     updateBoneParam(getJungleActor(idx)->actor, getJungleActor(idx)->boneParam & 1);
     cannonAnim = idx + 1;
     animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
     idx += 2;
     klapAnim = idx;
-    for (i = 0; i < (u8)klapCount; idx++, i++) {
+    for (i = 0; i < klapCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
         fn_3_B98E8((StadiumAnimData*)getJungleActor(idx));
     }
@@ -309,20 +310,17 @@ void loadDKJungle(void** files) {
     entry = o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         objIndex = 0;
-        usedAnims = 0;
-        for (i = 0; i < 5; n++, i++, barrelCfg++, usedAnims++) {
-            int actorIndex = usedAnims;
-
+        for (i = 0; i < 5; n++, i++) {
             if (barrelLauncherDataStruct[i].usedFlag == 6) {
                 break;
             }
-            if (barrelCfg->usedFlag != 0) {
+            if (lbl_3_data_1B8FC[i].usedFlag != 0) {
                 break;
             }
             b = (DKJungleBarrel*)entry;
             b->_9D[0] = 0;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
-            b->_C2[0] = actorIndex;
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[barrelBase + i];
+            b->_C2[0] = barrelBase + i;
             b->_C2[1] = barrelAnim;
             o->triangles = files[ids[9]];
             o->callback = NULL;
@@ -389,8 +387,8 @@ void loadDKJungle(void** files) {
     done = FALSE;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         objectIndex = n;
-        for (i = 0; i < 5; klapCfg++, i++, n++) {
-            if (klapCfg->usedFlag == 6) {
+        for (i = 0; i < 5; i++, n++) {
+            if (jungleKlaptrapData[i].usedFlag == 6) {
                 done = TRUE;
             }
             if (done) {
