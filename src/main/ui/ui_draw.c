@@ -9,7 +9,11 @@
 /* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
 extern u8 lbl_80366188[];
-extern u32 lbl_803CBBD8;
+
+u8 lbl_803CBBE4;
+f32 lbl_803CBBE0;
+f32 lbl_803CBBDC;
+u32 lbl_803CBBD8;
 
 void drawSpriteQuad(void* sprite);
 
@@ -391,7 +395,7 @@ typedef struct UIMtx {
     Mtx m;
 } UIMtx;
 
-extern Mtx lbl_800E65D0;
+const Mtx lbl_800E65D0 = {0};
 
 #define HUD_SPRITE ((HUDSprite*)lbl_80366188)
 
@@ -431,6 +435,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     s32 n;
     u32* values;
     u16* indices;
+    s32* corners;
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
     frameVal = *frame;
@@ -463,6 +468,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
     lbl_80366188[0x7F] = 0;
+    corners = (s32*)block.corners;
 
     /* The other parts are drawn from the last one down to the second. */
     do {
@@ -552,7 +558,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         f32 depth = m1[2][3];
                         f32 scale = -depth / 1280.0f;
 
-                        *(UIMtx*)depthMtx = *(UIMtx*)lbl_800E65D0;
+                        *(UIMtx*)depthMtx = *(const UIMtx*)lbl_800E65D0;
                         depthMtx[0][0] = depthMtx[1][1] = depthMtx[2][2] = scale;
                         depthMtx[2][3] = depth;
                         PSMTXInverse(depthMtx, depthMtx);
@@ -591,7 +597,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         quad[3] = 0.0f;
                         quad[4] = 0.0f;
                         quad[5] = 256.0f;
-                        AddVec2iToQuad(quad, m1, (s32*)&block);
+                        AddVec2iToQuad(quad, m1, corners);
 
                         HUD_SPRITE->b7E = 0;
                         HUD_SPRITE->v00 = quad[0];
@@ -651,7 +657,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     case 5:
                     case 6:
                     case 7:
-                        SetSpriteRect((u8*)from, (u8*)textures, m1, (s32*)&block, arg4);
+                        SetSpriteRect((u8*)from, (u8*)textures, m1, corners, arg4);
                         drawIt = 1;
                         if (frames[0].useCallback && HUD_SPRITE->callback != NULL) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
@@ -1366,16 +1372,16 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
 
 void fn_800B13C0(Vec* pts, u32* colors, s32 count);
 
+typedef struct Vec3i {
+    s32 x, y, z;
+} Vec3i;
+
 /* Transforms a point by a matrix and rounds each result toward zero. src->z scales the
  * translation column; fn_8000E2D4 never sets it, as in the original game. */
-static inline void MultVecRound(Mtx m, Vec* src, Vec* dst) {
-    s32 x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
-    s32 y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
-    s32 z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
+static inline void MultVecRound(Mtx m, Vec* src, Vec3i* dst) {
+    dst->x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
+    dst->y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
+    dst->z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
 }
 
 void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
@@ -1389,6 +1395,7 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     s32 i;
     s32 j;
     s32 n;
+    Vec3i r;
     f32 s;
     f32 a;
 
@@ -1408,12 +1415,18 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     angle = 0;
     center.x = 128 - rec->pivot.x;
     center.y = 128 - rec->pivot.y;
+    MultVecRound(mtx, &center, &r);
+    verts[0].x = r.x;
+    verts[0].y = r.y;
+    verts[0].z = r.z;
     pt.x = 128.0f + center.x;
     pt.y = 128.0f + center.y;
-    MultVecRound(mtx, &center, &verts[0]);
     colors[1] = block->colors[1].rgba;
     step = 0x10000 / block->discSegments;
-    MultVecRound(mtx, &pt, &verts[1]);
+    MultVecRound(mtx, &pt, &r);
+    verts[1].x = r.x;
+    verts[1].y = r.y;
+    verts[1].z = r.z;
     n = block->discSegments;
     if (n != block->discArcSegments) {
         n = block->discArcSegments + 1;
@@ -1425,7 +1438,10 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
         s = sin(a);
         pt.x = 128.0f * (f32)cos(a) + center.x;
         pt.y = 128.0f * s + center.y;
-        MultVecRound(mtx, &pt, &verts[i]);
+        MultVecRound(mtx, &pt, &r);
+        verts[i].x = r.x;
+        verts[i].y = r.y;
+        verts[i].z = r.z;
         colors[i] = block->colors[1].rgba;
     } while (--i != 0);
     if (block->discSegments == block->discArcSegments) {
