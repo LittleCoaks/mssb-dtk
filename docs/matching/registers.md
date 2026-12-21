@@ -3,6 +3,7 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- Repeated loops swap the index and the entry pointer → give each loop its own index
 - A setter uses the wrong registers → name the signed difference in the caller
 - A HUD loop swaps its index and leader pointer → separate scene state from record access
 - Three registers rotate in a nested search → pass the cursor by address and advance an entry pointer
@@ -396,6 +397,14 @@ Keep a local index and advance an entry pointer with it.
 Pass that pointer to the duplicate check. Return the index to the slot loop.
 This gives the entry pointer r8, the pool index r9 and the duplicate index r10.
 seen: game/game/minigame/minigame_framework
+
+## Repeated loops swap the index and the entry pointer
+
+Check the type of the outer counter before moving the inner locals.
+In `setupStadiumLights`, use an `int` for the scissor mode. Give each overlay
+loop its own `u16` index. Share the entry pointer across all three loops.
+A shared index swaps r24 and r25 in the last two loops.
+seen: main/main/model/model
 
 ## A byte load and a later word temporary
 
