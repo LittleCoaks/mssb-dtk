@@ -3057,12 +3057,15 @@ int fn_80016344(int charId, int slot, int handedness, int lineupIndex) {
 }
 
 int fn_80016710(int charId, int slot) {
+    s32 objIndex;
+
     if (hugeAnimStruct.loadState == 6) {
         return TRUE;
     }
     if (hugeAnimStruct.loadState == 1) {
         return FALSE;
     }
+    objIndex = slot;
     if (hugeAnimStruct.loadState == 2) {
         hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
         hugeAnimStruct.bankLoadStep = 0;
@@ -3101,7 +3104,7 @@ int fn_80016710(int charId, int slot) {
         }
         return TRUE;
     }
-    fn_80017098(0, 0, 0, slot, 1, charId);
+    fn_80017098(0, 0, 0, objIndex, 1, charId);
     return FALSE;
 }
 

@@ -1,14 +1,12 @@
-# main/main/model/model  (unit 99.95%, .text 99.95%, 106/108 functions matched)
-readability pass: done for setupStadiumLights and the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
-fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
-resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older matches are not recorded per function.
+# main/main/model/model  (unit 99.96%, .text 99.96%, 107/108 functions matched)
+readability pass: done for setupStadiumLights, fn_8001196C, fn_80011BE4, fn_80014A18, fn_80015468, fn_800177B4,
+fn_8001F16C, fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel, applyOrClearCharacterAnimation,
+applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets, resetGameStadiumStateOnExit,
+animateModelArmsGlovesBats, fn_8001F8A4 and fn_80016710. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| practice_loadAllGraphics | pending | 99.07 | Slot and effect index registers swap. The lineup address uses a different load order. |
-| fn_80016710 | pending | 99.58 | r29/r30 swap in both effect paths |
-| setupStadiumLights | matched | 100.00 | Indexed lights and typed effect updates |
+| practice_loadAllGraphics | pending | 99.07 | Slot, effect count and entry registers rotate in both effect steps. The lineup address uses a different load order. |
 
 ## Scale matrix copies
 
@@ -16,53 +14,38 @@ The [matrix split](../splits.md#model-y-scale-matrices) preserves the four exact
 A const declaration in this file moves the loads in applyYScale14Over15, fn_800116DC,
 fn_800117CC and fn_800118AC. Check those four functions before changing the external types.
 
+## Function order
+
+model.c is built with `-inline auto`, so functions are emitted in source order. All functions are defined in
+ascending address order after the file's types, data, macros and helpers, with a forward-declaration block.
+Function-scoped macro views are re-applied around each function. Keep new definitions in address order.
+
 ## practice_loadAllGraphics
+The GC 2.6 tracer reproduces our build exactly (trace.verify). Ten virtual registers differ:
+- Effect steps (first step, second step): the `u8 slot` locals take r25 and r26, the target gives both r27.
+  The effect-count temporaries (`lbl_803CBC28` reads) both take r27, the target gives r25 and r26.
+  The entry pointers take r27, the target gives r25 and r26. obj1 (r26) and obj2 (r25) are already right.
+- Ours colours the count temporaries first (they claim r27), then obj1, slot1, obj2, slot2.
+  The target needs both slots coloured before obj1 and the count temporaries.
+  trace.search finds exact answers that each need two renumbering moves, for example slot2 numbered just after the
+  second count temporary and slot1 numbered above the first one. As named locals the slots are numbered below every
+  temporary, so they are coloured last.
+- Lineup address (`&lineUpInfoStruct[team * 0x24]`): the lis/addi/mulli order differs, a scheduling difference.
+  trace.target reports a CONFLICT for these nodes.
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.
 - Converting the entire effect step to an inline helper combines the two paths.
+- The effect step as a `static inline u8` function: not inlined (estimate 514, threshold 512), 45.60.
+- The effect search as `static inline findPracticeEffect`: 94.86.
 - Narrowing the slot in the shared helper reaches 99.13 here but lowers other scores.
-
+- `u8 slot` declared before `obj`: 98.77. Both arguments as expressions: 98.68.
+- obj local with the slot as an expression, or slot local with obj as an expression: 98.85. `objectPtrs[slot]`: 98.68.
 worked:
 - Use the existing findOrLoadPracticeEffect. Index the object array with the full sum.
   Pass the slot as a byte. The character ID comes from the signed field at +0x252.
 - Use a signed slotOwner entry for the -1 sentinel. Read both owner blocks through ModelOwner.
-
-next: Keep the slot in r27 across the effect load. The first path uses r25 for the effect
-index. The second path uses r26. Check fn_80014A18 and its neighbors after each helper edit.
-
-2026-12-10: the effect search as `static inline findPracticeEffect` 94.86.
-## fn_80016710
-
-The practice path uses effect 0. Other modes use the slot number.
-The target keeps the model data address in r30 for practice and in r29 for the other modes.
-The slot offset uses the opposite register.
-
-worked:
-- A signed 16-bit character ID in loadSlotEffect fixes the order of the effect address and model data load. The table index and stored ID are still bytes.
-- Store the effect through poolObjects[slot]. This also matches fn_80016344, which shares the helper.
-
-dead ends:
-- A separate slotOffset after the file check gives 99.86 here but lowers fn_80016344 to 99.84.
-- Saving the effect pointer across actRelated instead of indexing the array again lowers both scores.
-- Splitting the two paths into separate helpers leaves six or nineteen register differences. The permuter found no exact match in five minutes.
-
-next: Check the lifetime of the slot offset in the variable-index path. Compare both callers after each change.
-
-## setupStadiumLights
-
-Pass the overlay index to `PMEffect.update`. All three calls keep the zero-extended index
-in r3. The old untyped call put the effect table address there. Keep the index local to
-each loop and the entry pointer in the caller. Use an int for the scissor mode.
-Read the light inputs by index and pass the color by value to the inline helper.
-Use `drawActorEntry` with the view expression in `fn_8001E488`. Both functions match.
-Comparison reference: nlopez99/mssb-decomp 407dbcb, src/static/model.c, fn_8001E784.
-
-## Address-order reorder (2026-12-10, user-approved)
-model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
-address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped
-macro views are re-applied around each function; single-definition macros are defined once. extab 78.20 -> 99.70,
-extabindex 0 -> 95.02, .sdata2 77.88 -> 73.08 (about 6 of 120 bytes; pool layout), .data and every function
-unchanged. The pre-reorder source is in build/.match_grind/model.c.prereorder (local only).
+next: Give each slot a temporary or typed-copy form that is numbered above the count temporaries
+(fn_80016710 matched with an `s32` copy of a parameter). Check fn_80014A18 and fn_80015468 after each helper edit.
 
 ## Open questions
 - `objdiff-cli diff -u` scores fn_800196D8, challengeMapRelated, fn_8001B35C, getAnimRelatedCoordinates and
@@ -75,7 +58,9 @@ unchanged. The pre-reorder source is in build/.match_grind/model.c.prereorder (l
   (hand 0-3, 4 = clear): the 21 is enum-shaped, no enum exists.
 - screenTextArray+0x780..0x797 is now unk780 (file of four offsets), unk784[4], unk794; TextBank+0 is `u16 count`.
 - HA_SLOTS.flags is s8 now (every read was already cast to s8; stores write -1). fn_8001196C and fn_80011BE4 matched.
-- .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 is now 88.89%. The retail shadow callback has two translation calls, one per mode.
+- .sdata2 is 88.89% and .sbss2 has no score; both block the flip. The retail shadow callback has two translation calls, one per mode.
 - The byte at `*HA(0x307A)` is compared with 0, 3 and 5 (a mode value); no enum exists.
+- hugeAnimStruct.loadState takes the values 1-6 in fn_80016344, fn_80016710 and practice_loadAllGraphics; no enum exists.
 - lbl_800EEA58: symbols.txt size 0x54, but fn_8001F8A4 reads 25 entries. One table or two is not provable.
 - Literals left: 13 object slots, 54 characters, 19 files per character, lbl_80118220 sentinels.
+- Reference: nlopez99/mssb-decomp 407dbcb, src/static/model.c (setupStadiumLights is fn_8001E784 there).
