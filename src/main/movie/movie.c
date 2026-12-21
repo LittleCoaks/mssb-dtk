@@ -372,20 +372,23 @@ u32 fn_800AD6BC(MovieDecoder* player) {
     u32 audio;
     u32 blocks;
     u32 pixels;
+    u32 texSize;
     u32 size;
     u32 sample;
 
-    sample = player->video.hSampling * player->video.vSampling;
-    pixels = player->video.width * player->video.height;
-    audio = ALIGN32(player->audioCapacity);
-    size = lbl_803CBAE4;
-    blocks = size * ((audio + size - 1) / size);
+    size = ALIGN32(player->videoCapacity);
 
-    size = player->videoCapacity;
-    size = ALIGN32(size);
-    size += ALIGN32(pixels << (player->format + 1)) * 2;
+    pixels = player->video.width * player->video.height;
+    texSize = pixels << (player->format + 1);
+    texSize = ALIGN32(texSize);
+    size += texSize * 2;
+
+    audio = ALIGN32(player->audioCapacity);
     size += audio;
+    blocks = lbl_803CBAE4 * ((audio + lbl_803CBAE4 - 1) / lbl_803CBAE4);
     size += blocks * 0x1C;
+
+    sample = player->video.hSampling * player->video.vSampling;
     size += ALIGN32(pixels * (sample + 2) / sample) * 6;
     size += ALIGN32(HVQM4BuffSize(&player->video));
     return size;
