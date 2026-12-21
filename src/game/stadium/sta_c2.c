@@ -1235,7 +1235,9 @@ void fn_3_D501C(StadiumLink* links) {
 }
 
 // .text:0x000D4E00 size:0x21C mapped:0x80713E94
-void someCTRLButNotCalled2(PalaceChompObj* obj) {
+void someCTRLButNotCalled2(PalaceChompObj* chomp) {
+    PalaceChompObj* obj = chomp;
+
     obj->state = rand() % 10;
     if (obj->state < 3) {
         obj->state = PALACE_CHOMP_ASLEEP;

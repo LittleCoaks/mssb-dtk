@@ -1,8 +1,8 @@
-# game/game/stadium/sta_c2  (.text 99.92%, 87/88 functions matched)
+# game/game/stadium/sta_c2  (.text 99.99%, 87/88 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadWarioPalace | pending | 99.54 | The Chomp object loop keeps fn_3_D196C in r24 where the target spills it to 0x114, so later stack slots sit 4 bytes low. Four rows touch lbl_3_bss_A028/A029, which symbols.txt lacks. |
+| loadWarioPalace | pending | 99.95 | In the Chomp object loop two register pairs are swapped: i with palaceChainChompControl (target r19 and r16) and the effect walker with chompPlacementConfig+8 (target r17 and r14). Four rows touch lbl_3_bss_A028/A029, which symbols.txt lacks. |
 
 ## loadWarioPalace
 dead ends:
@@ -14,9 +14,9 @@ dead ends:
 - The Chomp object loop's last four statements in all 24 orders: at most +0.005 (idx++ first), and the increments still follow the actor walk.
 - The sand loop indexed as `sandCfg[i]` (97.64) or `sandPlacementConfig[i]` (98.30), in every n++ position. `done` or chompCfg declared at any other position: same or lower.
 - Renumbering alone never spills fn_3_D196C: 1,683 single declaration moves and swaps, and 41,068 random renumberings of its neighbours, in an exact replay of round 1. A lower spill cost for it spills it in place of fn_3_D1AC4.
-- The parameter copy in someCTRLButNotCalled2 placed after its CTRLSetScale call or later: no effect (99.42 with the fswap form below).
-- A typed copy `chomp = (PalaceChompObj*)entry;` (or `o`) at the top of the Chomp object loop or after the done test, with the loop's chomp fields and the helper call through it: the same as the helper's parameter copy (98.68) or lower (98.65 to 98.77).
-- decomp-permuter's best on the fswap form with the helper copy (2035 against 3060) writes the loop's fields through a pointer set once before the loop. That changes behaviour (both Chomps' fields land in the first object) and scores 99.23.
+- The parameter copy in someCTRLButNotCalled2 placed after its CTRLSetScale call or later: no effect (99.42).
+- A typed copy `chomp = (PalaceChompObj*)entry;` (or `o`) at the top of the Chomp object loop or after the done test, with the loop's chomp fields and the helper call through it: the same as the helper's parameter copy (98.68) or lower (98.65 to 98.77), measured before the `link` reuse.
+- decomp-permuter's best before the `link` reuse (2035 against 3060) writes the loop's fields through a pointer set once before the loop. That changes behaviour (both Chomps' fields land in the first object) and scores 99.23.
 worked:
 - Keep the A8D0, A9D0 and ABD0 arrays separate so the compiler pools the section base.
 - Use the initializers in .data from 0x182C0 to 0x188E4.
@@ -34,8 +34,9 @@ worked:
 - `n++;` in the sun loop. The backend's eliminateinductionvariables (gc2 LoopOptimization.c) deletes a register that a loop only increments and that is not live on exit. Loops are handled in order, so the sun loop's n++ keeps the star loop's n++ alive and is then deleted itself. Without it the star loop loses its `addi r22, r22, 1`.
 - The spinner loop reads `chompPlacementConfig[i / 3]` directly (no chompCfg assignment): done and the address then take r17 and r16 as in the target.
 - The Chomp object loop as `for (i = 0; i < 2; chompCfg++, i++)` with `entries[chompBase + i]` and the tail `entry = ++o; lbl_3_bss_A02D++; n++; idx++;`, and the spinner loop's Chomp pointer kept in `link` (no chompObj local): every row of that loop matches except the fn_3_D196C spill.
+- someCTRLButNotCalled2 copies its parameter into a local (`void someCTRLButNotCalled2(PalaceChompObj* chomp) { PalaceChompObj* obj = chomp; ...`), as mPalaceObjHandling does. With the forms above the inlined copy gives the target's spill set, the 0x114 slot for fn_3_D196C and entry in r21 (99.54 to 99.95). Without the `link` reuse entry takes r14 (98.68); the copy alone 98.13.
 checks: types (u32 counters; s32, int, u16 and u8 indexes measured), twin (sta_c1 loadBowserCastle indexes `entries[j + 3]` and writes per-type fields through entry), inline helpers (actor getter above), dead ends in pairs (chompBase in one loop or both; `j` or `k` for the second actor loop; sand loop pointer or index).
-next: Copy someCTRLButNotCalled2's parameter into a local, as for mPalaceObjHandling (`void someCTRLButNotCalled2(PalaceChompObj* chomp) { PalaceChompObj* obj = chomp; ...`). With the forms above it gives the target's spill set, the 0x114 slot for fn_3_D196C and entry in r21 (99.84 in objdiff); without the `link` reuse entry takes r14 (98.68). The four lbl_3_bss_A028/A029 rows need symbols.txt entries at 0xA028 and 0xA029.
+next: Replay the final colouring round from the raw trace (docs/matching/diagnostics.md) and find which vreg order pops i before palaceChainChompControl and the effect walker before chompPlacementConfig+8; then map that order back to declarations or statement order. The four lbl_3_bss_A028/A029 rows need symbols.txt entries at 0xA028 and 0xA029.
 
 ## Open questions
 - `currentStarSwing2` is compared to raw 3, 4, 0xB and 0xC. No enum covers 0xB or 0xC.
