@@ -222,260 +222,17 @@ static inline void resumeMovie(MovieDecoder* self, u8 flag) {
     }
 }
 
-u32 fn_800AD490(MovieDecoder* player) {
-    u8 flags;
-    s8 error;
-
-    if (player == NULL) {
-        return 0xC0000000;
-    }
-    flags = player->flags;
-    if (flags & 4) {
-        return 4;
-    }
-    error = (s8)lbl_803C6CF8.driveStatus;
-    switch (error) {
-    case 0:
-        break;
-    case -1:
-        return 0xA0000000;
-    default:
-        return error | 0x80000000;
-    }
-    if (flags & 2) {
-        return flags & 0x12;
-    }
-    if (flags & 1) {
-        return 1;
-    }
-    return 0;
-}
-
-void fn_800AD070(void) {
-    MovieDecoder* movie;
-    u32 status;
-    u8 i;
-    OSTime ticks;
-    MovieSlot* slot;
-
-    if (!lbl_803CC17F) {
-        return;
-    }
-    movie = lbl_803CC170;
-    if (movie == NULL) {
-        return;
-    }
-    if (!(movie->mode & 1) && !(movie->flags & 0x10) && (s8)lbl_803C6CF8.driveStatus == 5) {
-        pauseMovie(movie);
-        movie->flags |= 0x10;
-    }
-    status = fn_800AD490(movie);
-    if (status == 0x12 || status == 0x80000003) {
-        resumeMovie(movie, movie->mode);
-    }
-    if (movie->flags & 1) {
-        if (movie->flags & 8) {
-            for (i = 0; i < 6; i++) {
-                if (movie->planes[i].active != 1) {
-                    goto draw;
-                }
-            }
-            if (movie->mode & 1) {
-                movie->audioPosition = 0;
-            } else {
-                movie->elapsed = OSGetTime();
-            }
-            movie->flags = 1;
-        }
-        ticks = OSGetTime() - movie->elapsed;
-        if (movie->mode & 1) {
-            movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
-                                   OSTicksToMicroseconds(ticks)) / movie->frameInterval;
-        } else {
-            movie->currentFrame = OSTicksToMicroseconds(ticks) / movie->frameInterval;
-        }
-        for (i = 0, slot = movie->planes; i < 6; i++, slot++) {
-            if (slot->active == 1 && movie->currentFrame == slot->frame) {
-                u16 width;
-                u16 height;
-                u8* image;
-
-                slot->active = 2;
-                width = movie->video.width;
-                height = movie->video.height;
-                movie->textureIndex ^= 1;
-                image = movie->textures[movie->textureIndex];
-                yuv2rgbConverters[movie->format](slot->data, (u32*)image, width, height);
-                GXInitTexObj(&lbl_803C78A4, image, width, height, lbl_803CBAD8[movie->format],
-                             GX_CLAMP, GX_CLAMP, GX_FALSE);
-                lbl_803CC182 = 1;
-            }
-        }
-    }
-
-draw:
-    if (lbl_803CC182) {
-        if (lbl_803CC190 != NULL) {
-            lbl_803CC190(movie->currentFrame);
-        } else {
-            addDrawCallback(0, &lbl_801112E0[lbl_803CC198]);
-            lbl_803CC198 ^= 1;
-        }
-    }
-}
-
-void fn_800AD500(MovieDecoder* player, u8* data) {
-    u32 blocks;
-    u32 pixels;
-    u32 texSize;
-    u16 width;
-    u16 height;
-    u8 a;
-    u8 b;
-    u32 blockSize;
-    u32 sample;
-    u32 frameSize;
-    s32 i;
-
-    width = player->video.width;
-    height = player->video.height;
-    a = player->video.hSampling;
-    b = player->video.vSampling;
-    blocks = lbl_803CBAE4 * ((ALIGN32(player->audioCapacity) + lbl_803CBAE4 - 1) / lbl_803CBAE4);
-    pixels = width * height;
-    blockSize = blocks * 0x1C;
-    texSize = pixels << (player->format + 1);
-
-    HVQM4SetBuffer(&player->video, (HVQM4Work*)data);
-    player->textures[0] = data + ALIGN32(HVQM4BuffSize(&player->video));
-    player->textures[1] = player->textures[0] + ALIGN32(texSize);
-    memset(player->textures[0], 0, ALIGN32(texSize) * 2);
-    GXInitTexObj(&lbl_803C78A4, player->textures[0], width, height, lbl_803CBAD8[player->format], GX_CLAMP, GX_CLAMP,
-                 GX_FALSE);
-    player->textureIndex = 0;
-    player->videoData = player->textures[1] + ALIGN32(texSize);
-    player->audioData = player->videoData + ALIGN32(player->videoCapacity);
-    memset(player->audioData, 0, blockSize);
-    sample = a * b;
-    player->audio[0].ringStart = player->audio[1].ringStart =
-        (s16*)(player->audioStart = player->audioData + ALIGN32(player->audioCapacity));
-    player->audioRead = player->audioWrite = player->audioStart;
-    player->audio[0].ringEnd = player->audio[1].ringEnd =
-        (s16*)(player->audioEnd = player->planes[0].data = player->audioStart + blockSize);
-    frameSize = ALIGN32(pixels * (sample + 2) / sample);
-    for (i = 1; i < 6; i++) {
-        player->planes[i].data = player->planes[i - 1].data + frameSize;
-    }
-}
-
-u32 fn_800AD6BC(MovieDecoder* player) {
-    u32 audio;
-    u32 blocks;
-    u32 pixels;
-    u32 size;
-    u32 sample;
-
-    sample = player->video.hSampling * player->video.vSampling;
-    pixels = player->video.width * player->video.height;
-    audio = ALIGN32(player->audioCapacity);
-    size = lbl_803CBAE4;
-    blocks = size * ((audio + size - 1) / size);
-
-    size = player->videoCapacity;
-    size = ALIGN32(size);
-    size += ALIGN32(pixels << (player->format + 1)) * 2;
-    size += audio;
-    size += blocks * 0x1C;
-    size += ALIGN32(pixels * (sample + 2) / sample) * 6;
-    size += ALIGN32(HVQM4BuffSize(&player->video));
-    return size;
-}
-
-BOOL fn_800AD780(MovieDecoder* player) {
-    u32 status = fn_800AD490(player);
-
-    if (status == 0) {
-        return TRUE;
-    }
-    if (status == 4 && lbl_803CC170 == NULL) {
-        return TRUE;
-    }
-    return FALSE;
-}
-
-void fn_800AD830(MovieDecoder* player) {
-    if (!fn_800AD780(player)) {
-        OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
-    }
-}
-
-void fn_800AD914(MovieDecoder* self) {
-    pauseMovie(self);
-}
-
-void fn_800AD95C(MovieDecoder* self, u8 flag) {
-    resumeMovie(self, flag);
-}
-
-void fn_800AD9F4(MovieDecoder* player) {
-    if (player != NULL) {
-        if (player->flags & 3) {
-            if (!fn_800AD780(player)) {
-                OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
-            }
-        }
-        OSSendMessage(&movieMessageQueue, (OSMessage)3, OS_MESSAGE_NOBLOCK);
-    }
-}
-
-BOOL fn_800ADAFC(void) {
-    return lbl_803CC17D;
-}
-
-BOOL fn_800ADB04(AssetLoadInstructions* source, MovieDecoder* player, u8 format, u8 stream) {
-    s32 i;
-
-    if (fn_800ADAFC()) {
-        return FALSE;
-    }
-    lbl_803CC181 = stream;
-    lbl_803CC170 = player;
-    player->source = source;
-    lbl_803CC1A4 = source->compressedSize;
-    if (lbl_803CC181 != 0) {
-        lbl_803CC1AC = lbl_803CC1A4;
-        if (lbl_803C7A00.block != NULL) {
-            freeMemoryBlock(lbl_803C7A00.block);
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        lbl_803CC170->planePtrs[i] = &lbl_803CC170->planes[i];
-    }
-    lbl_803CC170->format = format;
-    if (lbl_803CC17E == 0) {
-        OSResumeThread(&lbl_802FB220);
-    }
-    OSSendMessage(&movieMessageQueue, (OSMessage)0, OS_MESSAGE_NOBLOCK);
-    return TRUE;
-}
-
-void fn_800ADBFC(void) {
-    if (lbl_803CC17F != 0) {
-        lbl_803CC17C = TRUE;
-        OSSendMessage(&movieMessageQueue, (OSMessage)4, OS_MESSAGE_NOBLOCK);
-    }
-}
-
-u8 lbl_802FC8A0[0x2000];
-u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
-OSMessageQueue movieMessageQueue;
-OSMessage lbl_802FB850[8];
-OSThread lbl_802FB538;
-OSThread lbl_802FB220;
-Mtx44 lbl_802FB1E0;
-u8 lbl_802F93E0[2][0xF00] ATTRIBUTE_ALIGN(32);
-s16 lbl_802F93C0[12] ATTRIBUTE_ALIGN(32);
-s16 lbl_802F93A0[12] ATTRIBUTE_ALIGN(32);
+GXTexObj lbl_803C78A4;
+static u8 lbl_802FC8A0[0x2000];
+static u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
+static OSMessageQueue movieMessageQueue;
+static OSMessage lbl_802FB850[8];
+static OSThread lbl_802FB538;
+static OSThread lbl_802FB220;
+static Mtx44 lbl_802FB1E0;
+static u8 lbl_802F93E0[2][0xF00] ATTRIBUTE_ALIGN(32);
+static s16 lbl_802F93C0[12] ATTRIBUTE_ALIGN(32);
+static s16 lbl_802F93A0[12] ATTRIBUTE_ALIGN(32);
 
 static s16* movieQuadBuffer(u32 index) {
     return index ? lbl_802F93A0 : lbl_802F93C0;
@@ -501,255 +258,6 @@ static OSMessage* movieMessages(void) {
     return lbl_802FB850;
 }
 
-void fn_800ADC40(u8* buffer, u32 size) {
-    if (lbl_803CC17F != 0) {
-        return;
-    }
-    lbl_803CC174 = buffer;
-    lbl_803CC178 = size;
-    if (AIGetDSPSampleRate() == 1) {
-        lbl_803CBAE2 = 0xF0;
-        lbl_803CBAE4 = 0x3C0;
-    } else {
-        lbl_803CBAE2 = 0xA0;
-        lbl_803CBAE4 = 0x280;
-    }
-    HVQM4InitDecoder();
-    lbl_803CC170 = NULL;
-    lbl_803CC17C = 0;
-    lbl_803CC190 = NULL;
-    lbl_803CC180 = 0;
-    lbl_803CC18C = AIRegisterDMACallback(fn_800AE5B8);
-    C_MTXOrtho(movieProjection(), lbl_803CCEEC, lbl_803CCEF0, lbl_803CCEEC, lbl_803CCEF4,
-               lbl_803CCEF8, lbl_803CCEFC);
-    OSInitMessageQueue(&movieMessageQueue, movieMessages(), 8);
-    OSCreateThread(movieControlThread(), fn_800AE8B8, NULL, lbl_802FB8A0 + sizeof(lbl_802FB8A0),
-                   sizeof(lbl_802FB8A0), 0x14, OS_THREAD_ATTR_DETACH);
-    OSCreateThread(movieDecodeThread(), MovDecodeThread, NULL, lbl_802FC8A0 + sizeof(lbl_802FC8A0),
-                   sizeof(lbl_802FC8A0), 0x1F, OS_THREAD_ATTR_DETACH);
-    OSResumeThread(movieControlThread());
-    OSResumeThread(movieDecodeThread());
-    lbl_803CC17F = 1;
-}
-
-void fn_800ADD70(void) {
-    f32 proj[7];
-    Mtx mtx;
-    MovieDecoder* player;
-    s16* verts;
-
-    player = lbl_803CC170;
-    if (player != NULL) {
-        GXGetProjectionv(proj);
-        GXSetProjection(movieProjection(), GX_ORTHOGRAPHIC);
-        GXInvalidateTexAll();
-        GXLoadTexObj(&lbl_803C78A4, GX_TEXMAP0);
-        GXInvalidateVtxCache();
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
-        lbl_803CC194 ^= 1;
-        verts = lbl_803CBB00[lbl_803CC194];
-        verts[0] = verts[9] = player->left;
-        verts[1] = verts[4] = player->top;
-        verts[3] = verts[6] = player->left + player->width - 1;
-        verts[7] = verts[10] = player->top + player->height - 1;
-        verts[2] = verts[5] = verts[8] = verts[11] = lbl_803CC184;
-        DCFlushRange(verts, 0x18);
-        GXSetArray(GX_VA_POS, verts, 6);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetNumChans(1);
-        GXSetNumTexGens(1);
-        GXSetNumTevStages(1);
-        GXSetChanMatColor(GX_COLOR0A0, lbl_803CCEE8);
-        GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-        PSMTXIdentity(mtx);
-        GXLoadPosMtxImm(mtx, GX_PNMTX0);
-        GXSetCurrentMtx(GX_PNMTX0);
-        GXCallDisplayList(lbl_801112C0, 0x20);
-        GXSetProjectionv(proj);
-    }
-}
-
-/* A 4x4 RGBA8 tile stores the alpha and red pairs 32 bytes before green and blue. */
-void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
-    MovieColorTable* table = &lbl_801102C0;
-    u32* row;
-    u8* bottom;
-    u8* u;
-    u8* v;
-    s32 remaining;
-    u8 offset;
-    s32 red;
-    s32 green;
-    s32 blue;
-    s32 left;
-    s32 right;
-    u8 cu;
-    u8 cv;
-
-    if (y == NULL) {
-        OSReport(lbl_800E7B50);
-        for (;;) {
-        }
-    }
-    if (dst == NULL) {
-        OSReport(lbl_800E7B74);
-        for (;;) {
-        }
-    }
-    u = y + width * height;
-    v = u + (width >> 1) * (height >> 1);
-    bottom = y + width;
-    remaining = width;
-    do {
-        offset = 0;
-        row = dst;
-        do {
-            dst = row;
-            do {
-                cu = *u++;
-                cv = *v++;
-                red = table->redV[cv];
-                green = table->greenV[cv] + table->greenU[cu];
-                blue = table->blueU[cu];
-                left = table->y[y[0]];
-                right = table->y[y[1]];
-                dst[offset] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
-                dst[offset + 8] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
-                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
-                left = table->y[bottom[0]];
-                right = table->y[bottom[1]];
-                dst[offset + 2] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
-                dst[offset + 10] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
-                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
-                y += 2;
-                bottom += 2;
-                cu = *u++;
-                cv = *v++;
-                red = table->redV[cv];
-                green = table->greenV[cv] + table->greenU[cu];
-                blue = table->blueU[cu];
-                left = table->y[y[0]];
-                right = table->y[y[1]];
-                dst[offset + 1] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
-                dst[offset + 9] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
-                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
-                left = table->y[bottom[0]];
-                right = table->y[bottom[1]];
-                dst[offset + 3] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
-                dst[offset + 11] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
-                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
-                y += 2;
-                bottom += 2;
-                if (offset == 4) {
-                    register u32* line = dst;
-                    asm { dcbf 0, line }
-                    line = dst + 8;
-                    asm { dcbf 0, line }
-                }
-                dst += 16;
-            } while ((remaining -= 4) > 0);
-            offset += 4;
-            y = bottom;
-            bottom += width;
-            remaining = width;
-        } while (offset <= 4);
-    } while ((height -= 4) > 0);
-    PPCSync();
-}
-
-void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
-    MovieColorTable* table = &lbl_801102C0;
-    u32* row;
-    u8* bottom;
-    u8* u;
-    u8* v;
-    s32 remaining;
-    u8 offset;
-    s32 red;
-    s32 green;
-    s32 blue;
-    s32 left;
-    s32 right;
-    u8 cu;
-    u8 cv;
-
-    if (y == NULL) {
-        OSReport(lbl_800E7B50);
-        for (;;) {
-        }
-    }
-    if (dst == NULL) {
-        OSReport(lbl_800E7B74);
-        for (;;) {
-        }
-    }
-    u = y + width * height;
-    v = u + (width >> 1) * (height >> 1);
-    bottom = y + width;
-    remaining = width;
-    do {
-        offset = 0;
-        row = dst;
-        do {
-            dst = row;
-            do {
-                cu = *u++;
-                cv = *v++;
-                red = table->redV[cv];
-                green = table->greenV[cv] + table->greenU[cu];
-                blue = table->blueU[cu];
-                left = table->y[y[0]];
-                right = table->y[y[1]];
-                dst[offset] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
-                left = table->y[bottom[0]];
-                right = table->y[bottom[1]];
-                dst[offset + 2] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
-                y += 2;
-                bottom += 2;
-                cu = *u++;
-                cv = *v++;
-                red = table->redV[cv];
-                green = table->greenV[cv] + table->greenU[cu];
-                blue = table->blueU[cu];
-                left = table->y[y[0]];
-                right = table->y[y[1]];
-                dst[offset + 1] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
-                left = table->y[bottom[0]];
-                right = table->y[bottom[1]];
-                dst[offset + 3] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
-                y += 2;
-                bottom += 2;
-                if (offset == 4) {
-                    register u32* line = dst;
-                    asm { dcbf 0, line }
-                }
-                dst += 8;
-            } while ((remaining -= 4) > 0);
-            offset += 4;
-            y = bottom;
-            bottom += width;
-            remaining = width;
-        } while (offset <= 4);
-    } while ((height -= 4) > 0);
-    PPCSync();
-}
 static inline void mixAudio(s16* out) {
     u8 volume = lbl_803CBAE0;
     u8 flags;
@@ -782,31 +290,6 @@ static inline void mixAudio(s16* out) {
                 player->audioRead = player->audioStart + (player->audioRead - player->audioEnd);
             }
         }
-    }
-}
-
-void fn_800AE5B8(void) {
-    s16* buf;
-    s16* dma;
-    BOOL enabled;
-
-    lbl_803CC18C();
-    lbl_803CC188 ^= 1;
-    buf = (s16*)movieAudioBuffers()[lbl_803CC188];
-    dma = OSPhysicalToCached(AIGetDMAStartAddr());
-    if (dma != NULL) {
-        enabled = OSEnableInterrupts();
-        DCInvalidateRange(dma, lbl_803CBAE4);
-        mixAudio(dma);
-        DCFlushRange(dma, lbl_803CBAE4);
-        OSRestoreInterrupts(enabled);
-    } else {
-        AIInitDMA((u32)buf, lbl_803CBAE4);
-        enabled = OSEnableInterrupts();
-        memset(buf, 0, lbl_803CBAE4);
-        mixAudio(buf);
-        DCFlushRange(buf, lbl_803CBAE4);
-        OSRestoreInterrupts(enabled);
     }
 }
 
@@ -843,117 +326,6 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
     return TRUE;
 }
 
-void* fn_800AE8B8(void* argument) {
-    MovieDecoder* movie;
-    OSMessage message;
-    s32 i;
-
-    for (;;) {
-        OSReceiveMessage(&movieMessageQueue, &message, OS_MESSAGE_BLOCK);
-        movie = lbl_803CC170;
-        switch ((s32)message) {
-        case 0:
-            if (!MovStreamThread(movie)) {
-                OSSendMessage(&movieMessageQueue, NULL, OS_MESSAGE_BLOCK);
-            } else {
-                lbl_803CC17D = 1;
-            }
-            break;
-        case 1:
-            startMovieBlock(movie, FALSE);
-            break;
-        case 2:
-            movie->flags = 4;
-            while (movie->decoding) {
-                OSSleepThread(&g_Graphic.retraceQueue);
-            }
-            if (!lbl_803CC181) {
-                fn_800A6C80();
-                while (lbl_803C6CF8.cancel.bytes[1] != 1) {
-                }
-            }
-            for (i = 0; i < 6; i++) {
-                movie->planes[i].active = 0;
-            }
-            resetMoviePosition(movie);
-            lbl_803CC170 = NULL;
-            if (lbl_803CC181) {
-                fn_800AFBF0();
-            }
-            break;
-        case 3:
-            lbl_803CC182 = 0;
-            lbl_803CC17D = 0;
-            break;
-        case 4:
-            lbl_803CC182 = 0;
-            AIRegisterDMACallback(lbl_803CC18C);
-            lbl_803CC18C = NULL;
-            while (lbl_803CC17E) {
-                OSSleepThread(&g_Graphic.retraceQueue);
-            }
-            lbl_803CC17F = 0;
-            return NULL;
-        }
-    }
-}
-
-BOOL MovStreamThread(MovieDecoder* movie) {
-    const char* messages = lbl_800E7B50;
-    u32 i;
-
-    lbl_803CC1A0 = 0;
-    fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
-    if (lbl_803CC181 != 0) {
-        initMovieStream(-1, 0x10000);
-        lbl_803CC174 = lbl_803C7A00.block;
-        lbl_803CC178 = lbl_803C7A00.size;
-    }
-    if (!fn_800AF9B4(movie, 0x44)) {
-        OSPanic(lbl_803CCF00, 0x2ED, messages + 0x74);
-        return FALSE;
-    }
-    if (strncmp(messages + 0xA0, movie->signature, strlen(messages + 0xA0)) != 0) {
-        for (i = 0; i != 0x44; ++i) {
-        }
-        OSPanic(lbl_803CCF00, 0x300, messages + 0xAC);
-        return FALSE;
-    }
-    movie->audioMode = 0xFF;
-    if (movie->sampleRate != 0) {
-        if (movie->sampleRate == 48042) {
-            if (AIGetDSPSampleRate() != 1) {
-                OSPanic(lbl_803CCF00, 0x30B, messages + 0xDC);
-                return FALSE;
-            }
-            movie->audioMode = 1;
-        } else if (movie->sampleRate == 32028) {
-            if (AIGetDSPSampleRate() != 0) {
-                OSPanic(lbl_803CCF00, 0x313, messages + 0xDC);
-                return FALSE;
-            }
-            movie->audioMode = 0;
-        } else {
-            OSPanic(lbl_803CCF00, 0x31A, messages + 0xDC);
-            return FALSE;
-        }
-    }
-    HVQM4InitSeqObj(&movie->video, movie->videoHeader);
-    if (HVQM4BuffSize(&movie->video) == 0) {
-        OSPanic(lbl_803CCF00, 0x324, messages + 0x11C);
-        return FALSE;
-    }
-    movie->width = movie->video.width;
-    movie->height = movie->video.height;
-    movie->top = (480 - movie->height) >> 1;
-    movie->left = (640 - movie->width) >> 1;
-    return TRUE;
-}
-
-BOOL fn_800AED24(void) {
-    return lbl_803CC19C == 0;
-}
-
 static inline void updateMovieClock(MovieDecoder* movie) {
     if (movie->mode & 1) {
         movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
@@ -963,69 +335,169 @@ static inline void updateMovieClock(MovieDecoder* movie) {
     }
 }
 
-void* MovDecodeThread(void* arg) {
-    MovieDecoder* movie;
-    s32 i;
+static inline u32 moviePlaybackFrame(MovieDecoder* movie) {
+    u32 frame;
 
-    OSSuspendThread(movieDecodeThread());
-    lbl_803CC17E = 1;
-    for (;;) {
-        if (lbl_803CC17C) {
-            break;
-        }
-        if ((movie = lbl_803CC170) == NULL || !(movie->flags & 1)) {
-            continue;
-        }
-        movie->decoding = 1;
-        lbl_803CC19C = fn_800AF1A8(movie);
-        switch (lbl_803CC19C) {
-        case 1:
-            break;
-        case 2:
-            OSPanic(lbl_803CCF00, 0x27D, lbl_800E7B98);
-            movie->flags = 4;
-            movie->decoding = 0;
-            break;
-        case 3:
-            if (movie->mode & 2) {
-                do {
-                    updateMovieClock(movie);
-                    if (lbl_803CC17C) {
-                        goto exitThread;
-                    }
-                } while (movie->currentFrame < movie->frameCount);
-                for (i = 0; i < 6; i++) {
-                    movie->planes[i].active = 0;
-                }
-                lbl_803CC1A0 = 0;
-                if (!lbl_803CC181) {
-                    fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
-                } else {
-                    primeMovieBuffer();
-                    lbl_803CC174 = lbl_803C7A00.block;
-                }
-                if (!startMovieBlock(movie, TRUE)) {
-                    movie->flags = 4;
-                    lbl_803CC170 = NULL;
-                }
-            } else {
-                do {
-                    updateMovieClock(movie);
-                    if (lbl_803CC17C) {
-                        goto exitThread;
-                    }
-                } while (movie->currentFrame < movie->frameCount);
-                lbl_803CC170 = NULL;
-                movie->flags = 4;
-            }
-            break;
-        }
-        movie->decoding = 0;
+    if (movie->mode & 1) {
+        frame = movie->audioPosition ?
+            movie->audioPosition * 1000000 / (movie->sampleRate * 4) / movie->frameInterval : 0;
+    } else {
+        frame = movie->elapsed ? OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval : 0;
     }
+    return frame;
+}
 
-exitThread:
-    lbl_803CC17E = 0;
-    return NULL;
+BOOL fn_800AF9B4(void* destination, u32 bytes) {
+    u32 size;
+    u8* first;
+    u8* second;
+    u8* read;
+    u8* write;
+    u32 offset;
+    s32 freeBytes;
+    s32 remaining;
+    BOOL enabled;
+
+    if (lbl_803CC1A0 + bytes > lbl_803CC1A4) {
+        return FALSE;
+    }
+    while (*lbl_803CBAF8[lbl_803CC181] < bytes) {
+        if (!isMovieStreamReady() && lbl_803CC181) {
+            fn_800AFD4C();
+        } else if (!lbl_803CC181) {
+            OSSleepThread(&g_Graphic.retraceQueue);
+        }
+        if (lbl_803CC17C) {
+            return FALSE;
+        }
+        if (lbl_803CC170 != NULL && lbl_803CC170->flags == 4) {
+            return FALSE;
+        }
+    }
+    enabled = OSDisableInterrupts();
+    offset = lbl_803CC1A0 & 31;
+    read = *lbl_803CBAE8[lbl_803CC181];
+    write = *lbl_803CBAF0[lbl_803CC181];
+    if (read < write) {
+        first = read + offset;
+        size = write - first;
+        second = NULL;
+    } else {
+        first = read + offset;
+        second = lbl_803CC174;
+        size = lbl_803CC174 + lbl_803CC178 - first;
+    }
+    OSRestoreInterrupts(enabled);
+    if (bytes < size) {
+        memcpy(destination, first, bytes);
+    } else {
+        memcpy(destination, first, size);
+        memcpy((u8*)destination + size, second, bytes - size);
+    }
+    size = ((lbl_803CC1A0 + bytes) & ~31) - (lbl_803CC1A0 & ~31);
+    if (size != 0) {
+        if (lbl_803CC181) {
+            consumeMovieBuffer(size);
+        } else {
+            fn_800A6D10(size);
+        }
+        if (lbl_803CC181) {
+            freeBytes = lbl_803C7A00.size - lbl_803C7A00.available;
+            remaining = lbl_803CC1AC - lbl_803C79D4.totalRead;
+            if (freeBytes > 0) {
+                if (remaining > freeBytes) {
+                    fn_800B0008(freeBytes & ~31);
+                } else if (lbl_803CC1AC > lbl_803C79D4.totalRead) {
+                    fn_800B0008(remaining);
+                }
+            }
+            if (lbl_803C79D4.totalWritten < lbl_803CC1AC) {
+                fn_800B0134(size);
+            }
+        }
+    }
+    lbl_803CC1A0 += bytes;
+    return TRUE;
+}
+
+s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
+    u32 average;
+    u32 current;
+    u32 margin;
+    u8 i;
+    u8 found;
+    MovieSlot* spare;
+
+    if (movie->timedFrames != 0) {
+        average = movie->decodeMicros / movie->timedFrames / movie->frameInterval;
+    } else {
+        average = 0;
+    }
+    current = moviePlaybackFrame(movie);
+    margin = current != 0 ? average + 1 : 0;
+    switch (frameType) {
+    case 0x10:
+    case 0x20:
+        found = 0;
+        for (i = 2; i < 6; i++) {
+            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
+                spare = movie->planePtrs[i];
+                movie->planePtrs[i] = movie->planePtrs[0];
+                movie->planePtrs[0] = movie->planePtrs[1];
+                movie->planePtrs[1] = spare;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            return 2;
+        }
+        movie->planePtrs[1]->active = 0;
+        if (current + margin > frameOffset + movie->framePosition) {
+            return 3;
+        }
+        if ((u32)frameType == 0x10) {
+            HVQM4DecodeIpic(&movie->video, movie->videoData, movie->planePtrs[1]->data);
+        } else {
+            if (!movie->planePtrs[0]->active) {
+                return 3;
+            }
+            HVQM4DecodePpic(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
+        }
+        movie->planePtrs[1]->frame = frameOffset + movie->framePosition;
+        if (movie->flags == 4) {
+            return 0;
+        }
+        movie->planePtrs[1]->active = 1;
+        break;
+    case 0x30:
+        if (!movie->planePtrs[0]->active) {
+            return 3;
+        }
+        if (!movie->planePtrs[1]->active) {
+            return 3;
+        }
+        if (current + margin > frameOffset + movie->framePosition) {
+            return 3;
+        }
+        for (i = 2; i < 6; i++) {
+            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
+                movie->planePtrs[i]->active = 0;
+                HVQM4DecodeBpic(&movie->video, movie->videoData, movie->planePtrs[i]->data,
+                    movie->planePtrs[0]->data, movie->planePtrs[1]->data);
+                movie->planePtrs[i]->frame = frameOffset + movie->framePosition;
+                if (movie->flags == 4) {
+                    return 0;
+                }
+                movie->planePtrs[i]->active = 1;
+                return 0;
+            }
+        }
+        return 2;
+    default:
+        return 1;
+    }
+    return 0;
 }
 
 s32 fn_800AF1A8(MovieDecoder* movie) {
@@ -1169,169 +641,701 @@ s32 fn_800AF1A8(MovieDecoder* movie) {
     return 0;
 }
 
-static inline u32 moviePlaybackFrame(MovieDecoder* movie) {
-    u32 frame;
+void* MovDecodeThread(void* arg) {
+    MovieDecoder* movie;
+    s32 i;
 
-    if (movie->mode & 1) {
-        frame = movie->audioPosition ?
-            movie->audioPosition * 1000000 / (movie->sampleRate * 4) / movie->frameInterval : 0;
-    } else {
-        frame = movie->elapsed ? OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval : 0;
+    OSSuspendThread(movieDecodeThread());
+    lbl_803CC17E = 1;
+    for (;;) {
+        if (lbl_803CC17C) {
+            break;
+        }
+        if ((movie = lbl_803CC170) == NULL || !(movie->flags & 1)) {
+            continue;
+        }
+        movie->decoding = 1;
+        lbl_803CC19C = fn_800AF1A8(movie);
+        switch (lbl_803CC19C) {
+        case 1:
+            break;
+        case 2:
+            OSPanic(lbl_803CCF00, 0x27D, lbl_800E7B98);
+            movie->flags = 4;
+            movie->decoding = 0;
+            break;
+        case 3:
+            if (movie->mode & 2) {
+                do {
+                    updateMovieClock(movie);
+                    if (lbl_803CC17C) {
+                        goto exitThread;
+                    }
+                } while (movie->currentFrame < movie->frameCount);
+                for (i = 0; i < 6; i++) {
+                    movie->planes[i].active = 0;
+                }
+                lbl_803CC1A0 = 0;
+                if (!lbl_803CC181) {
+                    fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
+                } else {
+                    primeMovieBuffer();
+                    lbl_803CC174 = lbl_803C7A00.block;
+                }
+                if (!startMovieBlock(movie, TRUE)) {
+                    movie->flags = 4;
+                    lbl_803CC170 = NULL;
+                }
+            } else {
+                do {
+                    updateMovieClock(movie);
+                    if (lbl_803CC17C) {
+                        goto exitThread;
+                    }
+                } while (movie->currentFrame < movie->frameCount);
+                lbl_803CC170 = NULL;
+                movie->flags = 4;
+            }
+            break;
+        }
+        movie->decoding = 0;
     }
-    return frame;
+
+exitThread:
+    lbl_803CC17E = 0;
+    return NULL;
 }
 
-s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
-    u32 average;
-    u32 current;
-    u32 margin;
-    u8 i;
-    u8 found;
-    MovieSlot* spare;
+BOOL fn_800AED24(void) {
+    return lbl_803CC19C == 0;
+}
 
-    if (movie->timedFrames != 0) {
-        average = movie->decodeMicros / movie->timedFrames / movie->frameInterval;
-    } else {
-        average = 0;
+BOOL MovStreamThread(MovieDecoder* movie) {
+    const char* messages = lbl_800E7B50;
+    u32 i;
+
+    lbl_803CC1A0 = 0;
+    fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
+    if (lbl_803CC181 != 0) {
+        initMovieStream(-1, 0x10000);
+        lbl_803CC174 = lbl_803C7A00.block;
+        lbl_803CC178 = lbl_803C7A00.size;
     }
-    current = moviePlaybackFrame(movie);
-    margin = current != 0 ? average + 1 : 0;
-    switch (frameType) {
-    case 0x10:
-    case 0x20:
-        found = 0;
-        for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
-                spare = movie->planePtrs[i];
-                movie->planePtrs[i] = movie->planePtrs[0];
-                movie->planePtrs[0] = movie->planePtrs[1];
-                movie->planePtrs[1] = spare;
-                found = 1;
-                break;
+    if (!fn_800AF9B4(movie, 0x44)) {
+        OSPanic(lbl_803CCF00, 0x2ED, messages + 0x74);
+        return FALSE;
+    }
+    if (strncmp(messages + 0xA0, movie->signature, strlen(messages + 0xA0)) != 0) {
+        for (i = 0; i != 0x44; ++i) {
+        }
+        OSPanic(lbl_803CCF00, 0x300, messages + 0xAC);
+        return FALSE;
+    }
+    movie->audioMode = 0xFF;
+    if (movie->sampleRate != 0) {
+        if (movie->sampleRate == 48042) {
+            if (AIGetDSPSampleRate() != 1) {
+                OSPanic(lbl_803CCF00, 0x30B, messages + 0xDC);
+                return FALSE;
             }
-        }
-        if (!found) {
-            return 2;
-        }
-        movie->planePtrs[1]->active = 0;
-        if (current + margin > frameOffset + movie->framePosition) {
-            return 3;
-        }
-        if ((u32)frameType == 0x10) {
-            HVQM4DecodeIpic(&movie->video, movie->videoData, movie->planePtrs[1]->data);
+            movie->audioMode = 1;
+        } else if (movie->sampleRate == 32028) {
+            if (AIGetDSPSampleRate() != 0) {
+                OSPanic(lbl_803CCF00, 0x313, messages + 0xDC);
+                return FALSE;
+            }
+            movie->audioMode = 0;
         } else {
-            if (!movie->planePtrs[0]->active) {
-                return 3;
+            OSPanic(lbl_803CCF00, 0x31A, messages + 0xDC);
+            return FALSE;
+        }
+    }
+    HVQM4InitSeqObj(&movie->video, movie->videoHeader);
+    if (HVQM4BuffSize(&movie->video) == 0) {
+        OSPanic(lbl_803CCF00, 0x324, messages + 0x11C);
+        return FALSE;
+    }
+    movie->width = movie->video.width;
+    movie->height = movie->video.height;
+    movie->top = (480 - movie->height) >> 1;
+    movie->left = (640 - movie->width) >> 1;
+    return TRUE;
+}
+
+void* fn_800AE8B8(void* argument) {
+    MovieDecoder* movie;
+    OSMessage message;
+    s32 i;
+
+    for (;;) {
+        OSReceiveMessage(&movieMessageQueue, &message, OS_MESSAGE_BLOCK);
+        movie = lbl_803CC170;
+        switch ((s32)message) {
+        case 0:
+            if (!MovStreamThread(movie)) {
+                OSSendMessage(&movieMessageQueue, NULL, OS_MESSAGE_BLOCK);
+            } else {
+                lbl_803CC17D = 1;
             }
-            HVQM4DecodePpic(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
-        }
-        movie->planePtrs[1]->frame = frameOffset + movie->framePosition;
-        if (movie->flags == 4) {
-            return 0;
-        }
-        movie->planePtrs[1]->active = 1;
-        break;
-    case 0x30:
-        if (!movie->planePtrs[0]->active) {
-            return 3;
-        }
-        if (!movie->planePtrs[1]->active) {
-            return 3;
-        }
-        if (current + margin > frameOffset + movie->framePosition) {
-            return 3;
-        }
-        for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
-                movie->planePtrs[i]->active = 0;
-                HVQM4DecodeBpic(&movie->video, movie->videoData, movie->planePtrs[i]->data,
-                    movie->planePtrs[0]->data, movie->planePtrs[1]->data);
-                movie->planePtrs[i]->frame = frameOffset + movie->framePosition;
-                if (movie->flags == 4) {
-                    return 0;
+            break;
+        case 1:
+            startMovieBlock(movie, FALSE);
+            break;
+        case 2:
+            movie->flags = 4;
+            while (movie->decoding) {
+                OSSleepThread(&g_Graphic.retraceQueue);
+            }
+            if (!lbl_803CC181) {
+                fn_800A6C80();
+                while (lbl_803C6CF8.cancel.bytes[1] != 1) {
                 }
-                movie->planePtrs[i]->active = 1;
-                return 0;
+            }
+            for (i = 0; i < 6; i++) {
+                movie->planes[i].active = 0;
+            }
+            resetMoviePosition(movie);
+            lbl_803CC170 = NULL;
+            if (lbl_803CC181) {
+                fn_800AFBF0();
+            }
+            break;
+        case 3:
+            lbl_803CC182 = 0;
+            lbl_803CC17D = 0;
+            break;
+        case 4:
+            lbl_803CC182 = 0;
+            AIRegisterDMACallback(lbl_803CC18C);
+            lbl_803CC18C = NULL;
+            while (lbl_803CC17E) {
+                OSSleepThread(&g_Graphic.retraceQueue);
+            }
+            lbl_803CC17F = 0;
+            return NULL;
+        }
+    }
+}
+
+void fn_800AE5B8(void) {
+    s16* buf;
+    s16* dma;
+    BOOL enabled;
+
+    lbl_803CC18C();
+    lbl_803CC188 ^= 1;
+    buf = (s16*)movieAudioBuffers()[lbl_803CC188];
+    dma = OSPhysicalToCached(AIGetDMAStartAddr());
+    if (dma != NULL) {
+        enabled = OSEnableInterrupts();
+        DCInvalidateRange(dma, lbl_803CBAE4);
+        mixAudio(dma);
+        DCFlushRange(dma, lbl_803CBAE4);
+        OSRestoreInterrupts(enabled);
+    } else {
+        AIInitDMA((u32)buf, lbl_803CBAE4);
+        enabled = OSEnableInterrupts();
+        memset(buf, 0, lbl_803CBAE4);
+        mixAudio(buf);
+        DCFlushRange(buf, lbl_803CBAE4);
+        OSRestoreInterrupts(enabled);
+    }
+}
+
+#define RGB565(r, g, b) ((u16)((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | (((b) & 0xF8) >> 3)))
+
+/* Each 4x4 RGB565 tile stores 32 bytes, two pixels to a word. */
+void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
+    MovieColorTable* table = &lbl_801102C0;
+    u32* row;
+    u8* bottom;
+    u8* u;
+    u8* v;
+    s32 remaining;
+    u8 offset;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 left;
+    s32 right;
+    u8 cu;
+    u8 cv;
+    s32 lumaSize;
+    s32 chromaSize;
+
+    if (y == NULL) {
+        OSReport(lbl_800E7B50);
+        for (;;) {
+        }
+    }
+    if (dst == NULL) {
+        OSReport(lbl_800E7B74);
+        for (;;) {
+        }
+    }
+    chromaSize = (width >> 1) * (height >> 1);
+    lumaSize = width * height;
+    u = y + lumaSize;
+    v = u + chromaSize;
+    bottom = y + width;
+    remaining = width;
+    do {
+        offset = 0;
+        row = dst;
+        do {
+            dst = row;
+            do {
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 2] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
+                y += 2;
+                bottom += 2;
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset + 1] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 3] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
+                y += 2;
+                bottom += 2;
+                if (offset == 4) {
+                    register u32* line = dst;
+                    asm { dcbf 0, line }
+                }
+                dst += 8;
+            } while ((remaining -= 4) > 0);
+            offset += 4;
+            y = bottom;
+            bottom += width;
+            remaining = width;
+        } while (offset <= 4);
+    } while ((height -= 4) > 0);
+    PPCSync();
+}
+
+/* A 4x4 RGBA8 tile stores the alpha and red pairs 32 bytes before green and blue. */
+void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
+    MovieColorTable* table = &lbl_801102C0;
+    u32* row;
+    u8* bottom;
+    u8* u;
+    u8* v;
+    s32 remaining;
+    u8 offset;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 left;
+    s32 right;
+    u8 cu;
+    u8 cv;
+
+    if (y == NULL) {
+        OSReport(lbl_800E7B50);
+        for (;;) {
+        }
+    }
+    if (dst == NULL) {
+        OSReport(lbl_800E7B74);
+        for (;;) {
+        }
+    }
+    u = y + width * height;
+    v = u + (width >> 1) * (height >> 1);
+    bottom = y + width;
+    remaining = width;
+    do {
+        offset = 0;
+        row = dst;
+        do {
+            dst = row;
+            do {
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 8] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 2] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 10] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                y += 2;
+                bottom += 2;
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset + 1] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 9] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 3] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 11] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                y += 2;
+                bottom += 2;
+                if (offset == 4) {
+                    register u32* line = dst;
+                    asm { dcbf 0, line }
+                    line = dst + 8;
+                    asm { dcbf 0, line }
+                }
+                dst += 16;
+            } while ((remaining -= 4) > 0);
+            offset += 4;
+            y = bottom;
+            bottom += width;
+            remaining = width;
+        } while (offset <= 4);
+    } while ((height -= 4) > 0);
+    PPCSync();
+}
+
+void fn_800ADD70(void) {
+    f32 proj[7];
+    Mtx mtx;
+    MovieDecoder* player;
+    s16* verts;
+
+    player = lbl_803CC170;
+    if (player != NULL) {
+        GXGetProjectionv(proj);
+        GXSetProjection(movieProjection(), GX_ORTHOGRAPHIC);
+        GXInvalidateTexAll();
+        GXLoadTexObj(&lbl_803C78A4, GX_TEXMAP0);
+        GXInvalidateVtxCache();
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+        lbl_803CC194 ^= 1;
+        verts = lbl_803CBB00[lbl_803CC194];
+        verts[0] = verts[9] = player->left;
+        verts[1] = verts[4] = player->top;
+        verts[3] = verts[6] = player->left + player->width - 1;
+        verts[7] = verts[10] = player->top + player->height - 1;
+        verts[2] = verts[5] = verts[8] = verts[11] = lbl_803CC184;
+        DCFlushRange(verts, 0x18);
+        GXSetArray(GX_VA_POS, verts, 6);
+        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+        GXSetNumChans(1);
+        GXSetNumTexGens(1);
+        GXSetNumTevStages(1);
+        GXSetChanMatColor(GX_COLOR0A0, lbl_803CCEE8);
+        GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+        PSMTXIdentity(mtx);
+        GXLoadPosMtxImm(mtx, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        GXCallDisplayList(lbl_801112C0, 0x20);
+        GXSetProjectionv(proj);
+    }
+}
+
+void fn_800ADC40(u8* buffer, u32 size) {
+    if (lbl_803CC17F != 0) {
+        return;
+    }
+    lbl_803CC174 = buffer;
+    lbl_803CC178 = size;
+    if (AIGetDSPSampleRate() == 1) {
+        lbl_803CBAE2 = 0xF0;
+        lbl_803CBAE4 = 0x3C0;
+    } else {
+        lbl_803CBAE2 = 0xA0;
+        lbl_803CBAE4 = 0x280;
+    }
+    HVQM4InitDecoder();
+    lbl_803CC170 = NULL;
+    lbl_803CC17C = 0;
+    lbl_803CC190 = NULL;
+    lbl_803CC180 = 0;
+    lbl_803CC18C = AIRegisterDMACallback(fn_800AE5B8);
+    C_MTXOrtho(movieProjection(), lbl_803CCEEC, lbl_803CCEF0, lbl_803CCEEC, lbl_803CCEF4,
+               lbl_803CCEF8, lbl_803CCEFC);
+    OSInitMessageQueue(&movieMessageQueue, movieMessages(), 8);
+    OSCreateThread(movieControlThread(), fn_800AE8B8, NULL, lbl_802FB8A0 + sizeof(lbl_802FB8A0),
+                   sizeof(lbl_802FB8A0), 0x14, OS_THREAD_ATTR_DETACH);
+    OSCreateThread(movieDecodeThread(), MovDecodeThread, NULL, lbl_802FC8A0 + sizeof(lbl_802FC8A0),
+                   sizeof(lbl_802FC8A0), 0x1F, OS_THREAD_ATTR_DETACH);
+    OSResumeThread(movieControlThread());
+    OSResumeThread(movieDecodeThread());
+    lbl_803CC17F = 1;
+}
+
+void fn_800ADBFC(void) {
+    if (lbl_803CC17F != 0) {
+        lbl_803CC17C = TRUE;
+        OSSendMessage(&movieMessageQueue, (OSMessage)4, OS_MESSAGE_NOBLOCK);
+    }
+}
+
+BOOL fn_800ADB04(AssetLoadInstructions* source, MovieDecoder* player, u8 format, u8 stream) {
+    s32 i;
+
+    if (fn_800ADAFC()) {
+        return FALSE;
+    }
+    lbl_803CC181 = stream;
+    lbl_803CC170 = player;
+    player->source = source;
+    lbl_803CC1A4 = source->compressedSize;
+    if (lbl_803CC181 != 0) {
+        lbl_803CC1AC = lbl_803CC1A4;
+        if (lbl_803C7A00.block != NULL) {
+            freeMemoryBlock(lbl_803C7A00.block);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        lbl_803CC170->planePtrs[i] = &lbl_803CC170->planes[i];
+    }
+    lbl_803CC170->format = format;
+    if (lbl_803CC17E == 0) {
+        OSResumeThread(&lbl_802FB220);
+    }
+    OSSendMessage(&movieMessageQueue, (OSMessage)0, OS_MESSAGE_NOBLOCK);
+    return TRUE;
+}
+
+BOOL fn_800ADAFC(void) {
+    return lbl_803CC17D;
+}
+
+void fn_800AD9F4(MovieDecoder* player) {
+    if (player != NULL) {
+        if (player->flags & 3) {
+            if (!fn_800AD780(player)) {
+                OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
             }
         }
-        return 2;
+        OSSendMessage(&movieMessageQueue, (OSMessage)3, OS_MESSAGE_NOBLOCK);
+    }
+}
+
+void fn_800AD95C(MovieDecoder* self, u8 flag) {
+    resumeMovie(self, flag);
+}
+
+void fn_800AD914(MovieDecoder* self) {
+    pauseMovie(self);
+}
+
+void fn_800AD830(MovieDecoder* player) {
+    if (!fn_800AD780(player)) {
+        OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
+    }
+}
+
+BOOL fn_800AD780(MovieDecoder* player) {
+    u32 status = fn_800AD490(player);
+
+    if (status == 0) {
+        return TRUE;
+    }
+    if (status == 4 && lbl_803CC170 == NULL) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+u32 fn_800AD6BC(MovieDecoder* player) {
+    u32 audio;
+    u32 blocks;
+    u32 pixels;
+    u32 texSize;
+    u32 size;
+    u32 sample;
+
+    size = ALIGN32(player->videoCapacity);
+
+    pixels = player->video.width * player->video.height;
+    texSize = pixels << (player->format + 1);
+    texSize = ALIGN32(texSize);
+    size += texSize * 2;
+
+    audio = ALIGN32(player->audioCapacity);
+    size += audio;
+    blocks = lbl_803CBAE4 * ((audio + lbl_803CBAE4 - 1) / lbl_803CBAE4);
+    size += blocks * 0x1C;
+
+    sample = player->video.hSampling * player->video.vSampling;
+    size += ALIGN32(pixels * (sample + 2) / sample) * 6;
+    size += ALIGN32(HVQM4BuffSize(&player->video));
+    return size;
+}
+
+void fn_800AD500(MovieDecoder* player, u8* data) {
+    u32 blocks;
+    u32 pixels;
+    u32 texSize;
+    u16 width;
+    u16 height;
+    u8 a;
+    u8 b;
+    u32 blockSize;
+    u32 sample;
+    u32 frameSize;
+    s32 i;
+
+    width = player->video.width;
+    height = player->video.height;
+    a = player->video.hSampling;
+    b = player->video.vSampling;
+    blocks = lbl_803CBAE4 * ((ALIGN32(player->audioCapacity) + lbl_803CBAE4 - 1) / lbl_803CBAE4);
+    pixels = width * height;
+    blockSize = blocks * 0x1C;
+    texSize = pixels << (player->format + 1);
+
+    HVQM4SetBuffer(&player->video, (HVQM4Work*)data);
+    player->textures[0] = data + ALIGN32(HVQM4BuffSize(&player->video));
+    player->textures[1] = player->textures[0] + ALIGN32(texSize);
+    memset(player->textures[0], 0, ALIGN32(texSize) * 2);
+    GXInitTexObj(&lbl_803C78A4, player->textures[0], width, height, lbl_803CBAD8[player->format], GX_CLAMP, GX_CLAMP,
+                 GX_FALSE);
+    player->textureIndex = 0;
+    player->videoData = player->textures[1] + ALIGN32(texSize);
+    player->audioData = player->videoData + ALIGN32(player->videoCapacity);
+    memset(player->audioData, 0, blockSize);
+    sample = a * b;
+    player->audio[0].ringStart = player->audio[1].ringStart =
+        (s16*)(player->audioStart = player->audioData + ALIGN32(player->audioCapacity));
+    player->audioRead = player->audioWrite = player->audioStart;
+    player->audio[0].ringEnd = player->audio[1].ringEnd =
+        (s16*)(player->audioEnd = player->planes[0].data = player->audioStart + blockSize);
+    frameSize = ALIGN32(pixels * (sample + 2) / sample);
+    for (i = 1; i < 6; i++) {
+        player->planes[i].data = player->planes[i - 1].data + frameSize;
+    }
+}
+
+u32 fn_800AD490(MovieDecoder* player) {
+    u8 flags;
+    s8 error;
+
+    if (player == NULL) {
+        return 0xC0000000;
+    }
+    flags = player->flags;
+    if (flags & 4) {
+        return 4;
+    }
+    error = (s8)lbl_803C6CF8.driveStatus;
+    switch (error) {
+    case 0:
+        break;
+    case -1:
+        return 0xA0000000;
     default:
+        return error | 0x80000000;
+    }
+    if (flags & 2) {
+        return flags & 0x12;
+    }
+    if (flags & 1) {
         return 1;
     }
     return 0;
 }
 
-BOOL fn_800AF9B4(void* destination, u32 bytes) {
-    u32 size;
-    u8* first;
-    u8* second;
-    u8* read;
-    u8* write;
-    u32 offset;
-    s32 freeBytes;
-    s32 remaining;
-    BOOL enabled;
+void fn_800AD070(void) {
+    MovieDecoder* movie;
+    u32 status;
+    u8 i;
+    OSTime ticks;
+    MovieSlot* slot;
 
-    if (lbl_803CC1A0 + bytes > lbl_803CC1A4) {
-        return FALSE;
+    if (!lbl_803CC17F) {
+        return;
     }
-    while (*lbl_803CBAF8[lbl_803CC181] < bytes) {
-        if (!isMovieStreamReady() && lbl_803CC181) {
-            fn_800AFD4C();
-        } else if (!lbl_803CC181) {
-            OSSleepThread(&g_Graphic.retraceQueue);
-        }
-        if (lbl_803CC17C) {
-            return FALSE;
-        }
-        if (lbl_803CC170 != NULL && lbl_803CC170->flags == 4) {
-            return FALSE;
-        }
+    movie = lbl_803CC170;
+    if (movie == NULL) {
+        return;
     }
-    enabled = OSDisableInterrupts();
-    offset = lbl_803CC1A0 & 31;
-    read = *lbl_803CBAE8[lbl_803CC181];
-    write = *lbl_803CBAF0[lbl_803CC181];
-    if (read < write) {
-        first = read + offset;
-        size = write - first;
-        second = NULL;
-    } else {
-        first = read + offset;
-        second = lbl_803CC174;
-        size = lbl_803CC174 + lbl_803CC178 - first;
+    if (!(movie->mode & 1) && !(movie->flags & 0x10) && (s8)lbl_803C6CF8.driveStatus == 5) {
+        pauseMovie(movie);
+        movie->flags |= 0x10;
     }
-    OSRestoreInterrupts(enabled);
-    if (bytes < size) {
-        memcpy(destination, first, bytes);
-    } else {
-        memcpy(destination, first, size);
-        memcpy((u8*)destination + size, second, bytes - size);
+    status = fn_800AD490(movie);
+    if (status == 0x12 || status == 0x80000003) {
+        resumeMovie(movie, movie->mode);
     }
-    size = ((lbl_803CC1A0 + bytes) & ~31) - (lbl_803CC1A0 & ~31);
-    if (size != 0) {
-        if (lbl_803CC181) {
-            consumeMovieBuffer(size);
-        } else {
-            fn_800A6D10(size);
-        }
-        if (lbl_803CC181) {
-            freeBytes = lbl_803C7A00.size - lbl_803C7A00.available;
-            remaining = lbl_803CC1AC - lbl_803C79D4.totalRead;
-            if (freeBytes > 0) {
-                if (remaining > freeBytes) {
-                    fn_800B0008(freeBytes & ~31);
-                } else if (lbl_803CC1AC > lbl_803C79D4.totalRead) {
-                    fn_800B0008(remaining);
+    if (movie->flags & 1) {
+        if (movie->flags & 8) {
+            for (i = 0; i < 6; i++) {
+                if (movie->planes[i].active != 1) {
+                    goto draw;
                 }
             }
-            if (lbl_803C79D4.totalWritten < lbl_803CC1AC) {
-                fn_800B0134(size);
+            if (movie->mode & 1) {
+                movie->audioPosition = 0;
+            } else {
+                movie->elapsed = OSGetTime();
+            }
+            movie->flags = 1;
+        }
+        ticks = OSGetTime() - movie->elapsed;
+        if (movie->mode & 1) {
+            movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
+                                   OSTicksToMicroseconds(ticks)) / movie->frameInterval;
+        } else {
+            movie->currentFrame = OSTicksToMicroseconds(ticks) / movie->frameInterval;
+        }
+        for (i = 0, slot = movie->planes; i < 6; i++, slot++) {
+            if (slot->active == 1 && movie->currentFrame == slot->frame) {
+                u16 width;
+                u16 height;
+                u8* image;
+
+                slot->active = 2;
+                width = movie->video.width;
+                height = movie->video.height;
+                movie->textureIndex ^= 1;
+                image = movie->textures[movie->textureIndex];
+                yuv2rgbConverters[movie->format](slot->data, (u32*)image, width, height);
+                GXInitTexObj(&lbl_803C78A4, image, width, height, lbl_803CBAD8[movie->format],
+                             GX_CLAMP, GX_CLAMP, GX_FALSE);
+                lbl_803CC182 = 1;
             }
         }
     }
-    lbl_803CC1A0 += bytes;
-    return TRUE;
+
+draw:
+    if (lbl_803CC182) {
+        if (lbl_803CC190 != NULL) {
+            lbl_803CC190(movie->currentFrame);
+        } else {
+            addDrawCallback(0, &lbl_801112E0[lbl_803CC198]);
+            lbl_803CC198 ^= 1;
+        }
+    }
 }
 
 __declspec(section ".rodata") const char lbl_800E7B50[] = "YUV->RGB Conv SrcAddr is NULL!!\n";

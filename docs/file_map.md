@@ -728,7 +728,7 @@ for the exception tables and common symbol layout.
 |---|---|---|---|
 | `system/loader_files.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
 | `system/rel_loader.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
-| `movie/movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
+| `movie/movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `Matching`, `-inline deferred -common on`. | med |
 | `movie/movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
 
 ### DOL roster and emitter buffers
