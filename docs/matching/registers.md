@@ -73,6 +73,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
 - Register pairs swap in a loop that passes a cast to an inlined helper → assign the cast to a typed local and pass that
 - Ternary result computed in a temp and copied into the local at the join, target writes the local in each arm → make the local a struct field
+- Target copies a temp into the local at the join (`mr r30, r3`), ours does not → assign the local on both paths
 - Byte loads and the state pointer of an unrolled loop's remainder take each other's registers → read the bytes with `*src++`, not `src[0]`, `src[1]` and `src += 2`
 
 ### A setter uses the wrong registers → name the signed difference in the caller
@@ -467,6 +468,10 @@ seen: game/game/stadium/sta_c2
 fn_800E423C stores its spilled mode flag in each arm of `bit ? 1 : 0` (`li 1; stw` before the test, `li 0; stw` in the zero arm) and reloads the 1 as the mask shift. A plain local takes the value in r5 and stores it at the join, whatever the form: ternary, if/else, getBit, an out-parameter inline. A field of a local struct coalesces: `struct { BOOL flag; } mode; mode.flag = readTagBit(...)` gave 98.48 to 100. MWCC scalarizes the struct, and the field's temp takes the result directly.
 Under GC/1.2.5 a struct whose second field is `s32` (signed long here) is not scalarized and stays in memory; `int`, `u32` and a single `s32` field are. The struct's bytes still count in the frame: a two-field `{int value; int count;}` left every spill slot 4 bytes high, the one-field struct did not.
 seen: main/HVQM4/hvqm4dec
+
+### Target copies a temp into the local at the join (`mr r30, r3`), ours does not → assign the local on both paths
+GC 2.6 coalesces two virtual registers only when both are compiler temporaries, so a copy into a named local or parameter stays as `mr` (the reverse of the entry above). An if/else that assigns one local on both paths becomes `local = c ? a : b`, which computes into a temp and copies it at the join. A value returned through an inline (`dirty = check(dirty | changed, v)`) became a split-lifetime temp instead (r6, no copy). In DrawSprite, `check(&dirty, changed, v)` with `*dirty |= changed;` on both paths gave the target's `or r3, r30, r3 ... mr r30, r3`. A later test that also returned `dirty` split it again, so it passes the vertex count; with a second header pointer, 99.76 to 100.
+seen: main/main/graphics/sprt
 
 ### Byte loads and the state pointer of an unrolled loop's remainder take each other's registers → read the bytes with `*src++`, not `src[0]`, `src[1]` and `src += 2`
 fn_800DFDD4 (GC/1.2.5) reads a two-byte header for each channel. With `u8 lo = src[1];`, `src[0] << 8` and `src += 2;` the eight-times unrolled part matched, but the remainder loop gave the state pointer r10 and the bytes r9/r6, where the target has r6 and r10/r9. `u8 hi = *src++; u8 lo = *src++;` compiles to the same instructions (`lbz` at 1, then at 0, one `addi r3, r3, 2`) with the target's numbering (99.88 to 100). A walking state pointer, the byte locals at function scope and other byte types changed nothing. A combined `s32 v = (src[0] << 8) | src[1]` gave the target's pointer register with other instructions.
