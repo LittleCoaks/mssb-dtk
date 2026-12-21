@@ -69,6 +69,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 - Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
 - Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
+- Register pairs swap in a loop that passes a cast to an inlined helper → assign the cast to a typed local and pass that
 
 ### A setter uses the wrong registers → name the signed difference in the caller
 
@@ -443,3 +444,8 @@ seen: main/main/ui/ui_draw
 ### Saved registers or spill choice differ around a loader's object loops → carry `entry = ++o` beside `o`
 The stadium loaders write type fields through a second pointer: `entry = o;` before the loops, `((CastleHazardObj*)entry)->hazardType = ...` inside them, and `entry = ++o;` at the end of each object (loadWarioPalace, loadDKJungle). entry never interferes with o, so it takes o's register and its copy disappears, but it adds a neighbour to every value live across the loops' calls, which changes the simplify order and the spill choice. In loadBowserCastle, carrying entry through the thwomp, fire and pad loops gave 99.85, and a u32 padSlot that had been spilled (97.12) then kept a register while the settings address spilled as in the target (100). Carrying entry through the first two objects or the tail loop as well scored 95.16 to 99.72. A pointer used only before the loop's calls takes a volatile register and changes nothing.
 seen: game/game/stadium/sta_c1
+
+### Register pairs swap in a loop that passes a cast to an inlined helper → assign the cast to a typed local and pass that
+The simplify pass in gc2 Coloring.c scans vregs in number order, so a value's number decides in which pass it releases its neighbours. In loadWarioPalace the locals and their per-loop splits were numbered from r33 to r96, the IRO's temporaries after them, and the inlined someCTRLButNotCalled2's local (`PalaceChompObj* obj = chomp;`) came out as r213, between i (r82) and the hoisted palaceChainChompControl address (r476). It released the two hoisted addresses one pass before i and the effect walker, so two register pairs came out swapped. A typed local in the caller (`chomp = (PalaceChompObj*)entry;`, the Chomp fields written through it, and `someCTRLButNotCalled2(chomp);`) makes the same copy r34, and the function matched (99.95 to 100). Where the local is declared made no difference.
+To find such a value: replay the round from the raw trace (diagnostics.md), move one vreg at a time to other scan positions, and compare the whole colouring with the target's. Only the copy's move gave all 1,127 colours.
+seen: game/game/stadium/sta_c2

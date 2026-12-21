@@ -248,4 +248,5 @@ seen: game/game/stadium/sta_c1
 
 ### Spill set differs from the target by one value → replay round 1 from the raw trace
 `oracle.trace ... views.raw=true` lists every colouring round: `ra.graph cls=4` (GPR), one `ra.node v= p= deg= flags= color= n=` per node with its neighbours, `ra.order` (pointer:cost, first coloured first) and `ra.select` (pointer:colour:flags in hex). A short script that repeats simplifygraph and colorgraph from gc2 Coloring.c reproduced both rounds of loadWarioPalace exactly, which made it cheap to test graph edits: declaration renumbering (1,683 moves, 41,068 random renumberings) never spilled fn_3_D196C alone, while one more value live through the loop did. In the final round, the value pushed optimistically when every node has degree K or more releases its neighbours in one pass, so the lowest-numbered of them is coloured last. Spilling that value reorders the whole group.
+The same replay found the last two swapped register pairs: moving one vreg at a time to other scan positions showed that only one copy had the wrong number (registers.md).
 seen: game/game/stadium/sta_c2

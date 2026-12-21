@@ -334,6 +334,7 @@ void loadWarioPalace(void** files) {
     StadiumObject* entry;
     StadiumObject* link;
     PalaceNadoObj* nado;
+    PalaceChompObj* chomp;
     f32 rot;
     u8 done;
 
@@ -516,11 +517,12 @@ void loadWarioPalace(void** files) {
             }
             break;
         }
-        entry->_9D[0] = chompCfg->usedFlag;
+        chomp = (PalaceChompObj*)entry;
+        chomp->_9D[0] = chompCfg->usedFlag;
         if (chompCfg->sideSelector == 0) {
-            ((PalaceChompObj*)entry)->homePos = (Vec*)&lbl_3_rodata_24DC;
+            chomp->homePos = (Vec*)&lbl_3_rodata_24DC;
         } else {
-            ((PalaceChompObj*)entry)->homePos = (Vec*)&lbl_3_rodata_24D0;
+            chomp->homePos = (Vec*)&lbl_3_rodata_24D0;
         }
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[chompBase + i];
         o->triangles = files[ids[13]];
@@ -528,7 +530,7 @@ void loadWarioPalace(void** files) {
         o->func = (int (*)(int, int, void*))fn_3_D196C;
         o->_90b1 = 1;
         o->fadeByDepth = TRUE;
-        entry->_9C = i;
+        chomp->index = i;
         o->alpha = 0xFF;
         o->preDraw = fn_3_D1AC4;
         o->effect = (StadiumObjectEffect*)&lbl_3_bss_A764[i];
@@ -536,11 +538,11 @@ void loadWarioPalace(void** files) {
         o->animIndex = -1;
         o->drawPass = 1;
         if (chompCfg->sideSelector == 0) {
-            entry->links = lbl_3_bss_ABD0;
+            chomp->links = lbl_3_bss_ABD0;
         } else {
-            entry->links = lbl_3_bss_A9D0;
+            chomp->links = lbl_3_bss_A9D0;
         }
-        someCTRLButNotCalled2((PalaceChompObj*)entry);
+        someCTRLButNotCalled2(chomp);
         entry = ++o;
         lbl_3_bss_A02D++;
         n++;
@@ -1235,9 +1237,7 @@ void fn_3_D501C(StadiumLink* links) {
 }
 
 // .text:0x000D4E00 size:0x21C mapped:0x80713E94
-void someCTRLButNotCalled2(PalaceChompObj* chomp) {
-    PalaceChompObj* obj = chomp;
-
+void someCTRLButNotCalled2(PalaceChompObj* obj) {
     obj->state = rand() % 10;
     if (obj->state < 3) {
         obj->state = PALACE_CHOMP_ASLEEP;
