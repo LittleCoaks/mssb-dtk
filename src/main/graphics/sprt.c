@@ -72,7 +72,9 @@ static SpriteRenderState lbl_802FEBF8[24];
 static u8 lbl_802FEBB8[0x40];
 static SpriteProjection lbl_802FE918[24];
 static u32 lbl_802FE8B8[24];
-extern SpriteVertex lbl_803C8A24[];
+
+/* The vertices fn_800B13C0 draws. Not static: this one is a common symbol (-common on). */
+SpriteVertex lbl_803C8A24[510];
 
 extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
 

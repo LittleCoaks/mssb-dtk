@@ -130,6 +130,8 @@ builds of the real units).
   for the same object (no diagnostic), which keeps reverse definition
   order (`mcard.c`'s card buffers). Two `static` tentative definitions, one
   at the top and one at the end, give first-use order.
+- With `-inline deferred`, ordinary `.bss` comes out in reverse definition
+  order, used or not (`sprt.c`, whose third object no code references).
 - With `-common on`, initialised data stays where it was, except that the
   REL compiler (`-sdata 0`) makes a zero-initialised scalar such as
   `short x = 0;` common too. In the DOL, globals of 8 bytes or less stay in
