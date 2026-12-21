@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static
 #include "main/model/File_0x800127f8.h"
 #include "main/ui/File_0x80034e20.h"
 #include "Dolphin/os.h"
@@ -673,7 +674,6 @@ typedef CompressedFileEntry* lbl_803CB790_view_8001c588;
 typedef u32 lbl_803CB790_view_8001c67c;
 
 #define lbl_803CB790 (*(lbl_803CB790_view_8001c67c*)&lbl_803CB790)
-extern f32 lbl_803CC4B8;
 
 #undef lbl_803CB790
 #undef hugeAnimStruct
@@ -733,7 +733,6 @@ static inline void loadStadiumLights(u8 stadium) {
 
 #undef inputParams
 #undef lbl_80367318
-extern f32 lbl_803CC4B8;
 typedef struct {
     /*0x0000*/ u8 _00[0x6C];
     /*0x006C*/ void* propEntries;
@@ -781,8 +780,8 @@ static inline void initStadiumLights(StadiumLightInput* light) {
 
     for (i = 0; i < 4; i++) {
         LITAlloc(&hugeAnimStruct.lights[i]);
-        LITInitAttn(hugeAnimStruct.lights[i], 1.0f, lbl_803CC4B8, lbl_803CC4B8, 1.0f,
-                    lbl_803CC4B8, lbl_803CC4B8);
+        LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f,
+                    0.0f, 0.0f);
         LITInitPos(hugeAnimStruct.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
         color = light[i].color;
         LITInitColor(hugeAnimStruct.lights[i], &color);
@@ -796,8 +795,8 @@ static inline void setupStadiumLighting(void) {
     applyStadiumLightParams();
     for (i = 0; i < 4; i++) {
         LITAlloc(&hugeAnimStruct.lights[i]);
-        LITInitAttn(hugeAnimStruct.lights[i], 1.0f, lbl_803CC4B8, lbl_803CC4B8, 1.0f,
-                    lbl_803CC4B8, lbl_803CC4B8);
+        LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f,
+                    0.0f, 0.0f);
         LITInitPos(hugeAnimStruct.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
         color = light[i].color;
         LITInitColor(hugeAnimStruct.lights[i], &color);
@@ -1409,7 +1408,6 @@ static inline u8 loadFirstHandItem(ModelOwner* owner, s32 itemKind) {
 
 extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
 extern void fn_8001FDD4(u8* obj);
-extern f32 lbl_803CC4B8;
 extern u8 destAnimStructs[0x204C];
 void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 void fn_800B2D5C(void* ptr);
@@ -1790,9 +1788,9 @@ void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
     f32(*dst)[4];
 
     PSMTXConcat(tmp.m, m, local);
-    local[0][3] = lbl_803CC4B8;
-    local[1][3] = lbl_803CC4B8;
-    local[2][3] = lbl_803CC4B8;
+    local[0][3] = 0.0f;
+    local[1][3] = 0.0f;
+    local[2][3] = 0.0f;
     PSMTXInverse(local, local);
     dst = *(f32(**)[4])(*(u8**)(*(u8**)(*(u8**)a + 0x18) + index * 4) + 0xEC);
     local[0][3] = dst[0][3];
@@ -1806,9 +1804,9 @@ void fn_800117CC(Mtx a, Mtx m, Mtx out) {
     MtxCopy tmp = *(const MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, m, local);
-    local[0][3] = lbl_803CC4B8;
-    local[1][3] = lbl_803CC4B8;
-    local[2][3] = lbl_803CC4B8;
+    local[0][3] = 0.0f;
+    local[1][3] = 0.0f;
+    local[2][3] = 0.0f;
     PSMTXInverse(local, local);
     local[0][3] = a[0][3];
     local[1][3] = a[1][3];
@@ -1820,7 +1818,7 @@ f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
     MtxCopy tmp = *(const MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, a, out);
-    out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;
+    out[2][3] = out[1][3] = out[0][3] = 0.0f;
     PSMTXInverse(out, out);
     return out;
 }
@@ -3472,8 +3470,8 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
         fn_800B2B54(*(UnkB2B4C**)rec, bone, 13);
     }
     storeActorDrawArgs(entry, 4, HA_U32(0xAC), HA_U32(0xB0), HA_U32(0xB4), HA_U32(0xB8));
-    CTRLSetTranslation(&entry->control, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4B8);
-    CTRLSetRotation(&entry->control, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4B8);
+    CTRLSetTranslation(&entry->control, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation(&entry->control, 0.0f, 0.0f, 0.0f);
     entry->speed = 0.5f;
     entry->speedPending = 1;
     bone = obj->partBones[3];
@@ -4548,7 +4546,7 @@ void drawShadowMap(void) {
         PSVECSubtract(&view->eye, &view->target, &toEye);
         toEye.y = 2.0f * -toEye.y;
         mag = PSVECMag(&toEye);
-        if (!(mag == lbl_803CC4B8)) {
+        if (mag) {
             PSVECNormalize(&toEye, &toEye);
             dir = toEye;
             updateVectorInArray(0, dir);
@@ -4845,7 +4843,7 @@ static inline s32 getAnimBoneAt(s32 index, int which) {
 #undef NO_BONE
 
 void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
-    f32 blend = lbl_803CC4B8;
+    f32 blend = 0.0f;
     ModelAnimObject* obj;
     ActorObjectEntry* entry;
     s32 kind;
@@ -4869,7 +4867,7 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, 
         fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        entry->actor->unk8C = lbl_803CC4B8;
+        entry->actor->unk8C = 0.0f;
     }
 
     if (anim < 0) {
@@ -4953,7 +4951,7 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, 
 }
 
 void applyCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
-    f32 blend = lbl_803CC4B8;
+    f32 blend = 0.0f;
     ModelAnimObject* obj;
     ActorObjectEntry* entry;
     s32 kind;
@@ -4976,7 +4974,7 @@ void applyCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 fra
         fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        entry->actor->unk8C = lbl_803CC4B8;
+        entry->actor->unk8C = 0.0f;
     }
 
     if (anim >= 0) {
@@ -5120,7 +5118,7 @@ void advanceCharacterAnimations(u32* changedMask) {
                     continue;
                 }
             } else {
-                time = lbl_803CC4B8;
+                time = 0.0f;
             }
             obj[0x25E] = 0;
         } else {
@@ -5500,7 +5498,7 @@ static inline void updateModelControl(ModelLoadObject* obj) {
     scale = charSizeMultipliers[obj->charId][hugeAnimStruct._307A == 5];
     CTRLSetScale(&entry->control, scale, scale, scale);
     if (highLevelSimulationFlag[0] != 0) {
-        entry->speed = lbl_803CC4B8;
+        entry->speed = 0.0f;
         entry->speedPending = TRUE;
         if (effectControl != NULL) {
             effectControl->active = FALSE;
@@ -5512,7 +5510,7 @@ static inline void updateModelControl(ModelLoadObject* obj) {
             secondControl->active = FALSE;
         }
     } else if (obj->_26F != 0) {
-        entry->speed = lbl_803CC4B8;
+        entry->speed = 0.0f;
         entry->speedPending = TRUE;
         obj->_26F = 0;
         if (effectControl != NULL) {
@@ -5610,7 +5608,7 @@ void updateModelAnimations(void) {
                 continue;
             }
             if (actor != NULL) {
-                point.x = point.y = point.z = lbl_803CC4B8;
+                point.x = point.y = point.z = 0.0f;
                 ACTGetBoneMtx(actor, actor->unk84, mtx);
                 PSMTXTransApply(mtx, mtx, obj->pos.x, obj->pos.y, obj->pos.z);
                 PSMTXMultVec(mtx, &point, &point);
@@ -5690,7 +5688,7 @@ void fn_8001DB74(ActorObjectTable* table) {
             entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
             if (entry->actor != NULL) {
                 if (entry->animPending != 0) {
-                    ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, lbl_803CC4B8, entry->blendTime);
+                    ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, 0.0f, entry->blendTime);
                 }
                 if (entry->framePending != 0) {
                     setActorAnimFrame(entry->actor, entry->frame);
@@ -5861,8 +5859,8 @@ static inline void applyStadiumLights(void) {
     if (*HA(0x3085) != 0) {
         adjustLightingParams(inputParams[g_d_GameSettings._54].ambient.a != 0, inputParams[g_d_GameSettings._54].ambient);
         for (i = 0; i < 4; i++) {
-            LITInitAttn(hugeAnimStruct.lights[i], 1.0f, lbl_803CC4B8, lbl_803CC4B8, 1.0f,
-                        lbl_803CC4B8, lbl_803CC4B8);
+            LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f,
+                        0.0f, 0.0f);
             LITInitPos(hugeAnimStruct.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
             initStadiumLightColor(hugeAnimStruct.lights[i], light[i].color);
             dir.x = light[i].pos.x;
