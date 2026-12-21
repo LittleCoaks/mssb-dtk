@@ -63,6 +63,26 @@ typedef struct CamScriptKey {
     /* 0x1C */ u32 frame;
 } CamScriptKey;
 
+// Camera path: control points copied from the script keys, and the samples computed from them (0x48 bytes).
+typedef struct CamSpline {
+    /* 0x00 */ CamPoint* pts;
+    /* 0x04 */ s32 numPts;
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ VecXYZ up;
+    /* 0x18 */ CamSample* samples;
+    /* 0x1C */ s32 segmentSteps; // samples taken in the segment being evaluated
+    /* 0x20 */ s32 numSamples;
+    /* 0x24 */ s32 _24;
+    /* 0x28 */ s32 curveType; // 0 is a uniform cubic B-spline, anything else a Catmull-Rom spline
+    /* 0x2C */ f32 _2C;
+    /* 0x30 */ s32 _30;
+    /* 0x34 */ s32 _34;
+    /* 0x38 */ s32 _38;
+    /* 0x3C */ s32 _3C;
+    /* 0x40 */ s32 _40;
+    /* 0x44 */ f32 _44;
+} CamSpline;
+
 typedef struct CamScript {
     /* 0x0000 */ s32* _0000;
     /* 0x0004 */ s32* _0004;
@@ -71,22 +91,7 @@ typedef struct CamScript {
     /* 0x0010 */ s32 _0010;
     /* 0x0014 */ s32 _0014;
     /* 0x0018 */ s32 _0018;
-    /* 0x001C */ CamPoint* _001C;
-    /* 0x0020 */ s32 _0020;
-    /* 0x0024 */ s32 _0024;
-    /* 0x0028 */ VecXYZ _0028;
-    /* 0x0034 */ CamSample* _0034;
-    /* 0x0038 */ s32 _0038;
-    /* 0x003C */ s32 _003C;
-    /* 0x0040 */ s32 _0040;
-    /* 0x0044 */ s32 _0044;
-    /* 0x0048 */ f32 _0048;
-    /* 0x004C */ s32 _004C;
-    /* 0x0050 */ s32 _0050;
-    /* 0x0054 */ s32 _0054;
-    /* 0x0058 */ s32 _0058;
-    /* 0x005C */ s32 _005C;
-    /* 0x0060 */ f32 _0060;
+    /* 0x001C */ CamSpline spline;
     /* 0x0064 */ VecXYZ _0064;
     u8 _pad0070[0x18];
     /* 0x0088 */ VecXYZ _0088;

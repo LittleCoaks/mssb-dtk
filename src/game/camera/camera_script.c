@@ -1203,32 +1203,13 @@ void fn_8001CA40(int);
 extern u8 LoadModel(void*);
 
 
-typedef struct CamSpline {
-    /* 0x00 */ CamPoint* pts;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ VecXYZ up;
-    /* 0x18 */ CamSample* samples;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s32 _24;
-    /* 0x28 */ s32 _28;
-    /* 0x2C */ f32 _2C;
-    /* 0x30 */ s32 _30;
-    /* 0x34 */ s32 _34;
-    /* 0x38 */ s32 _38;
-    /* 0x3C */ s32 _3C;
-    /* 0x40 */ s32 _40;
-    /* 0x44 */ f32 _44;
-} CamSpline;
-
 typedef struct CamGlobal {
     u8 hdr[0x120];
     CamScript scripts[2];
 } CamGlobal;
 
 #define CAMG ((CamGlobal*)&g_Camera)
-#define SPL(i) ((CamSpline*)&CAMG->scripts[i]._001C)
+#define SPL(i) (&CAMG->scripts[i].spline)
 
 #define CAM_POINT_CAPACITY 1000
 // Value of an unused overlay point (x, y and z).
@@ -1324,8 +1305,8 @@ typedef struct CamGlobal {
 
 
 #define CAM_SPLINE_SUM(c) \
-    (w0 * ctx->_001C[i].v[c] + w1 * ctx->_001C[i + 1].v[c] + \
-     w2 * ctx->_001C[i + 2].v[c] + w3 * ctx->_001C[i + 3].v[c])
+    (w0 * sp->pts[i].v[c] + w1 * sp->pts[i + 1].v[c] + \
+     w2 * sp->pts[i + 2].v[c] + w3 * sp->pts[i + 3].v[c])
 
 #define CAM_EVAL_VIEW_BODY(script, time, a, b, outp) \
         memset(&ev, 0, sizeof(ev)); \
@@ -3836,13 +3817,13 @@ void camSpline_resetBoth(void) {
     int i;
     for (i = 0; i < 2; i++) {
         sp = SPL(i);
-        sp->_04 = 0;
+        sp->numPts = 0;
         sp->_08 = 0;
         sp->up = up;
-        sp->_1C = 0;
-        sp->_20 = 0;
+        sp->segmentSteps = 0;
+        sp->numSamples = 0;
         sp->_24 = 0;
-        sp->_28 = 0;
+        sp->curveType = 0;
         sp->_2C = 0.0f;
         sp->_30 = 0;
         sp->_34 = 0;
@@ -3857,13 +3838,13 @@ void camSpline_resetBoth(void) {
 void camSpline_reset(int idx) {
     CamSpline* sp = SPL(idx);
     VecXYZ up = {0.0f, 1.0f, 0.0f};
-    sp->_04 = 0;
+    sp->numPts = 0;
     sp->_08 = 0;
     sp->up = up;
-    sp->_1C = 0;
-    sp->_20 = 0;
+    sp->segmentSteps = 0;
+    sp->numSamples = 0;
     sp->_24 = 0;
-    sp->_28 = 0;
+    sp->curveType = 0;
     sp->_2C = 0.0f;
     sp->_30 = 0;
     sp->_34 = 0;
@@ -3877,71 +3858,67 @@ void camSpline_reset(int idx) {
 void fn_3_FD4DC(void) {
     CamScript* ctx = CTX;
     if ((ctx->_0118 >> 16) == 0) {
-        ctx->_0020 = ctx->_0124;
+        ctx->spline.numPts = ctx->_0124;
     }
     fn_3_FCF24();
 }
 
 // .text:0x000FD408 size:0xD4 mapped:0x8073C49C
-static inline void camSampleAt(CamScript* ctx, u32 idx, VecXYZ* outPos, f32* outExtra) {
-    if (ctx->_003C > idx) {
-        memcpy(outPos, &ctx->_0034[idx], sizeof(VecXYZ));
-        outExtra[0] = ctx->_0034[idx].v[3];
-        outExtra[1] = ctx->_0034[idx].v[4];
+static inline void camSampleAt(CamSpline* sp, u32 idx, VecXYZ* outPos, f32* outExtra) {
+    if (sp->numSamples > idx) {
+        memcpy(outPos, &sp->samples[idx], sizeof(VecXYZ));
+        outExtra[0] = sp->samples[idx].v[3];
+        outExtra[1] = sp->samples[idx].v[4];
     } else {
-        memcpy(outPos, &ctx->_0034[ctx->_003C - 1], sizeof(VecXYZ));
-        outExtra[0] = ctx->_0034[ctx->_003C - 1].v[3];
-        outExtra[1] = ctx->_0034[ctx->_003C - 1].v[4];
+        memcpy(outPos, &sp->samples[sp->numSamples - 1], sizeof(VecXYZ));
+        outExtra[0] = sp->samples[sp->numSamples - 1].v[3];
+        outExtra[1] = sp->samples[sp->numSamples - 1].v[4];
     }
 }
 
 void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
-    camSampleAt(CTX, idx, outPos, outExtra);
-}
-
-static inline CamScript* camCtx(void) {
-    return (CamScript*)CTX;
+    camSampleAt(&CTX->spline, idx, outPos, outExtra);
 }
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
 void fn_3_FCF24(void) {
-    CamScript* ctx = camCtx();
+    CamSpline* sp = &CTX->spline;
     int j;
     int i;
     int k;
     int total = 0;
-    for (i = 0; i < ctx->_0020 - 3; i++) {
+    for (i = 0; i < sp->numPts - 3; i++) {
         for (k = 0; k < 4; k++) {
-            ctx->_001C[i + k].v[0] = CTX->_009C[i + k].pos[0];
-            ctx->_001C[i + k].v[1] = CTX->_009C[i + k].pos[1];
-            ctx->_001C[i + k].v[2] = CTX->_009C[i + k].pos[2];
-            ctx->_001C[i + k].v[3] = CTX->_009C[i + k]._10;
-            ctx->_001C[i + k].v[4] = CTX->_009C[i + k]._14;
+            sp->pts[i + k].v[0] = CTX->_009C[i + k].pos[0];
+            sp->pts[i + k].v[1] = CTX->_009C[i + k].pos[1];
+            sp->pts[i + k].v[2] = CTX->_009C[i + k].pos[2];
+            sp->pts[i + k].v[3] = CTX->_009C[i + k]._10;
+            sp->pts[i + k].v[4] = CTX->_009C[i + k]._14;
         }
-        ctx->_0038 = CTX->_0128[i];
+        sp->segmentSteps = CTX->_0128[i];
         {
-            CamPoint* q = &ctx->_001C[i];
+            CamPoint* q = &sp->pts[i];
             if (q[1].v[0] == q[2].v[0] && q[2].v[0] == q[3].v[0] && q[1].v[1] == q[2].v[1] &&
                 q[2].v[1] == q[3].v[1] && q[1].v[2] == q[2].v[2] && q[2].v[2] == q[3].v[2]) {
                 CTX->_0128[i] = 0;
-                ctx->_0038 = 0;
+                sp->segmentSteps = 0;
             }
         }
-        for (j = 0; j < ctx->_0038; j++) {
-            f32 t = (f32)j / (f32)ctx->_0038;
+        for (j = 0; j < sp->segmentSteps; j++) {
+            f32 t = (f32)j / (f32)sp->segmentSteps;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
             f32 w1, w0, w2, w3;
-            if (ctx->_0044 == 0) {
+            if (sp->curveType == 0) {
                 w2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
                 w0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
                 w1 = 4.0f + (3.0f * t3 - 6.0f * t2);
                 w3 = t3;
-                ctx->_0034[total].v[0] = CAM_SPLINE_SUM(0) / 6.0f;
-                ctx->_0034[total].v[1] = CAM_SPLINE_SUM(1) / 6.0f;
-                ctx->_0034[total].v[2] = CAM_SPLINE_SUM(2) / 6.0f;
-                ctx->_0034[total].v[3] = CAM_SPLINE_SUM(3) / 6.0f;
-                ctx->_0034[total].v[4] = CAM_SPLINE_SUM(4) / 6.0f;
+                sp->samples[total].v[0] = CAM_SPLINE_SUM(0) / 6.0f;
+                sp->samples[total].v[1] = CAM_SPLINE_SUM(1) / 6.0f;
+                sp->samples[total].v[2] = CAM_SPLINE_SUM(2) / 6.0f;
+                sp->samples[total].v[3] = CAM_SPLINE_SUM(3) / 6.0f;
+                sp->samples[total].v[4] = CAM_SPLINE_SUM(4) / 6.0f;
             } else {
                 w0 = 2.0f * t2;
                 w2 = t + (-3.0f * t3 + 4.0f * t2);
@@ -3949,29 +3926,29 @@ void fn_3_FCF24(void) {
                 w0 -= t;
                 w1 = 2.0f + (3.0f * t3 - 5.0f * t2);
                 w3 = t3 - t2;
-                ctx->_0034[total].v[0] = CAM_SPLINE_SUM(0) / 2.0f;
-                ctx->_0034[total].v[1] = CAM_SPLINE_SUM(1) / 2.0f;
-                ctx->_0034[total].v[2] = CAM_SPLINE_SUM(2) / 2.0f;
-                ctx->_0034[total].v[3] = CAM_SPLINE_SUM(3) / 2.0f;
-                ctx->_0034[total].v[4] = CAM_SPLINE_SUM(4) / 2.0f;
+                sp->samples[total].v[0] = CAM_SPLINE_SUM(0) / 2.0f;
+                sp->samples[total].v[1] = CAM_SPLINE_SUM(1) / 2.0f;
+                sp->samples[total].v[2] = CAM_SPLINE_SUM(2) / 2.0f;
+                sp->samples[total].v[3] = CAM_SPLINE_SUM(3) / 2.0f;
+                sp->samples[total].v[4] = CAM_SPLINE_SUM(4) / 2.0f;
             }
             total++;
         }
     }
-    ctx->_003C = total;
+    sp->numSamples = total;
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
 int fn_3_FCEB0(f32 t) {
-    CamScript* ctx = camCtx();
+    CamSpline* sp = &CTX->spline;
     int i = 0;
     if (t < 0.0) {
         return -1;
     }
-    while (i < ctx->_003C && t > ctx->_0034[i].v[15]) {
+    while (i < sp->numSamples && t > sp->samples[i].v[15]) {
         i++;
     }
-    if (i >= ctx->_003C) {
+    if (i >= sp->numSamples) {
         return -1;
     }
     return i;
@@ -3979,11 +3956,11 @@ int fn_3_FCEB0(f32 t) {
 
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
 int fn_3_FCE38(int idx, f32 t) {
-    CamScript* ctx = camCtx();
-    while (idx < ctx->_003C && t > ctx->_0034[idx].v[15]) {
+    CamSpline* sp = &CTX->spline;
+    while (idx < sp->numSamples && t > sp->samples[idx].v[15]) {
         idx++;
     }
-    while (idx > 0 && t <= ctx->_0034[idx - 1].v[15]) {
+    while (idx > 0 && t <= sp->samples[idx - 1].v[15]) {
         idx--;
     }
     return idx;
