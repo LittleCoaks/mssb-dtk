@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.76%, 29/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.86%, 30/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,6 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
-| fn_800E3860 | pending | 98.25 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
@@ -44,39 +43,6 @@ worked:
 - Use `(u16)(src[0] << 8) | (u8)(lo & ~0x7F)`. The low seven bits hold the index. The two casts and the complement mask make MWCC insert the high byte into the masked low byte in all eight unrolled iterations. A direct 0x80 mask reverses the insert.
 - The scalar loop uses r10 for the state pointer and r9/r6 for the bytes. Retail uses r6 and r10/r9. There are nine register differences including the pointer setup. Separate channel counters, byte locals and a walking state pointer did not fix them.
 next: compare the scalar pointer setup after loop unrolling with the state write-back loop. Keep the unrolled loads and the frame size.
-
-## fn_800E3860
-worked:
-- fn_800E2310 kept out of line (see Build): 54.41 -> 93.77.
-- Summed mean; unrolled diff/min/max pass; locals for shift and escape bounds; readEscaped; `mean` declared last
-  (45 -> 93.77).
-- Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
-- `max = min = diff[0] = ...` gives the target's `mr r31, r30`; `min = max = ...` gives `addi r31, r30, 0`
-  (96.93 -> 97.09). Separate statements score 95.7 to 96.7.
-- Outer loop stepping the index (`for (i = 0; i < 16; i += 4)`, `pred[i + j]` / `acc[i + j]`): pred becomes one
-  pointer walked by 8 per pass with offsets 0..7 and the index counter steps by 8, as in the target
-  (94.36 -> 96.93). `(i << 2) + j` with `i < 4` gives the same code.
-- Start a walking prediction pointer before the sum loop. Use signed row and column counters for the stores.
-  The pointer advances four pixels per row (97.09 to 98.25). Starting it after the sum loop gives 96.28.
-dead ends:
-- Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
-- Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9); match_sweep (once, nothing).
-- The four stores written out per row, with `i += 4` or `i * 4`, u32 or s32 index, `1 + i`, `(s32)i + 1`: the
-  frame becomes 0x100 like the target, but every acc read folds to `lwz n(r5)`; the target keeps `lwzx` for
-  columns 1 to 3 (91.6 to 94.9).
-- s32 or int index with s32 or u32 j (93.9 to 96.3); u8 or u16 (85.6); inner do/while (83.3); outer do/while
-  (87.3); `*dst++` (95.5); the index advanced inside the inner loop (86.8, 93.3); j at function scope (same).
-- A pointer stepped beside the index and not read (`p += 4` per row): removed, same code. Read as `p[j]` for all
-  four columns: every read becomes `lwz n(r5)` (93.4).
-- The diff/min/max pass as a loop: not fully unrolled (70.2).
-- GC/1.1 and 1.2.5n give the same code for this function; 1.3 and 1.3.2 break the unit.
-- A 4 by 4 accumulator, pointer aliases in the sum loop and separate row pointers in the output loop did not improve the score.
-next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi r4, r5, 0`), leaves it alone
-  there, then reads column 0 with `lwz 0(r5)` / `lwz 0x10(r5)` and steps it by 0x20, while columns 1 to 3 use a
-  fresh acc base with `(i + n) << 2`. A probe with `p = acc;` before the sum loop, `dst[0]` read through `*p`,
-  the inner loop from `j = 1` and `p += 4` gives exactly that (98.59; only r5/r6 swapped and the frame left), but
-  nobody would write the loop that way. Find the natural form that makes column 0 a pointer; then the frame
-  (ours has 0xC more below diff; no local or reader spelling changes it).
 
 ## fn_800E423C
 worked:
