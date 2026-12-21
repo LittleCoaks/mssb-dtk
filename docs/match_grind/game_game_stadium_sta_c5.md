@@ -7,5 +7,5 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 
 ## Open questions
 - Identify the enum names for the Klaptrap and cannon states.
-- `act` in loadDKJungle holds one actor for one call. Writing boneParam through it as well costs 0.33%, so the second statement calls getJungleActor again.
+- `act` in loadDKJungle holds one actor for one call. Writing boneParam through it as well drops the function to 99.07%, so the second statement calls getJungleActor again.
 - `barrelBase` is always 0. The barrel loop indexes with `barrelBase + i` in the way the Klaptrap loop uses `klapAnim + i`.
