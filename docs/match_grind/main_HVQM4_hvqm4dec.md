@@ -11,7 +11,7 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800E46D4 | pending | 98.41 | Frame 0x148 vs 0x110 (cursor 0x60 vs 0x3c); seq in r31 where the target has r19, which shifts the other saved registers |
+| fn_800E46D4 | pending | 99.98 | Frame 0x138 vs 0x148; every register and the cursor offset (0x60) match. 13 to 20 bytes of locals declared ahead of the cursor array are missing |
 
 ## Shared helpers
 - SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
