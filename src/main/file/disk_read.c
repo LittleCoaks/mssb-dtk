@@ -81,16 +81,18 @@ void *ReadDataFromDisk(void *)
 
 /*================================================================================*/
 
-#pragma opt_unroll_factor_limit 
 void DecompressDiskData(void)
 {
     u32 dataFlag;
     u32 register repetition;
     u32 lookBack;
-    u32 i;
     u8 *tP;
-    DataVars *v = &gDataDecompressorValues;
+    register DataVars *v;
 
+    asm {
+        lis v, gDataDecompressorValues@ha
+        addi v, v, gDataDecompressorValues@l
+    };
 
     while (TRUE)
     {
@@ -123,8 +125,6 @@ void DecompressDiskData(void)
 
             // assume repetition is always > 0
             // while repetition != 0, copy the byte that was `lookback` bytes ago
-            // ERROR: should load pointer instead or mr-ing previous load
-            // ERROR: should be mtctr, but not unroll
             asm {
                 mtctr repetition
             };
