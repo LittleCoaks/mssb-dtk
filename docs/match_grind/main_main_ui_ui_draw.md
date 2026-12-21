@@ -1,62 +1,7 @@
-# main/main/ui/ui_draw  (.text 98.54%, 12/15 functions matched)
-readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
-
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| updateMenuOrBackgroundUI | pending | 97.00 | `from`/`to` swapped (target r17/r18) and the modulate loop's volatile registers |
-| updateHUDRelatedUI | pending | 98.37 | the modulate loop's schedule (rows 416-448) |
-| triggerDefaultHUDAction | pending | 94.02 | target spills `mtx` to the stack; ours keeps it in r14 |
-
-The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
-
-The two updaters with a keyframe loop write the case 2 and case 3 copies out in the loop. They share function-scope `n`, `values`, `indices`, `val` and `span`, count the loop with `i` from the key search, and copy case 3 through `keys`, which is free after the key search. A reused local's second live range gets its saved register before the other locals, in the order of each local's first use (docs/matching/registers.md, last section). That gives case 3's destination, the loop counter and case 3's count the target's order. `elem`, or `key` set before `i`, works as well as `keys`. fn_8000CEF0 keeps the `applyLayoutWords` and `applyLayoutSpans` inlines.
-
-modulateColors worked: all four colour channels, then all four tint channels, then the products in the order R, B, A, G written `tintR * r`, `b * tintB`, `a * tintA`, `tintG * g` (best of 384 orders and operand spellings, searched again after the case 2 and 3 change with the same winner): +2.24, +0.89, +0.27 over the per-channel order. The loop's walking pointers are created in order of first use in the body, and the target's order is block, r, g, b, a, then the tints, so every colour channel statement comes before the first tint statement. Dead ends: a channel loop over `[4][4]` arrays: 81 to 86; the tints read first: the exact pointer setup in updateHUDRelatedUI but a worse schedule; all four products as `tint * channel` in R, G, B, A order: 94.37, 96.42, 93.23. The three targets give the loop's volatile registers in three orders: updateHUDRelatedUI counter r0, constant r3, block r4 (ours the same); updateMenuOrBackgroundUI constant r0 (built in r17), block r3, counter r12; triggerDefaultHUDAction counter r0, block r3, constant r15 (built in r12). In updateHUDRelatedUI and triggerDefaultHUDAction the target's four products all read `tint * channel` in R, G, B, A order, and the scheduler interleaves the array stores (updateHUDRelatedUI: tintR, r, g, tintG, b, tintB, a, tintA). The 384-order search changed only the product statements; next, search the order of the eight channel and tint statements too, scoring all three functions.
-
-## updateMenuOrBackgroundUI
-worked:
-- `&frames[m]` passed straight to the memset and memcpy calls (no `u8* out` local): the walking pointers for `sel` and `frames` are created in the target's order (93.32 to 93.33, and in updateHUDRelatedUI).
-- The modulateColors order above: 95.56.
-- Declarations: `rec`, `part` and `keys` later (hill climb): 96.39.
-- Case 2 and 3 written out with shared locals: 96.60; the keyframe loop counted with `i`: 96.93; case 3 copied through `keys`: 97.00.
-dead ends:
-- The m loop as `loadUIRecord(...)` calls: 88.79 (updateHUDRelatedUI 90.55); `sel[m]` read into a local first: 91.41.
-- Case 2 and 3 through `initLayoutDelta`: 95.38; without the `base` local: 95.44.
-- `from` and `to`: declaration order swapped, both declared last, or `to` assigned first: no change or lower (96.48).
-next: `from` and `to` take r18/r17 (target r17/r18) and only the declaration order of other locals has moved them so far; then the modulate loop's register order. Permuter not run on it (large).
-
-## updateHUDRelatedUI
-dead ends:
-- modulateColors with the tint read before the colour channels (the "mB" order): helps triggerDefaultHUDAction and updateMenuOrBackgroundUI, lowers this function because the stack arrays move. The colour channels come first in the target's stack layout, so the current order stays.
-- Permuter, 15 minutes at -j 4 from 3530 (best 3290): only a dead pointer to `block`.
-- Case 3's copy loop written out in the case with block locals: 97.48; case 2 and 3 through `initLayoutDelta`: 97.33; without the `base` local: 97.36.
-- `AddVec2iToQuad` and `SetSpriteRect` argument spellings (`block.corners`, `&block.corners[0].x`, `(MtxPtr)&m1`): no change.
-worked:
-- Case 1 fills the quad in fn_8000E7BC's order with the constants written out, `b7E` cleared before the vertex copies and `h7C` set before the colours: 95.43 to 96.14 (with the pivot fix).
-- Declarations: `part` after `curTime` and `keys` after `i` (a hill climb over single moves, the other functions held): 97.04 to 97.62.
-- Case 2 and 3 written out with shared locals: 97.75; the keyframe loop counted with `i`: 97.99; case 3 copied through `keys`: 98.04. Every saved register now matches.
-- With case 3 written out and a count used only there, the count loads into r4 and is copied (`mr r21, r4`), and the function grows by 4 bytes; sharing `n` with case 2 removes the copy.
-- Case 3's destination recomputed as `(u8*)&frames[i] + 4` at each use: 94.03. A parameter (`frame`, `arg6`) as the destination: 97.50 to 97.67.
-- `&block` for `AddVec2iToQuad` and `SetSpriteRect`: a block-scope `s32* vec2i = (s32*)&block;` at the top of case 1, `(void*)&block`, `(s32*)block.corners`, `&block.corners[0].x`: no change.
-- Those two calls take a function-scope `corners = (s32*)block.corners`, set before the part loop: 98.04 to 98.37. It is spilled in the first colouring round and rematerialized at each use, so the `addi` for the block comes first, as in the target (registers.md). Set at the top of the function: 98.34 (block 1's schedule changes); set inside the loop after `modulateColors` or before the switch: 97.76 to 97.85.
-next: only the modulate loop differs (rows 416-448). trace.target reports interfering values that the target gives one register (%343 and %356 both r17), so the target's schedule before colouring differs from ours, not only its colours.
-
-## triggerDefaultHUDAction
-dead ends:
-- Declaration order: moves nothing above 91.41.
-- Permuter, 10 minutes: only a dead `HUDSprite*` local.
-- First-part setup orders (`idx = remaining = count`, `next` from the records, `idx` first): within 0.05 either way.
-worked:
-- `colorTable = layout->colorTable` read after the key pointer is set, just before `*arg6 = 0` (permuter): 91.93 to 93.70.
-- `remaining = idx = part->count` (permuter): 93.75.
-- Permuter, 21 minutes after the colorTable move (best 2960): only dead copies (`flags = arg4` passed in place of arg4 scores 94.08, `UIColor* = block.colors`), which all add one more live value; not applied.
-- Hill climb over single declaration moves after the modulateColors change (94.02): no move helps.
-- `next` from `records[remaining - 1]` first: 93.86; both from the records: 92.62.
-- Interleaving the eight channel and tint loads can recover the matrix spill. The best gain for this caller was 0.95 points. The same helper lost 0.84 in updateMenuOrBackgroundUI and 0.76 in updateHUDRelatedUI. Changes to the part pointer, flags and record counters alone did not recover the spill.
-next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline. Ours gives `layout` r24, above the HUD base and the tints (target r14), and `mtx` r14; the target spills `colorTable` and `result` to 0x120/0x124 (ours 0x11c/0x118).
+# main/main/ui/ui_draw  (.text 100.00%, 15/15 functions matched)
+Status: complete
 
 ## Open questions
+- The two updaters with a keyframe loop copy a type 3 record through `keys`, the timeline pointer, which is free after the key search. A separate destination local gives other saved registers (docs/matching/registers.md, "reuse an earlier local for the later live range").
 - `fn_8000E2D4` reads `center.z` and `pt.z` before any write. The source keeps them unset, as the original game does.
-- The disc and sprite drawers read bit 0x80 of `UIAnimRecord` byte 0x25 and of the sprite's byte 0x29 through `SpriteFlagByte` casts. Neither flag has a field name yet.
-- `.sdata2` (96.30) holds the target's bytes in the target's order; the only difference is the 4-byte pad after `lbl_803CC488` (2pi/65536), which symbols.txt sizes 0x8. Sizing it 0x4 (as was done for `lbl_803CCF10`) should give 100; needs the symbols.txt owner.
-- `.rodata` and `.sbss` are defined in the source (the zero matrix `lbl_800E65D0`; `lbl_803CBBD8`-`lbl_803CBBE4`, declared from the highest address down): both 100.
+- The disc and sprite drawers read bit 0x80 of `UIAnimRecord` byte 0x25 and of `UIKeyframe` byte 0x29 (`u.disc._29`) through `SpriteFlagByte` casts. Neither flag has a field name yet.

@@ -149,7 +149,8 @@ seen: main/main/graphics/screen_capture, main/main/effects/hand_foot_effects, ma
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
 `&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
-seen: debug/debug/viewer_2d, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
+The order can matter when the final instructions are the same. `(c >> 16) & 0xFF` and `(c & 0xFF0000) >> 16` both end as one extrwi, but the second leaves a dead mask instruction in the block until register allocation, which moves the schedule and the registers. In ui_draw's modulateColors, masking the r, g and b channels first finished the loop in all three callers (97.00, 98.37 and 94.02 to 99.89, 100 and 99.71), after 384 orders of the statements with the shift first had failed. A `(u8)` cast leaves a dead instruction in another place and scored lower. When a colour-unpacking loop has the right instructions in the wrong order, try mask first, shift first and the cast before reordering statements.
+seen: main/main/ui/ui_draw, debug/debug/viewer_2d, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
 
 ### Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
 The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took fn_3_C366C from 95.58% to 98.49%.
