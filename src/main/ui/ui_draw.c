@@ -9,7 +9,11 @@
 /* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
 extern u8 lbl_80366188[];
-extern u32 lbl_803CBBD8;
+
+u8 lbl_803CBBE4;
+f32 lbl_803CBBE0;
+f32 lbl_803CBBDC;
+u32 lbl_803CBBD8;
 
 void drawSpriteQuad(void* sprite);
 
@@ -391,7 +395,7 @@ typedef struct UIMtx {
     Mtx m;
 } UIMtx;
 
-extern Mtx lbl_800E65D0;
+const Mtx lbl_800E65D0 = {0};
 
 #define HUD_SPRITE ((HUDSprite*)lbl_80366188)
 
@@ -552,7 +556,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         f32 depth = m1[2][3];
                         f32 scale = -depth / 1280.0f;
 
-                        *(UIMtx*)depthMtx = *(UIMtx*)lbl_800E65D0;
+                        *(UIMtx*)depthMtx = *(const UIMtx*)lbl_800E65D0;
                         depthMtx[0][0] = depthMtx[1][1] = depthMtx[2][2] = scale;
                         depthMtx[2][3] = depth;
                         PSMTXInverse(depthMtx, depthMtx);

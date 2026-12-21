@@ -73,4 +73,5 @@ next: in the first MultVecRound the target loads the matrix by column (m01, m11,
 
 ## Open questions
 - `fn_8000E2D4` reads `center.z` and `pt.z` before any write. The source keeps them unset, as the original game does.
-- `.sdata2` pool order depends on function order and first use; compare again after the function bodies settle.
+- `.sdata2` (96.30) holds the target's bytes in the target's order; the only difference is the 4-byte pad after `lbl_803CC488` (2pi/65536), which symbols.txt sizes 0x8. Sizing it 0x4 (as was done for `lbl_803CCF10`) should give 100; needs the symbols.txt owner.
+- `.rodata` and `.sbss` are defined in the source (the zero matrix `lbl_800E65D0`; `lbl_803CBBD8`-`lbl_803CBBE4`, declared from the highest address down): both 100.
