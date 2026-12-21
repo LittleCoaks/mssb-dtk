@@ -9,6 +9,7 @@ Split ranges, TU boundaries, and data ownership that stop a function or its data
 - Gap .text between split functions → give the gap to the unit whose data it uses
 - Data object is extern in the unit → add its split range, then define it
 - TU boundary unclear → read the data layout for boundaries
+- Functions mid-unit look like their own file → test the string base and the data order before splitting
 - Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries
 - Relocs named `...data.0` differ on .data references → widen the .data split to cover the pooled block
 - Split bss symbol gives ARG_MISMATCH → change the source and symbols.txt together
@@ -51,6 +52,10 @@ seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/m
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.
 Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (fn_2_73994 reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
 seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
+
+### Functions mid-unit look like their own file → test the string base and the data order before splitting
+MWCC reaches a unit's string literals from the start of its own `.rodata` (`...rodata.0` plus an offset), even strings the function never reads: dvdsys.o's ARAMTransfer loads offset 0 and adds 0x2C, 0x38 and 0x68. So a later function whose base register holds an earlier function's string shares its unit. In movie.c, MovStreamThread's base is 0x800E7B50, YUV2RGB's error string, and the `.data` runs fn_800AE5B8's table, the converters' table, then fn_800ADD70's and fn_800AD070's, so a three-way split would make each outer part define the other's tables. The converters stayed in movie.c; their odd code came from an asm statement (diagnostics.md).
+seen: main/main/movie/movie
 
 ### Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries
 objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `lbl_1_bss_2FAC+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.

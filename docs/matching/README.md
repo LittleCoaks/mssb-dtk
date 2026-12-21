@@ -31,7 +31,7 @@ Add a lesson only when it would help on a different file. Put it in the one topi
 seen: <unit(s)>
 ```
 
-A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write such experiments as diagnosis: what the result reveals about the original source. Settings the original build provably used are facts, not tricks: `-cpp_exceptions on` for DOL units with extab, and `mw_version GC/1.2.5n` for Dolphin SDK code.
+A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write such experiments as diagnosis: what the result reveals about the original source. Settings the original build provably used are facts, not tricks: `-cpp_exceptions on` for DOL units with extab, and `mw_version GC/1.2.5n` for Dolphin SDK code. The `asm { dcbf }` cache flushes in movie.c's YUV converters are the same kind of fact (see that file's checkpoint).
 
 ## Existing pragmas in game code (known debt)
 
