@@ -24,7 +24,6 @@ Target asm differs from ours in ways that no tried source form has fixed.
 - Branch shape at a shared tail, or a bne plus b pair → no lever yet
 - Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet
 - Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
-- Pointer cached from a global takes the higher register, the global's address the lower → no lever yet
 
 ### Global or table base kept live in one place, rebuilt in another → no lever yet
 The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireballMaybe` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
@@ -115,7 +114,3 @@ seen: game/game/camera/camera_script, game/game/stadium/sta_c5, game/game/miniga
 ### Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
 Five `void f(int idx)` actor callbacks in minigame_models read the actor as `offset[table + 0x34]`; every other site in the unit reads `table[offset + 0x34]`. Any single expression folds the 0x34 into the displacement (48 to 74). A stepped entry pointer (`e = table->entries; e += idx;`) keeps the separate `addi` but puts the base first in the `lwzx` (99.58, 99.77). Only a pointer-typed offset added to an integer-typed, reassigned table local gives the target's operand order; it matches two callbacks and leaves the other three at 97 to 99.6 on register choice (the table should reuse the hugeAnimStruct address register and the entries address take r0).
 seen: game/game/minigame/minigame_models
-
-### Pointer cached from a global takes the higher register, the global's address the lower → no lever yet
-fn_3_FCF24 caches `ctx = (CamScript*)unkStructPtr._0000` and also reads `unkStructPtr._0000->x` again inside its loops, so both the pointer and `&unkStructPtr` stay live. Ours gives `lis r3; lwzu r4, unkStructPtr@l(r3)`, and the target gives `lis r4; lwzu r3, unkStructPtr@l(r4)`. MWCC builds a global's address in new lis/addi temporaries at code generation (`coerce_to_addressable`). These are numbered after every local and IRO temporary, and higher numbers are coloured first, so the address takes the lower register. trace.replay with the pointer numbered after the address gives the target's registers. A named local or getter for the address does not help: the assignment copies the address temporary into the local with `mr`, and copy propagation replaces the local with the temporary. A discarded read of the global before the assignment is removed before code generation. The pointer would have to reach the backend as a code-generation temporary, for example as a value-numbered copy of an earlier load of the global.
-seen: game/game/camera/camera_script

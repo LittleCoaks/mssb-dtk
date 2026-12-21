@@ -50,7 +50,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Float registers permuted in one expression → identity inline around it
 - Inlined helper copies the caller's variable into r3 before storing it → read the parameter, bump a separate local
 - Local coloured after a loop's induction pointer → produce it in a static inline getter or helper
-- Getter's pointer still coloured after the induction pointer when the loop starts right after it → cast the getter's return value
+- Getter's pointer still coloured after the induction pointer when the loop starts right after it → take the address of the embedded struct, or cast the getter's return value
 - One block's order differs only by a post-allocation reschedule → pass the inlined helper's argument through a typed local
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
@@ -248,8 +248,9 @@ seen: main/main/model/objinit
 fn_3_195BC caches `g_pCamera` before an averaging loop. With `inMemCamera* cam = g_pCamera;` the local was coloured after the loop's induction pointer (r7 against the target's r5), and no declaration or statement order moved it. `static inline inMemCamera* getCamera(void) { return g_pCamera; }` with `cam = getCamera()` matched. The loop also needed a `p` cursor over `sp8`; the indexed form colours the counter last. The same works for a value set inside the loop: in sprt fn_800B2854 the per-layer size (`sizes[i]` or a default) took r27, after three strength-reduced pointers, where the target has r30. `n = spriteListSize(sizes, i, size);` with a `static inline` if/return helper matched it (97.17 to 97.77). The inliner's temps are numbered above the loop optimizer's, and the higher number is coloured first.
 seen: game/game/camera/camera, main/main/graphics/sprt
 
-### Getter's pointer still coloured after the induction pointer when the loop starts right after it → cast the getter's return value
+### Getter's pointer still coloured after the induction pointer when the loop starts right after it → take the address of the embedded struct, or cast the getter's return value
 The getter works because the inliner puts its result in an early temp (EFORCELOAD), and early temps are coloured before the loop's strength-reduced pointer. When a `while` loop follows the getter call directly, the block that holds the getter's load also ends in the loop's `goto`, so the loop optimizer puts the hoisted loads there. On the second IRO pass, expression propagation sees `temp = global` in the same block and rewrites those loads to read the global, and CSE then gives the global a new temp, which is coloured last. fn_3_FCE38 (two seek loops over `ctx`) stayed at 98.33 through every helper, local and count spelling. `static inline CamScript* camCtx(void) { return (CamScript*)CTX; }` matched it, although the cast does not change the type. An explicit cast stays in the IR as ETYPCON, so the temp's value is no longer a plain variable and propagation leaves it alone. The same cast on a local in the function (no getter) changed nothing, and the cast did not change fn_3_FCEB0, which already had a guard between the call and its loop. `for (;;)` with a break also kept the temp (the loop optimizer then makes its own preheader block), with the right registers but the wrong loop shape.
+The cast was a stand-in. Both functions read only CamScript's embedded spline, and `CamSpline* sp = &CTX->spline;` matches them with no getter (structs.md, "Pointer cached from a global takes the higher register"). Look for an embedded struct before you add a cast.
 To check: `unit.compile` with `trace.iro_dump`, `iro_phases: all` and `functions` writes the IRO dump; compare node 0 in the pass-1 `Copy and constant propagation` dump with the one after `After IRO_FindLoops`.
 seen: game/game/camera/camera_script
 
