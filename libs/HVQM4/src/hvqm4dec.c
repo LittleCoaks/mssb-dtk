@@ -1625,13 +1625,13 @@ static inline void getMVector(s32* mv, HVQM4Reader* reader, s32 shift) {
 // Decodes a predicted picture into the three planes starting at outY / outU / outV.
 void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     HVQM4Work* w = seq->work;
+    HVQM4RunDecoder proc;
+    HVQM4RunDecoder type;
     HVQM4PlaneCursor cursor[3];
     s32 mvx, mvy;
     s32 refSet;
     s32 x, y;
     u8 tag;
-    u8 copyOnly;
-    s32 refSel;
 
     initMCHandler(w, cursor, outY, outU, outV);
     fn_800E423C(seq, cursor);
@@ -1641,11 +1641,12 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
         setMCTop(cursor);
         for (x = 0; x < seq->width; x += 8) {
             tag = ((HVQM4Cell*)cursor[0].data)->mode;
-            refSel = (tag >> 5) & 3;
-            if (refSel == 0) {
+            // The type and mode that fn_800E423C stored in the macroblock's cells.
+            type.status = (tag >> 5) & 3;
+            if (type.status == 0) {
                 MCBlockDecDCNest(w, cursor);
             } else {
-                s32 which = refSel - 1;
+                s32 which = type.status - 1;
 
                 if (which != refSet) {
                     refSet = which;
@@ -1654,8 +1655,8 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
                 }
                 getMVector(&mvx, &w->mvReader[0], w->mvShiftX[refSet]);
                 getMVector(&mvy, &w->mvReader[1], w->mvShiftY[refSet]);
-                copyOnly = (tag >> 4) & 1;
-                if (copyOnly == 0) {
+                proc.status = (tag >> 4) & 1;
+                if (proc.status == 0) {
                     fn_800E3E3C(w, cursor, (x << 1) + mvx, (y << 1) + mvy);
                 } else {
                     fn_800E32E8(w, cursor, (x << 1) + mvx, (y << 1) + mvy);
