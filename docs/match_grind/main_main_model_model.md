@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 99.96%, .text 99.96%, 107/108 functions matched)
+# main/main/model/model  (unit 99.99%, .text 99.99%, 107/108 functions matched)
 readability pass: done for setupStadiumLights, fn_8001196C, fn_80011BE4, fn_80014A18, fn_80015468, fn_800177B4,
 fn_8001F16C, fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel, applyOrClearCharacterAnimation,
 applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets, resetGameStadiumStateOnExit,
@@ -6,7 +6,7 @@ animateModelArmsGlovesBats, fn_8001F8A4 and fn_80016710. Older matches are not r
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| practice_loadAllGraphics | pending | 99.07 | Slot, effect count and entry registers rotate in both effect steps. The lineup address uses a different load order. |
+| practice_loadAllGraphics | pending | 99.80 | Slot, effect count and entry registers rotate in both effect steps. |
 
 ## Scale matrix copies
 
@@ -21,7 +21,7 @@ ascending address order after the file's types, data, macros and helpers, with a
 Function-scoped macro views are re-applied around each function. Keep new definitions in address order.
 
 ## practice_loadAllGraphics
-The GC 2.6 tracer reproduces our build exactly (trace.verify). Ten virtual registers differ:
+The GC 2.6 tracer reproduces our build exactly (trace.verify). Six virtual registers differ:
 - Effect steps (first step, second step): the `u8 slot` locals take r25 and r26, the target gives both r27.
   The effect-count temporaries (`lbl_803CBC28` reads) both take r27, the target gives r25 and r26.
   The entry pointers take r27, the target gives r25 and r26. obj1 (r26) and obj2 (r25) are already right.
@@ -30,8 +30,6 @@ The GC 2.6 tracer reproduces our build exactly (trace.verify). Ten virtual regis
   trace.search finds exact answers that each need two renumbering moves, for example slot2 numbered just after the
   second count temporary and slot1 numbered above the first one. As named locals the slots are numbered below every
   temporary, so they are coloured last.
-- Lineup address (`&lineUpInfoStruct[team * 0x24]`): the lis/addi/mulli order differs, a scheduling difference.
-  trace.target reports a CONFLICT for these nodes.
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.
 - Converting the entire effect step to an inline helper combines the two paths.
@@ -44,6 +42,8 @@ worked:
 - Use the existing findOrLoadPracticeEffect. Index the object array with the full sum.
   Pass the slot as a byte. The character ID comes from the signed field at +0x252.
 - Use a signed slotOwner entry for the -1 sentinel. Read both owner blocks through ModelOwner.
+- Declare lineUpInfoStruct as `LineUpInfo[TEAMS_PER_GAME][PLAYERS_PER_TEAM]` (as roster_data.c defines it) and index
+  `lineUpInfoStruct[team][k]` directly. This fixes the lineup address order. A `LineUpInfo*` or `u8*` local for the team row keeps the old order.
 next: Give each slot a temporary or typed-copy form that is numbered above the count temporaries
 (fn_80016710 matched with an `s32` copy of a parameter). Check fn_80014A18 and fn_80015468 after each helper edit.
 

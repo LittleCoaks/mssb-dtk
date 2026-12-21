@@ -484,7 +484,7 @@ typedef struct {
 typedef CompressedFileEntry* lbl_803CB790_view_80014f40;
 
 #undef hugeAnimStruct
-extern u8 lineUpInfoStruct[];
+extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern s16 lbl_800EEB18[];
 typedef u8 lbl_803C6CF8_view_8001594c[0x708];
 
@@ -2884,7 +2884,6 @@ int fn_80015468(int team) {
     } while (0)
 
 BOOL practice_loadAllGraphics(int team) {
-    u8* lineUp;
     s32 i;
     int k;
     u8 ok;
@@ -2922,15 +2921,13 @@ BOOL practice_loadAllGraphics(int team) {
         PRACTICE_LOAD_BC_STEPS(ok);
     }
 
-    lineUp = &lineUpInfoStruct[team * 0x24];
-
     for (i = 0; i < 9; i++) {
         if (hugeAnimStruct.objectPtrs[i] == NULL) {
             continue;
         }
 
         for (k = 0; k < 9; k++) {
-            if (inMemRoster[team][(s8)lineUp[k * 4]].stats.CharID == hugeAnimStruct.objectPtrs[i]->charId) {
+            if (inMemRoster[team][lineUpInfoStruct[team][k].rosterSlot].stats.CharID == hugeAnimStruct.objectPtrs[i]->charId) {
                 break;
             }
         }
@@ -2972,7 +2969,7 @@ BOOL practice_loadAllGraphics(int team) {
     {
         u8 state = *HA(0x2D7B);
         for (k = 0; k < 9; k++) {
-            if ((s8)state == (s8)lineUp[2 + k * 4]) {
+            if ((s8)state == lineUpInfoStruct[team][k].fieldingPosition) {
                 break;
             }
         }
