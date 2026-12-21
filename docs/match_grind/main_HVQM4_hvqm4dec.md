@@ -11,7 +11,7 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
+| fn_800E46D4 | pending | 98.41 | Frame 0x148 vs 0x110 (cursor 0x60 vs 0x3c); seq in r31 where the target has r19, which shifts the other saved registers |
 
 ## Shared helpers
 - SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
@@ -45,15 +45,39 @@ dead ends:
   leaves readMV out of line (74.4).
 - The reference's helper layer (resetMCHandler, setMCTop, setMCTarget, setMCNextBlk, setMCDownBlk as static
   inlines): each one alone scores the same (reset 96.36), all together with getMVector 95.4; frame not reached.
+- Helper layer with the target's instructions: setMCTop, setMCNextBlk, setMCDownBlk and resetMCHandler as static
+  inlines, each with its own `s32 i` loop; the reference getMVector (bit loop and READ_BIT inside, `range`, `val`,
+  `k` declared in that order); locals `cursor[3]; w = seq->work; mvx; mvy; refSet; x; y`. Every instruction
+  equals the target's. Every saved register is one below the target's, except seq, which takes r31 where the
+  target has r19 (97.48 with the unused `i` and `p` still declared). Without them the frame is 0x128 with the
+  cursor at 0x50. The target touches no stack slot outside the cursor array.
+- Reading getMVector's bits through `static inline int readBit(reader) { int bit; READ_BIT(reader, bit); return
+  bit; }` with `int bit = readBit(reader);` in the loop adds four slots below the cursor and changes no
+  instruction: cursor at the target's 0x60, frame 0x138 against 0x148 (four words above still missing), same
+  register shift (97.67). The unit's existing u8 getBit adds only two. Rewriting the shared getBit that way
+  breaks fn_800E423C and four other functions.
+- In that form nothing moved seq off r31: where `w` or the cursor array is declared, a local copy of seq, a
+  `void*` parameter, K&R parameters, `register`, getMVector's parameter order, setMCTarget as an inline,
+  resetMCHandler with separate data/data2 stores or a `void*` out, a `proc` local, an `int` or `u8` bit.
+  The reference's ref_x/ref_y locals change the code. Declaring `k` before `val` in getMVector gives seq r25,
+  but the named locals then sit above the inline temporaries (r25-r31, not r19-r25). A `u8 shift` local for
+  the X shift (found by the permuter) aligns most saved registers but leaves seq at r31 and swaps the operands
+  of `x * 2 + mvx`. Removing the getMVector calls or one of the two block calls moves seq to r23 / r21.
+- The four helpers alone score 98.41 (frame 0x130). Keeping the then-unused `i` and `p` gives 0x138 with the
+  cursor at 0x60 (98.70); not kept, since nothing uses them. The committed body with readBit and the setMCTop,
+  setMCNextBlk and setMCDownBlk helpers also reaches the cursor at 0x60 only with `i` left unused (98.70;
+  98.41 without it). The cursor offset alone is worth about 0.3; the register shift is the rest.
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
 - readMV with `bit << k` or `(bit != 0) << k` (89.2); an `s32 one` set by if/else in either order (96.9 to 97.8);
   the u8 bit read written out in place of READ_BIT (same). `mvx + x * 2` as the argument: same code.
-next: the frame. An unused local array does reserve stack under GC/1.2.5 (a probe `s32 unused[9]` after the
-  declarations grew the frame and scored 98.70), so the target's 0x24 below the cursor array and 0x14 above are
-  most likely locals the function declares and never uses, or locals of helpers it inlines. Their real shape is not
-  known; the public decoder's BpicPlaneDec is the place to look. Until then every stack offset and most
-  callee-saved numbers differ.
+next: seq's register. The target's order (seq r19, y r20, outY/x r21, refSet r22, mvy r23, mvx r24, w r25) is
+  what GC 2.6 gives when one value is pushed because every remaining value has degree K or more: that value is
+  coloured last and its group follows in vreg order (diagnostics.md, the spill-pick entry). So the original
+  likely has more values live in the x loop than the form above, for example coalesced parameters of more
+  inlined helpers. Such locals would also explain the four unused words above the cursor. The GC 2.6 tracer does not
+  reproduce this function (it spills seq), so test on GC/1.2.5. The whole unit compiles in under a second
+  with the unit's flags, and a word-by-word compare with the target's register map is enough to see seq move.
 
 ## Open questions
 - Mode 6 is the raw block path in IntraAotBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
@@ -83,7 +107,7 @@ next: the frame. An unused local array does reserve stack under GC/1.2.5 (a prob
   getByte, decodeSOvfSym (readEscaped). fn_800DFDD4 is the IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32,
   HVQM4AudioState*), compatible at the ABI level.
-- Callee-saved numbering is the main residue in 10B4, 2AB0, 32E8, 3E3C and 46D4, with one shared pattern:
+- Callee-saved numbering was the main residue in 10B4, 2AB0, 32E8, 3E3C and 46D4 (only 46D4 is left), with one shared pattern:
   the target gives the parameters (and their induction pointers) the lowest registers and the first loop counter
   r31; ours gives the parameters the highest. Same under GC/1.0-1.2.5n, so it comes from the source shape.
   Not explained by declaration order, an inline wrapper, or indexed vs walking cursors (see MCBlockDecDCNest).
