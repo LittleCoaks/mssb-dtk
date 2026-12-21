@@ -1,27 +1,19 @@
 # main/main/movie/movie  (.text 100.00%, 24/24 functions matched)
 
-Status: every function and section is at 100%. The unit is still NonMatching: the flip needs a compiler flag that
-the project owner has to approve (below).
+Status: complete
 
-## Flip to Matching
+## Build flags
 
-The object is not linkable as it stands, for two reasons:
+The unit builds with `-inline deferred` and `-common on` as well as `-cpp_exceptions on`, and defines its functions in
+reverse address order.
 
-- The unit's split owns a common `.bss` object, `lbl_803C78A4` (a GXTexObj at 0x803C78A4-0x803C78C4). movie.c only
-  declares it, so a flip fails with `undefined: 'lbl_803C78A4'`. Defining it as a common needs `-common on`, as for
-  every other owner of a common range (movie_stream.c, mcard.c). The unit's ten other `.bss` buffers must then be `static`.
-- fn_800AD490 is inlined into fn_800AD070, which comes first in `.text`. The source defines fn_800AD490 first, so
-  the linked DOL would have the two swapped. A `static inline` helper with a wrapper makes fn_800AD490 16 bytes longer,
-  and an `inline fn_800AD490` is not emitted.
+- `-inline deferred`: fn_800AD490 is inlined into fn_800AD070, which comes before it in `.text`. At `-inline auto` only
+  an already defined function is inlined, and defining fn_800AD490 first swaps the two in the linked DOL. The `.data`
+  order is also the reverse of the code order. sound.c, two files later in the link, uses the same flag.
+- `-common on`: the split owns a common `.bss` object, `lbl_803C78A4` (a GXTexObj at 0x803C78A4-0x803C78C4), as
+  movie_stream.c and mcard.c own theirs (docs/common_bss.md). The unit's other `.bss` buffers are `static`.
 
-Two forms were linked by hand in place of the target object. Both give a byte-identical main.dol:
-
-1. `-common on` and `-inline deferred`, with the functions in reverse address order (fn_800AF9B4 first,
-   fn_800AD070 last) between the `.bss` buffers and the strings. No code is repeated. All 24 functions stay at 100%.
-   The inlining order and the `.data` order (the reverse of code order) both point to `-inline deferred`, which
-   sound.c, two files later in the link, also uses.
-2. `-common on` only, with fn_800AD490's body written twice: once in a `static inline` used by fn_800AD070 and once
-   in fn_800AD490 itself.
+With `-common on` alone the DOL also links byte-identical, but only if fn_800AD490's body is written twice.
 
 ## Evidence for the cache flush asm
 
