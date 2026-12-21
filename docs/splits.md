@@ -521,9 +521,7 @@ which of the two units defines it is not decidable from the binary, so it stays 
 | `C3/anim/animPipe.c` | `0x800B516C-0x800B79D0` | `.rodata 0x800E7D58-0x800E7E78`, `.sdata 0x803CBB48-0x803CBB58`, `.sdata2 0x803CCF80-0x803CCFB8` | the string `"animPipe.c"` (`.rodata 0x800E7D88`) is the `OSPanic` file name of `DoTranslationAnimation` and `DoQuatAnimation`; the `.sdata2` pool `0x803CCF80-0x803CCFB4` is shared by `Squad`, `GetData`, the four `Do*Animation` functions and `ANIMTick`. `ANIMBind` (`0x800B79A0`) is the SDK's `animPipe.c` too and ends the unit |
 | `C3/actor/boneAnim.c` | `0x800B79D0-0x800B7D3C` | `.sdata2 0x803CCFB8-0x803CCFC0` | `ACTSetBoneTrack` pools `0.0f`/`1.0f` at `0x803CCFB8`/`0x803CCFBC`; the anim pool already holds both (`0x803CCF90`, `0x803CCF84`) and the frustum unit after it holds another `1.0f`, so a unit boundary lies on each side of this pair |
 
-`animBank.c` links `Matching` (four `Matching` units merged, all 100%). `animPipe.c` is `NonMatching`
-(seven stubs; `ANIMBind` was `Matching` before) and so is `boneAnim.c` (`ACTSetBoneTrack` stub; the
-stub now has the real 4-parameter prototype from `C3/actor.h`). The order of files matches the SDK
+`animBank.c`, `animPipe.c` and `boneAnim.c` all link `Matching`. The order of files matches the SDK
 (`actor.c`, `actorAnim.c`, `animBank.c`, `animPipe.c`, `boneAnim.c`, `control.c`: case-insensitive
 alphabetical, with the frustum unit sitting between `boneAnim` and `control`).
 
@@ -656,10 +654,12 @@ with the message `"SPRITE BUFFER OVERFLOW\n"` (`.rodata 0x800E7D10`).
 - `.sdata 0x803CBB18-0x803CBB48` (the sprite buffer pointers, `lbl_803CBB34` is read by nearly every
   function), `.sbss 0x803CC1C0-0x803CC1E8` and `.data 0x80111340-0x80111640` (the per-slot tables; their
   ends meet `act.c`'s `0x80111640`) are used by these functions only.
-- The sprite buffers in `.bss` (`0x802FE8B8-0x803009F8`, and `0x803C8A24`) are not claimed: like the
-  sound heap, they sit in the big unowned `.bss` objects that dtk cannot split without a cycle.
+- The sprite buffers in `.bss` (`0x802FE8B8-0x803009F8`, and the common `0x803C8A24-0x803CB1FC`) were claimed
+  later (see "the common `.bss` region").
 
-`NonMatching`: `AllocateSprite` and `DrawSprite` are stubs and eleven functions have no C (four small ones, `fn_800B0D28`, `fn_800B117C`, `fn_800B12DC` and `fn_800B1388`, were written in this pass and are 100%). Four
+The unit is `Matching` since 2026-12-21, built with `-inline deferred` and `-common on` (evidence in
+`docs/match_grind/main_main_graphics_sprt.md`). It was `NonMatching` when it was merged: `AllocateSprite` and
+`DrawSprite` were stubs and most of the gap functions had no C. Four
 previously `Matching` units (`DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj` and the three
 `setTextRenderingMode` helpers) were absorbed; linked DOL units 264 -> 260. They were only `Matching`
 because nothing else of the unit was in front of them; the pool evidence makes them part of it.
@@ -728,13 +728,13 @@ functions; `checkObjectVisibility` rose from 0.5% to 0.7% with its real prototyp
 |---|---|---|
 | `C3/texPalette/texPalette.c`, `C3/structures/List.c`, `dolphinString.c`, `Tree.c` | all `Matching` | `File_0x80091450` |
 | `sound/sound.c` | `Matching` | `File_0x800b07fc`, `0834`, `0938`, `fn_800B0934` |
-| `graphics/sprt.c` | `NonMatching` | `File_0x800b0d68`, `12a4`, `1314`, `1350`, `1500`, `2160` + 15 gap functions |
+| `graphics/sprt.c` | `Matching` | `File_0x800b0d68`, `12a4`, `1314`, `1350`, `1500`, `2160` + 15 gap functions |
 | `C3/actor/act.c` | `Matching` | `File_0x800b2ac8`, `2b4c`, `2b74`, `2c44`, `2cbc`, `34b4`, `37a4`, `4048`, `4084`, `43a0`, `472c`, `4908` (first part) + gaps |
 | `C3/actor/actorAnim.c` | `Matching` | `File_0x800b4908` (second part) |
 | `C3/anim/animBank.c` | `Matching` | `File_0x800b4e9c`, `4f9c`, `4fec`, `508c` |
-| `C3/anim/animPipe.c` | `NonMatching` | `File_0x800b516c`, `560c`, `5da8`, `63dc`, `6e0c`, `71c0`, `7718`, `79a0` |
-| `C3/actor/boneAnim.c` | `NonMatching` | `File_0x800b79d0` |
-| `C3/control/frustum.c` | `NonMatching` | first 0x720 bytes of `C3/control/control.c` |
+| `C3/anim/animPipe.c` | `Matching` | `File_0x800b516c`, `560c`, `5da8`, `63dc`, `6e0c`, `71c0`, `7718`, `79a0` |
+| `C3/actor/boneAnim.c` | `Matching` | `File_0x800b79d0` |
+| `C3/control/frustum.c` | `Matching` | first 0x720 bytes of `C3/control/control.c` |
 | `C3/control/control.c` | `NonMatching` | (shrunk to `0x800B845C-0x800B993C`) |
 | `C3/geoPalette/DisplayObject.c`, `normalTable.c` | `Matching` | `Unknown/DisplayObject.c` (moved), new data-only unit |
 | `C3/geoPalette/geoPalette.c` | `NonMatching` | `File_0x800bcb44`, `bcd60`, `bce38`, `bcef8`, `bd190` (first part) + gap |
@@ -3009,6 +3009,8 @@ put the definitions at the end of the file, after every user, in reverse
 address order (highest address first). This reproduced the target layout for
 `sound/jukebox.c`, `mcard.c`, `seq.c`, `movie.c`, `sprt.c`, `objinit.c`,
 `mcard/mcard_scene.c` and `DisplayObject.c`. `.sbss` follows the same rule.
+`sprt.c` has since moved to `-inline deferred`, where definitions in reverse
+address order at the top of the file are enough.
 
 Use `ATTRIBUTE_ALIGN(32)` only where the target has the gap: `movie.c`'s
 audio buffers and volume tables, and `mcard.c`'s work area.

@@ -172,8 +172,8 @@ main/model/actor_util.c:
 	extabindex  start:0x800074D0 end:0x80007500
 	.text       start:0x80024D2C end:0x80026134
 	.sdata      start:0x803CB7E8 end:0x803CB7F8
-	.sbss       start:0x803CBC68 end:0x803CBC70
-	.sdata2     start:0x803CC5A8 end:0x803CC5D8
+	.sbss       start:0x803CBC68 end:0x803CBC6C
+	.sdata2     start:0x803CC5A8 end:0x803CC5D4
 
 main/model/bone_look_at.c:
 	extab       start:0x80005BC0 end:0x80005BC8

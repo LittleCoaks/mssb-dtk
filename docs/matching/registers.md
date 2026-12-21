@@ -8,7 +8,9 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - A setter uses the wrong registers → name the signed difference in the caller
 - A HUD loop swaps its index and leader pointer → separate scene state from record access
 - Three registers rotate in a nested search → pass the cursor by address and advance an entry pointer
-- A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+- Same inlined step lands in one register in the first copy and another in the later ones → one local with an earlier use holds it
+- Inlined copies of a value: a constant takes f0 although its live range is short → count the coalesced copies, call the helper one inline level deeper
+- One operand of a repeated expression is coloured late, its siblings early → pass the output pointer through a cast
 - An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
@@ -81,6 +83,9 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target copies a temp into the local at the join (`mr r30, r3`), ours does not → assign the local on both paths
 - Byte loads and the state pointer of an unrolled loop's remainder take each other's registers → read the bytes with `*src++`, not `src[0]`, `src[1]` and `src += 2`
 - A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
+- One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct
+- Operands of a commutative `fmuls`, `fmadds` or `mullw` swapped, both source orders give one result → change an operand's cost
+- Loop cursors take volatile registers after the loop's other values, target before → index with a counter from 0, no cursor locals
 
 ### An inlined step's pointer is coloured before, or after, every copy's temporaries → write the pointer expression twice
 Two copies of one inline step: the target colours pointer1, count1, pointer2, count2. The count is a CSE temporary, which MWCC numbers below every inline local, so a pointer held only in a local is coloured before both counts (or after both, as a local of the caller). Writing the pointer's expression a second time makes it a CSE temporary too, numbered in program order with the count: `obj = objectPtrs[a + b]; if (find(obj, objectPtrs[a + b]->charId, a + b))`. practice_loadAllGraphics went from 99.84 to 100. `oracle.regdiff` prints the colouring order that shows this.
@@ -405,9 +410,17 @@ seen: game/game/camera/camera_script, game/game/fielding/fielder
 
 In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
 
-### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+### Same inlined step lands in one register in the first copy and another in the later ones → one local with an earlier use holds it
+IRO_SplitLifetimes (mwcc-tools `gc2/src/optimizer/IROUseDef.c`) gives a local's earliest range the local's own object, and every other range a new temporary, latest first, one variable at a time. Three copies of an inlined helper therefore number copy 1's last range, copy 1's middle range, copy 2's last range and so on, below every other inline local. In DoScaleAnimation the opposite-branch step took f31 in the first copy and f29 in the other two, and the arc step took f29 everywhere. That is the order above, so both steps had to be later ranges of a local that already held something: the cosine of the angle. A separate `step` local, a modified by-value parameter and a step stored through the caller's pointer each gave another order. `x = x * k` becomes `x *= k` and joins the two ranges, so a parameter scaled in place does not split there.
+seen: main/C3/anim/animPipe
 
-In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
+### Inlined copies of a value: a constant takes f0 although its live range is short → count the coalesced copies, call the helper one inline level deeper
+Copies of one value merge in program order, and the lower virtual register number stays as the group's node. Each node that led the group at some point still counts in the degree of every value live across it, so a chain of falling numbers (time 103, weight 101, weight 91, eased time 81, weight 71) costs five neighbours. In DoScaleAnimation that left 1.0f at degree 32 in one copy, one too many, so it missed the first simplify pass and was coloured first. Inline levels are numbered one after the other: calling the quaternion helper through a wrapper moved its locals below the eased time and dropped one link. A helper that returns each result directly, in place of a result local, drops one more. Mind the other direction too: wrapping the time or easing helper instead put the group below another second-pass value and swapped those two.
+seen: main/C3/anim/animPipe
+
+### One operand of a repeated expression is coloured late, its siblings early → pass the output pointer through a cast
+The opposite branch of SlerpQuat stores -y, x, -w, z of `to` into `out` after a dot product has read all four. In the target only `to->y` behaves as a common-subexpression temporary (coloured last). The other three are ordinary loads, so the optimizer saw the first store to `out` as able to change `to`. With `&resultQuat` substituted for `out` it knows the object and keeps all four. A pointer cast in the wrapper, `(Quaternion*)result` on an `f32*` parameter, stays in the inlined tree and hides the object, and the backend's value numbering removes the extra loads again. A local copy of the pointer does the same but has no reason to exist in the source.
+seen: main/C3/anim/animPipe
 
 ### Two scout flag counts trade registers in a loop → separate the byte input from the signed difference
 
@@ -507,3 +520,15 @@ seen: main/main/ui/ui_draw
 ### A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
 Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In fn_800AD6BC `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
 seen: main/main/movie/movie
+
+### One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct
+Value numbering reuses a `li` only when both registers are compiler temporaries (`isCSEop` in mwcc-tools `gc2/src/optimizer/ValueNumbering.c` tests `first_fe_temporary_register`), so a named local always gets its own `li`, chained or not. The members of a local struct or array are made into temporaries, and so are an inlined helper's locals. In fn_80024FA4 (`li r3, 0; stw; stw`) `u32 extraVal; Node* nodes;` as locals gave two `li` in every spelling, and as members of a `MorphSource src` filled by a `static inline` helper gave the target's one. The spill slots showed the same thing: they are handed out in ascending virtual register order, so in one spill round the named locals come first and the temporaries after them. There `size` had a slot above two loop temporaries, so it was a struct member too.
+seen: main/main/model/actor_util
+
+### Operands of a commutative `fmuls`, `fmadds` or `mullw` swapped, both source orders give one result → change an operand's cost
+`optimizecomm` (mwcc-tools `gc2/src/frontend/CExpr.c`) puts the operand with the lower cost on the left, and swaps nothing when they are equal. A variable or a constant costs 1 or less, `*p` costs 1, and an operation costs one more than its operands when those are equal, otherwise the higher of the two. So `*(u16*)(srcB + off) * w` always becomes `fmuls f0, w, x`, whichever way it is written, and the target's `fmuls f0, x, w` means that x was cheap: `u16* b = (u16*)(srcB + off);` and then `*b * w`. In fn_80024FA4 the same rule gave `ratio` a local (`fmadds ratio, diff, a`), `start` a local, and `elemSize * comps` written out in each product. The right operand is evaluated first when the costs are equal, which also gives the order of two loads or products in a sum.
+seen: main/main/model/actor_util
+
+### Loop cursors take volatile registers after the loop's other values, target before → index with a counter from 0, no cursor locals
+A pointer or index local that the source steps itself (`*pa++`, `dst[di++]`) is a named local: low number, coloured after the loop's temporaries. When the source indexes with a counter (`a[i]`, `dst[comps * (start + j) + i]`), the loop optimizer makes the cursors, and its temporaries are coloured first; the inner loop's are the oldest. The counter itself vanishes. In fn_80024FA4 both forms gave the same instructions. The cursors were also the nodes whose removal let the saved registers simplify, so this change moved eight saved registers to the target's (244 to 199 rows). To keep the backend's 2x or 4x unrolling, count another local down: `for (i = 0, c = comps; c > 0; c--, i++)`. `i < comps` gives the optimizer's 8x unrolling.
+seen: main/main/model/actor_util
