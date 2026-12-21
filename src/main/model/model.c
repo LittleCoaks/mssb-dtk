@@ -2667,9 +2667,8 @@ BOOL loadBatterModelFromDisk(int index) {
 #undef lbl_803CB790
 #undef hugeAnimStruct
 
-static inline u8 findOrLoadPracticeEffect(ModelLoadObject* obj, int slot) {
+static inline u8 findOrLoadPracticeEffect(ModelLoadObject* obj, u8 typeId, u8 slot) {
     u8 found;
-    u8 typeId = obj->charId;
     int i;
 
     if (lbl_803CBBF9 == 0) {
@@ -2736,7 +2735,8 @@ int fn_8001500C(int team, int idx, int slot) {
     }
 
     if (*HA(0x2D77) == 4) {
-        if (findOrLoadPracticeEffect((ModelLoadObject*)hugeAnimStruct.objects[slot], slot)) {
+        if (findOrLoadPracticeEffect((ModelLoadObject*)hugeAnimStruct.objects[slot],
+                                     ((ModelLoadObject*)hugeAnimStruct.objects[slot])->charId, slot)) {
             if (*HA(0x2D78) != 0 && *(u32*)((u8*)hugeAnimStruct.objects[slot] + 0x30) != 0) {
                 *HA(0x2D77) = 0;
                 return 1;
@@ -2829,55 +2829,58 @@ int fn_80015468(int team) {
     return FALSE;
 }
 
-static inline u8 practiceEffectSlot(void) {
-    return lbl_803CBBF0 + lbl_803CBC2C;
+static inline void selectPracticeEffectRange(void) {
+    if (lbl_803CB7C2 != 0) {
+        u8 flag0 = lbl_803CBC34[0];
+
+        lbl_803CB7C2 = 0;
+        if (flag0 != 0) {
+            lbl_803CBC2C = 0;
+            lbl_803CBBF8 = 9;
+        } else {
+            if (lbl_803CBC34[1] != 0) {
+                u8 count = lbl_803CBBF8;
+
+                lbl_803CBC2C = 0;
+                lbl_803CBBF8 = count + 1;
+            }
+            if (lbl_803CBC34[2] != 0) {
+                lbl_803CBBF8 = lbl_803CBBF8 + 1;
+                if (lbl_803CBC34[1] == 0) {
+                    lbl_803CBC2C = 1;
+                }
+            }
+        }
+    }
 }
 
-#define STEP_PRACTICE_EFFECTS(ok) \
-    do { \
-        if (lbl_803CB7C2 != 0) { \
-            u8 flag0 = lbl_803CBC34[0]; \
-            lbl_803CB7C2 = 0; \
-            if (flag0 != 0) { \
-                lbl_803CBC2C = 0; \
-                lbl_803CBBF8 = 9; \
-            } else { \
-                if (lbl_803CBC34[1] != 0) { \
-                    u8 count = lbl_803CBBF8; \
-                    lbl_803CBC2C = 0; \
-                    lbl_803CBBF8 = count + 1; \
-                } \
-                if (lbl_803CBC34[2] != 0) { \
-                    lbl_803CBBF8 = lbl_803CBBF8 + 1; \
-                    if (lbl_803CBC34[1] == 0) { \
-                        lbl_803CBC2C = 1; \
-                    } \
-                } \
-            } \
-        } \
- \
-        if (lbl_803CBBF8 == 0) { \
-            ok = TRUE; \
-        } else { \
-            ModelLoadObject* obj = hugeAnimStruct.objectPtrs[lbl_803CBBF0 + lbl_803CBC2C]; \
-            u8 slot = practiceEffectSlot(); \
-            if (findOrLoadPracticeEffect(obj, slot)) { \
-                lbl_803CBBF0 = lbl_803CBBF0 + 1; \
-            } \
-            if ((u32)lbl_803CBBF8 == (u32)lbl_803CBBF0) { \
-                lbl_803CBBF0 = 0; \
-                ok = TRUE; \
-            } else { \
-                ok = FALSE; \
-            } \
-        } \
-    } while (0)
+static inline u8 stepPracticeEffects(void) {
+    u8 ret;
 
-#define PRACTICE_LOAD_BC_STEPS(ok) \
+    if (lbl_803CBBF8 == 0) {
+        ret = TRUE;
+    } else {
+        ModelLoadObject* obj = hugeAnimStruct.objectPtrs[lbl_803CBBF0 + lbl_803CBC2C];
+
+        if (findOrLoadPracticeEffect(obj, hugeAnimStruct.objectPtrs[lbl_803CBBF0 + lbl_803CBC2C]->charId,
+                                     lbl_803CBBF0 + lbl_803CBC2C)) {
+            lbl_803CBBF0 = lbl_803CBBF0 + 1;
+        }
+        if ((u32)lbl_803CBBF8 == (u32)lbl_803CBBF0) {
+            lbl_803CBBF0 = 0;
+            ret = TRUE;
+        } else {
+            ret = FALSE;
+        }
+    }
+    return ret;
+}
+
+#define PRACTICE_LOAD_BC_STEPS() \
     do { \
         if (*HA(0x2D7B) == 0xB) { \
-            STEP_PRACTICE_EFFECTS(ok); \
-            if (!ok) { \
+            selectPracticeEffectRange(); \
+            if (!stepPracticeEffects()) { \
                 return FALSE; \
             } \
             *HA(0x2D7B) = 0xC; \
@@ -2893,7 +2896,6 @@ static inline u8 practiceEffectSlot(void) {
 BOOL practice_loadAllGraphics(int team) {
     s32 i;
     int k;
-    u8 ok;
 
     if (hugeAnimStruct.loadState == 1) {
         return FALSE;
@@ -2917,7 +2919,7 @@ BOOL practice_loadAllGraphics(int team) {
             }
             *HA(0x2D7B) = 0xB;
         }
-        PRACTICE_LOAD_BC_STEPS(ok);
+        PRACTICE_LOAD_BC_STEPS();
     } else {
         if (*HA(0x2D7B) == 0xA) {
             if (!fn_80014A18(team)) {
@@ -2925,7 +2927,7 @@ BOOL practice_loadAllGraphics(int team) {
             }
             *HA(0x2D7B) = 0xB;
         }
-        PRACTICE_LOAD_BC_STEPS(ok);
+        PRACTICE_LOAD_BC_STEPS();
     }
 
     for (i = 0; i < 9; i++) {
