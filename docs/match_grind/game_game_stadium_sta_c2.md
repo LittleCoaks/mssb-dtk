@@ -1,8 +1,8 @@
-# game/game/stadium/sta_c2  (.text 99.91%, 86/88 functions matched)
+# game/game/stadium/sta_c2  (.text 99.93%, 86/88 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadWarioPalace | pending | 99.49 | The Chomp object loop walks an actor offset; the target multiplies the index by 0x90 there and spills fn_3_D196C. |
+| loadWarioPalace | pending | 99.65 | The Chomp object loop walks an actor offset; the target multiplies the index by 0x90 there and still spills fn_3_D196C. Four rows touch lbl_3_bss_A028/A029, which symbols.txt lacks. |
 | palaceMinigameObjectLoading | pending | 99.85 | Registers match. In the first object's setup the target issues the fn_3_CBA9C address before `li r11, 1`, and `li r9, 0xff` after the `lwz r5` (three rows). |
 
 ## loadWarioPalace
@@ -13,6 +13,8 @@ dead ends:
 - chompBase also in the Chomp object loop (`entries[chompBase + i]`): that multiply then matches, but fn_3_D196C takes r24 instead of the 0x114 spill and every later stack slot moves 4 bytes (99.17 against 99.32 in objdiff).
 - chompBase = idx or 0 before the first actor loop, or inside the `if (files[ids[15]] ...)` block: the IRO folds it and the loop walks an offset again (98.77 to 98.92).
 - s32 or int casts of the index, the usedAnims and lbl_3_bss_A02C stores swapped, or one chained zero: same code or lower.
+- The Chomp object loop's last four statements in all 24 orders: at most +0.005 (idx++ first), and the increments still follow the actor walk.
+- The sand loop indexed as `sandCfg[i]` (97.64) or `sandPlacementConfig[i]` (98.30), in every n++ position. `done` or chompCfg declared at any other position: same or lower.
 worked:
 - Keep the A8D0, A9D0 and ABD0 arrays separate so the compiler pools the section base.
 - Use the initializers in .data from 0x182C0 to 0x188E4.
@@ -24,8 +26,13 @@ worked:
 - `link = (void*)entry;` in the link loop: the cast stops copy propagation, so link keeps r24 for every use as in the target. With `link = entry;` the uses before `entry = ++o` move to entry's register (98.95 to 98.98).
 - `chompBase = 0;` as the first statement of the first Chomp actor loop and `entries[chompBase + i]` in the ACTActorRelated loop. The IRO does not propagate a zero that is not set on every path, and backend constant propagation folds it only after strength reduction, so the loop keeps `mulli r3, r18, 0x90` as in the target (98.98 to 99.32 in objdiff). The target's sun and star loops show the same `base + i` multiply with their own bases.
 - A static inline actor getter with a u8 or u16 index at the first Chomp lookup: the multiply returns with an extra `clrlwi` (99.08). With a u32, int or s32 index: same code. The same getter at each of the other 14 actor sites: 98.06 to 98.85; at all of them 94.92.
-checks: types (u32 counters; s32, int, u16 and u8 indexes measured), twin (sta_c1 loadBowserCastle indexes `entries[j + 3]`), inline helpers (actor getter above), dead ends in pairs (chompBase in one loop or both; `j` or `k` for the second actor loop).
-next: In the Chomp object loop the target multiplies `chompBase + i` and still spills fn_3_D196C, with r24 free in the final colouring, so an earlier colouring round spilled it; find the value that held r24 there. Then the spinner loop's r16/r17 swap and the sand, star and sun loops (r20/r21, r22/r24).
+- The ring, haze, sand and star loops write their own fields (source, id, radius, nado, other, animPhase, phase, awarded, effect) through casts of entry: the target addresses them through entry's register (r21).
+- `lbl_3_bss_A029++;` and `lbl_3_bss_A027++;` before `n++;` in the ring and haze loops. The forward peephole moves an `addi x, x, 1` that is not last in its block to the block's end, which changes the scheduler's tie order.
+- The sand loop as `for (i = 0; i < 10; sandCfg++, i++)` with `n++;` after `entry = ++o;`: the increments come out n, sandCfg, phase as in the target.
+- `n++;` in the sun loop. The backend's eliminateinductionvariables (gc2 LoopOptimization.c) deletes a register that a loop only increments and that is not live on exit. Loops are handled in order, so the sun loop's n++ keeps the star loop's n++ alive and is then deleted itself. Without it the star loop loses its `addi r22, r22, 1`.
+- The spinner loop reads `chompPlacementConfig[i / 3]` directly (no chompCfg assignment): done and the address then take r17 and r16 as in the target.
+checks: types (u32 counters; s32, int, u16 and u8 indexes measured), twin (sta_c1 loadBowserCastle indexes `entries[j + 3]` and writes per-type fields through entry), inline helpers (actor getter above), dead ends in pairs (chompBase in one loop or both; `j` or `k` for the second actor loop; sand loop pointer or index).
+next: In the Chomp object loop the target multiplies `chompBase + i` and still spills fn_3_D196C, with r24 free in the final colouring, so an earlier colouring round spilled it. With `entries[chompBase + i]` there, round 1 spills fn_3_D1AC4, 0x66666667 and the @1600 address but not fn_3_D196C (regdiff `rounds`). The target's round 1 had one more value there; find it. The four lbl_3_bss_A028/A029 rows need symbols.txt entries at 0xA028 and 0xA029.
 
 ## palaceMinigameObjectLoading
 worked:
