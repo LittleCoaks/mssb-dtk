@@ -3,6 +3,7 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- An inlined step's pointer is coloured before, or after, every copy's temporaries → write the pointer expression twice
 - Repeated loops swap the index and the entry pointer → give each loop its own index
 - A setter uses the wrong registers → name the signed difference in the caller
 - A HUD loop swaps its index and leader pointer → separate scene state from record access
@@ -78,6 +79,10 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Ternary result computed in a temp and copied into the local at the join, target writes the local in each arm → make the local a struct field
 - Target copies a temp into the local at the join (`mr r30, r3`), ours does not → assign the local on both paths
 - Byte loads and the state pointer of an unrolled loop's remainder take each other's registers → read the bytes with `*src++`, not `src[0]`, `src[1]` and `src += 2`
+
+### An inlined step's pointer is coloured before, or after, every copy's temporaries → write the pointer expression twice
+Two copies of one inline step: the target colours pointer1, count1, pointer2, count2. The count is a CSE temporary, which MWCC numbers below every inline local, so a pointer held only in a local is coloured before both counts (or after both, as a local of the caller). Writing the pointer's expression a second time makes it a CSE temporary too, numbered in program order with the count: `obj = objectPtrs[a + b]; if (find(obj, objectPtrs[a + b]->charId, a + b))`. practice_loadAllGraphics went from 99.84 to 100. `oracle.regdiff` prints the colouring order that shows this.
+seen: main/main/model/model
 
 ### A setter uses the wrong registers → name the signed difference in the caller
 

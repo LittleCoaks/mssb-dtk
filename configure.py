@@ -649,7 +649,7 @@ config.libs = [
             Object(Matching, "main/text/text_draw_conditional.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/text/text_init.c"),
             Object(Matching, "main/model/y_scale.c"),
-            Object(NonMatching, "main/model/model.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/model/model.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/ui/transition_portrait_draw.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/ui/match_transition.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/ui/scene_transition.c", extra_cflags=["-cpp_exceptions on"]),
