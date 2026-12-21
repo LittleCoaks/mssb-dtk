@@ -1304,9 +1304,17 @@ typedef struct CamGlobal {
     memcpy(&g_pCamera->_2840, &tmp, sizeof(VecXYZ))
 
 
-#define CAM_SPLINE_SUM(c) \
-    (w0 * sp->pts[i].v[c] + w1 * sp->pts[i + 1].v[c] + \
-     w2 * sp->pts[i + 2].v[c] + w3 * sp->pts[i + 3].v[c])
+// Component c of the sample at t in segment i, times 6 (uniform cubic B-spline).
+#define CAM_BSPLINE(c) \
+    ((-1.0f * t3 + 3.0f * t2 - 3.0f * t + 1.0f) * sp->pts[i].v[c] + \
+     (3.0f * t3 - 6.0f * t2 + 4.0f) * sp->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * sp->pts[i + 2].v[c] + t3 * sp->pts[i + 3].v[c])
+
+// The same, times 2, on a Catmull-Rom spline.
+#define CAM_CATMULL_ROM(c) \
+    ((-1.0f * t3 + 2.0f * t2 - t) * sp->pts[i].v[c] + \
+     (3.0f * t3 - 5.0f * t2 + 2.0f) * sp->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 4.0f * t2 + t) * sp->pts[i + 2].v[c] + (t3 - t2) * sp->pts[i + 3].v[c])
 
 #define CAM_EVAL_VIEW_BODY(script, time, a, b, outp) \
         memset(&ev, 0, sizeof(ev)); \
@@ -3908,29 +3916,18 @@ void fn_3_FCF24(void) {
             f32 t = (f32)j / (f32)sp->segmentSteps;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            f32 w1, w0, w2, w3;
             if (sp->curveType == 0) {
-                w2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
-                w0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
-                w1 = 4.0f + (3.0f * t3 - 6.0f * t2);
-                w3 = t3;
-                sp->samples[total].v[0] = CAM_SPLINE_SUM(0) / 6.0f;
-                sp->samples[total].v[1] = CAM_SPLINE_SUM(1) / 6.0f;
-                sp->samples[total].v[2] = CAM_SPLINE_SUM(2) / 6.0f;
-                sp->samples[total].v[3] = CAM_SPLINE_SUM(3) / 6.0f;
-                sp->samples[total].v[4] = CAM_SPLINE_SUM(4) / 6.0f;
+                sp->samples[total].v[0] = CAM_BSPLINE(0) / 6.0f;
+                sp->samples[total].v[1] = CAM_BSPLINE(1) / 6.0f;
+                sp->samples[total].v[2] = CAM_BSPLINE(2) / 6.0f;
+                sp->samples[total].v[3] = CAM_BSPLINE(3) / 6.0f;
+                sp->samples[total].v[4] = CAM_BSPLINE(4) / 6.0f;
             } else {
-                w0 = 2.0f * t2;
-                w2 = t + (-3.0f * t3 + 4.0f * t2);
-                w0 = -1.0f * t3 + w0;
-                w0 -= t;
-                w1 = 2.0f + (3.0f * t3 - 5.0f * t2);
-                w3 = t3 - t2;
-                sp->samples[total].v[0] = CAM_SPLINE_SUM(0) / 2.0f;
-                sp->samples[total].v[1] = CAM_SPLINE_SUM(1) / 2.0f;
-                sp->samples[total].v[2] = CAM_SPLINE_SUM(2) / 2.0f;
-                sp->samples[total].v[3] = CAM_SPLINE_SUM(3) / 2.0f;
-                sp->samples[total].v[4] = CAM_SPLINE_SUM(4) / 2.0f;
+                sp->samples[total].v[0] = CAM_CATMULL_ROM(0) / 2.0f;
+                sp->samples[total].v[1] = CAM_CATMULL_ROM(1) / 2.0f;
+                sp->samples[total].v[2] = CAM_CATMULL_ROM(2) / 2.0f;
+                sp->samples[total].v[3] = CAM_CATMULL_ROM(3) / 2.0f;
+                sp->samples[total].v[4] = CAM_CATMULL_ROM(4) / 2.0f;
             }
             total++;
         }
