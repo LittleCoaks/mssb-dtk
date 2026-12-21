@@ -323,6 +323,7 @@ void loadWarioPalace(void** files) {
     u32 chompAnims;
     u32 i;
     u32 k;
+    u32 chompBase;
     u32 chompBodyBase;
     u32 linkAnim;
     u32 tornadoBase;
@@ -398,6 +399,7 @@ void loadWarioPalace(void** files) {
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(propCount);
 
     for (i = 0; i < chompCount; idx++, i++) {
+        chompBase = 0;
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
     }
     chompBodyBase = idx;
@@ -441,7 +443,7 @@ void loadWarioPalace(void** files) {
         adjustInternalPointers(files[ids[15]]);
         adjustInternalPointers(files[ids[16]]);
         for (i = 0; i < chompCount; i++) {
-            ACTActorRelated(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[i]);
+            ACTActorRelated(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[chompBase + i]);
         }
         for (i = 0; i < chompCount; i++) {
             effect = &lbl_3_bss_A764[i];
