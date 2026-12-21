@@ -3,8 +3,8 @@
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800AD6BC | pending | 98.78 | The raw audio capacity and the format byte swap r4 and r6. |
-| YUV2RGB | pending | 56.88 | The clamp loads keep a 0xA00 displacement, which MWCC gives only without loop optimisation. |
-| YUV2RGB_ | pending | 48.84 | Same clamp addressing as YUV2RGB, then the RGB565 pair packing. |
+| YUV2RGB | pending | 56.88 | Built without the global optimizer, which an `asm { dcbf }` statement gives (81.82 in a scratch build); needs the user's decision on asm. |
+| YUV2RGB_ | pending | 48.84 | Same cause as YUV2RGB (65.08 in a scratch build), then the RGB565 pair packing. |
 
 ## fn_800AD6BC
 worked:
@@ -52,37 +52,52 @@ dead ends:
 - The null tests as `!y`, `y == 0`, `NULL == y`, with casts: `cmplwi` each time;
   the target loads 0 into r0 once and uses `cmplw` for both.
 - GC/1.2.5, 1.2.5n, 1.3.2, 2.0, 2.5 and 2.7 at -O4: same `lbzx` form in a reduced test.
-
-What decides it: in a reduced test the offset-table form compiles to the
-target's addressing in straight-line code and at `optimization_level 2`, and to
-`lbzx` as soon as the code is inside any loop at level 3 or 4 (do/while, for,
-while, goto). So the two converters were not optimised like the rest of
-movie.c. Probes on the real functions, RGBA8 pair in the offset-table form:
-- `optimization_level 2` around both: YUV2RGB 60.6, 24 of 24 clamp loads in the
-  target's form.
-- `opt_loop_invariants off` and `opt_strength_reduction off` at level 4: 61.4;
-  both are needed for the clamp form (either one alone leaves `lbzx` in the
-  reduced test).
-- Those two with `opt_propagation off`: YUV2RGB 71.7, YUV2RGB_ 55.8 (its pair
-  still in the old form), saved registers from r19 as in the target. With
-  `opt_common_subs off` as well: 77.0 and 63.8.
-- `global_optimizer off` alone gives the target's null tests (`li r0, 0`, then
-  `cmplw` for both pointers) but keeps `lbzx` (54.3); the opt_ pragmas after it
-  change nothing, and `optimization_level` after it overrides it.
-- `optimization_level 0`, with or without `always_inline on`: 0.
-- The whole file at level 2 breaks 16 matched functions, and at level 3 one
-  (fn_800AD500), so the setting covers only these two functions.
-next: the converters sit between fn_800ADD70 and fn_800AE5B8 with their own
-table, strings and function-pointer table, which fits a separate source file
-built with other flags as well as a pragma region. Deciding that needs a
-`splits.txt` change (try the pair as its own unit, find the flags there) or a
-pragma, and neither is allowed in a matching run without the evidence. The
-target looks like code built with propagation, common subexpressions, loop
-invariants and strength reduction all off, so the source has to spell out what
-the optimiser would otherwise share: one pointer per luma sample, the row
-pointer the first store walks, and `dst + offset` formed again in each pass.
-Find the one setting that gives both the null tests and the clamp form, then
-write the two bodies literally against it.
+- Pragma probes (diagnosis only, on the offset-table form): `optimization_level 2`
+  around both 60.6; `opt_loop_invariants off` and `opt_strength_reduction off`
+  61.4; with `opt_propagation off` as well 71.7/55.8; with `opt_common_subs off`
+  as well 77.0/63.8; `global_optimizer off` alone gives the target's null tests
+  but keeps `lbzx` (54.3); `optimization_level 0`: 0. The whole file at level 2
+  breaks 16 matched functions, at level 3 one (fn_800AD500).
+- A separate unit for the converters. They own .text 0x800ADF60-0x800AE5B8,
+  extab 0x80006860-0x80006870, extabindex 0x800087F0-0x80008808, the strings
+  at 0x800E7B50 and 0x800E7B74, the table at 0x801102C0-0x801112C0 and the
+  converter table at 0x803CBB08. MovStreamThread (0x800AEB18) loads 0x800E7B50
+  as its string base and reads its messages at +0x74 to +0x11C, and MWCC
+  addresses strings from the start of the unit's own .rodata, so it shares a
+  unit with YUV2RGB's string. The .data runs fn_800AE5B8's volume table, the
+  converters' table, fn_800ADD70's display list, then fn_800AD070's nodes (the
+  reverse of code order), and the extab, .sdata and .bss entries sit inside
+  movie.c's runs. So the converters had movie.c's flags (`-O4,p` with
+  `-cpp_exceptions on`) and no per-file flag applies.
+- Command-line levels on a copy of movie.c with GC/2.6 (objdiff on the two
+  objects, YUV2RGB/YUV2RGB_): -O1 8.2/5.8, -O2 33.1/23.5, -O3 35.7/21.3,
+  -O4 56.2/48.2; `,p` and `,s` change nothing.
+- An `asm` function: under `-cpp_exceptions on` MWCC gives an asm function no
+  extab entry, and both converters have one, so both are C.
+- `__dcbf` keeps the global optimizer on.
+- All 5040 declaration orders of the seven locals in the asm-statement form
+  below: 81.82 or 81.92, and 65.08.
+- In the asm-statement form, both `line` values formed before the first asm:
+  80.90; `asm { dcbf 0, r8 }` with a fixed register: 72.41; `offset = 0;`
+  before `row = dst;`: 81.38/65.78.
+worked (scratch only, not in the source):
+- The cache flushes as asm statements in place of `__dcbf`:
+  `register u32* line = dst; asm { dcbf 0, line }`, then `line = dst + 8;`
+  and a second `asm { dcbf 0, line }` (YUV2RGB_ has only the first). MWCC
+  skips the global optimizer for a function with an asm statement that has
+  side effects (`DisableDueToAsm` in gc2's IroLinearForm.c), and that gives
+  the target's `li r0, 0` / `cmplw` null tests and the `add`/`add`/
+  `lbz 0xa00` clamp form with no pragma. Objdiff on the two objects: YUV2RGB
+  56.16 -> 81.82, YUV2RGB_ 48.19 -> 65.08, extab 100, extabindex 99.58;
+  fn_800AD6BC and the other functions unchanged. AGENTS.md bars new asm, so
+  this needs the user's approval before it goes in. The scratch source is
+  `build/.match_grind/sweep/conv_d_tmp2.inc` (replaces lines 577-714).
+next: with the asm statements, YUV2RGB has the target's 206 instructions and
+the same opcodes; registers and the schedule differ. In the target u, v,
+remaining and offset take r31 to r28 and the loop pointers take r7 to r12;
+ours colours bottom, u, v, row, remaining and offset first (r7 to r11) and the
+table in r28. Try the helpers as explicit code or macros (the inline
+parameters add @ temporaries), then trace.search on the best form.
 
 ## YUV2RGB_
 
@@ -90,6 +105,11 @@ Each RGB565 tile stores 32 bytes. Use six green bits. The first blue value
 in each pair has an arithmetic right shift after a mask. The second uses
 a rotate and insert. Keep the cache flush on the last pair of rows.
 Same clamp addressing and same cause as YUV2RGB.
+next: in the asm-statement form (65.08) ours has 199 instructions to the
+target's 200: the target packs the second pair of each block with
+`rlwimi 16,0,15` where ours uses `slwi` and `or`, and it gives the first
+pixel of the second block the mask-and-shift blue as well (two `rlwinm
+0,24,28` and four `srawi` to our one and three).
 
 ## Open questions
 
