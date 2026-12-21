@@ -1,10 +1,10 @@
-# main/main/graphics/sprt  (.text 97.52%, 20/23 functions matched)
+# main/main/graphics/sprt  (.text 98.57%, 20/23 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | DrawSprite | pending | 99.76 | The merged dirty flag sits in r6 instead of r30; hdr and size swap r27/r29 on the append path. |
-| fn_800B251C | pending | 92.91 | The target addresses the pool objects through MWCC's data pool, which needs a .bss change. |
-| fn_800B2854 | pending | 78.29 | Same pool addressing as fn_800B251C. |
+| fn_800B251C | pending | 99.06 | Registers only: r5/r6 swap at the layer store; the handle and counter increments in the other order. |
+| fn_800B2854 | pending | 84.66 | The target computes the projection column inside the loop; register numbering. |
 
 ## DrawSprite
 worked:
@@ -30,23 +30,24 @@ dead ends:
 - Separate pointers to each array give a different address sequence.
 - The six pool symbols used directly while they are only `extern` at that point: 83.5 (each address is formed on its own).
 - One global struct for the whole pool, or the handles plus one struct for the rest: MWCC does not pool one or two objects (86.3, 86.8).
-next: see "Pool addressing" below.
+next: registers only (r5/r6 at the layer store, increment order).
 
 ## fn_800B2854
 worked:
 - Copy size to a local after memcpy. Halve the local before finding the second buffer. Initialize both display lists before each projection.
 dead ends:
 - Computing size / 2 twice lets the compiler reuse the first result. Holding the projection base across the loop drops the second load.
-next: see "Pool addressing" below. Retry the size and projection spellings after that change; they were measured on the struct-pointer form.
+next: the target computes `(type == GX_ORTHOGRAPHIC) + 2` inside the loop; ours hoists it. Retry the size and projection spellings; they were measured on the struct-pointer form.
 
 ## Pool addressing
-The target forms every pool address as `addi rX, r31, offset` from lbl_802FE8B8 (`addi r29, r31, 0x0` for the handles, then 0x60, 0x340 and 0x1e40) and adds the index afterwards. MWCC emits that only for separate .bss objects defined above the function, where it pools them. A probe with the six definitions moved above the functions and the `SpritePool` cast removed gave fn_800B251C 98.4 and fn_800B2854 84.5 (objdiff-cli figures), with only register numbers and pool offsets left in fn_800B251C. It was not kept:
-- MWCC lays pooled objects out in order of first use in code and puts unused ones last, in reverse definition order. Definitions at the top gave lbl_802FEBF8, lbl_802FE918, lbl_802FE8B8, lbl_803006F8, then the two unused objects, so the pool offsets and the link order are wrong.
-- The target order is the address order, with lbl_802FEBB8 (never referenced) and lbl_802FF978 (referenced only by the .sdata initializer) in the middle. First-use order cannot produce that unless lbl_802FEBB8 belongs to lbl_802FE918 and lbl_802FF978 to lbl_802FEBF8, and something before selectSpriteRenderState uses handles, projections, states and lists in that order.
-- selectSpriteRenderState must keep two separate `lis`/`addi` pairs, which it does when it references only two pool objects.
-What this needs: the .bss definitions moved above their uses, and probably `symbols.txt` sizes merged (lbl_802FE918 0x2E0, lbl_802FEBF8 0x1B00).
+worked:
+- The six pool objects are `static` definitions above the functions. MWCC pools them and gives each its .bss offset when a function first uses it; objects no function uses go last, in reverse definition order.
+- Six unreferenced leaf accessors, one per object in address order, placed before the first function, give the target layout (0, 0x60, 0x300, 0x340, 0x10C0, 0x1E40) with no symbols.txt change. They have no stack frame, so no extab entry; mwld dead-strips them.
+dead ends:
+- Definitions at the top without the accessors: first use in selectSpriteRenderState puts lbl_802FEBF8 first.
+- `= {0}` initializers move the arrays to .data.
 
 ## Open questions
-- The .bss pool spans 0x802FE8B8 to 0x803009F8. The 0x40 bytes before the render states have no confirmed type. Keep the existing .bss boundaries until the link order permits a split.
+- The .bss pool spans 0x802FE8B8 to 0x803009F8. The 0x40 bytes before the render states (lbl_802FEBB8) have no confirmed type; nothing in the DOL reads them.
 - The .sdata2 constants are present in a different order. The target places the signed conversion before the file name.
 - Check local declarations of fn_800B21A8 and fn_800B0D28 across game and menus before unifying the headers.
