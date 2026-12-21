@@ -2411,8 +2411,8 @@ of the three tables would be code-less.
   0x20-byte object, `cursorToStadIDMapping` (6 bytes), 16 stadium file descriptors, twelve stadium/scene names, and the
   jump table of `selectStadiumScreen`. It also takes `.rodata 0x3E8-0x438`, the former `rep_03E8`: it is the last
   table before teamselect's `0x438`, and the stadium code uses no constants, so only order places it (medium).
-  `.data` and `.rodata` are 100%. `.text` is 98.66% (`stadiumSelectControls` 93.9, register colouring, see the
-  checkpoint), so the unit is not flipped. It reads only global `.bss`.
+  `.text`, `.data` and `.rodata` are 100% (`stadiumSelectControls` matched 2026-12-21), and the unit is
+  Matching. It reads only global `.bss`.
 - **The other tables in this stretch.** `rep_0318` belongs to the css TU (high). Its 0x30 bytes after the table are
   ten short strings, and the only pointers to them are in `lbl_2_data_E14`, inside the css TU's `.data`. That fits:
   the menu REL builds with `-str readonly`, so string literals go to `.rodata`. It is not yet merged into

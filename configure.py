@@ -970,7 +970,7 @@ config.libs = [
             Object(NonMatching, "menus/character_select/character_select.c"),
             Object(Matching, "menus/character_select/grid_state.c"),
             Object(Matching, "menus/captain_select/captain_state.c"),
-            Object(NonMatching, "menus/stadium_select/stadium_select.c"),
+            Object(Matching, "menus/stadium_select/stadium_select.c"),
             Object(Matching, "menus/rep_0278.c"),
             Object(Matching, "menus/rep_02C8.c"),
             Object(Matching, "menus/rep_0318.c"),
