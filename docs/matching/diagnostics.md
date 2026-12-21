@@ -33,6 +33,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Colouring order unclear → `scheduling off` and `once` separate it from scheduling
 - Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
 - Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
+- A value's temp is replaced between IRO passes → read the IRO dump from `unit.compile`
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -174,6 +175,10 @@ seen: menus/menus/character_select/character_select
 mwcc-tools' `oracle.trace` lists each value's colouring order, neighbours and reason. `trace.load` then `trace.replay` with `["move", vreg, "after", other]` (renumber) and `["link", a, b]` (add an interference edge) shows which node shape gives the target's registers before you write C. In stadiumSelectControls the address `add` took the target's r5 only when renumbered beside the CSE temp for `idx*6` and linked to the base's lis and addi values, so the target holds both in one value with two definitions.
 `views.stages=listing` prints the PCode after each backend pass. It showed constant propagation turning `mr rX, rZ` back into `li rX, 0` when rZ has one reaching `li`, and deletedeadloads then deleting the dead `li`; a zero copied with `mr` in the target therefore comes from the second value numbering. In stadiumSelectControls the zero's other use was a local array element. When the backend fully unrolls a loop (the listing has `AFTER LOOP TRANSFORMATIONS`), changearraytoregisters turns a small local array's loads and stores into register copies. That pass prints its own listing only under debuglisting, so its result first shows under `AFTER PEEPHOLE FORWARD 2`. Score C variants in process with `Unit.score` and a files overlay (seconds each, no rebuild); the real build still decides.
 seen: menus/menus/stadium_select/stadium_select
+
+### A value's temp is replaced between IRO passes → read the IRO dump from `unit.compile`
+Temps are numbered in creation order and coloured oldest first, so a value that the target colours early but ours colours late has often been moved into a newer temp by the IRO optimizer. `mwcc-tools call unit.compile` with `"trace": {"iro_dump": PATH, "iro_phases": "all", "functions": [F]}` writes the IRO function after every phase, with temps by their @N names (a higher N is newer). Setting MWCC_ORACLE_IRO_DUMP for `oracle.trace` or `run` wrote nothing. The file covers the whole unit (about 110 MB for camera_script), so keep the part from `Starting function F` up to the next `Starting function`. In fn_3_FCE38 the getter's temp was still in place after `After IRO_FindLoops` and had been replaced in node 0 after the pass-1 `Copy and constant propagation`, which pointed at expression propagation (inlining.md).
+seen: game/game/camera/camera_script
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
