@@ -8,7 +8,9 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - A setter uses the wrong registers → name the signed difference in the caller
 - A HUD loop swaps its index and leader pointer → separate scene state from record access
 - Three registers rotate in a nested search → pass the cursor by address and advance an entry pointer
-- A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+- Same inlined step lands in one register in the first copy and another in the later ones → one local with an earlier use holds it
+- Inlined copies of a value: a constant takes f0 although its live range is short → count the coalesced copies, call the helper one inline level deeper
+- One operand of a repeated expression is coloured late, its siblings early → pass the output pointer through a cast
 - An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
@@ -405,9 +407,17 @@ seen: game/game/camera/camera_script, game/game/fielding/fielder
 
 In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
 
-### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+### Same inlined step lands in one register in the first copy and another in the later ones → one local with an earlier use holds it
+IRO_SplitLifetimes (mwcc-tools `gc2/src/optimizer/IROUseDef.c`) gives a local's earliest range the local's own object, and every other range a new temporary, latest first, one variable at a time. Three copies of an inlined helper therefore number copy 1's last range, copy 1's middle range, copy 2's last range and so on, below every other inline local. In DoScaleAnimation the opposite-branch step took f31 in the first copy and f29 in the other two, and the arc step took f29 everywhere. That is the order above, so both steps had to be later ranges of a local that already held something: the cosine of the angle. A separate `step` local, a modified by-value parameter and a step stored through the caller's pointer each gave another order. `x = x * k` becomes `x *= k` and joins the two ranges, so a parameter scaled in place does not split there.
+seen: main/C3/anim/animPipe
 
-In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
+### Inlined copies of a value: a constant takes f0 although its live range is short → count the coalesced copies, call the helper one inline level deeper
+Copies of one value merge in program order, and the lower virtual register number stays as the group's node. Each node that led the group at some point still counts in the degree of every value live across it, so a chain of falling numbers (time 103, weight 101, weight 91, eased time 81, weight 71) costs five neighbours. In DoScaleAnimation that left 1.0f at degree 32 in one copy, one too many, so it missed the first simplify pass and was coloured first. Inline levels are numbered one after the other: calling the quaternion helper through a wrapper moved its locals below the eased time and dropped one link. A helper that returns each result directly, in place of a result local, drops one more. Mind the other direction too: wrapping the time or easing helper instead put the group below another second-pass value and swapped those two.
+seen: main/C3/anim/animPipe
+
+### One operand of a repeated expression is coloured late, its siblings early → pass the output pointer through a cast
+The opposite branch of SlerpQuat stores -y, x, -w, z of `to` into `out` after a dot product has read all four. In the target only `to->y` behaves as a common-subexpression temporary (coloured last). The other three are ordinary loads, so the optimizer saw the first store to `out` as able to change `to`. With `&resultQuat` substituted for `out` it knows the object and keeps all four. A pointer cast in the wrapper, `(Quaternion*)result` on an `f32*` parameter, stays in the inlined tree and hides the object, and the backend's value numbering removes the extra loads again. A local copy of the pointer does the same but has no reason to exist in the source.
+seen: main/C3/anim/animPipe
 
 ### Two scout flag counts trade registers in a loop → separate the byte input from the signed difference
 
