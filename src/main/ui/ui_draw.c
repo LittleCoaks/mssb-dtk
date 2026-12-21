@@ -435,6 +435,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     s32 n;
     u32* values;
     u16* indices;
+    s32* corners;
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
     frameVal = *frame;
@@ -467,6 +468,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
     lbl_80366188[0x7F] = 0;
+    corners = (s32*)block.corners;
 
     /* The other parts are drawn from the last one down to the second. */
     do {
@@ -595,7 +597,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         quad[3] = 0.0f;
                         quad[4] = 0.0f;
                         quad[5] = 256.0f;
-                        AddVec2iToQuad(quad, m1, (s32*)&block);
+                        AddVec2iToQuad(quad, m1, corners);
 
                         HUD_SPRITE->b7E = 0;
                         HUD_SPRITE->v00 = quad[0];
@@ -655,7 +657,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     case 5:
                     case 6:
                     case 7:
-                        SetSpriteRect((u8*)from, (u8*)textures, m1, (s32*)&block, arg4);
+                        SetSpriteRect((u8*)from, (u8*)textures, m1, corners, arg4);
                         drawIt = 1;
                         if (frames[0].useCallback && HUD_SPRITE->callback != NULL) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
