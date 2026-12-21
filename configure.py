@@ -644,7 +644,7 @@ config.libs = [
             Object(Matching, "main/system/rel_loader.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/ui/bezier.c"),
             Object(Matching, "main/ui/ui_keyframe.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "main/ui/ui_draw.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/ui/ui_draw.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/text/text.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/text/text_draw_conditional.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/text/text_init.c"),
