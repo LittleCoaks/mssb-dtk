@@ -154,20 +154,22 @@ static inline void spriteReserve(s32 size) {
 }
 
 /* DrawSprite tests the first vertex colour and the quad's corner positions, then carries on the same way whatever
- * the result. Each check returns the dirty flag it was given on both paths. */
-static inline s32 spriteCheckColor(s32 dirty, SpriteVertex* v) {
+ * the result. The colour check merges the state changes into the dirty flag on both paths; the corner check returns
+ * the vertex count it was given on both paths. */
+static inline void spriteCheckColor(s32* dirty, s32 changed, SpriteVertex* v) {
     if (v[0].color == 0) {
-        return dirty;
+        *dirty |= changed;
+    } else {
+        *dirty |= changed;
     }
-    return dirty;
 }
 
-static inline s32 spriteCheckCorners(s32 dirty, SpriteVertex* v) {
+static inline s32 spriteCheckCorners(s32 count, SpriteVertex* v) {
     if ((v[0].pos.x == 0.0f && v[0].pos.y == 0.0f) || (v[1].pos.x == 0.0f && v[1].pos.y == 0.0f) ||
         (v[2].pos.x == 0.0f && v[2].pos.y == 0.0f) || v[3].pos.x == 0.0f) {
-        return dirty;
+        return count;
     }
-    return dirty;
+    return count;
 }
 
 /* ---- functions ---- */
@@ -517,8 +519,8 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     if (changed == 0) {
         changed = updateSpriteZMode();
     }
-    dirty = spriteCheckColor(dirty | changed, verts);
-    dirty = spriteCheckCorners(dirty, verts);
+    spriteCheckColor(&dirty, changed, verts);
+    count = spriteCheckCorners(count, verts);
     if ((currentSpriteRenderState->textured == 1) == !tex) {
         cmd = lbl_803CBB20;
         if (tex == NULL) {
