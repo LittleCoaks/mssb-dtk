@@ -52,6 +52,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - `views.cse` temporary "assigned where all uses meet" whose first occurrence is on a later line → expression propagation merged two statements
 - Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it
 - Wrong value spilled, or saved registers in the wrong order → compare cost/degree at the spill pick
+- Spill set differs from the target by one value → replay round 1 from the raw trace
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -244,3 +245,7 @@ seen: game/game/camera/camera
 ### Wrong value spilled, or saved registers in the wrong order → compare cost/degree at the spill pick
 When every remaining value has degree K or more, GC/2.6 pushes the one with the lowest spill cost / current degree (a float), and a tie goes to the higher virtual register. The first value pushed this way is coloured last, so it is the one that spills. The trace's "because" lines name each such candidate with its cost and degree. A coalesced node keeps its interference bits, so a value live across many coalesced temps (call-argument copies, `&&` results) has more neighbours than its own uses suggest. In loadBowserCastle a u32 padSlot and the settings address both cost 5, and padSlot spilled until an `entry` pointer carried through the hazard loops changed the push order. At the pick the settings address then scored 5/49 against padSlot's 5/47 and spilled as in the target.
 seen: game/game/stadium/sta_c1
+
+### Spill set differs from the target by one value → replay round 1 from the raw trace
+`oracle.trace ... views.raw=true` lists every colouring round: `ra.graph cls=4` (GPR), one `ra.node v= p= deg= flags= color= n=` per node with its neighbours, `ra.order` (pointer:cost, first coloured first) and `ra.select` (pointer:colour:flags in hex). A short script that repeats simplifygraph and colorgraph from gc2 Coloring.c reproduced both rounds of loadWarioPalace exactly, which made it cheap to test graph edits: declaration renumbering (1,683 moves, 41,068 random renumberings) never spilled fn_3_D196C alone, while one more value live through the loop did. In the final round, the value pushed optimistically when every node has degree K or more releases its neighbours in one pass, so the lowest-numbered of them is coloured last. Spilling that value reorders the whole group.
+seen: game/game/stadium/sta_c2

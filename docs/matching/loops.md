@@ -42,6 +42,8 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 - Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
 - Second loop's walker starts as a copy of a shared start, preheader out of order → use a local pointer array
+- One loop loses its counter's `addi` while a later loop keeps it → increment the counter in a loop after it too
+- Loop-bottom increments come out in the wrong order → put the increments after the last other statement
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -205,3 +207,11 @@ In `fn_2_4AB1C`, MWCC removed both loads and three clamps when the code ended wi
 ### Second loop's walker starts as a copy of a shared start, preheader out of order → use a local pointer array
 Two loops that walk `a[i]` from the same start share one start value: common subexpression elimination computes it in the first preheader, and the second loop's strength-reduced walker begins as a copy of it in its own preheader. Allocation removes the copy, but the first scheduling pass runs before allocation, and a copy that is ready at block entry takes the block's third slot, so the rest of that preheader comes out in another order (`li r27,0` before `addi r15,g_Scores@l`, 99.65%). A plain pointer local set before the first loop fixes the order, but MWCC numbers user locals before its temporaries, so it lands in the lowest saved register and the rest shift up one (54 rows, 99.01%). Both walkers as members of one local array matched (100%): `s16* runs[2]`, `runs[0] = (s16*)&g_Scores + first` in the first loop's `for` init after the counter, `runs[1] = (s16*)&g_Scores + first` after the call that follows the first loop, reads as `runs[0][2]` and `runs[1][21]`, and `runs[t]++` before the counter increment. The members are scalarized into compiler temporaries, the second init repeats the first and becomes a CSE temporary, and the walker coalesces into it outside the preheader. Spellings through the struct fields (`&g_Scores.scores[t].byInning[i - 1]`) scored 93.78 to 98.64.
 seen: game/game/stadium/stadium_draw
+
+### One loop loses its counter's `addi` while a later loop keeps it → increment the counter in a loop after it too
+The backend's eliminateinductionvariables (gc2 LoopOptimization.c) deletes a register that a loop only increments and that is not live on the loop's exit. It handles loops in order, so a later loop's use of the counter keeps an earlier loop's increment alive. In loadWarioPalace the star loop lost `addi r22, r22, 1`. `n++;` in the following sun loop kept it, and the sun loop's own increment was then deleted, as in the target (99.38 to 99.45 in objdiff).
+seen: game/game/stadium/sta_c2
+
+### Loop-bottom increments come out in the wrong order → put the increments after the last other statement
+Peephole forward (adjustforward in gc2 Peephole.c) moves an `addi rD, rD, imm` that has a non-addi instruction after it to the end of its block. Only increments that follow the block's last other instruction keep their source order. In loadWarioPalace's ring and haze loops, `entry = ++o; lbl_3_bss_A029++; n++;` gave the target's order; with `n++;` first the counter increment moved behind the global's.
+seen: game/game/stadium/sta_c2
