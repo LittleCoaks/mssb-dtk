@@ -1,10 +1,8 @@
-# main/main/graphics/sprt  (.text 98.57%, 20/23 functions matched)
+# main/main/graphics/sprt  (.text 99.92%, 22/23 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | DrawSprite | pending | 99.76 | The merged dirty flag sits in r6 instead of r30; hdr and size swap r27/r29 on the append path. |
-| fn_800B251C | pending | 99.06 | Registers only: r5/r6 swap at the layer store; the handle and counter increments in the other order. |
-| fn_800B2854 | pending | 84.66 | The target computes the projection column inside the loop; register numbering. |
 
 ## DrawSprite
 worked:
@@ -23,23 +21,7 @@ dead ends:
 - Use a second header pointer for the value after spriteReserve. The reserve can move the display list. This puts the new pointer in r29 and the append size in r27. A probe with the colour test between two copies of the merged expression also put the move at the correct instruction. That repeated expression is redundant. Do not use it as the final source.
 next: the probe differs only at instruction indices 449, 511 and 522. The move, load of 1 and comparison use r6 instead of r30. Check the lifetime of the command pointer in the texture update. It also uses r30.
 
-## fn_800B251C
-worked:
-- Use the pool base as a local. Restore the optional per-layer lengths while walking backwards. Reset the cursor after adjusting the start.
-dead ends:
-- Separate pointers to each array give a different address sequence.
-- The six pool symbols used directly while they are only `extern` at that point: 83.5 (each address is formed on its own).
-- One global struct for the whole pool, or the handles plus one struct for the rest: MWCC does not pool one or two objects (86.3, 86.8).
-next: registers only (r5/r6 at the layer store, increment order).
-
-## fn_800B2854
-worked:
-- Copy size to a local after memcpy. Halve the local before finding the second buffer. Initialize both display lists before each projection.
-dead ends:
-- Computing size / 2 twice lets the compiler reuse the first result. Holding the projection base across the loop drops the second load.
-next: the target computes `(type == GX_ORTHOGRAPHIC) + 2` inside the loop; ours hoists it. Retry the size and projection spellings; they were measured on the struct-pointer form.
-
-## Pool addressing
+## .bss layout
 worked:
 - The six pool objects are `static` definitions above the functions. MWCC pools them and gives each its .bss offset when a function first uses it; objects no function uses go last, in reverse definition order.
 - Six unreferenced leaf accessors, one per object in address order, placed before the first function, give the target layout (0, 0x60, 0x300, 0x340, 0x10C0, 0x1E40) with no symbols.txt change. They have no stack frame, so no extab entry; mwld dead-strips them.
@@ -47,7 +29,12 @@ dead ends:
 - Definitions at the top without the accessors: first use in selectSpriteRenderState puts lbl_802FEBF8 first.
 - `= {0}` initializers move the arrays to .data.
 
+## Data and flip blockers
+- .sdata2 75%: the signed int-to-float bias (lbl_803CCF38) comes second in the target, after fn_800B1188's 1.0f and before "sprt.c", which spriteReserve first creates in DrawSprite. No function in that range converts, so the original had one there that mwld stripped. A plain `static` helper there that converts an `s32` would give the target's order, but adds an extab entry (graphic.c precedent); not done.
+- extabindex 99.44%: DrawSprite is 4 bytes short (0x9B8 against 0x9BC).
+- lbl_802FEBF8 and lbl_802FF978 are probably one 48-entry array: the code reaches the second half as `&lbl_802FEBF8[idx] + 24`. Merging them in symbols.txt (0x1B00) would drop the spritePrevStates accessor.
+- The `.bss ... common` range at 0x803C8A24 (lbl_803C8A24) is still `extern` here; a flip needs `-common on` and its definition in this file.
+
 ## Open questions
-- The .bss pool spans 0x802FE8B8 to 0x803009F8. The 0x40 bytes before the render states (lbl_802FEBB8) have no confirmed type; nothing in the DOL reads them.
-- The .sdata2 constants are present in a different order. The target places the signed conversion before the file name.
+- The 0x40 bytes before the render states (lbl_802FEBB8) have no confirmed type; nothing in the DOL reads them.
 - Check local declarations of fn_800B21A8 and fn_800B0D28 across game and menus before unifying the headers.
