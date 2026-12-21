@@ -1,10 +1,9 @@
-# game/game/camera/camera_script  (.text 99.92%, 52/54 functions matched)
+# game/game/camera/camera_script  (.text 99.93%, 53/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_3_FCF24 | pending | 97.37 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
-| fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
 
 ## fn_3_FCF24
 dead ends:
@@ -24,23 +23,6 @@ worked:
 - `ctx = camCtx()`, a static inline getter returning CTX: the bias double is now loaded through `addi r5; lfd 0(r5)` as in the target, and ctx and the bias lis share a register (92.62 -> 94.62 diff).
 - In the second spline branch, start w0 with 2.0f * t2 before w2. Finish w0 with the fused multiply-add and a separate subtraction (94.80 to 97.37). The five stores use the same floating-point operations, source offsets and constants as retail. Reversing the products in w2 changes rounding.
 next: The second branch still uses an extra addi for the 4.0f load. Check the lifetime of that constant across both branches. Alternative getters and explicit pointers to unkStructPtr did not resolve the r3/r4 swap.
-
-
-## fn_3_FCE38
-fn_3_FCEAC (a 4-byte unreachable blr) was absorbed: fn_3_FCE38 is now size 0x78 in symbols.txt (94.83 -> 98.33).
-worked:
-- Explicit count local (94.14 -> 94.48).
-- Body in a static inline helper that takes CTX, as fn_3_FD408 does with camSampleAt: 94.48 -> 94.83. Loop 1's offset register now matches.
-dead ends:
-- Count declared before the context: 94.48 -> 94.14.
-- Distinct array index local: 94.48 -> 79.34. Copy of idx inside the helper: no change.
-- Context as an inline parameter without the count local: 94.14.
-- No ctx local (CTX direct): no change. No ctx and no count: 94.14.
-- for loops with empty bodies: no change. Loops with break: 0.0. `v >= t` or `v < t` compares: 93.97. `idx >= 1`: 94.28.
-- Helper variants: parameter orders, count as a parameter, ctx local in the wrapper (all no change). No count local 94.14. Separate forward and back helpers 89.31.
-- Written out in the function with a context local, a count local, both in either order, or neither: 97.67 to 98.00. Helper with the count assigned after its declaration, an s32 count, the context first or last in the parameters, the context read inside the helper, the count as a parameter, a result local in the wrapper: same code. A u32 count: 97.67.
-- After the symbol merge, reading the context through camCtx at each access and varying the sample offsets did not recover the shared offset.
-next: Compare the two loop preheaders. Target has ctx r5 and count r7, and both loops share the offset in r6. Ours has ctx r7 and count r5, and loop 2's offset is in r5.
 
 ## Open questions
 - Check camera tracking in a replay with cloned Bowser or Petey. The table at game.rel .data+0x3B4C holds 54 part IDs. Character 9 uses part 78. Character 38 uses part 52. The other 52 slots use part 9. Slots 0 through 8 use the fielder ID at +0x17A. Slots 9 through 12 use the runner ID at +0xE2. If the model has no bone for the selected part, the camera retries with part 4.
