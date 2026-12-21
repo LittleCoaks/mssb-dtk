@@ -116,18 +116,19 @@ static inline void modulateColors(UIDrawBlock* block, u32 tint) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        r[i] = block->colors[i].rgba >> 24;
-        g[i] = (block->colors[i].rgba >> 16) & 0xFF;
-        b[i] = (block->colors[i].rgba >> 8) & 0xFF;
-        a[i] = block->colors[i].rgba & 0xFF;
-        tintR[i] = tint >> 24;
-        tintG[i] = (tint >> 16) & 0xFF;
-        tintB[i] = (tint >> 8) & 0xFF;
-        tintA[i] = tint & 0xFF;
+        r[i] = (block->colors[i].rgba & 0xFF000000) >> 24;
+        g[i] = (block->colors[i].rgba & 0x00FF0000) >> 16;
+        b[i] = (block->colors[i].rgba & 0x0000FF00) >> 8;
+        a[i] = block->colors[i].rgba & 0x000000FF;
+        tintR[i] = (tint & 0xFF000000) >> 24;
+        tintG[i] = (tint & 0x00FF0000) >> 16;
+        tintB[i] = (tint & 0x0000FF00) >> 8;
+        tintA[i] = tint & 0x000000FF;
+
         tintR[i] = tintR[i] * r[i] / 255;
-        tintB[i] = b[i] * tintB[i] / 255;
-        tintA[i] = a[i] * tintA[i] / 255;
         tintG[i] = tintG[i] * g[i] / 255;
+        tintB[i] = tintB[i] * b[i] / 255;
+        tintA[i] = tintA[i] * a[i] / 255;
 
         block->colors[i].rgba = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
     }
@@ -302,7 +303,11 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                 }
 
                 from = &frames[0];
-                to = frames[1].mode == 0 ? from : &frames[1];
+                if (frames[1].mode == 0) {
+                    to = from;
+                } else {
+                    to = &frames[1];
+                }
                 if (frames[0].mode != 0) {
                     f32 t = 1.0f;
                     u32 num = frameVal - ((u32)frames[0].time << 16);
@@ -535,7 +540,11 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                 }
 
                 from = &frames[0];
-                to = frames[1].mode == 0 ? from : &frames[1];
+                if (frames[1].mode == 0) {
+                    to = from;
+                } else {
+                    to = &frames[1];
+                }
                 if (frames[0].mode != 0) {
                     f32 t = 1.0f;
                     u32 num = frameVal - ((u32)frames[0].time << 16);
@@ -837,7 +846,6 @@ void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* b
 s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                             u32* arg6, TextureHeader* textures) {
     UIPartList* elem;
-    UIColorTable* colorTable;
     HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
@@ -851,6 +859,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     u32 drawIt;
     u32 childArg6;
     u32 result;
+    UIColorTable* colorTable;
     u32 curTime;
     s32 i;
     s32 remaining;
@@ -893,8 +902,8 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     do {
         part = *partPtr--;
         remaining = idx = part->count;
-        rec = &((UIAnimPart*)part)->records[remaining];
-        next = rec - 1;
+        next = rec = &((UIAnimPart*)part)->records[remaining];
+        next--;
 
 
         while (remaining-- != 0) {
