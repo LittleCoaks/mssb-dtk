@@ -3,7 +3,7 @@ Mario Superstar Baseball
 
 [![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Linked Progress] ![Fuzzy Progress] ![Data Progress] ![Unplaced Data]
 
-![Game Code Progress] ![Menus Code Progress] ![DOL Code Progress]
+![Game Code Progress] ![Menus Code Progress] ![Debug Code Progress] ![DOL Code Progress]
 
 [Build Status]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
 [actions]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml
@@ -16,6 +16,7 @@ Mario Superstar Baseball
 [Unplaced Data]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Funplaced.json
 [Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
 [Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
+[Debug Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_debug.json
 [DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
 
 <picture>
