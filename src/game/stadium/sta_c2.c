@@ -301,14 +301,14 @@ static inline SND_VOICEID palacePlayHazardSfx(s32 sound) {
 void loadWarioPalace(void** files) {
     Mtx m;
     Vec v;
-    u32 usedAnims;
     StadiumObject* o;
     StadiumObject* chompObj;
     PalaceTornadoPlacement* tornadoCfg;
+    PalaceChompPlacement* chompCfg;
     PalaceSandPlacement* sandCfg;
     PalaceSandStarPlacement* starCfg;
     PalaceSandStarPlacement* sunCfg;
-    PalaceChompPlacement* chompCfg;
+    u32 j;
     StadiumLink* chain;
     PalaceActEffect* effect;
     u32* ids;
@@ -401,7 +401,7 @@ void loadWarioPalace(void** files) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
     }
     chompBodyBase = idx;
-    for (i = 0; i < chompAnims; idx++, i++) {
+    for (j = 0; j < chompAnims; idx++, j++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
@@ -504,7 +504,7 @@ void loadWarioPalace(void** files) {
     o = stadiumObjectCollision.objects;
     entry = o;
     lbl_3_bss_A02C = 0;
-    usedAnims = 0;
+    idx = 0;
     for (i = 0; i < 2; i++, chompCfg++) {
         if (chompCfg->usedFlag == 0xD) {
             done = TRUE;
@@ -541,7 +541,7 @@ void loadWarioPalace(void** files) {
         }
         someCTRLButNotCalled2((PalaceChompObj*)entry);
         n++;
-        usedAnims++;
+        idx++;
         entry = ++o;
         lbl_3_bss_A02D++;
     }
@@ -586,7 +586,7 @@ void loadWarioPalace(void** files) {
         ((PalaceSpinObj*)entry)->timer = i % 3 * 30;
         ((PalaceSpinObj*)entry)->_AD = 0;
         n++;
-        usedAnims++;
+        idx++;
         entry = ++o;
     }
 
@@ -600,8 +600,8 @@ void loadWarioPalace(void** files) {
         link->anchorB = &chain[i % 7 + 1];
         link->_9D[0] = 2;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[linkAnim];
-        if (linkAnim != usedAnims) {
-            usedAnims++;
+        if (linkAnim != idx) {
+            idx++;
         }
         o->triangles = NULL;
         o->callback = maybePalaceCTRLRelated;
