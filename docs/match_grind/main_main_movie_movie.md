@@ -3,8 +3,8 @@
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800AD6BC | pending | 98.78 | The raw audio capacity and the format byte swap r4 and r6. |
-| YUV2RGB | pending | 56.88 | Built without the global optimizer, which an `asm { dcbf }` statement gives (81.82 in a scratch build); needs the user's decision on asm. |
-| YUV2RGB_ | pending | 48.84 | Same cause as YUV2RGB (65.08 in a scratch build), then the RGB565 pair packing. |
+| YUV2RGB | pending | 56.88 | 100 in a scratch build: explicit C with the cache flushes as `asm { dcbf }` statements. Needs the user's decision on asm. |
+| YUV2RGB_ | pending | 48.84 | 93.03 in the same scratch form. The setup block and the bottom-row pair of each block differ. |
 
 ## fn_800AD6BC
 worked:
@@ -84,20 +84,28 @@ worked (scratch only, not in the source):
 - The cache flushes as asm statements in place of `__dcbf`:
   `register u32* line = dst; asm { dcbf 0, line }`, then `line = dst + 8;`
   and a second `asm { dcbf 0, line }` (YUV2RGB_ has only the first). MWCC
-  skips the global optimizer for a function with an asm statement that has
-  side effects (`DisableDueToAsm` in gc2's IroLinearForm.c), and that gives
-  the target's `li r0, 0` / `cmplw` null tests and the `add`/`add`/
-  `lbz 0xa00` clamp form with no pragma. Objdiff on the two objects: YUV2RGB
-  56.16 -> 81.82, YUV2RGB_ 48.19 -> 65.08, extab 100, extabindex 99.58;
-  fn_800AD6BC and the other functions unchanged. AGENTS.md bars new asm, so
-  this needs the user's approval before it goes in. The scratch source is
-  `build/.match_grind/sweep/conv_d_tmp2.inc` (replaces lines 577-714).
-next: with the asm statements, YUV2RGB has the target's 206 instructions and
-the same opcodes; registers and the schedule differ. In the target u, v,
-remaining and offset take r31 to r28 and the loop pointers take r7 to r12;
-ours colours bottom, u, v, row, remaining and offset first (r7 to r11) and the
-table in r28. Try the helpers as explicit code or macros (the inline
-parameters add @ temporaries), then trace.search on the best form.
+  skips the IRO passes for a function with an asm statement that has side
+  effects (`DisableDueToAsm` in gc2's IroLinearForm.c), and that gives the
+  target's `li r0, 0` / `cmplw` null tests and the `add`/`add`/`lbz 0xa00`
+  clamp form with no pragma. With the inline helpers: YUV2RGB 81.82,
+  YUV2RGB_ 65.08 (objdiff on the two objects).
+- The helpers written out in the loop body (their parameters likely stay
+  as temporaries with the IRO passes off). With function-scope
+  `s32 red, green, blue, left, right` and `u8 cu, cv`, `cu = *u++; cv = *v++;`,
+  the three colour terms, then `left`/`right` from `y` for the top row and
+  from `bottom` for the bottom row, stores as `dst[offset]`,
+  `dst[offset + 8]`, `dst[offset + 2]`, `dst[offset + 10]` (the second block
+  adds 1): 98.47. Declaring `table, row, bottom, u, v, remaining, offset` in
+  that order and writing `offset = 0;` before `row = dst;`: 100.
+- Full build with that form in movie.c: YUV2RGB 56.88 -> 100, YUV2RGB_
+  48.84 -> 93.03, unit .text 93.11 -> 99.48, extab and extabindex 100,
+  fn_800AD6BC unchanged; report_compare 2 improved, 0 regressed; sha1 4 OK.
+  The source is `build/.match_grind/sweep/best_converters.inc`; it replaces
+  lines 577-714, helpers and all. AGENTS.md bars new asm, so it stays out
+  until the user decides.
+next: apply that file if the user accepts the asm statements. Apart from
+pragmas, which are not allowed, no other way to skip the IRO passes was
+found.
 
 ## YUV2RGB_
 
@@ -105,11 +113,22 @@ Each RGB565 tile stores 32 bytes. Use six green bits. The first blue value
 in each pair has an arithmetic right shift after a mask. The second uses
 a rotate and insert. Keep the cache flush on the last pair of rows.
 Same clamp addressing and same cause as YUV2RGB.
-next: in the asm-statement form (65.08) ours has 199 instructions to the
-target's 200: the target packs the second pair of each block with
-`rlwimi 16,0,15` where ours uses `slwi` and `or`, and it gives the first
-pixel of the second block the mask-and-shift blue as well (two `rlwinm
-0,24,28` and four `srawi` to our one and three).
+dead ends (in the explicit asm-statement form):
+- `u32` or `s32` locals for the two packed pixels: 64.8; one expression per
+  store, `(a << 16) | b`, is 93.03, and `b | (a << 16)` 73.2.
+- New locals for the bottom row's luma: 79.1. Luma lookups written inline:
+  70.2 for both rows, 63.9 for the bottom row only.
+- Other orders of the three colour terms or of the red, green and blue
+  statements: 93.03 at best. All 12 orders of the four setup statements tie,
+  and all 5040 orders of the seven helper locals give 92.6 to 93.03.
+next: two gaps remain. In the setup block the target issues `mullw` for
+width times height fifth, after `srawi` of height and the `bottom` add; ours
+issues it third, as YUV2RGB does in both. In the bottom-row pair of each
+block the target forms the left pixel's three sums before the right one's;
+ours interleaves them, and the registers follow. trace.target reports six
+CONFLICTs there, so pair by hand before searching. Check
+`AFTER PEEPHOLE FORWARD` (after the first scheduler) against the target's
+order: the bottom row keeps dead `rlwinm` copies until colouring.
 
 ## Open questions
 
@@ -118,6 +137,7 @@ pixel of the second block the mask-and-shift blue as well (two `rlwinm
   bytes and cache-line addresses agreed for those frames. Playback is untested.
 - Compare the exception tables after each code change. In the current object,
   two bytes differ in `extab` (+0x58 and +0x60). Five differ in `extabindex`.
-  Check frame sizes and code lengths for the four functions above.
+  Check frame sizes and code lengths for the four functions above. Both
+  sections match with the asm-statement form of the converters.
   The color tables, error strings, and small data now match. Keep the unit
   NonMatching until the code and both exception sections match.
