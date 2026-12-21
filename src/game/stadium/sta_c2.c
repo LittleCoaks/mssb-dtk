@@ -302,7 +302,6 @@ void loadWarioPalace(void** files) {
     Mtx m;
     Vec v;
     StadiumObject* o;
-    StadiumObject* chompObj;
     PalaceTornadoPlacement* tornadoCfg;
     PalaceChompPlacement* chompCfg;
     PalaceSandPlacement* sandCfg;
@@ -507,7 +506,7 @@ void loadWarioPalace(void** files) {
     entry = o;
     lbl_3_bss_A02C = 0;
     idx = 0;
-    for (i = 0; i < 2; i++, chompCfg++) {
+    for (i = 0; i < 2; chompCfg++, i++) {
         if (chompCfg->usedFlag == 0xD) {
             done = TRUE;
         }
@@ -523,7 +522,7 @@ void loadWarioPalace(void** files) {
         } else {
             ((PalaceChompObj*)entry)->homePos = (Vec*)&lbl_3_rodata_24D0;
         }
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i];
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[chompBase + i];
         o->triangles = files[ids[13]];
         o->callback = palaceChainChompControl;
         o->func = (int (*)(int, int, void*))fn_3_D196C;
@@ -542,10 +541,10 @@ void loadWarioPalace(void** files) {
             entry->links = lbl_3_bss_A9D0;
         }
         someCTRLButNotCalled2((PalaceChompObj*)entry);
-        n++;
-        idx++;
         entry = ++o;
         lbl_3_bss_A02D++;
+        n++;
+        idx++;
     }
 
     done = FALSE;
@@ -556,7 +555,7 @@ void loadWarioPalace(void** files) {
         if (done) {
             break;
         }
-        chompObj = &stadiumObjectCollision.objects[i / 3];
+        link = &stadiumObjectCollision.objects[i / 3];
         rot = -chompPlacementConfig[i / 3].sleepRotation.y;
         entry->_9D[0] = 1;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[chompBodyBase + i];
@@ -582,7 +581,7 @@ void loadWarioPalace(void** files) {
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
-        ((PalaceSpinObj*)entry)->stateFlag = &chompObj->_CA;
+        ((PalaceSpinObj*)entry)->stateFlag = &link->_CA;
         entry->_9C = i;
         ((PalaceSpinObj*)entry)->timer = i % 3 * 30;
         ((PalaceSpinObj*)entry)->_AD = 0;

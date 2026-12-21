@@ -1,15 +1,14 @@
-# game/game/stadium/sta_c2  (.text 99.94%, 87/88 functions matched)
+# game/game/stadium/sta_c2  (.text 99.92%, 87/88 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadWarioPalace | pending | 99.65 | The Chomp object loop walks an actor offset; the target multiplies the index by 0x90 there and still spills fn_3_D196C. Four rows touch lbl_3_bss_A028/A029, which symbols.txt lacks. |
+| loadWarioPalace | pending | 99.54 | The Chomp object loop keeps fn_3_D196C in r24 where the target spills it to 0x114, so later stack slots sit 4 bytes low. Four rows touch lbl_3_bss_A028/A029, which symbols.txt lacks. |
 
 ## loadWarioPalace
 dead ends:
 - Multiplication by -0.017453292f removes fneg and adds a pool constant.
 - A count > idx guard adds 12 bytes.
 - A u16 actor index restores the multiply but adds clrlwi.
-- chompBase also in the Chomp object loop (`entries[chompBase + i]`): that multiply then matches, but fn_3_D196C takes r24 instead of the 0x114 spill and every later stack slot moves 4 bytes (99.17 against 99.32 in objdiff).
 - chompBase = idx or 0 before the first actor loop, or inside the `if (files[ids[15]] ...)` block: the IRO folds it and the loop walks an offset again (98.77 to 98.92).
 - s32 or int casts of the index, the usedAnims and lbl_3_bss_A02C stores swapped, or one chained zero: same code or lower.
 - The Chomp object loop's last four statements in all 24 orders: at most +0.005 (idx++ first), and the increments still follow the actor walk.
@@ -34,8 +33,9 @@ worked:
 - The sand loop as `for (i = 0; i < 10; sandCfg++, i++)` with `n++;` after `entry = ++o;`: the increments come out n, sandCfg, phase as in the target.
 - `n++;` in the sun loop. The backend's eliminateinductionvariables (gc2 LoopOptimization.c) deletes a register that a loop only increments and that is not live on exit. Loops are handled in order, so the sun loop's n++ keeps the star loop's n++ alive and is then deleted itself. Without it the star loop loses its `addi r22, r22, 1`.
 - The spinner loop reads `chompPlacementConfig[i / 3]` directly (no chompCfg assignment): done and the address then take r17 and r16 as in the target.
+- The Chomp object loop as `for (i = 0; i < 2; chompCfg++, i++)` with `entries[chompBase + i]` and the tail `entry = ++o; lbl_3_bss_A02D++; n++; idx++;`, and the spinner loop's Chomp pointer kept in `link` (no chompObj local): every row of that loop matches except the fn_3_D196C spill.
 checks: types (u32 counters; s32, int, u16 and u8 indexes measured), twin (sta_c1 loadBowserCastle indexes `entries[j + 3]` and writes per-type fields through entry), inline helpers (actor getter above), dead ends in pairs (chompBase in one loop or both; `j` or `k` for the second actor loop; sand loop pointer or index).
-next: The fswap form (in the Chomp object loop `entries[chompBase + i]`, `for (i = 0; i < 2; chompCfg++, i++)` and the tail `entry = ++o; lbl_3_bss_A02D++; n++; idx++;`) matches every row of that loop except the fn_3_D196C spill (99.42 in objdiff, below the committed 99.49 because the later spill slots sit 4 bytes low). Adding the parameter copy that matched palaceMinigameObjectLoading to someCTRLButNotCalled2 (`void someCTRLButNotCalled2(PalaceChompObj* chomp) { PalaceChompObj* obj = chomp; ...`) then gives the target's round-1 spill set and slots (fn_3_D196C at 0x114), but the final round colours entry r14 instead of r21 (98.68). In the fswap final round fn_3_D196C is the optimistic push that releases entry, o, i, idx, the effect walker, palaceChainChompControl and chompPlacementConfig+8 in one pass, so entry goes first and is coloured last (r21); with it spilled they are released earlier. A replay of that final round matches the target's colours only with a node like fn_3_D196C added back (spill cost 17, live through the loop, coloured r24), yet the target never touches r24 between the end of the j loop and the spinner loop. Find what else keeps that group blocked in the target. The four lbl_3_bss_A028/A029 rows need symbols.txt entries at 0xA028 and 0xA029.
+next: Copy someCTRLButNotCalled2's parameter into a local, as for mPalaceObjHandling (`void someCTRLButNotCalled2(PalaceChompObj* chomp) { PalaceChompObj* obj = chomp; ...`). With the forms above it gives the target's spill set, the 0x114 slot for fn_3_D196C and entry in r21 (99.84 in objdiff); without the `link` reuse entry takes r14 (98.68). The four lbl_3_bss_A028/A029 rows need symbols.txt entries at 0xA028 and 0xA029.
 
 ## Open questions
 - `currentStarSwing2` is compared to raw 3, 4, 0xB and 0xC. No enum covers 0xB or 0xC.
