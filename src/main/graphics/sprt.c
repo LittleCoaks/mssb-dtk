@@ -500,6 +500,7 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     s32 changed;
     u8* cmd;
     u8* hdr;
+    u8* newHdr;
     u16 n;
     s32 size;
 
@@ -537,10 +538,10 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
             n < 0xFFFF - count) {
             size = count * sizeof(SpriteVertex);
             spriteReserve(size);
-            hdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
+            newHdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
             memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
             lbl_803CC1C0->pDisplayListData += size;
-            *(u16*)(hdr + 1) += count;
+            *(u16*)(newHdr + 1) += count;
             return;
         }
     }
