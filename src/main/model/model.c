@@ -2826,6 +2826,10 @@ int fn_80015468(int team) {
     return FALSE;
 }
 
+static inline u8 practiceEffectSlot(void) {
+    return lbl_803CBBF0 + lbl_803CBC2C;
+}
+
 #define STEP_PRACTICE_EFFECTS(ok) \
     do { \
         if (lbl_803CB7C2 != 0) { \
@@ -2853,7 +2857,7 @@ int fn_80015468(int team) {
             ok = TRUE; \
         } else { \
             ModelLoadObject* obj = hugeAnimStruct.objectPtrs[lbl_803CBBF0 + lbl_803CBC2C]; \
-            u8 slot = lbl_803CBBF0 + lbl_803CBC2C; \
+            u8 slot = practiceEffectSlot(); \
             if (findOrLoadPracticeEffect(obj, slot)) { \
                 lbl_803CBBF0 = lbl_803CBBF0 + 1; \
             } \

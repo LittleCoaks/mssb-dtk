@@ -6,7 +6,7 @@ animateModelArmsGlovesBats, fn_8001F8A4 and fn_80016710. Older matches are not r
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| practice_loadAllGraphics | pending | 99.80 | Slot, effect count and entry registers rotate in both effect steps. |
+| practice_loadAllGraphics | pending | 99.86 | First effect step: obj and the effect count/entry registers swap (r25/r26). |
 
 ## Scale matrix copies
 
@@ -21,31 +21,34 @@ ascending address order after the file's types, data, macros and helpers, with a
 Function-scoped macro views are re-applied around each function. Keep new definitions in address order.
 
 ## practice_loadAllGraphics
-The GC 2.6 tracer reproduces our build exactly (trace.verify). Six virtual registers differ:
-- Effect steps (first step, second step): the `u8 slot` locals take r25 and r26, the target gives both r27.
-  The effect-count temporaries (`lbl_803CBC28` reads) both take r27, the target gives r25 and r26.
-  The entry pointers take r27, the target gives r25 and r26. obj1 (r26) and obj2 (r25) are already right.
-- Ours colours the count temporaries first (they claim r27), then obj1, slot1, obj2, slot2.
-  The target needs both slots coloured before obj1 and the count temporaries.
-  trace.search finds exact answers that each need two renumbering moves, for example slot2 numbered just after the
-  second count temporary and slot1 numbered above the first one. As named locals the slots are numbered below every
-  temporary, so they are coloured last.
+The GC 2.6 tracer reproduces our build exactly (trace.verify). Three virtual registers differ, all in the first
+effect step (the 0x2D7C==0 branch): obj takes r25 (target r26); the effect count (CSE temporary of the
+`lbl_803CBC28` read in loadPracticeEffect) and the entry pointer take r26 (target r25). The second step is right.
+- trace.replay on the current graph: exact when the first count is numbered below obj1 (the named-local range) or
+  near the top of the numbering. The symmetric exact order is count2 < obj2 < count1 < obj1, which block locals
+  declared obj-then-count in each step would get. The count is a local of loadPracticeEffect, which fn_8001500C
+  shares, so it is numbered as a temporary, above both objs.
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.
 - Converting the entire effect step to an inline helper combines the two paths.
 - The effect step as a `static inline u8` function: not inlined (estimate 514, threshold 512), 45.60.
+- The load part of the step (from the object read to the count compare) as an inline function: 99.15-99.43.
 - The effect search as `static inline findPracticeEffect`: 94.86.
 - Narrowing the slot in the shared helper reaches 99.13 here but lowers other scores.
-- `u8 slot` declared before `obj`: 98.77. Both arguments as expressions: 98.68.
-- obj local with the slot as an expression, or slot local with obj as an expression: 98.85. `objectPtrs[slot]`: 98.68.
+- Without the slot helper: `u8 slot` before `obj` 99.50; both arguments as expressions 99.32; one of them as an
+  expression 99.49-99.58; `slot` or `slot` and `obj` at function scope 99.67-99.73.
+- An inline accessor for `objectPtrs[index]`, in both steps or in one: 99.69-99.77.
+- `int`, `u32` or `s16` for the count in loadPracticeEffect: lowers fn_8001500C to 99.41 or less.
+- Degree edits on the slot nodes in trace.replay: no effect up to +7.
 worked:
 - Use the existing findOrLoadPracticeEffect. Index the object array with the full sum.
   Pass the slot as a byte. The character ID comes from the signed field at +0x252.
 - Use a signed slotOwner entry for the -1 sentinel. Read both owner blocks through ModelOwner.
 - Declare lineUpInfoStruct as `LineUpInfo[TEAMS_PER_GAME][PLAYERS_PER_TEAM]` (as roster_data.c defines it) and index
   `lineUpInfoStruct[team][k]` directly. This fixes the lineup address order. A `LineUpInfo*` or `u8*` local for the team row keeps the old order.
-next: Give each slot a temporary or typed-copy form that is numbered above the count temporaries
-(fn_80016710 matched with an `s32` copy of a parameter). Check fn_80014A18 and fn_80015468 after each helper edit.
+- Take the slot from `static inline u8 practiceEffectSlot(void)`. The slots are then coloured first (both r27).
+next: Give the first step's count a number below obj1. The likely shape is the count read in the step's own block,
+after obj, with the load code written there or taking the count as an argument. Keep fn_8001500C at 100.
 
 ## Open questions
 - `objdiff-cli diff -u` scores fn_800196D8, challengeMapRelated, fn_8001B35C, getAnimRelatedCoordinates and
