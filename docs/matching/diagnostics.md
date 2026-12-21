@@ -34,6 +34,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
 - Model of the second scheduler pass is off → only blocks that lost or gained an instruction are rescheduled
 - Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
+- A local, `op=` or temp you wrote vanishes into an expression or a newer temp → dump the optimizer's IR after each phase
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -123,8 +124,8 @@ Changing `u8 baseCurrentlyOn` to `s8` in a widely included header touched one un
 seen: game/game/fielding/fielder, game/game/sound/m_sound, game/game/stadium/sta_c2
 
 ### Optimizer pragma closes one function → a source-shape gap, keep searching
-In 36 bracketed tests, every setting that changed bytes regressed its function, and every setting that did not change bytes tied the whole-file flag. A file-wide optimizer pragma regressed 7 functions. A setting that fixes one cluster can disturb another, so retest it after the structural fixes. Do not commit the pragma.
-seen: game/game/batting/batter, runner
+In 36 bracketed tests, every setting that changed bytes regressed its function, and every setting that did not change bytes tied the whole-file flag. A file-wide optimizer pragma regressed 7 functions. A setting that fixes one cluster can disturb another, so retest it after the structural fixes. Do not commit the pragma. In sprt, `opt_loop_invariants off` around fn_800B2854 gave 95.87, the same as the source fix found next (a conditional expression the loop optimizer does not move, loops.md).
+seen: game/game/batting/batter, runner, main/main/graphics/sprt
 
 ### Pragma or option looks accepted → check legality with a standalone compile
 Grep the compiler output for `illegal`; grepping for `pragma` matches every echoed source line. mwcceppc rejected `-sched off`, while `-schedule off` is accepted. Settings with only a CLI flag, such as `inline_depth` and `cse off`, are rejected as pragmas, so test those with the whole-file flag.
@@ -181,6 +182,10 @@ seen: menus/menus/character_select/character_select
 mwcc-tools' `oracle.trace` lists each value's colouring order, neighbours and reason. `trace.load` then `trace.replay` with `["move", vreg, "after", other]` (renumber) and `["link", a, b]` (add an interference edge) shows which node shape gives the target's registers before you write C. In stadiumSelectControls the address `add` took the target's r5 only when renumbered beside the CSE temp for `idx*6` and linked to the base's lis and addi values. The C that matched has no value with two definitions: the extra interference came from a dead load through the same address, which the peephole pass deletes only after colouring (registers.md, a later `= 0` that copies a zero register). A replay that gives the target shows a graph shape, not the source that produces it.
 `views.stages=listing` prints the PCode after each backend pass. It showed constant propagation turning `mr rX, rZ` back into `li rX, 0` when rZ has one reaching `li`, and deletedeadloads then deleting the dead `li`; a zero copied with `mr` in the target therefore comes from the second value numbering. Score C variants in process with `Unit.score` and a files overlay (seconds each, no rebuild); the real build still decides.
 seen: menus/menus/stadium_select/stadium_select
+
+### A local, `op=` or temp you wrote vanishes into an expression or a newer temp → dump the optimizer's IR after each phase
+Temps are numbered in creation order and coloured oldest first, so a value that the target colours early but ours colours late has often been folded into an expression or moved into a newer temp by the IRO optimizer. The mwcc-tools `unit.compile` call (Python package, or `mwcc-tools call unit.compile`) takes `trace={'iro_dump': <path>, 'iro_phases': 'all', 'functions': [fn]}` with `trace_path` and `cache=False`, and writes the linear IR after every IRO phase, with temps by their @N names (a higher N is newer). oracle.trace has no such stream, and setting MWCC_ORACLE_IRO_DUMP for `oracle.trace` or `run` wrote nothing. The dump covers the whole unit (about 110 MB for camera_script), so keep the part from `Starting function <fn>` up to the next `Starting function`. The log names each rewrite, for example `Found expression propagation at 56 from 16` and `Propagating self assignment from 20 to 30`. In minigame_models, trace.replay first showed that the entry offset needed the lowest virtual register number, and the dump then showed which pass folded `idx *= 0x90` and a one-use offset local back into the load (registers.md, scaled index entry). In camera_script's fn_3_FCE38 the getter's temp was still in place after `After IRO_FindLoops` and had been replaced in node 0 after the pass-1 `Copy and constant propagation`, which pointed at expression propagation (inlining.md). The pass sources are in mwcc-tools' gc2/src/optimizer (IroPropagate.c, IROUseDef.c).
+seen: game/game/minigame/minigame_models, game/game/camera/camera_script
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
