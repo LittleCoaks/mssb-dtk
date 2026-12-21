@@ -13,6 +13,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Stack slots in the wrong place → declare locals in reverse of the target's slot order
 - Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
+- GC/1.2.5 frame has unused words below the lowest array → count the slots the source reserves
 - Struct size or padding wrong → fix the shared struct, not each field offset
 - A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
 - Several Vec locals reloaded after each store → one Vec array
@@ -81,6 +82,10 @@ seen: main/main/ui/transition_portrait_draw
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20. When the target frame or local offsets are 4 to 8 bytes larger with no extra local in sight, the target expanded a `static inline` helper: each of its locals keeps its own slot even when it lives in a register. HVQM4/hvqm4dec matched by ending two functions with `blockMean(out)` (one `s32 sum` local: block and acc moved up 4) and by reading a Huffman leaf through `getByte` (frame 0x28 to 0x30).
 seen: main/HVQM4/hvqm4dec, system/scene_task_run, game/game/stadium/sta_c5, main/main/text/text, debug/debug/character_viewer and 1 more
+
+### GC/1.2.5 frame has unused words below the lowest array → count the slots the source reserves
+Under GC/1.2.5 (the HVQM4 and SDK units) words below the lowest array that nothing reads are slots the source reserved, whatever the registers. Measured with that compiler: one per register parameter (stack parameters none), one per unused local, one per inlined call that returns a value. Loops vary: `for (i = 0; i < 16; i++) acc[i] = ...` took two, a fully unrolled `for (j = 0; j < 4; j++)` three, a do/while or a loop over a pointer the source walks none, so swap a loop for a do/while to see its share. In fn_800E3860 the target's 12 words were 8 parameters, 2 `readEscaped` calls and the sum loop. Ours had 3 more from the inner column loop and 2 from locals a rewrite left unused (frame 0x110 against 0x100).
+seen: main/HVQM4/hvqm4dec
 
 ### Struct size or padding wrong → fix the shared struct, not each field offset
 CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.

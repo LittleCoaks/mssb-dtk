@@ -44,6 +44,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Second loop's walker starts as a copy of a shared start, preheader out of order → use a local pointer array
 - One loop loses its counter's `addi` while a later loop keeps it → increment the counter in a loop after it too
 - Loop-bottom increments come out in the wrong order → put the increments after the last other statement
+- Element 0 of each row read through a pointer, elements 1 to 3 through `(i + n) << 2` and lwzx → hand-write the row with `i++` after each element
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -215,3 +216,7 @@ seen: game/game/stadium/sta_c2
 ### Loop-bottom increments come out in the wrong order → put the increments after the last other statement
 Peephole forward (adjustforward in gc2 Peephole.c) moves an `addi rD, rD, imm` that has a non-addi instruction after it to the end of its block. Only increments that follow the block's last other instruction keep their source order. In loadWarioPalace's ring and haze loops, `entry = ++o; lbl_3_bss_A029++; n++;` gave the target's order; with `n++;` first the counter increment moved behind the global's.
 seen: game/game/stadium/sta_c2
+
+### Element 0 of each row read through a pointer, elements 1 to 3 through `(i + n) << 2` and lwzx → hand-write the row with `i++` after each element
+Only the value an index has at the top of the loop becomes a strength-reduced pointer. In fn_800E3860 (PrediAotBlock) the target reads `acc[i]` with `lwz 0(r5)`, the next three with `addi; slwi; lwzx` from a fresh base, and byte array `pred[i]` with offsets 0 to 7. `i = 0; for (row = 0; row < 4; row++) { dst[0] = ...[i]...; i++; ... dst[3] = ...[i]...; i++; dst += stride; }` gives that (98.25 to 100). An inner `for (j = 0; j < 4; j++)` with `acc[i + j]` uses lwzx for all four, `acc[i + 1]` written out folds to `lwz 4(r5)`, and `acc[i++]` inside the expression uses lwzx for all four.
+seen: main/HVQM4/hvqm4dec
