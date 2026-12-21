@@ -59,6 +59,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Value spilled in an earlier colouring round, which `trace.*` does not replay → replay that round from `views.raw`
 - No statement order reaches the target's schedule in a scheduler model → look for dead conversions and folded stores in the pre-allocation graph
 - Rows of a float-to-int computation in another order than the target's → read the order of the target's conversion stack slots
+- Every statement order leaves a register swap → search emission orders in a model of the backend, then write the C
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -279,3 +280,7 @@ seen: menus/menus/character_select/character_select
 ### Rows of a float-to-int computation in another order than the target's → read the order of the target's conversion stack slots
 MWCC gives each `fctiwz` result and each int-to-float temporary its own stack slot when it generates the conversion, at increasing offsets. The target's slot offsets therefore give the order in which it generated the conversions, before scheduling moved them. In fn_8000E2D4 the first transform's slots ran x, y, z float-to-int, then x, y, z int-to-float, while the second's ran y, z, x: the second call's `x = expr` was forwarded to its store and the first call's was not. `oracle.trace ... 'views.ir="<line>"'` on the call's line shows the same thing for our build. That pointed at the IRO's expression propagation and its use count (registers.md).
 seen: main/main/ui/ui_draw
+
+### Every statement order leaves a register swap → search emission orders in a model of the backend, then write the C
+A Python port of gc2's Scheduler.c and MachineSimulation750.c, plus a greedy colouring (highest virtual register first, lowest free colour), reproduced fn_800AD6BC's final code from oracle.trace's `schedule[].before` lists. Check the port against the traced picks of every block first. Two searches then took minutes. The first annealed the order of the code generator's instructions. The second moved whole statements and let up to four values take a named local's number. It answered that one value, the raw texture size, had to be a local and that the video size came first. The oracle's `experiment.run` scores about 55 to 80 source variants a second, so a sweep of the C forms with that property is cheap. Dead instructions take issue slots in the first pass, but they do not count in the interference graph.
+seen: main/main/movie/movie

@@ -53,6 +53,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
 - u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
 - Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
+- Packed pixels or fields differ only in registers and order → cast each packed value to its width in the packing macro
 
 ### Signed slot used as a subscript and a byte → widen only the index for the large array
 In `pP_AIThrow`, copy the signed byte argument to an `int` for `players[index]`. Use the original slot for character and strength. This resolves the last register swap. Check every use before changing the parameter type.
@@ -260,3 +261,7 @@ seen: game/game/camera/camera
 ### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
 fn_2_C7DC stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
 seen: menus/menus/character_select/character_select
+
+### Packed pixels or fields differ only in registers and order → cast each packed value to its width in the packing macro
+YUV2RGB_ writes two RGB565 pixels per word. `((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3)` for each half, joined with `<< 16` and `|`, scored 93 to 94.7 in every term order. Casting each pixel to `(u16)`, as an `RGB565` macro does, matched it. The casts fold into the final `rlwimi`, but their `rlwinm rX, rY, 0, 16, 31` masks stay in the block, dead, until register allocation. Dead instructions take issue slots in the first scheduling pass, and that changed the colouring of the two bottom rows. The cast on the shifted (left) pixel is the one that matters: without it the score is 94.72 whether or not the right pixel has one. ui_draw's tint loop is the same effect with the mask written before the shift (`(x & 0x00FF0000) >> 16`). When a block differs only in registers and order, sweep the casts and the mask and shift orders that end in the same instructions.
+seen: main/main/movie/movie, main/main/ui/ui_draw

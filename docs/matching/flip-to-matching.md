@@ -23,6 +23,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 - `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
 - `objdiff marks loads and stores whose text matches → the target lacks a symbol at that address; report.json and sha1 are unaffected`
+- `a function is inlined into one that comes before it in .text → the file was probably built with -inline deferred`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -114,3 +115,7 @@ seen: game/game/animation/scene_effects, game/game/stadium/stadium_draw
 ### `objdiff marks loads and stores whose text matches → the target lacks a symbol at that address; report.json and sha1 are unaffected`
 dtk tags each base-register access (`0x10(r30)`) to a known symbol with an R_PPC_NONE relocation naming it. A byte with no symbols.txt entry gets no tag in the target, while our object names its static, so objdiff's function view marks the row although the instruction is the same. loadWarioPalace had four such rows for lbl_3_bss_A028 and A029; report.json scored it 100, and the flip linked with all four hashes passing. Adding the symbols with `scope:local` clears the rows.
 seen: game/game/stadium/sta_c2
+
+### `a function is inlined into one that comes before it in .text → the file was probably built with -inline deferred`
+At `-inline auto` MWCC inlines only a function that is already defined. In movie.c the body of fn_800AD490 (0x800AD490) is inlined into fn_800AD070 (0x800AD070). Defining them in address order loses the inlining, and defining fn_800AD490 first swaps the two in the linked DOL. objdiff scores 100% either way, extab and extabindex included. A shared `static inline` helper with a wrapper fails when the function returns early: the wrapper is 16 bytes longer. An `inline` definition is not emitted at all. With `-inline deferred` and the functions in reverse address order, the DOL is byte-identical. terrain_effects shows the same evidence.
+seen: main/main/movie/movie, main/main/effects/terrain_effects
