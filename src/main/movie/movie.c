@@ -662,6 +662,9 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     PPCSync();
 }
 
+#define RGB565(r, g, b) ((u16)((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | (((b) & 0xF8) >> 3)))
+
+/* Each 4x4 RGB565 tile stores 32 bytes, two pixels to a word. */
 void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     MovieColorTable* table = &lbl_801102C0;
     u32* row;
@@ -677,6 +680,8 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     s32 right;
     u8 cu;
     u8 cv;
+    s32 lumaSize;
+    s32 chromaSize;
 
     if (y == NULL) {
         OSReport(lbl_800E7B50);
@@ -688,8 +693,10 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
         for (;;) {
         }
     }
-    u = y + width * height;
-    v = u + (width >> 1) * (height >> 1);
+    chromaSize = (width >> 1) * (height >> 1);
+    lumaSize = width * height;
+    u = y + lumaSize;
+    v = u + chromaSize;
     bottom = y + width;
     remaining = width;
     do {
@@ -705,16 +712,12 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
                 blue = table->blueU[cu];
                 left = table->y[y[0]];
                 right = table->y[y[1]];
-                dst[offset] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                dst[offset] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
                 left = table->y[bottom[0]];
                 right = table->y[bottom[1]];
-                dst[offset + 2] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                dst[offset + 2] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
                 y += 2;
                 bottom += 2;
                 cu = *u++;
@@ -724,16 +727,12 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
                 blue = table->blueU[cu];
                 left = table->y[y[0]];
                 right = table->y[y[1]];
-                dst[offset + 1] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                dst[offset + 1] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
                 left = table->y[bottom[0]];
                 right = table->y[bottom[1]];
-                dst[offset + 3] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
-                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                dst[offset + 3] = (RGB565(table->clamp[left + red], table->clamp[left + green], table->clamp[left + blue]) << 16) |
+                    RGB565(table->clamp[right + red], table->clamp[right + green], table->clamp[right + blue]);
                 y += 2;
                 bottom += 2;
                 if (offset == 4) {
