@@ -5,15 +5,21 @@
 
 typedef struct ActorBindSubTarget {
     /* 0x00 */ u32 value;
-    /* 0x04 */ u16 size;
+    /* 0x04 */ u16 count;
     /* 0x06 */ u8 unk06[0xA];
 } ActorBindSubTarget; // size 0x10
 
+/* Head of a vertex array: its address and number of elements. */
+typedef struct ActorBindArray {
+    /* 0x00 */ u32 value;
+    /* 0x04 */ u16 count;
+} ActorBindArray;
+
 typedef struct ActorBindTargets {
-    /* 0x00 */ u32* a;
-    /* 0x04 */ u32* b;
+    /* 0x00 */ ActorBindArray* a;
+    /* 0x04 */ ActorBindArray* b;
     /* 0x08 */ ActorBindSubTarget* c;
-    /* 0x0C */ u32* d;
+    /* 0x0C */ ActorBindArray* d;
 } ActorBindTargets;
 
 typedef struct ActorBindEntry {
@@ -25,7 +31,7 @@ typedef struct ActorBindNode {
     /* 0x00 */ u8 unk00[0x30];
     /* 0x30 */ u32 value;
     /* 0x34 */ u8 unk34[0xE];
-    /* 0x42 */ u16 size;
+    /* 0x42 */ u16 count;
 } ActorBindNode; // size 0x44
 
 typedef struct ActorBindExtra {
@@ -102,7 +108,7 @@ typedef struct RelocFile {
 } RelocFile;
 
 /* One keyframe of an ActRelatedDesc track: 12-bit time, flags, blend weight
- * (0..255) and the key data slot to use. */
+ * in percent and the key data slot to use. */
 typedef struct ActRelatedKey {
     /* 0x00 */ u16 hasWeight : 1;
     /* 0x00 */ u16 hold : 1;
@@ -191,8 +197,8 @@ typedef struct ActMorphEntry {
     /* 0x00 */ u16 index;
     /* 0x02 */ u8 select : 1;   // which of buf[] is written
     /* 0x02 */ u8 kind : 7;     // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
-    /* 0x03 */ u8 hi : 4;
-    /* 0x03 */ u8 lo : 4;
+    /* 0x03 */ u8 comps : 4;    // components per element
+    /* 0x03 */ u8 compSize : 4; // bytes per component
     /* 0x04 */ u8 unk04[4];
     /* 0x08 */ void* buf[2];
 } ActMorphEntry; // size 0x10

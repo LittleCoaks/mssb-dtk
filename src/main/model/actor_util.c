@@ -53,16 +53,16 @@ static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
                 ptr = extraPtr;
                 val = extraVal;
             } else {
-                ptr = skel->entries[track->index].targets->a;
+                ptr = &skel->entries[track->index].targets->a->value;
                 val = *ptr;
             }
             break;
         case 2:
-            ptr = skel->entries[track->index].targets->d;
+            ptr = &skel->entries[track->index].targets->d->value;
             val = *ptr;
             break;
         case 3:
-            ptr = skel->entries[track->index].targets->b;
+            ptr = &skel->entries[track->index].targets->b->value;
             val = *ptr;
             break;
         case 4:
@@ -81,7 +81,7 @@ static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
 
 #define ACT_DESC(ctl) ((ActRelatedDesc*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
 
-s32 lbl_803CBC68[2];
+s32 lbl_803CBC68; // added to every blended component; nothing sets it
 extern u8 drawBufferIndex;
 
 static inline int ctlMidActive(ActRelatedCtl* ctl) {
@@ -159,50 +159,117 @@ s32 fn_80024DB0(void* p) {
     return done;
 }
 
+/* The arrays of an actor's model that a morph entry can point into. */
+typedef struct MorphSource {
+    ActorBindSkeleton* skel;
+    u32 extraVal;
+    ActorBindNode* nodes;
+} MorphSource;
+
+/* A buffer to flush from the data cache. */
+typedef struct MorphRange {
+    u32 addr;
+    u32 size;
+} MorphRange;
+
+static inline void getMorphSource(ActorBindActor* actor, MorphSource* src) {
+    ActorBindExtra* extra = actor->data->extra;
+    u32* extraPtr;
+
+    src->skel = actor->data->skeleton;
+    if (extra == NULL) {
+        src->extraVal = 0;
+        src->nodes = NULL;
+    } else {
+        if ((extraPtr = extra->ptrA) != NULL) {
+            src->extraVal = extraPtr[0x30 / 4];
+        } else if ((extraPtr = extra->ptrB) != NULL) {
+            src->extraVal = extraPtr[0x60 / 4];
+        } else {
+            src->extraVal = 0;
+        }
+        src->nodes = extra->nodes;
+    }
+}
+
+/* The vertex array that `ent` writes. A kind of 8 or more leaves `range` as it was. */
+static inline void getMorphRange(ActMorphEntry* ent, MorphSource* src, MorphRange* range) {
+    u32 elemSize = ent->comps * ent->compSize;
+
+    switch (ent->kind) {
+    case 0: {
+        ActorBindNode* node = &src->nodes[ent->index];
+        range->addr = node->value;
+        range->size = elemSize * node->count;
+        break;
+    }
+    case 1:
+        if (ent->comps == 6) {
+            range->addr = src->extraVal;
+        } else {
+            range->addr = src->skel->entries[ent->index].targets->a->value;
+        }
+        range->size = elemSize * src->skel->entries[ent->index].targets->a->count;
+        break;
+    case 2: {
+        ActorBindArray* d = src->skel->entries[ent->index].targets->d;
+        range->addr = d->value;
+        range->size = elemSize * d->count;
+        break;
+    }
+    case 3: {
+        ActorBindArray* b = src->skel->entries[ent->index].targets->b;
+        range->addr = b->value;
+        range->size = elemSize * b->count;
+        break;
+    }
+    case 4:
+    case 5:
+    case 6:
+    case 7: {
+        ActorBindSubTarget* c = &src->skel->entries[ent->index].targets->c[ent->kind - 4];
+        range->addr = c->value;
+        range->size = elemSize * c->count;
+        break;
+    }
+    }
+}
+
 void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActorBindActor* actor = actorp;
     ActMorphSet* set = setp;
     ActRelatedCtl* ctl = ctlp;
     ActRelatedDesc* desc = ACT_DESC(ctl);
-    s32 wB16;
-    u32 size;
-    u8* srcB;
-    u32* extraPtr;
-    s32 groupOff;
-    u32 data;
-    s32 wA16;
-    u32 elems;
-    u8* dst;
-    f32 t0;
-    s32 elemSize;
-    f32 wi;
-    ActorBindExtra* extra;
-    s32 k;
-    s32 wB24;
-    u32 extraVal;
-    ActorBindNode* nodes;
-    s32 slotB;
-    s32 count;
-    u32 idx;
-    ActRelatedKey* keys;
+    MorphSource src;
+    MorphRange range;
     ActMorphEntry* ent;
-    ActorBindSkeleton* skel;
-    s32 wA24;
-    f32 w;
-    u8* srcA;
-    s32 j;
-    s32 g;
-    s32 e;
-    s32 r;
-    s32 comps;
-    s32 mode;
-    f32 t1;
-    u32 next;
-    s32 off;
     ActMorphRecord* rec;
+    u8* srcA;
+    u8* srcB;
+    u8* dst;
+    s32 off;
+    s32 e;
+    s32 g;
+    s32 r;
+    s32 mode;
     ActMorphGroup* grp;
     u8 hold = 0;
+    f32 t0;
+    f32 t1;
+    f32 wi;
+    f32 w;
+    s32 w24[2];
+    s32 w16[2];
     s32 slotA;
+    s32 slotB;
+    s32 k;
+    s32 j;
+    s32 start;
+    s32 i;
+    s32 c;
+    s32 n;
+    s32 comps;
+    s32 elemSize;
 
     if (set == NULL || set->entries == NULL) {
         return;
@@ -211,38 +278,20 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
         return;
     }
 
-    idx = ctl->s0C;
-    count = desc->keyCount;
-    if (idx == count || (hold = desc->keys[idx + 1].hold) != 0) {
+    if (ctl->s0C == desc->keyCount || (hold = desc->keys[ctl->s0C + 1].hold) != 0) {
         if (!ctlLowActive(ctl)) {
             return;
         }
     }
 
-    extra = actor->data->extra;
-    skel = actor->data->skeleton;
-    if (extra == NULL) {
-        extraVal = 0;
-        nodes = NULL;
-    } else {
-        if ((extraPtr = extra->ptrA) != NULL) {
-            extraVal = extraPtr[0x30 / 4];
-        } else if ((extraPtr = extra->ptrB) != NULL) {
-            extraVal = extraPtr[0x60 / 4];
-        } else {
-            extraVal = 0;
-        }
-        nodes = extra->nodes;
-    }
+    getMorphSource(actor, &src);
 
-    keys = desc->keys;
-    next = idx + 1;
-    t0 = (f32)keys[ctl->s0C].time;
-    if (next == count) {
+    t0 = (f32)desc->keys[ctl->s0C].time;
+    if (ctl->s0C + 1 == desc->keyCount) {
         t1 = 0.0f;
         hold = 1;
     } else {
-        t1 = (f32)keys[next].time;
+        t1 = (f32)desc->keys[ctl->s0C + 1].time;
     }
 
     if (hold) {
@@ -250,64 +299,56 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     } else {
         f32 wA;
         f32 wB;
-        f32 f;
 
-        if (keys[ctl->s0C].hasWeight) {
-            wA = 1.0f - (f32)keys[ctl->s0C].weight / 100.0f;
+        if (desc->keys[ctl->s0C].hasWeight) {
+            wA = 1.0f - (f32)desc->keys[ctl->s0C].weight / 100.0f;
         } else {
             wA = 0.0f;
         }
-        if (keys[next].hasWeight) {
-            wB = (f32)keys[idx + 1].weight / 100.0f;
+        if (desc->keys[ctl->s0C + 1].hasWeight) {
+            wB = (f32)desc->keys[ctl->s0C + 1].weight / 100.0f;
         } else {
             wB = 1.0f;
         }
-        f = ctl->f00;
-        if (f == t0) {
+        if (ctl->f00 == t0) {
             w = wA;
             mode = 0;
-        } else if (f == t1) {
+        } else if (ctl->f00 == t1) {
             w = wB;
             mode = 1;
         } else {
+            f32 ratio = (ctl->f00 - t0) / (t1 - t0);
             mode = 2;
-            w = (f - t0) / (t1 - t0) * (wB - wA) + wA;
+            w = ratio * (wB - wA) + wA;
         }
         if (1.0f != w && 0.0f != w) {
             mode = 2;
         }
-        {
-            f32 one = 1.0f;
-
-            wA24 = (s32)(16777216.0f * (one - w));
-            wA16 = (s32)(65536.0f * (one - w));
-        }
-        wB24 = 0x1000000 - wA24;
-        wB16 = 0x10000 - wA16;
+        w24[0] = 16777216.0f * (1.0f - w);
+        w24[1] = 0x1000000 - w24[0];
+        w16[0] = 65536.0f * (1.0f - w);
+        w16[1] = 0x10000 - w16[0];
     }
 
-    if (keys[ctl->s0C].override && slot != -1) {
+    if (desc->keys[ctl->s0C].override && slot != -1) {
         slotA = slot;
     } else {
-        slotA = keys[ctl->s0C].slot;
+        slotA = desc->keys[ctl->s0C].slot;
     }
     if (hold) {
         slotB = slotA;
-    } else if (keys[next].override && slot != -1) {
+    } else if (desc->keys[ctl->s0C + 1].override && slot != -1) {
         slotB = slot;
     } else {
-        slotB = keys[idx + 1].slot;
+        slotB = desc->keys[ctl->s0C + 1].slot;
     }
     wi = 1.0f - w;
 
-    groupOff = 0;
     for (g = 0; g < set->groupCount; g++) {
-        grp = (ActMorphGroup*)((u8*)set->groups + groupOff);
-        r = 0;
+        grp = &set->groups[g];
         e = 0;
-        off = 0;
         rec = grp->records;
-        for (; r < grp->recordCount; r++) {
+        for (r = 0; r < grp->recordCount; r++) {
             if (!ctlMidActive(ctl) || (rec->gated && !ctlLowActive(ctl))) {
                 rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
                 continue;
@@ -330,61 +371,57 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
             srcB = rec->keyData[slotB];
             off = 0;
             if (rec->gated || hold || mode == 0) {
-                s32 stride = elemSize * comps;
                 for (k = 0; rec->spans[k].count != 0; k++) {
-                    s32 n = rec->spans[k].count * stride;
-                    memcpy(dst + rec->spans[k].start * stride, srcA + off, n);
+                    start = rec->spans[k].start;
+                    n = rec->spans[k].count * (elemSize * comps);
+                    memcpy(dst + start * (elemSize * comps), srcA + off, n);
                     off += n;
                 }
             } else {
                 switch (mode) {
-                case 1: {
-                    s32 stride = elemSize * comps;
+                case 1:
                     for (k = 0; rec->spans[k].count != 0; k++) {
-                        s32 n = rec->spans[k].count * stride;
-                        memcpy(dst + rec->spans[k].start * stride, srcB + off, n);
+                        start = rec->spans[k].start;
+                        n = rec->spans[k].count * (elemSize * comps);
+                        memcpy(dst + start * (elemSize * comps), srcB + off, n);
                         off += n;
                     }
                     break;
-                }
                 case 2:
                     if (rec->kind == 3) {
-                        s32 stride = elemSize * comps;
+                        /* RGBA4 colours: each 4-bit channel is blended on its own. */
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            s32 start = rec->spans[k].start;
+                            start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
-                                u16* d = (u16*)dst + comps * (start + j);
-                                u16 a = *(u16*)(srcB + off);
-                                u16 b = *(u16*)(srcA + off);
-                                *d = (s32)((f32)(s32)(a & 0xF) * w + (f32)(s32)(b & 0xF) * wi) & 0xF;
-                                *d |= (s32)((f32)(s32)(*(u16*)(srcB + off) & 0xF0) * w + (f32)(s32)(*(u16*)(srcA + off) & 0xF0) * wi) & 0xF0;
-                                *d |= (s32)((f32)(s32)(*(u16*)(srcB + off) & 0xF00) * w + (f32)(s32)(*(u16*)(srcA + off) & 0xF00) * wi) & 0xF00;
-                                *d |= (s32)((f32)(s32)(*(u16*)(srcB + off) & 0xF000) * w + (f32)(s32)(*(u16*)(srcA + off) & 0xF000) * wi) & 0xF000;
-                                off += stride;
+                                u16* b = (u16*)(srcB + off);
+                                u16* a = (u16*)(srcA + off);
+                                ((u16*)dst)[comps * (start + j)] = (s32)((*a & 0xF) * wi + (*b & 0xF) * w) & 0xF;
+                                ((u16*)dst)[comps * (start + j)] |= (s32)((*a & 0xF0) * wi + (*b & 0xF0) * w) & 0xF0;
+                                ((u16*)dst)[comps * (start + j)] |= (s32)((*a & 0xF00) * wi + (*b & 0xF00) * w) & 0xF00;
+                                ((u16*)dst)[comps * (start + j)] |= (s32)((*a & 0xF000) * wi + (*b & 0xF000) * w) & 0xF000;
+                                off += elemSize * comps;
                             }
                         }
                     } else if (elemSize == 1) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            s32 start = rec->spans[k].start;
+                            start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
-                                u8* d = dst + (start + j) * (comps * elemSize);
-                                s32 c;
-                                for (c = comps; c > 0; c--) {
-                                    *d++ = (srcB[off] * wB24 + srcA[off] * wA24 + (lbl_803CBC68[0] << 24)) / 0x1000000;
+                                for (i = 0, c = comps; c > 0; c--, i++) {
+                                    dst[(start + j) * (comps * elemSize) + i] =
+                                        (w24[0] * srcA[off] + w24[1] * srcB[off] + (lbl_803CBC68 << 24)) / 0x1000000;
                                     off += elemSize;
                                 }
                             }
                         }
                     } else if (elemSize == 2) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            s32 start = rec->spans[k].start;
+                            start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
-                                s32 di = comps * (start + j);
-                                s16* pb = (s16*)(srcB + off);
-                                s16* pa = (s16*)(srcA + off);
-                                s32 c;
-                                for (c = comps; c > 0; c--) {
-                                    ((s16*)dst)[di++] = (*pb++ * wB16 + *pa++ * wA16 + (lbl_803CBC68[0] << 16)) / 0x10000;
+                                s16* b = (s16*)(srcB + off);
+                                s16* a = (s16*)(srcA + off);
+                                for (i = 0, c = comps; c > 0; c--, i++) {
+                                    ((s16*)dst)[comps * (start + j) + i] =
+                                        (w16[0] * a[i] + w16[1] * b[i] + (lbl_803CBC68 << 16)) / 0x10000;
                                     off += elemSize;
                                 }
                             }
@@ -394,51 +431,10 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                 }
             }
 
-            elems = ent->hi * ent->lo;
             rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
-            switch (ent->kind) {
-            case 0: {
-                ActorBindNode* nd = &nodes[ent->index];
-                data = nd->value;
-                size = elems * nd->size;
-                break;
-            }
-            case 1: {
-                u32* a;
-                if (ent->hi == 6) {
-                    data = extraVal;
-                } else {
-                    a = skel->entries[ent->index].targets->a;
-                    data = *a;
-                }
-                size = elems * *(u16*)((u8*)skel->entries[ent->index].targets->a + 4);
-                break;
-            }
-            case 2: {
-                u32* d = skel->entries[ent->index].targets->d;
-                data = *d;
-                size = elems * *(u16*)((u8*)d + 4);
-                break;
-            }
-            case 3: {
-                u32* b = skel->entries[ent->index].targets->b;
-                data = *b;
-                size = elems * *(u16*)((u8*)b + 4);
-                break;
-            }
-            case 4:
-            case 5:
-            case 6:
-            case 7: {
-                ActorBindSubTarget* c = &skel->entries[ent->index].targets->c[ent->kind - 4];
-                data = c->value;
-                size = elems * c->size;
-                break;
-            }
-            }
-            DCFlushRangeNoSync((void*)data, size);
+            getMorphRange(ent, &src, &range);
+            DCFlushRangeNoSync((void*)range.addr, range.size);
         }
-        groupOff += 0xC;
     }
 
     if (ctl != NULL) {
@@ -453,8 +449,12 @@ void ACTActorRelated(void* file, void* actor) {
     bindTracks(file, actor);
 }
 
-extern u8 lbl_803CB7E8[8];
-ActRelatedDesc lbl_803CB7F0 = { 100, 2, (ActRelatedKey*)lbl_803CB7E8 };
+/* Default track: two keys, at times 0 and 100, both at full weight. */
+ActRelatedKey lbl_803CB7E8[2] = {
+    { 0, 0, 0, 0, 0, 100, 0 },
+    { 0, 0, 0, 0, 100, 100, 0 },
+};
+ActRelatedDesc lbl_803CB7F0 = { 100, 2, lbl_803CB7E8 };
 
 static inline void initActRelatedCtl(ActRelatedCtl* ctl) {
     f32 defaultA;
