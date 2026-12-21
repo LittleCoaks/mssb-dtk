@@ -71,6 +71,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
 - Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
 - Register pairs swap in a loop that passes a cast to an inlined helper → assign the cast to a typed local and pass that
+- Ternary result computed in a temp and copied into the local at the join, target writes the local in each arm → make the local a struct field
 
 ### A setter uses the wrong registers → name the signed difference in the caller
 
@@ -453,3 +454,8 @@ seen: game/game/stadium/sta_c1
 The simplify pass in gc2 Coloring.c scans vregs in number order, so a value's number decides in which pass it releases its neighbours. In loadWarioPalace the locals and their per-loop splits were numbered from r33 to r96, the IRO's temporaries after them, and the inlined someCTRLButNotCalled2's local (`PalaceChompObj* obj = chomp;`) came out as r213, between i (r82) and the hoisted palaceChainChompControl address (r476). It released the two hoisted addresses one pass before i and the effect walker, so two register pairs came out swapped. A typed local in the caller (`chomp = (PalaceChompObj*)entry;`, the Chomp fields written through it, and `someCTRLButNotCalled2(chomp);`) makes the same copy r34, and the function matched (99.95 to 100). Where the local is declared made no difference.
 To find such a value: replay the round from the raw trace (diagnostics.md), move one vreg at a time to other scan positions, and compare the whole colouring with the target's. Only the copy's move gave all 1,127 colours.
 seen: game/game/stadium/sta_c2
+
+### Ternary result computed in a temp and copied into the local at the join, target writes the local in each arm → make the local a struct field
+fn_800E423C stores its spilled mode flag in each arm of `bit ? 1 : 0` (`li 1; stw` before the test, `li 0; stw` in the zero arm) and reloads the 1 as the mask shift. A plain local takes the value in r5 and stores it at the join, whatever the form: ternary, if/else, getBit, an out-parameter inline. A field of a local struct coalesces: `struct { BOOL flag; } mode; mode.flag = readTagBit(...)` gave 98.48 to 100. MWCC scalarizes the struct, and the field's temp takes the result directly.
+Under GC/1.2.5 a struct whose second field is `s32` (signed long here) is not scalarized and stays in memory; `int`, `u32` and a single `s32` field are. The struct's bytes still count in the frame: a two-field `{int value; int count;}` left every spill slot 4 bytes high, the one-field struct did not.
+seen: main/HVQM4/hvqm4dec
