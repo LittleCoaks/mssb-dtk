@@ -2740,9 +2740,8 @@ number of participants and the player slot. Both units remain `NonMatching`.
 | `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
 | `memory_card_check.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | `fn_2_854B0` checks the memory card. Its jump table at `0x2E5EC` follows a separate set of debug labels. The next two header units, `rep_0D40.c` and `rep_0D90.c`, keep their original `.rodata` ranges. |
 
-`character_select/character_select.c`, `text_42BE8.c`, `rep_08E8.c` and `text_50898.c` remain
-`NonMatching`. Keep their data claims separate from the link evidence
-for the adjacent compiled units.
+All four units named above that were `NonMatching` here (`character_select/character_select.c`,
+`text_42BE8.c`, `rep_08E8.c` and `text_50898.c`) are now `Matching`.
 
 Update 2026-12-19. `text_42BE8.c` now links from C with these boundaries.
 The 18 functions and the data match. The descriptor block has a relocation at
