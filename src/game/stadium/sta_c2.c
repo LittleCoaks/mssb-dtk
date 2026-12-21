@@ -3122,12 +3122,12 @@ void fn_3_CD958(void) {
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
 void palaceMinigameObjectLoading(void** files, u32* ids) {
     StadiumObject* o;
+    StadiumObject* entry;
     StadiumObject* obj;
-    PalaceSandPlacement* place;
-    u32 propCount;
     u32 sandCount;
     u32 i;
     u32 idx;
+    u32 propCount;
     StadiumObject* head;
     u32 firstProp;
     u32 count;
@@ -3201,17 +3201,18 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     lbl_3_bss_A02D++;
 
     o = obj + 1;
+    entry = o;
     count = 1;
     for (i = 0; i < 3; i++) {
         head = stadiumObjectCollision.objects;
-        o->_9D[0] = 1;
+        entry->_9D[0] = 1;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 1];
         o->triangles = NULL;
         o->callback = (void (*)(StadiumObject*))fn_3_D1848;
         o->func = NULL;
         o->hasShadow = FALSE;
         o->_90b1 = 0;
-        ((PalaceSpinObj*)o)->rate = ((ACTActor*)o->model)->animSpeed;
+        ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->animSpeed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
@@ -3221,18 +3222,18 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
-        ((PalaceSpinObj*)o)->stateFlag = &head->_CA;
-        o->_9C = i;
-        ((PalaceSpinObj*)o)->timer = i % 3 * 30;
-        ((PalaceSpinObj*)o)->_AD = 0;
-        o++;
+        ((PalaceSpinObj*)entry)->stateFlag = &head->_CA;
+        entry->_9C = i;
+        ((PalaceSpinObj*)entry)->timer = i % 3 * 30;
+        ((PalaceSpinObj*)entry)->_AD = 0;
         count++;
+        entry = ++o;
     }
 
     for (i = 0; i < 3; i++) {
-        o->anchorA = &lbl_3_bss_A8D0[i];
-        o->anchorB = &lbl_3_bss_A8D0[i + 1];
-        o->_9D[0] = 2;
+        entry->anchorA = &lbl_3_bss_A8D0[i];
+        entry->anchorB = &lbl_3_bss_A8D0[i + 1];
+        entry->_9D[0] = 2;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[chompIdx];
         o->triangles = NULL;
         o->callback = maybePalaceCTRLRelated;
@@ -3248,14 +3249,13 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
-        o->_9C = i;
-        o++;
+        entry->_9C = i;
+        entry = ++o;
         count++;
     }
 
-    place = sandPlacementConfig;
-    for (i = 0; i < 10; place++, i++, o++, count++) {
-        if (place->kind == 0xD) {
+    for (i = 0; i < 10; i++, o++, count++) {
+        if (sandPlacementConfig[i].kind == 0xD) {
             done = TRUE;
         }
         if (done) {
@@ -3264,7 +3264,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
             }
             break;
         }
-        o->_9D[0] = place->kind;
+        o->_9D[0] = sandPlacementConfig[i].kind;
         ((PalaceSandObj*)o)->phase = i * 30;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstProp + i];
         o->triangles = NULL;
@@ -3273,9 +3273,9 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         o->hasShadow = TRUE;
         o->_90b1 = o->hasShadow && o->triangles != NULL;
         ((Control*)o)->type = 0;
-        CTRLSetScale((Control*)o, place->scale.x, place->scale.y, place->scale.z);
-        CTRLSetTranslation((Control*)o, place->pos.x, place->pos.y, place->pos.z);
-        CTRLSetRotation((Control*)o, 0.0f, -place->rotY, 0.0f);
+        CTRLSetScale((Control*)o, sandPlacementConfig[i].scale.x, sandPlacementConfig[i].scale.y, sandPlacementConfig[i].scale.z);
+        CTRLSetTranslation((Control*)o, sandPlacementConfig[i].pos.x, sandPlacementConfig[i].pos.y, sandPlacementConfig[i].pos.z);
+        CTRLSetRotation((Control*)o, 0.0f, -sandPlacementConfig[i].rotY, 0.0f);
         o->fadeByDepth = FALSE;
         o->alpha = 0xFF;
         o->effect = NULL;
@@ -3367,8 +3367,7 @@ void fn_3_CC354(StadiumLink* links) {
     u32 i;
 
     if (links != NULL) {
-        link = links;
-        for (i = 0; i < 4; i++, link++) {
+        for (i = 0, link = links; i < 4; i++, link++) {
             if (i == 3) {
                 link->weight = lbl_3_data_188E0;
                 link->radius = 0.504375f;

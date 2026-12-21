@@ -1,9 +1,9 @@
-# game/game/stadium/sta_c2  (.text 99.79%, 86/88 functions matched)
+# game/game/stadium/sta_c2  (.text 99.91%, 86/88 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | loadWarioPalace | pending | 99.49 | The Chomp object loop walks an actor offset; the target multiplies the index by 0x90 there and spills fn_3_D196C. |
-| palaceMinigameObjectLoading | pending | 98.48 | The target keeps the sandPlacementConfig address in r28 from the first scan to the placement loop (one more saved GPR, 0x70 frame). Ours forms it again there. |
+| palaceMinigameObjectLoading | pending | 99.85 | Registers match. In the first object's setup the target issues the fn_3_CBA9C address before `li r11, 1`, and `li r9, 0xff` after the `lwz r5` (three rows). |
 
 ## loadWarioPalace
 dead ends:
@@ -29,20 +29,23 @@ next: In the Chomp object loop the target multiplies `chompBase + i` and still s
 
 ## palaceMinigameObjectLoading
 worked:
-- Placement loop counted with `i`, the inner clear loop with `j`, and the first scan indexing sandPlacementConfig by sandCount: the phase's running value is then a copy of the counter's zero (`mr`), as in the target (98.29 to 98.48).
-dead ends:
-- `place = sandPlacementConfig` once at the top, the first scan as `place[sandCount]`, no second assignment: the 0x70 frame and `stmw r15` of the target, but the address stays in r5 for the scan with an extra `mr` into the saved register, and every saved register after it shifts (97.42 to 97.66 with the counter changes). The scan through the global, a second walking pointer (three forms), the assignment in the declaration or in the `for`: same code.
-- With that form: the counter as the function's idx, sandCount or propCount (97.52; the inner loop's copy of the counter disappears), with its zero set before the three-link loop (97.92) or in that loop's initialiser (96.41). The inner clear loop on sandCount, propCount or chompIdx: same.
-next: Make the scan use the saved register directly. In the target `addi r28, r5, sandPlacementConfig@l` feeds `lbz 0xc(r28)` and the placement loop walks r28 with no second address load.
-
-dead ends:
-- A second scan pointer changes the unrolled count loop. A u16 index changes the loop.
-worked:
 - Use a u8 terminator and a conditional assignment for the shadow flag. A ternary emits neg, or and srwi.
 - Split the placement arrays as in loadWarioPalace.
 - Count models and stadium objects separately. Store the head pointer before configuring a spinner.
 - Assign the first object in the 0x28D4 clear. Guard the unused object loop with objectCount > count.
-next: Keep sandPlacementConfig in r28 through the second placement loop. The current code reloads it.
+- Placement loop counted with `i`, the inner clear loop with `j`, and the first scan indexing sandPlacementConfig by sandCount: the phase's running value is a copy of the counter's zero (`mr`), as in the target.
+- The placement loop indexes `sandPlacementConfig[i]` (no place pointer). The scan's base and the loop's pointer are then both compiler temporaries, and the allocator coalesces them into r28 (0x70 frame, `stmw r15`). A local is never coalesced with a temporary (coalescenodes in gc2 InterferenceGraph.c), so any `place` local costs a `mr` and shifts the saved registers. Alone this scores 97.42; it needs the next two items.
+- The loader idiom in the spinner and link loops: `entry = o;` after `o = obj + 1;`, the per-object fields written through entry (casts of entry for the spinner fields), each object ending `entry = ++o;`. entry is live through both loops, which raises the other values' degrees so that chompIdx becomes the optimistic spill candidate and the colouring order is the target's (99.35).
+- propCount declared after idx: the r16 to r27 permutation matches (99.57).
+- In the link loop, `entry = ++o;` before `count++;`. The forward peephole moves an `addi x, x, 1` that is not last to the end of the block, which put count++ after the anchor increment (99.71).
+- fn_3_CC354, inlined: `for (i = 0, link = links; ...)` puts the `li 0` of the counter before the links address in the preheader (99.85). `link = links, i = 0` gives the old order.
+dead ends:
+- A second scan pointer changes the unrolled count loop. A u16 index changes the loop.
+- A `place` local set once at the top (several forms, the scan through it or the global): 97.66 at best, for the reason above.
+- The entry idiom with the pointer placement loop: 98.18. On the array form: entry in the sand loop too 99.20, sand only 97.40, link only 97.32, link and sand 97.06. Single declaration moves other than propCount: 97.51 at best.
+- First object: preDraw before fadeByDepth 99.38, preDraw after callback 99.38, alpha after preDraw 99.31, fadeByDepth after preDraw 98.79. `for (i = 0; i < 3; i++, count++)` in the link loop: same as base.
+checks: types (u32 counters, u8 flag), twin (sta_c1 loadBowserCastle loader idiom), inline helpers (fn_3_CC354 and fn_3_D511C copies match), dead ends in pairs (entry per loop; place local or array index).
+next: The first object's block is scheduled once, before allocation. The trace (views.schedule) shows ours picks `li 1` (height 24) and `li 255` (19) at cycle 4 over the fn_3_CBA9C addi (17). The target picks that addi first at cycle 4 but after the fn_3_CBC18 addi at cycle 3, which fits both addis having one more successor of their own (an uncovering successor) in the target. An inject `dest` after the addi (presched) moves it but leaves a `mr`. Look for source that gives both function addresses a copy the allocator removes.
 
 ## Open questions
 - `currentStarSwing2` is compared to raw 3, 4, 0xB and 0xC. No enum covers 0xB or 0xC.
