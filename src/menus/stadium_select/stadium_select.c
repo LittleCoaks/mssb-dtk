@@ -24,7 +24,7 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern u8 lineUpInfoStruct[0x48];
 extern u8 lbl_8037169C[0x1C];
-extern u8* menuControlVariables;
+extern menuControlStruct* menuControlVariables;
 extern CssWork cssWork;
 extern u8 lbl_2_bss_100B4;
 extern u8 lbl_803CBCD8[0x8];
@@ -216,11 +216,11 @@ void selectStadiumScreen(void) {
 
     best = -1;
 
-    switch (*(u16*)(menuControlVariables + 4)) {
+    switch (menuControlVariables->currentState) {
     case 0:
-        if (*(u16*)(menuControlVariables + 6) == MENU_SCREEN_GAME_SETTINGS) {
+        if (menuControlVariables->previousScreen == MENU_SCREEN_GAME_SETTINGS) {
             updateCharacterSelectProcessCode(0, 0x26);
-            *(u16*)(menuControlVariables + 4) = 1;
+            menuControlVariables->currentState = 1;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             stadiumSelect_startUiTasks();
@@ -238,7 +238,7 @@ void selectStadiumScreen(void) {
                     cssWork.challengeStadiumMaxCursor = 3;
                 }
             }
-            *(u16*)(menuControlVariables + 4) = 5;
+            menuControlVariables->currentState = 5;
         } else {
             stadiumSelect_startScene();
 
@@ -258,14 +258,14 @@ void selectStadiumScreen(void) {
 
                 Static_Stats_Tables._4700[3] = 1;
                 updateCharacterSelectProcessCode(0, 0x27);
-                *(u16*)(menuControlVariables + 4) = 1;
+                menuControlVariables->currentState = 1;
             }
         }
         break;
 
     case 1:
         if (gameSetUpStep.preventCursorMovement[0] == 0 && gameSetUpStep.preventCursorMovement[1] == 0) {
-            *(u16*)(menuControlVariables + 4) = 2;
+            menuControlVariables->currentState = 2;
         }
         break;
 
@@ -279,14 +279,14 @@ void selectStadiumScreen(void) {
         ss = lbl_803CBCD8;
         if (ss[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             gameSetUpStep.screen = 3;
-            *(u16*)(menuControlVariables + 4) = 0xB;
+            menuControlVariables->currentState = 0xB;
         }
         break;
 
     case 4:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             lbl_2_bss_100B4 = 1;
-            *(u16*)(menuControlVariables + 4) = 0xC;
+            menuControlVariables->currentState = 0xC;
         }
         break;
 
@@ -304,7 +304,7 @@ void selectStadiumScreen(void) {
             g_MatchInfo.unk38 = 4;
             cb[0] = 0x5D;
             cb[5] = 0;
-            *(u16*)(menuControlVariables + 4) = 6;
+            menuControlVariables->currentState = 6;
         }
         break;
 
@@ -331,14 +331,14 @@ void selectStadiumScreen(void) {
                         lbl_803CBBC4[0] = 0x60;
                         Static_Stats_Tables.sceneAlive = 1;
                         cursorSndFx(INPUT_BUTTON_A);
-                        *(u16*)(menuControlVariables + 4) = 7;
+                        menuControlVariables->currentState = 7;
                     }
                 }
             } else if (Static_Stats_Tables.controllerInputs[0].newInput & INPUT_BUTTON_B) {
                 cursorSndFx(INPUT_BUTTON_B);
                 lbl_803CBBC4[0] = 0x60;
                 Static_Stats_Tables.sceneAlive = 1;
-                *(u16*)(menuControlVariables + 4) = 8;
+                menuControlVariables->currentState = 8;
             }
         }
         break;
@@ -348,20 +348,20 @@ void selectStadiumScreen(void) {
         if (cb[5] != 0) {
             cb[5] = 0;
             lbl_2_bss_100B4 = 1;
-            *(u16*)(menuControlVariables + 4) = 0xC;
+            menuControlVariables->currentState = 0xC;
         }
         break;
 
     case 8:
         cb = lbl_803CBBC4;
         if (cb[5] != 0) {
-            *(u16*)(menuControlVariables + 4) = 0xB;
+            menuControlVariables->currentState = 0xB;
         }
         break;
 
     case 9:
         insertSceneTask(fn_8004D0F0, 0x3000);
-        *(u16*)(menuControlVariables + 4) = 0xA;
+        menuControlVariables->currentState = 0xA;
         break;
 
     case 10:
@@ -385,7 +385,7 @@ void selectStadiumScreen(void) {
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-            *(u16*)(menuControlVariables + 4) = 0xC;
+            menuControlVariables->currentState = 0xC;
             lbl_2_bss_758[0] = 1;
             break;
 
@@ -395,7 +395,7 @@ void selectStadiumScreen(void) {
 
         case 4:
             g_TeamManagement.loadMatchRelInd = 0;
-            *(u16*)(menuControlVariables + 4) = 2;
+            menuControlVariables->currentState = 2;
             break;
         }
         break;
@@ -425,7 +425,7 @@ void selectStadiumScreen(void) {
                 changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             }
         }
-        *(u16*)(menuControlVariables + 8) = 0;
+        menuControlVariables->previousState = 0;
         break;
 
     case 12:
@@ -439,7 +439,7 @@ void selectStadiumScreen(void) {
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             ss = lbl_803CBCD8;
             ss[4] = 0;
-            cssWork.stadiumChosen = 0;
+            cssWork.stadiumChosen = FALSE;
             changeScreenVariables(MENU_SCREEN_GAME_SETTINGS);
         } else {
             cb = lbl_803CBBC4;
@@ -459,9 +459,8 @@ void stadiumSelectControls(u8 idx) {
     s32 v;
     u8 mode;
     u8 flag;
-    s32 *cursor;
     u16 pad[3];
-    u16 *p;
+    s32 *cursor;
     int r;
     int i;
     u8 rerolling;
@@ -503,11 +502,12 @@ void stadiumSelectControls(u8 idx) {
         return;
     }
 
-    p = pad;
-    p[0] = p[1] = p[2] = 0;
-    p[0] = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
-    p[1] = Static_Stats_Tables.controllerInputs[idx].newInput;
-    p[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
+    for (i = 0; i < ARRAY_COUNT(pad); i++) {
+        pad[i] = 0;
+    }
+    pad[0] = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
+    pad[1] = Static_Stats_Tables.controllerInputs[idx].newInput;
+    pad[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
 
     if (pad[2] & INPUT_BUTTON_LEFT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
@@ -544,20 +544,20 @@ void stadiumSelectControls(u8 idx) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors[0x11]];
-                cssWork.stadiumChosen = 1;
+                cssWork.stadiumChosen = TRUE;
                 stadiumLoadQueue_pushLoad();
                 cursorSndFx(INPUT_BUTTON_A);
                 updateCharacterSelectProcessCode(0, 0x25);
-                *(u16*)(menuControlVariables + 4) = 4;
+                menuControlVariables->currentState = 4;
             }
         }
     } else if (pad[1] & INPUT_BUTTON_B) {
         if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
-            *(u16*)(menuControlVariables + 6) = MENU_SCREEN_STADIUM_SELECT;
+            menuControlVariables->previousScreen = MENU_SCREEN_STADIUM_SELECT;
             updateCharacterSelectProcessCode(0, 0x24);
-            *(u16*)(menuControlVariables + 4) = 3;
+            menuControlVariables->currentState = 3;
         }
     }
 }
