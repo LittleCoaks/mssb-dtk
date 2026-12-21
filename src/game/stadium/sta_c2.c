@@ -3326,7 +3326,9 @@ void maybeChainChompSprintCTRLRelated(void) {
 }
 
 // .text:0x000CC5C4 size:0x258 mapped:0x8070B658
-void mPalaceObjHandling(PalaceChompObj* obj) {
+void mPalaceObjHandling(PalaceChompObj* chomp) {
+    PalaceChompObj* obj = chomp;
+
     obj->state = g_Minigame.ccs.chompState;
     actorRelated(obj->effect, 0, 2);
     obj->priorState = obj->state;
