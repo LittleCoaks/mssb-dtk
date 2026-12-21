@@ -58,6 +58,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Wrong value spilled, or saved registers in the wrong order → compare cost/degree at the spill pick
 - Value spilled in an earlier colouring round, which `trace.*` does not replay → replay that round from `views.raw`
 - No statement order reaches the target's schedule in a scheduler model → look for dead conversions and folded stores in the pre-allocation graph
+- Only register numbers differ and declaration order stalls → compare which instruction defines each operand
 - Rows of a float-to-int computation in another order than the target's → read the order of the target's conversion stack slots
 - Every statement order leaves a register swap → search emission orders in a model of the backend, then write the C
 - The unit's compiler has no tracer module → break at its allocator with a debugger and read the graph
@@ -304,3 +305,7 @@ seen: main/C3/anim/animPipe
 ### trace.search and declaration sweeps give nothing on a register-only gap → read the numbering order off the target, then ask which optimizer step makes it
 Values are coloured from the highest virtual register down, each taking the lowest free register, and a saved register joins the pool when it is first claimed. For DoScaleAnimation that was enough to order the unknowns by hand: the first copy's step in f31 comes before any claim of f29, a step in f29 comes after. Write down which nodes must come before which, then compare with the order each source of numbers gives: inline locals by level and call, common-subexpression temporaries by first repeat, split lifetimes by variable with the latest range first, the function's own locals last. Only one source fitted, and it named the source shape. A 40-line replay of the simplify pass from `views.raw` gave the degree of each value and predicted the last fix before it was compiled.
 seen: main/C3/anim/animPipe
+
+### Only register numbers differ and declaration order stalls → compare which instruction defines each operand
+A register-only diff can hide a different expression. Walk both functions side by side and, inside each basic block, replace every register an instruction reads by the index of the instruction that last wrote it. Operand pairs whose defining instructions differ are source differences, whatever the colouring. For values that cross blocks, count which of our registers stands for each target register; a register with two answers is a swap in one place. In fn_80024FA4 the whole diff was register numbers, and this found swapped operands in several expressions (registers.md, operand cost entry) and two weights exchanged in the integer blends. Fix these first, then read which values are locals and which are compiler temporaries off the spill slots and the saved registers, and only then order the declarations. The earlier declaration search had stalled at 97.39; with the structure right, a natural order needed one adjacent swap.
+seen: main/main/model/actor_util
