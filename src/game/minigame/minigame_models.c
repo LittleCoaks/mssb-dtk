@@ -137,10 +137,7 @@ static inline Actor* pmGetActorAt(int offset) {
 }
 
 static inline PMMeshC* pmGetFirstMesh(int idx) {
-    u32 offset = idx * sizeof(PMModelObj);
-    u32 base = (u32)PM_ACTORS->entries;
-    base = offset + base;
-    return ((PMModelObj*)base)->model->parts[0]->b->c;
+    return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
 typedef union _PMMinigame {
