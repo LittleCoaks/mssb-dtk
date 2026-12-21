@@ -176,11 +176,11 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
     if (src != NULL) {
         if (mode == 1) {
             for (i = 0; i < channels; i++) {
-                u8 lo = src[1];
+                u8 hi = *src++;
+                u8 lo = *src++;
 
-                state[i].sample = (u16)(src[0] << 8) | (u8)(lo & ~0x7F);
+                state[i].sample = (u16)(hi << 8) | (u8)(lo & ~0x7F);
                 state[i].index = lo & 0x7F;
-                src += 2;
             }
             for (i = channels - 1; i >= 0; i--) {
                 *dst++ = state[i].sample;

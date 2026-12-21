@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.93%, 31/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.94%, 32/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -11,7 +11,6 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
 | fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
 ## Shared helpers
@@ -29,19 +28,6 @@ they are not the original names.
   the target's offsets.
 - `readEscaped(w, reader)` (sum Huffman symbols while they hit the escape bounds) is shared by fn_800E10B4,
   fn_800E423C and fn_800E3860. It returns s32; fn_800E10B4 truncates with (s16) at the call.
-
-## fn_800DFDD4
-worked:
-- channels is an int parameter; header byte src[1] read once (85.7 -> 91.2).
-- The channel-state write-back loop moved inside the frame loop; the target stores it after every frame, same final
-  result (96.62, frame matches).
-- Behaviour fix: the frame loop is `while (count != 0) { ...; count--; }`. The target enters at the bottom test
-  (`b` to `cmplwi r7, 0`) and decrements with a separate `subi`, so a count of 0 (mode 1 with one sample) decodes
-  nothing; the do/while ran the body first (96.62 -> 97.24).
-- Put header parsing and the high-nibble reset inside `if (src != NULL)`. Return in the else arm. MWCC keeps the two branches after the reset. There is no need for a loop there.
-- Use `(u16)(src[0] << 8) | (u8)(lo & ~0x7F)`. The low seven bits hold the index. The two casts and the complement mask make MWCC insert the high byte into the masked low byte in all eight unrolled iterations. A direct 0x80 mask reverses the insert.
-- The scalar loop uses r10 for the state pointer and r9/r6 for the bytes. Retail uses r6 and r10/r9. There are nine register differences including the pointer setup. Separate channel counters, byte locals and a walking state pointer did not fix them.
-next: compare the scalar pointer setup after loop unrolling with the state write-back loop. Keep the unrolled loads and the frame size.
 
 ## fn_800E46D4
 worked:
