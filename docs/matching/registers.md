@@ -65,6 +65,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Long sum adds its first term last → put the constant or pointer first in the sum
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+- Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → clear a local array through a pointer
 - Saved registers or spill choice differ around a loader's object loops → carry `entry = ++o` beside `o`
 - Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 - Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
@@ -360,8 +361,11 @@ seen: main/main/frontend/game_setup_screen
 characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
 seen: menus/menus/character_select/character_select
 
-### Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → give the zero more than one reaching definition
-stadiumSelectControls' right wrap is `if (v == 6) v = next;` where the target copies `next` from a register that got its zero earlier. A local set to a constant once is folded into a `li` at the use, even under `#pragma opt_propagation off`. Setting it on both incoming paths stops the fold and gives the `mr`, but adds a `li` on each path. So when a target keeps a constant in a register, look for a source shape where the variable has two definitions that meet before the use, with one `li` after the paths join.
+### Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → clear a local array through a pointer
+stadiumSelectControls' right wrap `if (v == 6) v = 0;` is `mr r4, r6` in the target, with `li r6, 0` in the input block. Every scalar, enum, union and small-array zero folded to `li r4, 0`, and a zero set on both incoming paths gave the `mr` plus a `li` on each path.
+The original reads the pad into a local array like fn_2_3624 and controlOptionsScreen, cleared and filled through a pointer: `u16 pad[3]; p = pad; p[0] = p[1] = p[2] = 0;`, the three inputs through `p`, then tests on `pad[2]` and `pad[1]` (99.84 to 100).
+The pointer keeps IRO from scalarizing the array. When the backend fully unrolls a loop in the function, changearraytoregisters then moves the array into registers, and the clear's `li 0` stays alive until the second value numbering reuses it for `v = 0`.
+A direct clear or a `static inline` clear helper is scalarized (98.74). The fill of the unused `pad[0]` is needed too: without it the input address `add` takes the base's register (99.93).
 seen: menus/menus/stadium_select/stadium_select
 
 ### Float load order and registers far off in a function that casts a `void*` parameter → type the parameter instead
