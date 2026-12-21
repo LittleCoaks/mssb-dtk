@@ -32,6 +32,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Local used in one branch or case keeps a saved register for the whole function → declare it in that block, or measure both
 - Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 - Second zero is its own `li` where the target copies the first (`li; mr`) → count with a local that was already used
+- A later `= 0` copies an earlier zero register (`mr rX, rZ`), ours has `li` → a local array cleared by a loop
 - Saved float register order differs with the same instructions → move the value's first store or use earlier
 - One `frsp` on a negated float the target stores, then subtracts → read the stored field back instead of the local
 - Return value register differs from target → return the variable that holds the value, or the new value
@@ -359,8 +360,9 @@ seen: main/main/frontend/game_setup_screen
 characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
 seen: menus/menus/character_select/character_select
 
-### Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → give the zero more than one reaching definition
-stadiumSelectControls' right wrap is `if (v == 6) v = next;` where the target copies `next` from a register that got its zero earlier. A local set to a constant once is folded into a `li` at the use, even under `#pragma opt_propagation off`. Setting it on both incoming paths stops the fold and gives the `mr`, but adds a `li` on each path. So when a target keeps a constant in a register, look for a source shape where the variable has two definitions that meet before the use, with one `li` after the paths join.
+### A later `= 0` copies an earlier zero register (`mr rX, rZ`), ours has `li` → a local array cleared by a loop
+stadiumSelectControls' right wrap `if (v == 6) v = 0;` copies the zero from a `li r6, 0` in the block before it. The function copies its input into `u16 pad[3]` after clearing it with `for (i = 0; i < ARRAY_COUNT(pad); i++) pad[i] = 0;`. The variable index keeps the global optimizer from making `pad` scalars. The backend then unrolls the loop and moves the array into registers after its constant propagation, so the cleared elements' `li` is still live when the second value numbering turns the wrap's `li` into `mr` (99.84 to 100). The dead load of the unread `pad[0]` survives for the same reason until the peephole pass after colouring deletes it, and it moves the input address `add` from r3 to the target's r5. Without that load, or without the loop, the `add` stays in r3.
+A zero in a scalar is folded into a `li` in every form, also under `#pragma opt_propagation off`. Two reaching definitions give the `mr` but a `li` on each path. A clear with constant indexes is dropped as dead, both as three stores and as characterSelectControls' `pad[0] = pad[1] = pad[2] = 0;`. A `u32 i[1]` counter promoted late gave the copy in starDash_stopAllSparks (second-zero entry above).
 seen: menus/menus/stadium_select/stadium_select
 
 ### Float load order and registers far off in a function that casts a `void*` parameter → type the parameter instead
