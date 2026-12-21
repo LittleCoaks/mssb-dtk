@@ -28,6 +28,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
 - Second struct view of one block gives the wrong code → derive the second view from the first
 - Field displacement differs on the same base → wrong member or padded offset, name it
+- Pointer cached from a global takes the higher register, the global's address the lower → point the local at the embedded struct whose fields it reads
 - Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 - Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
 - Object fields through void * are CSE'd into a saved register → use a typed struct pointer
@@ -142,6 +143,10 @@ seen: main/main/graphics/sprt
 ### Field displacement differs on the same base → wrong member or padded offset, name it
 A `lfs 0x50(rN)` against `0x58(rN)` was a source bug: the code read `joggingSpeed` where the original read `currentVelocity`. Similar bugs: `maybeMovementState` should be `fielderVeloAdjustmentCode`, and `0x248` should be `hitbox[3]`. In runner, `_pad_NN[offset]` hid wrong-field bugs. Name every padded offset the function touches.
 seen: game/game/fielding/fielder, game/game/baserunning/runner
+
+### Pointer cached from a global takes the higher register, the global's address the lower → point the local at the embedded struct whose fields it reads
+fn_3_FCF24 read some fields through a cached `ctx = CTX` and others through the global `CTX->`. Ours gave `lis r3; lwzu r4, unkStructPtr@l(r3)`, the target `lis r4; lwzu r3, unkStructPtr@l(r4)`. Every cached field lay in 0x1C-0x63, which is one embedded struct: `CamSpline* sp = &CTX->spline;` gave the target's registers. The outer pointer is then loaded into a code generator temporary, numbered after the global's address and so coloured before it, and the `addi 0x1C` folds into each load and store, so the instructions still show the outer offsets. A named `ctx` is numbered before the address. The sign to look for: one function mixes a cached pointer and the global, and the two sets of offsets don't overlap. The same local replaced a cast getter in fn_3_FCE38 (inlining.md).
+seen: game/game/camera/camera_script
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
