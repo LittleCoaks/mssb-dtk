@@ -22,4 +22,4 @@ next: Check the lifetime of 1.0f in the linear case. The target uses f7 and the 
 
 ## Open questions
 
-- The target .sdata2 places the two integer conversion constants at offsets 0x28 and 0x30. The compiler emits them at 0x10 and 0x18. The target also places 0.5 before 3.0.
+- The unit builds with GC/1.3.2. GC/2.0 to 2.7 give byte-identical output for it, so the GC 2.6 tracer describes this unit's code as long as the result is confirmed with the 1.3.2 build.
