@@ -51,6 +51,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - An instruction appears or vanishes between passes → list every stage with the tracer
 - Value one saved register off with every instruction in order → replay the colouring to find the number it needs
 - `views.cse` temporary "assigned where all uses meet" whose first occurrence is on a later line → expression propagation merged two statements
+- trace.search's only one-step answer is `degree of %N +1` → look for a value that lives across that range with no instruction of its own
 - Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it
 - Wrong value spilled, or saved registers in the wrong order → compare cost/degree at the spill pick
 
@@ -242,6 +243,10 @@ seen: game/game/stadium/stadium_draw
 ### `views.cse` temporary "assigned where all uses meet" whose first occurrence is on a later line → expression propagation merged two statements
 In oracle.trace's `views.cse`, `@2903 = *(*first + 12)  [#3979 line 1001; first repeat #3986 line 1000; ... assigned where all uses meet]` means line 1000's assignment was pasted into line 1001's statement, and the temporary is set before the merged statement instead of in place. In `views.ir` the pasted tree sits under an `ETYPCON` for a float local. A sibling statement whose temporary is "assigned in place" shows the unmerged shape. The source fix is in floats.md (blend entry).
 seen: game/game/camera/camera
+
+### trace.search's only one-step answer is `degree of %N +1` → look for a value that lives across that range with no instruction of its own
+In fn_80016710, trace.force reached the target's colours from our graph, so only the colouring order was wrong. trace.search found one single-edit answer, one more neighbour for a common-subexpression temporary; renumbering needed two moves that no source form gave. The missing neighbour had no instructions: a typed copy of a parameter that shares the parameter's register (registers.md, `s32` copy entry). Check a matched twin for the extra live value first: in fn_80016344 it is a parameter used only by the last call.
+seen: main/main/model/model
 
 ### Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it
 MWCC's scheduler breaks priority ties by list order (`selectinstruction` in mwcc-tools `gc2/src/backend/Scheduler.c`). Two equal chains, such as two array reads feeding one subtraction, are therefore scheduled in code generator order, and their virtual registers are numbered in the same order. In fn_3_19FA4 the target reads the start view first, but its colours need the end view's lha and mulli numbered first. On graphs with the other schedule, trace.target reported CONFLICT lines, and replaying every block order the code generator could produce found no realisable answer. A variant whose second "AFTER PEEPHOLE FORWARD" stage (after the pre-colouring scheduler) equals the target's final order changed that: trace.search on it needed one move, `number %79 (@2880) just after %425`. The IRO temporary for the start index times 20 had to become a code generator value numbered after the end view's multiply, and an int local for the index did that (floats.md, blend entries). Compare that stage with the target rows before searching.

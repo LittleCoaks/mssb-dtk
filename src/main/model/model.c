@@ -484,7 +484,7 @@ typedef struct {
 typedef CompressedFileEntry* lbl_803CB790_view_80014f40;
 
 #undef hugeAnimStruct
-extern u8 lineUpInfoStruct[];
+extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern s16 lbl_800EEB18[];
 typedef u8 lbl_803C6CF8_view_8001594c[0x708];
 
@@ -2826,6 +2826,10 @@ int fn_80015468(int team) {
     return FALSE;
 }
 
+static inline u8 practiceEffectSlot(void) {
+    return lbl_803CBBF0 + lbl_803CBC2C;
+}
+
 #define STEP_PRACTICE_EFFECTS(ok) \
     do { \
         if (lbl_803CB7C2 != 0) { \
@@ -2853,7 +2857,7 @@ int fn_80015468(int team) {
             ok = TRUE; \
         } else { \
             ModelLoadObject* obj = hugeAnimStruct.objectPtrs[lbl_803CBBF0 + lbl_803CBC2C]; \
-            u8 slot = lbl_803CBBF0 + lbl_803CBC2C; \
+            u8 slot = practiceEffectSlot(); \
             if (findOrLoadPracticeEffect(obj, slot)) { \
                 lbl_803CBBF0 = lbl_803CBBF0 + 1; \
             } \
@@ -2884,7 +2888,6 @@ int fn_80015468(int team) {
     } while (0)
 
 BOOL practice_loadAllGraphics(int team) {
-    u8* lineUp;
     s32 i;
     int k;
     u8 ok;
@@ -2922,15 +2925,13 @@ BOOL practice_loadAllGraphics(int team) {
         PRACTICE_LOAD_BC_STEPS(ok);
     }
 
-    lineUp = &lineUpInfoStruct[team * 0x24];
-
     for (i = 0; i < 9; i++) {
         if (hugeAnimStruct.objectPtrs[i] == NULL) {
             continue;
         }
 
         for (k = 0; k < 9; k++) {
-            if (inMemRoster[team][(s8)lineUp[k * 4]].stats.CharID == hugeAnimStruct.objectPtrs[i]->charId) {
+            if (inMemRoster[team][lineUpInfoStruct[team][k].rosterSlot].stats.CharID == hugeAnimStruct.objectPtrs[i]->charId) {
                 break;
             }
         }
@@ -2972,7 +2973,7 @@ BOOL practice_loadAllGraphics(int team) {
     {
         u8 state = *HA(0x2D7B);
         for (k = 0; k < 9; k++) {
-            if ((s8)state == (s8)lineUp[2 + k * 4]) {
+            if ((s8)state == lineUpInfoStruct[team][k].fieldingPosition) {
                 break;
             }
         }
@@ -3057,12 +3058,15 @@ int fn_80016344(int charId, int slot, int handedness, int lineupIndex) {
 }
 
 int fn_80016710(int charId, int slot) {
+    s32 objIndex;
+
     if (hugeAnimStruct.loadState == 6) {
         return TRUE;
     }
     if (hugeAnimStruct.loadState == 1) {
         return FALSE;
     }
+    objIndex = slot;
     if (hugeAnimStruct.loadState == 2) {
         hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
         hugeAnimStruct.bankLoadStep = 0;
@@ -3101,7 +3105,7 @@ int fn_80016710(int charId, int slot) {
         }
         return TRUE;
     }
-    fn_80017098(0, 0, 0, slot, 1, charId);
+    fn_80017098(0, 0, 0, objIndex, 1, charId);
     return FALSE;
 }
 
