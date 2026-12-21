@@ -591,7 +591,7 @@ void loadWarioPalace(void** files) {
     }
 
     for (i = 0; i < 14; i++) {
-        link = entry;
+        link = (void*)entry;
         chain = lbl_3_bss_A9D0;
         if (i / 7 == 0) {
             chain = lbl_3_bss_ABD0;

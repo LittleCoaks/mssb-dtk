@@ -2,7 +2,7 @@
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadWarioPalace | pending | 99.13 | The first two Chomp lookups use running actor offsets. The target multiplies each index by 0x90. |
+| loadWarioPalace | pending | 99.16 | The first two Chomp lookups use running actor offsets. The target multiplies each index by 0x90. |
 | palaceMinigameObjectLoading | pending | 98.48 | The target keeps the sandPlacementConfig address in r28 from the first scan to the placement loop (one more saved GPR, 0x70 frame). Ours forms it again there. |
 
 ## loadWarioPalace
@@ -18,6 +18,7 @@ worked:
 - Keep one link pointer for the chain midpoint and one PalaceNadoObj pointer for the quaternion and placement.
 - `idx = 0` before the Chomp object loop, and idx counts the used actors there, in the spinner loop and in the link loop (no separate usedAnims). The reused local's later range becomes a compiler temporary, so its zero is shared with the lbl_3_bss_A02C store and `i` starts as `mr r19, r18`, as in the target.
 - The second Chomp actor loop counts with its own `u32 j`, declared after sunCfg, and chompCfg is declared after tornadoCfg: chompCfg takes r28 and that counter r24, as in the target (98.92 to 98.95). The second loop on `k` costs a saved register for the whole function (98.64).
+- `link = (void*)entry;` in the link loop: the cast stops copy propagation, so link keeps r24 for every use as in the target. With `link = entry;` the uses before `entry = ++o` move to entry's register (98.95 to 98.98).
 - A static inline actor getter with a u8 or u16 index at the first Chomp lookup: the multiply returns with an extra `clrlwi` (99.08). With a u32, int or s32 index: same code. The same getter at each of the other 14 actor sites: 98.06 to 98.85; at all of them 94.92.
 next: Check the first actor setup at +0x74C and the Chomp model store at +0xE8C.
 
