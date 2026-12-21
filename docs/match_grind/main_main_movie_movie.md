@@ -1,10 +1,9 @@
-# main/main/movie/movie  (.text 93.11%, 21/24 functions matched)
+# main/main/movie/movie  (.text 99.48%, 22/24 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800AD6BC | pending | 98.78 | The raw audio capacity and the format byte swap r4 and r6. |
-| YUV2RGB | pending | 56.88 | 100 in a scratch build: explicit C with the cache flushes as `asm { dcbf }` statements. Needs the user's decision on asm. |
-| YUV2RGB_ | pending | 48.84 | 93.03 in the same scratch form. The setup block and the bottom-row pair of each block differ. |
+| YUV2RGB_ | pending | 93.03 | Cache flush as `asm { dcbf }` (approved). The setup block's width x height multiply is issued fifth in the target, third in ours; the bottom-row pair of each block differs in registers and order. |
 
 ## fn_800AD6BC
 worked:
@@ -100,12 +99,8 @@ worked (scratch only, not in the source):
 - Full build with that form in movie.c: YUV2RGB 56.88 -> 100, YUV2RGB_
   48.84 -> 93.03, unit .text 93.11 -> 99.48, extab and extabindex 100,
   fn_800AD6BC unchanged; report_compare 2 improved, 0 regressed; sha1 4 OK.
-  The source is `build/.match_grind/sweep/best_converters.inc`; it replaces
-  lines 577-714, helpers and all. AGENTS.md bars new asm, so it stays out
-  until the user decides.
-next: apply that file if the user accepts the asm statements. Apart from
-pragmas, which are not allowed, no other way to skip the IRO passes was
-found.
+  The user approved the asm statements on 2026-12-21, and this form is in movie.c.
+YUV2RGB is matched.
 
 ## YUV2RGB_
 

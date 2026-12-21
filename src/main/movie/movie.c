@@ -575,32 +575,21 @@ void fn_800ADD70(void) {
 }
 
 /* A 4x4 RGBA8 tile stores the alpha and red pairs 32 bytes before green and blue. */
-static inline void writeRGBA8Pair(MovieColorTable* table, u32* out, u8* y, s32 red, s32 green, s32 blue) {
-    s32 left = table->y[y[0]];
-    s32 right = table->y[y[1]];
-
-    out[0] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
-    out[8] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
-             (table->clamp[right + green] << 8) | table->clamp[right + blue];
-}
-
-static inline void writeRGBA8Block(MovieColorTable* table, u32* out, u8* y, u8* bottom, u8 u, u8 v) {
-    s32 red = table->redV[v];
-    s32 green = table->greenV[v] + table->greenU[u];
-    s32 blue = table->blueU[u];
-
-    writeRGBA8Pair(table, out, y, red, green, blue);
-    writeRGBA8Pair(table, out + 2, bottom, red, green, blue);
-}
-
 void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     MovieColorTable* table = &lbl_801102C0;
+    u32* row;
     u8* bottom;
     u8* u;
     u8* v;
-    u32* row;
     s32 remaining;
     u8 offset;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 left;
+    s32 right;
+    u8 cu;
+    u8 cv;
 
     if (y == NULL) {
         OSReport(lbl_800E7B50);
@@ -617,20 +606,50 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     bottom = y + width;
     remaining = width;
     do {
-        row = dst;
         offset = 0;
+        row = dst;
         do {
             dst = row;
             do {
-                writeRGBA8Block(table, dst + offset, y, bottom, *u++, *v++);
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 8] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 2] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 10] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
                 y += 2;
                 bottom += 2;
-                writeRGBA8Block(table, dst + offset + 1, y, bottom, *u++, *v++);
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset + 1] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 9] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 3] = 0xFF00FF00 | (table->clamp[left + red] << 16) | table->clamp[right + red];
+                dst[offset + 11] = ((u32)table->clamp[left + green] << 24) | (table->clamp[left + blue] << 16) |
+                         (table->clamp[right + green] << 8) | table->clamp[right + blue];
                 y += 2;
                 bottom += 2;
                 if (offset == 4) {
-                    __dcbf(dst, 0);
-                    __dcbf(dst + 8, 0);
+                    register u32* line = dst;
+                    asm { dcbf 0, line }
+                    line = dst + 8;
+                    asm { dcbf 0, line }
                 }
                 dst += 16;
             } while ((remaining -= 4) > 0);
@@ -643,34 +662,21 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     PPCSync();
 }
 
-static inline void writeRGB565Pair(MovieColorTable* table, u32* out, u8* y, s32 red, s32 green, s32 blue) {
-    s32 left = table->y[y[0]];
-    s32 right = table->y[y[1]];
-
-    u32 a = ((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
-            ((table->clamp[left + blue] & 0xF8) >> 3);
-    u32 b = ((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
-            ((table->clamp[right + blue] & 0xF8) >> 3);
-    *out = (a << 16) | b;
-}
-
-static inline void writeRGB565Block(MovieColorTable* table, u32* out, u8* y, u8* bottom, u8 u, u8 v) {
-    s32 red = table->redV[v];
-    s32 green = table->greenV[v] + table->greenU[u];
-    s32 blue = table->blueU[u];
-
-    writeRGB565Pair(table, out, y, red, green, blue);
-    writeRGB565Pair(table, out + 2, bottom, red, green, blue);
-}
-
 void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     MovieColorTable* table = &lbl_801102C0;
+    u32* row;
     u8* bottom;
     u8* u;
     u8* v;
-    u32* row;
     s32 remaining;
     u8 offset;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 left;
+    s32 right;
+    u8 cu;
+    u8 cv;
 
     if (y == NULL) {
         OSReport(lbl_800E7B50);
@@ -687,19 +693,52 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     bottom = y + width;
     remaining = width;
     do {
-        row = dst;
         offset = 0;
+        row = dst;
         do {
             dst = row;
             do {
-                writeRGB565Block(table, dst + offset, y, bottom, *u++, *v++);
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
+                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
+                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
+                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 2] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
+                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
+                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
+                    ((table->clamp[right + blue] & 0xF8) >> 3));
                 y += 2;
                 bottom += 2;
-                writeRGB565Block(table, dst + offset + 1, y, bottom, *u++, *v++);
+                cu = *u++;
+                cv = *v++;
+                red = table->redV[cv];
+                green = table->greenV[cv] + table->greenU[cu];
+                blue = table->blueU[cu];
+                left = table->y[y[0]];
+                right = table->y[y[1]];
+                dst[offset + 1] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
+                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
+                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
+                    ((table->clamp[right + blue] & 0xF8) >> 3));
+                left = table->y[bottom[0]];
+                right = table->y[bottom[1]];
+                dst[offset + 3] = ((((table->clamp[left + red] & 0xF8) << 8) | ((table->clamp[left + green] & 0xFC) << 3) |
+                    ((table->clamp[left + blue] & 0xF8) >> 3)) << 16) |
+                    (((table->clamp[right + red] & 0xF8) << 8) | ((table->clamp[right + green] & 0xFC) << 3) |
+                    ((table->clamp[right + blue] & 0xF8) >> 3));
                 y += 2;
                 bottom += 2;
                 if (offset == 4) {
-                    __dcbf(dst, 0);
+                    register u32* line = dst;
+                    asm { dcbf 0, line }
                 }
                 dst += 8;
             } while ((remaining -= 4) > 0);
@@ -711,7 +750,6 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     } while ((height -= 4) > 0);
     PPCSync();
 }
-
 static inline void mixAudio(s16* out) {
     u8 volume = lbl_803CBAE0;
     u8 flags;
