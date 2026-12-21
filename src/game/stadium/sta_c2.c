@@ -3126,6 +3126,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     StadiumObject* o;
     StadiumObject* entry;
     StadiumObject* obj;
+    PalaceChompObj* chomp;
     u32 sandCount;
     u32 i;
     u32 idx;
@@ -3197,7 +3198,8 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     obj->animActive = 0;
     obj->animIndex = -1;
     obj->drawPass = 1;
-    mPalaceObjHandling((PalaceChompObj*)obj);
+    chomp = (PalaceChompObj*)obj;
+    mPalaceObjHandling(chomp);
     ((Control*)obj)->type = 0;
     obj->_CA = 0xFF;
     lbl_3_bss_A02D++;
@@ -3328,9 +3330,7 @@ void maybeChainChompSprintCTRLRelated(void) {
 }
 
 // .text:0x000CC5C4 size:0x258 mapped:0x8070B658
-void mPalaceObjHandling(PalaceChompObj* chomp) {
-    PalaceChompObj* obj = chomp;
-
+void mPalaceObjHandling(PalaceChompObj* obj) {
     obj->state = g_Minigame.ccs.chompState;
     actorRelated(obj->effect, 0, 2);
     obj->priorState = obj->state;
