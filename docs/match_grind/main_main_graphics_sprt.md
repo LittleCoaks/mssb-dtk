@@ -1,20 +1,46 @@
 # main/main/graphics/sprt  (.text 100.00%, 23/23 functions matched)
-Status: all functions matched; not flipped (see Data and flip blockers)
+Status: complete
 
-## .bss layout
-worked:
-- The six pool objects are `static` definitions above the functions. MWCC pools them and gives each its .bss offset when a function first uses it; objects no function uses go last, in reverse definition order.
-- Six unreferenced leaf accessors, one per object in address order, placed before the first function, give the target layout (0, 0x60, 0x300, 0x340, 0x10C0, 0x1E40) with no symbols.txt change. They have no stack frame, so no extab entry; mwld dead-strips them.
-dead ends:
-- Definitions at the top without the accessors: first use in selectSpriteRenderState puts lbl_802FEBF8 first.
-- `= {0}` initializers move the arrays to .data.
+## Build flags
 
-## Data and flip blockers
-- .sdata2 75%: the signed int-to-float bias (lbl_803CCF38) comes second in the target, after fn_800B1188's 1.0f and before "sprt.c", which spriteReserve first creates in DrawSprite. No function in that range converts, so the original had one there that mwld stripped.
-- Trial flip, not committed because objdiff then shows extab below 100: `setSpriteProjection` as a plain `static` defined after fn_800B1188 (fn_800B27DC and fn_800B2854 inline it), fn_800B1188 using a `setSpriteOrthoProjection` inline that stores `GX_ORTHOGRAPHIC` and column 3, `SpriteVertex lbl_803C8A24[510];` in place of the extern, and `Object(Matching, ..., extra_cflags=["-cpp_exceptions on", "-common on"])`. Every function and .sdata2 at 100, extab 96.77 and extabindex 0 (the stripped copy's entry, as in graphic.c), sha1 4 files OK with the unit linked. An unreferenced plain static that converts an `s32` in the same place gives the same scores.
-- lbl_802FEBF8 and lbl_802FF978 are probably one 48-entry array: the code reaches the second half as `&lbl_802FEBF8[idx] + 24`. Merging them in symbols.txt (0x1B00) would drop the spritePrevStates accessor.
-- The `.bss ... common` range at 0x803C8A24 (lbl_803C8A24, 0x27D8 bytes, read only by fn_800B13C0) is still `extern` here. 510 vertices fill it exactly, but the size may include other unreferenced common objects (inflation bug, docs/common_bss.md).
+The unit builds with `-inline deferred` and `-common on` as well as `-cpp_exceptions on`, and defines its functions in
+reverse address order. Keep new definitions in that order.
+
+- `-inline deferred`:
+  - The .bss layout comes out of plain definitions. MWCC lays the six static objects out in reverse definition order,
+    so lbl_802FEBB8, which no function references, sits in the middle as in the target. At `-inline auto` the same
+    definitions come out in first-use order with lbl_802FEBB8 last. Moving them below their users fixes that order but
+    loses the shared base register (fn_800B251C 84.9, fn_800B2854 80.4). Only six unreferenced accessor functions
+    gave both.
+  - fn_800B27DC and fn_800B216C come later in `.text` than fn_800B1188 and are inlined into it. `-inline auto` inlines
+    only an already defined function. This alone does not prove the flag: shared `static inline` helpers defined above
+    all three match at `-inline auto` too.
+  - movie.c and sound.c, a few files earlier in the link, use the same flag.
+- `-common on`: the split owns a common `.bss` object, lbl_803C8A24 (0x803C8A24-0x803CB1FC), as movie.c, graphic.c and
+  controller.c own theirs (docs/common_bss.md). Only fn_800B13C0 uses it. The unit's other `.bss` objects are `static`.
+
+## The inferred helper and extab
+
+objdiff shows extab at 96.77 and extabindex at 0. The plain static `setSpriteProjection` gets an out-of-line copy with
+its own extab entry, which mwld dead-strips (the DOL is byte-identical). graphics/graphic and model/model have the same
+case.
+
+- The target's .sdata2 has the signed int-to-float constant (lbl_803CCF38) after fn_800B1188's 1.0f and before
+  DrawSprite's "sprt.c". No function in between converts, so a stripped function did.
+- The helper must stay a plain static, defined between DrawSprite and fn_800B1188. Its name and signature are ours. Its
+  body is the code fn_800B27DC and fn_800B2854 share.
+- An int-to-float conversion needs a stack frame, and a function with a frame gets an extab entry. Measured without
+  success:
+  - `inline`, `static inline`, `extern inline` or `__inline`, defined at the top of the file or in place: no copy is
+    compiled, extab 100 but .sdata2 75.
+  - The plain static at the top or the end of the file, or on the other side of fn_800B1188: .sdata2 67 to 75.
+  - An unused or dead conversion in DrawNullSprite or fn_800B1188: removed before the constant is made, .sdata2 75.
+  - An uncalled static with a conversion, in the right place: same scores as the helper.
 
 ## Open questions
+- 510 vertices fill lbl_803C8A24's 0x27D8 bytes exactly, but the size may include other unreferenced common objects
+  (inflation bug, docs/common_bss.md).
+- lbl_802FEBF8 and lbl_802FF978 are probably one 48-entry array: the code reaches the second half as
+  `&lbl_802FEBF8[idx] + 24`. Merging them needs a symbols.txt change (0x1B00).
 - The 0x40 bytes before the render states (lbl_802FEBB8) have no confirmed type; nothing in the DOL reads them.
 - Check local declarations of fn_800B21A8 and fn_800B0D28 across game and menus before unifying the headers.
