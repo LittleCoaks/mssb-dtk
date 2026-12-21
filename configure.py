@@ -916,7 +916,7 @@ config.libs = [
             Object(Matching, "game/pitching/perfect_pitch_gfx.c"),
             Object(Matching, "game/pitching/pitcher_fire_effect.c"),
             Object(Matching, "game/stadium/stadium_star.c"),
-            Object(NonMatching, "game/stadium/sta_c2.c"),
+            Object(Matching, "game/stadium/sta_c2.c"),
             Object(Matching, "game/minigame/toy_field.c"),
             Object(Matching, "game/minigame/minigame_fielder_anim.c"),
             Object(Matching, "game/stadium/sta_c3.c"),

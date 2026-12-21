@@ -1,5 +1,5 @@
 # game/game/stadium/sta_c2  (.text 100.00%, 88/88 functions matched)
-Status: every function and section at 100% in report.json. objdiff still marks four loadWarioPalace rows: they touch lbl_3_bss_A028 and lbl_3_bss_A029, which symbols.txt lacks.
+Status: complete (Matching). objdiff's function view still marks four loadWarioPalace rows that touch lbl_3_bss_A028 and lbl_3_bss_A029, which symbols.txt lacks; report.json and sha1 are unaffected.
 
 ## Open questions
 - `currentStarSwing2` is compared to raw 3, 4, 0xB and 0xC. No enum covers 0xB or 0xC.
