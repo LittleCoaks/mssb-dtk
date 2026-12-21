@@ -1466,6 +1466,11 @@ void MCBlockDecDCNest(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
     }
 }
 
+// Block-mode tag of fn_800E423C: the flag passed to decode_PB_cc, flipped at the end of each run.
+typedef struct HVQM4ModeTag {
+    BOOL flag;
+} HVQM4ModeTag;
+
 static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
     int bit = getBit(reader);
 
@@ -1496,7 +1501,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     const s32* transitions;
     s32 modeRun;
     s32 stateRun;
-    BOOL tagFlag;
+    HVQM4ModeTag mode;
     s32 state;
     s32 col;
     s32 row;
@@ -1504,7 +1509,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     s32 i;
 
     if (w->tagReader[0].ptr != NULL) {
-        tagFlag = readTagBit(&w->tagReader[0], 0);
+        mode.flag = readTagBit(&w->tagReader[0], 0);
         modeRun = 0;
         do {
             v = decodeHuff(&w->tagReader[0]);
@@ -1512,12 +1517,9 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         } while (v >= 0xFF);
     }
     if (w->tagReader[1].ptr != NULL) {
-        s32 hi;
-        s32 lo;
+        s32 hi = readTagBit(&w->tagReader[1], 1);
 
-        hi = readTagBit(&w->tagReader[1], 1);
-        lo = readTagBit(&w->tagReader[1], 0);
-        state = hi | lo;
+        state = hi | readTagBit(&w->tagReader[1], 0);
         stateRun = 0;
         do {
             v = decodeHuff(&w->tagReader[1]);
@@ -1552,7 +1554,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                 cursor[1].dc = 0x7F;
                 cursor[2].dc = 0x7F;
                 if (modeRun == 0) {
-                    tagFlag ^= 1;
+                    mode.flag ^= 1;
                     modeRun = 0;
                     do {
                         v = decodeHuff(&w->tagReader[0]);
@@ -1560,7 +1562,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     } while (v >= 0xFF);
                 }
                 modeRun--;
-                decode_PB_cc(w, cursor, tagFlag, state);
+                decode_PB_cc(w, cursor, mode.flag, state);
             }
             for (i = 0; i < 3; i++) {
                 HVQM4PlaneCursor* c = &cursor[i];

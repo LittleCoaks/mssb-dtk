@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.86%, 30/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.93%, 31/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,6 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
-| fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
 ## Shared helpers
@@ -43,35 +42,6 @@ worked:
 - Use `(u16)(src[0] << 8) | (u8)(lo & ~0x7F)`. The low seven bits hold the index. The two casts and the complement mask make MWCC insert the high byte into the masked low byte in all eight unrolled iterations. A direct 0x80 mask reverses the insert.
 - The scalar loop uses r10 for the state pointer and r9/r6 for the bytes. Retail uses r6 and r10/r9. There are nine register differences including the pointer setup. Separate channel counters, byte locals and a walking state pointer did not fix them.
 next: compare the scalar pointer setup after loop unrolling with the state write-back loop. Keep the unrolled loads and the frame size.
-
-## fn_800E423C
-worked:
-- Typed HVQM4Cell base, BOOL tagFlag, readTagBit inline, tagFlag before state and col before row, j local
-  to the DC loop. Matches the 0xD8 frame and spill slots. Advance the transition pointer by row then state.
-- The DC loop is a `static inline decode_PB_dc(w, cursor)` (the library function of that name) with its own `i` and `j` at the top, plane fields read as
-  `w->plane[i].` and `&w->dcReader[i]` passed straight to readEscaped: fixes the counter / reader base registers
-  and keeps the 0xD8 frame (a `plane` local there moves every spill slot by 4).
-dead ends:
-- No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
-  cover bit refill, not the initial mode flag.
-- Changing the tag constants to an enum, naming the flag and moving the shifts did not recover the spill.
-- First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
-  flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
-- DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
-  comparisons paired with readRun inline on the reader or work/index both lose the unrolled loops.
-- decode_PB_dc with `j` declared after index/scale, plane before cursor, a walking cursor parameter, or the index
-  read inside the subscript.
-- Row start / next block / next row / DC reset as inlines with their own counters (frame changes, no gain).
-- First bit without the nested readTagBit -> getBit pair (value-first, early-return, if/else forms, a wrapper inline,
-  an init helper writing flag and run through pointers): the frame drops to 0xC8 or the result still joins in r5.
-  readTagBit return / shift / flag type combinations are neutral. Initialising tagFlag does not change the join.
-- The reference shape in full (spread_PB_descMap: init/get helpers for both run-coded tags writing value and count
-  through pointers or an RLDecoder struct): 85 to 89, the values go to memory. A `getBit` returning `bit ? 1 : 0` as
-  s16 (the reference's 1.3 form) adds an extsh and shrinks the frame; as int/s32 it is neutral or loses the frame.
-- `tagFlag = !tagFlag` / `1 - tagFlag`; readRun inline for the run sums; match_sweep after the decode_PB_dc change.
-- Direct mask reads, a tagFlag shift count and inline output pointers did not reproduce the first spill. The direct forms also changed the frame or the branch order.
-next: The target's ternary result is the spilled flag itself (li 1, stw, lwz as the shift count; only the zero arm
-  stores). Ours keeps it in r5 and stores at the join. Look for what lets the copy into the flag coalesce.
 
 ## fn_800E46D4
 worked:
