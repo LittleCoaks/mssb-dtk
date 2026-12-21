@@ -3900,7 +3900,7 @@ void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
 }
 
 static inline CamScript* camCtx(void) {
-    return CTX;
+    return (CamScript*)CTX;
 }
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
@@ -3977,20 +3977,16 @@ int fn_3_FCEB0(f32 t) {
     return i;
 }
 
-static inline int camSeekSample(CamScript* ctx, int idx, f32 t) {
-    int count = ctx->_003C;
-    while (idx < count && t > ctx->_0034[idx].v[15]) {
+// .text:0x000FCE38 size:0x78 mapped:0x8073BECC
+int fn_3_FCE38(int idx, f32 t) {
+    CamScript* ctx = camCtx();
+    while (idx < ctx->_003C && t > ctx->_0034[idx].v[15]) {
         idx++;
     }
     while (idx > 0 && t <= ctx->_0034[idx - 1].v[15]) {
         idx--;
     }
     return idx;
-}
-
-// .text:0x000FCE38 size:0x78 mapped:0x8073BECC
-int fn_3_FCE38(int idx, f32 t) {
-    return camSeekSample(CTX, idx, t);
 }
 
 // .text:0x000FC938 size:0x500 mapped:0x8073B9CC
