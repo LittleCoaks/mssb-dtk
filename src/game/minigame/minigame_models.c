@@ -131,18 +131,13 @@ typedef struct {
 #define PM_ENTRY(i) ((ActorObjectEntry*)(PM_MODEL_TABLE + (i) * 0x90 + 0x34))
 #define PM_MODEL_AT(i) (&((PMModelObj*)(PM_MODEL_TABLE + 0x34))[i])
 
-static inline Actor* pmGetActor(int idx) {
-    ActorObjectTable* table = (ActorObjectTable*)PM_MODEL_TABLE;
-
-    table = (ActorObjectTable*)table->entries;
-    return ((ActorObjectEntry*)((u8*)(idx * sizeof(ActorObjectEntry)) + (u32)table))->actor;
+// offset is a byte offset into the entries array: index * sizeof(ActorObjectEntry).
+static inline Actor* pmGetActorAt(int offset) {
+    return ((ActorObjectTable*)((u8*)offset + (u32)PM_ACTORS))->entries[0].actor;
 }
 
 static inline PMMeshC* pmGetFirstMesh(int idx) {
-    u32 offset = idx * sizeof(PMModelObj);
-    u32 base = (u32)PM_ACTORS->entries;
-    base = offset + base;
-    return ((PMModelObj*)base)->model->parts[0]->b->c;
+    return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
 typedef union _PMMinigame {
@@ -935,11 +930,10 @@ void mm_UpdateBarrels(void) {
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
 void mm_SetBarrelColour(int idx) {
     const u8* colour = &g_Minigame.barrels[idx].barrelColour;
-    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
     PMMeshC* c;
 
-    e += idx;
-    c = ((PMModel*)e->actor)->parts[0]->b->c;
+    idx = idx * sizeof(ActorObjectEntry);
+    c = ((PMModel*)pmGetActorAt(idx))->parts[0]->b->c;
     c->d[1].frame = lbl_3_data_22638[*colour] * 3;
     c->d[2].frame = lbl_3_data_22638[*colour] * 3 + 1;
     c->d[3].frame = lbl_3_data_22638[*colour] * 3 + 2;
@@ -1202,7 +1196,10 @@ void mm_UpdatePiranhaBalls(void) {
 
 // .text:0x001194AC size:0x50 mapped:0x80758540
 void mm_SetPiranhaBallColour(int idx) {
-    ((PMModel*)pmGetActor(idx))->parts[0]->b->c->d[1].frame = lbl_3_data_2265C[PP.ballKind[idx - 0x85]];
+    u8 frame = lbl_3_data_2265C[PP.ballKind[idx - 0x85]];
+
+    idx = idx * sizeof(ActorObjectEntry);
+    ((PMModel*)pmGetActorAt(idx))->parts[0]->b->c->d[1].frame = frame;
 }
 
 // .text:0x00119468 size:0x44 mapped:0x807584FC
@@ -1335,7 +1332,10 @@ void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
 
 // .text:0x0011897C size:0x4C mapped:0x80757A10
 void mm_SetPiranhaColour(int idx) {
-    ((PMMeshA*)pmGetActor(idx))->b->c->d[1].frame = lbl_3_data_22670[PP.spawner[idx - 0x82].kind];
+    u8 frame = lbl_3_data_22670[PP.spawner[idx - 0x82].kind];
+
+    idx = idx * sizeof(ActorObjectEntry);
+    ((PMMeshA*)pmGetActorAt(idx))->b->c->d[1].frame = frame;
 }
 
 // .text:0x0011887C size:0x100 mapped:0x80757910

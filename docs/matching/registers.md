@@ -27,6 +27,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Commutative expression uses the same opcodes in other registers → swap the operands
 - `add` operands swapped in `a + b - 1`, every term order and a split `-= 1` fail → group the constant: `a + (b - 1)`
 - Target keeps one register for a working value, but ours uses a new local → reuse a parameter, loop variable, or existing local
+- Scaled index takes an early register where the target gives it the last free one (r8) → `p = p * k` on the parameter
 - Load or store order inside a condition or chained assignment differs → assign inside the expression
 - Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
 - Local used in one branch or case keeps a saved register for the whole function → declare it in that block, or measure both
@@ -184,6 +185,10 @@ Reusing the `slot` parameter as the loop counter took one function from 93.97 to
 A one-use value whose `extsb` lands in its own register instead of r0 (`lbz r6; extsb r6, r6; slwi r0, r6, 16`) is computed before the store address, so it is a local. A local assigned once is propagated back into the expression and changes nothing; reusing one `s32` for the values of both following stores keeps it.
 In ballThrownToEmptyBaseCatchAttempt, trace the last use of joggingSpeed. The target loads it in f3. It uses f3 for both axes and then overwrites f3 with the scaled Z velocity. Store the speed in velZ first. Keep the two unscaled components in block locals. Write the scaled results to velX and velZ. This also puts the 1.1f scale in f5.
 seen: game/game/fielding/fielder, game/game/batting/charge_effects, game/game/batting/batter, main/main/ui/spani_default, mcard/mcard.c, main/main/model/hand_items and 2 more, main/main/team_management/team_management_load
+
+### Scaled index takes an early register where the target gives it the last free one (r8) → `p = p * k` on the parameter
+Three minigame_models callbacks compute `idx * 0x90` into r8 and load with `lwzx rD, r8, r0`, so the offset is coloured last, as a variable is. `idx *= 0x90` is substituted into its one use by IRO_UseDef (PropagateOtherSelfAssignments takes `op=` with a constant), and a one-use `off = idx * 0x90` local is forward-substituted by expression propagation. Both leave the product as an expression temporary, numbered after the rest of the statement. `idx = idx * sizeof(Entry)` survives both passes, because an assignment that reads its own variable is never available for propagation. IRO_SplitLifetimes then gives the product its own variable with the lowest virtual register number. Read anything that needs the unscaled parameter into a local first. 97.37, 98.00 and 99.57 to 100.
+seen: game/game/minigame/minigame_models
 
 ### Load or store order inside a condition or chained assignment differs → assign inside the expression
 `if (x <= (p = bound))` loads `x` first and keeps `p` in the same register. The embedded form gave 100 where the separate form gave 98.97. The same idea covers `switch (NODE_U16(item = cur, 0x1C))` (100 against 92.98 for a plain initialiser) and `if ((st = g.gameStatus) == X)` with the local declared last. Chained stores match a target that writes one value into two fields: `a->x = a->y = expr;` took one function from 92.74 to 99.28. `count = hugeAnimStruct.effectCount = 30;` kept `count` live and matched the target's `li`, while `count = 30; effectCount = count;` folded the constant away.
