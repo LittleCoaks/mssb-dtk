@@ -770,13 +770,13 @@ s32 challengeScript_step(void) {
             if (challengeState->finalBowserMatch == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
                 if (!(challengeState->captainsMetBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * 6 + 75;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +75;
                 } else if (!(challengeState->captainsBeatenBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * 6 + 147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +147;
                 } else if (challengeState->captainLastResult[opponent] == 0) {
-                    line = opponent + challengeState->captain * 6 + 3;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +3;
                 } else {
-                    line = opponent + challengeState->captain * 6 + 147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +147;
                 }
             } else if (challengeState->finalBowserMatchPlayed == 0) {
                 line = 556;
@@ -787,15 +787,15 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_28:
             if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 292;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +292;
             } else {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 328;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +328;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_72:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 400;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +400;
             } else {
                 line = 562;
             }
@@ -803,7 +803,7 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_29:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 364;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT +364;
             } else {
                 line = 561;
             }
@@ -811,20 +811,20 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_30:
             if (challengeState->bowserJrLastResult == 0) {
-                line = challengeState->captain + challengeState->bowserJrWins * 6 + 436;
+                line = challengeState->captain + challengeState->bowserJrWins * CHALLENGE_CAPTAIN_COUNT +436;
             } else {
-                line = challengeState->captain + challengeState->bowserJrLosses * 6 + 460;
+                line = challengeState->captain + challengeState->bowserJrLosses * CHALLENGE_CAPTAIN_COUNT +460;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_31:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrWins * 6 + 484), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrWins * CHALLENGE_CAPTAIN_COUNT +484), 1);
             continue;
         case CS_OP_MESSAGE_32:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrLosses * 6 + 508), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrLosses * CHALLENGE_CAPTAIN_COUNT +508), 1);
             continue;
         case CS_OP_MESSAGE_73:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrDraws * 6 + 532), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrDraws * CHALLENGE_CAPTAIN_COUNT +532), 1);
             continue;
         case CS_OP_WAIT_MESSAGE:
             waitForScriptChild(item);
@@ -871,7 +871,7 @@ s32 challengeScript_step(void) {
             advanceScript(1);
             break;
         case CS_OP_START_COUNT_COINS_UP:
-            if (challengeState->previousCoins < 999) {
+            if (challengeState->previousCoins < CHALLENGE_MAX_COINS) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
                 menuWork->coinCounterDone = TRUE;
