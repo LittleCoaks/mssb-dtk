@@ -8,6 +8,7 @@
 #include "Dolphin/gx.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control.h"
+#include "C3/actor.h"
 
 typedef struct _StadiumModelNode {
     /*0x00*/ u8 _00[0x14];
@@ -136,7 +137,14 @@ typedef struct _StadiumCrowdAnim {
     /*0x1A*/ u8 _1A[2];
 } StadiumCrowdAnim; // size: 0x1C
 
-typedef struct _StadiumCrowdWave {
+// One spectator of a crowd: its picture and the frame and timer it starts with.
+typedef struct _StadiumCrowdSeat {
+    /*0x00*/ u8 type;
+    /*0x01*/ u8 frame;
+    /*0x02*/ u8 phase;
+} StadiumCrowdSeat;
+
+typedef struct _StadiumCrowdTextureSwap {
     /*0x00*/ u8 pattern[0x18];
     /*0x18*/ void* textureRecords;
     /*0x1C*/ f32 cosAngle;
@@ -190,37 +198,21 @@ typedef struct _ACTActor {
     /*0x6C*/ u8 _6C[4];
 } ACTActor;
 
-typedef struct _StadiumAnimRecord {
-    /*0x00*/ f32 frame;
-    /*0x04*/ f32 time;
-    /*0x08*/ f32 speed;
-    /*0x0C*/ s32 _0C;
-    /*0x10*/ s32 _10;
-    /*0x14*/ s16 _14;
-    /*0x16*/ u8 _16;
-    /*0x17*/ u8 _17;
-    /*0x18*/ u8 _18;
-    /*0x19*/ u8 _19[3];
-} StadiumAnimRecord; // size: 0x1C
-
-typedef struct _StadiumAnimObject {
-    /*0x00*/ u8 _00[0xE8];
-    /*0xE8*/ StadiumAnimRecord* animRecord;
-} StadiumAnimObject;
-
 typedef struct _StadiumAnimObjectList {
     /*0x00*/ u8 _00[6];
     /*0x06*/ u16 objectCount;
     /*0x08*/ u8 _08[0x10];
-    /*0x18*/ StadiumAnimObject** objects;
+    /*0x18*/ sBone** objects;
 } StadiumAnimObjectList;
 
 typedef struct _StadiumAnimData {
-    /*0x00*/ StadiumAnimObjectList* list;
+    /*0x00*/ Actor* actor;
 } StadiumAnimData;
 
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
+extern StadiumCrowdSeat gardenCrowdSeats[32];
+extern StadiumCrowdSeat gardenCrowdAltSeats[16];
 extern void (*stadiumLoadFuncs[7])(void**);
 
 void setCrowdTextureSwapFunc(int arg);

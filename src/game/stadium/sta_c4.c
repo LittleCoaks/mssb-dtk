@@ -224,12 +224,6 @@ typedef struct _GardenView {
     /*0x38*/ Mtx mtx;
 } GardenView;
 
-typedef struct _GardenCrowdSeat {
-    /*0x00*/ u8 type;
-    /*0x01*/ u8 frame;
-    /*0x02*/ u8 phase;
-} GardenCrowdSeat;
-
 typedef void (*GardenHitFn)(int idx, int arg1, void* hit);
 
 extern u16 stadiumHazardSoundIDs[16];
@@ -240,8 +234,6 @@ extern u8 crowdFrameSequence[];
 extern u8 crowdAltFrameSequence[];
 extern u8 crowdFrameTiles[];
 extern u8 crowdAltFrameTiles[];
-extern GardenCrowdSeat gardenCrowdSeats[32];
-extern GardenCrowdSeat gardenCrowdAltSeats[16];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);

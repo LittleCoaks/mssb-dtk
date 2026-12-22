@@ -23,11 +23,15 @@
 #include "main/graphics/shadow_map.h"
 #include "C3/skinning/SKNAsm.h"
 #include "main/graphics/texture_header.h"
+#include "Dolphin/OS/OSCache.h"
+#include "C3/anim.h"
+#include "C3/skinning.h"
 #include "C3/anim/animBank.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "main/graphics/camera_projection.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "main/model/File_0x800bda94.h"
+#include "main/model/File_0x800bdd74.h"
 #include "game/stadium/sta_c0.h"
 #include "game/stadium/sta_c4.h"
 #include "game/stadium/sta_c1.h"
@@ -48,18 +52,6 @@ typedef struct _StadiumBounds {
     Vec max;
     f32 unused[6];
 } StadiumBounds;
-
-typedef struct _MarioCrowdSeat {
-    u8 type;
-    u8 frame;
-    u8 phase;
-} MarioCrowdSeat;
-
-typedef struct _GardenCrowdSeat {
-    u8 type;
-    u8 frame;
-    u8 phase;
-} GardenCrowdSeat;
 
 void (*stadiumLoadFuncs[7])(void**) = {
     loadMarioStadium,
@@ -153,7 +145,7 @@ u8 crowdAltFrameTiles[0x40] = {
     0x04, 0x02, 0x04, 0x03, 0x05, 0x02, 0x05, 0x03, 0x06, 0x02, 0x06, 0x03, 0x07, 0x02, 0x07, 0x03,
 };
 
-MarioCrowdSeat marioCrowdSeats[32] = {
+StadiumCrowdSeat marioCrowdSeats[32] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -188,7 +180,7 @@ MarioCrowdSeat marioCrowdSeats[32] = {
     {0x09, 0x03, 0x04},
 };
 
-GardenCrowdSeat gardenCrowdSeats[32] = {
+StadiumCrowdSeat gardenCrowdSeats[32] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -223,7 +215,7 @@ GardenCrowdSeat gardenCrowdSeats[32] = {
     {0x09, 0x03, 0x04},
 };
 
-MarioCrowdSeat marioCrowdAltSeats[16] = {
+StadiumCrowdSeat marioCrowdAltSeats[16] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -242,7 +234,7 @@ MarioCrowdSeat marioCrowdAltSeats[16] = {
     {0x0F, 0x00, 0x00},
 };
 
-GardenCrowdSeat gardenCrowdAltSeats[16] = {
+StadiumCrowdSeat gardenCrowdAltSeats[16] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -270,18 +262,12 @@ extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
-typedef struct _StadiumPropEntry {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ void* handle;
-    /*0x38*/ u8 _38[0x58];
-} StadiumPropEntry; // size: 0x90
-
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
 
-#define STADIUM_PROP_ENTRIES ((StadiumPropEntry*)hugeAnimStruct.actorTables[3])
+#define STADIUM_ACTOR_TABLE hugeAnimStruct.actorTables[3]
 typedef struct _StadiumLightParams {
     u8 lights[4][10];
     GXColor ambient;
@@ -324,7 +310,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
         stadiumLoadFuncs[stadiumType]((void**)stadiumData);
-        stadiumObjectCollision.drawOrder = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount << 3);
+        stadiumObjectCollision.drawOrder = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount * sizeof(StadiumDrawOrder));
         fn_8001B214(drawStadiumObjectShadows);
         stadiumObjectCollision.rngState = rand();
         hugeAnimStruct._3088 = 1;
@@ -440,18 +426,18 @@ void waitForStadiumProps(void) {
 void initStadiumBoneAnimRecords(StadiumAnimData* d) {
     u32 i;
 
-    for (i = 0; i < d->list->objectCount; i++) {
-        StadiumAnimObject* obj = d->list->objects[i];
-        obj->animRecord = _OSAllocFromHeap(0x20, sizeof(StadiumAnimRecord));
-        obj->animRecord->frame = 0.0f;
-        obj->animRecord->time = 0.0f;
-        obj->animRecord->speed = 1.0f;
-        obj->animRecord->_0C = 0;
-        obj->animRecord->_10 = 0;
-        obj->animRecord->_16 = 0;
-        obj->animRecord->_17 = 1;
-        obj->animRecord->_18 = 1;
-        obj->animRecord->_14 = 0;
+    for (i = 0; i < d->actor->totalBones; i++) {
+        sBone* bone = d->actor->boneArray[i];
+        bone->animPipe = _OSAllocFromHeap(0x20, sizeof(struct ANIMPipe));
+        bone->animPipe->time = 0.0f;
+        bone->animPipe->unk04 = 0.0f;
+        bone->animPipe->unk08 = 1.0f;
+        bone->animPipe->currentTrack = NULL;
+        bone->animPipe->control = NULL;
+        bone->animPipe->replaceHierarchyCtrl = FALSE;
+        bone->animPipe->unk17 = 1;
+        bone->animPipe->unk18 = 1;
+        bone->animPipe->unk14 = 0;
     }
 }
 
@@ -521,12 +507,12 @@ void cleanupStadium(void) {
         if (stadiumObjectCollision.objects != NULL) {
             freeMemoryBlock(stadiumObjectCollision.objects);
         }
-        if (STADIUM_PROP_ENTRIES != NULL) {
+        if (STADIUM_ACTOR_TABLE != NULL) {
             for (n = stadiumObjectCollision.propCount; n != 0; n--) {
-                fn_800B4278(STADIUM_PROP_ENTRIES[n - 1].handle);
+                fn_800B4278(STADIUM_ACTOR_TABLE->entries[n - 1].actor);
             }
-            freeMemoryBlock(STADIUM_PROP_ENTRIES);
-            STADIUM_PROP_ENTRIES = NULL;
+            freeMemoryBlock(STADIUM_ACTOR_TABLE);
+            STADIUM_ACTOR_TABLE = NULL;
         }
         if (stadiumObjectCollision.fileEntryIndices != NULL) {
             freeMemoryBlock(stadiumObjectCollision.fileEntryIndices);
@@ -940,6 +926,7 @@ s32 stadium_compareDrawDepth(const f32* a, const f32* b) {
 
 // .text:0x000B85DC size:0x7C mapped:0x806F7670
 void getHazardBoundingBox(int idx, Vec* a, Vec* b) {
+    // hazardBoxes[idx].src and .dst give different code, so the boxes are read as a flat Vec array.
     memcpy(a, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2], sizeof(Vec));
     memcpy(b, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2 + 1], sizeof(Vec));
 }
