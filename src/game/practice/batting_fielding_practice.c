@@ -302,7 +302,7 @@ void fieldingPracticeCheckPlayEnd(void) {
     } else if (g_Practice.fieldingPlayStatus != FIELDING_PLAY_TIMED_OUT) {
         if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
             if (g_Ball.numThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[1];
+                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_THROW_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
@@ -310,7 +310,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
             if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == FIELDING_PLAY_ENDED) {
-                playEndFrame = fieldingPractice_frameThresholds[2];
+                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
@@ -318,7 +318,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
             if (g_Runners[0].currentBase >= 1) {
                 if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
-                    playEndFrame = fieldingPractice_frameThresholds[2];
+                    playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
                     if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                         g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     }
@@ -326,26 +326,26 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_SPRINT) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[3];
+                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SPRINT_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_Practice.fieldingSprintMaxed != 0) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
-            } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[4]) {
+            } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SPRINT_TIMEOUT]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_DIVE) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[5];
+                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_DIVE_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
-            } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[6]) {
+            } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_DIVE_TIMEOUT]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         }
@@ -411,7 +411,7 @@ void fieldingPractice_setHitVariables(void) {
         return;
     }
     g_Practice.frames_sincePlayStart++;
-    if (g_Practice.frames_sincePlayStart < fieldingPractice_frameThresholds[0]) {
+    if (g_Practice.frames_sincePlayStart < fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SET_HIT_VARIABLES]) {
         return;
     }
     if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
