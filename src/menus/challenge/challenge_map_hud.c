@@ -17,6 +17,8 @@
 #include "main/ui/File_0x80034cec.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/file/assets.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
+#include "header_rep_data.h"
 
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 *lbl_2_bss_3401BC;

@@ -18,6 +18,10 @@ void menuRel_setDrawZCompare(void);
 
 const f32 lbl_2_rodata_0[] = {1.75f, 0.0f, 2.125f, 0.0f};
 
+// Included here because the table follows the constant above in .rodata.
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_rel
+#include "header_rep_data.h"
+
 struct {
     s32 requested[23];
     s32 allocated[23];

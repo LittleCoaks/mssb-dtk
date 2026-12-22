@@ -10,6 +10,8 @@
 #include "main/frontend/game_set_up_step.h"
 #include "menus/menu_screen.h"
 #include "main/file/assets.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
+#include "header_rep_data.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;

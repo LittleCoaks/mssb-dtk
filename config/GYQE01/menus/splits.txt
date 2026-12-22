@@ -8,11 +8,8 @@ Sections:
 
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
-	.rodata     start:0x00000000 end:0x00000010
+	.rodata     start:0x00000000 end:0x00000060
 	.data       start:0x00000000 end:0x000000C8
-
-menus/rep_0010.c:
-	.rodata     start:0x00000010 end:0x00000060
 
 menus/rep_0060.c:
 	.rodata     start:0x00000060 end:0x000000B0
@@ -23,11 +20,9 @@ menus/rep_00B0.c:
 menus/rep_0100.c:
 	.rodata     start:0x00000100 end:0x00000150
 
-menus/rep_0150.c:
-	.rodata     start:0x00000150 end:0x000001A0
-
 menus/menu_boot.c:
 	.text       start:0x00000110 end:0x00000A70
+	.rodata     start:0x00000150 end:0x000001A0
 	.data       start:0x000000C8 end:0x00000128
 	.bss        start:0x00000000 end:0x00000018
 	.bss        start:0x0000B644 end:0x0000D958 align:4 common
@@ -44,26 +39,22 @@ menus/yd_step.c:
 	.rodata     start:0x00000200 end:0x00000278
 	.data       start:0x00000138 end:0x00000180
 
-menus/rep_0278.c:
+menus/menu_utils.c:
+	.text       start:0x00001254 end:0x00001578
 	.rodata     start:0x00000278 end:0x000002C8
 
-menus/rep_02C8.c:
+menus/main_menu.c:
+	.text       start:0x00001578 end:0x0000323C
 	.rodata     start:0x000002C8 end:0x00000318
+	.data       start:0x00000180 end:0x0000071C
+	.bss        start:0x00000020 end:0x000003A0
+	.bss        start:0x0000D988 end:0x0000DCE8 align:4 common
 
 menus/rep_0318.c:
 	.rodata     start:0x00000318 end:0x00000398
 
 menus/rep_0398.c:
 	.rodata     start:0x00000398 end:0x000003E8
-
-menus/menu_utils.c:
-	.text       start:0x00001254 end:0x00001578
-
-menus/main_menu.c:
-	.text       start:0x00001578 end:0x0000323C
-	.data       start:0x00000180 end:0x0000071C
-	.bss        start:0x00000020 end:0x000003A0
-	.bss        start:0x0000D988 end:0x0000DCE8 align:4 common
 
 menus/character_select/character_select.c:
 	.text       start:0x0000323C end:0x000112F4
@@ -121,10 +112,8 @@ menus/challenge/challenge_file_select.c:
 	.bss        start:0x00001598 end:0x000015A0
 
 menus/challenge/challenge_tables.c:
-	.data       start:0x00002E40 end:0x00004B8C
-
-menus/rep_06E0.c:
 	.rodata     start:0x000006E0 end:0x00000730
+	.data       start:0x00002E40 end:0x00004B8C
 
 menus/menu_tables_init.c:
 	.text       start:0x0001A4C8 end:0x0001B1BC
@@ -166,11 +155,9 @@ menus/rep_0840.c:
 	.rodata     start:0x00000840 end:0x00000898
 	.data       start:0x00012350 end:0x00012370
 
-menus/rep_0898.c:
-	.rodata     start:0x00000898 end:0x000008E8
-
 menus/text_3C03C.c:
 	.text       start:0x0003C03C end:0x0003E058
+	.rodata     start:0x00000898 end:0x000008E8
 	.data       start:0x00012370 end:0x00012430
 
 menus/text_3E38C.c:
@@ -194,17 +181,13 @@ menus/rep_08E8.c:
 	.rodata     start:0x000008E8 end:0x000009B8
 	.bss        start:0x000055B8 end:0x000055E8
 
-menus/rep_09B8.c:
-	.rodata     start:0x000009B8 end:0x00000A08
-
-menus/rep_0A08.c:
-	.rodata     start:0x00000A08 end:0x00000A58
-
 menus/challenge/challenge_results.c:
 	.text       start:0x0004B1AC end:0x0004D960
+	.rodata     start:0x000009B8 end:0x00000A08
 
 menus/challenge/challenge_message.c:
 	.text       start:0x0004D960 end:0x0005163C
+	.rodata     start:0x00000A08 end:0x00000A58
 	.data       start:0x00013460 end:0x0001F4D8
 	.bss        start:0x000055E8 end:0x00009E08
 
@@ -242,18 +225,14 @@ menus/challenge/challenge_map_actors.c:
 	.data       start:0x0002A1E8 end:0x0002A3C0
 	.bss        start:0x0000A170 end:0x0000A840
 
-menus/rep_0C50.c:
-	.rodata     start:0x00000C50 end:0x00000CA0
-
-menus/rep_0CA0.c:
-	.rodata     start:0x00000CA0 end:0x00000CF0
-
 menus/character_select/character_select_overlay.c:
 	.text       start:0x00071EC4 end:0x00072814
+	.rodata     start:0x00000C50 end:0x00000CA0
 	.data       start:0x0002A3C0 end:0x0002AC5C
 
 menus/captain_select/captain_select_overlay.c:
 	.text       start:0x00072814 end:0x00073994
+	.rodata     start:0x00000CA0 end:0x00000CF0
 	.data       start:0x0002AC60 end:0x0002B0EC
 
 menus/text_744C8.c:
@@ -299,11 +278,9 @@ menus/rep_0DE0.c:
 	.data       start:0x0002E608 end:0x0002E9F8
 	.bss        start:0x0000B298 end:0x0000B2B8
 
-menus/rep_0F10.c:
-	.rodata     start:0x00000F10 end:0x00000F60
-
 menus/challenge/challenge_map_hud.c:
 	.text       start:0x0008782C end:0x0008ACE0
+	.rodata     start:0x00000F10 end:0x00000F60
 	.data       start:0x0002E9F8 end:0x0002F98C
 	.bss        start:0x0033FBF8 end:0x00340140 align:4 common
 
@@ -314,11 +291,9 @@ menus/challenge/challenge_map_models.c:
 	.bss        start:0x0000B2B8 end:0x0000B2C0
 	.bss        start:0x00340140 end:0x00340234 align:4 common
 
-menus/rep_0FD8.c:
-	.rodata     start:0x00000FD8 end:0x00001028
-
 menus/title_screen.c:
 	.text       start:0x0008ED4C end:0x0008F0F4
+	.rodata     start:0x00000FD8 end:0x00001028
 	.data       start:0x0002FFF8 end:0x000307EC
 	.bss        start:0x0000B2C0 end:0x0000B640
 	.bss        start:0x00340234 end:0x00340DDC align:4 common
@@ -336,9 +311,7 @@ menus/menu_camera.c:
 	.text       start:0x000927C8 end:0x00094854
 	.rodata     start:0x000010C0 end:0x000011C0
 
-menus/rep_11C0.c:
-	.rodata     start:0x000011C0 end:0x00001210
-
 menus/options/options_ui.c:
 	.text       start:0x00094854 end:0x00096D94
+	.rodata     start:0x000011C0 end:0x00001210
 	.data       start:0x00030918 end:0x000312A4

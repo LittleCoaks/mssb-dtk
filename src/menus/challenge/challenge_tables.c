@@ -2,6 +2,8 @@
 #include "menus/menu_camera.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_tables
+#include "header_rep_data.h"
 
 /* The Challenge mode's tuning tables: map nodes and positions, shop prices,
  * minigame coins, movie cues and camera presets. Only other files read them.

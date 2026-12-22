@@ -5,6 +5,8 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_tables.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_text_3C03C
+#include "header_rep_data.h"
 
 /* Per-frame node whose phase byte lives at +0x28 and whose timer is an s16 at +0x14. */
 typedef struct TextItem {

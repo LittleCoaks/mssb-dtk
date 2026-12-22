@@ -1,4 +1,6 @@
 #include "menus/menu_utils.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_utils
+#include "header_rep_data.h"
 
 extern u32 lbl_803CB750;
 

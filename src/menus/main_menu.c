@@ -15,6 +15,8 @@
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
 #include "main/file/assets.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
+#include "header_rep_data.h"
 
 static u8 lbl_2_bss_20[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced

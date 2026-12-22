@@ -6,6 +6,8 @@
 #include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_results
+#include "header_rep_data.h"
 
 extern u8 *menuWork;
 extern u8 *lbl_2_bss_1A823C;

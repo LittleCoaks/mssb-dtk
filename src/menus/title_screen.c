@@ -9,6 +9,8 @@
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
+#include "header_rep_data.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];

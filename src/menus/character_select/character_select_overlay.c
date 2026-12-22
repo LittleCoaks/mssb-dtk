@@ -17,6 +17,8 @@
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_character_select_overlay
+#include "header_rep_data.h"
 
 extern u8 *challengeState;
 extern u8 *menuWork;

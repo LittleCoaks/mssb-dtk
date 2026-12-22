@@ -11,6 +11,8 @@
 #include "menus/menu_work.h"
 #include "menus/text_50898.h"
 #include "menus/challenge/challenge_tables.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
+#include "header_rep_data.h"
 
 typedef struct MenuScriptState {
     /* 0x000000 */ u8 _000000[0x195424];
