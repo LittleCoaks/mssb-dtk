@@ -8,6 +8,13 @@
 
 extern void setStickDeadZone(s32 arg0, s32 arg1);
 
+// Stick distance under STICK_DEAD_ZONE is ignored. Above it, the distance is scaled to 0..STICK_FULL_MAGNITUDE over STICK_MAX_RANGE.
+#define STICK_DEAD_ZONE 16.0f
+#define STICK_MAX_RANGE 56.0f
+#define STICK_FULL_MAGNITUDE 0x40
+// A trigger at or past this distance counts as pressed.
+#define TRIGGER_PRESS_DISTANCE 120.0f
+
 // .text:0x0006D4A0 size:0xC4 mapped:0x806AC534
 void resetInputTrackers(void) {
     int i;
@@ -44,7 +51,7 @@ void UpdateControllerInputs(void) {
         if ((c->newButtonInput & INPUT_TRIGGER_L) && (prev & INPUT_TRIGGER_L)) {
             c->newButtonInput &= (u16)~INPUT_TRIGGER_L;
         }
-        if (c->leftTriggerDistance >= 120.0f) {
+        if (c->leftTriggerDistance >= TRIGGER_PRESS_DISTANCE) {
             if (!(prev & INPUT_TRIGGER_L)) {
                 c->newButtonInput |= INPUT_TRIGGER_L;
             }
@@ -53,7 +60,7 @@ void UpdateControllerInputs(void) {
         if ((c->newButtonInput & INPUT_TRIGGER_R) && (prev & INPUT_TRIGGER_R)) {
             c->newButtonInput &= (u16)~INPUT_TRIGGER_R;
         }
-        if (c->rightTriggerDistance >= 120.0f) {
+        if (c->rightTriggerDistance >= TRIGGER_PRESS_DISTANCE) {
             if (!(prev & INPUT_TRIGGER_R)) {
                 c->newButtonInput |= INPUT_TRIGGER_R;
             }
@@ -72,42 +79,42 @@ void InterpretControllerInputsIntoMagnitude(int port) {
     f32 mag;
     z = g_Controls[port].right_left;
     x = g_Controls[port].up_down;
-    mag = dolsqrtf2(z * z + x * x) - 16.0f;
+    mag = dolsqrtf2(z * z + x * x) - STICK_DEAD_ZONE;
     if (mag <= 0.0f) {
         E(u16, INPUT_BUTTON) in = g_Controls[port].buttonInput;
         if ((in & INPUT_BUTTON_UP) && (in & INPUT_BUTTON_RIGHT)) {
             g_Controls[port].controlStickAngle = (SANG_ANG_90 / 2);
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if ((in & INPUT_BUTTON_UP) && (in & INPUT_BUTTON_LEFT)) {
             g_Controls[port].controlStickAngle = (SANG_ANG_90 + SANG_ANG_90 / 2);
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if ((in & INPUT_BUTTON_DOWN) && (in & INPUT_BUTTON_RIGHT)) {
             g_Controls[port].controlStickAngle = (SANG_ANG_270 + SANG_ANG_90 / 2);
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if ((in & INPUT_BUTTON_DOWN) && (in & INPUT_BUTTON_LEFT)) {
             g_Controls[port].controlStickAngle = (SANG_ANG_180 + SANG_ANG_90 / 2);
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if (in & INPUT_BUTTON_UP) {
             g_Controls[port].controlStickAngle = SANG_ANG_90;
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if (in & INPUT_BUTTON_RIGHT) {
             g_Controls[port].controlStickAngle = 0;
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if (in & INPUT_BUTTON_DOWN) {
             g_Controls[port].controlStickAngle = SANG_ANG_270;
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else if (in & INPUT_BUTTON_LEFT) {
             g_Controls[port].controlStickAngle = SANG_ANG_180;
-            g_Controls[port].controlStickMagnitude = 0x40;
+            g_Controls[port].controlStickMagnitude = STICK_FULL_MAGNITUDE;
         } else {
             g_Controls[port].controlStickAngle = -1;
             g_Controls[port].controlStickMagnitude = 0;
         }
     } else {
-        if (mag > 56.0f) {
-            mag = 56.0f;
+        if (mag > STICK_MAX_RANGE) {
+            mag = STICK_MAX_RANGE;
         }
-        magnitude = (s16)(64.0f * mag / 56.0f);
+        magnitude = (s16)(STICK_FULL_MAGNITUDE * mag / STICK_MAX_RANGE);
         if (magnitude != 0) {
             int r;
             f32 k;
@@ -122,11 +129,11 @@ void InterpretControllerInputsIntoMagnitude(int port) {
             x += x * k;
             g_Controls[port].right_left = z;
             g_Controls[port].up_down = x;
-            mag = dolsqrtf2(z * z + x * x) - 16.0f;
-            if (mag > 56.0f) {
-                mag = 56.0f;
+            mag = dolsqrtf2(z * z + x * x) - STICK_DEAD_ZONE;
+            if (mag > STICK_MAX_RANGE) {
+                mag = STICK_MAX_RANGE;
             }
-            magnitude = (s16)(64.0f * mag / 56.0f);
+            magnitude = (s16)(STICK_FULL_MAGNITUDE * mag / STICK_MAX_RANGE);
         }
         g_Controls[port].controlStickAngle = angle;
         g_Controls[port].controlStickMagnitude = magnitude;
