@@ -64,18 +64,18 @@ typedef struct AnimObject {
 // animation_dispatch.c (handleRunnerActionsAndTagging, fielderAnimations_setAnimation, fielderBodyCheckAnimation).
 typedef enum _FIELDER_ANIM_STATE {
     /* 0 */ FIELDER_ANIM_STATE_NONE,
-    /* 1 */ FIELDER_ANIM_STATE_TAG_BASE_FRONT,         // base tag, the runner comes roughly at the fielder (angle within 0x280)
-    /* 2 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_NEG,      // base tag, the runner comes from the negative side
-    /* 3 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_POS,      // base tag, the runner comes from the positive side
+    /* 1 */ FIELDER_ANIM_STATE_TAG_BASE_FRONT,         // base tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagDirection within 0x280)
+    /* 2 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_NEG,      // base tag, the runner is on the negative side of the tag direction
+    /* 3 */ FIELDER_ANIM_STATE_TAG_BASE_SIDE_POS,      // base tag, the runner is on the positive side of the tag direction
     /* 4 */ FIELDER_ANIM_STATE_TAG_RUNNING,            // tag on a running runner; no tag animation
-    /* 5 */ FIELDER_ANIM_STATE_TAG_STANDING,           // standing tag, the runner comes roughly at the fielder (angle within 0x1C0)
+    /* 5 */ FIELDER_ANIM_STATE_TAG_STANDING,           // standing tag, the runner is roughly at the tag point (angle to g_FieldingLogic.tagDirection within 0x1C0)
     /* 6 */ FIELDER_ANIM_STATE_TAG_STANDING_SIDE_POS,  // standing tag, the runner comes from the positive side
     /* 7 */ FIELDER_ANIM_STATE_TAG_STANDING_SIDE_NEG,  // standing tag, the runner comes from the negative side
     /* 8 */ FIELDER_ANIM_STATE_BODY_CHECK,             // body check with the runner (bodyCheckResult set)
     /* 9 */ FIELDER_ANIM_STATE_BODY_CHECK_KNOCKED_BACK, // the fielder lost the body check and is knocked down, then gets up
 } FIELDER_ANIM_STATE;
 
-// AnimSlot._41: the stance hint, from the fielder's stanceCode each frame (updateFielderAnimHints).
+// AnimSlot.stanceHint: the stance hint, from the fielder's stanceCode each frame (updateFielderAnimHints).
 typedef enum _FIELDER_ANIM_HINT {
     /* 0 */ FIELDER_ANIM_HINT_NONE,
     /* 1 */ FIELDER_ANIM_HINT_READY,        // stanceCode STANCE_CODE_READY: the field stance is used when standing
@@ -95,7 +95,7 @@ typedef struct AnimSlot {
     /*0x3C*/ s16 _3C;
     /*0x3E*/ s16 _3E;
     /*0x40*/ u8 throwingHandedness;
-    /*0x41*/ E(u8, FIELDER_ANIM_HINT) _41;
+    /*0x41*/ E(u8, FIELDER_ANIM_HINT) stanceHint;
     /*0x42*/ u8 rootMotionActive;
     /*0x43*/ E(u8, THROW_ANIM_STATE) throwState;
     /*0x44*/ u8 tagAnimPlaying;

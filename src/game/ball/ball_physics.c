@@ -1225,7 +1225,7 @@ void classifyHit(void) {
             if (g_Ball.Hit_VerticalAngle >= 0x118) {
                 g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_HOME_RUN;
                 if (145.0f - angleOffset < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
-                    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_LONG;
+                    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_LONG_HOME_RUN;
                 }
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
                 running->predictedHomeRunInd = 1;

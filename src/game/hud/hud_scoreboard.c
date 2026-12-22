@@ -3089,7 +3089,7 @@ void ballLandingMarker_update(void) {
                     scene->markerShown[0] = 1;
                 }
                 break;
-            case 2:
+            case HUD_POPUP_CODE_HIT_CONTACT:
                 if (scene->markerShown[1] == 0) {
                     REC(scene, 1)->frame = 0;
                     REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
@@ -3100,7 +3100,7 @@ void ballLandingMarker_update(void) {
                     scene->markerShown[1] = 1;
                 }
                 break;
-            case 3:
+            case HUD_POPUP_CODE_HIT_CONTACT_ALT:
                 if (scene->markerShown[1] == 0) {
                     REC(scene, 1)->frame = 0;
                     REC(scene, 1)->flags |= UI_FLAG_VISIBLE;

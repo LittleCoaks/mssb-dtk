@@ -312,7 +312,7 @@ void ballAnimations(void) {
         garlicModel->rot.x = model->rot.x;
         garlicModel->rot.y = model->rot.y;
         garlicModel->rot.z = model->rot.z;
-    } else if (g_Pitcher.warioWaluStarAnimationStage == 1 && (g_Pitcher.pitchTotalTimeCounter & 1)) {
+    } else if (g_Pitcher.warioWaluStarAnimationStage == WARIO_WALUIGI_PITCH_STAGE_SWERVING && (g_Pitcher.pitchTotalTimeCounter & 1)) {
         model->pos.x = (g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment) -
                        g_Pitcher.starPitchPositionAdjustment.x;
     }
@@ -435,7 +435,7 @@ void ballShadow_update(BOOL visible) {
             models[BALL_SLOT_SHADOW].pos.x = g_Ball.warioStarHitCoords[2].x;
             models[BALL_SLOT_SHADOW].pos.z = g_Ball.warioStarHitCoords[2].z;
         }
-    } else if (g_Pitcher.warioWaluStarAnimationStage == 1 && (g_Pitcher.pitchTotalTimeCounter & 1)) {
+    } else if (g_Pitcher.warioWaluStarAnimationStage == WARIO_WALUIGI_PITCH_STAGE_SWERVING && (g_Pitcher.pitchTotalTimeCounter & 1)) {
         models[BALL_SLOT_SHADOW].pos.x = (g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment) -
                           g_Pitcher.starPitchPositionAdjustment.x;
     }

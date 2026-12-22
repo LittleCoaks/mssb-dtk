@@ -52,7 +52,7 @@ typedef enum _ANIM_THROW_TYPE {
     /* 4 */ ANIM_THROW_TYPE_FIXED_MID_SPEED,  // THROW, throwSpeedType THROW_SPEED_TYPE_FIXED_MID
     /* 5 */ ANIM_THROW_TYPE_NO_CHANGE_SECOND, // THROW, no speed change, thrown by the second baseman
     /* 6 */ ANIM_THROW_TYPE_NO_CHANGE,        // THROW, no speed change, thrown by anyone else
-    /* 7 */ ANIM_THROW_TYPE_WILD,             // THROW, a wild pickoff or steal throw (THROW_ANIM_STATE_WILD_THROW)
+    /* 7 */ ANIM_THROW_TYPE_WILD,             // THROW, a wild pickoff throw (THROW_ANIM_STATE_WILD_THROW); not for steals
 } ANIM_THROW_TYPE;
 
 // The pending throw's animation request.
@@ -1636,11 +1636,11 @@ void updateFielderAnimHints(int fielderIdx) {
     InMemFielder* fielder = &g_Fielders[fielderIdx];
     AnimSlot* slot = &g_FielderAnimSlots[fielderIdx];
 
-    slot->_41 = FIELDER_ANIM_HINT_NONE;
+    slot->stanceHint = FIELDER_ANIM_HINT_NONE;
     if (fielder->stanceCode == STANCE_CODE_READY) {
-        slot->_41 = FIELDER_ANIM_HINT_READY;
+        slot->stanceHint = FIELDER_ANIM_HINT_READY;
     } else if (fielder->stanceCode == STANCE_CODE_HOLDING_BALL) {
-        slot->_41 = FIELDER_ANIM_HINT_HOLDING_BALL;
+        slot->stanceHint = FIELDER_ANIM_HINT_HOLDING_BALL;
     }
 
     if (fielder->closingInOnCatchingFlyBall != 0 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR &&
@@ -1672,9 +1672,6 @@ void latchCatchAnimation(int fielderIdx) {
     }
 }
 
-// g_Pitcher.pickOffLoc value for a pickoff with no throw (pitcher.c sets it; -1 is none, 5 is a steal).
-#define PICKOFF_LOC_NO_THROW 4
-
 // .text:0x00062B50 size:0x158 mapped:0x806A1BE4
 void setThrowAnimationType(void) {
     int target;
@@ -1697,7 +1694,7 @@ void setThrowAnimationType(void) {
     VEC_COPY(&g_ThrowAnimState[0].pos, &g_Ball.throwDestination);
 
     if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_PICKOFF && holder == FIELDING_POSITION_PITCHER &&
-        !(target != COVER_LOCATION_FIRST && target != COVER_LOCATION_SECOND && target != COVER_LOCATION_THIRD) && g_Pitcher.pickOffLoc != PICKOFF_LOC_NO_THROW && g_Pitcher.pickOffLoc != -1) {
+        !(target != COVER_LOCATION_FIRST && target != COVER_LOCATION_SECOND && target != COVER_LOCATION_THIRD) && g_Pitcher.pickOffLoc != PICKOFF_TARGET_NO_THROW && g_Pitcher.pickOffLoc != PICKOFF_TARGET_NONE) {
         g_ThrowAnimState[0].type = ANIM_THROW_TYPE_WILD;
         return;
     }
@@ -2005,7 +2002,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             return;
         }
         anim = CHARACTER_ANIM_STAND;
-        if (slot->_41 == FIELDER_ANIM_HINT_READY) {
+        if (slot->stanceHint == FIELDER_ANIM_HINT_READY) {
             anim = CHARACTER_ANIM_FIELD_STANCE;
         }
         if (animId == CHARACTER_ANIM_KNOCKED_DOWN || animId == CHARACTER_ANIM_GET_UP) {

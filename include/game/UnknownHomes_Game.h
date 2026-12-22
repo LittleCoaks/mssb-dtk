@@ -101,8 +101,8 @@ typedef enum _BALL_STOPPING_CODE {
 typedef enum _HUD_POPUP_CODE {
     HUD_POPUP_CODE_NONE,                     // 0: no popup pending
     HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
-    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, from the trajectory table
-    HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY, // 3: hit contact after the stick cancelled a forced high fly
+    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, marker element 1 (from the trajectory table)
+    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2 (trajectory table value 2, or the stick cancelled a forced high fly)
     HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
 } HUD_POPUP_CODE;
 
@@ -254,7 +254,7 @@ typedef enum _WALL_CLEARANCE_LEVEL {
 // g_Ball.homeRunClassification: how deep the predicted landing spot is, set when the hit is in the home run direction.
 typedef enum _HOME_RUN_CLASSIFICATION {
     HOME_RUN_CLASSIFICATION_NONE,       // 0: not a home run candidate
-    HOME_RUN_CLASSIFICATION_LONG,       // 1: a long home run (replay reason, trajectory situation 4)
+    HOME_RUN_CLASSIFICATION_LONG_HOME_RUN,       // 1: a long home run (replay reason; trajectory situations 1 to 4 in ball_trajectory.c)
     HOME_RUN_CLASSIFICATION_HOME_RUN,   // 2: a home run
     HOME_RUN_CLASSIFICATION_DEEP_FLY,   // 3: a deep fly ball, short of the home run distance
 } HOME_RUN_CLASSIFICATION;
@@ -444,7 +444,7 @@ typedef enum _BULLET_PITCH_STAGE {
 typedef enum _WARIO_WALUIGI_PITCH_STAGE {
     WARIO_WALUIGI_PITCH_STAGE_NONE,              // 0: no swerve yet, or reset for the next pitch
     WARIO_WALUIGI_PITCH_STAGE_SWERVING,          // 1: swerving; the ball model is drawn offset by the swerve
-    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: past the second distance, close to the plate
+    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: z is below entry 2 of the offset table; not drawn offset
 } WARIO_WALUIGI_PITCH_STAGE;
 
 // g_Pitcher.pickOffLoc: the base (BASE_FIRST to BASE_THIRD) of a pickoff throw, or one of these.
@@ -1991,7 +1991,7 @@ typedef struct {
     /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
     /* 0x7 */ u8 currentEvent;
-    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
+    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2 or 3 hit contact, 4 big play
 } HudEventQueue;
 
 extern HudEventQueue g_HudEventQueue;

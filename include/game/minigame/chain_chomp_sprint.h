@@ -45,7 +45,7 @@ typedef struct _CcsSpeedMults {
 typedef enum _CCS_CHOMP_STATE {
     CCS_CHOMP_STATE_WAIT = 0,
     CCS_CHOMP_STATE_JUMP = 1, // launched, in the air or landing
-    CCS_CHOMP_STATE_PICK_TARGETS = 2, // the hop before the chase
+    CCS_CHOMP_STATE_PICK_TARGETS = 2, // picks the players to chase (targetInd); the hop before the chase
     CCS_CHOMP_STATE_CHASE = 3,
     CCS_CHOMP_STATE_RETURN = 4, // entered after the last bite of a chase
 } CCS_CHOMP_STATE;

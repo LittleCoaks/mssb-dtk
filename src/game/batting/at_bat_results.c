@@ -266,7 +266,7 @@ void setDefaultPlayTrackingVariables1(void) {
     for (i = 0; i < (int)ARRAY_COUNT(storedInningInfo.catches); i++) {
         storedInningInfo.catches[i].fielderIndex = -1;
         storedInningInfo.catches[i].outsDuringPossession = -1;
-        storedInningInfo.catches[i].baseStandingOn = -1;
+        storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_NONE;
     }
     storedInningInfo.fielderWithBallIndex = -1;
 }
@@ -302,7 +302,7 @@ void setAtBatResult(void) {
                                 storedInningInfo.catches[i].fielderIndex = fielder;
                                 storedInningInfo.catches[i].outsDuringPossession = g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
                                 coverage = g_Fielders[fielder].locationResponsibleForCovering;
-                                if (coverage >= 0 && coverage <= 3) {
+                                if (coverage >= 0 && coverage <= COVER_LOCATION_THIRD) {
                                     switch (coverage) {
                                         case COVER_LOCATION_HOME:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & BASES_LOADED) == BASES_LOADED) {
@@ -505,9 +505,9 @@ void atBatResultsForOuts(void) {
     if (g_BallsStrikesOuts.storedOuts + 1 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED &&
         storedInningInfo.catches[2].fielderIndex == FIELDING_POSITION_FIRST_BASE && storedInningInfo.catches[0].outsDuringPossession == 0) {
         s8 base = storedInningInfo.catches[1].baseStandingOn;
-        if (g_Runners[(base + 3) & 3].forcedToAdvanceInd != 0 && base >= 0 && base != 1 &&
+        if (g_Runners[(base + 3) & 3].forcedToAdvanceInd != 0 && base >= 0 && base != COVER_LOCATION_FIRST &&
             storedInningInfo.catches[1].outsDuringPossession == 1 &&
-            storedInningInfo.catches[2].outsDuringPossession == 1 && storedInningInfo.catches[2].baseStandingOn == 1) {
+            storedInningInfo.catches[2].outsDuringPossession == 1 && storedInningInfo.catches[2].baseStandingOn == COVER_LOCATION_FIRST) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE;
         }
     }

@@ -3498,6 +3498,7 @@ void ccsChompModel_setAnimForState(PalaceChompObj* obj) {
         selectMorphTrack(obj->effect, 0, 3);
         break;
     case CCS_CHOMP_STATE_PICK_TARGETS:
+    // CCS_CHOMP_STATE_RETURN takes the default track too.
     default:
         selectMorphTrack(obj->effect, 0, 1);
         break;

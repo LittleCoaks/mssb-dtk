@@ -1428,7 +1428,7 @@ void calculateVerticalAngle(void) {
             if (hudPopup == 1) {
                 g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT;
             } else if (hudPopup == 2) {
-                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT_ALT;
             }
 
             if (trajOverrideCode == TRAJ_OVERRIDE_NONE) {
