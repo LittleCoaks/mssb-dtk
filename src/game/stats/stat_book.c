@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/stat_book.h"
+#include "game/match_setup/match_end.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
@@ -14,16 +15,6 @@
 #include "game/hud/match_hud_state.h"
 
 extern u8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-
-// gameStatusStep values while gameStatus is GAME_STATUS_MVP_END_GAME (set in match_end.c)
-typedef enum _MVP_END_GAME_STEP {
-    MVP_END_GAME_STEP_START = 3,            // sets the scoreboard inning and starts the end-game scene
-    MVP_END_GAME_STEP_MVP_BANNER = 4,       // shows the MVP banner (frame 1)
-    MVP_END_GAME_STEP_MESSAGE_BOX = 5,      // shows the message box (frame 1)
-    MVP_END_GAME_STEP_SCOREBOARD = 7,       // banner removed: shows the MVP scoreboard or the stat book
-    MVP_END_GAME_STEP_STAT_BOOK_CLOSE = 8,  // the stat book is asked to close
-    MVP_END_GAME_STEP_DONE = 10,            // the scenes remove themselves
-} MVP_END_GAME_STEP;
 
 // Number formats for drawBookNumbers (its `type` argument)
 typedef enum _STAT_BOOK_NUMBER_FORMAT {
