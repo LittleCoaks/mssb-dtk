@@ -1786,9 +1786,9 @@ void calculateBallVelocityAcceleration(void) {
 
         hit_vert = g_Ball.Hit_VerticalAngle;
         if (hit_vert > 0x180 && hit_vert <= ANGLE4K(90)) {
-            int degreesOver = hit_vert - 0x180;
-            contactQual = degreesOver;
-            if (degreesOver > (f32)ANGLE4K(45)) {
+            int overAngle = hit_vert - 0x180;
+            contactQual = overAngle;
+            if (overAngle > (f32)ANGLE4K(45)) {
                 contactQual = (f32)ANGLE4K(45);
             }
 
