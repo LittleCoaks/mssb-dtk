@@ -348,7 +348,6 @@ void updateBallHittableZoneStatus(void) {
     }
 }
 
-
 // .text:0x00013D94 size:0x528 mapped:0x80652e28
 void batterHumanControlled(void) {
     InputStruct* inputs;
@@ -1230,11 +1229,11 @@ typedef enum _TRAJ_ZONE {
     TRAJ_ZONE_COUNT,
 } TRAJ_ZONE;
 
-// Rows of hitTrajOverrideVertAngleRanges, plus one. Both rows hold the same pop-up angles.
+// Rows of hitTrajOverrideVertAngleRanges, plus one. Both rows hold the same angles, 44 to 48 degrees.
 enum {
     TRAJ_OVERRIDE_NONE,
-    TRAJ_OVERRIDE_POPUP_A,
-    TRAJ_OVERRIDE_POPUP_B,
+    TRAJ_OVERRIDE_HIGH_FLY_A,
+    TRAJ_OVERRIDE_HIGH_FLY_B,
 };
 
 
@@ -1331,8 +1330,8 @@ void calculateVerticalAngle(void) {
         upperAngle =
             CaptainStarSwingBattingVerticalAngleRanges[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType][1];
     } else if (g_Batter.moonShotInd) {
-        lowerAngle = HitVertTrajRanges[1][g_Batter.contactType][2][0];
-        upperAngle = HitVertTrajRanges[1][g_Batter.contactType][2][1];
+        lowerAngle = HitVertTrajRanges[BAT_CONTACT_TYPE_CHARGE][g_Batter.contactType][TRAJ_ZONE_MID][0];
+        upperAngle = HitVertTrajRanges[BAT_CONTACT_TYPE_CHARGE][g_Batter.contactType][TRAJ_ZONE_MID][1];
     } else if (g_Batter.nonCaptainStarSwingActivated) {
         lowerAngle = NonCaptainStarSwingBattingVerticalAngleRanges[g_Batter.nonCaptainStarSwingActivated - 1]
                                                                   [g_Batter.contactType][0];
@@ -1400,10 +1399,11 @@ void calculateVerticalAngle(void) {
             zoneFlags = hitTrajOptions[g_Batter.hitType].options[HIT_OPTION_TRAJECTORY_FLAGS - g_Batter.easyBatting];
             hudPopup = hitTrajOptions[g_Batter.hitType].hudPopup;
 
-            // The top and bottom digits of the flags can force a pop-up. A 2 there is cancelled by holding
-            // down, a 3 by holding up. The shipped table only uses 1, which can't be cancelled.
+            // The top and bottom digits of the flags can force a high fly. A 2 there is cancelled by holding
+            // down, a 3 by holding up. The table only uses 1, which can't be cancelled, in one row: a sour
+            // slap hit off a change-up without easy batting.
             if (forceHighFlags & 0x0F000000) {
-                trajOverrideCode = TRAJ_OVERRIDE_POPUP_A;
+                trajOverrideCode = TRAJ_OVERRIDE_HIGH_FLY_A;
                 if ((forceHighFlags & 0x0F000000) == 0x02000000) {
                     if (stick == STICK_UP_DOWN_INPUT_DOWN) {
                         trajOverrideCode = TRAJ_OVERRIDE_NONE;
@@ -1414,7 +1414,7 @@ void calculateVerticalAngle(void) {
                     hudPopup = 2;
                 }
             } else if (zoneFlags & 0xF) {
-                trajOverrideCode = TRAJ_OVERRIDE_POPUP_B;
+                trajOverrideCode = TRAJ_OVERRIDE_HIGH_FLY_B;
                 if ((zoneFlags & 0xF) == 2) {
                     if (stick == STICK_UP_DOWN_INPUT_DOWN) {
                         trajOverrideCode = TRAJ_OVERRIDE_NONE;
@@ -1476,8 +1476,7 @@ void calculateVerticalAngle(void) {
     launchAngle = lowerAngle + g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle);
     
 haveLaunchAngle:
-    if (ACTIVE_TUTORIAL())
-    {
+    if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
                g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {

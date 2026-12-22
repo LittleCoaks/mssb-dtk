@@ -5,6 +5,7 @@
 // these by symbol, with no pooled base, and the pitcher tables precede the
 // batter tables although batter_ai links first, so this is a standalone
 // data-only TU rather than any code unit's own .data.
+// game/batting/batter_ai.h says what the batter tables are indexed by.
 #include "game/UnknownHomes_Game.h"
 
 u8 invertAILevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};

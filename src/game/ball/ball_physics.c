@@ -1797,16 +1797,16 @@ void liveBallHitPhysics(int mode) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.FrameWhenPeachHitAppearsAgain)[g_Ball.currentStarSwing -
+                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
             } else {
-                if (g_Ball.framesSinceHit >= (&g_hitShorts._16)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
+                if (g_Ball.framesSinceHit >= (&g_hitShorts.framePeachHitReappears)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.FrameWhenPeachHitAppearsAgain)[g_Ball.currentStarSwing -
+                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }

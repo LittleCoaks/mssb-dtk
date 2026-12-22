@@ -565,17 +565,17 @@ typedef struct _HitFloats {
 typedef struct _HitShorts {
     /*0x00*/ s16 frameChargeDownEnds;
     /*0x02*/ s16 framesUntilChargeIsEnabled;
-    /*0x04*/ s16 _04;
+    /*0x04*/ s16 _04; // never read
     /*0x06*/ s16 framesOnGroundBeforeCheckingMinStarVelo;
     /*0x08*/ s16 fireballStunFrames;
     /*0x0A*/ s16 unused_alternateFireballStunFrames;
     /*0x0C*/ s16 NEggBounces;
-    /*0x0E*/ s16 _0C;
+    /*0x0E*/ s16 _0C; // never read
     /*0x10*/ s16 framesBeforeGroundWhenGarlicSplits;
-    /*0x12*/ s16 FrameWhenPeachHitAppearsAgain;
-    /*0x14*/ s16 FrameWhenDaisyHitAppearsAgain; // unsure
-    /*0x16*/ s16 _16;
-    /*0x18*/ s16 _18;
+    /*0x12*/ s16 framePeachHitDisappears;
+    /*0x14*/ s16 frameDaisyHitDisappears;
+    /*0x16*/ s16 framePeachHitReappears;
+    /*0x18*/ s16 _18; // Daisy's, but never read: her ball reappears when the effect ends
     /*0x1A*/ s16 regularHitGamePause;
     /*0x1C*/ s16 captainStarHitGamePause;
     /*0x1E*/ s16 moonshotGamePause;
@@ -592,9 +592,9 @@ typedef struct _HitShorts {
     2,   // NEggBounces
     30,  // _0C
     120, // framesBeforeGroundWhenGarlicSplits
-    1,   // FrameWhenPeachHitAppearsAgain
-    1,   // FrameWhenDaisyHitAppearsAgain
-    160, // _16
+    1,   // framePeachHitDisappears
+    1,   // frameDaisyHitDisappears
+    160, // framePeachHitReappears
     160, // _18
     1,   // regularHitGamePause
     50,  // captainStarHitGamePause

@@ -52,19 +52,19 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `collision_primitives.c` | `rep_D0` | 4 (4) | 2,960 | Bounding boxes, triangles, stadium hazards. | high |
 | `foul_detection.c` | `rep_1CB8` | 7 (7) | 1,348 | Foul determination and terrain/fielder catchability tests. | high |
 
-## batting/ — 9 files, 84 fns (59 named)
+## batting/ — 9 files, 92 fns (all named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `at_bat_results.c` | `auto_00_0009CD90` | 17 (13) | 7,508 | At-bat result codes: outs, strikeouts/walks, bunts, forced runners; `setAtBatResult`, `iterateBatter`; array shuffles and weighted random picks. | high |
-| `batter.c` | `game_batter` | 19 (19) | 16,184 | Batter at-bat: swing/bunt decisions, contact and hit-type calculation, launch angle and power, star swings. Nearly fully named. | high |
-| `batter_ai.c` | `rep_8C8` + `auto_00_00020A60` | 18 (16) | 10,052 | Swing timing, stick input, ball tracking, RNG; the pre-at-bat bunt roll (`batterAIRollBuntIntent`) and pre-at-bat batter/last-pitch resets. | high |
-| `charge_effects.c` | `rep_1F58` | 13 (2) | 4,368 | Charge animation graphics. | med |
+| `at_bat_results.c` | `auto_00_0009CD90` | 17 (17) | 7,508 | At-bat result codes (`DETAILED_RESULT`): outs, strikeouts/walks, bunts, forced runners; `setAtBatResult`, `iterateBatter`; array shuffles and weighted random picks. | high |
+| `batter.c` | `game_batter` | 25 (25) | 16,184 | Batter at-bat: swing/bunt decisions, contact and hit-type calculation, launch angle and power, star swings. Nearly fully named. | high |
+| `batter_ai.c` | `rep_8C8` + `auto_00_00020A60` | 18 (18) | 10,052 | The CPU batter: `batterAIRNGValueSetting` rolls its plan before each pitch (swing type, bunt, steal, where to stand), then it reads and follows the pitch in the box, decides whether to offer (`batterAIRollSwingAtPitch`) and picks the swing frame and stick. Its tables are in `match_setup/ai_tables.c`, described in `batter_ai.h`. | high |
+| `charge_effects.c` | `rep_1F58` | 13 (13) | 4,368 | The charge-up effect of batters and pitchers: particles drawn in (`chargeEffect_*`), the pulsing colour on the model (`chargeTex_*`) and the glow at full charge (`chargeGlow_*`). | high |
 | `star_effect_glow.c` | `data_only/rep_3B70` | 2 (2) | 964 | An additive glow quad at the captain star-effect position (shared effects block `+0x440`, set by `scene_effects.c` for star swings and star pitches): `starEffectGlow_queue` builds it, smaller before contact and larger once the ball is hit, and `starEffectGlow_draw` is its draw callback. Nothing calls `starEffectGlow_queue`, so it looks like leftover code; which captain it served is unknown (it links between `star_swing_peach_daisy.c` and `stat_book.c`). `.data 0x271A8-0x273DC` ends at the last eight-byte object. Leave the next four bytes unassigned for alignment. | inferred |
-| `star_hit_sprites.c` | `rep_F80` | 9 (2) | 3,100 | Star-hit and charge sprites. | med |
-| `star_swing_bowser.c` | `rep_3C28` | 1 (0) | 212 | Bowser / Bowser Jr. branch of the captain star-swing effect dispatch in `scene_effects.c`: an emitter along the ball path. | med |
-| `star_swing_peach_daisy.c` | `rep_3AE8` | 5 (5) | 2,708 | Peach/Daisy star-swing special case. | med |
-| `star_swing_wario_waluigi.c` | `rep_3D50` | ? | ? | Wario / Waluigi branch of the captain star-swing effect dispatch (garlic effect; reads `warioWaluGarlicIsActive`). | med |
+| `star_hit_sprites.c` | `rep_F80` | 9 (9) | 3,100 | `animateChargeSprites` runs the at-bat effects each frame: swing trail, batter and pitcher charge, captain star swing/pitch effect, contact word, and the replacement model of a Dry Bones hit by a pitch (`dryBonesHitByPitch_*`). It may be the same original file as `ball/ball_visuals.c`, whose `.text` ends where this starts: that file clears the same Dry Bones models and has a copy of the contact word code. | med |
+| `star_swing_bowser.c` | `rep_3C28` | 1 (1) | 212 | Bowser / Bowser Jr. branch of the captain star-swing effect dispatch in `scene_effects.c`: an emitter along the ball path. | med |
+| `star_swing_peach_daisy.c` | `rep_3AE8` | 5 (5) | 2,708 | The Peach and Daisy star swing and star pitch effect: finds where the ball will be, spawns the effect towards it, and tells `ball_physics.c` when Daisy's hidden ball reappears. | high |
+| `star_swing_wario_waluigi.c` | `rep_3D50` | 2 (2) | 888 | Wario / Waluigi branch of the captain star-swing effect dispatch: the garlic trail, the burst when the ball splits, and the decoy's trail. | high |
 
 ## pitching/ — 5 files, 69 fns (39 named)
 
