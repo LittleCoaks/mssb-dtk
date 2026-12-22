@@ -69,6 +69,13 @@ typedef enum ChallengeStarListPhase {
     STAR_LIST_PHASE_FINISH = 5,
 } ChallengeStarListPhase;
 
+typedef enum SecretMapPhase {
+    SECRET_MAP_PHASE_START = 0,
+    SECRET_MAP_PHASE_WAIT_APPEAR = 1,
+    SECRET_MAP_PHASE_WAIT_SHOWN = 2,
+    SECRET_MAP_PHASE_FINISH = 3,
+} SecretMapPhase;
+
 s16 starMenuLastCells[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 menuFxVolumes[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
@@ -152,12 +159,12 @@ static inline void updateRecordGridCursor(void) {
 void challenge_openSecretMapTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     switch (item->phase) {
-    case 0:
+    case SECRET_MAP_PHASE_START:
         challengeState->secretMapUsed = TRUE;
         item->timer = 60;
-        item->phase = 1;
+        item->phase = SECRET_MAP_PHASE_WAIT_APPEAR;
         break;
-    case 1:
+    case SECRET_MAP_PHASE_WAIT_APPEAR:
         if (item->timer-- == 0) {
             mapObject_placeOnMap(MAP_OBJECT_WARP_A);
             mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_APPEAR);
@@ -167,16 +174,16 @@ void challenge_openSecretMapTask(void) {
             mapObject_setState(MAP_OBJECT_27, MAP_OBJECT_STATE_LOOP_ANIM);
             playMenuSound(0x42);
             item->timer = 180;
-            item->phase = 2;
+            item->phase = SECRET_MAP_PHASE_WAIT_SHOWN;
         }
         break;
-    case 2:
-        if (item->timer-- == 0) item->phase = 3;
+    case SECRET_MAP_PHASE_WAIT_SHOWN:
+        if (item->timer-- == 0) item->phase = SECRET_MAP_PHASE_FINISH;
         break;
-    case 3:
+    case SECRET_MAP_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = SECRET_MAP_PHASE_START;
         break;
     }
     finishCancelledItem(item);

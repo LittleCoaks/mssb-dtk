@@ -42,6 +42,13 @@ typedef enum ChallengeEndingTextPhase {
     ENDING_TEXT_PHASE_WAIT_COVERED = 4,
 } ChallengeEndingTextPhase;
 
+// ChallengeTask.arg of menuMessage_hideBubblesTask: which window's bubble it hides.
+typedef enum HideBubblesTarget {
+    HIDE_BUBBLES_FIRST_WINDOW = 0,
+    HIDE_BUBBLES_SECOND_WINDOW = 1,
+    HIDE_BUBBLES_BOTH_WINDOWS = 2,
+} HideBubblesTarget;
+
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
 
 #define CUR_NODE() ((ChallengeTask *)currentDrawingItem)
@@ -570,7 +577,7 @@ void menuMessage_hideBubblesTask(void) {
     switch (cur->phase) {
     case TIMED_PHASE_START:
         cur->timer = 5;
-        if (cur->arg == 0 || cur->arg == 2) {
+        if (cur->arg == HIDE_BUBBLES_FIRST_WINDOW || cur->arg == HIDE_BUBBLES_BOTH_WINDOWS) {
             if (menuWork->bubbleShown[0] != 0) {
                 switch (menuWork->bubbleKind[0]) {
                 case MESSAGE_BUBBLE_ROUND:
@@ -586,7 +593,7 @@ void menuMessage_hideBubblesTask(void) {
                 }
             }
         }
-        if (cur->arg == 1 || cur->arg == 2) {
+        if (cur->arg == HIDE_BUBBLES_SECOND_WINDOW || cur->arg == HIDE_BUBBLES_BOTH_WINDOWS) {
             if (menuWork->bubbleShown[1] != 0) {
                 switch (menuWork->bubbleKind[1]) {
                 case MESSAGE_BUBBLE_ROUND:
@@ -610,10 +617,10 @@ void menuMessage_hideBubblesTask(void) {
         }
         break;
     case TIMED_PHASE_FINISH:
-        if (cur->arg == 0 || cur->arg == 2) {
+        if (cur->arg == HIDE_BUBBLES_FIRST_WINDOW || cur->arg == HIDE_BUBBLES_BOTH_WINDOWS) {
             menuWork->bubbleShown[0] = 0;
         }
-        if (cur->arg == 1 || cur->arg == 2) {
+        if (cur->arg == HIDE_BUBBLES_SECOND_WINDOW || cur->arg == HIDE_BUBBLES_BOTH_WINDOWS) {
             menuWork->bubbleShown[1] = 0;
         }
         CUR_NODE()->parent->childResult = 1;

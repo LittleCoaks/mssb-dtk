@@ -9411,7 +9411,7 @@ void challengeDebugMenu_task(void) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
                         menuWork->debugCameraKind = 0;
-                        menuWork->cameraMode = 1;
+                        menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         item->phase = DEBUG_PHASE_CAMERA_PRESET;
                     }
                 }
@@ -9700,7 +9700,7 @@ void challengeDebugMenu_task(void) {
                         menuWork->debugCameraActive = 0;
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
-                        menuWork->cameraMode = 0;
+                        menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         item->phase = DEBUG_PHASE_MENU;
                     } else if (pad & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
