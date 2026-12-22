@@ -455,7 +455,7 @@ void mm_CleanupResources(void) {
 }
 
 // .text:0x0011CD00 size:0x204 mapped:0x8075BD94
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void mm_LoadBobombDerbyModels(void) {
     hugeAnimStruct.actorCount = 3;
     hugeAnimStruct.actorEntries = _OSAllocFromHeap(0x20, hugeAnimStruct.actorCount * 0x28);

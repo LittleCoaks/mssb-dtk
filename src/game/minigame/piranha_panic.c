@@ -515,6 +515,7 @@ void pP_UpdateThrownBall(int p) {
                 fielder->currentVelocity = pP_ballPhysicsConsts[15];
                 g_Minigame.hudPulseInd[victim] = TRUE;
                 rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[victim], 2);
+                // BUG: a u8 is always below 0xFFFE, so the count wraps instead of stopping at 0xFF.
                 if (g_Minigame.pP_timesHit[victim] < 0xFFFE) {
                     g_Minigame.pP_timesHit[victim]++;
                 } else {
@@ -713,7 +714,7 @@ void pP_UpdatePlayers(void) {
                     g_Minigame.pP_throwDirection[i] = 0;
                 }
             } else {
-                goto check_down;
+                goto check_down; // moving the block here changes the code
             }
 
             target = g_Minigame.pP_heldBalls[i][0];
@@ -888,6 +889,7 @@ void pP_UpdatePiranhas(void) {
             ppStopSpawnerWaits();
             pP_PiranhaSpit(k);
         } else if (sp->mode == PP_SPAWNER_MODE_RETRACTING) {
+            // BUG: starts from the hidden height, not the raised one, so the plant drops at once.
             delta = pP_spawnerYRanges[sp->isBig * 2] - pP_spawnerYRanges[sp->isBig * 2 + 1];
             sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[6]) + pP_spawnerYRanges[sp->isBig * 2];
             if (sp->modeFrames >= pP_frameConsts[6]) {
@@ -1010,6 +1012,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 g_Minigame.pP_spawners[idx].mode = PP_SPAWNER_MODE_EMERGING;
                 g_Minigame.pP_spawners[idx].isBig = 0;
                 g_Minigame.pP_spawners[idx].pos.y = pP_spawnerYRanges[1];
+                // BUG: adds the lower limit twice. Nothing reads the result.
                 g_Minigame.pP_spawners[idx]._22 = lbl_3_data_21E04[0] + RandomInt_Game_Range(lbl_3_data_21E04[0], lbl_3_data_21E04[1]);
                 g_Minigame.pP_spawners[idx]._24 = g_Minigame.pP_spawners[idx]._22;
                 g_Minigame.pP_spawners[idx].targetFielder = -1;
@@ -1217,6 +1220,7 @@ void pP_UpdateProjectile(int idx) {
             fielder->currentVelocity = pP_ballPhysicsConsts[15];
             g_Minigame.hudPulseInd[i] = TRUE;
             rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[i], 2);
+            // BUG: never false for a u8, as in pP_UpdateThrownBall.
             if (g_Minigame.pP_timesHit[i] < 0xFFFE) {
                 g_Minigame.pP_timesHit[i]++;
             } else {
@@ -1374,6 +1378,7 @@ u8 pP_AIThrow(s8 slot, u8 force) {
     do {
         if (g_Minigame.pP_spawners[i].mode == PP_SPAWNER_MODE_ACTIVE) {
             count++;
+            // BUG: looks at the selected plant on every pass, not at plant i.
             if (g_Minigame.pP_spawners[selection].kind == PP_PIRANHA_KIND_ANY_BALL) {
                 found = i;
                 break;

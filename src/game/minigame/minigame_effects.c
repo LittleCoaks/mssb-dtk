@@ -885,7 +885,7 @@ void chainChomp_spawnItemSparkle(u8 kind, u8 mode, Vec* pos) {
 }
 
 // .text:0x1540E4 size:0xE0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
     MGEffect* effect = findParticleGroup(0, 0x1C);
     MGParticle* p;
@@ -909,7 +909,7 @@ void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
 #pragma dont_inline reset
 
 // .text:0x153F8C size:0x158
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec* pos) {
     u8 notFirst;
     MGParticle* p = effect->particles;
@@ -2584,14 +2584,12 @@ void barrelBatter_spawnMachineSparks(s32 frames, Vec* start) {
 }
 
 // .text:0x14B92C size:0x74
-#pragma dont_inline on
 void barrelBatter_spawnMachineSparksEffect(s32 frames, Vec* start) {
     MGPathEffect* effect = allocParticleEffect(barrelBatter_updateMachineSparks, 0x80, 0, barrelBatter_machineSparkParams[2], TRUE, 0x23);
     if (effect != NULL) {
         barrelBatter_initMachineSparks(effect, frames, start);
     }
 }
-#pragma dont_inline reset
 
 // .text:0x14B53C size:0x3F0
 void barrelBatter_initMachineSparks(MGPathEffect* effect, s32 frames, Vec* start) {

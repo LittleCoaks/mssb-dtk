@@ -1738,6 +1738,7 @@ void sD_UpdateStuns(void) {
         if (!(type != BALL_COLLISION_TYPE_WALL && type != BALL_COLLISION_TYPE_STRUCTURE &&
               type - BALL_COLLISION_TYPE_PIT_WALL > BALL_COLLISION_TYPE_PIT - BALL_COLLISION_TYPE_PIT_WALL &&
               type != BALL_COLLISION_TYPE_UNCLIMBABLE_WALL)) {
+            // BUG: takes the Z distance from the X coordinate.
             dz = base_MoundCoordinates[4].x - fielder->pos.z;
             dx = base_MoundCoordinates[4].x - fielder->pos.x;
             dist = dolsqrtf2(dx * dx + dz * dz);
@@ -1759,7 +1760,7 @@ void sD_UpdateStuns(void) {
     }
 }
 
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 // .text:0x001360BC size:0x164 mapped:0x80775150
 void sD_DropCoins(int player) {
     InMemFielder* fielder;
@@ -2041,7 +2042,7 @@ void sD_ToFireBarSpace(f32 x, f32 z, f32* outX, f32* outZ) {
     *outZ = x * st->rotSin + z * st->rotCos;
 }
 
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 // .text:0x00135520 size:0xE0 mapped:0x807745B4
 u32 sD_FireBarZone(f32 x, f32 z, f32 radius) {
     if (x >= 0.0f) {
@@ -2258,6 +2259,7 @@ int sD_AIRouteAroundCenter(u32 player, f32* targetX, f32* targetZ, u32 depth) {
         dx = x1 - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.x;
         dz = z1 - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.z;
         angle += PI;
+        // BUG: adds dz twice where dz * dz was meant, here and for dist2.
         dist1 = dz + (dx * dx + dz);
         angle = radianAngleReduction(angle);
         x2 = 8.0f * COSF(angle) + sD_fireBarCenter.x;

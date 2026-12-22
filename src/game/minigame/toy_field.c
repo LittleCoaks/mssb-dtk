@@ -1971,6 +1971,7 @@ void toyField_startSlotMachine(void) {
     u8 mode;
 
     third = g_Minigame.toyField_selectedTurns / 3;
+    // BUG: the larger limit is tested first, so stage 1 can never be chosen.
     if (third * 2 > g_Minigame.toyField_turnNumber) {
         stage = 2;
     } else if (third > g_Minigame.toyField_turnNumber) {

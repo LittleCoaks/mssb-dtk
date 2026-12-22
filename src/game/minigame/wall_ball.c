@@ -584,7 +584,7 @@ void wallBallRotatePitchers(int force) {
                 distance = dolsqrtf2(dx * dx + dz * dz);
                 fielder->currentVelocity = distance;
                 if (fielder->currentVelocity > 0.0f) {
-                    /* The original divides dx for both directions. */
+                    // BUG: divides dx for both directions.
                     fielder->xMovementDir = dx / fielder->currentVelocity;
                     fielder->zMovementDir = dx / fielder->currentVelocity;
                 }

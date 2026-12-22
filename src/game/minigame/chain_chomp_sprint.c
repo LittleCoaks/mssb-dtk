@@ -1084,7 +1084,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
 }
 
 // .text:0x0013E21C size:0x188 mapped:0x8077D2B0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
     int candidates[CCS_PLAYER_COUNT];
     int count;
