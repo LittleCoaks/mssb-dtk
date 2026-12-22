@@ -2,6 +2,7 @@
 #include "game/match_setup/match_scene.h"
 #include "game/challenge/scout_state.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/practice/guided_practice.h"
 #include "game/hud/hud_gauges.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
@@ -61,6 +62,38 @@ extern void messageBox_init(void);
     menuNumber.prevLabel = menuNumber.label;                                \
     menuNumber.label = menuHeaderScreens[(id)].label
 
+// scene->state of pauseSubPanel_update
+typedef enum _PAUSE_SUB_PANEL_STATE {
+    PAUSE_SUB_PANEL_STATE_START = 0,   // moves to SHOWN on its first frame
+    PAUSE_SUB_PANEL_STATE_SHOWN = 1,   // waits for the pause state to change, then moves to HIDING or removes itself
+    PAUSE_SUB_PANEL_STATE_HIDING = 2,  // plays backward, then removes itself
+} PAUSE_SUB_PANEL_STATE;
+
+// scene->state of pauseOptionList_update
+typedef enum _PAUSE_OPTION_LIST_STATE {
+    PAUSE_OPTION_LIST_STATE_START = 0,    // moves to OPENING on its first frame
+    PAUSE_OPTION_LIST_STATE_OPENING = 1,  // waits for the option rows to finish appearing
+    PAUSE_OPTION_LIST_STATE_OPEN = 2,     // rows follow the cursor, waits for an exit
+    PAUSE_OPTION_LIST_STATE_CLOSING = 3,  // rows go backward, then removes itself
+} PAUSE_OPTION_LIST_STATE;
+
+// scene->state of pausePageIndicator_update
+typedef enum _PAGE_INDICATOR_STATE {
+    PAGE_INDICATOR_STATE_START = 0,        // sets the dot frame for the page and starts the fade
+    PAGE_INDICATOR_STATE_ANIMATING = 1,    // waits for the fade to reach its frame
+    PAGE_INDICATOR_STATE_SHOWN = 2,        // waits for the help page to change or leave
+    PAGE_INDICATOR_STATE_PAGE_CHANGE = 3,  // never set anywhere, so the check that tests it never matches
+    PAGE_INDICATOR_STATE_LEAVING = 4,      // fades out, then removes itself
+} PAGE_INDICATOR_STATE;
+
+// gameStatusStep values animateMatchScene reacts to. Each HUD scene starts or ends on one of them.
+typedef enum _MATCH_HUD_STEP {
+    MATCH_HUD_STEP_START = 0,            // game start movie, inning transition, end of game: the HUD scene starts
+    MATCH_HUD_STEP_HOMERUN_TICKER = 1,   // home run end: the score ticker starts
+    MATCH_HUD_STEP_CHAMPIONSHIP = 2,     // championship: the championship HUD starts
+    MATCH_HUD_STEP_SCOREBOARD_REMOVE = 9, // inning transition: the scoreboard is removed
+} MATCH_HUD_STEP;
+
 // .text:0x00099064 size:0x344 mapped:0x806D80F8
 void animatePauseMenu(void) {
     PauseControl* pc = &pauseControl;
@@ -119,7 +152,7 @@ void pauseMenu_openTeamManagement(void) {
         }
         createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
     }
-    if (pc->state == 5) {
+    if (pc->state == PAUSE_LINEUP_STATE_START_LEAVE) {
         menuNumber.removeNow = 1;
     }
 }
@@ -135,7 +168,7 @@ void pauseSubPanel_init(void) {
         REC(scene, 0)->layer = 6;
     }
     g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] = 1;
-    scene->state = 0;
+    scene->state = PAUSE_SUB_PANEL_STATE_START;
     currentDrawingItem->func = pauseSubPanel_update;
 }
 
@@ -146,24 +179,24 @@ void pauseSubPanel_update(void) {
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
-    if (scene->state == 0) {
-        scene->state = 1;
-    } else if (scene->state == 1) {
+    if (scene->state == PAUSE_SUB_PANEL_STATE_START) {
+        scene->state = PAUSE_SUB_PANEL_STATE_SHOWN;
+    } else if (scene->state == PAUSE_SUB_PANEL_STATE_SHOWN) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (g_Practice.pauseMenuActive != 0) {
                 if (pauseControl.state == PRACTICE_PAUSE_STATE_START_RESUME) {
-                    scene->state = 2;
+                    scene->state = PAUSE_SUB_PANEL_STATE_HIDING;
                 }
             } else {
                 goto remove;
             }
         } else if (g_d_GameSettings.minigamesEnabled) {
             if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED && pauseControl.state == MINIGAME_PAUSE_STATE_RESUME) {
-                scene->state = 2;
+                scene->state = PAUSE_SUB_PANEL_STATE_HIDING;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
                 if (pauseControl.state == MINIGAME_PAUSE_STATE_RESUME) {
-                    scene->state = 2;
+                    scene->state = PAUSE_SUB_PANEL_STATE_HIDING;
                 }
                 if (pauseControl.state == MINIGAME_PAUSE_STATE_EXIT || pauseControl.state == MINIGAME_PAUSE_STATE_RETRY) {
                     goto remove;
@@ -180,7 +213,7 @@ void pauseSubPanel_update(void) {
                 goto remove;
             }
         }
-    } else if (scene->state == 2) {
+    } else if (scene->state == PAUSE_SUB_PANEL_STATE_HIDING) {
         REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
         if ((REC(scene, 0)->frame >> 16) == 0) {
             goto remove;
@@ -233,7 +266,7 @@ void pauseOptionList_init(void) {
         }
     }
     pauseControl.optionListExit = OPTION_LIST_EXIT_NONE;
-    scene->state = 0;
+    scene->state = PAUSE_OPTION_LIST_STATE_START;
     scene->rows = rows;
     scene->alpha = 0xFF;
     scene->counter = 0;
@@ -296,9 +329,9 @@ void pauseOptionList_update(void) {
         }
         REC(scene, 1)->rgba = (REC(scene, 1)->rgba & ~0xFF) | scene->alpha;
     }
-    if (scene->state == 0) {
+    if (scene->state == PAUSE_OPTION_LIST_STATE_START) {
         scene->state++;
-    } else if (scene->state == 1) {
+    } else if (scene->state == PAUSE_OPTION_LIST_STATE_OPENING) {
         for (i = 0; i < scene->rows; i++) {
             rec = REC_AT(scene, 3, i);
             frame = rec->frame >> 16;
@@ -308,9 +341,9 @@ void pauseOptionList_update(void) {
         }
         frame = REC(scene, 1)->frame >> 16;
         if (frame >= pauseOptionLayouts[scene->rows - 2].readyFrame) {
-            scene->state = 2;
+            scene->state = PAUSE_OPTION_LIST_STATE_OPEN;
         }
-    } else if (scene->state == 2) {
+    } else if (scene->state == PAUSE_OPTION_LIST_STATE_OPEN) {
         for (j = 0; j < scene->rows; j++) {
             if (j == pauseControl.cursor) {
                 rec = REC_AT(scene, 3, j);
@@ -334,9 +367,9 @@ void pauseOptionList_update(void) {
             goto remove;
         }
         if (pauseControl.optionListExit != OPTION_LIST_EXIT_NONE) {
-            scene->state = 3;
+            scene->state = PAUSE_OPTION_LIST_STATE_CLOSING;
         }
-    } else if (scene->state == 3) {
+    } else if (scene->state == PAUSE_OPTION_LIST_STATE_CLOSING) {
         frame = REC(scene, 1)->frame >> 16;
 
         for (i = 0; i < scene->rows; i++) {
@@ -378,7 +411,7 @@ void pausePageIndicator_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, pausePageIndicatorRecords);
     g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
-    scene->state = 0;
+    scene->state = PAGE_INDICATOR_STATE_START;
     scene->rows = pauseControl.helpPage;
     scene->alpha = 0;
     currentDrawingItem->func = pausePageIndicator_update;
@@ -398,7 +431,7 @@ void pausePageIndicator_update(void) {
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         x = 1;
     }
-    if (scene->state == 0) {
+    if (scene->state == PAGE_INDICATOR_STATE_START) {
         REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
         if (scene->alpha == 0) {
             REC(scene, 0)->frame = 0;
@@ -409,7 +442,7 @@ void pausePageIndicator_update(void) {
         }
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 1;
         scene->state++;
-    } else if (scene->state == 1) {
+    } else if (scene->state == PAGE_INDICATOR_STATE_ANIMATING) {
         if (scene->alpha == 0) {
             rec = REC(scene, 0);
             if ((rec->frame >> 16) >= 8) {
@@ -424,13 +457,13 @@ void pausePageIndicator_update(void) {
             }
         }
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 1;
-    } else if (scene->state == 2) {
+    } else if (scene->state == PAGE_INDICATOR_STATE_SHOWN) {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
-        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == 6) ||
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == PRACTICE_HELP_STATE_START_LEAVE) ||
             (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == PAUSE_HELP_STATE_LEAVE)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;
-            scene->state = 4;
+            scene->state = PAGE_INDICATOR_STATE_LEAVING;
         } else if (pauseControl.helpPage != scene->rows) {
             scene->rows = pauseControl.helpPage;
             REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
@@ -450,8 +483,8 @@ void pausePageIndicator_update(void) {
         if (done) {
             scene->rows = pauseControl.helpPage;
             REC(scene, 0)->playMode = UI_PLAY_STOP;
-            if (scene->state == 3) {
-                scene->state = 0;
+            if (scene->state == PAGE_INDICATOR_STATE_PAGE_CHANGE) {
+                scene->state = PAGE_INDICATOR_STATE_START;
             } else {
                 goto remove;
             }
@@ -689,21 +722,21 @@ void animateMatchScene(void) {
                 g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 2;
             }
             if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
-                if (g_GameLogic.gameStatusStep == 0) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_START) {
                     insertSceneTask(teamLogosHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-                if (g_GameLogic.gameStatusStep == 0) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_START) {
                     insertSceneTask(manageScoreboardGraphic, 2);
                     insertSceneTask(upcomingBattersHud_init, 2);
                     g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] = g_Scores.Inning;
                     g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] = g_Scores.halfInning;
                 }
-                if (g_GameLogic.gameStatusStep == 9) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_SCOREBOARD_REMOVE) {
                     g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
-                if (g_GameLogic.gameStatusStep == 0) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_START) {
                     insertSceneTask(endOfGameHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
@@ -722,11 +755,11 @@ void animateMatchScene(void) {
                     g_MatchHudState[MATCH_HUD_SPLIT_SCREEN] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-                if (g_GameLogic.gameStatusStep == 2) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_CHAMPIONSHIP) {
                     insertSceneTask(championshipHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
-                if (g_GameLogic.gameStatusStep == 1 && g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] == 0) {
+                if (g_GameLogic.gameStatusStep == MATCH_HUD_STEP_HOMERUN_TICKER && g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] == 0) {
                     insertSceneTask(homeRunScoreTicker_init, 2);
                     g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 1;
                 }

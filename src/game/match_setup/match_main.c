@@ -68,6 +68,9 @@ extern u8 highLevelSimulationFlag[4];
 CutsceneState cutsceneStateStorage;
 CutsceneState* g_pCutsceneState;
 
+// g_GameLogic.logo[n].ID is a team name ID: captain * 4 + the colour variation
+#define LOGO_VARIATIONS_PER_CAPTAIN 4
+
 
 // .text:0x0005B0C4 size:0x15C mapped:0x8069A158
 void gameSimulationFunction(void) {
@@ -134,13 +137,13 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.loadSlots[1].index = -1;
     hugeAnimStruct.loadSlots[2].index = -1;
     g_GameLogic.teamPort[0] = g_d_GameSettings.PlayerPorts[0];
-    g_GameLogic.teamPort[1] = g_d_GameSettings.PlayerPorts[1] % 4;
+    g_GameLogic.teamPort[1] = g_d_GameSettings.PlayerPorts[1] % PAD_MAX_CONTROLLERS;
     g_GameLogic.logo[0].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting];
     g_GameLogic.logo[1].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting ^ 1];
-    g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % 4;
-    g_GameLogic.logo[1].variationID = g_GameLogic.logo[1].ID % 4;
-    g_GameLogic.logo[0].captain = g_GameLogic.logo[0].ID / 4;
-    g_GameLogic.logo[1].captain = g_GameLogic.logo[1].ID / 4;
+    g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % LOGO_VARIATIONS_PER_CAPTAIN;
+    g_GameLogic.logo[1].variationID = g_GameLogic.logo[1].ID % LOGO_VARIATIONS_PER_CAPTAIN;
+    g_GameLogic.logo[0].captain = g_GameLogic.logo[0].ID / LOGO_VARIATIONS_PER_CAPTAIN;
+    g_GameLogic.logo[1].captain = g_GameLogic.logo[1].ID / LOGO_VARIATIONS_PER_CAPTAIN;
     g_Scores.mercyThreshold = inningSetting.runsNeededForMercy;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
@@ -340,10 +343,17 @@ void initGameState(void) {
     initializeGame();
 }
 
+// framesOfExitingToMenu values that start a step of exitToMenuControl; the other frames just count
+typedef enum _EXIT_TO_MENU_STEP {
+    EXIT_TO_MENU_STEP_CLEANUP = 1,         // pauses and removes the match scene and stadium
+    EXIT_TO_MENU_STEP_STOP_SOUNDS = 0x1D,  // stops all sound
+    EXIT_TO_MENU_STEP_SET_EXIT_CODE = 0x1E, // sets g_System.matchExitCode
+} EXIT_TO_MENU_STEP;
+
 // .text:0x0005A6FC size:0x180 mapped:0x80699790
 void exitToMenuControl(void) {
     switch (g_GameLogic.framesOfExitingToMenu) {
-    case 1:
+    case EXIT_TO_MENU_STEP_CLEANUP:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 1) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
@@ -369,11 +379,11 @@ void exitToMenuControl(void) {
     case 2:
         g_GameLogic.framesOfExitingToMenu++;
         break;
-    case 0x1D:
+    case EXIT_TO_MENU_STEP_STOP_SOUNDS:
         sound_stopAllForExit();
         g_GameLogic.framesOfExitingToMenu++;
         break;
-    case 0x1E:
+    case EXIT_TO_MENU_STEP_SET_EXIT_CODE:
         if (g_GameLogic.exitingToMenu != 0) {
             g_System.matchExitCode = 2;
         } else {

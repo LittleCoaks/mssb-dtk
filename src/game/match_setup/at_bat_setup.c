@@ -11,8 +11,8 @@ extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void initializeAIConstants(void) {
-    g_AiLogic.aiLevelScaled[0] = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * 0xFF / 4;
-    g_AiLogic.aiLevelScaled[1] = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * 0xFF / 4;
+    g_AiLogic.aiLevelScaled[0] = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * U8_MAX / 4;
+    g_AiLogic.aiLevelScaled[1] = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * U8_MAX / 4;
     resetBatterAIBoxPosition();
     pauseControl.cpuPitcherChangePending[0] = 0;
     pauseControl.cpuPitcherChangePending[1] = 0;

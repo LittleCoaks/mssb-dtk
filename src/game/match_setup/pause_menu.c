@@ -32,6 +32,17 @@ extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 menuFxVolumes[];
+
+// pauseControl.cpuSwapStep: the button presses the CPU sends to swap two players on the lineup screen.
+typedef enum _CPU_SWAP_STEP {
+    CPU_SWAP_STEP_MOVE_DOWN = 0,         // presses DOWN three times (pauseControl.cpuSwapStepCount)
+    CPU_SWAP_STEP_PICK_UP = 1,           // presses A to pick up the first player
+    CPU_SWAP_STEP_WAIT = 2,              // waits two presses, then moves on
+    CPU_SWAP_STEP_MOVE_TO_POSITION = 3,  // moves the cursor to the target position and places the player there
+    CPU_SWAP_STEP_PLACE = 4,             // presses A to place the player
+    CPU_SWAP_STEP_PRESS_B = 5,           // waits two presses, then presses B
+    CPU_SWAP_STEP_FINISH_PITCHER_CHANGE = 6, // presses A and sets cpuPitcherChangeDone for the fielding team
+} CPU_SWAP_STEP;
 // The options of one pause menu, top to bottom.
 typedef struct PauseOptionList {
     /* 0x0 */ u8 count;
@@ -169,10 +180,10 @@ void match_checkForPause(void) {
 }
 
 void transitionToPauseScreen(void) {
-    if (pauseControl.counter < 0x7FFE) {
+    if (pauseControl.counter < (S16_MAX - 1)) {
         pauseControl.counter = pauseControl.counter + 1;
     } else {
-        pauseControl.counter = 0x7FFF;
+        pauseControl.counter = S16_MAX;
     }
 
     highLevelSimulationFlag[0] = TRUE;
@@ -205,15 +216,15 @@ void transitionToPauseScreen(void) {
 }
 
 void pauseMenu_update(void) {
-    if (pauseControl.counter < 0x7FFE) {
+    if (pauseControl.counter < (S16_MAX - 1)) {
         pauseControl.counter = pauseControl.counter + 1;
     } else {
-        pauseControl.counter = 0x7FFF;
+        pauseControl.counter = S16_MAX;
     }
-    if (pauseControl.stateFrames < 0x7FFE) {
+    if (pauseControl.stateFrames < (S16_MAX - 1)) {
         pauseControl.stateFrames = pauseControl.stateFrames + 1;
     } else {
-        pauseControl.stateFrames = 0x7FFF;
+        pauseControl.stateFrames = S16_MAX;
     }
 
     highLevelSimulationFlag[0] = TRUE;
@@ -340,7 +351,7 @@ void loadPauseMenu(void) {
         pauseControl.cursor = 0;
         pauseControl.cpuInputDelay = 0xD;
         pauseControl.cpuInControl = FALSE;
-        pauseControl.cpuSwapStep = 0;
+        pauseControl.cpuSwapStep = CPU_SWAP_STEP_MOVE_DOWN;
         pauseControl.cpuSwapStepCount = 0;
         if (g_GameLogic.teamIsCPU[pauseControl.port] != FALSE) {
             pauseControl.cpuInControl = TRUE;
@@ -462,11 +473,11 @@ void pauseMenu_updateBattingTeamMenu(void) {
     case PAUSE_MENU_STATE_QUIT_PROMPT:
         result = exitMenu_main((u16)pauseControl.input[PAUSE_INPUT_NEW]);
         switch (result) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = PAUSE_MENU_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PAUSE_MENU_STATE_CHOOSE;
             break;
         }
@@ -684,11 +695,11 @@ void pauseMenu_updateFieldingTeamMenu(void) {
     case PAUSE_MENU_STATE_QUIT_PROMPT:
         result = exitMenu_main((u16)pauseControl.input[PAUSE_INPUT_NEW]);
         switch (result) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = PAUSE_MENU_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PAUSE_MENU_STATE_CHOOSE;
             break;
         }
@@ -928,74 +939,74 @@ void positionSwapScreenInputs(void) {
         if (pauseControl.cpuInputDelay <= 0) {
             step = pauseControl.cpuSwapStep;
             switch (step) {
-            case 0:
+            case CPU_SWAP_STEP_MOVE_DOWN:
                 buttons = INPUT_BUTTON_DOWN;
                 if (++pauseControl.cpuSwapStepCount >= 3) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                 }
                 break;
-            case 1:
+            case CPU_SWAP_STEP_PICK_UP:
                 pauseControl.cpuSwapStepCount = 0;
                 pauseControl.cpuSwapStep = step + 1;
                 buttons = INPUT_BUTTON_A;
                 break;
-            case 2:
+            case CPU_SWAP_STEP_WAIT:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                 }
                 break;
-            case 3:
+            case CPU_SWAP_STEP_MOVE_TO_POSITION:
                 found = g_GameLogic.teamFielding;
-                for (i = 1; i < 10; i++) {
+                for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
                     if (pauseControl.cpuLineup[found][i].currentPosition == 0) {
                         action = pauseControl.cpuLineup[found][i].position;
                         break;
                     }
                 }
                 if (pauseControl.cpuSwapStepCount == 0) {
-                    if (action == 1) {
+                    if (action == FIELDING_POSITION_CATCHER) {
                         buttons = INPUT_BUTTON_DOWN;
                         pauseControl.cpuSwapStep++;
-                    } else if (action == 3 || action == 5 || action == 7) {
+                    } else if (action == FIELDING_POSITION_SECOND_BASE || action == FIELDING_POSITION_SHORTSTOP || action == FIELDING_POSITION_CENTER_FIELD) {
                         buttons = INPUT_BUTTON_UP;
-                        if (action == 5) {
+                        if (action == FIELDING_POSITION_SHORTSTOP) {
                             pauseControl.cpuSwapStep++;
                         }
-                    } else if (action == 2 || action == 8) {
+                    } else if (action == FIELDING_POSITION_FIRST_BASE || action == FIELDING_POSITION_RIGHT_FIELD) {
                         buttons = INPUT_BUTTON_RIGHT;
-                        if (action == 2) {
+                        if (action == FIELDING_POSITION_FIRST_BASE) {
                             pauseControl.cpuSwapStep++;
                         }
                     } else {
                         buttons = INPUT_BUTTON_LEFT;
-                        if (action == 4) {
+                        if (action == FIELDING_POSITION_THIRD_BASE) {
                             pauseControl.cpuSwapStep++;
                         }
                     }
                     pauseControl.cpuSwapStepCount = pauseControl.cpuSwapStepCount + 1;
                 } else {
                     buttons = INPUT_BUTTON_UP;
-                    if (action == 3) {
+                    if (action == FIELDING_POSITION_SECOND_BASE) {
                         buttons = INPUT_BUTTON_RIGHT;
                     }
                     pauseControl.cpuSwapStep++;
                 }
                 break;
-            case 4:
+            case CPU_SWAP_STEP_PLACE:
                 pauseControl.cpuSwapStepCount = 0;
                 pauseControl.cpuSwapStep = step + 1;
                 buttons = INPUT_BUTTON_A;
                 break;
-            case 5:
+            case CPU_SWAP_STEP_PRESS_B:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     pauseControl.cpuSwapStepCount = 0;
                     pauseControl.cpuSwapStep = step + 1;
                     buttons = INPUT_BUTTON_B;
                 }
                 break;
-            case 6:
+            case CPU_SWAP_STEP_FINISH_PITCHER_CHANGE:
                 if (++pauseControl.cpuSwapStepCount >= 2) {
                     buttons = INPUT_BUTTON_A;
                     pauseControl.cpuPitcherChangeDone[g_GameLogic.teamFielding] = 1;
@@ -1003,7 +1014,7 @@ void positionSwapScreenInputs(void) {
                 break;
             }
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (i == pauseControl.port) {
                 g_TeamManagement.playerInputs[i].currentHeldInput = buttons;
                 g_TeamManagement.playerInputs[i].newInput = buttons;
@@ -1015,7 +1026,7 @@ void positionSwapScreenInputs(void) {
             }
         }
     } else {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (i == pauseControl.port) {
                 g_TeamManagement.playerInputs[i].currentHeldInput = g_Controls[g_GameLogic.teamPort[pauseControl.port]].buttonInput;
                 g_TeamManagement.playerInputs[i].newInput = g_Controls[g_GameLogic.teamPort[pauseControl.port]].newButtonInput;
@@ -1078,14 +1089,24 @@ void pauseMenu_applyFieldingPositions(void) {
     setPitcherStatsToInMemPitcher(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]);
 }
 
+// pauseControl.controlOptionRow: the row the cursor is on in the controls menu
+typedef enum _CONTROL_OPTION_ROW {
+    CONTROL_OPTION_ROW_NONE = 0,
+    CONTROL_OPTION_ROW_EASY_BATTING = 1,
+    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
+    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
+    CONTROL_OPTION_ROW_DROP_SPOT = 4,
+    CONTROL_OPTION_ROW_CPU_TEAM = 0xFF, // the other team is a CPU, so it has no row
+} CONTROL_OPTION_ROW;
+
 void pauseMenuControl(int side) {
     switch (pauseControl.state) {
     case PAUSE_CONTROLS_STATE_OPEN:
-        pauseControl.controlOptionRow[pauseControl.port] = 0;
+        pauseControl.controlOptionRow[pauseControl.port] = CONTROL_OPTION_ROW_NONE;
         if (g_GameLogic.teamIsCPU[pauseControl.port ^ 1] == FALSE) {
-            pauseControl.controlOptionRow[pauseControl.port ^ 1] = 1;
+            pauseControl.controlOptionRow[pauseControl.port ^ 1] = CONTROL_OPTION_ROW_EASY_BATTING;
         } else {
-            pauseControl.controlOptionRow[pauseControl.port ^ 1] = 0xFF;
+            pauseControl.controlOptionRow[pauseControl.port ^ 1] = CONTROL_OPTION_ROW_CPU_TEAM;
         }
         pauseControl.state = PAUSE_CONTROLS_STATE_START_APPEAR;
         break;
@@ -1131,58 +1152,58 @@ void controlOptionsMenu(void) {
             continue;
         }
         if (input->newButtonInput & INPUT_BUTTON_A) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 pauseMenu_playSound(0x1B8, 1);
                 pauseControl.state = PAUSE_CONTROLS_STATE_START_LEAVE;
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
-            if (pauseControl.controlOptionRow[i] == 0) {
-                pauseControl.controlOptionRow[i] = 4;
-            } else if (pauseControl.controlOptionRow[i] == 1) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
+                pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_DROP_SPOT;
+            } else if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING) {
                 if (i == pauseControl.port) {
-                    pauseControl.controlOptionRow[i] = 0;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_NONE;
                 } else {
-                    pauseControl.controlOptionRow[i] = 4;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_DROP_SPOT;
                 }
             } else {
                 pauseControl.controlOptionRow[i]--;
             }
             pauseMenu_playSound(0x1B7, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
-            if (pauseControl.controlOptionRow[i] == 4) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_DROP_SPOT) {
                 if (i == pauseControl.port) {
-                    pauseControl.controlOptionRow[i] = 0;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_NONE;
                 } else {
-                    pauseControl.controlOptionRow[i] = 1;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_EASY_BATTING;
                 }
             } else {
                 pauseControl.controlOptionRow[i]++;
             }
             pauseMenu_playSound(0x1B7, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 continue;
             }
             switch (pauseControl.controlOptionRow[i]) {
-            case 1:
+            case CONTROL_OPTION_ROW_EASY_BATTING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting = TRUE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 2:
+            case CONTROL_OPTION_ROW_AUTO_FIELDING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding = TRUE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 3:
+            case CONTROL_OPTION_ROW_AUTO_RUNNING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning = TRUE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 4:
+            case CONTROL_OPTION_ROW_DROP_SPOT:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot == TRUE) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot = FALSE;
                     pauseMenu_playSound(0x1B7, 0);
@@ -1190,29 +1211,29 @@ void controlOptionsMenu(void) {
                 break;
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 continue;
             }
             switch (pauseControl.controlOptionRow[i]) {
-            case 1:
+            case CONTROL_OPTION_ROW_EASY_BATTING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting = FALSE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 2:
+            case CONTROL_OPTION_ROW_AUTO_FIELDING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding = FALSE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 3:
+            case CONTROL_OPTION_ROW_AUTO_RUNNING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning = FALSE;
                     pauseMenu_playSound(0x1B7, 0);
                 }
                 break;
-            case 4:
+            case CONTROL_OPTION_ROW_DROP_SPOT:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot = TRUE;
                     pauseMenu_playSound(0x1B7, 0);

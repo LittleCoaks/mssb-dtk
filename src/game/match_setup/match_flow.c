@@ -74,17 +74,16 @@ extern u8 sceneTransition[];
 extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
-// g_Stats.replayPending. A replay is asked for at the end of a play (REQUESTED), then queued once the play's
-// transition has started (QUEUED). camera_script.c sets it to 5, which is not named here.
-typedef enum _REPLAY_PENDING_STATE {
-    REPLAY_PENDING_REQUESTED = 1,
-    REPLAY_PENDING_QUEUED = 2,
-} REPLAY_PENDING_STATE;
-
 // Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
+// Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
+#define AT_BAT_LOCKOUT_FRAMES 0x5A
+// A score in one inning or the total is capped here.
+#define MAX_SCORE 99
+
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
-    LOAD_GAME_STEP_STADIUM = 1, // draw the stadium, then start the start movie
+    LOAD_GAME_STEP_STADIUM = 1, // draw the stadium
+    LOAD_GAME_STEP_START_MOVIE = 2, // any later step: SetGameStatus starts the start movie
 } LOAD_GAME_STEP;
 
 typedef enum _GAME_START_MOVIE_STEP {
@@ -103,7 +102,7 @@ typedef enum _PREPARE_NEXT_AB_STEP {
     PREPARE_NEXT_AB_STEP_RESET = 0,
     PREPARE_NEXT_AB_STEP_LOAD_RUNNERS = 1,
     PREPARE_NEXT_AB_STEP_LOAD_BATTER = 2,
-    PREPARE_NEXT_AB_STEP_LOAD_VOICE = 3,
+    PREPARE_NEXT_AB_STEP_LOAD_VOICE = 3,  // only loads in practice level 7 (g_Practice.practiceLevel); other modes pass through
 } PREPARE_NEXT_AB_STEP;
 
 typedef enum _INNING_CHANGE_STEP {
@@ -249,7 +248,7 @@ void initializeGame(void) {
     g_GameLogic.gameOverInd = 0;
     g_GameLogic.scoutFlag_VsScreenInd = 0;
     g_GameLogic.playBatterWalkupAnimation = 0;
-    g_Scores.winnerCd = -1;
+    g_Scores.winnerCd = WINNER_CD_NONE;
     g_Scores.lastLeadChangeInning = 0;
     g_Scores.Inning = 1;
     g_Scores.halfInning = 0;
@@ -301,7 +300,7 @@ void matchStartFadeIn(void) {
         break;
     case LOAD_GAME_STEP_STADIUM:
         insertSceneTask(drawStadium, 4);
-        g_GameLogic.gameStatusStep = 2;
+        g_GameLogic.gameStatusStep = LOAD_GAME_STEP_START_MOVIE;
         break;
     default:
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -325,7 +324,7 @@ void gameStartMovie_update(void) {
             if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD) {
                 hugeAnimStruct._3082 = 1;
             }
-            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= 8 || g_GameLogic.framesInGameStatus_copy == 1) {
+            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
@@ -371,8 +370,8 @@ void gameStartMovie_update(void) {
         }
         break;
     case GAME_START_MOVIE_STEP_LOAD_FIELDERS:
-        for (i = 1; i < 10; i++) {
-            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == 1) {
+        for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
+            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == FIELDING_POSITION_CATCHER) {
                 charID = inMemRoster[g_GameLogic.teamFielding]
                                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][0]]
                                             .stats.CharID;
@@ -445,7 +444,7 @@ void initNewInning(void) {
     g_BallsStrikesOuts.balls = 0;
     g_BallsStrikesOuts.pitcherChargedWithWalk = -1;
     g_BallsStrikesOuts.unused_21 = 0;
-    g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;
+    g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = AT_BAT_LOCKOUT_FRAMES;
     g_GameLogic.humanMvpInd = 0;
 }
 
@@ -488,7 +487,7 @@ void matchTransitionPrepareNextAB(void) {
         g_BallsStrikesOuts.unused_21 = 0;
         g_GameLogic.playersResetPending = 1;
         g_GameLogic.playersJustReset = 1;
-        g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;
+        g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = AT_BAT_LOCKOUT_FRAMES;
         g_GameLogic.pausesThisAtBat[0] = 0;
         g_GameLogic.pausesThisAtBat[1] = 0;
         if (g_Scores.atBatTransitionsThisInning < 0xFE) {
@@ -762,7 +761,7 @@ void checkIfPlayOver(void) {
             g_FieldingLogic.framesSincePlayEnded = 0;
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             if (g_Runners[i].baseStandingOn < 0) {
                 allRunnersDone = 0;
@@ -774,7 +773,7 @@ void checkIfPlayOver(void) {
             if (g_Runners[i].tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
                 allRunnersDone = 0;
             }
-            if (g_Runners[i].forceOutCd == 1) {
+            if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
                 allRunnersDone = 0;
             }
             count++;
@@ -890,7 +889,7 @@ void checkIfPlayOver(void) {
             g_GameLogic.playOver = 0;
             showReplay = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE &&
-                   g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_UNUSED_4 && g_Pitcher.strikeOutOrWalk == 0) {
+                   g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_UNUSED_4 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_NONE) {
             showReplay = 0;
             if (g_BallsStrikesOuts.outs < g_BallsStrikesOuts.storedOuts) {
                 g_GameLogic.playOver = 0;
@@ -1165,8 +1164,8 @@ void inningChange(void) {
             g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_LOAD_FIELDERS;
         }
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_LOAD_FIELDERS) {
-        for (i = 1; i < 10; i++) {
-            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == 1) {
+        for (i = 1; i < PLAYERS_PER_TEAM + 1; i++) {
+            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == FIELDING_POSITION_CATCHER) {
                 charID = inMemRoster[g_GameLogic.teamFielding]
                                     [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][0]]
                                         .stats.CharID;
@@ -1275,7 +1274,7 @@ void endOfGameCheck(int afterRunScored) {
                 if (g_Scores.Inning < g_Scores.maxNumberOfExtraInnings) {
                     return;
                 }
-                g_Scores.winnerCd = 2;
+                g_Scores.winnerCd = WINNER_CD_TIE;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_4;
             }
@@ -1429,15 +1428,21 @@ void endOfMatch(void) {
     }
 }
 
+// gameStatusStep values of GAME_STATUS_0xA
+typedef enum _LOAD_RUNNERS_THEN_PLAY_STEP {
+    LOAD_RUNNERS_THEN_PLAY_STEP_START = 0,             // clears the runners and releases their actors
+    LOAD_RUNNERS_THEN_PLAY_STEP_WAIT_FOR_ACTORS = 1,   // loads the runner actors, then starts the play
+} LOAD_RUNNERS_THEN_PLAY_STEP;
+
 // .text:0x0005CD24 size:0x90 mapped:0x8069BDB8
 void loadRunnersThenStartPlay(void) {
-    if (g_GameLogic.gameStatusStep == 0) {
+    if (g_GameLogic.gameStatusStep == LOAD_RUNNERS_THEN_PLAY_STEP_START) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         running_initRunner();
         clearVsMatchupFlag();
         releaseRunnerActors();
         g_GameLogic.gameStatusStep++;
-    } else if (g_GameLogic.gameStatusStep == 1) {
+    } else if (g_GameLogic.gameStatusStep == LOAD_RUNNERS_THEN_PLAY_STEP_WAIT_FOR_ACTORS) {
         if (loadRunnerActors() != 0) {
             highLevelSimulationFlag[2] = 0;
             SetGameStatus(GAME_STATUS_DEFAULT);
@@ -1524,14 +1529,14 @@ void processScoreChanges(int ignoreOuts) {
         g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] += g_Scores.rbisWaitingToBeAddedToScore;
         g_Scores.runsScoredThisPlay += g_Scores.rbisWaitingToBeAddedToScore;
     }
-    if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > 99) {
-        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = 99;
+    if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > MAX_SCORE) {
+        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = MAX_SCORE;
     }
     for (i = 1; i < 1 + (int)ARRAY_COUNT(g_Scores.scores[0].byInning); i++) {
         total += g_Scores.scores[g_Scores.halfInning].byInning[i - 1];
     }
-    if (total > 99) {
-        total = 99;
+    if (total > MAX_SCORE) {
+        total = MAX_SCORE;
     }
     g_Scores.scores[g_Scores.halfInning].total = total;
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
@@ -1580,7 +1585,7 @@ void transitionToLiveBallWithoutContact(int isSteal) {
 void scoreAllActiveRunners(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DEAD_BALL) {
@@ -1599,7 +1604,7 @@ int evaluateInningCondition(int inning) {
         if (g_Scores.inningLimit == inning && g_Scores.halfInning != 0) {
             return INNING_PHASE_FINAL;
         }
-        return 0;
+        return INNING_PHASE_NONE;
     }
     if (inning == g_Scores.inningLimit) {
         return INNING_PHASE_FINAL;

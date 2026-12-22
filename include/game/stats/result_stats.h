@@ -3,6 +3,30 @@
 
 #include "mssbTypes.h"
 
+// g_Scores.winnerCd is 0 or 1 for the winning side, or WINNER_CD_TIE. Which side is home is not settled, so 0 and 1 stay bare.
+typedef enum _WINNER_CD {
+    WINNER_CD_NONE = -1,
+    WINNER_CD_TIE = 2,
+} WINNER_CD;
+
+// StatsScreenScores.winnerSlot when the game is a tie. A winning team's slot is 0 or 1, so this is the other value.
+typedef enum _WINNER_SLOT {
+    WINNER_SLOT_TIE = 2,
+} WINNER_SLOT;
+
+// storedInningInfo.noHitterTracker for the fielding team: a no-hitter in progress, and the kind it ends as
+typedef enum _NO_HITTER_STATE {
+    NO_HITTER_STATE_PERFECT = 1,        // no batter has reached base
+    NO_HITTER_STATE_RUNNER_ALLOWED = 2, // a walk, hit batter, error or fielder's choice, but no hit
+} NO_HITTER_STATE;
+
+// g_Scores.starterLeadState: which pitcher was in when the winning team took the lead
+typedef enum _STARTER_LEAD_STATE {
+    STARTER_LEAD_STATE_NONE = 0,
+    STARTER_LEAD_STATE_STARTER = 1,   // lead taken with the starter in
+    STARTER_LEAD_STATE_RELIEVER = 2,  // lead taken with a reliever in
+} STARTER_LEAD_STATE;
+
 typedef struct {
     /* 0x0 */ u8 winningPitcher;
     /* 0x1 */ u8 goAheadRbiHit;
@@ -25,7 +49,7 @@ typedef struct {
     /* 0x4 */ s8 _04;
 } PitchingInfo; // size: 0x5
 
-extern PitchingInfo pitchingInfo_A_H[2][9];
+extern PitchingInfo pitchingInfo_A_H[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern MVPPointWeights mvpPointWeights;
 
 void MVPCalculation(void);

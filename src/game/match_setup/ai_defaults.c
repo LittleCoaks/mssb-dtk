@@ -18,11 +18,12 @@ static inline void setHighUrgencySituationTracker(void) {
 
     g_AiLogic.unused_highUrgencySituationTracker = 1;
 
+    // runnersAtStartOfPlayMask is the runners on base when the play started (RUNNER_BIT_ON_* bits).
     runners = 0;
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_THIRD) {
         runners = 1;
     }
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x100) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_SECOND) {
         runners++;
     }
 
@@ -62,7 +63,7 @@ void setDefaultAIValues(void) {
     batterAIPlanNextPitch();
 
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             u8* fl = (u8*)&g_FieldingLogic + i * 6;
             fl[0x78] = 0;
             fl[0x77] = 0;

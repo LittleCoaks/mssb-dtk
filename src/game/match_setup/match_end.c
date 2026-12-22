@@ -73,7 +73,7 @@ void matchEndGameScreenFunction(void) {
     InputStruct* input = &g_Controls[(u8)g_System.titlePort];
     u32 stage = g_GameLogic.gameStatusStep;
 
-    if (stage >= 3) {
+    if (stage >= MVP_END_GAME_STEP_START) {
         if (pauseControl.stateFrames < (S16_MAX - 1)) {
             (pauseControl.stateFrames)++;
         } else {
@@ -81,7 +81,7 @@ void matchEndGameScreenFunction(void) {
         }
     }
     switch (stage) {
-    case 0:
+    case MVP_END_GAME_STEP_INIT:
         pauseControl.cursor = 0;
         pauseControl._1DB = 0;
         pauseControl.side = 0;
@@ -95,41 +95,41 @@ void matchEndGameScreenFunction(void) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
             awardChallengeCoins();
         }
-        g_GameLogic.gameStatusStep = 1;
+        g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_UI;
         break;
-    case 1:
+    case MVP_END_GAME_STEP_LOAD_UI:
         if (loadUIContainer(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
-            g_GameLogic.gameStatusStep = 2;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_MVP_CHARACTER;
         }
         break;
-    case 2:
+    case MVP_END_GAME_STEP_LOAD_MVP_CHARACTER:
         if (loadMVPCharacter() != 0) {
             queueSceneMusic(-1);
-            g_GameLogic.gameStatusStep = 3;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_START;
         }
         break;
-    case 3:
+    case MVP_END_GAME_STEP_START:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = 4;
+        g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_MVP_BANNER;
         break;
-    case 4:
+    case MVP_END_GAME_STEP_MVP_BANNER:
         if (g_GameLogic.framesInGameStatus_copy > 0xB4) {
             g_GameLogic.framesInGameStatus_copy = 0;
             if (g_GameLogic.humanMvpInd != 0) {
                 if (!g_d_GameSettings.exhibitionMatchInd) {
-                    g_GameLogic.gameStatusStep = 7;
+                    g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
                 } else {
-                    g_GameLogic.gameStatusStep = 6;
+                    g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SAVE_CARD;
                 }
             } else {
-                g_GameLogic.gameStatusStep = 7;
+                g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
             }
         }
         break;
-    case 5:
+    case MVP_END_GAME_STEP_MESSAGE_BOX:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
@@ -147,29 +147,29 @@ void matchEndGameScreenFunction(void) {
         }
         if (messageBox[3] == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = 6;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SAVE_CARD;
         }
         break;
-    case 6:
+    case MVP_END_GAME_STEP_SAVE_CARD:
         if (endGame_memoryCardSaveStep(0) != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = 7;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
         }
         break;
-    case 7:
+    case MVP_END_GAME_STEP_SCOREBOARD:
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             endOfGame_menuControl();
         }
         break;
-    case 8:
+    case MVP_END_GAME_STEP_STAT_BOOK_CLOSE:
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             pauseControl.side ^= 1;
             pauseControl.stateFrames = 0;
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = 7;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_SCOREBOARD;
         }
         break;
-    case 9:
+    case MVP_END_GAME_STEP_FADE_OUT:
         if (g_GameLogic.playOverFadeOutStarted >= 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -184,18 +184,18 @@ void matchEndGameScreenFunction(void) {
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = 10;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_DONE;
             g_GameLogic.framesInGameStatus_copy = 0;
         }
         break;
-    case 10:
+    case MVP_END_GAME_STEP_DONE:
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
             stopStreamedMusic();
-            g_GameLogic.gameStatusStep = 11;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_EXIT;
             g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
         break;
-    case 11:
+    case MVP_END_GAME_STEP_EXIT:
         if (g_GameLogic.playOverFadeOutStarted >= 0) {
             SetGameStatus(GAME_STATUS_CHAMPIONSHIP);
         } else {
@@ -213,12 +213,12 @@ void endOfGame_menuControl(void) {
     if (pauseControl.side == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
-                g_GameLogic.gameStatusStep = 9;
+                g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             } else {
                 g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = 8;
+                g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
@@ -235,7 +235,7 @@ void endOfGame_menuControl(void) {
     } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = 8;
+            g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
@@ -367,22 +367,29 @@ void startChallengeModeMatch(void) {
     }
 }
 
+// Which side won, as awardChallengeCoins sees it. The value picks a row of challenge_baseCoinsAwarded.
+typedef enum _COIN_AWARD_RESULT {
+    COIN_AWARD_RESULT_HOME_WON = 0, // winnerCd is homeTeamInd
+    COIN_AWARD_RESULT_TIE = 1,      // winnerCd is WINNER_CD_TIE
+    COIN_AWARD_RESULT_AWAY_WON = 2, // any other winner
+} COIN_AWARD_RESULT;
+
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
 void awardChallengeCoins(void) {
-    int result = 2;
+    int result = COIN_AWARD_RESULT_AWAY_WON;
     int diff;
 
-    if (g_Scores.winnerCd == 2) {
-        result = 1;
+    if (g_Scores.winnerCd == WINNER_CD_TIE) {
+        result = COIN_AWARD_RESULT_TIE;
     } else if (g_Scores.winnerCd == g_GameLogic.homeTeamInd) {
-        result = 0;
+        result = COIN_AWARD_RESULT_HOME_WON;
     }
     if (g_d_GameSettings.bJMatchInd == 0) {
         g_d_GameSettings.challengeMinigame_baseCoinsEarned += challenge_baseCoinsAwarded[result];
         diff = __abs(g_Scores.scores[g_GameLogic.homeTeamInd].total - g_Scores.scores[g_GameLogic.homeTeamInd ^ 1].total);
-        if (result == 0) {
+        if (result == COIN_AWARD_RESULT_HOME_WON) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[3] / 100;
-        } else if (result == 2) {
+        } else if (result == COIN_AWARD_RESULT_AWAY_WON) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[4] / 100;
         }
         g_d_GameSettings.challengeMinigame_baseCoinsEarned +=
@@ -408,14 +415,14 @@ int exitMenu_main(u16 buttons) {
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
         int result = messageBox_handleInput(buttons);
         if (result == 1) {
-            return 1;
+            return EXIT_MENU_RESULT_QUIT;
         } else if (result == 2) {
             messageBox_close();
         } else if (result == 4) {
-            return 2;
+            return EXIT_MENU_RESULT_CANCEL;
         }
     }
-    return 0;
+    return EXIT_MENU_RESULT_WAITING;
 }
 
 // .text:0x0005B368 size:0x18 mapped:0x8069A3FC
@@ -423,6 +430,12 @@ void endGame_resetSaveStage(void) {
     g_GameLogic.frames_memoryCardWriteOnMVP = 0;
     g_GameLogic.endGameStage = 0;
 }
+
+// g_GameLogic.endGameStage while the MVP is saved to the memory card
+typedef enum _END_GAME_SAVE_STAGE {
+    END_GAME_SAVE_STAGE_START = 0,        // starts the memory card save task
+    END_GAME_SAVE_STAGE_WAIT_RESULT = 1,  // waits for the save task to finish
+} END_GAME_SAVE_STAGE;
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
 int endGame_memoryCardSaveStep(int caller) {
@@ -432,7 +445,7 @@ int endGame_memoryCardSaveStep(int caller) {
         g_GameLogic.frames_memoryCardWriteOnMVP = S16_MAX;
     }
     switch (g_GameLogic.endGameStage) {
-    case 0:
+    case END_GAME_SAVE_STAGE_START:
         if (caller == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
             g_Minigame.newRecordRank == 0) {
             return 1;
@@ -440,7 +453,7 @@ int endGame_memoryCardSaveStep(int caller) {
         startMemoryCardTask(g_System.titlePort, 0, 0, 1, 0, MCARD_OPERATION_SAVE_OPTIONS, 5, 0, MCARD_DIALOG_SAVE);
         g_GameLogic.endGameStage++;
         break;
-    case 1:
+    case END_GAME_SAVE_STAGE_WAIT_RESULT:
         if (currentDrawingItem->state == MCARD_RESULT_OK || currentDrawingItem->state == MCARD_RESULT_DECLINED ||
             currentDrawingItem->state == MCARD_RESULT_GAVE_UP || currentDrawingItem->state == MCARD_RESULT_RETRY) {
             g_GameLogic.endGameStage++;

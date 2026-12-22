@@ -12,6 +12,8 @@
 #include "game/camera/camera.h"
 #include "game/camera/camera_script.h"
 #include "game/match_setup/scene_skip.h"
+#include "game/match_setup/inning_phase.h"
+#include "game/match_setup/match_flow.h"
 #include "game/animation/scene_effects.h"
 #include "game/sound/m_sound.h"
 #include "game/ball/ball_visuals.h"
@@ -269,7 +271,7 @@ void determineIfReplayShouldPlay(void) {
         if (result == DETAILED_RESULT_SAC_FLY) {
             if (g_Scores.scoreDifference <= 1) {
                 reason = REPLAY_REASON_SAC_FLY;
-            } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= 3) { // BUG: never true, the test above has the same bound
+            } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= INNING_PHASE_LATE) { // BUG: never true, the test above has the same bound
                 reason = REPLAY_REASON_SAC_FLY;
             }
             if (storedInningInfo.walkOffInning != 0) {
@@ -385,5 +387,5 @@ void determineIfReplayShouldPlay(void) {
         g_Stats.replayArg = originalReason;
         break;
     }
-    g_Stats.replayPending = 1;
+    g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
 }
