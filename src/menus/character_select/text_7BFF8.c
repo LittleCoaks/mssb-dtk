@@ -27,7 +27,7 @@ void css_endUnreadyAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready;
         s32 expected = 2;
-        E(s8, FIELDING_POSITION) captainSlot;
+        E(s8, FIELDING_POSITION) captainPosition;
         s32 i;
 
         ready = isAnimationDone(scene, channel + 0x1C, 10);
@@ -37,11 +37,11 @@ void css_endUnreadyAnim(MenuScene *scene, s32 channel) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel == 0) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (cursorPositions.roster.rosterCharID[1][i] == Static_Stats_Tables.captainSelectedID[1]) {
-                    captainSlot = *(s8 *)&cursorPositions.roster.positionSwapMapping[1][i];
+                    captainPosition = *(s8 *)&cursorPositions.roster.positionSwapMapping[1][i];
                 }
             }
             expected++;
-            ready += isAnimationDone(scene, captainSlot + 0x3D, 20);
+            ready += isAnimationDone(scene, captainPosition + 0x3D, 20);
         }
         if (ready == expected) {
             makeCursorMovable(channel);
@@ -109,15 +109,15 @@ void css_startCursorMoveAnim(MenuScene *scene, s32 channel) {
         }
         if (cssWork.swapSourceSelected[channel]) {
             if (previous == cssWork.swapSourceSlot[channel] || current == cssWork.swapSourceSlot[channel]) {
-                s32 found;
+                s32 sourceSlot;
 
                 for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                     if ((s8)cursorPositions.roster.positionSwapMapping[channel][i] == cssWork.swapSourceSlot[channel]) {
-                        found = i;
+                        sourceSlot = i;
                     }
                 }
                 cssWork.swapSourceSlot[channel] = cssWork.swapSourceSlot[channel];
-                if (cursorPositions.roster.rosterCharID[channel][found] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][found] != NUM_CHOOSABLE_CHARACTERS) {
+                if (cursorPositions.roster.rosterCharID[channel][sourceSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][sourceSlot] != NUM_CHOOSABLE_CHARACTERS) {
                     ROSTER_RECORD(scene, 0x34, cssWork.swapSourceSlot[channel], channel)->frame = 10 << 16;
                     ROSTER_RECORD(scene, 0x34, cssWork.swapSourceSlot[channel], channel)->playMode = UI_PLAY_STOP;
                 }
@@ -398,21 +398,21 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
                 if (channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                     doneFrame = 0;
                     doneCursorFrame = 0;
-                    donePlay = 0;
-                    doneCursorPlay = 0;
+                    donePlay = UI_PLAY_STOP;
+                    doneCursorPlay = UI_PLAY_STOP;
                     randomFrame = 0;
                     randomCursorFrame = 0;
-                    randomPlay = 0;
-                    randomCursorPlay = 0;
+                    randomPlay = UI_PLAY_STOP;
+                    randomCursorPlay = UI_PLAY_STOP;
                 } else {
                     doneFrame = 0;
                     doneCursorFrame = 0;
-                    donePlay = 1;
-                    doneCursorPlay = 1;
+                    donePlay = UI_PLAY_FORWARD;
+                    doneCursorPlay = UI_PLAY_FORWARD;
                     randomFrame = 0;
                     randomCursorFrame = 0;
-                    randomPlay = 1;
-                    randomCursorPlay = 0;
+                    randomPlay = UI_PLAY_FORWARD;
+                    randomCursorPlay = UI_PLAY_STOP;
                 }
                 CHANNEL_RECORD(scene, channel, 0x93)->frame = doneFrame << 16;
                 CHANNEL_RECORD(scene, channel, 0x93)->playMode = donePlay;

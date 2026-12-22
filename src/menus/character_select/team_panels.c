@@ -161,14 +161,14 @@ static inline void startCursorToDoneAnim(MenuScene *scene, s32 channel) {
 static inline void endRandomFillAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
-        s32 total = 0;
+        s32 expected = 0;
         s32 i;
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            total++;
+            expected++;
             ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 20);
         }
-        if (chemistryStarsDone(scene, channel) && ready == total) {
+        if (chemistryStarsDone(scene, channel) && ready == expected) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (*(s8 *)&cursorPositions.roster.rosterSpotFilledInd[channel][i] == 0) {
                     cursorPositions.roster.rosterSpotFilledInd[channel][i] = 1;
@@ -209,21 +209,21 @@ static inline void endRosterCompleteAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 expected = 0;
-        s32 current = cssWork.lineupCursorPrev[channel];
+        s32 previous = cssWork.lineupCursorPrev[channel];
         s8 rosterSlot;
         s32 i;
         E(s8, CHAR_ID) character;
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (*(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i] == current) {
+            if (*(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i] == previous) {
                 rosterSlot = i;
                 break;
             }
         }
         character = cursorPositions.roster.rosterCharID[channel][rosterSlot];
-        if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS && current < PLAYERS_PER_TEAM) {
+        if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS && previous < PLAYERS_PER_TEAM) {
             expected++;
-            ready += isAnimationDone(scene, 0x34 + current + channel * PLAYERS_PER_TEAM, 20);
+            ready += isAnimationDone(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20);
         }
         if (ready == expected) {
             makeCursorMovable(channel);
