@@ -730,14 +730,18 @@ def assets(version, us, jp, where):
     out = [
         f"# ZZZZ.dat's files in {version}, written by tools/carry_symbols.py from the tables that name them.",
         f"# Paths come from config/{BASE}/assets.txt. Then run python tools/gen_assets_h.py.",
-        "# Columns: path offset disc_size flags_size lookback repeat",
+        "# Columns: path offset disc_size flags_size lookback repeat slot rel",
+        "# slot: the room the file has: disc_size rounded up to 0x800, or to 0x20 in the ARAM chunk.",
+        "# rel 1: the file is inside the ARAM chunk; its path starts with aram/.",
         f"aram_chunk 0x{there:08X}",
     ]
     for (path, rel), c in sorted(found.items(), key=lambda x: order.index(x[0][0])):
         if len(c) > 1:
             print(f"assets: {path} has {len(c)} different records; took the most common")
         w0, rept, look, flags, off, disc = struct.unpack(">HBBIII", c.most_common(1)[0][0])
-        out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept}")
+        unit = 0x20 if rel else 0x800
+        slot = (disc + unit - 1) // unit * unit
+        out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept} 0x{slot:X} {int(rel)}")
     print(f"assets    {len(found)} of {len(order)} files")
     return "\n".join(out) + "\n"
 
