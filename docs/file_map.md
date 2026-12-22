@@ -231,7 +231,7 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `barrel_batter.c` | `rep_34B0` | 39 (19) | 21,384 | Barrel selection/replacement, hit scoring. | high |
-| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6A0` holds an unused byte and the firework toggle, then padding. `0xB6A0-0xB6B8` has no known owner. | high |
+| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6B8` holds an unused byte, the firework toggle and an unreferenced block that could also belong to a neighbour. | high |
 | `chain_chomp_sprint.c` | `rep_36D8` | 37 (37) | 21,684 | Chain Chomp Sprint. | med |
 | `kinoko.c` | `stadium/kinoko.c` | 15 (14) | 13,260 | The power-up ribbon effect: six colour-cycling ribbons trail from a powered-up minigame player's hands, torso, head and feet, plus a pulsing TEV glow layer. Called only by Star Dash and Chain Chomp Sprint. | high |
 | `minigame_effects.c` | *(unchanged)* | 125 (125) | 68,304 | Shared effects and pitching-machine animation: 187 `rand`, `allocParticleEffect`, `GXSetBlendMode`/`ZMode`, `sin`/`cos`, 17 calls to `pitchingMachinePitching`. Named functions span Barrel Batter, Wall Ball and Bob-omb Derby, so this is common effect code rather than one minigame. | inferred |
