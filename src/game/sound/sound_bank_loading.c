@@ -18,6 +18,13 @@
 #define SOUND_FILE_MENU 0x25
 #define SOUND_FILE_STADIUM_BASE 0x27
 
+// characterBankLoadStep in soundBank_loadTwoCharactersStep. Even steps 2 and 4 wait for the file that started.
+typedef enum _TWO_CHARACTER_LOAD_STEP {
+    TWO_CHARACTER_LOAD_START_FIRST = 1,
+    TWO_CHARACTER_LOAD_START_SECOND = 3,
+    TWO_CHARACTER_LOAD_DONE = 5,
+} TWO_CHARACTER_LOAD_STEP;
+
 extern u8 characterSoundGroupIds[NUM_BASE_CHARACTERS];
 extern u8 stadiumSoundGroupIds[8];
 
@@ -82,7 +89,7 @@ BOOL soundBank_loadMinigamePlayersStep(void) {
             for (i = 0; i < player; i++) {
                 if (target == characterStaticIndexes[g_Minigame.playerSlots.charID[i]].trackerIdx) {
                     sound_crowd_EffectsStruct.characterBankLoadStep += 2;
-                    if (sound_crowd_EffectsStruct.characterBankLoadStep >= 8) {
+                    if (sound_crowd_EffectsStruct.characterBankLoadStep >= MINIGAME_PLAYER_COUNT * 2) {
                         g_Minigame.charSoundGroupsLoadedInd = TRUE;
                         return TRUE;
                     }
@@ -94,7 +101,7 @@ BOOL soundBank_loadMinigamePlayersStep(void) {
         startAudioFileLoaderTask((u8)(target + SOUND_FILE_CHARACTER_BASE), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
-        if (++sound_crowd_EffectsStruct.characterBankLoadStep >= 8) {
+        if (++sound_crowd_EffectsStruct.characterBankLoadStep >= MINIGAME_PLAYER_COUNT * 2) {
             g_Minigame.charSoundGroupsLoadedInd = TRUE;
             return TRUE;
         }
@@ -164,10 +171,11 @@ BOOL soundBank_loadTwoCharactersStep(int first, int second) {
     s32 id;
 
     if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
-        sound_crowd_EffectsStruct.characterBankLoadStep = 1;
+        sound_crowd_EffectsStruct.characterBankLoadStep = TWO_CHARACTER_LOAD_START_FIRST;
     }
-    if (sound_crowd_EffectsStruct.characterBankLoadStep == 1 || sound_crowd_EffectsStruct.characterBankLoadStep == 3) {
-        if (sound_crowd_EffectsStruct.characterBankLoadStep == 1) {
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == TWO_CHARACTER_LOAD_START_FIRST ||
+        sound_crowd_EffectsStruct.characterBankLoadStep == TWO_CHARACTER_LOAD_START_SECOND) {
+        if (sound_crowd_EffectsStruct.characterBankLoadStep == TWO_CHARACTER_LOAD_START_FIRST) {
             sound_crowd_EffectsStruct.characterBankCharID = first;
         } else {
             if (second < 0) {
@@ -180,7 +188,7 @@ BOOL soundBank_loadTwoCharactersStep(int first, int second) {
         startAudioFileLoaderTask((u8)(id + SOUND_FILE_CHARACTER_BASE), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
-        if (++sound_crowd_EffectsStruct.characterBankLoadStep == 5) {
+        if (++sound_crowd_EffectsStruct.characterBankLoadStep == TWO_CHARACTER_LOAD_DONE) {
             return TRUE;
         }
     }

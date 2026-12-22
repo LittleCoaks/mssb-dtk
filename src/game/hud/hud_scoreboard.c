@@ -1847,6 +1847,13 @@ void toyfield_hud_turns_diamondMap(void) {
     }
 }
 
+// MiniMapScene.slots[] for the Toy Field diamond. A slot holds the base a runner is at (1 to 3, or
+// BASE_HOME_SCORING). TOY_MINIMAP_SLOT_REACHED is added once that runner has reached its target base.
+typedef enum _TOY_MINIMAP_SLOT {
+    TOY_MINIMAP_SLOT_EMPTY = 9, // no runner was on this base at the start of the play
+    TOY_MINIMAP_SLOT_REACHED = 10,
+} TOY_MINIMAP_SLOT;
+
 // .text:0x0009669C size:0x278 mapped:0x806D5730
 void drawDiamondMiniMap_init(void) {
     MiniMapScene* scene = (MiniMapScene*)currentDrawingItem;
@@ -1860,7 +1867,7 @@ void drawDiamondMiniMap_init(void) {
                 REC_AT(scene, 1, i)->playMode = UI_PLAY_STOP;
                 scene->slots[i] = i;
             } else {
-                scene->slots[i] = 9;
+                scene->slots[i] = TOY_MINIMAP_SLOT_EMPTY;
             }
             REC_AT(scene, 1, i)->frame = (i - 1) << 16;
         }
@@ -1918,7 +1925,7 @@ void drawDiamondMiniMap_ongoing(void) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.tutorialState == 0 ||
+        if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING ||
             g_Practice.completionMenuActive != 0) {
             goto remove;
         }
@@ -1951,15 +1958,15 @@ void drawDiamondMiniMap_ongoing(void) {
                 for (i = 0; i < 4; i++) {
                     int state = scene->slots[i] % 10;
 
-                    if (state == 4) {
-                        scene->slots[i] = 14;
+                    if (state == BASE_HOME_SCORING) {
+                        scene->slots[i] = TOY_MINIMAP_SLOT_REACHED + BASE_HOME_SCORING;
                     } else if (state < (&g_Minigame.toyField_runnerBase0)[i]) {
                         scene->slots[i]++;
                         REC(scene, scene->slots[i] % 10 % 4 + 1)->flags |= UI_FLAG_VISIBLE;
                     } else if (state > 0 && state < 4 && state == (&g_Minigame.toyField_runnerBase0)[i]) {
                         REC(scene, state % 4 + 1)->flags |= UI_FLAG_VISIBLE;
-                        if (scene->slots[i] < 10) {
-                            scene->slots[i] += 10;
+                        if (scene->slots[i] < TOY_MINIMAP_SLOT_REACHED) {
+                            scene->slots[i] += TOY_MINIMAP_SLOT_REACHED;
                         }
                     }
                 }
@@ -1975,7 +1982,7 @@ void drawDiamondMiniMap_ongoing(void) {
                         REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
                     }
                     g_Minigame._1925 |= 1 << (bit - 1);
-                } else if (slot >= 10) {
+                } else if (slot >= TOY_MINIMAP_SLOT_REACHED) {
                     g_Minigame._1925 |= 1 << (bit - 1);
                     REC(scene, bit)->flags |= UI_FLAG_VISIBLE;
                 }

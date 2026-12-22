@@ -23,6 +23,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
 #include "game/hud/match_hud_state.h"
+#include "main/graphics/camera_projection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -2402,8 +2403,8 @@ extern u8 LoadModel(void*);
 // scripts[0] and scripts[1] are the two screen halves; scripts[2] and scripts[3] are never used.
 #define CAM_SCRIPTS_IN_USE 2
 // Scissor modes for setScissorMode: one view fills the screen, or both halves of a split screen.
-#define CAM_SCISSOR_FULL 1
-#define CAM_SCISSOR_SPLIT 2
+#define CAM_SCISSOR_FULL SCISSOR_MODE_FULL
+#define CAM_SCISSOR_SPLIT SCISSOR_MODE_SPLIT
 // A scene's CAM_CMD_END jumps the cutscene to this many frames before its end: 0x5C for the
 // championship, 8 for the rest.
 #define CAM_END_SKIP_FRAMES_CHAMPIONSHIP 0x5C
@@ -4623,7 +4624,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
-            if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
+            if (g_Ball.landingSpotZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
                 ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
