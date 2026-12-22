@@ -110,6 +110,30 @@ typedef enum STREAM_COMMAND {
     STREAM_COMMAND_STOP = 4
 } STREAM_COMMAND;
 
+// sound_crowd_EffectsStruct.musicFadeState. The field is declared in UnknownHomes_Game.h as u8.
+// Pause menu and match_flow set MUSIC_FADE_OUT and MUSIC_FADE_IN; the fade-in ends at MUSIC_FADE_NONE.
+typedef enum MUSIC_FADE_STATE {
+    MUSIC_FADE_NONE = 0,
+    MUSIC_FADE_OUT = 1,
+    MUSIC_FADE_IN = 2
+} MUSIC_FADE_STATE;
+
+// sound_crowd_EffectsStruct.scoutMissionMusicState: which scout mission track has started this at bat.
+typedef enum SCOUT_MUSIC_STATE {
+    SCOUT_MUSIC_NONE = 0,
+    SCOUT_MUSIC_STAR_CHANCE_VS = 1,
+    SCOUT_MUSIC_AT_BAT = 2
+} SCOUT_MUSIC_STATE;
+
+// The stream tags queueSceneMusic picks. Tags 0 to 5 are the stadiums (StadiumID), and 7 is left bare
+// because it covers two states.
+typedef enum STREAM_ID {
+    STREAM_ID_CHAMPIONSHIP = 8,
+    STREAM_ID_TOY_FIELD = 9,
+    STREAM_ID_REPLAY = 6,
+    STREAM_ID_HOME_RUN_END = 0xE
+} STREAM_ID;
+
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
 // file's callback as a 14-entry circular queue of 3-byte stream commands.
 typedef struct StreamCommandRecord {
@@ -167,12 +191,12 @@ typedef struct StadiumEmitterDef {
 } StadiumEmitterDef; // size 0x3C
 
 // .data tables of this unit, in address order.
-u8 characterSoundGroupIds[32] = {
+u8 characterSoundGroupIds[NUM_BASE_CHARACTERS] = {
     27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12,
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
 
-u16 characterSoundIDBases[54] = {
+u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
     324, 311, 298, 285, 272, 259, 246, 233, 220,
     207, 194, 181, 168, 155, 142, 129, 116, 103,
     513, 64, 90, 487, 487, 487, 500, 500, 500,
@@ -860,7 +884,7 @@ void sound_initMatchSound(void) {
     sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct.prevTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct._29 = 0;
-    sound_crowd_EffectsStruct.musicFadeState = 0;
+    sound_crowd_EffectsStruct.musicFadeState = MUSIC_FADE_NONE;
     streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
 }
 
@@ -1217,20 +1241,20 @@ common:
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE) {
         if (status == GAME_STATUS_STAR_CHANCE_VS) {
             if (g_GameLogic.pausesThisAtBat[g_GameLogic.teamFielding] == 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 1;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_STAR_CHANCE_VS;
                 track = MUSIC_TRACK_SCOUT_MISSION_VS;
                 goto pick;
             }
         }
-        if (sound_crowd_EffectsStruct.scoutMissionMusicState == 0) {
+        if (sound_crowd_EffectsStruct.scoutMissionMusicState == SCOUT_MUSIC_NONE) {
             if (status == GAME_STATUS_AT_BAT && g_GameLogic.pausesThisAtBat[g_GameLogic.teamFielding] == 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 2;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_AT_BAT;
                 track = MUSIC_TRACK_SCOUT_MISSION_AT_BAT;
                 goto pick;
             }
-        } else if (sound_crowd_EffectsStruct.scoutMissionMusicState == 2) {
+        } else if (sound_crowd_EffectsStruct.scoutMissionMusicState == SCOUT_MUSIC_AT_BAT) {
             if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] != 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 2;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_AT_BAT;
                 track = MUSIC_TRACK_SCOUT_MISSION_AT_BAT;
                 goto pick;
             }
@@ -1287,7 +1311,7 @@ common:
             }
         }
 
-        if (sound_crowd_EffectsStruct.musicFadeState == 1 && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
+        if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_OUT && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
             sound_crowd_EffectsStruct.musicFadeFrames--;
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0) {
                 QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
@@ -1296,7 +1320,7 @@ common:
             }
         }
 
-        if (sound_crowd_EffectsStruct.musicFadeState == 2) {
+        if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_IN) {
             if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
                 sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
                 sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_STADIUM;
@@ -1310,7 +1334,7 @@ common:
             }
             result = fadeInMusicStep(sound_crowd_EffectsStruct.musicFadeFrames, paused);
             if (!result) {
-                sound_crowd_EffectsStruct.musicFadeState = 0;
+                sound_crowd_EffectsStruct.musicFadeState = MUSIC_FADE_NONE;
             }
             sound_crowd_EffectsStruct.musicFadeFrames--;
         }
@@ -1758,22 +1782,22 @@ void queueSceneMusic(int volume) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        tag = 9;
+        tag = STREAM_ID_TOY_FIELD;
         value = streamVolumes[idx + 0x12];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
         tag = 7;
         value = streamVolumes[idx + 0xE];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
-        tag = 6;
+        tag = STREAM_ID_REPLAY;
         value = streamVolumes[idx + 0xC];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_HOME_RUN_END) {
-        tag = 0xE;
+        tag = STREAM_ID_HOME_RUN_END;
         value = streamVolumes[idx + 0x1C];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
         tag = 7;
         value = streamVolumes[idx + 0xE];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        tag = 8;
+        tag = STREAM_ID_CHAMPIONSHIP;
         value = streamVolumes[idx + 0x10];
     } else {
         tag = g_d_GameSettings.StadiumID;
