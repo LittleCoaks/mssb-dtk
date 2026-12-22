@@ -23,10 +23,14 @@ typedef struct DlPrim {
     DlVertex verts[1];
 } DlPrim;
 
-/* The collision part of a stadium file: one box (min x, y, z, max x, y, z) and one primitive list
- * per part. */
+typedef struct StadiumPartBox {
+    Vec min;
+    Vec max;
+} StadiumPartBox;
+
+/* The collision part of a stadium file: one box and one primitive list per part. */
 typedef struct CollisionList {
-    f32 (*boxes)[6];
+    StadiumPartBox *boxes;
     DlPrim *prims[1];
 } CollisionList;
 

@@ -107,7 +107,7 @@ extern void LITXForm(void *arg0, void *arg1);
 extern void LITInitColor(void *light, GXColor color);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void DCFlushRangeNoSync(void *addr, u32 numBytes);
-extern f32 gCollisionRay[6];
+extern Vec gCollisionRay[2];
 
 static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
 static GXTexObj gEnvMapTexObj;
@@ -351,17 +351,17 @@ void stadiumView_editCollisionRay(void) {
         }
     }
 
-    gCollisionRay[0] += (f32)g_PadInput[0].stickX / 128.0f;
-    gCollisionRay[2] += (f32)g_PadInput[0].stickY / 128.0f;
-    gCollisionRay[3] += (f32)g_PadInput[0].substickX / 128.0f;
-    gCollisionRay[5] += (f32)g_PadInput[0].substickY / 128.0f;
+    gCollisionRay[0].x += (f32)g_PadInput[0].stickX / 128.0f;
+    gCollisionRay[0].z += (f32)g_PadInput[0].stickY / 128.0f;
+    gCollisionRay[1].x += (f32)g_PadInput[0].substickX / 128.0f;
+    gCollisionRay[1].z += (f32)g_PadInput[0].substickY / 128.0f;
 
     if (!(g_PadInput[0].hold & INPUT_BUTTON_A)) {
-        gCollisionRay[1] -= (f32)g_PadInput[0].triggerR / 1024.0f;
-        gCollisionRay[1] += (f32)g_PadInput[0].triggerL / 1024.0f;
+        gCollisionRay[0].y -= (f32)g_PadInput[0].triggerR / 1024.0f;
+        gCollisionRay[0].y += (f32)g_PadInput[0].triggerL / 1024.0f;
     } else {
-        gCollisionRay[4] -= (f32)g_PadInput[0].triggerR / 1024.0f;
-        gCollisionRay[4] += (f32)g_PadInput[0].triggerL / 1024.0f;
+        gCollisionRay[1].y -= (f32)g_PadInput[0].triggerR / 1024.0f;
+        gCollisionRay[1].y += (f32)g_PadInput[0].triggerL / 1024.0f;
     }
 }
 

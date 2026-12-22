@@ -17,12 +17,12 @@ typedef struct PickState {
 
 void collisionView_queueDraw(void);
 void collisionView_draw(void);
-void collisionView_drawBox(f32 *boxes, s32 idx);
+void collisionView_drawBox(StadiumPartBox *boxes, s32 idx);
 void collisionView_drawBoxFace(s32 a, s32 b, s32 c, s32 d, s32 e);
 void collisionView_drawPrims(DlPrim *p);
 void collisionView_writeKeyedVertex(Vec *p, u32 key);
 void collisionView_writeVertex(Vec *p);
-void collisionView_drawSegment(f32 *box);
+void collisionView_drawSegment(Vec *ends);
 u32 collisionView_raycast(Vec *ray, Vec *out);
 void collisionView_raycastPrims(PickState *st, DlPrim *p);
 
