@@ -2800,7 +2800,6 @@ void camDebugPoints_add(f32 x, f32 y, f32 z) {
     camDebugPointCount++;
 }
 
-#pragma dont_inline on
 // .text:0x00105E00 size:0x214 mapped:0x80744E94
 void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
@@ -2838,7 +2837,6 @@ void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     GXPosition2u16(x, bottom);
     GXColor4u8(0, 255, 0, 200);
 }
-#pragma dont_inline reset
 
 // .text:0x00105CDC size:0x124 mapped:0x80744D70
 void camDebugPoints_draw(void) {
