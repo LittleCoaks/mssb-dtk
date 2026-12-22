@@ -29,6 +29,7 @@
 #include "main/graphics/graphic.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_work.h"
+#include "game/stats/result_stats.h"
 
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
@@ -390,7 +391,7 @@ void challenge_fillTestMatchStats(void) {
     } else if (StatsScreenScores.scores[0].total < StatsScreenScores.scores[1].total) {
         StatsScreenScores.winnerSlot = 1;
     } else {
-        StatsScreenScores.winnerSlot = 2;
+        StatsScreenScores.winnerSlot = WINNER_SLOT_TIE;
     }
 
     for (i = 0; i < 30; i++) {
@@ -984,7 +985,7 @@ void menuPreview_loadCharacterTask(void) {
             menuPreview_resetTransform();
             previewLoadState = PREVIEW_LOAD_SETUP;
             hugeAnimStruct.loadState = 0;
-            currentDrawingItem->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;
@@ -1003,14 +1004,14 @@ void updateMenuSceneCamera(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
     if (menuWork->debugCameraActive != 0) {
-        if (menuWork->debugCameraKind == 1) {
+        if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_FREE) {
             if (menuWork->debugCameraToggle == 0) {
                 mapActor_debugUpdatePlayer();
             } else {
                 mapActor_debugUpdatePlayer();
                 menuCamera_update(menuCamera.view);
             }
-        } else if (menuWork->debugCameraKind == 2) {
+        } else if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_MAP_OBJECT) {
             mapObject_debugUpdate();
         } else {
             menuCamera_update(menuCamera.view);

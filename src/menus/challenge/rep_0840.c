@@ -110,7 +110,7 @@ void challengeMap_warpTask(void) {
     }
 
     if (menuWork->skipEvent == 1) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = WARP_PHASE_START;
     }

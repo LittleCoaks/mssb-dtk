@@ -94,7 +94,7 @@ static inline void setStarListFlag(s32 row) {
 
 static inline void finishCancelledItem(ChallengeTask *item) {
     if (menuWork->skipEvent == TRUE) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = 0;
     }
@@ -245,7 +245,7 @@ void challenge_playerGrowthTask(void) {
         break;
     case GROWTH_PHASE_OPEN_MENU:
         menuWork->page = 6;
-        challengeState->screenMode = 2;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_GROWTH_MENU;
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
@@ -366,7 +366,7 @@ void challenge_playerGrowthTask(void) {
         if (sceneTransition.covered) item->phase = GROWTH_PHASE_CLOSE_MENU;
         break;
     case GROWTH_PHASE_CLOSE_MENU:
-        challengeState->screenMode = 0;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
         menuNumber.removeNow = TRUE;
         HIDE_GROUP(US_JP(49, 48)) = TRUE;
         HIDE_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
@@ -507,7 +507,7 @@ void challenge_showPostGameGrowthTask(void) {
         }
         break;
     case POST_GAME_PHASE_OPEN_SCREEN:
-        challengeState->screenMode = 2;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_GROWTH_MENU;
         menuWork->growthPage = FALSE;
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
@@ -735,7 +735,7 @@ void challenge_showPostGameGrowthTask(void) {
         break;
     case POST_GAME_PHASE_CLOSE_MENU:
         menuNumber.removeNow = TRUE;
-        challengeState->screenMode = 0;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
         if (challengeState->isEndingScene == 0) {
             HIDE_GROUP(US_JP(55, 54)) = TRUE;
             HIDE_GROUP(US_JP(56, 55)) = TRUE;

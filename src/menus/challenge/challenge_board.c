@@ -39,8 +39,8 @@ typedef struct MenuUITask {
 
 // Entry states that only this file uses. They continue the shared ENTRY_STATE_* values.
 typedef enum BoardEntryState {
-    BOARD_ENTRY_STATE_REFRESHING = 0x12,   // after REFRESH, plays until the refresh animation ends
-    BOARD_ENTRY_STATE_DECREASING = 0x15,   // after DECREASE, plays the count-down animation
+    BOARD_ENTRY_STATE_REFRESHING = 0x12,   // after REFRESH, plays until the refresh animation ends; some entries pass through it in one frame
+    BOARD_ENTRY_STATE_DECREASING = 0x15,   // after DECREASE, plays the count-down animation; some entries pass through it in one frame
     BOARD_ENTRY_STATE_DECREASE_END = 0x16, // after the count-down, the entry is hidden
 } BoardEntryState;
 
@@ -4886,7 +4886,7 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
             tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
             a = menuWork->starIndex;
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
-            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < 0 && a != b)) {
+            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED && a != b)) {
                 if (statusA < 0) {
                     ENTRY_RECORD(scene, entry)->frame = 0;
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4962,7 +4962,7 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 1);
             } else {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
@@ -5012,7 +5012,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 if (menuWork->starIndex == row) {
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                     ENTRY_RECORD(scene, entry)->frame = 0;
@@ -5060,7 +5060,7 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -7225,12 +7225,12 @@ void challengeBoard_setup(void) {
         mapObject_setState(MAP_OBJECT_BARRIER, MAP_OBJECT_STATE_LOOP_ANIM);
     }
     for (j = 0; j < 6; j++) {
-        mapObject_placeOnMap(j + 10);
+        mapObject_placeOnMap(j + MAP_OBJECT_MARKER_FIRST);
         mapObject_placeOnMap(j + 0x10);
-        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == 2 ||
-             challengeState->mapNodes[challenge_getStartNode(j)].state == 3) &&
+        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
+             challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_DONE) &&
             challengeState->captain != j) {
-            mapObject_setState(j + 10, MAP_OBJECT_STATE_LOOP_ANIM);
+            mapObject_setState(j + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_LOOP_ANIM);
         }
     }
     mapObject_placeOnMap(MAP_OBJECT_22);
@@ -7271,7 +7271,7 @@ BOOL challenge_hasOpenMinigameAgainst(s32 opponent) {
     s32 i;
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         ChallengeMapNode *node = &challenge->mapNodes[i];
-        if (node->state == 0 && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
+        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
             challenge->minigameOpponentMet[opponent] == 1) {
             return TRUE;
         }
@@ -7841,7 +7841,7 @@ void challenge_boardMain(void) {
             challengeState->targetNode = sel;
             challenge_hideMapHud();
             SCENE_STATE = BOARD_WARP;
-        } else if (sel != -1 && challengeState->mapNodes[sel].state != 1 && challengeState->mapNodes[sel].isBlocked == 0 &&
+        } else if (sel != -1 && challengeState->mapNodes[sel].state != CHALLENGE_NODE_STATE_LOCKED && challengeState->mapNodes[sel].isBlocked == 0 &&
                    challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_7 && challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_8) {
             challengeState->targetNode = sel;
             challengeState->walkDirection = input;
@@ -7860,7 +7860,7 @@ void challenge_boardMain(void) {
             challengeState->walkDirection = -1;
         }
         if (PAD.trg & INPUT_BUTTON_A) {
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
                 challengeState->finalBowserMatch = 0;
@@ -7868,7 +7868,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain == challengeState->captain &&
                 challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->stage >= 5) {
                 challengeState->finalBowserMatch = 1;
@@ -7876,20 +7876,20 @@ void challenge_boardMain(void) {
                 SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
                 sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
                 CURRENT_NODE.captain != challengeState->captain) {
                 challengeState->finalBowserMatch = 0;
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_TOY_FIELD;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
                 SCENE_STATE = BOARD_SHOP;
                 challengeState->eventActive = 1;
                 break;
@@ -7906,7 +7906,7 @@ void challenge_boardMain(void) {
         {
             u16 pad = PAD.trg;
             if (pad & INPUT_BUTTON_START) {
-                challengeState->screenMode = 3;
+                challengeState->screenMode = CHALLENGE_SCREEN_MODE_MENU_OPEN;
                 menuWork->boardMenuCursor = 0;
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
@@ -8381,7 +8381,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_CALL_LAKITU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8426,14 +8426,14 @@ void challenge_boardMain(void) {
         if (v == 1 && menuWork->choice == 0) {
             SCENE_STATE = BOARD_SHOP_LIST;
         } else if (v == 1 && menuWork->choice == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
     case 98:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8444,7 +8444,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_SHOP_LIST:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8638,7 +8638,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8665,7 +8665,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_SAVE_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8694,7 +8694,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8725,7 +8725,7 @@ void challenge_boardMain(void) {
         } else if (v == 2) {
             SCENE_STATE = BOARD_QUIT_ASK_NO_SAVE;
         } else if (v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8743,7 +8743,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8765,7 +8765,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_GROWTH:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8820,7 +8820,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_DEBUG_MENU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -9034,19 +9034,19 @@ void challenge_initNewGameKeepItems(void) {
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
-    if (challenge->screenMode == 2) {
+    if (challenge->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU) {
         hugeAnimStruct._307A = 0;
     } else if (menuWork->mapModelsLoaded != 0) {
         hugeAnimStruct._307A = 4;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
-        if (challenge->screenMode != 4) {
+    if (hugeAnimStruct._307A == 4 && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
+        if (challenge->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
         mapObjects_updateModels();
         mapModels_drawObjects();
         updateMenuSceneCamera();
-        if (challengeState->screenMode != 4) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             updateMenuSceneActors();
         }
     }
@@ -9196,15 +9196,15 @@ void fn_2_1FF0C(void) {
 #define OPEN_AREA(areaCaptain, opponentBit)                                                   \
     for (k = 0; k < CHALLENGE_MAP_NODE_COUNT; k++) {                                          \
         if ((s32)challengeState->mapNodes[k].area == (s32)(areaCaptain)) {                                          \
-            if (challengeState->mapNodes[k].state == 1 || challengeState->mapNodes[k].state == 0) {                                       \
+            if (challengeState->mapNodes[k].state == CHALLENGE_NODE_STATE_LOCKED || challengeState->mapNodes[k].state == CHALLENGE_NODE_STATE_OPEN) {                                       \
                 if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {                    \
                     if (challengeState->mapNodes[k].eventKind == CHALLENGE_NODE_MINIGAME) {                         \
-                        challengeState->mapNodes[k].state = 3;                                                      \
+                        challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_DONE;                                                      \
                     } else {                                                                  \
-                        challengeState->mapNodes[k].state = 0;                                                      \
+                        challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_OPEN;                                                      \
                     }                                                                         \
                 } else {                                                                      \
-                    challengeState->mapNodes[k].state = 0;                                                          \
+                    challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_OPEN;                                                          \
                 }                                                                             \
             }                                                                                 \
         }                                                                                     \
@@ -9400,7 +9400,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 1;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_FREE;
                         menuWork->debugCameraToggle = 0;
                         item->phase = DEBUG_PHASE_FREE_CAMERA;
                     }
@@ -9410,7 +9410,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         item->phase = DEBUG_PHASE_CAMERA_PRESET;
                     }
@@ -9420,7 +9420,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 2;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_OBJECT;
                         item->phase = DEBUG_PHASE_MAP_OBJECT;
                     }
                 }
@@ -9664,7 +9664,7 @@ void challengeDebugMenu_task(void) {
                     }
                     if (PAD.trg & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->debugCameraToggle = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
@@ -9698,7 +9698,7 @@ void challengeDebugMenu_task(void) {
                     pad = PAD.trg;
                     if (pad & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         item->phase = DEBUG_PHASE_MENU;
@@ -9720,7 +9720,7 @@ void challengeDebugMenu_task(void) {
                     u16 pressed = pad->trg;
                     if (pressed & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
                         item->phase = DEBUG_PHASE_MENU;

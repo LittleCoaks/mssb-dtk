@@ -7483,11 +7483,11 @@ void menuMessage_runTask(void) {
         if (result != 0) {
             switch (result) {
             case MESSAGE_STEP_END:
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 break;
             default:
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 break;
             }
@@ -7498,7 +7498,7 @@ void menuMessage_runTask(void) {
         break;
     }
     if (menuWork->skipEvent == 1) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         ((ChallengeTask *)task)->phase = MESSAGE_TASK_START;
     }
@@ -7676,7 +7676,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_WAIT_TASK:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
@@ -7719,7 +7719,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_OPEN);
             continue;
         case MSG_OP_WAIT_OPEN:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 if (menuWork->enableWindow[0] == 1) {
                     menuWork->windowVisible[0] = TRUE;
                 }
@@ -7748,7 +7748,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_BUBBLE);
             continue;
         case MSG_OP_WAIT_BUBBLE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 3;
             }
@@ -7767,7 +7767,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_CLOSE);
             continue;
         case MSG_OP_WAIT_CLOSE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7833,7 +7833,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_BRANCH_YES_NO:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else if (task->state == 2 || task->state == 3) {
@@ -7872,7 +7872,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLE);
             continue;
         case MSG_OP_WAIT_HIDE_BUBBLE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 2;
             }
@@ -7880,13 +7880,13 @@ s16 menuMessage_step(void) {
         case MSG_OP_HIDE_BUBBLES:
             child = insertSceneTask(menuMessage_hideBubblesTask, 2);
             ((ChallengeTask *)child)->phase = 0;
-            ((ChallengeTask *)child)->arg = 2;
+            ((ChallengeTask *)child)->arg = HIDE_BUBBLES_BOTH_WINDOWS;
             task->state = 0;
             hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLES);
             continue;
         case MSG_OP_WAIT_HIDE_BUBBLES:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7900,7 +7900,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_HIDE_PORTRAIT);
             continue;
         case MSG_OP_WAIT_HIDE_PORTRAIT:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7915,7 +7915,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_SHOW_PORTRAIT);
             continue;
         case MSG_OP_WAIT_SHOW_PORTRAIT:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 2;
             }

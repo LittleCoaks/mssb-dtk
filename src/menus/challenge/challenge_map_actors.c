@@ -21,7 +21,7 @@
 // menuWork->talkFacing: which way a host faces while it talks to the player.
 typedef enum TalkFacing {
     TALK_FACING_HOST_TOWARD = 0, // the host faces the player
-    TALK_FACING_OTHER = 1,
+    TALK_FACING_OTHER = 1, // the partner is not a patrolling host
     TALK_FACING_HOST_AWAY = 2, // the host faces away
 } TalkFacing;
 
@@ -172,6 +172,7 @@ static inline void playFootsteps(MapActor *actor) {
 
 // Sets work buffer 0x1978F1: 0 when a patrolling host faces the player, 2 when it faces away,
 // 1 for everyone else.
+// The caller's steps 0 and 1 are its own steps (START and WALK, or START and UPDATE).
 static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     MapActor *other = ACTOR((s8)actor->talkPartner);
     MapActor *self = ACTOR(idx);
@@ -409,7 +410,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
             actor->touchedActor = i;
             break;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (IS_HOST(actor->touchedActor)) {
         mapActor_angleToActor(idx, actor->touchedActor);
@@ -436,7 +437,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
         actor->step = WALK_TO_NODE_STEP_WALK;
     }
     if (actor->isTalking == 1) {
@@ -472,7 +473,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
             actor->touchedActor = i;
             break;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (IS_HOST(actor->touchedActor)) {
         mapActor_angleToActor(idx, actor->touchedActor);
@@ -490,7 +491,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
             stopAtNearestNode(actor, idx);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (flag == FALSE) {
         mapActor_updateMovement(idx);
@@ -532,7 +533,7 @@ void mapActor_walkToNode_stop(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->isTalking == 1) {
         updateTalkFacing(actor, idx);
@@ -553,6 +554,7 @@ void mapActor_stand_start(MapActor *actor) {
 }
 
 // .text:0x000704A0 size:0xC mapped:0x806AF534
+// Step 2 is past the end of mapActorStandSteps. The original does this too.
 void mapActor_stand_idle(MapActor *actor) {
     actor->step = 2;
 }
@@ -589,7 +591,7 @@ void mapActor_standCheckContact_start(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     actor->step = STAND_CHECK_CONTACT_STEP_UPDATE;
 }
@@ -614,7 +616,7 @@ void mapActor_standCheckContact_update(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
 }
 
@@ -646,7 +648,7 @@ void mapActor_waitForPlayer_start(MapActor *actor) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     actor->step = WAIT_FOR_PLAYER_STEP_WAIT;
 }
@@ -670,7 +672,7 @@ void mapActor_waitForPlayer_wait(MapActor *actor) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
 }
 
@@ -736,10 +738,10 @@ void mapActor_wander_pickNode(MapActor *actor) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
         actor->step = WANDER_STEP_WALK;
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
         actor->step = WANDER_STEP_WALK;
     }
 }
@@ -764,10 +766,10 @@ void mapActor_wander_walk(MapActor *actor) {
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         } else {
-            actor->touchedActor = -1;
+            actor->touchedActor = MAP_ACTOR_NONE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->targetDistance <= 0.0f) {
         actor->previousNode = actor->currentNode;
@@ -803,10 +805,10 @@ void mapActor_wander_pause(MapActor *actor) {
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         } else {
-            actor->touchedActor = -1;
+            actor->touchedActor = MAP_ACTOR_NONE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     cd = actor->timerFrames;
     actor->timerFrames = cd - 1;
@@ -907,7 +909,7 @@ void mapActor_patrol_pickNode(MapActor *actor) {
             actor->step = PATROL_STEP_PICK_NODE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
         actor->step = PATROL_STEP_WALK;
     }
 }
@@ -935,7 +937,7 @@ void mapActor_patrol_walk(MapActor *actor) {
             actor->step = PATROL_STEP_PICK_NODE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->targetDistance <= 0.0f) {
         actor->previousNode = actor->currentNode;
@@ -979,7 +981,7 @@ void mapActor_patrol_pause(MapActor *actor) {
             }
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     timer = actor->timerFrames;
     actor->timerFrames = timer - 1;
@@ -1226,7 +1228,7 @@ void mapActor_runAway_start(MapActor *actor) {
         flag = 1;
     } else if (actor->pos.x > challengeMapNodePositions[40].x &&
                actor->pos.z > challengeMapNodePositions[40].z) {
-        memcpy(&actor->nodePos, &challengeMapNodePositions[42], sizeof(Vec));
+        memcpy(&actor->nodePos, &challengeMapNodePositions[CHALLENGE_MAP_NODE_BOWSER_CAPTAIN], sizeof(Vec));
         flag = 0;
     } else {
         memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
@@ -1259,7 +1261,7 @@ void mapActor_runAway_firstLeg(MapActor *actor) {
             actor->result = MAP_ACTOR_RESULT_ARRIVED;
             actor->step = RUN_AWAY_STEP_END;
         } else {
-            memcpy(&actor->nodePos, &challengeMapNodePositions[42], sizeof(Vec));
+            memcpy(&actor->nodePos, &challengeMapNodePositions[CHALLENGE_MAP_NODE_BOWSER_CAPTAIN], sizeof(Vec));
             mapActor_setTarget(idx, 0.2f + actor->nodePos.x, 0.5f + actor->nodePos.z);
             mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
             actor->step = RUN_AWAY_STEP_LAST_LEG;
@@ -1578,8 +1580,8 @@ void mapActors_init(void) {
         actor->moveMode = MAP_ACTOR_MOVE_WALK;
         actor->_AC = 0;
         actor->alpha = 0xFF;
-        actor->touchedActor = -1;
-        actor->nearbyHost = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
 }
 
@@ -1611,8 +1613,8 @@ void mapActors_reset(void) {
         actor->_C1 = 0;
         actor->_AC = 0;
         actor->alpha = 0xFF;
-        actor->touchedActor = -1;
-        actor->nearbyHost = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
 }
 
@@ -2366,13 +2368,13 @@ void mapActor_setTalkPartner(s32 idx, s32 partner) {
 s32 mapActor_findNearbyHost(s32 idx) {
     MapActor *actor = ACTOR(idx);
     s32 i;
-    actor->nearbyHost = -1;
+    actor->nearbyHost = MAP_ACTOR_NONE;
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         if (mapActor_isNear(idx, i) && IS_HOST(i)) {
             actor->nearbyHost = i;
             break;
         }
-        actor->nearbyHost = -1;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
     return actor->nearbyHost;
 }

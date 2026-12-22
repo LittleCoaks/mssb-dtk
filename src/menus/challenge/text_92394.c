@@ -68,7 +68,7 @@ void mapObjects_updateTask(void) {
     s32 i;
     MapObject *obj;
 
-    if (challengeState->screenMode == 1 || challengeState->screenMode == 2 || challengeState->screenMode == 3) {
+    if (challengeState->screenMode == CHALLENGE_SCREEN_MODE_FROZEN || challengeState->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU || challengeState->screenMode == CHALLENGE_SCREEN_MODE_MENU_OPEN) {
         return;
     }
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {

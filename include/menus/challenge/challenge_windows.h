@@ -3,6 +3,13 @@
 
 #include "mssbTypes.h"
 
+// ChallengeTask.arg of menuMessage_hideBubblesTask: which window's bubble it hides.
+typedef enum HideBubblesTarget {
+    HIDE_BUBBLES_FIRST_WINDOW = 0,
+    HIDE_BUBBLES_SECOND_WINDOW = 1,
+    HIDE_BUBBLES_BOTH_WINDOWS = 2,
+} HideBubblesTarget;
+
 void challenge_endingTextTask(void);
 void challenge_useUpShopItemTask(void);
 void menuMessage_showPortraitTask(void);

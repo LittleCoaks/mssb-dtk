@@ -11,6 +11,7 @@
 #include "main/file/assets.h"
 #include "main/text/text.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/sound/jukebox.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -262,7 +263,7 @@ void challenge_openingTask(void) {
     case OPENING_PHASE_WAIT_TRANSITION:
         if (sceneTransition[0x13] != 0) {
             GXColor clear;
-            jukeboxCmd(3);
+            jukeboxCmd(JUKEBOX_CMD_STOP);
             clear = challengeOpeningCopyClearColor;
             GXSetCopyClear(clear, 0x00FFFFFF);
             largeMenuTable->closeRequested = TRUE;
@@ -272,7 +273,7 @@ void challenge_openingTask(void) {
         break;
     case OPENING_PHASE_FINISH:
         freeChallengeTextures();
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = OPENING_PHASE_LOAD_TEXTURES;
         break;
@@ -364,7 +365,7 @@ void challenge_playMovie2Task(void) {
         break;
     case CHALLENGE_MOVIE_PHASE_FINISH:
         restoreMenuHeapMarks();
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = CHALLENGE_MOVIE_PHASE_SETUP;
         break;
@@ -417,7 +418,7 @@ void challenge_playMovie3Task(void) {
         break;
     case CHALLENGE_MOVIE_PHASE_FINISH:
         restoreMenuHeapMarks();
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = CHALLENGE_MOVIE_PHASE_SETUP;
         break;
