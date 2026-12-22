@@ -4008,6 +4008,7 @@ __init_cpp_exceptions_reference = .ctors:0x800E6340; // type:object size:0x4 sco
 _dtors = .dtors:0x800E6360; // type:label scope:global data:4byte
 __destroy_global_chain_reference = .dtors:0x800E6360; // type:object size:0x4 scope:global
 __fini_cpp_exceptions_reference = .dtors:0x800E6364; // type:object size:0x4 scope:global
+buildDate = .BINARY:0x800E6380; // type:object size:0x16 scope:local data:string
 lbl_800E63A0 = .rodata:0x800E63A0; // type:object size:0x1C data:string
 lbl_800E63BC = .rodata:0x800E63BC; // type:object size:0x19 data:string
 lbl_800E63D8 = .rodata:0x800E63D8; // type:object size:0x19 data:string
