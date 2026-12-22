@@ -2,6 +2,7 @@
 #include "Dolphin/mtx.h"
 #include "C3/control.h"
 #include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "main/model/character_model.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/system_state.h"
@@ -71,7 +72,7 @@ void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     onFireParams[2]->texture = texture;
     onFireParams[1]->texture = texture;
     onFireParams[0]->texture = texture;
-    spawnParticleBurst(&offset, &dir, onFireParams[0], 5);
-    spawnParticleBurst(&offset, &dir, onFireParams[1], 5);
-    spawnParticleBurst(&offset, &dir, onFireParams[2], 5);
+    spawnParticleBurst(&offset, &dir, onFireParams[0], PARTICLE_GROUP_TYPE_BURST);
+    spawnParticleBurst(&offset, &dir, onFireParams[1], PARTICLE_GROUP_TYPE_BURST);
+    spawnParticleBurst(&offset, &dir, onFireParams[2], PARTICLE_GROUP_TYPE_BURST);
 }

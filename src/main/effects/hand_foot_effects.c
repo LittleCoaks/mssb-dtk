@@ -338,7 +338,7 @@ static inline void footEffect(s32 index) {
     v.z = 1.0f;
     PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
     if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
         if (obj->footFlags & 2) {
             getAnimRelatedCoordinates(index, FOOT_BONE_LEFT, (struct _VecXYZ*)&v);
@@ -365,7 +365,7 @@ void updateKnockbackDust(s32 index) {
     v.z = 1.0f;
     PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, PARTICLE_GROUP_TYPE_BURST);
     if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
