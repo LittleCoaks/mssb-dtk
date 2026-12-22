@@ -48,7 +48,7 @@ extern s16 practiceMenu_subMenuTextIds[][4];
 extern u16 practiceInstruction_diagramElements[];
 extern u16 practiceMenu_typeIconFrames[];
 extern u16 practiceMenu_typeTitleElements[];
-extern u8 practiceMenu_typeIconOrder[];
+extern u8 practiceMenu_types[];
 extern u8 charSelect_handednessIconFrames[];
 extern u8 characterVariantIconFrames[][5];
 
@@ -270,7 +270,7 @@ void practiceMenu_typeIcons_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceMenu_typeIcons_uiRecords);
     for (i = 0; i < 5; i++) {
-        PRACTICE_RECORD_PLUS(scene, i, 6)->frame = practiceMenu_typeIconFrames[practiceMenu_typeIconOrder[i]] << 16;
+        PRACTICE_RECORD_PLUS(scene, i, 6)->frame = practiceMenu_typeIconFrames[practiceMenu_types[i]] << 16;
     }
     scene->_1C = 1;
     if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_PITCHING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_BATTING || g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FIELDING ||

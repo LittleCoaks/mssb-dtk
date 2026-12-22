@@ -82,11 +82,11 @@ u8 practiceLineupCharIDs[28] = {
     0x10, 0x2D, 0x06, 0x04, 0x00, 0x09, 0x02, 0x05, 0x0A, 0x0B, 0x01, 0x00,
 };
 
-u8 practiceMenu_typeIconOrder[8] = {
+u8 practiceMenu_types[8] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x00, 0x00,
 };
 
-u8 practice_subMenu_length[28] = {
+u8 practice_subMenus[28] = {
     0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04,
     0x00, 0x01, 0x02, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x00, 0x00, 0x00,
 };
@@ -1070,7 +1070,7 @@ void practice_updateCompletionMenu(void) {
 
     switch (pauseControl.state) {
     case PRACTICE_COMPLETION_STATE_OPEN: {
-        if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
+        if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_COMPLETION_LAST_LEVEL;
         } else {
             pauseControl.optionSet = PRACTICE_OPTION_SET_COMPLETION;
@@ -1259,7 +1259,7 @@ void practice_updatePauseMenu(void) {
     case PRACTICE_PAUSE_STATE_OPEN:
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE_FREEPLAY;
-        } else if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
+        } else if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL;
         } else {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE;
