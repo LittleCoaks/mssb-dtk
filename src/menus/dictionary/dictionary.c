@@ -357,7 +357,7 @@ void dictionary_updateListCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     }
 }

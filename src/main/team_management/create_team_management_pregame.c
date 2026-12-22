@@ -18,15 +18,21 @@ static inline void createTeamManagementScreen(u32 priority, s8 team, u8 player) 
     }
 }
 
+// menuControlVariables->currentState in createTeamManagementScreen_preGame
+enum {
+    PREGAME_TM_STATE_CREATE_SCREEN = 0, // waits until neither port has cursor movement blocked, then builds the screen
+    PREGAME_TM_STATE_DONE = 1,
+};
+
 void createTeamManagementScreen_preGame(void) {
     switch (menuControlVariables->currentState) {
-    case 0:
+    case PREGAME_TM_STATE_CREATE_SCREEN:
         if (gameSetUpStep.preventCursorMovement[0] == 0 && gameSetUpStep.preventCursorMovement[1] == 0) {
             createTeamManagementScreen(0x1000, -1, 0);
             menuControlVariables->currentState++;
         }
         break;
-    case 1:
+    case PREGAME_TM_STATE_DONE:
         break;
     }
 }

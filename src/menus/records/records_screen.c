@@ -417,7 +417,7 @@ static inline void updatePageFrame(TextScene *scene, MenuEntry *entry, BOOL inve
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -506,7 +506,7 @@ void records_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_SHOWN:
         break;
@@ -561,7 +561,7 @@ void records_updateMenuOption(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     }
     overrideUIPartTexture(scene, entry->handle, 2, 0x3A, entry->row);
@@ -686,7 +686,7 @@ void records_updatePageSelectOption(TextScene *scene, MenuEntry *entry) {
         }
         overrideUIPartTexture(scene, entry->handle, 2, 0x3A, entry->row);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_HIDE:
         break;
     }
@@ -729,7 +729,7 @@ void records_updateMedalGridPortrait(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -773,7 +773,7 @@ void records_updateMedalGridMedal(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -829,7 +829,7 @@ void records_updateMedalGridNotFirstPlate(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -871,7 +871,7 @@ void records_updateMedalGridCursor(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     }
 }
@@ -914,7 +914,7 @@ void records_updateMvpGridPortrait(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1113,7 +1113,7 @@ void records_updateMvpGridAward(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDING:
         hideAfterTimer(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1176,7 +1176,7 @@ void records_updateMvpGridNotMvpPlate(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDING:
         hideAfterTimer(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1235,10 +1235,10 @@ void records_updateMvpProfileText(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING:
         if (entry->timer-- <= 0) {
             showRecord(scene, entry);
-            entry->state = 4;
+            entry->state = ENTRY_STATE_SHOWING_END;
         }
         break;
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         entry->alpha += (0xFF - entry->alpha) / 4;
         entry->alpha++;
         if (entry->alpha > 0xFF) {
@@ -1262,7 +1262,7 @@ void records_updateMvpProfileText(TextScene *scene, MenuEntry *entry) {
             entry->alpha = 0;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     }
     ENTRY_RECORD(scene, entry)->rgba = entry->alpha | (ENTRY_RECORD(scene, entry)->rgba & 0xFFFFFF00);
@@ -1322,7 +1322,7 @@ void records_updateMinigameTab(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1355,7 +1355,7 @@ void records_updateRankingRowRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDING:
         hideAfterTimer(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1395,7 +1395,7 @@ void records_updateRankingPortrait(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDING:
         hideAfterTimer(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1545,7 +1545,7 @@ void records_updateRankingCoin(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1626,7 +1626,7 @@ void records_updateRankingScoreDigit(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1675,7 +1675,7 @@ void records_updateRankingMaxPoints(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1719,7 +1719,7 @@ static inline void updateGrandPrixTabRecord(TextScene *scene, MenuEntry *entry) 
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1768,7 +1768,7 @@ void records_updateRankingGrade(TextScene *scene, MenuEntry *entry) {
             hideRecord(scene, entry);
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1812,7 +1812,7 @@ void records_updateMinigameLockedNotice(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_HIDDEN:
         hideRecord(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     }
@@ -1826,9 +1826,9 @@ void records_updateTrophyRoot(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -1860,9 +1860,9 @@ void records_updateTrophyLabel(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -1895,9 +1895,9 @@ void records_updateTrophyWon(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -1938,9 +1938,9 @@ void records_updateTrophyNotWon(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -1981,9 +1981,9 @@ void records_updateSuperstarGridRoot(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2015,9 +2015,9 @@ void records_updateSuperstarGridCell(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2047,9 +2047,9 @@ void records_updateSuperstarGridPortrait(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2085,9 +2085,9 @@ void records_updateSuperstarGridStar(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2122,9 +2122,9 @@ void records_updateSuperstarGridNotSuperstarPlate(TextScene *scene, MenuEntry *e
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2158,9 +2158,9 @@ void records_updateGrandPrixPanel(TextScene *scene, MenuEntry *entry) {
         hideRecord(scene, entry);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -2270,9 +2270,9 @@ void records_updateGrandPrixPortraitRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2296,9 +2296,9 @@ void records_updateGrandPrixPortrait(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->grandPrixRecord.charID << 16;
         entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2320,9 +2320,9 @@ void records_updateGrandPrixGradeLabel(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2344,9 +2344,9 @@ void fn_2_60968(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2422,9 +2422,9 @@ void records_updateGrandPrixTotalLabel(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2446,9 +2446,9 @@ void records_updateGrandPrixContentRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2470,9 +2470,9 @@ void records_updateGrandPrixRow(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2611,9 +2611,9 @@ void records_updateGrandPrixPlace(TextScene *scene, MenuEntry *entry) {
         overrideUIPartTexture(scene, entry->handle, 1, 0x71, menuWork->grandPrixRecord.place);
         showFromFirstFrame(scene, entry);
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2666,7 +2666,7 @@ void records_updateGrandPrixRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:

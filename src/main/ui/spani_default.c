@@ -77,6 +77,13 @@ u32 uiDrawLoopStart;
 void* loadingContainerFile;
 u8 loadingContainerSlot;
 u8 uiContainerLoadStep;
+// uiContainerLoadStep: loadUIContainer runs the three steps one per call, then starts over.
+enum {
+    UI_CONTAINER_LOAD_START = 0,   // find a slot, start the ARAM transfer
+    UI_CONTAINER_LOAD_WAIT_FILE = 1, // wait for the disk load, then convert and relocate the layout
+    UI_CONTAINER_LOAD_DONE = 2,      // the next call clears this and starts over
+};
+
 
 int attachUIChildren(UISprite* sprite, Mtx mtx) {
     UIRecord* child;
@@ -455,14 +462,14 @@ void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
 s32 loadUIContainer(void *arg0, s32 arg1) {
     u8 loaded = 0;
 
-    if (uiContainerLoadStep == 2) {
-        uiContainerLoadStep = 0;
+    if (uiContainerLoadStep == UI_CONTAINER_LOAD_DONE) {
+        uiContainerLoadStep = UI_CONTAINER_LOAD_START;
         loadingContainerFile = NULL;
         loadingContainerTag = -1;
     }
 
     switch (uiContainerLoadStep) {
-    case 0:
+    case UI_CONTAINER_LOAD_START:
         loadingContainerSlot = findEmptyTextureContainerSlot();
         // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
         if (loadingContainerSlot == -1) {
@@ -475,7 +482,7 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
         loadingContainerTag = (u8)arg1;
         uiContainerLoadStep += 1;
         break;
-    case 1:
+    case UI_CONTAINER_LOAD_WAIT_FILE:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             TextureContainerSlot *cur = textureContainerSlots;
             u8 *buf;

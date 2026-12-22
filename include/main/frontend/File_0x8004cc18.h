@@ -3,12 +3,21 @@
 
 #include "mssbTypes.h"
 
+// messageBox.state
+typedef enum _MESSAGE_BOX_STATE {
+    MESSAGE_BOX_STATE_SETUP = 0,        // messageBox_open: the text is not created yet
+    MESSAGE_BOX_STATE_OPENING = 1,      // text is created; waits for the box to come in
+    MESSAGE_BOX_STATE_WAIT_INPUT = 2,   // the box accepts input
+    MESSAGE_BOX_STATE_CLOSING = 3,      // messageBox_close: the box goes out
+    MESSAGE_BOX_STATE_CLOSED = 4,       // messageBox_forceClosed, or the box finished closing
+} MESSAGE_BOX_STATE;
+
 // messageBox (0xB4 bytes of .bss); only the fields these setters touch.
 typedef struct MessageBoxState {
     /* 0x00 */ u8 isOpen;        // messageBox_open does nothing while nonzero
     /* 0x01 */ u8 layout;
     /* 0x02 */ u8 cursor;
-    /* 0x03 */ u8 state;        // 0 on setup, 3 via messageBox_close (unless already 4), 4 via messageBox_forceClosed
+    /* 0x03 */ E(u8, MESSAGE_BOX_STATE) state;        // 0 on setup, 3 via messageBox_close (unless already 4), 4 via messageBox_forceClosed
     /* 0x04 */ u8 hasBackground;
     /* 0x05 */ u8 _05;
     /* 0x06 */ s16 values[4];

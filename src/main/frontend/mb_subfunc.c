@@ -216,43 +216,43 @@ int findCharacterID(int charID) {
                 switch (i) {
                 case 0:
                 case 1:
-                    charID = 21;
+                    charID = CHAR_ID_PIANTA_BLUE;
                     break;
                 case 2:
                 case 3:
-                    charID = 22;
+                    charID = CHAR_ID_PIANTA_RED;
                     break;
                 case 4:
                 case 5:
                 case 6:
                 case 7:
-                    charID = 13;
+                    charID = CHAR_ID_TOAD_RED;
                     break;
                 case 8:
                 case 9:
                 case 10:
-                    charID = 25;
+                    charID = CHAR_ID_NOKI_RED;
                     break;
                 case 11:
-                    charID = 12;
+                    charID = CHAR_ID_KOOPA_GREEN;
                     break;
                 case 12:
-                    charID = 20;
+                    charID = CHAR_ID_PARATROOPA_RED;
                     break;
                 case 13:
                 case 14:
                 case 15:
                 case 16:
-                    charID = 16;
+                    charID = CHAR_ID_SHYGUY_RED;
                     break;
                 case 17:
                 case 18:
                 case 19:
-                    charID = 31;
+                    charID = CHAR_ID_TOAD_GREEN;
                     break;
                 case 20:
                 case 21:
-                    charID = 23;
+                    charID = CHAR_ID_PIANTA_YELLOW;
                     break;
                 }
 #if VERSION >= VERSION_US
@@ -283,16 +283,22 @@ void setCaptainLocInRoster(void) {
     }
 }
 
+// lbl_803CBD24[0] in loadTestTextFile
+enum {
+    TEST_TEXT_LOAD_START = 0,
+    TEST_TEXT_LOAD_WAIT = 1,
+};
+
 BOOL loadTestTextFile(void) {
     switch (lbl_803CBD24[0]) {
-    case 0:
+    case TEST_TEXT_LOAD_START:
         screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
         lbl_803CBD24[0]++;
         break;
-    case 1:
+    case TEST_TEXT_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
-            lbl_803CBD24[0] = 0;
+            lbl_803CBD24[0] = TEST_TEXT_LOAD_START;
             return FALSE;
         }
         break;
