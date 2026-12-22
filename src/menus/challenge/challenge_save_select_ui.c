@@ -272,7 +272,7 @@ void saveSelect_updateFileScene(void) {
             total = 0;
             for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
                 if (lbl_80354768.challengeSlotUsed[i] != 0) {
-                    if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                    if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         total++;
                         done += isAnimDone(node, i + 50, 10);
                     } else if (lbl_80354768.challenge[i].fileCleared == 0) {
@@ -348,7 +348,7 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
                 overrideUIPartTexture(node, i + 11, 1, 84, captainPortrait);
                 sceneRecord(node, 11, i)->rgba = (sceneRecord(node, 11, i)->rgba & ~0xFF) | 0xFF;
                 sceneRecord(node, 11, i)->playMode = UI_PLAY_FORWARD;
-                if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                     sceneRecord(node, 50, i)->frame = 0;
                     overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
@@ -646,7 +646,7 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
                         (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress != 0)) {
                         sceneRecord(node, 11, i)->frame = 0x1A0000;
                         sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
-                        if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                        if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                             sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                             sceneRecord(node, 50, i)->frame = 0;
                             overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
@@ -683,7 +683,7 @@ void saveSelect_animateOpen(DrawingSceneStruct *node) {
                         total++;
                         done += isAnimDone(node, i + 11, 21);
                     }
-                    if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                    if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         total++;
                         done += isAnimDone(node, i + 50, 10);
                     } else {
@@ -721,7 +721,7 @@ void saveSelect_animateClose(DrawingSceneStruct *node) {
                     sceneRecord(node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
                     sceneRecord(node, 0xB, i)->frame = 0x160000;
                     sceneRecord(node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
-                    if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                    if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                         sceneRecord(node, 0x32, i)->playMode = UI_PLAY_BACKWARD;
                     }
                 }
@@ -780,7 +780,7 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
                     sceneRecord(node, 11, i)->frame = 0x1A0000;
                     sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
                 }
-                if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                     sceneRecord(node, 50, i)->frame = 0;
                     overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.challenge[i].currentShopItem);
@@ -812,7 +812,7 @@ void saveSelect_animateSaved(DrawingSceneStruct *node) {
                         done += isAnimDone(node, 14 + i * 3 + j, 21);
                     }
                 }
-                if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     done += isAnimDone(node, i + 50, 10);
                 } else {
@@ -943,7 +943,7 @@ void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
         total = 0;
         for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
             if (lbl_80354768.challengeSlotUsed[i] != 0) {
-                if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     count += stopUIRecordAtFrame((MenuScene *)node, i + 0x32, 10) != 0;
                 } else if (lbl_80354768.challenge[i].fileCleared == 0) {
@@ -1000,8 +1000,8 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                     sceneRecord(node, 11, i)->frame = 0x1A0000;
                     sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
                 }
-                if ((lbl_80354768.challenge[i].currentShopItem == -1 && lbl_80354768.challenge[i].fileCleared == 0) ||
-                    (lbl_80354768.challenge[i].currentShopItem == -1 && lbl_80354768.challenge[i].fileCleared != 0 &&
+                if ((lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared == 0) ||
+                    (lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared != 0 &&
                      lbl_80354768.challenge[i].inProgress != 0)) {
                     sceneRecord(node, 53, i)->frame = 0;
                     sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
@@ -1033,12 +1033,12 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
                         done += isAnimDone(node, 14 + i * 3 + j, 21);
                     }
                 }
-                if (lbl_80354768.challenge[i].currentShopItem != -1) {
+                if (lbl_80354768.challenge[i].currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
                     total++;
                     done += isAnimDone(node, i + 50, 10);
                 }
-                if ((lbl_80354768.challenge[i].currentShopItem == -1 && lbl_80354768.challenge[i].fileCleared == 0) ||
-                    (lbl_80354768.challenge[i].currentShopItem == -1 && lbl_80354768.challenge[i].fileCleared != 0 &&
+                if ((lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared == 0) ||
+                    (lbl_80354768.challenge[i].currentShopItem == CHALLENGE_SHOP_ITEM_NONE && lbl_80354768.challenge[i].fileCleared != 0 &&
                      lbl_80354768.challenge[i].inProgress != 0)) {
                     total++;
                     done += isAnimDone(node, i + 53, 14);

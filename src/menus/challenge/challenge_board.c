@@ -4005,7 +4005,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
-        if (challengeState->currentShopItem == -1) {
+        if (challengeState->currentShopItem == CHALLENGE_SHOP_ITEM_NONE) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = ENTRY_STATE_SHOWING;
@@ -4025,7 +4025,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         break;
     }
     case ENTRY_STATE_RELOAD:
-        if (challengeState->previousShopItem == -1) {
+        if (challengeState->previousShopItem == CHALLENGE_SHOP_ITEM_NONE) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0xF0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -8454,8 +8454,8 @@ void challenge_boardMain(void) {
         challenge_showMissionsByStarCountSkipShown();
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         settings->challengeShopItemActive[challengeState->currentShopItem] = FALSE;
-        challengeState->previousShopItem = -1;
-        challengeState->currentShopItem = -1;
+        challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+        challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->childResult = 1;
         SCENE_STATE = BOARD_WAIT_ENDING_FADE_IN;
@@ -8902,8 +8902,8 @@ void challenge_initNewGame(void) {
     challengeState->finalBowserMatchPlayed = 0;
     challengeState->isEndingScene = 0;
     challengeState->secretMapUsed = 0;
-    challengeState->previousShopItem = -1;
-    challengeState->currentShopItem = -1;
+    challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+    challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
     for (i = 0; i < 20; i++) {
         challengeState->itemOwned[i] = 0;
     }
@@ -8988,8 +8988,8 @@ void challenge_initNewGameKeepItems(void) {
     challengeState->finalBowserMatchPlayed = 0;
     challengeState->isEndingScene = 0;
     challengeState->secretMapUsed = 0;
-    challengeState->previousShopItem = -1;
-    challengeState->currentShopItem = -1;
+    challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+    challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
     for (i = 0; i < 20; i++) {
         challengeState->itemOwned[i] = challengeState->carriedItems[i];
     }

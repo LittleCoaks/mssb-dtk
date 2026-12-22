@@ -488,7 +488,7 @@ void challengeShop_task(void) {
         }
         break;
     case SHOP_PHASE_ASK_CONFIRM:
-        if (challengeState->currentShopItem == -1 || challengeShopItemIsEquippable[menuWork->shopSelected] == 0) {
+        if (challengeState->currentShopItem == CHALLENGE_SHOP_ITEM_NONE || challengeShopItemIsEquippable[menuWork->shopSelected] == 0) {
             menuMessage_start(0x264);
         } else {
             menuMessage_start(0x265);

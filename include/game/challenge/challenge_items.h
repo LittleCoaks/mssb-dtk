@@ -2,6 +2,7 @@
 #define __CHALLENGE_ITEMS_H_
 
 typedef enum _CHALLENGE_SHOP_ITEM {
+    CHALLENGE_SHOP_ITEM_NONE = -1, // no item in the slot
     /*  0 */ CHALLENGE_SHOP_ITEM_NICE_BAT,
     /*  1 */ CHALLENGE_SHOP_ITEM_POWER_BAT,
     /*  2 */ CHALLENGE_SHOP_ITEM_SUPER_BALL,

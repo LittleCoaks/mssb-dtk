@@ -216,7 +216,7 @@ typedef struct _ChallengeState {
     /*0x4448*/ s8 walkDirection; // challengeMapNodeLinks column
     /*0x4449*/ u8 _4449;
     /*0x444A*/ E(u8, BOOL) itemEquipped; // set by buying an item that can be equipped, cleared by the next match
-    /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // -1 if none
+    /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // CHALLENGE_SHOP_ITEM_NONE if none
     /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
     /*0x444D*/ E(u8, BOOL) recruitedChar[54];
     /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match

@@ -694,7 +694,7 @@ void challenge_useUpShopItemTask(void) {
 
     switch (cur->phase) {
     case USE_ITEM_PHASE_START:
-        if (challengeState->currentShopItem != -1) {
+        if (challengeState->currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
             cur->timer = 20;
             cur->phase = USE_ITEM_PHASE_SOUND;
         } else {
@@ -713,8 +713,8 @@ void challenge_useUpShopItemTask(void) {
         s8 idx = challengeState->currentShopItem;
 
         settings->challengeShopItemActive[idx] = FALSE;
-        challengeState->previousShopItem = -1;
-        challengeState->currentShopItem = -1;
+        challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+        challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_HELD_ITEM] = TRUE;
         cur->timer = 0x3C;
         cur->phase = USE_ITEM_PHASE_WAIT;
