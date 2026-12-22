@@ -29,7 +29,7 @@ u8 lbl_2_data_2E5D0[2][13] = {
 };
 
 // .text:0x000854B0 size:0x18C mapped:0x806C4544
-void memoryCardCheckScreen(void) {
+void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
         fn_8004CA08(0x258);

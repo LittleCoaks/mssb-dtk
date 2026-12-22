@@ -9824,7 +9824,7 @@ void challenge_boardMain(void) {
         break;
     case 63:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10234,7 +10234,7 @@ void challenge_boardMain(void) {
         break;
     case 123:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10249,7 +10249,7 @@ void challenge_boardMain(void) {
         break;
     case 125:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;

@@ -2334,17 +2334,17 @@ Evidence, in the order it carries weight:
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
   jump table of `optionsScreen`'s switch (`jumptable_2_data_2B5C`, targets `optionsScreen+0x38..0x1E0`), which is
   the last object before the next debug-menu table.
-- **`settingValuesTo0` and `challengeFileSelect` are different TUs from the options screen.** The 0x2C4-byte
-  debug-menu text table at `.data 0x2B78` follows the jump table directly, and `challengeFileSelect` reads
+- **`clearModelState` and `afterMatchScreen` are different TUs from the options screen.** The 0x2C4-byte
+  debug-menu text table at `.data 0x2B78` follows the jump table directly, and `afterMatchScreen` reads
   `lbl_2_data_2E3C`, the first object after that table (a zero `GXColor`, the `GXSetCopyClear` colour). So the
-  options jump table ends one TU's `.data` and `challengeFileSelect` starts the next one's. `.data 0x2E40` onward
+  options jump table ends one TU's `.data` and `afterMatchScreen` starts the next one's. `.data 0x2E40` onward
   is read by units far later in the REL (`0x4C9E0`, `0x6826C`), so the new unit takes `0x2B78-0x2E40` only; the
   rest stays unowned.
-- **`settingValuesTo0` is a TU of its own (weak).** It is the only function in the gap that is called from other
+- **`clearModelState` is a TU of its own (weak).** It is the only function in the gap that is called from other
   units (`main_menu.c`, `teamselect.c`, `character_select/character_select.c`, always as a plain `bl`), uses no `.data` and shares no
   inlined helper with either neighbour. Merging it into `challenge_file_select.c` would leave two code-less tables
   instead of one; there is no evidence either way beyond that count.
-- **`challengeFileSelect`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `lbl_8037169C`,
+- **`afterMatchScreen`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `lbl_8037169C`,
   `lbl_2_bss_1A82xx` (the challenge screen's working blocks) and the file-select state; kept together.
 
 ### Settled later the same day: the options screen is its own TU
@@ -2381,12 +2381,12 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
 
 **Which table is code-less, and `settings_reset.c`.** Options keeps `rep_05F0`: it is the first TU after
 captain_model_load (`0x568`-`0x5F0`, which closes with that unit's float pool), and the options TU is now confirmed.
-Two code units remain, `settingValuesTo0` (`0x19F2C`) and the challenge file select (`0x1A1B4`), and three tables
+Two code units remain, `clearModelState` (`0x19F2C`) and the challenge file select (`0x1A1B4`), and three tables
 (`0x640`, `0x690`, `0x6E0`). None of the three code units uses a `.rodata` constant, and a code-less TU leaves
 nothing in `.text` or `.data`. So which table is the code-less one cannot be read from the binary.
 `rep_06E0` stays header-only by convention (it is last), at low confidence. `settings_reset.c` stays its own TU
 (weak, unchanged). It has no `.data`, inlines nothing and is inlined nowhere, and it is called with `bl` from
-`challengeFileSelect`. In this REL, single-call functions of `0x19C` bytes and more stay out of line even
+`afterMatchScreen`. In this REL, single-call functions of `0x19C` bytes and more stay out of line even
 within one TU (`fn_2_195DC` and `fn_2_197AC` in `optionsScreen`), so that call does not show it is in another
 TU. Folding it into `options_screen.c` or `challenge_file_select.c` would be equally consistent. In that case two
 of the three tables would be code-less.

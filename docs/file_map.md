@@ -502,8 +502,8 @@ category sibling in this REL.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `fn_2_194E8`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
-| `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `settingValuesTo0`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
-| `challenge_file_select.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `challengeFileSelect` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
+| `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
+| `challenge_file_select.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
 ### captain_select/ — 4 files, 58 fns (18 named)
 
@@ -563,7 +563,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `menu_tables_init.c` | `rep_0730.c` | inferred | one function that clears the menu-table records |
 | `records_screen.c` | `rep_0AB0.c` | high | `recordsScreen` (screen 8) and its element callbacks |
 | `title_screen.c` | `text_8ED4C.c` | high | `titleScreen` (screen 1), demo-match setup, memory-card check start |
-| `memory_card_check.c` | `rep_0CF0.c` | high | `memoryCardCheckScreen` (screen 17) |
+| `memory_card_check.c` | `rep_0CF0.c` | high | `progressiveScanScreen` (screen 17) |
 | `character_select/character_select.c` | `text_0323C.c` | high | the character-select engine and `teamSelectScreenMain` (screen 10) |
 | `character_select/character_select_overlay.c` | `text_71EC4.c` | med | overlay init/dispatcher started by `teamSelectScreenMain` |
 | `captain_select/captain_select_overlay.c` | `text_72814.c` | med | overlay init/dispatcher/exit used by `teamselect.c` |
@@ -571,7 +571,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `fn_2_82CF0`/`fn_2_82DE8` |
 | `options/options_screen.c` | `options_screen.c` | med | `optionsScreen` |
 | `options/options_ui.c` | `text_94854.c` | med | options labels and UI; its first function `fn_2_94854` is `menu_camera.c`'s `menuCamera_setPreset` (not moved yet) |
-| `challenge/challenge_file_select.c` | `challenge_file_select.c` | med | `challengeFileSelect` |
+| `challenge/challenge_file_select.c` | `challenge_file_select.c` | med | `afterMatchScreen` |
 | `challenge/challenge_screen.c` | `text_1B1BC.c` | med | `challengeModeScreen` (screen 16) and its loading tasks |
 | `challenge/challenge_board.c` | `rep_0788.c` | med | the board main loop `challenge_boardMain` and its layout tables |
 | `challenge/challenge_movie.c` | `rep_07F0.c` | med | movie2/movie3 decoder tasks and `movieWork` |

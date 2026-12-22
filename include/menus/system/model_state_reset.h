@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void settingValuesTo0(void);
+void clearModelState(void);
 
 #endif // !__MENUS_SYSTEM_MODEL_STATE_RESET_H_

@@ -33,7 +33,7 @@ static u8 lbl_2_bss_9E10[0x358];
 
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
 // definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
-// two are one object's; text_50898.c reads them but cannot be the owner,
+// two are one object's; challenge_save_select.c reads them but cannot be the owner,
 // since -common on would also make its lbl_2_bss_9E08 (read here) common.
 u8 lbl_2_bss_33FBCC[0x24];
 u8 lbl_2_bss_33FB4C[0x5C]; // a MessageBoxOwner
@@ -460,7 +460,7 @@ void fn_2_535B0(void) {
 }
 
 // .text:0x00053408 size:0x1A8 mapped:0x8069249C
-void challengeMap(void) {
+void challengeSaveSelectScreen(void) {
     switch (*(u16 *)lbl_2_bss_33FBCC) {
     case 0:
         if (diskReadRelated(challengeMapTexturesFileDescriptor, 8) != 0) {

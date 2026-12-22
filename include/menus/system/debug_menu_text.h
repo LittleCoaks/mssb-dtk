@@ -6,7 +6,7 @@
 /* Debug-menu text and tables. An identical copy opens the .data of every
  * menus translation unit in this block (main_menu 0x180, character_select/character_select 0x720,
  * stadium_select 0x1000, teamselect 0x15C8, captain_select 0x19E8,
- * captain_model_load 0x1E28, options_screen 0x2798, challenge_file_select
+ * captain_model_load 0x1E28, options_screen 0x2798, after_match
  * 0x2B78), so it most likely comes from a shared header. Only the strings are
  * understood; the trailing tables are kept as raw values. */
 typedef struct {

@@ -97,7 +97,7 @@ void captainSelect_exitOverlay(void);
 void fn_2_11EA8(void);
 BOOL challengeTransitionRelated(s32 direction);
 BOOL relatedToTransitions(s32 direction);
-void settingValuesTo0(void);
+void clearModelState(void);
 void fn_80021AC0(s32 port, s32 state);
 void fn_80021AC4(void);
 void fn_80035B50(s32 id);
@@ -200,7 +200,7 @@ void captainSelectScreen_manager(void) {
             break;
         }
         if (g_TeamManagement.loadMatchRelInd != 0) {
-            settingValuesTo0();
+            clearModelState();
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
@@ -224,7 +224,7 @@ void captainSelectScreen_manager(void) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
                 setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-                settingValuesTo0();
+                clearModelState();
                 for (team = 0; team < 2; team++) {
                     for (player = 0; player < 9; player++) {
                         if (player == 0) {
@@ -250,7 +250,7 @@ void captainSelectScreen_manager(void) {
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
                 setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-                settingValuesTo0();
+                clearModelState();
                 stopMenuMusic();
                 fn_80035B50(15);
                 fn_80035B50(18);

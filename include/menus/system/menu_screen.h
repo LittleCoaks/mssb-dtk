@@ -20,10 +20,10 @@ typedef enum _MENU_SCREEN {
     /* 11 */ MENU_SCREEN_TEAM_MANAGEMENT,       // createTeamManagementScreen_preGame
     /* 12 */ MENU_SCREEN_STADIUM_SELECT,        // selectStadiumScreen
     /* 13 */ MENU_SCREEN_GAME_SETTINGS,         // gameSettingsScreen
-    /* 14 */ MENU_SCREEN_CHALLENGE_FILE_SELECT, // challengeFileSelect
-    /* 15 */ MENU_SCREEN_CHALLENGE_MAP,         // challengeMap
+    /* 14 */ MENU_SCREEN_AFTER_MATCH,           // afterMatchScreen: goes on to the main menu or Challenge mode
+    /* 15 */ MENU_SCREEN_CHALLENGE_SAVE_SELECT, // challengeSaveSelectScreen
     /* 16 */ MENU_SCREEN_CHALLENGE,             // challengeModeScreen
-    /* 17 */ MENU_SCREEN_PROGRESSIVE_SCAN,      // memoryCardCheckScreen: asks whether to use progressive scan
+    /* 17 */ MENU_SCREEN_PROGRESSIVE_SCAN,      // progressiveScanScreen: asks whether to use progressive scan
 } MENU_SCREEN;
 
 // How the menu REL was entered, kept in byte 0x1D of lbl_80366158 (the loader's
@@ -32,7 +32,7 @@ typedef enum _MENU_SCREEN {
 // to AFTER_MATCH.
 typedef enum _MENU_ENTRY {
     /* 0 */ MENU_ENTRY_PROGRESSIVE_SCAN, // cold boot with a progressive-scan display or B held: MENU_SCREEN_PROGRESSIVE_SCAN
-    /* 1 */ MENU_ENTRY_AFTER_MATCH,      // back from game.rel: MENU_SCREEN_CHALLENGE_FILE_SELECT, which goes on to the main menu or challenge mode
+    /* 1 */ MENU_ENTRY_AFTER_MATCH,      // back from game.rel: MENU_SCREEN_AFTER_MATCH, which goes on to the main menu or challenge mode
     /* 2 */ MENU_ENTRY_UNUSED_2,         // never written; the dispatch sets no screen (3-6 are not cases)
     /* 7 */ MENU_ENTRY_AFTER_DEMO = 7,   // back from the attract-mode demo match: MENU_SCREEN_TITLE
     /* 8 */ MENU_ENTRY_UNUSED_8,         // never written; sets no screen

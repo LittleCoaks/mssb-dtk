@@ -57,7 +57,7 @@ void menuRel_startScreenDispatch(void) {
         changeScreenVariables(MENU_SCREEN_PROGRESSIVE_SCAN);
         break;
     case MENU_ENTRY_AFTER_MATCH:
-        changeScreenVariables(MENU_SCREEN_CHALLENGE_FILE_SELECT);
+        changeScreenVariables(MENU_SCREEN_AFTER_MATCH);
         break;
     case MENU_ENTRY_UNUSED_2:
         break;

@@ -82,7 +82,7 @@ void cssCheckSomethingAboutCharacters(void);
 s32 noActiveProcessInd(void);
 s32 fn_80050F78(s32 arg0);
 void fn_80021AC0(s32 arg0, s32 arg1);
-void settingValuesTo0(void);
+void clearModelState(void);
 void stopMenuMusic(void);
 void css_startOverlayTask(void);
 void maybeLoadsGameSoundFiles(void);
@@ -2844,7 +2844,7 @@ void cssChangeScreens(void) {
     gameSetUpStep.preventCursorMovement[0] = 0;
     if (cssWork.returnToCaptainSelect == 0) {
         if (g_TeamManagement.loadMatchRelInd != 0) {
-            settingValuesTo0();
+            clearModelState();
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));

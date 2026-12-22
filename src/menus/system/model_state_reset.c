@@ -5,7 +5,7 @@
 #include "HugeAnimStruct.h"
 
 // .text:0x00019F2C size:0x288 mapped:0x80658FC0
-void settingValuesTo0(void) {
+void clearModelState(void) {
     s32 i;
 
     hugeAnimStruct._0000 = 0;

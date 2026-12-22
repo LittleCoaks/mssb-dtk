@@ -418,7 +418,7 @@ void selectStadiumScreen(void) {
             cb[4] = 1;
 
             if (cardCheck[0x47] == 0) {
-                changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[0] = 1;

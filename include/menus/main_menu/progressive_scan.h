@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void memoryCardCheckScreen(void);
+void progressiveScanScreen(void);
 
 #endif // !__MENUS_MAIN_MENU_PROGRESSIVE_SCAN_H_

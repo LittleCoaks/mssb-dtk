@@ -23,9 +23,9 @@ typedef struct {
 } ChallengeFileTask;
 
 enum {
-    FILE_SELECT_STEP_RESET = 0,
-    FILE_SELECT_STEP_FADE_IN = 1,
-    FILE_SELECT_STEP_DONE = 4,
+    AFTER_MATCH_STEP_RESET = 0,
+    AFTER_MATCH_STEP_FADE_IN = 1,
+    AFTER_MATCH_STEP_DONE = 4,
 };
 
 enum {
@@ -42,7 +42,7 @@ extern u8 *menuWork;
 extern u8 *challengeState;
 extern u8 lbl_8037169C[0x1C];
 
-void settingValuesTo0(void);
+void clearModelState(void);
 void changeScreenVariables(u16 screen);
 void fn_2_4AB1C(void);
 int fn_2_46D00(void);
@@ -85,7 +85,7 @@ BOOL fn_2_1A420(void) {
 }
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
-void challengeFileSelect_drawTask(void) {
+void afterMatch_drawTask(void) {
     ChallengeFileTask *task = (ChallengeFileTask *)currentDrawingItem;
 
     switch (task->step) {
@@ -124,24 +124,24 @@ void challengeFileSelect_drawTask(void) {
 }
 
 // .text:0x0001A1B4 size:0xF8 mapped:0x80659248
-void challengeFileSelect(void) {
+void afterMatchScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch (lbl_2_bss_1598) {
-    case FILE_SELECT_STEP_RESET:
-        settingValuesTo0();
+    case AFTER_MATCH_STEP_RESET:
+        clearModelState();
         item->state = 0;
         GXSetCopyClear(lbl_2_data_2E3C, 0xFFFFFF);
-        lbl_2_bss_1598 = FILE_SELECT_STEP_FADE_IN;
+        lbl_2_bss_1598 = AFTER_MATCH_STEP_FADE_IN;
         break;
-    case FILE_SELECT_STEP_FADE_IN:
+    case AFTER_MATCH_STEP_FADE_IN:
         sndVolume(0x7F, 0xA, 0xFF);
-        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
+        lbl_2_bss_1598 = AFTER_MATCH_STEP_DONE;
         break;
     case 2:
-        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
+        lbl_2_bss_1598 = AFTER_MATCH_STEP_DONE;
         break;
-    case FILE_SELECT_STEP_DONE:
+    case AFTER_MATCH_STEP_DONE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);

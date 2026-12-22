@@ -37,7 +37,7 @@ extern u8 audioFileDescriptors[0x39C];
 extern u8 menuMusic[0x10];
 extern u8 *currentDrawingItem;
 
-void settingValuesTo0(void);
+void clearModelState(void);
 void initializeUnknown(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
@@ -246,7 +246,7 @@ void mainMenuScreen(void) {
 
     switch (state) {
     case 0:
-        settingValuesTo0();
+        clearModelState();
 
         switch (*(u16 *)(menuControlVariables + 6)) {
         case MENU_SCREEN_RECORDS:
@@ -257,7 +257,7 @@ void mainMenuScreen(void) {
         case MENU_SCREEN_STADIUM_SELECT:
             lbl_2_bss_20[0] = 0xC;
             return;
-        case MENU_SCREEN_CHALLENGE_MAP:
+        case MENU_SCREEN_CHALLENGE_SAVE_SELECT:
             if (Static_Stats_Tables._4744[0x12] == 0) {
                 lbl_2_bss_20[0] = 0xC;
                 return;
@@ -564,7 +564,7 @@ void mainMenuRelated(void) {
                 g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
                 changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
             } else {
-                changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             }
         } else {
             stopMenuMusic();

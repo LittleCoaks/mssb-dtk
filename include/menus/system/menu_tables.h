@@ -18,7 +18,7 @@ typedef struct MenuTableTask {
     /* 0x28 */ s8 phase;
 } MenuTableTask;
 
-void challengeMap(void);
+void challengeSaveSelectScreen(void);
 void fn_2_535B0(void);
 void fn_2_5389C(void);
 s16 fn_2_53AA4(void *arg);

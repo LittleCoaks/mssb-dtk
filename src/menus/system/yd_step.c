@@ -35,10 +35,10 @@ void (*pCurrentScreenControlFunction[])(void) = {
     createTeamManagementScreen_preGame,
     selectStadiumScreen,
     gameSettingsScreen,
-    challengeFileSelect,
-    challengeMap,
+    afterMatchScreen,
+    challengeSaveSelectScreen,
     challengeModeScreen,
-    memoryCardCheckScreen,
+    progressiveScanScreen,
 };
 extern void *audioFileDescriptors[];
 extern int pushSoundGroup(int arg0, void *arg1);
