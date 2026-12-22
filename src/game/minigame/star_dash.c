@@ -152,8 +152,8 @@ static inline void sdResetThwomp(SDThwomp* item, u32 level) {
     item->frames = 0;
     lo = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][0];
     hi = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][1];
-    r = RandomInt_Sim((hi - lo) * 60);
-    item->timer = lo * 60 + r;
+    r = RandomInt_Sim((hi - lo) * MINIGAME_FRAMES_PER_SECOND);
+    item->timer = lo * MINIGAME_FRAMES_PER_SECOND + r;
 }
 
 static inline void sdResetFireBarFlames(f32 y) {
@@ -196,13 +196,18 @@ void sD_EmptyHook(void) {
 }
 
 // .text:0x0013BCB8 size:0x7AC mapped:0x8077AD4C
+// g_GameLogic.gameStatusStep in sD_LoadGame
+typedef enum _SD_LOAD_STEP {
+    SD_LOAD_STEP_SETUP = 0,
+} SD_LOAD_STEP;
+
 void sD_LoadGame(void) {
     int i;
     InMemFielder* fielder;
     u8 strength;
     int n;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == SD_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_STAR_DASH;
         g_Minigame.minigameElapsedFrames = 0;
@@ -289,9 +294,9 @@ void sD_LoadGame(void) {
             g_Minigame.sD_thwomps[i].state = SD_THWOMP_STATE_WAIT;
         }
         for (i = 0; i < sD_thwompCount; i++) {
-            g_Minigame.sD_thwomps[i].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * 60 +
+            g_Minigame.sD_thwomps[i].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * MINIGAME_FRAMES_PER_SECOND +
                                RandomInt_Sim((sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][1] -
-                                                  sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * 60);
+                                                  sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * MINIGAME_FRAMES_PER_SECOND);
             g_Minigame.sD_thwomps[i].sectorStart = 360 / sD_thwompCount * i;
             g_Minigame.sD_thwomps[i].sectorEnd = g_Minigame.sD_thwomps[i].sectorStart + 360 / sD_thwompSectorDivisors[sD_thwompDifficulty];
         }
@@ -316,20 +321,27 @@ void sD_LoadGame(void) {
 }
 
 // .text:0x0013BBF4 size:0xC4 mapped:0x8077AC88
+// g_GameLogic.gameStatusStep in sD_RoundIntro (the intro before the first pitch)
+typedef enum _SD_INTRO_STEP {
+    SD_INTRO_STEP_START = 0, // queues the start HUD event and fades in
+    SD_INTRO_STEP_WAIT = 1,
+    SD_INTRO_STEP_DONE = 2, // starts the game
+} SD_INTRO_STEP;
+
 void sD_RoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case SD_INTRO_STEP_START:
         minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = SD_INTRO_STEP_WAIT;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case SD_INTRO_STEP_WAIT:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = SD_INTRO_STEP_DONE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case SD_INTRO_STEP_DONE:
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -371,8 +383,8 @@ void starDashLiveBall(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         g_Minigame.minigameElapsedFrames++;
     }
-    if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
-        g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
+    if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 &&
+        g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
         callSfx(minigameSoundIDs[40]);
     }
     sD_UpdateAI();
@@ -1122,7 +1134,7 @@ void sD_ThwompHover(SDThwomp* item) {
     u32 level;
     u32 rawLevel;
 
-    level = rawLevel = g_Minigame.minigameElapsedFrames / 60 / 20;
+    level = rawLevel = g_Minigame.minigameElapsedFrames / MINIGAME_FRAMES_PER_SECOND / 20;
     if (g_Minigame.sD_starActiveInd != 0) {
         sdResetThwomp(item, rawLevel);
     } else {
@@ -1134,7 +1146,7 @@ void sD_ThwompHover(SDThwomp* item) {
         if (level > 3) {
             level = 3;
         }
-        if (item->frames / 60 >= sD_thwompHoverSeconds[sD_thwompDifficulty][level]) {
+        if (item->frames / MINIGAME_FRAMES_PER_SECOND >= sD_thwompHoverSeconds[sD_thwompDifficulty][level]) {
             item->vel.z = 0.0f;
             item->vel.x = 0.0f;
             item->vel.y = -sD_thwompConsts[1];
@@ -1208,7 +1220,7 @@ void sD_ThwompKicked(SDThwomp* item) {
         item->frames = SD_COUNTER_MAX;
     }
     if ((f32)item->frames >= sD_thwompConsts[7]) {
-        level = g_Minigame.minigameElapsedFrames / 60 / 20;
+        level = g_Minigame.minigameElapsedFrames / MINIGAME_FRAMES_PER_SECOND / 20;
         if (level > 3) {
             level = 3;
         }
@@ -1222,7 +1234,7 @@ void sD_ThwompRise(SDThwomp* item) {
 
     PSVECAdd((Vec*)&item->pos, (Vec*)&item->vel, (Vec*)&item->pos);
     if (!sD_ThwompHitPlayers(item) && item->pos.y >= sD_thwompConsts[0]) {
-        level = g_Minigame.minigameElapsedFrames / 60 / 20;
+        level = g_Minigame.minigameElapsedFrames / MINIGAME_FRAMES_PER_SECOND / 20;
         if (level > 3) {
             level = 3;
         }
@@ -1778,7 +1790,7 @@ void sD_RotateFireBars(void) {
 
 // .text:0x00135FF4 size:0x54 mapped:0x80775088
 void sD_CheckFireBarStart(void) {
-    int start = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave][0] * 60;
+    int start = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave][0] * MINIGAME_FRAMES_PER_SECOND;
 
     if (start == g_Minigame.minigameElapsedFrames) {
         g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_GROWING;
@@ -1813,7 +1825,7 @@ void sD_FireBarHold(void) {
     int end;
 
     sD_UpdateFireBars();
-    end = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave - 1][1] * 60;
+    end = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave - 1][1] * MINIGAME_FRAMES_PER_SECOND;
     if (end == g_Minigame.minigameElapsedFrames) {
         g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_SHRINKING;
         g_Minigame.sD_fireBarFrames = 0;

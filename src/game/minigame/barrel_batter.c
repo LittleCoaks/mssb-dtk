@@ -138,10 +138,15 @@ void bB_dropFallingBarrels(void) {
 }
 
 // .text:0x001320BC size:0x310 mapped:0x80771150
+// g_GameLogic.gameStatusStep in bB_LoadGame
+typedef enum _BB_LOAD_STEP {
+    BB_LOAD_STEP_SETUP = 0,
+} BB_LOAD_STEP;
+
 void bB_LoadGame(void) {
     int i;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == BB_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
@@ -220,9 +225,15 @@ void bB_nextRound(void) {
 }
 
 // .text:0x00131EC4 size:0x138 mapped:0x80770F58
+// g_GameLogic.gameStatusStep in bB_startTurn (the default case is the first pitch, not a step)
+typedef enum _BB_TURN_START_STEP {
+    BB_TURN_START_STEP_SETUP = 0, // picks the batter and resets the turn
+    BB_TURN_START_STEP_LOAD_BATTER = 1,
+} BB_TURN_START_STEP;
+
 void bB_startTurn(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_TURN_START_STEP_SETUP:
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
         g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
@@ -240,7 +251,7 @@ void bB_startTurn(void) {
         highLevelSimulationFlag[2] = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_TURN_START_STEP_LOAD_BATTER:
         if (loadBatterActor() != 0) {
             g_PlayAnimState[1] = 1;
             g_GameLogic.gameStatusStep++;
@@ -283,15 +294,23 @@ void bB_prepareNextPitch(void) {
 }
 
 // .text:0x00131540 size:0x748 mapped:0x807705D4
+// g_GameLogic.gameStatusStep in barrelBatterTransitionToMainFunction (the end of a turn)
+typedef enum _BB_TURN_END_STEP {
+    BB_TURN_END_STEP_DROP_BARRELS = 0,
+    BB_TURN_END_STEP_WAIT = 1, // waits for the win or turn-end frames
+    BB_TURN_END_STEP_FADE_OUT = 2,
+    BB_TURN_END_STEP_NEXT = 3, // next batter, a new round, or the end of a solo game
+} BB_TURN_END_STEP;
+
 void barrelBatterTransitionToMainFunction(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_TURN_END_STEP_DROP_BARRELS:
         bB_startDropAll();
         g_Minigame.turnNumberWithinRound++;
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_TURN_END_STEP_WAIT:
         if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
             if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[BB_FRAMES_WIN_WAIT]) {
                 g_GameLogic.gameStatusStep++;
@@ -302,11 +321,11 @@ void barrelBatterTransitionToMainFunction(void) {
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case BB_TURN_END_STEP_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case BB_TURN_END_STEP_NEXT:
         if (sceneTransition[0x13] != 0) {
             if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
@@ -347,28 +366,36 @@ void bB_nextRoundOrPostgame(void) {
 }
 
 // .text:0x0013119C size:0xF0 mapped:0x80770230
+// g_GameLogic.gameStatusStep in bB_inningTransition
+typedef enum _BB_INNING_STEP {
+    BB_INNING_STEP_FADE_IN = 0,
+    BB_INNING_STEP_WAIT_SKIP = 1, // waits for the intro timer, or a press of START or A
+    BB_INNING_STEP_FADE_OUT = 2,
+    BB_INNING_STEP_PREPARE_NEXT_PLAY = 3,
+} BB_INNING_STEP;
+
 void bB_inningTransition(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_INNING_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = BB_INNING_STEP_WAIT_SKIP;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_INNING_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = BB_INNING_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case BB_INNING_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = BB_INNING_STEP_PREPARE_NEXT_PLAY;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case BB_INNING_STEP_PREPARE_NEXT_PLAY:
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }

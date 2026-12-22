@@ -63,6 +63,19 @@ typedef enum _CCS_ITEM_STATE {
     CCS_ITEM_STATE_SPECIAL = 4,
 } CCS_ITEM_STATE;
 
+// ccs_timePhase: how far into the game. The phase changes at 30 and 60 seconds (1800 and 3600 frames).
+typedef enum _CCS_TIME_PHASE {
+    CCS_TIME_PHASE_EARLY = 0,
+    CCS_TIME_PHASE_MIDDLE = 1,
+    CCS_TIME_PHASE_LATE = 2,
+} CCS_TIME_PHASE;
+
+// The type argument of ccs_startCameraShake.
+typedef enum _CCS_CAMERA_SHAKE {
+    CCS_CAMERA_SHAKE_CHOMP_LAND = 0, // the chomp lands after a jump
+    CCS_CAMERA_SHAKE_CHOMP_BITE = 1, // the chomp bites a runner
+} CCS_CAMERA_SHAKE;
+
 s32 lbl_3_data_265F0 = -1;
 
 /* lbl_3_bss_B79C and lbl_3_bss_B790 are never referenced, but present in the original .bss layout */
@@ -109,16 +122,21 @@ void ccs_EmptyHook(void) {
 }
 
 // .text:0x001414AC size:0x580 mapped:0x80780540
+// g_GameLogic.gameStatusStep in ccs_loadGame
+typedef enum _CCS_LOAD_STEP {
+    CCS_LOAD_STEP_SETUP = 0,
+} CCS_LOAD_STEP;
+
 void ccs_loadGame(void) {
     int order[CCS_PLAYER_COUNT];
     int runnerIdx;
     s32 i;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == CCS_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
-        g_Minigame.ccs_timePhase = 0;
+        g_Minigame.ccs_timePhase = CCS_TIME_PHASE_EARLY;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
         g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         for (i = 0; i < CCS_PLAYER_COUNT; i++) {
@@ -220,9 +238,9 @@ void ccs_loadGame(void) {
         }
         g_Minigame.ccs.specialItemCount = 0;
         g_Minigame.ccsSpecialItemFrames[0] =
-            RandomInt_Game_Range(ccs_timingConsts.specialItem0MinSeconds, ccs_timingConsts.specialItem0MaxSeconds) * 60;
+            RandomInt_Game_Range(ccs_timingConsts.specialItem0MinSeconds, ccs_timingConsts.specialItem0MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
         g_Minigame.ccsSpecialItemFrames[1] =
-            RandomInt_Game_Range(ccs_timingConsts.specialItem1MinSeconds, ccs_timingConsts.specialItem1MaxSeconds) * 60;
+            RandomInt_Game_Range(ccs_timingConsts.specialItem1MinSeconds, ccs_timingConsts.specialItem1MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
         setDefaultInMemBall();
         g_Minigame.powerup.timer = ccs_powerupTimers[0];
         g_Minigame.powerup.activeInd = FALSE;
@@ -235,21 +253,28 @@ void ccs_loadGame(void) {
 }
 
 // .text:0x001413E4 size:0xC8 mapped:0x80780478
+// g_GameLogic.gameStatusStep in ccs_introTransition (the intro before the first pitch)
+typedef enum _CCS_INTRO_STEP {
+    CCS_INTRO_STEP_START = 0, // queues the start HUD event and fades in
+    CCS_INTRO_STEP_WAIT = 1,
+    CCS_INTRO_STEP_DONE = 2, // starts the game
+} CCS_INTRO_STEP;
+
 void ccs_introTransition(void) {
     ccs_running_main();
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case CCS_INTRO_STEP_START:
         minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = CCS_INTRO_STEP_WAIT;
         break;
-    case 1:
+    case CCS_INTRO_STEP_WAIT:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = CCS_INTRO_STEP_DONE;
         }
         break;
-    case 2:
+    case CCS_INTRO_STEP_DONE:
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -306,13 +331,13 @@ void ccs_liveBall(void) {
     }
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (++g_Minigame.minigameElapsedFrames >= 3600) {
-            g_Minigame.ccs_timePhase = 2;
+            g_Minigame.ccs_timePhase = CCS_TIME_PHASE_LATE;
         } else if (g_Minigame.minigameElapsedFrames >= 1800) {
-            g_Minigame.ccs_timePhase = 1;
+            g_Minigame.ccs_timePhase = CCS_TIME_PHASE_MIDDLE;
         }
     }
-    if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
-        g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
+    if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 &&
+        g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
         callSfx(minigameSoundIDs[40]);
     }
     ccsAI_update();
@@ -467,7 +492,7 @@ void ccs_updateChompJump(void) {
         g_Minigame.ccs.chompPos.y = 0.0f;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
         callSfx(0x2DF);
-        ccs_startCameraShake(0);
+        ccs_startCameraShake(CCS_CAMERA_SHAKE_CHOMP_LAND);
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             rumblePlayer(i, 1);
         }
@@ -498,7 +523,7 @@ void ccs_updateChompPickTargets(void) {
     if (!g_Minigame.multiPlayerInd) {
         threshold = ccs_chompTargetThresholds[g_Minigame.soloMinigameDifficulty][g_Minigame.ccs_timePhase];
     } else {
-        threshold = ccs_chompTargetThresholds[4][g_Minigame.ccs_timePhase];
+        threshold = ccs_chompTargetThresholds[MINIGAME_TABLE_ROW_MULTIPLAYER][g_Minigame.ccs_timePhase];
     }
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.playerSlots.playerRunnerIndex[i] >= 0 && g_Minigame.ccs.runFrames[i] > best) {
@@ -591,7 +616,7 @@ void ccs_updateChompChase(void) {
         return;
     }
 hit:
-    ccs_startCameraShake(1);
+    ccs_startCameraShake(CCS_CAMERA_SHAKE_CHOMP_BITE);
     g_Minigame.ccs.runnerChompHitState[g_Minigame.ccs.chasedPlayer] = 1;
     ccs_runnerChompHit_initKnockback(g_Minigame.playerSlots.playerRunnerIndex[g_Minigame.ccs.chasedPlayer]);
     ccs_dropCoinsOnBite(g_Minigame.ccs.chasedPlayer);
@@ -818,7 +843,7 @@ void ccs_spawnItem(int item) {
             if (g_Minigame.ccs.segmentItems[j][1] >= 0) {
                 occupancy[j] = 2;
             } else if (g_Minigame.ccs.segmentItems[j][0] >= 0) {
-                if (g_Minigame.ccs.itemState[g_Minigame.ccs.segmentItems[j][0]] == 3) {
+                if (g_Minigame.ccs.itemState[g_Minigame.ccs.segmentItems[j][0]] == CCS_ITEM_STATE_GEM_ROW) {
                     occupancy[j] = 5;
                 } else {
                     occupancy[j] = 1;
@@ -1106,11 +1131,11 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
 // .text:0x0013E174 size:0xA8 mapped:0x8077D208
 void ccs_startCameraShake(u8 type) {
     switch (type) {
-    case 0:
+    case CCS_CAMERA_SHAKE_CHOMP_LAND:
         ccs_cameraShakeFrames = ccs_gameplayConsts.cameraShakeFrames[0];
         ccs_cameraShakeMagnitude = ccs_gameplayConsts.cameraShakeMagnitude[0];
         break;
-    case 1:
+    case CCS_CAMERA_SHAKE_CHOMP_BITE:
         ccs_cameraShakeFrames = ccs_gameplayConsts.cameraShakeFrames[1];
         ccs_cameraShakeMagnitude = ccs_gameplayConsts.cameraShakeMagnitude[1];
         break;

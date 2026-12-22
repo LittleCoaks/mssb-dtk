@@ -447,8 +447,8 @@ void toyFieldInit(void) {
     insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     g_d_GameSettings._33 = 0;
-    g_Minigame.GameMode_MiniGame = 0;
-    g_Minigame.nextGameStatus = 30;
+    g_Minigame.GameMode_MiniGame = MINI_GAME_ID_NONE;
+    g_Minigame.nextGameStatus = GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT;
     g_Minigame.loadedStadiumID = -1;
     g_Minigame.charLoadSlot = -1;
     g_Minigame.targetParticipantCount = 2;
@@ -538,9 +538,14 @@ void toyFieldWaitForCharacterLoad(void) {
 }
 
 // .text:0x000DF6D4 size:0x14C mapped:0x8071E768
+// g_GameLogic.gameStatusStep in toyFieldApplyGameSettings
+typedef enum _TOY_FIELD_SETTINGS_STEP {
+    TOY_FIELD_SETTINGS_STEP_SETUP_OPPONENTS = 0,
+} TOY_FIELD_SETTINGS_STEP;
+
 void toyFieldApplyGameSettings(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case TOY_FIELD_SETTINGS_STEP_SETUP_OPPONENTS:
         toyFieldSetupOpponents();
         g_GameLogic.gameStatusStep++;
         break;
@@ -549,7 +554,7 @@ void toyFieldApplyGameSettings(void) {
     g_Minigame.selectSlotState[g_d_GameSettings._35] = g_d_GameSettings._35;
     scoutState.humanTeam = g_d_GameSettings._35;
     g_Minigame.GameMode_MiniGame = g_d_GameSettings._33;
-    g_Minigame.nextGameStatus = 30;
+    g_Minigame.nextGameStatus = GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT;
     SetGameStatus(GAME_STATUS_0x1B);
 }
 
@@ -573,9 +578,22 @@ void toyFieldSetupOpponents(void) {
 }
 
 // .text:0x000DF3D8 size:0x230 mapped:0x8071E46C
+// g_GameLogic.gameStatusStep in toyFieldGameStartMovie (the intro before the first inning)
+typedef enum _TOY_FIELD_MOVIE_STEP {
+    TOY_FIELD_MOVIE_STEP_SETUP = 0,
+    TOY_FIELD_MOVIE_STEP_WAIT_CHAR_LOAD = 1, // challenge mode; the characters are already chosen
+    TOY_FIELD_MOVIE_STEP_WAIT_CHAR_FILES = 2,
+    TOY_FIELD_MOVIE_STEP_WAIT_ANIM_BANKS = 3, // falls through from WAIT_CHAR_FILES
+    TOY_FIELD_MOVIE_STEP_WAIT_PLAYER_SOUND = 4,
+    // 5 is never set
+    TOY_FIELD_MOVIE_STEP_INTRO_CAMERA = 6, // a retry skips here from WAIT_ANIM_BANKS
+    TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT = 7,
+    TOY_FIELD_MOVIE_STEP_FINISH = 8,
+} TOY_FIELD_MOVIE_STEP;
+
 void toyFieldGameStartMovie(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case TOY_FIELD_MOVIE_STEP_SETUP:
         toyField_reloadLayout();
         changeSceneWithPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[g_Minigame.toyField_inningOptions[0]];
@@ -586,58 +604,58 @@ void toyFieldGameStartMovie(void) {
         HUGE_ANIM_FLAG(0x2D8E) = 0;
         hugeAnimStruct._307A = 3;
         if (g_Minigame.challengeModeInd != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_CHAR_LOAD;
         } else {
             loadToyFieldCharacterFiles();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_CHAR_FILES;
         }
         break;
-    case 1:
+    case TOY_FIELD_MOVIE_STEP_WAIT_CHAR_LOAD:
         minigameCharLoadQueueUpdate();
         if ((s8)g_Minigame.charLoadQueue[0] < 0) {
             loadToyFieldCharacterFiles();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_CHAR_FILES;
         }
         break;
-    case 2:
+    case TOY_FIELD_MOVIE_STEP_WAIT_CHAR_FILES:
         if (updateToyFieldCharacterLoad() == 0) {
             break;
         }
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
-    case 3:
+        g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_ANIM_BANKS;
+    case TOY_FIELD_MOVIE_STEP_WAIT_ANIM_BANKS:
         if (loadAllMinigameAnimBanks() == 0) {
             break;
         }
         if (g_Minigame.retryInd != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_CAMERA;
         } else {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_PLAYER_SOUND;
         }
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         break;
-    case 4:
+    case TOY_FIELD_MOVIE_STEP_WAIT_PLAYER_SOUND:
         if (soundBank_loadMinigamePlayersStep() != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_CAMERA;
         }
         break;
-    case 6:
+    case TOY_FIELD_MOVIE_STEP_INTRO_CAMERA:
         if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+                    g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT;
                 }
             }
         }
         break;
-    case 7:
+    case TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_FINISH;
         }
         break;
-    case 8:
+    case TOY_FIELD_MOVIE_STEP_FINISH:
         toyFieldInitCoinModels();
         g_Minigame.retryInd = 0;
         g_Minigame.toyField_basesLoadedTurns = 0;
@@ -694,9 +712,15 @@ void toyFieldTransitionToMinigameStart(void) {
 }
 
 // .text:0x000DF00C size:0x250 mapped:0x8071E0A0
+// g_GameLogic.gameStatusStep in toyFieldTransitionPrepareNextPlay. Steps 2 and up are the pitches (default case).
+typedef enum _TOY_FIELD_PREPARE_PLAY_STEP {
+    TOY_FIELD_PREPARE_PLAY_STEP_RESET_PLAYERS = 0,
+    TOY_FIELD_PREPARE_PLAY_STEP_LOAD_BATTER = 1,
+} TOY_FIELD_PREPARE_PLAY_STEP;
+
 void toyFieldTransitionPrepareNextPlay(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case TOY_FIELD_PREPARE_PLAY_STEP_RESET_PLAYERS:
         if (g_Minigame.toyField_allHitsTurns == 1) {
             if (!(u8)toyField_reloadLayout()) {
                 break;
@@ -726,7 +750,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
         highLevelSimulationFlag[2] = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case 1:
+    case TOY_FIELD_PREPARE_PLAY_STEP_LOAD_BATTER:
         if (g_Minigame.toyField_newBatterInd != 0) {
             if (loadBatterActor() != 0) {
                 g_PlayAnimState[1] = 1;
@@ -1181,10 +1205,17 @@ void toyFieldFinishTurn(void) {
 }
 
 // .text:0x000DD1A8 size:0x1D4 mapped:0x8071C23C
+// g_GameLogic.gameStatusStep in toyFieldInningTransition
+typedef enum _TOY_FIELD_INNING_STEP {
+    TOY_FIELD_INNING_STEP_PICK_ROSTER = 0, // fades in and picks the roster for the first turn
+    TOY_FIELD_INNING_STEP_WAIT = 1,
+    TOY_FIELD_INNING_STEP_FADE_OUT = 2,
+} TOY_FIELD_INNING_STEP;
+
 void toyFieldInningTransition(void) {
     BOOL done;
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case TOY_FIELD_INNING_STEP_PICK_ROSTER:
         if (g_Minigame.toyField_turnNumber == 0) {
             if (RandomInt_Sim(100) < minigameTuningConstants[7] || g_Minigame.humanPlayerCount == 4) {
                 int attempts = 0;
@@ -1202,9 +1233,9 @@ void toyFieldInningTransition(void) {
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TOY_FIELD_INNING_STEP_WAIT;
         break;
-    case 1:
+    case TOY_FIELD_INNING_STEP_WAIT:
         done = FALSE;
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2]) {
             done = TRUE;
@@ -1214,11 +1245,11 @@ void toyFieldInningTransition(void) {
             }
         }
         if (done) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TOY_FIELD_INNING_STEP_FADE_OUT;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
-    case 2:
+    case TOY_FIELD_INNING_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
@@ -1229,44 +1260,54 @@ void toyFieldInningTransition(void) {
 }
 
 // .text:0x000DD000 size:0x1A8 mapped:0x8071C094
+// g_GameLogic.gameStatusStep in toy_endOfGame
+typedef enum _TOY_FIELD_END_STEP {
+    TOY_FIELD_END_STEP_FADE_IN = 0,
+    TOY_FIELD_END_STEP_WAIT_RESULTS = 1,
+    TOY_FIELD_END_STEP_RESULTS_DONE = 2, // 30 frames, then the challenge exit or the post-game menu
+    TOY_FIELD_END_STEP_POST_MENU = 3,
+    TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT = 4,
+    TOY_FIELD_END_STEP_EXIT = 5,
+} TOY_FIELD_END_STEP;
+
 void toyField_endOfGame(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case TOY_FIELD_END_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_WAIT_RESULTS;
         break;
-    case 1:
+    case TOY_FIELD_END_STEP_WAIT_RESULTS:
         if (g_GameLogic.framesInGameStatus > 1800) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
             g_GameLogic.framesInGameStatus_copy = 0;
         } else if (g_GameLogic.framesInGameStatus > 300) {
             if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
         }
         break;
-    case 2:
+    case TOY_FIELD_END_STEP_RESULTS_DONE:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (g_Minigame.challengeModeInd != 0) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+                g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT;
             } else {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_POST_MENU;
             }
         }
         break;
-    case 3:
+    case TOY_FIELD_END_STEP_POST_MENU:
         pauseControl.screen = 0;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         break;
-    case 4:
+    case TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         if (sceneTransition[0x13] != 0) {
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
         }
         break;
-    case 5:
+    case TOY_FIELD_END_STEP_EXIT:
         if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
             g_d_GameSettings._38 = 0;
         } else {
@@ -1358,11 +1399,11 @@ void toyFieldPause(void) {
         break;
     case TOY_FIELD_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(pauseControl.input[1])) {
-        case 1:
+        case MINIGAME_EXIT_PROMPT_CONFIRM:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case MINIGAME_EXIT_PROMPT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
@@ -1465,7 +1506,7 @@ void toyFieldPostMenu(void) {
             g_Minigame.retryInd = 1;
             start = TRUE;
         } else if (pauseControl.cursor == 1) {
-            g_Minigame.nextGameStatus = 30;
+            g_Minigame.nextGameStatus = GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT;
             SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
             start = TRUE;
         }
@@ -1479,20 +1520,20 @@ void toyFieldPostMenu(void) {
         }
         break;
     }
-    case 9:
+    case POST_TOY_FIELD_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case 1:
+        case MINIGAME_EXIT_PROMPT_CONFIRM:
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case MINIGAME_EXIT_PROMPT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
         break;
-    case 10:
+    case POST_TOY_FIELD_STATE_QUIT:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
@@ -1752,22 +1793,22 @@ void toyField_processBallResult(void) {
                 SATURATING_INCREMENT(g_Minigame.toyField_slotSpinFrames);
                 for (i = 0; i < 3; i++) {
                     u8 state = g_Minigame.toyField_reelState[i];
-                    if (state == 0) {
+                    if (state == TOY_FIELD_REEL_SPINNING) {
                         if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[i]) {
-                            g_Minigame.toyField_reelState[i] = 1;
+                            g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_SLOWING;
                         }
-                    } else if (state == 1) {
+                    } else if (state == TOY_FIELD_REEL_SLOWING) {
                         if (i == 0) {
                             if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[3]) {
-                                g_Minigame.toyField_reelState[i] = 2;
+                                g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         } else if (i == 2) {
                             if (g_Minigame.toyField_reelHudStage[i - 1] == 3) {
-                                g_Minigame.toyField_reelState[i] = 2;
+                                g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         } else {
                             if (g_Minigame.toyField_reelHudStage[i - 1] >= 2) {
-                                g_Minigame.toyField_reelState[i] = 2;
+                                g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         }
                     }
@@ -1994,7 +2035,7 @@ void toyField_startSlotMachine(void) {
 
     for (i = 0; i < 3; i++) {
         g_Minigame.toyField_reelPos[i] = RandomInt_Sim(7);
-        g_Minigame.toyField_reelState[i] = 0;
+        g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_SPINNING;
         if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
             if (special) {
                 if (i == 0) {
