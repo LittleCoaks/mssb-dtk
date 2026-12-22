@@ -89,7 +89,7 @@ static struct {
     u32 counter;
     u8 unk_4[0x50];
 } cameraShake;
-static u32 lbl_3_bss_40;
+static u32 lbl_3_bss_40; // never used
 extern u8 g_UnkSimulation_31AC0[];
 extern u8* lbl_3_common_bss_1323C;
 
