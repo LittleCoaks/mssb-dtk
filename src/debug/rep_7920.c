@@ -1,15 +1,15 @@
 #include "debug/rep_7920.h"
 #include "header_rep_data.h"
 
-RepRef gHandTrackRefs[5];
-RepSlot gHandTrackSlots[0x55];
+HandTrackRef gHandTrackRefs[5];
+HandTrack gHandTrackSlots[0x55];
 u8 gHandTrackFirstUse[2] = {TRUE, TRUE};
 /* MWCC lays .bss out in reverse declaration order: 47050 must be declared last. */
 static u16 gLastHandTrackDuration;
 static u16 gLastHandTrackKeyCount;
 
 // .text:0x00026C2C size:0xFC
-RepSlot *handTrack_init(RepSrc *src, s32 idx) {
+HandTrack *handTrack_init(HandTrackSource *src, s32 idx) {
     if (src == NULL) {
         return NULL;
     }
@@ -17,38 +17,38 @@ RepSlot *handTrack_init(RepSrc *src, s32 idx) {
         gHandTrackFirstUse[0] = FALSE;
     }
     handTrack_reset(&gHandTrackSlots[idx]);
-    gHandTrackSlots[idx].a = src->a;
-    gHandTrackSlots[idx].b = src->b;
-    gHandTrackSlots[idx].c = src->c;
-    gLastHandTrackDuration = src->a;
-    gLastHandTrackKeyCount = src->b;
+    gHandTrackSlots[idx].duration = src->duration;
+    gHandTrackSlots[idx].keyCount = src->keyCount;
+    gHandTrackSlots[idx].keys = src->keys;
+    gLastHandTrackDuration = src->duration;
+    gLastHandTrackKeyCount = src->keyCount;
     return &gHandTrackSlots[idx];
 }
 
 // .text:0x00026BFC size:0x30
-RepRef *handTrack_setRef(RepSrc *src, s32 idx) {
-    RepRef *ref = &gHandTrackRefs[idx];
-    ref->a = src->a;
-    ref->b = src->b;
-    ref->next = &src->c;
+HandTrackRef *handTrack_setRef(HandTrackSource *src, s32 idx) {
+    HandTrackRef *ref = &gHandTrackRefs[idx];
+    ref->duration = src->duration;
+    ref->keyCount = src->keyCount;
+    ref->keys = &src->keys;
     return ref;
 }
 
 // .text:0x00026B7C size:0x80
-void handTrack_reset(RepSlot *slot) {
-    slot->x = 0.0f;
-    slot->y = 1.0f;
-    slot->unk8 = 1;
-    slot->unkA = 0;
-    slot->unkC = 0;
-    slot->unkE = -1;
-    slot->unk10 = 1;
-    slot->unk14 = 0;
-    slot->flags.flagA = 1;
-    if (slot != NULL) {
-        slot->flags.flagB = 3;
+void handTrack_reset(HandTrack *track) {
+    track->frame = 0.0f;
+    track->speed = 1.0f;
+    track->_08 = 1;
+    track->_0A = 0;
+    track->keyIndex = 0;
+    track->loopsLeft = -1;
+    track->_10 = 1;
+    track->_14 = 0;
+    track->active = 1;
+    if (track != NULL) {
+        track->frameChanged = 3;
     }
-    if (slot != NULL) {
-        slot->flags.flagC = 3;
+    if (track != NULL) {
+        track->keyChanged = 3;
     }
 }

@@ -3,41 +3,39 @@
 
 #include "mssbTypes.h"
 
-typedef struct RepSrc {
-    u16 a;
-    u16 b;
-    u32 c;
-} RepSrc;
+typedef struct HandTrackSource {
+    /*0x00*/ u16 duration;
+    /*0x02*/ u16 keyCount;
+    /*0x04*/ u32 *keys;
+} HandTrackSource;
 
-typedef struct RepRef {
-    u16 a;
-    u16 b;
-    void *next;
-} RepRef;
+typedef struct HandTrackRef {
+    /*0x00*/ u16 duration;
+    /*0x02*/ u16 keyCount;
+    /*0x04*/ void *keys; // points at HandTrackSource.keys, not at the keys
+} HandTrackRef;
 
-typedef struct RepFlags {
-    u8 flagA : 1;
-    u8 flagB : 2;
-    u8 flagC : 2;
-} RepFlags;
+/* Playback of one hand track. Same layout as ActRelatedCtl (main/model/actor_util.h), whose
+ * fn_80024DB0 advances it. */
+typedef struct HandTrack {
+    /*0x00*/ f32 frame;
+    /*0x04*/ f32 speed;
+    /*0x08*/ u16 _08;
+    /*0x0A*/ s16 _0A;
+    /*0x0C*/ u16 keyIndex;
+    /*0x0E*/ s16 loopsLeft; // -1: forever
+    /*0x10*/ u8 _10;
+    /*0x11*/ u8 active : 1;
+    /*0x11*/ u8 frameChanged : 2; // one bit per draw buffer
+    /*0x11*/ u8 keyChanged : 2;
+    /*0x14*/ u32 _14;
+    /*0x18*/ u16 duration;
+    /*0x1A*/ u16 keyCount;
+    /*0x1C*/ u32 *keys;
+} HandTrack; // size: 0x20
 
-typedef struct RepSlot {
-    f32 x;
-    f32 y;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    u8 unk10;
-    RepFlags flags;
-    u32 unk14;
-    u16 a;
-    u16 b;
-    u32 c;
-} RepSlot;
-
-void handTrack_reset(RepSlot *slot);
-RepRef *handTrack_setRef(RepSrc *src, s32 idx);
-RepSlot *handTrack_init(RepSrc *src, s32 idx);
+void handTrack_reset(HandTrack *track);
+HandTrackRef *handTrack_setRef(HandTrackSource *src, s32 idx);
+HandTrack *handTrack_init(HandTrackSource *src, s32 idx);
 
 #endif // !__UNUSED_REL_REP_7920_H_
