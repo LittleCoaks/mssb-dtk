@@ -103,8 +103,8 @@ static inline void ppStopSpawnerWaits(void) {
 
     if (g_Minigame.pP_bigPiranhaPendingState == 2) {
         for (i = 0; i < PP_SPAWNER_COUNT; i++) {
-            if (PP_SPAWNER(i)->mode == 2) {
-                PP_SPAWNER(i)->mode = 3;
+            if (PP_SPAWNER(i)->mode == PP_SPAWNER_MODE_ACTIVE) {
+                PP_SPAWNER(i)->mode = PP_SPAWNER_MODE_RETRACTING;
                 PP_SPAWNER(i)->modeFrames = 0;
             }
         }
@@ -206,10 +206,10 @@ void pP_LoadGame(void) {
             g_Minigame.pP_spawnCount[i] = 0;
             g_Minigame.pP_swingFrames[i] = -1;
             g_Minigame.pP_throwDirection[i] = -1;
-            g_Minigame.pP_hitState[i] = 0;
+            g_Minigame.pP_hitState[i] = PP_HIT_STATE_NONE;
             g_Minigame.pP_hitCount[i] = 0;
             g_Minigame.pP_scoreEntryCount[i] = 0;
-            g_Minigame.pP_playerState[i] = 0;
+            g_Minigame.pP_playerState[i] = PP_CROUCH_STATE_STANDING;
             g_Minigame.pP_goalIndex[i] = i;
             g_Minigame.pP_timesHit[i] = 0;
             for (k = 0; k < PP_SCORE_ENTRY_COUNT; k++) {
@@ -219,14 +219,14 @@ void pP_LoadGame(void) {
             p++;
         }
         for (j = 0; j < PP_BALL_SLOT_COUNT; j++) {
-            g_Minigame.pP_ballState[j] = 0;
+            g_Minigame.pP_ballState[j] = PP_BALL_STATE_FREE;
             g_Minigame.pP_ballOwnerAndTarget[j] = -1;
         }
         g_Minigame._1B4C = 60;
         pP_RefillHeldBalls();
         for (k = 0; k < PP_SPAWNER_COUNT; k++) {
             PPSpawner* sp = PP_SPAWNER(k);
-            sp->mode = 0;
+            sp->mode = PP_SPAWNER_MODE_HIDDEN;
             sp->isBig = 0;
             sp->spitPendingInd = 0;
             sp->modeFrames = 0;
@@ -234,7 +234,7 @@ void pP_LoadGame(void) {
             sp->framesSinceHit = 0;
             sp->bigSpitFrames = 0;
             sp->_22 = 0;
-            sp->anim = 0xFF;
+            sp->anim = PP_SPAWNER_ANIM_NONE;
             sp->pos.x = pP_spawnerPositions[k][0].x;
             sp->pos.y = pP_spawnerPositions[k][0].y;
             sp->pos.z = pP_spawnerPositions[k][0].z;
@@ -259,7 +259,7 @@ void pP_LoadGame(void) {
         minigamesGXStuff();
         minigamesSetSomePointers2();
         for (j = 0; j < PP_PROJECTILE_COUNT; j++) {
-            PP_PROJECTILE(j)->state = 0;
+            PP_PROJECTILE(j)->state = PP_PROJECTILE_STATE_FREE;
         }
         minigameTrail_alloc(PP_PROJECTILE_COUNT);
         g_GameLogic._125++;
@@ -357,13 +357,13 @@ void pP_Postgame(void) {
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     for (i = 0; i < PP_BALL_COUNT; i++) {
-        g_Minigame.pP_ballState[i] = 0;
+        g_Minigame.pP_ballState[i] = PP_BALL_STATE_FREE;
         g_Minigame.pP_ballOwner[i] = -1;
     }
     g_Minigame._1B4C = 60;
     for (i = 0; i < PP_SPAWNER_COUNT; i++) {
         pP_UpdateHiddenPiranha(i);
-        PP_SPAWNER(i)->mode = 2;
+        PP_SPAWNER(i)->mode = PP_SPAWNER_MODE_ACTIVE;
         PP_SPAWNER(i)->modeTimer = 1;
         PP_SPAWNER(i)->isBig = 0;
     }
@@ -403,10 +403,10 @@ void pP_RefillHeldBalls(void) {
         if (g_Minigame.pP_heldBalls[i][2] < 0) {
             for (k = 0; k < PP_HELD_BALL_COUNT; k++) {
                 for (j = 0; j < PP_BALL_COUNT; j++) {
-                    if (g_Minigame.pP_ballState[j] == 0) {
+                    if (g_Minigame.pP_ballState[j] == PP_BALL_STATE_FREE) {
                         g_Minigame.pP_heldBalls[i][k] = j;
                         g_Minigame.pP_ballOwner[j] = i;
-                        g_Minigame.pP_ballState[j] = 2;
+                        g_Minigame.pP_ballState[j] = PP_BALL_STATE_HELD;
                         g_Minigame.pP_ballFrames[j] = 0;
                         g_Minigame.pP_ballKind[j] = RandomInt_Game(4);
                         g_Minigame.pP_heldBallGrowingInd[j] = 0;
@@ -421,10 +421,10 @@ void pP_RefillHeldBalls(void) {
             g_Minigame.pP_heldBalls[i][0] = g_Minigame.pP_heldBalls[i][1];
             g_Minigame.pP_heldBalls[i][1] = g_Minigame.pP_heldBalls[i][2];
             for (j = 0; j < PP_BALL_COUNT; j++) {
-                if (g_Minigame.pP_ballState[j] == 0) {
+                if (g_Minigame.pP_ballState[j] == PP_BALL_STATE_FREE) {
                     g_Minigame.pP_heldBalls[i][2] = j;
                     g_Minigame.pP_ballOwner[j] = i;
-                    g_Minigame.pP_ballState[j] = 2;
+                    g_Minigame.pP_ballState[j] = PP_BALL_STATE_HELD;
                     g_Minigame.pP_ballFrames[j] = 0;
                     g_Minigame.pP_heldBallGrowingInd[j] = 0;
                     g_Minigame.pP_heldBallScaleFrames[j] = 0;
@@ -444,7 +444,7 @@ void pP_RefillHeldBalls(void) {
                             g_Minigame.pP_ballKind[j] = open[RandomInt_Game(openCount)];
                         }
                     } else {
-                        g_Minigame.pP_ballKind[j] = 5;
+                        g_Minigame.pP_ballKind[j] = PP_BALL_KIND_BOMB;
                         g_Minigame.pP_spawnCount[i] = 0;
                     }
                     break;
@@ -492,9 +492,9 @@ void pP_UpdateThrownBall(int p) {
     player = g_Minigame.pP_ballOwner[p];
 
     SATURATING_INCREMENT(g_Minigame.pP_ballFrames[p]);
-    if (g_Minigame.pP_ballState[p] == 6) {
+    if (g_Minigame.pP_ballState[p] == PP_BALL_STATE_LOBBED) {
         PP_BALL_VEL(p).y += pP_ballPhysicsConsts[11];
-        if (g_Minigame.pP_ballKind[p] != 5) {
+        if (g_Minigame.pP_ballKind[p] != PP_BALL_KIND_BOMB) {
             PP_BALL_VEL(p).x *= pP_ballPhysicsConsts[12];
             PP_BALL_VEL(p).z *= pP_ballPhysicsConsts[12];
         } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[23]) {
@@ -502,9 +502,9 @@ void pP_UpdateThrownBall(int p) {
             piranhaPanic_spawnBombExplosion(&PP_BALL_POS(p));
             callSfx(0x309);
             bobOmbFuseSpark_removeFollow(p);
-            if (g_Minigame.pP_playerState[victim] == 0 && g_Minigame.pP_hitState[victim] == 0) {
+            if (g_Minigame.pP_playerState[victim] == PP_CROUCH_STATE_STANDING && g_Minigame.pP_hitState[victim] == PP_HIT_STATE_NONE) {
                 fielder = &g_Fielders[(s8)g_Minigame.playerSlots.fielderIndex[victim]];
-                g_Minigame.pP_hitState[victim] = 1;
+                g_Minigame.pP_hitState[victim] = PP_HIT_STATE_KNOCKED_BACK;
                 g_Minigame.pP_stateFrames[victim] = pP_frameConsts[14];
                 g_Minigame.pP_hitCount[victim] = 0;
                 dir.x = dir.y = 0.0f;
@@ -521,7 +521,7 @@ void pP_UpdateThrownBall(int p) {
                     g_Minigame.pP_timesHit[victim] = 0xFF;
                 }
             }
-            g_Minigame.pP_ballState[p] = 0;
+            g_Minigame.pP_ballState[p] = PP_BALL_STATE_FREE;
             g_Minigame.pP_ballFrames[p] = 0;
             return;
         }
@@ -530,9 +530,9 @@ void pP_UpdateThrownBall(int p) {
     PP_BALL_POS(p).y += PP_BALL_VEL(p).y;
     PP_BALL_POS(p).z += PP_BALL_VEL(p).z;
     if (PP_BALL_POS(p).y < 0.0f) {
-        g_Minigame.pP_ballState[p] = 0;
+        g_Minigame.pP_ballState[p] = PP_BALL_STATE_FREE;
         g_Minigame.pP_ballFrames[p] = 0;
-        if (g_Minigame.pP_ballKind[p] == 5) {
+        if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
             bobOmbFuseSpark_removeFollow(p);
         }
         return;
@@ -546,18 +546,18 @@ void pP_UpdateThrownBall(int p) {
         f32 dzSquared = SQ(z - pP_spawnerPositions[target][1].z);
         dist = dolsqrtf2(dxSquared + dzSquared);
         sp = PP_SPAWNER(target);
-        if (sp->mode == 2 && dist < pP_ballPhysicsConsts[1]) {
-            if (g_Minigame.pP_ballKind[p] == sp->kind || sp->kind == 4 || g_Minigame.pP_ballKind[p] == 5) {
-                gain = (g_Minigame.pP_ballKind[p] == 5) ? pP_frameConsts[24] : 1;
+        if (sp->mode == PP_SPAWNER_MODE_ACTIVE && dist < pP_ballPhysicsConsts[1]) {
+            if (g_Minigame.pP_ballKind[p] == sp->kind || sp->kind == PP_PIRANHA_KIND_ANY_BALL || g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
+                gain = (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) ? pP_frameConsts[24] : 1;
                 memcpy(&hitPos, &PP_BALL_POS(p), sizeof(VecXYZ));
                 hitPos.y *= -1.0f;
-                if (g_Minigame.pP_ballKind[p] == 5) {
+                if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
                     piranhaPanic_spawnBombExplosion(&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
                     fn_80062BE4((Vec*)&hitPos);
                 }
-                if (g_Minigame.pP_ballKind[p] == 5) {
+                if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
                     callSfx(0x309);
                 } else {
                     callSfx(0x2DC);
@@ -579,7 +579,7 @@ void pP_UpdateThrownBall(int p) {
                 if (sp->hitsLeft == 0) {
                     g_Minigame.pP_scoreEntries[player][g_Minigame.pP_scoreEntryCount[player]] = pP_piranhaPoints[sp->isBig * 2];
                     g_Minigame.pP_scoreEntryCount[player]++;
-                    if (sp->kind == 4) {
+                    if (sp->kind == PP_PIRANHA_KIND_ANY_BALL) {
                         g_Minigame.pP_bigPiranhaActiveInd = 0;
                         sp->spitPendingInd = 0;
                     } else if (g_Minigame.pP_bigPiranhaPendingState != 0) {
@@ -587,7 +587,7 @@ void pP_UpdateThrownBall(int p) {
                     }
                     sp->modeTimer = pP_frameConsts[8] - pP_frameConsts[9];
                     sp->modeFrames = 0;
-                    sp->mode = 4;
+                    sp->mode = PP_SPAWNER_MODE_DEFEATED;
                     g_Minigame.pP_holeUsedInd[sp->kind] = 0;
                     if (!g_d_GameSettings.exhibitionMatchInd && player == scoutState.humanTeam) {
                         starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_PIRANHA_PANIC, sp->kind, 0);
@@ -611,15 +611,15 @@ void pP_UpdateThrownBall(int p) {
                     g_Minigame.pP_hitCount[player] = 0;
                 }
             }
-            g_Minigame.pP_ballState[p] = 0;
+            g_Minigame.pP_ballState[p] = PP_BALL_STATE_FREE;
             g_Minigame.pP_ballFrames[p] = 0;
             return;
         }
     }
     if (g_Minigame.pP_ballFrames[p] > pP_frameConsts[0]) {
-        g_Minigame.pP_ballState[p] = 0;
+        g_Minigame.pP_ballState[p] = PP_BALL_STATE_FREE;
         g_Minigame.pP_ballFrames[p] = 0;
-        if (g_Minigame.pP_ballKind[p] == 5) {
+        if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
             bobOmbFuseSpark_removeFollow(p);
         }
     }
@@ -650,12 +650,12 @@ void pP_UpdatePlayers(void) {
         if (g_Minigame.playerSlots.aiControlledInd[i] != 0) {
             input = &g_Minigame.aiInputs[(s8)g_Minigame.playerSlots.characterIndex[i]];
         }
-        if (g_Minigame.pP_playerState[i] != 0) {
+        if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_STANDING) {
             pP_UpdateCrouch(i);
-        } else if (g_Minigame.pP_hitState[i] == 1) {
+        } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_KNOCKED_BACK) {
             g_Minigame.pP_stateFrames[i]--;
             if (g_Minigame.pP_stateFrames[i] <= 0) {
-                g_Minigame.pP_hitState[i] = 2;
+                g_Minigame.pP_hitState[i] = PP_HIT_STATE_RECOVERING;
                 g_Minigame.pP_stateFrames[i] = pP_frameConsts[15];
             } else {
                 fielder->pos.x = fielder->xMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.x;
@@ -664,7 +664,7 @@ void pP_UpdatePlayers(void) {
                 fielder->currentVelocity -= pP_ballPhysicsConsts[16];
             }
             piranhaPanic_emitFielderHitFire((int)hugeAnimStruct.objects[i]);
-        } else if (g_Minigame.pP_hitState[i] == 2) {
+        } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_RECOVERING) {
             if (g_Minigame.turnOverStatus != 0) {
                 continue;
             }
@@ -673,8 +673,8 @@ void pP_UpdatePlayers(void) {
                 fielder->pos.x = pP_fielderStartPositions[g_Minigame.pP_goalIndex[i]].x;
                 fielder->pos.y = pP_fielderStartPositions[g_Minigame.pP_goalIndex[i]].y;
                 fielder->pos.z = pP_fielderStartPositions[g_Minigame.pP_goalIndex[i]].z;
-                g_Minigame.pP_hitState[i] = 0;
-                g_Minigame.pP_playerState[i] = 2;
+                g_Minigame.pP_hitState[i] = PP_HIT_STATE_NONE;
+                g_Minigame.pP_playerState[i] = PP_CROUCH_STATE_CROUCHED;
                 fielder->actionYOffset = pP_standYOffsets[0];
             }
         } else if (g_Minigame.pP_swingFrames[i] >= 0) {
@@ -717,7 +717,7 @@ void pP_UpdatePlayers(void) {
             }
 
             target = g_Minigame.pP_heldBalls[i][0];
-            if (g_Minigame.pP_ballKind[target] != 5 || g_Minigame.pP_throwDirection[i] != 3) {
+            if (g_Minigame.pP_ballKind[target] != PP_BALL_KIND_BOMB || g_Minigame.pP_throwDirection[i] != 3) {
                 g_Minigame.pP_ballTarget[target] = g_Minigame.pP_throwDirection[i];
                 fielder->throwTarget.x = pP_spawnerPositions[g_Minigame.pP_ballTarget[target]][1].x;
                 fielder->throwTarget.y = pP_spawnerPositions[g_Minigame.pP_ballTarget[target]][1].y;
@@ -753,16 +753,16 @@ void pP_UpdatePlayers(void) {
                 fielder->throwTarget.z = pP_fielderStartPositions[choice].z;
             }
             g_Minigame.pP_throwBall[i] = g_Minigame.pP_heldBalls[i][0];
-            g_Minigame.pP_ballState[target] = 3;
+            g_Minigame.pP_ballState[target] = PP_BALL_STATE_THROW_AT_PIRANHA;
             g_Minigame.pP_swingFrames[i] = 0;
             if (g_Minigame.pP_throwDirection[i] == 3) {
-                g_Minigame.pP_ballState[target] = 4;
+                g_Minigame.pP_ballState[target] = PP_BALL_STATE_THROW_AT_PLAYER;
             }
             fielder->desiredMovementDirection = game_atan2(fielder->throwTarget.x - fielder->pos.x, fielder->throwTarget.z - fielder->pos.z);
             continue;
         check_down:
             if (input->buttonInput & INPUT_BUTTON_DOWN) {
-                g_Minigame.pP_playerState[i] = 1;
+                g_Minigame.pP_playerState[i] = PP_CROUCH_STATE_CROUCHING;
                 g_Minigame.pP_downFrames[i] = 0;
                 callSfx(0x2DB);
             }
@@ -784,25 +784,25 @@ void pP_UpdateCrouch(int p) {
     }
     SATURATING_INCREMENT(g_Minigame.pP_downFrames[p]);
     switch (g_Minigame.pP_playerState[p]) {
-        case 1:
+        case PP_CROUCH_STATE_CROUCHING:
             delta = pP_standYOffsets[0] - pP_standYOffsets[1];
             fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[1];
             if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[16]) {
-                g_Minigame.pP_playerState[p] = 2;
+                g_Minigame.pP_playerState[p] = PP_CROUCH_STATE_CROUCHED;
                 g_Minigame.pP_downFrames[p] = 0;
             }
             break;
-        case 2:
+        case PP_CROUCH_STATE_CROUCHED:
             if (!(input->buttonInput & INPUT_BUTTON_DOWN)) {
-                g_Minigame.pP_playerState[p] = 3;
+                g_Minigame.pP_playerState[p] = PP_CROUCH_STATE_STANDING_UP;
                 g_Minigame.pP_downFrames[p] = 0;
             }
             break;
-        case 3:
+        case PP_CROUCH_STATE_STANDING_UP:
             delta = pP_standYOffsets[1] - pP_standYOffsets[0];
             fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[0];
             if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[16]) {
-                g_Minigame.pP_playerState[p] = 0;
+                g_Minigame.pP_playerState[p] = PP_CROUCH_STATE_STANDING;
                 g_Minigame.pP_downFrames[p] = 0;
             }
             break;
@@ -829,8 +829,8 @@ void pP_ReleaseThrow(int p) {
     pos.x = fielder->throwTarget.x - g_Minigame.pP_ballPos[target].x;
     pos.y = fielder->throwTarget.y - g_Minigame.pP_ballPos[target].y;
     pos.z = fielder->throwTarget.z - g_Minigame.pP_ballPos[target].z;
-    if (g_Minigame.pP_ballState[target] == 4) {
-        if (g_Minigame.pP_ballKind[target] != 5) {
+    if (g_Minigame.pP_ballState[target] == PP_BALL_STATE_THROW_AT_PLAYER) {
+        if (g_Minigame.pP_ballKind[target] != PP_BALL_KIND_BOMB) {
             f32 dist = dolsqrtf2(SQ(pos.x) + SQ(pos.z));
             f32 scale;
             if (p == 0 || p == 3) {
@@ -847,16 +847,16 @@ void pP_ReleaseThrow(int p) {
             PP_BALL_VEL(target).z = (fielder->throwTarget.z - g_Minigame.pP_ballPos[target].z) / frames;
             PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[11] * frames) / 2.0f;
         }
-        g_Minigame.pP_ballState[target] = 6;
+        g_Minigame.pP_ballState[target] = PP_BALL_STATE_LOBBED;
     } else {
         f32 frames = (f32)LERPToNewRange_Float(fielder->throwingArm, 0, 100, pP_throwFramesRange[0], pP_throwFramesRange[1]);
         PP_BALL_VEL(target).x = pos.x / frames;
         PP_BALL_VEL(target).y = pos.y / frames;
         PP_BALL_VEL(target).z = pos.z / frames;
-        g_Minigame.pP_ballState[target] = 5;
+        g_Minigame.pP_ballState[target] = PP_BALL_STATE_FLYING;
     }
     g_Minigame.pP_ballFrames[target] = 0;
-    if (g_Minigame.pP_ballKind[target] == 5) {
+    if (g_Minigame.pP_ballKind[target] == PP_BALL_KIND_BOMB) {
         callSfx(0x308);
     }
 }
@@ -874,36 +874,36 @@ void pP_UpdatePiranhas(void) {
         if (sp->framesSinceHit != 0) {
             SATURATING_INCREMENT(sp->framesSinceHit);
         }
-        if (sp->mode == 0) {
+        if (sp->mode == PP_SPAWNER_MODE_HIDDEN) {
             pP_UpdateHiddenPiranha(k);
-        } else if (sp->mode == 1) {
+        } else if (sp->mode == PP_SPAWNER_MODE_EMERGING) {
             sp->modeTimer--;
             delta = pP_spawnerYRanges[sp->isBig * 2 + 1] - pP_spawnerYRanges[sp->isBig * 2];
             sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[5]) + pP_spawnerYRanges[sp->isBig * 2];
             if (sp->modeTimer <= 0) {
-                sp->mode = 2;
+                sp->mode = PP_SPAWNER_MODE_ACTIVE;
                 sp->modeFrames = 0;
             }
-        } else if (sp->mode == 2) {
+        } else if (sp->mode == PP_SPAWNER_MODE_ACTIVE) {
             ppStopSpawnerWaits();
             pP_PiranhaSpit(k);
-        } else if (sp->mode == 3) {
+        } else if (sp->mode == PP_SPAWNER_MODE_RETRACTING) {
             delta = pP_spawnerYRanges[sp->isBig * 2] - pP_spawnerYRanges[sp->isBig * 2 + 1];
             sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[6]) + pP_spawnerYRanges[sp->isBig * 2];
             if (sp->modeFrames >= pP_frameConsts[6]) {
-                sp->mode = 0;
+                sp->mode = PP_SPAWNER_MODE_HIDDEN;
                 sp->modeFrames = 0;
                 g_Minigame.pP_holeUsedInd[sp->kind] = 0;
                 if (g_Minigame.pP_bigPiranhaActiveInd != 0) {
                     g_Minigame.pP_bigPiranhaActiveInd = 0;
                 }
             }
-        } else if (sp->mode == 4) {
+        } else if (sp->mode == PP_SPAWNER_MODE_DEFEATED) {
             if (sp->modeTimer != 0) {
                 sp->modeTimer--;
             }
             if (sp->modeFrames >= pP_frameConsts[8]) {
-                sp->mode = 0;
+                sp->mode = PP_SPAWNER_MODE_HIDDEN;
                 sp->modeFrames = 0;
             }
         }
@@ -921,13 +921,13 @@ void pP_ScheduleBigPiranha(void) {
     }
     if (g_Minigame.pP_bigPiranhaActiveInd != 0) {
         PPSpawner* sp = PP_SPAWNER(1);
-        if (sp->mode != 2) {
+        if (sp->mode != PP_SPAWNER_MODE_ACTIVE) {
             return;
         }
         if (sp->framesSinceAppeared < pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 - 1] * 60) {
             return;
         }
-        sp->mode = 3;
+        sp->mode = PP_SPAWNER_MODE_RETRACTING;
         sp->spitPendingInd = 0;
         sp->modeFrames = 0;
         return;
@@ -947,7 +947,7 @@ void pP_ScheduleBigPiranha(void) {
         return;
     }
     for (k = 0; k < PP_SPAWNER_COUNT; k++) {
-        if (PP_SPAWNER(k)->mode != 0) {
+        if (PP_SPAWNER(k)->mode != PP_SPAWNER_MODE_HIDDEN) {
             break;
         }
     }
@@ -960,9 +960,9 @@ void pP_ScheduleBigPiranha(void) {
     }
     {
         PPSpawner* sp = PP_SPAWNER(1);
-        sp->mode = 1;
+        sp->mode = PP_SPAWNER_MODE_EMERGING;
         sp->isBig = TRUE;
-        sp->kind = 4;
+        sp->kind = PP_PIRANHA_KIND_ANY_BALL;
         sp->hitsLeft = pP_hitsRequiredByKind[g_Minigame.pP_bigPiranhasSpawned + 4];
         sp->framesSinceAppeared = 0;
         sp->modeFrames = 0;
@@ -1007,7 +1007,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 g_Minigame.pP_spawners[idx].framesSinceAppeared = 0;
                 g_Minigame.pP_spawners[idx].modeFrames = 0;
                 g_Minigame.pP_spawners[idx].framesSinceHit = 0;
-                g_Minigame.pP_spawners[idx].mode = 1;
+                g_Minigame.pP_spawners[idx].mode = PP_SPAWNER_MODE_EMERGING;
                 g_Minigame.pP_spawners[idx].isBig = 0;
                 g_Minigame.pP_spawners[idx].pos.y = pP_spawnerYRanges[1];
                 g_Minigame.pP_spawners[idx]._22 = lbl_3_data_21E04[0] + RandomInt_Game_Range(lbl_3_data_21E04[0], lbl_3_data_21E04[1]);
@@ -1028,8 +1028,8 @@ void pP_UpdateActivePiranha(int idx) {
     if (g_Minigame.pP_bigPiranhaPendingState == 2) {
         for (i = 0; i < PP_SPAWNER_COUNT; i++) {
             PPSpawner* sp = PP_SPAWNER(i);
-            if (sp->mode == 2) {
-                sp->mode = 3;
+            if (sp->mode == PP_SPAWNER_MODE_ACTIVE) {
+                sp->mode = PP_SPAWNER_MODE_RETRACTING;
                 sp->modeFrames = 0;
             }
         }
@@ -1098,7 +1098,7 @@ BOOL pP_PiranhaAimAtPlayer(PPSpawner* sp) {
         preferredCount = 0;
         fallbackCount = 0;
         for (i = 0; i < PP_PLAYER_COUNT; i++) {
-            if (g_Minigame.pP_hitState[i] == 0) {
+            if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_NONE) {
                 if (g_Minigame.pP_targetedInd[i] == 0) {
                     preferred[preferredCount] = i;
                     preferredCount++;
@@ -1143,7 +1143,7 @@ void pP_UpdateProjectiles(void) {
     int i;
 
     for (i = 0; i < PP_PROJECTILE_COUNT; i++) {
-        if (PP_PROJECTILE(i)->state != 0) {
+        if (PP_PROJECTILE(i)->state != PP_PROJECTILE_STATE_FREE) {
             pP_UpdateProjectile(i);
         }
     }
@@ -1163,21 +1163,21 @@ void pP_UpdateProjectile(int idx) {
 
     obj->frames++;
     if (obj->frames > pP_frameConsts[10]) {
-        obj->state = 0;
+        obj->state = PP_PROJECTILE_STATE_FREE;
         return;
     }
     obj->pos.x += obj->vel.x;
     obj->pos.y += obj->vel.y;
     obj->pos.z += obj->vel.z;
-    if (obj->state == 2) {
+    if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
         obj->vel.y += obj->gravity;
     }
     if (obj->pos.y < pP_ballPhysicsConsts[13]) {
         if (obj->pos.z < 0.0f) {
-            if (obj->state == 2) {
+            if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
             }
-            obj->state = 0;
+            obj->state = PP_PROJECTILE_STATE_FREE;
             return;
         }
         obj->vel.y = -obj->vel.y;
@@ -1188,7 +1188,7 @@ void pP_UpdateProjectile(int idx) {
             continue;
         }
         fielder = &g_Fielders[fielderIndex];
-        if (g_Minigame.pP_playerState[i] != 0) {
+        if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_STANDING) {
             continue;
         }
         dx = obj->pos.x - fielder->pos.x;
@@ -1198,14 +1198,14 @@ void pP_UpdateProjectile(int idx) {
         dist = dolsqrtf2(xx + zz);
         if (pP_ballPhysicsConsts[2] + fielderHitboxesForGarlicKnockout[fielder->Weight] > dist) {
             Vec unusedDir = {0.0f, 0.0f, -1.0f};
-            if (obj->state == 2) {
+            if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
             }
-            obj->state = 0;
-            if (g_Minigame.pP_hitState[i] != 0) {
+            obj->state = PP_PROJECTILE_STATE_FREE;
+            if (g_Minigame.pP_hitState[i] != PP_HIT_STATE_NONE) {
                 return;
             }
-            g_Minigame.pP_hitState[i] = 1;
+            g_Minigame.pP_hitState[i] = PP_HIT_STATE_KNOCKED_BACK;
             g_Minigame.pP_stateFrames[i] = pP_frameConsts[14];
             g_Minigame.pP_hitCount[i] = 0;
             dir.x = obj->vel.x;
@@ -1233,7 +1233,7 @@ void pP_SpawnProjectile(int arg, int owner) {
     int j;
 
     for (j = 0; j < PP_PROJECTILE_COUNT; j++) {
-        if (PP_PROJECTILE(j)->state == 0) {
+        if (PP_PROJECTILE(j)->state == PP_PROJECTILE_STATE_FREE) {
             break;
         }
     }
@@ -1256,7 +1256,7 @@ void pP_SpawnProjectile(int arg, int owner) {
         obj->vel.x = dx / (f32)pP_frameConsts[21];
         obj->vel.y = dy / (f32)pP_frameConsts[21];
         obj->vel.z = dz / (f32)pP_frameConsts[21];
-        obj->state = 1;
+        obj->state = PP_PROJECTILE_STATE_STRAIGHT;
         obj->frames = 0;
         obj->targetPlayer = owner;
         minigameTrail_setPoint(j, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -1270,7 +1270,7 @@ void pP_SpawnLobbedProjectile(int idx) {
     int j;
 
     for (j = 0; j < PP_PROJECTILE_COUNT; j++) {
-        if (PP_PROJECTILE(j)->state == 0) {
+        if (PP_PROJECTILE(j)->state == PP_PROJECTILE_STATE_FREE) {
             break;
         }
     }
@@ -1304,7 +1304,7 @@ void pP_SpawnLobbedProjectile(int idx) {
         obj->vel.y = dy / (f32)pP_frameConsts[22];
         obj->vel.z = dz / (f32)pP_frameConsts[22];
         obj->gravity = 0.0f;
-        obj->state = 2;
+        obj->state = PP_PROJECTILE_STATE_LOBBED;
         obj->frames = 0;
         minigameTrail_setPoint(j, obj->pos.x, -obj->pos.y, obj->pos.z);
     }
@@ -1372,9 +1372,9 @@ u8 pP_AIThrow(s8 slot, u8 force) {
     }
     i = 0;
     do {
-        if (g_Minigame.pP_spawners[i].mode == 2) {
+        if (g_Minigame.pP_spawners[i].mode == PP_SPAWNER_MODE_ACTIVE) {
             count++;
-            if (g_Minigame.pP_spawners[selection].kind == 4) {
+            if (g_Minigame.pP_spawners[selection].kind == PP_PIRANHA_KIND_ANY_BALL) {
                 found = i;
                 break;
             }
@@ -1385,7 +1385,7 @@ u8 pP_AIThrow(s8 slot, u8 force) {
         return FALSE;
     }
     targetKind = g_Minigame.pP_ballKind[target];
-    if (!(targetKind == 5 && (count == 0 || RandomInt_Game(100) < pP_aiBombPlayerChance[aiStrength]))) {
+    if (!(targetKind == PP_BALL_KIND_BOMB && (count == 0 || RandomInt_Game(100) < pP_aiBombPlayerChance[aiStrength]))) {
         if (count == 0) {
             return FALSE;
         }
@@ -1393,9 +1393,9 @@ u8 pP_AIThrow(s8 slot, u8 force) {
             hit = TRUE;
         }
         if (!hit) {
-            if (g_Minigame.pP_spawners[selection].mode == 2) {
+            if (g_Minigame.pP_spawners[selection].mode == PP_SPAWNER_MODE_ACTIVE) {
                 u8 kind = g_Minigame.pP_spawners[selection].kind;
-                if (targetKind == kind || targetKind == 5 || kind == 4) {
+                if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == 4) {
                     hit = TRUE;
                 }
             }
@@ -1403,9 +1403,9 @@ u8 pP_AIThrow(s8 slot, u8 force) {
         if (!hit) {
             i = 0;
             do {
-                if (g_Minigame.pP_spawners[i].mode == 2) {
+                if (g_Minigame.pP_spawners[i].mode == PP_SPAWNER_MODE_ACTIVE) {
                     u8 kind = g_Minigame.pP_spawners[i].kind;
-                    if (targetKind == kind || targetKind == 5 || kind == 4) {
+                    if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == 4) {
                         selection = i;
                         hit = TRUE;
                         break;
@@ -1460,7 +1460,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     i = 0;
     do {
         obj = PP_PROJECTILE(i);
-        if (obj->state != 0) {
+        if (obj->state != PP_PROJECTILE_STATE_FREE) {
             dx = fielder->pos.x - obj->pos.x;
             dz = fielder->pos.z - obj->pos.z;
             dist = dolsqrtf2(dx * dx + dz * dz);
@@ -1481,7 +1481,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     } while (++i < PP_PROJECTILE_COUNT);
     i = 0;
     do {
-        if (g_Minigame.pP_ballState[i] == 6 && g_Minigame.pP_ballKind[i] == 5 && slot == -1 - g_Minigame.pP_ballTarget[i]) {
+        if (g_Minigame.pP_ballState[i] == PP_BALL_STATE_LOBBED && g_Minigame.pP_ballKind[i] == PP_BALL_KIND_BOMB && slot == -1 - g_Minigame.pP_ballTarget[i]) {
             frames = pP_frameConsts[23] - g_Minigame.pP_ballFrames[i];
             if (frames >= 0) {
                 if (frames < best) {
@@ -1559,7 +1559,7 @@ void pP_UpdateAI(void) {
                         break;
                     case 2:
                         g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
-                        if (g_Minigame.pP_playerState[i] != 1) {
+                        if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_CROUCHING) {
                             ai[i].state = 3;
                         }
                         break;
@@ -1571,7 +1571,7 @@ void pP_UpdateAI(void) {
                         }
                         break;
                     case 4:
-                        if (g_Minigame.pP_playerState[i] != 3) {
+                        if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_STANDING_UP) {
                             ai[i].state = 0;
                         }
                         break;

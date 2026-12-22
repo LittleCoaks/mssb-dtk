@@ -1030,6 +1030,67 @@ typedef struct _UnkSimulationRelatedStruct {
 
 extern UnkSimulationRelatedStruct unkSimulationRelatedStruct;
 
+typedef enum _PP_PIRANHA_KIND { // 0 to 3 are the ball colours
+    PP_PIRANHA_KIND_ANY_BALL = 4
+} PP_PIRANHA_KIND;
+
+typedef enum _PP_BALL_KIND { // 0 to 3 are the colours
+    PP_BALL_KIND_BOMB = 5
+} PP_BALL_KIND;
+
+typedef enum _PP_BALL_STATE {
+    PP_BALL_STATE_FREE = 0,
+    PP_BALL_STATE_HELD = 2,
+    PP_BALL_STATE_THROW_AT_PIRANHA = 3,
+    PP_BALL_STATE_THROW_AT_PLAYER = 4,
+    PP_BALL_STATE_FLYING = 5,
+    PP_BALL_STATE_LOBBED = 6
+} PP_BALL_STATE;
+
+typedef enum _PP_PROJECTILE_STATE {
+    PP_PROJECTILE_STATE_FREE = 0,
+    PP_PROJECTILE_STATE_STRAIGHT = 1,
+    PP_PROJECTILE_STATE_LOBBED = 2
+} PP_PROJECTILE_STATE;
+
+typedef enum _PP_HIT_STATE {
+    PP_HIT_STATE_NONE = 0,
+    PP_HIT_STATE_KNOCKED_BACK = 1,
+    PP_HIT_STATE_RECOVERING = 2
+} PP_HIT_STATE;
+
+typedef enum _PP_CROUCH_STATE {
+    PP_CROUCH_STATE_STANDING = 0,
+    PP_CROUCH_STATE_CROUCHING = 1,
+    PP_CROUCH_STATE_CROUCHED = 2,
+    PP_CROUCH_STATE_STANDING_UP = 3
+} PP_CROUCH_STATE;
+
+typedef enum _SD_COIN_STATE {
+    SD_COIN_STATE_FREE = 0,
+    SD_COIN_STATE_LOOSE = 1,
+    SD_COIN_STATE_IN_BAG = 2,
+    SD_COIN_STATE_COLLECTED = 3
+} SD_COIN_STATE;
+
+typedef enum _SD_POWERUP {
+    SD_POWERUP_NONE = 0,
+    SD_POWERUP_SPEED_UP = 1,
+    SD_POWERUP_SLOW_DOWN = 2
+} SD_POWERUP;
+
+typedef enum _TOY_FIELD_SLOT_EVENT {
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL = 0,
+    TOY_FIELD_SLOT_EVENT_1 = 1,
+    TOY_FIELD_SLOT_EVENT_BASES_LOADED = 2,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE = 3,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER = 4,
+    TOY_FIELD_SLOT_EVENT_SWAP_POINTS = 5,
+    TOY_FIELD_SLOT_EVENT_ALL_HITS = 6,
+    TOY_FIELD_SLOT_EVENT_LOSE_POINTS = 7,
+    TOY_FIELD_SLOT_EVENT_OUT = 8
+} TOY_FIELD_SLOT_EVENT;
+
 typedef enum _PP_SPAWNER_MODE {
     PP_SPAWNER_MODE_HIDDEN = 0,
     PP_SPAWNER_MODE_EMERGING = 1,
@@ -1265,7 +1326,7 @@ typedef struct _MinigamePowerupStruct {
     /*0x00C*/ VecXYZ velocity;
     /*0x018*/ f32 basePathPos; // Chain Chomp Sprint: same units as fractionalBasesRan
     /*0x01C*/ s16 timer;
-    /*0x01E*/ E(u8, BOOL) activeInd;
+    /*0x01E*/ E(u8, BOOL) activeInd; // Star Dash stores an SD_POWERUP here
     /*0x01F*/ u8 pad;
 } MinigamePowerupStruct; // size: 0x20
 
@@ -1466,7 +1527,7 @@ typedef struct _MiniGameStruct {
     /*0x1926*/ u8 toyFieldStateInd_collisionRelated;
     /*0x1927*/ u8 toyField_reelState[3]; // slot machine reels: 0 spinning, 1 slowing, 2 stopping, 3 stopped
     /*0x192A*/ u8 toyField_reelPos[3]; // symbol index 0..6 shown on each reel
-    /*0x192D*/ u8 toyField_slotEvent; // event awarded by the slot machine
+    /*0x192D*/ E(u8, TOY_FIELD_SLOT_EVENT) toyField_slotEvent; // event awarded by the slot machine
     /*0x192E*/ u8 toyField_reelTarget[3]; // symbol each reel stops on
     /*0x1931*/ u8 toyField_reelHudStage[3];
     /*0x1934*/ u8 toyField_slotStage; // 0 spinning, 2 apply the event, 3 applied
@@ -1480,7 +1541,7 @@ typedef struct _MiniGameStruct {
     /*0x1939*/ u8 toyField_coinsRemaining;
     /*0x193A*/ union {
         u8 coinState[100];
-        u8 pP_ballState[100]; // 0 free, 2 held, 3 and 4 being thrown, 5 flying at a plant, 6 lobbed
+        E(u8, PP_BALL_STATE) pP_ballState[100];
     };
     /*0x199E*/ u8 toyField_coinLifetimeRow;
     /*0x199F*/ u8 panelHitInd;
@@ -1633,12 +1694,12 @@ typedef struct _MiniGameStruct {
     /*0x1C8E*/ u8 pP_throwBall[4];
     /*0x1C92*/ s8 pP_throwDirection[4];
     /*0x1C96*/ u8 pP_unk1C96[4];
-    /*0x1C9A*/ u8 pP_hitState[4]; // 0 none, 1 knocked back, 2 waiting to respawn
+    /*0x1C9A*/ E(u8, PP_HIT_STATE) pP_hitState[4];
     /*0x1C9E*/ E(u8, BOOL) pP_targetedInd[4];
     /*0x1CA2*/ u8 pP_bigPiranhaPendingState; // 0 none, 2 the other plants have to leave first
     /*0x1CA3*/ E(u8, BOOL) pP_bigPiranhaActiveInd;
     /*0x1CA4*/ u8 pP_bigPiranhasSpawned;
-    /*0x1CA5*/ u8 pP_playerState[4]; // 0 standing, 1 crouching, 2 crouched, 3 standing up
+    /*0x1CA5*/ E(u8, PP_CROUCH_STATE) pP_playerState[4];
     /*0x1CA9*/ E(u8, BOOL) pP_holeUsedInd[4];
     /*0x1CAD*/ u8 pP_goalIndex[4];
     /*0x1CB1*/ u8 pP_timesHit[4]; // read by a star mission

@@ -931,18 +931,18 @@ void toyFieldHud_slotMachine(void) {
                 i++;
             } while (i < 3);
             switch (g_Minigame.toyField_slotEvent) {
-                case 0:
-                case 3:
-                case 4:
-                case 5:
+                case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL:
+                case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE:
+                case TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER:
+                case TOY_FIELD_SLOT_EVENT_SWAP_POINTS:
                     g_Minigame.toyField_slotStage = 1;
                     scene->state = 4;
                     break;
-                case 1:
-                case 2:
-                case 6:
-                case 7:
-                case 8:
+                case TOY_FIELD_SLOT_EVENT_1:
+                case TOY_FIELD_SLOT_EVENT_BASES_LOADED:
+                case TOY_FIELD_SLOT_EVENT_ALL_HITS:
+                case TOY_FIELD_SLOT_EVENT_LOSE_POINTS:
+                case TOY_FIELD_SLOT_EVENT_OUT:
                     g_Minigame.toyField_slotStage = 2;
                     scene->state = 8;
                     break;
@@ -963,16 +963,16 @@ void toyFieldHud_slotMachine(void) {
             if ((OFFSCREEN_RECORD(scene, 0)->frame >> 16) == 0 && (OFFSCREEN_RECORD(scene, 12)->frame >> 16) == 0 &&
                 (OFFSCREEN_RECORD(scene, 13)->frame >> 16) == 0) {
                 switch (g_Minigame.toyField_slotEvent) {
-                    case 0:
+                    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL:
                         insertSceneTask(toyFieldHud_stealFromAll, 2);
                         break;
-                    case 3:
+                    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE:
                         ((MinigameHudScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->_18 = 0;
                         break;
-                    case 4:
+                    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER:
                         ((MinigameHudScene*)insertSceneTask(toyFieldHud_stealFromOne, 2))->_18 = 1;
                         break;
-                    case 5:
+                    case TOY_FIELD_SLOT_EVENT_SWAP_POINTS:
                         insertSceneTask(toyFieldHud_swapPoints, 2);
                         break;
                 }

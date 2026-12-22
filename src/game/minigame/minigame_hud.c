@@ -45,7 +45,6 @@ extern struct {
     u8 _A[6];
 } menuHeaderScreens[];
 
-#define MG_BYTE(off) (((u8*)&g_Minigame)[off])
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
@@ -1245,7 +1244,7 @@ void minigameHudSelectInfoUpdate(void) {
                 scene->state = 3;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
-            if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_6 && *(s16*)&MG_BYTE(0x18A2) == 0x1F) {
+            if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_6 && g_Minigame.charSelectOpponentSlot == 0x1F) {
                 scene->state = 3;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_0x20) {

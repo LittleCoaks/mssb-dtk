@@ -80,7 +80,6 @@ extern s8 ccsAI_earliestStopCycles[];
 #define CCS_ITEM_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.itemState))
 #define CCS_ITEM_COIN_COUNT 15
 #define CCS_DROPPED_COIN_COUNT 20
-#define CCS_AI_OFFSET ((u32)&((MiniGameStruct*)0)->aiInputs)
 
 s32 lbl_3_data_265F0 = -1;
 
@@ -1171,7 +1170,7 @@ void ccsAI_init(void) {
     u8 strength;
 
     /* The reset covers the input array, the control flags and the full AI union. */
-    memset((u8*)&g_Minigame + CCS_AI_OFFSET, 0, 0x78);
+    memset(&g_Minigame.aiInputs, 0, 0x78);
     i = 0;
     do {
         ai = &players[i];

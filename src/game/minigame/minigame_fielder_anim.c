@@ -67,16 +67,6 @@ typedef struct MinigameAnimSlot {
 
 extern MinigameAnimSlot g_UnkAnimation_31EAC[9];
 
-// This file's view of the tail of g_Minigame (+0x1E08 / +0x1E22), where the
-// per-player result slots and scores live.
-typedef struct MinigameResultView {
-    u8 _0000[0x1E08];
-    u8 slot[4][2];
-    u8 _1E10[0x1E22 - 0x1E10];
-    u8 score[4];
-} MinigameResultView;
-
-#define MG_RESULT ((MinigameResultView *)&g_Minigame)
 
 
 extern u8 mapping_minigame_Stadium[8];
@@ -497,8 +487,8 @@ void minigameUpdateResultsScene(void) {
         tWon = TRUE;
         if (g_Minigame.grandPrixFinalHumanCount == 1) {
             tWon = FALSE;
-            if (MG_RESULT->score[0] == MG_RESULT->score[1] && MG_RESULT->score[0] == MG_RESULT->score[2] &&
-                MG_RESULT->score[0] == MG_RESULT->score[3]) {
+            if (g_Minigame.grandPrixTotals[0] == g_Minigame.grandPrixTotals[1] && g_Minigame.grandPrixTotals[0] == g_Minigame.grandPrixTotals[2] &&
+                g_Minigame.grandPrixTotals[0] == g_Minigame.grandPrixTotals[3]) {
                 tWon = TRUE;
             }
         } else {
@@ -528,15 +518,15 @@ void minigameUpdateResultsScene(void) {
             best = -1;
 
             for (i = 0; i < 4; i++) {
-                if (MG_RESULT->score[i] > best) {
-                    best = MG_RESULT->score[i];
+                if (g_Minigame.grandPrixTotals[i] > best) {
+                    best = g_Minigame.grandPrixTotals[i];
                 }
             }
             if (g_Minigame.grandPrixFinalHumanCount == 1) {
                 s8 me = g_Minigame.soloPlayerSlot;
 
                 for (i = 0; i < 4; i++) {
-                    if (MG_RESULT->slot[i][0] == me && MG_RESULT->slot[i][1] == 0) {
+                    if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         values[0] = me;
                         count = 1;
                         break;
@@ -546,7 +536,7 @@ void minigameUpdateResultsScene(void) {
                 out = values;
 
                 for (j = 0; j < 4; j++) {
-                    if (MG_RESULT->score[j] == best) {
+                    if (g_Minigame.grandPrixTotals[j] == best) {
                         *out++ = j;
                         count++;
                     }
@@ -608,7 +598,7 @@ void minigameUpdateResultsScene(void) {
 
                 ok = FALSE;
                 for (i = 0; i < 4; i++) {
-                    if (MG_RESULT->slot[i][0] == me && MG_RESULT->slot[i][1] == 0) {
+                    if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         ok = TRUE;
                         break;
                     }
