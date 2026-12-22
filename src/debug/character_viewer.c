@@ -38,8 +38,14 @@
 #include "stl/mem.h"
 #include "main/file/assets.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "C3/control/frustum.h"
+#include "main/effects/particle_effects.h"
+#include "main/model/actor_array.h"
+#include "main/model/objinit.h"
+#include "main/model/File_0x800bd478.h"
 
-extern MemoryStack g_System;
 
 extern u32 flareBurstParams[];
 extern u8 drawBufferIndex;
@@ -52,20 +58,15 @@ extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
 extern void fn_80026130(s32 a, void *p, f32 f);
-extern void addDrawCallback(s32 arg0, void *arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
-extern void fn_800B806C(s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
 extern void initCameras(void);
-extern void resetParticleSystem(void);
 extern void spawnSkidMark(Vec *pos, s32 id, void *params);
 extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
 extern DbgFog screenBlurState;
-extern void startScreenCaptureTask(void);
 extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
-extern void applyYScale14Over15(void *a, void *b);
 extern int fn_800B3C04(int a, void *model, Mtx m);
 extern void applyActorControl(void *arg);
 extern s32 advanceMorphTrack(void *state);
@@ -87,9 +88,6 @@ extern void relocateMorphFile(void *file);
 extern void bindMorphTracksToActor(void *file, void *actor);
 extern void bindMorphFile(void *file, void *effect);
 extern void selectMorphTrack(void *effect, int a, int b);
-extern void initActorArray(int count);
-extern void initCharacterActorEntry(void *entry, u16 buffer, u16 slot, void *layout, void *anim, int arg5);
-extern void storeActorDrawArgs(void *actor, int mode, ...);
 extern void fn_800B2C08(void *a, int b);
 extern u32 setMagikoopaMirrorCallback(void *a, void *b);
 extern u32 setDonkeyKongMirrorCallback(void *a, void *b);
@@ -1432,7 +1430,7 @@ static char gCameraPageTitle[0x40] = "CAMERA";
 
 static char gModelPageTitle[0x40] = "MODEL";
 
-static DbgCallRow gNearProjectionDraw[2] = {
+static DrawCallbackNode gNearProjectionDraw[2] = {
     {2, charView_setNearProjection},
     {2, charView_setNearProjection},
 };
@@ -2181,7 +2179,7 @@ static MotionSetList gMotionSetList;
 
 // .text:0x00017D90 size:0x16C
 void charView_init(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_initSlots;
     charView_applyMotionSet(0);
@@ -2294,15 +2292,15 @@ void charView_update(void) {
     PSMTXCopy(gCharViewCamera.view, gCharViewScene.view);
     charView_updateModels();
     PSMTXCopy(gCharViewScene.view, gBoneDraw[drawBufferIndex].mtx);
-    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
+    addDrawCallback(7, (DrawCallbackNode *)&gBoneDraw[drawBufferIndex]);
     if (gShowSpotlight != 0) {
-        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
+        addDrawCallback(7, (DrawCallbackNode *)&gSpotlightDraw[drawBufferIndex]);
     }
     PSMTXCopy(gCharViewScene.view, gGroundDraw[drawBufferIndex].mtx);
-    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
+    addDrawCallback(7, (DrawCallbackNode *)&gGroundDraw[drawBufferIndex]);
     if (gShowCaptureCube != 0) {
         PSMTXCopy(gCharViewScene.view, gCaptureCubeDraw[drawBufferIndex].mtx);
-        addDrawCallback(9, &gCaptureCubeDraw[drawBufferIndex]);
+        addDrawCallback(9, (DrawCallbackNode *)&gCaptureCubeDraw[drawBufferIndex]);
     }
     screenBlurState.f1D = 1;
     screenBlurState.f0 = 1.0f;
@@ -3236,7 +3234,7 @@ void fn_1_151F8(void) {
 void charView_topPage(void) {
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_selectCharacterTask;
         gStopCharacterTask = TRUE;
@@ -3391,20 +3389,20 @@ void charView_selectCharacter(void) {
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         memset(&hugeAnimStruct, 0, 0x3154);
         gLoadHandPoses = 0;
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         currentDrawingItem->currentDrawingItem->state = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
 void charView_exit(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->currentDrawingItem->state = 1;
 }
 
 // .text:0x000148CC size:0x5C
 void charView_returnToSelect(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
     gStopCharacterTask = TRUE;
@@ -3925,7 +3923,7 @@ void charView_updateModels(void) {
         }
     }
     PSMTXCopy(gCharViewScene.view, gModelDraw[drawBufferIndex].mtx);
-    addDrawCallback(7, &gModelDraw[drawBufferIndex]);
+    addDrawCallback(7, (DrawCallbackNode *)&gModelDraw[drawBufferIndex]);
     if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
         updateActorObjectTable(gHandModels, gCharViewScene.view);
     }
@@ -5569,11 +5567,11 @@ void charView_drawSequence(void) {
     charView_setNearProjection();
     charView_updateCamera();
     PSMTXCopy(gCharViewCamera.view, gCharViewScene.view);
-    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
+    addDrawCallback(7, (DrawCallbackNode *)&gGroundDraw[drawBufferIndex]);
     if (gShowSpotlight != 0) {
-        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
+        addDrawCallback(7, (DrawCallbackNode *)&gSpotlightDraw[drawBufferIndex]);
     }
-    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
+    addDrawCallback(7, (DrawCallbackNode *)&gBoneDraw[drawBufferIndex]);
     charView_updateModels();
 }
 
@@ -5905,7 +5903,7 @@ void charView_rodDrawCallback(BOOL flag) {
         gRodTestActive = FALSE;
     } else {
         PSMTXCopy(gRodBody.mtx, gRodDraw[drawBufferIndex].mtx);
-        addDrawCallback(8, &gRodDraw[drawBufferIndex]);
+        addDrawCallback(8, (DrawCallbackNode *)&gRodDraw[drawBufferIndex]);
     }
 }
 

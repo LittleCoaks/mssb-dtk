@@ -8,6 +8,7 @@
 #include "stl/math.h"
 #include "main/graphics/look_at.h"
 #include <string.h>
+#include "main/graphics/graphic.h"
 
 
 extern StadiumView gStadiumView;
@@ -48,15 +49,9 @@ static GXColor gCollisionColors[COLLISION_COLOR_COUNT] ATTRIBUTE_ALIGN(32) = {
 };
 static GXColor gCollisionClearColor = {0x00, 0x00, 0x00, 0x00};
 
-typedef struct DrawCallbackRec {
-    s32 reserved;
-    void (*fn)(void);
-} DrawCallbackRec;
-
 extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void *arg1);
 
-DrawCallbackRec gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_draw}};
+DrawCallbackNode gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_draw}};
 
 #define FBITS(f) (*(u32 *)&(f))
 #define FLOAT_SIGN_MASK 0x80000000

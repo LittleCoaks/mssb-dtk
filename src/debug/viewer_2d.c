@@ -13,6 +13,8 @@
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/ui/File_0x80035838.h"
 
 /* currentDrawingItem->state in viewer2D_texViewer */
 enum TEX_VIEWER_STATE {
@@ -66,16 +68,13 @@ typedef struct Viewer2DScene {
 } Viewer2DScene;
 
 extern void unregisterTransientUIContainers(void);
-extern void setMemoryStackLo(void *arg0);
 extern void relocateTextBank(void *arg0);
-extern s32 loadUIContainer(void *arg0, s32 arg1);
 extern void clearUIRecordFlags(s32 arg0);
 extern void clampUIRecordFrame(s32 arg0, s32 arg1);
 extern LayoutFrameInfo *getUIPartFrame(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void setUIPartTexture(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 getUIElementFrameTexture(u8 arg0, s32 arg1, s32 arg2);
 
-extern MemoryStack g_System;
 typedef struct Viewer2DState {
     /*0x00*/ s32 screen;
     /*0x04*/ s32 menuCursor;
@@ -332,7 +331,7 @@ void viewer2D_texViewerControls(void) {
     case INPUT_BUTTON_B:
         removeGraphicsElementFromScene(gPageScene);
         unregisterTransientUIContainers();
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         item->parent->state = 1;
         break;
     case INPUT_BUTTON_Y:

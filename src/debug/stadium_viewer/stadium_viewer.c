@@ -15,6 +15,14 @@
 #include "Dolphin/OS/OSCache.h"
 #include "main/file/assets.h"
 #include "main/file/dvd_cancel.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "main/graphics/texture_header.h"
+#include "C3/control/frustum.h"
+#include "main/graphics/look_at.h"
+#include "main/graphics/File_0x80052968.h"
+#include "debug/stadium_viewer/collision_draw.h"
+#include "main/file/dvdsys.h"
 
 typedef struct StadiumFog {
     /*0x0*/ GXColor color; // a holds the GXFogType
@@ -62,12 +70,6 @@ enum {
     FOG_ROW_COUNT,
 };
 
-typedef struct CallbackRec {
-    s32 reserved;
-    void (*fn)(void);
-} CallbackRec;
-
-
 extern void readGXPerfMetrics(void);
 extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
@@ -78,15 +80,6 @@ extern void setGXPerfOverlayEnabled(s32 arg0);
 // Common .bss owned by this TU (0x472B4-0x47674); the main reader.
 StadiumView gStadiumView;
 extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void *arg1);
-extern void convertTextureHeader(void *arg0);
-extern MemoryStack g_System;
-extern void setMemoryStackLo(void *arg0);
-extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
-extern s32 checkObjectVisibility(s32 arg0, void *box, MtxPtr mtx);
-extern void makeLookAtMatrix(MtxPtr dst, Vec *eye, Vec *target, Vec *up);
-extern void applyYScale14Over15(void *arg0, void *arg1);
-extern void collisionView_queueDraw(void);
 extern void LITAlloc(void **light);
 extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 extern void LITInitPos(void *light, f32 arg1, f32 arg2, f32 arg3);
@@ -95,8 +88,6 @@ extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
  * makes the copy), which light.h's GXColor* prototype would not allow. */
 extern void LITXForm(void *arg0, void *arg1);
 extern void LITInitColor(void *light, GXColor color);
-extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-extern void DCFlushRangeNoSync(void *addr, u32 numBytes);
 extern Vec gCollisionRay[2];
 
 static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
@@ -258,9 +249,9 @@ static GXColor gStadiumViewClearColor = {0xFF, 0x80, 0x80, 0x00};
 static u8 gPerfOverlayEnabled = 1;
 static void (*gStadiumViewTools[7])(void) = {stadiumView_selectActor, stadiumView_editCollisionRay, stadiumView_editFog, stadiumView_selectActor, NULL, stadiumView_editPerfCounters, NULL};
 static f32 gStadiumCamUp[4] = {0.0f, 1.0f, 0.0f, 0.0f};
-static CallbackRec gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(void))0xFFFFFF0A}};
-static CallbackRec gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
-static CallbackRec gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
+static DrawCallbackNode gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(void))0xFFFFFF0A}};
+static DrawCallbackNode gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
+static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 gHiddenActorsReset = 1;
 static s32 gStadiumCount = 7;
@@ -717,13 +708,13 @@ void stadiumView_queueDraw(void) {
 
     PSMTXCopy(gStadiumView.view, node->view);
     addDrawCallback(0, &gPerfMetricsDraw[drawBufferIndex]);
-    addDrawCallback(0, node);
+    addDrawCallback(0, (DrawCallbackNode *)node);
     addDrawCallback(0, &gStadiumFogDraw[drawBufferIndex]);
 
     node2 = &gStadiumView.backdropNodes[drawBufferIndex];
     PSMTXRotRad(node2->worldMtx, 'Y', 0.0000958738f * (f32)gStadiumView.angle);
     PSMTXCopy(gStadiumView.view, node2->view);
-    addDrawCallback(0, node2);
+    addDrawCallback(0, (DrawCallbackNode *)node2);
     addDrawCallback(0, &gStadiumFogResetDraw[drawBufferIndex]);
 }
 
@@ -933,7 +924,7 @@ void stadiumView_init(void) {
     s32 stadium;
     s32 variant;
 
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     item->state = 0;
 
     state = &gStadiumView;

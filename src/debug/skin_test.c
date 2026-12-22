@@ -29,6 +29,9 @@
 #include "stl/math.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "C3/control/frustum.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -37,9 +40,6 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void *arg1);
-extern MemoryStack g_System;
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
@@ -51,7 +51,6 @@ extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
 /* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
@@ -95,8 +94,8 @@ static u32 SkinTestModelFiles[24][4] = {
     {ASSET_PROP_SKIN_TEST_TEST07},
 };
 
-static DbgDrawEntry gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
-static DbgDrawEntry gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
+static DrawCallbackNode gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
+static DrawCallbackNode gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
 static GXColor gSkinTestFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
 static Vec gSkinTestCamUp = {0.0f, 1.0f, 0.0f};
 static Vec gSkinTestModelRotation = {0.0f, 0.0f, 0.0f};
@@ -119,7 +118,7 @@ static u16 gSkinTestBone;
 
 // .text:0x0001D514 size:0x7C
 void skinTest_init(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = skinTest_initSlots;
     gSkinTestAlpha = 0xFF;
@@ -351,7 +350,7 @@ void skinTest_handleInput(void) {
     u16 proc;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
         resetParticleSystem();

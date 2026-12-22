@@ -16,17 +16,15 @@
 #include "Dolphin/pad.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/effects/particle_effects.h"
+#include "main/file/dvdsys.h"
 
 extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, int arg);
 extern void spawnFireball(Vec *start, Vec *dir, void *header);
 extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
-extern void setMemoryStackLo(void *arg0);
 extern void setParticleViewMtx(Mtx m);
 extern void GXDrawSphere1(u8 subdivisions);
-extern void updateAndDrawParticles(void);
-extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-extern void *_OSAllocFromHeap(s32 alignment, s32 size);
-extern MemoryStack g_System;
 
 
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
@@ -111,7 +109,7 @@ void particleEdit_init(void) {
     ParticleEditScene *item = PARTICLE_SCENE;
 
     item->state = 0;
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     item->cam = _OSAllocFromHeap(0x20, sizeof(DbgCam));
     dbgCam_init(item->cam);
     item->menu = _OSAllocFromHeap(0x20, sizeof(DebugMenu));
@@ -200,7 +198,7 @@ void particleEdit_update(void) {
 
 // .text:0x00027E50 size:0x48
 void particleEdit_exit(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
@@ -269,7 +267,7 @@ void particleEdit_topMenu(void) {
         item->mode = item->cursor + 1;
         item->cursor = 0;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     }

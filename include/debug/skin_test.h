@@ -115,11 +115,6 @@ typedef struct DbgView {
     /*0x58*/ u8 pad58[0x40];
 } DbgView;
 
-typedef struct DbgDrawEntry {
-    u32 tag;
-    void (*func)(void);
-} DbgDrawEntry;
-
 int getGXCompTypeSize(u8 fmt);
 void skinTest_drawParticle(Particle *p);
 int compareParticleDepth(const void *a, const void *b);
