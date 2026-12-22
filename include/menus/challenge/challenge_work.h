@@ -144,6 +144,15 @@ typedef enum ChallengePromptPhase {
     PROMPT_PHASE_FINISH = 4,
 } ChallengePromptPhase;
 
+// Phases of a notice that waits for a button press to close, not a question with an answer.
+typedef enum ChallengeDialogPhase {
+    DIALOG_PHASE_SETUP = 0,
+    DIALOG_PHASE_OPEN_WAIT = 1,
+    DIALOG_PHASE_INPUT = 2,
+    DIALOG_PHASE_CLOSE = 3,
+    DIALOG_PHASE_FINISH = 4,
+} ChallengeDialogPhase;
+
 typedef struct ChallengeTask {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct ChallengeTask *prev;

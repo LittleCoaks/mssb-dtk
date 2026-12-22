@@ -37,6 +37,7 @@ typedef enum ChallengeCoinCountPhase {
     COIN_COUNT_SETUP = 0,
     COIN_COUNT_STEP = 1,
     COIN_COUNT_SLOW = 2,
+    // 3 is not used: nothing sets it, and its case does nothing.
     COIN_COUNT_HOLD = 4,
     COIN_COUNT_END = 5,
 } ChallengeCoinCountPhase;

@@ -255,7 +255,7 @@ void challenge_showDifficultyUnlockedTask(void) {
     BOOL activate;
 
     switch (cur->phase) {
-    case PROMPT_PHASE_SETUP:
+    case DIALOG_PHASE_SETUP:
         activate = FALSE;
         if (!superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] &&
             challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
@@ -266,39 +266,39 @@ void challenge_showDifficultyUnlockedTask(void) {
             cur->timer = 18;
             SHOW_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
             playMenuSound(0x38);
-            cur->phase = PROMPT_PHASE_OPEN_WAIT;
+            cur->phase = DIALOG_PHASE_OPEN_WAIT;
         } else {
-            cur->phase = PROMPT_PHASE_FINISH;
+            cur->phase = DIALOG_PHASE_FINISH;
         }
         break;
-    case PROMPT_PHASE_OPEN_WAIT:
+    case DIALOG_PHASE_OPEN_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = PROMPT_PHASE_INPUT;
+            cur->phase = DIALOG_PHASE_INPUT;
         }
         break;
-    case PROMPT_PHASE_INPUT:
+    case DIALOG_PHASE_INPUT:
         if (pressedButtons() & INPUT_BUTTON_A) {
             cur->timer = 18;
             HIDE_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
-            cur->phase = PROMPT_PHASE_CLOSE;
+            cur->phase = DIALOG_PHASE_CLOSE;
         }
         break;
-    case PROMPT_PHASE_CLOSE:
+    case DIALOG_PHASE_CLOSE:
         if (cur->timer-- == 0) {
-            cur->phase = PROMPT_PHASE_FINISH;
+            cur->phase = DIALOG_PHASE_FINISH;
         }
         break;
-    case PROMPT_PHASE_FINISH:
+    case DIALOG_PHASE_FINISH:
         cur->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = PROMPT_PHASE_SETUP;
+        cur->phase = DIALOG_PHASE_SETUP;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = PROMPT_PHASE_SETUP;
+        cur->phase = DIALOG_PHASE_SETUP;
     }
 }
 

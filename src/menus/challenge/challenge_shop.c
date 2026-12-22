@@ -46,6 +46,7 @@ typedef enum ChallengeStarItemPhase {
     STAR_ITEM_PHASE_SHOW_TIMER,
     STAR_ITEM_PHASE_WAIT_PRESS,
     STAR_ITEM_PHASE_NEXT,
+    // 6 is not used here: nothing in this task sets it, and its case does nothing.
     STAR_ITEM_PHASE_FINISH = 7,
 } ChallengeStarItemPhase;
 

@@ -28,7 +28,7 @@ typedef enum MessageGlyphCode {
 typedef enum MessageTaskPhase {
     MESSAGE_TASK_START = 0,
     MESSAGE_TASK_RUN = 1,
-    MESSAGE_TASK_IDLE = 2,
+    MESSAGE_TASK_IDLE = 2, // nothing sets this phase
 } MessageTaskPhase;
 
 

@@ -187,30 +187,30 @@ void challenge_showCoinResultsTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     s32 i;
     switch (item->phase) {
-    case PROMPT_PHASE_SETUP:
+    case DIALOG_PHASE_SETUP:
         item->timer = 60;
         challenge_setCoinResultLines();
         for (i = 0; i < 5; i++) SHOW_GROUP(31 + i) = TRUE;
-        item->phase = PROMPT_PHASE_OPEN_WAIT;
+        item->phase = DIALOG_PHASE_OPEN_WAIT;
         break;
-    case PROMPT_PHASE_OPEN_WAIT:
-        if (item->timer-- == 0) item->phase = PROMPT_PHASE_INPUT;
+    case DIALOG_PHASE_OPEN_WAIT:
+        if (item->timer-- == 0) item->phase = DIALOG_PHASE_INPUT;
         break;
-    case PROMPT_PHASE_INPUT:
+    case DIALOG_PHASE_INPUT:
         if (pressedButtons() &
             (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             item->timer = 50;
             for (i = 0; i < 5; i++) HIDE_GROUP(31 + i) = TRUE;
-            item->phase = PROMPT_PHASE_CLOSE;
+            item->phase = DIALOG_PHASE_CLOSE;
         }
         break;
-    case PROMPT_PHASE_CLOSE:
-        if (item->timer-- == 0) item->phase = PROMPT_PHASE_FINISH;
+    case DIALOG_PHASE_CLOSE:
+        if (item->timer-- == 0) item->phase = DIALOG_PHASE_FINISH;
         break;
-    case PROMPT_PHASE_FINISH:
+    case DIALOG_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = PROMPT_PHASE_SETUP;
+        item->phase = DIALOG_PHASE_SETUP;
         break;
     }
     finishCancelledItem(item);
