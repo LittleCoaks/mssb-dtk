@@ -40,7 +40,8 @@ void graphicsFunction_nonMiniGame(void) {
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
         g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
         practice_showOnlySelectedCharacter();
-    } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
+    } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != HUGE_ANIM_DRAW_OFF) {
+
         if (g_pCutsceneState->activeInd != 0) {
             syncAnimObjectsToFieldersAndRunners();
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||

@@ -107,7 +107,8 @@ typedef enum _HUD_POPUP_CODE {
     HUD_POPUP_CODE_NONE,                     // 0: no popup pending
     HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
     HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, marker element 1 (from the trajectory table)
-    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2 (trajectory table value 2, or the stick cancelled a forced high fly)
+    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2: set for the hit table's second kind, and when the stick cancels a high fly
+
     HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
 } HUD_POPUP_CODE;
 
@@ -1486,7 +1487,9 @@ caught	2
 groundRuleDouble	4
 homerun	6	*/
 typedef enum _TOY_FIELD_RESULT {
+    TOY_FIELD_RESULT_NONE = 0, // no result yet (turnResult and ballResult start at 0)
     TOY_FIELD_RESULT_FOUL = 1,
+
     TOY_FIELD_RESULT_CAUGHT = 2,
     TOY_FIELD_RESULT_SINGLE = 3, // 3..6 advance runners (result - 2) bases
     TOY_FIELD_RESULT_GROUND_RULE_DOUBLE = 4,
@@ -1586,11 +1589,13 @@ typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH = 2
 } WALL_BALL_GAME_STATE;
 
-// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c and animation_dispatch.c.
+// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c, toy_field.c and animation_dispatch.c.
 typedef enum _END_SEQUENCE_PHASE {
     END_SEQUENCE_PHASE_IDLE = 0,
     END_SEQUENCE_PHASE_SWITCHER_START = 1,   // minigameEndSwitcher starts
-    END_SEQUENCE_PHASE_RESULTS_STEP_1 = 2,   // results, step 1
+    END_SEQUENCE_PHASE_RESULTS_START = 2,    // set in MINIGAME_END_STEP_SHOW_RESULTS_START
+
+
     END_SEQUENCE_PHASE_ANIMATIONS = 3,       // the end animations are playing (animation_dispatch.c)
 } END_SEQUENCE_PHASE;
 

@@ -1200,7 +1200,7 @@ notMinigame:
     if (status == GAME_STATUS_TRANSITION) {
         track = MUSIC_TRACK_NONE;
         hold = TRUE;
-        if (g_BallsStrikesOuts.outs != OUTS_PER_HALF_INNING && g_Stats.replayPending == 0) {
+        if (g_BallsStrikesOuts.outs != OUTS_PER_HALF_INNING && g_Stats.replayPending == REPLAY_PENDING_NONE) {
             if (g_Pitcher.walkedInRunInd != 0) {
                 playSoundEffect(0x198);
             } else if (g_GameLogic.EventTriggers_EndOfGame == 0) {

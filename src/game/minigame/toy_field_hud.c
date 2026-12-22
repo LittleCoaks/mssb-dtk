@@ -560,8 +560,9 @@ void toyFieldHud_updateMenus(void) {
             charGrid_close(1);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
-        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_PICK && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == MINIGAME_READY_STEP_LOAD_SOUND && g_GameLogic.framesInGameStatus_copy == 1) {
             insertSceneTask(minigameHudHelpInit, 2);
+
             SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] == 0) {
                 insertSceneTask(minigameHudBannerInit, 2);

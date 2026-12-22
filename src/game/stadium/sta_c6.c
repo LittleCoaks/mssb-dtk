@@ -891,7 +891,7 @@ void toyField_drawPanel(StadiumObject* object) {
                     playStadiumHazardSound(0x14);
                 }
                 obj->showMarker = TRUE;
-                if (g_Minigame.toyField_ballResult != 0 &&
+                if (g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE &&
                     g_Minigame.toyField_ballResult == panelResults[obj->type] &&
                     obj->type >= TOY_TYPE_WALL) {
                     if (!wallPanelHit[obj->prop]) {
@@ -931,7 +931,7 @@ void toyField_drawPanel_unused(StadiumObject* object) {
         toyField_writePanelColors(obj);
         drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != 0 &&
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE &&
         g_Minigame.toyField_ballResult == panelResults[obj->type] && confirmedPanel == obj->slot &&
         obj->type >= TOY_TYPE_WALL) {
         wallPanelHit[obj->prop] = 1;

@@ -57,12 +57,12 @@ void replay_update(void) {
         }
         if (stats->replayPending == REPLAY_PENDING_SKIP_FADE_OUT) {
             if (sceneTransition.covered != FALSE) {
-                stats->replayPending = 0;
+                stats->replayPending = REPLAY_PENDING_NONE;
                 replaceGameStructs_postReplay(1);
             }
         } else if (stats->replayPending == REPLAY_PENDING_END_FADE_OUT) {
             stats->playFrameCounter = stats->recordedFrames - REPLAY_FADE_OUT_LEAD_FRAMES;
-            stats->replayPending = 0;
+            stats->replayPending = REPLAY_PENDING_NONE;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
@@ -172,7 +172,8 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
-    g_Stats.replayPending = 0;
+    g_Stats.replayPending = REPLAY_PENDING_NONE;
+
     g_Stats.unused_playEndHandledInd = 0;
     g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;

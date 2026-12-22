@@ -777,7 +777,7 @@ void endAtBatNonHit(void) {
             g_Pitcher.framesSinceAtBatEnded -= 1;
         } else {
             determineIfReplayShouldPlay();
-            if (g_Stats.replayPending != 0) {
+            if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
                 g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
             }
         }
@@ -791,7 +791,7 @@ void endAtBatNonHit(void) {
         } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
             advanceForcedRunners();
         }
-        if (g_Stats.replayPending != 0) {
+        if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
             stopStreamedMusic();
         }
     }

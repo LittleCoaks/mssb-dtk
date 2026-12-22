@@ -200,11 +200,6 @@ typedef struct _DKJungleDrawFuncTable {
     /*0x00*/ DKJungleDrawFuncEntry entries[2];
 } DKJungleDrawFuncTable; // size: 0x10
 
-// DisplayStateList.id values.
-typedef enum _DKJungleEntryKind {
-    DKJUNGLE_ENTRY_SETUP_VTX = 2,
-    DKJUNGLE_ENTRY_SETUP_EFFECT = 3,
-} DKJungleEntryKind;
 
 void addDrawCallback(s32 arg0, void* arg1);
 

@@ -866,7 +866,7 @@ void checkIfPlayOver(void) {
         if (scoutState.scoutCountdown <= 0) {
             endPlayAndPickNextStatus();
         }
-        if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN && g_Stats.replayPending != 0 &&
+        if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN && g_Stats.replayPending != REPLAY_PENDING_NONE &&
             scoutState.scoutCountdown == 0x1E) {
             g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
@@ -895,7 +895,7 @@ void checkIfPlayOver(void) {
                 g_GameLogic.playOver = 0;
             }
         }
-        if (g_Stats.replayPending != 0) {
+        if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
             showReplay = 1;
         }
         if (showReplay != 0) {
@@ -937,7 +937,7 @@ void checkIfPlayOver(void) {
                 } else {
                     scoutState.scoutCountdown = 8;
                 }
-            } else if (g_Stats.replayPending != 0) {
+            } else if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
                 scoutState.scoutCountdown = endFrame - 0x4C;
             } else {
                 scoutState.scoutCountdown = 8;
@@ -946,7 +946,7 @@ void checkIfPlayOver(void) {
         g_Stats.unused_playEndHandledInd = 1;
     } else if (g_FieldingLogic.playOverCounter - 1 == endFrame - 0x1E) {
         if (scoutState.scoutResult == SCOUT_RESULT_PENDING && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
-            g_Stats.replayPending != 0) {
+            g_Stats.replayPending != REPLAY_PENDING_NONE) {
             g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
     }

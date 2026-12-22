@@ -96,7 +96,8 @@ void graphicsFunction_minigames(void) {
         return;
     }
 
-    if (hugeAnimStruct._307A == 0) {
+    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_OFF) {
+
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
@@ -504,6 +505,7 @@ void minigameUpdateResultsScene(void) {
         } else if (g_d_GameSettings.minigamesEnabled == 0) {
             values[0] = 9;
             count = 1;
+            // MVP_KIND_LOST or later: this includes a tie (MVP_KIND_TIE).
             if (StatsScreenScores.mvpKind >= MVP_KIND_LOST) {
                 canShow = FALSE;
             }
@@ -547,8 +549,10 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (tWon == FALSE) {
+        // MVP_KIND_WON or earlier: this includes MVP_KIND_NONE, so there is no MVP.
         if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == minigameResultsFrames[0] &&
              StatsScreenScores.mvpKind <= MVP_KIND_WON) ||
+
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == minigameResultsFrames[0])) {
             BOOL ok = TRUE;
 

@@ -557,11 +557,12 @@ void postReplayBatterCelebration(void) {
     case POST_REPLAY_CELEBRATION_STEP_START_CAMERA:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(CUTSCENE_KIND_BATTER_CELEBRATION);
-        if (g_Runners[0].baseStandingOn == 1) {
+        if (g_Runners[0].baseStandingOn == BASE_FIRST) {
             camera_switchScene(single_cameraSceneIDs[g_Runners[0].charID]);
-        } else if (g_Runners[0].baseStandingOn == 2) {
+        } else if (g_Runners[0].baseStandingOn == BASE_SECOND) {
             camera_switchScene(double_cameraSceneIDs[g_Runners[0].charID]);
-        } else if (g_Runners[0].baseStandingOn == 3) {
+        } else if (g_Runners[0].baseStandingOn == BASE_THIRD) {
+
             camera_switchScene(triple_cameraSceneIDs[g_Runners[0].charID]);
         } else {
             camera_switchScene(single_cameraSceneIDs[g_Runners[0].charID]);

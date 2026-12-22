@@ -764,7 +764,7 @@ void animateMatchScene(void) {
                     g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 1;
                 }
             }
-            if (g_Stats.replayInd == 0 && g_Stats.replayPending != 0 && g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] == 0 &&
+            if (g_Stats.replayInd == 0 && g_Stats.replayPending != REPLAY_PENDING_NONE && g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] == 0 &&
                 g_GameLogic.playOver == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                 insertSceneTask(replayPendingHud_init, 2);
                 g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] = 1;
