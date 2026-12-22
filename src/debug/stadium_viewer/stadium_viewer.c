@@ -1074,7 +1074,6 @@ void stadiumView_initEnvMapTexture(GXTexObj *arg0, void *arg1, s32 arg2, s32 arg
 }
 
 // .text:0x00006050 size:0x528
-#pragma dont_inline on
 void stadiumView_fillEnvMap(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
     u16 *buf = (u16 *)arg0;
     s32 w = arg1;
@@ -1191,7 +1190,6 @@ void stadiumView_fillEnvMap(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
 
     DCFlushRange(arg0, w * 2 * h);
 }
-#pragma dont_inline reset
 
 // .text:0x00005AC0 size:0x590
 void stadiumView_fillEnvMapWindow(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
@@ -1454,7 +1452,6 @@ void stadiumView_transformLights(void *arg0) {
 }
 
 // .text:0x00004E98 size:0x648
-#pragma dont_inline on
 void stadiumView_drawNormals(void *dispObj, MtxPtr view) {
     DbgGeo *geo = dispObj;
     Mtx concat;
@@ -1666,9 +1663,9 @@ void stadiumView_drawNormals(void *dispObj, MtxPtr view) {
         }
     }
 }
-#pragma dont_inline reset
 
 // .text:0x00004DD8 size:0xC0
+// Without this the relocation is inlined into its callers.
 #pragma dont_inline on
 void stadiumView_relocateCollision(DbgOffsetTable *table) {
     u32 *p;

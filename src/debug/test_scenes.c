@@ -3330,7 +3330,6 @@ void bodySim_draw(void) {
 }
 
 // .text:0x0001E90C size:0x6E8
-#pragma dont_inline on
 s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     BodySimScene *item = BODY_SIM_SCENE;
     f32 length = item->length;
@@ -3430,7 +3429,6 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
 
     return row;
 }
-#pragma dont_inline reset
 
 // .text:0x0001E8C0 size:0x4C
 void bodySim_drawModeParams(s32 arg0) {
