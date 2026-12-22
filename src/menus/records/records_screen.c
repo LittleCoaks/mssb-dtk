@@ -2,6 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records/records_screen.h"
 #include "menus/system/menu_work_buffer.h"
+#include "menus/system/menu_tables.h"
 #include "main/text/text.h"
 #include "menus/records/records_work.h"
 #include "menus/records/records_flags.h"
@@ -48,14 +49,13 @@ extern u8 recordsUIRecords[];
 u8 recordsTrophyDebugDrawEnabled;
 u8 recordsMvpDebugDrawEnabled;
 extern u8 lbl_803616CC[];
-extern u8 *lbl_2_bss_340140;
+extern HugeAnimStruct *lbl_2_bss_340140; // &hugeAnimStruct
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
 extern menuControlStruct *menuControlVariables;
 extern SmallMenuTable *smallMenuTable;
 extern s16 recordsGridToRecordsCharacter[];
 
-s16 largeMenuTable_getRequestedState(void *arg0);
 SND_VOICEID playMenuSound(int index);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 u8 fn_8006C100(s16 value);
@@ -67,12 +67,8 @@ s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_8006C268(s16 *stats);
 void initMenuHeaderScene(void);
-void largeMenuTable_addEntries(void *arg0, int count);
-void addSceneElements(DrawingSceneStruct *item, void *data);
-void removeSceneElements(DrawingSceneStruct *item);
-void largeMenuTable_updateEntries(DrawingSceneStruct *item);
-void largeMenuTable_hideEntries(DrawingSceneStruct *item);
-void largeMenuTable_clearFlags(void);
+void addSceneElements(void *item, void *data);
+void removeSceneElements(void *item);
 void text_freeAllBlocks(void);
 void fn_2_8DFB0(void);
 void menuCamera_setPreset(int arg0);
@@ -93,11 +89,214 @@ void fn_2_1FF0C(int arg0);
 void addMenuDrawCallback(void);
 void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
-void menuTables_reset(void);
 void fn_2_904A8(void);
 void fn_2_9257C(void);
 void fn_2_8E6A4(void);
 void fn_8006C2B4(void *dst, void *src);
+
+// Groups of recordsLayout.
+enum {
+    RECORDS_GROUP_ALWAYS = 0,
+    RECORDS_GROUP_MENU = 1,
+    RECORDS_GROUP_TITLE = 2,
+    RECORDS_GROUP_TROPHIES = 3,
+    RECORDS_GROUP_PAGE_POPUP = 4,
+    RECORDS_GROUP_GRAND_PRIX = 5,
+    RECORDS_GROUP_TOY_FIELD = 6,
+    RECORDS_GROUP_MINIGAMES = 7,
+    RECORDS_GROUP_MINIGAME_TABS = 8,
+    RECORDS_GROUP_MVPS = 9,
+    RECORDS_GROUP_MVP_PROFILE = 10,
+    RECORDS_GROUP_SUPERSTARS = 11,
+    RECORDS_GROUP_GRAND_PRIX_WINDOW = 12,
+};
+
+// menuWork->page. L and R flip between the trophies and superstars and between the minigames and
+// the Grand Prix.
+enum {
+    RECORDS_PAGE_TROPHIES = 0,
+    RECORDS_PAGE_TOY_FIELD = 2,
+    RECORDS_PAGE_MINIGAMES = 3,
+    RECORDS_PAGE_GRAND_PRIX = 4,
+    RECORDS_PAGE_MVPS = 5,
+    RECORDS_PAGE_SUPERSTARS = 6,
+};
+
+// The options of the Records menu and of the page popup, in menuWork->listFirstEntry.
+enum {
+    RECORDS_OPTION_MVPS,
+    RECORDS_OPTION_TROPHIES,
+    RECORDS_OPTION_TOY_FIELD,
+    RECORDS_OPTION_MINIGAMES,
+    RECORDS_OPTION_COUNT
+};
+
+// menuControlVariables->currentState of recordsScreen.
+enum {
+    RECORDS_SCREEN_RESET,
+    RECORDS_SCREEN_LOAD,
+    RECORDS_SCREEN_WAIT_LOAD,
+    RECORDS_SCREEN_START,
+    RECORDS_SCREEN_STARTED,
+    RECORDS_SCREEN_FADE_IN,
+    RECORDS_SCREEN_WAIT_FADE_IN,
+    RECORDS_SCREEN_RUN,
+    RECORDS_SCREEN_EXIT,
+};
+
+// menuControlPtr->sceneState of the page tasks. Every page starts at step 0.
+#define RECORDS_STEP_FIRST 0
+
+// Nothing sets OPEN_DEBUG_MENU.
+enum {
+    RECORDS_MENU_SET_HEADER = 0,
+    RECORDS_MENU_SHOW = 1,
+    RECORDS_MENU_WAIT_SHOWN = 2,
+    RECORDS_MENU_SELECT = 3,
+    RECORDS_MENU_HIDE = 4,
+    RECORDS_MENU_OPEN_PAGE = 5,
+    RECORDS_MENU_LEAVE = 6,
+    RECORDS_MENU_WAIT_HIDDEN = 7,
+    RECORDS_MENU_WAIT_FADE_OUT = 8,
+    RECORDS_MENU_END = 9,
+    RECORDS_MENU_OPEN_DEBUG_MENU = 10,
+    RECORDS_MENU_WAIT_DEBUG_MENU = 11,
+};
+
+// RELOAD is the way in from the superstar page. Nothing sets OPEN_DEBUG_MENU.
+enum {
+    RECORDS_TROPHIES_LOAD = 0,
+    RECORDS_TROPHIES_WAIT_LOAD = 1,
+    RECORDS_TROPHIES_LOADED = 2,
+    RECORDS_TROPHIES_START = 3,
+    RECORDS_TROPHIES_SHOW = 4,
+    RECORDS_TROPHIES_RELOAD = 5,
+    RECORDS_TROPHIES_WAIT_RELOAD = 6,
+    RECORDS_TROPHIES_SHOW_RELOADED = 7,
+    RECORDS_TROPHIES_WAIT_SHOWN = 8,
+    RECORDS_TROPHIES_VIEW = 9,
+    RECORDS_TROPHIES_FLIP_PAGE = 10,
+    RECORDS_TROPHIES_OPEN_SUPERSTARS = 11,
+    RECORDS_TROPHIES_OPEN_POPUP = 12,
+    RECORDS_TROPHIES_WAIT_POPUP = 13,
+    RECORDS_TROPHIES_SELECT_PAGE = 14,
+    RECORDS_TROPHIES_HIDE = 15,
+    RECORDS_TROPHIES_WAIT_HIDDEN = 16,
+    RECORDS_TROPHIES_OPEN_PAGE = 17,
+    RECORDS_TROPHIES_CLOSE_POPUP = 18,
+    RECORDS_TROPHIES_WAIT_POPUP_CLOSED = 19,
+    RECORDS_TROPHIES_LEAVE = 20,
+    RECORDS_TROPHIES_END = 21,
+    RECORDS_TROPHIES_OPEN_DEBUG_MENU = 22,
+    RECORDS_TROPHIES_WAIT_DEBUG_MENU = 23,
+};
+
+// SHOW_FLIPPED is the way in from the trophy page. Nothing sets WAIT_SHOWN.
+enum {
+    RECORDS_SUPERSTARS_SHOW = 0,
+    RECORDS_SUPERSTARS_SHOW_FLIPPED = 1,
+    RECORDS_SUPERSTARS_START = 2,
+    RECORDS_SUPERSTARS_VIEW = 3,
+    RECORDS_SUPERSTARS_WAIT_SHOWN = 4,
+    RECORDS_SUPERSTARS_FLIP_PAGE = 5,
+    RECORDS_SUPERSTARS_OPEN_TROPHIES = 6,
+    RECORDS_SUPERSTARS_OPEN_POPUP = 7,
+    RECORDS_SUPERSTARS_WAIT_POPUP = 8,
+    RECORDS_SUPERSTARS_SELECT_PAGE = 9,
+    RECORDS_SUPERSTARS_HIDE = 10,
+    RECORDS_SUPERSTARS_WAIT_HIDDEN = 11,
+    RECORDS_SUPERSTARS_OPEN_PAGE = 12,
+    RECORDS_SUPERSTARS_CLOSE_POPUP = 13,
+    RECORDS_SUPERSTARS_WAIT_POPUP_CLOSED = 14,
+    RECORDS_SUPERSTARS_LEAVE = 15,
+    RECORDS_SUPERSTARS_END = 16,
+};
+
+enum {
+    RECORDS_TOY_FIELD_SHOW = 0,
+    RECORDS_TOY_FIELD_START = 1,
+    RECORDS_TOY_FIELD_VIEW = 2,
+    RECORDS_TOY_FIELD_OPEN_POPUP = 5,
+    RECORDS_TOY_FIELD_WAIT_POPUP = 6,
+    RECORDS_TOY_FIELD_SELECT_PAGE = 7,
+    RECORDS_TOY_FIELD_HIDE = 8,
+    RECORDS_TOY_FIELD_WAIT_HIDDEN = 9,
+    RECORDS_TOY_FIELD_OPEN_PAGE = 10,
+    RECORDS_TOY_FIELD_CLOSE_POPUP = 11,
+    RECORDS_TOY_FIELD_WAIT_POPUP_CLOSED = 12,
+    RECORDS_TOY_FIELD_LEAVE = 13,
+    RECORDS_TOY_FIELD_END = 14,
+};
+
+enum {
+    RECORDS_GRAND_PRIX_SHOW = 0,
+    RECORDS_GRAND_PRIX_START = 1,
+    RECORDS_GRAND_PRIX_VIEW = 2,
+    RECORDS_GRAND_PRIX_FLIP_PAGE = 3,
+    RECORDS_GRAND_PRIX_OPEN_MINIGAMES = 4,
+    RECORDS_GRAND_PRIX_OPEN_POPUP = 5,
+    RECORDS_GRAND_PRIX_WAIT_POPUP = 6,
+    RECORDS_GRAND_PRIX_SELECT_PAGE = 7,
+    RECORDS_GRAND_PRIX_HIDE = 8,
+    RECORDS_GRAND_PRIX_WAIT_HIDDEN = 9,
+    RECORDS_GRAND_PRIX_OPEN_PAGE = 10,
+    RECORDS_GRAND_PRIX_CLOSE_POPUP = 11,
+    RECORDS_GRAND_PRIX_WAIT_POPUP_CLOSED = 12,
+    RECORDS_GRAND_PRIX_WAIT_WINDOW = 13,
+    RECORDS_GRAND_PRIX_VIEW_WINDOW = 14,
+    RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED = 15,
+    RECORDS_GRAND_PRIX_UNUSED = 16,
+    RECORDS_GRAND_PRIX_LEAVE = 17,
+    RECORDS_GRAND_PRIX_END = 18,
+};
+
+enum {
+    RECORDS_MINIGAMES_SHOW = 0,
+    RECORDS_MINIGAMES_WAIT_SHOWN = 1,
+    RECORDS_MINIGAMES_VIEW = 2,
+    RECORDS_MINIGAMES_TAB_CHANGED = 3,
+    RECORDS_MINIGAMES_WAIT_TAB = 4,
+    RECORDS_MINIGAMES_FLIP_PAGE = 5,
+    RECORDS_MINIGAMES_OPEN_GRAND_PRIX = 6,
+    RECORDS_MINIGAMES_OPEN_POPUP = 7,
+    RECORDS_MINIGAMES_WAIT_POPUP = 8,
+    RECORDS_MINIGAMES_SELECT_PAGE = 9,
+    RECORDS_MINIGAMES_HIDE = 10,
+    RECORDS_MINIGAMES_WAIT_HIDDEN = 11,
+    RECORDS_MINIGAMES_OPEN_PAGE = 12,
+    RECORDS_MINIGAMES_CLOSE_POPUP = 13,
+    RECORDS_MINIGAMES_WAIT_POPUP_CLOSED = 14,
+    RECORDS_MINIGAMES_LEAVE = 15,
+    RECORDS_MINIGAMES_END = 16,
+};
+
+// Nothing sets OPEN_DEBUG_MENU.
+enum {
+    RECORDS_MVPS_SHOW = 0,
+    RECORDS_MVPS_START = 1,
+    RECORDS_MVPS_VIEW = 2,
+    RECORDS_MVPS_OPEN_POPUP = 5,
+    RECORDS_MVPS_WAIT_POPUP = 6,
+    RECORDS_MVPS_SELECT_PAGE = 7,
+    RECORDS_MVPS_HIDE = 8,
+    RECORDS_MVPS_WAIT_HIDDEN = 9,
+    RECORDS_MVPS_OPEN_PAGE = 10,
+    RECORDS_MVPS_CLOSE_POPUP = 11,
+    RECORDS_MVPS_WAIT_POPUP_CLOSED = 12,
+    RECORDS_MVPS_OPEN_PROFILE = 13,
+    RECORDS_MVPS_LOAD_MODEL = 14,
+    RECORDS_MVPS_WAIT_MODEL = 15,
+    RECORDS_MVPS_SHOW_PROFILE = 16,
+    RECORDS_MVPS_WAIT_PROFILE = 17,
+    RECORDS_MVPS_VIEW_PROFILE = 18,
+    RECORDS_MVPS_WAIT_PROFILE_HIDDEN = 19,
+    RECORDS_MVPS_PROFILE_HIDDEN = 20,
+    RECORDS_MVPS_FREE_MODEL = 21,
+    RECORDS_MVPS_LEAVE = 22,
+    RECORDS_MVPS_END = 23,
+    RECORDS_MVPS_OPEN_DEBUG_MENU = 24,
+    RECORDS_MVPS_WAIT_DEBUG_MENU = 25,
+};
 
 #define REC_OBJECT(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
 
@@ -154,7 +353,7 @@ static inline void setRecordPlayMode(TextScene *scene, MenuEntry *entry, u8 valu
 static inline void showIfSinglePage(TextScene *scene, MenuEntry *entry, BOOL invert) {
     s16 work = menuWork->page;
 
-    if (work == 2 || work == 5) {
+    if (work == RECORDS_PAGE_TOY_FIELD || work == RECORDS_PAGE_MVPS) {
         if (invert) {
             hideRecord(scene, entry);
         } else {
@@ -750,7 +949,7 @@ static inline void hideAfterTimer(TextScene *scene, MenuEntry *entry) {
 static inline void setRankingPortrait(TextScene *scene, MenuEntry *entry) {
     s32 index;
 
-    if (entry->group == 6) {
+    if (entry->group == RECORDS_GROUP_TOY_FIELD) {
         index = menuWork->rankings.toyField[entry->row].charID;
     } else {
         index = menuWork->rankings.minigames[menuWork->listCursorRow][entry->row].charID;
@@ -759,7 +958,7 @@ static inline void setRankingPortrait(TextScene *scene, MenuEntry *entry) {
 }
 
 static inline void showRankingRowPanel(TextScene *scene, MenuEntry *entry, GameInitVariables *settings) {
-    if (entry->group == 6) {
+    if (entry->group == RECORDS_GROUP_TOY_FIELD) {
         setRecordFrame(scene, entry, 6 << 16);
     } else {
         if (menuWork->listCursorRow == 5 && settings->_12 == 0) {
@@ -1442,7 +1641,7 @@ static inline void drawRankingDigit(TextScene *scene, MenuEntry *entry) {
     // The ten rows each have four digit descriptors with index 0 (thousands) to 3.
     s32 digit;
 
-    if (entry->group == 6) {
+    if (entry->group == RECORDS_GROUP_TOY_FIELD) {
         switch (entry->index) {
         case 0:
             digit = (menuWork->rankings.toyField[entry->row].score / 1000) % 10;
@@ -2117,7 +2316,6 @@ void fn_2_60F7C(TextScene *scene, MenuEntry *entry) {
     }
 }
 
-#define ITEM_STATE(item) (*(s8 *)((u8 *)(item) + 0x28))
 #define NUMBER_BLANK_FRAME 10
 
 // Makes the record visible from its first frame and leaves it in the shown state.
@@ -2663,8 +2861,8 @@ void records_updateGrandPrixWindow(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x0005EE34 size:0x88 mapped:0x8069DEC8
 void records_close(void) {
-    menuWork->slotTaskExit = 1;
-    menuWork->mapTaskExit = 1;
+    menuWork->slotTaskExit = TRUE;
+    menuWork->mapTaskExit = TRUE;
     resetGameStadiumStateOnExit();
     fn_80035B50(10);
     if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
@@ -2677,28 +2875,28 @@ void records_close(void) {
 // .text:0x0005ED3C size:0xF8 mapped:0x8069DDD0
 void records_loadTextTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    s8 state = ITEM_STATE(item);
+    s8 state = ((MenuTableTask *)item)->phase;
 
     switch (state) {
     case 0:
         screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
-        ITEM_STATE(item) = 1;
+        ((MenuTableTask *)item)->phase = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
-            ITEM_STATE(item) = 2;
+            ((MenuTableTask *)item)->phase = 2;
         }
         break;
     case 2:
         if (diskReadRelated(menuBarsFileDescriptorRecordsScreen, 10) != 0) {
-            ITEM_STATE(item) = 3;
+            ((MenuTableTask *)item)->phase = 3;
         }
         break;
     case 3:
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        ((MenuTableTask *)item)->phase = 0;
         break;
     }
 }
@@ -2768,9 +2966,6 @@ void records_copyRankings(void) {
 }
 
 #define RECORD_PAD (g_PadInput[menuWork->activePort])
-#define NODE_S16(n, off) (*(s16 *)((u8 *)(n) + (off)))
-#define NODE_U16(n, off) (*(u16 *)((u8 *)(n) + (off)))
-#define NODE_U8(n, off)  (*(u8 *)((u8 *)(n) + (off)))
 
 #define SET_MENU(id)                                  \
     menuNumber[0] = (id);                             \
@@ -2874,7 +3069,7 @@ static inline void loadRankings(void) {
 // .text:0x0005E104 size:0x748 mapped:0x8069D198
 void recordsScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    DrawingSceneStruct *d;
+    MenuTableTask *task;
     s32 i;
     Static_MSSB_Data *stats = &Static_Stats_Tables;
 
@@ -2885,46 +3080,46 @@ void recordsScreen(void) {
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
-    lbl_2_bss_340140 = HUGE_ANIM_BYTES;
+    lbl_2_bss_340140 = &hugeAnimStruct;
     lbl_2_bss_3401BC = lbl_2_bss_3401C0;
 
     switch (menuControlVariables->currentState) {
-    case 0:
+    case RECORDS_SCREEN_RESET:
         resetGameStadiumStateOnExit();
         memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
         menuTables_reset();
-        menuControlVariables->currentState = 1;
+        menuControlVariables->currentState = RECORDS_SCREEN_LOAD;
         records_refreshTrophies();
         loadRankings();
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         menuWork->activePort = stats->playerNumberByPort[0];
         setTextSkipPorts(0, -1, -1, -1);
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 1:
-        d = insertSceneTask(records_loadTextTask, 2);
-        NODE_U8(d, 0x28) = 0;
+    case RECORDS_SCREEN_LOAD:
+        task = (MenuTableTask *)insertSceneTask(records_loadTextTask, 2);
+        task->phase = 0;
         item->state = 0;
-        menuControlVariables->currentState = 2;
+        menuControlVariables->currentState = RECORDS_SCREEN_WAIT_LOAD;
         break;
 
-    case 2:
+    case RECORDS_SCREEN_WAIT_LOAD:
         if (item->state == 1) {
-            menuControlVariables->currentState = 3;
+            menuControlVariables->currentState = RECORDS_SCREEN_START;
         }
         break;
 
-    case 3:
+    case RECORDS_SCREEN_START:
         largeMenuTable->closeRequested = FALSE;
         menuNumber[0] = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
-        d = insertSceneTask(records_updateUITask, 0);
-        NODE_U16(d, 0x1C) = 0;
-        NODE_U16(d, 0x1E) = 0;
+        task = (MenuTableTask *)insertSceneTask(records_updateUITask, 0);
+        task->state = 0;
+        task->_1E = 0;
         largeMenuTable_addEntries(recordsLayout, 0x2E0);
-        largeMenuTable->flags[MENU_REQUEST_INIT][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_INIT][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_MENU] = TRUE;
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         {
@@ -2938,44 +3133,44 @@ void recordsScreen(void) {
         fn_2_72054(0, 0);
         fn_2_904A8();
         insertSceneTask(fn_2_9257C, 2);
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+        for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
             fn_2_903A8(i);
             fn_2_92654(i, 0);
         }
         insertSceneTask(records_menuTask, 2);
         item->state = 0;
-        menuWork->page = 0;
+        menuWork->page = RECORDS_PAGE_TROPHIES;
         menuWork->_197732 = 0;
-        menuControlVariables->currentState = 4;
+        menuControlVariables->currentState = RECORDS_SCREEN_STARTED;
         break;
 
-    case 4:
-        menuControlVariables->currentState = 5;
+    case RECORDS_SCREEN_STARTED:
+        menuControlVariables->currentState = RECORDS_SCREEN_FADE_IN;
         break;
 
-    case 5:
+    case RECORDS_SCREEN_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        menuControlVariables->currentState = 6;
+        menuControlVariables->currentState = RECORDS_SCREEN_WAIT_FADE_IN;
         break;
 
-    case 6:
+    case RECORDS_SCREEN_WAIT_FADE_IN:
         if (lbl_8037169C[0x12] != 0) {
-            menuControlVariables->currentState = 7;
+            menuControlVariables->currentState = RECORDS_SCREEN_RUN;
         }
         break;
 
-    case 7:
+    case RECORDS_SCREEN_RUN:
         if (item->state == 1) {
             menuNumber[5] = 1;
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = TRUE;
-            menuControlVariables->currentState = 8;
+            menuControlVariables->currentState = RECORDS_SCREEN_EXIT;
         }
         break;
 
-    case 8:
-        menuWork->slotTaskExit = 1;
-        menuWork->mapTaskExit = 1;
+    case RECORDS_SCREEN_EXIT:
+        menuWork->slotTaskExit = TRUE;
+        menuWork->mapTaskExit = TRUE;
         resetGameStadiumStateOnExit();
         fn_80035B50(10);
         if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
@@ -2983,9 +3178,9 @@ void recordsScreen(void) {
             screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
         }
         menuControlPtr->_34 = 0;
-        menuControlVariables->currentState = 0;
+        menuControlVariables->currentState = RECORDS_SCREEN_RESET;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
     }
 }
@@ -2995,116 +3190,116 @@ void records_menuTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch (menuControlPtr->sceneState) {
-    case 0:
+    case RECORDS_MENU_SET_HEADER:
         SET_MENU(MENU_HEADER_RECORDS);
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_MENU_SHOW;
         break;
 
-    case 1:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
+    case RECORDS_MENU_SHOW:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_MENU_WAIT_SHOWN;
         break;
 
-    case 2:
+    case RECORDS_MENU_WAIT_SHOWN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_MENU_SELECT;
         }
         break;
 
-    case 3: {
+    case RECORDS_MENU_SELECT: {
         s16 cursor;
 
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             cursor = menuWork->listFirstEntry;
-            menuWork->listFirstEntry = (cursor + 3) % 4;
+            menuWork->listFirstEntry = (cursor + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             cursor = menuWork->listFirstEntry;
-            menuWork->listFirstEntry = (cursor + 1) % 4;
+            menuWork->listFirstEntry = (cursor + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
-            menuControlPtr->sceneState = 4;
+            menuControlPtr->sceneState = RECORDS_MENU_HIDE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 6;
+            menuControlPtr->sceneState = RECORDS_MENU_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
     }
 
-    case 4:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+    case RECORDS_MENU_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 5;
+        menuControlPtr->sceneState = RECORDS_MENU_OPEN_PAGE;
         break;
 
-    case 5:
+    case RECORDS_MENU_OPEN_PAGE:
         if (largeMenuTable->timer-- == 0) {
-            largeMenuTable->flags[MENU_REQUEST_SHOW][2] = 1;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_TITLE] = TRUE;
             switch (menuWork->listFirstEntry) {
-            case 0:
-                menuWork->page = 5;
+            case RECORDS_OPTION_MVPS:
+                menuWork->page = RECORDS_PAGE_MVPS;
                 currentDrawingItem->func = records_mvpPageTask;
                 break;
-            case 1:
-                menuWork->page = 0;
+            case RECORDS_OPTION_TROPHIES:
+                menuWork->page = RECORDS_PAGE_TROPHIES;
                 currentDrawingItem->func = records_trophyPageTask;
                 break;
-            case 2:
-                menuWork->page = 2;
+            case RECORDS_OPTION_TOY_FIELD:
+                menuWork->page = RECORDS_PAGE_TOY_FIELD;
                 currentDrawingItem->func = records_toyFieldPageTask;
                 break;
-            case 3:
-                menuWork->page = 3;
+            case RECORDS_OPTION_MINIGAMES:
+                menuWork->page = RECORDS_PAGE_MINIGAMES;
                 currentDrawingItem->func = records_minigamePageTask;
                 break;
             }
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
 
-    case 6:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+    case RECORDS_MENU_LEAVE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 7;
+        menuControlPtr->sceneState = RECORDS_MENU_WAIT_HIDDEN;
         break;
 
-    case 7:
+    case RECORDS_MENU_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            menuControlPtr->sceneState = 8;
+            menuControlPtr->sceneState = RECORDS_MENU_WAIT_FADE_OUT;
         }
         break;
 
-    case 8:
+    case RECORDS_MENU_WAIT_FADE_OUT:
         if (lbl_8037169C[0x13] != 0) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_MENU_END;
         }
         break;
 
-    case 9:
+    case RECORDS_MENU_END:
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 10: {
-        DrawingSceneStruct *d = insertSceneTask(records_debugMenuTask, 2);
-        NODE_U8(d, 0x28) = 0;
+    case RECORDS_MENU_OPEN_DEBUG_MENU: {
+        MenuTableTask *task = (MenuTableTask *)insertSceneTask(records_debugMenuTask, 2);
+        task->phase = 0;
         item->state = 0;
-        menuControlPtr->sceneState = 11;
+        menuControlPtr->sceneState = RECORDS_MENU_WAIT_DEBUG_MENU;
         break;
     }
 
-    case 11:
+    case RECORDS_MENU_WAIT_DEBUG_MENU:
         if (item->state == 1) {
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_MENU_SELECT;
         }
         break;
     }
@@ -3113,7 +3308,7 @@ void records_menuTask(void) {
 // .text:0x0005D26C size:0x9F0 mapped:0x8069C300
 void records_trophyPageTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    DrawingSceneStruct *d;
+    MenuTableTask *task;
     u16 count;
     s8 idx;
     E(u16, INPUT_BUTTON) pad;
@@ -3121,71 +3316,71 @@ void records_trophyPageTask(void) {
     s32 i;
 
     switch (menuControlPtr->sceneState) {
-    case 0:
+    case RECORDS_TROPHIES_LOAD:
         resetGameStadiumStateOnExit();
         menuWork->cameraUnbounded = 2;
         menuWork->_197702 = 0;
-        d = insertSceneTask(fn_2_8DFB0, 2);
-        NODE_U8(d, 0x28) = 0;
-        NODE_U16(d, 0x16) = 0;
+        task = (MenuTableTask *)insertSceneTask(fn_2_8DFB0, 2);
+        task->phase = 0;
+        task->_16 = 0;
         item->state = 0;
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_LOAD;
         break;
 
-    case 1:
+    case RECORDS_TROPHIES_WAIT_LOAD:
         if (item->state == 1) {
             menuCamera_setPreset(1);
             menuCamera_setFollowSlot(-1);
             menuCamera_setEyeFollowsSlot(0);
             menuCamera_snapToPreset();
-            menuControlPtr->sceneState = 2;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_LOADED;
         }
         break;
 
-    case 2:
-        menuControlPtr->sceneState = 3;
+    case RECORDS_TROPHIES_LOADED:
+        menuControlPtr->sceneState = RECORDS_TROPHIES_START;
         break;
 
-    case 3:
-        menuControlPtr->sceneState = 4;
+    case RECORDS_TROPHIES_START:
+        menuControlPtr->sceneState = RECORDS_TROPHIES_SHOW;
         break;
 
-    case 4:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][3] = 1;
+    case RECORDS_TROPHIES_SHOW:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_TROPHIES] = TRUE;
         SET_MENU(0x55);
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 8;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_SHOWN;
         break;
 
-    case 5:
+    case RECORDS_TROPHIES_RELOAD:
         menuWork->_197702 = 0;
-        d = insertSceneTask(fn_2_8DFB0, 2);
-        NODE_U8(d, 0x28) = 0;
-        NODE_U16(d, 0x16) = 0;
+        task = (MenuTableTask *)insertSceneTask(fn_2_8DFB0, 2);
+        task->phase = 0;
+        task->_16 = 0;
         item->state = 0;
-        menuControlPtr->sceneState = 6;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_RELOAD;
         break;
 
-    case 6:
+    case RECORDS_TROPHIES_WAIT_RELOAD:
         if (item->state == 1) {
             menuCamera_setPreset(1);
             menuCamera_setFollowSlot(-1);
             menuCamera_setEyeFollowsSlot(0);
             menuCamera_snapToPreset();
-            menuControlPtr->sceneState = 7;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_SHOW_RELOADED;
         }
         break;
 
-    case 7:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][3] = 1;
+    case RECORDS_TROPHIES_SHOW_RELOADED:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_TROPHIES] = TRUE;
         SET_MENU(0x55);
         largeMenuTable->timer = 0x12;
-        menuControlPtr->sceneState = 8;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_SHOWN;
         break;
 
-    case 8:
+    case RECORDS_TROPHIES_WAIT_SHOWN:
         if (largeMenuTable->timer == 0xE) {
-            for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
                 if (recordsTrophyWon[i] == 1) {
                     fn_2_903A8(i);
                     fn_2_92654(i, 0xD);
@@ -3193,165 +3388,165 @@ void records_trophyPageTask(void) {
             }
         }
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_VIEW;
         }
         break;
 
-    case 9:
+    case RECORDS_TROPHIES_VIEW:
         idx = menuWork->activePort;
         pad = g_PadInput[idx].trg;
         if (pad & INPUT_TRIGGER_L) {
-            menuWork->page = 6;
-            menuControlPtr->sceneState = 10;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][2] = 1;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
+            menuWork->page = RECORDS_PAGE_SUPERSTARS;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
-            menuWork->page = 6;
-            menuControlPtr->sceneState = 10;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][2] = 1;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
+            menuWork->page = RECORDS_PAGE_SUPERSTARS;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 12;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 10:
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+    case RECORDS_TROPHIES_FLIP_PAGE:
+        for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
             fn_2_92654(i, 0);
         }
-        menuControlPtr->sceneState = 11;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_OPEN_SUPERSTARS;
         break;
 
-    case 11:
+    case RECORDS_TROPHIES_OPEN_SUPERSTARS:
         restoreMenuHeapMarks();
         currentDrawingItem->func = records_superstarPageTask;
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_SHOW_FLIPPED;
         break;
 
-    case 12:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+    case RECORDS_TROPHIES_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 13;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_POPUP;
         break;
 
-    case 13:
+    case RECORDS_TROPHIES_WAIT_POPUP:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 14;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_SELECT_PAGE;
         }
         break;
 
-    case 14:
+    case RECORDS_TROPHIES_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 1) {
-                menuControlPtr->sceneState = 18;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_TROPHIES) {
+                menuControlPtr->sceneState = RECORDS_TROPHIES_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 15;
+                menuControlPtr->sceneState = RECORDS_TROPHIES_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 20;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 15:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+    case RECORDS_TROPHIES_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
             fn_2_92654(i, 0);
         }
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 16;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_HIDDEN;
         break;
 
-    case 16:
+    case RECORDS_TROPHIES_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
             restoreMenuHeapMarks();
-            menuControlPtr->sceneState = 17;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_OPEN_PAGE;
         }
         break;
 
-    case 17:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = 1;
+    case RECORDS_TROPHIES_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
             currentDrawingItem->func = records_mvpPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
             currentDrawingItem->func = records_toyFieldPageTask;
             break;
-        case 3:
-            menuWork->page = 3;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
             currentDrawingItem->func = records_minigamePageTask;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 18:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_TROPHIES_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 19;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_POPUP_CLOSED;
         break;
 
-    case 19:
+    case RECORDS_TROPHIES_WAIT_POPUP_CLOSED:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_VIEW;
         }
         break;
 
-    case 20:
+    case RECORDS_TROPHIES_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+        for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
             fn_2_92654(i, 0);
         }
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 21;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_END;
         break;
 
-    case 21:
+    case RECORDS_TROPHIES_END:
         if (largeMenuTable->timer-- == 0) {
             restoreMenuHeapMarks();
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
 
-    case 22:
-        d = insertSceneTask(records_trophyDebugMenuTask, 2);
-        NODE_U8(d, 0x28) = 0;
+    case RECORDS_TROPHIES_OPEN_DEBUG_MENU:
+        task = (MenuTableTask *)insertSceneTask(records_trophyDebugMenuTask, 2);
+        task->phase = 0;
         item->state = 0;
-        menuControlPtr->sceneState = 23;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_WAIT_DEBUG_MENU;
         break;
 
-    case 23:
+    case RECORDS_TROPHIES_WAIT_DEBUG_MENU:
         if (item->state == 1) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_TROPHIES_VIEW;
         }
         break;
     }
 
-    if (*(u8 *)(lbl_2_bss_340140 + 0x307A) == 3) {
+    if (lbl_2_bss_340140->_307A == 3) {
         fn_2_8FD14();
         fn_2_8AEE0();
         fn_2_47FF8();
@@ -3365,154 +3560,154 @@ void records_superstarPageTask(void) {
     E(u16, INPUT_BUTTON) pad;
 
     switch (menuControlPtr->sceneState) {
-    case 0:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][11] = 1;
+    case RECORDS_SUPERSTARS_SHOW:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_SUPERSTARS] = TRUE;
         SET_MENU(0x56);
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_START;
         break;
 
-    case 1:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][11] = 1;
+    case RECORDS_SUPERSTARS_SHOW_FLIPPED:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_SUPERSTARS] = TRUE;
         SET_MENU(0x56);
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_START;
         break;
 
-    case 2:
+    case RECORDS_SUPERSTARS_START:
         menuWork->_197702 = 0;
-        menuControlPtr->sceneState = 3;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_VIEW;
         break;
 
-    case 3:
+    case RECORDS_SUPERSTARS_VIEW:
         idx = menuWork->activePort;
         pad = g_PadInput[idx].trg;
         if (pad & INPUT_TRIGGER_L) {
-            menuWork->page = 0;
-            menuControlPtr->sceneState = 5;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][11] = 1;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][2] = 1;
+            menuWork->page = RECORDS_PAGE_TROPHIES;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
-            largeMenuTable->flags[MENU_REQUEST_HIDE][11] = 1;
-            menuWork->page = 0;
-            menuControlPtr->sceneState = 5;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][2] = 1;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
+            menuWork->page = RECORDS_PAGE_TROPHIES;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 7;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 4:
+    case RECORDS_SUPERSTARS_WAIT_SHOWN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_VIEW;
         }
         break;
 
-    case 5:
-        menuControlPtr->sceneState = 6;
+    case RECORDS_SUPERSTARS_FLIP_PAGE:
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_OPEN_TROPHIES;
         break;
 
-    case 6:
+    case RECORDS_SUPERSTARS_OPEN_TROPHIES:
         currentDrawingItem->func = records_trophyPageTask;
-        menuControlPtr->sceneState = 5;
+        menuControlPtr->sceneState = RECORDS_TROPHIES_RELOAD;
         break;
 
-    case 7:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+    case RECORDS_SUPERSTARS_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x32;
-        menuControlPtr->sceneState = 8;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_WAIT_POPUP;
         break;
 
-    case 8:
+    case RECORDS_SUPERSTARS_WAIT_POPUP:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_SELECT_PAGE;
         }
         break;
 
-    case 9:
+    case RECORDS_SUPERSTARS_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 1) {
-                menuControlPtr->sceneState = 13;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_TROPHIES) {
+                menuControlPtr->sceneState = RECORDS_SUPERSTARS_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 10;
+                menuControlPtr->sceneState = RECORDS_SUPERSTARS_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 15;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 10:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][11] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_SUPERSTARS_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x32;
-        menuControlPtr->sceneState = 11;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_WAIT_HIDDEN;
         break;
 
-    case 11:
+    case RECORDS_SUPERSTARS_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 12;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_OPEN_PAGE;
         }
         break;
 
-    case 12:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = 1;
+    case RECORDS_SUPERSTARS_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
             currentDrawingItem->func = records_mvpPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
             currentDrawingItem->func = records_toyFieldPageTask;
             break;
-        case 3:
-            menuWork->page = 3;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
             currentDrawingItem->func = records_minigamePageTask;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 13:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_SUPERSTARS_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 14;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_WAIT_POPUP_CLOSED;
         break;
 
-    case 14:
+    case RECORDS_SUPERSTARS_WAIT_POPUP_CLOSED:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_SUPERSTARS_VIEW;
         }
         break;
 
-    case 15:
+    case RECORDS_SUPERSTARS_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        largeMenuTable->flags[MENU_REQUEST_HIDE][11] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x32;
-        menuControlPtr->sceneState = 16;
+        menuControlPtr->sceneState = RECORDS_SUPERSTARS_END;
         break;
 
-    case 16:
+    case RECORDS_SUPERSTARS_END:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
     }
@@ -3522,123 +3717,123 @@ void records_superstarPageTask(void) {
 void records_toyFieldPageTask(void) {
 
     switch (menuControlPtr->sceneState) {
-    case 0:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][6] = 1;
+    case RECORDS_TOY_FIELD_SHOW:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_TOY_FIELD] = TRUE;
         SET_MENU(0x57);
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_START;
         break;
 
-    case 1:
+    case RECORDS_TOY_FIELD_START:
         menuWork->listCursorRow = 0;
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_VIEW;
         break;
 
-    case 2:
+    case RECORDS_TOY_FIELD_VIEW:
         if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 5;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 5:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+    case RECORDS_TOY_FIELD_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 6;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_WAIT_POPUP;
         break;
 
-    case 6:
+    case RECORDS_TOY_FIELD_WAIT_POPUP:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 7;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_SELECT_PAGE;
         }
         break;
 
-    case 7:
+    case RECORDS_TOY_FIELD_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 2) {
-                menuControlPtr->sceneState = 11;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_TOY_FIELD) {
+                menuControlPtr->sceneState = RECORDS_TOY_FIELD_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 8;
+                menuControlPtr->sceneState = RECORDS_TOY_FIELD_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 13;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 8:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][6] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_TOY_FIELD_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TOY_FIELD] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 9;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_WAIT_HIDDEN;
         break;
 
-    case 9:
+    case RECORDS_TOY_FIELD_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 10;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_OPEN_PAGE;
         }
         break;
 
-    case 10:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = 1;
+    case RECORDS_TOY_FIELD_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
             currentDrawingItem->func = records_mvpPageTask;
             break;
-        case 1:
-            menuWork->page = 0;
+        case RECORDS_OPTION_TROPHIES:
+            menuWork->page = RECORDS_PAGE_TROPHIES;
             currentDrawingItem->func = records_trophyPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
-            menuControlPtr->sceneState = 11;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_CLOSE_POPUP;
             break;
-        case 3:
-            menuWork->page = 3;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
             currentDrawingItem->func = records_minigamePageTask;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 11:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_TOY_FIELD_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 12;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_WAIT_POPUP_CLOSED;
         break;
 
-    case 12:
+    case RECORDS_TOY_FIELD_WAIT_POPUP_CLOSED:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 2;
+            menuControlPtr->sceneState = RECORDS_TOY_FIELD_VIEW;
         }
         break;
 
-    case 13:
+    case RECORDS_TOY_FIELD_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        largeMenuTable->flags[MENU_REQUEST_HIDE][6] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TOY_FIELD] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 14;
+        menuControlPtr->sceneState = RECORDS_TOY_FIELD_END;
         break;
 
-    case 14:
+    case RECORDS_TOY_FIELD_END:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
     }
@@ -3649,164 +3844,164 @@ void records_grandPrixMedalPageTask(void) {
     E(u16, INPUT_BUTTON) pad;
 
     switch (menuControlPtr->sceneState) {
-    case 0:
+    case RECORDS_GRAND_PRIX_SHOW:
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][5] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_GRAND_PRIX] = TRUE;
         SET_MENU(0x58);
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_START;
         break;
-    case 1:
-        menuControlPtr->sceneState = 2;
+    case RECORDS_GRAND_PRIX_START:
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_VIEW;
         break;
-    case 2:
+    case RECORDS_GRAND_PRIX_VIEW:
         updateRecordGridCursor();
         pad = RECORD_PAD.trg;
         if (pad & INPUT_TRIGGER_L) {
-            menuWork->page = 3;
-            menuControlPtr->sceneState = 3;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][2] = TRUE;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][5] = TRUE;
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
-            menuWork->page = 3;
-            menuControlPtr->sceneState = 3;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][2] = TRUE;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][5] = TRUE;
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_A) {
             if ((s32)savedRecords->grandPrixBest[menuWork->gridCharacter].points > 0) {
                 largeMenuTable->timer = 10;
-                largeMenuTable->flags[MENU_REQUEST_SHOW][12] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
                 copySelectedRecord();
-                menuControlPtr->sceneState = 13;
+                menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
             } else {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 5;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 3:
-        menuControlPtr->sceneState = 4;
+    case RECORDS_GRAND_PRIX_FLIP_PAGE:
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_OPEN_MINIGAMES;
         largeMenuTable->timer = 0x24;
         break;
-    case 4:
+    case RECORDS_GRAND_PRIX_OPEN_MINIGAMES:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->func = records_minigamePageTask;
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
-    case 5:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = TRUE;
+    case RECORDS_GRAND_PRIX_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 6;
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_POPUP;
         break;
-    case 6:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 7;
+    case RECORDS_GRAND_PRIX_WAIT_POPUP:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_GRAND_PRIX_SELECT_PAGE;
         break;
-    case 7:
+    case RECORDS_GRAND_PRIX_SELECT_PAGE:
         pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 3) {
-                menuControlPtr->sceneState = 11;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_MINIGAMES) {
+                menuControlPtr->sceneState = RECORDS_GRAND_PRIX_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 8;
+                menuControlPtr->sceneState = RECORDS_GRAND_PRIX_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 17;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 8:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = TRUE;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][5] = TRUE;
+    case RECORDS_GRAND_PRIX_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
         largeMenuTable->timer = 0x24;
-        menuControlPtr->sceneState = 9;
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_HIDDEN;
         break;
-    case 9:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 10;
+    case RECORDS_GRAND_PRIX_WAIT_HIDDEN:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_GRAND_PRIX_OPEN_PAGE;
         break;
-    case 10:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = TRUE;
+    case RECORDS_GRAND_PRIX_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
             currentDrawingItem->func = records_mvpPageTask;
             break;
-        case 1:
-            menuWork->page = 0;
+        case RECORDS_OPTION_TROPHIES:
+            menuWork->page = RECORDS_PAGE_TROPHIES;
             currentDrawingItem->func = records_trophyPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
             currentDrawingItem->func = records_toyFieldPageTask;
             break;
-        case 3:
-            menuWork->page = 4;
-            menuControlPtr->sceneState = 11;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_GRAND_PRIX;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_CLOSE_POPUP;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
-    case 11:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = TRUE;
+    case RECORDS_GRAND_PRIX_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 12;
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_POPUP_CLOSED;
         break;
-    case 12:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 2;
+    case RECORDS_GRAND_PRIX_WAIT_POPUP_CLOSED:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_GRAND_PRIX_VIEW;
         break;
-    case 13:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 14;
+    case RECORDS_GRAND_PRIX_WAIT_WINDOW:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_GRAND_PRIX_VIEW_WINDOW;
         break;
-    case 14:
+    case RECORDS_GRAND_PRIX_VIEW_WINDOW:
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
             largeMenuTable->timer = 4;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][12] = TRUE;
-            menuControlPtr->sceneState = 15;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             largeMenuTable->timer = 4;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][12] = TRUE;
-            menuControlPtr->sceneState = 15;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
+            menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 15:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 2;
+    case RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_GRAND_PRIX_VIEW;
         break;
-    case 16:
+    case RECORDS_GRAND_PRIX_UNUSED:
         break;
-    case 17:
+    case RECORDS_GRAND_PRIX_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        largeMenuTable->flags[MENU_REQUEST_HIDE][5] = TRUE;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = TRUE;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = TRUE;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = TRUE;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x24;
-        menuControlPtr->sceneState = 18;
+        menuControlPtr->sceneState = RECORDS_GRAND_PRIX_END;
         break;
-    case 18:
+    case RECORDS_GRAND_PRIX_END:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
     }
@@ -3816,172 +4011,172 @@ void records_grandPrixMedalPageTask(void) {
 void records_minigamePageTask(void) {
 
     switch (menuControlPtr->sceneState) {
-    case 0:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][7] = 1;
+    case RECORDS_MINIGAMES_SHOW:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_MINIGAMES] = TRUE;
         SET_MENU(0x59);
         largeMenuTable->timer = 0x10;
         menuWork->listCursorRow = 0;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][8] = 1;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
         menuWork->listEntryCount = 7;
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_WAIT_SHOWN;
         break;
 
-    case 1:
+    case RECORDS_MINIGAMES_WAIT_SHOWN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 2;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_VIEW;
         }
         break;
 
-    case 2:
+    case RECORDS_MINIGAMES_VIEW:
         if (RECORD_PAD.rep & INPUT_BUTTON_LEFT) {
             menuWork->listCursorRow =
                 (-1 + menuWork->listEntryCount + menuWork->listCursorRow) % menuWork->listEntryCount;
-            largeMenuTable->flags[MENU_REQUEST_REFRESH][7] = 1;
-            largeMenuTable->flags[MENU_REQUEST_REFRESH][8] = 1;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAMES] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_TAB_CHANGED;
         } else if (RECORD_PAD.rep & INPUT_BUTTON_RIGHT) {
             menuWork->listCursorRow = (menuWork->listCursorRow + 1) % menuWork->listEntryCount;
-            largeMenuTable->flags[MENU_REQUEST_REFRESH][7] = 1;
-            largeMenuTable->flags[MENU_REQUEST_REFRESH][8] = 1;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAMES] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            menuControlPtr->sceneState = 3;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_TAB_CHANGED;
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_L) {
-            menuWork->page = 4;
-            menuControlPtr->sceneState = 5;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][2] = 1;
+            menuWork->page = RECORDS_PAGE_GRAND_PRIX;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_R) {
-            menuWork->page = 4;
-            menuControlPtr->sceneState = 5;
-            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][2] = 1;
+            menuWork->page = RECORDS_PAGE_GRAND_PRIX;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_FLIP_PAGE;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 7;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 3:
-        menuControlPtr->sceneState = 4;
+    case RECORDS_MINIGAMES_TAB_CHANGED:
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_WAIT_TAB;
         break;
 
-    case 4:
-        menuControlPtr->sceneState = 2;
+    case RECORDS_MINIGAMES_WAIT_TAB:
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_VIEW;
         break;
 
-    case 5:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][7] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][8] = 1;
-        menuControlPtr->sceneState = 6;
+    case RECORDS_MINIGAMES_FLIP_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAMES] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_OPEN_GRAND_PRIX;
         break;
 
-    case 6:
+    case RECORDS_MINIGAMES_OPEN_GRAND_PRIX:
         currentDrawingItem->func = records_grandPrixMedalPageTask;
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 7:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+    case RECORDS_MINIGAMES_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 8;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_WAIT_POPUP;
         break;
 
-    case 8:
+    case RECORDS_MINIGAMES_WAIT_POPUP:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 9;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_SELECT_PAGE;
         }
         break;
 
-    case 9:
+    case RECORDS_MINIGAMES_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 3) {
-                menuControlPtr->sceneState = 13;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_MINIGAMES) {
+                menuControlPtr->sceneState = RECORDS_MINIGAMES_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 10;
+                menuControlPtr->sceneState = RECORDS_MINIGAMES_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 15;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
 
-    case 10:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][7] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][8] = 1;
+    case RECORDS_MINIGAMES_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAMES] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 11;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_WAIT_HIDDEN;
         break;
 
-    case 11:
+    case RECORDS_MINIGAMES_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 12;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_OPEN_PAGE;
         }
         break;
 
-    case 12:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = 1;
+    case RECORDS_MINIGAMES_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
             currentDrawingItem->func = records_mvpPageTask;
             break;
-        case 1:
-            menuWork->page = 0;
+        case RECORDS_OPTION_TROPHIES:
+            menuWork->page = RECORDS_PAGE_TROPHIES;
             currentDrawingItem->func = records_trophyPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
             currentDrawingItem->func = records_toyFieldPageTask;
             break;
-        case 3:
-            menuWork->page = 4;
-            menuControlPtr->sceneState = 13;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_GRAND_PRIX;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_CLOSE_POPUP;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
 
-    case 13:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_MINIGAMES_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 14;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_WAIT_POPUP_CLOSED;
         break;
 
-    case 14:
+    case RECORDS_MINIGAMES_WAIT_POPUP_CLOSED:
         if (largeMenuTable->timer-- == 0) {
-            menuControlPtr->sceneState = 2;
+            menuControlPtr->sceneState = RECORDS_MINIGAMES_VIEW;
         }
         break;
 
-    case 15:
+    case RECORDS_MINIGAMES_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        largeMenuTable->flags[MENU_REQUEST_HIDE][7] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][8] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAMES] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 0x10;
+        menuControlPtr->sceneState = RECORDS_MINIGAMES_END;
         break;
 
-    case 16:
+    case RECORDS_MINIGAMES_END:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
     }
@@ -3989,41 +4184,41 @@ void records_minigamePageTask(void) {
 
 // .text:0x0005AF24 size:0x8C mapped:0x80699FB8
 void records_openUI(void) {
-    DrawingSceneStruct *item;
+    MenuTableTask *task;
 
     menuNumber[0] = MENU_HEADER_RECORDS;
     insertSceneTask(initMenuHeaderScene, 0);
-    item = insertSceneTask(records_updateUITask, 0);
-    NODE_U16(item, 0x1C) = 0;
-    NODE_U16(item, 0x1E) = 0;
+    task = (MenuTableTask *)insertSceneTask(records_updateUITask, 0);
+    task->state = 0;
+    task->_1E = 0;
     largeMenuTable_addEntries(recordsLayout, 0x2E0);
-    largeMenuTable->flags[MENU_REQUEST_INIT][0] = 1;
-    largeMenuTable->flags[MENU_REQUEST_INIT][1] = 1;
+    largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_ALWAYS] = TRUE;
+    largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_MENU] = TRUE;
 }
 
 // .text:0x0005AE54 size:0xD0 mapped:0x80699EE8
 void records_updateUITask(void) {
-    DrawingSceneStruct *item;
+    MenuTableTask *item;
 
-    switch (NODE_U16(item = currentDrawingItem, 0x1C)) {
+    switch ((item = (MenuTableTask *)currentDrawingItem)->state) {
     case 0:
         addSceneElements(item, recordsUIRecords);
-        NODE_U16(item, 0x1C) = 1;
-        NODE_U16(item, 0x18) = 0;
+        item->state = 1;
+        item->_18 = 0;
         break;
     case 1:
         break;
     }
     largeMenuTable_updateEntries(item);
     largeMenuTable_clearFlags();
-    if (largeMenuTable->closeRequested != 0) {
+    if (largeMenuTable->closeRequested != FALSE) {
         largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         text_freeAllBlocks();
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        NODE_U16(item, 0x1C) = 0;
-        NODE_U16(item, 0x1E) = 0;
+        item->state = 0;
+        item->_1E = 0;
         largeMenuTable->closeRequested = FALSE;
     }
 }
@@ -4032,17 +4227,17 @@ void records_updateUITask(void) {
 void records_mvpPageTask(void) {
     RecordCharacterFlags *status = &lbl_80354768;
     DrawingSceneStruct *item = currentDrawingItem;
-    DrawingSceneStruct *child;
+    MenuTableTask *task;
     E(u16, INPUT_BUTTON) pad;
 
     switch (menuControlPtr->sceneState) {
-    case 0:
+    case RECORDS_MVPS_SHOW:
         menuWork->cameraUnbounded = 2;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][9] = 1;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_MVPS] = TRUE;
         SET_MENU(0x54);
-        menuControlPtr->sceneState = 1;
+        menuControlPtr->sceneState = RECORDS_MVPS_START;
         break;
-    case 1:
+    case RECORDS_MVPS_START:
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
@@ -4050,172 +4245,172 @@ void records_mvpPageTask(void) {
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_MVPS_VIEW;
         break;
-    case 2:
+    case RECORDS_MVPS_VIEW:
         updateRecordGridCursor();
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
             if (status->wasMvp[recordsCharacterToCharID[menuWork->gridCharacter]] != 0) {
                 largeMenuTable->timer = 0x10;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
-                menuControlPtr->sceneState = 13;
+                menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
-            menuControlPtr->sceneState = 5;
+            menuControlPtr->sceneState = RECORDS_MVPS_OPEN_POPUP;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 5:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+    case RECORDS_MVPS_OPEN_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 6;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_POPUP;
         break;
-    case 6:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 7;
+    case RECORDS_MVPS_WAIT_POPUP:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_MVPS_SELECT_PAGE;
         break;
-    case 7:
+    case RECORDS_MVPS_SELECT_PAGE:
         pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 3) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
-            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % 4;
+            menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (menuWork->listFirstEntry == 0) {
-                menuControlPtr->sceneState = 11;
+            if (menuWork->listFirstEntry == RECORDS_OPTION_MVPS) {
+                menuControlPtr->sceneState = RECORDS_MVPS_CLOSE_POPUP;
             } else {
-                menuControlPtr->sceneState = 8;
+                menuControlPtr->sceneState = RECORDS_MVPS_HIDE;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
-            menuControlPtr->sceneState = 22;
+            menuControlPtr->sceneState = RECORDS_MVPS_LEAVE;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 8:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][9] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_MVPS_HIDE:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVPS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x24;
-        menuControlPtr->sceneState = 9;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_HIDDEN;
         break;
-    case 9:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 10;
+    case RECORDS_MVPS_WAIT_HIDDEN:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PAGE;
         break;
-    case 10:
-        largeMenuTable->flags[MENU_REQUEST_RELOAD][2] = 1;
+    case RECORDS_MVPS_OPEN_PAGE:
+        largeMenuTable->flags[MENU_REQUEST_RELOAD][RECORDS_GROUP_TITLE] = TRUE;
         switch (menuWork->listFirstEntry) {
-        case 0:
-            menuWork->page = 5;
-            menuControlPtr->sceneState = 11;
+        case RECORDS_OPTION_MVPS:
+            menuWork->page = RECORDS_PAGE_MVPS;
+            menuControlPtr->sceneState = RECORDS_MVPS_CLOSE_POPUP;
             break;
-        case 1:
-            menuWork->page = 0;
+        case RECORDS_OPTION_TROPHIES:
+            menuWork->page = RECORDS_PAGE_TROPHIES;
             currentDrawingItem->func = records_trophyPageTask;
             break;
-        case 2:
-            menuWork->page = 2;
+        case RECORDS_OPTION_TOY_FIELD:
+            menuWork->page = RECORDS_PAGE_TOY_FIELD;
             currentDrawingItem->func = records_toyFieldPageTask;
             break;
-        case 3:
-            menuWork->page = 3;
+        case RECORDS_OPTION_MINIGAMES:
+            menuWork->page = RECORDS_PAGE_MINIGAMES;
             currentDrawingItem->func = records_minigamePageTask;
             break;
         }
-        menuControlPtr->sceneState = 0;
+        menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         break;
-    case 11:
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+    case RECORDS_MVPS_CLOSE_POPUP:
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
         largeMenuTable->timer = 0x10;
-        menuControlPtr->sceneState = 12;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_POPUP_CLOSED;
         break;
-    case 12:
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 2;
+    case RECORDS_MVPS_WAIT_POPUP_CLOSED:
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_MVPS_VIEW;
         break;
-    case 13:
-        menuControlPtr->sceneState = 14;
+    case RECORDS_MVPS_OPEN_PROFILE:
+        menuControlPtr->sceneState = RECORDS_MVPS_LOAD_MODEL;
         break;
-    case 14:
+    case RECORDS_MVPS_LOAD_MODEL:
         menuWork->modelCount = 1;
-        child = insertSceneTask(fn_2_8E6A4, 2);
-        NODE_U8(child, 0x28) = 0;
-        NODE_S16(child, 0x16) = menuWork->gridCharacter;
+        task = (MenuTableTask *)insertSceneTask(fn_2_8E6A4, 2);
+        task->phase = 0;
+        task->_16 = menuWork->gridCharacter;
         item->state = 0;
-        menuControlPtr->sceneState = 15;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_MODEL;
         break;
-    case 15:
-        if (item->state == 1) menuControlPtr->sceneState = 16;
+    case RECORDS_MVPS_WAIT_MODEL:
+        if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_SHOW_PROFILE;
         break;
-    case 16:
+    case RECORDS_MVPS_SHOW_PROFILE:
         largeMenuTable->timer = 0x14;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][10] = 1;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_MVP_PROFILE] = TRUE;
         menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->gridCharacter] + 2);
-        menuControlPtr->sceneState = 17;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE;
         break;
-    case 17:
+    case RECORDS_MVPS_WAIT_PROFILE:
         if (largeMenuTable->timer == 0x10) fn_2_72054(0, 0x11);
-        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = 18;
+        if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
-    case 18:
+    case RECORDS_MVPS_VIEW_PROFILE:
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
             largeMenuTable->timer = 0x14;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][10] = 1;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
             fn_2_72054(0, 0x12);
-            menuControlPtr->sceneState = 19;
+            menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             largeMenuTable->timer = 0x14;
-            largeMenuTable->flags[MENU_REQUEST_HIDE][10] = 1;
+            largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
             fn_2_72054(0, 0x12);
-            menuControlPtr->sceneState = 19;
+            menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
-    case 19:
+    case RECORDS_MVPS_WAIT_PROFILE_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
             restoreMenuHeapMarks();
-            menuControlPtr->sceneState = 20;
+            menuControlPtr->sceneState = RECORDS_MVPS_PROFILE_HIDDEN;
         }
         break;
-    case 20:
-        menuControlPtr->sceneState = 21;
+    case RECORDS_MVPS_PROFILE_HIDDEN:
+        menuControlPtr->sceneState = RECORDS_MVPS_FREE_MODEL;
         break;
-    case 21:
+    case RECORDS_MVPS_FREE_MODEL:
         restoreMenuHeapMarks();
-        menuControlPtr->sceneState = 2;
+        menuControlPtr->sceneState = RECORDS_MVPS_VIEW;
         break;
-    case 22:
+    case RECORDS_MVPS_LEAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        largeMenuTable->flags[MENU_REQUEST_HIDE][9] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVPS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TITLE] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_PAGE_POPUP] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_ALWAYS] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MENU] = TRUE;
         largeMenuTable->timer = 0x24;
-        menuControlPtr->sceneState = 23;
+        menuControlPtr->sceneState = RECORDS_MVPS_END;
         break;
-    case 23:
+    case RECORDS_MVPS_END:
         if (largeMenuTable->timer-- == 0) {
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            menuControlPtr->sceneState = 0;
+            menuControlPtr->sceneState = RECORDS_STEP_FIRST;
         }
         break;
-    case 24:
-        child = insertSceneTask(records_mvpDebugMenuTask, 2);
-        NODE_U8(child, 0x28) = 0;
+    case RECORDS_MVPS_OPEN_DEBUG_MENU:
+        task = (MenuTableTask *)insertSceneTask(records_mvpDebugMenuTask, 2);
+        task->phase = 0;
         item->state = 0;
-        menuControlPtr->sceneState = 25;
+        menuControlPtr->sceneState = RECORDS_MVPS_WAIT_DEBUG_MENU;
         break;
-    case 25:
-        if (item->state == 1) menuControlPtr->sceneState = 18;
+    case RECORDS_MVPS_WAIT_DEBUG_MENU:
+        if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     }
     if (hugeAnimStruct._307A == 2) {
@@ -4229,7 +4424,7 @@ void records_mvpPageTask(void) {
 // .text:0x00059CF8 size:0x52C mapped:0x80698D8C
 void records_mvpDebugMenuTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    s8 sub = (s8)NODE_U8(item, 0x28);
+    s8 sub = ((MenuTableTask *)item)->phase;
     s32 slot;
     E(u16, INPUT_BUTTON) pad;
     RecordCharacterFlags *buf = &lbl_80354768;
@@ -4239,7 +4434,7 @@ void records_mvpDebugMenuTask(void) {
     case 0:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        NODE_U8(item, 0x28) = 1;
+        ((MenuTableTask *)item)->phase = 1;
         break;
 
     case 1:
@@ -4250,7 +4445,7 @@ void records_mvpDebugMenuTask(void) {
             case 0:
                 if (menuWork->debugMenuCursor == slot) {
                     if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
-                        NODE_U8(item, 0x28) = 3;
+                        ((MenuTableTask *)item)->phase = 3;
                     }
                 }
                 break;
@@ -4262,7 +4457,7 @@ void records_mvpDebugMenuTask(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->cameraMode = 1;
                         recordsMvpDebugDrawEnabled = 1;
-                        NODE_U8(item, 0x28) = 2;
+                        ((MenuTableTask *)item)->phase = 2;
                     }
                 }
                 break;
@@ -4286,7 +4481,7 @@ void records_mvpDebugMenuTask(void) {
         }
 
         if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
-            NODE_U8(item, 0x28) = 3;
+            ((MenuTableTask *)item)->phase = 3;
         }
         break;
 
@@ -4303,7 +4498,7 @@ void records_mvpDebugMenuTask(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = 0;
-                        NODE_U8(item, 0x28) = 1;
+                        ((MenuTableTask *)item)->phase = 1;
                     } else {
                         if (pad & INPUT_BUTTON_A) {
                             recordsMvpDebugDrawEnabled ^= 1;
@@ -4323,7 +4518,7 @@ void records_mvpDebugMenuTask(void) {
     case 3:
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        NODE_U8(item, 0x28) = 0;
+        ((MenuTableTask *)item)->phase = 0;
         break;
     }
 }
@@ -4331,14 +4526,14 @@ void records_mvpDebugMenuTask(void) {
 // .text:0x0005979C size:0x55C mapped:0x80698830
 void records_trophyDebugMenuTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    s8 sub = (s8)NODE_U8(item, 0x28);
+    s8 sub = ((MenuTableTask *)item)->phase;
     s32 slot;
 
     switch (sub) {
     case 0:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        NODE_U8(item, 0x28) = 1;
+        ((MenuTableTask *)item)->phase = 1;
         break;
 
     case 1:
@@ -4349,7 +4544,7 @@ void records_trophyDebugMenuTask(void) {
             case 0:
                 if (menuWork->debugMenuCursor == slot) {
                     if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
-                        NODE_U8(item, 0x28) = 4;
+                        ((MenuTableTask *)item)->phase = 4;
                     }
                 }
                 break;
@@ -4361,7 +4556,7 @@ void records_trophyDebugMenuTask(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->cameraMode = 1;
                         recordsTrophyDebugDrawEnabled = 1;
-                        NODE_U8(item, 0x28) = 2;
+                        ((MenuTableTask *)item)->phase = 2;
                     }
                 }
                 break;
@@ -4371,7 +4566,7 @@ void records_trophyDebugMenuTask(void) {
                     if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
                         menuWork->debugCameraKind = 2;
-                        NODE_U8(item, 0x28) = 3;
+                        ((MenuTableTask *)item)->phase = 3;
                     }
                 }
                 break;
@@ -4390,7 +4585,7 @@ void records_trophyDebugMenuTask(void) {
         }
 
         if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
-            NODE_U8(item, 0x28) = 4;
+            ((MenuTableTask *)item)->phase = 4;
         }
         break;
 
@@ -4406,7 +4601,7 @@ void records_trophyDebugMenuTask(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = 0;
-                        NODE_U8(item, 0x28) = 1;
+                        ((MenuTableTask *)item)->phase = 1;
                     } else if (RECORD_PAD.trg & INPUT_BUTTON_A) {
                         recordsTrophyDebugDrawEnabled ^= 1;
                     } else if (RECORD_PAD.trg & INPUT_BUTTON_START) {
@@ -4432,7 +4627,7 @@ void records_trophyDebugMenuTask(void) {
                         menuWork->debugCameraActive = 0;
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
-                        NODE_U8(item, 0x28) = 1;
+                        ((MenuTableTask *)item)->phase = 1;
                     } else if ((RECORD_PAD.trg & INPUT_TRIGGER_L) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
                         menuWork->debugMapObject = (menuWork->debugMapObject + 28) % 29;
                     } else if ((RECORD_PAD.trg & INPUT_TRIGGER_R) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
@@ -4451,7 +4646,7 @@ void records_trophyDebugMenuTask(void) {
     case 4:
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        NODE_U8(item, 0x28) = 0;
+        ((MenuTableTask *)item)->phase = 0;
         break;
     }
 }
