@@ -1,0 +1,4516 @@
+#define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
+#include "menus/records/records_screen.h"
+#include "menus/system/menu_work_buffer.h"
+#include "main/text/text.h"
+#include "menus/records/records_work.h"
+#include "menus/records/records_flags.h"
+#include "musyx/musyx.h"
+#include "HugeAnimStruct.h"
+#include "main/ui/File_0x80034e20.h"
+#include "static/UnknownHomes_Static.h"
+#include "main/system/scene_task_list.h"
+#include "main/file/dvd_cancel.h"
+#include "main/challenge/unlocks.h"
+#include "menus/challenge/challenge_map_actors.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "menus/records/text_579B4.h"
+#include "header_rep_data.h"
+#include "menus/system/yd_step.h"
+#include "game/UnknownHomes_Game.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/vec.h"
+#include "Dolphin/mtx.h"
+#include <string.h>
+#include "menus/system/menu_screen.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
+#include "menus/challenge/challenge_tables.h"
+
+typedef struct TextFadeRecord {
+    TextHandleRec base;
+    s16 fade;
+    s16 channel;
+} TextFadeRecord;
+
+extern u8 *challengeState;
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
+extern s16 lbl_2_data_20C38[];
+extern s16 lbl_2_data_20C58[];
+extern u8 *lbl_2_bss_1A823C;
+extern u8 recordsScreenTextFileDescriptor[];
+extern u8 menuBarsFileDescriptorRecordsScreen[];
+extern u8 menuNumber[0x28];
+extern u8 *largeMenuTable;
+extern u8 recordsLayout[0x2E10];
+extern struct {
+    u8 _0[8];
+    u16 label;
+    u8 _A[6];
+} menuHeaderScreens[];
+extern u8 lbl_800EFBA4[0x10];
+extern u8 lbl_8037169C[0x1C];
+extern u8 lbl_2_data_20C68[];
+u8 lbl_2_bss_A169;
+u8 lbl_2_bss_A168;
+extern u8 lbl_803616CC[];
+extern u8 *lbl_2_bss_340140;
+extern u8 *lbl_2_bss_3401BC;
+extern u8 lbl_2_bss_3401C0[];
+extern menuControlStruct *menuControlVariables;
+extern u8 *smallMenuTable;
+extern s16 lbl_2_data_296B8[];
+
+s16 fn_2_53BC8(void *arg0);
+SND_VOICEID playMenuSound(int index);
+void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
+u8 fn_8006C100(s16 value);
+void resetGameStadiumStateOnExit(void);
+void fn_80035B50(s32 arg0);
+void freeMemoryBlock(void *block);
+void relocateTextBank(void *block);
+s32 diskReadRelated(void *desc, s32 arg1);
+void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
+s32 fn_8006C268(s16 *stats);
+void initMenuHeaderScene(void);
+void largeMenuTable_addEntries(void *arg0, int count);
+void addSceneElements(DrawingSceneStruct *item, void *data);
+void removeSceneElements(DrawingSceneStruct *item);
+void fn_2_53F88(DrawingSceneStruct *item);
+void fn_2_53DF8(DrawingSceneStruct *item);
+void fn_2_54120(void);
+void text_freeAllBlocks(void);
+void fn_2_8DFB0(void);
+void menuCamera_setPreset(int arg0);
+void menuCamera_setFollowSlot(int arg0);
+void menuCamera_setEyeFollowsSlot(int arg0);
+void menuCamera_snapToPreset(void);
+void fn_2_903A8(int arg0);
+void fn_2_92654(int arg0, int arg1);
+void restoreMenuHeapMarks(void);
+void fn_2_8FD14(void);
+void fn_2_8AEE0(void);
+void fn_2_47FF8(void);
+void fn_2_47CFC(void);
+void fn_2_1FFC4(int arg0);
+void fn_2_1FF10(int arg0);
+void fn_2_1FF14(int arg0);
+void fn_2_1FF0C(int arg0);
+void addMenuDrawCallback(void);
+void changeScene(u8 request, u16 duration);
+void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
+void menuTables_reset(void);
+void fn_2_904A8(void);
+void fn_2_9257C(void);
+void fn_2_8E6A4(void);
+void fn_8006C2B4(void *dst, void *src);
+
+#define REC_TIMER(rec) (*(s16 *)(rec)->unk6)
+#define REC_OBJECT(scene, rec) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (rec)->handle].object)
+
+static inline void clearRecFlag2(TextScene *scene, TextHandleRec *rec) {
+    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags &= ~UI_FLAG_VISIBLE;
+}
+
+static inline void setRecFlag2(TextScene *scene, TextHandleRec *rec) {
+    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags |= UI_FLAG_VISIBLE;
+}
+
+static inline void stepRecObjectState(TextScene *scene, TextHandleRec *rec) {
+    TextGraphicsObject *obj;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+        rec->state = 0x25;
+        break;
+    case 5:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+static inline void setRecFrame(TextScene *scene, TextHandleRec *rec, u32 value) {
+    GraphicsArrayEntry *entry = &graphicsRelatedArray[scene->firstHandle + rec->handle];
+
+    ((UIRecord *)entry->object)->frame = value;
+}
+
+static inline void setRecPlayMode(TextScene *scene, TextHandleRec *rec, u8 value) {
+    GraphicsArrayEntry *entry = &graphicsRelatedArray[scene->firstHandle + rec->handle];
+
+    ((UIRecord *)entry->object)->playMode = value;
+}
+
+static inline void syncRecFlag2ByWork(TextScene *scene, TextHandleRec *rec, BOOL invert) {
+    s16 work = menuWork->_197730;
+
+    if (work == 2 || work == 5) {
+        if (invert) {
+            clearRecFlag2(scene, rec);
+        } else {
+            setRecFlag2(scene, rec);
+        }
+    } else {
+        if (invert) {
+            setRecFlag2(scene, rec);
+        } else {
+            clearRecFlag2(scene, rec);
+        }
+    }
+}
+
+static inline void stepRecWorkState(TextScene *scene, TextHandleRec *rec, BOOL invert) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        syncRecFlag2ByWork(scene, rec, invert);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 8:
+    case 0x1E:
+    case 0x21:
+        REC_TIMER(rec) = 1;
+        rec->state++;
+        break;
+    case 9:
+    case 0x1F:
+    case 0x22:
+        if (REC_TIMER(rec)-- <= 0) {
+            syncRecFlag2ByWork(scene, rec, invert);
+            rec->state = 0x25;
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+static inline void loadIconFromWork(TextScene *scene, TextHandleRec *rec) {
+    s16 work = menuWork->_197730;
+
+    load_Icon(scene, rec->handle, 1, 0x41, work);
+}
+
+// Upper halfword of the object's +0x5C word (the level).
+static inline u32 recObjectLevel(TextScene *scene, TextHandleRec *rec) {
+    GraphicsArrayEntry *entry = &graphicsRelatedArray[scene->firstHandle + rec->handle];
+
+    return ((UIRecord *)entry->object)->frame >> 16;
+}
+
+// Shared state machine body for the record handlers that toggle flag 2.
+static inline void stepRecFlag2State(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00068308 size:0x24 mapped:0x806A739C
+void fn_2_68308(void) {
+    CssSlot *slot = (CssSlot *)(challengeState + sizeof(CssSlot) + 0x1610);
+
+    slot->state = 0;
+    slot->mode = 0;
+    challengeState[0x442F] = 0;
+}
+
+// .text:0x00068260 size:0xA8 mapped:0x806A72F4
+void fn_2_68260(CssSlot *slot) {
+    u8 kind = challengeState[0x441C];
+    s32 base = lbl_2_data_2E80[kind][0] * 2;
+    s32 first = base - lbl_2_data_2E80[kind][2] * 2;
+    s32 second = base - lbl_2_data_2E80[kind][1] * 2;
+    u8 *player;
+
+    if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
+        if (*(s16 *)(player + 0x68) == first || *(s16 *)(player + 0x68) == second) {
+            if (kind == 5) {
+                playMenuSound(1);
+            } else {
+                playMenuSound(0);
+            }
+        }
+    }
+}
+
+// .text:0x00068234 size:0x2C mapped:0x806A72C8
+void fn_2_68234(TextScene *scene, TextHandleRec *rec) {
+    clearRecFlag2(scene, rec);
+}
+
+// .text:0x000681A0 size:0x94 mapped:0x806A7234
+void fn_2_681A0(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        rec->state = 0x26;
+        break;
+    case 2:
+        rec->state = 0x25;
+        break;
+    case 1:
+    case 5:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00067FEC size:0x1B4 mapped:0x806A7080
+void fn_2_67FEC(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjectState(scene, rec);
+}
+
+// .text:0x00067D48 size:0x2A4 mapped:0x806A6DDC
+void fn_2_67D48(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecFrame(scene, rec, 0);
+        rec->state = 0x25;
+        break;
+    case 0x25:
+        if (menuWork->_1976FE == rec->unkA) {
+            if (recObjectLevel(scene, rec) >= 5) {
+                setRecFrame(scene, rec, 5 << 16);
+                setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            } else {
+                setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+            }
+        } else {
+            if (recObjectLevel(scene, rec) == 0) {
+                setRecFrame(scene, rec, 0);
+                setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            } else {
+                setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+            }
+        }
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if (recObjectLevel(scene, rec) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 1:
+        break;
+    }    load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+}
+
+// .text:0x00067B94 size:0x1B4 mapped:0x806A6C28
+void fn_2_67B94(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjectState(scene, rec);
+}
+
+// .text:0x00067780 size:0x414 mapped:0x806A6814
+void fn_2_67780(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecFrame(scene, rec, 5 << 16);
+        loadIconFromWork(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 30:
+        setRecFrame(scene, rec, 5 << 16);
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 0x1F;
+        break;
+    case 31:
+        if (recObjectLevel(scene, rec) == 0) {
+            loadIconFromWork(scene, rec);
+            setRecFrame(scene, rec, 10 << 16);
+            setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+            rec->state = 0x20;
+        }
+        break;
+    case 32:
+        if (recObjectLevel(scene, rec) <= 5) {
+            setRecFrame(scene, rec, 5 << 16);
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 0x26;
+        }
+        break;
+    case 33:
+        setRecFrame(scene, rec, 5 << 16);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x22;
+        break;
+    case 34:
+        if (recObjectLevel(scene, rec) >= 0xA) {
+            loadIconFromWork(scene, rec);
+            setRecFrame(scene, rec, 0);
+            setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+            rec->state = 0x23;
+        }
+        break;
+    case 35:
+        if (recObjectLevel(scene, rec) >= 5) {
+            setRecFrame(scene, rec, 5 << 16);
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 0x26;
+        }
+        break;
+    case 8:
+        loadIconFromWork(scene, rec);
+        setRecFrame(scene, rec, 5 << 16);
+        rec->state = 0x26;
+        break;
+    case 5:
+        setRecFrame(scene, rec, 5 << 16);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00067588 size:0x1F8 mapped:0x806A661C
+void fn_2_67588(TextScene *scene, TextHandleRec *rec) {
+    stepRecWorkState(scene, rec, TRUE);
+}
+
+// .text:0x00067390 size:0x1F8 mapped:0x806A6424
+void fn_2_67390(TextScene *scene, TextHandleRec *rec) {
+    stepRecWorkState(scene, rec, FALSE);
+}
+
+// .text:0x000671DC size:0x1B4 mapped:0x806A6270
+void fn_2_671DC(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjectState(scene, rec);
+}
+
+// .text:0x00066FC8 size:0x214 mapped:0x806A605C
+void fn_2_66FC8(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+        setRecFlag2(scene, rec);
+        setRecFrame(scene, rec, 0);
+        rec->state = 0x25;
+        break;
+    case 0x25:
+        if (menuWork->_1976FE == rec->unkA) {
+            if (recObjectLevel(scene, rec) >= 5) {
+                setRecFrame(scene, rec, 5 << 16);
+                setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            } else {
+                setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+            }
+        } else {
+            if (recObjectLevel(scene, rec) == 0) {
+                setRecFrame(scene, rec, 0);
+                setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            } else {
+                setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+            }
+        }
+        load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+        break;
+    case 1:
+    case 5:
+        break;
+    }
+}
+
+// .text:0x00066E14 size:0x1B4 mapped:0x806A5EA8
+void fn_2_66E14(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjectState(scene, rec);
+}
+
+// .text:0x00066CC4 size:0x150 mapped:0x806A5D58
+void fn_2_66CC4(TextScene *scene, TextHandleRec *rec) {
+    stepRecFlag2State(scene, rec);
+}
+
+// .text:0x00066AEC size:0x1D8 mapped:0x806A5B80
+void fn_2_66AEC(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        if ((s32)lbl_2_bss_1A8240->characters[rec->unk10]._13 > 0) {
+            setRecFrame(scene, rec, 0);
+        } else {
+            setRecFrame(scene, rec, 1 << 16);
+        }
+        setRecFlag2(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00066884 size:0x268 mapped:0x806A5918
+void fn_2_66884(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        switch (lbl_2_bss_1A8240->_400[rec->unk10]) {
+        case 3:
+            setRecFlag2(scene, rec);
+            setRecFrame(scene, rec, 0);
+            break;
+        case 2:
+            setRecFlag2(scene, rec);
+            setRecFrame(scene, rec, 1 << 16);
+            break;
+        case 1:
+            setRecFlag2(scene, rec);
+            setRecFrame(scene, rec, 2 << 16);
+            break;
+        case 0:
+            clearRecFlag2(scene, rec);
+            break;
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x0006675C size:0x128 mapped:0x806A57F0
+void fn_2_6675C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x000665C0 size:0x19C mapped:0x806A5654
+void fn_2_665C0(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        if (lbl_2_bss_1A8240->_400[rec->unk10] == 3) {
+            clearRecFlag2(scene, rec);
+        } else {
+            setRecFlag2(scene, rec);
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x0006633C size:0x284 mapped:0x806A53D0
+void fn_2_6633C(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        if (menuWork->selectedCharacter == rec->unk10) {
+            setRecFlag2(scene, rec);
+            setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        } else {
+            clearRecFlag2(scene, rec);
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+        }
+        rec->state = 0x25;
+        break;
+    case 0x25:
+        if (menuWork->selectedCharacter == rec->unk10) {
+            setRecFlag2(scene, rec);
+            setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        } else {
+            clearRecFlag2(scene, rec);
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+        }
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 1:
+        break;
+    }
+}
+
+// .text:0x00066188 size:0x1B4 mapped:0x806A521C
+void fn_2_66188(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjectState(scene, rec);
+}
+
+// .text:0x00066038 size:0x150 mapped:0x806A50CC
+void fn_2_66038(TextScene *scene, TextHandleRec *rec) {
+    stepRecFlag2State(scene, rec);
+}
+
+// .text:0x00065E50 size:0x1E8 mapped:0x806A4EE4
+void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
+    RecordCharacterFlags *status = &lbl_80354768;
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
+            setRecFrame(scene, rec, 0);
+        } else {
+            setRecFrame(scene, rec, 1 << 16);
+        }
+        setRecFlag2(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+static inline void tickRecTimer(TextScene *scene, TextHandleRec *rec) {
+    if (REC_TIMER(rec)-- <= 0) {
+        clearRecFlag2(scene, rec);
+    }
+}
+
+static inline void setRecRank(TextScene *scene, TextHandleRec *rec) {
+    s32 index;
+
+    if (*(s16 *)rec->unkC == 6) {
+        index = menuWork->rankings.overall[rec->unkA].index;
+    } else {
+        index = menuWork->rankings.groups[menuWork->selectedGroup][rec->unkA].index;
+    }
+    setRecFrame(scene, rec, (u32)index << 16);
+}
+
+static inline void stepRecSettingsLevel(TextScene *scene, TextHandleRec *rec, GameInitVariables *settings) {
+    if (*(s16 *)rec->unkC == 6) {
+        setRecFrame(scene, rec, 6 << 16);
+    } else {
+        if (menuWork->selectedGroup == 5 && settings->_12 == 0) {
+            clearRecFlag2(scene, rec);
+            rec->state = 0x25;
+            return;
+        }
+        if (menuWork->selectedGroup == 6 && settings->_12 <= 1) {
+            clearRecFlag2(scene, rec);
+            rec->state = 0x25;
+            return;
+        }
+        setRecFrame(scene, rec, (u32)lbl_2_data_20C38[menuWork->selectedGroup] << 16);
+    }
+    setRecFlag2(scene, rec);
+    rec->state = 0x25;
+}
+
+// Reset playback after making the record visible.
+static inline void stepRecLevelObjStateFlagFirst(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    TextGraphicsObject *obj;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecFrame(scene, rec, 0);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// Start playback from the record's existing frame.
+static inline void stepRecObjState(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    TextGraphicsObject *obj;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// Flag-only record: case 5 clears the object's +0x68 byte, case 6 clears flag 2 and moves to 7.
+static inline void stepRecFlagOnlyState(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_STOP);
+        rec->state = 6;
+        break;
+    case 6:
+        clearRecFlag2(scene, rec);
+        rec->state = 7;
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+static inline void syncRecFlag2(TextScene *scene, TextHandleRec *rec) {
+    if (menuWork->selectedCharacter == rec->unk10) {
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+    } else {
+        clearRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_STOP);
+    }
+}
+
+// Level-word body shared by fn_2_636A4, fn_2_63BEC, fn_2_63F58, fn_2_64128 and fn_2_64C50.
+static inline void stepRecObjLevelState(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    TextGraphicsObject *obj;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFrame(scene, rec, 0);
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00065C84 size:0x1CC mapped:0x806A4D18
+void fn_2_65C84(TextScene *scene, TextHandleRec *rec) {
+    RecordCharacterFlags *status = &lbl_80354768;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
+            setRecFlag2(scene, rec);
+            setRecFrame(scene, rec, 3 << 16);
+        } else {
+            clearRecFlag2(scene, rec);
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        tickRecTimer(scene, rec);
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00065A00 size:0x284 mapped:0x806A4A94
+void fn_2_65A00(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    s16 *timer;
+    s16 prev;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        syncRecFlag2(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 0x25:
+        syncRecFlag2(scene, rec);
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        timer = (s16 *)((u8 *)rec + 0x6);
+        prev = *timer;
+        *timer = prev - 1;
+        if (prev <= 0) {
+            clearRecFlag2(scene, rec);
+        }
+        break;
+    }
+}
+
+// .text:0x00065850 size:0x1B0 mapped:0x806A48E4
+void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
+    RecordCharacterFlags *status = &lbl_80354768;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] != 0) {
+            clearRecFlag2(scene, rec);
+        } else {
+            setRecFlag2(scene, rec);
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6:
+        tickRecTimer(scene, rec);
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00065648 size:0x208 mapped:0x806A46DC
+void fn_2_65648(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    TextGraphicsObject *obj;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 0x25:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) >= 0x78) {
+            ((UIRecord *)obj)->frame = 0xD0000;
+        }
+        break;
+    case 5:
+        setRecFrame(scene, rec, 0xC0000);
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    }
+}
+
+// .text:0x000653D4 size:0x274 mapped:0x806A4468
+void fn_2_653D4(TextScene *scene, TextHandleRec *rec) {
+    TextFadeRecord *fadeRecord = (TextFadeRecord *)rec;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        fadeRecord->fade = 0;
+        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, TEXT_BANK_RECORDS, TEXT_RECORDS_CHARACTER_PROFILE_BASE, 0);
+        rec->state = 0x26;
+        break;
+    case 2:
+        text_setPtrToWhereCharsAreStored(fadeRecord->channel, TEXT_BANK_RECORDS, menuWork->selectedCharacter + TEXT_RECORDS_CHARACTER_PROFILE_BASE);
+        REC_TIMER(rec) = 8;
+        rec->state = 3;
+        break;
+    case 3:
+        if (REC_TIMER(rec)-- <= 0) {
+            setRecFlag2(scene, rec);
+            rec->state = 4;
+        }
+        break;
+    case 4:
+        fadeRecord->fade += (0xFF - fadeRecord->fade) / 4;
+        fadeRecord->fade++;
+        if (fadeRecord->fade > 0xFF) {
+            fadeRecord->fade = 0xFF;
+        }
+        if (fadeRecord->fade >= 0xFF) {
+            rec->state = 0x25;
+        }
+        break;
+    case 0x25:
+        rec->state = 0x25;
+        break;
+    case 5:
+        clearRecFlag2(scene, rec);
+        rec->state = 6;
+        break;
+    case 6:
+        fadeRecord->fade += -fadeRecord->fade / 4;
+        fadeRecord->fade--;
+        if (fadeRecord->fade < 0) {
+            fadeRecord->fade = 0;
+        }
+        break;
+    case 1:
+        break;
+    }
+    REC_OBJECT(scene, rec)->rgba = fadeRecord->fade | (REC_OBJECT(scene, rec)->rgba & 0xFFFFFF00);
+}
+
+// .text:0x00065258 size:0x17C mapped:0x806A42EC
+void fn_2_65258(TextScene *scene, TextHandleRec *rec) {
+    stepRecFlagOnlyState(scene, rec);
+}
+
+// .text:0x000650A4 size:0x1B4 mapped:0x806A4138
+void fn_2_650A4(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjState(scene, rec);
+}
+
+// .text:0x00064E20 size:0x284 mapped:0x806A3EB4
+void fn_2_64E20(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
+    s32 frame;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        frame = lbl_2_data_20C58[rec->unkA];
+        if (rec->unkA == 5 && settings->_12 == 0) {
+            frame = 7;
+        } else if (rec->unkA == 6 && settings->_12 <= 1) {
+            frame = 7;
+        }
+        load_Icon(scene, rec->handle, 1, 0x1D, frame);
+        setRecFlag2(scene, rec);
+        if (menuWork->selectedGroup == rec->unkA) {
+            setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        }
+        rec->state = 0x25;
+        break;
+    case 0x11:
+        if (menuWork->selectedGroup == rec->unkA) {
+            setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        } else {
+            setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        }
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((REC_OBJECT(scene, rec)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00064C50 size:0x1D0 mapped:0x806A3CE4
+void fn_2_64C50(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjLevelState(scene, rec);
+}
+
+// .text:0x000648CC size:0x384 mapped:0x806A3960
+void fn_2_648CC(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        stepRecSettingsLevel(scene, rec, settings);
+        break;
+    case 0x11:
+        stepRecSettingsLevel(scene, rec, settings);
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x1A;
+        rec->state = 6;
+        break;
+    case 6:
+        tickRecTimer(scene, rec);
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x000646FC size:0x1D0 mapped:0x806A3790
+void fn_2_646FC(TextScene *scene, TextHandleRec *rec) {
+    stepRecLevelObjStateFlagFirst(scene, rec);
+}
+
+// .text:0x0006452C size:0x1D0 mapped:0x806A35C0
+void fn_2_6452C(TextScene *scene, TextHandleRec *rec) {
+    stepRecLevelObjStateFlagFirst(scene, rec);
+}
+
+// .text:0x000642F8 size:0x234 mapped:0x806A338C
+void fn_2_642F8(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFlag2(scene, rec);
+        setRecRank(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 0x11:
+        setRecRank(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x1A;
+        rec->state = 6;
+        break;
+    case 6:
+        tickRecTimer(scene, rec);
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00064128 size:0x1D0 mapped:0x806A31BC
+void fn_2_64128(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjLevelState(scene, rec);
+}
+
+// .text:0x00063F58 size:0x1D0 mapped:0x806A2FEC
+void fn_2_63F58(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjLevelState(scene, rec);
+}
+
+// .text:0x00063DBC size:0x19C mapped:0x806A2E50
+void fn_2_63DBC(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    s16 *timer;
+    s16 prev;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFrame(scene, rec, 0);
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 0x11:
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x1A;
+        rec->state = 6;
+        break;
+    case 6:
+        timer = (s16 *)((u8 *)rec + 0x6);
+        prev = *timer;
+        *timer = prev - 1;
+        if (prev <= 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00063BEC size:0x1D0 mapped:0x806A2C80
+void fn_2_63BEC(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjLevelState(scene, rec);
+}
+
+// .text:0x00063A64 size:0x188 mapped:0x806A2AF8
+void fn_2_63A64(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFrame(scene, rec, 0);
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x19;
+        rec->state = 6;
+        break;
+    case 6:
+        tickRecTimer(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00063874 size:0x1F0 mapped:0x806A2908
+void fn_2_63874(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    TextGraphicsObject *obj;
+
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        clearRecFlag2(scene, rec);
+        rec->state = 0x26;
+        break;
+    case 2:
+        setRecFrame(scene, rec, 0);
+        load_Icon(scene, rec->handle, 1, 0x12, rec->unkA);
+        setRecFlag2(scene, rec);
+        setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 5:
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((((UIRecord *)obj)->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        clearRecFlag2(scene, rec);
+        break;
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x000636A4 size:0x1D0 mapped:0x806A2738
+void fn_2_636A4(TextScene *scene, TextHandleRec *rec) {
+    stepRecObjLevelState(scene, rec);
+}
+
+static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
+    return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+}
+
+static inline void nodeShow(TextGraphicsObject *node) {
+    node->flags |= UI_FLAG_VISIBLE;
+}
+
+static inline void nodeHide(TextGraphicsObject *node) {
+    node->flags &= ~UI_FLAG_VISIBLE;
+}
+
+static inline void nodeSetPlayMode(TextGraphicsObject *node, u8 value) {
+    ((UIRecord *)node)->playMode = value;
+}
+
+static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
+    ((UIRecord *)node)->frame = value;
+}
+
+static inline u32 nodeFrame(TextGraphicsObject *node) {
+    return ((UIRecord *)node)->frame;
+}
+
+// .text:0x00063570 size:0x134 mapped:0x806A2604
+void fn_2_63570(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+        nodeShow(nodeOf(scene, rec));
+        rec->state = 0x25;
+        break;
+    case 0x11:
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x1A;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+static inline s32 selectedScore(TextHandleRec *rec) {
+    return menuWork->rankings.groups[menuWork->selectedGroup][rec->unkA].value;
+}
+
+static inline void drawRankingDigit(TextScene *scene, TextHandleRec *rec) {
+    // The ten rows each have four digit descriptors with unk10 from 0 to 3.
+    s32 digit;
+
+    if (*(s16 *)rec->unkC == 6) {
+        switch (rec->unk10) {
+        case 0:
+            digit = (menuWork->rankings.overall[rec->unkA].value / 1000) % 10;
+            break;
+        case 1:
+            digit = (menuWork->rankings.overall[rec->unkA].value / 100) % 10;
+            break;
+        case 2:
+            digit = (menuWork->rankings.overall[rec->unkA].value / 10) % 10;
+            break;
+        case 3:
+            digit = menuWork->rankings.overall[rec->unkA].value % 10;
+            break;
+        }
+    } else {
+        switch (rec->unk10) {
+        case 0:
+            digit = (selectedScore(rec) / 1000) % 10;
+            break;
+        case 1:
+            digit = (selectedScore(rec) / 100) % 10;
+            break;
+        case 2:
+            digit = (selectedScore(rec) / 10) % 10;
+            break;
+        case 3:
+            digit = selectedScore(rec) % 10;
+            break;
+        }
+    }
+    load_Icon(scene, rec->handle, 1, 0x16, digit);
+}
+
+// .text:0x00062D18 size:0x858 mapped:0x806A1DAC
+void fn_2_62D18(TextScene *scene, TextHandleRec *rec) {
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+        nodeSetFrame(nodeOf(scene, rec), 0);
+        nodeShow(nodeOf(scene, rec));
+        drawRankingDigit(scene, rec);
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+        rec->state = 0x25;
+        break;
+    case 0x11:
+        nodeShow(nodeOf(scene, rec));
+        drawRankingDigit(scene, rec);
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+static inline s32 selectedScoreDetail(TextHandleRec *rec) {
+    return menuWork->rankings.groups[menuWork->selectedGroup][rec->unkA]._4;
+}
+
+// .text:0x00062A38 size:0x2E0 mapped:0x806A1ACC
+void fn_2_62A38(TextScene *scene, TextHandleRec *rec) {
+    s32 value;
+    s32 hundreds;
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+    case 0x11:
+        if (menuWork->selectedGroup == 0) {
+            nodeSetFrame(nodeOf(scene, rec), 0);
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+            hundreds = (selectedScoreDetail(rec) / 100) % 10;
+            value = selectedScoreDetail(rec);
+            load_Icon(scene, rec->handle, 3, 6, value % 10);
+            load_Icon(scene, rec->handle, 4, 6, (value / 10) % 10);
+            load_Icon(scene, rec->handle, 5, 6, hundreds);
+        } else {
+            nodeHide(nodeOf(scene, rec));
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+static inline void updateGroupSixIndicator(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+    case 0x11:
+        if (menuWork->selectedGroup == 6 && settings->_12 <= 1) {
+            nodeHide(nodeOf(scene, rec));
+            rec->state = 0x25;
+        } else {
+            if (menuWork->selectedGroup == 6) {
+                nodeSetFrame(nodeOf(scene, rec), 0);
+                nodeShow(nodeOf(scene, rec));
+                nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+            } else {
+                nodeHide(nodeOf(scene, rec));
+            }
+            rec->state = 0x25;
+        }
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x000627F4 size:0x244 mapped:0x806A1888
+void fn_2_627F4(TextScene *scene, TextHandleRec *rec) {
+    updateGroupSixIndicator(scene, rec);
+}
+
+// .text:0x000625B0 size:0x244 mapped:0x806A1644
+void fn_2_625B0(TextScene *scene, TextHandleRec *rec) {
+    updateGroupSixIndicator(scene, rec);
+}
+
+// .text:0x000623AC size:0x204 mapped:0x806A1440
+void fn_2_623AC(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+    case 0x11:
+        if (menuWork->selectedGroup == 6 && settings->_12 <= 1) {
+            nodeHide(nodeOf(scene, rec));
+            rec->state = 0x25;
+        } else {
+            if (menuWork->selectedGroup == 6) {
+                nodeSetFrame(nodeOf(scene, rec), fn_8006C100(selectedScore(rec)) << 16);
+                nodeShow(nodeOf(scene, rec));
+            } else {
+                nodeHide(nodeOf(scene, rec));
+            }
+            rec->state = 0x25;
+        }
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x1A;
+        rec->state = 6;
+        break;
+    case 6:
+        if (REC_TIMER(rec)-- <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00062110 size:0x29C mapped:0x806A11A4
+void fn_2_62110(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
+    s16 state = fn_2_53BC8(rec);
+
+    if (state != -1) {
+        rec->state = state;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 2:
+    case 0x11:
+        if (menuWork->selectedGroup == 5 && settings->_12 == 0) {
+            nodeSetFrame(nodeOf(scene, rec), 0);
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+        } else if (menuWork->selectedGroup == 6 && settings->_12 <= 1) {
+            nodeSetFrame(nodeOf(scene, rec), 0);
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+        } else {
+            nodeHide(nodeOf(scene, rec));
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetFrame(nodeOf(scene, rec), 10 << 16);
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    case 1:
+    case 0x25:
+        break;
+    }
+}
+
+// .text:0x00061F5C size:0x1B4 mapped:0x806A0FF0
+void fn_2_61F5C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        nodeShow(nodeOf(scene, rec));
+        nodeSetPlayMode(nodeOf(scene, rec), 1);
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), 4);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), 0);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x00061D90 size:0x1CC mapped:0x806A0E24
+void fn_2_61D90(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 1, 0x5F, rec->unkA);
+        nodeShow(nodeOf(scene, rec));
+        nodeSetPlayMode(nodeOf(scene, rec), 1);
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), 4);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), 0);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x00061B6C size:0x224 mapped:0x806A0C00
+void fn_2_61B6C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        if (lbl_2_bss_33FBF0[rec->unkA] == 1) {
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), 1);
+            rec->state = 0x25;
+        } else {
+            nodeHide(nodeOf(scene, rec));
+            rec->state = 0x25;
+        }
+        break;
+    case 5:
+        if (lbl_2_bss_33FBF0[rec->unkA] == 1) {
+            nodeSetPlayMode(nodeOf(scene, rec), 4);
+            rec->state = 6;
+        } else {
+            rec->state = 7;
+        }
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), 0);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x00061948 size:0x224 mapped:0x806A09DC
+void fn_2_61948(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        if (lbl_2_bss_33FBF0[rec->unkA] == 1) {
+            nodeHide(nodeOf(scene, rec));
+            rec->state = 0x25;
+        } else {
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), 1);
+            rec->state = 0x25;
+        }
+        break;
+    case 5:
+        if (lbl_2_bss_33FBF0[rec->unkA] == 1) {
+            rec->state = 7;
+        } else {
+            nodeSetPlayMode(nodeOf(scene, rec), 4);
+            rec->state = 6;
+        }
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), 0);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x00061794 size:0x1B4 mapped:0x806A0828
+void fn_2_61794(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        nodeShow(nodeOf(scene, rec));
+        nodeSetPlayMode(nodeOf(scene, rec), 1);
+        rec->state = 0x25;
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), 4);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, rec), 0);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x00061644 size:0x150 mapped:0x806A06D8
+void fn_2_61644(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        nodeShow(nodeOf(scene, rec));
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6: {
+        s16 timer = REC_TIMER(rec);
+        REC_TIMER(rec) = timer - 1;
+        if (timer <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    }
+    }
+}
+
+// .text:0x00061468 size:0x1DC mapped:0x806A04FC
+void fn_2_61468(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
+            nodeSetFrame(nodeOf(scene, rec), 0);
+        } else {
+            nodeSetFrame(nodeOf(scene, rec), 0x10000);
+        }
+        nodeShow(nodeOf(scene, rec));
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6: {
+        s16 timer = REC_TIMER(rec);
+        REC_TIMER(rec) = timer - 1;
+        if (timer <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    }
+    }
+}
+
+// .text:0x000612A8 size:0x1C0 mapped:0x806A033C
+void fn_2_612A8(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
+            nodeShow(nodeOf(scene, rec));
+            nodeSetPlayMode(nodeOf(scene, rec), 1);
+        } else {
+            nodeHide(nodeOf(scene, rec));
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6: {
+        s16 timer = REC_TIMER(rec);
+        REC_TIMER(rec) = timer - 1;
+        if (timer <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    }
+    }
+}
+
+// .text:0x00061104 size:0x1A4 mapped:0x806A0198
+void fn_2_61104(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
+            nodeHide(nodeOf(scene, rec));
+        } else {
+            nodeShow(nodeOf(scene, rec));
+        }
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0x28;
+        rec->state = 6;
+        break;
+    case 6: {
+        s16 timer = REC_TIMER(rec);
+        REC_TIMER(rec) = timer - 1;
+        if (timer <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    }
+    }
+}
+
+// .text:0x00060F7C size:0x188 mapped:0x806A0010
+void fn_2_60F7C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        nodeHide(nodeOf(scene, rec));
+        rec->state = 0x26;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 2:
+        nodeSetFrame(nodeOf(scene, rec), 0);
+        nodeShow(nodeOf(scene, rec));
+        nodeSetPlayMode(nodeOf(scene, rec), 1);
+        rec->state = 0x25;
+        break;
+    case 5:
+        REC_TIMER(rec) = 0xA;
+        rec->state = 6;
+        break;
+    case 6: {
+        s16 timer = REC_TIMER(rec);
+        REC_TIMER(rec) = timer - 1;
+        if (timer <= 0) {
+            nodeHide(nodeOf(scene, rec));
+        }
+        break;
+    }
+    }
+}
+
+#define ITEM_STATE(item) (*(s8 *)((u8 *)(item) + 0x28))
+#define NUMBER_BLANK_FRAME 10
+
+static inline void nodeSetElement(TextGraphicsObject *node, u16 element) {
+    ((UIRecord *)node)->elementIndex = element;
+}
+
+// Makes the record visible from its first frame and leaves it in the shown state.
+static inline void showRecord(TextScene *scene, TextHandleRec *rec) {
+    nodeSetFrame(nodeOf(scene, rec), 0);
+    nodeShow(nodeOf(scene, rec));
+    nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+    rec->state = 0x25;
+}
+
+static inline void hideRecord(TextScene *scene, TextHandleRec *rec) {
+    nodeHide(nodeOf(scene, rec));
+    rec->state = 0x26;
+}
+
+static inline void startCountdown(TextHandleRec *rec) {
+    REC_TIMER(rec) = 10;
+    rec->state = 6;
+}
+
+static inline void tickCountdown(TextScene *scene, TextHandleRec *rec) {
+    s16 remaining = REC_TIMER(rec);
+    REC_TIMER(rec) = remaining - 1;
+    if (remaining <= 0) {
+        nodeHide(nodeOf(scene, rec));
+    }
+}
+
+// Digit icons: part 1 is the ones digit. The "blanked" forms show NUMBER_BLANK_FRAME for the
+// leading digits above the magnitude of `value`; the plain forms always draw every digit.
+static inline void drawBlanked3(TextScene *scene, TextHandleRec *rec, s32 value, u32 element) {
+    s32 tens;
+    s32 hundreds;
+    s32 ones;
+
+    hundreds = (value / 100) % 10;
+    tens = (value / 10) % 10;
+    ones = value % 10;
+
+    if (value < 100) {
+        hundreds = NUMBER_BLANK_FRAME;
+    }
+    if (value < 10) {
+        tens = NUMBER_BLANK_FRAME;
+    }
+    load_Icon(scene, rec->handle, 1, element, ones);
+    load_Icon(scene, rec->handle, 2, element, tens);
+    load_Icon(scene, rec->handle, 3, element, hundreds);
+}
+
+static inline void drawBlanked4(TextScene *scene, TextHandleRec *rec, s32 value, u32 element) {
+    s32 tens;
+    s32 hundreds;
+    s32 thousands;
+    s32 ones;
+
+    thousands = (value / 1000) % 10;
+    hundreds = (value / 100) % 10;
+    tens = (value / 10) % 10;
+    ones = value % 10;
+
+    if (value < 1000) {
+        thousands = NUMBER_BLANK_FRAME;
+    }
+    if (value < 100) {
+        hundreds = NUMBER_BLANK_FRAME;
+    }
+    if (value < 10) {
+        tens = NUMBER_BLANK_FRAME;
+    }
+    load_Icon(scene, rec->handle, 1, element, ones);
+    load_Icon(scene, rec->handle, 2, element, tens);
+    load_Icon(scene, rec->handle, 3, element, hundreds);
+    load_Icon(scene, rec->handle, 4, element, thousands);
+}
+
+// .text:0x00060DF4 size:0x188 mapped:0x8069FE88
+void fn_2_60DF4(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x00060C78 size:0x17C mapped:0x8069FD0C
+void fn_2_60C78(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        nodeShow(nodeOf(scene, rec));
+        nodeSetFrame(nodeOf(scene, rec), (u32)menuWork->character._14 << 16);
+        rec->state = 0x25;
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x00060AF0 size:0x188 mapped:0x8069FB84
+void fn_2_60AF0(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x00060968 size:0x188 mapped:0x8069F9FC
+void fn_2_60968(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x000607DC size:0x18C mapped:0x8069F870
+void fn_2_607DC(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2: {
+        s16 value = fn_8006C268(menuWork->summary);
+        nodeSetFrame(nodeOf(scene, rec), fn_8006C100(value) << 16);
+        nodeShow(nodeOf(scene, rec));
+        rec->state = 0x25;
+        break;
+    }
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0006051C size:0x2C0 mapped:0x8069F5B0
+void fn_2_6051C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2: {
+        drawBlanked4(scene, rec, (s16)fn_8006C268(menuWork->summary), 0x74);
+        showRecord(scene, rec);
+        break;
+    }
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x00060394 size:0x188 mapped:0x8069F428
+void fn_2_60394(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0006020C size:0x188 mapped:0x8069F2A0
+void fn_2_6020C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x00060084 size:0x188 mapped:0x8069F118
+void fn_2_60084(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0005FDC4 size:0x2C0 mapped:0x8069EE58
+void fn_2_5FDC4(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2: {
+        s16 unitIndex = rec->unkA;
+        s32 value;
+
+        /* The original leaves value unset for any other unitIndex. */
+        if (unitIndex >= 0 && unitIndex <= 5) {
+            value = menuWork->summary[unitIndex];
+        } else if (unitIndex == 6) {
+            value = menuWork->summary[6];
+        } else if (unitIndex == 7) {
+            value = menuWork->summary[7];
+        }
+        drawBlanked3(scene, rec, value, 0x74);
+        showRecord(scene, rec);
+        break;
+    }
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0005F458 size:0x96C mapped:0x8069E4EC
+void fn_2_5F458(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2: {
+        s16 unitIndex = rec->unkA;
+        if (unitIndex >= 0 && unitIndex <= 5) {
+            s32 value = menuWork->character.values[unitIndex];
+            switch (unitIndex) {
+            case 0:
+                nodeSetElement(nodeOf(scene, rec), 0x75);
+                drawBlanked4(scene, rec, value, 6);
+                break;
+            case 1:
+                if (value < 10) {
+                    nodeSetElement(nodeOf(scene, rec), 0x79);
+                } else if (value < 100) {
+                    nodeSetElement(nodeOf(scene, rec), 0x78);
+                } else if (value < 1000) {
+                    nodeSetElement(nodeOf(scene, rec), 0x77);
+                } else if (value < 10000) {
+                    nodeSetElement(nodeOf(scene, rec), 0x76);
+                }
+                load_Icon(scene, rec->handle, 1, 6, value % 10);
+                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+                load_Icon(scene, rec->handle, 3, 6, (value / 100) % 10);
+                load_Icon(scene, rec->handle, 4, 6, (value / 1000) % 10);
+                break;
+            case 2:
+                if (value < 10) {
+                    nodeSetElement(nodeOf(scene, rec), 0x7D);
+                } else if (value < 100) {
+                    nodeSetElement(nodeOf(scene, rec), 0x7C);
+                }
+                load_Icon(scene, rec->handle, 1, 6, value % 10);
+                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+                break;
+            case 3:
+                nodeSetElement(nodeOf(scene, rec), 0x7B);
+                drawBlanked3(scene, rec, value, 6);
+                break;
+            case 4:
+                nodeSetElement(nodeOf(scene, rec), 0x7A);
+                drawBlanked4(scene, rec, value, 6);
+                break;
+            case 5:
+                if (value < 10) {
+                    nodeSetElement(nodeOf(scene, rec), 0x80);
+                } else if (value < 100) {
+                    nodeSetElement(nodeOf(scene, rec), 0x7F);
+                } else if (value < 1000) {
+                    nodeSetElement(nodeOf(scene, rec), 0x7E);
+                }
+                load_Icon(scene, rec->handle, 1, 6, value % 10);
+                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+                load_Icon(scene, rec->handle, 3, 6, (value / 100) % 10);
+                break;
+            }
+        }
+        showRecord(scene, rec);
+        break;
+    }
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0005F2A8 size:0x1B0 mapped:0x8069E33C
+void fn_2_5F2A8(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        load_Icon(scene, rec->handle, 1, 0x71, menuWork->character._12);
+        showRecord(scene, rec);
+        break;
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0005F08C size:0x21C mapped:0x8069E120
+void fn_2_5F08C(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2: {
+        s32 value = menuWork->character._13;
+        load_Icon(scene, rec->handle, 1, 6, value % 10);
+        load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+        showRecord(scene, rec);
+        break;
+    }
+    case 1:
+    case 3:
+    case 4:
+    case 0x25:
+        break;
+    case 5:
+        startCountdown(rec);
+        break;
+    case 6:
+        tickCountdown(scene, rec);
+        break;
+    }
+}
+
+// .text:0x0005EEBC size:0x1D0 mapped:0x8069DF50
+void fn_2_5EEBC(TextScene *scene, TextHandleRec *rec) {
+    s16 result = fn_2_53BC8(rec);
+    if (result != -1) {
+        rec->state = result;
+    }
+    switch (rec->state) {
+    case 0:
+        hideRecord(scene, rec);
+        break;
+    case 2:
+        nodeSetFrame(nodeOf(scene, rec), 0);
+        nodeShow(nodeOf(scene, rec));
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+        rec->state = 0x25;
+        break;
+    case 1:
+    case 0x25:
+        break;
+    case 5:
+        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+        rec->state = 6;
+        break;
+    case 6:
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 10) {
+            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+            rec->state = 7;
+        }
+        break;
+    case 7:
+        nodeHide(nodeOf(scene, rec));
+        break;
+    }
+}
+
+// .text:0x0005EE34 size:0x88 mapped:0x8069DEC8
+void fn_2_5EE34(void) {
+    menuWork->_1972BC = 1;
+    menuWork->_1972C0 = 1;
+    resetGameStadiumStateOnExit();
+    fn_80035B50(10);
+    if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
+    }
+    lbl_2_bss_1A823C[0x34] = 0;
+}
+
+// .text:0x0005ED3C size:0xF8 mapped:0x8069DDD0
+void records_loadTextTask(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+    s8 state = ITEM_STATE(item);
+
+    switch (state) {
+    case 0:
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
+        ITEM_STATE(item) = 1;
+        break;
+    case 1:
+        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+            ITEM_STATE(item) = 2;
+        }
+        break;
+    case 2:
+        if (diskReadRelated(menuBarsFileDescriptorRecordsScreen, 10) != 0) {
+            ITEM_STATE(item) = 3;
+        }
+        break;
+    case 3:
+        item->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        ITEM_STATE(item) = 0;
+        break;
+    }
+}
+
+// .text:0x0005EB78 size:0x1C4 mapped:0x8069DC0C
+void fn_2_5EB78(void) {
+    u8 flags[4];
+    s32 i;
+    s32 j;
+
+    lbl_2_bss_33FBF5 = 0;
+    for (i = 0; i < 4; i++) {
+        flags[i] = FALSE;
+    }
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 5; j++) {
+            if (superstarFlagsPtr->flags[j][i] != 0) {
+                flags[i] = TRUE;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        lbl_2_bss_33FBF0[i] = flags[i];
+    }
+
+    if (menuWork->showSampleRecords == TRUE) {
+        lbl_2_bss_1A8240->rankings.overall[0].value = 9999;
+        lbl_2_bss_1A8240->rankings.overall[1].value = 123;
+        lbl_2_bss_1A8240->rankings.overall[2].value = 45;
+        lbl_2_bss_1A8240->rankings.overall[3].value = 6;
+        lbl_2_bss_1A8240->rankings.overall[4].value = 0;
+        lbl_2_bss_1A8240->rankings.overall[0].index = 0;
+        lbl_2_bss_1A8240->rankings.overall[1].index = 1;
+        lbl_2_bss_1A8240->rankings.overall[2].index = 2;
+        lbl_2_bss_1A8240->rankings.overall[3].index = 3;
+        lbl_2_bss_1A8240->rankings.overall[4].index = 4;
+        lbl_2_bss_1A8240->rankings.groups[0][0].value = 9876;
+        lbl_2_bss_1A8240->rankings.groups[0][1].value = 543;
+        lbl_2_bss_1A8240->rankings.groups[0][2].value = 21;
+        lbl_2_bss_1A8240->rankings.groups[0][3].value = 1;
+        lbl_2_bss_1A8240->rankings.groups[0][4].value = 0;
+        lbl_2_bss_1A8240->rankings.groups[0][0].index = 0;
+        lbl_2_bss_1A8240->rankings.groups[0][1].index = 1;
+        lbl_2_bss_1A8240->rankings.groups[0][2].index = 2;
+        lbl_2_bss_1A8240->rankings.groups[0][3].index = 3;
+        lbl_2_bss_1A8240->rankings.groups[0][4].index = 4;
+    }
+}
+
+// .text:0x0005E84C size:0x32C mapped:0x8069D8E0
+void fn_2_5E84C(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 7; i++) {
+        if (i == 6) {
+            for (j = 0; j < 5; j++) {
+                copyLastScore(i, j);
+            }
+        } else {
+            for (j = 0; j < 5; j++) {
+                copyMappedScore(i, j);
+            }
+        }
+    }
+    copyOverallRecords();
+}
+
+#define RECORD_PAD (g_PadInput[menuWork->activePort])
+#define WA(off)   (largeMenuTable[(off)])
+#define WAH(off)  (*(s16 *)&largeMenuTable[(off)])
+#define WCH(off)  (*(s16 *)&lbl_2_bss_1A823C[(off)])
+#define NODE_S16(n, off) (*(s16 *)((u8 *)(n) + (off)))
+#define NODE_U16(n, off) (*(u16 *)((u8 *)(n) + (off)))
+#define NODE_U8(n, off)  (*(u8 *)((u8 *)(n) + (off)))
+
+#define SET_MENU(id)                                  \
+    menuNumber[0] = (id);                             \
+    menuNumber[9] = menuNumber[8];                    \
+    menuNumber[8] = menuHeaderScreens[(id)].label
+
+static inline void updateRecordGridCursor(void) {
+    E(u16, INPUT_BUTTON) pad = RECORD_PAD.rep;
+
+    if (pad & INPUT_BUTTON_LEFT) {
+        menuWork->cursorColumn--;
+        if (menuWork->cursorColumn == 0 &&
+            (menuWork->cursorRow == 0 || menuWork->cursorRow == 5)) {
+            menuWork->cursorColumn = 4;
+        } else if (menuWork->cursorColumn < 0) {
+            menuWork->cursorColumn = 5;
+        }
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+    } else if (pad & INPUT_BUTTON_RIGHT) {
+        menuWork->cursorColumn++;
+        if (menuWork->cursorColumn == 5 &&
+            (menuWork->cursorRow == 0 || menuWork->cursorRow == 5)) {
+            menuWork->cursorColumn = 1;
+        } else if (menuWork->cursorColumn > 5) {
+            menuWork->cursorColumn = 0;
+        }
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+    }
+    pad = RECORD_PAD.rep;
+    if (pad & INPUT_BUTTON_UP) {
+        menuWork->cursorRow--;
+        if (menuWork->cursorRow == 0 &&
+            (menuWork->cursorColumn == 0 || menuWork->cursorColumn == 5)) {
+            menuWork->cursorRow = 4;
+        } else if (menuWork->cursorRow < 0) {
+            menuWork->cursorRow = 5;
+        }
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+    } else if (pad & INPUT_BUTTON_DOWN) {
+        menuWork->cursorRow++;
+        if (menuWork->cursorRow == 5 &&
+            (menuWork->cursorColumn == 0 || menuWork->cursorColumn == 5)) {
+            menuWork->cursorRow = 1;
+        } else if (menuWork->cursorRow > 5) {
+            menuWork->cursorRow = 0;
+        }
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+    }
+    menuWork->selectedCharacter =
+        lbl_2_data_296B8[menuWork->cursorColumn + menuWork->cursorRow * 6];
+}
+
+static inline void copySelectedRecord(void) {
+    s32 index = menuWork->selectedCharacter;
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        menuWork->character.values[i] = lbl_2_bss_1A8240->characters[index].values[i];
+        menuWork->character.flags[i] = lbl_2_bss_1A8240->characters[index].flags[i];
+    }
+    menuWork->character._13 = lbl_2_bss_1A8240->characters[index]._13;
+    menuWork->character._14 = lbl_2_bss_1A8240->characters[index]._14;
+    menuWork->character._12 = lbl_2_bss_1A8240->characters[index]._12;
+
+    fn_8006C2B4(menuWork->summary, &menuWork->character);
+    memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
+    memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
+
+    menuWork->character.values[0] = menuWork->original.values[0];
+    menuWork->character.values[1] = menuWork->original.values[1];
+    menuWork->character.values[2] = menuWork->original.values[3];
+    menuWork->character.values[3] = menuWork->original.values[4];
+    menuWork->character.values[4] = menuWork->original.values[2];
+    menuWork->character.values[5] = menuWork->original.values[5];
+    menuWork->summary[0] = menuWork->originalSummary[0];
+    menuWork->summary[1] = menuWork->originalSummary[1];
+    menuWork->summary[2] = menuWork->originalSummary[3];
+    menuWork->summary[3] = menuWork->originalSummary[4];
+    menuWork->summary[4] = menuWork->originalSummary[2];
+    menuWork->summary[5] = menuWork->originalSummary[5];
+}
+
+static inline void loadRankings(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 7; i++) {
+        if (i == 6) {
+            for (j = 0; j < 5; j++) {
+                copyLastScore(i, j);
+            }
+        } else {
+            for (j = 0; j < 5; j++) {
+                copyMappedScore(i, j);
+            }
+        }
+    }
+    copyOverallRecords();
+}
+
+// .text:0x0005E104 size:0x748 mapped:0x8069D198
+void recordsScreen(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+    DrawingSceneStruct *d;
+    s32 i;
+    Static_MSSB_Data *stats = &Static_Stats_Tables;
+
+    menuWork = (RecordsWork *)&menuWorkBuffer;
+    challengeState = (u8 *)&g_Challenge;
+    superstarFlagsPtr = (void *)superstarUnlocked;
+    lbl_2_bss_1A8240 = (SavedRecords *)lbl_803616CC;
+    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    largeMenuTable = (u8 *)&menuWorkBuffer;
+    smallMenuTable = (u8 *)&menuWorkBuffer.small;
+    lbl_2_bss_340140 = HUGE_ANIM_BYTES;
+    lbl_2_bss_3401BC = lbl_2_bss_3401C0;
+
+    switch (menuControlVariables->currentState) {
+    case 0:
+        resetGameStadiumStateOnExit();
+        memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
+        menuTables_reset();
+        menuControlVariables->currentState = 1;
+        fn_2_5EB78();
+        loadRankings();
+        g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+        menuWork->activePort = stats->playerNumberByPort[0];
+        setTextSkipPorts(0, -1, -1, -1);
+        WCH(0x32) = 0;
+        break;
+
+    case 1:
+        d = insertSceneTask(records_loadTextTask, 2);
+        NODE_U8(d, 0x28) = 0;
+        item->state = 0;
+        menuControlVariables->currentState = 2;
+        break;
+
+    case 2:
+        if (item->state == 1) {
+            menuControlVariables->currentState = 3;
+        }
+        break;
+
+    case 3:
+        WA(0x162992) = 0;
+        menuNumber[0] = MENU_HEADER_RECORDS;
+        insertSceneTask(initMenuHeaderScene, 0);
+        d = insertSceneTask(fn_2_5AE54, 0);
+        NODE_U16(d, 0x1C) = 0;
+        NODE_U16(d, 0x1E) = 0;
+        largeMenuTable_addEntries(recordsLayout, 0x2E0);
+        WA(0x162604) = 1;
+        WA(0x162605) = 1;
+        fn_2_6ACF4();
+        insertSceneTask(fn_2_71F60, 2);
+        {
+            f32 zero = 0.0f;
+            Vec v;
+            v.z = zero;
+            v.y = zero;
+            v.x = zero;
+            fn_2_6AB3C(0, &v, 0.0f);
+        }
+        fn_2_72054(0, 0);
+        fn_2_904A8();
+        insertSceneTask(fn_2_9257C, 2);
+        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            fn_2_903A8(i);
+            fn_2_92654(i, 0);
+        }
+        insertSceneTask(fn_2_5DC5C, 2);
+        item->state = 0;
+        menuWork->_197730 = 0;
+        menuWork->_197732 = 0;
+        menuControlVariables->currentState = 4;
+        break;
+
+    case 4:
+        menuControlVariables->currentState = 5;
+        break;
+
+    case 5:
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
+        menuControlVariables->currentState = 6;
+        break;
+
+    case 6:
+        if (lbl_8037169C[0x12] != 0) {
+            menuControlVariables->currentState = 7;
+        }
+        break;
+
+    case 7:
+        if (item->state == 1) {
+            menuNumber[5] = 1;
+            WA(0x162992) = 1;
+            smallMenuTable[0x32A86] = 1;
+            menuControlVariables->currentState = 8;
+        }
+        break;
+
+    case 8:
+        menuWork->_1972BC = 1;
+        menuWork->_1972C0 = 1;
+        resetGameStadiumStateOnExit();
+        fn_80035B50(10);
+        if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+            freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+            screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
+        }
+        lbl_2_bss_1A823C[0x34] = 0;
+        menuControlVariables->currentState = 0;
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
+        WCH(0x32) = 0;
+        break;
+    }
+}
+
+// .text:0x0005DC5C size:0x4A8 mapped:0x8069CCF0
+void fn_2_5DC5C(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+
+    switch (WCH(0x32)) {
+    case 0:
+        SET_MENU(MENU_HEADER_RECORDS);
+        WCH(0x32) = 1;
+        break;
+
+    case 1:
+        WA(0x16264A) = 1;
+        WA(0x16264B) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 2;
+        break;
+
+    case 2:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 3;
+        }
+        break;
+
+    case 3: {
+        s16 cursor;
+
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            cursor = menuWork->_1976FE;
+            menuWork->_1976FE = (cursor + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            cursor = menuWork->_1976FE;
+            menuWork->_1976FE = (cursor + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            WCH(0x32) = 4;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            WCH(0x32) = 6;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    }
+
+    case 4:
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 5;
+        break;
+
+    case 5:
+        if (WAH(0x162600)-- == 0) {
+            WA(0x16264C) = 1;
+            switch (menuWork->_1976FE) {
+            case 0:
+                menuWork->_197730 = 5;
+                currentDrawingItem->func = fn_2_5A224;
+                break;
+            case 1:
+                menuWork->_197730 = 0;
+                currentDrawingItem->func = fn_2_5D26C;
+                break;
+            case 2:
+                menuWork->_197730 = 2;
+                currentDrawingItem->func = fn_2_5C5B8;
+                break;
+            case 3:
+                menuWork->_197730 = 3;
+                currentDrawingItem->func = fn_2_5AFB0;
+                break;
+            }
+            WCH(0x32) = 0;
+        }
+        break;
+
+    case 6:
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 7;
+        break;
+
+    case 7:
+        if (WAH(0x162600)-- == 0) {
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            WCH(0x32) = 8;
+        }
+        break;
+
+    case 8:
+        if (lbl_8037169C[0x13] != 0) {
+            WCH(0x32) = 9;
+        }
+        break;
+
+    case 9:
+        item->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        WCH(0x32) = 0;
+        break;
+
+    case 10: {
+        DrawingSceneStruct *d = insertSceneTask(fn_2_587F8, 2);
+        NODE_U8(d, 0x28) = 0;
+        item->state = 0;
+        WCH(0x32) = 11;
+        break;
+    }
+
+    case 11:
+        if (item->state == 1) {
+            WCH(0x32) = 3;
+        }
+        break;
+    }
+}
+
+// .text:0x0005D26C size:0x9F0 mapped:0x8069C300
+void fn_2_5D26C(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+    DrawingSceneStruct *d;
+    u16 count;
+    s8 idx;
+    E(u16, INPUT_BUTTON) pad;
+    s16 v;
+    s32 i;
+
+    switch (WCH(0x32)) {
+    case 0:
+        resetGameStadiumStateOnExit();
+        menuWork->_197848 = 2;
+        menuWork->_197702 = 0;
+        d = insertSceneTask(fn_2_8DFB0, 2);
+        NODE_U8(d, 0x28) = 0;
+        NODE_U16(d, 0x16) = 0;
+        item->state = 0;
+        WCH(0x32) = 1;
+        break;
+
+    case 1:
+        if (item->state == 1) {
+            menuCamera_setPreset(1);
+            menuCamera_setFollowSlot(-1);
+            menuCamera_setEyeFollowsSlot(0);
+            menuCamera_snapToPreset();
+            WCH(0x32) = 2;
+        }
+        break;
+
+    case 2:
+        WCH(0x32) = 3;
+        break;
+
+    case 3:
+        WCH(0x32) = 4;
+        break;
+
+    case 4:
+        WA(0x16264D) = 1;
+        SET_MENU(0x55);
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 8;
+        break;
+
+    case 5:
+        menuWork->_197702 = 0;
+        d = insertSceneTask(fn_2_8DFB0, 2);
+        NODE_U8(d, 0x28) = 0;
+        NODE_U16(d, 0x16) = 0;
+        item->state = 0;
+        WCH(0x32) = 6;
+        break;
+
+    case 6:
+        if (item->state == 1) {
+            menuCamera_setPreset(1);
+            menuCamera_setFollowSlot(-1);
+            menuCamera_setEyeFollowsSlot(0);
+            menuCamera_snapToPreset();
+            WCH(0x32) = 7;
+        }
+        break;
+
+    case 7:
+        WA(0x16264D) = 1;
+        SET_MENU(0x55);
+        WAH(0x162600) = 0x12;
+        WCH(0x32) = 8;
+        break;
+
+    case 8:
+        if (WAH(0x162600) == 0xE) {
+            for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+                if (lbl_2_bss_33FBF0[i] == 1) {
+                    fn_2_903A8(i);
+                    fn_2_92654(i, 0xD);
+                }
+            }
+        }
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 9;
+        }
+        break;
+
+    case 9:
+        idx = menuWork->activePort;
+        pad = g_PadInput[idx].trg;
+        if (pad & INPUT_TRIGGER_L) {
+            menuWork->_197730 = 6;
+            WCH(0x32) = 10;
+            WA(0x162908) = 1;
+            WA(0x162837) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_TRIGGER_R) {
+            menuWork->_197730 = 6;
+            WCH(0x32) = 10;
+            WA(0x16294E) = 1;
+            WA(0x162837) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 12;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 10:
+        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            fn_2_92654(i, 0);
+        }
+        WCH(0x32) = 11;
+        break;
+
+    case 11:
+        restoreMenuHeapMarks();
+        currentDrawingItem->func = fn_2_5CB5C;
+        WCH(0x32) = 1;
+        break;
+
+    case 12:
+        WA(0x16264E) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 13;
+        break;
+
+    case 13:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 14;
+        }
+        break;
+
+    case 14:
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 1) {
+                WCH(0x32) = 18;
+            } else {
+                WCH(0x32) = 15;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            WCH(0x32) = 20;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 15:
+        WA(0x162837) = 1;
+        WA(0x162838) = 1;
+        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            fn_2_92654(i, 0);
+        }
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 16;
+        break;
+
+    case 16:
+        if (WAH(0x162600)-- == 0) {
+            restoreMenuHeapMarks();
+            WCH(0x32) = 17;
+        }
+        break;
+
+    case 17:
+        WA(0x1626D8) = 1;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            currentDrawingItem->func = fn_2_5A224;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            currentDrawingItem->func = fn_2_5C5B8;
+            break;
+        case 3:
+            menuWork->_197730 = 3;
+            currentDrawingItem->func = fn_2_5AFB0;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+
+    case 18:
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 19;
+        break;
+
+    case 19:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 9;
+        }
+        break;
+
+    case 20:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            fn_2_92654(i, 0);
+        }
+        WA(0x162836) = 1;
+        WA(0x162837) = 1;
+        WA(0x162838) = 1;
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 21;
+        break;
+
+    case 21:
+        if (WAH(0x162600)-- == 0) {
+            restoreMenuHeapMarks();
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+
+    case 22:
+        d = insertSceneTask(fn_2_5979C, 2);
+        NODE_U8(d, 0x28) = 0;
+        item->state = 0;
+        WCH(0x32) = 23;
+        break;
+
+    case 23:
+        if (item->state == 1) {
+            WCH(0x32) = 9;
+        }
+        break;
+    }
+
+    if (*(u8 *)(lbl_2_bss_340140 + 0x307A) == 3) {
+        fn_2_8FD14();
+        fn_2_8AEE0();
+        fn_2_47FF8();
+        fn_2_47CFC();
+    }
+}
+
+// .text:0x0005CB5C size:0x710 mapped:0x8069BBF0
+void fn_2_5CB5C(void) {
+    s8 idx;
+    E(u16, INPUT_BUTTON) pad;
+
+    switch (WCH(0x32)) {
+    case 0:
+        WA(0x162655) = 1;
+        SET_MENU(0x56);
+        WCH(0x32) = 2;
+        break;
+
+    case 1:
+        WA(0x162655) = 1;
+        SET_MENU(0x56);
+        WCH(0x32) = 2;
+        break;
+
+    case 2:
+        menuWork->_197702 = 0;
+        WCH(0x32) = 3;
+        break;
+
+    case 3:
+        idx = menuWork->activePort;
+        pad = g_PadInput[idx].trg;
+        if (pad & INPUT_TRIGGER_L) {
+            menuWork->_197730 = 0;
+            WCH(0x32) = 5;
+            WA(0x16283F) = 1;
+            WA(0x162908) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_TRIGGER_R) {
+            WA(0x16283F) = 1;
+            menuWork->_197730 = 0;
+            WCH(0x32) = 5;
+            WA(0x16294E) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 7;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 4:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 3;
+        }
+        break;
+
+    case 5:
+        WCH(0x32) = 6;
+        break;
+
+    case 6:
+        currentDrawingItem->func = fn_2_5D26C;
+        WCH(0x32) = 5;
+        break;
+
+    case 7:
+        WA(0x16264E) = 1;
+        WAH(0x162600) = 0x32;
+        WCH(0x32) = 8;
+        break;
+
+    case 8:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 9;
+        }
+        break;
+
+    case 9:
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 1) {
+                WCH(0x32) = 13;
+            } else {
+                WCH(0x32) = 10;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            WCH(0x32) = 15;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 10:
+        WA(0x16283F) = 1;
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x32;
+        WCH(0x32) = 11;
+        break;
+
+    case 11:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 12;
+        }
+        break;
+
+    case 12:
+        WA(0x1626D8) = 1;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            currentDrawingItem->func = fn_2_5A224;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            currentDrawingItem->func = fn_2_5C5B8;
+            break;
+        case 3:
+            menuWork->_197730 = 3;
+            currentDrawingItem->func = fn_2_5AFB0;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+
+    case 13:
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 14;
+        break;
+
+    case 14:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 3;
+        }
+        break;
+
+    case 15:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        WA(0x16283F) = 1;
+        WA(0x162836) = 1;
+        WA(0x162838) = 1;
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x32;
+        WCH(0x32) = 16;
+        break;
+
+    case 16:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x0005C5B8 size:0x5A4 mapped:0x8069B64C
+void fn_2_5C5B8(void) {
+
+    switch (WCH(0x32)) {
+    case 0:
+        WA(0x162650) = 1;
+        SET_MENU(0x57);
+        WCH(0x32) = 1;
+        break;
+
+    case 1:
+        menuWork->selectedGroup = 0;
+        WCH(0x32) = 2;
+        break;
+
+    case 2:
+        if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 5;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 5:
+        WA(0x16264E) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 6;
+        break;
+
+    case 6:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 7;
+        }
+        break;
+
+    case 7:
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 2) {
+                WCH(0x32) = 11;
+            } else {
+                WCH(0x32) = 8;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            WCH(0x32) = 13;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 8:
+        WA(0x16283A) = 1;
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 9;
+        break;
+
+    case 9:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 10;
+        }
+        break;
+
+    case 10:
+        WA(0x1626D8) = 1;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            currentDrawingItem->func = fn_2_5A224;
+            break;
+        case 1:
+            menuWork->_197730 = 0;
+            currentDrawingItem->func = fn_2_5D26C;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            WCH(0x32) = 11;
+            break;
+        case 3:
+            menuWork->_197730 = 3;
+            currentDrawingItem->func = fn_2_5AFB0;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+
+    case 11:
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 12;
+        break;
+
+    case 12:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 2;
+        }
+        break;
+
+    case 13:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        WA(0x16283A) = 1;
+        WA(0x162836) = 1;
+        WA(0x162838) = 1;
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 14;
+        break;
+
+    case 14:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x0005B7DC size:0xDDC mapped:0x8069A870
+void fn_2_5B7DC(void) {
+    E(u16, INPUT_BUTTON) pad;
+
+    switch (WCH(0x32)) {
+    case 0:
+        menuWork->selectedCharacter = 0;
+        menuWork->cursorColumn = 1;
+        menuWork->cursorRow = 0;
+        WA(0x16264F) = TRUE;
+        SET_MENU(0x58);
+        WCH(0x32) = 1;
+        break;
+    case 1:
+        WCH(0x32) = 2;
+        break;
+    case 2:
+        updateRecordGridCursor();
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_TRIGGER_L) {
+            menuWork->_197730 = 3;
+            WCH(0x32) = 3;
+            WA(0x162908) = TRUE;
+            WA(0x162839) = TRUE;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_TRIGGER_R) {
+            menuWork->_197730 = 3;
+            WCH(0x32) = 3;
+            WA(0x16294E) = TRUE;
+            WA(0x162839) = TRUE;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_A) {
+            if ((s32)lbl_2_bss_1A8240->characters[menuWork->selectedCharacter]._13 > 0) {
+                WAH(0x162600) = 10;
+                WA(0x162656) = TRUE;
+                copySelectedRecord();
+                WCH(0x32) = 13;
+                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+            } else {
+                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+            }
+        } else if (pad & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 5;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 3:
+        WCH(0x32) = 4;
+        WAH(0x162600) = 0x24;
+        break;
+    case 4:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->func = fn_2_5AFB0;
+            WCH(0x32) = 0;
+        }
+        break;
+    case 5:
+        WA(0x16264E) = TRUE;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 6;
+        break;
+    case 6:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 7;
+        break;
+    case 7:
+        pad = RECORD_PAD.rep;
+        if (pad & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 3) {
+                WCH(0x32) = 11;
+            } else {
+                WCH(0x32) = 8;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            WCH(0x32) = 17;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 8:
+        WA(0x162838) = TRUE;
+        WA(0x162839) = TRUE;
+        WAH(0x162600) = 0x24;
+        WCH(0x32) = 9;
+        break;
+    case 9:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 10;
+        break;
+    case 10:
+        WA(0x1626D8) = TRUE;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            currentDrawingItem->func = fn_2_5A224;
+            break;
+        case 1:
+            menuWork->_197730 = 0;
+            currentDrawingItem->func = fn_2_5D26C;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            currentDrawingItem->func = fn_2_5C5B8;
+            break;
+        case 3:
+            menuWork->_197730 = 4;
+            WCH(0x32) = 11;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+    case 11:
+        WA(0x162838) = TRUE;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 12;
+        break;
+    case 12:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 2;
+        break;
+    case 13:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 14;
+        break;
+    case 14:
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_BUTTON_A) {
+            WAH(0x162600) = 4;
+            WA(0x162840) = TRUE;
+            WCH(0x32) = 15;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            WAH(0x162600) = 4;
+            WA(0x162840) = TRUE;
+            WCH(0x32) = 15;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 15:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 2;
+        break;
+    case 16:
+        break;
+    case 17:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        WA(0x162839) = TRUE;
+        WA(0x162836) = TRUE;
+        WA(0x162838) = TRUE;
+        WA(0x162834) = TRUE;
+        WA(0x162835) = TRUE;
+        WAH(0x162600) = 0x24;
+        WCH(0x32) = 18;
+        break;
+    case 18:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x0005AFB0 size:0x82C mapped:0x8069A044
+void fn_2_5AFB0(void) {
+
+    switch (WCH(0x32)) {
+    case 0:
+        WA(0x162651) = 1;
+        SET_MENU(0x59);
+        WAH(0x162600) = 0x10;
+        menuWork->selectedGroup = 0;
+        WA(0x162652) = 1;
+        menuWork->_19772E = 7;
+        WCH(0x32) = 1;
+        break;
+
+    case 1:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 2;
+        }
+        break;
+
+    case 2:
+        if (RECORD_PAD.rep & INPUT_BUTTON_LEFT) {
+            menuWork->selectedGroup =
+                (-1 + menuWork->_19772E + menuWork->selectedGroup) % menuWork->_19772E;
+            WA(0x1627AF) = 1;
+            WA(0x1627B0) = 1;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            WCH(0x32) = 3;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_RIGHT) {
+            menuWork->selectedGroup = (menuWork->selectedGroup + 1) % menuWork->_19772E;
+            WA(0x1627AF) = 1;
+            WA(0x1627B0) = 1;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            WCH(0x32) = 3;
+        } else if (RECORD_PAD.trg & INPUT_TRIGGER_L) {
+            menuWork->_197730 = 4;
+            WCH(0x32) = 5;
+            WA(0x162908) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_TRIGGER_R) {
+            menuWork->_197730 = 4;
+            WCH(0x32) = 5;
+            WA(0x16294E) = 1;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 7;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 3:
+        WCH(0x32) = 4;
+        break;
+
+    case 4:
+        WCH(0x32) = 2;
+        break;
+
+    case 5:
+        WA(0x16283B) = 1;
+        WA(0x16283C) = 1;
+        WCH(0x32) = 6;
+        break;
+
+    case 6:
+        currentDrawingItem->func = fn_2_5B7DC;
+        WCH(0x32) = 0;
+        break;
+
+    case 7:
+        WA(0x16264E) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 8;
+        break;
+
+    case 8:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 9;
+        }
+        break;
+
+    case 9:
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 3) {
+                WCH(0x32) = 13;
+            } else {
+                WCH(0x32) = 10;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            WCH(0x32) = 15;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+
+    case 10:
+        WA(0x16283B) = 1;
+        WA(0x162838) = 1;
+        WA(0x16283C) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 11;
+        break;
+
+    case 11:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 12;
+        }
+        break;
+
+    case 12:
+        WA(0x1626D8) = 1;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            currentDrawingItem->func = fn_2_5A224;
+            break;
+        case 1:
+            menuWork->_197730 = 0;
+            currentDrawingItem->func = fn_2_5D26C;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            currentDrawingItem->func = fn_2_5C5B8;
+            break;
+        case 3:
+            menuWork->_197730 = 4;
+            WCH(0x32) = 13;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+
+    case 13:
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 14;
+        break;
+
+    case 14:
+        if (WAH(0x162600)-- == 0) {
+            WCH(0x32) = 2;
+        }
+        break;
+
+    case 15:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        WA(0x16283B) = 1;
+        WA(0x16283C) = 1;
+        WA(0x162836) = 1;
+        WA(0x162838) = 1;
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 0x10;
+        break;
+
+    case 16:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x0005AF24 size:0x8C mapped:0x80699FB8
+void fn_2_5AF24(void) {
+    DrawingSceneStruct *item;
+
+    menuNumber[0] = MENU_HEADER_RECORDS;
+    insertSceneTask(initMenuHeaderScene, 0);
+    item = insertSceneTask(fn_2_5AE54, 0);
+    NODE_U16(item, 0x1C) = 0;
+    NODE_U16(item, 0x1E) = 0;
+    largeMenuTable_addEntries(recordsLayout, 0x2E0);
+    WA(0x162604) = 1;
+    WA(0x162605) = 1;
+}
+
+// .text:0x0005AE54 size:0xD0 mapped:0x80699EE8
+void fn_2_5AE54(void) {
+    DrawingSceneStruct *item;
+
+    switch (NODE_U16(item = currentDrawingItem, 0x1C)) {
+    case 0:
+        addSceneElements(item, lbl_2_data_20C68);
+        NODE_U16(item, 0x1C) = 1;
+        NODE_U16(item, 0x18) = 0;
+        break;
+    case 1:
+        break;
+    }
+    fn_2_53F88(item);
+    fn_2_54120();
+    if (WA(0x162992) != 0) {
+        fn_2_53DF8(item);
+        fn_8000F8F4(item);
+        text_freeAllBlocks();
+        removeSceneElements(item);
+        removeCurrentDrawingItem();
+        NODE_U16(item, 0x1C) = 0;
+        NODE_U16(item, 0x1E) = 0;
+        WA(0x162992) = 0;
+    }
+}
+
+// .text:0x0005A224 size:0xC30 mapped:0x806992B8
+void fn_2_5A224(void) {
+    RecordCharacterFlags *status = &lbl_80354768;
+    DrawingSceneStruct *item = currentDrawingItem;
+    DrawingSceneStruct *child;
+    E(u16, INPUT_BUTTON) pad;
+
+    switch (WCH(0x32)) {
+    case 0:
+        menuWork->_197848 = 2;
+        WA(0x162653) = 1;
+        SET_MENU(0x54);
+        WCH(0x32) = 1;
+        break;
+    case 1:
+        menuWork->selectedCharacter = 0;
+        menuWork->cursorColumn = 1;
+        menuWork->cursorRow = 0;
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
+        menuCamera_setFollowSlot(-1);
+        menuCamera_setEyeFollowsSlot(0);
+        menuCamera_snapToPreset();
+        WCH(0x32) = 2;
+        break;
+    case 2:
+        updateRecordGridCursor();
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_BUTTON_A) {
+            if (status->flags[recordsCharacterToCharID[menuWork->selectedCharacter]] != 0) {
+                WAH(0x162600) = 0x10;
+                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                WCH(0x32) = 13;
+            } else {
+                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+            }
+        } else if (pad & INPUT_BUTTON_B) {
+            menuWork->_1976FE = 0;
+            WCH(0x32) = 5;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 5:
+        WA(0x16264E) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 6;
+        break;
+    case 6:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 7;
+        break;
+    case 7:
+        pad = RECORD_PAD.rep;
+        if (pad & INPUT_BUTTON_UP) {
+            menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_DOWN) {
+            menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_BUTTON_A) {
+            if (menuWork->_1976FE == 0) {
+                WCH(0x32) = 11;
+            } else {
+                WCH(0x32) = 8;
+            }
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            WCH(0x32) = 22;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 8:
+        WA(0x16283D) = 1;
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x24;
+        WCH(0x32) = 9;
+        break;
+    case 9:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 10;
+        break;
+    case 10:
+        WA(0x1626D8) = 1;
+        switch (menuWork->_1976FE) {
+        case 0:
+            menuWork->_197730 = 5;
+            WCH(0x32) = 11;
+            break;
+        case 1:
+            menuWork->_197730 = 0;
+            currentDrawingItem->func = fn_2_5D26C;
+            break;
+        case 2:
+            menuWork->_197730 = 2;
+            currentDrawingItem->func = fn_2_5C5B8;
+            break;
+        case 3:
+            menuWork->_197730 = 3;
+            currentDrawingItem->func = fn_2_5AFB0;
+            break;
+        }
+        WCH(0x32) = 0;
+        break;
+    case 11:
+        WA(0x162838) = 1;
+        WAH(0x162600) = 0x10;
+        WCH(0x32) = 12;
+        break;
+    case 12:
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 2;
+        break;
+    case 13:
+        WCH(0x32) = 14;
+        break;
+    case 14:
+        menuWork->_197746 = 1;
+        child = insertSceneTask(fn_2_8E6A4, 2);
+        NODE_U8(child, 0x28) = 0;
+        NODE_S16(child, 0x16) = menuWork->selectedCharacter;
+        item->state = 0;
+        WCH(0x32) = 15;
+        break;
+    case 15:
+        if (item->state == 1) WCH(0x32) = 16;
+        break;
+    case 16:
+        WAH(0x162600) = 0x14;
+        WA(0x162654) = 1;
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
+        WCH(0x32) = 17;
+        break;
+    case 17:
+        if (WAH(0x162600) == 0x10) fn_2_72054(0, 0x11);
+        if (WAH(0x162600)-- == 0) WCH(0x32) = 18;
+        break;
+    case 18:
+        pad = RECORD_PAD.trg;
+        if (pad & INPUT_BUTTON_A) {
+            WAH(0x162600) = 0x14;
+            WA(0x16283E) = 1;
+            fn_2_72054(0, 0x12);
+            WCH(0x32) = 19;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else if (pad & INPUT_BUTTON_B) {
+            WAH(0x162600) = 0x14;
+            WA(0x16283E) = 1;
+            fn_2_72054(0, 0x12);
+            WCH(0x32) = 19;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        break;
+    case 19:
+        if (WAH(0x162600)-- == 0) {
+            restoreMenuHeapMarks();
+            WCH(0x32) = 20;
+        }
+        break;
+    case 20:
+        WCH(0x32) = 21;
+        break;
+    case 21:
+        restoreMenuHeapMarks();
+        WCH(0x32) = 2;
+        break;
+    case 22:
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        WA(0x16283D) = 1;
+        WA(0x162836) = 1;
+        WA(0x162838) = 1;
+        WA(0x162834) = 1;
+        WA(0x162835) = 1;
+        WAH(0x162600) = 0x24;
+        WCH(0x32) = 23;
+        break;
+    case 23:
+        if (WAH(0x162600)-- == 0) {
+            currentDrawingItem->currentDrawingItem->state = 1;
+            removeCurrentDrawingItem();
+            WCH(0x32) = 0;
+        }
+        break;
+    case 24:
+        child = insertSceneTask(fn_2_59CF8, 2);
+        NODE_U8(child, 0x28) = 0;
+        item->state = 0;
+        WCH(0x32) = 25;
+        break;
+    case 25:
+        if (item->state == 1) WCH(0x32) = 18;
+        break;
+    }
+    if (hugeAnimStruct._307A == 2) {
+        fn_2_68E68();
+        fn_2_47FF8();
+        fn_2_47CFC();
+    }
+    GXSetZCompLoc(GX_FALSE);
+}
+
+// .text:0x00059CF8 size:0x52C mapped:0x80698D8C
+void fn_2_59CF8(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+    s8 sub = (s8)NODE_U8(item, 0x28);
+    s32 slot;
+    E(u16, INPUT_BUTTON) pad;
+    RecordCharacterFlags *buf = &lbl_80354768;
+    s32 i;
+
+    switch (sub) {
+    case 0:
+        menuWork->_1976A4 = 0;
+        menuWork->debugSelection = 0;
+        NODE_U8(item, 0x28) = 1;
+        break;
+
+    case 1:
+        fn_2_1FFC4(3);
+        for (slot = 0; slot < 3; slot++) {
+            fn_2_1FF10(slot);
+            switch (slot) {
+            case 0:
+                if (menuWork->debugSelection == slot) {
+                    if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
+                        NODE_U8(item, 0x28) = 3;
+                    }
+                }
+                break;
+
+            case 1:
+                if (menuWork->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->_19784A = 1;
+                        menuWork->_197846 = 0;
+                        menuWork->_197845 = 1;
+                        lbl_2_bss_A168 = 1;
+                        NODE_U8(item, 0x28) = 2;
+                    }
+                }
+                break;
+
+            case 2:
+                if (menuWork->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                        if (buf->flags[0] == 0) {
+                            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                                buf->flags[i] = 1;
+                            }
+                        } else if (buf->flags[0] == 1) {
+                            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                                buf->flags[i] = 0;
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+        }
+
+        if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
+            NODE_U8(item, 0x28) = 3;
+        }
+        break;
+
+    case 2:
+        fn_2_1FF14(1);
+        for (slot = 0; slot < 1; slot++) {
+            fn_2_1FF0C(slot);
+            switch (slot) {
+            case 0:
+                if (menuWork->_1976A4 == slot) {
+                    pad = RECORD_PAD.trg;
+                    if (pad & INPUT_BUTTON_B) {
+                        menuWork->_19784A = 0;
+                        menuWork->_197846 = 0;
+                        menuWork->_1976A4 = 0;
+                        menuWork->_197845 = 0;
+                        NODE_U8(item, 0x28) = 1;
+                    } else {
+                        if (pad & INPUT_BUTTON_A) {
+                            lbl_2_bss_A168 ^= 1;
+                        } else if (pad & INPUT_BUTTON_START) {
+                            menuCamera_snapToPreset();
+                        }
+                    }
+                    if ((s8)lbl_2_bss_A168 != 0) {
+                        addMenuDrawCallback();
+                    }
+                }
+                break;
+            }
+        }
+        break;
+
+    case 3:
+        item->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        NODE_U8(item, 0x28) = 0;
+        break;
+    }
+}
+
+// .text:0x0005979C size:0x55C mapped:0x80698830
+void fn_2_5979C(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
+    s8 sub = (s8)NODE_U8(item, 0x28);
+    s32 slot;
+
+    switch (sub) {
+    case 0:
+        menuWork->_1976A4 = 0;
+        menuWork->debugSelection = 0;
+        NODE_U8(item, 0x28) = 1;
+        break;
+
+    case 1:
+        fn_2_1FFC4(4);
+        for (slot = 0; slot < 4; slot++) {
+            fn_2_1FF10(slot);
+            switch (slot) {
+            case 0:
+                if (menuWork->debugSelection == slot) {
+                    if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
+                        NODE_U8(item, 0x28) = 4;
+                    }
+                }
+                break;
+
+            case 1:
+                if (menuWork->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->_19784A = 1;
+                        menuWork->_197846 = 0;
+                        menuWork->_197845 = 1;
+                        lbl_2_bss_A169 = 1;
+                        NODE_U8(item, 0x28) = 2;
+                    }
+                }
+                break;
+
+            case 2:
+                if (menuWork->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->_19784A = 1;
+                        menuWork->_197846 = 2;
+                        NODE_U8(item, 0x28) = 3;
+                    }
+                }
+                break;
+
+            case 3:
+                if (menuWork->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        superstarFlagsPtr->_F4 ^= 1;
+                        fn_2_5EB78();
+                    }
+                }
+                break;
+            case 4:
+                break;
+            }
+        }
+
+        if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
+            NODE_U8(item, 0x28) = 4;
+        }
+        break;
+
+    case 2:
+        fn_2_1FF14(1);
+        for (slot = 0; slot < 1; slot++) {
+            fn_2_1FF0C(slot);
+            switch (slot) {
+            case 0:
+                if (menuWork->_1976A4 == slot) {
+                    if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+                        menuWork->_19784A = 0;
+                        menuWork->_197846 = 0;
+                        menuWork->_1976A4 = 0;
+                        menuWork->_197845 = 0;
+                        NODE_U8(item, 0x28) = 1;
+                    } else if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+                        lbl_2_bss_A169 ^= 1;
+                    } else if (RECORD_PAD.trg & INPUT_BUTTON_START) {
+                        menuCamera_snapToPreset();
+                    }
+                    if ((s8)lbl_2_bss_A169 != 0) {
+                        addMenuDrawCallback();
+                    }
+                }
+                break;
+            }
+        }
+        break;
+
+    case 3:
+        fn_2_1FF14(1);
+        for (slot = 0; slot < 1; slot++) {
+            fn_2_1FF0C(slot);
+            switch (slot) {
+            case 0:
+                if (menuWork->_1976A4 == slot) {
+                    if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+                        menuWork->_19784A = 0;
+                        menuWork->_197846 = 0;
+                        menuWork->_1976A4 = 0;
+                        NODE_U8(item, 0x28) = 1;
+                    } else if ((RECORD_PAD.trg & INPUT_TRIGGER_L) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
+                        menuWork->_1972BE = (menuWork->_1972BE + 28) % 29;
+                    } else if ((RECORD_PAD.trg & INPUT_TRIGGER_R) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
+                        menuWork->_1972BE = (menuWork->_1972BE + 1) % 29;
+                    } else if (RECORD_PAD.rep & INPUT_BUTTON_Y) {
+                        *(f32 *)(challengeState + menuWork->_1972BE * 0xBC + 0x2208) -= 0.1f;
+                    } else if (RECORD_PAD.rep & INPUT_BUTTON_X) {
+                        *(f32 *)(challengeState + menuWork->_1972BE * 0xBC + 0x2208) += 0.1f;
+                    }
+                }
+                break;
+            }
+        }
+        break;
+
+    case 4:
+        item->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        NODE_U8(item, 0x28) = 0;
+        break;
+    }
+}

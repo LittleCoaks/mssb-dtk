@@ -1,6 +1,6 @@
 #include "menus/captain_select/debug_unlocks.h"
 #include "main/challenge/unlocks.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "Dolphin/pad.h"
 
 typedef enum DebugUnlockPage {

@@ -14,8 +14,10 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
+#include "header_rep_data.h"
 
 extern u8 lbl_803CBBC4[8];
 extern u8 menuNumber[0x28];

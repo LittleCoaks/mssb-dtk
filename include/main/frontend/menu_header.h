@@ -25,8 +25,8 @@ typedef enum MenuHeaderScreen {
     MENU_HEADER_BATTER_SWAP = 0x0A,                 // pause menu, TEAM_MENU_TYPE_BATTER_SWAP
     MENU_HEADER_CHALLENGE_DIFFICULTY = 0x0C,        // stadium_select_ui.c in Challenge mode
     MENU_HEADER_CHALLENGE_CAPTAIN_SELECT = 0x0D,
-    MENU_HEADER_CHALLENGE_PLAYER_GROWTH = 0x0E,     // text_3A8FC.c's record grid
-    MENU_HEADER_CHALLENGE_ITEM_HISTORY = 0x0F,      // text_3A8FC.c's record grid
+    MENU_HEADER_CHALLENGE_PLAYER_GROWTH = 0x0E,     // challenge_player_growth.c's record grid
+    MENU_HEADER_CHALLENGE_ITEM_HISTORY = 0x0F,      // challenge_player_growth.c's record grid
     MENU_HEADER_CHALLENGE_CHARACTER_SELECT = 0x13,
     MENU_HEADER_CHALLENGE_GAME_SETTINGS = 0x14,
     MENU_HEADER_CHALLENGE_CONTROL_SETTINGS = 0x15,
@@ -42,7 +42,7 @@ typedef enum MenuHeaderScreen {
     MENU_HEADER_CHALLENGE_MINIGAME_DIFFICULTY = 0x24,
     MENU_HEADER_CHALLENGE_MINIGAME_START = 0x25,
     MENU_HEADER_CHALLENGE_MINIGAME_RULES = 0x26,
-    MENU_HEADER_CHALLENGE_PLAYERS_JOINED = 0x27,    // text_3A8FC.c, after a won game
+    MENU_HEADER_CHALLENGE_PLAYERS_JOINED = 0x27,    // challenge_player_growth.c, after a won game
     MENU_HEADER_CHALLENGE_ALL_JOINED_MERCY = 0x28,  // as 0x27 with someChallengeModeFlag set
     MENU_HEADER_CHALLENGE_NONE_JOINED = 0x29,
     MENU_HEADER_CHALLENGE_GAME_LOST = 0x2A,

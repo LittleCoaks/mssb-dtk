@@ -9,9 +9,9 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "stl/math.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/menu_work.h"
-#include "menus/rep_08E8.h"
-#include "menus/text_92394.h"
+#include "menus/system/menu_work.h"
+#include "menus/challenge/rep_08E8.h"
+#include "menus/challenge/text_92394.h"
 #include "menus/challenge/challenge_tables.h"
 
 typedef void (*UnkObjBCFn)(UnkObjBC *obj);

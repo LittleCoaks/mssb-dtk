@@ -20,7 +20,7 @@ seen: debug/debug/test_scenes, debug/debug/bat_sim, game/game/fielding/fielder, 
 
 ### Same body already in the file or inlined elsewhere → write the small copy first, then paste it
 An equal-size neighbour that matches instruction for instruction can be pasted in one step: 0.62 to 99.29. A body that repeats an earlier one in the file hits 100% on the draft. Write an inlined helper as its own function first. Zero-caller copies done first turn the large functions into pastes. For a shared tail, copy the scoring sibling's expression forms, and check each branch polarity (`== 0` against `< 0`) against the target.
-seen: game/game/stadium/sta_c2, menus/menus/main_menu, menus/menus/character_select/character_select, game/game/batting/batter_ai and 4 more
+seen: game/game/stadium/sta_c2, menus/menus/main_menu/main_menu, menus/menus/character_select/character_select, game/game/batting/batter_ai and 4 more
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
 Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.

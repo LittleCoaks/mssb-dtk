@@ -57,11 +57,11 @@ seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/st
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
 Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fold a displacement into one lwz. Byte-offset forms (`*(T**)((u8*)base + ...)`) give `addi; lwzx` or `lbzx`. A 2-D table `table[a][b]` scored 42.26, a flat offset 84.35 and a byte view 92.90. A typed s16 index on a recruitment table gave 76.4 and the byte form stayed. Mixing the two forms in one function cost points. Pick per function from the target's instructions.
-seen: main/main/model/model, menus/menus/challenge/challenge_map_actors, menus/menus/records_screen, menus/menus/text_42BE8 and 4 more
+seen: main/main/model/model, menus/menus/challenge/challenge_map_actors, menus/menus/records/records_screen, menus/menus/challenge/challenge_star_missions and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 `(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
-seen: menus/menus/menu_camera, menus/menus/records_screen, menus/menus/text_3C03C, file/dvd_cancel_callback2, menus/menus/dictionary
+seen: menus/menus/system/menu_camera, menus/menus/records/records_screen, menus/menus/challenge/challenge_shop, file/dvd_cancel_callback2, menus/menus/dictionary/dictionary
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
@@ -155,11 +155,11 @@ seen: game/game/camera/camera_script
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
-seen: menus/text_3E38C, menus/challenge/challenge_screen, menus/text_50898
+seen: menus/challenge/challenge_map_events, menus/challenge/challenge_screen, menus/challenge/challenge_save_select
 
 ### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
 `*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. fn_2_5853C went from 88.2 to 99.66.
-seen: menus/text_579B4
+seen: menus/records/text_579B4
 
 ### Object fields through void * are CSE'd into a saved register → use a typed struct pointer
 A `RigidBody` struct (size 0x154) with typed `RigidBody *` parameters recomputes member addresses per call, as the target does. `void *` with casts was CSE'd into saved registers.
@@ -216,7 +216,7 @@ The retail menus REL stores 54 consecutive 0x10-byte asset descriptors at .data 
 The loop in fn_2_477C0 reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
 
 The same allocation code appears inline in fn_2_478F4 and fn_2_481F4. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
-seen: menus/menus/rep_08E8
+seen: menus/menus/challenge/rep_08E8
 
 ### Challenge Map model records and the animation set
 
@@ -239,5 +239,5 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 - fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.
 
 #### Open questions
-- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (text_53408.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
+- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (menu_tables.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
 - lbl_2_data_2FE40 and lbl_2_data_2FE44 hold CharacterHandFiles and HandPoseEventSetFiles. Nothing in menus.rel references them; captain_model_load.c defines the same pair. Whether they are two pointers or one 2-element array is not known.

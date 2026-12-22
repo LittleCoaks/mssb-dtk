@@ -1,7 +1,7 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "menus/character_select/character_select.h"
-#include "menus/rep_0318.h"
+#include "menus/character_select/position_labels.h"
 #include "game/match_setup/match_loading.h"
 #include "main/challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
@@ -9,7 +9,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/pad.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
@@ -17,7 +17,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/ui/File_0x80035838.h"
 #include "main/frontend/process_code_update.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
@@ -30,7 +30,7 @@
 #include "main/sound/File_0x800628d4.h"
 #include "main/frontend/File_0x80050138.h"
 #include "main/system/memory_stack.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
 
@@ -82,7 +82,7 @@ void cssCheckSomethingAboutCharacters(void);
 s32 noActiveProcessInd(void);
 s32 fn_80050F78(s32 arg0);
 void fn_80021AC0(s32 arg0, s32 arg1);
-void settingValuesTo0(void);
+void clearModelState(void);
 void stopMenuMusic(void);
 void css_startOverlayTask(void);
 void maybeLoadsGameSoundFiles(void);
@@ -2844,7 +2844,7 @@ void cssChangeScreens(void) {
     gameSetUpStep.preventCursorMovement[0] = 0;
     if (cssWork.returnToCaptainSelect == 0) {
         if (g_TeamManagement.loadMatchRelInd != 0) {
-            settingValuesTo0();
+            clearModelState();
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));

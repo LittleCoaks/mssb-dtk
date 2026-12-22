@@ -1,6 +1,6 @@
 # Roadmap
 
-The USA release (`GYQE01`) is fully matched: all 6,472 functions match, and all 534 files are linked from source. This page says what comes next and in what order. It is a draft plan: change it by pull request.
+The USA release (`GYQE01`) is fully matched: all 6,472 functions match, and all of its files are linked from source. This page says what comes next and in what order. It is a draft plan: change it by pull request.
 
 Counts are from 2026-12-21.
 
@@ -20,7 +20,7 @@ These hold throughout:
 | Phase | Work | Done when |
 |---|---|---|
 | 1 | [Version support](#1-version-support) | our source compiles for `GYQJ01`, and CI checks every version |
-| 2 | [Organization, round 1](#2-organization) | every file in `src/menus` is in a folder named for what it does |
+| 2 | [Organization, round 1](#2-organization) | done: every file in `src/menus` is in a folder named for what it does |
 | 3 | A trial of [naming](#4-naming) and [cleanup](#5-cleanup) on `src/game/batting` | the folder is done, and we know how long one takes and which rules need changing |
 | 4 | [The other versions](#3-the-other-versions) | each version's sha1 check passes with our source linked |
 | 4 | Naming and cleanup for the rest, folder by folder | see each section |
@@ -56,18 +56,15 @@ To do:
 
 ## 2. Organization
 
-**Round 1, now.** Every file gets a folder, and a file whose purpose is already clear gets a real name.
-
-- **Menus folders:** 56 files sit directly in `src/menus`. Sort them into folders by screen or feature, as `captain_select/` and `challenge/` already are.
-- **Placeholder file names:** 44 files have them, 41 of them in menus (`rep_0F10.c`, `text_33E70.c`). A file with weak evidence keeps its placeholder name inside its new folder.
+**Round 1, done for menus (2026-12-21).** Every file in `src/menus` has a folder, and the files whose purpose was clear have real names. [file_map.md](file_map.md) lists the folders and the old names. Files with weak evidence kept their placeholder names.
 
 **Round 2, after naming.** Names for the functions and data show what is left.
 
-- **File names:** rename the remaining placeholders and correct names that turned out wrong ([naming.md](naming.md)).
+- **File names:** rename the remaining placeholders (11 in menus with code or data, 6 in `data_only/`, 3 elsewhere) and correct names that turned out wrong ([naming.md](naming.md)).
 - **File boundaries:** the `text_XXXXX.c` files were cut by address, so some are parts of one original file. [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 - **Headers:** some headers collect unrelated declarations (`UnknownHomes_Static.h`, `UnknownHomes_Game.h`). Move each declaration to the header of the file that defines it.
 
-Move files in one pull request per folder, with no other changes in it, and update [file_map.md](file_map.md) in the same one.
+Move files in their own pull request, with one commit per folder and no other changes in it, and update [file_map.md](file_map.md) in the same one.
 
 ## 3. The other versions
 

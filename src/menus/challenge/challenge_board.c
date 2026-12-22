@@ -2,7 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
 #include "main/challenge/unlocks.h"
-#include "menus/text_44F14.h"
+#include "menus/challenge/challenge_character_progress.h"
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
@@ -12,11 +12,11 @@
 #include "main/ui/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/rep_0DE0.h"
+#include "menus/records/rep_0DE0.h"
 #include "Dolphin/GX/GXPixel.h"
-#include "menus/text_33E70.h"
-#include "menus/text_35EC0.h"
-#include "menus/menu_screen.h"
+#include "menus/challenge/text_33E70.h"
+#include "menus/challenge/challenge_window_ui.h"
+#include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "menus/challenge/challenge_tables.h"
 
@@ -9824,7 +9824,7 @@ void challenge_boardMain(void) {
         break;
     case 63:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10234,7 +10234,7 @@ void challenge_boardMain(void) {
         break;
     case 123:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10249,7 +10249,7 @@ void challenge_boardMain(void) {
         break;
     case 125:
         if (item->state == 1) {
-            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;

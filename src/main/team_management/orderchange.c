@@ -9,7 +9,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
 #include "main/text/text.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "main/frontend/process_code_update.h"
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];

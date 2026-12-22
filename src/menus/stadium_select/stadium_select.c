@@ -1,23 +1,23 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
 #include "header_rep_data.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
 #include "menus/captain_select/captain_select.h"
-#include "menus/menu_utils.h"
-#include "menus/main_menu.h"
-#include "menus/yd_step.h"
+#include "menus/system/menu_utils.h"
+#include "menus/main_menu/main_menu.h"
+#include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/frontend/process_code_update.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
 
@@ -418,7 +418,7 @@ void selectStadiumScreen(void) {
             cb[4] = 1;
 
             if (cardCheck[0x47] == 0) {
-                changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[0] = 1;

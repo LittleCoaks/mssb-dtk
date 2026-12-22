@@ -40,7 +40,7 @@ Float problems where our instructions differ from the target in operand order, f
 
 ### fmuls operand order wrong with a power-of-two constant → write `x / 2^n` with the variable first
 Target puts the variable first. `x * 0.5f`, `x * 0.00390625f`, `x * 0.0078125f` and `x * 0.0009765625f` put the constant first. `x / 2.0f`, `/ 4.0f`, `/ 64.0f`, `/ 256.0f`, `/ 1024.0f` matched. `/ 512.0f` lost where the result feeds `fnmsubs`. Per site, `* 0.5f` once won over `/ 2.0f` (98.61% to 99.70%). `/ 100.f` matched a target with no `0.01f` in .rodata.
-seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/fielding/fielder, menus/menus/menu_camera, and 9 more
+seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/fielding/fielder, menus/menus/system/menu_camera, and 9 more
 
 ### Compound assignment fixes constant load order → write `x *= c` or `x += c`
 `frames = (int)(frames * 1.3f) + 0x1e` put the constant first. `frames *= 1.3f; frames += 0x1e;` matched (93.78% to 100) and applied to 28 sites with no drop. `x = x + C` swapped fadd operands; `x += C` fixed it (95.00 to 99.44). `a = a + x` mis-scheduled constants (93.88 to 99.32 with `+=`).

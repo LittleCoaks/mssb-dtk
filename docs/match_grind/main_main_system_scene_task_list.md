@@ -7,5 +7,5 @@ Status: complete
 - `unk_18` to `unk_38` can't be u64. `DSS_Head1` is at `0x803C7A24`, 4-aligned, and a u64 member moves it to `0x803C7A28`. Each pair is cleared second word first, so the two-word shape is seen only in that store order.
 - DrawingStructArray_Count2 is not a count. It only selects which list insert appends to (DSS_Head1[Count2 * 2]). Reset sets it to 0, and nothing in this file increments it. Find the writer before renaming it (proposed: DrawingStructArray_ActiveList).
 - DSS_Head1 names the whole 64-entry array. The DrawingStructArray_* sibling names suggest the array was DrawingStructArray. Not applied.
-- Struct field 0x0C is named currentDrawingItem, the same as the global. Insert stores the creator's item there, and src/menus/yd_step.c reads `currentDrawingItem->currentDrawingItem->state`. parent or owner would be clearer. The rename touches the 100% yd_step.c and needs its own verified pass.
+- Struct field 0x0C is named currentDrawingItem, the same as the global. Insert stores the creator's item there, and src/menus/system/yd_step.c reads `currentDrawingItem->currentDrawingItem->state`. parent or owner would be clearer. The rename touches the 100% yd_step.c and needs its own verified pass.
 - File rename proposal, not applied: src/drawing/drawing_scene.c and include/drawing/drawing_scene.h.

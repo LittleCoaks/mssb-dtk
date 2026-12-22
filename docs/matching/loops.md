@@ -126,7 +126,7 @@ seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, g
 
 ### Variable-count copy loop gets the wrong unroll form → chain the initialisers, `offset = k = 0; for (; k < count; k++)`
 `offset = 0;` as a separate statement unrolled with `cmpwi n,8; subi`. The target's `srwi.`/`mtctr`/`andi.` form, with both pointers carried into the remainder, came from the chained form (minigameCharLoadQueueUpdate 87.5 to 96.9). `for (idx = j = 0; ...)` did the same for minigames_setupChallengeRoster (93.8 to 97.0). Counting down on the length variable, `for (; len >= pos; len--)`, moved the copy loop's preheader out of line as in the target.
-seen: minigame_framework, low-match game REL pass (rebaseStadiumPointerTable), menus/menus/rep_08E8
+seen: minigame_framework, low-match game REL pass (rebaseStadiumPointerTable), menus/menus/challenge/rep_08E8
 
 ### Loop unrolls 8x where the target unrolls 4x or 2x → count down with `c > 0; c--`, or use `while (count-- != 0)`
 A count-up lerp loop unrolled 8x and added 480 bytes. `for (c = comps; c > 0; c--)` gave the target's 4x and 2x. In a byte-append loop, `while (count-- != 0)` gave the target's 4x `srwi.`/`andi.` unroll, and `i < count` gave 8x. A global index such as `arr[0x473 + n++]` gives `add` and `stb` with a displacement. For the s8 blend the target uses 4x and the s16 blend 2x, and our build gave 8x for both. This is still open.
@@ -193,7 +193,7 @@ seen: main/main/frontend/game_setup_screen
 
 ### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 In fn_2_44504 the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
-seen: menus/menus/text_42BE8
+seen: menus/menus/challenge/challenge_star_missions
 
 ### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in the order it first meets them in the body. In winningPitcher the target steps the `pitchingInfo_A_H[winner][j]` walker before the pitcher-stats walker. An explicit `candidate++` walk, or `candidate = &pitchers[j]` at the top of the body, put the pitcher walker first (99.69, 99.87). Assigning `candidate = &pitchers[j]` inside the tie-break branch that reads it, after the `pitchingInfo_A_H[winner][j]` reads, gave 100%. The order also fixed a saved-register swap that 30,000 permuter tries had not.

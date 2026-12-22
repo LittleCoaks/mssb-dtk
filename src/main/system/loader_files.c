@@ -1,6 +1,6 @@
 #include "main/system/loader_files.h"
 #include "main/system/rel_loader.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/convert_path.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/OS/OSError.h"
