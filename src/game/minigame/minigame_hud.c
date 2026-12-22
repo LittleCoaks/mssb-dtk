@@ -977,7 +977,7 @@ void minigameHudSpawnWallBall(void) {
         g_MatchHudState[0xB7] = 0;
         g_MatchHudState[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
-        insertSceneTask(minigameGaugeHud_init, 2);
+        insertSceneTask(pitchChargeGaugeHud_init, 2);
     }
 }
 

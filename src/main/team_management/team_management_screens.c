@@ -1047,7 +1047,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x35, swapPosition)->playMode = UI_PLAY_FORWARD;
         }
         teamManagement_showHighChemTeammates(scene, port, swapSelection);
-        g_TeamManagement.teamManagement_cursorPos[port] = getRosterSlotAtPosition((u8)port, lineUpInfoStruct[port][swapSelection].fieldingPosition);
+        g_TeamManagement.teamManagement_cursorPos[port] = teamManagement_getCursorPosForPosition((u8)port, lineUpInfoStruct[port][swapSelection].fieldingPosition);
     }
     g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;

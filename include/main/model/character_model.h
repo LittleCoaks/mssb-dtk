@@ -115,10 +115,10 @@ typedef struct CharacterModel {
     /* 0x274 */ u8 _274;
     /* 0x275 */ u8 surfaceType; // ground under the feet
     /* 0x276 */ u8 footFlags;
-    /* 0x277 */ u8 shadowAlpha;
+    /* 0x277 */ u8 alpha; // of the body and its shadow; 0 draws neither
     /* 0x278 */ u8 isBatter; // object index 9
     /* 0x279 */ u8 _279;
-    /* 0x27A */ u8 runStarted; // the running animation began this update
+    /* 0x27A */ u8 ballDashing; // set by the fielding code while the fielder runs with the ball and has Ball Dash
     /* 0x27B */ u8 _27B;
 } CharacterModel; // size: 0x27C
 

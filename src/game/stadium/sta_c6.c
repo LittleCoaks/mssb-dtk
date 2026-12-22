@@ -114,8 +114,8 @@ typedef struct _ToyFieldObj {
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
 extern void attachShadowDisplayObjects(void* actor, void* file);
 
-static u8 colorChoices[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
-static u8 toyFieldColors[9][3][4] = {
+static u8 toyFieldPanelColors[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
+static u8 toyFieldTypeColors[9][3][4] = {
     {{0x05, 0x48, 0x00, 0xFF}, {0x0D, 0xB4, 0x00, 0xFF}, {0x12, 0xFA, 0x00, 0xFF}},
     {{0x05, 0x48, 0x00, 0xFF}, {0x0D, 0xB4, 0x00, 0xFF}, {0x12, 0xFA, 0x00, 0xFF}},
     {{0x58, 0x58, 0x58, 0xFF}, {0xC8, 0xC8, 0xC8, 0xC8}, {0xFF, 0xFF, 0xFF, 0xFF}},
@@ -445,10 +445,10 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
         CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
-        entry->missColor = toyFieldColors[entry->type][0];
-        entry->baseColor = toyFieldColors[entry->type][1];
-        entry->hitColor = toyFieldColors[entry->type][2];
-        entry->bodyColor = toyFieldColors[8][1];
+        entry->missColor = toyFieldTypeColors[entry->type][0];
+        entry->baseColor = toyFieldTypeColors[entry->type][1];
+        entry->hitColor = toyFieldTypeColors[entry->type][2];
+        entry->bodyColor = toyFieldTypeColors[8][1];
         toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
@@ -486,10 +486,10 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
         CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
-        entry->missColor = toyFieldColors[entry->type - TOY_TYPE_WALL][0];
-        entry->baseColor = toyFieldColors[entry->type - TOY_TYPE_WALL][1];
-        entry->hitColor = toyFieldColors[entry->type - TOY_TYPE_WALL][2];
-        entry->bodyColor = toyFieldColors[8][1];
+        entry->missColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][0];
+        entry->baseColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][1];
+        entry->hitColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][2];
+        entry->bodyColor = toyFieldTypeColors[8][1];
         toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
@@ -875,7 +875,7 @@ void toyField_drawPanel(StadiumObject* object) {
             if (confirmedPanel == obj->slot &&
                 g_Minigame.toyField_bouncePanelResult == panelResults[obj->type]) {
                 memcpy(obj->color, obj->hitColor, 4);
-                obj->bodyColor = toyFieldColors[8][2];
+                obj->bodyColor = toyFieldTypeColors[8][2];
                 if (!obj->showMarker) {
                     playStadiumHazardSound(0x14);
                 }
@@ -890,7 +890,7 @@ void toyField_drawPanel(StadiumObject* object) {
                 }
             } else {
                 memcpy(obj->color, obj->missColor, 4);
-                obj->bodyColor = toyFieldColors[8][0];
+                obj->bodyColor = toyFieldTypeColors[8][0];
                 obj->showMarker = FALSE;
             }
         }
@@ -899,7 +899,7 @@ void toyField_drawPanel(StadiumObject* object) {
     }
     if (hitAll) {
         memcpy(obj->color, obj->hitColor, 4);
-        obj->bodyColor = toyFieldColors[8][2];
+        obj->bodyColor = toyFieldTypeColors[8][2];
         obj->showMarker = TRUE;
     }
     toyField_writePanelColors(obj);
@@ -1045,7 +1045,7 @@ void toyField_setPanelTevMode(ToyFieldObj* obj) {
 // .text:0x000E6528 size:0x50 mapped:0x807255BC
 void toyField_resetPanelColor(ToyFieldObj* obj) {
     memcpy(obj->color, obj->baseColor, 4);
-    obj->bodyColor = toyFieldColors[8][1];
+    obj->bodyColor = toyFieldTypeColors[8][1];
     obj->showMarker = FALSE;
 }
 
@@ -1053,11 +1053,11 @@ void toyField_resetPanelColor(ToyFieldObj* obj) {
 u8* toyField_pickRandomColor(void) {
     switch ((u8)(rand() % 3)) {
     case 0:
-        return colorChoices[0];
+        return toyFieldPanelColors[0];
     case 1:
-        return colorChoices[1];
+        return toyFieldPanelColors[1];
     default:
-        return colorChoices[2];
+        return toyFieldPanelColors[2];
     }
 }
 
@@ -1065,7 +1065,7 @@ u8* toyField_pickRandomColor(void) {
 void toyField_pickOtherColor(ToyFieldObj* obj) {
     u8* candidates[2];
     u8** out = candidates;
-    u8* color = colorChoices[0];
+    u8* color = toyFieldPanelColors[0];
     int i;
 
     for (i = 0; i < 3; i++, color += 4) {

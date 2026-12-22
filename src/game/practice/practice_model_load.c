@@ -13,6 +13,7 @@
 #include "main/file/assets.h"
 #include "main/graphics/texture_header.h"
 #include "main/movie/movie.h"
+#include "C3/geoPalette/geoPalette.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
 // (loadPracticeFiles, installed by match_main only for GAME_TYPE_PRACTICE) polls
@@ -21,20 +22,15 @@
 // unpacks it into a one-actor hugeAnimStruct model table. Which model this is
 // has not been identified; the names are inferred from the caller.
 
+// The start of g_MatchHudState as this file uses it.
 typedef struct {
-    void* animation;
-    void* animationData;
-    u8 _08[0xC];
-    f32 speed;
-    u8 _18[6];
-    u16 active;
-    u8 _20[0xD8 - 0x20];
-    u8 loadStep;
+    /*0x00*/ void* morphFile;
+    /*0x04*/ MorphEffect effect;
+    /*0x60*/ u8 _60[0xD8 - 0x60];
+    /*0xD8*/ u8 loadStep;
 } PracticeModelEffect;
 
 extern PracticeModelEffect g_MatchHudState;
-extern void convertGeometryAndSknHeader(void*, void*);
-extern void UpdateTexturePalettePointers(void*, void*);
 extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
 static const f32 practiceModelAnimSpeed = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
@@ -84,8 +80,8 @@ void practiceModel_setup(void) {
         }
     }
     offsets = &packed[i];
-    effect->animation = (u8*)packed + offsets[0];
-    effect->animationData = (u8*)packed + offsets[1];
+    effect->morphFile = (u8*)packed + offsets[0];
+    effect->effect.header = (void*)((u8*)packed + offsets[1]);
     layout = hugeAnimStruct.sources[0].layout;
     geometry = hugeAnimStruct.sources[0].geometry;
     texture = hugeAnimStruct.sources[0].texture;
@@ -96,11 +92,11 @@ void practiceModel_setup(void) {
     UpdateTexturePalettePointers(geometry, texture);
 
     for (j = 0; j < 1; j++) {
-        relocateMorphFile(effect->animation);
-        bindMorphFile(effect->animation, &effect->animationData);
-        selectMorphTrack(&effect->animationData, 0, 0);
+        relocateMorphFile(effect->morphFile);
+        bindMorphFile(effect->morphFile, (void*)&effect->effect);
+        selectMorphTrack((void*)&effect->effect, 0, 0);
         if (j == 0) {
-            effect->active = TRUE;
+            effect->effect.ctl.loopsLeft = 1;
         }
     }
 
@@ -109,6 +105,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    g_MatchHudState.speed = practiceModelAnimSpeed;
-    bindMorphTracksToActor(g_MatchHudState.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
+    g_MatchHudState.effect.ctl.speed = practiceModelAnimSpeed;
+    bindMorphTracksToActor(g_MatchHudState.morphFile, hugeAnimStruct.actorTables[2]->entries);
 }

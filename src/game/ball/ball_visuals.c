@@ -29,24 +29,14 @@
 #include "main/model/File_0x8001d148.h"
 #include "game/animation/scene_effects.h"
 #include "main/model/File_0x8001d0d0.h"
+#include "game/hud/match_hud_state.h"
+#include "main/system/system_state.h"
+#include "game/animation/scene_fx.h"
 
-extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 slot, void* node);
 
-extern u8 g_System[0x30];
-extern u8 g_MatchHudState[0x124];
 extern f32 toyFieldBallScales[];
 extern f32 ballScaleFactors[13][3];
-
-// The part of the shared effects block (g_SceneEffects) this unit reads.
-extern struct {
-    /*0x000*/ u8 _000[4];
-    /*0x004*/ TextureHeader* textures;
-    /*0x008*/ u8 _008[0x3AC - 0x8];
-    /*0x3AC*/ u32 flags;
-    /*0x3B0*/ u8 _3B0[0x47A - 0x3B0];
-    /*0x47A*/ u16 garlicSplitFrames[2];
-} g_SceneEffects;
 
 // One entry of the ball trail table, indexed by trail type. `texture` holds a
 // record index into the game texture container until ballTrail_initTextures resolves it.
@@ -143,7 +133,7 @@ static TextureBody* ballTrailTexture;
 static s32 lbl_3_bss_200;
 
 static inline void stopBallTrail(void) {
-    g_MatchHudState[0xCC] = 0;
+    g_MatchHudState[MATCH_HUD_BALL_TRAIL_ACTIVE] = 0;
     ballTrailAlpha = 0.0f;
 }
 
@@ -176,7 +166,7 @@ void AnimBlr(void) {
 void spawnContactWordSprite(void) {
     int type;
 
-    if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
+    if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
@@ -224,7 +214,7 @@ void ballAnimations(void) {
     BALL_MODELS[1].visible = FALSE;
     BALL_MODELS[2].visible = FALSE;
     BALL_MODELS[3].visible = FALSE;
-    g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_NONE;
+    g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_NONE;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_STAR_DASH) {
@@ -240,39 +230,39 @@ void ballAnimations(void) {
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO) ||
         (!g_Ball.warioWaluGarlicIsActive && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL &&
          g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WARIO)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_WARIO;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_WARIO;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) ||
         (!g_Ball.warioWaluGarlicIsActive && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL &&
          g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WALUIGI)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_WALUIGI;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_WALUIGI;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DK) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DK)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_DK;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_DK;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DIDDY) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DIDDY)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_DIDDY;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_DIDDY;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSER)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_BOWSER;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_BOWSER;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSERJR)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_BOWSERJR;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_BOWSERJR;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_YOSHI)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_YOSHI;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_YOSHI;
     }
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BIRDO)) {
-        g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_BIRDO;
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_BIRDO;
     }
 
-    model = &BALL_MODELS[starBallOffsets[g_MatchHudState[0xCB]]];
+    model = &BALL_MODELS[starBallOffsets[g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE]]];
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
         if (g_Minigame.bOD_KingBombInd) {
             model = &BOMB_MODELS[1];
@@ -292,7 +282,7 @@ void ballAnimations(void) {
     if (g_Ball.warioWaluGarlicIsActive) {
         index = 14;
         isWaluigi = g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_WARIO;
-        if (g_Ball.framesUntilBallHitsGround <= g_SceneEffects.garlicSplitFrames[isWaluigi != FALSE]) {
+        if (g_Ball.framesUntilBallHitsGround <= g_SceneEffects.garlicLandingBurstFrames[isWaluigi != FALSE]) {
             index = isWaluigi + 15;
         }
         garlicIndex = index;
@@ -386,10 +376,10 @@ void ballAnimations(void) {
         applyUniformScaleToObject(bombScales[g_Minigame.bOD_KingBombInd], 0);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         scale = toyFieldBallScales[scene];
-        baseballCTRLSetScale(scale, scale, scale, starBallOffsets[g_MatchHudState[0xCB]]);
+        baseballCTRLSetScale(scale, scale, scale, starBallOffsets[g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE]]);
     } else {
-        scale = ballScaleFactors[g_MatchHudState[0xCB]][scene];
-        baseballCTRLSetScale(scale, scale, scale, starBallOffsets[g_MatchHudState[0xCB]]);
+        scale = ballScaleFactors[g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE]][scene];
+        baseballCTRLSetScale(scale, scale, scale, starBallOffsets[g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE]]);
     }
     if (garlicModel != NULL) {
         switch (garlicIndex) {
@@ -587,8 +577,8 @@ void battingGuide_update(void) {
 
 // .text:0x0006916C size:0x18 mapped:0x806A8200
 void ballVisuals_resetStarTypeAndTrail(void) {
-    g_MatchHudState[0xCB] = CAPTAIN_STAR_TYPE_NONE;
-    g_MatchHudState[0xCC] = 0;
+    g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_NONE;
+    g_MatchHudState[MATCH_HUD_BALL_TRAIL_ACTIVE] = 0;
 }
 
 // .text:0x000690FC size:0x70 mapped:0x806A8190
@@ -609,8 +599,8 @@ void hideBallModels(void) {
 
 // .text:0x00068BB4 size:0x548 mapped:0x806A7C48
 void ballSpinSetting(void) {
-    if (g_System[0x28] == 0 || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSER ||
-        g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSERJR) {
+    if (g_System.animationsFrozen == 0 || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER ||
+        g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
         if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
@@ -620,11 +610,11 @@ void ballSpinSetting(void) {
                 }
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.roll = 0;
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BIRDO) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BIRDO) {
                 BALL_SPIN.yaw += 300;
                 BALL_SPIN.pitch += 100;
                 BALL_SPIN.roll = 0;
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSERJR) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
                 if (g_Pitcher.bulletPitchStageCode == 1) {
                     BALL_SPIN.yaw = radToShortAngle(3.1415927f + (6.2831855f - g_Pitcher.bulletPitchLoopAngleRadians));
                 } else {
@@ -632,7 +622,7 @@ void ballSpinSetting(void) {
                 }
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.roll = 0;
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DIDDY) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DIDDY) {
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.roll = 0;
                 if (g_Pitcher.handedness) {
@@ -640,7 +630,7 @@ void ballSpinSetting(void) {
                 } else {
                     BALL_SPIN.pitch -= 200;
                 }
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_PEACH || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DAISY) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_PEACH || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DAISY) {
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.roll = 0;
@@ -662,15 +652,15 @@ void ballSpinSetting(void) {
                 BALL_SPIN.roll = 0;
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.yaw = 0;
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BIRDO) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BIRDO) {
                 BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - 0x400);
                 BALL_SPIN.roll = 0;
                 BALL_SPIN.yaw += (s16)(200.0f * g_Ball.ballVelocity);
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_BOWSERJR) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
                 BALL_SPIN.pitch = normalizeAngle(0xC00 - g_Ball.Hit_HorizontalAngle);
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.roll = 0;
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DIDDY) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DIDDY) {
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.roll = 0;
                 if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
@@ -678,7 +668,7 @@ void ballSpinSetting(void) {
                 } else {
                     BALL_SPIN.pitch += 200;
                 }
-            } else if (g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_PEACH || g_MatchHudState[0xCB] == CAPTAIN_STAR_TYPE_DAISY) {
+            } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_PEACH || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DAISY) {
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.roll = 0;
@@ -721,7 +711,8 @@ void displayBallTrail(void) {
             return;
         }
         if (g_Practice.pauseMenuActive != 0 &&
-            (pauseControl.state == 7 || pauseControl.state == 9 || pauseControl.state == 11)) {
+            (pauseControl.state == PRACTICE_PAUSE_STATE_PRACTICE_MENU || pauseControl.state == PRACTICE_PAUSE_STATE_LESSON_MENU ||
+             pauseControl.state == PRACTICE_PAUSE_STATE_NEXT_LEVEL)) {
             stopBallTrail();
             return;
         }
@@ -747,7 +738,7 @@ void displayBallTrail(void) {
             setupBallTrailEffect(1, 45);
         }
     } else if (g_Ball.pitchHangtimeCounter >= 1 && g_Ball.framesSinceHit <= 0) {
-        if (g_MatchHudState[0xCC] && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
+        if (g_MatchHudState[MATCH_HUD_BALL_TRAIL_ACTIVE] && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
             stopBallTrail();
         }
     } else if (g_Ball.framesSinceHit == 1) {
@@ -777,7 +768,7 @@ void displayBallTrail(void) {
             setupBallTrailEffect(3, 90);
         }
     } else if (g_Ball.framesSinceHit > 0) {
-        if (g_MatchHudState[0xCC]) {
+        if (g_MatchHudState[MATCH_HUD_BALL_TRAIL_ACTIVE]) {
             if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
                 stopBallTrail();
             }
@@ -1009,7 +1000,7 @@ void ballTrail_recordAndQueueDraw(void) {
     TrailDrawNode* node;
 
     if (ballTrailAlpha > 0.0f) {
-        if (g_System[0x28] == 0) {
+        if (g_System.animationsFrozen == 0) {
             push = TRUE;
             if (g_Ball.fielderActionOccuring) {
                 cur.x = g_Ball.fielderActionCatchCoords.x;
@@ -1041,7 +1032,7 @@ void ballTrail_recordAndQueueDraw(void) {
                 node->direction = NULL;
             }
             addDrawCallback(0, &ballTrailDrawRecords[drawBufferIndex]);
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 if (ballTrailFramesUntilFade != 0) {
                     ballTrailFramesUntilFade -= ballTrailFramesUntilFade > 0;
                 } else if (--ballTrailFadeFramesLeft != 0) {
@@ -1123,10 +1114,10 @@ void setupBallTrailEffect(int type, u16 duration) {
     ballTrailType = type;
     if (type == 10) {
         ballTrailStyles[type].texture =
-            &g_SceneEffects.textures->records[starTrailTextureByCharID[g_Pitcher.charID] + 0x21];
+            &((TextureHeader*)g_SceneEffects.texture)->records[starTrailTextureByCharID[g_Pitcher.charID] + 0x21];
     } else if (type == 11) {
         ballTrailStyles[type].texture =
-            &g_SceneEffects.textures->records[starTrailTextureByCharID[g_Batter.charID] + 0x21];
+            &((TextureHeader*)g_SceneEffects.texture)->records[starTrailTextureByCharID[g_Batter.charID] + 0x21];
     }
     ballTrailAlpha = 255.0f;
     if (duration == 0) {
@@ -1157,7 +1148,7 @@ void setupBallTrailEffect(int type, u16 duration) {
         src += 3;
     }
     DCStoreRangeNoSync(ballTrailStripReversed, 0x16B);
-    g_MatchHudState[0xCC] = 1;
+    g_MatchHudState[MATCH_HUD_BALL_TRAIL_ACTIVE] = 1;
 }
 
 // .text:0x000675B8 size:0x68 mapped:0x806A664C

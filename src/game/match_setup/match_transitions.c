@@ -44,7 +44,7 @@ BOOL loadFieldingTeamGraphics(void) {
             }
         }
     }
-    return practice_loadAllGraphics(g_GameLogic.teamFielding) ? TRUE : FALSE;
+    return loadLineupCharacters(g_GameLogic.teamFielding) ? TRUE : FALSE;
 }
 
 // .text:0x0006BA64 size:0x308

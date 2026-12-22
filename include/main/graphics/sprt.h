@@ -3,8 +3,25 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/GX/GXEnum.h"
+#include "Dolphin/mtx.h"
 
-s32 AllocateSprite(s32 slot, s32 size);
+/* The vertex DrawSprite takes. */
+typedef struct SpriteVertex {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ u32 color;
+    /* 0x10 */ u16 s;
+    /* 0x12 */ u16 t;
+} SpriteVertex; // size 0x14
+
+/* setTextRenderingMode: how sprites blend with what is on screen. */
+enum {
+    SPRITE_BLEND_NONE,
+    SPRITE_BLEND_ALPHA,
+    SPRITE_BLEND_DST_ALPHA, // the background is scaled by its own alpha
+    SPRITE_BLEND_SUBTRACT,
+};
+
+s32 AllocateSprite(s32 index, s32 size);
 
 void DrawNullSprite(void* vtx, s32 count);
 

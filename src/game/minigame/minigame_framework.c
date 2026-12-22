@@ -100,7 +100,7 @@ extern u8 captainCharIDs[];
 extern u8 challenge_minigames_opponentCharIDs[];
 extern void markCharacterUnavailable(int);
 extern void releaseObjectParts(int);
-extern int loadMinigameCharacter(int charID, int arg1);
+extern int loadPoolCharacter(int charID, int arg1);
 extern u8 menuFxVolumes[0x10];
 extern u8 challengeTransitionPortraitIDs[];
 extern int loadAllMinigameAnimBanks(void);
@@ -1810,9 +1810,9 @@ void minigameCharLoadQueueUpdate(void) {
                 releaseObjectParts(sel);
             }
             if (g_Minigame.selectSlots[slot].pendingCharID >= 0) {
-                fontCharID = loadMinigameCharacter(g_Minigame.selectSlots[slot].pendingCharID, sel);
+                fontCharID = loadPoolCharacter(g_Minigame.selectSlots[slot].pendingCharID, sel);
             } else {
-                fontCharID = loadMinigameCharacter(g_Minigame.selectSlots[slot].charID, sel);
+                fontCharID = loadPoolCharacter(g_Minigame.selectSlots[slot].charID, sel);
             }
             if (fontCharID != 0) {
                 g_Minigame.selectSlots[slot].loadedCharID = g_Minigame.selectSlots[slot].pendingCharID;

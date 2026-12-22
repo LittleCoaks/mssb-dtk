@@ -11,12 +11,6 @@ struct SpriteBufEntry {
     /*0x08*/ GDCurrentDL* rec;
 };
 
-typedef struct SpriteVertex {
-    /*0x00*/ Vec pos;
-    /*0x0C*/ u32 color;
-    /*0x10*/ s16 st[2];
-} SpriteVertex; // size: 0x14
-
 typedef struct SpriteProjection {
     /*0x00*/ f32 type;
     /*0x04*/ f32 p[6];
@@ -51,7 +45,7 @@ typedef struct SpriteRenderState {
     /*0x84*/ u16 serial;
     /*0x86*/ u16 width;
     /*0x88*/ u16 height;
-    /*0x8A*/ u8 renderingMode;
+    /*0x8A*/ u8 renderingMode; // SPRITE_BLEND_x
     /*0x8B*/ u8 textured;
     /*0x8C*/ u8 disableAlphaTest;
     /*0x8D*/ u8 alphaMode;
@@ -64,14 +58,13 @@ void selectSpriteRenderState(s32 idx);
 void setCurrentSpriteProjection(Mtx44 m, GXProjectionType type);
 static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type);
 
-/* Display lists, the previous and current render-state sets, an unreferenced
- * block, projections and draw handles. */
-static GDCurrentDL spriteDisplayLists[2][24];
-static SpriteRenderState previousSpriteStates[24];
-static SpriteRenderState spriteStates[24];
+#define SPRITE_LAYER_COUNT 24
+static GDCurrentDL spriteDisplayLists[2][SPRITE_LAYER_COUNT];
+static SpriteRenderState previousSpriteStates[SPRITE_LAYER_COUNT];
+static SpriteRenderState spriteStates[SPRITE_LAYER_COUNT];
 static u8 lbl_802FEBB8[0x40];
-static SpriteProjection spriteProjections[24];
-static u32 spriteLayerDrawPhases[24];
+static SpriteProjection spriteProjections[SPRITE_LAYER_COUNT];
+static u32 spriteLayerDrawPhases[SPRITE_LAYER_COUNT];
 
 /* The vertices drawColoredSpriteFan draws. Not static: this one is a common symbol (-common on). */
 SpriteVertex spriteFanVertices[510];
@@ -80,15 +73,16 @@ extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
 
 /* ---- sdata / sbss / data / rodata owned by this unit ---- */
 
-u8 spriteTevOrderWhite[8] = {0x61, 0x28, 0x3B, 0xF0, 0x40, 0x00, 0x00, 0x00};
-u8 spriteTevOrderTextured[8] = {0x61, 0x28, 0x3B, 0xF0, 0x41, 0x00, 0x00, 0x00};
-s32 spriteScissorWidth = 0x280;
-s32 spriteScissorHeight = 0x1E0;
+/* BP commands for the TEV texture order: texture map 0 is the white texture, map 1 the sprite's own. */
+u8 spriteTevOrderWhite[8] = {GX_CMD_LOAD_BP_REG, GX_BP_REG_RAS1_TREF0, 0x3B, 0xF0, 0x40};
+u8 spriteTevOrderTextured[8] = {GX_CMD_LOAD_BP_REG, GX_BP_REG_RAS1_TREF0, 0x3B, 0xF0, 0x41};
+s32 spriteScissorWidth = 640;
+s32 spriteScissorHeight = 480;
 s32 spriteLayerCount = 1;
-SpriteRenderState* currentSpriteRenderState = (SpriteRenderState*)spriteStates;
-SpriteRenderState* previousSpriteState = (SpriteRenderState*)previousSpriteStates;
-s32 spriteReallocGranularity = 0x400;
-SpriteProjection* currentSpriteProjection[2] = {(SpriteProjection*)spriteProjections, NULL};
+SpriteRenderState* currentSpriteRenderState = spriteStates;
+SpriteRenderState* previousSpriteState = previousSpriteStates;
+s32 spriteReallocGranularity = 1024;
+SpriteProjection* currentSpriteProjection[2] = {spriteProjections, NULL};
 
 GDCurrentDL* activeSpriteLists;
 s32 spriteHalfBufferSize;
@@ -100,7 +94,7 @@ s32 spriteTexCoordShift;
 s32 spriteBufferIndex;
 GDCurrentDL* currentSpriteList;
 
-SpriteBufEntry spriteLayerCallbacks[2][24] = {
+SpriteBufEntry spriteLayerCallbacks[2][SPRITE_LAYER_COUNT] = {
     {{0, drawSpriteLayer, 0}},
     {{0, drawSpriteLayer, 0}},
 };
@@ -113,13 +107,18 @@ Mtx44 spriteScreenOrtho = {
     { 0.0f, 0.0f, 0.0f, 1.0f },
 };
 SpriteVertex spriteFullScreenQuad[4] = {
-    { { 0.0f, 0.0f, -16777215.0f }, 0, { 0, 0 } },
-    { { 0.0f, 448.0f, -16777215.0f }, 0, { 0, 1 } },
-    { { 640.0f, 448.0f, -16777215.0f }, 0, { 1, 1 } },
-    { { 640.0f, 0.0f, -16777215.0f }, 0, { 1, 0 } },
+    { { 0.0f, 0.0f, -16777215.0f }, 0, 0, 0 },
+    { { 0.0f, 448.0f, -16777215.0f }, 0, 0, 1 },
+    { { 640.0f, 448.0f, -16777215.0f }, 0, 1, 1 },
+    { { 640.0f, 0.0f, -16777215.0f }, 0, 1, 0 },
 };
 
 /* ---- helpers ---- */
+
+/* The BP command that sets the z mode. */
+#define Z_MODE_REG(compareEnable, func, updateEnable) \
+    ((compareEnable) | ((func) << 1) | ((updateEnable) << 4) | (GX_BP_REG_ZMODE << 24))
+#define Z_MODE_TEST_OFF Z_MODE_REG(GX_TRUE, GX_LESS, GX_TRUE)
 
 static inline s32 spriteListSize(u32* sizes, s32 i, s32 size) {
     if (sizes != NULL) {
@@ -191,7 +190,7 @@ void initSpriteSystem(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u3
         memset(currentSpriteRenderState, 0, sizeof(SpriteRenderState));
         PSMTXIdentity(currentSpriteRenderState->mtx);
         memcpy(&currentSpriteRenderState->projection, currentSpriteProjection[0], sizeof(SpriteProjection));
-        currentSpriteRenderState->renderingMode = 1;
+        currentSpriteRenderState->renderingMode = SPRITE_BLEND_ALPHA;
         currentSpriteRenderState->lastPrimitive = -1;
         memcpy(previousSpriteState, currentSpriteRenderState, sizeof(SpriteRenderState));
     }
@@ -250,7 +249,7 @@ void flushSpriteLayers(void) {
             memset(currentSpriteRenderState, 0, sizeof(SpriteRenderState));
             PSMTXIdentity(currentSpriteRenderState->mtx);
             memcpy(&currentSpriteRenderState->projection, currentSpriteProjection[0], sizeof(SpriteProjection));
-            currentSpriteRenderState->renderingMode = 1;
+            currentSpriteRenderState->renderingMode = SPRITE_BLEND_ALPHA;
             currentSpriteRenderState->lastPrimitive = -1;
             memcpy(previousSpriteState, currentSpriteRenderState, sizeof(SpriteRenderState));
             if (spriteLayerSizes[spriteBufferIndex] != NULL) {
@@ -269,7 +268,7 @@ void flushSpriteLayers(void) {
 void selectSpriteRenderState(s32 idx) {
     currentSpriteLayer = idx;
     currentSpriteRenderState = &spriteStates[idx];
-    previousSpriteState = &spriteStates[idx] + 24;
+    previousSpriteState = &spriteStates[idx] + SPRITE_LAYER_COUNT; // previousSpriteStates, which follows in memory
     currentSpriteProjection[0] = &spriteProjections[idx];
     currentSpriteList = &activeSpriteLists[idx];
 }
@@ -333,7 +332,7 @@ void setSpriteZPreset(int mode) {
 }
 
 BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
-    u32 reg = compareEnable | (func << 1) | (updateEnable << 4) | (0x40 << 24);
+    u32 reg = Z_MODE_REG(compareEnable, func, updateEnable);
 
     if (currentSpriteRenderState->zModeReg == reg) {
         return FALSE;
@@ -413,28 +412,38 @@ s32 loadSpriteTexture(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
     return dirty;
 }
 
+/* Writers for the current display list. The caller has reserved the space. */
+static inline void writeSpriteWord(u32 value) {
+    *(u32*)currentSpriteList->pDisplayListData = value;
+    currentSpriteList->pDisplayListData += 4;
+}
+
+/* Header of a transform register load: `count` words from `reg` on follow. */
+static inline void writeSpriteXFHeader(u16 count, u16 reg) {
+    currentSpriteList->pDisplayListData[0] = GX_CMD_LOAD_XF_REG;
+    *(u16*)(currentSpriteList->pDisplayListData + 1) = count - 1;
+    *(u16*)(currentSpriteList->pDisplayListData + 3) = reg;
+    currentSpriteList->pDisplayListData += 5;
+}
+
+/* A macro: as an inline function it does not match. */
+#define WRITE_SPRITE_BP_REG(reg)                                      \
+    currentSpriteList->pDisplayListData[0] = GX_CMD_LOAD_BP_REG;      \
+    *(u32*)(currentSpriteList->pDisplayListData + 1) = (reg);         \
+    currentSpriteList->pDisplayListData += 5
+
 static inline s32 updateSpriteProjection(void) {
     if (memcmp(&previousSpriteState->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection)) != 0) {
         memcpy(&previousSpriteState->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection));
-        spriteReserve(0x21);
-        currentSpriteList->pDisplayListData[0] = 0x10;
-        *(u16*)(currentSpriteList->pDisplayListData + 1) = 6;
-        *(u16*)(currentSpriteList->pDisplayListData + 3) = 0x1020;
-        currentSpriteList->pDisplayListData += 5;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[0];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[1];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[2];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[3];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[4];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[5];
-        currentSpriteList->pDisplayListData += 4;
-        *(u32*)currentSpriteList->pDisplayListData = currentSpriteRenderState->projection.type;
-        currentSpriteList->pDisplayListData += 4;
+        spriteReserve(5 + sizeof(SpriteProjection));
+        writeSpriteXFHeader(7, GX_XF_REG_PROJECTIONA);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[0]);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[1]);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[2]);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[3]);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[4]);
+        writeSpriteWord(*(u32*)&currentSpriteRenderState->projection.p[5]);
+        writeSpriteWord(currentSpriteRenderState->projection.type);
         return 1;
     }
     return 0;
@@ -443,11 +452,8 @@ static inline s32 updateSpriteProjection(void) {
 static inline s32 updateSpriteView(void) {
     if (memcmp(previousSpriteState->mtx, currentSpriteRenderState->mtx, sizeof(Mtx)) != 0) {
         PSMTXCopy(currentSpriteRenderState->mtx, previousSpriteState->mtx);
-        spriteReserve(0x35);
-        currentSpriteList->pDisplayListData[0] = 0x10;
-        *(u16*)(currentSpriteList->pDisplayListData + 1) = 11;
-        *(u16*)(currentSpriteList->pDisplayListData + 3) = 0;
-        currentSpriteList->pDisplayListData += 5;
+        spriteReserve(5 + sizeof(Mtx));
+        writeSpriteXFHeader(12, 0); // position matrix 0
         memcpy(currentSpriteList->pDisplayListData, currentSpriteRenderState->mtx, sizeof(Mtx));
         currentSpriteList->pDisplayListData += sizeof(Mtx);
         return 1;
@@ -461,16 +467,16 @@ static inline s32 updateSpriteBlend(void) {
         spriteReserve(10);
         __GDCurrentDL = currentSpriteList;
         switch (currentSpriteRenderState->renderingMode) {
-        case 0:
+        case SPRITE_BLEND_NONE:
             GDSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
             break;
-        case 1:
+        case SPRITE_BLEND_ALPHA:
             GDSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 2:
+        case SPRITE_BLEND_DST_ALPHA:
             GDSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
             break;
-        case 3:
+        case SPRITE_BLEND_SUBTRACT:
             GDSetBlendMode(GX_BM_SUBTRACT, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
         }
@@ -490,12 +496,10 @@ static inline s32 updateSpriteAlphaCompare(void) {
     }
     previousSpriteState->alphaMode = mode;
     if (mode != 0) {
-        if (previousSpriteState->zModeReg != 0x40000013) {
-            previousSpriteState->zModeReg = 0x40000013;
+        if (previousSpriteState->zModeReg != Z_MODE_TEST_OFF) {
+            previousSpriteState->zModeReg = Z_MODE_TEST_OFF;
             spriteReserve(5);
-            currentSpriteList->pDisplayListData[0] = 0x61;
-            *(u32*)(currentSpriteList->pDisplayListData + 1) = 0x40000013;
-            currentSpriteList->pDisplayListData += 5;
+            WRITE_SPRITE_BP_REG(Z_MODE_TEST_OFF);
         }
         spriteReserve(5);
         __GDCurrentDL = currentSpriteList;
@@ -505,9 +509,7 @@ static inline s32 updateSpriteAlphaCompare(void) {
         if (previousSpriteState->zModeReg != currentSpriteRenderState->zModeReg) {
             previousSpriteState->zModeReg = currentSpriteRenderState->zModeReg;
             spriteReserve(5);
-            currentSpriteList->pDisplayListData[0] = 0x61;
-            *(u32*)(currentSpriteList->pDisplayListData + 1) = currentSpriteRenderState->zModeReg;
-            currentSpriteList->pDisplayListData += 5;
+            WRITE_SPRITE_BP_REG(currentSpriteRenderState->zModeReg);
         }
         spriteReserve(5);
         __GDCurrentDL = currentSpriteList;
@@ -521,9 +523,7 @@ static inline s32 updateSpriteZMode(void) {
     if (previousSpriteState->zModeReg != currentSpriteRenderState->zModeReg) {
         previousSpriteState->zModeReg = currentSpriteRenderState->zModeReg;
         spriteReserve(5);
-        currentSpriteList->pDisplayListData[0] = 0x61;
-        *(u32*)(currentSpriteList->pDisplayListData + 1) = previousSpriteState->zModeReg;
-        currentSpriteList->pDisplayListData += 5;
+        WRITE_SPRITE_BP_REG(previousSpriteState->zModeReg);
         return 1;
     }
     return 0;
@@ -596,7 +596,7 @@ void drawTexturedSpriteQuad(Vec* pos, u32 color, SpriteTexObj* tex) {
     for (i = 0; i < 4; i++) {
         memcpy(&verts[i].pos, &pos[i], sizeof(Vec));
         verts[i].color = color;
-        memcpy(verts[i].st, spriteQuadTexCoords[i], sizeof(spriteQuadTexCoords[i]));
+        memcpy(&verts[i].s, spriteQuadTexCoords[i], sizeof(spriteQuadTexCoords[i]));
     }
     DrawSprite(GX_QUADS, verts, 4, tex, tex->width, tex->height);
 }
@@ -607,7 +607,7 @@ void drawColoredSpriteFan(Vec* pos, u32* colors, s32 count) {
     for (i = 0; i < count; i++) {
         memcpy(&spriteFanVertices[i].pos, &pos[i], sizeof(Vec));
         spriteFanVertices[i].color = colors[i];
-        memcpy(spriteFanVertices[i].st, spriteQuadTexCoords[0], sizeof(spriteQuadTexCoords[0]));
+        memcpy(&spriteFanVertices[i].s, spriteQuadTexCoords[0], sizeof(spriteQuadTexCoords[0]));
     }
     DrawSprite(GX_TRIANGLEFAN, spriteFanVertices, count, NULL, 0, 0);
 }
@@ -657,10 +657,10 @@ void clearSpriteLayerZ(void) {
     savedZMode = previousSpriteState->zModeReg;
     savedMode = previousSpriteState->disableAlphaTest;
     one = 1 << spriteTexCoordShift;
-    spriteFullScreenQuad[3].st[0] = one;
-    spriteFullScreenQuad[2].st[0] = one;
-    spriteFullScreenQuad[2].st[1] = one;
-    spriteFullScreenQuad[1].st[1] = one;
+    spriteFullScreenQuad[3].s = one;
+    spriteFullScreenQuad[2].s = one;
+    spriteFullScreenQuad[2].t = one;
+    spriteFullScreenQuad[1].t = one;
     setCurrentSpriteProjection(spriteScreenOrtho, GX_ORTHOGRAPHIC);
     setSpriteAlphaTestDisabled(1);
     setSpriteZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
@@ -674,6 +674,8 @@ void setSpriteAlphaTestDisabled(u8 value) {
     currentSpriteRenderState->disableAlphaTest = value;
 }
 
+/* Makes room for `size` more bytes in a layer's display list, taking free space from the lists before and after
+ * it and moving those between. Returns the bytes it could not find. */
 s32 AllocateSprite(s32 indexArg, s32 size) {
     s32 amount;
     s32 i;

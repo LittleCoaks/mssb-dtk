@@ -89,10 +89,10 @@ void drawBlurOverlay(void) {
         color = 0xFFFFFF00;
     }
     selectSpriteRenderState(0xB);
-    setSpriteZMode(1, 3, 0);
-    mode = 1;
+    setSpriteZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    mode = SPRITE_BLEND_ALPHA;
     if (screenBlurState.textMode != 0) {
-        mode = 2;
+        mode = SPRITE_BLEND_DST_ALPHA;
     }
     setTextRenderingMode(mode);
 

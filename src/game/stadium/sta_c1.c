@@ -271,7 +271,7 @@ static MorphEffect castleLavaMorph;
 static MenuScene* castleHitMarkerScene;
 static u8 castleHitMarkerStates[8];
 static Vec castleHitMarkerPositions[8];
-static u8 castleHitMarkersStopped;
+static u8 castleHitMarkersStopRequested;
 static u8 lbl_3_bss_9DE6;
 static u8 castleThwompCount;
 static u8 castleFirstThwomp;
@@ -288,7 +288,7 @@ static u32 thwompScreenShakeTimeRemaining;
 static u32 castleMorphingLavaTimer;
 static u32 castleLavaTimer;
 static u8 lbl_3_bss_9D83;
-static u8 castleFireballHitsStopped;
+static u8 castleFireballHitsStopRequested;
 static u8 startScreenShake;
 static u8 lbl_3_bss_9D80;
 
@@ -518,7 +518,7 @@ void loadBowserCastle(void** files) {
             castleFireballCount++;
         }
 
-        castleFireballHitsStopped = 0;
+        castleFireballHitsStopRequested = 0;
         insertSceneTask(castleFireball_updateFielderHits, 0x6001);
 
         done = FALSE;
@@ -1056,8 +1056,8 @@ void castleFireball_updateFielderHits(void) {
     HazardParticleGroup* handle;
     u32 i;
 
-    if (castleFireballHitsStopped != 0) {
-        castleFireballHitsStopped = 0;
+    if (castleFireballHitsStopRequested != 0) {
+        castleFireballHitsStopRequested = 0;
         removeCurrentDrawingItem();
         return;
     }
@@ -1591,10 +1591,10 @@ void castleHitMarker_update(void) {
             break;
         }
     }
-    if (castleHitMarkersStopped != 0) {
+    if (castleHitMarkersStopRequested != 0) {
         removeCurrentDrawingItem();
         removeGraphicsElementFromScene((DrawingSceneStruct*)castleHitMarkerScene);
-        castleHitMarkersStopped = 0;
+        castleHitMarkersStopRequested = 0;
     }
 }
 
@@ -1859,8 +1859,8 @@ void castleFlame_keepSpawned(void) {
 
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
 void bowserCastle_requestCleanup(void) {
-    castleHitMarkersStopped = 1;
-    castleFireballHitsStopped = 1;
+    castleHitMarkersStopRequested = 1;
+    castleFireballHitsStopRequested = 1;
 }
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
