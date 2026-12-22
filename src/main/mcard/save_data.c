@@ -158,7 +158,7 @@ BOOL validateChallengeSave(void) {
     if (g_Challenge.coins < 0 || g_Challenge.coins > SAVE_MAX_COINS) {
         ok = FALSE;
     }
-    if (g_Challenge.captain > CHALLENGE_CAPTAIN_BOWSER) {
+    if (g_Challenge.captain >= CHALLENGE_CAPTAIN_BOWSER + 1) {
         ok = FALSE;
     }
     return ok;
