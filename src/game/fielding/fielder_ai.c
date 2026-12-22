@@ -641,8 +641,8 @@ void autoMovement10_HasBall(int fielderIndex) {
         if (fielder->catchAnimKind == 2 && fielder->animatingActionInd != 0) {
             goto humanInput;
         }
-        if (fielder->wallJumpStatus != 0) {
-            if (fielder->wallJumpStatus >= 3) {
+        if (fielder->wallJumpStatus != WALL_JUMP_STATUS_NONE) {
+            if (fielder->wallJumpStatus >= WALL_JUMP_STATUS_JUMPING_OFF) {
                 walljump_calculateJumpedOffWallPositionAndVelocity(fielderIndex);
             }
         } else if (fielder->clamberStatus != 0) {
@@ -1328,19 +1328,19 @@ void fielderControl_classifyControlStickDirection(void) {
     }
     priorClassification = g_FieldingLogic.stickAngleClassification;
     if (input->controlStickAngle >= ANGLE4K(315)) {
-        g_FieldingLogic.stickAngleClassification = 2;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_RIGHT;
     } else if (input->controlStickAngle >= ANGLE4K(225)) {
-        g_FieldingLogic.stickAngleClassification = 3;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_DOWN;
     } else if (input->controlStickAngle >= ANGLE4K(135)) {
-        g_FieldingLogic.stickAngleClassification = 4;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_LEFT;
     } else if (input->controlStickAngle >= ANGLE4K(45)) {
-        g_FieldingLogic.stickAngleClassification = 1;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_UP;
     } else if (input->controlStickAngle >= 0) {
-        g_FieldingLogic.stickAngleClassification = 2;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_RIGHT;
     } else {
-        g_FieldingLogic.stickAngleClassification = 0;
+        g_FieldingLogic.stickAngleClassification = STICK_DIRECTION_NONE;
     }
-    if (g_FieldingLogic.stickAngleClassification == 0) {
+    if (g_FieldingLogic.stickAngleClassification == STICK_DIRECTION_NONE) {
         g_FieldingLogic.framesControlStickPointedInCertainQuadrant = 0;
         return;
     }
@@ -1403,10 +1403,10 @@ void checkForBufferedThrow(void) {
         if (g_FieldingLogic.interceptThrowFielder >= 0) {
             return;
         }
-        g_FieldingLogic.humanSelectedPlaceToThrow = 8;
+        g_FieldingLogic.humanSelectedPlaceToThrow = COVER_LOCATION_HOLD_BALL;
     }
     g_FieldingLogic.bufferedThrowFrames = 0;
-    if (g_FieldingLogic.humanSelectedPlaceToThrow == 8) {
+    if (g_FieldingLogic.humanSelectedPlaceToThrow == COVER_LOCATION_HOLD_BALL) {
         g_FieldingLogic.smash0_normalThrow1 = 1;
         return;
     }
@@ -1467,15 +1467,15 @@ static inline void readBallHolderInput(int fielderIndex, InputStruct* controls) 
     if (g_FieldingLogic.always1_moveBallHolderWithStickInd == 0) {
         if (controls->newButtonInput & INPUT_BUTTON_B) {
             if (controls->controlStickAngle >= ANGLE4K(315) || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                g_FieldingLogic.ballHolderTargetBase = 1;
+                g_FieldingLogic.ballHolderTargetBase = BASE_FIRST;
             } else if (controls->controlStickAngle >= ANGLE4K(225) || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
-                g_FieldingLogic.ballHolderTargetBase = 0;
+                g_FieldingLogic.ballHolderTargetBase = BASE_HOME;
             } else if (controls->controlStickAngle >= ANGLE4K(135) || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
-                g_FieldingLogic.ballHolderTargetBase = 3;
+                g_FieldingLogic.ballHolderTargetBase = BASE_THIRD;
             } else if (controls->controlStickAngle >= ANGLE4K(45) || (controls->buttonInput & INPUT_BUTTON_UP)) {
-                g_FieldingLogic.ballHolderTargetBase = 2;
+                g_FieldingLogic.ballHolderTargetBase = BASE_SECOND;
             } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                g_FieldingLogic.ballHolderTargetBase = 1;
+                g_FieldingLogic.ballHolderTargetBase = BASE_FIRST;
             }
         }
     } else {
@@ -1499,7 +1499,7 @@ void fielderHasBall(void) {
     if (g_FieldingLogic.always0_012b != 0) {
         return;
     }
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         return;
     }
     g_FieldingLogic.smashThrowInd = 0;
@@ -1510,7 +1510,7 @@ void fielderHasBall(void) {
         g_FieldingLogic.locationThrownTo = placeToThrow;
         g_FieldingLogic.humanSelectedPlaceToThrow = COVER_LOCATION_NONE;
         g_FieldingLogic.bufferedThrowFrames = 0;
-        if (placeToThrow == 8) {
+        if (placeToThrow == COVER_LOCATION_HOLD_BALL) {
             g_FieldingLogic.throwWaitingInd = 1;
         }
     } else {
@@ -1582,7 +1582,7 @@ void fielder_tryStartTag(int fielderIndex) {
 
     g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
     g_FieldingLogic.runnerBeingTargettedForOut = -1;
-    if (g_BallsStrikesOuts.outs < 3 && g_Ball.ballState == BALL_STATE_HELD && g_Ball.fielderWBallIndex >= 0 &&
+    if (g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING && g_Ball.ballState == BALL_STATE_HELD && g_Ball.fielderWBallIndex >= 0 &&
         g_FieldingLogic.tagAnimationCountdown == 0) {
         if (fielder->baseCurrentlyOn >= 0) {
             base = fielder->baseCurrentlyOn;
@@ -1707,7 +1707,7 @@ void fielder_tryStartTag(int fielderIndex) {
                                 result = 2;
                             } else {
                                 if (g_FieldingLogic.ballHolderTargetBase < 0 ||
-                                    g_FieldingLogic.ballHolderTargetBase > 3 ||
+                                    g_FieldingLogic.ballHolderTargetBase > BASE_THIRD ||
                                     (!(fielder->distanceToBases[g_FieldingLogic.ballHolderTargetBase] < 1.5f) &&
                                      (!(fielder->distanceToBases[g_FieldingLogic.ballHolderTargetBase] < 5.0f) ||
                                       (runner->forceOutCd == FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE &&
@@ -3242,7 +3242,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
         if (g_FieldingLogic.bodyCheckResult != 0) {
             return;
         }
-        if (g_BallsStrikesOuts.outs >= 3 || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
+        if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
             g_FieldingLogic.ballHolderTargetBase = -1;
             return;

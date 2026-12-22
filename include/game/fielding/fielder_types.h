@@ -116,7 +116,7 @@ typedef struct {
     /*0x012b*/ u8 always0_012b;
     /*0x012c*/ u8 ballWontBeControlledByFielderAnytimeSoonInd;
     /*0x012d*/ u8 smash0_normalThrow1;
-    /*0x012e*/ u8 stickAngleClassification;
+    /*0x012e*/ E(u8, STICK_DIRECTION) stickAngleClassification;
     /*0x012f*/ u8 framesControlStickPointedInCertainQuadrant;
     /*0x0130*/ u8 throwWaitingInd;
     /*0x0131*/ u8 _0131;
@@ -423,7 +423,7 @@ typedef struct _InMemFielder {
     /*0x204*/ u8 jumpCountUp;
     /*0x205*/ E(u8, CLAMBER_STATUS) clamberStatus;
     /*0x206*/ E(u8, CLAMBER_MOVE_DIRECTION) clamberMoveDirection;
-    /*0x207*/ u8 wallSplatStatus;
+    /*0x207*/ E(u8, WALL_SPLAT_STATUS) wallSplatStatus;
     /*0x208*/ E(u8, MINIGAME_CHASE_TARGET) minigameChaseTarget;
     /*0x209*/ u8 _0209;
     /*0x20A*/ u8 keepAnimOrientationInd;
@@ -469,7 +469,7 @@ typedef struct _InMemFielder {
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
     /*0x25D*/ u8 wallActionFrameCounter;
-    /*0x25E*/ u8 wallJumpStatus;
+    /*0x25E*/ E(u8, WALL_JUMP_STATUS) wallJumpStatus;
     /*0x25F*/ u8 wallActionCountDown;
     /*0x260*/ u8 runningCatchInd;
     /*0x261*/ u8 actionAngleType;
@@ -512,6 +512,7 @@ typedef enum _COVER_LOCATION {
     /* 13 */ COVER_LOCATION_NEAR_THIRD,          // extendedLocationCoordinates[5] (-20, 27)
     /* 14 */ COVER_LOCATION_CLEAR_BASEPATH,      // head for the mound until out of the base path (inBasePath == 0)
     /* 15 */ COVER_LOCATION_PITCHER_BACKUP,      // pitcher's spot off the mound picked from the hit angle
+    /*  8 */ COVER_LOCATION_HOLD_BALL = 8,        // not a spot: the holder keeps the ball (throwWaitingInd). Shares 8 with NEAR_HOME_1B_SIDE, which is never set.
 } COVER_LOCATION;
 
 /* InMemFielder.coverRole: what kind of location locationResponsibleForCovering holds. */
@@ -648,6 +649,34 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
 typedef enum _BALL_HOLDER_TARGET {
     BALL_HOLDER_TARGET_CHASE_RUNNER = 9,
 } BALL_HOLDER_TARGET;
+
+// InMemFielder.wallJumpStatus: the wall jump, set by wallJumpInitialization and the catch code.
+typedef enum _WALL_JUMP_STATUS {
+    /* 0 */ WALL_JUMP_STATUS_NONE,
+    /* 1 */ WALL_JUMP_STATUS_CLIMBING,    // running up the wall until the top is reached (wallJumpFramesTillTopOfWallContact)
+    /* 2 */ WALL_JUMP_STATUS_AT_WALL_TOP,  // at the top; becomes JUMPING_OFF on the next frame
+    /* 3 */ WALL_JUMP_STATUS_JUMPING_OFF,  // in the air, pushed off the wall
+    /* 4 */ WALL_JUMP_STATUS_LANDED,       // on the ground; holds still for wallJumpLandCountdown frames
+} WALL_JUMP_STATUS;
+
+// InMemFielder.wallSplatStatus: the wall splat, set by wallSplatInitialization. Each stage runs for a
+// specialFielderActionConstants.wallSplatStageNFrames count.
+typedef enum _WALL_SPLAT_STATUS {
+    /* 0 */ WALL_SPLAT_STATUS_NONE,
+    /* 1 */ WALL_SPLAT_STATUS_HITTING_WALL, // flying into the wall (wallSplatStage1Frames)
+    /* 2 */ WALL_SPLAT_STATUS_AT_WALL,      // stuck to the wall (wallSplatStage2Frames)
+    /* 3 */ WALL_SPLAT_STATUS_SLIDING_DOWN, // height falls to 0 (wallSplatStage3Frames)
+    /* 4 */ WALL_SPLAT_STATUS_ON_GROUND,    // lying down (wallSplatStage4Frames)
+} WALL_SPLAT_STATUS;
+
+// g_FieldingLogic.stickAngleClassification: the quadrant the control stick points in (fielder_ai.c stick code).
+typedef enum _STICK_DIRECTION {
+    /* 0 */ STICK_DIRECTION_NONE,  // stick centred (controlStickAngle below 0)
+    /* 1 */ STICK_DIRECTION_UP,    // 45 to 135 degrees
+    /* 2 */ STICK_DIRECTION_RIGHT, // 315 to 360 and 0 to 45 degrees
+    /* 3 */ STICK_DIRECTION_DOWN,  // 225 to 315 degrees
+    /* 4 */ STICK_DIRECTION_LEFT,  // 135 to 225 degrees
+} STICK_DIRECTION;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
