@@ -367,22 +367,29 @@ void startChallengeModeMatch(void) {
     }
 }
 
+// Which side won, as awardChallengeCoins sees it. The value picks a row of challenge_baseCoinsAwarded.
+typedef enum _COIN_AWARD_RESULT {
+    COIN_AWARD_RESULT_HOME_WON = 0, // winnerCd is homeTeamInd
+    COIN_AWARD_RESULT_TIE = 1,      // winnerCd is WINNER_CD_TIE
+    COIN_AWARD_RESULT_AWAY_WON = 2, // any other winner
+} COIN_AWARD_RESULT;
+
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
 void awardChallengeCoins(void) {
-    int result = 2;
+    int result = COIN_AWARD_RESULT_AWAY_WON;
     int diff;
 
     if (g_Scores.winnerCd == WINNER_CD_TIE) {
-        result = 1;
+        result = COIN_AWARD_RESULT_TIE;
     } else if (g_Scores.winnerCd == g_GameLogic.homeTeamInd) {
-        result = 0;
+        result = COIN_AWARD_RESULT_HOME_WON;
     }
     if (g_d_GameSettings.bJMatchInd == 0) {
         g_d_GameSettings.challengeMinigame_baseCoinsEarned += challenge_baseCoinsAwarded[result];
         diff = __abs(g_Scores.scores[g_GameLogic.homeTeamInd].total - g_Scores.scores[g_GameLogic.homeTeamInd ^ 1].total);
-        if (result == 0) {
+        if (result == COIN_AWARD_RESULT_HOME_WON) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[3] / 100;
-        } else if (result == 2) {
+        } else if (result == COIN_AWARD_RESULT_AWAY_WON) {
             g_d_GameSettings.challengeMinigame_baseCoinsEarned += diff * challenge_baseCoinsAwarded[4] / 100;
         }
         g_d_GameSettings.challengeMinigame_baseCoinsEarned +=
