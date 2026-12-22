@@ -427,6 +427,14 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         for a, c in v.items():
             for b, n in c.items():
                 pts.append((a, b, n))
+        # The order in a section is mostly the same in both. carry.txt can name symbols that moved: those stay out of it.
+        order = {p[0] for p in chain([(s.addr, fixed[s.name], max(s.size, 1)) for s in syms if s.name in fixed])}
+        moved = [s for s in syms if s.name in fixed and s.addr not in order]
+        syms = [s for s in syms if s not in moved]
+        taken = {a for s in moved for a in range(fixed[s.name], fixed[s.name] + max(sizes.get(s.name, s.size), 1))}
+        for s in moved:
+            pts = [p for p in pts if p[0] != s.addr]
+        pts = [p for p in pts if p[1] not in taken]
         for s in syms:
             if s.name in fixed:
                 pts = [p for p in pts if p[0] != s.addr] + [(s.addr, fixed[s.name], 10 ** 6)]
@@ -441,7 +449,7 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         inside = {a for y, z in jump.items() for a in range(y, y + z, 4)}
 
         def fits(s, y):
-            return y in jump if s.name.startswith("jumptable_") else y & ~3 not in inside
+            return y in jump if s.name.startswith("jumptable_") else y & ~3 not in inside and y not in taken
         for s in syms:
             if s.name in banned:
                 continue
@@ -494,6 +502,8 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         keep = {(a, b) for a, b, _ in chain([(p[0].addr, p[1], 10 ** 6 if p[3] == "carry.txt" else rank[p[2]]) for p in placed])}
         placed = [p for p in placed if (p[0].addr, p[1]) in keep]
         nxt = [p[1] for p in placed[1:]] + [jend]
+        at = sorted(fixed[s.name] for s in moved)
+        nxt = [min([b] + [a for a in at if a > p[1]]) for p, b in zip(placed, nxt)]
         tables = sorted(jump)
         for (s, y, c, r), end in zip(placed, nxt):
             size = sizes.get(s.name, s.size)
@@ -505,6 +515,8 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
             if y + size > end:
                 size, c, r = end - y, "low" if c == "low" else "medium", r + ", smaller"
             out[s] = (y, size, c, r)
+        for s in moved:
+            out[s] = (fixed[s.name], sizes.get(s.name, s.size), "high", "carry.txt, moved")
     return out
 
 
@@ -707,6 +719,13 @@ def config(version, conf, us, where, nocommon, extra, extract):
     return "\n".join(out) + "\n"
 
 
+def asset_line(path, off, disc, flags, look, rept):
+    rel = path.startswith("aram/")
+    unit = 0x20 if rel else 0x800
+    slot = (disc + unit - 1) // unit * unit
+    return f"{path} 0x{off:08X} 0x{disc:X} {flags} {look} {rept} 0x{slot:X} {int(rel)}"
+
+
 def assets(version, us, jp, where, own):
     """The records of ZZZZ.dat's files (docs/file_descriptor_tables.md) in this version, read from the tables that
     hold them. gen_assets_h.py turns the list into macros. A file that no table names is left out."""
@@ -733,15 +752,18 @@ def assets(version, us, jp, where, own):
     out = [
         f"# ZZZZ.dat's files in {version}, written by tools/carry_symbols.py from the tables that name them.",
         f"# Paths come from config/{BASE}/assets.txt. Then run python tools/gen_assets_h.py.",
-        "# Columns: path offset disc_size flags_size lookback repeat",
+        "# Columns: path offset disc_size flags_size lookback repeat slot rel",
+        "# slot: the room the file has: disc_size rounded up to 0x800, or to 0x20 in the ARAM chunk.",
+        "# rel 1: the file is inside the ARAM chunk; its path starts with aram/.",
         f"aram_chunk 0x{there:08X}",
     ]
     for (path, rel), c in sorted(found.items(), key=lambda x: order.index(x[0][0])):
         if len(c) > 1:
             print(f"assets: {path} has {len(c)} different records; took the most common")
         w0, rept, look, flags, off, disc = struct.unpack(">HBBIII", c.most_common(1)[0][0])
-        out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept}")
-    out += own
+        out.append(asset_line(path, off + (there if rel else 0), disc, f"0x{flags:08X}", look, rept))
+    for path, off, disc, flags, look, rept in (l.split() for l in own):
+        out.append(asset_line(path, int(off, 16), int(disc, 16), flags, look, rept))
     print(f"assets    {len(found)} of {len(order)} files")
     return "\n".join(out) + "\n"
 
