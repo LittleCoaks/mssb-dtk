@@ -26,6 +26,13 @@ typedef enum _TOY_FIELD_SLOT_STAGE {
     TOY_FIELD_SLOT_EVENT_APPLIED = 3,
 } TOY_FIELD_SLOT_STAGE;
 
+// toyField_reelState[i] for each slot machine reel. 3 (stopped) is not set in toy_field.c, so it has no name here.
+typedef enum _TOY_FIELD_REEL_STATE {
+    TOY_FIELD_REEL_SPINNING = 0,
+    TOY_FIELD_REEL_SLOWING = 1,
+    TOY_FIELD_REEL_STOPPING = 2,
+} TOY_FIELD_REEL_STATE;
+
 void toyField_updateAllPanelsBonus(void);
 void toyField_applySlotEvent(void);
 void toyFieldPickEventTargets(void);
