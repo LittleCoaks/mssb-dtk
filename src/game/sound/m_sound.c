@@ -26,6 +26,11 @@ extern void processStreamCommandQueue(void);
 
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
+// Pan values for sndFXStartEx: 0 is left, 127 is right.
+#define SOUND_PAN_CENTER 0x3F
+#define SOUND_PAN_RIGHT 0x7F
+// Entries per stadium in stadiumHazardSoundMix.
+#define STADIUM_HAZARD_SOUND_SLOTS 0x1E
 
 // Composite listener/emitter object used by the stadium 3D sound code:
 // a listener, an array of emitters, an active-flag byte per emitter, and
@@ -413,14 +418,14 @@ unsigned long sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir,
 static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int screenX;
     int screenY;
-    int pan = 0x3f;
+    int pan = SOUND_PAN_CENTER;
 
     if (audioFileDescriptors.soundMode == 1) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {
-            pan = 0x7f;
+            pan = SOUND_PAN_RIGHT;
         } else {
             pan = 127.0f * ((f32)screenX / 640.0f);
         }
@@ -433,12 +438,12 @@ static inline void playStadiumHazardSound(int sfx, int slot) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
-                                         : stadiumHazardSoundMix[stadiumID * 0x1E + slot],
-                                     0x3F, 0);
+                                         : stadiumHazardSoundMix[stadiumID * STADIUM_HAZARD_SOUND_SLOTS + slot],
+                                     SOUND_PAN_CENTER, 0);
     sndFXCtrl(voice, SND_MIDICTRL_REVERB,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[slot + 1]
-                  : stadiumHazardSoundMix[stadiumID * 0x1E + slot + 1]);
+                  : stadiumHazardSoundMix[stadiumID * STADIUM_HAZARD_SOUND_SLOTS + slot + 1]);
 }
 
 // The reverb bytes for a character's sound codes live 0x180 bytes after
@@ -537,7 +542,7 @@ void sound_resetVolume(void) {
 SND_VOICEID playSoundEffect(int soundNumber) {
     SND_VOICEID vid;
 
-    vid = sndFXStartEx(soundNumber, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].volume, 0x3f, 0);
+    vid = sndFXStartEx(soundNumber, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].volume, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].reverb);
     return vid;
 }
@@ -549,7 +554,7 @@ SND_VOICEID playCharacterSound(int charID, int soundCode) {
     u32 vol = charSoundMix[soundCode];
     u8 reverb = charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode];
 
-    vid = sndFXStartEx(fid, vol, 0x3f, 0);
+    vid = sndFXStartEx(fid, vol, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
     return vid;
 }
@@ -566,7 +571,7 @@ SND_VOICEID playCharacterSoundScaled(int charID, int soundCode) {
     int vol = applyCharSoundScale(charSoundMix[soundCode]);
     int reverb = applyCharSoundScale(charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode]);
 
-    vid = sndFXStartEx(fid, vol, 0x3f, 0);
+    vid = sndFXStartEx(fid, vol, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
     return vid;
 }
@@ -589,7 +594,7 @@ SND_VOICEID callSfx(int soundId) {
         OSPanic("m_sound.c", 0x40D, "no entry mini_se_no");
     }
 
-    return sndFXStartEx((u16)soundId, minigameSoundVolumes[i], 0x3f, 0);
+    return sndFXStartEx((u16)soundId, minigameSoundVolumes[i], SOUND_PAN_CENTER, 0);
 }
 
 // .text:0x0008FF5C size:0x108 mapped:0x806CEFF0
@@ -597,14 +602,14 @@ SND_VOICEID playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z) {
     SND_VOICEID vid;
     int screenX;
     int screenY;
-    int pan = 0x3f;
+    int pan = SOUND_PAN_CENTER;
 
     if (audioFileDescriptors.soundMode == 1) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {
-            pan = 0x7f;
+            pan = SOUND_PAN_RIGHT;
         } else {
             pan = 127.0f * ((f32)screenX / 640.0f);
         }
@@ -725,7 +730,7 @@ void updateCrowdSounds(void) {
              g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts)) {
             sound_crowd_EffectsStruct.crowdReactionStage = 2;
             if (sound_crowd_EffectsStruct.crowdCheerVoice == -1) {
-                sound_crowd_EffectsStruct.crowdCheerVoice = sndFXStartEx(0x156, 0, 0x3f, 0);
+                sound_crowd_EffectsStruct.crowdCheerVoice = sndFXStartEx(0x156, 0, SOUND_PAN_CENTER, 0);
                 if (g_Stats.replayInd == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
                     playSoundEffect(0x196);
                 }
