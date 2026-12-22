@@ -265,7 +265,8 @@ static inline f32 pmAcosf(f32 value) {
 typedef enum _MM_COMMON_ARCHIVE_STEP {
     MM_COMMON_ARCHIVE_STEP_REQUEST,
     MM_COMMON_ARCHIVE_STEP_WAIT_LOAD,
-    MM_COMMON_ARCHIVE_STEP_PARSE
+    MM_COMMON_ARCHIVE_STEP_PARSE,
+    MM_COMMON_ARCHIVE_STEP_DONE // after parse; handled by the default case, which returns TRUE
 } MM_COMMON_ARCHIVE_STEP;
 
 int mm_LoadCommonArchiveStep(void) {
@@ -1067,7 +1068,7 @@ void mm_UpdateChainChompPowerup(void) {
     fx->visible = FALSE;
     fx->update = NULL;
     if (g->powerup.activeInd) {
-        if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0 || g->ccs.chompState == 2 ||
+        if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0 || g->ccs.chompState == CCS_CHOMP_STATE_PICK_TARGETS ||
             g->ccs.chompState == CCS_CHOMP_STATE_CHASE) {
             fx->visible = TRUE;
             fx->update = mm_SetPowerupFrame;

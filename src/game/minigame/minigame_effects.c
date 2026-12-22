@@ -44,6 +44,7 @@
 #define MG_TRAIL_POINTS_PER_NODE 7
 /* Barrel batter explosion: the first 3 particles are flashes, the rest are embers. */
 #define BARREL_EXPLOSION_FLASH_COUNT 3
+#define BARREL_EXPLOSION_EMBER_COUNT 40
 
 
 extern void spawnFireball(Vec* start, Vec* dir, void* header);
@@ -2098,7 +2099,7 @@ void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
                     i++;
                 }
                 p = p->next;
-            } while (p != NULL && i < 43);
+            } while (p != NULL && i < BARREL_EXPLOSION_FLASH_COUNT + BARREL_EXPLOSION_EMBER_COUNT);
         }
     }
 }
@@ -2134,7 +2135,7 @@ void barrelBatter_setupBarrelExplosion(MGEffect* effect, s32 barrelIndex) {
             i++;
         }
         p = p->next;
-    } while (p != NULL && i < 43);
+    } while (p != NULL && i < BARREL_EXPLOSION_FLASH_COUNT + BARREL_EXPLOSION_EMBER_COUNT);
 }
 
 // .text:0x14D318 size:0x134

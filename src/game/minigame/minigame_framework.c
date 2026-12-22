@@ -67,6 +67,11 @@
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
 
+// minigameParticipantCounts has this many entries per game: 4 solo difficulty rows, then the multiplayer row.
+#define MINIGAME_PARTICIPANT_ROWS 5
+// minigameChallengeOpponentPools has this many entries per game: the opponent count, then the pool.
+#define MINIGAME_OPPONENT_POOL_STRIDE 7
+
 // battingHandedness: left-handed fielding adds 2, left-handed batting adds 1
 #define CHARACTER_HANDEDNESS(charID)                                         \
     (((CharacterStats*)&Static_Stats_Tables)[charID].stats.FieldingArm * 2 + \
@@ -845,7 +850,7 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.multiPlayerInd = TRUE;
     g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
     for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
-        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * 7)[k + 1];
+        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE)[k + 1];
     }
     for (i = 0, slot = 0; i < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; i++) {
         for (;;) {
@@ -854,7 +859,7 @@ void minigames_setupChallengeRoster(void) {
             }
             slot++;
         }
-        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7] - i);
+        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE] - i);
         for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
             if (pool[k] == (u8)CHAR_ID_NONE) {
                 continue;
@@ -1392,20 +1397,20 @@ void minigameCharSelectUpdate(void) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd != FALSE) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
-                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
-            } else if (g_Minigame.joinedPlayerCount >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
+                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER];
+            } else if (g_Minigame.joinedPlayerCount >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER]) {
                 u8 joined;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT;
                 joined = g_Minigame.joinedPlayerCount;
-                if (joined >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
+                if (joined >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER]) {
                     g_Minigame.minExtraOpponents = 0;
                 } else {
-                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] - joined;
+                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER] - joined;
                 }
                 g_Minigame.maxExtraOpponents = MINIGAME_PLAYER_COUNT - g_Minigame.joinedPlayerCount;
                 g_Minigame.extraOpponentCursor = g_Minigame.minExtraOpponents;
             } else {
-                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
+                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER];
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
             }
         }

@@ -666,7 +666,7 @@ void toyFieldHud_runsScoredBannerInit(void) {
     OFFSCREEN_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
     toyFieldPlayHazardSound(0x1C, 0x38);
     scene->_18 = 0;
-    g_Minigame.toyField_runsAwardState = 1;
+    g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_START;
     currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
 }
 
@@ -680,7 +680,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
         OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
-        g_Minigame.toyField_runsAwardState = 3;
+        g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_BANNER_DONE;
     }
 }
 

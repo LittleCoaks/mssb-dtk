@@ -893,7 +893,7 @@ void toyField_prepareNextPitch(void) {
     for (i = 0; i < TOY_FIELD_COIN_COUNT; i++) {
         g_Minigame.coinState[i] = FALSE;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if ((&g_Minigame.toyField_runnerOnHome)[i] != 0) {
             (&g_Minigame.toyField_runnerBase0)[i] = i;
         } else {
@@ -1115,7 +1115,7 @@ void toyFieldLiveBallOutcome(void) {
         g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
     }
 
-    if (g_Minigame.toyField_allPanelsBonusState != TOY_FIELD_ALL_PANELS_NONE && g_Minigame.toyField_allPanelsBonusState < 3) {
+    if (g_Minigame.toyField_allPanelsBonusState != TOY_FIELD_ALL_PANELS_NONE && g_Minigame.toyField_allPanelsBonusState < TOY_FIELD_ALL_PANELS_DONE) {
         int i;
         if (g_GameLogic.CountdownUntilFade <= toyField_turnEndFadeFrames[1] - 10) {
             g_GameLogic.CountdownUntilFade++;
@@ -1124,7 +1124,7 @@ void toyFieldLiveBallOutcome(void) {
             toyFieldAwardPoints(12);
             g_Minigame.toyField_allPanelsBonusFrames = 0;
             g_Minigame.toyField_allPanelsBonusState = TOY_FIELD_ALL_PANELS_COUNTING;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_BASES; i++) {
                 if (g_Minigame.toyField_prevRunnerOn[i] != 0) {
                     (&g_Minigame.toyField_runnerOnHome)[i] = 0;
                 }
@@ -2161,7 +2161,7 @@ void toyField_updateAllPanelsBonus(void) {
         toyFieldAwardPoints(12);
         g_Minigame.toyField_allPanelsBonusFrames = 0;
         g_Minigame.toyField_allPanelsBonusState = TOY_FIELD_ALL_PANELS_COUNTING;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_BASES; i++) {
             if (g_Minigame.toyField_prevRunnerOn[i] != 0) {
                 (&g_Minigame.toyField_runnerOnHome)[i] = 0;
             }
