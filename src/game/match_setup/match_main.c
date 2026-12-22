@@ -57,7 +57,7 @@ extern u8 animRelated[0x124];
 u8 lbl_3_common_bss_134C4[0x284];
 void* lbl_3_common_bss_1323C[1];
 
-extern void unkPauseSimulationCheck(void);
+extern void camScript_updateSimulationHold(void);
 extern void soundBank_unloadMinigamePlayers(void);
 extern void sound_stopAllForExit(void);
 extern void unregisterMatchHudObjects(void);
@@ -79,7 +79,7 @@ void gameSimulationFunction(void) {
     g_d_GameSettings.FrameCountWhileNotAtMainMenu++;
     lbl_80366158[0x28] = 0;
     lbl_80366158[0x28] = 0;
-    unkPauseSimulationCheck();
+    camScript_updateSimulationHold();
     if (g_UnkSimulation_31AC0._05 != 0) {
         if (g_UnkSimulation_31AC0._06 == 0) {
             g_UnkSimulation_31AC0._05 = 0;
@@ -203,7 +203,7 @@ void simulate1FrameOfTheGame(void) {
     UpdateControllerInputs();
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        ReplayRelatedCopying_storeDataBeforePlay();
+        replay_update();
     }
     unsure_updateAnimations();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -265,7 +265,7 @@ void gameInitRelated(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN;
     }
-    fn_3_1CCC8();
+    camera_init();
     mode = g_d_GameSettings.GameModeSelected;
     g_Scores.inningLimit = inningSetting.inningCount;
     g_Scores.maxNumberOfExtraInnings = inningSetting.inningCount + 3;

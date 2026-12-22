@@ -37,7 +37,7 @@ extern void fn_3_8C104(int arg);
 extern int fn_3_6B4C8(void);
 extern void minigameWinnerStars_stop(void);
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern void fn_3_21AA8(void);
 extern void setScissorMode(int mode);
 extern void transitionToReplay(void);
@@ -556,7 +556,7 @@ void postReplayBatterCelebration(void) {
     case 5:
         vsScreen_finish();
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             fn_8001D074(i, 1);
@@ -617,7 +617,7 @@ void homeRunEnd(void) {
     case 4:
         vsScreen_finish();
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             fn_8001D074(i, 1);
@@ -694,7 +694,7 @@ void homeRunTrot(void) {
         lbl_3_common_bss_1323C->_27E = 0;
         vsScreen_finish();
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         g_GameLogic._125 = 6;
         break;
     case 6:
@@ -724,7 +724,7 @@ void starChanceVsScreenProcess(void) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 lbl_3_common_bss_1323C->_25C = 0;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
-                fn_3_FBD58();
+                camScript_releaseFov();
                 SetGameStatus(GAME_STATUS_DEFAULT);
             } else {
                 setDefaultInMemBall();
@@ -772,7 +772,7 @@ void starChanceVsScreenProcess(void) {
     case 3:
         vsScreen_finish();
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -789,7 +789,7 @@ void fn_3_230D4(void) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
         break;
@@ -818,7 +818,7 @@ void fn_3_230D4(void) {
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
             vsScreen_finish();
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
         break;
@@ -888,7 +888,7 @@ void championshipScreen(void) {
         if (lbl_8037169C[0x13] != 0) {
             vsScreen_finish();
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = 5;
         }
         break;

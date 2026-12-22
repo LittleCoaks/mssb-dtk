@@ -256,7 +256,7 @@ fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with a
 seen: menus/menus/character_select/character_select
 
 ### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
-fn_3_19B3C is inlined twice into fn_3_19FA4. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
+camera_getViewPathAngles is inlined twice into camera_updateViewPath. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
 seen: game/game/camera/camera
 
 ### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores

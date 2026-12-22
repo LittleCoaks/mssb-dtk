@@ -71,7 +71,7 @@ extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern void transitionToLiveBallWithoutContact(int arg);
 extern s16 lbl_3_data_8080[];
-extern s16 lbl_3_common_bss_32220[8];
+extern s16 g_BatterAnimState[8];
 extern int runnerStealing_TransitionToLiveViewIndicator(void);
 extern void SetGameStatus(int status);
 extern void practice_startPitchAfter90Frames(void);
@@ -825,7 +825,7 @@ void endAtBatNonHit(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     } else if (frame == transitionFrames - 0x1F) {
-        if (lbl_3_common_bss_32220[3] > 0x1D) {
+        if (g_BatterAnimState[3] > 0x1D) {
             g_Pitcher.framesSinceAtBatEnded -= 1;
         } else {
             determineIfReplayShouldPlay();

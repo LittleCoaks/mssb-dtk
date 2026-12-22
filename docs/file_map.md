@@ -90,12 +90,12 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `fielder.c` | `rep_AC8` | 225 (165) | 214,836 | Largest gameplay unit. Fielder behaviour end to end: per-frame movement and position, the 29-entry `autoMovement` dispatch table, fielder selection, catches (dive/run/jump/bobble), throw interception and cutoff positioning, wall jumps and clambers, knockouts, minigame fielding. | high |
 | `fielder_ai.c` | `rep_18E8` | 59 (31) | 51,548 | Which runner to target, throw-vs-chase, tag plays, throw/run timing estimates. | high |
 
-## camera/ — 2 files, 132 fns (19 named)
+## camera/ — 2 files, 130 fns (126 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `camera.c` | `rep_720` | 76 (13) | 36,024 | All in-match camera work: live-ball tracking, replay cameras, fielder-action zoom, pause-menu angles, Bob-omb Derby camera. | high |
-| `camera_script.c` | `rep_3090` + gap `0xFBD58` (camera scene switching) | 56 (6) | 45,400 | Camera-script interpreter: per-scene camera scripts run as bytecode (`CamScript`/`CTX` state; some opcodes call `animation_init` setups and `scene_effects`), scene switching (`camera_switchScene`, `camera_replay`), filter steps, and the script heap and data-file load (`someAllocFunction`, `loadSomeDataFile`). Formerly misread as transform math. | med |
+| `camera.c` | `rep_720` | 76 (74) | 36,024 | All in-match camera work: live-ball tracking, replay cameras, fielder-action zoom, pause-menu angles, Bob-omb Derby camera. | high |
+| `camera_script.c` | `rep_3090` + gap `0xFBD58` (camera scene switching) | 54 (52) | 45,400 | Camera-script interpreter: per-scene scripts (`camSceneScripts`) of `CAM_CMD` commands and their arguments, run by `camScript_runCommands` (state in `CamScript`; some commands call `animation_init` setups and `scene_effects`), scene switching (`camera_switchScene`, `camera_replay`), filter steps, and the script heap and data-file load (`camScript_allocMotionBuffers`, `camScript_loadMotionFile`). Also evaluates the camera motion files, samples splines and follows fielders, runners and the ball. Formerly misread as transform math. | high |
 
 ## animation/ — 8 files, 131 fns (57 named)
 
@@ -164,12 +164,12 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `transition_init.c` | `rep_1038` | 7 (5) | 1,388 | Transition initialisation, inning-end reset, non-minigame graphics. | med |
 | `versus_screens.c` | `rep_A00` | 20 (9) | 11,608 | Versus screen, championship screen, home-run trot, post-replay celebrations. Owns `.data 0x1D28-0x3C40` (`AnimSetupEntry` table, home-run camera scene IDs, `vsSituations`, matchup table). | high |
 
-## replay/ — 2 files, 13 fns (10 named)
+## replay/ — 2 files, 13 fns (12 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `replay_inputs.c` | `rep_1330` | 7 (6) | 4,720 | Replay trigger and playback: `determineIfReplayShouldPlay`, skip button, restore the `g_Stats` snapshot, save live structs, per-frame input playback (`useReplayInputs`). | high |
-| `replay_state.c` | `auto_00_0007CE90` | 6 (4) | 2,316 | Pre-play snapshot of every game struct into `g_Stats`, last-play stats, per-frame replay input recording. | high |
+| `replay_state.c` | `auto_00_0007CE90` | 6 (6) | 2,316 | `replay_update`, snapshot of every game struct into `g_Stats` at the start of the play (`PlaySnapshot`), last-play stats, per-frame replay input recording. | high |
 
 ## stats/ — 5 files, 41 fns (35 named)
 

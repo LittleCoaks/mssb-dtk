@@ -165,7 +165,7 @@ extern void fn_8001C528(int arg);
 extern void** getAnimObjectActor(AnimObject* obj);
 extern f32 getActorBoneAnimTime(void* actor, u16 bone);
 extern s16 fn_8001B35C(int idx, int arg);
-extern PlayTracking lbl_3_common_bss_32220;
+extern PlayTracking g_BatterAnimState;
 typedef struct PitchAnimState {
     /*0x0*/ s16 timer;
     /*0x2*/ u8 state;
@@ -242,7 +242,7 @@ void fn_3_674E0(void) {
     us80893314[0] = 0;
     us80893310.state = 0;
     us80893314[1] = 0;
-    lbl_3_common_bss_32220._0A = 0;
+    g_BatterAnimState._0A = 0;
 }
 
 // .text:0x0006714C size:0x394 mapped:0x806A61E0
@@ -269,11 +269,11 @@ void resetAndRunAnimations(int arg) {
 
     fn_8001C528(arg);
     us80893310.timer = 0;
-    lbl_3_common_bss_32220._06 = 0;
-    lbl_3_common_bss_32220._09 = 0;
-    lbl_3_common_bss_32220._00 = 0;
-    lbl_3_common_bss_32220._0A = 0;
-    lbl_3_common_bss_32220._0D = 0;
+    g_BatterAnimState._06 = 0;
+    g_BatterAnimState._09 = 0;
+    g_BatterAnimState._00 = 0;
+    g_BatterAnimState._0A = 0;
+    g_BatterAnimState._0D = 0;
     g_UnkThrowing_31ACC[0].type = 0;
     g_UnkThrowing_31ACC[1].type = 0;
     g_UnkThrowing_31ACC[2].type = 0;
@@ -331,9 +331,9 @@ void resetAndRunAnimations(int arg) {
 
 // .text:0x00067130 size:0x1C mapped:0x806A61C4
 void setDefaultPlayTrackingVariables3(void) {
-    lbl_3_common_bss_32220._08 = 0;
-    lbl_3_common_bss_32220._0B = 0;
-    lbl_3_common_bss_32220._04 = 0;
+    g_BatterAnimState._08 = 0;
+    g_BatterAnimState._0B = 0;
+    g_BatterAnimState._04 = 0;
 }
 
 static inline int getAnimationBoneIndex(const AnimObject* object) {
@@ -510,7 +510,7 @@ void unsure_updateAnimations(void) {
             batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
         }
 
-        if (lbl_3_common_bss_32220._08 == 0) {
+        if (g_BatterAnimState._08 == 0) {
             if (batterObj != NULL && (batterObj->animId == 0x4B || batterObj->animId == 0x66)) {
                 g_Batter.noSwingAnimationInd = 1;
             } else {
@@ -527,29 +527,29 @@ void unsure_updateAnimations(void) {
 
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                 if (batterObj->animId == 0x4D) {
-                    lbl_3_common_bss_32220._0A = 1;
-                    lbl_3_common_bss_32220._02++;
+                    g_BatterAnimState._0A = 1;
+                    g_BatterAnimState._02++;
                 } else if (batterObj->animId == 0x53) {
-                    lbl_3_common_bss_32220._0A = 2;
-                    lbl_3_common_bss_32220._02++;
+                    g_BatterAnimState._0A = 2;
+                    g_BatterAnimState._02++;
                 } else if (batterObj->animId == 0x50) {
-                    lbl_3_common_bss_32220._0A = 3;
-                    lbl_3_common_bss_32220._02++;
+                    g_BatterAnimState._0A = 3;
+                    g_BatterAnimState._02++;
                 } else if (batterObj->animId == 0x54) {
-                    lbl_3_common_bss_32220._0A = 4;
-                    lbl_3_common_bss_32220._02++;
-                } else if (lbl_3_common_bss_32220._0A != 0) {
-                    if (lbl_3_common_bss_32220._0A == 9) {
-                        lbl_3_common_bss_32220._0A = 0;
+                    g_BatterAnimState._0A = 4;
+                    g_BatterAnimState._02++;
+                } else if (g_BatterAnimState._0A != 0) {
+                    if (g_BatterAnimState._0A == 9) {
+                        g_BatterAnimState._0A = 0;
                     } else {
-                        lbl_3_common_bss_32220._0A = 9;
-                        lbl_3_common_bss_32220._02 = 0;
+                        g_BatterAnimState._0A = 9;
+                        g_BatterAnimState._02 = 0;
                     }
                 }
             }
 
             if (batterObj->animId == 0x5E || (u16)(batterObj->animId - 0x5F) <= 2 || batterObj->animId == 0x62) {
-                lbl_3_common_bss_32220._06 = batterObj->framesLeft;
+                g_BatterAnimState._06 = batterObj->framesLeft;
             }
         }
     }
@@ -1127,10 +1127,10 @@ void batterAnimations(void) {
         }
     }
     if (obj->animId == 0x52 || obj->animId == 0x65) {
-        lbl_3_common_bss_32220._08 = 4;
+        g_BatterAnimState._08 = 4;
     }
 
-    if (lbl_3_common_bss_32220._08 == 0) {
+    if (g_BatterAnimState._08 == 0) {
         status = g_FieldingLogic.liveBallReason;
         if (!(status != PICKOFF_STEAL_CODE_PICKOFF && status != PICKOFF_STEAL_CODE_STEAL && status != PICKOFF_STEAL_CODE_UNUSED_3)) {
             if (g_BallsStrikesOuts.outs < 3) {
@@ -1144,25 +1144,25 @@ void batterAnimations(void) {
                 goto done;
             }
             if (g_Runners[0].batterStayInBattersBoxReason >= 2) {
-                if (lbl_3_common_bss_32220._09 != 0) {
+                if (g_BatterAnimState._09 != 0) {
                     goto done;
                 }
                 if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FAIR) {
-                    lbl_3_common_bss_32220._09 = 1;
+                    g_BatterAnimState._09 = 1;
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FAIR_BUNT) {
                     if (g_Ball.framesSinceHit >= 5) {
-                        lbl_3_common_bss_32220._09 = 1;
+                        g_BatterAnimState._09 = 1;
                     }
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL_BUNT) {
                     AnimateCharacter(idx, 0x64, 0, 2, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._09 = 1;
+                    g_BatterAnimState._09 = 1;
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL) {
                     AnimateCharacter(idx, 0x63, 0, 2, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._09 = 1;
+                    g_BatterAnimState._09 = 1;
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_HOME_RUN) {
                     AnimateCharacter(idx, 0x51, 0, 2, 1, 8, hand, 0);
                     QueueCharacterAnimation(idx, 0x52, 1, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._09 = 1;
+                    g_BatterAnimState._09 = 1;
                 }
                 goto done;
             }
@@ -1189,8 +1189,8 @@ void batterAnimations(void) {
                 QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0);
             } else {
                 AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0);
-                lbl_3_common_bss_32220._09 = 0;
-                lbl_3_common_bss_32220._00 = 0;
+                g_BatterAnimState._09 = 0;
+                g_BatterAnimState._00 = 0;
             }
             goto done;
         }
@@ -1198,19 +1198,19 @@ void batterAnimations(void) {
         if (g_Ball.totalFramesAtPlay == 3 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
             if (g_Batter.swingInd == 0 && g_Batter.buntStatus == BUNT_STATUS_NONE) {
                 AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xA);
-                lbl_3_common_bss_32220._09 = 0;
-                lbl_3_common_bss_32220._00 = 0;
+                g_BatterAnimState._09 = 0;
+                g_BatterAnimState._00 = 0;
             }
         }
         if (g_Pitcher.pitchTotalTimeCounter == 0) {
             if (g_Batter.swingInd != 0 || g_Batter.buntStatus != BUNT_STATUS_NONE) {
-                lbl_3_common_bss_32220._00 = 0;
+                g_BatterAnimState._00 = 0;
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                lbl_3_common_bss_32220._00 = (lbl_3_common_bss_32220._00 < 0x7FFE) ? (s16)(lbl_3_common_bss_32220._00 + 1) : 0x7FFF;
-                if (lbl_3_common_bss_32220._00 > 0x258 && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
+                g_BatterAnimState._00 = (g_BatterAnimState._00 < 0x7FFE) ? (s16)(g_BatterAnimState._00 + 1) : 0x7FFF;
+                if (g_BatterAnimState._00 > 0x258 && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
                     g_Ball.StaticRandomInt1 % 0x78 == 0) {
-                    lbl_3_common_bss_32220._00 = 0;
+                    g_BatterAnimState._00 = 0;
                     AnimateCharacter(idx, 0x66, 0, 2, 1, 0, hand, -1);
                     QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xF);
                 }
@@ -1238,9 +1238,9 @@ void batterAnimations(void) {
                     QueueCharacterAnimation(idx, 0x55, 1, 1, 0, hand, 0xC);
                 }
             }
-        } else if (lbl_3_common_bss_32220._0B != 0) {
+        } else if (g_BatterAnimState._0B != 0) {
             if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT && g_Ball.postPitchResultCounter >= 3) {
-                lbl_3_common_bss_32220._0B = 0;
+                g_BatterAnimState._0B = 0;
                 if (obj->animId == 0x55) {
                     AnimateCharacter(idx, 0x58, 0, 1, 1, 0, hand, 0x14);
                     QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, -1);
@@ -1249,18 +1249,18 @@ void batterAnimations(void) {
                     QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xC);
                 }
             } else {
-                lbl_3_common_bss_32220._04++;
+                g_BatterAnimState._04++;
             }
         } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_WINDUP && g_Batter.buntStatus == BUNT_STATUS_NONE &&
                    g_Batter.swingInd == 0 && g_Pitcher.windupCountdownUntilBallReleased <= 8) {
             AnimateCharacter(idx, 0x57, 0, 3, 1, 0, hand, 0x14);
             QueueCharacterAnimation(idx, 0x56, 1, 1, 0, hand, 0);
-            lbl_3_common_bss_32220._0B = 1;
-            lbl_3_common_bss_32220._04 = 0;
+            g_BatterAnimState._0B = 1;
+            g_BatterAnimState._04 = 0;
         }
 
         if (g_Batter.buntStatus != BUNT_STATUS_NONE) {
-            lbl_3_common_bss_32220._0B = 0;
+            g_BatterAnimState._0B = 0;
             if (g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK) {
                 if (g_Batter.missedBuntStatus == 1) {
                     AnimateCharacter(idx, 0x5C, 0, 1, 1, 0, hand, -1);
@@ -1285,30 +1285,30 @@ void batterAnimations(void) {
                 }
             }
             if (obj->animId == 0x5B && obj->_64 != 0x4B && obj->_6A > 0 && g_Batter.buntStatus != BUNT_STATUS_STARTING &&
-                lbl_3_common_bss_32220._0B == 0) {
+                g_BatterAnimState._0B == 0) {
                 AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xF);
             }
         } else if (g_Batter.swingInd != 0) {
-            lbl_3_common_bss_32220._0B = 0;
+            g_BatterAnimState._0B = 0;
             if (g_Batter.framesSinceStartOfSwing == 1) {
                 if (g_Batter.swungInHittableZoneInd != 0) {
-                    lbl_3_common_bss_32220._0C = g_Pitcher.framesUntilBallReachesBatterZ - 6;
+                    g_BatterAnimState._0C = g_Pitcher.framesUntilBallReachesBatterZ - 6;
                 } else {
-                    lbl_3_common_bss_32220._0C = 0;
+                    g_BatterAnimState._0C = 0;
                 }
-                lbl_3_common_bss_32220._0D = 0;
+                g_BatterAnimState._0D = 0;
             }
-            if (lbl_3_common_bss_32220._0C <= 0 && lbl_3_common_bss_32220._0D == 0) {
+            if (g_BatterAnimState._0C <= 0 && g_BatterAnimState._0D == 0) {
                 if (g_Batter.hitGeneralType == 0) {
-                    AnimateCharacter(idx, 0x4D, 0, 1, 1, -lbl_3_common_bss_32220._0C, hand, 2);
+                    AnimateCharacter(idx, 0x4D, 0, 1, 1, -g_BatterAnimState._0C, hand, 2);
                     QueueCharacterAnimation(idx, 0x50, 0, 1, 0, hand, 0);
                 } else {
-                    AnimateCharacter(idx, 0x53, 0, 1, 1, -lbl_3_common_bss_32220._0C, hand, 2);
+                    AnimateCharacter(idx, 0x53, 0, 1, 1, -g_BatterAnimState._0C, hand, 2);
                     QueueCharacterAnimation(idx, 0x54, 0, 1, 0, hand, 0);
                 }
-                lbl_3_common_bss_32220._0D = 1;
+                g_BatterAnimState._0D = 1;
             } else {
-                lbl_3_common_bss_32220._0C--;
+                g_BatterAnimState._0C--;
             }
             if (obj->animId == 0x50 || obj->animId == 0x54) {
                 if (obj->_64 != 0x4E && obj->_64 != 0x4F && obj->_6A > 0) {
@@ -1320,7 +1320,7 @@ void batterAnimations(void) {
                 }
             }
             if (obj->animId == 0x4E || obj->animId == 0x4F) {
-                if (obj->_64 != 0x4B && obj->_6A > 0 && lbl_3_common_bss_32220._0B == 0) {
+                if (obj->_64 != 0x4B && obj->_6A > 0 && g_BatterAnimState._0B == 0) {
                     AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xA);
                 }
             }
@@ -1335,9 +1335,9 @@ tail:
         }
 
         if (g_Batter.hitByPitch != 0) {
-            if (lbl_3_common_bss_32220._08 == 0 || lbl_3_common_bss_32220._08 == 5) {
+            if (g_BatterAnimState._08 == 0 || g_BatterAnimState._08 == 5) {
                 AnimateCharacter(idx, 0x62, 0, 1, 1, 0, hand, -1);
-                lbl_3_common_bss_32220._08 = 3;
+                g_BatterAnimState._08 = 3;
                 playCharacterSound(g_Batter.charID, 10);
             }
         } else {
@@ -1359,10 +1359,10 @@ tail:
                 } else {
                     AnimateCharacter(idx, 0x61, 0, 1, 1, 0, hand, 0);
                 }
-            } else if (trigger && lbl_3_common_bss_32220._08 == 0) {
+            } else if (trigger && g_BatterAnimState._08 == 0) {
                 if (g_Batter.buntStatus == BUNT_STATUS_LATE) {
                     AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._08 = 1;
+                    g_BatterAnimState._08 = 1;
                 } else if (obj->animId == 0x4D || obj->animId == 0x53) {
                     if (runnerForced && g_BallsStrikesOuts.storedOuts < 2) {
                         AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
@@ -1372,13 +1372,13 @@ tail:
                     } else {
                         AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
                     }
-                    lbl_3_common_bss_32220._08 = 1;
+                    g_BatterAnimState._08 = 1;
                 } else if ((u16)(obj->animId - 0x4B) <= 1 || (u16)(obj->animId - 0x55) <= 3 || obj->animId == 0x68) {
                     AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._08 = 1;
+                    g_BatterAnimState._08 = 1;
                 } else if (obj->animId == 0x4E || obj->animId == 0x4F) {
                     AnimateCharacter(idx, 0x5F, 0, 2, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220._08 = 1;
+                    g_BatterAnimState._08 = 1;
                 }
             }
         }
