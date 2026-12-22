@@ -360,7 +360,7 @@ void mapObject_giveCoins_hop(MapObject *obj) {
     obj->pos.z -= v.z;
     if (obj->pos.y >= 0.0f) {
         challenge_addCoins(challengeMapObjectCoins);
-        if (challengeState->previousCoins < 999) {
+        if (challengeState->previousCoins < CHALLENGE_MAX_COINS) {
             ChallengeTask *child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsUp, 2);
             child->phase = 0;
             task->childResult = 0;
