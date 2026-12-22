@@ -3,6 +3,7 @@
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_barrelBatter
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
@@ -32,8 +33,7 @@
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
-extern u8 us80893314[8];
-extern u8 g_MatchHudState[0x124];
+extern u8 g_PlayAnimState[8];
 
 extern SimulationControl g_SimulationControl;
 
@@ -77,7 +77,7 @@ void barrelBatterSwitcher(void) {
         bB_LoadGame();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        bB_playStartSound();
+        bB_TransitionToMinigameStart();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
         bB_nextRound();
@@ -197,7 +197,7 @@ void bB_LoadGame(void) {
 }
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
-void bB_playStartSound(void) {
+void bB_TransitionToMinigameStart(void) {
     sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -242,7 +242,7 @@ void bB_startTurn(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (loadBatterActor() != 0) {
-            us80893314[1] = 1;
+            g_PlayAnimState[1] = 1;
             g_GameLogic.gameStatusStep++;
         }
         break;
@@ -384,7 +384,7 @@ void bB_resetPlayStructs(void) {
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
     pauseAnimations();
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -1096,7 +1096,7 @@ void bB_AI_setSwingVariables(void) {
         column = BB_COLUMNS - 1 - column;
     }
 
-    mg->bB_aiSwingFrame = swingSoundFrame[0][1] + bBAI_swingFrameOffsetByColumn[column];
+    mg->bB_aiSwingFrame = swingTimingFrames[0][1] + bBAI_swingFrameOffsetByColumn[column];
 
     switch (row) {
     case 0:

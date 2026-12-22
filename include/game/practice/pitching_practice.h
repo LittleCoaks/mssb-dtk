@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void pitchingPracticeCountAttempt(void);
+void pitchingPracticeCountSuccess(void);
 void pitchingPractice_runFrame(void);
 void pitchingPracticeBeginPlay(void);
 void pitchingPracticePrepareNextPlay(void);

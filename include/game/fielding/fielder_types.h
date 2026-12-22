@@ -98,8 +98,8 @@ typedef struct {
     /*0x0119*/ u8 setThrowSpeedTypeTo9Ind;
     /*0x011a*/ u8 unused_always0;
     /*0x011b*/ u8 index_runnerAttemptingBodycheck;
-    /*0x011c*/ u8 always0_;
-    /*0x011d*/ u8 _011d;
+    /*0x011c*/ u8 always0_holdPositionInd;
+    /*0x011d*/ u8 unused_targetBaseOutType; // out at ballHolderTargetBase: 0 none, 1 tag, 2 force
     /*0x011e*/ u8 whosHoldingOnRunnerAt2nd;
     /*0x011f*/ u8 quickThrowInd;
     /*0x0120*/ u8 _0120;
@@ -111,7 +111,7 @@ typedef struct {
     /*0x0126*/ s8 runnerTargetedOnThrowDuringSteal;
     /*0x0127*/ s8 pickoffTargetStatus; // PICKOFF_TARGET_STATUS
     /*0x0128*/ u8 canEndPlayOnLooseBallInd;
-    /*0x0129*/ u8 always0__;
+    /*0x0129*/ u8 always0_suppressErrorInd;
     /*0x012a*/ u8 targetBaseLockFrames;
     /*0x012b*/ u8 always0_012b;
     /*0x012c*/ u8 ballWontBeControlledByFielderAnytimeSoonInd;
@@ -263,7 +263,7 @@ typedef struct _InMemFielder {
     /*0x150*/ VecXYZ wallActionVelo;
     /*0x15C*/ f32 jumpY;
     /*0x160*/ VecXYZ jumpVelocity;
-    /*0x16C*/ f32 hitbox_barrelCollisions;
+    /*0x16C*/ f32 height; // characterHeightsCm in metres, times the character's size
     /*0x170*/ f32 unused6;
     /*0x174*/ f32 knockOutVelo;
     /*0x178*/ s16 rosterLocation;
@@ -336,7 +336,7 @@ typedef struct _InMemFielder {
     /*0x1E1*/ u8 _01E1;
     /*0x1E2*/ u8 lockedOutInd;
     /*0x1E3*/ u8 standingStillInd;
-    /*0x1E4*/ u8 _01E4;
+    /*0x1E4*/ u8 always0_notStandingStillInd;
     /*0x1E5*/ u8 stanceCode;
     /*0x1E6*/ u8 terrainUnderfoot;
     /*0x1E7*/ u8 always0_blocksForceOut;
@@ -350,7 +350,7 @@ typedef struct _InMemFielder {
     /*0x1EF*/ u8 stunFramesOnFireBall;
     /*0x1F0*/ u8 unused_movedThisFrame;
     /*0x1F1*/ u8 unused_initSomeDugoutBehaviour;
-    /*0x1F2*/ u8 _01F2;
+    /*0x1F2*/ u8 unused_noRunnersToFaceInd;
     /*0x1F3*/ u8 runningVsLookingAngleCode;
     /*0x1F4*/ u8 _01F4;
     /*0x1F5*/ s8 baseCurrentlyOn;
@@ -362,7 +362,7 @@ typedef struct _InMemFielder {
     /*0x1FB*/ u8 movedByAnimInd;
     /*0x1FC*/ u8 wallActionFacingAngleInd;
     /*0x1FD*/ u8 tagAnimPlayingInd;
-    /*0x1FE*/ u8 _01FE;
+    /*0x1FE*/ u8 anim0FPlayingInd; // no code asks for animation 0x0F
     /*0x1FF*/ u8 fielderTrackingBallState;
     /*0x200*/ u8 knockedBackByBallInd;
     /*0x201*/ u8 fielderIsInitialOutfielderSelectedInd;
@@ -552,7 +552,7 @@ typedef enum _FIELDER_MOVEMENT_CODE {
     FIELDER_MOVEMENT_CODE_TRACK_BALL = 11,
     FIELDER_MOVEMENT_CODE_RUN_OFF_FIELD = 12,
     FIELDER_MOVEMENT_CODE_STILL_ON_FOUL = 13,
-    FIELDER_MOVEMENT_CODE_PITCHER_LINE_DRIVE = 14,
+    FIELDER_MOVEMENT_CODE_WAIT_UNTIL_READY = 14,
     FIELDER_MOVEMENT_CODE_INTERCEPT_THROW = 15
 } FIELDER_MOVEMENT_CODE;
 
@@ -576,8 +576,8 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 16 */ AUTO_MOVEMENT_TRACK_BALL, // autoMovement16_trackFoulBall (foul balls, and human-team fielders on fair balls)
     /* 17 */ AUTO_MOVEMENT_RUN_OFF_FIELD, // autoMovement17_runningOffField
     /* 18 */ AUTO_MOVEMENT_GO_TO_BALL_AI, // autoMovement2_18_goTowardsBall_phase2 (AI counterpart of 15; sets code 1)
-    /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_foulBall (AI fielder on a foul: just stands still)
-    /* 20 */ AUTO_MOVEMENT_PITCHER_LINE_DRIVE, // autoMovement20_pitcherLineDrive (pitcher waits until ready, then -> 18 or 0)
+    /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_standStillOnFoul (AI fielder on a foul: just stands still)
+    /* 20 */ AUTO_MOVEMENT_WAIT_UNTIL_READY, // autoMovement20_waitUntilReady (pitcher waits until ready, then -> 18 or 0)
     /* 21 */ AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (selectedFielder)
     /* 22 */ AUTO_MOVEMENT_INITIAL_SECONDARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (secondaryFielder)
     /* 23 */ AUTO_MOVEMENT_INITIAL_TERTIARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (tertiaryFielder)
@@ -585,7 +585,7 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 25 */ AUTO_MOVEMENT_READY_TO_INTERCEPT_THROW, // autoMovement25_readyToInterceptThrownBall
     /* 26 */ AUTO_MOVEMENT_MINIGAME_WAIT_FOR_HIT, // autoMovement26_minigameWaitForHit (waits for hit + lockout, then -> 27)
     /* 27 */ AUTO_MOVEMENT_MINIGAME_CHASE_BALL, // autoMovement27_minigameChaseBall (runs to ball until a panel is hit, then -> 28)
-    /* 28 */ AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT, // autoMovement28_minigameAfterPanelHit (keeps moving to intended location)
+    /* 28 */ AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION, // autoMovement28_moveToIntendedLocation (keeps moving to intended location)
     AUTO_MOVEMENT_COUNT
 } AUTO_MOVEMENT_FUNCTION_INDEX;
 

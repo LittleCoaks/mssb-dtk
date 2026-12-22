@@ -3,6 +3,8 @@
 #include "game/minigame/toy_field.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#include "game/stadium/stadium_framework.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -48,18 +50,14 @@
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
-extern u8 coinSoundCooldownFrames;
+extern u8 coinSoundCooldownFrames[4];
 extern SimulationControl g_SimulationControl;
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int loadAllMinigameAnimBanks(void);
-extern u8 us80893314[8];
-extern u8 g_MatchHudState[0x124];
+extern u8 g_PlayAnimState[8];
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
@@ -275,7 +273,7 @@ s16 minigameTuningConstants[10] = {
 static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(
-        stadiumHazardSoundIDs[stadium] + idOffset,
+        stadiumHazardSoundIDBases[stadium] + idOffset,
         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[fxOffset]
                                                                  : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],
         0x3F, 0);
@@ -720,7 +718,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
         toyField_placeFielders();
         betweenABSetPitcherBatter();
         minigame_applySelectedHandedness(0);
-        us80893314[1] = 1;
+        g_PlayAnimState[1] = 1;
         g_GameLogic.playersResetPending = TRUE;
         g_GameLogic.playersJustReset = TRUE;
         g_BallsStrikesOuts.strikes = 0;
@@ -731,7 +729,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
     case 1:
         if (g_Minigame.toyField_newBatterInd != 0) {
             if (loadBatterActor() != 0) {
-                us80893314[1] = 1;
+                g_PlayAnimState[1] = 1;
                 g_GameLogic.gameStatusStep++;
             }
         } else {
@@ -845,7 +843,7 @@ void toyFieldAssignTurnRoles(void) {
 void toyField_prepareNextPitch(void) {
     s32 i;
     toyField_resetPlayStructs();
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
     g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
@@ -908,7 +906,7 @@ void toyField_prepareNextPitch(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending) {
@@ -1043,7 +1041,7 @@ void toyField_resetPlayStructs(void) {
     setDefaultAIValues();
     pauseAnimations();
     setAnimEffectsEnabled(TRUE);
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
     g_SimulationControl.holdInd = 0;
@@ -1898,7 +1896,7 @@ void toyFieldUpdateCoins(void) {
                     }
                     if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
                         toyFieldPlayHazardSound(0xC, 0x18);
-                        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames;
+                        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[0];
                     }
                 }
             }

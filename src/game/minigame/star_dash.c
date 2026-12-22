@@ -38,6 +38,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
+#include "main/system/system_state.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -46,10 +47,8 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 g_System[0x30];
-#define PauseSimulation g_System[0x28]
 
-extern f32 fielderHitboxesForGarlicKnockout[];
+extern f32 fielderHitRadius_ByWeight[];
 
 extern VecXZ base_MoundCoordinates[5];
 extern void clearActorTevCallback(s8 player);
@@ -57,7 +56,7 @@ extern void clearAllActorTevCallbacks(void);
 extern void setActorTevCallback(s8 index, u32 value);
 extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
-extern u8 coinSoundCooldownFrames[2];
+extern u8 coinSoundCooldownFrames[4];
 
 typedef struct {
     f32 nx;
@@ -103,7 +102,7 @@ static inline void sdUpdatePulseTexture(void) {
     int value;
     int i;
 
-    sD_pulseFrame += !PauseSimulation;
+    sD_pulseFrame += !g_System.animationsFrozen;
     if ((sD_pulseFrame & 1) == 0) {
         value = sD_pulseTexData[getTiledTexelOffset(0, 0, 4, 4)];
         value += sD_pulseStep * 2;
@@ -143,7 +142,7 @@ static inline void sdBounce(VecXYZ* pos, VecXYZ* vel, VecSrcDst* probe, Collisio
     }
 }
 
-static inline void sdResetItem(SDThwomp* item, u32 level) {
+static inline void sdResetThwomp(SDThwomp* item, u32 level) {
     s16 lo;
     s16 hi;
     int r;
@@ -156,7 +155,7 @@ static inline void sdResetItem(SDThwomp* item, u32 level) {
     item->timer = lo * 60 + r;
 }
 
-static inline void sdResetTrail(f32 y) {
+static inline void sdResetFireBarFlames(f32 y) {
     int i;
 
     for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
@@ -273,7 +272,7 @@ void sD_LoadGame(void) {
             g_Minigame.sD_fireBars[i].end.y = sD_fireBarCenter.y;
             g_Minigame.sD_fireBarAngles[i] = i * 0x400;
         }
-        sdResetTrail(sD_fireBarCenter.y);
+        sdResetFireBarFlames(sD_fireBarCenter.y);
         if (g_Minigame.multiPlayerInd == 0 && g_Minigame.grandPrixInd == 0) {
             sD_thwompDifficulty = g_Minigame.soloMinigameDifficulty;
             sD_thwompCount = sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty];
@@ -581,7 +580,7 @@ void sD_UpdateStar(void) {
         for (p = 0, best = -1; p < SD_PLAYER_COUNT; p++) {
             if (g_Minigame.playerSlots.fielderIndex[p] >= 0) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
-                if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset <
+                if (!(fielder->height + fielder->actionYOffset <
                       g_Minigame.sD_starPos.y - sD_starConsts[5])) {
                     f32 sqX;
                     f32 sqZ;
@@ -591,7 +590,7 @@ void sD_UpdateStar(void) {
                     sqX = dx * dx;
                     sqZ = dz * dz;
                     dist = dolsqrtf2(sqX + sqZ);
-                    if (dist < sD_starConsts[5] + fielderHitboxesForGarlicKnockout[fielder->Weight] &&
+                    if (dist < sD_starConsts[5] + fielderHitRadius_ByWeight[fielder->Weight] &&
                         dist < bestDist) {
                         bestDist = dist;
                         best = p;
@@ -767,9 +766,9 @@ void sD_UpdateLooseCoins(void) {
                     (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
                     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                     if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
-                        if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset <
+                        if (!(fielder->height + fielder->actionYOffset <
                               g_Minigame.coinPos[i].y)) {
-                            reach = sD_coinPhysicsConsts[15] + fielderHitboxesForGarlicKnockout[fielder->Weight];
+                            reach = sD_coinPhysicsConsts[15] + fielderHitRadius_ByWeight[fielder->Weight];
                             dx = fielder->pos.x - g_Minigame.coinPos[i].x;
                             dz = fielder->pos.z - g_Minigame.coinPos[i].z;
                             reach *= reach;
@@ -916,10 +915,10 @@ void sD_UpdateCoinBag(void) {
         if (fielder->isJump != 0 && fielder->jumpCountUp > 3) {
             continue;
         }
-        if (fielder->hitbox_barrelCollisions + fielder->actionYOffset < bag->pos.y) {
+        if (fielder->height + fielder->actionYOffset < bag->pos.y) {
             continue;
         }
-        reach = sD_coinPhysicsConsts[15] + fielderHitboxesForGarlicKnockout[fielder->Weight];
+        reach = sD_coinPhysicsConsts[15] + fielderHitRadius_ByWeight[fielder->Weight];
         dz = fielder->pos.z - bag->pos.z;
         dx = fielder->pos.x - bag->pos.x;
         reach *= reach;
@@ -1124,7 +1123,7 @@ void sD_ThwompHover(SDThwomp* item) {
 
     level = rawLevel = g_Minigame.minigameElapsedFrames / 60 / 20;
     if (g_Minigame.sD_starActiveInd != 0) {
-        sdResetItem(item, rawLevel);
+        sdResetThwomp(item, rawLevel);
     } else {
         if (item->frames < (SD_COUNTER_MAX - 1)) {
             item->frames++;
@@ -1212,7 +1211,7 @@ void sD_ThwompKicked(SDThwomp* item) {
         if (level > 3) {
             level = 3;
         }
-        sdResetItem(item, level);
+        sdResetThwomp(item, level);
     }
 }
 
@@ -1226,7 +1225,7 @@ void sD_ThwompRise(SDThwomp* item) {
         if (level > 3) {
             level = 3;
         }
-        sdResetItem(item, level);
+        sdResetThwomp(item, level);
     }
 }
 
@@ -1247,7 +1246,7 @@ u8 sD_ThwompHitPlayers(SDThwomp* item) {
             if (item->state == SD_THWOMP_STATE_FALL || p == g_Minigame.starDashStarHolderSigned) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                 y = fielder->jumpY + (fielder->actionYOffset + fielder->pos.y);
-                limit = (y < item->pos.y) ? fielder->hitbox_barrelCollisions : 12.0f;
+                limit = (y < item->pos.y) ? fielder->height : 12.0f;
                 if (!(limit < fabs(y - item->pos.y))) {
                     dx = fabs(item->pos.x - fielder->pos.x);
                     dz = fabs(item->pos.z - fielder->pos.z);
@@ -1304,7 +1303,7 @@ BOOL sD_IsBlockedByThwomp(int fielderIndex) {
         if (item->state == SD_THWOMP_STATE_GROUNDED || item->state == SD_THWOMP_STATE_RISE) {
             y = fielder->jumpY + (fielder->actionYOffset + fielder->pos.y);
             if (y < item->pos.y) {
-                limit = fielder->hitbox_barrelCollisions;
+                limit = fielder->height;
             } else {
                 limit = 12.0f;
             }
@@ -1579,8 +1578,8 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
             (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
             fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
             if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
-                if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset < powerup->pos.y)) {
-                    reach = radius + fielderHitboxesForGarlicKnockout[fielder->Weight];
+                if (!(fielder->height + fielder->actionYOffset < powerup->pos.y)) {
+                    reach = radius + fielderHitRadius_ByWeight[fielder->Weight];
                     dx = fielder->pos.x - powerup->pos.x;
                     dz = fielder->pos.z - powerup->pos.z;
                     reach *= reach;
@@ -1742,7 +1741,7 @@ void sD_DropCoins(int player) {
                 g_Minigame.coinPos[i].x = fielder->pos.x;
                 g_Minigame.coinPos[i].y = fielder->pos.y;
                 g_Minigame.coinPos[i].z = fielder->pos.z;
-                g_Minigame.coinPos[i].y = fielder->hitbox_barrelCollisions;
+                g_Minigame.coinPos[i].y = fielder->height;
                 g_Minigame.coinVelocity[i].y = sD_coinPhysicsConsts[18];
                 getComponentsFromSAng(RandomInt_Sim(0x1000), &g_Minigame.coinVelocity[i].x,
                                       &g_Minigame.coinVelocity[i].z);
@@ -1893,7 +1892,7 @@ void sD_FireBarBurnPlayers(void) {
                     continue;
                 }
                 dist = calculateBallInterceptDistance(&g_Minigame.sD_fireBars[k].start, &g_Minigame.sD_fireBars[k].end, &fielder->pos, NULL);
-                if (dist < sD_fireBarRadii[2] + fielderHitboxesForGarlicKnockout[fielder->Weight] && dist >= 0.0f) {
+                if (dist < sD_fireBarRadii[2] + fielderHitRadius_ByWeight[fielder->Weight] && dist >= 0.0f) {
                     sD_DropCoins(p);
                     g_Minigame.starDashStunType[p] = 3;
                     g_Minigame.sD_stunFrames[p] = 0;

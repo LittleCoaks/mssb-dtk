@@ -5,8 +5,7 @@
 #include "Dolphin/mtx.h"
 
 /*
- * The types of main/model/body_physics.c, which the debug scenes also use. That file still has its
- * own copies; it should include this header instead.
+ * The types of main/model/body_physics.c, which the debug scenes also use.
  */
 
 /*

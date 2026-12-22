@@ -186,7 +186,7 @@ s16 defaultPitcherStats[6] __attribute__((aligned(4))) = {
     120, 140, 30, 30, 30, -1,
 };
 
-f32 chemBobbleMults[8] = {
+f32 chemistryMultipliers[8] = {
     15.0f, 20.0f, 1.04999995f, 1.10000002f, 1.20000005f, 1.10000002f, 1.25f, 1.5f,
 };
 
@@ -194,7 +194,7 @@ s16 chemThresholds[4] = {
     90, 20, 90, 90,
 };
 
-f32 ModifiedSpeedArray[2][22] = {
+f32 fielderJoggingSpeeds[2][22] = {
     {
         0.109999999f, 0.111000001f, 0.112000003f, 0.118000001f, 0.119000003f, 0.119999997f, 0.123999998f, 0.125f,
         0.126000002f, 0.130999997f, 0.133000001f, 0.135000005f, 0.137999997f, 0.140000001f, 0.143000007f, 0.144999996f,
@@ -268,7 +268,7 @@ f32 runningCatch_CatchThrowDistances[10] = {
     1.29999995f, 1.39999998f,
 };
 
-f32 fielderHitboxesForGarlicKnockout[5] = {
+f32 fielderHitRadius_ByWeight[5] = {
     0.600000024f, 0.699999988f, 0.800000012f, 0.899999976f, 1.0f,
 };
 
@@ -422,7 +422,7 @@ s16 sprintChargeAndTimers[6] = {
     10, 50, 15, 3, 30, 20,
 };
 
-u8 bodyCheckProbabiliities[28] = {
+u8 bodyCheckProbabilities[28] = {
     35, 30, 27, 25, 23, 40, 35, 30, 27, 25, 50, 40, 35, 30, 27, 60,
     50, 40, 35, 30, 70, 60, 50, 40, 35, 0, 0, 0,
 };
@@ -1337,7 +1337,7 @@ u8 BattingVerticalAngleRangeProbabilities[3][2][2][5][5] = {
     },
 };
 
-u8 ToyFieldBattingVerticalAngleRanges[3][2][2][5][5] = {
+u8 ToyFieldBattingVerticalAngleRangeProbabilities[3][2][2][5][5] = {
     {
         {
             {
@@ -1703,7 +1703,7 @@ u8 buntPower[12] = {
     20, 50, 45, 60, 30, 45, 45, 60, 20, 50, 0, 0,
 };
 
-u8 swingSoundFrame[2][4] = {
+u8 swingTimingFrames[2][4] = {
     { 4, 6, 8, 14 },
     { 5, 6, 7, 14 },
 };
@@ -1830,7 +1830,7 @@ s16 pitcherStaminaChangesAndPenalties[22] = {
 
 // Factors by pitch {normal, unread, charge pitch or change-up}: curve [0..2], curve control [3..5], cursed ball [6..8].
 // [9] share of the speed lost by an incomplete charge, [10] perfect charge speed, [11..12] charge of an over-held pitch
-f32 pitchTypeStatMultipliers[13] = {
+f32 pitchTypeFactors[13] = {
     0.0500000007f, 0.00999999978f, 0.0199999996f, 1.0f, 0.5f, 1.0f, 0.5f, 0.800000012f,
     1.0f, 0.850000024f, 1.04999995f, 0.5f, 0.800000012f,
 };

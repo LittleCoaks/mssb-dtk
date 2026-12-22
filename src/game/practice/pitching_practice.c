@@ -23,8 +23,8 @@
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001594c.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 
 // .text:0x000B6F6C size:0x110
 void baserunningPracticePrepareNextPlay(void) {
@@ -54,15 +54,15 @@ void baserunningPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice._1EC = 0;
+    g_Practice.always0_pitcherMayWindUpInd = 0;
     g_Practice._1ED = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 // .text:0x000B6D80 size:0x118
@@ -153,7 +153,7 @@ void pitchingPracticeSetup(void) {
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 1;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         g_Practice.characterLoadStarted = FALSE;
@@ -164,7 +164,7 @@ void pitchingPracticeSetup(void) {
         }
         break;
     case PRACTICE_STATE_1:
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding) != FALSE) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding) != FALSE) {
             updatePracticeTransitionState(PRACTICE_STATE_2);
         }
         break;
@@ -201,7 +201,7 @@ void pitchingPractice_BaseballControl(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != FALSE) {
+    if (practice_updateGuidedMessage() != FALSE) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -304,14 +304,14 @@ void pitchingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice.attemptCountedInd = 0;
+    g_Practice.attemptJudgedInd = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 // .text:0x000B5F7C size:0x174
@@ -330,14 +330,14 @@ void pitchingPractice_runFrame(void) {
     if (g_Practice.instructionNumber >= 0) {
         return;
     }
-    if (g_Practice.attemptCountedInd != 0) {
+    if (g_Practice.attemptJudgedInd != 0) {
         return;
     }
-    pitchingPracticeCountAttempt();
+    pitchingPracticeCountSuccess();
 }
 
 // .text:0x000B5E7C size:0x100
-void pitchingPracticeCountAttempt(void) {
+void pitchingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
@@ -368,5 +368,5 @@ void pitchingPracticeCountAttempt(void) {
         guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
         g_Practice.goalReachedInd = TRUE;
     }
-    g_Practice.attemptCountedInd = TRUE;
+    g_Practice.attemptJudgedInd = TRUE;
 }

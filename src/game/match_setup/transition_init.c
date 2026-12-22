@@ -1,36 +1,28 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/transition_init.h"
 #include "game/hud/match_hud_state.h"
+#include "game/ball/ball_visuals.h"
+#include "game/animation/defence_animation.h"
+#include "game/animation/offence_animation.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/batting/star_hit_sprites.h"
+#include "game/practice/practice_scene.h"
+#include "game/match_setup/match_scene.h"
+#include "game/animation/animation_dispatch.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_transitionInit
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 #define TRANSITION_OBJECT_COUNT 13
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern f32 charSelectFielderPositions[3];
 
-extern void hideBallModels(void);
-extern void hideAllFielderModels(void);
-extern void hideAllRunnerModels(void);
-extern void hideBallModel4(void);
-extern void ballAnimations(void);
-extern void displayBallTrail(void);
-extern void animateDefence(void);
-extern void animateOffence(void);
-extern void emptyFunction(void);
-extern void animateShadows_nonBall(void);
-extern void updateAtBatEffects(void);
-extern void animatePracticeScene(void);
-extern void animateMatchScene(void);
-extern void ballVisuals_resetStarTypeAndTrail(void);
-extern void resetPlayAnimationStates(void);
-extern void initMatchHud(void);
 extern void fn_3_B93C8(int arg);
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C
@@ -49,7 +41,7 @@ void graphicsFunction_nonMiniGame(void) {
         g_Practice.practiceMenuScreen == 6) {
         practice_showOnlySelectedCharacter();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
-        if (g_pCutsceneState->active != 0) {
+        if (g_pCutsceneState->activeInd != 0) {
             syncAnimObjectsToFieldersAndRunners();
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
@@ -106,7 +98,7 @@ void clearVsMatchupFlag(void) {
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
-void resetPlayAnimFlags(void) {
+void resetPlayHudFlags(void) {
     MATCH_HUD_S16(0x90) = -1;
     MATCH_HUD_S16(0x92) = 0;
     g_MatchHudState[MATCH_HUD_OUT_BANNERS] = 0;
@@ -151,16 +143,16 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     hideAllRunnerModels();
     g_HudEventQueue.currentEvent = HUD_BANNER_NONE;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
-        if (g_pCutsceneState->setupIndex[i] < 0) {
+        if (g_pCutsceneState->setupEntry[i] < 0) {
             continue;
         }
         obj = ANIM_OBJ(i);
         if (obj == NULL) {
             continue;
         }
-        obj->displayState = g_pCutsceneState->displayState[i];
+        obj->displayState = g_pCutsceneState->visibleInd[i];
         if (i <= 8) {
-            g_pCutsceneState->isPosed[i] = 0;
+            g_pCutsceneState->setupAppliedInd[i] = 0;
             if (g_Fielders[i].rosterLocation != -1) {
                 obj->pos.x = g_Fielders[i].pos.x;
                 obj->pos.y = g_Fielders[i].pos.y;
@@ -169,7 +161,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
             }
         } else if (i <= 12) {
             runner = &g_Runners[i - 9];
-            g_pCutsceneState->isPosed[i] = 0;
+            g_pCutsceneState->setupAppliedInd[i] = 0;
             if (runner->rosterID != -1) {
                 obj->pos.x = runner->position.x;
                 obj->pos.y = runner->position.y;

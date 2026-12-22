@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-BOOL practice_loadAllGraphics(int team);
+BOOL loadLineupCharacters(int team);
 
 #endif // !__MODEL_FILE_0X8001594C_H_

@@ -31,45 +31,39 @@
 #include "main/graphics/texture_header.h"
 #include "debug/debug_menu.h"
 #include "debug/stadium_viewer/stadium_viewer.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "main/file/dvdsys.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/ui/File_0x80034cec.h"
+#include "C3/actor/act.h"
+#include "C3/geoPalette/geoPalette.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_object.h"
+#include "C3/light/light.h"
+#include "debug/character_viewer.h"
 
 
-extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
-extern void setMemoryStackLo(void *arg0);
 extern s32 selectSpriteRenderState(s32 arg0);
 extern void clearSpriteLayerZ(void);
-extern void addDrawCallback(s32 arg0, void *arg1);
-extern s32 loadUIContainer(void *arg0, s32 arg1);
 extern s32 getUIContainerSlot(s32 arg0);
 
-extern MemoryStack g_System;
 extern u8 drawBufferIndex;
-extern void removeGraphicsElementFromScene(void *arg0);
 extern void unregisterTransientUIContainers(void);
 extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void readGXPerfMetrics(void);
 
-extern void LITAlloc(void *slot);
-extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
-extern void LITInitPos(void *light, f32 arg1, f32 arg2, f32 arg3);
-extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
-extern void LITInitColor(void *light, GXColor *color);
-extern void LoadActorLayout(void *arg0);
-extern void convertGeometryAndSknHeader(void *arg0, s32 arg1);
-extern void initActorObjectEntry(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
 extern void fn_800B2C08(void *arg0, s32 arg1);
-extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
-extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 
 extern s32 getGXPerfCounter(s32 arg0);
-extern void applyActorControl(void *arg0);
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx view);
-// BUG: it works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
+// BUG: charView_freeCamera works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
 // bytes, so the calls below read and write gRopeViewMtx and gRopeNodes past its end.
-extern void charView_freeCamera(DbgCamera *cam);
-extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
+#define TEST_CAMERA ((CharViewCamera *)&gTestCamera)
 extern void copyTextureRect(TextureBody *src, TextureBody *dst, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
 #define SCENE_HEADER                                  \
@@ -666,7 +660,7 @@ void spriteView_selectFile(void) {
         item->loadState = 0;
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
@@ -1699,7 +1693,7 @@ void waveTest_update(void) {
         }
     }
 
-    charView_freeCamera(&gTestCamera);
+    charView_freeCamera(TEST_CAMERA);
 
     if (item->paused == FALSE) {
         item->visibleCols = waveTest_buildVisibleGrid(gTestProjMtx, gTestCamera.view,
@@ -2264,7 +2258,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
 void chainTest_init(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
 
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     item->cursor = 0;
 
     chainTest_setDefaults((ChainTestScene *)currentDrawingItem);
@@ -2451,7 +2445,7 @@ void chainTest_update(void) {
         item->func = testMenu_init;
     }
 
-    charView_freeCamera(&gTestCamera);
+    charView_freeCamera(TEST_CAMERA);
 
     if (item->endFixed != 0) {
         f32 windMul;
@@ -2923,7 +2917,7 @@ void texTest_init(void) {
     setGXPerfOverlayEnabled(3);
     setGXPerfCounter(0, 0x20);
     setGXPerfCounter(1, 0);
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->func = texTest_load;
 }
 
@@ -3918,7 +3912,7 @@ void tileAnim_setup(void) {
                 size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 3) / 4) * 4);
                 break;
             default:
-                setMemoryStackLo(g_System.hi);
+                setMemoryStackLo((void *)g_System.heapLoAfterRel);
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3929,7 +3923,7 @@ void tileAnim_setup(void) {
                 size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 7) / 8) * 8);
                 break;
             default:
-                setMemoryStackLo(g_System.hi);
+                setMemoryStackLo((void *)g_System.heapLoAfterRel);
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3951,7 +3945,7 @@ void tileAnim_update(void) {
     u16 mod;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         return;
@@ -3970,7 +3964,7 @@ void tileAnim_update(void) {
     gTileAnimDraw[drawBufferIndex].copyTiles = TRUE;
     gTileAnimDraw[drawBufferIndex].map = gTileAnimMap;
     gTileAnimDraw[drawBufferIndex].dst = item->texture;
-    addDrawCallback(0, &gTileAnimDraw[drawBufferIndex]);
+    addDrawCallback(0, (DrawCallbackNode *)&gTileAnimDraw[drawBufferIndex]);
 }
 
 // .text:0x0001D694 size:0x2B0

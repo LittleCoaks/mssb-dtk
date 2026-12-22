@@ -59,7 +59,7 @@ static ChainChompPhysicsParams chainChompPhysicsParams;
 static MenuScene* palaceHitMarkerScene;
 static u8 palaceHitMarkerStates[12];
 static Vec palaceHitMarkerPositions[10];
-static u8 palaceHitMarkersStopped;
+static u8 palaceHitMarkersStopRequested;
 static MorphEffect chompMorphs[2];
 static MorphEffect palaceDustMorphs[10];
 static MorphEffect sandStarMorphs[10];
@@ -1438,7 +1438,7 @@ void chomp_updateAwake(PalaceChompObj* obj) {
                     obj->velo.y = 0.4f;
                 }
                 selectMorphTrack(obj->effect, 0, 4);
-                initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 4, &sndPos,
+                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 4, &sndPos,
                                                &sndVel, 12);
             }
         }
@@ -1489,7 +1489,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
     if (prevVy > 0.0f && vy <= 0.0f) {
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 3, &snd, 0, 11);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, &snd, 0, 11);
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
@@ -1534,7 +1534,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
         obj->yaw = -deg;
         spawnDust(&obj->pos);
     }
@@ -1571,14 +1571,14 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
     if (prevVy > 0.0f && vy <= 0.0f) {
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 3, &snd, NULL, 11);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, &snd, NULL, 11);
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
         obj->velo.y = 0.3f;
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 2, &snd, NULL, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, NULL, 10);
         spawnDust(&obj->pos);
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -1602,7 +1602,7 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
             obj->state = PALACE_CHOMP_HOPPING_HOME;
             memcpy(&snd2, &g_Ball, sizeof(Vec));
             snd2.y *= -1.0f;
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &snd2, NULL, 13);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &snd2, NULL, 13);
             processFielderAutoCatch();
             g_FieldingLogic.knockoutFinished = TRUE;
             chompCollision_processStarHitVariables();
@@ -1661,7 +1661,7 @@ void chomp_updateHoppingHome(PalaceChompObj* obj) {
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, 0, 10);
         spawnDust(&obj->pos);
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -1997,7 +1997,7 @@ void chomp_ballHit(int idx) {
         }
         memcpy(&v, &g_Ball, sizeof(Vec));
         v.y *= -1.0f;
-        initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &v, NULL, 0xD);
+        initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &v, NULL, 0xD);
         i = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0;
         palaceHitMarkerStates[i] = HIT_MARKER_QUEUED;
         palaceHitMarkerPositions[i].x = g_Ball.ballPosition.x;
@@ -2152,7 +2152,7 @@ void chainChomp_updateLink(PalaceChainLinkObj* obj) {
         if (dist >= 0.3f && obj->framesSinceSound > 10) {
             memcpy(&snd, &obj->pos, sizeof(Vec));
             snd.y *= -1.0f;
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, &snd, NULL, 0xE);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, &snd, NULL, 0xE);
             obj->framesSinceSound = 0;
         }
     }
@@ -2871,10 +2871,10 @@ void palaceHitMarker_update(void) {
         }
         }
     }
-    if (palaceHitMarkersStopped != 0) {
+    if (palaceHitMarkersStopRequested != 0) {
         removeCurrentDrawingItem();
         removeGraphicsElementFromScene((DrawingSceneStruct*)palaceHitMarkerScene);
-        palaceHitMarkersStopped = 0;
+        palaceHitMarkersStopRequested = 0;
     }
 }
 
@@ -3061,7 +3061,7 @@ E(u8, BOOL) palaceFlame_isOnScreen(Vec pos, f32 width, f32 height) {
 
 // .text:0x000CD958 size:0x10 mapped:0x8070C9EC
 void palaceHitMarker_stop(void) {
-    palaceHitMarkersStopped = 1;
+    palaceHitMarkersStopRequested = 1;
 }
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8

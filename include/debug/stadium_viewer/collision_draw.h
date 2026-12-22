@@ -15,6 +15,8 @@ typedef struct PickState {
     /*0x74*/ u16 hit;
 } PickState;
 
+extern Vec gCollisionRay[2]; // start, end
+
 void collisionView_queueDraw(void);
 void collisionView_draw(void);
 void collisionView_drawBox(StadiumPartBox *boxes, s32 idx);

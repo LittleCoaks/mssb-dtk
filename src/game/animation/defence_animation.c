@@ -1,4 +1,5 @@
 #include "game/animation/defence_animation.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_defenceAnimation
 #include "header_rep_data.h"
 #define SQRT2_LINKAGE static
@@ -8,21 +9,13 @@
 #include "game/math/game_math.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
+#include "game/animation/anim_object.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
-typedef struct {
-    u8 _00[0x28];
-    f32 orientation;
-    u8 _2C[0x16];
-    u8 _42;
-    u8 _43[0x11];
-} FielderAnimSlot;
-
-extern FielderAnimSlot g_UnkAnimation_31EAC[9];
+extern AnimSlot g_FielderAnimSlots[9];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
-extern u8 g_MatchHudState[0x124];
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 
@@ -33,7 +26,7 @@ void animateDefence(void) {
     int i;
     AnimObject* model;
     InMemFielder* fielder;
-    FielderAnimSlot* anim;
+    AnimSlot* anim;
     f32 orientation;
 
     if (status != GAME_STATUS_DEFAULT &&
@@ -58,7 +51,7 @@ void animateDefence(void) {
     for (i = 0; i < 9; i++) {
         model = ANIM_OBJ(i);
         fielder = &g_Fielders[i];
-        anim = &g_UnkAnimation_31EAC[i];
+        anim = &g_FielderAnimSlots[i];
         if (model == 0) {
             continue;
         }
@@ -78,7 +71,7 @@ void animateDefence(void) {
             }
         }
         model->displayState = 1;
-        if (anim->_42 == FALSE) {
+        if (anim->rootMotionActive == FALSE) {
             model->pos.x = fielder->pos.x;
             model->pos.y = -fielder->pos.y - fielder->actionYOffset;
             model->pos.z = fielder->pos.z;
@@ -95,7 +88,7 @@ void animateDefence(void) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {
-            model->displayState = g_pCutsceneState->displayState[i];
+            model->displayState = g_pCutsceneState->visibleInd[i];
         } else if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
@@ -129,7 +122,7 @@ void animateDefence(void) {
 // .text:0x0006AF9C size:0x1A8 mapped:0x806AA030
 f32 computeAdjustedFielderOrientation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
-    FielderAnimSlot* anim = &g_UnkAnimation_31EAC[fielderIndex];
+    AnimSlot* anim = &g_FielderAnimSlots[fielderIndex];
     f32 angle = radianAngleReduction(-fielder->desiredMovementDirection - lbl_3_rodata_1030);
     s16 targetAngle;
     s16 currentAngle;

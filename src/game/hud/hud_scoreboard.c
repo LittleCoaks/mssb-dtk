@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/hud/hud_scoreboard.h"
+#include "main/frontend/menu_header.h"
 #include "game/challenge/scout_state.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
@@ -13,11 +14,13 @@
 #include "main/ui/File_0x8003649c.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/system/scene_task_list.h"
+#include "game/minigame/toy_field_hud.h"
+#include "game/stadium/stadium_framework.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hudScoreboard
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
 
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 
 // The scene node's view of its record span in graphicsRelatedArray plus the
 // small per-node state words the scoreboard functions keep at +0x18..+0x20.
@@ -48,8 +51,6 @@ typedef struct HudEventTiming {
     /*0x6*/ s16 yOffset;
 } HudEventTiming; // size 0x8
 
-extern void toyFieldHud_runsScoredBannerInit(void);
-extern void toyFieldHud_turnCounterInit(void);
 
 UIRecordDescriptor toyFieldBasesMiniMapRecords[] = {
     { 0x0, 0xA1, { 0 }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -1097,7 +1098,7 @@ u16 characterClassIconFrames[] = {
     0x0, 0x1, 0x2, 0x3,
 };
 
-u16 starGuageIconIDs[] = {
+u16 starGaugeIconFrames[] = {
     0xC, 0x0, 0x6, 0x2, 0x8, 0x4, 0xA, 0x5,
     0xB, 0x3, 0x9, 0x1, 0x7, 0x0,
 };
@@ -1106,7 +1107,7 @@ u8 moonShotStarDrainFrames[] = {
     0x11, 0x15, 0x1B, 0x23, 0x2D, 0x0, 0x0, 0x0,
 };
 
-UIRecordDescriptor minigameGaugeHudRecords[] = {
+UIRecordDescriptor pitchChargeGaugeHudRecords[] = {
     { 0x0, 0x4B, { 0 }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x47, { 0 }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x48, { 0 }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
@@ -1555,9 +1556,6 @@ u8 teamLogoElements[][2] = {
     },
 };
 
-extern u8 toyFieldHazardSoundMix[0x3C];
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 audioFileDescriptors[0x39C];
 
 // The diamond minimap node: four per-base slots (base index + 10 * phase) on
@@ -1666,7 +1664,7 @@ void inGameEventBanner_init(void) {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;
-            voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x19,
+            voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x19,
                                  g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                      ? toyFieldHazardSoundMix[0x32]
                                      : stadiumHazardSoundMix[stadiumID * 0x1E + 0x32],
@@ -2924,7 +2922,7 @@ void scoreboardHud_update(void) {
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
     }
 }
 

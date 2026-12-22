@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/hud/hud_gauges.h"
 #include "game/hud/match_hud_state.h"
+#include "game/match_setup/match_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hud_gauges
 #include "header_rep_data.h"
 #include "game/hud/hud_scoreboard.h"
@@ -16,7 +17,7 @@
 #include "game/match_setup/pause_menu.h"
 
 extern UIRecordDescriptor chargeGaugeHudRecords[];
-extern UIRecordDescriptor minigameGaugeHudRecords[];
+extern UIRecordDescriptor pitchChargeGaugeHudRecords[];
 extern UIRecordDescriptor onBaseChemLinksRecords[];
 extern UIRecordDescriptor ballStrikeOutHudRecords[];
 extern UIRecordDescriptor scoreInningHudRecords[];
@@ -38,11 +39,10 @@ u8 inningOrdinalSuffixFrames[0x10] = {
 
 extern s16 chargePitchFrames[];
 extern u16 characterClassIconFrames[];
-extern u16 starGuageIconIDs[];
+extern u16 starGaugeIconFrames[];
 extern u8 moonShotStarDrainFrames[];
 
 
-extern void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int digit);
 
 // The scene node's view of its record span in graphicsRelatedArray, and the
 // gauge-animation state the node's own func keeps between frames.
@@ -102,7 +102,7 @@ void matchHudDrawingControl(void) {
         insertSceneTask(init_BallStrikeOutHud, 2);
         insertSceneTask(draw_ScoreInningHud, 2);
         if (g_MatchHudState[MATCH_HUD_STAR_GAUGE_SHOWN] == 0) {
-            insertSceneTask(draw_initStarGuageHud, 2);
+            insertSceneTask(draw_initStarGaugeHud, 2);
         }
         if (g_Batter.chemLinksOnBase != 0) {
             insertSceneTask(draw_OnBaseChemLinks, 2);
@@ -369,7 +369,7 @@ void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
 }
 
 // .text:0x0009A8A4 size:0x864 mapped:0x806D9938
-void draw_initStarGuageHud(void) {
+void draw_initStarGaugeHud(void) {
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
     int next;
     s32 i;
@@ -409,19 +409,19 @@ void draw_initStarGuageHud(void) {
     }
 
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[0]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[0]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[0]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[0]);
         HUD_RECORD(scene, 3)->rgba = (HUD_RECORD(scene, 3)->rgba & 0xFF) | 0xBEBEBE00;
         HUD_RECORD(scene, 4)->rgba = (HUD_RECORD(scene, 4)->rgba & 0xFF) | 0xBEBEBE00;
         for (i = 0x18; i <= 0x2B; i++) {
             HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
-    if (g_GameLogic.IsStarChance != 0) {
+    if (g_GameLogic.starChanceState != 0) {
         HUD_RECORD(scene, 21)->flags &= ~UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -462,7 +462,7 @@ void draw_initStarGuageHud(void) {
     scene->shownTeamStars[1] = g_GameLogic.TeamStars[1];
     scene->unused_20 = 0;
     g_MatchHudState[MATCH_HUD_STAR_GAUGE_SHOWN] = 1;
-    currentDrawingItem->func = draw_ongoingStarGuageHud;
+    currentDrawingItem->func = draw_ongoingStarGaugeHud;
 }
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
@@ -470,7 +470,7 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 }
 
 // .text:0x00099E10 size:0xA94 mapped:0x806D8EA4
-void draw_ongoingStarGuageHud(void) {
+void draw_ongoingStarGaugeHud(void) {
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
     s32 gainTeam = -1;
     s32 loseTeam = -1;
@@ -489,7 +489,7 @@ void draw_ongoingStarGuageHud(void) {
         goto remove;
     }
 
-    if (g_GameLogic.IsStarChance == 0 || pauseControl.isPaused != 0) {
+    if (g_GameLogic.starChanceState == 0 || pauseControl.isPaused != 0) {
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] == 0) {
             goto remove;
         }
@@ -650,21 +650,21 @@ void onBaseChemLinkHud_update(void) {
 }
 
 // .text:0x00099BDC size:0xAC mapped:0x806D8C70
-void minigameGaugeHud_init(void) {
+void pitchChargeGaugeHud_init(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    addGraphicsElementToScene(node, minigameGaugeHudRecords);
+    addGraphicsElementToScene(node, pitchChargeGaugeHudRecords);
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 3 << 16;
     } else {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 2 << 16;
     }
     ((HudGaugeScene*)node)->burstShown = 0;
-    currentDrawingItem->func = minigameGaugeHud_update;
+    currentDrawingItem->func = pitchChargeGaugeHud_update;
 }
 
 // .text:0x00099818 size:0x3C4 mapped:0x806D88AC
-void minigameGaugeHud_update(void) {
+void pitchChargeGaugeHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
     UIRecord* rec;
     int frame = 0;

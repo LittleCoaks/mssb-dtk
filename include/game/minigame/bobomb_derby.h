@@ -24,7 +24,7 @@ void bOD_ResetPlayState(void);
 void bOD_PrepareNextPitch(void);
 void bOD_PrepareNextBatter(void);
 void bOD_StartRound(void);
-void bOD_TransitionToBatting(void);
+void bOD_TransitionToMinigameStart(void);
 void bOD_LoadGame(void);
 void bOD_UpdateFieldObjects(void);
 void bOD_AmbientFireworks(void);

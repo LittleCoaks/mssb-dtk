@@ -4,19 +4,21 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/gx.h"
+#include "game/animation/anim_object.h"
 
-/* One 0x50-byte particle emitter slot (see FireEmitterSlot in pitcher_fire_effect.c). */
-typedef struct _MGFxSlot {
+/* FireballParams (main/effects/particle_effects.h) with room for eight sprites. */
+typedef struct _MGFireballParams {
     /*0x00*/ u32 texture;
-    /*0x04*/ s32 effectId;
-    /*0x08*/ s32 params[18];
-} MGFxSlot; // size: 0x50
-
-/* Header record that precedes the effect id table. */
-typedef struct _MGFxHeader {
-    /*0x00*/ u32 texture;
-    /*0x04*/ s32 params[16];
-} MGFxHeader; // size: 0x44
+    /*0x04*/ s32 texIndex;
+    /*0x08*/ s32 count;
+    /*0x0C*/ s32 tailCount;
+    /*0x10*/ s32 size;
+    /*0x14*/ s32 tailSize;
+    /*0x18*/ s32 length;
+    /*0x1C*/ s32 center;
+    /*0x20*/ s32 brightness;
+    /*0x24*/ s32 glowTexIndex[8];
+} MGFireballParams; // size: 0x44
 
 typedef struct _MGParticle {
     /*0x00*/ struct _MGParticle* next;
@@ -147,17 +149,6 @@ typedef struct _MGTrailEffect {
     /*0x18*/ u8 done;
 } MGTrailEffect;
 
-/* Actor-like object whose collision-offset effect is drawn by piranhaPanic_emitFielderHitFire. */
-typedef struct _MGFxActor {
-    /*0x00*/ u8 _00[0x40];
-    /*0x40*/ Vec rot;
-    /*0x4C*/ u8 _4C[0x252 - 0x4C];
-    /*0x252*/ s8 offsetIndex;
-    /*0x253*/ u8 _253;
-    /*0x254*/ s8 slotIndex;
-    /*0x255*/ s8 animIndex;
-} MGFxActor;
-
 /* Texture record as read by the quad drawer. */
 typedef struct _MGTexRecord {
     /*0x00*/ void* image;
@@ -189,18 +180,18 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect);
 Vec* minigameTrail_getPoint(u32 index);
 void minigameTrail_alloc(int count);
 void minigameTrail_finish(void);
-void piranhaPanic_emitFielderHitFire(MGFxActor* actor);
+void piranhaPanic_emitFielderHitFire(AnimObject* actor);
 void minigameTrail_setPoint(u32 index, f32 x, f32 y, f32 z);
 void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z);
 void minigameTrail_drawQuad(Vec* positions, u32 color, MGTexRecord* tex);
 void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z);
-void bODPitchAnimation(void);
+void bobOmbFuseSpark_startAtPitch(void);
 void bobOmbFuseSpark_spawnAtPitch(void);
 void bobOmbFuseSpark_initAtPitch(MGEffect* effect);
 void bobOmbFuseSpark_placeParticle(MGParticle* p, Vec* base, Vec* rot);
 int bobOmbFuseSpark_updateAtPitch(MGEffect* effect);
-void bobOmbDerbyPitching(void);
-void bobOmbDerbyPitching2(void);
+void bobOmbFuseSpark_stopAtPitch(void);
+void bobOmbFuseSpark_stopAtPitch2(void);
 void bobOmbFuseSpark_spawnFollow(s16 id, Vec* pos, Vec* rot);
 void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot);
 void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot);
@@ -283,8 +274,8 @@ void barrelBatter_updateMachineSparkPos(MGPathEffect* effect);
 void barrelBatter_respawnMachineSpark(MGPathEffect* effect, MGParticle* p);
 int barrelBatter_updateMachineSparks(MGPathEffect* effect);
 void barrelBatter_stopMachineSparks(void);
-void barrelBatterRel(Vec* pos);
-void barrelBatterRel2(Vec* pos);
+void barrelBatter_spawnReleaseRing(Vec* pos);
+void barrelBatter_spawnReleaseRingEffect(Vec* pos);
 void barrelBatter_initReleaseRing(MGEffect* effect, Vec* pos);
 int barrelBatter_updateReleaseRing(MGEffect* effect);
 void barrelBatter_stopReleaseRing(void);

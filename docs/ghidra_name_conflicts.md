@@ -240,7 +240,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x8089298c` | data | `g_GameLogic` | `gameControls` |
 | `0x80892ae4` | data | `g_AiLogic` | `AIStruct` |
 | `0x80892ba0` | data | `g_SimulationControl` | `unkSimulationRelatedStruct` |
-| `0x80892f8c` | data | `g_UnkAnimation_31EAC` | `unkAnimRelatedStruct` |
+| `0x80892f8c` | data | `g_FielderAnimSlots` | `unkAnimRelatedStruct` |
 | `0x808937f8` | data | `g_HudEventQueue` | `textRelated` |
 | `0x80893928` | data | `g_Controls` | `inMemControls` |
 | `0x80893b18` | data | `pitchingInfo_A_H` | `pitchingInfo(A/H)` |

@@ -1,4 +1,5 @@
 #include "game/batting/batter.h"
+#include "main/system/system_state.h"
 
 /* batter.c never calls dolsqrtf2(), so keep it internal. With the header's
  * default `extern` linkage MWCC materialises the unused out-of-line copy's
@@ -22,14 +23,10 @@
 #include "game/match_setup/roster_init.h"
 #include "game/batting/batter_ai.h"
 #include "game/batting/charge_effects.h"
+#include "game/minigame/minigame_tables.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
 
-extern struct {
-    /*0x0*/ f32 _00;
-    /*0x4*/ f32 _04;
-    /*0x8*/ f32 perfectHitPowerMult;
-} bOD_ballConsts;
 extern s16 bODPowerThresholdsForVertAngles[5];
 extern s16 bOD_hitVertAngleRanges[6][2];
 
@@ -37,10 +34,6 @@ extern s16 bOD_hitVertAngleRanges[6][2];
 static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
 static int lbl_3_bss_30;   /* never referenced */
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
 // The batter's slot in hugeAnimStruct.objects outside the minigames
 #define BATTER_ACTOR_INDEX 9
@@ -146,7 +139,7 @@ void atBat_batter(void) {
         if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
             if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
-            } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingSoundFrame[0][1]) {
+            } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[0][1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
             }
         }
@@ -342,7 +335,7 @@ void updateBallHittableZoneStatus(void) {
     if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
         if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
             g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
-        } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingSoundFrame[0][1]) {
+        } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[0][1]) {
             g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
         }
     }
@@ -357,7 +350,7 @@ void batterHumanControlled(void) {
     inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
     if (ACTIVE_TUTORIAL()) {
         inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
-        if (g_Practice.scriptedSwingMode != 0 && g_Pitcher.framesUntilBallReachesBatterZ == swingSoundFrame[0][1]) {
+        if (g_Practice.scriptedSwingMode != 0 && g_Pitcher.framesUntilBallReachesBatterZ == swingTimingFrames[0][1]) {
             scriptedSwingNow = TRUE;
         }
     } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
@@ -688,7 +681,7 @@ void ifSwing(void) {
         g_Batter.framesSinceStartOfSwing++;
         g_Batter.Stored_Frame_SwingContact_SinceMiss = g_Batter.framesSinceStartOfSwing;
         sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
-        if (g_Batter.framesSinceStartOfSwing == swingSoundFrame[g_Batter.hitGeneralType][1]) {
+        if (g_Batter.framesSinceStartOfSwing == swingTimingFrames[g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
                 playSoundEffect(0x169); // charge swing
             } else {
@@ -723,7 +716,7 @@ void ifSwing(void) {
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
-                    g_System._28 = TRUE;
+                    g_System.animationsFrozen = TRUE;
                 }
 
                 starSwingSpendStars();
@@ -744,11 +737,11 @@ void ifSwing(void) {
             }
 
             if (g_Ball.pitchHangtimeCounter > 0) {
-                if (g_Batter.framesSinceStartOfSwing >= swingSoundFrame[0][1] && g_Batter.unused_checkSwingInd == 0) {
+                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[0][1] && g_Batter.unused_checkSwingInd == 0) {
                     g_Batter.missSwingOrBunt = DID_SWING_TYPE_SWING;
                     g_Pitcher.strikeInd = 1;
                 }
-                if (g_Batter.framesSinceStartOfSwing >= swingSoundFrame[0][3]) {
+                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[0][3]) {
                     starSwingSpendStars();
                 }
             }
@@ -1097,7 +1090,7 @@ void calculateContactAndHitType(void) {
     } else if (chargeUp > 0.0f) {
         contactSize = g_Batter.contactSize_capped[BAT_CONTACT_TYPE_CHARGE];
     } else if (g_Batter.chemLinksOnBase != 0) {
-        contactSize *= chemBobbleMults.chemMult[g_Batter.chemLinksOnBase - 1];
+        contactSize *= chemistryMultipliers.chemMult[g_Batter.chemLinksOnBase - 1];
     }
     
     for (j = 0; j < ARRAY_SIZE(thresholds); j++) {
@@ -1380,7 +1373,7 @@ void calculateVerticalAngle(void) {
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 trajZones* t =
-                    &ToyFieldBattingVerticalAngleRanges[highLow][swingType][g_Batter.easyBatting][g_Batter.contactType];
+                    &ToyFieldBattingVerticalAngleRangeProbabilities[highLow][swingType][g_Batter.easyBatting][g_Batter.contactType];
                 zoneWeights[TRAJ_ZONE_BOTTOM] = t->bottom;
                 zoneWeights[TRAJ_ZONE_LOW] = t->low;
                 zoneWeights[TRAJ_ZONE_MID] = t->mid;
@@ -1552,7 +1545,7 @@ void calculateHorizontalPower(void) {
     }
 
     if (g_Batter.chemLinksOnBase != 0 && charged > 0.0f) {
-        power *= chemBobbleMults.chemBattingMult[g_Batter.chemLinksOnBase - 1];
+        power *= chemistryMultipliers.chemBattingMult[g_Batter.chemLinksOnBase - 1];
     }
 
     if (g_Batter.hitType >= 0) {

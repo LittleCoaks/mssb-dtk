@@ -155,11 +155,11 @@ typedef struct _GardenHitFxScene {
 
 typedef void (*GardenHitFn)(int idx, int collisionType, void* hit);
 
-extern UIRecordDescriptor peachGardenRecords[];
-extern void registerUIContainer(void* a, void* b, int c);
 extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void addDrawCallback(s32 arg0, void* arg1);
+extern UIRecordDescriptor peachGardenRecords[];
+extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _GardenCameraSlot {
     /*0x00*/ u32 _00;
@@ -178,7 +178,7 @@ static GardenHitFn blockHitFuncs[4] = { peachGarden_onHitBrickBlock, peachGarden
 // is zero. Both the loader and the collision builder walk all
 // GARDEN_BLOCK_COUNT objects, so their last two reads go past the end into
 // gardenFileTypes and the first camera slot.
-static GardenBlockPlacement blocks[50] = {
+static GardenBlockPlacement gardenBlockPlacements[50] = {
     { -12.0f, -12.0f, 55.0f, 350.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
     { 12.0f, -12.0f, 55.0f, 10.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
     { -20.0f, -9.0f, 73.0f, 350.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
@@ -291,9 +291,9 @@ static u16 firstDebrisObj;
 static GardenHitFxScene* hitFxScene;
 static E(u8, HIT_FX_STATE) hitFxState[GARDEN_HIT_FX_COUNT];
 static Vec hitFxPos[GARDEN_HIT_FX_COUNT];
-static u8 hitFxTeardown;
+static u8 hitFxStopRequested;
 static MorphEffect fountainEffect;
-static int emitterID;
+static int fountainEmitterID;
 static u8 lbl_3_bss_B570;
 
 static inline void gardenActSetFrame(ActorObjectEntry* act, f32 frame) {
@@ -540,7 +540,7 @@ void loadPeachGarden(void** files) {
         firstDebrisObj = 0xFFFF;
         for (j = 0; j < GARDEN_BLOCK_COUNT; j++) {
             block->index = j;
-            placement = &blocks[j];
+            placement = &gardenBlockPlacements[j];
             if (placement->type == GARDEN_BLOCK_DEBRIS) {
                 block->type = placement->type;
                 if (firstDebrisObj == 0xFFFF) {
@@ -579,11 +579,11 @@ void loadPeachGarden(void** files) {
                     obj->triangles = NULL;
                     obj->update = NULL;
                     obj->onHit = NULL;
-                    obj->isVisible = blocks[blockIdx].shown;
+                    obj->isVisible = gardenBlockPlacements[blockIdx].shown;
                     obj->hasCollision = 0;
                     ((Control*)obj)->type = 0;
-                    CTRLSetTranslation((Control*)obj, blocks[blockIdx].x, -0.02f, blocks[blockIdx].z);
-                    CTRLSetRotation((Control*)obj, 0.0f, blocks[blockIdx].rotation, 0.0f);
+                    CTRLSetTranslation((Control*)obj, gardenBlockPlacements[blockIdx].x, -0.02f, gardenBlockPlacements[blockIdx].z);
+                    CTRLSetRotation((Control*)obj, 0.0f, gardenBlockPlacements[blockIdx].rotation, 0.0f);
                     obj->alpha = 0xFF;
                     obj->fadeByDepth = 0;
                     obj->preDraw = NULL;
@@ -752,7 +752,7 @@ void loadPeachGarden(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         peachGarden_buildBoundingBoxes();
     }
-    setStadiumCleanupFunc(peachGarden_cleanup);
+    setStadiumCleanupFunc(peachGarden_requestCleanup);
 }
 
 // .text:0x000FA3C0 size:0x1CC mapped:0x80739454
@@ -783,7 +783,7 @@ void peachGarden_buildBoundingBoxes(void) {
         slot = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
-        placements = blocks;
+        placements = gardenBlockPlacements;
         for (j = 0; j < stadiumObjectCollision.objectCount; j++) {
             if (i == placements[j].group && stadiumObjectCollision.objects[j].hasCollision) {
                 stadiumObjectCollision.boxObjectIndices[slot] = j;
@@ -836,8 +836,8 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 updateBoneParam(act->actor, act->loopAnim & 1);
                 ((GardenBlockObj*)debris)->debrisFrame = 0.0f;
                 ((Control*)debris)->type = 0;
-                CTRLSetTranslation((Control*)debris, blocks[idx].x, blocks[idx].y, blocks[idx].z);
-                CTRLSetRotation((Control*)debris, 0.0f, blocks[idx].rotation, 0.0f);
+                CTRLSetTranslation((Control*)debris, gardenBlockPlacements[idx].x, gardenBlockPlacements[idx].y, gardenBlockPlacements[idx].z);
+                CTRLSetRotation((Control*)debris, 0.0f, gardenBlockPlacements[idx].rotation, 0.0f);
                 debrisSlots[i] = ((GardenBlockObj*)debris)->index;
                 break;
             }
@@ -993,14 +993,14 @@ void peachGarden_updateBlockKnock(void) {
         PSVECScale(&tmp, speed, vel);
     }
     CTRLSetTranslation((Control*)&stadiumObjectCollision.objects[node->objIndex],
-                       node->displacement.x + blocks[node->objIndex].x,
-                       node->displacement.y + blocks[node->objIndex].y,
-                       node->displacement.z + blocks[node->objIndex].z);
+                       node->displacement.x + gardenBlockPlacements[node->objIndex].x,
+                       node->displacement.y + gardenBlockPlacements[node->objIndex].y,
+                       node->displacement.z + gardenBlockPlacements[node->objIndex].z);
     shadowIdx = node->objIndex + firstDebrisObj + GARDEN_DEBRIS_COUNT;
     CTRLGetTranslation((Control*)&stadiumObjectCollision.objects[shadowIdx], &tmp.x, &tmp.y, &tmp.z);
     CTRLSetTranslation((Control*)&stadiumObjectCollision.objects[shadowIdx],
-                       node->displacement.x + blocks[node->objIndex].x, tmp.y,
-                       node->displacement.z + blocks[node->objIndex].z);
+                       node->displacement.x + gardenBlockPlacements[node->objIndex].x, tmp.y,
+                       node->displacement.z + gardenBlockPlacements[node->objIndex].z);
 }
 
 // .text:0x000F92FC size:0x50 mapped:0x80738390
@@ -1088,10 +1088,10 @@ void peachGarden_updateHitFx(void) {
         }
         }
     }
-    if (hitFxTeardown) {
+    if (hitFxStopRequested) {
         removeCurrentDrawingItem();
         removeGraphicsElementFromScene((DrawingSceneStruct*)hitFxScene);
-        hitFxTeardown = FALSE;
+        hitFxStopRequested = FALSE;
     }
 }
 
@@ -1290,18 +1290,18 @@ void peachGarden_resetSprayParticle(GardenSprayParticle* p) {
 void peachGarden_updateFountainSound(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (!emitterPaused) {
-            updateAndRemoveStadiumEmitter(emitterID);
+            updateAndRemoveStadiumEmitter(fountainEmitterID);
             emitterPaused = TRUE;
         }
     } else if (emitterPaused) {
-        emitterID = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 3, NULL, NULL, 2);
+        fountainEmitterID = initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 3, NULL, NULL, 2);
         emitterPaused = FALSE;
     } else {
-        updateOrRemoveEmitter(emitterID, NULL, NULL);
+        updateOrRemoveEmitter(fountainEmitterID, NULL, NULL);
     }
 }
 
 // .text:0x000F8444 size:0x10 mapped:0x807374D8
-void peachGarden_cleanup(void) {
-    hitFxTeardown = TRUE;
+void peachGarden_requestCleanup(void) {
+    hitFxStopRequested = TRUE;
 }

@@ -7,6 +7,7 @@
 #include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"
+#include "game/stadium/stadium_framework.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumScoreboardDigits
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -41,14 +42,13 @@ f32 scoreboardDigitTexCoords[4][2] = {
     {0.0f, 1.0f},
 };
 extern void loadParticleTexture(void*, int, int, int);
-extern u8 drawBufferIndex;
 DrawCallbackNode scoreboardDigitDraws[2] = {
     { 0, scoreboardDigits_draw },
     { 0, scoreboardDigits_draw },
 };
 
 static s32 scoreboardDigitValues[9];
-static u8 scoreboardDigitsStopped;
+static u8 scoreboardDigitsStopRequested;
 static s32 scoreboardTextureIndex;
 static void* scoreboardTexture;
 static u8 lbl_3_bss_D6E0;
@@ -58,7 +58,7 @@ void scoreboardDigits_start(void* texture, int subTexture) {
     if (texture != NULL && (int)*(u16*)texture - 1 >= subTexture) {
         scoreboardTexture = texture;
         scoreboardTextureIndex = subTexture;
-        scoreboardDigitsStopped = FALSE;
+        scoreboardDigitsStopRequested = FALSE;
         memset(scoreboardDigitValues, 0, SCOREBOARD_VALUE_COUNT * sizeof(s32));
         insertSceneTask(scoreboardDigits_update, 5);
     }
@@ -66,7 +66,7 @@ void scoreboardDigits_start(void* texture, int subTexture) {
 
 // .text:0x0016E328 size:0x10 mapped:0x807AD3BC
 void scoreboardDigits_stop(void) {
-    scoreboardDigitsStopped = TRUE;
+    scoreboardDigitsStopRequested = TRUE;
 }
 
 // .text:0x0016E2FC size:0x2C mapped:0x807AD390
@@ -83,10 +83,10 @@ void scoreboardDigits_setTexture(void* texture, int subTexture) {
 
 // .text:0x0016E1EC size:0x110 mapped:0x807AD280
 void scoreboardDigits_update(void) {
-    if (scoreboardDigitsStopped | (hugeAnimStruct._3088 == FALSE) | (*(u32*)&scoreboardTexture == 0)) {
+    if (scoreboardDigitsStopRequested | (hugeAnimStruct._3088 == FALSE) | (*(u32*)&scoreboardTexture == 0)) {
         scoreboardTexture = NULL;
         scoreboardTextureIndex = -1;
-        scoreboardDigitsStopped = FALSE;
+        scoreboardDigitsStopRequested = FALSE;
         removeCurrentDrawingItem();
     }
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) &

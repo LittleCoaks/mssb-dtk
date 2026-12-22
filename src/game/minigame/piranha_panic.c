@@ -30,21 +30,20 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
+#include "main/system/system_state.h"
 
-extern u8 g_System[0x30];
-#define PauseSimulation g_System[0x28]
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
 
-extern s16 barrelCollisionHitboxes[];
-extern f32 fielderHitboxesForGarlicKnockout[];
+extern s16 characterHeightsCm[];
+extern f32 fielderHitRadius_ByWeight[];
 
 extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
-extern void spawnImpactFlare(Vec* pos);
+extern void spawnFlareBurstAtPos(Vec* pos);
 
 
 static u8 lbl_3_bss_B840[0x10];
@@ -62,7 +61,7 @@ static u8 lbl_3_bss_B7C0;
 #define PP_SPAWNER(i) (&g_Minigame.pP_spawners[i])
 #define PP_PROJECTILE(i) (&g_Minigame.pP_projectiles[i])
 
-static inline void ppStopSpawnerWaits(void) {
+static inline void ppRetractActiveSpawners(void) {
     int i;
 
     if (g_Minigame.pP_bigPiranhaPendingState == 2) {
@@ -520,7 +519,7 @@ void pP_UpdateThrownBall(int p) {
                     piranhaPanic_spawnBombExplosion((Vec*)&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
-                    spawnImpactFlare((Vec*)&hitPos);
+                    spawnFlareBurstAtPos((Vec*)&hitPos);
                 }
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
                     callSfx(0x309);
@@ -628,7 +627,7 @@ void pP_UpdatePlayers(void) {
                 fielder->pos.z = fielder->zMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.z;
                 fielder->currentVelocity -= pP_ballPhysicsConsts[16];
             }
-            piranhaPanic_emitFielderHitFire((MGFxActor*)hugeAnimStruct.objects[i]);
+            piranhaPanic_emitFielderHitFire((AnimObject*)hugeAnimStruct.objects[i]);
         } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_RECOVERING) {
             if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                 continue;
@@ -850,7 +849,7 @@ void pP_UpdatePiranhas(void) {
                 sp->modeFrames = 0;
             }
         } else if (sp->mode == PP_SPAWNER_MODE_ACTIVE) {
-            ppStopSpawnerWaits();
+            ppRetractActiveSpawners();
             pP_PiranhaSpit(k);
         } else if (sp->mode == PP_SPAWNER_MODE_RETRACTING) {
             // BUG: starts from the hidden height, not the raised one, so the plant drops at once.
@@ -1163,7 +1162,7 @@ void pP_UpdateProjectile(int idx) {
         xx = dx * dx;
         zz = dz * dz;
         dist = dolsqrtf2(xx + zz);
-        if (pP_ballPhysicsConsts[2] + fielderHitboxesForGarlicKnockout[fielder->Weight] > dist) {
+        if (pP_ballPhysicsConsts[2] + fielderHitRadius_ByWeight[fielder->Weight] > dist) {
             Vec unusedDir = {0.0f, 0.0f, -1.0f};
             if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
@@ -1218,7 +1217,7 @@ void pP_SpawnProjectile(int spawnerIndex, int owner) {
         dx = pP_fielderStartPositions[g_Minigame.pP_goalIndex[owner]].x - obj->pos.x;
         dy = pP_fielderStartPositions[g_Minigame.pP_goalIndex[owner]].y - obj->pos.y;
         dz = pP_fielderStartPositions[g_Minigame.pP_goalIndex[owner]].z - obj->pos.z;
-        scaled = 0.01f * ((f32)barrelCollisionHitboxes[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
+        scaled = 0.01f * ((f32)characterHeightsCm[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
         yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
         obj->vel.x = dx / (f32)pP_frameConsts[21];
@@ -1265,7 +1264,7 @@ void pP_SpawnLobbedProjectile(int idx) {
         dx = pP_fielderStartPositions[g_Minigame.pP_goalIndex[sp->targetPlayer]].x - obj->pos.x;
         dy = pP_fielderStartPositions[g_Minigame.pP_goalIndex[sp->targetPlayer]].y - obj->pos.y;
         dz = pP_fielderStartPositions[g_Minigame.pP_goalIndex[sp->targetPlayer]].z - obj->pos.z;
-        scaled = 0.01f * ((f32)barrelCollisionHitboxes[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
+        scaled = 0.01f * ((f32)characterHeightsCm[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
         yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
         obj->vel.x = dx / (f32)pP_frameConsts[22];
@@ -1423,7 +1422,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     f32 dist;
 
     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[slot]];
-    reach = pP_ballPhysicsConsts[2] + fielderHitboxesForGarlicKnockout[fielder->Weight];
+    reach = pP_ballPhysicsConsts[2] + fielderHitRadius_ByWeight[fielder->Weight];
     best = 10000;
     found = FALSE;
     i = 0;
@@ -1601,7 +1600,7 @@ void pP_UpdatePulseTexture(void) {
     int value;
     int i;
 
-    pP_pulseFrame += !PauseSimulation;
+    pP_pulseFrame += !g_System.animationsFrozen;
     if ((pP_pulseFrame & 1) == 0) {
         u8* tex = ppPulseTexel(0, 0, 4);
         value = tex[0];

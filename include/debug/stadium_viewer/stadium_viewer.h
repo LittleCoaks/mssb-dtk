@@ -99,6 +99,8 @@ typedef struct StadiumView {
     /*0x23D*/ u8 pad23D[0x3C0 - 0x23D];
 } StadiumView;
 
+extern StadiumView gStadiumView;
+
 void stadiumView_relocateCollision(struct DbgOffsetTable *table);
 void stadiumView_drawNormals(void *dispObj, MtxPtr view);
 void stadiumView_transformLights(MtxPtr view);

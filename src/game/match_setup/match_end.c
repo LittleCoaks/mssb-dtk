@@ -40,6 +40,7 @@
 #include "main/ui/File_0x80035838.h"
 #include "main/sound/File_0x80062a50.h"
 #include "main/file/dvd_cancel.h"
+#include "main/mcard/mcard_scene.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x800203e0.h"
 #include "main/model/File_0x80014d4c.h"
@@ -47,22 +48,21 @@
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/hud/match_hud_state.h"
+#include "main/system/system_state.h"
+#include "game/camera/camera_script.h"
+#include "main/frontend/File_0x8004ca6c.h"
+#include "main/frontend/File_0x8004cc18.h"
+#include "game/match_setup/match_transitions.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 
-extern u8 g_System[0x30];
 extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 sceneTransition[];
-extern void camScript_stop(void);
-extern void camScript_releaseFov(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
-extern int messageBox_handleInput(u16 buttons);
 extern void messageBox_close(void);
-extern void messageBox_open(int, int, int, int, int);
 extern void messageBox_setSubstrings(int, int, int, int);
-extern int loadMVPCharacter(void);
 extern u8 messageBox[];
 extern u8 menuFxVolumes[];
 extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
@@ -70,7 +70,7 @@ extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
     s8 mvp;
-    InputStruct* input = &g_Controls[(u8)g_System[0x27]];
+    InputStruct* input = &g_Controls[(u8)g_System.titlePort];
     u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= 3) {
@@ -190,7 +190,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
-            transitionToReplay();
+            stopStreamedMusic();
             g_GameLogic.gameStatusStep = 11;
             g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
@@ -208,7 +208,7 @@ void matchEndGameScreenFunction(void) {
 
 // .text:0x0005BA2C size:0x314 mapped:0x8069AAC0
 void endOfGame_menuControl(void) {
-    InputStruct* input = &g_Controls[g_System[0x27]];
+    InputStruct* input = &g_Controls[g_System.titlePort];
 
     if (pauseControl.side == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
@@ -437,12 +437,12 @@ int endGame_memoryCardSaveStep(int caller) {
             g_Minigame.newRecordRank == 0) {
             return 1;
         }
-        startMemoryCardTask(g_System[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
+        startMemoryCardTask(g_System.titlePort, 0, 0, 1, 0, MCARD_OPERATION_SAVE_OPTIONS, 5, 0, MCARD_DIALOG_SAVE);
         g_GameLogic.endGameStage++;
         break;
     case 1:
-        if (currentDrawingItem->state == 1 || (u16)(currentDrawingItem->state - 0xB) <= 1 ||
-            currentDrawingItem->state == 7) {
+        if (currentDrawingItem->state == MCARD_RESULT_OK || currentDrawingItem->state == MCARD_RESULT_DECLINED ||
+            currentDrawingItem->state == MCARD_RESULT_GAVE_UP || currentDrawingItem->state == MCARD_RESULT_RETRY) {
             g_GameLogic.endGameStage++;
         }
         break;

@@ -15,6 +15,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
+#include "main/graphics/screen_capture.h"
+#include "main/system/system_state.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);
 typedef int (*StadiumBallHitCallback)(int idx, int arg2, void* arg3);
@@ -126,35 +128,9 @@ typedef struct _StadiumLightInput {
 
 extern StadiumLightInput sceneLights[4];
 
-// State of the full-screen blur; the same struct as UIBlurState in main/graphics/screen_capture.c.
-typedef struct _StadiumBlurState {
-    /*0x00*/ f32 scale;
-    /*0x04*/ f32 f4;
-    /*0x08*/ f32 jitterX;
-    /*0x0C*/ f32 jitterY;
-    /*0x10*/ u16 width;
-    /*0x12*/ u16 height;
-    /*0x14*/ u16 textureHeight;
-    /*0x16*/ u8 _16;
-    /*0x17*/ u8 alpha;
-    /*0x18*/ u8 textMode;
-    /*0x19*/ u8 repeat;
-    /*0x1A*/ u8 red;
-    /*0x1B*/ u8 green;
-    /*0x1C*/ u8 blue;
-    /*0x1D*/ u8 flags;
-    /*0x1E*/ u8 _1E[2];
-} StadiumBlurState; // size: 0x20
+extern UIBlurState screenBlurState;
 
-extern StadiumBlurState screenBlurState;
-
-// The state block in main/system/main.c, a plain u8[0x30] there.
-extern struct {
-    /*0x00*/ u8 _00[0x28];
-    /*0x28*/ E(u8, BOOL) isSimulationPaused;
-    /*0x29*/ u8 _29[0x30 - 0x29];
-} g_System;
-#define HAZARDS_ANIMATE (g_System.isSimulationPaused == 0)
+#define HAZARDS_ANIMATE (g_System.animationsFrozen == 0)
 
 // Plays one of the current stadium's hazard sounds at its volume and reverb from the sound tables.
 static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
@@ -167,7 +143,7 @@ static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
     } else {
         level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2];
     }
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, level, 63, 0);
+    voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + sound, level, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {

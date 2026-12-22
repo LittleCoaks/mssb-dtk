@@ -1,4 +1,5 @@
 #include "main/graphics/shadow_map.h"
+#include "main/graphics/graphic_state.h"
 #include "main/model/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -29,11 +30,12 @@ void copyShadowTexture(void) {
     }
 }
 
+/* `model` is an ActorObjectEntry. */
 void drawModelShadow(StadiumModel* model) {
     u8 flags;
 
-    if (drawShadows.enabled && drawShadows.modelCallback && ((u8*)model)[0x6C]) {
-        flags = model->root->drawFlags;
+    if (drawShadows.enabled && drawShadows.modelCallback && ((ActorObjectEntry*)model)->applyControl) {
+        flags = ((ActorObjectEntry*)model)->actor->unk98;
         if ((flags & 0x24) && (flags & 0x12)) {
             drawShadows.modelCallback(model, drawShadows.camera->viewMtx);
         }
@@ -61,8 +63,8 @@ void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
-        if (drawShadows.boundsCallback) {
-            drawShadows.boundsCallback(&table, &drawShadows);
+        if (drawShadows.beginCallback) {
+            drawShadows.beginCallback(&table, &drawShadows);
         }
         computeShadowBoundsFromFrustum(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         setupShadowProjection(drawShadows.camera, cam);
@@ -322,8 +324,6 @@ void setShadowUpFlipped(BOOL flag) {
     }
 }
 
-extern u8 g_Graphic[0x398];
-
 void initShadowMaps(u8 count) {
     Vec corners[4] = {
         { 1.3f, 1.0f, 1.3f },
@@ -366,9 +366,9 @@ void initShadowMaps(u8 count) {
     stackLo = (u8*)(((u32)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
 
     setMemoryStackRange((int)stackLo, (int)hi);
-    *(u32*)(g_Graphic + 0x50) = (u32)stackLo;
-    *(u32*)(g_Graphic + 0x54) = (u32)hi;
-    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
+    g_Graphic.stackStart = stackLo;
+    g_Graphic.stackEnd = hi;
+    g_Graphic.stackSize = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {
@@ -393,7 +393,7 @@ void initShadowMaps(u8 count) {
 
     drawShadows.count = count;
     drawShadows.enabled = 0;
-    drawShadows.boundsCallback = NULL;
+    drawShadows.beginCallback = NULL;
     drawShadows.modelCallback = NULL;
     drawShadows.upY = 1;
 }
@@ -406,8 +406,8 @@ void setShadowCopyCallback(void (*func)(void)) {
     drawShadows.copyCallback = func;
 }
 
-void setShadowCallback(ShadowCallback func) {
-    drawShadows.boundsCallback = func;
+void setShadowBeginCallback(ShadowCallback func) {
+    drawShadows.beginCallback = func;
 }
 
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m)) {

@@ -16,6 +16,7 @@
 #include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
 #include "game/stadium/sta_c5.h"
+#include "main/system/system_state.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -92,13 +93,8 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern u8 g_System[0x30];
 extern void setActorTevCallback(s8 index, u32 value);
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 
-#define PauseSimulation g_System[0x28]
 #define RIBBON_STATE ribbonState
 
 typedef struct _RibbonDrawEntry {
@@ -155,7 +151,7 @@ void gardenSFXRelated(u8 alt) {
         } else {
             vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
         }
-        voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
+        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
@@ -275,7 +271,7 @@ void kinoko_updateRibbons(void) {
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
     }
-    if (!PauseSimulation) {
+    if (!g_System.animationsFrozen) {
         RIBBON_STATE.frame++;
         dst = &RIBBON_STATE.history[RIBBON_POINTS - 1];
         for (i = RIBBON_POINTS - 1; i != 0; i--, dst--) {
@@ -593,7 +589,7 @@ void kinoko_updatePulseTexture(void) {
     int value;
     int i;
 
-    pulseFrame += !PauseSimulation;
+    pulseFrame += !g_System.animationsFrozen;
     if ((pulseFrame & 1) == 0) {
         value = curTex[getTiledTexelOffset(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
         value += pulseStep * 2;

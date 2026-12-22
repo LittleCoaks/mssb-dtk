@@ -162,8 +162,8 @@ typedef struct CamScript {
     // Pictures of the last frame drawn over the new shot (the tasks are in versus_screens.c).
     /* 0x988 */ u16 crossfadeActive;
     /* 0x98A */ u16 holdPictureActive;
-    /* 0x98C */ s16 crossfadeFrames;
-    /* 0x98E */ s16 holdPictureFrames;
+    /* 0x98C */ u16 crossfadeFrames;
+    /* 0x98E */ u16 holdPictureFrames;
     /* 0x990 */ u8* motion; // buffer with the current motion, a CamMotionHdr
     // The same events as flags, set while a replay plays.
     /* 0x994 */ u8 pitchReleasedInd;
@@ -204,7 +204,7 @@ typedef struct CamScript {
 // g_Camera. The match camera is in the first part, the script interpreters for the two screen halves follow, and the
 // view they all produce is at the end (eye, target, zoom).
 typedef struct {
-    /* 0x0000 */ s16 viewIdx; // row of cameraData_homePlateViews
+    /* 0x0000 */ s16 viewIdx; // row of cameraFixedViews
     // Move through up to three fixed views (camera_updateViewPath).
     /* 0x0002 */ u16 viewPathIdx;
     /* 0x0004 */ s16 pathViews[3];

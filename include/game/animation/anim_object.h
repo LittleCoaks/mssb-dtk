@@ -24,7 +24,7 @@ typedef struct AnimObject {
     /*0x040*/ VecXYZ rotation; // radians; y is the facing direction
     /*0x04C*/ f32 speed;       // animation speed, 1 = one animation frame per frame
     /*0x050*/ u8 _050[0x5C - 0x50];
-    /*0x05C*/ u32 _5C;
+    /*0x05C*/ void* tevCallback; // adds a TEV stage to the character's material, NULL = none (charge_effects.c)
     /*0x060*/ u8 _060[0x62 - 0x60];
     /*0x062*/ s16 animId;
     /*0x064*/ s16 nextAnimId;   // requested by AnimateCharacter, taken up on the next update
@@ -38,11 +38,13 @@ typedef struct AnimObject {
     /*0x252*/ E(s8, CHAR_ID) charId;
     /*0x253*/ u8 _253;
     /*0x254*/ s8 objIndex; // this object's place in the pool
-    /*0x255*/ u8 _255[0x257 - 0x255];
+    /*0x255*/ s8 actorSlot;
+    /*0x256*/ u8 _256;
     /*0x257*/ s8 rosterLoc;
     /*0x258*/ u8 _258[0x25A - 0x258];
     /*0x25A*/ u8 fieldingArm;
-    /*0x25B*/ u8 _25B[0x25D - 0x25B];
+    /*0x25B*/ u8 battingStance;
+    /*0x25C*/ u8 _25C;
     /*0x25D*/ u8 displayState; // 0 = hidden
     /*0x25E*/ u8 startMode;    // how the current animation was started, AnimateCharacter's fourth argument
     /*0x25F*/ u8 _25F[0x26F - 0x25F];
@@ -57,5 +59,37 @@ typedef struct AnimObject {
     /*0x279*/ u8 footLanded;  // feet that touched down this frame: 1 = bone 0x22, 2 = bone 0x1E
     /*0x27A*/ u8 _27A[2];
 } AnimObject; // size: 0x27C
+
+// Per-fielder animation bookkeeping (g_FielderAnimSlots).
+typedef struct AnimSlot {
+    /*0x00*/ f32 speed;
+    /*0x04*/ u8 _04[0x10 - 0x04];
+    /*0x10*/ VecXYZ pos;
+    /*0x1C*/ VecXYZ prevPos;
+    /*0x28*/ f32 orientation;
+    /*0x2C*/ VecXYZ target;
+    /*0x38*/ s16 _38;
+    /*0x3A*/ s16 _3A;
+    /*0x3C*/ s16 _3C;
+    /*0x3E*/ s16 _3E;
+    /*0x40*/ u8 throwingHandedness;
+    /*0x41*/ u8 _41;
+    /*0x42*/ u8 rootMotionActive;
+    /*0x43*/ u8 throwState;
+    /*0x44*/ u8 tagAnimPlaying;
+    /*0x45*/ u8 underFlyBall;
+    /*0x46*/ u8 catchAnimId;
+    /*0x47*/ u8 _47;
+    /*0x48*/ u8 targetValid;
+    /*0x49*/ u8 _49;
+    /*0x4A*/ s16 countdown;
+    /*0x4C*/ u8 pendingCatchAnimation;
+    /*0x4D*/ u8 lastCatchAnimation;
+    /*0x4E*/ u8 catchVerticalZone;
+    /*0x4F*/ u8 catchAnimPlaying;
+    /*0x50*/ u8 catchHoldFrames;
+    /*0x51*/ u8 state;
+    /*0x52*/ u8 _52[2];
+} AnimSlot; // size 0x54
 
 #endif // !__GAME_ANIMATION_ANIM_OBJECT_H_

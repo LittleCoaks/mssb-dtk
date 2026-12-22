@@ -15,8 +15,8 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 void baseRunningPracticeControl(void) {
@@ -67,7 +67,7 @@ void baserunningPracticeSetup(void) {
             g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
         }
         practiceSetupRunnerStatus();
-        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         updatePracticeTransitionState(PRACTICE_STATE_1);
@@ -100,7 +100,7 @@ void baserunningPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         running_main();
         return;
     }
@@ -130,15 +130,15 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
-        g_FieldingLogic.always0__ = 0;
+        g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
-        g_Practice._1EC = 0;
+        g_Practice.always0_pitcherMayWindUpInd = 0;
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        resetPlayAnimFlags();
+        resetPlayHudFlags();
         break;
     case GAME_STATUS_LIVE_BALL:
         if (g_Practice.instructionNumber < 0 && practice_checkForPause() != 0) {
@@ -188,15 +188,15 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
-        g_FieldingLogic.always0__ = 0;
+        g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
-        g_Practice._1EC = 0;
+        g_Practice.always0_pitcherMayWindUpInd = 0;
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        resetPlayAnimFlags();
+        resetPlayHudFlags();
         resetAndRunAnimations(0);
         break;
     }

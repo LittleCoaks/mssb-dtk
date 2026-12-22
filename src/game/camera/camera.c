@@ -20,7 +20,7 @@ typedef struct {
 } CamFixedView; // size 0x14
 
 typedef struct {
-    /* 0x0 */ s16 views[3]; // rows of cameraData_homePlateViews
+    /* 0x0 */ s16 views[3]; // rows of cameraFixedViews
     /* 0x6 */ s16 segmentFrames[2]; // 0 in [1] makes the path two views long
     /* 0xA */ u8 splineInd;
     // pad to 0xc
@@ -55,7 +55,7 @@ typedef struct {
     /* 0x2C */ f32 farDist;
 } CamReplayShot;
 
-// Rows of cameraData_homePlateViews used by number.
+// Rows of cameraFixedViews used by number.
 enum CAM_VIEW {
     CAM_VIEW_AT_BAT = 1,
     CAM_VIEW_AT_BAT_PRACTICE = 2,
@@ -104,7 +104,7 @@ s16 atBatViewIds[2] = { CAM_VIEW_AT_BAT, CAM_VIEW_AT_BAT_PRACTICE };
 // Frames after the hit until the live ball camera: normally, and after a star swing.
 u8 framesToSwitchCam[2] = { 25, 45 };
 
-CamFixedView cameraData_homePlateViews[89] = {
+CamFixedView cameraFixedViews[89] = {
     { { 0.00f, 1.00f, -5.00f }, 1.00f, { 0x400, 0xa } },      { { 0.00f, 6.00f, -10.58f }, 0.63f, { 0x400, -0xc2 } },
     { { 0.00f, 5.75f, -13.50f }, 0.63f, { 0x400, 0xf39 } },   { { 0.00f, 4.50f, -11.00f }, 1.00f, { 0x400, -0xa0 } },
     { { 0.00f, 3.10f, -10.20f }, 1.28f, { 0x400, -0x6c } },   { { 0.00f, 3.02f, -8.66f }, 0.80f, { 0x400, -0x71 } },
@@ -347,7 +347,7 @@ rescan:
             }
         } else if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B &&
                    g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
-            camLoadView(&cameraData_homePlateViews[CAM_VIEW_MENU]);
+            camLoadView(&cameraFixedViews[CAM_VIEW_MENU]);
             CAM_AIM_PRIMARY(pitchOrRadius, radiusOrPitch);
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_TOY_FIELD ||
@@ -355,14 +355,14 @@ rescan:
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             camera_updateForGameStatus();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
-            camLoadView(&cameraData_homePlateViews[CAM_VIEW_MENU]);
+            camLoadView(&cameraFixedViews[CAM_VIEW_MENU]);
             CAM_AIM_SECONDARY(radiusOrPitch, pitchOrRadius);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_BOBOMB_DERBY) <= 3 ||
                    (u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_STAR_DASH) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
             camera_updateForGameStatus();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
-            camLoadView(&cameraData_homePlateViews[CAM_VIEW_PRACTICE_BASERUNNING]);
+            camLoadView(&cameraFixedViews[CAM_VIEW_PRACTICE_BASERUNNING]);
             CAM_AIM_SECONDARY(radiusOrPitch, pitchOrRadius);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_PRACTICE_PITCHING) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING) {
@@ -464,7 +464,7 @@ static inline void camSelectAtBatView(void) {
     } else {
         g_pCamera->viewIdx = g_pCamera->defaultAtBatView;
     }
-    camLoadView(&cameraData_homePlateViews[g_pCamera->viewIdx]);
+    camLoadView(&cameraFixedViews[g_pCamera->viewIdx]);
 }
 
 // .text:0x0001C8AC size:0x214 mapped:0x8065B940
@@ -514,7 +514,7 @@ void camera_loadCurrentView(void) {
     f32 yaw;
     f32 sinYaw;
     Vec offset;
-    CamFixedView* view = &cameraData_homePlateViews[g_pCamera->viewIdx];
+    CamFixedView* view = &cameraFixedViews[g_pCamera->viewIdx];
     VEC_COPY(&g_pCamera->viewEye, &view->eye);
     g_pCamera->viewYaw = view->angles[0];
     g_pCamera->viewPitch = view->angles[1];
@@ -929,7 +929,7 @@ void camera_updateViewPath(void) {
     }
     if (g_pCamera->pathDoneInd != 0)
     {
-        CamFixedView* view = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
+        CamFixedView* view = &cameraFixedViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
         VEC_COPY(&g_pCamera->viewEye, &view->eye);
         g_pCamera->viewYaw = view->angles[0];
         g_pCamera->viewPitch = view->angles[1];
@@ -960,7 +960,7 @@ void camera_updateViewPath(void) {
         f32 t;
         for (i = 0; i < g_pCamera->pathViewCount; i++) {
             int view = g_pCamera->pathViews[i];
-            VEC_COPY(&buf.points[i], &cameraData_homePlateViews[view].eye);
+            VEC_COPY(&buf.points[i], &cameraFixedViews[view].eye);
         }
         totalFrames = 0;
         for (i = 0; i < g_pCamera->pathViewCount - 1; i++) {
@@ -986,9 +986,9 @@ void camera_updateViewPath(void) {
         g_pCamera->viewPitchRad = shortAngleF32ToRad(result.x);
         {
             int view = g_pCamera->pathViews[g_pCamera->pathSegment];
-            CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
-            offset = (f32)g_pCamera->pathSegmentFrame * (second->zoom - cameraData_homePlateViews[view].zoom) / (f32)segmentFrames;
-            g_pCamera->zoom = offset + cameraData_homePlateViews[view].zoom;
+            CamFixedView* second = &cameraFixedViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
+            offset = (f32)g_pCamera->pathSegmentFrame * (second->zoom - cameraFixedViews[view].zoom) / (f32)segmentFrames;
+            g_pCamera->zoom = offset + cameraFixedViews[view].zoom;
         }
         CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->pathFrame < S16_MAX - 1) {
@@ -997,9 +997,9 @@ void camera_updateViewPath(void) {
             g_pCamera->pathFrame = S16_MAX;
         }
     } else {
-        CamFixedView* first = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
+        CamFixedView* first = &cameraFixedViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
         int j;
-        CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
+        CamFixedView* second = &cameraFixedViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
         offset = (f32)g_pCamera->pathSegmentFrame * (second->eye.x - first->eye.x) / (f32)segmentFrames;
         g_pCamera->viewEye.x = offset + first->eye.x;
         offset = (f32)g_pCamera->pathSegmentFrame * (second->eye.y - first->eye.y) / (f32)segmentFrames;
@@ -1060,7 +1060,7 @@ void camera_startViewPath(s16 pathIdx) {
         f32 yaw;
         f32 sinYaw;
         Vec offset;
-        CamFixedView* view = &cameraData_homePlateViews[g_pCamera->pathViews[0]];
+        CamFixedView* view = &cameraFixedViews[g_pCamera->pathViews[0]];
         camLoadView(view);
         g_pCamera->moveForward = 0.0f;
         g_pCamera->moveSideways = 0.0f;
@@ -1091,7 +1091,7 @@ void camera_getViewPathAngles(int axis, f32* out) {
     s32 i;
     
     for (i = 0; i < g_pCamera->pathViewCount; i++) {
-        angles[i] = cameraData_homePlateViews[g_pCamera->pathViews[i]].angles[axis];
+        angles[i] = cameraFixedViews[g_pCamera->pathViews[i]].angles[axis];
     }
 
     if (axis != 0) {
@@ -1386,17 +1386,17 @@ void camera_replay_pickShot(void) {
 static inline void camSelectMinigameHomePlateView(void) {
     CamFixedView* view;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
-        view = &cameraData_homePlateViews[CAM_VIEW_MINIGAME_0x9];
+        view = &cameraFixedViews[CAM_VIEW_MINIGAME_0x9];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
-        view = &cameraData_homePlateViews[CAM_VIEW_CHAINCHOMP_SPRINT];
+        view = &cameraFixedViews[CAM_VIEW_CHAINCHOMP_SPRINT];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
-        view = &cameraData_homePlateViews[CAM_VIEW_PIRANHA_PANIC];
+        view = &cameraFixedViews[CAM_VIEW_PIRANHA_PANIC];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_STAR_DASH) {
-        view = &cameraData_homePlateViews[CAM_VIEW_STAR_DASH];
+        view = &cameraFixedViews[CAM_VIEW_STAR_DASH];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BARREL_BATTER) {
-        view = &cameraData_homePlateViews[CAM_VIEW_BARREL_BATTER];
+        view = &cameraFixedViews[CAM_VIEW_BARREL_BATTER];
     } else {
-        view = &cameraData_homePlateViews[CAM_VIEW_WALLBALL];
+        view = &cameraFixedViews[CAM_VIEW_WALLBALL];
     }
 
     camLoadView(view);
@@ -1462,7 +1462,7 @@ void gameplay_Camera(void) {
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
         g_GameLogic.sceneID = SCENE_ID_AT_BAT;
         if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-            g_Stats._003E != 0) {
+            g_Stats.replayScenesEnabled != 0) {
             g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
@@ -1478,7 +1478,7 @@ void gameplay_Camera(void) {
             if (frames < switchFrame) {
                 g_GameLogic.sceneID = SCENE_ID_AT_BAT;
                 if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-                    g_Stats._003E != 0) {
+                    g_Stats.replayScenesEnabled != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
                 if (frames == switchFrame - 4) {
@@ -1487,7 +1487,7 @@ void gameplay_Camera(void) {
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;
                 if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-                    g_Stats._003E != 0) {
+                    g_Stats.replayScenesEnabled != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_LIVE_BALL;
                 }
             }
@@ -1651,7 +1651,7 @@ void camera_blendPracticeView(void) {
 
 // .text:0x00017110 size:0x20C mapped:0x806561A4
 void camera_loadBaserunningPracticeView(void) {
-    camLoadView(&cameraData_homePlateViews[CAM_VIEW_PRACTICE_BASERUNNING]);
+    camLoadView(&cameraFixedViews[CAM_VIEW_PRACTICE_BASERUNNING]);
     CAM_AIM_FROM_VIEW_ANGLES();
 }
 
@@ -1729,7 +1729,7 @@ void camera_updateResultsView(void) {
 
 // .text:0x000166F4 size:0x20C mapped:0x80655788
 void camera_loadMenuView(void) {
-    camLoadView(&cameraData_homePlateViews[CAM_VIEW_MENU]);
+    camLoadView(&cameraFixedViews[CAM_VIEW_MENU]);
     CAM_AIM_FROM_VIEW_ANGLES();
 }
 

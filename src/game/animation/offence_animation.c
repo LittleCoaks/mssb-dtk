@@ -1,4 +1,7 @@
 #include "game/animation/offence_animation.h"
+#include "game/hud/match_hud_state.h"
+#include "game/minigame/minigame_fielder_anim.h"
+#include "game/batting/star_hit_sprites.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_offenceAnimation
 #include "header_rep_data.h"
@@ -7,19 +10,13 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/ball/ball_visuals.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 g_MatchHudState[0x124];
 extern u8 runnerHiddenAtBat[8];
-extern void hideBallModels17To20(void);
-extern void AnimBlr(void);
-extern void minigameUpdateResultsScene(void);
 extern BOOL takePeteyHitByPitch(BOOL flag);
 extern BOOL takeDryBonesHitByPitch(BOOL flag);
-extern void fn_3_6A254(void);
-extern void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {
@@ -89,7 +86,7 @@ void animateOffence(void) {
             runnerObj->rotation.z = 0.0f;
         }
         if (g_Stats.replayInd != FALSE) {
-            runnerObj->displayState = g_pCutsceneState->displayState[i];
+            runnerObj->displayState = g_pCutsceneState->visibleInd[i];
         } else if (runnerHiddenAtBat[i] != FALSE && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
                    g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING &&
                    (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||

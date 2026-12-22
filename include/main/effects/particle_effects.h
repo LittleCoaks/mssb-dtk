@@ -195,8 +195,8 @@ typedef struct DriftParams {
     /* 0x18 */ s32 speed;
     /* 0x1C */ s32 delay;
     /* 0x20 */ s32 lifeVar;
-    /* 0x24 */ s32 yaw[2];
-    /* 0x2C */ s32 pitch[2];
+    /* 0x24 */ s32 elevation[2];
+    /* 0x2C */ s32 azimuth[2];
     /* 0x34 */ s32 fadeAge;
     /* 0x38 */ s32 target[2]; /* pitch end Z or swing timing range */
     /* 0x40 */ s32 angle[2];

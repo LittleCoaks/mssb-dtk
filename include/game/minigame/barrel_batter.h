@@ -43,7 +43,7 @@ void barrelBatterTransitionToMainFunction(void);
 void bB_prepareNextPitch(void);
 void bB_startTurn(void);
 void bB_nextRound(void);
-void bB_playStartSound(void);
+void bB_TransitionToMinigameStart(void);
 void bB_LoadGame(void);
 void bB_dropFallingBarrels(void);
 void barrelBatterSwitcher(void);
