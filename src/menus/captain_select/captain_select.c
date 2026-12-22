@@ -807,7 +807,7 @@ void checkForNewPlayer(void) {
     if (capSelectState.initialModelsLoaded == 0 || capSelectState.modelLoadBusy != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return;
     }
-    if (gameSetUpStep.stepFlags[CSS_ACTION_STEP_ROW][1] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[CSS_TEAM_PANEL_STEP_ROW][1] == SET_UP_STEP_PLAYING) {
         return;
     }
     for (i = 1; i < PAD_MAX_CONTROLLERS; i++) {

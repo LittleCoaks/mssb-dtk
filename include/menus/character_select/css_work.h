@@ -6,8 +6,8 @@
 // The character grid has 9 columns. CHAR_ID / CSS_GRID_COLUMNS is the row, CHAR_ID % CSS_GRID_COLUMNS the column.
 #define CSS_GRID_COLUMNS 9
 
-// gameSetUpStep.stepFlags row of the captain select and character select action animations.
-#define CSS_ACTION_STEP_ROW 2
+// gameSetUpStep.stepFlags row of the team panel animations, one column per team (channel).
+#define CSS_TEAM_PANEL_STEP_ROW 2
 
 typedef struct MenuCursors {
 #if VERSION >= VERSION_US
