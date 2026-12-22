@@ -18,6 +18,7 @@ static inline void setHighUrgencySituationTracker(void) {
 
     g_AiLogic.unused_highUrgencySituationTracker = 1;
 
+    // runnersAtStartOfPlayMask is the runners on base when the play started (RUNNER_BIT_ON_* bits).
     runners = 0;
     if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_THIRD) {
         runners = 1;

@@ -436,6 +436,7 @@ void scoutFlag_checkMissionSuccess(void) {
             }
         }
         threw = 0;
+        // runnersAtStartOfPlayMask is the runners on base when the play started (RUNNER_BIT_ON_* bits).
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
             if (g_RunningLogic.runnersAtStartOfPlayMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)) {
                 threw = 1;

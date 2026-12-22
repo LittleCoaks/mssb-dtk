@@ -326,7 +326,7 @@ void endOfGameStats_MVP(void) {
         StatsScreenScores.winnerSlot = g_GameLogic.homeTeamInd ^ 1;
     }
     if (g_Scores.winnerCd == WINNER_CD_TIE) {
-        StatsScreenScores.winnerSlot = 2;
+        StatsScreenScores.winnerSlot = WINNER_SLOT_TIE;
     }
 
     if (g_Scores.winnerCd == 0 || g_Scores.winnerCd == 1) {
@@ -338,10 +338,10 @@ void endOfGameStats_MVP(void) {
                 SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[5]);
                 tracker = storedInningInfo.noHitterTracker[g_Scores.winnerCd];
                 if (tracker == NO_HITTER_STATE_PERFECT) {
-                    StatsScreenScores.noHitterKind = 1;
+                    StatsScreenScores.noHitterKind = NO_HITTER_STATE_PERFECT;
                 }
                 if (tracker == NO_HITTER_STATE_RUNNER_ALLOWED) {
-                    StatsScreenScores.noHitterKind = 2;
+                    StatsScreenScores.noHitterKind = NO_HITTER_STATE_RUNNER_ALLOWED;
                 }
             }
         }
@@ -568,13 +568,13 @@ void MVPCalculation(void) {
             StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
-        if (StatsScreenScores.noHitterKind == 1 && g_Scores.inningLimit >= 5) {
+        if (StatsScreenScores.noHitterKind == NO_HITTER_STATE_PERFECT && g_Scores.inningLimit >= 5) {
             mvpTeam = slot;
             storedInningInfo.mvp[winner].leader = StatsScreenScores.pitcherLog[slot][0].pitcher;
             StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
-        if (StatsScreenScores.noHitterKind == 2 && g_Scores.inningLimit >= 5) {
+        if (StatsScreenScores.noHitterKind == NO_HITTER_STATE_RUNNER_ALLOWED && g_Scores.inningLimit >= 5) {
             mvpTeam = slot;
             storedInningInfo.mvp[winner].leader = StatsScreenScores.pitcherLog[slot][0].pitcher;
             StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;

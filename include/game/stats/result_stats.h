@@ -9,6 +9,11 @@ typedef enum _WINNER_CD {
     WINNER_CD_TIE = 2,
 } WINNER_CD;
 
+// StatsScreenScores.winnerSlot when the game is a tie. A winning team's slot is 0 or 1, so this is the other value.
+typedef enum _WINNER_SLOT {
+    WINNER_SLOT_TIE = 2,
+} WINNER_SLOT;
+
 // storedInningInfo.noHitterTracker for the fielding team: a no-hitter in progress, and the kind it ends as
 typedef enum _NO_HITTER_STATE {
     NO_HITTER_STATE_PERFECT = 1,        // no batter has reached base

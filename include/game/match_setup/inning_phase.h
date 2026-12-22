@@ -4,7 +4,7 @@
 // Value of g_Scores.inningPhase, set by evaluateInningCondition (match_flow.c). Its checks run in this order,
 // with `limit` = g_Scores.inningLimit and `inning` = the inning passed in:
 //   inning > limit                                   -> EXTRA
-//   limit <= 3 (short game): inning == limit and bottom half -> FINAL, otherwise 0
+//   limit <= 3 (short game): inning == limit and bottom half -> FINAL, otherwise NONE
 //   inning == limit (limit > 3)                      -> FINAL
 //   limit 9 and inning >= 7, or limit 7 and inning >= 6 -> LATE
 //   inning >= 4                                      -> MIDDLE

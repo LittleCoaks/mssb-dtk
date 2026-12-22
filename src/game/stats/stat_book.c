@@ -18,9 +18,13 @@ extern u8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // Number formats for drawBookNumbers (its `type` argument)
 typedef enum _STAT_BOOK_NUMBER_FORMAT {
-    STAT_BOOK_FORMAT_INNINGS = 12, // value is outs: whole innings and thirds (no caller in this file)
-    STAT_BOOK_FORMAT_AVERAGE = 10, // value is the batting average times 1000, drawn as .xxx
-    STAT_BOOK_FORMAT_ERA = 11,     // value is the ERA times 100, capped at 9999
+    STAT_BOOK_FORMAT_TWO_DIGIT = 2,      // whole number capped at 99 (only the type == 2 check; no caller passes it)
+    STAT_BOOK_FORMAT_INTEGER = 3,        // whole number, capped at 999 (the default for most counts)
+    STAT_BOOK_FORMAT_BLANK_SHORT = 0x15, // value is not used: the callers pass 0 for an empty row
+    STAT_BOOK_FORMAT_BLANK_LONG = 0x16,  // value is not used: the callers pass 0 for an empty row
+    STAT_BOOK_FORMAT_AVERAGE = 10,       // value is the batting average times 1000, drawn as .xxx
+    STAT_BOOK_FORMAT_ERA = 11,           // value is the ERA times 100, capped at 9999
+    STAT_BOOK_FORMAT_INNINGS = 12,       // value is outs: whole innings and thirds. Nothing in the game passes it
 } STAT_BOOK_NUMBER_FORMAT;
 
 #define STAT_BOOK_VISIBLE_ROWS 5 // batting order slots shown at once; scrollIndex moves the window
@@ -615,13 +619,13 @@ void compileStatsForBook(StatBookScene* scene) {
         for (i = 0; i < STAT_BOOK_VISIBLE_ROWS; i++) {
             batter = &BatterStats_P1_P2[team][order[i]];
 
-            drawBookNumbers(scene, i + 7, batter->Hits, 3);
-            drawBookNumbers(scene, i + 0xD, batter->RBI, 3);
-            drawBookNumbers(scene, i + 0x13, batter->HomeRuns, 3);
-            drawBookNumbers(scene, i + 0x19, batter->BasesStolen, 3);
-            drawBookNumbers(scene, i + 0x1F, batter->StarHitsActivated, 3);
+            drawBookNumbers(scene, i + 7, batter->Hits, STAT_BOOK_FORMAT_INTEGER);
+            drawBookNumbers(scene, i + 0xD, batter->RBI, STAT_BOOK_FORMAT_INTEGER);
+            drawBookNumbers(scene, i + 0x13, batter->HomeRuns, STAT_BOOK_FORMAT_INTEGER);
+            drawBookNumbers(scene, i + 0x19, batter->BasesStolen, STAT_BOOK_FORMAT_INTEGER);
+            drawBookNumbers(scene, i + 0x1F, batter->StarHitsActivated, STAT_BOOK_FORMAT_INTEGER);
             if (batter->AtBats == 0) {
-                drawBookNumbers(scene, i + 0x25, 0, 0x16);
+                drawBookNumbers(scene, i + 0x25, 0, STAT_BOOK_FORMAT_BLANK_LONG);
             } else {
                 sum = batter->Hits * 10000 / batter->AtBats;
                 if (sum % 10 >= 5) {
@@ -634,27 +638,27 @@ void compileStatsForBook(StatBookScene* scene) {
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].Hits;
         }
-        drawBookNumbers(scene, 0xC, sum, 3);
+        drawBookNumbers(scene, 0xC, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].RBI;
         }
-        drawBookNumbers(scene, 0x12, sum, 3);
+        drawBookNumbers(scene, 0x12, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].HomeRuns;
         }
-        drawBookNumbers(scene, 0x18, sum, 3);
+        drawBookNumbers(scene, 0x18, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].BasesStolen;
         }
-        drawBookNumbers(scene, 0x1E, sum, 3);
+        drawBookNumbers(scene, 0x1E, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].StarHitsActivated;
         }
-        drawBookNumbers(scene, 0x24, sum, 3);
+        drawBookNumbers(scene, 0x24, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         denominator = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
@@ -671,17 +675,17 @@ void compileStatsForBook(StatBookScene* scene) {
             batter = &BatterStats_P1_P2[team][order[i]];
             pitcher = &PitcherStats_P1_P2[team][order[i]];
 
-            drawBookNumbers(scene, i + 7, batter->BigPlays, 3);
+            drawBookNumbers(scene, i + 7, batter->BigPlays, STAT_BOOK_FORMAT_INTEGER);
             if (pitcher->battersFaced == 0) {
-                drawBookNumbers(scene, i + 0xD, 0, 0x15);
-                drawBookNumbers(scene, i + 0x13, 0, 0x15);
-                drawBookNumbers(scene, i + 0x19, 0, 0x15);
-                drawBookNumbers(scene, i + 0x1F, 0, 0x15);
+                drawBookNumbers(scene, i + 0xD, 0, STAT_BOOK_FORMAT_BLANK_SHORT);
+                drawBookNumbers(scene, i + 0x13, 0, STAT_BOOK_FORMAT_BLANK_SHORT);
+                drawBookNumbers(scene, i + 0x19, 0, STAT_BOOK_FORMAT_BLANK_SHORT);
+                drawBookNumbers(scene, i + 0x1F, 0, STAT_BOOK_FORMAT_BLANK_SHORT);
             } else {
-                drawBookNumbers(scene, i + 0xD, pitcher->hitsAllowed, 3);
-                drawBookNumbers(scene, i + 0x13, pitcher->strikeouts, 3);
-                drawBookNumbers(scene, i + 0x19, pitcher->runsAllowed, 3);
-                drawBookNumbers(scene, i + 0x1F, pitcher->starPitchesThrown, 3);
+                drawBookNumbers(scene, i + 0xD, pitcher->hitsAllowed, STAT_BOOK_FORMAT_INTEGER);
+                drawBookNumbers(scene, i + 0x13, pitcher->strikeouts, STAT_BOOK_FORMAT_INTEGER);
+                drawBookNumbers(scene, i + 0x19, pitcher->runsAllowed, STAT_BOOK_FORMAT_INTEGER);
+                drawBookNumbers(scene, i + 0x1F, pitcher->starPitchesThrown, STAT_BOOK_FORMAT_INTEGER);
             }
             if (pitcher->outsAsPitcher != 0) {
                 avg = pitcher->earnedRunsAllowed * 27000 / pitcher->outsAsPitcher;
@@ -695,7 +699,7 @@ void compileStatsForBook(StatBookScene* scene) {
                 avg = 0;
             }
             if (pitcher->battersFaced == 0) {
-                drawBookNumbers(scene, i + 0x25, 0, 0x16);
+                drawBookNumbers(scene, i + 0x25, 0, STAT_BOOK_FORMAT_BLANK_LONG);
             } else {
                 drawBookNumbers(scene, i + 0x25, avg, STAT_BOOK_FORMAT_ERA);
             }
@@ -704,27 +708,27 @@ void compileStatsForBook(StatBookScene* scene) {
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += BatterStats_P1_P2[team][j].BigPlays;
         }
-        drawBookNumbers(scene, 0xC, sum, 3);
+        drawBookNumbers(scene, 0xC, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += PitcherStats_P1_P2[team][j].hitsAllowed;
         }
-        drawBookNumbers(scene, 0x12, sum, 3);
+        drawBookNumbers(scene, 0x12, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += PitcherStats_P1_P2[team][j].strikeouts;
         }
-        drawBookNumbers(scene, 0x18, sum, 3);
+        drawBookNumbers(scene, 0x18, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += PitcherStats_P1_P2[team][j].runsAllowed;
         }
-        drawBookNumbers(scene, 0x1E, sum, 3);
+        drawBookNumbers(scene, 0x1E, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             sum += PitcherStats_P1_P2[team][j].starPitchesThrown;
         }
-        drawBookNumbers(scene, 0x24, sum, 3);
+        drawBookNumbers(scene, 0x24, sum, STAT_BOOK_FORMAT_INTEGER);
         sum = 0;
         denominator = 0;
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
@@ -747,11 +751,11 @@ void compileStatsForBook(StatBookScene* scene) {
 // .text:0x0015C6E4 size:0xAF4 mapped:0x8079B778
 void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
     clearUITextureOverrides(scene);
-    if (type == 0x15) {
+    if (type == STAT_BOOK_FORMAT_BLANK_SHORT) {
         REC(scene, handle)->elementIndex = 0x10;
         overrideUIPartTexture(scene, handle, 1, 0x1A, 0xE);
         overrideUIPartTexture(scene, handle, 2, 0x1A, 0xE);
-    } else if (type == 0x16) {
+    } else if (type == STAT_BOOK_FORMAT_BLANK_LONG) {
         REC(scene, handle)->elementIndex = 0x15;
         overrideUIPartTexture(scene, handle, 3, 0x1A, 0xE);
         overrideUIPartTexture(scene, handle, 2, 0x1A, 0xE);
@@ -866,7 +870,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             REC(scene, handle)->elementIndex = 0x10;
             overrideUIPartTexture(scene, handle, 1, 0x1A, value);
             overrideUIPartTexture(scene, handle, 2, 0x1A, value);
-        } else if (type == 2 || value < 100) {
+        } else if (type == STAT_BOOK_FORMAT_TWO_DIGIT || value < 100) {
             int ones;
             int tens;
 
