@@ -90,14 +90,14 @@ void setBlackScreenCallback(void (*callback)(void)) {
 // Records whether the drive reports an error, and which one.
 static inline void updateDiscErrorStatus(void) {
     switch (*(s8*)&g_DiskLoader.driveStatus) {
-    case 0:
+    case DVD_STATE_END:
         discErrorActive = 0;
         break;
-    case -1:
-    case 4:
-    case 5:
-    case 6:
-    case 11:
+    case DVD_STATE_FATAL_ERROR:
+    case DVD_STATE_NO_DISK:
+    case DVD_STATE_COVER_OPEN:
+    case DVD_STATE_WRONG_DISK:
+    case DVD_STATE_RETRY:
         discErrorStatus = *(s8*)&g_DiskLoader.driveStatus;
         discErrorActive = 1;
         break;
@@ -290,9 +290,9 @@ void main(void) {
 
         if (activeDecoder != NULL) {
             status = movie_getStatus(activeDecoder);
-            if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
+            if ((s32)cur != 0 && (status == MOVIE_PLAYING || (status & MOVIE_STATUS_DRIVE_ERROR) != 0)) {
                 movie_pause(activeDecoder);
-            } else if ((s32)cur == 0 && movie_getStatus(activeDecoder) == 2) {
+            } else if ((s32)cur == 0 && movie_getStatus(activeDecoder) == MOVIE_PAUSED) {
                 movie_play(activeDecoder, ((MovieDecoder *)activeDecoder)->mode);
             }
         }
