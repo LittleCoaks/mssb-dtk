@@ -82,7 +82,7 @@ u16 menuSoundIDs[69] = {
     0x02C0, 0x02C1, 0x02C2, 0x02C3, 0x02C4, 0x02C5, 0x02C6, 0x02C7, 0x02C8,
 };
 
-u8 captainIDOrderedOnCapSS[12] = {
+u8 captainIDOrderedOnCapSS[NUM_CAPTAINS] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK,
     CHAR_ID_YOSHI, CHAR_ID_BOWSER, CHAR_ID_LUIGI, CHAR_ID_DAISY,
     CHAR_ID_WALUIGI, CHAR_ID_DIDDY, CHAR_ID_BIRDO, CHAR_ID_BOWSERJR,
@@ -993,7 +993,7 @@ void assignBattingOrder(u8 team) {
     s8 other;
     u8 positions[9];
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         others[i] = CHAR_ID_NONE;
         captains[i] = CHAR_ID_NONE;
         order[i] = CHAR_ID_NONE;
@@ -1002,8 +1002,8 @@ void assignBattingOrder(u8 team) {
     }
     order[classPreferredLineupSpots[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
     count = 0;
-    for (j = 1; j < 9; j++) {
-        for (k = 0; k < 12; k++) {
+    for (j = 1; j < PLAYERS_PER_TEAM; j++) {
+        for (k = 0; k < NUM_CAPTAINS; k++) {
             if (captainIDOrderedOnCapSS[k] == inMemRoster[team][j].stats.CharID) {
                 captains[count++] = inMemRoster[team][j].stats.CharID;
             }
@@ -1041,7 +1041,7 @@ void assignBattingOrder(u8 team) {
                         break;
                     }
                 }
-                for (k = j + 1; k < 9; k++) {
+                for (k = j + 1; k < PLAYERS_PER_TEAM; k++) {
                     if ((other = captains[k]) == CHAR_ID_NONE) {
                         break;
                     }
@@ -1058,7 +1058,7 @@ void assignBattingOrder(u8 team) {
                     }
                 }
             }
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (captains[j] == CHAR_ID_NONE) {
                     break;
                 }
@@ -1082,9 +1082,9 @@ void assignBattingOrder(u8 team) {
         }
     }
     otherCount = 0;
-    for (j = 1; j < 9; j++) {
+    for (j = 1; j < PLAYERS_PER_TEAM; j++) {
         isCaptain = FALSE;
-        for (k = 0; k < 12; k++) {
+        for (k = 0; k < NUM_CAPTAINS; k++) {
             if (captainIDOrderedOnCapSS[k] == inMemRoster[team][j].stats.CharID) {
                 isCaptain = TRUE;
             }
@@ -1105,7 +1105,7 @@ void assignBattingOrder(u8 team) {
                 break;
             }
         }
-        for (k = j + 1; k < 9; k++) {
+        for (k = j + 1; k < PLAYERS_PER_TEAM; k++) {
             if ((other = others[k]) == CHAR_ID_NONE) {
                 break;
             }
@@ -1122,7 +1122,7 @@ void assignBattingOrder(u8 team) {
             }
         }
     }
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
         if (others[j] == CHAR_ID_NONE) {
             break;
         }
@@ -1141,12 +1141,12 @@ void assignBattingOrder(u8 team) {
             order[slot] = others[j];
         }
     }
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
         copyCharacterStats(&inMemRoster[team][j], &Static_Stats_Tables.characterStats[order[j] / 9][order[j] % 9]);
         sortHighChemTeammates(team, inMemRoster[team]);
         lineUpInfoStruct[team][j].rosterSlot = j;
         lineUpInfoStruct[team][j].battingOrder = j;
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             if (order[j] == ids[k] && ids[k] != CHAR_ID_NONE) {
                 ids[k] = CHAR_ID_NONE;
                 break;
