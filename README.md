@@ -1,22 +1,31 @@
 Mario Superstar Baseball
 ========================
 
-[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Linked Progress] ![Fuzzy Progress] ![Data Progress]
+[![Build Status]][actions] [![Completed]][completed PR]
 
-![Game Code Progress] ![Menus Code Progress] ![Debug Code Progress] ![DOL Code Progress]
+| Whole game | ![Code Progress] ![Functions Progress] ![Files Progress]<br>![Linked Progress] ![Fuzzy Progress] ![Data Progress] |
+| :-- | :-- |
+| **Code by module** | ![DOL Code Progress] ![Menus Code Progress] ![Game Code Progress] ![Debug Code Progress] |
+
+The USA release reached 100% matched and linked on December 21, 2026 at
+9:00 PM EST (2026-12-22 02:00:53 UTC), when
+[#183](https://github.com/ProjectRio/mssb-dtk/pull/183) merged as
+[`9af31eaa`](https://github.com/ProjectRio/mssb-dtk/commit/9af31eaa).
 
 [Build Status]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
 [actions]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml
+[Completed]: https://img.shields.io/badge/100%25_matched-Dec_21,_2026-brightgreen
+[completed PR]: https://github.com/ProjectRio/mssb-dtk/pull/183
 [Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode.json
 [Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffunctions.json
 [Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffiles.json
 [Linked Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Flinked.json
 [Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
 [Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fdata.json
-[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
-[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
-[Debug Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_debug.json
 [DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
+[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
+[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
+[Debug Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_debug.json
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ProjectRio/mssb-dtk/badges/progress_dark.svg">
