@@ -4,6 +4,14 @@
 #include "mssbTypes.h"
 
 void toyFieldHud_offScreenCharactersUpdate(void);
+// Reel stages in g_Minigame.toyField_reelHudStage, toyFieldHud_slotMachine.
+typedef enum _TOY_FIELD_REEL_HUD_STAGE {
+    TOY_FIELD_REEL_HUD_STAGE_SPINNING,
+    TOY_FIELD_REEL_HUD_STAGE_SLOWING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPED,
+} TOY_FIELD_REEL_HUD_STAGE;
+
 void toyFieldHud_offScreenCharactersInit(void);
 void minigame_pointsTally(void);
 void minigameHud_finalScores(void);
