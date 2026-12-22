@@ -7184,14 +7184,14 @@ void challengeBoard_setup(void) {
                 }
             } else {
                 mapActor_setState(i + MAP_ACTOR_HOST_FIRST, MAP_ACTOR_STATE_PATROL);
-                mapActor_setPatrolStep(i + 2, 0);
+                mapActor_setPatrolStep(i + MAP_ACTOR_HOST_FIRST, 0);
             }
         } else {
             mapActor_setState(i + MAP_ACTOR_HOST_FIRST, MAP_ACTOR_STATE_HIDDEN);
         }
     }
     for (i = 0; i < 6; i++) {
-        mapActor_placeAtNode(i + 7, 0);
+        mapActor_placeAtNode(i + MAP_ACTOR_CAMERA_TARGET_FIRST, 0);
     }
     mapObjects_reset();
     insertSceneTask(mapObjects_updateTask, 2);
@@ -7564,6 +7564,17 @@ enum {
     BOARD_WAIT_DEBUG_MENU = 131,
 };
 
+// boardMenuCursor on the pause menu. The save option is skipped when the memory card was declined.
+typedef enum BoardMenuOption {
+    BOARD_MENU_CLOSE = 0,
+    BOARD_MENU_GROWTH = 1,
+    BOARD_MENU_SAVE = 2,
+    BOARD_MENU_QUIT = 3,
+} BoardMenuOption;
+
+// Each Bowser Jr. record count (meetings, wins, losses, draws) stops at this value.
+#define BOWSER_JR_RECORD_MAX 3
+
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
 #define SCENE_STATE (menuControlPtr->sceneState)
 // Starts a task and waits for it: childResult becomes 1 when the task ends.
@@ -7871,7 +7882,7 @@ void challenge_boardMain(void) {
             }
         }
         level = mapActor_findNearbyHost(0);
-        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+        if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
             challengeState->eventActive = 1;
@@ -7912,7 +7923,7 @@ void challenge_boardMain(void) {
             break;
         }
         level = mapActor_findNearbyHost(0);
-        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+        if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
             challengeState->eventActive = 1;
@@ -8072,7 +8083,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_MINIGAME_HOST:
     minigameHost: {
-        int k = mapActor_getNearbyHost(0) - 2;
+        int k = mapActor_getNearbyHost(0) - MAP_ACTOR_HOST_FIRST;
         switch (k) {
         case 0:
             challengeScript_load(challengeState->minigameLinesLeft[k] + 20);
@@ -8253,21 +8264,21 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_BOWSERJR_RESULT:
         if (item->childResult == 1) {
-            if (challengeState->bowserJrMeetings < 3) {
+            if (challengeState->bowserJrMeetings < BOWSER_JR_RECORD_MAX) {
                 challengeState->bowserJrMeetings++;
             }
             if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-                if (challengeState->bowserJrWins < 3) {
+                if (challengeState->bowserJrWins < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrWins++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_WIN;
             } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-                if (challengeState->bowserJrLosses < 3) {
+                if (challengeState->bowserJrLosses < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrLosses++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_LOSS;
             } else {
-                if (challengeState->bowserJrDraws < 3) {
+                if (challengeState->bowserJrDraws < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrDraws++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_DRAW;
@@ -8560,13 +8571,13 @@ void challenge_boardMain(void) {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
-            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
-            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
@@ -8588,16 +8599,16 @@ void challenge_boardMain(void) {
         break;
     case BOARD_PAUSE_CHOICE:
         switch (menuWork->boardMenuCursor) {
-        case 0:
+        case BOARD_MENU_CLOSE:
             SCENE_STATE = BOARD_PAUSE_CLOSE;
             break;
-        case 1:
+        case BOARD_MENU_GROWTH:
             SCENE_STATE = BOARD_GROWTH;
             break;
-        case 2:
+        case BOARD_MENU_SAVE:
             SCENE_STATE = BOARD_SAVE;
             break;
-        case 3:
+        case BOARD_MENU_QUIT:
             if (card->cardDeclined == 1) {
                 SCENE_STATE = BOARD_QUIT_NO_CARD;
             } else {
@@ -9069,7 +9080,7 @@ BOOL challengeMap_rollRandomEncounter(void) {
         if (challengeState->stage == 0) {
             return FALSE;
         }
-        if (challengeState->bowserJrMeetings < 3) {
+        if (challengeState->bowserJrMeetings < BOWSER_JR_RECORD_MAX) {
             challengeState->bowserJrMeetings++;
         }
         return TRUE;
