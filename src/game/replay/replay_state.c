@@ -2,6 +2,7 @@
 #include "game/replay/replay_state.h"
 #include "game/animation/anim_object.h"
 #include "game/replay/replay_inputs.h"
+#include "game/match_setup/scene_skip.h"
 #include "game/stats/stat_tracking.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -65,11 +66,11 @@ void replay_update(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
-            if (g_Stats.playFrameCounter < 0x5A) {
+            if (g_Stats.playFrameCounter < REPLAY_SKIP_FIRST_FRAME) {
                 skip = FALSE;
-            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 0x3C) {
+            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {
                 skip = FALSE;
-            } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
+            } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
                 skip = TRUE;
             } else {
                 skip = FALSE;

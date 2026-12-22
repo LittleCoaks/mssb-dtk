@@ -6,6 +6,9 @@
 #include "static/UnknownHomes_Static.h"
 
 #define REPLAY_MAX_FRAMES 0x4B0
+// A replay can be skipped from this play frame on, and not in the last REPLAY_SKIP_LAST_FRAMES frames.
+#define REPLAY_SKIP_FIRST_FRAME 0x5A
+#define REPLAY_SKIP_LAST_FRAMES 0x3C
 
 // One controller's state for a single recorded frame.
 typedef struct _ReplayPadFrame {

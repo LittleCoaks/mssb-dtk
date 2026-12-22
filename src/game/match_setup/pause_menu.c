@@ -190,15 +190,15 @@ void transitionToPauseScreen(void) {
     if (pauseControl.counter > 0x3C) {
         if (pauseControl.side == FALSE) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-                pauseControl.optionSet = 2;
+                pauseControl.optionSet = PAUSE_OPTION_SET_CHALLENGE_FIELDING;
             } else {
-                pauseControl.optionSet = 0;
+                pauseControl.optionSet = PAUSE_OPTION_SET_EXHIBITION_FIELDING;
             }
         } else {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-                pauseControl.optionSet = 3;
+                pauseControl.optionSet = PAUSE_OPTION_SET_CHALLENGE_BATTING;
             } else {
-                pauseControl.optionSet = 1;
+                pauseControl.optionSet = PAUSE_OPTION_SET_EXHIBITION_BATTING;
             }
         }
         pauseControl.screen = PAUSE_SCREEN_LOADING;
@@ -521,7 +521,7 @@ void pauseMenu_handleBattingTeamInput(void) {
             }
         }
         pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
-        pauseMenu_playSound(0x1B8, 1);
+        pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
         return;
     }
 
@@ -530,7 +530,7 @@ void pauseMenu_handleBattingTeamInput(void) {
         case PAUSE_OPTION_QUIT:
             exitMenu_resetFrame();
             pauseControl.state = PAUSE_MENU_STATE_QUIT_PROMPT;
-            pauseMenu_playSound(0x1B8, 1);
+            pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
             break;
         case PAUSE_OPTION_SCOUT_FLAGS:
             pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
@@ -559,7 +559,7 @@ void pauseMenu_handleBattingTeamInput(void) {
             pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
             break;
         }
-        pauseMenu_playSound(0x1B8, 1);
+        pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
         return;
     }
 
@@ -574,7 +574,7 @@ void pauseMenu_handleBattingTeamInput(void) {
         } else {
             pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
         }
-        pauseMenu_playSound(0x1B9, 2);
+        pauseMenu_playSound(PAUSE_SFX_BACK, 2);
         return;
     }
 
@@ -584,7 +584,7 @@ void pauseMenu_handleBattingTeamInput(void) {
         } else {
             pauseControl.cursor = pauseControl.cursor - 1;
         }
-        pauseMenu_playSound(0x1B7, 0);
+        pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
         return;
     }
 
@@ -593,7 +593,7 @@ void pauseMenu_handleBattingTeamInput(void) {
         if (pauseControl.cursor >= pauseMenuOptions[isChallenge][1].count) {
             pauseControl.cursor = 0;
         }
-        pauseMenu_playSound(0x1B7, 0);
+        pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
     }
 }
 
@@ -767,7 +767,7 @@ void pauseMenu_handleFieldingTeamInput(void) {
             }
         }
         pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
-        pauseMenu_playSound(0x1B8, 1);
+        pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
         return;
     }
 
@@ -806,7 +806,7 @@ void pauseMenu_handleFieldingTeamInput(void) {
             pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
             break;
         }
-        pauseMenu_playSound(0x1B8, 1);
+        pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
         return;
     }
 
@@ -821,7 +821,7 @@ void pauseMenu_handleFieldingTeamInput(void) {
         } else {
             pauseControl.state = PAUSE_MENU_STATE_RESUME_FADE;
         }
-        pauseMenu_playSound(0x1B9, 2);
+        pauseMenu_playSound(PAUSE_SFX_BACK, 2);
         return;
     }
 
@@ -831,7 +831,7 @@ void pauseMenu_handleFieldingTeamInput(void) {
         } else {
             pauseControl.cursor = pauseControl.cursor - 1;
         }
-        pauseMenu_playSound(0x1B7, 0);
+        pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
         return;
     }
 
@@ -840,7 +840,7 @@ void pauseMenu_handleFieldingTeamInput(void) {
         if (pauseControl.cursor >= pauseMenuOptions[isChallenge][0].count) {
             pauseControl.cursor = 0;
         }
-        pauseMenu_playSound(0x1B7, 0);
+        pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
     }
 }
 
@@ -1089,16 +1089,6 @@ void pauseMenu_applyFieldingPositions(void) {
     setPitcherStatsToInMemPitcher(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]);
 }
 
-// pauseControl.controlOptionRow: the row the cursor is on in the controls menu
-typedef enum _CONTROL_OPTION_ROW {
-    CONTROL_OPTION_ROW_NONE = 0,
-    CONTROL_OPTION_ROW_EASY_BATTING = 1,
-    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
-    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
-    CONTROL_OPTION_ROW_DROP_SPOT = 4,
-    CONTROL_OPTION_ROW_CPU_TEAM = 0xFF, // the other team is a CPU, so it has no row
-} CONTROL_OPTION_ROW;
-
 void pauseMenuControl(int side) {
     switch (pauseControl.state) {
     case PAUSE_CONTROLS_STATE_OPEN:
@@ -1153,7 +1143,7 @@ void controlOptionsMenu(void) {
         }
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
-                pauseMenu_playSound(0x1B8, 1);
+                pauseMenu_playSound(PAUSE_SFX_CONFIRM, 1);
                 pauseControl.state = PAUSE_CONTROLS_STATE_START_LEAVE;
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
@@ -1168,7 +1158,7 @@ void controlOptionsMenu(void) {
             } else {
                 pauseControl.controlOptionRow[i]--;
             }
-            pauseMenu_playSound(0x1B7, 0);
+            pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
             if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_DROP_SPOT) {
                 if (i == pauseControl.port) {
@@ -1179,7 +1169,7 @@ void controlOptionsMenu(void) {
             } else {
                 pauseControl.controlOptionRow[i]++;
             }
-            pauseMenu_playSound(0x1B7, 0);
+            pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 continue;
@@ -1188,25 +1178,25 @@ void controlOptionsMenu(void) {
             case CONTROL_OPTION_ROW_EASY_BATTING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting = TRUE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_AUTO_FIELDING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding = TRUE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_AUTO_RUNNING:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning = TRUE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_DROP_SPOT:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot == TRUE) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot = FALSE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             }
@@ -1218,25 +1208,25 @@ void controlOptionsMenu(void) {
             case CONTROL_OPTION_ROW_EASY_BATTING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting = FALSE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_AUTO_FIELDING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding = FALSE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_AUTO_RUNNING:
                 if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning = FALSE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             case CONTROL_OPTION_ROW_DROP_SPOT:
                 if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
                     inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot = TRUE;
-                    pauseMenu_playSound(0x1B7, 0);
+                    pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
                 }
                 break;
             }
@@ -1292,14 +1282,14 @@ void howToPlay_handleInput(void) {
     if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
         if (pauseControl.input[PAUSE_INPUT_NEW] & INPUT_BUTTON_B) {
             pauseControl.state = PAUSE_HELP_STATE_LEAVE;
-            pauseMenu_playSound(0x1B9, 2);
+            pauseMenu_playSound(PAUSE_SFX_BACK, 2);
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             if ((pauseControl.input[PAUSE_INPUT_REPEAT] & INPUT_BUTTON_LEFT) && pauseControl.helpPage != 0) {
                 pauseControl.helpPage--;
-                pauseMenu_playSound(0x1B7, 0);
+                pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
             } else if ((pauseControl.input[PAUSE_INPUT_REPEAT] & INPUT_BUTTON_RIGHT) && pauseControl.helpPage < pauseControl.helpPageCount - 1) {
                 pauseControl.helpPage++;
-                pauseMenu_playSound(0x1B7, 0);
+                pauseMenu_playSound(PAUSE_SFX_MOVE, 0);
             }
         }
     }

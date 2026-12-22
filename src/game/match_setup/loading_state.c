@@ -33,6 +33,7 @@ typedef enum _STADIUM_LOAD_STATE {
     STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS = 5,
     STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION = 7,
     STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION = 8,
+    STADIUM_LOAD_STATE_DONE = 9,                 // manageLoadingState only: the default case removes the task
 } STADIUM_LOAD_STATE;
 
 // StadiumFiles has this many entries per stadium (see NUM_STADIUMS * 3 in character_files.c).
@@ -109,7 +110,7 @@ void manageLoadingState(void) {
     case STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             camScript_allocMotionBuffers();
-            node->state = 9;
+            node->state = STADIUM_LOAD_STATE_DONE;
         }
         break;
     default:

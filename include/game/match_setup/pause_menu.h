@@ -190,6 +190,29 @@ typedef enum PAUSE_INPUT {
     PAUSE_INPUT_REPEAT = 2
 } PAUSE_INPUT;
 
+/* Sound effects of the match menus (the pause menu and the end-of-game scoreboard), played by sndFXStartEx. */
+#define PAUSE_SFX_MOVE 0x1B7    // cursor moves and option toggles, menuFxVolumes[0]
+#define PAUSE_SFX_CONFIRM 0x1B8 // selecting an option, menuFxVolumes[1]
+#define PAUSE_SFX_BACK 0x1B9    // B, going back, menuFxVolumes[2]
+
+/* PauseControl.optionSet: the row of pauseOptionSets that the match pause menu draws. */
+typedef enum PAUSE_OPTION_SET {
+    PAUSE_OPTION_SET_EXHIBITION_FIELDING = 0,
+    PAUSE_OPTION_SET_EXHIBITION_BATTING = 1,
+    PAUSE_OPTION_SET_CHALLENGE_FIELDING = 2,
+    PAUSE_OPTION_SET_CHALLENGE_BATTING = 3
+} PAUSE_OPTION_SET;
+
+/* PauseControl.controlOptionRow: the row the cursor is on in the controls menu, one per team. */
+typedef enum CONTROL_OPTION_ROW {
+    CONTROL_OPTION_ROW_NONE = 0,
+    CONTROL_OPTION_ROW_EASY_BATTING = 1,
+    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
+    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
+    CONTROL_OPTION_ROW_DROP_SPOT = 4,
+    CONTROL_OPTION_ROW_CPU_TEAM = 0xFF, // the other team is a CPU, so it has no row
+} CONTROL_OPTION_ROW;
+
 typedef struct PauseLineupEntry {
     /* 0x0 */ s16 rosterID;
     /* 0x2 */ s16 currentRosterID;
@@ -239,7 +262,7 @@ typedef struct PauseControl {
     /* 0x221 */ u8 helpPage;
     /* 0x222 */ u8 helpPageCount;
     /* 0x223 */ u8 _223[0x23F - 0x223];
-    /* 0x23F */ u8 controlOptionRow[2]; // selected row per team, 0xFF = CPU team
+    /* 0x23F */ E(u8, CONTROL_OPTION_ROW) controlOptionRow[2]; // selected row per team, 0xFF = CPU team
     /* 0x241 */ u8 _241;
     /* 0x242 */ E(s16, FIELDING_POSITION) fieldingPositions[9];
     /* 0x254 */ s16 pendingPitcher;
