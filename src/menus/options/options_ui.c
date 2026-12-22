@@ -91,11 +91,7 @@ UIRecordDescriptor optionsOverlayUIRecords[6] = {
 };
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
-extern struct {
-    u8 _00[0x5B8];
-    u16 _5B8;
-    u8 _5BA[0x5D0 - 0x5BA];
-} menuHeaderScreens;
+extern MenuScreenInfo menuHeaderScreens[];
 extern void initMenuHeaderScene(void);
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
@@ -135,7 +131,7 @@ void options_openUI(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
     menuNumber[0] = MENU_HEADER_OPTIONS;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens._5B8;
+    menuNumber[8] = menuHeaderScreens[MENU_HEADER_OPTIONS].label;
     insertSceneTask(options_initOverlayTask, 0x3000);
     insertSceneTask(options_initUITask, 0x3000);
 }
@@ -184,15 +180,15 @@ void options_updateUITask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
-    case 0x59:
+    case OPTIONS_PROCESS_OPEN:
         options_startOpenAnim(scene);
         options_updateOpenAnim(scene);
         break;
-    case 0x5A:
+    case OPTIONS_PROCESS_CLOSE:
         options_startCloseAnim(scene);
         options_updateCloseAnim(scene);
         break;
-    case 0x5B:
+    case OPTIONS_PROCESS_MOVE:
         if (optionsWork.editing != FALSE) {
             options_startValueChangeAnim(scene);
             options_finishValueChangeAnim();
@@ -201,7 +197,7 @@ void options_updateUITask(void) {
             options_finishCursorMoveAnim();
         }
         break;
-    case 0x5C:
+    case OPTIONS_PROCESS_TOGGLE_EDIT:
         options_startEditToggleAnim(scene);
         options_updateEditToggleAnim(scene);
         break;

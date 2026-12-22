@@ -4,6 +4,15 @@
 #include "mssbTypes.h"
 #include "main/model/File_0x800bdd74.h"
 
+// The process codes the options screen gives updateCharacterSelectProcessCode; options_updateUITask
+// plays the animation for each.
+enum {
+    OPTIONS_PROCESS_OPEN = 0x59,
+    OPTIONS_PROCESS_CLOSE = 0x5A,
+    OPTIONS_PROCESS_MOVE = 0x5B, // the cursor moved, or while editing the value changed
+    OPTIONS_PROCESS_TOGGLE_EDIT = 0x5C,
+};
+
 enum {
     OPTIONS_ITEM_MUSIC = 0,
     OPTIONS_ITEM_SOUND_MODE = 1,

@@ -47,7 +47,7 @@ OptionsState optionsWork;
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 cardCheck[0x5C];
-extern u8 lbl_8037169C[0x1C];
+extern SceneChangeState lbl_8037169C;
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern int menuCursors[0x16];
@@ -77,7 +77,7 @@ static inline BOOL optionsDiffer(void) {
 void optionsScreen(void) {
     switch (optionsWork.screen) {
     case OPTIONS_SCREEN_ENTER:
-        if (lbl_8037169C[0x13] == 0) {
+        if (lbl_8037169C.covered == 0) {
             break;
         }
         optionsWork.screen = OPTIONS_SCREEN_SETUP;
@@ -86,7 +86,7 @@ void optionsScreen(void) {
         menuCursors[2] = 0;
         menuCursors[3] = 0;
         options_openUI();
-        updateCharacterSelectProcessCode(0, 0x59);
+        updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_OPEN);
         optionsWork.prevCursor = 0;
         optionsWork.cursor = 0;
         optionsWork.editing = FALSE;
@@ -115,7 +115,7 @@ void optionsScreen(void) {
             switch (result) {
             case 1:
             case 0xB:
-                updateCharacterSelectProcessCode(0, 0x5A);
+                updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
                 break;
             default:
@@ -155,16 +155,16 @@ void options_handleInput(u8 port) {
         } else {
             optionsWork.editing = TRUE;
         }
-        updateCharacterSelectProcessCode(0, 0x5C);
+        updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
     } else if (input.newInput & INPUT_BUTTON_B) {
         if (optionsWork.editing != FALSE) {
             optionsWork.editing = FALSE;
-            updateCharacterSelectProcessCode(0, 0x5C);
+            updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
             options_revertSettings();
         } else if (cardCheck[0x47] != 0) {
             options_saveSettings();
-            updateCharacterSelectProcessCode(0, 0x5A);
+            updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             return;
@@ -172,7 +172,7 @@ void options_handleInput(u8 port) {
             if (optionsDiffer()) {
                 optionsWork.screen = OPTIONS_SCREEN_SAVE;
             } else {
-                updateCharacterSelectProcessCode(0, 0x5A);
+                updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
             }
         }
@@ -186,7 +186,7 @@ void options_handleInput(u8 port) {
             } else if (optionsWork.music == 0 && optionsWork.cursor == OPTIONS_ITEM_SOUND_MODE) {
                 optionsWork.cursor--;
             }
-            updateCharacterSelectProcessCode(0, 0x5B);
+            updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
@@ -198,7 +198,7 @@ void options_handleInput(u8 port) {
             } else if (optionsWork.music == 0 && optionsWork.cursor == OPTIONS_ITEM_SOUND_MODE) {
                 optionsWork.cursor = optionsWork.cursor + 1;
             }
-            updateCharacterSelectProcessCode(0, 0x5B);
+            updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_LEFT) {
@@ -226,7 +226,7 @@ void options_handleInput(u8 port) {
             }
             }
             if (changed) {
-                updateCharacterSelectProcessCode(0, 0x5B);
+                updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -268,7 +268,7 @@ void options_handleInput(u8 port) {
             }
             }
             if (changed) {
-                updateCharacterSelectProcessCode(0, 0x5B);
+                updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
