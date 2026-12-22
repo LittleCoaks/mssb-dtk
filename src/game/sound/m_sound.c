@@ -1210,7 +1210,7 @@ notMinigame:
 
 common:
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
-        if (pauseControl._1D1 == 1) {
+        if (pauseControl.screen == 1) {
             goto pick;
         }
         if (sound_crowd_EffectsStruct._20 != 0x15) {

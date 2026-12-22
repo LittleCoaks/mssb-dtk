@@ -421,10 +421,10 @@ void toyfieldSimulation(void) {
         break;
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
         highLevelSimulationFlag[0] = TRUE;
-        SATURATING_INCREMENT(pauseControl._12);
-        pauseControl._004[0] = g_Controls[pauseControl.port].buttonInput;
-        pauseControl._004[1] = g_Controls[pauseControl.port].newButtonInput;
-        pauseControl._004[2] = g_Controls[pauseControl.port]._08;
+        SATURATING_INCREMENT(pauseControl.stateFrames);
+        pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
+        pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
+        pauseControl.input[2] = g_Controls[pauseControl.port]._08;
         howToPlayScreen();
         break;
     }
@@ -1280,7 +1280,7 @@ void toyFieldStateTransitionRelated(void) {
         }
         break;
     case 3:
-        pauseControl._1D1 = 0;
+        pauseControl.screen = 0;
         pauseControl.state = 0;
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         break;
@@ -1332,47 +1332,47 @@ void toyFieldWaitForPause(void) {
 // .text:0x000DCC80 size:0x250 mapped:0x8071BD14
 void toyFieldPause(void) {
     SATURATING_INCREMENT(pauseControl.counter);
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     highLevelSimulationFlag[0] = TRUE;
-    pauseControl._004[0] = g_Controls[pauseControl.port].buttonInput;
-    pauseControl._004[1] = g_Controls[pauseControl.port].newButtonInput;
-    pauseControl._004[2] = g_Controls[pauseControl.port]._08;
+    pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
+    pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
+    pauseControl.input[2] = g_Controls[pauseControl.port]._08;
     switch (pauseControl.state) {
     case 0:
         pauseControl.cursor = 0;
         pauseControl.isPaused = 0;
-        pauseControl._1D0 = 0x11;
+        pauseControl.optionSet = 0x11;
         pauseControl.state = 1;
         break;
     case 1:
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         pauseControl.state = 2;
         break;
     case 2:
-        if (pauseControl._12 >= 20) {
+        if (pauseControl.stateFrames >= 20) {
             pauseControl.state = 3;
         }
         break;
     case 3:
         toyFieldPauseMenuInput();
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         break;
     case 4:
-        pauseControl._1D9 = 1;
+        pauseControl.optionListExit = 1;
         pauseControl.state = 5;
         break;
     case 5:
-        if (pauseControl._1D9 == 3) {
+        if (pauseControl.optionListExit == 3) {
             SetGameStatus(GAME_STATUS_AT_BAT);
         }
         break;
     case 6:
-        pauseControl._1D9 = 1;
+        pauseControl.optionListExit = 1;
         pauseControl.state = 7;
         break;
     case 7:
-        if (pauseControl._1D9 == 3) {
-            pauseControl._220 = 2;
+        if (pauseControl.optionListExit == 3) {
+            pauseControl.helpTopic = 2;
             pauseControl.state = 0;
             SetGameStatus(GAME_STATUS_HOW_TO_PLAY_SCREEN);
         }
@@ -1381,7 +1381,7 @@ void toyFieldPause(void) {
         minigamePauseHelpUpdate();
         break;
     case 9:
-        switch (exitMenu_main(pauseControl._004[1])) {
+        switch (exitMenu_main(pauseControl.input[1])) {
         case 1:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = 10;
@@ -1396,7 +1396,7 @@ void toyFieldPause(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
-            pauseControl._1D9 = 2;
+            pauseControl.optionListExit = 2;
             g_d_GameSettings._13 = 1;
             fn_8004CC18();
             g_GameLogic.framesOfExitingToMenu = 1;
@@ -1407,16 +1407,16 @@ void toyFieldPause(void) {
 
 // .text:0x000DCA68 size:0x218 mapped:0x8071BAFC
 void toyFieldPauseMenuInput(void) {
-    if (pauseControl._004[1] & INPUT_BUTTON_START) {
+    if (pauseControl.input[1] & INPUT_BUTTON_START) {
         pauseControl.state = 4;
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-    } else if (pauseControl._004[1] & INPUT_BUTTON_A) {
+    } else if (pauseControl.input[1] & INPUT_BUTTON_A) {
         if (pauseControl.cursor == 0) {
             pauseControl.state = 4;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pauseControl.cursor == 1) {
             pauseControl.state = 8;
-            pauseControl._1D4 = 0;
+            pauseControl.minigameHelpState = 0;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pauseControl.cursor == 2) {
             pauseControl.state = 6;
@@ -1426,21 +1426,21 @@ void toyFieldPauseMenuInput(void) {
             pauseControl.state = 9;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
-    } else if (pauseControl._004[1] & INPUT_BUTTON_B) {
+    } else if (pauseControl.input[1] & INPUT_BUTTON_B) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor = 0;
         } else {
             pauseControl.state = 4;
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_UP) {
+    } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor > 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 3;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_DOWN) {
+    } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 4) {
             pauseControl.cursor = 0;
@@ -1451,28 +1451,28 @@ void toyFieldPauseMenuInput(void) {
 
 // .text:0x000DC6E8 size:0x380 mapped:0x8071B77C
 void toyFieldPostMenu(void) {
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     switch (pauseControl.state) {
     case 0:
         pauseControl.cursor = 0;
-        pauseControl._1D0 = 0x12;
+        pauseControl.optionSet = 0x12;
         pauseControl.state = 1;
         break;
     case 1:
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         pauseControl.state = 2;
         break;
     case 2:
-        if (pauseControl._12 >= 20) {
+        if (pauseControl.stateFrames >= 20) {
             pauseControl.state = 3;
         }
         break;
     case 3:
         toyFieldPostMenuInput();
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         break;
     case 4:
-        if (pauseControl._12 >= 20) {
+        if (pauseControl.stateFrames >= 20) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
@@ -1482,7 +1482,7 @@ void toyFieldPostMenu(void) {
     case 5: {
         BOOL start;
         hugeAnimStruct._307A = 0;
-        pauseControl._1D9 = 2;
+        pauseControl.optionListExit = 2;
         start = FALSE;
         if (pauseControl.cursor == 0) {
             SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -1521,7 +1521,7 @@ void toyFieldPostMenu(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
-            pauseControl._1D9 = 2;
+            pauseControl.optionListExit = 2;
             fn_8004CC18();
             g_GameLogic.framesOfExitingToMenu = 1;
         }

@@ -72,7 +72,7 @@ void animatePauseMenu(void) {
     PauseControl* pc = &pauseControl;
     u8 mode;
 
-    if (pc->_1D1 == 2 || pc->_1D1 == 9) {
+    if (pc->screen == PAUSE_SCREEN_FIELDING_MENU || pc->screen == PAUSE_SCREEN_BATTING_MENU) {
         if (pauseControl.state == 0) {
             if (animRelated[0xAA] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
@@ -80,16 +80,16 @@ void animatePauseMenu(void) {
             insertSceneTask(pauseOptionList_init, 2);
         }
     }
-    mode = pc->_1D1;
-    if (mode == 4 || mode == 0xB || mode == 0xE || (u8)(mode - 7) <= 1 || mode == 0xF) {
+    mode = pc->screen;
+    if (mode == PAUSE_SCREEN_FIELDER_SWAP || mode == PAUSE_SCREEN_BATTER_SWAP || mode == PAUSE_SCREEN_BATTING_SCOUT_FLAGS || (u8)(mode - PAUSE_SCREEN_FIELDING_SCOUT_FLAGS) <= 1 || mode == PAUSE_SCREEN_BATTING_STAR_MISSIONS) {
         pauseMenu_openTeamManagement();
     }
-    if (pc->_1D1 == 6 || pc->_1D1 == 0xD) {
+    if (pc->screen == PAUSE_SCREEN_FIELDING_HOW_TO_PLAY || pc->screen == PAUSE_SCREEN_BATTING_HOW_TO_PLAY) {
         if (pauseControl.state == 2) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }
-    if (pc->_1D1 == 0xC || pc->_1D1 == 5) {
+    if (pc->screen == PAUSE_SCREEN_BATTING_CONTROLS || pc->screen == PAUSE_SCREEN_FIELDING_CONTROLS) {
         if (pauseControl.state == 1) {
             insertSceneTask(initMenuHeaderScene, 0);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -177,12 +177,12 @@ void pauseSubPanel_update(void) {
                 return;
             }
         } else {
-            if (pauseControl._1D1 == 2 || pauseControl._1D1 == 9) {
+            if (pauseControl.screen == PAUSE_SCREEN_FIELDING_MENU || pauseControl.screen == PAUSE_SCREEN_BATTING_MENU) {
                 if (pauseControl.state == 4) {
                     goto remove;
                 }
             }
-            if (pauseControl._1D9 == 2) {
+            if (pauseControl.optionListExit == OPTION_LIST_EXIT_NOW) {
                 goto remove;
             }
         }
@@ -212,11 +212,11 @@ void pauseOptionList_init(void) {
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.pauseInd != 0)) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
-    rows = pauseOptionSets[pauseControl._1D0].rows;
+    rows = pauseOptionSets[pauseControl.optionSet].rows;
     layout = &pauseOptionLayouts[rows - 2];
     REC(scene, 1)->elementIndex = layout->panelElement;
     REC(scene, 2)->elementIndex = layout->labelElement;
-    REC(scene, 2)->frame = pauseOptionSets[pauseControl._1D0].labelFrame << 16;
+    REC(scene, 2)->frame = pauseOptionSets[pauseControl.optionSet].labelFrame << 16;
     for (i = 0; i < rows; i++) {
         const PauseOptionLayout* row = &pauseOptionLayouts[rows - 2];
         int icon;
@@ -224,7 +224,7 @@ void pauseOptionList_init(void) {
         REC_AT(scene, 3, i)->anchorSub = row->anchors[i];
         REC_AT(scene, 3, i)->flags |= UI_FLAG_VISIBLE;
         REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
-        icon = pauseOptionSets[pauseControl._1D0].icons[i];
+        icon = pauseOptionSets[pauseControl.optionSet].icons[i];
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
         }
@@ -237,7 +237,7 @@ void pauseOptionList_init(void) {
             REC(scene, 0)->layer = 5;
         }
     }
-    pauseControl._1D9 = 0;
+    pauseControl.optionListExit = OPTION_LIST_EXIT_NONE;
     scene->state = 0;
     scene->rows = rows;
     scene->alpha = 0xFF;
@@ -335,10 +335,10 @@ void pauseOptionList_update(void) {
                 }
             }
         }
-        if (pauseControl._1D9 == 2) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_NOW) {
             goto remove;
         }
-        if (pauseControl._1D9 != 0) {
+        if (pauseControl.optionListExit != OPTION_LIST_EXIT_NONE) {
             scene->state = 3;
         }
     } else if (scene->state == 3) {
@@ -360,7 +360,7 @@ void pauseOptionList_update(void) {
             goto remove;
         }
     }
-    if (dir == 1 && pauseControl._12 == 1) {
+    if (dir == 1 && pauseControl.stateFrames == 1) {
         if (g_d_GameSettings.exhibitionMatchInd == 0) {
             messageBox_open(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION);
         } else {
@@ -372,7 +372,7 @@ void pauseOptionList_update(void) {
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
-    pauseControl._1D9 = 3;
+    pauseControl.optionListExit = OPTION_LIST_EXIT_DONE;
     animRelated[0xAB] = 0;
 }
 
@@ -383,7 +383,7 @@ void pausePageIndicator_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, pausePageIndicatorRecords);
     animRelated[0xC3] = 0;
     scene->state = 0;
-    scene->rows = pauseControl._221;
+    scene->rows = pauseControl.helpPage;
     scene->alpha = 0;
     currentDrawingItem->func = pausePageIndicator_update;
 }
@@ -430,13 +430,13 @@ void pausePageIndicator_update(void) {
         animRelated[0xC3] = 1;
     } else if (scene->state == 2) {
         animRelated[0xC3] = 0;
-        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl._1D3 == 6) ||
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == 6) ||
             (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == 5)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;
             scene->state = 4;
-        } else if (pauseControl._221 != scene->rows) {
-            scene->rows = pauseControl._221;
+        } else if (pauseControl.helpPage != scene->rows) {
+            scene->rows = pauseControl.helpPage;
             REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
         }
     } else {
@@ -452,7 +452,7 @@ void pausePageIndicator_update(void) {
             }
         }
         if (done) {
-            scene->rows = pauseControl._221;
+            scene->rows = pauseControl.helpPage;
             REC(scene, 0)->playMode = UI_PLAY_STOP;
             if (scene->state == 3) {
                 scene->state = 0;
@@ -550,7 +550,7 @@ void pauseControlsMenu_update(void) {
     if (scene->counter == 9) {
         return;
     }
-    if (pauseControl._23F[pauseControl.port] == 0) {
+    if (pauseControl.controlOptionRow[pauseControl.port] == 0) {
         REC(scene, 1)->playMode = UI_PLAY_FORWARD;
     } else {
         if ((REC(scene, 1)->frame >> 16) > 10) {
@@ -564,7 +564,7 @@ void pauseControlsMenu_update(void) {
             if (i == 0) {
                 row = j + 5;
             }
-            if (pauseControl._23F[i] == j + 1) {
+            if (pauseControl.controlOptionRow[i] == j + 1) {
                 REC(scene, row)->playMode = UI_PLAY_FORWARD;
             } else {
                 if ((REC(scene, row)->frame >> 16) > 10) {
@@ -609,7 +609,7 @@ void pauseControlsMenu_update(void) {
                 }
                 b = j + 0x25;
             }
-            if (pauseControl._23F[i] == j + 1) {
+            if (pauseControl.controlOptionRow[i] == j + 1) {
                 REC(scene, a)->flags |= UI_FLAG_VISIBLE;
                 REC(scene, b)->playMode = UI_PLAY_FORWARD;
             } else {

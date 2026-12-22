@@ -2650,7 +2650,7 @@ void minigameEndSwitcher(void) {
                    g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             SetGameStatus(GAME_STATUS_0x24);
         } else {
-            pauseControl._1D1 = 0;
+            pauseControl.screen = 0;
             pauseControl.state = 0;
             if (g_Minigame.grandPrixInd != 0) {
                 SetGameStatus(GAME_STATUS_0x26);
@@ -2893,7 +2893,7 @@ void minigameResultsSwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_10:
-        pauseControl._1D1 = 0;
+        pauseControl.screen = 0;
         pauseControl.state = 0;
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         break;
@@ -2905,26 +2905,26 @@ void postMinigame(void) {
     u32 k;
     CharacterStats* stats;
 
-    SATURATING_INCREMENT(pauseControl._00A);
+    SATURATING_INCREMENT(pauseControl.menuFrames);
     SATURATING_INCREMENT(pauseControl.counter);
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     switch (pauseControl.state) {
     case 0:
         if (g_Minigame.multiPlayerInd != 0 || (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame] == 0) {
-            pauseControl._1D0 = 12;
+            pauseControl.optionSet = 12;
         } else if (g_Minigame.difficultyUnlockedInd != 0) {
-            pauseControl._1D0 = 11;
+            pauseControl.optionSet = 11;
         } else {
-            pauseControl._1D0 = 10;
+            pauseControl.optionSet = 10;
         }
         if (g_Minigame.grandPrixInd != 0) {
             if (g_Minigame.grandPrixRound >= 6) {
-                pauseControl._1D0 = 15;
+                pauseControl.optionSet = 15;
             } else {
-                pauseControl._1D0 = 14;
+                pauseControl.optionSet = 14;
             }
         }
-        pauseControl._00A = 0;
+        pauseControl.menuFrames = 0;
         pauseControl.counter = 0;
         pauseControl.cursor = 0;
         pauseControl.state = 1;
@@ -2941,7 +2941,7 @@ void postMinigame(void) {
     case 3:
         postMinigameMenuUpdate();
         pauseControl.counter = 0;
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         break;
     case 6:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -2971,7 +2971,7 @@ void postMinigame(void) {
                 SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
             }
         } else {
-            switch ((postMinigameMenuActions + pauseControl._1D0 * 5)[pauseControl.cursor - 0x32]) {
+            switch ((postMinigameMenuActions + pauseControl.optionSet * 5)[pauseControl.cursor - 0x32]) {
             case 0:
                 g_Minigame.retryInd = TRUE;
                 SetGameStatus(GAME_STATUS_LOAD_GAME);
@@ -3019,7 +3019,7 @@ void postMinigame(void) {
         minigameWinnerSpotlight_stop();
         minigameWinnerStars_stop();
         hugeAnimStruct._307A = 0;
-        pauseControl._1D9 = 2;
+        pauseControl.optionListExit = 2;
         break;
     case 8:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
@@ -3038,7 +3038,7 @@ void postMinigame(void) {
         }
         if (lbl_8037169C[0x13] != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
-            pauseControl._1D9 = 2;
+            pauseControl.optionListExit = 2;
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             mm_UnloadModels();
@@ -3056,7 +3056,7 @@ void postMinigameMenuUpdate(void) {
     u8 type;
 
     count = 5;
-    type = pauseControl._1D0;
+    type = pauseControl.optionSet;
     menu = type - 10;
     if (g_Minigame.grandPrixInd != 0) {
         if (g_Minigame.grandPrixRound >= 6) {
@@ -3133,13 +3133,13 @@ BOOL checkForPauses(void) {
 found:
     g_Minigame.pauseInd = TRUE;
     pauseControl.port = g_Minigame.playerSlots.characterIndex[i];
-    pauseControl._00A = 0;
+    pauseControl.menuFrames = 0;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-        pauseControl._1D0 = 16;
+        pauseControl.optionSet = 16;
     } else if (g_Minigame.grandPrixInd != 0) {
-        pauseControl._1D0 = 13;
+        pauseControl.optionSet = 13;
     } else {
-        pauseControl._1D0 = 9;
+        pauseControl.optionSet = 9;
     }
     pauseControl.state = 0;
     pauseControl.cursor = 0;
@@ -3148,9 +3148,9 @@ found:
 
 void minigamePause(void) {
     lbl_80366158[0x28] = 1;
-    SATURATING_INCREMENT(pauseControl._00A);
+    SATURATING_INCREMENT(pauseControl.menuFrames);
     SATURATING_INCREMENT(pauseControl.counter);
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     switch (pauseControl.state) {
     case 0:
         pauseControl.counter = 0;
@@ -3167,15 +3167,15 @@ void minigamePause(void) {
     case 3:
         minigamePauseMenuUpdate();
         pauseControl.counter = 0;
-        pauseControl._12 = 0;
-        pauseControl._1D4 = 0;
+        pauseControl.stateFrames = 0;
+        pauseControl.minigameHelpState = 0;
         break;
     case 4:
-        pauseControl._1D9 = 1;
+        pauseControl.optionListExit = 1;
         pauseControl.state = 5;
         break;
     case 5:
-        if (pauseControl._1D9 == 3) {
+        if (pauseControl.optionListExit == 3) {
             g_Minigame.pauseInd = FALSE;
         }
         break;
@@ -3188,7 +3188,7 @@ void minigamePause(void) {
     case 7:
         hugeAnimStruct._307A = 0;
         g_Minigame.minigameInactiveInd = TRUE;
-        pauseControl._1D9 = 2;
+        pauseControl.optionListExit = 2;
         g_Minigame.pauseInd = FALSE;
         stopAllEffects();
         mm_UnloadModels();
@@ -3216,7 +3216,7 @@ void minigamePause(void) {
         }
         if (lbl_8037169C[0x13] != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
-            pauseControl._1D9 = 2;
+            pauseControl.optionListExit = 2;
             g_Minigame.pauseInd = FALSE;
             g_d_GameSettings._13 = 1;
             mm_UnloadModels();
@@ -3242,7 +3242,7 @@ void minigamePause(void) {
         hugeAnimStruct._307A = 0;
         stopAllEffects();
         g_Minigame.minigameInactiveInd = TRUE;
-        pauseControl._1D9 = 2;
+        pauseControl.optionListExit = 2;
         g_Minigame.pauseInd = FALSE;
         SetGameStatus(GAME_STATUS_LOAD_GAME);
         break;
@@ -3316,34 +3316,34 @@ void minigamePauseMenuUpdate(void) {
 void minigamePauseHelpUpdate(void) {
     InputStruct* input = &g_Controls[pauseControl.port];
 
-    switch (pauseControl._1D4) {
+    switch (pauseControl.minigameHelpState) {
     case 0:
         if (pauseControl.state == 11 || g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             minigameOptionSetup(1);
         }
-        pauseControl._1D9 = 1;
-        pauseControl._12 = 0;
-        pauseControl._1D4 = 1;
+        pauseControl.optionListExit = 1;
+        pauseControl.stateFrames = 0;
+        pauseControl.minigameHelpState = 1;
         break;
     case 1:
-        if (pauseControl._1D9 == 3) {
-            pauseControl._1D4 = 2;
+        if (pauseControl.optionListExit == 3) {
+            pauseControl.minigameHelpState = 2;
         }
         break;
     case 2:
-        pauseControl._1D4 = 3;
+        pauseControl.minigameHelpState = 3;
         break;
     case 3:
-        if (pauseControl._12 > 20) {
-            pauseControl._1D4 = 4;
+        if (pauseControl.stateFrames > 20) {
+            pauseControl.minigameHelpState = 4;
         }
         break;
     case 4:
         if (animRelated[0xC4] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
-                pauseControl._12 = 0;
-                pauseControl._1D4 = 5;
+                pauseControl.stateFrames = 0;
+                pauseControl.minigameHelpState = 5;
             } else if (pauseControl.state == 11 ||
                        (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED)) {
                 if (input->_08 & INPUT_BUTTON_RIGHT) {
@@ -3369,7 +3369,7 @@ void minigamePauseHelpUpdate(void) {
         }
         break;
     case 5:
-        if (pauseControl._12 > 20) {
+        if (pauseControl.stateFrames > 20) {
             pauseControl.counter = 0;
             pauseControl.state = 1;
         }
@@ -3733,7 +3733,7 @@ void minigames_0x26(void) {
             sound_crowd_EffectsStruct._31 = 0;
             SetGameStatus(GAME_STATUS_0x27);
         } else {
-            pauseControl._1D1 = 0;
+            pauseControl.screen = 0;
             pauseControl.state = 0;
             SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         }
@@ -3776,7 +3776,7 @@ void minigames_0x27(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_8:
-        pauseControl._1D1 = 0;
+        pauseControl.screen = 0;
         pauseControl.state = 0;
         if (g_Minigame.joinedPlayerCount == 1) {
             SetGameStatus(GAME_STATUS_0x24);

@@ -14,8 +14,8 @@ void initializeAIConstants(void) {
     g_AiLogic._46 = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * 0xFF / 4;
     g_AiLogic._47 = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * 0xFF / 4;
     resetBatterAIBoxPosition();
-    pauseControl._202[0] = 0;
-    pauseControl._202[1] = 0;
+    pauseControl.cpuPitcherChangePending[0] = 0;
+    pauseControl.cpuPitcherChangePending[1] = 0;
     pauseControl._21C = 0;
     pauseControl._21D = 0;
     if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd]) {

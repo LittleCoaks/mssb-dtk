@@ -449,7 +449,7 @@ void toyfield_drawHud(void) {
             insertSceneTask(minigameHudPauseHelpBannerInit, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
-        if (pauseControl.state == 8 && pauseControl._1D4 == 2) {
+        if (pauseControl.state == 8 && pauseControl.minigameHelpState == 2) {
             insertSceneTask(minigameHudHelpInit, 2);
         }
     }

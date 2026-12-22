@@ -120,7 +120,7 @@ void animatePracticeScene(void) {
             }
             insertSceneTask(pauseOptionList_init, 2);
         }
-        if (pauseControl.state == 3 && pauseControl._1D3 == 3) {
+        if (pauseControl.state == 3 && pauseControl.practiceHelpState == 3) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }

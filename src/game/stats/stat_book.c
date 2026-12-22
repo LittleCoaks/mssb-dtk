@@ -129,7 +129,7 @@ void animateMVP_GameEnd(void) {
         }
         if (g_GameLogic._125 == 7) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
-                if (pauseControl._1D8 == 0 && g_GameLogic._11A != 0) {
+                if (pauseControl.side == 0 && g_GameLogic._11A != 0) {
                     insertSceneTask(manageScoreboardGraphic, 2);
                     insertSceneTask(mvpScoreboard_init, 2);
                     g_GameLogic._11A = 0;

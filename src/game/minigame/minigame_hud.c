@@ -810,15 +810,15 @@ void minigameGraphics(void) {
             }
         }
         if (g_Minigame.pauseInd != 0) {
-            if (pauseControl._00A == 1 && animRelated[0xAA] == 0) {
+            if (pauseControl.menuFrames == 1 && animRelated[0xAA] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
             }
             if (pauseControl.state == 0xA) {
-                if (pauseControl._1D4 == 2) {
+                if (pauseControl.minigameHelpState == 2) {
                     insertSceneTask(minigameHudPauseHelpBannerInit, 2);
                 }
             } else if (pauseControl.state == 0xB) {
-                if (pauseControl._1D4 == 2) {
+                if (pauseControl.minigameHelpState == 2) {
                     insertSceneTask(minigameHudHelpInit, 2);
                 }
             } else if (animRelated[0xAB] == 0) {
@@ -2166,7 +2166,7 @@ void minigameHudPauseHelpBannerUpdate(void) {
                 scene->state++;
             }
         } else {
-            if (pauseControl._1D4 == 5) {
+            if (pauseControl.minigameHelpState == 5) {
                 HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 scene->state++;
             }
@@ -2816,7 +2816,7 @@ void minigameHudHelpUpdate(void) {
             scene->_1E = 3;
         } else if (g_Minigame.pauseInd != 0
                    || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED)) {
-            if (pauseControl._1D4 == 5) {
+            if (pauseControl.minigameHelpState == 5) {
                 HUD_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
                 scene->_20 = 0;
                 scene->_1E = 3;
@@ -2847,7 +2847,7 @@ void minigameHudHelpUpdate(void) {
         }
         if (g_Minigame.pauseInd != 0
             || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED)) {
-            if (pauseControl._1D4 == 5 && scene->_1E == 0) {
+            if (pauseControl.minigameHelpState == 5 && scene->_1E == 0) {
                 goto remove;
             }
         }

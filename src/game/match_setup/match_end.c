@@ -74,18 +74,18 @@ void matchEndGameScreenFunction(void) {
     u32 stage = g_GameLogic._125;
 
     if (stage >= 3) {
-        if (pauseControl._12 < 0x7FFE) {
-            (pauseControl._12)++;
+        if (pauseControl.stateFrames < 0x7FFE) {
+            (pauseControl.stateFrames)++;
         } else {
-            pauseControl._12 = 0x7FFF;
+            pauseControl.stateFrames = 0x7FFF;
         }
     }
     switch (stage) {
     case 0:
         pauseControl.cursor = 0;
         pauseControl._1DB = 0;
-        pauseControl._1D8 = 0;
-        pauseControl._12 = 0;
+        pauseControl.side = 0;
+        pauseControl.stateFrames = 0;
         g_GameLogic.scoreBook_teamDisplayed = 0;
         g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
         g_GameLogic.scoreBook_scrollIndex = 0;
@@ -163,8 +163,8 @@ void matchEndGameScreenFunction(void) {
         break;
     case 8:
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
-            pauseControl._1D8 ^= 1;
-            pauseControl._12 = 0;
+            pauseControl.side ^= 1;
+            pauseControl.stateFrames = 0;
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 7;
         }
@@ -210,7 +210,7 @@ void matchEndGameScreenFunction(void) {
 void endOfGame_menuControl(void) {
     InputStruct* input = &g_Controls[lbl_80366158[0x27]];
 
-    if (pauseControl._1D8 == 0) {
+    if (pauseControl.side == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
                 g_GameLogic._125 = 9;
