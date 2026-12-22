@@ -41,7 +41,7 @@ extern f32 fielderActionConstants[43];
 extern f32 fielderCollisionRadius_ByWeight[];
 extern f32 ballDashEffect_1_5;
 extern f32 lbl_3_data_46F4;
-extern f32 lbl_3_data_21A14[7];
+extern f32 sD_starConsts[7];
 extern f32 selectionKeepFielderLandingSpotDist;
 extern s16 fielderSelectionConsts[10];
 extern s16 wallBounceAIConsts_ByAILevel[3][5];
@@ -9183,11 +9183,11 @@ void setFielderJogVelocity(int fielderIndex) {
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
         if ((s8)g_Minigame.starDashStarHolder == fielder->minigamePlayerSlot) {
-            fielder->currentVelocity = fielder->currentVelocity * lbl_3_data_21A14[6];
+            fielder->currentVelocity = fielder->currentVelocity * sD_starConsts[6];
         }
         if ((s8)g_Minigame.playerIDWithPowerup[0] == fielder->minigamePlayerSlot) {
             fielder->currentVelocity =
-                fielder->currentVelocity * **(f32**)&g_Minigame.starDashRelated_0_5Or1_5;
+                fielder->currentVelocity * *g_Minigame.sD_powerupSpeedFactor;
         }
     }
 }
@@ -12729,7 +12729,7 @@ void miniGameDash(void) {
             g_FieldingLogic.dashPtr = &g_FieldingLogic.fielderDashByPort[i];
             g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks[i];
 
-            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame._19BC != 0 &&
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame.toyField_framesSinceTurnEndText != 0 &&
                 i == (s8) g_Minigame.toyField_turnPlayer) {
                 if (minigameDashUpdateFieldingVals(i)) {
                     continue;
@@ -13350,16 +13350,16 @@ BOOL minigameDashUpdateFieldingVals(int minigameFielderSlot) {
 
     updateFielder_SpecificValuesEachFrame(fielderIndex);
 
-    if (g_Minigame._19BC == 1 && fielder->distanceFromHomePlate > 25.0f) {
-        g_Minigame._19D0 = 1;
+    if (g_Minigame.toyField_framesSinceTurnEndText == 1 && fielder->distanceFromHomePlate > 25.0f) {
+        g_Minigame.toyField_turnPlayerRunsHomeInd = 1;
     }
 
     if (updateFielderPositionAndVelocityForSpecialActions(fielderIndex) != 0) {
-        if (g_Minigame._19D0 == 0) {
+        if (g_Minigame.toyField_turnPlayerRunsHomeInd == 0) {
             return 0;
         }
     } else {
-        if (g_Minigame._19D0 == 0) {
+        if (g_Minigame.toyField_turnPlayerRunsHomeInd == 0) {
             return 0;
         }
 

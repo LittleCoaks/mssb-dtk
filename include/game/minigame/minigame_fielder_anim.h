@@ -8,7 +8,7 @@ void toyFieldSetCoinScaleAndSpin(void);
 void minigameUpdateResultsScene(void);
 void charSelectPlaceFielders(void);
 void hideMinigameFielders(void);
-void fn_3_E1370(int mode);
+void minigame_applySelectedHandedness(int mode);
 void updateMinigameFielderAnimations(void);
 void toyFieldInitCoinModels(void);
 void graphicsFunction_minigames(void);

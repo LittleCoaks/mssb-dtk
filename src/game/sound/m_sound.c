@@ -1154,7 +1154,7 @@ void soundControl(void) {
 
     if (minigamesEnabled != 0) {
         if (status == GAME_STATUS_MINIGAME_POST_MENU || status == GAME_STATUS_PAUSED ||
-            status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_turnEndState != 0) {
+            status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_allPanelsBonusState != 0) {
             if (sound_crowd_EffectsStruct.prevTrack != -1) {
                 jukeboxSetVolume(lbl_800E88A4[0x13], lbl_800E88A4[0x13]);
             }

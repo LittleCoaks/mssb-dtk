@@ -233,7 +233,7 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
 
         idx2 = g_Minigame.minigameControlStruct[0].characterIndex[idx];
 
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[idx2] != 0) {
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[idx2] != 0) {
             g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[idx2]];
         }
     } else {
@@ -290,7 +290,7 @@ void setFielderValues(int rosterID, int fielderIndex) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         s8 idx = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[idx] != 0) {
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[idx] != 0) {
             fielder->AILevel3Weak0Powerful = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[idx]];
         }
     }
@@ -454,7 +454,7 @@ void setInMemBatterConstants(int rosterID) {
 
         bVar1 = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[bVar1] != 0) {
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[bVar1] != 0) {
             g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[bVar1]];
         }
     }
@@ -502,7 +502,7 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         s8 idx = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[idx] != 0) {
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[idx] != 0) {
             runner->aIStrength0Special3Weak = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[idx]];
         }
     }

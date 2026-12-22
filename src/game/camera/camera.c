@@ -1495,8 +1495,8 @@ void gameplay_Camera(void) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD &&
-        g_Minigame.toyField_turnEndState != 0) {
-        if (g_Minigame.toyField_turnEndFrames == 1) {
+        g_Minigame.toyField_allPanelsBonusState != 0) {
+        if (g_Minigame.toyField_allPanelsBonusFrames == 1) {
             camera_switchScene(CAM_SCENE_TOY_FIELD_TURN_END);
         }
     } else if (g_GameLogic.sceneID == SCENE_ID_AT_BAT || g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {

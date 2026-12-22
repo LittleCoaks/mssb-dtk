@@ -28,56 +28,26 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtx.h"
+#include "game/match_setup/match_main.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/camera/camera_script.h"
+#include "game/match_setup/scene_skip.h"
+#include "game/batting/at_bat_results.h"
+#include "game/minigame/minigame_tables.h"
 
-extern void SetGameStatus(GAME_STATUS status);
 extern u8 lbl_800EFBA4[0x10];
-extern void minigames_shufflePlayOrder(void);
-extern void minigameQueueHudEvent(int a, int b);
 extern u8 animRelated[0x124];
 extern u8 g_BatterAnimState[0x10];
-extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
-extern void camScript_stop(void);
-extern void camScript_releaseFov(void);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
-extern void ballPhysics(void);
-extern s16 bOD_frameConsts[10];
-extern s16 bOD_bB_frameConsts[12];
-extern u8 bOD_pitchSpeedWeights[0x30];
-extern u8 minigamePitchSpeeds_base[8];
-extern u8 bOD_multiPitchSelectionTypes[8];
-extern u8 soloBODPitchSelectionType[8];
-extern s16 bOD_scoreConsts[10];
-extern s16 bOD_challenge_nPitches_Points[4][2];
-extern u8 minigameAIStrengthTable[8][5];
-extern u8 bOD_multiInningsAndPitches[8];
 /* MWCC lays .bss out in reverse declaration order: B698 (never referenced) comes
  * first in the section, then the firework toggle at B699, then the block at B69C.
  * Nothing references that block either; docs/splits.md says why it is here. */
 static u8 lbl_3_bss_B69C[0x1C];
-static u8 lbl_3_bss_B699;
+static u8 bOD_biggerFireworkNextInd;
 static u8 lbl_3_bss_B698;
 extern void fn_8003414C(Mtx m);
-extern BOOL checkForPauses(void);
-extern int RandomIndexFromIntWeights(int *weights, int count);
-extern u8 bOD_aiBaseWeights[8][3];
-extern s8 bOD_aiTimingOffsetRanges[4][6];
-extern s8 bOD_aiChargeWeightsPerStreak[4][3];
-extern s8 bOD_aiTimingWeightsPerStreak[4][3];
-extern s8 bOD_aiChargeWeightsKingBomb[4][3];
-extern s8 bOD_aiTimingWeightsKingBomb[4][3];
-extern s8 bOD_aiChargeWeightsRandomPitch[4][3];
-extern s8 bOD_aiTimingWeightsRandomPitch[4][3];
-extern u8 bOD_fireworkTimerRanges[4];
-extern s16 calculateAngleFromCoordinates(f32 x, f32 z);
-extern struct {
-    f32 _00;
-    f32 _04;
-    f32 _08;
-    f32 _0C;
-} bOD_ballConsts;
 
 /* Never called. The original unit carries this unreferenced vector in .rodata
  * right after repHeaderData, ahead of the float literal pool; an uncalled
@@ -87,14 +57,9 @@ inline const Vec *getLbl_3_rodata_3240(void) {
     return &lbl_3_rodata_3240;
 }
 
+extern SimulationControl g_SimulationControl;
 
-typedef struct {
-    u8 _00[5];
-    u8 holdInd;
-    u8 holdFrames;
-    u8 _07[5];
-} UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_SimulationControl;
+#define BOD_FIREWORK_RUMBLE_COUNT 10
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
     maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
@@ -175,14 +140,14 @@ void bOD_AmbientFireworks(void) {
             pos.y = -10.0f * ((f32)rand() / 32767.0f) + -55.0f;
         }
 
-        if (lbl_3_bss_B699 != 0) {
+        if (bOD_biggerFireworkNextInd != 0) {
             count = rand() % 5 + 8;
         } else {
             count = rand() % 4 + 4;
         }
 
         maybeFireworks((int)&pos, (int)&cam->eye, count, 0);
-        lbl_3_bss_B699 = !lbl_3_bss_B699;
+        bOD_biggerFireworkNextInd = !bOD_biggerFireworkNextInd;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;
     } else {
@@ -224,7 +189,7 @@ void bOD_LoadGame(void) {
         g_Scores.Inning = 0;
         g_Minigame.turnNumberWithinRound = 0;
         g_Minigame.pointsReqToWin_challenge = 0;
-        g_Minigame.winLossResult = 0;
+        g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         *(s8*)&g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
@@ -241,13 +206,13 @@ void bOD_LoadGame(void) {
             g_Minigame.bODRoundStartingNumPitches = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][0];
             g_Minigame.pointsReqToWin_challenge = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][1];
             for (i = 0; i < 4; i++) {
-                g_Minigame.minigameControlStruct[0].aIStrength[i] =
+                g_Minigame.playerSlots.aiStrength[i] =
                     minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             }
         } else {
             if (g_Minigame.grandPrixInd) {
                 for (i = 0; i < 4; i++) {
-                    g_Minigame.minigameControlStruct[0].aIStrength[i] = minigameAIStrengthTable[7][0];
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
                 }
             }
             g_Scores.inningLimit = bOD_multiInningsAndPitches[g_Minigame.miniGameNumberOfParticipants * 2 - 4];
@@ -296,7 +261,7 @@ void bOD_StartRound(void) {
         minigames_shufflePlayOrder();
     }
     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-    minigameQueueHudEvent(4, 0);
+    minigameQueueHudEvent(MINIGAME_HUD_EVENT_NEW_ROUND, 0);
 }
 
 // .text:0x00112450 size:0x108 mapped:0x807514E4
@@ -306,7 +271,7 @@ void bOD_PrepareNextBatter(void) {
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
         g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
-        g_Minigame.pointsTargetReachedInd = 0;
+        g_Minigame.batterTurnOverInd = 0;
         g_Minigame.bOD_HRStreak = 0;
         resetBallValuesBetweenBatters();
         resetPitcherValuesBetweenBatters(0);
@@ -335,20 +300,20 @@ void bOD_PrepareNextPitch(void) {
 
     bOD_ResetPlayState();
 
-    g_Minigame.turnOverStatus = 0;
-    g_Minigame.bODRelated2 = 0;
+    g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
+    g_Minigame._1AC8 = 0;
     g_Minigame.bOD_hrFireworksLaunchedInd = 0;
     g_Minigame.bODControllerInputAllowedInd = TRUE;
     g_Minigame.bOD_KingBombInd = FALSE;
     g_Minigame.bOD_hitFinishedInd = FALSE;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < BOD_FIREWORK_RUMBLE_COUNT; i++) {
         g_Minigame.bOD_celebrationAnimTimers[i] = 0;
     }
 
     g_Ball.totalFramesAtPlay = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
-    g_Pitcher.windupCountdownUntilBallReleased = bOD_frameConsts[4];
+    g_Pitcher.windupCountdownUntilBallReleased = bOD_frameConsts[BOD_FRAMES_WINDUP];
 
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = TRUE;
@@ -462,7 +427,7 @@ void bOD_RoundIntro(void) {
 
 // .text:0x00111C5C size:0x324 mapped:0x80750CF0
 void bOD_AtBat(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (checkForPauses() != 0) {
             return;
         }
@@ -482,28 +447,28 @@ void bOD_AtBat(void) {
 
 // .text:0x00111AC4 size:0x198 mapped:0x80750B58
 void bOD_AtBatOutcome(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
             if (g_Minigame.miniGameTurnCounter >= g_Minigame.bODRoundStartingNumPitches) {
-                g_Minigame.turnOverStatus = 1;
-                g_Minigame.pointsTargetReachedInd = 1;
+                g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
+                g_Minigame.batterTurnOverInd = 1;
             }
             g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
             bobOmbDerbyPitching();
         }
     } else {
-        if (g_Minigame.turnOverStatus == 1) {
-            g_Minigame.turnOverStatus = 2;
-            g_GameLogic.CountdownUntilFade = bOD_frameConsts[0];
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
+            g_GameLogic.CountdownUntilFade = bOD_frameConsts[BOD_FRAMES_MISS_COUNTDOWN];
         }
         g_GameLogic.CountdownUntilFade--;
 
-        if (g_Minigame.pointsTargetReachedInd != 0 &&
+        if (g_Minigame.batterTurnOverInd != 0 &&
             (g_Minigame.multiPlayerInd == 0 ||
              (g_Minigame.multiPlayerInd != 0 &&
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
-            g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 0x43) {
+            g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
             sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
         }
 
@@ -527,20 +492,20 @@ void bOD_FinishTurn(void) {
 
 // .text:0x001118B4 size:0x1D4 mapped:0x80750948
 void bOD_bB_Pitcher_waitingForPitch(void) {
-    int pitchTiming = bOD_frameConsts[3];
+    int waitFrames = bOD_frameConsts[BOD_FRAMES_PITCH_WAIT];
     BOOL isBarrelBatter = g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER;
-    u8 starPitch = TRUE;
+    u8 pitchTypeReady = TRUE;
 
     if (isBarrelBatter) {
-        pitchTiming = bOD_bB_frameConsts[6];
+        waitFrames = bOD_bB_frameConsts[BB_FRAMES_PITCH_WAIT];
     }
     if (!isBarrelBatter) {
-        starPitch = g_Minigame.bOD_pitchTypeReadyInd;
+        pitchTypeReady = g_Minigame.bOD_pitchTypeReadyInd;
     }
 
-    if (g_Pitcher.currentStateFrameCounter > pitchTiming && starPitch) {
+    if (g_Pitcher.currentStateFrameCounter > waitFrames && pitchTypeReady) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-            g_Minigame.minigamePitchSpeedAdjustment = bOD_bB_frameConsts[9];
+            g_Minigame.minigamePitchSpeedAdjustment = bOD_bB_frameConsts[BB_FRAMES_PITCH_SPEED];
         } else {
             BARREL_BATTER_PITCH_NUM pitchType = g_Minigame.bODPitchType;
             int speedLevel;
@@ -575,17 +540,17 @@ void bOD_LiveBall(void) {
     bOD_SetRunnerAngleFromHit();
 
     if (g_Ball.bODQualifyingHitInd != 0 && g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-        if (g_Ball.ballDistanceFromHome > bOD_ballConsts._0C || g_Minigame.bOD_hrFireworksLaunchedInd != 0) {
+        if (g_Ball.ballDistanceFromHome > bOD_ballConsts.fireworkDistance || g_Minigame.bOD_hrFireworksLaunchedInd != 0) {
             bOD_HomeRunFireworks();
             g_Minigame.bOD_hitFinishedInd = TRUE;
         }
     }
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < BOD_FIREWORK_RUMBLE_COUNT; i++) {
         if (g_Minigame.bOD_celebrationAnimTimers[i] != 0) {
             g_Minigame.bOD_celebrationAnimTimers[i]--;
             if (g_Minigame.bOD_celebrationAnimTimers[i] == 0) {
-                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
+                rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 0);
             }
         }
     }
@@ -600,56 +565,56 @@ void bOD_LiveBall(void) {
 
 // .text:0x001112B4 size:0x484 mapped:0x80750348
 void bOD_LiveBallOutcome(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Ball.framesOnGroundUntilPickedUp != 0) {
-            g_GameLogic.CountdownUntilFade = bOD_frameConsts[1];
-            g_Minigame.turnOverStatus = 1;
+            g_GameLogic.CountdownUntilFade = bOD_frameConsts[BOD_FRAMES_GROUND_BALL_COUNTDOWN];
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
         } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
             if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-                g_GameLogic.CountdownUntilFade = bOD_frameConsts[2];
+                g_GameLogic.CountdownUntilFade = bOD_frameConsts[BOD_FRAMES_DEAD_BALL_COUNTDOWN];
                 g_Minigame.bOD_HRStreak++;
                 bOD_ScoreHomeRun();
             } else {
-                g_GameLogic.CountdownUntilFade = bOD_frameConsts[2];
+                g_GameLogic.CountdownUntilFade = bOD_frameConsts[BOD_FRAMES_DEAD_BALL_COUNTDOWN];
                 g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
             }
-            g_Minigame.turnOverStatus = 1;
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
         }
     } else {
-        if (g_Minigame.turnOverStatus == 1) {
-            g_Minigame.turnOverStatus = 2;
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
 
             if (g_Minigame.multiPlayerInd == 0 &&
                 g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
                 g_Minigame.miniGameCurrentPoints[g_Minigame.rosterID] >= g_Minigame.pointsReqToWin_challenge) {
-                g_Minigame.pointsTargetReachedInd = 1;
-                g_Minigame.winLossResult = 1;
+                g_Minigame.batterTurnOverInd = 1;
+                g_Minigame.winLossResult = MINIGAME_RESULT_WIN;
                 g_Minigame.challenge_minigame_haven_tWonYetIndicator = 0;
-                minigameQueueHudEvent(1, bOD_frameConsts[9]);
+                minigameQueueHudEvent(MINIGAME_HUD_EVENT_GOAL_REACHED, bOD_frameConsts[BOD_FRAMES_GOAL_BANNER_DELAY]);
             } else if (g_Minigame.miniGameTurnCounter >= g_Minigame.bODRoundStartingNumPitches) {
                 if (g_Minigame.multiPlayerInd == 0 &&
                     g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
                     g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
-                    g_Minigame.miniGameTurnCounter < 0x14) {
+                    g_Minigame.miniGameTurnCounter < 20) {
                     if (g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] < g_Minigame.miniGameTurnCounter) {
-                        g_Minigame.pointsTargetReachedInd = 1;
+                        g_Minigame.batterTurnOverInd = 1;
                     }
                 } else {
-                    g_Minigame.pointsTargetReachedInd = 1;
+                    g_Minigame.batterTurnOverInd = 1;
                 }
             }
         }
 
-        if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.bODRelated == 0) {
+        if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.hudEventBannerActiveInd == 0) {
             g_GameLogic.CountdownUntilFade--;
 
-            if (g_Minigame.pointsTargetReachedInd != 0 &&
+            if (g_Minigame.batterTurnOverInd != 0 &&
                 (g_Minigame.multiPlayerInd == 0 ||
                  (g_Minigame.multiPlayerInd != 0 &&
                   g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
                   g_Scores.Inning >= g_Scores.inningLimit)) &&
-                g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 0x43) {
+                g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 67) {
                 sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
             }
 
@@ -671,7 +636,7 @@ void bOD_FinishPitch(void) {
     g_GameLogic.hudHiddenBetweenPlays = TRUE;
     fn_8003A540(0);
 
-    if (g_Minigame.pointsTargetReachedInd == 1) {
+    if (g_Minigame.batterTurnOverInd == 1) {
         SetGameStatus(GAME_STATUS_TRANSITION);
     } else {
         SetGameStatus(GAME_STATUS_DEFAULT);
@@ -713,11 +678,11 @@ void bOD_ScoreHomeRun(void) {
 
     streak = g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0];
     if (streak > 1) {
-        points += (f32)(bOD_scoreConsts[8] * streak);
+        points += (f32)(bOD_scoreConsts[BOD_SCORE_STREAK_BONUS] * streak);
     }
 
     if (g_Minigame.bOD_KingBombInd != 0) {
-        points += (f32)bOD_scoreConsts[7];
+        points += (f32)bOD_scoreConsts[BOD_SCORE_KING_BOMB_BONUS];
     }
 
     g_Minigame.miniGameLatestPoints[g_Minigame.rosterID] = (s16)points;
@@ -770,9 +735,9 @@ void bOD_HomeRunFireworks(void) {
 
         bobOmbDerbyPitching();
 
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < BOD_FIREWORK_RUMBLE_COUNT; i++) {
             if (g_Minigame.bOD_celebrationAnimTimers[i] == 0) {
-                g_Minigame.bOD_celebrationAnimTimers[i] = bOD_frameConsts[8];
+                g_Minigame.bOD_celebrationAnimTimers[i] = bOD_frameConsts[BOD_FRAMES_FIREWORK_RUMBLE_DELAY];
                 return;
             }
         }
@@ -780,7 +745,7 @@ void bOD_HomeRunFireworks(void) {
         g_Minigame.bOD_fireworksTimer--;
 
         if (g_Minigame.bOD_fireworksTimer <= 0) {
-            int yawAngle = rand() % bOD_frameConsts[5];
+            int yawAngle = rand() % bOD_frameConsts[BOD_FRAMES_FIREWORK_YAW_SPREAD];
             int pitchAngle;
             f32 px;
             int i;
@@ -790,7 +755,7 @@ void bOD_HomeRunFireworks(void) {
             }
             yawAngle += g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw;
 
-            pitchAngle = rand() % bOD_frameConsts[6];
+            pitchAngle = rand() % bOD_frameConsts[BOD_FRAMES_FIREWORK_PITCH_SPREAD];
             if (rand() & 1) {
                 pitchAngle = -pitchAngle;
             }
@@ -798,10 +763,10 @@ void bOD_HomeRunFireworks(void) {
 
             getComponentsFromSAng(yawAngle, &pos.x, &pos.z);
             getComponentsFromSAng(pitchAngle, &px, &pos.y);
-            pos.x *= bOD_ballConsts._0C;
-            pos.z *= bOD_ballConsts._0C;
+            pos.x *= bOD_ballConsts.fireworkDistance;
+            pos.z *= bOD_ballConsts.fireworkDistance;
             pos.y /= px;
-            pos.y *= -bOD_ballConsts._0C;
+            pos.y *= -bOD_ballConsts.fireworkDistance;
 
             if (g_Pitcher.starPitchInd != 0) {
                 BOD_LAUNCH_FIREWORKS(&pos, RandomInt_Game_Range(0, 3));
@@ -820,14 +785,14 @@ void bOD_HomeRunFireworks(void) {
                     g_Minigame._1DF8[0] = 1;
                 }
             } else if (g_Minigame.bOD_fireworkBurstCount >= g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] ||
-                       g_Minigame.bOD_fireworkBurstCount >= bOD_frameConsts[7]) {
+                       g_Minigame.bOD_fireworkBurstCount >= bOD_frameConsts[BOD_FRAMES_MAX_FIREWORK_BURSTS]) {
                 g_Minigame.bODControllerInputAllowedInd = TRUE;
                 g_Minigame._1DF8[0] = 1;
             }
 
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < BOD_FIREWORK_RUMBLE_COUNT; i++) {
                 if (g_Minigame.bOD_celebrationAnimTimers[i] == 0) {
-                    g_Minigame.bOD_celebrationAnimTimers[i] = bOD_frameConsts[8];
+                    g_Minigame.bOD_celebrationAnimTimers[i] = bOD_frameConsts[BOD_FRAMES_FIREWORK_RUMBLE_DELAY];
                     return;
                 }
             }
@@ -857,61 +822,61 @@ void bOD_ClearInputs(void) {
 // .text:0x00110634 size:0x3D0 mapped:0x8074F6C8
 void bOD_BatterAI(void) {
     MiniGameStruct *mg = &g_Minigame;
-    int aiDifficulty = mg->minigameControlStruct[0].aIStrength[mg->rosterID];
-    int weights1[3];
-    int weights2[3];
+    int aiStrength = mg->playerSlots.aiStrength[mg->rosterID];
+    int chargeWeights[3];
+    int timingWeights[3];
     s8 i;
     s16 chargeFrame;
-    int pitchTypeIdx;
+    int timing;
 
     i = 0;
     do {
-        weights1[i] = bOD_aiBaseWeights[aiDifficulty][i];
-        weights1[i] += g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] * bOD_aiChargeWeightsPerStreak[aiDifficulty][i];
+        chargeWeights[i] = bOD_aiBaseWeights[aiStrength][i];
+        chargeWeights[i] += g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] * bOD_aiChargeWeightsPerStreak[aiStrength][i];
         if (g_Minigame.bOD_randomPitchInd != 0) {
-            weights1[i] += bOD_aiChargeWeightsRandomPitch[aiDifficulty][i];
+            chargeWeights[i] += bOD_aiChargeWeightsRandomPitch[aiStrength][i];
         } else if (g_Minigame.bOD_KingBombInd != 0) {
-            weights1[i] += bOD_aiChargeWeightsKingBomb[aiDifficulty][i];
+            chargeWeights[i] += bOD_aiChargeWeightsKingBomb[aiStrength][i];
         }
-        if (weights1[i] < 0) {
-            weights1[i] = 0;
+        if (chargeWeights[i] < 0) {
+            chargeWeights[i] = 0;
         }
         i++;
     } while (i < 3);
 
     i = 0;
     do {
-        weights2[i] = bOD_aiBaseWeights[aiDifficulty][i];
-        weights2[i] += g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] * bOD_aiTimingWeightsPerStreak[aiDifficulty][i];
+        timingWeights[i] = bOD_aiBaseWeights[aiStrength][i];
+        timingWeights[i] += g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] * bOD_aiTimingWeightsPerStreak[aiStrength][i];
         if (g_Minigame.bOD_randomPitchInd != 0) {
-            weights2[i] += bOD_aiTimingWeightsRandomPitch[aiDifficulty][i];
+            timingWeights[i] += bOD_aiTimingWeightsRandomPitch[aiStrength][i];
         } else if (g_Minigame.bOD_KingBombInd != 0) {
-            weights2[i] += bOD_aiTimingWeightsKingBomb[aiDifficulty][i];
+            timingWeights[i] += bOD_aiTimingWeightsKingBomb[aiStrength][i];
         }
-        if (weights2[i] < 0) {
-            weights2[i] = 0;
+        if (timingWeights[i] < 0) {
+            timingWeights[i] = 0;
         }
         i++;
     } while (i < 3);
 
     chargeFrame = g_hitShorts.framesUntilChargeIsEnabled;
-    switch (RandomIndexFromIntWeights(weights1, 3)) {
-    case 0:
+    switch (RandomIndexFromIntWeights(chargeWeights, 3)) {
+    case 0: // before the charge is full
     default:
         chargeFrame += RandomInt_Game_Range(3, g_Batter.frameFullyCharged - 3);
         break;
-    case 1:
+    case 1: // fully charged
         chargeFrame = RandomInt_Game_Range(3, g_Batter.frameChargeDownBegins - g_Batter.frameFullyCharged - 3) + g_Batter.frameFullyCharged + chargeFrame;
         break;
-    case 2:
+    case 2: // the charge is running down
         chargeFrame = RandomInt_Game_Range(3, g_hitShorts.frameChargeDownEnds) + g_Batter.frameChargeDownBegins + chargeFrame;
         break;
     }
 
-    pitchTypeIdx = RandomIndexFromIntWeights(weights2, 3);
-    mg->bOD_aiReleaseLeadFrames = swingSoundFrame[1][pitchTypeIdx] +
-        RandomInt_Game_Range(bOD_aiTimingOffsetRanges[aiDifficulty][pitchTypeIdx * 2],
-                             bOD_aiTimingOffsetRanges[aiDifficulty][pitchTypeIdx * 2 + 1]);
+    timing = RandomIndexFromIntWeights(timingWeights, 3);
+    mg->bOD_aiReleaseLeadFrames = swingSoundFrame[1][timing] +
+        RandomInt_Game_Range(bOD_aiTimingOffsetRanges[aiStrength][timing * 2],
+                             bOD_aiTimingOffsetRanges[aiStrength][timing * 2 + 1]);
 
     mg->bOD_aiChargeStartFrame = chargeFrame - (bOD_EstimatePitchFrames() - mg->bOD_aiReleaseLeadFrames);
     if (mg->bOD_aiChargeStartFrame < g_hitShorts.framesUntilChargeIsEnabled + 1) {
@@ -932,10 +897,10 @@ void bOD_UpdateBatterAIInputs(void) {
 
     i = 0;
     do {
-        s8 slot = g_Minigame.minigameControlStruct[0].characterIndex[i];
+        s8 slot = g_Minigame.playerSlots.characterIndex[i];
 
         if (slot >= 0 && slot < 4 && bOD_isCurrentRoster(i) &&
-            g_Minigame.minigameControlStruct[0].battingHandedness[i] != 0) {
+            g_Minigame.playerSlots.aiControlledInd[i] != 0) {
             g_Minigame.isAIControlled[slot] = TRUE;
             memset(&g_Minigame.aiInputs[slot], 0, sizeof(InputStruct));
 

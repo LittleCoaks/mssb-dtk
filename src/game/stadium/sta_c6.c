@@ -417,7 +417,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         break;
     }
     layoutIndex = g_Minigame.miniGameNumberOfParticipants - 2;
-    if (g_Minigame._19A6 > 1) {
+    if (g_Minigame.toyField_allHitsTurns > 1) {
         hitAll = TRUE;
         toyPlacements = toyFieldLayoutAllHits;
         wallPanelTypes = toyFieldWallTypesAllHits;
@@ -811,7 +811,7 @@ void toyField_preUpdate(void) {
         touchedPanel = -1;
     }
     prevResult = lastResult;
-    lastResult = g_Minigame.toyFieldBallStateResult;
+    lastResult = g_Minigame.toyField_ballResult;
     resultFrames += HAZARDS_ANIMATE;
     if (prevResult != lastResult) {
         resultFrames = 0;
@@ -873,15 +873,15 @@ void toyField_drawPanel(StadiumObject* object) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         if (g_Ball.AtBat_ContactResult != 0) {
             if (confirmedPanel == obj->slot &&
-                g_Minigame.maybeTFCollisionResultState == panelResults[obj->type]) {
+                g_Minigame.toyField_bouncePanelResult == panelResults[obj->type]) {
                 memcpy(obj->color, obj->hitColor, 4);
                 obj->bodyColor = toyFieldColors[8][2];
                 if (!obj->showMarker) {
                     playStadiumHazardSound(0x14);
                 }
                 obj->showMarker = TRUE;
-                if (g_Minigame.toyFieldBallStateResult != 0 &&
-                    g_Minigame.toyFieldBallStateResult == panelResults[obj->type] &&
+                if (g_Minigame.toyField_ballResult != 0 &&
+                    g_Minigame.toyField_ballResult == panelResults[obj->type] &&
                     obj->type >= TOY_TYPE_WALL) {
                     if (!wallPanelHit[obj->prop]) {
                         playStadiumHazardSound(0x17);
@@ -920,8 +920,8 @@ void toyField_drawPanel_unused(StadiumObject* object) {
         toyField_writePanelColors(obj);
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
-        g_Minigame.toyFieldBallStateResult == panelResults[obj->type] && confirmedPanel == obj->slot &&
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != 0 &&
+        g_Minigame.toyField_ballResult == panelResults[obj->type] && confirmedPanel == obj->slot &&
         obj->type >= TOY_TYPE_WALL) {
         wallPanelHit[obj->prop] = 1;
     }

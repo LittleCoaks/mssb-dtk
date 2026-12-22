@@ -1003,7 +1003,7 @@ void pitcherAnimation(void) {
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && g_Minigame.soloMinigameDifficulty == 3) {
-        if (g_Minigame._1A8C[0] == 0) {
+        if (g_Minigame.wallBall_finishPitcherAnimInd == 0) {
             return;
         }
         if (obj->animId == 0x40) {
@@ -1013,7 +1013,7 @@ void pitcherAnimation(void) {
         }
         QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, 0xC);
         us80893310.state = 3;
-        g_Minigame._1A8C[0] = 0;
+        g_Minigame.wallBall_finishPitcherAnimInd = 0;
         return;
     }
 
@@ -1172,8 +1172,8 @@ void batterAnimations(void) {
             trigger = FALSE;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    if (g_Minigame._19A5 != 0) {
-                        g_Minigame._19A5 = 0;
+                    if (g_Minigame.toyField_walkupAnimPendingInd != 0) {
+                        g_Minigame.toyField_walkupAnimPendingInd = 0;
                         trigger = TRUE;
                     }
                 } else if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0 &&

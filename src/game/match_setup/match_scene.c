@@ -52,7 +52,7 @@ extern u16 lbl_3_data_DA44[][3];
 extern UIRecordDescriptor pauseControlsMenuRecords[];
 extern u16 lbl_3_data_E0D0[8];
 
-extern void toyFieldDrawRelated_miniMap(void);
+extern void toyFieldHud_turnCounterInit(void);
 extern void initMenuHeaderScene(void);
 extern void fn_8004D0F0(void);
 extern void messageBox_open(int, int, int, int, int);
@@ -675,7 +675,7 @@ void animateMatchScene(void) {
             if (animRelated[0xC7] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
                 insertSceneTask(drawDiamondMiniMap_init, 2);
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    insertSceneTask(toyFieldDrawRelated_miniMap, 2);
+                    insertSceneTask(toyFieldHud_turnCounterInit, 2);
                 }
             }
             matchHudDrawingControl();

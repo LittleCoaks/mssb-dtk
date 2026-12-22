@@ -40,7 +40,7 @@ typedef struct HudEventTiming {
 } HudEventTiming; // size 0x8
 
 extern void toyFieldHud_runsScoredBannerInit(void);
-extern void toyFieldDrawRelated_miniMap(void);
+extern void toyFieldHud_turnCounterInit(void);
 
 UIRecordDescriptor lbl_3_data_8D88[] = {
     { 0x0, 0xA1, { 0 }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -1806,7 +1806,7 @@ void toyfield_hud_turns_diamondMap(void) {
     if (animRelated[0xC7] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
         insertSceneTask(drawDiamondMiniMap_init, 2);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            insertSceneTask(toyFieldDrawRelated_miniMap, 2);
+            insertSceneTask(toyFieldHud_turnCounterInit, 2);
         }
     }
 }
@@ -1828,7 +1828,7 @@ void drawDiamondMiniMap_init(void) {
             }
             REC_AT(scene, 1, i)->frame = (i - 1) << 16;
         }
-        if (g_Minigame._19A2 != 0) {
+        if (g_Minigame.toyField_basesLoadedTurns != 0) {
             REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {

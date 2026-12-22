@@ -2674,8 +2674,8 @@ void ballCollisionLogic(void) {
                 g_Ball.physicsSubstruct.velocity.y = 0.3f * g_Ball.physicsSubstruct.velocity.y;
                 g_Ball.physicsSubstruct.velocity.z = 0.3f * g_Ball.physicsSubstruct.velocity.z;
             } else {
-                if (g_Minigame.toyFieldStateInd_collisionRelated == 0) {
-                    g_Minigame.toyFieldStateInd_collisionRelated = collKind;
+                if (g_Minigame.toyField_firstPanelHitCode == 0) {
+                    g_Minigame.toyField_firstPanelHitCode = collKind;
                 }
                 g_Ball.physicsSubstruct.velocity.x = 0.3f * g_Ball.physicsSubstruct.velocity.x;
                 g_Ball.physicsSubstruct.velocity.y = 0.3f * g_Ball.physicsSubstruct.velocity.y;

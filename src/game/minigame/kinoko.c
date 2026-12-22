@@ -15,6 +15,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
+#include "game/stadium/sta_c5.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -92,9 +93,7 @@ typedef enum _RIBBON_BONE {
 } RIBBON_BONE;
 
 extern u8 lbl_80366158[0x30];
-extern u8 drawBufferIndex;
 extern void fn_80011604(s8 index, u32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
