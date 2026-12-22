@@ -64,6 +64,7 @@ typedef struct HudEventTiming {
 #define SFX_HUD_HIT_BY_PITCH 0x163
 #define SFX_HUD_GAME_START 0x15E
 #define SFX_HUD_PAUSED 0x15F
+#define SFX_HUD_STAR_CHANCE 0x1A9
 #define SFX_HUD_GAME_END 0x160
 #define SFX_HUD_FOUL 0x164
 #define SFX_HUD_FAIR 0x166
@@ -2131,7 +2132,7 @@ void offscreenFielderIndicator_update(void) {
 // .text:0x000955CC size:0x54 mapped:0x806D4660
 void HUD_initStarChance(void) {
     addGraphicsElementToScene(currentDrawingItem, starChanceHudRecords);
-    playSoundEffect(0x1A9);
+    playSoundEffect(SFX_HUD_STAR_CHANCE);
     currentDrawingItem->func = HUD_ongoingStarChance;
 }
 
@@ -2749,39 +2750,39 @@ void scoreTicker_update(HudDigitScene* scene) {
     do {                                                                                                    \
         REC_PREV_AT((scene), 6, (col))->flags |= UI_FLAG_VISIBLE;                                           \
         (runs) = g_Scores.scores[0].byInning[(inning) - 1];                                                 \
-        if ((runs) >= HUD_SCORE_MAX) {                                                                                 \
-            (runs) = HUD_SCORE_MAX;                                                                                    \
+        if ((runs) >= HUD_SCORE_MAX) {                                                                      \
+            (runs) = HUD_SCORE_MAX;                                                                         \
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
-            REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                              \
-            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs));                                    \
+            REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
+            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs));                        \
         } else {                                                                                            \
-            overrideUIPartTexture((scene), (col) + 5, 2, US_JP(0xC4, 0xBE), (runs) % 10);                               \
-            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs) / 10);                               \
+            overrideUIPartTexture((scene), (col) + 5, 2, US_JP(0xC4, 0xBE), (runs) % 10);                   \
+            overrideUIPartTexture((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs) / 10);                   \
         }                                                                                                   \
-        if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) {    \
+        if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) { \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
-            if ((runs) >= HUD_SCORE_MAX) {                                                                             \
-                (runs) = HUD_SCORE_MAX;                                                                                \
+            if ((runs) >= HUD_SCORE_MAX) {                                                                  \
+                (runs) = HUD_SCORE_MAX;                                                                     \
             }                                                                                               \
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
                     (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {             \
-                    overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), 0xB);                            \
-                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));                         \
+                    overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), 0xB);                \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
                 } else {                                                                                    \
-                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
-                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));                         \
+                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];        \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));             \
                 }                                                                                           \
             } else {                                                                                        \
-                overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), (runs) % 10);                        \
-                overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs) / 10);                        \
+                overrideUIPartTexture((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), (runs) % 10);            \
+                overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs) / 10);            \
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
-            REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                           \
-            overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), 10);                                     \
+            REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                \
+            overrideUIPartTexture((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), 10);                         \
         }                                                                                                   \
     } while (0)
 

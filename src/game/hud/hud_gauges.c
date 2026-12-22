@@ -59,6 +59,7 @@ typedef struct HudGaugeScene {
 #define HUD_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 // Frame at which the charge gauge is full.
 #define CHARGE_GAUGE_FULL_FRAME 106
+#define CHARGE_GAUGE_FULL_FRAME_F 106.0f
 
 // The ball/strike/out indicator node's scratch layout: unlike HudGaugeScene,
 // it tracks the last-drawn count/frame state so it only pokes the indicator
@@ -694,7 +695,7 @@ void pitchChargeGaugeHud_update(void) {
             ratio = 1.0f;
         }
         HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-        frame = (f32)CHARGE_GAUGE_FULL_FRAME * ratio;
+        frame = CHARGE_GAUGE_FULL_FRAME_F * ratio;
         if (g_Pitcher.ChargePitchType == 3) {
             HUD_RECORD(scene, 3)->frame = CHARGE_GAUGE_FULL_FRAME << 16;
             rec = HUD_RECORD(scene, 2);
@@ -705,7 +706,7 @@ void pitchChargeGaugeHud_update(void) {
             }
             frame = CHARGE_GAUGE_FULL_FRAME;
         } else if (g_Pitcher.overChargeInd != 0) {
-            frame = (f32)CHARGE_GAUGE_FULL_FRAME * g_Pitcher.pitchChargeUp;
+            frame = CHARGE_GAUGE_FULL_FRAME_F * g_Pitcher.pitchChargeUp;
             HUD_RECORD(scene, 3)->frame = frame << 16;
         } else {
             HUD_RECORD(scene, 3)->frame = frame << 16;

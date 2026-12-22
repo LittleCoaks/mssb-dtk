@@ -88,6 +88,7 @@ typedef struct SoundEffectMix {
 extern CutsceneState cutsceneStateStorage;
 bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
+#define SOUND_EFFECT_MIX_COUNT 102
 
 typedef struct SeqPlayEntry {
     u16 sgid;
@@ -120,14 +121,15 @@ typedef enum STREAM_COMMAND {
 } STREAM_COMMAND;
 
 // sound_crowd_EffectsStruct.musicFadeState. The field is declared in UnknownHomes_Game.h as u8.
-// Pause menu and match_flow set MUSIC_FADE_OUT and MUSIC_FADE_IN; the fade-in ends at MUSIC_FADE_NONE.
+// Pause menu and match_flow, among others, set MUSIC_FADE_OUT and MUSIC_FADE_IN; the fade-in ends at MUSIC_FADE_NONE.
 typedef enum MUSIC_FADE_STATE {
     MUSIC_FADE_NONE = 0,
     MUSIC_FADE_OUT = 1,
     MUSIC_FADE_IN = 2
 } MUSIC_FADE_STATE;
 
-// sound_crowd_EffectsStruct.scoutMissionMusicState: which scout mission track has started this at bat.
+// sound_crowd_EffectsStruct.scoutMissionMusicState: which scout mission track has started.
+// SCOUT_MUSIC_STAR_CHANCE_VS is set on a star chance, not at an at-bat.
 typedef enum SCOUT_MUSIC_STATE {
     SCOUT_MUSIC_NONE = 0,
     SCOUT_MUSIC_STAR_CHANCE_VS = 1,
@@ -222,7 +224,9 @@ u16 stadiumHazardSoundIDBases[16] = {
     585, 593, 600, 15, 23, 15, 63, 0,
 };
 
-u16 minigameSoundIDs[58] = {
+// Minigame sound ids, then a 0 that ends the list.
+#define MINIGAME_SOUND_ID_COUNT 57
+u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1] = {
     726, 727, 728, 729, 737, 738, 739, 740,
     741, 742, 733, 734, 735, 736, 730, 731,
     732, 743, 744, 745, 746, 747, 748, 749,
@@ -255,7 +259,7 @@ u8 sequenceMix[44] = {
     105, 40, 0, 0, 85, 40, 0, 0,
 };
 
-SoundEffectMix soundEffectMixes[102] = {
+SoundEffectMix soundEffectMixes[SOUND_EFFECT_MIX_COUNT] = {
     {127, 0}, {127, 0}, {127, 0}, {70, 0}, {75, 0}, {85, 0}, {90, 0}, {90, 0},
     {100, 0}, {127, 0}, {100, 0}, {120, 0}, {100, 0}, {127, 0}, {100, 0}, {100, 0},
     {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0},
@@ -588,13 +592,13 @@ SND_VOICEID callSfx(int soundId) {
         OSPanic("m_sound.c", 0x402, "no mini game");
     }
 
-    for (i = 0; i < 57; i++) {
+    for (i = 0; i < MINIGAME_SOUND_ID_COUNT; i++) {
         if (soundId == minigameSoundIDs[i]) {
             break;
         }
     }
 
-    if (i == 57) {
+    if (i == MINIGAME_SOUND_ID_COUNT) {
         OSPanic("m_sound.c", 0x40D, "no entry mini_se_no");
     }
 
@@ -1163,12 +1167,12 @@ void soundControl(void) {
         if (status == GAME_STATUS_MINIGAME_POST_MENU || status == GAME_STATUS_PAUSED ||
             status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_allPanelsBonusState != 0) {
             if (sound_crowd_EffectsStruct.prevTrack != MUSIC_TRACK_NONE) {
-                jukeboxSetVolume(streamVolumes[0x13], streamVolumes[0x13]);
+                jukeboxSetVolume(streamVolumes[STREAM_ID_TOY_FIELD * 2 + 1], streamVolumes[STREAM_ID_TOY_FIELD * 2 + 1]);
             }
             sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
             return;
         }
-        jukeboxSetVolume(streamVolumes[0x12], streamVolumes[0x12]);
+        jukeboxSetVolume(streamVolumes[STREAM_ID_TOY_FIELD * 2], streamVolumes[STREAM_ID_TOY_FIELD * 2]);
         if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B) {
             return;
         }
@@ -2026,7 +2030,7 @@ void setStadiumSoundReverb(int stadiumID) {
         for (i = 0; i < 12; i++) {
             charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = toyFieldCharSoundReverb[i];
         }
-        for (k = 0; k < 102; k++) {
+        for (k = 0; k < SOUND_EFFECT_MIX_COUNT; k++) {
             soundEffectMixes[k].reverb = toyFieldSoundEffectReverb[k];
         }
         return;
@@ -2037,7 +2041,7 @@ void setStadiumSoundReverb(int stadiumID) {
     for (i = 0; i < 12; i++) {
         charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = 0;
     }
-    for (k = 0; k < 102; k++) {
+    for (k = 0; k < SOUND_EFFECT_MIX_COUNT; k++) {
         soundEffectMixes[k].reverb = 0;
     }
 }
