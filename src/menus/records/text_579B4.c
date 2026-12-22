@@ -1567,6 +1567,18 @@ enum {
     RECORDS_DEBUG_END = 4,
 };
 
+// Rows of the records debug menu, in the order the menu draws them. Rows 3 and 5 are left bare:
+// they cycle a value that is not known.
+enum {
+    RECORDS_DEBUG_ROW_EXIT = 0,
+    RECORDS_DEBUG_ROW_BOWSER_UNLOCK = 1,
+    RECORDS_DEBUG_ROW_GRAND_PRIX = 2,
+    RECORDS_DEBUG_ROW_ALL_WAS_MVP = 4,
+    RECORDS_DEBUG_ROW_SAMPLE_RECORDS = 6,
+    RECORDS_DEBUG_ROW_ALL_STARS = 7,
+    RECORDS_DEBUG_ROW_COUNT = 8
+};
+
 // .text:0x000587F8 size:0xFA4 mapped:0x8069788C
 void records_debugMenuTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
@@ -1582,24 +1594,24 @@ void records_debugMenuTask(void) {
         item->phase = RECORDS_DEBUG_MENU;
         break;
     case RECORDS_DEBUG_MENU:
-        debugMenu_moveCursor(8);
-        for (i = 0; i < 8; i++) {
+        debugMenu_moveCursor(RECORDS_DEBUG_ROW_COUNT);
+        for (i = 0; i < RECORDS_DEBUG_ROW_COUNT; i++) {
             fn_2_1FF10(i);
             switch (i) {
-            case 0:
+            case RECORDS_DEBUG_ROW_EXIT:
                 if (menuWork->debugMenuCursor == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
                         item->phase = RECORDS_DEBUG_END;
                     }
                 }
                 break;
-            case 1:
+            case RECORDS_DEBUG_ROW_BOWSER_UNLOCK:
                 if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     superstarFlagsPtr->bowserUnlocked ^= 1;
                     records_refreshTrophies();
                 }
                 break;
-            case 2:
+            case RECORDS_DEBUG_ROW_GRAND_PRIX:
                 // BUG: the loops in this case and in cases 4 and 7 reuse i, so changing one of
                 // these lines ends the outer loop and the lines below it are not drawn that frame.
                 if (menuWork->debugMenuCursor == i) {
@@ -1630,7 +1642,7 @@ void records_debugMenuTask(void) {
                     records_refreshTrophies();
                 }
                 break;
-            case 4:
+            case RECORDS_DEBUG_ROW_ALL_WAS_MVP:
                 if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         characterFlags->wasMvp[i] = (characterFlags->wasMvp[i] + 1) % 2;
@@ -1648,14 +1660,14 @@ void records_debugMenuTask(void) {
                     }
                 }
                 break;
-            case 6:
+            case RECORDS_DEBUG_ROW_SAMPLE_RECORDS:
                 if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     menuWork->showSampleRecords ^= 1;
                     records_refreshTrophies();
                     copyRecordRankings();
                 }
                 break;
-            case 7:
+            case RECORDS_DEBUG_ROW_ALL_STARS:
                 if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         idx = recordsCharacterToCharID[i];
