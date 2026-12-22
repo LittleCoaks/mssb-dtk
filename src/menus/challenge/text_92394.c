@@ -1,19 +1,36 @@
 #include "menus/challenge/text_92394.h"
 
 #include "C3/light/light.h"
+#include "HugeAnimStruct.h"
+#include "main/model/stadium_lights.h"
+#include "menus/challenge/challenge_save_select_ui.h"
+#include "menus/system/menu_actor.h"
 
-extern u8 *hugeAnimStructPtr;
-extern u8 *challengeState;
+typedef void (*MapObjectDrawFn)(s32 idx);
+
+extern HugeAnimStruct *hugeAnimStructPtr;
+extern ChallengeMapView *challengeState;
 extern u8 *menuWork;
-extern Text92394Fn mapObjectLoopAnimSteps[];
-extern Text92394Fn mapObjectHideSteps[];
-extern Text92394Fn mapObjectShowSteps[];
-extern Text92394Fn mapObjectStateFns[];
-extern u32 mapObjectDrawFns[];
-extern u8 inputParams[];
+extern MapObjectFn mapObjectLoopAnimSteps[];
+extern MapObjectFn mapObjectHideSteps[];
+extern MapObjectFn mapObjectShowSteps[];
+extern MapObjectFn mapObjectStateFns[];
+extern MapObjectDrawFn mapObjectDrawFns[];
 
-void fn_2_8AC84(s32 slot, s32 flag);
 void removeCurrentDrawingItem(void);
+
+static inline MenuActorEntry *getActorEntries(void) {
+    return hugeAnimStructPtr->actorEntries;
+}
+
+static inline void setOpaqueDrawFn(s32 idx) {
+    MapObject *obj = &challengeState->objects[idx];
+    MenuActorEntry *entries = getActorEntries();
+    if (entries != NULL) {
+        obj->drawStep = 0;
+        entries[idx].unk0 = mapObjectDrawFns[MAP_OBJECT_DRAW_OPAQUE];
+    }
+}
 
 // .text:0x0009267C size:0x14C mapped:0x806D1710
 void springToDistance(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC) {
@@ -37,27 +54,27 @@ void springToDistance(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f
 }
 
 // .text:0x00092654 size:0x28 mapped:0x806D16E8
-void mapObject_setState(s32 slot, u8 value) {
-    Text92394Entry *entry;
+void mapObject_setState(s32 idx, u8 state) {
+    MapObject *obj;
 
-    entry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
-    entry->unkAB = value;
-    entry->state = 0;
+    obj = &challengeState->objects[idx];
+    obj->state = state;
+    obj->step = 0;
 }
 
 // .text:0x0009257C size:0xD8 mapped:0x806D1610
 void mapObjects_updateTask(void) {
     s32 i;
-    Text92394Entry *entry;
+    MapObject *obj;
     u8 *flagBase;
 
-    if (challengeState[0x44F2] == 1 || challengeState[0x44F2] == 2 || challengeState[0x44F2] == 3) {
+    if (challengeState->mapMode == 1 || challengeState->mapMode == 2 || challengeState->mapMode == 3) {
         return;
     }
-    for (i = 0; i < 0x1D; i++) {
-        entry = (Text92394Entry *)(challengeState + 0x21E0 + i * 0xBC);
-        entry->unkB8 = mapObjectStateFns[entry->unkAB];
-        entry->unkB8(entry);
+    for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
+        obj = &challengeState->objects[i];
+        obj->handler = mapObjectStateFns[obj->state];
+        obj->handler(obj);
     }
     flagBase = menuWork + 0x190000;
     if (flagBase[0x72C0] != 0) {
@@ -67,66 +84,56 @@ void mapObjects_updateTask(void) {
 }
 
 // .text:0x0009253C size:0x40 mapped:0x806D15D0
-void mapObject_runState(Text92394Entry *entry) {
-    entry->unkB8 = mapObjectStateFns[entry->unkAB];
-    entry->unkB8(entry);
+void mapObject_runState(MapObject *obj) {
+    obj->handler = mapObjectStateFns[obj->state];
+    obj->handler(obj);
 }
 
 // .text:0x00092504 size:0x38 mapped:0x806D1598
-void mapObject_hide(Text92394Entry *entry) {
-    mapObjectHideSteps[entry->state](entry);
+void mapObject_hide(MapObject *obj) {
+    mapObjectHideSteps[obj->step](obj);
 }
 
 // .text:0x000924B0 size:0x54 mapped:0x806D1544
-void mapObject_hide_start(Text92394Entry *entry) {
-    u32 packed;
+void mapObject_hide_start(MapObject *obj) {
+    GXColor ambient;
     GXColor color;
 
-    packed = *(u32 *)(inputParams + 0x28);
-    fn_2_8AC84(entry->slot, 0);
-    ((GXColor *)&packed)->a = 0xFF;
-    color = *(GXColor *)&packed;
+    ambient = inputParams[0].ambient;
+    fn_2_8AC84(obj->index, 0);
+    ambient.a = 0xFF;
+    color = ambient;
     adjustLightingParams(FALSE, color);
 }
 
 // .text:0x000924A4 size:0xC mapped:0x806D1538
-void mapObject_hide_idle(Text92394Entry *entry) {
-    entry->state = 1;
+void mapObject_hide_idle(MapObject *obj) {
+    obj->step = 1;
 }
 
 // .text:0x0009246C size:0x38 mapped:0x806D1500
-void mapObject_show(Text92394Entry *entry) {
-    mapObjectShowSteps[entry->state](entry);
+void mapObject_show(MapObject *obj) {
+    mapObjectShowSteps[obj->step](obj);
 }
 
 // .text:0x000923E4 size:0x88 mapped:0x806D1478
-void mapObject_show_start(Text92394Entry *entry) {
-    s32 slot;
-    u8 *rec;
-    Text92394Entry *slotEntry;
-
-    fn_2_8AC84(entry->slot, 1);
-    slot = entry->slot;
-    slotEntry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
-    rec = *(u8 **)(hugeAnimStructPtr + 0x2D94);
-    if (rec != NULL) {
-        slotEntry->unkA6 = 0;
-        *(u32 *)(rec + slot * 0x28) = mapObjectDrawFns[0];
-    }
-    entry->state = 1;
+void mapObject_show_start(MapObject *obj) {
+    fn_2_8AC84(obj->index, 1);
+    setOpaqueDrawFn(obj->index);
+    obj->step = 1;
 }
 
 // .text:0x000923D8 size:0xC mapped:0x806D146C
-void mapObject_show_idle(Text92394Entry *entry) {
-    entry->state = 2;
+void mapObject_show_idle(MapObject *obj) {
+    obj->step = 2;
 }
 
 // .text:0x000923CC size:0xC mapped:0x806D1460
-void mapObject_show_idle2(Text92394Entry *entry) {
-    entry->state = 2;
+void mapObject_show_idle2(MapObject *obj) {
+    obj->step = 2;
 }
 
 // .text:0x00092394 size:0x38 mapped:0x806D1428
-void mapObject_loopAnim(Text92394Entry *entry) {
-    mapObjectLoopAnimSteps[entry->state](entry);
+void mapObject_loopAnim(MapObject *obj) {
+    mapObjectLoopAnimSteps[obj->step](obj);
 }
