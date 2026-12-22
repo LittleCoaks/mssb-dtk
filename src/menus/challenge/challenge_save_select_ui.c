@@ -319,10 +319,10 @@ void saveSelect_setFileRecords(DrawingSceneStruct *node) {
             load_Icon(node, i + 56, 1, 5, i);
             if (lbl_80354768.challenge[i].fileCleared != 0 && lbl_80354768.challenge[i].inProgress == 0) {
                 sceneRecord(node, 59, i)->flags |= UI_FLAG_VISIBLE;
-                load_Icon(node, i + 59, 1, 4, lbl_80354768.challenge[i]._4416[0]);
+                load_Icon(node, i + 59, 1, 4, lbl_80354768.challenge[i].clearedDifficulty);
                 sceneRecord(node, 59, i)->frame = 0;
                 sceneRecord(node, 59, i)->playMode = UI_PLAY_FORWARD;
-                load_Icon(node, i + 4, 1, 6, lbl_80354768.challenge[i]._4416[0]);
+                load_Icon(node, i + 4, 1, 6, lbl_80354768.challenge[i].clearedDifficulty);
                 sceneRecord(node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
                 sceneRecord(node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
                 sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;

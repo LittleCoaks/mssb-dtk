@@ -13,7 +13,6 @@
 extern MenuWorkBuffer *menuWork;
 extern MenuCamera menuCamera;
 extern f32 wrapAngleRad(f32 arg0);
-void mapActor_getWorldPos(s32 idx, void *dst);
 extern void applyYScale14Over15(void *arg0, void *arg1);
 
 static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {

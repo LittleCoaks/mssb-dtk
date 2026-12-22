@@ -55,8 +55,6 @@ static inline s16 abs16(int v) {
 }
 
 void fn_80036270(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
-void mapActors_updateModels(void);
-void mapObjects_updateModels(void);
 void mapModels_drawObjects(void);
 void updateMenuSceneCamera(void);
 void updateMenuSceneActors(void);
@@ -2137,8 +2135,6 @@ extern LargeMenuTable *largeMenuTable;
 extern SmallMenuTable *smallMenuTable;
 extern int rand(void);
 extern void *memcpy(void *dst, const void *src, u32 n);
-extern void mapActors_init(void);
-extern void mapObjects_init(void);
 extern void challenge_initCharacterTrackers(void);
 extern void challenge_resetRecruits(void);
 extern void challenge_showSecretMapMissions(void);
@@ -2173,13 +2169,7 @@ void challenge_prepareToyField(void);
 void challenge_setToyFieldSettings(void);
 void challenge_checkCoinMissions(void);
 void challenge_showMinigameAndCoinMissions(void);
-void mapActor_setResult(int a, int b);
 void challenge_showMapHud(void);
-int mapActor_findNearbyHost(int a);
-void mapActor_setTalking(int a, int b);
-void mapActor_setTalkPartner(int a, int b);
-int mapActor_takeResult(int a);
-int mapActor_getNearbyHost(int a);
 void challenge_unloadScreenTask(void);
 void challengeModeScreen(void);
 void challenge_setCaptainMatchSettings(void);
@@ -2215,12 +2205,9 @@ void challengeScript_load(int arg0);
 void challengeScript_runTask(void);
 void menuMessage_closeWindowsTask(void);
 void challenge_hideMapHud(void);
-int mapActor_getTouchedActor(int arg0);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void challenge_addCoins(s32 delta);
-void mapActor_debugPlaceBowserJrAtPlayer(void);
 void challengeMap_resetSecondActorSlot(void);
-void mapActor_debugPlaceBowserJrAtNode5(void);
 void challenge_spawnParticleBurst(s32 unused, Vec *pos);
 void challenge_markCaptainAreaBeaten(s32 idx);
 void mapEvent_countCoinsUp(void);
@@ -2231,18 +2218,10 @@ void challengeDebug_editStarMissionsTask(void);
 #define PAD (g_PadInput[menuWork->activePort])
 
 extern MenuControl *menuControlPtr;
-void mapActors_reset(void);
 void mapActors_updateTask(void);
 void mapActor_setState(s32 index, s32 state);
 int challenge_getStartNode(s32 index);
-void mapActor_placeAtNode(s32 idx, s32 which);
-void mapActor_placeAt(s32 idx, Vec *src);
-void mapActor_getPos(s32 idx, Vec *dst);
-s16 mapActor_getNearestNode(s32 idx);
-void mapActor_setPatrolStep(s32 idx, s32 val);
-void mapObjects_reset(void);
 void mapObjects_updateTask(void);
-void mapObject_placeOnMap(int idx);
 void mapObject_setState(s32 slot, s32 value);
 void menuCamera_setPreset(int value);
 void menuCamera_setFollowSlot(int slot);
@@ -7520,7 +7499,7 @@ void challengeBoard_setup(void) {
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
             mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
             // currentNode of the map actor, which the structs here do not cover
-            *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = challengeMapOpponentNodes[i];
+            challengeState->mapActors[MAP_ACTOR_HOST_FIRST + i].currentNode = challengeMapOpponentNodes[i];
         }
         if (menuWork->opponentOnMap[i] == 1) {
             if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME && challengeState->minigameOpponent == i) {
@@ -10009,9 +9988,9 @@ void challengeDebugMenu_task(void) {
                     } else if ((pressed & INPUT_TRIGGER_R) && (pad->hold & INPUT_BUTTON_A)) {
                         menuWork->debugMapObject = (menuWork->debugMapObject + 1) % 0x1D;
                     } else if (pad->rep & INPUT_BUTTON_Y) {
-                        *(f32 *)((u8 *)challengeState + menuWork->debugMapObject * 0xBC + 0x2208) -= 0.1f;
+                        challengeState->mapObjects[menuWork->debugMapObject].rotationY -= 0.1f;
                     } else if (pad->rep & INPUT_BUTTON_X) {
-                        *(f32 *)((u8 *)challengeState + menuWork->debugMapObject * 0xBC + 0x2208) += 0.1f;
+                        challengeState->mapObjects[menuWork->debugMapObject].rotationY += 0.1f;
                     }
                 }
                 break;

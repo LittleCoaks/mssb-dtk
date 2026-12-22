@@ -75,7 +75,7 @@ BOOL challenge_applyResultAndCheckCleared(void) {
                 if (challenge_isBowserCampaignComplete() != 0) {
                     cleared = TRUE;
                 }
-            } else if (challengeState->_4423[0x4426 - 0x4423] & 0x20) {
+            } else if (challengeState->captainsBeatenBits & 0x20) {
                 cleared = TRUE;
             }
         }

@@ -42,7 +42,7 @@ u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
 extern SmallMenuTable *smallMenuTable;
-extern u8 *mapActorsPtr;
+extern MapActor *mapActorsPtr;
 extern u8 *superstarFlagsPtr;
 extern u8 *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
@@ -88,7 +88,8 @@ void fn_2_8ACB0(s32 idx, s32 val);
 #define SCOUT_REQUIRED(character) ((character)->scoutFlagPointer->flagsRequired[CHALLENGE->difficulty][CHALLENGE->captain])
 
 static inline ChallengeMapNode *challengeMapNode(s32 index) {
-    return &((ChallengeMapNode *)CHALLENGE->_40EE)[index];
+    // Without the cast the compiler adds the node array's offset separately.
+    return &((ChallengeMapNode *)CHALLENGE->mapNodes)[index];
 }
 
 // .text:0x0001CF94 size:0x4AC mapped:0x8065C028
@@ -266,7 +267,7 @@ void challengeDebug_editStarMissionsTask(void) {
 
 // .text:0x0001C714 size:0x14C mapped:0x8065B7A8
 void challenge_markCaptainAreaBeaten(s32 idx) {
-    u8 *q;
+    ChallengeState *challenge;
     ChallengeMapNode *record;
     s32 i;
     u32 mask;
@@ -291,28 +292,28 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
             record->state = 0;
-            CHALLENGE_BYTES[0x4412] = TRUE;
-            CHALLENGE_BYTES[0x4413] = TRUE;
-            CHALLENGE_BYTES[0x4414] = TRUE;
+            CHALLENGE->areaOpen[6] = TRUE;
+            CHALLENGE->areaOpen[7] = TRUE;
+            CHALLENGE->areaOpen[8] = TRUE;
         }
     }
     CHALLENGE->areaOpen[idx] = TRUE;
-    q = CHALLENGE_BYTES;
+    challenge = CHALLENGE;
     if (CHALLENGE->captain == idx) {
         return;
     }
     mask = 1U << idx;
-    if (q[0x4426] & mask) {
+    if (challenge->captainsBeatenBits & mask) {
         return;
     }
-    ((ChallengeState *)q)->stage++;
-    q = CHALLENGE_BYTES;
-    q[0x4426] |= mask;
+    challenge->stage++;
+    challenge = CHALLENGE;
+    challenge->captainsBeatenBits |= mask;
 }
 
 // .text:0x0001C5C8 size:0x14C mapped:0x8065B65C
 void fn_2_1C5C8(s32 idx) {
-    u8 *q;
+    ChallengeState *challenge;
     ChallengeMapNode *record;
     s32 i;
     u32 mask;
@@ -337,23 +338,23 @@ void fn_2_1C5C8(s32 idx) {
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
             record->state = 0;
-            CHALLENGE_BYTES[0x4412] = TRUE;
-            CHALLENGE_BYTES[0x4413] = TRUE;
-            CHALLENGE_BYTES[0x4414] = TRUE;
+            CHALLENGE->areaOpen[6] = TRUE;
+            CHALLENGE->areaOpen[7] = TRUE;
+            CHALLENGE->areaOpen[8] = TRUE;
         }
     }
     CHALLENGE->areaOpen[idx] = TRUE;
-    q = CHALLENGE_BYTES;
+    challenge = CHALLENGE;
     if (CHALLENGE->captain == idx) {
         return;
     }
     mask = 1U << idx;
-    if (q[0x4426] & mask) {
+    if (challenge->captainsBeatenBits & mask) {
         return;
     }
-    ((ChallengeState *)q)->stage++;
-    q = CHALLENGE_BYTES;
-    q[0x4426] |= mask;
+    challenge->stage++;
+    challenge = CHALLENGE;
+    challenge->captainsBeatenBits |= mask;
 }
 
 // .text:0x0001C504 size:0xC4 mapped:0x8065B598
@@ -375,9 +376,9 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
         }
     }
     CHALLENGE->areaOpen[idx] = TRUE;
-    if (!(CHALLENGE_BYTES[0x4428] & (1U << idx))) {
-        CHALLENGE_BYTES[0x4423]++;
-        CHALLENGE_BYTES[0x4428] |= 1U << idx;
+    if (!(CHALLENGE->minigameOpponentsBeatenBits & (1U << idx))) {
+        CHALLENGE->minigameOpponentsBeatenCount++;
+        CHALLENGE->minigameOpponentsBeatenBits |= 1U << idx;
     }
 }
 
@@ -434,7 +435,7 @@ void challenge_assertStateValid(void) {
     if (((MenuControl *)menuControlPtr)->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
-    if (p->_4420[0] >= 5) {
+    if (p->minigameOpponent >= 5) {
         while (TRUE) {}
     }
 }
@@ -503,7 +504,7 @@ void challenge_unloadScreenFiles(void) {
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
     freeMemoryBlock(audioFileDescriptors.files[0x26]);
-    if ((s8)CHALLENGE_BYTES[0x44F4] != 0) {
+    if (CHALLENGE->isEndingScene != 0) {
         freeChallengeCaptainFiles();
         freeStadiumPreviews();
         freeMenuBars();
@@ -539,7 +540,7 @@ static inline BOOL shouldChangeChallengeScene(void) {
                 if (challenge_isBowserCampaignComplete() != 0) {
                     change = TRUE;
                 }
-            } else if (CHALLENGE_BYTES[0x4426] & 0x20) {
+            } else if (CHALLENGE->captainsBeatenBits & 0x20) {
                 change = TRUE;
             }
         }
@@ -559,7 +560,7 @@ void challengeModeScreen(void) {
     stats = &Static_Stats_Tables;
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
-    mapActorsPtr = (u8 *)&g_Challenge + 0x1610;
+    mapActorsPtr = g_Challenge.mapActors;
     superstarFlagsPtr = superstarUnlocked;
     menuControlPtr = (u8 *)&g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
@@ -585,8 +586,8 @@ void challengeModeScreen(void) {
         SCENE_STATE = 4;
         break;
     case 4:
-        CHALLENGE_BYTES[0x44F4] = shouldChangeChallengeScene();
-        if ((s8)CHALLENGE_BYTES[0x44F4] == 0) {
+        CHALLENGE->isEndingScene = shouldChangeChallengeScene();
+        if (CHALLENGE->isEndingScene == 0) {
             SCENE_STATE = 12;
         } else {
             GXSetCopyClear(*(GXColor *)challengeModeCopyClearColor, 0xFFFFFF);
@@ -642,7 +643,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 12:
-        if ((s8)CHALLENGE_BYTES[0x44F4] == 0) {
+        if (CHALLENGE->isEndingScene == 0) {
             fresh = insertSceneTask(challenge_loadMapFilesTask, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
@@ -675,7 +676,7 @@ void challengeModeScreen(void) {
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
             if (CHALLENGE->fileCleared == 0) {
-                CHALLENGE_BYTES[0x1605] = 0;
+                CHALLENGE->_1605 = 0;
                 challenge_initNewGame();
                 challenge_initShownMissions();
             } else {

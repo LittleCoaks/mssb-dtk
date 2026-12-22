@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void challengeMap_spawnActorBurst(void *self);
+void challengeMap_spawnActorBurst(s32 actor);
 BOOL challenge_isBowserCampaignComplete(void);
 void challenge_addCoins(s32 delta);
 void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 flags);

@@ -186,7 +186,7 @@ void fn_80062ED4(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
 void fn_80014204(s32 count);
 void *initObjectBuffers(void);
-extern ChallengeMapView *challengeState;
+extern ChallengeState *challengeState;
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);

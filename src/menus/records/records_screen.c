@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records/records_screen.h"
+#include "game/challenge/challenge_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/menu_tables.h"
 #include "main/text/text.h"
@@ -29,7 +30,7 @@
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern u8 *challengeState;
+extern ChallengeState *challengeState;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s16 recordsMinigameTabToRowFrame[];
 extern s16 recordsMinigameTabToIconFrame[];
@@ -72,10 +73,8 @@ void menuCamera_setPreset(int arg0);
 void menuCamera_setFollowSlot(int arg0);
 void menuCamera_setEyeFollowsSlot(int arg0);
 void menuCamera_snapToPreset(void);
-void mapObject_placeCup(int arg0);
 void mapObject_setState(int arg0, int arg1);
 void restoreMenuHeapMarks(void);
-void mapObjects_updateModels(void);
 void mapModels_drawObjects(void);
 void updateMenuSceneCamera(void);
 void updateMenuSceneActors(void);
@@ -85,7 +84,6 @@ void debugMenu_moveSubCursor(int arg0);
 void fn_2_1FF0C(int arg0);
 void addMenuDebugGridDrawCallback(void);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
-void mapObjects_reset(void);
 void mapObjects_updateTask(void);
 void mapModels_loadRecordsCharacterTask(void);
 void fn_8006C2B4(void *dst, void *src);
@@ -429,19 +427,19 @@ static inline void updatePlainRecord(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00068308 size:0x24 mapped:0x806A739C
 void challengeMap_resetSecondActorSlot(void) {
-    CssSlot *slot = (CssSlot *)(challengeState + sizeof(CssSlot) + 0x1610);
+    MapActor *slot = &challengeState->mapActors[MAP_ACTOR_BOWSER_JR];
 
     slot->state = 0;
-    slot->mode = 0;
-    challengeState[0x442F] = 0;
+    slot->step = 0;
+    challengeState->bowserJrOnMap = 0;
 }
 
 // The animation object field the step sounds are timed by; it has no name in the shared struct yet.
 #define OBJECT_68(object) (*(s16 *)((object) + 0x68))
 
 // .text:0x00068260 size:0xA8 mapped:0x806A72F4
-void challengeMap_playCaptainStepSound(CssSlot *slot) {
-    E(u8, CHALLENGE_CAPTAIN) captain = challengeState[0x441C];
+void challengeMap_playCaptainStepSound(MapActor *slot) {
+    E(u8, CHALLENGE_CAPTAIN) captain = challengeState->captain;
     s32 base = challengeCaptainStepCues[captain][0] * 2;
     s32 step1 = base - challengeCaptainStepCues[captain][2] * 2;
     s32 step2 = base - challengeCaptainStepCues[captain][1] * 2;
@@ -2873,7 +2871,7 @@ void recordsScreen(void) {
     Static_MSSB_Data *stats = &Static_Stats_Tables;
 
     menuWork = &menuWorkBuffer;
-    challengeState = (u8 *)&g_Challenge;
+    challengeState = &g_Challenge;
     superstarFlagsPtr = (void *)superstarUnlocked;
     savedRecords = (SavedRecords *)lbl_803616CC;
     menuControlPtr = &g_MenuControl;
@@ -4336,8 +4334,7 @@ enum {
     TROPHY_DEBUG_END = 4,
 };
 
-// A float at 0x28 of the chosen one of the 29 map objects at challengeState + 0x21E0.
-#define DEBUG_MAP_OBJECT_VALUE (*(f32 *)(challengeState + menuWork->debugMapObject * 0xBC + 0x2208))
+#define DEBUG_MAP_OBJECT_ROTATION (challengeState->mapObjects[menuWork->debugMapObject].rotationY)
 
 // .text:0x0005979C size:0x55C mapped:0x80698830
 void records_trophyDebugMenuTask(void) {
@@ -4449,9 +4446,9 @@ void records_trophyDebugMenuTask(void) {
                     } else if ((RECORD_PAD.trg & INPUT_TRIGGER_R) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
                         menuWork->debugMapObject = (menuWork->debugMapObject + 1) % 29;
                     } else if (RECORD_PAD.rep & INPUT_BUTTON_Y) {
-                        DEBUG_MAP_OBJECT_VALUE -= 0.1f;
+                        DEBUG_MAP_OBJECT_ROTATION -= 0.1f;
                     } else if (RECORD_PAD.rep & INPUT_BUTTON_X) {
-                        DEBUG_MAP_OBJECT_VALUE += 0.1f;
+                        DEBUG_MAP_OBJECT_ROTATION += 0.1f;
                     }
                 }
                 break;

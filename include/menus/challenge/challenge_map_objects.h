@@ -4,12 +4,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
-#include "menus/challenge/challenge_map_actors.h"
-#include "menus/challenge/challenge_tables.h"
 
 #define CHALLENGE_MAP_OBJECT_COUNT 29
 
-// Models placed on the Challenge map; indexes ChallengeMapView.objects.
+// Models placed on the Challenge map; indexes ChallengeState.mapObjects.
 typedef enum {
     MAP_OBJECT_GROUND = 0,
     MAP_OBJECT_AREA_FIRST = 1, // one per CHALLENGE_CAPTAIN, then a second one for Wario's area
@@ -134,32 +132,6 @@ typedef struct MapObjectAnims {
     /* 0x50 */ u8 visible[CHALLENGE_MAP_OBJECT_COUNT];
     /* 0x6D */ u8 _6D[7];
 } MapObjectAnims; // size: 0x74
-
-// ChallengeState with the map's actors, objects and nodes spelled out.
-typedef struct ChallengeMapView {
-    /* 0x0000 */ u8 _0000[0x1610];
-    /* 0x1610 */ MapActor actors[CHALLENGE_MAP_ACTOR_COUNT];
-    /* 0x21E0 */ MapObject objects[CHALLENGE_MAP_OBJECT_COUNT];
-    /* 0x372C */ u8 _372C[0x40EE - 0x372C];
-    /* 0x40EE */ ChallengeMapNode nodes[CHALLENGE_MAP_NODE_COUNT];
-    /* 0x42EC */ u8 _42EC[0x43BC - 0x42EC];
-    /* 0x43BC */ s16 coins;
-    /* 0x43BE */ s16 previousCoins; // coins before the last change; the counter on screen starts from it
-    /* 0x43C0 */ u8 _43C0[0x441C - 0x43C0];
-    /* 0x441C */ E(u8, CHALLENGE_CAPTAIN) captain;
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 opponentCaptain; // CHALLENGE_CAPTAIN, or the MAP_ACTOR_ID of a minigame host
-    /* 0x441F */ u8 _441F[0x442F - 0x441F];
-    /* 0x442F */ E(u8, BOOL) bowserJrOnMap;
-    /* 0x4430 */ u8 _4430[0x4439 - 0x4430];
-    /* 0x4439 */ E(u8, BOOL) barrierStands;
-    /* 0x443A */ u8 _443A[0x4448 - 0x443A];
-    /* 0x4448 */ s8 walkDirection; // column of challengeMapNodeLinks
-    /* 0x4449 */ u8 _4449[0x44F2 - 0x4449];
-    /* 0x44F2 */ u8 screenMode; // 1-3 pause the map objects, 4 while a cutscene runs
-    /* 0x44F3 */ E(u8, BOOL) eventActive;
-    /* 0x44F4 */ u8 _44F4[0x4508 - 0x44F4];
-} ChallengeMapView; // size: 0x4508
 
 void mapObject_drawFadeOutAndWait(s32 idx);
 void mapObject_drawFadeIn(s32 idx);

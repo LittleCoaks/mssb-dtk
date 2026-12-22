@@ -37,7 +37,7 @@ extern MapObjectFn mapObjectShowBSteps[];
 extern Vec mapObjectDebugPrevPos;
 extern MapObjectDrawFn mapObjectDrawFns[];
 
-extern ChallengeMapView *challengeState;
+extern ChallengeState *challengeState;
 extern HugeAnimStruct *hugeAnimStructPtr;
 extern MapObjectAnims *mapObjectAnimsPtr;
 
@@ -45,7 +45,7 @@ extern DrawingSceneStruct *currentDrawingItem;
 extern MenuWorkBuffer *menuWork;
 
 // Three accessors only match through this cast.
-#define MAP ((ChallengeMapView *)(u8 *)challengeState)
+#define MAP ((ChallengeState *)(u8 *)challengeState)
 #define ACTOR_ENTRIES (*(MenuActorEntry **)&hugeAnimStructPtr->actorEntries)
 
 f32 mapObjectDebugHeading;
@@ -56,7 +56,7 @@ void mapEvent_countCoinsUp(void);
 
 
 static inline void setState(int idx, u8 state) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     obj->state = state;
     obj->step = 0;
 }
@@ -328,7 +328,7 @@ void mapObject_giveCoins(MapObject *obj) {
 void mapObject_giveCoins_start(MapObject *obj) {
     f32 a;
     f32 b;
-    ChallengeMapView *base = challengeState;
+    ChallengeState *base = challengeState;
 
     mapObject_setVisible(obj->index, 1);
     mapObject_setCoinsAnim(obj->index, 1);
@@ -339,8 +339,8 @@ void mapObject_giveCoins_start(MapObject *obj) {
     obj->rotationY = 0.0f;
     obj->rotationY = 0.0f;
     playMenuSound(0x40);
-    a = base->actors[MAP_ACTOR_PLAYER].pos.x - base->actors[MAP_ACTOR_BOWSER_JR].pos.x;
-    b = base->actors[MAP_ACTOR_PLAYER].pos.z - base->actors[MAP_ACTOR_BOWSER_JR].pos.z;
+    a = base->mapActors[MAP_ACTOR_PLAYER].pos.x - base->mapActors[MAP_ACTOR_BOWSER_JR].pos.x;
+    b = base->mapActors[MAP_ACTOR_PLAYER].pos.z - base->mapActors[MAP_ACTOR_BOWSER_JR].pos.z;
     obj->moveHeading = atan2(-a, -b);
     obj->step = 1;
 }
@@ -552,7 +552,7 @@ void mapObjects_init(void) {
     MapObject *obj;
     int i = 0;
     do {
-        obj = &challengeState->objects[i];
+        obj = &challengeState->mapObjects[i];
         memset(obj, 0, sizeof(MapObject));
         obj->index = i;
         obj->_7C = i;
@@ -581,7 +581,7 @@ void mapObjects_reset(void) {
     MapObject *obj;
     int i;
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
-        obj = &challengeState->objects[i];
+        obj = &challengeState->mapObjects[i];
         obj->index = i;
         obj->_7C = i;
         obj->opacity = 0.0f;
@@ -605,7 +605,7 @@ void mapObjects_reset(void) {
 
 // .text:0x00090428 size:0x80 mapped:0x806CF4BC
 void mapObject_placeOnMap(int idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
     obj->rotationY = challengeMapObjectPlacements[idx].unkC;
@@ -613,7 +613,7 @@ void mapObject_placeOnMap(int idx) {
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
 void mapObject_placeCup(int idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, &recordsMapObjectPlacements[idx], sizeof(Vec));
     obj->speed = 0.0f;
     obj->rotationY = recordsMapObjectPlacements[idx].unkC;
@@ -621,7 +621,7 @@ void mapObject_placeCup(int idx) {
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0
 void mapObject_placeAt(int idx, void *src, f32 f) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     memcpy(&obj->pos, src, sizeof(Vec));
     obj->rotationY = f;
     obj->speed = 0.0f;
@@ -637,7 +637,7 @@ void mapObject_debugUpdate(void) {
 
 // .text:0x0008FE9C size:0x1E0 mapped:0x806CEF30
 void mapObject_debugMoveWithStick(int idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     Vec pos;
     Vec diff;
 
@@ -664,7 +664,7 @@ void mapObject_debugMoveWithStick(int idx) {
 
 // .text:0x0008FDB0 size:0xEC mapped:0x806CEE44
 void mapObject_applySpeed(int idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     if (!(obj->speed <= 0.0f)) {
         Mtx m;
         Vec v;
@@ -695,7 +695,7 @@ void mapObjects_updateModels(void) {
     for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
         if (ACTOR_ENTRIES != NULL) {
             entry = &ACTOR_ENTRIES[i];
-            obj = &challengeState->objects[i];
+            obj = &challengeState->mapObjects[i];
             memcpy(&entry->pos, &obj->pos, sizeof(Vec));
             entry->rotation.y = obj->rotationY;
             entry->unk26 = obj->_AA;
@@ -832,17 +832,17 @@ void mapObject_getAnimTime(int idx) {
 
 // .text:0x0008F758 size:0x1C mapped:0x806CE7EC
 void mapObject_setAnimStop(int idx, u8 val) {
-    MAP->objects[idx].stopAnim = val;
+    MAP->mapObjects[idx].stopAnim = val;
 }
 
 // .text:0x0008F73C size:0x1C mapped:0x806CE7D0
 void fn_2_8F73C(int idx, u8 val) {
-    MAP->objects[idx]._B4 = val;
+    MAP->mapObjects[idx]._B4 = val;
 }
 
 // .text:0x0008F720 size:0x1C mapped:0x806CE7B4
 int fn_2_8F720(int idx) {
-    return MAP->objects[idx]._B4;
+    return MAP->mapObjects[idx]._B4;
 }
 
 static inline MenuActorEntry *getActorEntries(void) {
@@ -851,7 +851,7 @@ static inline MenuActorEntry *getActorEntries(void) {
 
 // .text:0x0008F6D0 size:0x50 mapped:0x806CE764
 void mapObject_setDrawFn(s32 idx, s32 entryIdx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     MenuActorEntry *arr = getActorEntries();
     if (arr != NULL) {
         obj->drawStep = 0;
@@ -875,7 +875,7 @@ void mapObject_drawBlended(s32 idx) {
 
 // .text:0x0008F528 size:0x118 mapped:0x806CE5BC
 void mapObject_drawFadeInFixed(s32 idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
@@ -903,7 +903,7 @@ void mapObject_drawFadeInFixed(s32 idx) {
 
 // .text:0x0008F3D4 size:0x154 mapped:0x806CE468
 void mapObject_drawFadeOut(s32 idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
@@ -937,7 +937,7 @@ void mapObject_drawFadeOut(s32 idx) {
 
 // .text:0x0008F27C size:0x158 mapped:0x806CE310
 void mapObject_drawFadeIn(s32 idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
@@ -970,7 +970,7 @@ void mapObject_drawFadeIn(s32 idx) {
 
 // .text:0x0008F0F4 size:0x188 mapped:0x806CE188
 void mapObject_drawFadeOutAndWait(s32 idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {

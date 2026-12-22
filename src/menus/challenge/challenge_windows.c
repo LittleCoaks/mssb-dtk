@@ -210,7 +210,7 @@ void fn_2_391B4(void) {
         if (cur->arg == 0) {
             initializeTextParameters(TEXT_BANK_CHALLENGE, 0x2E0, 100, 200, 9, -1, 0);
         } else {
-            initializeTextParameters(TEXT_BANK_CHALLENGE, challengeState->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
+            initializeTextParameters(TEXT_BANK_CHALLENGE, challengeState->minigameOpponent + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
     case 3:
@@ -286,7 +286,7 @@ void challenge_showDifficultyUnlockedTask(void) {
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
 void challenge_recordDifficultyCleared(void) {
-    challengeState->_4416[0] = challengeState->difficulty;
+    challengeState->clearedDifficulty = challengeState->difficulty;
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
     if (challengeState->difficulty < 3) {
         if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {

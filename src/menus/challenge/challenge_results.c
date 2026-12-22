@@ -17,7 +17,6 @@ extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
 /* Byte at ChallengeState offset `off` + idx * 10 (a table of 10-byte records). */
-#define CHALLENGE_REC2(idx, off) (((u8 (*)[10])challengeState->_40EE)[idx][(off) - 0x40EE])
 /* Per-captain, per-difficulty "challenge cleared" bytes (4 per captain) behind superstarFlagsPtr. */
 #define CAPTAIN_CLEARED(captain, difficulty) ((superstarFlagsPtr + (captain) * 4)[(difficulty) + 0xC6])
 
@@ -77,7 +76,7 @@ void challenge_prepareMinigame(void) {
 
     pick = mapActor_getNearbyHost(0);
     challengeState->opponentCaptain = pick;
-    challengeState->_4420[0] = pick - 2;
+    challengeState->minigameOpponent = pick - 2;
 
     saveScoutFlags();
     saveMissionProgress();
@@ -87,7 +86,7 @@ void challenge_prepareMinigame(void) {
 void challenge_prepareToyField(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
 
-    challengeState->opponentCaptain = CHALLENGE_REC2(challengeState->currentNode, 0x40F3);
+    challengeState->opponentCaptain = challengeState->mapNodes[challengeState->currentNode].captain;
     challengeState->opponentCaptainCharID = challengeCaptainCharIDs[challengeState->opponentCaptain];
 
     challenge_buildRecruitMask();
@@ -114,7 +113,7 @@ void challenge_setCaptainMatchSettings(void) {
         settings->home_AwaySetting = 0;
     }
 
-    settings->bJMatchRelated = challengeState->_4416[2];
+    settings->bJMatchRelated = challengeState->bowserJrCounter;
 
     challenge_activateShopItems();
 }
@@ -133,12 +132,12 @@ void challenge_setBowserJrMatchSettings(void) {
     sign = (u32)r >> 31;
     settings->home_AwaySetting = ((r & 1) ^ sign) - sign;
 
-    settings->bJMatchRelated = challengeState->_4416[2];
+    settings->bJMatchRelated = challengeState->bowserJrCounter;
     settings->challengeDifficulty = challengeState->difficulty;
 
     challenge_activateShopItems();
 
-    a = CHALLENGE_REC2(challengeState->currentNode, 0x40F0);
+    a = challengeState->mapNodes[challengeState->currentNode].area;
     if (a >= 6) {
         // BUG: a is 6 or more here but is compared with 0-3, so only each last branch is reachable.
         if (challengeState->targetNode == 3) {
@@ -179,7 +178,7 @@ void fn_2_4CD30(void) {
     settings->_36 = challengeState->captainCharID;
     settings->challengeDifficulty = challengeState->difficulty;
     settings->bJMatchInd = TRUE;
-    settings->bJMatchRelated = challengeState->_4416[2];
+    settings->bJMatchRelated = challengeState->bowserJrCounter;
 
     challenge_activateShopItems();
 }
@@ -192,7 +191,7 @@ void fn_2_4CB94(void) {
     settings->exhibitionMatchInd = FALSE;
     settings->_36 = challengeState->captainCharID;
     settings->bJMatchInd = TRUE;
-    settings->bJMatchRelated = challengeState->_4416[2];
+    settings->bJMatchRelated = challengeState->bowserJrCounter;
 
     challenge_activateShopItems();
 }
@@ -203,11 +202,11 @@ void challenge_setMinigameSettings(void) {
 
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
     g_d_GameSettings.exhibitionMatchInd = FALSE;
-    g_d_GameSettings._33 = challengeMinigameIds[challenge->_4420[0]];
+    g_d_GameSettings._33 = challengeMinigameIds[challenge->minigameOpponent];
     g_d_GameSettings._35 = 0;
     g_d_GameSettings._36 = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
-    g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
+    g_d_GameSettings.bJMatchRelated = challenge->bowserJrCounter;
     g_d_GameSettings._3A = menuWork->talkFacing;
 
     challenge_activateShopItems();
@@ -223,7 +222,7 @@ void challenge_setToyFieldSettings(void) {
     settings->bJMatchInd = FALSE;
     settings->home_AwaySetting = 0;
     settings->challengeDifficulty = challengeState->difficulty;
-    settings->bJMatchRelated = challengeState->_4416[2];
+    settings->bJMatchRelated = challengeState->bowserJrCounter;
 
     challenge_activateShopItems();
 }
@@ -297,8 +296,8 @@ void challenge_markCleared(void) {
     s32 captain;
     s32 difficulty;
 
-    ((u8 *)challengeState)[0x4424] = TRUE;
-    ((u8 *)challengeState)[0x4425] = TRUE;
+    challengeState->_4424 = TRUE;
+    challengeState->_4425 = TRUE;
     challengeState->inProgress = FALSE;
 
     captain = challengeState->captain;
@@ -335,7 +334,7 @@ void challenge_readEventResult(void) {
     menuWork->eventResult = CHALLENGE_RESULT_LOSS;
     homeAway = settings->home_AwaySetting;
     winner = StatsScreenScores.winnerSlot;
-    challengeState->_4416[2] = settings->bJMatchRelated;
+    challengeState->bowserJrCounter = settings->bJMatchRelated;
     if (homeAway == 0 && winner == 0) {
         result = 0;
     } else if (homeAway == 1 && winner == 0) {
@@ -369,7 +368,7 @@ void challenge_readEventResult(void) {
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_DRAW;
                 menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
             }
-            (*(u32 *)((u8 *)challengeState + 0x42EC))++;
+            challengeState->gamesPlayed++;
         }
     } else if (kind == CHALLENGE_SCENE_MINIGAME) {
         if (settings->_13 != 0) {
@@ -378,7 +377,7 @@ void challenge_readEventResult(void) {
             restoreScoutFlags();
             restoreMissionProgress();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
-        } else if (challengeState->_4420[0] == 0 || challengeState->_4420[0] == 3) {
+        } else if (challengeState->minigameOpponent == 0 || challengeState->minigameOpponent == 3) {
             if (settings->_38 == 1) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
@@ -424,7 +423,7 @@ void challenge_readEventResult(void) {
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_DRAW;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
-            (*(u32 *)((u8 *)challengeState + 0x42EC))++;
+            challengeState->gamesPlayed++;
         }
     } else {
         if (settings->_13 != 0) {
@@ -448,12 +447,12 @@ void challenge_readEventResult(void) {
         }
     }
     if (menuWork->eventResult == CHALLENGE_RESULT_LOSS || menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
-        *((u8 *)challengeState + 0x44F6) = TRUE;
+        challengeState->lostOrDrew = TRUE;
     }
 }
 
 static inline void adjustChallengeCoins(s32 delta) {
-    *(s16 *)challengeState->_43BE = challengeState->coins;
+    challengeState->previousCoins = challengeState->coins;
     challengeState->coins += delta;
     if (challengeState->coins > 999) {
         challengeState->coins = 999;

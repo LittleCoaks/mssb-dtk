@@ -1,4 +1,5 @@
 #include "menus/challenge/text_92394.h"
+#include "game/challenge/challenge_state.h"
 
 #include "C3/light/light.h"
 #include "HugeAnimStruct.h"
@@ -9,7 +10,7 @@
 typedef void (*MapObjectDrawFn)(s32 idx);
 
 extern HugeAnimStruct *hugeAnimStructPtr;
-extern ChallengeMapView *challengeState;
+extern ChallengeState *challengeState;
 extern u8 *menuWork;
 extern MapObjectFn mapObjectLoopAnimSteps[];
 extern MapObjectFn mapObjectHideSteps[];
@@ -24,7 +25,7 @@ static inline MenuActorEntry *getActorEntries(void) {
 }
 
 static inline void setOpaqueDrawFn(s32 idx) {
-    MapObject *obj = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->mapObjects[idx];
     MenuActorEntry *entries = getActorEntries();
     if (entries != NULL) {
         obj->drawStep = 0;
@@ -57,7 +58,7 @@ void springToDistance(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f
 void mapObject_setState(s32 idx, u8 state) {
     MapObject *obj;
 
-    obj = &challengeState->objects[idx];
+    obj = &challengeState->mapObjects[idx];
     obj->state = state;
     obj->step = 0;
 }
@@ -72,7 +73,7 @@ void mapObjects_updateTask(void) {
         return;
     }
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
-        obj = &challengeState->objects[i];
+        obj = &challengeState->mapObjects[i];
         obj->handler = mapObjectStateFns[obj->state];
         obj->handler(obj);
     }

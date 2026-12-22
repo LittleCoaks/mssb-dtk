@@ -634,8 +634,6 @@ s32 challengeScriptBuffer[0x1000];
 
 void menuMessage_closeWindowsTask(void);
 void menuMessage_openWindowsTask(void);
-void mapActor_setResult(s32 index, u8 value);
-s32 mapActor_takeResult(s32 index);
 extern u8 *menuControlPtr;
 
 #define SCRIPT() (menuWork->eventPc)
@@ -769,11 +767,11 @@ s32 challengeScript_step(void) {
         case CS_OP_MESSAGE_27:
             if (challengeState->finalBowserMatch == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
-                if (!(challengeState->_4423[0x4427 - 0x4423] & (1 << opponent))) {
+                if (!(challengeState->captainsMetBits & (1 << opponent))) {
                     line = opponent + challengeState->captain * 6 + 75;
-                } else if (!(challengeState->_4423[0x4426 - 0x4423] & (1 << opponent))) {
+                } else if (!(challengeState->captainsBeatenBits & (1 << opponent))) {
                     line = opponent + challengeState->captain * 6 + 147;
-                } else if ((s8)challengeState->_44F3[0x44FE - 0x44F3 + opponent] == 0) {
+                } else if (challengeState->captainLastResult[opponent] == 0) {
                     line = opponent + challengeState->captain * 6 + 3;
                 } else {
                     line = opponent + challengeState->captain * 6 + 147;
@@ -810,21 +808,21 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_30:
-            if ((s8)challengeState->_44F3[0x4504 - 0x44F3] == 0) {
-                line = challengeState->captain + challengeState->_4423[0x442C - 0x4423] * 6 + 436;
+            if (challengeState->bowserJrLastResult == 0) {
+                line = challengeState->captain + challengeState->bowserJrWins * 6 + 436;
             } else {
-                line = challengeState->captain + challengeState->_4423[0x442D - 0x4423] * 6 + 460;
+                line = challengeState->captain + challengeState->bowserJrLosses * 6 + 460;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_31:
-            startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442C - 0x4423] * 6 + 484), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrWins * 6 + 484), 1);
             continue;
         case CS_OP_MESSAGE_32:
-            startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442D - 0x4423] * 6 + 508), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrLosses * 6 + 508), 1);
             continue;
         case CS_OP_MESSAGE_73:
-            startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442E - 0x4423] * 6 + 532), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrDraws * 6 + 532), 1);
             continue;
         case CS_OP_WAIT_MESSAGE:
             waitForScriptChild(item);
@@ -833,7 +831,7 @@ s32 challengeScript_step(void) {
             menuWork->isWalkingBack = 1;
             if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
                 mapActor_setState(0, 0xC);
-                challengeState->targetNode = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
+                challengeState->targetNode = challengeState->previousNode;
             } else {
                 mapActor_setResult(0, 1);
             }
@@ -871,7 +869,7 @@ s32 challengeScript_step(void) {
             advanceScript(1);
             break;
         case CS_OP_START_COUNT_COINS_UP:
-            if (*(s16 *)challengeState->_43BE < 999) {
+            if (challengeState->previousCoins < 999) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
                 menuWork->coinCounterDone = TRUE;
@@ -883,7 +881,7 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_COUNT_COINS_DOWN:
-            if (*(s16 *)challengeState->_43BE > 0) {
+            if (challengeState->previousCoins > 0) {
                 startScriptChild(item, mapEvent_countCoinsDown);
             } else {
                 menuWork->coinCounterDone = TRUE;

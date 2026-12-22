@@ -7080,7 +7080,7 @@ void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void *block);
 
-extern u8 *challengeState;
+extern ChallengeState *challengeState;
 extern u8 lbl_2_data_12EA8[];
 extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
 extern u8 challengeCaptainCharIDs[];
@@ -7099,7 +7099,7 @@ void addGraphicsElementToScene(void *node, const void *descriptors);
 void challenge_buildRecruitMask(void);
 
 static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
-    return &((ChallengeState *)challengeState)->characters[index];
+    return &challengeState->characters[index];
 }
 
 static inline void backupScoutFlags(void) {
@@ -7959,7 +7959,7 @@ BOOL loadChallengeTextures(void) {
 BOOL loadChallengeCaptainFiles(void) {
     u8 *base = lbl_2_data_12EA8;
 
-    switch (((ChallengeState *)challengeState)->captain) {
+    switch (challengeState->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
             if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
                 return FALSE;
@@ -8059,22 +8059,22 @@ void fn_2_4E7A4(void) {
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
 void challenge_prepareCaptainMatch(void) {
-    if (((ChallengeState *)challengeState)->finalBowserMatch == 0) {
+    if (challengeState->finalBowserMatch == 0) {
         menuWork->eventResult = CHALLENGE_RESULT_NONE;
-        ((ChallengeState *)challengeState)->opponentCaptain =
-            challengeState[((ChallengeState *)challengeState)->currentNode * 10 + 0x40F3];
-        ((ChallengeState *)challengeState)->opponentCaptainCharID =
-            challengeCaptainCharIDs[((ChallengeState *)challengeState)->opponentCaptain];
+        challengeState->opponentCaptain =
+            challengeState->mapNodes[challengeState->currentNode].captain;
+        challengeState->opponentCaptainCharID =
+            challengeCaptainCharIDs[challengeState->opponentCaptain];
         challenge_buildRecruitMask();
-        challengeState[0x444A] = 0;
+        challengeState->itemEquipped = 0;
         backupScoutFlags();
         backupMissionRecords();
     } else {
         menuWork->eventResult = CHALLENGE_RESULT_NONE;
-        ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
-        ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_MARIO;
+        challengeState->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
+        challengeState->opponentCaptainCharID = CHAR_ID_MARIO;
         challenge_buildRecruitMask();
-        challengeState[0x444A] = 0;
+        challengeState->itemEquipped = 0;
         backupScoutFlags();
         backupMissionRecords();
     }
@@ -8083,9 +8083,9 @@ void challenge_prepareCaptainMatch(void) {
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
 void challenge_prepareBowserJrMatch(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
-    challengeState[0x444A] = 0;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    challengeState->opponentCaptainCharID = CHAR_ID_BOWSERJR;
+    challengeState->itemEquipped = 0;
     backupScoutFlags();
     backupMissionRecords();
 }
@@ -8093,7 +8093,7 @@ void challenge_prepareBowserJrMatch(void) {
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
 void fn_2_4DC24(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }
@@ -8101,7 +8101,7 @@ void fn_2_4DC24(void) {
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
 void fn_2_4D960(void) {
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }

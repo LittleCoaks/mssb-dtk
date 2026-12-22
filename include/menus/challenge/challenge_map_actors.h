@@ -6,7 +6,7 @@
 
 #define CHALLENGE_MAP_ACTOR_COUNT 14
 
-// Characters standing on the Challenge map; indexes ChallengeMapView.actors.
+// Characters standing on the Challenge map; indexes ChallengeState.mapActors.
 typedef enum {
     MAP_ACTOR_PLAYER = 0, // the player's captain
     MAP_ACTOR_BOWSER_JR = 1,
@@ -157,7 +157,7 @@ struct MapActor {
 void mapActor_debugPlaceBowserJrAtNode5(void);
 void mapActor_debugPlaceBowserJrAtPlayer(void);
 s32 mapActor_findNearbyHost(s32 idx);
-void mapActor_setTalkPartner(s32 idx, u8 val);
+void mapActor_setTalkPartner(s32 idx, s32 val);
 void mapActor_setTalking(s32 idx, u8 val);
 s32 mapActor_isTalking(s32 idx);
 s32 mapActor_getNearbyHost(s32 idx);

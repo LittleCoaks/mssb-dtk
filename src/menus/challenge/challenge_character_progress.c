@@ -136,7 +136,7 @@ void challenge_restoreCarryOver(void) {
         challengeState->characters[i].minigamesWonBits = 0;
         challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
-    ((u8 *)challengeState)[0x442A] = ((u8 *)challengeState)[0x15F0];
+    challengeState->secretMapUsed = challengeState->carriedSecretMapUsed;
 }
 
 // .text:0x000460F8 size:0x320 mapped:0x8068518C
@@ -151,11 +151,10 @@ void challenge_saveCarryOver(void) {
     }
     memcpy(&challengeState->carriedCharacters, challengeState,
            sizeof(challengeState->characters));
-    ((u8 *)challengeState)[0x15F0] = ((u8 *)challengeState)[0x442A];
+    challengeState->carriedSecretMapUsed = challengeState->secretMapUsed;
     for (k = 0; k < (s32)sizeof(challengeState->itemOwned); k++) {
-        u8 *slot = (u8 *)challengeState + k;
-        if ((s8)slot[0x15F1] == 0) {
-            slot[0x15F1] = slot[CHALLENGE_STATE_OFFSET(itemOwned)];
+        if (challengeState->carriedItems[k] == 0) {
+            challengeState->carriedItems[k] = challengeState->itemOwned[k];
         }
     }
 }
@@ -257,8 +256,7 @@ void challenge_finishEvent(void) {
 // .text:0x00045938 size:0x40 mapped:0x806849CC
 BOOL challenge_isMapCaptainUnrecruited(s32 node) {
     ChallengeState *state = challengeState;
-    ChallengeMapNode *map = (ChallengeMapNode *)state->_40EE;
-    u8 captain = map[node].captain;
+    u8 captain = state->mapNodes[node].captain;
     ChallengeTrackingStruct *c = &state->characters[challengeCaptainCharIDs[captain]];
     return (s8)c->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
 }

@@ -39,12 +39,12 @@ typedef enum ChallengeScriptOp {
     CS_OP_MESSAGE_27 = 27,         // start a message chosen by captain and opponent: 3, 75 or 147 + captain * 6 + opponent, or 556/557
     CS_OP_MESSAGE_28 = 28,         // 292 or 328 + captain * 6 + opponent
     CS_OP_MESSAGE_29 = 29,         // 364 + captain * 6 + opponent, or 561
-    CS_OP_MESSAGE_30 = 30,         // 436 or 460 + captain + 6 * _442C/_442D
-    CS_OP_MESSAGE_31 = 31,         // 484 + captain + 6 * _442C
-    CS_OP_MESSAGE_32 = 32,         // 508 + captain + 6 * _442D
-    CS_OP_START_COUNT_COINS_UP = 33,        // start task mapEvent_countCoinsUp if challengeState->_43BE < 999
+    CS_OP_MESSAGE_30 = 30,         // 436 or 460 + captain + 6 * bowserJrWins/bowserJrLosses
+    CS_OP_MESSAGE_31 = 31,         // 484 + captain + 6 * bowserJrWins
+    CS_OP_MESSAGE_32 = 32,         // 508 + captain + 6 * bowserJrLosses
+    CS_OP_START_COUNT_COINS_UP = 33,        // start task mapEvent_countCoinsUp if challengeState->previousCoins < 999
     CS_OP_WAIT_COUNT_COINS_UP = 34,         // wait for the child task
-    CS_OP_START_COUNT_COINS_DOWN = 35,        // start task mapEvent_countCoinsDown if challengeState->_43BE > 0
+    CS_OP_START_COUNT_COINS_DOWN = 35,        // start task mapEvent_countCoinsDown if challengeState->previousCoins > 0
     CS_OP_WAIT_COUNT_COINS_DOWN = 36,         // wait for the child task
     CS_OP_START_BOWSERJR_COUNTER_UP = 37,        // start task mapEvent_playBowserJrCounterUpSound
     CS_OP_WAIT_BOWSERJR_COUNTER_UP = 38,         // wait for the child task
@@ -82,7 +82,7 @@ typedef enum ChallengeScriptOp {
     CS_OP_START_COIN_RESULTS = 70,        // start task challenge_showCoinResultsTask
     CS_OP_WAIT_COIN_RESULTS = 71,         // wait for the child task
     CS_OP_MESSAGE_72 = 72,         // 400 + captain * 6 + opponent, or 562
-    CS_OP_MESSAGE_73 = 73,         // 532 + captain + 6 * _442E
+    CS_OP_MESSAGE_73 = 73,         // 532 + captain + 6 * bowserJrDraws
     CS_OP_74 = 74,                 // mapActor_setState(0, 3)
     CS_OP_75 = 75,                 // mapActor_setState(0, 3)
     CS_OP_76 = 76,                 // mapActor_setState(0, 3) and mapActor_setState(opponent, 7)

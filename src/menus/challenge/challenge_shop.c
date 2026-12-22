@@ -60,7 +60,7 @@ static inline void endIfSkipped(ChallengeTask *item) {
 }
 
 static inline void setNextAreaIfOpen(s16 area, s32 node) {
-    ChallengeMapNode *nodes = (ChallengeMapNode *)challengeState->_40EE;
+    ChallengeMapNode *nodes = challengeState->mapNodes;
 
     if (area == nodes[node].area && nodes[node].state == 1) {
         menuWork->nextArea = area;
@@ -316,7 +316,7 @@ void challenge_showNewSuperstarsTask(void) {
         }
         break;
     case 2:
-        if ((s8)challengeState->_44F3[0x44F4 - 0x44F3] != 0) {
+        if (challengeState->isEndingScene != 0) {
             SHOW_GROUP(ENDING_GROUP_NEW_SUPERSTAR) = 1;
         } else {
             SHOW_GROUP(MAP_GROUP_NEW_SUPERSTAR) = 1;
@@ -332,7 +332,7 @@ void challenge_showNewSuperstarsTask(void) {
         break;
     case 4:
         if (pressedButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-            if ((s8)challengeState->_44F3[0x44F4 - 0x44F3] != 0) {
+            if (challengeState->isEndingScene != 0) {
                 HIDE_GROUP(ENDING_GROUP_NEW_SUPERSTAR) = 1;
             } else {
                 HIDE_GROUP(MAP_GROUP_NEW_SUPERSTAR) = 1;
@@ -437,7 +437,7 @@ void challengeShop_task(void) {
             menuMessage_setScript(0x26A, 0);
             if (challengeShopItemIsEquippable[menuWork->shopSelected] == 1) {
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][MAP_GROUP_HUD_HELD_ITEM] = 1;
-                challengeState->_4446[4] = 1;
+                challengeState->itemEquipped = 1;
                 challengeState->currentShopItem = menuWork->shopSelected;
             }
             challengeState->itemOwned[menuWork->shopSelected] = 1;
@@ -465,7 +465,7 @@ void challengeShop_task(void) {
         break;
     case 5:
         challenge_addCoins(-challengeShopItemPrices[menuWork->shopSelected][challengeState->difficulty]);
-        if (*(s16 *)challengeState->_43BE > 0) {
+        if (challengeState->previousCoins > 0) {
             ChallengeTask *node = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsDown, 2);
 
             node->phase = 0;
@@ -541,7 +541,7 @@ void challengeShop_updateSlots(void) {
 
     for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
         if (challengeShopItemIsEquippable[i] == 1) {
-            if (i == CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM && challengeState->_4423[0x442C - 0x4423] == 0) {
+            if (i == CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM && challengeState->bowserJrWins == 0) {
                 menuWork->shopSlots[i] = SHOP_SLOT_LOCKED;
             } else if (i == CHALLENGE_SHOP_ITEM_SUPERSTAR && !CHALLENGE_FLAGS_ALL_SET()) {
                 menuWork->shopSlots[i] = SHOP_SLOT_LOCKED;
@@ -587,7 +587,7 @@ void challengeShop_updateSlots(void) {
                 setIfNotRecruited(i, CHAR_ID_BOWSERJR);
                 break;
             case CHALLENGE_SHOP_ITEM_SECRET_MAP:
-                if (challengeState->_4423[0x4428 - 0x4423] != 0x1F) {
+                if (challengeState->minigameOpponentsBeatenBits != 0x1F) {
                     menuWork->shopSlots[i] = SHOP_SLOT_LOCKED;
                 }
                 break;
@@ -677,10 +677,10 @@ void challenge_meetMinigameOpponentTask(void) {
     case 1:
         if (item->timer-- == 0) {
             ChallengeState *challenge = challengeState;
-            s32 opponent = challenge->_4420[0];
+            s32 opponent = challenge->minigameOpponent;
 
-            if (challenge->_4423[0x4431 - 0x4423 + opponent] == 0) {
-                challenge->_4423[0x4431 - 0x4423 + opponent] = 1;
+            if (challenge->minigameOpponentMet[opponent] == 0) {
+                challenge->minigameOpponentMet[opponent] = 1;
                 item->timer = 0x3C;
                 mapActor_setState(challengeState->opponentCaptain, 0xF);
                 item->phase = 2;

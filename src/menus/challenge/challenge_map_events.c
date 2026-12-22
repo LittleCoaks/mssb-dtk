@@ -23,7 +23,7 @@ extern MenuWorkBuffer *menuWork;
 
 u32 playMenuSound(u32 id);
 
-#define MAP_NODES ((ChallengeMapNode *)challengeState->_40EE)
+#define MAP_NODES (challengeState->mapNodes)
 
 static inline void openNodeOfAreas(s32 index, u8 first, u8 second) {
     if ((MAP_NODES[index].area == first && MAP_NODES[index].state == 1) ||
@@ -40,12 +40,12 @@ static inline void finishTask(ChallengeTask *task) {
 }
 
 static inline void breakBarrier(void) {
-    challengeState->_4423[0x4439 - 0x4423] = FALSE; // the barrier is no longer there
+    challengeState->barrierStands = FALSE; // the barrier is no longer there
     mapObject_setState(MAP_OBJECT_BARRIER, MAP_OBJECT_STATE_HIDE);
     mapObject_placeOnMap(MAP_OBJECT_BROKEN_BARRIER);
     mapObject_setState(MAP_OBJECT_BROKEN_BARRIER, MAP_OBJECT_STATE_BARRIER_BREAK);
     challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
-    challengeState->_4416[0x441A - 0x4416] = 0;
+    challengeState->barrierBreakPending = 0;
     MAP_NODES[41].isBlocked = 0; // opens the way behind the barrier
     playMenuSound(5);
 }
@@ -194,7 +194,7 @@ void mapEvent_openNextArea(void) {
         break;
     case 3:
         if (task->timer-- == 0) {
-            challengeState->_4416[0x441A - 0x4416] = 1;
+            challengeState->barrierBreakPending = 1;
             task->phase = 4;
         }
         break;
@@ -215,7 +215,7 @@ void mapEvent_countCoinsUp(void) {
     case 0:
         menuWork->coinCounterDone = 0;
         menuWork->coinCounterTarget = challengeState->coins;
-        menuWork->coinCounterShown = menuWork->coinCounterStart = *(s16 *)challengeState->_43BE;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->previousCoins;
         menuWork->coinCounterStep = 0;
         menuWork->coinCounterMidpoint = menuWork->coinCounterTarget / 2;
         task->phase = 1;
@@ -285,7 +285,7 @@ void mapEvent_countCoinsDown(void) {
     case 0:
         menuWork->coinCounterDone = 0;
         menuWork->coinCounterTarget = challengeState->coins;
-        menuWork->coinCounterShown = menuWork->coinCounterStart = *(s16 *)challengeState->_43BE;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->previousCoins;
         menuWork->coinCounterStep = 0;
         menuWork->coinCounterMidpoint = menuWork->coinCounterTarget + (menuWork->coinCounterShown - menuWork->coinCounterTarget) / 2;
         task->phase = 1;
@@ -351,7 +351,7 @@ void mapEvent_playBowserJrCounterUpSound(void) {
     switch (task->phase) {
     case 0:
         task->timer = 40;
-        if (challengeState->_4416[0x4418 - 0x4416] < 5) {
+        if (challengeState->bowserJrCounter < 5) {
             playMenuSound(7);
             task->phase = 1;
         } else {
@@ -380,7 +380,7 @@ void mapEvent_playBowserJrCounterDownSound(void) {
     switch (task->phase) {
     case 0:
         task->timer = 40;
-        if (challengeState->_4416[0x4418 - 0x4416] != 0) {
+        if (challengeState->bowserJrCounter != 0) {
             playMenuSound(8);
             task->phase = 1;
         } else {
@@ -742,8 +742,8 @@ void mapEvent_openFinalAreaCutscene(void) {
     case 0:
         challenge_hideMapHud();
         task->timer = 30;
-        if (challengeState->stage >= 4 && challengeState->_4446[0] == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
-            challengeState->_4446[0] = 1;
+        if (challengeState->stage >= 4 && challengeState->castleOpenShown == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
+            challengeState->castleOpenShown = 1;
             task->phase = 1;
         } else {
             task->phase = 14;
@@ -850,9 +850,9 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
     case 0:
         challenge_hideMapHud();
         task->timer = 30;
-        if (challengeState->stage >= 5 && challengeState->_4446[1] == 0 &&
+        if (challengeState->stage >= 5 && challengeState->finalMatchOpenShown == 0 &&
             challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-            challengeState->_4446[1] = 1;
+            challengeState->finalMatchOpenShown = 1;
             task->phase = 1;
         } else {
             task->phase = 14;

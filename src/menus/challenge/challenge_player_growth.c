@@ -15,7 +15,6 @@
 extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
-void mapObject_placeOnMap(s32 slot);
 void mapObject_setState(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void challenge_setCoinResultLines(void);
@@ -37,7 +36,7 @@ void initMenuHeaderScene(void);
 
 
 static inline void setStarListFlag(s32 row) {
-    if ((s8)challengeState->_44F3[1] == 0) largeMenuTable->flags[row][MAP_GROUP_STAR_LIST] = TRUE;
+    if (challengeState->isEndingScene == 0) largeMenuTable->flags[row][MAP_GROUP_STAR_LIST] = TRUE;
     else largeMenuTable->flags[row][ENDING_GROUP_STAR_LIST] = TRUE;
 }
 
@@ -109,7 +108,7 @@ void challenge_openSecretMapTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     switch (item->phase) {
     case 0:
-        challengeState->_4423[7] = TRUE;
+        challengeState->secretMapUsed = TRUE;
         item->timer = 60;
         item->phase = 1;
         break;
@@ -461,7 +460,7 @@ void challenge_showPostGameGrowthTask(void) {
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
-        if ((s8)challengeState->_44F3[1] == 0) {
+        if (challengeState->isEndingScene == 0) {
             SHOW_GROUP(55) = TRUE;
             SHOW_GROUP(56) = TRUE;
         } else {
@@ -513,7 +512,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else {
                 setMenu(44);
             }
-            if ((s8)challengeState->_44F3[1] == 0) {
+            if (challengeState->isEndingScene == 0) {
                 SHOW_GROUP(59) = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
             } else {
@@ -522,7 +521,7 @@ void challenge_showPostGameGrowthTask(void) {
             }
             menuWork->growthPage = TRUE;
         }
-        if ((s8)challengeState->_44F3[1] == 0) {
+        if (challengeState->isEndingScene == 0) {
             SHOW_GROUP(58) = TRUE;
         } else {
             SHOW_GROUP(11) = TRUE;
@@ -554,7 +553,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else {
                 setMenu(44);
             }
-            if ((s8)challengeState->_44F3[1] == 0) {
+            if (challengeState->isEndingScene == 0) {
                 SHOW_GROUP(59) = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][58] = TRUE;
@@ -612,7 +611,7 @@ void challenge_showPostGameGrowthTask(void) {
         menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
             (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
-            if ((s8)challengeState->_44F3[1] == 0) {
+            if (challengeState->isEndingScene == 0) {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
@@ -637,7 +636,7 @@ void challenge_showPostGameGrowthTask(void) {
             menuWork->gridRow = 0;
             menuWork->gridColumn = 5;
             menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
-            if ((s8)challengeState->_44F3[1] == 0) {
+            if (challengeState->isEndingScene == 0) {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
@@ -661,7 +660,7 @@ void challenge_showPostGameGrowthTask(void) {
         }
         break;
     case 12:
-        if ((s8)challengeState->_44F3[1] == 0) {
+        if (challengeState->isEndingScene == 0) {
             HIDE_GROUP(59) = TRUE;
             HIDE_GROUP(58) = TRUE;
             cur->timer = 40;
@@ -685,7 +684,7 @@ void challenge_showPostGameGrowthTask(void) {
     case 15:
         menuNumber[0x26] = TRUE;
         challengeState->screenMode = 0;
-        if ((s8)challengeState->_44F3[1] == 0) {
+        if (challengeState->isEndingScene == 0) {
             HIDE_GROUP(55) = TRUE;
             HIDE_GROUP(56) = TRUE;
             cur->timer = 50;

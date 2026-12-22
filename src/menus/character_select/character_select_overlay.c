@@ -16,6 +16,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x80034cec.h"
 #include "menus/system/debug_menu_text.h"
+#include "menus/system/menu_work_buffer.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
@@ -23,9 +24,9 @@
 #include "header_rep_data.h"
 
 extern u8 *challengeState;
-extern u8 *menuWork;
-extern void (*mapActorWalkSlowSteps[3])(CssSlot *slot);
-extern void (*mapActorStateFns[21])(CssSlot *slot);
+extern MenuWorkBuffer *menuWork;
+extern void (*mapActorWalkSlowSteps[3])(MapActor *actor);
+extern void (*mapActorStateFns[21])(MapActor *actor);
 extern void menuBackground_initTask(void);
 extern void fn_80051D00(void);
 extern MenuNumber menuNumber;
@@ -122,14 +123,6 @@ UIRecordDescriptor cssOverlayLayout[12] = {
     { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 8 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
-
-// The CssSlot array sits at this offset inside the ChallengeState block.
-#define CSS_SLOT_BASE 0x1610
-
-typedef struct {
-    u8 _00[CSS_SLOT_BASE];
-    CssSlot slots[8];
-} CssSlotTable;
 
 
 // .text:0x0007265C size:0x1B8
@@ -275,15 +268,15 @@ void css_updateOverlay(void) {
 
 // .text:0x00072054 size:0x28
 void mapActor_setState(int index, u8 state) {
-    CssSlot *slot = (CssSlot *)(challengeState + index * sizeof(CssSlot) + CSS_SLOT_BASE);
+    MapActor *actor = &((ChallengeState *)challengeState)->mapActors[index];
 
-    slot->state = state;
-    slot->mode = 0;
+    actor->state = state;
+    actor->step = 0;
 }
 
 // .text:0x00072038 size:0x1C
 void fn_2_72038(int index, s16 value) {
-    ((CssSlotTable *)challengeState)->slots[index]._B4 = value;
+    ((ChallengeState *)challengeState)->mapActors[index]._B4 = value;
 }
 
 // .text:0x00071F60 size:0xD8
@@ -296,26 +289,26 @@ void mapActors_updateTask(void) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        mapActor_update(&((CssSlotTable *)challengeState)->slots[i]);
+        mapActor_update(&((ChallengeState *)challengeState)->mapActors[i]);
     }
-    if (menuWork[0x1972BC] != 0) {
-        menuWork[0x1972BC] = 0;
+    if (menuWork->slotTaskExit != 0) {
+        menuWork->slotTaskExit = 0;
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00071F20 size:0x40
-void mapActor_update(CssSlot *slot) {
-    slot->handler = mapActorStateFns[slot->state];
-    slot->handler(slot);
+void mapActor_update(MapActor *actor) {
+    actor->handler = mapActorStateFns[actor->state];
+    actor->handler(actor);
 }
 
 // .text:0x00071EFC size:0x24
-void mapActor_hide(CssSlot *slot) {
-    ((CssSlotTable *)challengeState)->slots[slot->index].enabled = 0;
+void mapActor_hide(MapActor *actor) {
+    ((ChallengeState *)challengeState)->mapActors[actor->index].isVisible = 0;
 }
 
 // .text:0x00071EC4 size:0x38
-void mapActor_walkSlow(CssSlot *slot) {
-    mapActorWalkSlowSteps[slot->mode](slot);
+void mapActor_walkSlow(MapActor *actor) {
+    mapActorWalkSlowSteps[actor->step](actor);
 }

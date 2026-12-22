@@ -15,9 +15,6 @@ extern MenuWorkBuffer *menuWork;
 extern void mapActor_setState(s32 arg0, s32 arg1);
 extern void mapObject_setState(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
-extern s32 mapActor_hasLanded(s32 arg0);
-extern void mapActor_setResult(s32 arg0, s32 arg1);
-extern void mapActor_placeAt(s32 arg0, Vec *arg1);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
 // Nodes at the two ends of the secret map's warps

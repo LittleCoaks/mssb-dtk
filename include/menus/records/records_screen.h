@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "menus/system/menu_work_buffer.h"
-#include "menus/character_select/character_select_overlay.h"
+#include "menus/challenge/challenge_map_actors.h"
 
 void records_trophyDebugMenuTask(void);
 void records_mvpDebugMenuTask(void);
@@ -93,7 +93,7 @@ void records_updateMenuOption(TextScene *scene, MenuEntry *entry);
 void records_updateMenuPanel(TextScene *scene, MenuEntry *entry);
 void records_updateStaticRecord(TextScene *scene, MenuEntry *entry);
 void records_hideLayoutRecord(TextScene *scene, MenuEntry *entry);
-void challengeMap_playCaptainStepSound(CssSlot *slot);
+void challengeMap_playCaptainStepSound(MapActor *slot);
 void challengeMap_resetSecondActorSlot(void);
 
 #endif // !__MENUS_RECORDS_RECORDS_SCREEN_H_

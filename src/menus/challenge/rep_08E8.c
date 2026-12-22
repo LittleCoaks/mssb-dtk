@@ -107,8 +107,6 @@ static inline void addCoins(s32 delta) {
 }
 
 void freeMemoryBlock(void *obj);
-s32 mapActor_getNearbyHost(s32 idx);
-void mapActor_getPos(void *self, Vec *out);
 void fn_80031CA4(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void drawActorObjectTable(void *model, void *arg);
@@ -118,9 +116,7 @@ void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
 void PSMTXCopy(const Mtx src, Mtx dest);
 void graphics_relatedToVsScreen(void);
-void mapActor_debugUpdatePlayer(void);
 void menuCamera_update(void *arg);
-void mapObject_debugUpdate(void);
 f64 atan2(f64 y, f64 x);
 
 // .text:0x0004AEE4 size:0x2C8 mapped:0x80689F78
@@ -1558,10 +1554,10 @@ BOOL challenge_isBowserCampaignComplete(void) {
 }
 
 // .text:0x00046C88 size:0x78 mapped:0x80685D1C
-void challengeMap_spawnActorBurst(void *self) {
+void challengeMap_spawnActorBurst(s32 actor) {
     Vec v;
     mapActor_getNearbyHost(0);
-    mapActor_getPos(self, &v);
+    mapActor_getPos(actor, &v);
     PSVECScale(&v, 2.0f, &v);
     *challengeParticleBurst = lbl_803CBD0C;
     fn_80031CA4(&v, challengeParticleBurst);
