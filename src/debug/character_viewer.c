@@ -45,49 +45,52 @@
 #include "main/model/actor_array.h"
 #include "main/model/objinit.h"
 #include "main/model/File_0x800bd478.h"
+#include "main/model/hand_items.h"
+#include "main/model/actor_object.h"
+#include "main/effects/dust.h"
+#include "main/model/actor_util.h"
 
 
 extern u32 flareBurstParams[];
 extern u8 drawBufferIndex;
 extern void spawnFlareBurstAtBone(u16 id, s32 a, s32 b, void *params);
 extern void spawnRotatingParticles(Vec *pos, s32 arg, void *emitter);
-extern void spawnParticleRing(Vec *pos, void *params);
 extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, s32 arg);
 extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
 extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
-extern void fn_80026130(s32 a, void *p, f32 f);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void initCameras(void);
 extern void spawnSkidMark(Vec *pos, s32 id, void *params);
 extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
-extern u32 getHandTrackFlags(void *p);
-extern DbgFog screenBlurState;
 extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern int fn_800B3C04(int a, void *model, Mtx m);
-extern void applyActorControl(void *arg);
 extern s32 advanceMorphTrack(void *state);
 extern void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
-extern void updateActorObjectTable(void *table, Mtx m);
 extern void startTrackedBody(void *a, void *b, s32 c);
 extern void setParticleViewMtx(Mtx m);
 extern void LITAlloc(void **light);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
 extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
+extern UIBlurState screenBlurState;
+
+/* selectMorphTrack sets s08 to 1; the memset of an unused track leaves it 0. The viewer read it as a
+ * u16. */
+#define TRACK_IN_USE(state) (*(u16 *)&(state)->s08 != 0)
+
+/* It takes no arguments and does nothing, but the viewer still passes some. */
+#define CALL_80026130(a, p, f) ((void (*)(s32, void *, f32))fn_80026130)(a, p, f)
+
 /* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
  * makes the copy), which light.h's GXColor* prototype would not allow. */
 extern void LITXForm(void *arg0, void *arg1);
 extern void adjustLightingParams(u8 enable, GXColor color);
 extern void LITInitColor(void *light, GXColor color);
 extern void setEffectTexture(void *p);
-extern void relocateMorphFile(void *file);
-extern void bindMorphTracksToActor(void *file, void *actor);
-extern void bindMorphFile(void *file, void *effect);
-extern void selectMorphTrack(void *effect, int a, int b);
 extern void fn_800B2C08(void *a, int b);
 extern u32 setMagikoopaMirrorCallback(void *a, void *b);
 extern u32 setDonkeyKongMirrorCallback(void *a, void *b);
@@ -99,14 +102,14 @@ extern u32 setShyGuyMirrorBones(void *a, void *b);
 extern u8 flareParams[];
 
 static u8 gap_69EC[4];
-static HandPoseState gHandPoseState[1];
+static HandPart gHandPoseState[1];
 static MotionSelection gMotionSelection[1];
 static CharViewScene gCharViewScene;
 static CharViewCamera gCharViewCamera;
 static void *gHandAnims[HAND_TRACK_COUNT];
-static HandTrack *gHandTracks[HAND_TRACK_COUNT];
+static MorphTrackState *gHandTracks[HAND_TRACK_COUNT];
 static u32 lbl_1_bss_62B8[HAND_TRACK_COUNT][0x40]; // unread; the size of one gSequenceHandKeys row
-static HandAct gHandActs[HAND_TRACK_COUNT];
+static MorphEffect gHandActs[HAND_TRACK_COUNT];
 static u32 gCharacterTask; // a task or 0; nothing reads it
 static TextureHeader *gGroundTexture;
 static ActorObjectTable *gAttachModels;
@@ -139,8 +142,8 @@ static s8 gGroundTextureIndex;
 static u16 gGroundTextureRepeat;
 static s32 gMotionChangeState;
 static s32 gMotionLength;
-static u32 gSequenceHandKeys[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT][0x40];
-static HandTrack gSequenceHandTracks[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT];
+static MorphKey gSequenceHandKeys[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT][0x40];
+static MorphTrackState gSequenceHandTracks[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT];
 static MotionSequenceStep gMotionSequence[MOTION_SEQUENCE_STEPS];
 static u8 gap_3217;
 static u8 gMotionEffectMode;
@@ -2235,7 +2238,7 @@ static inline void dbgSetAnim(ActorObjectEntry *obj, void *anim, u16 frame) {
 
 static inline void dbgMoveActor(void) {
     PadInput *pad = &g_PadInput[0];
-    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
+    CharacterModel *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     f32 z, y, x;
     x = a->pos.x;
     y = a->pos.y;
@@ -2249,9 +2252,9 @@ static inline void dbgMoveActor(void) {
     a->pos.x = x;
     a->pos.y = y;
     a->pos.z = z;
-    a->rotX = gModelRotation.x;
-    a->rotY = gModelRotation.y;
-    a->rotZ = gModelRotation.z;
+    a->rotation.x = gModelRotation.x;
+    a->rotation.y = gModelRotation.y;
+    a->rotation.z = gModelRotation.z;
 }
 
 // .text:0x000179CC size:0x190
@@ -2302,13 +2305,13 @@ void charView_update(void) {
         PSMTXCopy(gCharViewScene.view, gCaptureCubeDraw[drawBufferIndex].mtx);
         addDrawCallback(9, (DrawCallbackNode *)&gCaptureCubeDraw[drawBufferIndex]);
     }
-    screenBlurState.f1D = 1;
-    screenBlurState.f0 = 1.0f;
+    screenBlurState.flags = UI_BLUR_CAPTURE_ONCE;
+    screenBlurState.scale = 1.0f;
     screenBlurState.f4 = 1.0f;
-    screenBlurState.f17 = 0xFF;
-    screenBlurState.f8 = 0.0f;
-    screenBlurState.fC = 0.0f;
-    screenBlurState.h14 = 0x1C0;
+    screenBlurState.alpha = 0xFF;
+    screenBlurState.jitterX = 0.0f;
+    screenBlurState.jitterY = 0.0f;
+    screenBlurState.textureHeight = 0x1C0;
     startScreenCaptureTask();
     addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
@@ -2384,7 +2387,7 @@ void charView_loadCharacter(void) {
         break;
     case LOAD_MODEL:
         i = gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT;
-        hugeAnimStruct.poolObjects[gCharViewSlot].file =
+        hugeAnimStruct.poolObjects[gCharViewSlot].modelData =
             ARAMTransfer(&CharacterMotionFiles_debug[gMotionFileSetOffset + i + gMotionSelection[gCharViewSlot].reducedModel], 0, 0, 0);
         currentDrawingItem->state++;
         break;
@@ -2395,126 +2398,126 @@ void charView_loadCharacter(void) {
         break;
     case LOAD_BATTER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_BATTER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_BATTER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER] = NULL;
             currentDrawingItem->state = LOAD_RUNNER;
         }
         break;
     case LOAD_WAIT_BATTER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_RUNNER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_RUNNER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_RUNNER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER] = NULL;
             currentDrawingItem->state = LOAD_FIELDER;
         }
         break;
     case LOAD_WAIT_RUNNER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_FIELDER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_FIELDER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_FIELDER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER] = NULL;
             currentDrawingItem->state = LOAD_PITCHER;
         }
         break;
     case LOAD_WAIT_FIELDER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_PITCHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_PITCHER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_PITCHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER] = NULL;
             currentDrawingItem->state = LOAD_CATCHER;
         }
         break;
     case LOAD_WAIT_PITCHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_CATCHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_CATCHER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_CATCHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER] = NULL;
             currentDrawingItem->state = LOAD_OTHER; // BUG: skips LOAD_DIR
         }
         break;
     case LOAD_WAIT_CATCHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_DIR:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_DIR] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_DIR], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR] = NULL;
             currentDrawingItem->state = LOAD_OTHER;
         }
         break;
     case LOAD_WAIT_DIR:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR]);
             currentDrawingItem->state++;
         }
         break;
     case LOAD_OTHER:
         if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER] = ARAMTransfer(
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER] = ARAMTransfer(
                 &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_OTHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER] = NULL;
             currentDrawingItem->state = currentDrawingItem->state + 1;
         }
         break;
     case LOAD_WAIT_OTHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
-                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER]);
+                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER]);
             }
             currentDrawingItem->state++;
         }
         break;
     case LOAD_HAND_POSES:
-        if (gLoadHandPoses == 0 || hugeAnimStruct.poolObjects[gCharViewSlot].file->handAnims == 0) {
+        if (gLoadHandPoses == 0 || ((CharacterModelFile *)hugeAnimStruct.poolObjects[gCharViewSlot].modelData)->handAnims == 0) {
             currentDrawingItem->state = LOAD_HAND_FILES;
         } else {
-            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE] = (void *)&gHandPoseState[gCharViewSlot];
+            hugeAnimStruct.poolObjects[gCharViewSlot].handPose = &gHandPoseState[gCharViewSlot];
             switch (gCharViewScene.characters[gCharViewSlot]) {
             case CHAR_ID_MARIO:
-                ((HandPoseState *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE])->file = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
+                hugeAnimStruct.poolObjects[gCharViewSlot].handPose->loaded = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
                 currentDrawingItem->state++;
                 break;
             default:
@@ -2628,7 +2631,7 @@ void charView_finishLoad(void) {
     } else {
         gModelSetupDone = FALSE;
         s->state = 0;
-        if (hugeAnimStruct.poolObjects[0].file->handAnims != 0) {
+        if (((CharacterModelFile *)hugeAnimStruct.poolObjects[0].modelData)->handAnims != 0) {
             currentDrawingItem->func = charView_update;
         } else {
             currentDrawingItem->func = charView_update;
@@ -2724,7 +2727,7 @@ void charView_editLights(void) {
 }
 
 static inline ANIMSequences *dbgGetMotion(s32 anim, s32 track) {
-    return &hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[anim]->animSequences[track];
+    return &hugeAnimStruct.poolObjects[gCharViewSlot].banks[anim]->animSequences[track];
 }
 
 // .text:0x00016590 size:0x50
@@ -2739,7 +2742,7 @@ char *charView_getMotionName(s32 a, s32 b) {
 
 // .text:0x00001644C
 void charView_toggleHandedness(void) {
-    DbgActor *act = hugeAnimStruct.objectPtrs[gCharViewSlot];
+    CharacterModel *act = hugeAnimStruct.objectPtrs[gCharViewSlot];
     s32 i;
     gLeftHanded ^= 1;
     if (act != NULL) {
@@ -2747,12 +2750,12 @@ void charView_toggleHandedness(void) {
         if (gLeftHanded == 0) {
             e->mirrorBones = 0;
         } else {
-            e->mirrorBones = (u32)(act->mirrorPartIdx);
+            e->mirrorBones = (u32)(act->mirrorBones);
         }
         charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].category, gLeftHanded);
         for (i = 0; i < 4; i++) {
             if (gHandTracks[i] != NULL) {
-                gHandTracks[i]->keyChanged = 3;
+                gHandTracks[i]->newKeyBuffers = 3;
             }
         }
     }
@@ -2761,7 +2764,7 @@ void charView_toggleHandedness(void) {
 
 // .text:0x00016400 size:0x4C
 void charView_stepSelectedBone(s8 delta) {
-    u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+    u32 n = DEBUG_MODEL_ACTOR(&hugeAnimStruct.poolObjects[gCharViewSlot])->totalBones;
     gSelectedBone = (gSelectedBone + n + delta) % n;
 }
 
@@ -2776,9 +2779,9 @@ void charView_resetView(void) {
         hugeAnimStruct.poolObjects[i].pos.x = 0.0f;
         hugeAnimStruct.poolObjects[i].pos.y = 0.0f;
         hugeAnimStruct.poolObjects[i].pos.z = 10.0f;
-        hugeAnimStruct.poolObjects[i].rotX = 0.0f;
-        hugeAnimStruct.poolObjects[i].rotY = 0.0f;
-        hugeAnimStruct.poolObjects[i].rotZ = 0.0f;
+        hugeAnimStruct.poolObjects[i].rotation.x = 0.0f;
+        hugeAnimStruct.poolObjects[i].rotation.y = 0.0f;
+        hugeAnimStruct.poolObjects[i].rotation.z = 0.0f;
         CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         i++;
@@ -2946,7 +2949,7 @@ void charView_motionPage(void) {
                 break;
             }
             case MOTION_ROW_MOTION: {
-                u16 n = hugeAnimStruct.poolObjects[0].motionBanks[gMotionSelection[0].category]->numSequences;
+                u16 n = hugeAnimStruct.poolObjects[0].banks[gMotionSelection[0].category]->numSequences;
                 s32 old = gMotionSelection[0].motion;
                 if (gMotionSelection[0].motion != 0) {
                     gMotionSelection[0].motion = old - 1;
@@ -3006,7 +3009,7 @@ void charView_motionPage(void) {
             }
             case MOTION_ROW_MOTION: {
                 s32 old = gMotionSelection[0].motion;
-                u16 n = hugeAnimStruct.poolObjects[0].motionBanks[gMotionSelection[0].category]->numSequences;
+                u16 n = hugeAnimStruct.poolObjects[0].banks[gMotionSelection[0].category]->numSequences;
                 gMotionSelection[0].motion = old + 1;
                 if (n == gMotionSelection[0].motion) {
                     gMotionSelection[0].motion = 0;
@@ -3134,7 +3137,7 @@ void charView_bonePage(void) {
             gHideBones ^= 1;
             break;
         case BONE_ROW_SELECTED_BONE: {
-            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+            u32 n = DEBUG_MODEL_ACTOR(&hugeAnimStruct.poolObjects[gCharViewSlot])->totalBones;
             gSelectedBone = (gSelectedBone + n - 1) % n;
             break;
         }
@@ -3158,7 +3161,7 @@ void charView_bonePage(void) {
             gHideBones ^= 1;
             break;
         case BONE_ROW_SELECTED_BONE: {
-            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+            u32 n = DEBUG_MODEL_ACTOR(&hugeAnimStruct.poolObjects[gCharViewSlot])->totalBones;
             gSelectedBone = (gSelectedBone + n + 1) % n;
             break;
         }
@@ -3178,7 +3181,7 @@ void charView_bonePage(void) {
         gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
     {
-        u16 id = hugeAnimStruct.poolObjects[0].partIdx[36];
+        u16 id = hugeAnimStruct.poolObjects[0].partBones[36];
         if (id != 0xFFFF) {
             if (gAttachModelIndex >= 0) {
                 Actor *m = gAttachModels->entries[gAttachModelIndex].actor;
@@ -3371,13 +3374,13 @@ void charView_selectCharacter(void) {
     }
     if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         s32 k;
-        DbgActor *a0 = hugeAnimStruct.poolObjects;
+        CharacterModel *a0 = hugeAnimStruct.poolObjects;
         memset(a0, 0, 0x204C);
         for (k = 0; k < 13; k++) {
             hugeAnimStruct.objectPtrs[k] = a0;
         }
-        hugeAnimStruct.objectPtrs[0]->actorIndex = 0;
-        hugeAnimStruct.objectPtrs[0]->objectIndex = 0;
+        hugeAnimStruct.objectPtrs[0]->actorSlot = 0;
+        hugeAnimStruct.objectPtrs[0]->objIndex = 0;
         charView_resetCamera();
         charView_initLights();
         s->cursor = 0;
@@ -3418,25 +3421,27 @@ void charView_setActorLight(ActorObjectEntry *entry) {
 }
 
 // .text:0x00014710 size:0x178
-static inline void dbgSwapPair(DbgActor *o, u16 first, u16 second) {
+#define MIRROR_BONE(model, i) (*(u16 *)&(model)->mirrorBones[(i) * 2])
+
+static inline void dbgSwapPair(CharacterModel *o, u16 first, u16 second) {
     u16 b;
     u16 a;
 
-    a = o->partIdx[first];
-    b = o->partIdx[second];
+    a = o->partBones[first];
+    b = o->partBones[second];
     if (a != SHORT_TABLE_END && b != SHORT_TABLE_END) {
-        o->mirrorPartIdx[a] = b;
-        o->mirrorPartIdx[b] = a;
+        MIRROR_BONE(o, a) = b;
+        MIRROR_BONE(o, b) = a;
     }
 }
 
-static inline void dbgSwapPairs(DbgActor *o, u16 (*pairs)[2]) {
+static inline void dbgSwapPairs(CharacterModel *o, u16 (*pairs)[2]) {
     for (; (*pairs)[0] != SHORT_TABLE_END; pairs++) {
         dbgSwapPair(o, (*pairs)[0], (*pairs)[1]);
     }
 }
 
-static inline void dbgSwapPairsNonEmpty(DbgActor *o, u16 (*pairs)[2]) {
+static inline void dbgSwapPairsNonEmpty(CharacterModel *o, u16 (*pairs)[2]) {
     s32 i;
     u16(*p)[2];
 
@@ -3448,12 +3453,12 @@ static inline void dbgSwapPairsNonEmpty(DbgActor *o, u16 (*pairs)[2]) {
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
 
-void charView_buildMirrorPartTable(DbgActor *o) {
+void charView_buildMirrorPartTable(CharacterModel *o) {
     s32 i;
     u16(*pairs)[2];
 
     for (i = 0; i < SHORT_TABLE_COUNT; i++) {
-        o->mirrorPartIdx[i] = i;
+        MIRROR_BONE(o, i) = i;
     }
 
     dbgSwapPairsNonEmpty(o, (u16 (*)[2])gMirrorPartPairs);
@@ -3487,7 +3492,7 @@ void charView_setupModel(void) {
     void *layout;
     ActorObjectEntry *entry0;
     void *geoExtra;
-    DbgActor *s0;
+    CharacterModel *s0;
     u16 n;
     s32 id;
     initActorArray(13);
@@ -3501,10 +3506,10 @@ void charView_setupModel(void) {
     s0->charId = gCharViewScene.characters[0];
     if (j < 1) {
         {
-            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].file;
+            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].modelData;
             for (i = 0; i < 5; i++) {
                 if (p[i] != 0) {
-                    ((u32 *)hugeAnimStruct.poolObjects[j].file)[i] = (u32)p + p[i];
+                    ((u32 *)hugeAnimStruct.poolObjects[j].modelData)[i] = (u32)p + p[i];
                 }
             }
         }
@@ -3514,7 +3519,7 @@ void charView_setupModel(void) {
             }
         }
         {
-            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].file;
+            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].modelData;
             tex = (void *)p[0];
             layout = (void *)p[1];
             geo = (void *)p[2];
@@ -3543,23 +3548,23 @@ void charView_setupModel(void) {
         }
     }
     if (j < 1) {
-        if (hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category] == NULL) {
+        if (hugeAnimStruct.poolObjects[j].banks[gMotionSelection[gCharViewSlot].category] == NULL) {
             gMotionSelection[gCharViewSlot].category = 0;
             while (gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_COUNT) {
-                if (hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category] != NULL) {
+                if (hugeAnimStruct.poolObjects[j].banks[gMotionSelection[gCharViewSlot].category] != NULL) {
                     break;
                 }
                 gMotionSelection[gCharViewSlot].category++;
             }
         }
-        anim = hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category];
+        anim = hugeAnimStruct.poolObjects[j].banks[gMotionSelection[gCharViewSlot].category];
         if (gMotionSelection[gCharViewSlot].motion >= ((ANIMBank *)anim)->numSequences) {
             gMotionSelection[gCharViewSlot].motion = 0;
         }
     }
     initCharacterActorEntry(&hugeAnimStruct.actorTables[0]->entries[0], 0, 0, layout, anim, (int)geoExtra);
-    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
-    gHandAnims[0] = (void *)hugeAnimStruct.poolObjects[0].file->handAnims;
+    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].banks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+    gHandAnims[0] = (void *)((CharacterModelFile *)hugeAnimStruct.poolObjects[0].modelData)->handAnims;
     if (gHandAnims[0] != NULL && gMotionSelection[gCharViewSlot].reducedModel == 0) {
         relocateMorphFile(gHandAnims[0]);
         bindMorphTracksToActor(gHandAnims[0], &hugeAnimStruct.actorTables[0]->entries[0]);
@@ -3569,21 +3574,21 @@ void charView_setupModel(void) {
                 relocateMorphFile(gHandAnims[i + 1]);
                 bindMorphTracksToActor(gHandAnims[i + 1], &gHandModels->entries[i]);
                 if (i + 1 == 4) {
-                    gHandActs[i + 1].header = gHandFiles[0][15];
+                    gHandActs[i + 1].header = (MorphFileHeader *)gHandFiles[0][15];
                 } else {
-                    gHandActs[i + 1].header = gHandFiles[0][i + 13];
+                    gHandActs[i + 1].header = (MorphFileHeader *)gHandFiles[0][i + 13];
                     bindMorphFile(gHandAnims[i + 1], &gHandActs[i + 1]);
                     selectMorphTrack(&gHandActs[i + 1], 0, 0);
                 }
-                gHandTracks[i + 1] = &gHandActs[i + 1].track;
+                gHandTracks[i + 1] = &gHandActs[i + 1].ctl;
             }
             charView_linkHands(s0);
         }
         if (gLoadHandPoses != 0) {
-            gHandActs[0].header = gHandFiles[0][12];
+            gHandActs[0].header = (MorphFileHeader *)gHandFiles[0][12];
             bindMorphFile(gHandAnims[0], &gHandActs[0]);
             selectMorphTrack(&gHandActs[0], 0, 0);
-            gHandTracks[0] = &gHandActs[0].track;
+            gHandTracks[0] = &gHandActs[0].ctl;
         }
     } else {
         gHandTracks[0] = NULL;
@@ -3591,42 +3596,42 @@ void charView_setupModel(void) {
     {
         Actor *mdl = hugeAnimStruct.actorTables[0]->entries[0].actor;
         n = mdl->totalBones;
-        memset(h->poolObjects[0].partIdx, 0xFF, sizeof(h->poolObjects[0].partIdx));
+        memset(h->poolObjects[0].partBones, 0xFF, sizeof(h->poolObjects[0].partBones));
         for (i = 0; i < n; i++) {
             u16 id = hugeAnimStruct.actorTables[0]->entries[0].actor->boneArray[i]->boneID;
             if (id != 0xFFFF) {
-                hugeAnimStruct.poolObjects[0].partIdx[id] = i;
+                hugeAnimStruct.poolObjects[0].partBones[id] = i;
             }
         }
     }
     storeActorDrawArgs(&hugeAnimStruct.actorTables[0]->entries[0], 3, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
     hugeAnimStruct.poolObjects[0].pos.x = hugeAnimStruct.poolObjects[0].pos.y = hugeAnimStruct.poolObjects[0].pos.z = 0.0f;
-    hugeAnimStruct.poolObjects[0].rotX = hugeAnimStruct.poolObjects[0].rotY = hugeAnimStruct.poolObjects[0].rotZ = 0.0f;
+    hugeAnimStruct.poolObjects[0].rotation.x = hugeAnimStruct.poolObjects[0].rotation.y = hugeAnimStruct.poolObjects[0].rotation.z = 0.0f;
     CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
     dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], 0.5f);
     {
-        id = s0->partIdx[3];
+        id = s0->partBones[3];
         entry0 = &hugeAnimStruct.actorTables[0]->entries[0];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
             entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
-        id = s0->partIdx[2];
+        id = s0->partBones[2];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
             entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
-        id = s0->partIdx[1];
+        id = s0->partBones[1];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
             entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
-        id = s0->partIdx[36];
+        id = s0->partBones[36];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
         }
-        id = s0->partIdx[46];
+        id = s0->partBones[46];
         if (id != 0xFFFF) {
             ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
             entry0->actor->boneArray[(u16)id]->unk136 = 1;
@@ -3634,21 +3639,21 @@ void charView_setupModel(void) {
     }
     fn_800B2C08((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, 4);
     initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[j]);
-    s0->actor = (void *)hugeAnimStruct.actorTables[0]->entries[0].actor;
+    DEBUG_MODEL_ACTOR(s0) = hugeAnimStruct.actorTables[0]->entries[0].actor;
     s0->pos.x = 0.0f;
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
-    s0->animSpeed = 0.5f;
-    s0->visible = 1;
+    s0->speed = 0.5f;
+    s0->drawMode = 1;
     s0->charId = gCharViewScene.characters[0];
-    s0->_25C = 1;
-    s0->alpha = 0xFF;
+    s0->active = TRUE;
+    s0->shadowAlpha = 0xFF;
     hugeAnimStruct.actorTables[0]->entries[0].callback = charView_setActorLight;
     if (gHasHandFiles[gCharViewScene.characters[0]] != 0) {
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[PART_LEFT_HAND]);
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[PART_RIGHT_HAND]);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_LEFT_HAND]);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_RIGHT_HAND]);
         charView_attachHands(gCharViewSlot, 0, 0);
-        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[36]);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[36]);
     }
     switch (s0->charId) {
     case CHAR_ID_MAGIKOOPA_BLUE:
@@ -3658,22 +3663,22 @@ void charView_setupModel(void) {
         setMagikoopaMirrorCallback(s0, entry0);
         break;
     case CHAR_ID_DK:
-        gCharacterTask = setDonkeyKongMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = setDonkeyKongMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_BOWSERJR:
-        gCharacterTask = hideBowserJrSpareHandPart(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = hideBowserJrSpareHandPart(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
-        gCharacterTask = setParatroopaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = setParatroopaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_PETEY:
-        hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex].actor->unk99 = 1;
+        hugeAnimStruct.actorTables[0]->entries[s0->actorSlot].actor->unk99 = 1;
         charView_startExtraHandTask();
         charView_linkHands(s0);
         break;
     case CHAR_ID_PARAGOOMBA:
-        gCharacterTask = setParagoombaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = setParagoombaMirrorCallback(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         /* fallthrough */
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
@@ -3682,14 +3687,14 @@ void charView_setupModel(void) {
         break;
     case CHAR_ID_BOO:
     case CHAR_ID_KINGBOO:
-        gCharacterTask = startActorFadeTask(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = startActorFadeTask(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        gCharacterTask = setShyGuyMirrorBones(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
+        gCharacterTask = setShyGuyMirrorBones(s0, &hugeAnimStruct.actorTables[0]->entries[s0->actorSlot]);
         break;
     default:
         gCharacterTask = 0;
@@ -3773,7 +3778,7 @@ void charView_applyAnimation(ActorObjectTable *objs, Mtx cam) {
                     v.y = gCharViewCamera.eye.y - hugeAnimStruct.poolObjects[i].pos.y;
                     v.z = gCharViewCamera.eye.z - hugeAnimStruct.poolObjects[i].pos.z;
                     aimBoneAtTarget(0, &v);
-                    fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
+                    CALL_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
                 }
                 if (gDumpBones) {
                     gDumpBones = FALSE;
@@ -3812,7 +3817,7 @@ static inline void dbgSetPlaySpeed(ActorObjectEntry *obj, f32 speed) {
 }
 
 static inline void dbgFeet(HugeAnimStruct *h) {
-    DbgActor *a = h->poolObjects;
+    CharacterModel *a = h->poolObjects;
     if (a != NULL) {
         VecXYZ p;
         a->footFlags = (s32)a->footFlags >> 1;
@@ -3837,7 +3842,7 @@ static inline void dbgLights(HugeAnimStruct *h) {
     }
 }
 
-static inline DbgActor *dbgUpdate(void) {
+static inline CharacterModel *dbgUpdate(void) {
     HugeAnimStruct *h = &hugeAnimStruct;
     dbgFeet(h);
     dbgLights(h);
@@ -3866,7 +3871,7 @@ static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
 // .text:0x000129D0 size:0x548
 void charView_updateModels(void) {
     ActorObjectEntry *obj0;
-    DbgActor *s;
+    CharacterModel *s;
     f32 speed;
     f32 val;
     s32 k;
@@ -3876,7 +3881,7 @@ void charView_updateModels(void) {
     obj0 = &hugeAnimStruct.actorTables[0]->entries[0];
     for (k = 0; k < 1; k++) {
         CTRLSetTranslation(&obj0->control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&obj0->control, 57.295776f * s->rotX, 57.295776f * s->rotY, 57.295776f * s->rotZ);
+        CTRLSetRotation(&obj0->control, 57.295776f * s->rotation.x, 57.295776f * s->rotation.y, 57.295776f * s->rotation.z);
         if (gMotionPaused == 0) {
             speed = gMotionSpeed;
             dbgSetPlaySpeed(obj0, speed);
@@ -3900,7 +3905,7 @@ void charView_updateModels(void) {
                 void *mdl;
                 gHandTracks[k]->speed = speed;
                 if (advanceMorphTrack(gHandTracks[k]) != 0 && gHandTracks[k] != NULL) {
-                    gHandTracks[k]->keyChanged = 3;
+                    gHandTracks[k]->newKeyBuffers = 3;
                 }
                 if (k == 0) {
                     mdl = &hugeAnimStruct.actorTables[0]->entries[0];
@@ -3919,7 +3924,7 @@ void charView_updateModels(void) {
             }
         }
         if (gHandTracks[0] != NULL) {
-            memcpy(&((HandPoseState *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE])->track, gHandTracks[0], sizeof(HandTrack));
+            memcpy(&hugeAnimStruct.poolObjects[gCharViewSlot].handPose->effect.ctl, gHandTracks[0], sizeof(MorphTrackState));
         }
     }
     PSMTXCopy(gCharViewScene.view, gModelDraw[drawBufferIndex].mtx);
@@ -3942,7 +3947,7 @@ void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
     Mtx44 proj;
     GXColor col = {0x64, 0x72, 0x6C, 0xFF};
     u16 i;
-    DbgActor *a;
+    CharacterModel *a;
     ActorObjectEntry *o;
     u8 lastLevel = 0xFF;
     C_MTXFrustum(proj, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
@@ -3957,7 +3962,7 @@ void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
         if (o->actor != NULL) {
             o->actor->unk98 = 0xFF;
             if (objs->entries[i].applyControl != 0) {
-                u8 level = a->alpha;
+                u8 level = a->shadowAlpha;
                 if (lastLevel != level) {
                     lastLevel = level;
                     if (0xFF - level != 0) {
@@ -4366,26 +4371,26 @@ void charView_applyMotionTask(void) {
     hugeAnimStruct.poolObjects[gCharViewSlot].isBatter = gMotionSelection[gCharViewSlot].category == MOTION_CATEGORY_BATTER;
     switch (gMotionSelection[gCharViewSlot].category) {
     case MOTION_CATEGORY_BATTER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 9;
         break;
     case MOTION_CATEGORY_RUNNER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 10;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 10;
         break;
     case MOTION_CATEGORY_FIELDER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 2;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 2;
         break;
     case MOTION_CATEGORY_PITCHER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 0;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 0;
         break;
     case MOTION_CATEGORY_CATCHER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 1;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 1;
         break;
     default:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 9;
         break;
     }
-    hugeAnimStruct.poolObjects[gCharViewSlot].motionId = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
-    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+    hugeAnimStruct.poolObjects[gCharViewSlot].animId = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
+    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].banks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
     charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].category, gLeftHanded);
     gMotionChangeState = MOTION_CHANGE_NONE;
     charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
@@ -4393,13 +4398,13 @@ void charView_applyMotionTask(void) {
 }
 
 // .text:0x0001073C size:0x7C
-void charView_aimAtCamera(DbgActor *a) {
+void charView_aimAtCamera(CharacterModel *a) {
     Vec v;
     v.x = gCharViewCamera.eye.x - a->pos.x;
     v.y = gCharViewCamera.eye.y - a->pos.y;
     v.z = gCharViewCamera.eye.z - a->pos.z;
     aimBoneAtTarget(0, &v);
-    fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
+    CALL_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
 }
 
 // .text:0x000106C4 size:0x78
@@ -4903,7 +4908,7 @@ void charView_burstEffectPage(void) {
     charView_editEffectParam(p, gEffectParamMap, 12);
     if (g_PadInput[0].rep & INPUT_BUTTON_A) {
         p[0] = gStarTexture;
-        spawnParticleRing(&v, p);
+        spawnParticleRing(&v, (ParticleBurstParams *)p);
     } else if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
         gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
@@ -4971,7 +4976,7 @@ static MotionSetList gMotionSetList = {0, 0, gMotionSetRows};
 // .text:0x0000F50C size:0x1D8
 void charView_movingEffectTask(void) {
     MovingEffectTask *s = (MovingEffectTask *)currentDrawingItem;
-    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
+    CharacterModel *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     Vec p;
     if (a != NULL) {
         a->pos.x = s->pos.x;
@@ -5057,14 +5062,14 @@ void charView_flareEffectPage(void) {
 // .text:0x0000F1D8 size:0x120
 void charView_fireEffectTask(void) {
     FireEffectTask *s = (FireEffectTask *)currentDrawingItem;
-    DbgActor *a = hugeAnimStruct.objectPtrs[gCharViewSlot];
+    CharacterModel *a = hugeAnimStruct.objectPtrs[gCharViewSlot];
     Vec p;
     Control ctl;
     Mtx m;
     Vec v;
     getAnimRelatedCoordinates(0, s->partId, (VecXYZ *)&p);
     ctl.type = 0;
-    CTRLSetRotation(&ctl, a->rotX, a->rotY, a->rotZ);
+    CTRLSetRotation(&ctl, a->rotation.x, a->rotation.y, a->rotation.z);
     CTRLBuildMatrix(&ctl, m);
     v.x = 0.0f;
     v.y = 0.0f;
@@ -5143,8 +5148,8 @@ void charView_attachHands(s32 idx, s32 kind, s32 flag) {
     s32 i;
     /* The casts of actorTables[0] below change the register allocation. */
     if (gHasHandFiles[gCharViewScene.characters[idx]] != 0) {
-        fa = hugeAnimStruct.poolObjects[idx].partIdx[PART_LEFT_HAND];
-        fb = hugeAnimStruct.poolObjects[idx].partIdx[PART_RIGHT_HAND];
+        fa = hugeAnimStruct.poolObjects[idx].partBones[PART_LEFT_HAND];
+        fb = hugeAnimStruct.poolObjects[idx].partBones[PART_RIGHT_HAND];
         switch (kind) {
         case MOTION_CATEGORY_BATTER:
         case MOTION_CATEGORY_RUNNER:
@@ -5324,12 +5329,12 @@ void charView_sequencePage(void) {
                     s->step = 0;
                     gMotionSelection[gCharViewSlot].category = gMotionSequence[(s8)s->step].category;
                     gMotionSelection[gCharViewSlot].motion = gMotionSequence[(s8)s->step].motion;
-                    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+                    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].banks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
                     k = HAND_TRACK_COUNT;
                     while (k-- != 0) {
-                        if (gSequenceHandTracks[(s8)s->step][k]._08 != 0) {
+                        if (TRACK_IN_USE(&gSequenceHandTracks[(s8)s->step][k])) {
                             gHandTracks[k] = &gSequenceHandTracks[(s8)s->step][i]; // BUG: i is 10 here, k is meant
-                            gHandTracks[k]->frame = 0.0f;
+                            gHandTracks[k]->time = 0.0f;
                         } else {
                             gHandTracks[k] = NULL;
                         }
@@ -5345,7 +5350,7 @@ void charView_sequencePage(void) {
             ANIMBank *tbl;
             ANIMSequences *p;
             if (gMotionSequence[i].category >= 0) {
-                tbl = hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSequence[i].category];
+                tbl = hugeAnimStruct.poolObjects[gCharViewSlot].banks[gMotionSequence[i].category];
                 p = &tbl->animSequences[gMotionSequence[i].motion];
             } else {
                 tbl = NULL;
@@ -5462,12 +5467,12 @@ void charView_loadSequenceMotion(void) {
             s32 k = HAND_TRACK_COUNT;
             while (k-- != 0) {
                 if (gHandTracks[k] != NULL) {
-                    memcpy(&gSequenceHandTracks[row][k], gHandTracks[k], sizeof(HandTrack));
-                    gSequenceHandTracks[row][k].keys = gSequenceHandKeys[row][k];
-                    memcpy(gSequenceHandKeys[row][k], gHandTracks[k]->keys,
-                           gHandTracks[k]->keyCount * 4);
+                    memcpy(&gSequenceHandTracks[row][k], gHandTracks[k], sizeof(MorphTrackState));
+                    gSequenceHandTracks[row][k].track.keys = gSequenceHandKeys[row][k];
+                    memcpy(gSequenceHandKeys[row][k], gHandTracks[k]->track.keys,
+                           gHandTracks[k]->track.keyCount * sizeof(MorphKey));
                 } else {
-                    memset(&gSequenceHandTracks[row][k], 0, sizeof(HandTrack));
+                    memset(&gSequenceHandTracks[row][k], 0, sizeof(MorphTrackState));
                 }
             }
             currentDrawingItem->currentDrawingItem->state = 1;
@@ -5535,19 +5540,19 @@ void charView_playSequence(void) {
         } while (gMotionSequence[(s8)s->step].category < 0);
         gMotionSelection[gCharViewSlot].category = gMotionSequence[(s8)s->step].category;
         gMotionSelection[gCharViewSlot].motion = gMotionSequence[(s8)s->step].motion;
-        dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+        dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].banks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
         k = HAND_TRACK_COUNT;
-        f2 = gHandTracks[0]->frame;
+        f2 = gHandTracks[0]->time;
         while (k-- != 0) {
-            HandTrack *p = &gSequenceHandTracks[(s8)s->step][k];
-            if (p->_08 != 0) {
+            MorphTrackState *p = &gSequenceHandTracks[(s8)s->step][k];
+            if (TRACK_IN_USE(p)) {
                 u16 h = gHandTracks[0]->keyIndex;
                 gHandTracks[k] = p;
-                if (gMotionSequence[(s8)s->step].keepFrame != 0 && (f32)gHandTracks[k]->duration < f2) {
-                    gHandTracks[k]->frame = f2;
+                if (gMotionSequence[(s8)s->step].keepFrame != 0 && (f32)gHandTracks[k]->track.duration < f2) {
+                    gHandTracks[k]->time = f2;
                     gHandTracks[k]->keyIndex = h;
                 } else {
-                    gHandTracks[k]->frame = 0.0f;
+                    gHandTracks[k]->time = 0.0f;
                     gHandTracks[k]->keyIndex = 0;
                 }
             } else {
@@ -5589,7 +5594,7 @@ void charView_applyMotionSet(s32 row) {
             s16 a = s->category;
             s16 b;
             e->category = a;
-            tb = hugeAnimStruct.poolObjects[idx].motionBanks[a];
+            tb = hugeAnimStruct.poolObjects[idx].banks[a];
             b = s->motion;
             e->motion = b;
             e->keepFrame = (s8)s->keepFrame;
@@ -5703,9 +5708,9 @@ void charView_updateFeetFlags(void) {
 }
 
 // .text:0x0000D300 size:0x1BC
-DbgActor *charView_linkHands(DbgActor *src) {
+CharacterModel *charView_linkHands(CharacterModel *src) {
     s32 a, b;
-    DbgActor *act;
+    CharacterModel *act;
     switch (gMotionSelection[gCharViewSlot].category) {
     case MOTION_CATEGORY_BATTER:
     case MOTION_CATEGORY_RUNNER:
@@ -5724,16 +5729,16 @@ DbgActor *charView_linkHands(DbgActor *src) {
         }
         break;
     }
-    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext = &hugeAnimStruct.recordObjects[gCharViewSlot];
-    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->hands[0].act, &gHandActs[a], sizeof(HandAct));
-    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->hands[1].act, &gHandActs[b], sizeof(HandAct));
-    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->hands[0].owner = gCharViewSlot;
-    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->hands[1].owner = gCharViewSlot;
-    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->fieldingArm = src->fieldingArm;
-    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->battingStance = src->battingStance;
-    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->_CF = gCharViewSlot;
-    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->_D0 = gCharViewSlot;
-    (act = hugeAnimStruct.objectPtrs[gCharViewSlot])->boneActor = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->handItems = &hugeAnimStruct.recordObjects[gCharViewSlot];
+    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->handItems->blocks[0].effect, &gHandActs[a], sizeof(MorphEffect));
+    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->handItems->blocks[1].effect, &gHandActs[b], sizeof(MorphEffect));
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->handItems->blocks[0].slot = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->handItems->blocks[1].slot = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->handItems->fieldingArm = src->fieldingArm;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->handItems->battingStance = src->battingStance;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->handItems->charId = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->handItems->objIndex = gCharViewSlot;
+    (act = hugeAnimStruct.objectPtrs[gCharViewSlot])->actor = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
     return act;
 }
 
@@ -5744,7 +5749,7 @@ void charView_stopCharacterTask(void) {
 
 // .text:0x0000D13C size:0x1B4
 void charView_startExtraHandTask(void) {
-    DbgActor *act = &hugeAnimStruct.poolObjects[gCharViewSlot];
+    CharacterModel *act = &hugeAnimStruct.poolObjects[gCharViewSlot];
     DbgScene *d;
     s32 k;
     u16 ids[2];
@@ -5767,8 +5772,8 @@ void charView_startExtraHandTask(void) {
         break;
     }
     act->fieldingArm = ((gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_FIELDER) - (gLeftHanded == 0)) == 0;
-    ids[act->fieldingArm] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2]];
-    ids[act->fieldingArm == 0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2 + 1]];
+    ids[act->fieldingArm] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[k * 2]];
+    ids[act->fieldingArm == 0] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[k * 2 + 1]];
     for (i = 0; i < 2; i++) {
         callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor, ids[i]);
     }
@@ -5776,7 +5781,7 @@ void charView_startExtraHandTask(void) {
 
 // .text:0x0000CDC8 size:0x374
 void charView_extraHandTask(void) {
-    DbgActor *act;
+    CharacterModel *act;
     u16 fa, fb;
     s32 kind;
     s32 i;
@@ -5790,8 +5795,8 @@ void charView_extraHandTask(void) {
         removeCurrentDrawingItem();
         return;
     }
-    fb = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[PART_RIGHT_HAND];
-    fa = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[PART_LEFT_HAND];
+    fb = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[PART_RIGHT_HAND];
+    fa = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[PART_LEFT_HAND];
     act = &hugeAnimStruct.poolObjects[gCharViewSlot];
     /* The casts of actorTables[0] below change the register allocation. */
     ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, fa, 0, 0);
@@ -5811,8 +5816,8 @@ void charView_extraHandTask(void) {
         break;
     }
     act->fieldingArm = ((gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_FIELDER) - (gLeftHanded == 0)) == 0;
-    ids[0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2 + 1]];
-    ids[1] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2]];
+    ids[0] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[i * 2 + 1]];
+    ids[1] = hugeAnimStruct.poolObjects[gCharViewSlot].partBones[gExtraHandParts[i * 2]];
     ptrsA[gLeftHanded] = gHandTracks[2];
     ptrsA[gLeftHanded == 0] = gHandTracks[1];
     ptrsB[0] = &gHandModels->entries[1];

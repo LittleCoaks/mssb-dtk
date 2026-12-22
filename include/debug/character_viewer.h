@@ -8,9 +8,9 @@
 #include "C3/actor.h"
 #include "main/model/File_0x800bdd74.h"
 #include "main/model/body_physics.h"
+#include "debug/debug_model.h"
 #include "debug/rep_7920.h"
 
-typedef struct DbgActorExt DbgActorExt;
 typedef struct DbgLight DbgLight;
 
 /* gCharViewPage, index of gCharViewPages. */
@@ -36,7 +36,7 @@ enum CHAR_VIEW_PAGE {
     CHAR_VIEW_PAGE_COUNT,
 };
 
-/* DbgActor.motionBanks and gMotionCategoryNames. */
+/* CharacterModel.banks and gMotionCategoryNames. The last one is at +0x28, right after banks. */
 enum MOTION_CATEGORY {
     MOTION_CATEGORY_BATTER,
     MOTION_CATEGORY_RUNNER,
@@ -46,8 +46,6 @@ enum MOTION_CATEGORY {
     MOTION_CATEGORY_DIR,
     MOTION_CATEGORY_OTHER,
     MOTION_CATEGORY_COUNT,
-    MOTION_BANK_HAND_POSE = MOTION_CATEGORY_COUNT, // holds the hand pose state, not a motion bank
-    MOTION_BANK_COUNT,
 };
 
 /* The files of one character in CharacterMotionFiles_debug: two models, then motion banks. The first
@@ -55,7 +53,7 @@ enum MOTION_CATEGORY {
 #define CHARACTER_FILE_COUNT 19
 #define CHARACTER_FILE_MOTIONS 2
 
-/* Some of the part ids that DbgActor.partIdx is indexed by. */
+/* Some of the part ids that CharacterModel.partBones is indexed by. */
 enum PART {
     PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
     PART_RIGHT_HAND = 0x19,
@@ -99,75 +97,6 @@ typedef struct CharacterModelFile {
     /*0x0C*/ void *skin;
     /*0x10*/ void *handAnims;
 } CharacterModelFile;
-
-typedef struct DbgActor {
-    /*0x000*/ Actor *boneActor; // set by charView_linkHands
-    /*0x004*/ Actor *actor;
-    /*0x008*/ CharacterModelFile *file;
-    /*0x00C*/ u8 _0C[4];
-    /*0x010*/ ANIMBank *motionBanks[MOTION_BANK_COUNT]; // by MOTION_CATEGORY
-    /*0x030*/ DbgActorExt *ext;
-    /*0x034*/ Vec pos;
-    /*0x040*/ f32 rotX;
-    /*0x044*/ f32 rotY;
-    /*0x048*/ f32 rotZ;
-    /*0x04C*/ f32 animSpeed;
-    /*0x050*/ u8 _50[0x62 - 0x50];
-    /*0x062*/ u16 motionId;
-    /*0x064*/ u8 _64[0x72 - 0x64];
-    /*0x072*/ u16 mirrorPartIdx[0x78]; // for a left-handed character: the bone on the other side
-    /*0x162*/ u16 partIdx[0x78]; // model part index by part id, 0xFFFF = none
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253;
-    /*0x254*/ u8 objectIndex;
-    /*0x255*/ u8 actorIndex; // entry in hugeAnimStruct.actorTables[0]
-    /*0x256*/ u8 _256[0x25A - 0x256];
-    /*0x25A*/ u8 fieldingArm;
-    /*0x25B*/ u8 battingStance;
-    /*0x25C*/ u8 _25C;
-    /*0x25D*/ u8 visible;
-    /*0x25E*/ u8 _25E[0x276 - 0x25E];
-    /*0x276*/ u8 footFlags;
-    /*0x277*/ u8 alpha;
-    /*0x278*/ u8 isBatter;
-    /*0x279*/ u8 _279[0x27C - 0x279];
-} DbgActor; // size 0x27C
-
-/* Same layout as MorphEffect (main/model/actor_util.h). */
-typedef struct HandAct {
-    /*0x00*/ u32 header;
-    /*0x04*/ u8 _04[8];
-    /*0x0C*/ HandTrack track;
-    /*0x2C*/ u8 _2C[0x5C - 0x2C];
-} HandAct; // size 0x5C
-
-/* The hand data charView_linkHands gives a character. */
-struct DbgActorExt {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ struct {
-        /*0x00*/ HandAct act;
-        /*0x5C*/ u8 owner;
-        /*0x5D*/ u8 _5D[7];
-    } hands[2];
-    /*0xCC*/ u8 _CC;
-    /*0xCD*/ u8 fieldingArm;
-    /*0xCE*/ u8 battingStance;
-    /*0xCF*/ u8 _CF;
-    /*0xD0*/ u8 _D0;
-    /*0xD1*/ u8 _D1[3];
-}; // size 0xD4
-
-typedef struct HandPoseState {
-    /*0x00*/ void *file;
-    /*0x04*/ u8 _04[0xC];
-    /*0x10*/ HandTrack track;
-    /*0x30*/ u8 _30[0x64 - 0x30];
-} HandPoseState; // size 0x64
-
-#define HUGE_ANIM_RECORD_T DbgActorExt
-#define HUGE_ANIM_OBJECT_T DbgActor
-#include "HugeAnimStruct.h"
-
 
 typedef struct DbgScene {
     /*0x00*/ void (*func)(void);
@@ -219,7 +148,7 @@ typedef struct MotionSet {
 
 /* One step of the motion sequence being edited or played. */
 typedef struct MotionSequenceStep {
-    /*0x0*/ s16 category; // index of DbgActor.motionBanks, -1 = unused step
+    /*0x0*/ s16 category; // index of CharacterModel.banks, -1 = unused step
     /*0x2*/ s16 motion;
     /*0x4*/ s16 endFrame; // negative: wait for A
     /*0x6*/ s16 keepFrame; // start the hand tracks at the frame of the step before
@@ -290,19 +219,6 @@ typedef struct MovingEffectTask {
     /*0x3F*/ E(u8, BOOL) atFeet;
 } MovingEffectTask;
 
-typedef struct DbgFog {
-    /*0x00*/ f32 f0;
-    /*0x04*/ f32 f4;
-    /*0x08*/ f32 f8;
-    /*0x0C*/ f32 fC;
-    /*0x10*/ u8 pad10[4];
-    /*0x14*/ u16 h14;
-    /*0x16*/ u8 pad16;
-    /*0x17*/ u8 f17;
-    /*0x18*/ u8 pad18[5];
-    /*0x1D*/ u8 f1D;
-} DbgFog;
-
 typedef struct DbgTreeNode {
     /*0x00*/ u8 pad0[8];
     /*0x08*/ struct DbgTreeNode *sibling;
@@ -336,7 +252,7 @@ void charView_waitRodRelease(void);
 void charView_extraHandTask(void);
 void charView_startExtraHandTask(void);
 void charView_stopCharacterTask(void);
-DbgActor *charView_linkHands(DbgActor *src);
+CharacterModel *charView_linkHands(CharacterModel *src);
 void charView_updateFeetFlags(void);
 void charView_playMotionEffect(s32 a, s32 b, f32 v);
 u8 charView_takeMotionEffectRequest(void);
@@ -373,7 +289,7 @@ void charView_startStarLoad(void);
 u32 charView_getStarTexture(void);
 void charView_clearStarTexture(void);
 void charView_lookAtPage(void);
-void charView_aimAtCamera(DbgActor *a);
+void charView_aimAtCamera(CharacterModel *a);
 void charView_applyMotionTask(void);
 void charView_setPlaySpeed(ActorObjectEntry *entry, f32 v);
 void charView_drawDiagonalLine(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size);
@@ -394,7 +310,7 @@ void charView_applyAnimation(ActorObjectTable *objs, Mtx cam);
 void charView_initLights(void);
 void charView_resetCamera(void);
 void charView_setupModel(void);
-void charView_buildMirrorPartTable(DbgActor *o);
+void charView_buildMirrorPartTable(CharacterModel *o);
 void charView_setActorLight(ActorObjectEntry *entry);
 void charView_returnToSelect(void);
 void charView_exit(void);

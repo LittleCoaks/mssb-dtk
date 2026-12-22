@@ -150,7 +150,7 @@ void skinTest_loadModelsTask(void) {
 void skinTest_drawModels(void) {
     SkinTestScene *scene = DBG_SCENE();
     ActorObjectEntry *entry;
-    SkinTestObject *slot;
+    CharacterModel *slot;
     int i;
     f32 radToDeg;
 
@@ -161,7 +161,7 @@ void skinTest_drawModels(void) {
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
         entry->applyControl = (scene->boneMode != SKIN_BONES_BONE_ONLY) & (i == scene->slot);
         CTRLSetTranslation(&entry->control, slot->pos.x, slot->pos.y, slot->pos.z);
-        CTRLSetRotation(&entry->control, radToDeg * slot->rot.x, radToDeg * slot->rot.y, radToDeg * slot->rot.z);
+        CTRLSetRotation(&entry->control, radToDeg * slot->rotation.x, radToDeg * slot->rotation.y, radToDeg * slot->rotation.z);
         entry->speed = slot->speed;
         entry->speedPending = TRUE;
     }
@@ -221,7 +221,7 @@ void skinTest_loadModels(void) {
             || (char *)file[0] == "test/obj/skin/test06/model11.dat" || (char *)file[0] == "test/obj/skin/test07/model11.dat") {
             gSkinTestIsModel[scene->slot] = TRUE;
         }
-        hugeAnimStruct.poolObjects[scene->slot].file = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
+        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
         currentDrawingItem->state++;
         break;
     case 3:
@@ -247,32 +247,32 @@ void skinTest_setupModels(void) {
     u32 i;
     u32 k;
     int anim;
-    SkinTestObject *slot;
+    CharacterModel *slot;
     ActorObjectEntry *entry;
 
     hugeAnimStruct.actorTables[0] = ActorObjectInitTable(PARTICLE_SLOT_COUNT);
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
         if (i < PARTICLE_SLOT_COUNT) {
-            file = hugeAnimStruct.poolObjects[i].file;
+            file = hugeAnimStruct.poolObjects[i].modelData;
             if (gSkinTestIsModel[i]) {
                 for (k = 0; k < 5; k++) {
                     if (k == 4) {
-                        hugeAnimStruct.poolObjects[i].anim = (u8 *)file + file[k];
-                        ANIMGet(hugeAnimStruct.poolObjects[i].anim);
+                        hugeAnimStruct.poolObjects[i].banks[0] = (ANIMBank *)((u8 *)file + file[k]);
+                        ANIMGet(hugeAnimStruct.poolObjects[i].banks[0]);
                     } else {
-                        hugeAnimStruct.poolObjects[i].file[k] = (u32)file + file[k];
+                        ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[k] = (u32)file + file[k];
                     }
                 }
             } else {
                 file[0] = (u32)file + file[0];
-                hugeAnimStruct.poolObjects[i].file[1] = (u32)file + file[1];
-                hugeAnimStruct.poolObjects[i].file[2] = (u32)file + file[2];
+                ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[1] = (u32)file + file[1];
+                ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[2] = (u32)file + file[2];
             }
-            tex = (void *)hugeAnimStruct.poolObjects[i].file[0];
-            geo = (void *)hugeAnimStruct.poolObjects[i].file[1];
-            layout = (void *)hugeAnimStruct.poolObjects[i].file[2];
+            tex = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[0];
+            geo = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[1];
+            layout = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[2];
             if (gSkinTestIsModel[i]) {
-                skn = (void *)hugeAnimStruct.poolObjects[i].file[3];
+                skn = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[3];
             } else {
                 skn = NULL;
             }
@@ -288,7 +288,7 @@ void skinTest_setupModels(void) {
             UpdateTexturePalettePointers(geo, tex);
         }
         if (gSkinTestIsModel[i]) {
-            anim = (int)hugeAnimStruct.poolObjects[i].anim;
+            anim = (int)hugeAnimStruct.poolObjects[i].banks[0];
         } else {
             anim = 0;
         }
@@ -307,12 +307,12 @@ void skinTest_setupModels(void) {
         } else {
             fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[i].actor, 1);
         }
-        slot->actor = hugeAnimStruct.actorTables[0]->entries[i].actor;
+        DEBUG_MODEL_ACTOR(slot) = hugeAnimStruct.actorTables[0]->entries[i].actor;
         slot->pos.x = 0.0f;
         slot->pos.y = 0.0f;
         slot->pos.z = 10.0f;
         slot->speed = 0.5f;
-        slot->isFirst = (i == 0);
+        slot->drawMode = (i == 0);
         hugeAnimStruct.actorTables[0]->entries[i].callback = skinTest_setActorLights;
     }
     currentDrawingItem->func = skinTest_update;
@@ -565,7 +565,7 @@ void skinTest_updateCamera(void) {
 
 // .text:0x0001B2C8 size:0x15C
 void skinTest_moveModel(void) {
-    SkinTestObject *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
+    CharacterModel *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
     Vec pos;
 
     pos.x = slot->pos.x;
@@ -580,9 +580,9 @@ void skinTest_moveModel(void) {
     slot->pos.x = pos.x;
     slot->pos.y = pos.y;
     slot->pos.z = pos.z;
-    slot->rot.x = gSkinTestModelRotation.x;
-    slot->rot.y = gSkinTestModelRotation.y;
-    slot->rot.z = gSkinTestModelRotation.z;
+    slot->rotation.x = gSkinTestModelRotation.x;
+    slot->rotation.y = gSkinTestModelRotation.y;
+    slot->rotation.z = gSkinTestModelRotation.z;
 }
 
 // .text:0x0001B0FC size:0x1CC
