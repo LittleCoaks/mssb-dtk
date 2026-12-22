@@ -69,7 +69,7 @@ void challenge_prepareMinigame(void) {
 
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
 
-    pick = mapActor_getNearbyHost(0);
+    pick = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
     challengeState->opponentCaptain = pick;
     challengeState->minigameOpponent = pick - MAP_ACTOR_HOST_FIRST;
 
