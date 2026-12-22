@@ -129,8 +129,8 @@ void menuWork_reset(void) {
     menuWork->_197732 = 0;
     menuWork->coinCounterTarget = 0;
     menuWork->coinCounterShown = 0;
-    menuWork->coinCounterPrevShown = 0;
-    menuWork->_19773E = 0;
+    menuWork->coinCounterStart = 0;
+    menuWork->coinCounterRunning = 0;
     menuWork->actorCount = 0;
     menuWork->_197748 = 0;
     menuWork->cameraFollowSlot = 0;
@@ -222,7 +222,7 @@ void menuWork_reset(void) {
     menuWork->nextArea = 0;
     menuWork->_197852[0] = 0;
     menuWork->_197852[1] = 0;
-    menuWork->mapCaptain = 0;
+    menuWork->beatenCaptain = 0;
     menuWork->cameraSpringEnabled = 0;
     menuWork->cameraEyeFollowsSlot = 0;
     menuWork->groupAnim = 0;

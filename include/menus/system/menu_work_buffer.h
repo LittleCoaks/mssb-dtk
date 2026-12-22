@@ -18,6 +18,7 @@ enum {
     MENU_REQUEST_SHOW = 1,
     MENU_REQUEST_RELOAD = 3,  // the shown page or list entry changed
     MENU_REQUEST_REFRESH = 6, // a value inside the page changed
+    MENU_REQUEST_DECREASE = 7, // a shown value goes down: coins spent, held item used
     MENU_REQUEST_HIDE = 8,
     MENU_REQUEST_PAGE_LEFT = 11,  // L trigger
     MENU_REQUEST_PAGE_RIGHT = 12, // R trigger
@@ -35,6 +36,7 @@ enum {
     ENTRY_STATE_HIDDEN = 7,
     ENTRY_STATE_RELOAD = 0x08,
     ENTRY_STATE_REFRESH = 0x11,
+    ENTRY_STATE_DECREASE = 0x14,
     ENTRY_STATE_PAGE_LEFT = 0x1E,
     ENTRY_STATE_PAGE_RIGHT = 0x21,
     ENTRY_STATE_SHOWN = 0x25,
@@ -262,13 +264,13 @@ typedef struct MenuWorkBuffer {
     /* 0x19772E */ s16 listEntryCount;
     /* 0x197730 */ s16 page; // page shown by Records and Player Growth
     /* 0x197732 */ s16 _197732;
-    /* 0x197734 */ s16 coinCounterTarget;
-    /* 0x197736 */ s16 coinCounterShown;
-    /* 0x197738 */ s16 coinCounterMidpoint;
+    /* 0x197734 */ s16 coinCounterTarget; // where the HUD coin counter stops
+    /* 0x197736 */ s16 coinCounterShown;  // number on screen
+    /* 0x197738 */ s16 coinCounterMidpoint; // the counter slows down from here
     /* 0x19773A */ s16 coinCounterStep;
-    /* 0x19773C */ s16 coinCounterPrevShown;
-    /* 0x19773E */ s16 _19773E;
-    /* 0x197740 */ s16 coinCounterDone;
+    /* 0x19773C */ s16 coinCounterStart;
+    /* 0x19773E */ E(s16, BOOL) coinCounterRunning;
+    /* 0x197740 */ E(s16, BOOL) coinCounterDone; // event scripts wait for it
     /* 0x197742 */ s16 _197742;
     /* 0x197744 */ u8 _pad197744[0x197746 - 0x197744];
     /* 0x197746 */ s16 actorCount;
@@ -349,7 +351,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19784B */ u8 _19784B[6];
     /* 0x197851 */ E(s8, CHALLENGE_CAPTAIN) nextArea; // -1 if none
     /* 0x197852 */ u8 _197852[2];
-    /* 0x197854 */ u8 mapCaptain;
+    /* 0x197854 */ E(s8, CHALLENGE_CAPTAIN) beatenCaptain; // whose map marker is appearing
     /* 0x197855 */ E(u8, BOOL) cameraSpringEnabled;
     /* 0x197856 */ E(u8, BOOL) cameraEyeFollowsSlot;
     /* 0x197857 */ s8 groupAnim; // animation menu group 1 plays
