@@ -2,6 +2,7 @@
 #define __MENUS_CHALLENGE_CHALLENGE_WINDOW_UI_H_
 
 #include "mssbTypes.h"
+#include "menus/system/menu_work_buffer.h"
 
 // Scene node used by the handle state machines: records are
 // graphicsRelatedArray[firstHandle + rec->handle].object.
@@ -20,6 +21,19 @@ typedef struct TextHandleRec {
     /* 0x0E */ s16 handle;     // added to scene->firstHandle
     /* 0x10 */ s16 unk10;      // index into messageAccentOpenFrames / C904
 } TextHandleRec;
+
+// MenuEntry.state values the update callbacks share. fn_2_53BC8 returns the states that the
+// menu table's flag rows ask for.
+typedef enum MenuEntryState {
+    MENU_ENTRY_INIT = 0,
+    MENU_ENTRY_SHOW = 2,
+    MENU_ENTRY_SHOWING = 3,
+    MENU_ENTRY_HIDE = 5,
+    MENU_ENTRY_HIDING = 6,
+    MENU_ENTRY_HIDDEN = 7,
+    MENU_ENTRY_SHOWN = 0x25,
+    MENU_ENTRY_IDLE = 0x26
+} MenuEntryState;
 
 void fn_2_35EC0(TextScene *scene, TextHandleRec *rec);
 void fn_2_36074(TextScene *scene, TextHandleRec *rec);

@@ -82,17 +82,30 @@ typedef struct _SavedChallengeSlot {
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
 
+// ChallengeMapNode.eventKind: what happens when the player stops there.
+typedef enum _CHALLENGE_NODE_KIND {
+    CHALLENGE_NODE_CAPTAIN = 0,
+    CHALLENGE_NODE_MINIGAME = 1, // no node starts with it
+    CHALLENGE_NODE_EMPTY = 2,
+    CHALLENGE_NODE_TOY_FIELD = 4,
+    CHALLENGE_NODE_BARRIER = 5, // in front of Bowser's area
+    CHALLENGE_NODE_SHOP = 6,
+    CHALLENGE_NODE_WARP_7 = 7, // the secret map's two warps
+    CHALLENGE_NODE_WARP_8 = 8
+} CHALLENGE_NODE_KIND;
+
 // A node of the Challenge map. challengeMapNodes holds the starting values for each captain.
 // challenge_tables.h has the typedef, because model.c gives the name to a type of its own.
 struct _ChallengeMapNode {
     /* 0x0 */ s16 index;
     /* 0x2 */ E(u8, CHALLENGE_CAPTAIN) area;    // captain whose area the node is in
     /* 0x3 */ u8 state;
-    /* 0x4 */ u8 eventKind;                     // 0: a captain, 2: nothing, 4: Toy Field, 6: shop, 7 and 8: warps
+    /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
     /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
     /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
     /* 0x7 */ u8 _7;                            // 0xFF in every initial node
-    /* 0x8 */ u8 _8[2];
+    /* 0x8 */ E(u8, BOOL) walkThrough;          // the player keeps walking the way he came
+    /* 0x9 */ u8 _9;
 }; // size: 0xA
 
 // Whole Challenge-mode state block: per-character star mission tracking, then lineup and scout flag state.
