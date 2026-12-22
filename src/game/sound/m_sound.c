@@ -1520,7 +1520,7 @@ void handleGameSound(void) {
                             playCharacterSound(g_Pitcher.charID, 5);
                         }
                         playSoundEffect(0x187);
-                    } else if (g_Pitcher.TypeOfPitch == 2) {
+                    } else if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CHANGE_UP) {
                         playSoundEffect(0x17D);
                     } else {
                         playSoundEffect(0x186);
@@ -1634,7 +1634,7 @@ void handleGameSound(void) {
             }
         }
 
-        if (g_Batter.chargeStatus == 1 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
+        if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
             g_Batter.chargeFrames < g_Batter.frameChargeDownBegins && g_Batter.chargeFrames == 1) {
             sound_crowd_EffectsStruct.batterChargeVoice = playCharacterSound(g_Batter.charID, 2);
         }
