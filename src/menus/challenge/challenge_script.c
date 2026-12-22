@@ -1264,7 +1264,7 @@ void challenge_unloadScreenTask(void) {
         item->phase = UNLOAD_SCREEN_PHASE_CLOSE_MENUS;
         break;
     case UNLOAD_SCREEN_PHASE_CLOSE_MENUS:
-        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         challengeMap_clearActorShownFlags();
         largeMenuTable->closeRequested = 1;
         smallMenuTable->closeRequested = 1;
@@ -1299,7 +1299,7 @@ void challenge_unloadEndingTask(void) {
         item->phase = UNLOAD_ENDING_PHASE_CLOSE_MENUS;
         break;
     case UNLOAD_ENDING_PHASE_CLOSE_MENUS:
-        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         challengeMap_clearActorShownFlags();
         largeMenuTable->closeRequested = 1;
         smallMenuTable->closeRequested = 1;

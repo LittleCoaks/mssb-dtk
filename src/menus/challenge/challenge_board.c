@@ -9036,11 +9036,11 @@ void challenge_initNewGameKeepItems(void) {
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
     if (challenge->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU) {
-        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     } else if (menuWork->mapModelsLoaded != 0) {
-        hugeAnimStruct._307A = HUGE_ANIM_DRAW_CHARACTERS_OVERLAY;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_CHARACTERS_OVERLAY;
     }
-    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
+    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
         if (challenge->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }

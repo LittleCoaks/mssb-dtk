@@ -3380,7 +3380,7 @@ void records_trophyPageTask(void) {
         break;
     }
 
-    if (hugeAnimStructPtr->_307A == HUGE_ANIM_DRAW_OBJECTS) {
+    if (hugeAnimStructPtr->drawMode == HUGE_ANIM_DRAW_OBJECTS) {
         mapObjects_updateModels();
         mapModels_drawObjects();
         updateMenuSceneCamera();
@@ -4247,7 +4247,7 @@ void records_mvpPageTask(void) {
         if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     }
-    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS) {
+    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
         mapActors_updateModels();
         updateMenuSceneCamera();
         updateMenuSceneActors();

@@ -275,9 +275,9 @@ void fn_2_87114(void) {
 // .text:0x000870D4 size:0x40 mapped:0x806C6168
 void recordsTrophy_setSceneActive(f32 active) {
     if (active) {
-        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OBJECTS;
+        hugeAnimStructPtr->drawMode = HUGE_ANIM_DRAW_OBJECTS;
     } else {
-        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OFF;
+        hugeAnimStructPtr->drawMode = HUGE_ANIM_DRAW_OFF;
     }
 }
 

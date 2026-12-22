@@ -309,7 +309,7 @@ void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table) {
 
     for (i = 0; (u16)i < table->count; i++) {
         CharacterModel *obj = hugeAnimStruct.objectPtrs[(u16)i];
-        if (obj != NULL && obj->drawMode != 0) {
+        if (obj != NULL && obj->drawMode != HUGE_ANIM_DRAW_OFF) {
             ActorObjectEntry *e = &table->entries[(u16)i];
             u8 bp;
             if (e->actor != NULL) {
@@ -423,7 +423,7 @@ void captainSelectLoad_drawTask(void) {
     CapLoadTask *t;
     s32 i;
 
-    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     hugeAnimStruct._307C = 0;
     switch (task->stage) {
     case CAP_LOAD_STAGE_SETUP:
@@ -605,7 +605,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->slot = &hugeAnimStruct.poolObjects[task->index];
         task->slot->charId = task->charIDs[task->index];
         task->showOnLoad = capSelectState.showModelOnLoad[task->index];
-        hugeAnimStruct.poolObjects[task->index].drawMode = 0;
+        hugeAnimStruct.poolObjects[task->index].drawMode = DRAW_MODE_HIDDEN;
         task->slot->animFrame = -1;
         captainLoadFlags.loading = 1;
         task->loadStep++;
@@ -621,7 +621,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
             captainSelectLoad_setupModel(task->index);
             cpuCode = g_d_GameSettings.p2_CPU_match_code;
             if (cpuCode == P2_CPU_CODE_1_PLAYER_GAME && gameSetUpStep.portCaptainSlot[0] == 0 && task->index == 1) {
-                hugeAnimStruct.poolObjects[task->index].drawMode = 0;
+                hugeAnimStruct.poolObjects[task->index].drawMode = DRAW_MODE_HIDDEN;
             } else {
                 hugeAnimStruct.poolObjects[task->index].drawMode = task->showOnLoad != 0;
             }
@@ -820,7 +820,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     slot->pos.y = pos->y;
     slot->pos.z = pos->z;
     slot->speed = 0.5f;
-    slot->drawMode = 0;
+    slot->drawMode = DRAW_MODE_HIDDEN;
     captainActor(idx)->callback = captainSelectLoad_setActorLight;
     slot->actor = entry->actor;
     id = slot->partBones[19];
@@ -1075,7 +1075,7 @@ void captainSelectLoad_updateModels(void) {
             capSelectState.modelLoadRequested[i] = FALSE;
         }
     }
-    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF_CENTER;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF_CENTER;
     hugeAnimStruct._307C = 1;
     captainSelect_updateCamera();
     PSMTXCopy(captainSelectCamera.viewMtx, getCameraByMode(0)->view);

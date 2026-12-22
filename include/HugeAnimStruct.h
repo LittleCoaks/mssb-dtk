@@ -56,18 +56,18 @@ enum CHAR_LOAD_STATE {
     CHAR_LOAD_DONE,
 };
 
-/* One of the three load requests at +0x2D3C: [0] secondary model, [1] batting
- * bank, [2] batter model. `index` is -1 when nothing is requested. */
-/* hugeAnimStruct._307A: what drawScene3D draws. Value 1 (the generic stadium draw, set by practice
- * simulation) has no name here. */
+/* hugeAnimStruct.drawMode: what drawScene3D draws. */
 typedef enum _HUGE_ANIM_DRAW_MODE {
-    HUGE_ANIM_DRAW_OFF = 0,                // nothing from the stadium or the characters is drawn
+    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when _3088 and _307E are set)
+    HUGE_ANIM_DRAW_SCENE = 1,              // the whole scene of a match: stadium, characters, objects and particles
     HUGE_ANIM_DRAW_CHARACTERS = 2,         // the characters only
     HUGE_ANIM_DRAW_OBJECTS = 3,            // stadium or map objects with the overlay and particles, no characters
     HUGE_ANIM_DRAW_CHARACTERS_OVERLAY = 4, // the characters, the overlay and particles
-    HUGE_ANIM_DRAW_OFF_CENTER = 5,         // captain select: the characters drawn off centre
+    HUGE_ANIM_DRAW_OFF_CENTER = 5,         // the characters drawn off centre, on the character select screens
 } HUGE_ANIM_DRAW_MODE;
 
+/* One of the three load requests at +0x2D3C: [0] secondary model, [1] batting
+ * bank, [2] batter model. `index` is -1 when nothing is requested. */
 typedef struct HugeAnimLoadSlot {
     /*0x0*/ void* dest;
     /*0x4*/ u32 _4;
@@ -168,7 +168,7 @@ typedef struct HugeAnimStruct {
     /*0x3070*/ void (*hookA)(int);
     /*0x3074*/ void (*hookB)(int);
     /*0x3078*/ u16 actorCount;
-    /*0x307A*/ E(u8, HUGE_ANIM_DRAW_MODE) _307A;
+    /*0x307A*/ E(u8, HUGE_ANIM_DRAW_MODE) drawMode;
     /*0x307B*/ u8 _307B;
     /*0x307C*/ u8 _307C;
     /*0x307D*/ u8 _307D;

@@ -125,7 +125,7 @@ void initMatchSettingsAndStartLoad(void) {
     g_d_GameSettings.minigamesEnabled = 0;
     g_d_GameSettings._13 = 0;
     g_d_GameSettings.someChallengeModeFlag = 0;
-    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     hugeAnimStruct.actorTables[3] = NULL;
     hugeAnimStruct._307C = 0;
     hugeAnimStruct._307D = 0;

@@ -1101,7 +1101,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
     CharacterModel *model;
     u8 boneFlag;
 
-    if (hugeAnimStructPtr->_307A == HUGE_ANIM_DRAW_OBJECTS) {
+    if (hugeAnimStructPtr->drawMode == HUGE_ANIM_DRAW_OBJECTS) {
         return;
     }
     for (i = 0; i < table->count; i++) {

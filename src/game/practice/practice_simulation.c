@@ -393,7 +393,7 @@ void practice_finishLoading(void) {
     g_Practice.instructionNumber = -1;
     g_Practice.skipHandoverFadeInd = FALSE;
     hugeAnimStruct._307E = TRUE;
-    hugeAnimStruct._307A = TRUE;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
     fn_3_6AEC0();
     sound_initMatchSound();
     resetInMemFielders();

@@ -4954,7 +4954,7 @@ static inline void updateModelControl(CharacterModel* obj) {
     entry->applyControl = obj->drawMode;
     CTRLSetRotation(&entry->control, RAD2DEG * obj->rotation.x, RAD2DEG * obj->rotation.y,
                     RAD2DEG * obj->rotation.z);
-    scale = charSizeMultipliers[obj->charId][hugeAnimStruct._307A == HUGE_ANIM_DRAW_OFF_CENTER];
+    scale = charSizeMultipliers[obj->charId][hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER];
     CTRLSetScale(&entry->control, scale, scale, scale);
     if (highLevelSimulationFlag[0] != 0) {
         entry->speed = 0.0f;
@@ -5016,7 +5016,7 @@ void updateModelAnimations(void) {
     Mtx mtx;
     PMEffect* item;
 
-    if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
+    if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF && hugeAnimStruct._307C != 0) {
         if (g_System.animationsFrozen != 0) {
             highLevelSimulationFlag[0] = 1;
         }
@@ -5077,7 +5077,7 @@ void updateModelAnimations(void) {
             applyModelEffects(obj, entry);
         }
 
-        if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS) {
+        if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
             highLevelSimulationFlag[0] = 0;
             return;
         }
@@ -5165,7 +5165,7 @@ void updateCharacterActors(ActorObjectTable* table) {
                     view = getDrawCamera(viewIndex)->view;
                     shift = mode * 3;
                     mask = ~(3 << shift);
-                    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_OFF_CENTER) {
+                    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER) {
                         entry->actor->unk98 = 1;
                     } else {
                         PSMTXTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
@@ -5335,12 +5335,12 @@ void drawScene3D(void) {
     ActorObjectEntry* overlay;
 
     GXSetCurrentGXThread();
-    if (hugeAnimStruct._307A != 0) {
+    if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF) {
         applyStadiumLights();
         mode = getScissorMode() - 1;
         do {
             setScissorAndProjection(mode);
-            if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_OBJECTS) {
+            if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OBJECTS) {
                 RUN_STADIUM_HOOK(mode, 0);
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
                 if (hugeAnimStruct.actorCount != 0) {
@@ -5350,19 +5350,19 @@ void drawScene3D(void) {
                     setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                     updateAndDrawParticles();
                 }
-            } else if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_OFF_CENTER) {
+            } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF_CENTER) {
                 drawActorsOffCenter();
-            } else if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS) {
+            } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
                 GXSetZCompLoc(GX_FALSE);
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
-            } else if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY) {
+            } else if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY) {
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
                 if (hugeAnimStruct.actorCount != 0) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
                 setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                 updateAndDrawParticles();
-            } else if (hugeAnimStruct._307A != 0) {
+            } else if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF) {
                 RUN_STADIUM_HOOK(mode, 0);
                 if (hugeAnimStruct._307C != 0) {
                     drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
@@ -5397,7 +5397,7 @@ void drawScene3D(void) {
 }
 
 void applyCharacterActorControls(void) {
-    if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307A != 3) {
+    if (hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OFF && hugeAnimStruct.drawMode != HUGE_ANIM_DRAW_OBJECTS) {
         applyActorControls(hugeAnimStruct.actorTables[0]);
     }
 }
@@ -5406,7 +5406,7 @@ void resetGameStadiumStateOnExit(void) {
     s32 i;
     s32 j;
 
-    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     hugeAnimStruct.stadiumFileHeader = 0;
     hugeAnimStruct.stadiumObjectLoading = 0;
     for (i = 0; i < 0x15; i++) {

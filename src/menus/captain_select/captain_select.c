@@ -518,7 +518,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && hugeAnimStruct.objectPtrs[port]->drawMode == 0 && port != 0) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && hugeAnimStruct.objectPtrs[port]->drawMode == DRAW_MODE_HIDDEN && port != 0) {
         return;
     }
 
