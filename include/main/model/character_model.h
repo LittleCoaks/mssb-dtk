@@ -39,6 +39,14 @@ enum {
     ANIM_START_RESTART = 3,       // AnimateCharacter argument: NOW, even if it is already playing
 };
 
+/* CharacterModel.drawMode: how the object is drawn. */
+typedef enum DRAW_MODE {
+    DRAW_MODE_HIDDEN = 0,
+    DRAW_MODE_NORMAL = 1,
+    DRAW_MODE_NOT_DRAWN = 2,  // set by dust effects
+    DRAW_MODE_SHADOW_FADE = 3, // the shadow fades with the height
+} DRAW_MODE;
+
 /* One character on the field: its model, animation banks and animation state.
  * hugeAnimStruct.pool holds 13 of these and hugeAnimStruct.objects points at
  * the one used for each object index.
@@ -91,7 +99,7 @@ typedef struct CharacterModel {
     /* 0x25A */ u8 fieldingArm;
     /* 0x25B */ u8 battingStance;
     /* 0x25C */ u8 active;
-    /* 0x25D */ u8 drawMode; // 0 hidden, 1 normal, 2 not drawn, 3 shadow fades with height
+    /* 0x25D */ E(u8, DRAW_MODE) drawMode;
     /* 0x25E */ u8 nextStart; // ANIM_START_*
     /* 0x25F */ u8 loop;
     /* 0x260 */ u8 nextLoop;
