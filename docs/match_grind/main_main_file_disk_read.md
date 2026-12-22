@@ -1,35 +1,52 @@
-# main/main/file/disk_read  (.text 98.92%, 7/8 functions matched)
+# main/main/file/disk_read  (.text 100.00%, 8/8 functions matched)
 
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| DecompressDiskData | pending (asm kept) | 95.09 | The draft (from upstream) uses asm blocks (`mtctr`, `loop:`/`bdnz`, `li r28-r30, 0`) and `#pragma opt_unroll_factor_limit`. In plain C the best is 80.90: the target's guardless, un-unrolled mtctr/bdnz copy loop and the unused r28-r30 saves have no C form found. User decision (2026-12-10): keep the asm draft for now; don't replace it with the C form. The target looks like hand-written asm (see the evidence below). |
+Status: complete. DecompressDiskData matches with 7 inline `asm` instructions, approved by the project owner on 2026-12-21.
+
+The unit builds with `-common on` because the split owns gDataDecompressorValues as common `.bss` (docs/common_bss.md);
+`lbl_802E9F80`, the thread stack, is `static`.
 
 ## DecompressDiskData
-worked:
-- Current source (upstream asm draft): 95.09.
-- Best plain C, not applied: `do { *tP = tP[-lookBack]; tP++; } while (--repetition);` (same semantics as the target's mtctr loop, including a wrapped count of 0), with `repetition` not `register`, no `i`, and no pragma (the pragma is a no-op): 80.90.
+
+The committed form has 7 asm instructions and no pragma or fake code. Keep the order of its locals: most other orders
+don't match. What each asm line is for:
+
+| asm | in C |
+|---|---|
+| `lis v` / `addi v` | `lis r3; addi r31, r3` |
+| `mr r27, lookBack`, `subf src, r27` | r30 holds the distance and only r30/r31 are saved. The `mr` emits nothing: MWCC merges `lookBack` into r27, and naming r27 saves r27-r31. Without the `subf` reading r27 the `mr` is dropped. |
+| `mtctr` / `bdnz` | `addic.` / `bne` |
+| `subf bytesLeft` | register numbers only (8 diff lines); C with `#pragma global_optimizer off` |
+
+Evidence that the original had some asm:
+- The copy loop is an unguarded `bdnz` loop with a variable count. In mwcc-tools' gc2/src, rewriteunknownloopwithBDNZ
+  (LoopOptimization.c) is the only C path to a variable-count `bdnz`, and it always appends the zero-trip guard. About
+  6,900 C-loop compiles over all 19 GC compilers, many settings and 12 loop forms gave no unguarded one. In the game,
+  only this function and 11 hand-written asm functions (C3 skinning, PSMTXMultVecArray, PSMTX44MultVecArray) have one.
+- It is a C function: it has an extabindex entry, and an `asm` function gets none.
+
+How much asm the original had is not known. These also match (all measured at 0 diff lines):
+- A C pointer, `register DataVars *v = &gDataDecompressorValues;`, and one asm block for the rest with r0, r3-r6 and r27
+  by number. An asm `bl` makes every volatile register live back to entry, so the C address load lands in r31. One
+  assumption covers everything, but the unsigned compare idiom then had to be written in asm.
+- The ReadBits calls and the if/else in C and the rest in asm (commit ef31624c).
+- `#pragma optimization_level 2` and 4 asm instructions (lis/addi, mtctr/bdnz), with four locals that do nothing: at
+  level 2 a local that is read before a call and used only by dead code keeps a saved register. Not used, because the
+  locals are fake.
+- 8 asm instructions with `addi r27, r3, 1` in place of the C `lookBack` (commit 99b4dd31).
+
+Not evidence, though it looks like it:
+- `lis r31; addi r31, r31`: at least 11 functions matched from plain C have such a pair, where every volatile register
+  was taken. This function has no such pressure at entry.
+- r28-r30 saved and unused: naming r27 in asm does it, and so can dead C values. 13 other matched functions save a
+  register they don't use.
+
 dead ends:
-- `for (i = 0; i < repetition; i++)`, `while (repetition--)`, `while (repetition-- != 0)`, `for (; repetition > 0; repetition--)`, `for (i = repetition; i != 0; i--)`, indexed `tP[i] = tP[i - lookBack]`, separate `src` pointer: all unroll 8x with a zero-trip guard, 1.2 to 33.9.
-- do/while variants (`++i < repetition`, `tP < end`, `tP != end`, `--i != 0`, `repetition-- > 1`, decrement in the body, `for (;;)` with break): 76.9 to 80.9, all `subic.`/`bne` or `cmplw`, never mtctr.
-- `*tP++ = tP[-lookBack]`, `*(tP - lookBack)`, s32 repetition, one-expression repetition: neutral.
-- Diagnosis only: `#pragma opt_unroll_loops off` / `opt_unroll_factor_limit 0` change nothing; GC/1.3.2, 2.0, 2.5, 2.7 and 3.0a3 give the same loop shapes as 2.6. So the target's loop is not a compiler-setting effect.
-- Dropping `volatile` from DataWriteBottom/DataWriteTop in the header: 79.86, restored (only this file uses those fields).
-- Clean asm test (whole copy loop as one asm block, no C statement inside it, no `li r28-r30` lines, no pragma), measured 2026-12-10:
-  - Named `r0`/`r5` in the block, `tP` load/store inside or outside it: 78.91 to 82.28. Naming `r0` in an asm block stops MWCC from using r0 anywhere else in the function, but the target's C parts use r0 freely, so the original block (if any) did not name r0.
-  - C locals for the temps (`subf src, lookBack, tP; lbz b, 0(src); stb b, 0(tP)`): 80.47, or 83.83 with `mtctr` in its own block before the `tP` load. The C parts then match apart from numbering, but r28-r30 are no longer saved, so lookBack lands in r30 and the frame is 0x10 instead of 0x20.
-  - So a clean asm loop does not reproduce the target either. Only the fake `li r28-r30` clobbers make the saves appear.
-- `register` on any mix of dataFlag, repetition, lookBack, i and tP in the do/while (80.90) and `for` (11.93) forms: no change. The asm draft with `gDataDecompressorValues.` in place of `v->`: 90.52.
-- The copy loop in a `static inline` helper (do/while or `for`, returning tP or taking `v`): the same scores as the plain forms.
-- Observations, not yet used: the target's copy loop is exactly the remainder loop MWCC emits for `for (i = 0; i < repetition; i++)` (`mtctr; subf; lbz; stb; addi; bdnz`), minus the zero-trip guard and the 8x main loop. `stmw r27` saves r27-r31 as one range, so the real question is why lookBack got r27 rather than r30. The volatile registers are shifted too: the target loads into r5/r6 where ours uses r4/r5, and forms `v` with `lis r31` directly.
-- More loop forms: do/while with signed `--n > 0` or `n-- != 1` (`subic.`/`cmplwi` loops), `for` with a u8 or u16 counter (`cmplw` loop with `clrlwi`), `for` with an int counter or an end pointer (guard and 8x unroll). None gives a ctr loop without a guard.
-- `v` formed in r31: `register DataVars *v`, `v` named inside an asm block, `(DataVars *)(u32)&...`, a u32 address local, `#pragma register_coloring off`: all give `lis r3` then `addi r31, r3`.
-- Whole-file compiler sweep: GC/1.3.2 to 2.7 keep the other seven functions at 100 and this one at 95.09. GC/1.0 to 1.2.5n and 3.0a3 to 3.0a5.2 drop the other functions to 34-77, so the file is a 1.3.2-2.7 build. 3.0a3 and later do form `v` as `lis r30/r31; addi` in one register like the target (asm draft 95.86), but still unroll with a guard.
-- Evidence that the original function was hand-written asm, not compiled C:
-  - `lis r31, X@ha; addi r31, r31, X@l` occurs nowhere else in the binary. The other 1,894 functions with a same-register lis/addi pair all use a volatile register, and 1.3.2-2.7 always build a saved-register address through a volatile temp.
-  - Every other variable-count ctr loop in the binary has a zero-trip guard.
-  - The unused r28-r30 fit asm that saved r27 and r31 with one `stmw r27`. Compiled code leaves unused saved registers only when code is deleted after register allocation (fn_2_EAE0, code after an infinite loop), and that cannot produce the `lis r31` pair.
+- Dropping the `(u8 *)` cast on BytesToRead without a pragma: about 13,000 tries, one register short.
+- Any asm-free form. The best is 10 diff lines (level 2 and the fake locals): the address pair and the loop.
+- `opt_unroll_factor_limit` and `register_coloring` are not pragmas GC 2.6 knows, so tests with them showed nothing.
+- Removing `volatile` from DataWriteBottom and DataWriteTop in the header lowers the score.
+
 - Format reference: no other GameCube decomp has this decompressor; nlopez99/mssb-decomp holds the same asm draft (the source of ours). The format is the game's own bit-stream LZSS, not Yaz0 or LZ10: 1-bit flag (1 = literal), 8-bit literal, N-bit distance + 1, M-bit length + 2, and a field that spans two words keeps the leftover bits as its high part. MSSB-Editor's `crates/mssb-core/src/lzss.rs` implements it.
-next: no C lead. The function is probably hand-written asm in the original, so the choice is the user's: keep the asm draft (95.09), or allow an `asm` function that reproduces the target, which the no-new-asm rule forbids today. The plain C form above stays on record.
 
 ## Open questions
 - `compressedFlag - 1` in case 0 of ReadDataFromDisk looks like a compression-type enum. No enum exists in the repo, so it stays literal.

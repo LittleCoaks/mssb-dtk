@@ -638,7 +638,7 @@ config.libs = [
         "host": False,
         "objects": [
             Object(Matching, "main/file/File_0x800a6304.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
-            Object(NonMatching, "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/system/main.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/system/loader_files.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/system/rel_loader.c", extra_cflags=["-cpp_exceptions on"]),

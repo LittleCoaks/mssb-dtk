@@ -31,7 +31,7 @@ Add a lesson only when it would help on a different file. Put it in the one topi
 seen: <unit(s)>
 ```
 
-A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write such experiments as diagnosis: what the result reveals about the original source. Settings the original build provably used are facts, not tricks: `-cpp_exceptions on` for DOL units with extab, and `mw_version GC/1.2.5n` for Dolphin SDK code. The `asm { dcbf }` cache flushes in movie.c's YUV converters are the same kind of fact (see that file's checkpoint).
+A `#pragma`, `asm` block or per-file compiler flag is never the lever. Write such experiments as diagnosis: what the result reveals about the original source. Settings the original build provably used are facts, not tricks: `-cpp_exceptions on` for DOL units with extab, and `mw_version GC/1.2.5n` for Dolphin SDK code. The `asm { dcbf }` cache flushes in movie.c's YUV converters are the same kind of fact, and so are the `asm` statements in disk_read.c's DecompressDiskData (see those files' checkpoints).
 
 ## Existing pragmas in game code (known debt)
 
@@ -39,7 +39,6 @@ These files already carry pragmas from earlier matching. Don't add new ones. Whe
 
 - `dont_inline`: C3/geoPalette/geoPalette.c, Dolphin/gd/GDTexture.c, effects/particle_effects.c, debug/stadium_viewer/stadium_viewer.c, debug/test_scenes.c, game/baserunning/runner.c, game/batting/batter.c, game/batting/star_hit_sprites.c, game/camera/camera.c, game/camera/camera_script.c, game/challenge/star_missions.c, game/fielding/fielder.c, game/minigame/chain_chomp_sprint.c, game/minigame/minigame_effects.c, game/minigame/minigame_models.c, game/minigame/star_dash.c, game/minigame/toy_field.c, game/practice/free_fielding_practice.c, game/practice/guided_practice.c, game/practice/practice_menu.c, game/practice/practice_model_load.c, game/practice/practice_simulation.c, game/replay/replay_inputs.c, game/sound/m_sound.c, menus/challenge/challenge_board.c, menus/challenge/challenge_map_models.c, menus/character_select/character_select.c, menus/challenge/challenge_results.c, menus/text_8082C.c
 - `opt_lifetimes` (with push/pop): debug/stadium_viewer/stadium_viewer.c
-- `opt_unroll_factor_limit`: file/disk_read.c
 - `inline_max_size`: game/fielding/fielder.c
 
 ### Modding-priority pragmas
