@@ -434,7 +434,7 @@ static inline u8 loadHandPose(CharacterModel* obj, u8 typeId, u8 idxByte)
     }
     return ret;
 }
-static inline u8 stepPracticeArms(void)
+static inline u8 stepHandItemLoads(void)
 {
     u8 ret;
 
@@ -2247,7 +2247,7 @@ int loadLineupFieldingBanks(int team) {
     return FALSE;
 }
 
-static inline void selectPracticeEffectRange(void) {
+static inline void selectHandPoseRange(void) {
     if (handPoseRangePending != 0) {
         u8 flag0 = handPoseGroupWanted[0];
 
@@ -2272,7 +2272,7 @@ static inline void selectPracticeEffectRange(void) {
     }
 }
 
-static inline u8 stepPracticeEffects(void) {
+static inline u8 stepHandPoseLoads(void) {
     u8 ret;
 
     if (handPoseLoadCount == 0) {
@@ -2294,17 +2294,17 @@ static inline u8 stepPracticeEffects(void) {
     return ret;
 }
 
-#define PRACTICE_LOAD_BC_STEPS() \
+#define LOAD_HAND_STEPS() \
     do { \
         if (LINEUP_LOAD_STEP == 0xB) { \
-            selectPracticeEffectRange(); \
-            if (!stepPracticeEffects()) { \
+            selectHandPoseRange(); \
+            if (!stepHandPoseLoads()) { \
                 return FALSE; \
             } \
             LINEUP_LOAD_STEP = 0xC; \
         } \
         if (LINEUP_LOAD_STEP == 0xC) { \
-            if (!stepPracticeArms()) { \
+            if (!stepHandItemLoads()) { \
                 return FALSE; \
             } \
             return TRUE; \
@@ -2337,7 +2337,7 @@ BOOL practice_loadAllGraphics(int team) {
             }
             LINEUP_LOAD_STEP = 0xB;
         }
-        PRACTICE_LOAD_BC_STEPS();
+        LOAD_HAND_STEPS();
     } else {
         if (LINEUP_LOAD_STEP == 0xA) {
             if (!loadLineupEndOfGameBanks(team)) {
@@ -2345,7 +2345,7 @@ BOOL practice_loadAllGraphics(int team) {
             }
             LINEUP_LOAD_STEP = 0xB;
         }
-        PRACTICE_LOAD_BC_STEPS();
+        LOAD_HAND_STEPS();
     }
 
     for (i = 0; i < 9; i++) {

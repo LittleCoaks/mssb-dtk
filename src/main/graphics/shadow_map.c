@@ -30,11 +30,12 @@ void copyShadowTexture(void) {
     }
 }
 
+/* `model` is an ActorObjectEntry. */
 void drawModelShadow(StadiumModel* model) {
     u8 flags;
 
-    if (drawShadows.enabled && drawShadows.modelCallback && ((u8*)model)[0x6C]) {
-        flags = model->root->drawFlags;
+    if (drawShadows.enabled && drawShadows.modelCallback && ((ActorObjectEntry*)model)->applyControl) {
+        flags = ((ActorObjectEntry*)model)->actor->unk98;
         if ((flags & 0x24) && (flags & 0x12)) {
             drawShadows.modelCallback(model, drawShadows.camera->viewMtx);
         }
