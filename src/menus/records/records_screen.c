@@ -2373,9 +2373,9 @@ void records_updateGrandPrixGrade(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2399,9 +2399,9 @@ void records_updateGrandPrixTotalScore(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2508,9 +2508,9 @@ void records_updateGrandPrixRowScore(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2587,9 +2587,9 @@ void records_updateGrandPrixMinigameResult(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2640,9 +2640,9 @@ void records_updateGrandPrixPoints(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
