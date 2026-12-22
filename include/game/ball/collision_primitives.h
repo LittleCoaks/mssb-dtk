@@ -69,6 +69,10 @@ typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_ROUGH_TERRAIN,
     BALL_COLLISION_TYPE_WATER,
     BALL_COLLISION_TYPE_CHOMP_HAZARD,
+    // Stadium objects. The kind is the collision code with the foul bit (0x80) removed.
+    BALL_COLLISION_TYPE_WALL_OBJECT = 0x20,            // acts as a wall: fair or foul call, then auto catch
+    BALL_COLLISION_TYPE_GRASS_LIKE_OBJECT = 0x22,      // bounces and rolls with a burst, like grass
+    BALL_COLLISION_TYPE_STRUCTURE_LIKE_OBJECT = 0x23,  // acts as a structure in the air
     BALL_COLLISION_TYPE_FOUL = 0x80,
 } BALL_COLLISION_TYPE;
 
