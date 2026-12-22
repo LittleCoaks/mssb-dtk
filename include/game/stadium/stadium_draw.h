@@ -43,6 +43,6 @@ void drawQueuedStadiumObjects(void);
 void freeStadiumFile(void);
 s16 rebaseStadiumPointerTable(void* base, void*** tableOut);
 void loadStadiumFile_unused(void);
-void updateStadiumFileHeaders(void* file);
+void initStadiumFile(void* file);
 
 #endif // !__GAME_STADIUM_STADIUM_DRAW_H_

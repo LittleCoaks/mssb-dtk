@@ -734,9 +734,9 @@ void prepareStadiumObjectDraw(Mtx view) {
         processPalaceObjectCollisions(view, stadiumObjectCollision.drawOrder);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE &&
                g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        processJungleObjectCollisions(view, stadiumObjectCollision.drawOrder);
+        dkJungle_sortObjects(view, stadiumObjectCollision.drawOrder);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_TOY_FIELD) {
-        processToyFieldObjectCollisions(view, stadiumObjectCollision.drawOrder);
+        toyField_orderObjects(view, stadiumObjectCollision.drawOrder);
     } else {
         stadium_sortObjectsByDepth(view, stadiumObjectCollision.drawOrder);
         if (stadiumObjectCollision.gameStatusIsLiveBall) {

@@ -13,7 +13,7 @@ baseline: 97.52% [REORDER/OPCODE]
   [sweep fd13bc4e] decl: move `f32 scan;` first -> 97.52% (same)
   [sweep bf72ab3d] deinit: L1: `actor` initialiser -> assignment after the declarations -> 97.52% (same)
   [sweep 7bc485b7] cast: L20: (u8*)hugeAnimStruct.acto...[..] -> ((u8**)hugeAnimStruct.acto...)[..] -> 97.52% (same)
-  [sweep 0636ebdc] invert: L7: invert if (!scan) / else -> 90.34% (regresses handleDKJungleBarrel)
+  [sweep 0636ebdc] invert: L7: invert if (!scan) / else -> 90.34% (regresses dkBarrelUpdate)
 
 ## dkKlaptrapStartTurnHome (2026-11-15): 97.41% -> 100.00% (not applied)
 baseline: 97.41% [REORDER/OPCODE]
@@ -112,7 +112,7 @@ baseline: 97.49% [SIZE_DIFF]
   [sweep 0fd5cbe3] deinit: L1: `base` initialiser -> assignment after the declarations -> 86.65% (worse)
   [sweep a59b27c2] deinit: L2: `emitters` initialiser -> assignment after the declarations -> 97.49% (same)
 
-## handleBarrelFiring (2026-12-18): no improvement
+## dkCannonUpdateFiring (2026-12-18): no improvement
 baseline: 99.60% [REG:gs]
   [sweep 37cf676b] decl: swap declarations `Vec v;` / `Vec v2;` -> 99.54% (worse)
   [sweep c0a44597] decl: swap declarations `Vec v2;` / `Vec forward = {0.0f, 0....` -> 99.58% (worse)
@@ -129,7 +129,7 @@ baseline: 99.60% [REG:gs]
   [sweep 2f18c348] decl: move `f32 angle;` first -> 99.60% (same)
   [sweep bb46f7b7] decl: move `f32 dist;` first -> 99.60% (same)
 
-## handleBarrelFiring (2026-12-18): no improvement
+## dkCannonUpdateFiring (2026-12-18): no improvement
 baseline: 99.60% [REG:gs]
   [sweep d35dcb5c] perm: order v2,v,angle,dist,dot,forward -> 99.54% (worse)
   [sweep 20135c4d] perm: order angle,dist,v2,v,forward,dot -> 99.54% (worse)

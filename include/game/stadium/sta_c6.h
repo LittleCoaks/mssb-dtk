@@ -33,7 +33,7 @@ void toyField_drawPanel(struct _StadiumObject* object);
 void toyField_confirmTouchedPanel(void);
 void toyField_onPanelTouched(int idx);
 struct _StadiumDrawOrder;
-void processToyFieldObjectCollisions(Mtx view, struct _StadiumDrawOrder* order);
+void toyField_orderObjects(Mtx view, struct _StadiumDrawOrder* order);
 void toyField_preUpdate(void);
 TriangleGroup* toyField_getHazardTriangles(int offset, Mtx m);
 void toyField_buildBoundingBoxes(void);

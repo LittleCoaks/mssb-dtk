@@ -803,7 +803,7 @@ void toyField_preUpdate(void) {
 }
 
 // .text:0x000E7388 size:0x9C mapped:0x8072641C
-void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
+void toyField_orderObjects(Mtx view, StadiumDrawOrder* order) {
     StadiumObject* obj;
     StadiumDrawOrder* entry;
     StadiumObject* shadow;

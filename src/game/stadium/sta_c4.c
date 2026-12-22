@@ -307,7 +307,7 @@ static u32 sprayTexture;
 static GXTexObj noiseTexObj;
 static u8* noiseTex;
 static u8 debrisSlots[GARDEN_DEBRIS_COUNT];
-static u16 nBlockObj;
+static u16 firstDebrisObj;
 static GardenHitFxScene* hitFxScene;
 static E(u8, HIT_FX_STATE) hitFxState[GARDEN_HIT_FX_COUNT];
 static Vec hitFxPos[GARDEN_HIT_FX_COUNT];
@@ -557,14 +557,14 @@ void loadPeachGarden(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         nDebris = 0;
         shadowsDone = FALSE;
-        nBlockObj = 0xFFFF;
+        firstDebrisObj = 0xFFFF;
         for (j = 0; j < GARDEN_BLOCK_COUNT; j++) {
             b->index = j;
             cfg = &blocks[j];
             if (cfg->type == GARDEN_BLOCK_DEBRIS) {
                 b->type = cfg->type;
-                if (nBlockObj == 0xFFFF) {
-                    nBlockObj = j;
+                if (firstDebrisObj == 0xFFFF) {
+                    firstDebrisObj = j;
                 }
                 debrisSlots[nDebris] = 0xFF;
                 nDebris++;
@@ -590,7 +590,7 @@ void loadPeachGarden(void** files) {
                 CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
                 CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             } else if (shadowsDone = (cfg->type == GARDEN_BLOCK_SHADOW)) {
-                for (k = 0; k < nBlockObj; k++) {
+                for (k = 0; k < firstDebrisObj; k++) {
                     b->type = 0;
                     b->variant = 0;
                     o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[4];
@@ -833,7 +833,7 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
     if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_BRICK) {
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == 0xFF) {
-                d = &stadiumObjectCollision.objects[nBlockObj + i];
+                d = &stadiumObjectCollision.objects[firstDebrisObj + i];
                 d->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 5];
                 d->triangles = NULL;
                 d->callback = (void (*)(StadiumObject*))peachGarden_updateDebris;
@@ -868,7 +868,7 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
             CTRLGetTranslation((Control*)o, &pos.x, &pos.y, &pos.z);
             stadiumStarAwarded(pos.x, pos.y, pos.z);
         }
-        stadiumObjectCollision.objects[nBlockObj + GARDEN_DEBRIS_COUNT + idx].isVisible = 0;
+        stadiumObjectCollision.objects[firstDebrisObj + GARDEN_DEBRIS_COUNT + idx].isVisible = 0;
     } else {
         if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
@@ -1011,7 +1011,7 @@ void peachGarden_updateBlockKnock(void) {
                        node->displacement.x + blocks[node->objIndex].x,
                        node->displacement.y + blocks[node->objIndex].y,
                        node->displacement.z + blocks[node->objIndex].z);
-    shadow = node->objIndex + nBlockObj + GARDEN_DEBRIS_COUNT;
+    shadow = node->objIndex + firstDebrisObj + GARDEN_DEBRIS_COUNT;
     CTRLGetTranslation((Control*)&stadiumObjectCollision.objects[shadow], &tmp.x, &tmp.y, &tmp.z);
     CTRLSetTranslation((Control*)&stadiumObjectCollision.objects[shadow],
                        node->displacement.x + blocks[node->objIndex].x, tmp.y,

@@ -116,7 +116,7 @@ In `fn_3_EC014`, take the address of `sndHandle` from `currentDrawingItem`
 at entry. Use that pointer for all sound operations. This keeps the
 stadium ID in r28 across the first hazard sound call.
 
-In `handleBarrelFiring`, the launcher choice and both sound calls use
+In `dkCannonUpdateFiring`, the launcher choice and both sound calls use
 one integer local. Pass it by address to the inline helpers. Read the
 launcher count after the random roll. Keep the roll and threshold as
 unsigned bytes. Reusing the roll for the stadium ID changes the division.

@@ -399,7 +399,7 @@ s16 rebaseStadiumPointerTable(void* base, void*** tableOut) {
     return count;
 }
 
-void updateStadiumFileHeaders(void* file) {
+void initStadiumFile(void* file) {
     u8* bytes = (u8*)file;
     StadiumFileHeader* header = file;
     u8* actor = bytes + header->stadiumLayout;

@@ -405,8 +405,8 @@ void loadDKJungle(void** files) {
             k->_9D[0] = DK_OBJ_KLAPTRAP;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[klapAnim + i];
             o->triangles = files[ids[11]];
-            o->callback = klaptrapControl;
-            o->func = (int (*)(int, int, void*))klaptrapHitAnimation;
+            o->callback = dkKlaptrapUpdate;
+            o->func = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
             o->isVisible = 1;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             k->index = i;
@@ -717,7 +717,7 @@ TriangleGroup* dkJungle_getHazardTriangles(int offset, Mtx m) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
+void dkJungle_sortObjects(Mtx view, StadiumDrawOrder* entries) {
     Vec pos;
     StadiumDrawOrder tmp;
     /* The first shadow test uses the incoming view address. Later tests use the current object. */
@@ -909,13 +909,13 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
             cannon->isReset = 0;
         }
         if (cannon->barrel != NULL) {
-            handleDKJungleBarrel(cannon->barrel);
+            dkBarrelUpdate(cannon->barrel);
         }
         switch (cannon->mode) {
         case DK_CANNON_IDLE:
         case DK_CANNON_FIRE_ON_FALL:
         case DK_CANNON_FIRE_ON_PASS:
-            handleBarrelFiring(cannon);
+            dkCannonUpdateFiring(cannon);
             break;
         case DK_CANNON_RECOIL:
             dkCannonRecoilUpdate(cannon);
@@ -927,7 +927,7 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
 static inline void chooseBarrelLauncher(int* launchers);
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-void handleBarrelFiring(DKJungleCannon* cannon) {
+void dkCannonUpdateFiring(DKJungleCannon* cannon) {
     Vec v;
     Vec v2;
     Vec forward = {0.0f, 0.0f, -1.0f};
@@ -1154,7 +1154,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
         dkCannonReset(cannon);
         cannon->callback = dkJungleBarrelCannonUpdate;
     } else {
-        handleDKJungleBarrel(cannon->barrel);
+        dkBarrelUpdate(cannon->barrel);
         switch (cannon->mode) {
         case DK_CANNON_IDLE:
             if (!barrelLaunchLocked) {
@@ -1619,7 +1619,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
 }
 
 // .text:0x000F193C size:0x4F0 mapped:0x807309D0
-void handleDKJungleBarrel(DKJungleBarrel* barrel) {
+void dkBarrelUpdate(DKJungleBarrel* barrel) {
     ActorObjectEntry* model = barrel->model;
     VecSrcDst probe;
     CollisionStruct hit;
@@ -1746,7 +1746,7 @@ void dkKlaptrapStopAnimation(DKJungleObject* obj) {
 }
 
 // .text:0x000F0FA4 size:0x454 mapped:0x80730038
-void klaptrapControl(StadiumObject* o) {
+void dkKlaptrapUpdate(StadiumObject* o) {
     DKJungleKlaptrap* obj = (DKJungleKlaptrap*)o;
     ActorObjectEntry* model = obj->model;
 
@@ -2277,7 +2277,7 @@ void fn_3_EF218(void) {
 }
 
 // .text:0x000EEFD4 size:0x244 mapped:0x8072E068
-void klaptrapHitAnimation(int idx) {
+void dkKlaptrapOnHitByBall(int idx) {
     DKJungleKlaptrap* obj = (DKJungleKlaptrap*)(stadiumObjectCollision.objects + idx);
     Vec dir;
     Vec fwd = {1.0f, 0.0f, 0.0f};
