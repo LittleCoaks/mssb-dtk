@@ -2487,7 +2487,7 @@ typedef struct _StoredInningInfo {
 extern StoredInningInfo storedInningInfo;
 
 typedef struct {
-    /* 0x0000 */ struct CamScript* _0000;
+    /* 0x0000 */ CamScript* script; // interpreter being run, &g_Camera.scripts[g_Camera.viewport]
     /* 0x0004 */ u8 _0004[0x240 - 0x4];   // not yet labelled
 } CamScriptContext; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
 

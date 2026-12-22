@@ -13,15 +13,15 @@
 #include "main/graphics/File_0x80052734.h"
 
 typedef struct {
-    /* 0x00 */ VecXYZ _00;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ sAng _10[2];
+    /* 0x00 */ VecXYZ eye;
+    /* 0x0C */ f32 zoom;
+    /* 0x10 */ sAng angles[2]; // yaw, pitch
 } CamFixedView; // size 0x14
 
 typedef struct {
-    /* 0x0 */ s16 _0[3];
-    /* 0x6 */ s16 _6[2];
-    /* 0xA */ u8 _A;
+    /* 0x0 */ s16 views[3]; // rows of cameraData_homePlateViews
+    /* 0x6 */ s16 segmentFrames[2]; // 0 in [1] makes the path two views long
+    /* 0xA */ u8 splineInd;
     // pad to 0xc
 } CamViewPath;
 
@@ -36,21 +36,22 @@ typedef struct {
 } LiveCamDistParams;
 
 typedef struct {
-    /* 0x0 */ f32 _0;
-    /* 0x4 */ f32 _4;
-    /* 0x8 */ f32 _8;
-    /* 0xC */ s16 _C;
+    /* 0x0 */ f32 minDist;
+    /* 0x4 */ f32 maxDist;
+    /* 0x8 */ f32 zoom;
+    /* 0xC */ s16 frames;
 } CamActionZoomParams;
 
 typedef struct {
-    /* 0x00 */ VecXYZ _00;
-    /* 0x0C */ VecXYZ _0C;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 min2;
-    /* 0x24 */ f32 max2;
-    /* 0x28 */ f32 max;
-    /* 0x2C */ f32 min;
+    /* 0x00 */ VecXYZ eye;
+    /* 0x0C */ VecXYZ target;
+    // The zoom goes from ...Near to ...Far as the ball gets from nearDist to farDist away.
+    /* 0x18 */ f32 zoomNear;
+    /* 0x1C */ f32 zoomFar;
+    /* 0x20 */ f32 heldZoomNear; // while a fielder has the ball
+    /* 0x24 */ f32 heldZoomFar;
+    /* 0x28 */ f32 nearDist;
+    /* 0x2C */ f32 farDist;
 } CamReplayShot;
 
 static struct {
@@ -156,26 +157,30 @@ CamViewPath cameraViewPaths[34] = {
 };
 
 typedef struct{
-    /* 0x00 */ f32 _00[4];
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
+    /* 0x00 */ f32 zoneZ[5]; // z where each liveCamZones row applies, blended in between
+    /* 0x14 */ f32 pullZ;    // the target's z is pulled toward this by the zone's pullWeight
+    /* 0x18 */ f32 xScale;
 } LiveCamTargetParams;
 
 LiveCamTargetParams liveCamTargetParams = {
-    { -20, -10, -3, 40 },
-    100,
+    { -20, -10, -3, 40, 100 },
     50,
     0.9,
 };
 
-Vec liveCamZones[] = {
+typedef struct {
+    /* 0x0 */ f32 pitch;
+    /* 0x4 */ f32 dist;
+    /* 0x8 */ f32 pullWeight;
+} LiveCamZone;
+
+LiveCamZone liveCamZones[] = {
     { -1.2, 60, 0.1 }, { -0.7, 60, 0.2 }, { -0.48, 40, 0.2 }, { -0.5, 50, 0.2 }, { -0.6, 60, 0.2 },
 };
 
 typedef struct {
-    /* 0x0 */ f32 _0;
-    /* 0x4 */ f32 _4;
+    /* 0x0 */ f32 maxYawX; // the target's x where the yaw reaches maxYaw
+    /* 0x4 */ f32 maxYaw;
 } LiveCamYawParams;
 
 LiveCamYawParams liveCamYawParams = {
@@ -224,10 +229,10 @@ CamActionZoomParams actionZoomParams[] = {
 
 // FABRICATED
 inline void camLoadView(CamFixedView* p) {
-    VEC_COPY(&g_pCamera->viewEye, &p->_00);
-    g_pCamera->viewYaw = p->_10[0];
-    g_pCamera->viewPitch = p->_10[1];
-    g_pCamera->zoom = p->_0C;
+    VEC_COPY(&g_pCamera->viewEye, &p->eye);
+    g_pCamera->viewYaw = p->angles[0];
+    g_pCamera->viewPitch = p->angles[1];
+    g_pCamera->zoom = p->zoom;
 }
 
 void inline camera_setEyeAndTarget(Vec* v, f32 c, f32 s);
@@ -299,9 +304,9 @@ rescan:
 
     while (g_pCamera->viewport != 0) {
         g_pCamera->viewport -= (g_pCamera->viewport != 0);
-        g_CamScriptContext._0000 = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->viewport * sizeof(CamScript));
+        g_CamScriptContext.script = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->viewport * sizeof(CamScript));
 
-        if (g_CamScriptContext._0000->activeInd != 0) {
+        if (g_CamScriptContext.script->activeInd != 0) {
             camScript_update();
             if (g_pCamera->splitScreenStarted == 1) {
                 g_pCamera->splitScreenStarted = 0;
@@ -394,11 +399,11 @@ void camera_applyToViewport(void) {
     p->target.y = -g_pCamera->target.y;
     p->target.z = g_pCamera->target.z;
 
-    if (g_CamScriptContext._0000->useScriptFov == 0) {
+    if (g_CamScriptContext.script->useScriptFov == 0) {
         p->zoom = g_pCamera->zoom;
     } else {
         p->zoom =
-            36.0 / tan(g_CamScriptContext._0000->fov * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
+            36.0 / tan(g_CamScriptContext.script->fov * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
     }
 }
 
@@ -480,10 +485,10 @@ void camera_loadCurrentView(void) {
     CamFixedView* p = &cameraData_homePlateViews[g_pCamera->viewIdx];
     
     
-    VEC_COPY(&g_pCamera->viewEye, &p->_00);
-    g_pCamera->viewYaw = p->_10[0];
-    g_pCamera->viewPitch = p->_10[1];
-    g_pCamera->zoom = p->_0C;
+    VEC_COPY(&g_pCamera->viewEye, &p->eye);
+    g_pCamera->viewYaw = p->angles[0];
+    g_pCamera->viewPitch = p->angles[1];
+    g_pCamera->zoom = p->zoom;
 
     _f30 = shortAngleToRad_Capped(g_pCamera->viewPitch);
     f30 = COSF(_f30) * 20.f;
@@ -522,18 +527,18 @@ void camera_matchLiveBall(void) {
     matchCamera_setPastAndCurrentTarget();
     camera_match_setMovement();
     for (i = 3; i > 0; i--) {
-        if (g_pCamera->liveTarget.z > liveCamTargetParams._00[i]) {
+        if (g_pCamera->liveTarget.z > liveCamTargetParams.zoneZ[i]) {
             break;
         }
     }
     {
         f32 weight;
-        t1 = (liveCamTargetParams._00[i + 1] - liveCamTargetParams._00[i]);
-        f0 = (g_pCamera->liveTarget.z - liveCamTargetParams._00[i]) / t1;
-        weight = cameraInterpolate(liveCamZones[i].z, liveCamZones[i + 1].z, ((g_pCamera->liveTarget.z - liveCamTargetParams._00[i]) / t1));
-        g_pCamera->liveTarget.z = -((weight * (g_pCamera->liveTarget.z - liveCamTargetParams._14)) - g_pCamera->liveTarget.z);
+        t1 = (liveCamTargetParams.zoneZ[i + 1] - liveCamTargetParams.zoneZ[i]);
+        f0 = (g_pCamera->liveTarget.z - liveCamTargetParams.zoneZ[i]) / t1;
+        weight = cameraInterpolate(liveCamZones[i].pullWeight, liveCamZones[i + 1].pullWeight, ((g_pCamera->liveTarget.z - liveCamTargetParams.zoneZ[i]) / t1));
+        g_pCamera->liveTarget.z = -((weight * (g_pCamera->liveTarget.z - liveCamTargetParams.pullZ)) - g_pCamera->liveTarget.z);
     }
-    g_pCamera->liveTarget.x *= liveCamTargetParams._18;
+    g_pCamera->liveTarget.x *= liveCamTargetParams.xScale;
     if (g_Ball.currentStarSwing == 0 && g_pCamera->targetBlendFrames != 0) {
         f32 scale = (g_pCamera->targetBlendFrames - 1) / (f32)g_pCamera->targetBlendFrames;
         VEC_SUB(&v, &g_pCamera->livePrevTarget, &g_pCamera->liveTarget);
@@ -541,11 +546,11 @@ void camera_matchLiveBall(void) {
         VEC_ADD(&g_pCamera->liveTarget, &g_pCamera->liveTarget, &v);
         g_pCamera->targetBlendFrames--;
     }
-    g_pCamera->livePitch = liveCamZones[i].x + f0 * (liveCamZones[i + 1].x - liveCamZones[i].x);
-    g_pCamera->liveDist = liveCamZones[i].y + f0 * (liveCamZones[i + 1].y - liveCamZones[i].y);
+    g_pCamera->livePitch = liveCamZones[i].pitch + f0 * (liveCamZones[i + 1].pitch - liveCamZones[i].pitch);
+    g_pCamera->liveDist = liveCamZones[i].dist + f0 * (liveCamZones[i + 1].dist - liveCamZones[i].dist);
     camera_match_updateDistScale();
     f0 = g_pCamera->liveDist * g_pCamera->liveDistScale;
-    g_pCamera->liveYaw = (g_pCamera->liveTarget.x / liveCamYawParams._0) * liveCamYawParams._4;
+    g_pCamera->liveYaw = (g_pCamera->liveTarget.x / liveCamYawParams.maxYawX) * liveCamYawParams.maxYaw;
 
     if (g_pCamera->liveYaw < 0.001f && g_pCamera->liveYaw > -0.001f) {
         g_pCamera->liveYaw = 0.0f;
@@ -816,11 +821,11 @@ void camera_updateActionZoom(void) {
         Vec v;
         f32 f28;
         VEC_SUB(&v, &g_pCamera->target, &g_pCamera->eye);
-        f28 = RandomF32_Sim_Range(p->_0, p->_4) / dolsqrtf2(SQ(v.x) + SQ(v.y) + SQ(v.z));
+        f28 = RandomF32_Sim_Range(p->minDist, p->maxDist) / dolsqrtf2(SQ(v.x) + SQ(v.y) + SQ(v.z));
         VEC_SCALE(&v, &v, f28);
         VEC_SUB(&g_pCamera->actionZoomEye, &g_pCamera->actionZoomTarget, &v);
-        g_pCamera->actionZoomZoom = p->_8;
-        g_pCamera->actionZoomLength = p->_C;
+        g_pCamera->actionZoomZoom = p->zoom;
+        g_pCamera->actionZoomLength = p->frames;
     }
     
     if (g_pCamera->actionZoomFrame < S16_MAX - 1) {
@@ -898,10 +903,10 @@ void camera_updateViewPath(void) {
     if (g_pCamera->pathDoneInd != 0)
     {
         CamFixedView* p = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
-        VEC_COPY(&g_pCamera->viewEye, &p->_00);
-        g_pCamera->viewYaw = p->_10[0];
-        g_pCamera->viewPitch = p->_10[1];
-        g_pCamera->zoom = p->_0C;
+        VEC_COPY(&g_pCamera->viewEye, &p->eye);
+        g_pCamera->viewYaw = p->angles[0];
+        g_pCamera->viewPitch = p->angles[1];
+        g_pCamera->zoom = p->zoom;
         {
             Vec v;
             f32 _f30 = shortAngleToRad_Capped(g_pCamera->viewPitch);
@@ -928,7 +933,7 @@ void camera_updateViewPath(void) {
         f32 t;
         for (i = 0; i < g_pCamera->pathViewCount; i++) {
             int view = g_pCamera->pathViews[i];
-            VEC_COPY(&buf.points[i], &cameraData_homePlateViews[view]._00);
+            VEC_COPY(&buf.points[i], &cameraData_homePlateViews[view].eye);
         }
         totalFrames = 0;
         for (i = 0; i < g_pCamera->pathViewCount - 1; i++) {
@@ -955,8 +960,8 @@ void camera_updateViewPath(void) {
         {
             int view = g_pCamera->pathViews[g_pCamera->pathSegment];
             CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
-            offset = (f32)g_pCamera->pathSegmentFrame * (second->_0C - cameraData_homePlateViews[view]._0C) / (f32)r31;
-            g_pCamera->zoom = offset + cameraData_homePlateViews[view]._0C;
+            offset = (f32)g_pCamera->pathSegmentFrame * (second->zoom - cameraData_homePlateViews[view].zoom) / (f32)r31;
+            g_pCamera->zoom = offset + cameraData_homePlateViews[view].zoom;
         }
         CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->pathFrame < S16_MAX - 1) {
@@ -968,15 +973,15 @@ void camera_updateViewPath(void) {
         CamFixedView* first = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
         int j;
         CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
-        offset = (f32)g_pCamera->pathSegmentFrame * (second->_00.x - first->_00.x) / (f32)r31;
-        g_pCamera->viewEye.x = offset + first->_00.x;
-        offset = (f32)g_pCamera->pathSegmentFrame * (second->_00.y - first->_00.y) / (f32)r31;
-        g_pCamera->viewEye.y = offset + first->_00.y;
-        offset = (f32)g_pCamera->pathSegmentFrame * (second->_00.z - first->_00.z) / (f32)r31;
-        g_pCamera->viewEye.z = offset + first->_00.z;
+        offset = (f32)g_pCamera->pathSegmentFrame * (second->eye.x - first->eye.x) / (f32)r31;
+        g_pCamera->viewEye.x = offset + first->eye.x;
+        offset = (f32)g_pCamera->pathSegmentFrame * (second->eye.y - first->eye.y) / (f32)r31;
+        g_pCamera->viewEye.y = offset + first->eye.y;
+        offset = (f32)g_pCamera->pathSegmentFrame * (second->eye.z - first->eye.z) / (f32)r31;
+        g_pCamera->viewEye.z = offset + first->eye.z;
         for (j = 0; j < 2; j++) {
-            f32 a = shortAngleToRad_Capped(first->_10[j]);
-            f32 b = shortAngleToRad_Capped(second->_10[j]);
+            f32 a = shortAngleToRad_Capped(first->angles[j]);
+            f32 b = shortAngleToRad_Capped(second->angles[j]);
             f32 delta = b - a;
             if (delta > PI) {
                 delta = -(2.f * PI - delta);
@@ -993,8 +998,8 @@ void camera_updateViewPath(void) {
                 g_pCamera->viewPitchRad = radianAngleReduction(g_pCamera->viewPitchRad);
             }
         }
-        offset = (f32)g_pCamera->pathSegmentFrame * (second->_0C - first->_0C) / (f32)r31;
-        g_pCamera->zoom = offset + first->_0C;
+        offset = (f32)g_pCamera->pathSegmentFrame * (second->zoom - first->zoom) / (f32)r31;
+        g_pCamera->zoom = offset + first->zoom;
         CAM_AIM_FROM_RADIAN_ANGLES();
     }
 }
@@ -1006,18 +1011,18 @@ void camera_startViewPath(s16 arg) {
     
     g_pCamera->viewPathIdx = arg;
     for (i = 0; i < 3; i++) {
-        g_pCamera->pathViews[i] = p->_0[i];
+        g_pCamera->pathViews[i] = p->views[i];
     }
     for (i = 0; i < 2; i++) {
-        g_pCamera->pathSegmentFrames[i] = p->_6[i];
+        g_pCamera->pathSegmentFrames[i] = p->segmentFrames[i];
     }
 
-    if (p->_0[4] == 0){
+    if (p->segmentFrames[1] == 0){
         g_pCamera->pathViewCount = 2;
         g_pCamera->pathSplineInd = 0;
     } else {
         g_pCamera->pathViewCount = 3;
-        g_pCamera->pathSplineInd = p->_A;
+        g_pCamera->pathSplineInd = p->splineInd;
     }
 
     {
@@ -1062,7 +1067,7 @@ void camera_getViewPathAngles(int arg, f32* arg2) {
     s32 i;
     
     for (i = 0; i < g_pCamera->pathViewCount; i++) {
-        sp8[i] = cameraData_homePlateViews[g_pCamera->pathViews[i]]._10[arg];
+        sp8[i] = cameraData_homePlateViews[g_pCamera->pathViews[i]].angles[arg];
     }
 
     if (arg != 0) {
@@ -1120,11 +1125,11 @@ void camera_replay_startShot(void) {
     inMemCamera* cam = g_pCamera;
     CamReplayShot* p = &liveBallReplayShots[cam->replayShot];
     for (i = 0; i < 3; i++) {
-        (&cam->replayEye.x)[i] = (&p->_00.x)[i];
-        (&cam->replayTarget.x)[i] = (&p->_0C.x)[i];
+        (&cam->replayEye.x)[i] = (&p->eye.x)[i];
+        (&cam->replayTarget.x)[i] = (&p->target.x)[i];
         (&cam->_108.x)[i] = 0.0f;
     }
-    cam->replayZoom = p->_18;
+    cam->replayZoom = p->zoomNear;
     cam->replayShotFrames = 1;
 }
 
@@ -1178,21 +1183,21 @@ void camera_replay_updateZoom(void) {
     f32 d2;
     f32 d3;
 
-    if (d < f->max) {
-        d = f->max;
+    if (d < f->nearDist) {
+        d = f->nearDist;
     }
-    if (d > f->min) {
-        d = f->min;
+    if (d > f->farDist) {
+        d = f->farDist;
     }
     
-    d -= f->max;
-    d3 = d / (f->min - f->max);
+    d -= f->nearDist;
+    d3 = d / (f->farDist - f->nearDist);
     if (g_Ball.fielderWBallIndex >= 0) {
-        min = f->min2;
-        max = f->max2;
+        min = f->heldZoomNear;
+        max = f->heldZoomFar;
     } else {
-        min = f->_18;
-        max = f->_1C;
+        min = f->zoomNear;
+        max = f->zoomFar;
     }
     
     d3 = min + d3 * (max - min);
@@ -1576,19 +1581,19 @@ void camera_blendPracticeView(void) {
         f32 dist = VEC_DISTANCE(&g_pCamera->target, &g_pCamera->eye);
         f32 c_x;
         f32 angxRad;
-        f32 angyRad = shortAngleToRad_Capped(r30->_10[1]);
+        f32 angyRad = shortAngleToRad_Capped(r30->angles[1]);
         f32 f28 = COSF(angyRad) * dist;
         f32 s_x;
         _V.y = SINF(angyRad) * dist;
-        angxRad = shortAngleToRad_Capped(r30->_10[0]);
+        angxRad = shortAngleToRad_Capped(r30->angles[0]);
         c_x = COSF(angxRad);
         s_x = SINF(angxRad);
         _V.x = c_x * f28;
         _V.z = s_x * f28;
         if (g_Camera.practiceViewState == 1) {
-            VEC_COPY(&g_pCamera->eye, &r30->_00);
-            VEC_ADD(&g_pCamera->target, &r30->_00, &_V);
-            g_pCamera->zoom = r30->_0C;
+            VEC_COPY(&g_pCamera->eye, &r30->eye);
+            VEC_ADD(&g_pCamera->target, &r30->eye, &_V);
+            g_pCamera->zoom = r30->zoom;
         } else {
             Vec v;
             f32 tmp;
@@ -1596,16 +1601,16 @@ void camera_blendPracticeView(void) {
             if (g_Camera.practiceViewState == 2) {
                 ratio = 1.f - ratio;
             }
-            VEC_SUB(&v, &r30->_00, &g_pCamera->eye);
+            VEC_SUB(&v, &r30->eye, &g_pCamera->eye);
             VEC_SCALE(&v, &v, ratio);
             VEC_ADD(&g_pCamera->eye, &g_pCamera->eye, &v);
 
-            VEC_ADD(&v, &_V, &r30->_00);
+            VEC_ADD(&v, &_V, &r30->eye);
             VEC_SUB(&v, &v, &g_pCamera->target);
             VEC_SCALE(&v, &v, ratio);
             VEC_ADD(&g_pCamera->target, &g_pCamera->target, &v);
 
-            tmp = r30->_0C - g_pCamera->zoom;
+            tmp = r30->zoom - g_pCamera->zoom;
             g_pCamera->zoom += tmp * ratio;
 
             if (g_Camera.practiceBlendFrame >= g_Camera.practiceBlendLength) {

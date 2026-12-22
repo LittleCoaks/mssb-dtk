@@ -21,15 +21,15 @@ typedef struct CamEval {
     f32 _40;
     f32 _44;
     f32 _48;
-    f32 _4C;
+    f32 fov;
     f32 _50;
     f32 _54;
-    VecXYZ _58;
-    VecXYZ _64;
-    VecXYZ _70;
-    f32 _7C;
-    f32 _80;
-    u8 _84;
+    VecXYZ eye;
+    VecXYZ target;
+    VecXYZ scale;
+    f32 yaw;
+    f32 pitch;
+    u8 type; // CAM_TRACK
 } CamEval; // size 0x88
 
 // View description derived from an evaluated camera key (0x58 bytes).
@@ -38,10 +38,10 @@ typedef struct CamView {
     VecXYZ tgt;
     VecXYZ axes[3];
     f32 fov;
-    VecXYZ up;
-    f32 _4C;
-    f32 _50;
-    u8 _54;
+    VecXYZ scale;
+    f32 yaw;
+    f32 pitch;
+    u8 type;
 } CamView;
 
 // Camera script interpreter state, one per camera view at g_Camera + 0x120 (0x9BC bytes each).

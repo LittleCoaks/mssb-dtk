@@ -33,48 +33,48 @@ typedef struct CamActor {
     /* 0x000 */ u8 _000[0x34];
     /* 0x034 */ VecXYZ pos;
     /* 0x040 */ u8 _040[0x68 - 0x40];
-    /* 0x068 */ s16 _068;
+    /* 0x068 */ s16 animFramesLeft;
     /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 _162[1];
+    /* 0x162 */ u16 bones[1]; // skeleton bone of each model part
     /* 0x164 */ u8 _164[0x252 - 0x164];
-    /* 0x252 */ s8 _252;
+    /* 0x252 */ s8 charId;
     /* 0x253 */ u8 _253[4];
-    /* 0x257 */ s8 _257;
+    /* 0x257 */ s8 rosterLoc;
 } CamActor;
 
-// One tracked point on the overlay camera markers (0x2C bytes).
-typedef struct CamMarker {
+// Where one animation slot is walking to (0x2C bytes). versus_screens.c moves it and sets doneInd.
+typedef struct CamWalkState {
     /* 0x00 */ VecXYZ pos;
     /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
+    /* 0x14 */ f32 speed;
+    /* 0x18 */ f32 dist;
+    /* 0x1C */ f32 stopFrames;
+    /* 0x20 */ f32 walkFrames;
     /* 0x24 */ u8 _24[4];
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
+    /* 0x28 */ u8 doneInd;
+    /* 0x29 */ u8 activeInd;
     /* 0x2A */ u8 _2A[2];
-} CamMarker; // size 0x2C
+} CamWalkState; // size 0x2C
 
-// Source record for an overlay camera marker (0x14 bytes).
+// A place CAM_CMD_WALK_TO sends a slot to (0x14 bytes).
 typedef struct CamWalkTarget {
     /* 0x00 */ VecXYZ pos;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ u8 actorIdx;
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ u8 slot;
 } CamWalkTarget; // size 0x14
 
+// The fields this file uses of the block versus_screens.c calls VsScreenState and animation_init.h AnimScreenState.
 typedef struct CamAux {
-    /* 0x000 */ CamMarker markers[9];
-    /* 0x18C */ u8 _18C[0x23C - 0x18C];
-    /* 0x23C */ s16 _23C;
-    /* 0x23E */ s16 _23E;
+    /* 0x000 */ CamWalkState walks[13];
+    /* 0x23C */ s16 frame;
+    /* 0x23E */ s16 endFrame;
     /* 0x240 */ u8 _240[0x25A - 0x240];
-    /* 0x25A */ s16 _25A;
+    /* 0x25A */ s16 championshipPoseFrame;
     /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D;
+    /* 0x25D */ u8 setupScript;
     /* 0x25E */ u8 _25E[0x27F - 0x25E];
-    /* 0x27F */ u8 _27F;
-    /* 0x280 */ u8 _280;
+    /* 0x27F */ u8 walkMode; // 0 none, 1 fixed speed, 2 the character's speed, 3 timed to the animation
+    /* 0x280 */ u8 championshipSkipInd;
 } CamAux;
 
 typedef struct CamDrawItem {
@@ -868,7 +868,7 @@ f32 characterWalkSpeeds[54] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 characterWalkStartFrames[54] = {
+f32 characterWalkStopFrames[54] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -1215,7 +1215,7 @@ typedef struct CamGlobal {
 // Value of an unused overlay point (x, y and z).
 #define CAM_POINT_UNUSED (-1000.0f)
 
-#define CTX (g_CamScriptContext._0000)
+#define CTX (g_CamScriptContext.script)
 #define CAMF(type, off) (*(type*)((u8*)g_pCamera + (off)))
 #define CAMSCRIPT(i) ((*(CamGlobal**)&g_pCamera)->scripts[i])
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
@@ -1324,10 +1324,10 @@ typedef struct CamGlobal {
         ev.m[0][0] = 1.0f; \
         ev._40 = 1.0f; \
         camMotion_evalTrack((script), (time), (a), (b), &ev); \
-        memcpy(&(outp)->pos, &ev._58, sizeof(VecXYZ)); \
-        memcpy(&(outp)->tgt, &ev._64, sizeof(VecXYZ)); \
-        memcpy(&(outp)->up, &ev._70, sizeof(VecXYZ)); \
-        (outp)->fov = ev._4C; \
+        memcpy(&(outp)->pos, &ev.eye, sizeof(VecXYZ)); \
+        memcpy(&(outp)->tgt, &ev.target, sizeof(VecXYZ)); \
+        memcpy(&(outp)->scale, &ev.scale, sizeof(VecXYZ)); \
+        (outp)->fov = ev.fov; \
         PSMTX44MultVec(ev.m, (Vec*)&camAxisY, (Vec*)&(outp)->axes[0]); \
         PSVECNormalize((Vec*)&(outp)->axes[0], (Vec*)&(outp)->axes[0]); \
         basisY = (outp)->axes[1]; \
@@ -1336,9 +1336,9 @@ typedef struct CamGlobal {
         basisZ = (outp)->axes[2]; \
         PSMTX44MultVec(ev.m, (Vec*)&camAxisNegZ, (Vec*)&basisZ); \
         PSVECNormalize((Vec*)&basisZ, (Vec*)&basisZ); \
-        (outp)->_4C = ev._7C; \
-        (outp)->_50 = ev._80; \
-        (outp)->_54 = ev._84
+        (outp)->yaw = ev.yaw; \
+        (outp)->pitch = ev.pitch; \
+        (outp)->type = ev.type
 
 static inline void camEvalView(u8* script, u32 time, s16 a, u8 b, CamView* out) {
     CamEval ev;
@@ -1354,15 +1354,15 @@ static inline void camSetView(void) {
     camEvalView(script, time, 0, 0, &view);
     memcpy(&CTX->motionEye, &view.pos, sizeof(VecXYZ));
     CTX->fov = view.fov;
-    CTX->motionYaw = view._4C;
-    CTX->motionPitch = view._50;
-    CTX->motionTrackType = view._54;
+    CTX->motionYaw = view.yaw;
+    CTX->motionPitch = view.pitch;
+    CTX->motionTrackType = view.type;
     memcpy(&CTX->motionTarget, &view.tgt, sizeof(VecXYZ));
     g_pCamera->viewEye.x = view.pos.x;
     g_pCamera->viewEye.y = view.pos.y;
     g_pCamera->viewEye.z = view.pos.z;
-    g_pCamera->viewYawRad = view._4C;
-    g_pCamera->viewPitchRad = view._50;
+    g_pCamera->viewYawRad = view.yaw;
+    g_pCamera->viewPitchRad = view.pitch;
     g_pCamera->viewYaw = normalizeAngleToRange(radianAngleReduction(g_pCamera->viewYawRad));
     g_pCamera->viewYaw = normalizeAngleToRange(radianAngleReduction(g_pCamera->viewYawRad));
     g_pCamera->zoom = 1.0f;
@@ -1574,7 +1574,7 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
     if (actor == NULL) {
         return FALSE;
     }
-    bone = actor->_162[bone];
+    bone = actor->bones[bone];
     if (bone == U16_MAX) {
         out->x = 0.0f;
         out->y = 0.0f;
@@ -1951,17 +1951,17 @@ static inline void camChannelScale(Mtx44 scale, CamEval* view, const Vec* factor
     scale[0][0] = factors->x;
     scale[1][1] = factors->y;
     scale[2][2] = factors->z;
-    view->_70.x = factors->x;
-    view->_70.y = factors->y;
-    view->_70.z = factors->z;
+    view->scale.x = factors->x;
+    view->scale.y = factors->y;
+    view->scale.z = factors->z;
 }
 
 static inline void camChannelPose(CamEval* view, const CamTrackKey* key) {
-    view->_58.x = key->position.x;
-    view->_58.y = -1.0f * key->position.y;
-    view->_58.z = key->position.z;
-    view->_7C = -1.0f * key->data.transform.angles.y + 1.5707964f;
-    view->_80 = key->data.transform.angles.x - 1.5707964f;
+    view->eye.x = key->position.x;
+    view->eye.y = -1.0f * key->position.y;
+    view->eye.z = key->position.z;
+    view->yaw = -1.0f * key->data.transform.angles.y + 1.5707964f;
+    view->pitch = key->data.transform.angles.x - 1.5707964f;
 }
 
 static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const Vec* angles) {
@@ -2027,7 +2027,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
     PSMTX44Identity(base);
     switch (ch->type) {
     case 0:
-        view->_84 = 0;
+        view->type = 0;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
         pos.x = -1.0f * key->data.transform.angles.y + 1.5707964f;
@@ -2062,7 +2062,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         }
         break;
     case 1:
-        view->_84 = 1;
+        view->type = 1;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
         pos.x = key->data.transform.angles.x - 1.5707964f;
@@ -2070,12 +2070,12 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         pos.z = key->data.transform.angles.z;
         camChannelRotation(rot, rotX, rotY, &pos);
         camChannelScale(scale, view, &key->data.transform.scale);
-        view->_4C = key->data.transform._2C;
+        view->fov = key->data.transform._2C;
         view->_50 = key->data.transform._30;
         view->_54 = key->data.transform._30;
         break;
     case 2:
-        view->_84 = 2;
+        view->type = 2;
         camChannelTranslation(trans, key);
         pos.x = trans[3][0];
         pos.y = trans[3][1];
@@ -2083,20 +2083,20 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         PSMTX44Identity(rot);
         camEval_reset(&scratch.eval.child);
         camMotion_evalTrack(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
-        target.x = view->_64.x = scratch.eval.child._58.x;
-        target.y = view->_64.y = scratch.eval.child._58.y;
-        target.z = view->_64.z = scratch.eval.child._58.z;
+        target.x = view->target.x = scratch.eval.child.eye.x;
+        target.y = view->target.y = scratch.eval.child.eye.y;
+        target.z = view->target.z = scratch.eval.child.eye.z;
         if (CTX->followTargetInd == 1) {
             PSVECSubtract(&pos, &target, &pos);
             camScript_getTargetPosition((VecXYZ*)&target);
             PSVECAdd(&target, &pos, &pos);
-            memcpy(&view->_58, &pos, sizeof(Vec));
+            memcpy(&view->eye, &pos, sizeof(Vec));
         } else {
-            memcpy(&view->_58, &pos, sizeof(Vec));
+            memcpy(&view->eye, &pos, sizeof(Vec));
         }
-        PSVECSubtract((Vec*)&view->_64, (Vec*)&view->_58, &pos);
-        view->_7C = atan2(-pos.x, -pos.z);
-        view->_80 = atan2(-pos.z, -pos.y);
+        PSVECSubtract((Vec*)&view->target, (Vec*)&view->eye, &pos);
+        view->yaw = atan2(-pos.x, -pos.z);
+        view->pitch = atan2(-pos.z, -pos.y);
         axes[1].x = rot[1][0];
         axes[1].y = rot[1][1];
         axes[1].z = rot[1][2];
@@ -2150,7 +2150,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         PSMTX44Concat(base, rotY, tmp);
         PSMTX44Concat(rot, tmp, rot);
         camChannelScale(scale, view, &key->data.aim.scale);
-        view->_4C = key->data.aim._24;
+        view->fov = key->data.aim._24;
         view->_50 = key->data.aim._28;
         view->_54 = key->data.aim._28;
         break;
@@ -2912,7 +2912,7 @@ static inline CamActor* camActorAt(int slot) {
         value = 0; \
         for (idx = 0; idx < PLAYERS_PER_TEAM; idx++) { \
             actor = ANIM_OBJ(idx); \
-            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == actor->_257) { \
+            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == actor->rosterLoc) { \
                 value = (match); \
             } \
         } \
@@ -2982,15 +2982,15 @@ BOOL camScript_runCommands(void) {
         case 2:
             if (g_Stats.replayInd != 0) {
                 g_Stats.replayPending = 5;
-            } else if (lbl_3_common_bss_1323C->_25D == 2) {
-                int v = lbl_3_common_bss_1323C->_23E - 0x5C;
-                if (lbl_3_common_bss_1323C->_23C < v) {
-                    lbl_3_common_bss_1323C->_23C = v;
+            } else if (lbl_3_common_bss_1323C->setupScript == 2) {
+                int v = lbl_3_common_bss_1323C->endFrame - 0x5C;
+                if (lbl_3_common_bss_1323C->frame < v) {
+                    lbl_3_common_bss_1323C->frame = v;
                 }
             } else {
-                int v = lbl_3_common_bss_1323C->_23E - 8;
-                if (lbl_3_common_bss_1323C->_23C < v) {
-                    lbl_3_common_bss_1323C->_23C = v;
+                int v = lbl_3_common_bss_1323C->endFrame - 8;
+                if (lbl_3_common_bss_1323C->frame < v) {
+                    lbl_3_common_bss_1323C->frame = v;
                 }
             }
             CAMSCRIPT(g_pCamera->viewport).splitScreenInd = 0;
@@ -3250,7 +3250,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case 39:
             CAMF(s16, 0xA72) = 0;
-            lbl_3_common_bss_1323C->_23E = ctx->cmd[1];
+            lbl_3_common_bss_1323C->endFrame = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
         case 40:
@@ -3272,7 +3272,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case 41:
             camScript_advanceTime();
-            if (lbl_3_common_bss_1323C->_23E - 1 != lbl_3_common_bss_1323C->_23C) {
+            if (lbl_3_common_bss_1323C->endFrame - 1 != lbl_3_common_bss_1323C->frame) {
                 break;
             }
             if (CAMF(u16, 0xAAA) == 0) {
@@ -3296,13 +3296,13 @@ BOOL camScript_runCommands(void) {
         case 70: {
             CamWalkTarget* entry;
             u8 idx;
-            lbl_3_common_bss_1323C->_27F = 1;
+            lbl_3_common_bss_1323C->walkMode = 1;
             entry = &camWalkTargets[ctx->cmd[1]];
-            idx = entry->actorIdx;
-            lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-            lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-            lbl_3_common_bss_1323C->markers[idx]._14 = entry->_0C;
-            memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
+            idx = entry->slot;
+            lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
+            lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
+            lbl_3_common_bss_1323C->walks[idx].speed = entry->speed;
+            memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -3310,14 +3310,14 @@ BOOL camScript_runCommands(void) {
             CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
-            lbl_3_common_bss_1323C->_27F = 2;
+            lbl_3_common_bss_1323C->walkMode = 2;
             entry = &camWalkTargets[ctx->cmd[1]];
-            idx = entry->actorIdx;
+            idx = entry->slot;
             actor = ANIM_OBJ(idx);
-            lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-            lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-            lbl_3_common_bss_1323C->markers[idx]._14 = characterWalkSpeeds[actor->_252];
-            memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
+            lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
+            lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
+            lbl_3_common_bss_1323C->walks[idx].speed = characterWalkSpeeds[actor->charId];
+            memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -3326,23 +3326,23 @@ BOOL camScript_runCommands(void) {
             CamActor* actor;
             u8 idx;
             f32 d;
-            lbl_3_common_bss_1323C->_27F = 3;
+            lbl_3_common_bss_1323C->walkMode = 3;
             entry = &camWalkTargets[ctx->cmd[1]];
-            idx = entry->actorIdx;
+            idx = entry->slot;
             actor = ANIM_OBJ(idx);
             if (actor != NULL) {
-                lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-                lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-                memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
-                lbl_3_common_bss_1323C->markers[idx]._18 =
-                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->markers[idx], (Vec*)&actor->pos));
-                d = actor->_068 / 2;
+                lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
+                lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
+                memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
+                lbl_3_common_bss_1323C->walks[idx].dist =
+                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->walks[idx], (Vec*)&actor->pos));
+                d = actor->animFramesLeft / 2;
                 if (d == 0.0f) {
                     d = 1.0f;
                 }
-                lbl_3_common_bss_1323C->markers[idx]._14 = lbl_3_common_bss_1323C->markers[idx]._18 / d;
-                lbl_3_common_bss_1323C->markers[idx]._20 = d;
-                lbl_3_common_bss_1323C->markers[idx]._1C = characterWalkStartFrames[actor->_252];
+                lbl_3_common_bss_1323C->walks[idx].speed = lbl_3_common_bss_1323C->walks[idx].dist / d;
+                lbl_3_common_bss_1323C->walks[idx].walkFrames = d;
+                lbl_3_common_bss_1323C->walks[idx].stopFrames = characterWalkStopFrames[actor->charId];
             }
             ctx->cmd += 2;
             continue;
@@ -3550,10 +3550,10 @@ BOOL camScript_runCommands(void) {
                 ctx->cmd += 2;
                 continue;
             }
-            if (lbl_3_common_bss_1323C->markers[idx]._28 != 1) {
+            if (lbl_3_common_bss_1323C->walks[idx].doneInd != 1) {
                 break;
             }
-            lbl_3_common_bss_1323C->_27F = 0;
+            lbl_3_common_bss_1323C->walkMode = 0;
             ctx->cmd += 2;
             continue;
         case 71:
@@ -3565,7 +3565,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case 72:
             if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
-                camActorAt(animSetupEntries[ctx->cmd[1]].slot)->_257) {
+                camActorAt(animSetupEntries[ctx->cmd[1]].slot)->rosterLoc) {
                 animSetup_applyEntry(ctx->cmd[1], 0);
                 ctx->cmd += 3;
             } else {
@@ -3628,7 +3628,7 @@ BOOL camScript_runCommands(void) {
         }
         case 85:
         case 86:
-            CAM_FIND_CAPTAIN(value, idx, captainActor, captainActor->_252);
+            CAM_FIND_CAPTAIN(value, idx, captainActor, captainActor->charId);
             switch (value) {
             case 0:
                 idx = 0;
@@ -3720,14 +3720,14 @@ BOOL camScript_runCommands(void) {
             continue;
         case 103:
             camScript_advanceTime();
-            lbl_3_common_bss_1323C->_25A += 1;
-            if ((f32)lbl_3_common_bss_1323C->_25A >= 2.0f * championshipPoseFrames[trackerB]) {
+            lbl_3_common_bss_1323C->championshipPoseFrame += 1;
+            if ((f32)lbl_3_common_bss_1323C->championshipPoseFrame >= 2.0f * championshipPoseFrames[trackerB]) {
                 ctx->cmd += 1;
                 continue;
             }
             break;
         case 105:
-            lbl_3_common_bss_1323C->_280 = ctx->cmd[1];
+            lbl_3_common_bss_1323C->championshipSkipInd = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
         case 106:
@@ -3973,13 +3973,13 @@ void camScript_startMotion(void) {
 void camScript_initMotions(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        g_CamScriptContext._0000 = &CAMSCRIPT_G(i);
+        g_CamScriptContext.script = &CAMSCRIPT_G(i);
         CAM_SCRIPT_START();
         camScript_snapView();
     }
 }
 
-#define CAM (g_CamScriptContext._0000)
+#define CAM (g_CamScriptContext.script)
 
 
 static inline void camera_setScene(s32 scene) {
