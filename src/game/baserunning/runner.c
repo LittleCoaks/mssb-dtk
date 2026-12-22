@@ -3022,13 +3022,13 @@ int running_overrun1BControl(int runnerIdx) {
         runner->overrun1BStage = OVERRUN_STAGE_NONE;
         runner->runningDirectionCode = RUNNER_MOVEMENT_STOPPED;
         runner->overrun1BInd = TRUE;
-        dx = baseCoordsForRunning[1].x - runner->position.x;
-        dz = baseCoordsForRunning[1].z - runner->position.z;
+        dx = baseCoordsForRunning[BASE_FIRST].x - runner->position.x;
+        dz = baseCoordsForRunning[BASE_FIRST].z - runner->position.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
         distTo1B = dolsqrtf2(dxSq + dzSq);
-        dx = baseCoordsForRunning[2].x - runner->position.x;
-        dz = baseCoordsForRunning[2].z - runner->position.z;
+        dx = baseCoordsForRunning[BASE_SECOND].x - runner->position.x;
+        dz = baseCoordsForRunning[BASE_SECOND].z - runner->position.z;
         dxSq = dx * dx;
         dzSq = dz * dz;
         distTo2B = dolsqrtf2(dxSq + dzSq);
@@ -3073,7 +3073,7 @@ int running_overrun1BControl(int runnerIdx) {
         if (runner->overrunBaseFrames_countDown == 0) {
             runner->runningDirectionCode = RUNNER_MOVEMENT_STOPPED;
             runner->overrun1BStage = OVERRUN_STAGE_NONE;
-            running_placeRunnerOnBase(runnerIdx, 1);
+            running_placeRunnerOnBase(runnerIdx, BASE_FIRST);
             return 1;
         }
     }
@@ -3299,7 +3299,7 @@ void running_updateBaseArrival(int runnerIdx) {
                 }
                 runner->overrun1BInd = FALSE;
             }
-            if (runner->baseStandingOn == 0) {
+            if (runner->baseStandingOn == BASE_HOME) {
                 if (g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES &&
                     (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED ||
                      g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED ||
@@ -3320,7 +3320,7 @@ void running_updateBaseArrival(int runnerIdx) {
                     } else {
                         runner->runningToDugoutInd = 3;
                     }
-                    runner->runningToDugoutStage = 0;
+                    runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_NONE;
                 }
                 if (runner->actionCode != RUNNER_ACTION_NONE && runner->slideHomeFrames_CountDown == 0 &&
                     g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
@@ -3372,7 +3372,7 @@ void running_updatePosition(int runnerIdx) {
 
     do {
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
-            if (g_Ball.framesSinceHit <= 0 && runnerIdx == 0) {
+            if (g_Ball.framesSinceHit <= 0 && runnerIdx == RUNNER_SLOT_BATTER) {
                 runner->position.x = g_Batter.batterPos.x;
                 runner->position.y = 0.0f;
                 runner->position.z = g_Batter.batterPos.z;
