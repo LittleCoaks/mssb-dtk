@@ -433,7 +433,7 @@ void mainMenuRelated(void) {
         break;
 
     case 1:
-        *(u16 *)(menuControlVariables + 4) = *(u16 *)(menuControlVariables + 4) + 1;
+        (*(u16 *)(menuControlVariables + 4))++;
         break;
 
     case 2:

@@ -69,7 +69,7 @@ typedef enum MenuHeaderScreen {
 } MenuHeaderScreen;
 
 #define TICKER_MAX 10
-#define NO_TICKER 0xFFFF
+#define NO_TICKER US_JP(0xFFFF, 0xFF)
 
 // The menu header's state; byte 0 is the current menu screen.
 typedef struct MenuNumber {
