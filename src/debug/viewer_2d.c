@@ -561,7 +561,7 @@ void viewer2D_updatePage10(void) {
 
     item->timer++;
     if (gMode == PAGE_MODE_COUNTDOWN || gMode == PAGE_MODE_COUNT) {
-        if (menuGraphicsStructures[0].animResult == 1) {
+        if (menuGraphicsStructures[0].animResult == UI_ANIM_RESTARTED) {
             if (gPage10Restarted == FALSE) {
                 removeCurrentDrawingItem();
                 gPage10Restarted = TRUE;

@@ -49,24 +49,26 @@
 #include "main/model/actor_object.h"
 #include "main/effects/dust.h"
 #include "main/model/actor_util.h"
+#include "game/animation/anim_object.h"
 
 
-extern u32 flareBurstParams[];
+extern RadialParticleParams flareBurstParams;
+extern u8 flareParams[]; // its type is private to main/effects/particle_effects.c
 extern u8 drawBufferIndex;
-extern void spawnFlareBurstAtBone(u16 id, s32 a, s32 b, void *params);
-extern void spawnRotatingParticles(Vec *pos, s32 arg, void *emitter);
-extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, s32 arg);
+extern void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams *params);
+extern void spawnRotatingParticles(Vec *pos, Vec *dir, RotatingParticleParams *params);
+extern void spawnParticleBurst(Vec *start, Vec *dir, ParticleBurstParams *params, s32 groupType);
 extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
 extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void initCameras(void);
-extern void spawnSkidMark(Vec *pos, s32 id, void *params);
+extern void spawnSkidMark(Vec *pos, s32 id, SkidMarkParams *params);
 extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
-extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
+extern void spawnBouncingParticles(s32 count, u32 color, Vec *start, Vec *direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
 extern int fn_800B3C04(int a, void *model, Mtx m);
 extern s32 advanceMorphTrack(void *state);
 extern void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
@@ -99,7 +101,6 @@ extern u32 setParatroopaMirrorCallback(void *a, void *b);
 extern u32 setParagoombaMirrorCallback(void *a, void *b);
 extern u32 startActorFadeTask(void *a, void *b);
 extern u32 setShyGuyMirrorBones(void *a, void *b);
-extern u8 flareParams[];
 
 static u8 gap_69EC[4];
 static HandPart gHandPoseState[1];
@@ -2116,7 +2117,8 @@ static f32 lbl_1_data_F094 = 0.005f;
 static f32 lbl_1_data_F098 = 0.003f;
 static Vec gFireworkPos = {0.0f, -20.0f, 10.0f};
 
-/* Words of an effect's parameters. 1-16 are the fields of ParticlePreset (debug/particle_editor.h). */
+/* Words of an effect's parameters. 1-16 are the fields of ParticleBurstParams, by the
+ * labels of debug/particle_editor.c; 18-22 are a SkidMarkParams. */
 enum EFFECT_PARAM {
     EFFECT_PARAM_TEX_INDEX = 1,
     EFFECT_PARAM_NUM,
@@ -2156,6 +2158,8 @@ static s32 gBurstEffectParams[20] = {
     -256, 0x0, 0x124F8, 0x0,
 };
 
+/* From word 18 on the values sit one word later than the code reads them: main's skidMarkParams has a
+ * width of 40000, an alpha of 128 and a life of 64. */
 static s32 gMovingEffectParams[26] = {
     0x0, 0x4, 0x2, 0x13880, 0x7530, 0x130B0, 0x32, 0x5,
     0x1A9C8, 0x18A88, 0x0, 0x28, 0xC35000, 0x7A1200, 0x0, 0x0,
@@ -2666,7 +2670,7 @@ enum LIGHT_ROW {
 
 // .text:0x000165E0 size:0x2E8
 void charView_editLights(void) {
-    DbgLight *light = hugeAnimStruct.lights[gCharViewLightIndex];
+    Light *light = hugeAnimStruct.lights[gCharViewLightIndex];
     s16 step = 0;
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_LEFT) {
@@ -3129,7 +3133,7 @@ void charView_bonePage(void) {
         gBoneListTop = base - 0x13;
     }
     top = gBoneListTop;
-    charView_formatBoneTree((DbgTreeNode *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor->boneArray[0], buf, 0, 0x13, 4, &base, &top, &span);
+    charView_formatBoneTree(hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor->boneArray[0], buf, 0, 0x13, 4, &base, &top, &span);
     b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
@@ -3835,14 +3839,14 @@ static inline void dbgFeet(HugeAnimStruct *h) {
         a->footFlags = (a->footFlags & 0x1F) << 3;
         getAnimRelatedCoordinates(0, PART_LEFT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
-            a->footFlags |= 2;
+            a->footFlags |= FOOT_FLAG_1E_ON_GROUND;
         }
         getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
-            a->footFlags |= 4;
+            a->footFlags |= FOOT_FLAG_22_ON_GROUND;
         }
     }
-    h->objectPtrs[0]->footFlags |= 1;
+    h->objectPtrs[0]->footFlags |= FOOT_FLAG_DASHING;
 }
 
 // FLAGGED: duplicates charView_transformLights's loop on a caller-supplied base; 11C98 cannot share it without changing its own code.
@@ -4377,27 +4381,29 @@ void charView_setPlaySpeed(ActorObjectEntry *entry, f32 v) {
     }
 }
 
+#define BATTER_OBJECT 9 // pool objects 0-8 are the fielders, 10-12 the runners
+
 // .text:0x000107B8 size:0x2EC
 void charView_applyMotionTask(void) {
     hugeAnimStruct.poolObjects[gCharViewSlot].isBatter = gMotionSelection[gCharViewSlot].category == MOTION_CATEGORY_BATTER;
     switch (gMotionSelection[gCharViewSlot].category) {
     case MOTION_CATEGORY_BATTER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT;
         break;
     case MOTION_CATEGORY_RUNNER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 10;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT + 1;
         break;
     case MOTION_CATEGORY_FIELDER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 2;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = FIELDING_POSITION_FIRST_BASE;
         break;
     case MOTION_CATEGORY_PITCHER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 0;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = FIELDING_POSITION_PITCHER;
         break;
     case MOTION_CATEGORY_CATCHER:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 1;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = FIELDING_POSITION_CATCHER;
         break;
     default:
-        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objIndex = BATTER_OBJECT;
         break;
     }
     hugeAnimStruct.poolObjects[gCharViewSlot].animId = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
@@ -4937,10 +4943,9 @@ static struct {
     {"Fire", "Sub Fire", "Smoke"},
 };
 
-static s32 gRotatingParticleParams[21] = {
-    0x0, 0x19, 0x64, 0x28, 0x3C, 0x4650, 0x4E20, -2000000,
-    0x1E8480, 0x13880, 0x186A0, 0xC8, -1, 0x0, 0x0, 0x1,
-    0x0, 0x0, 0x0, 0x0, 0x0,
+static RotatingParticleParams gRotatingParticleParams = {
+    NULL, 25, 100, {40, 60}, {18000, 20000}, {-2000000, 2000000}, {80000, 100000}, 200,
+    0xFFFFFFFF, 0, 0, TRUE, {0, 0}, {0, 0}, FALSE,
 };
 
 static MotionSet gMotionSetRows[6] = {
@@ -4994,18 +4999,18 @@ void charView_movingEffectTask(void) {
         a->pos.y = s->pos.y;
         a->pos.z = s->pos.z;
     }
-    spawnParticleBurst(&s->pos, &s->vel, gMovingEffectParams, 5);
+    spawnParticleBurst(&s->pos, &s->vel, (ParticleBurstParams *)gMovingEffectParams, 5);
     if (s->first != 0) {
         s->first = FALSE;
         if (s->atFeet != 0) {
             getAnimRelatedCoordinates(0, PART_LEFT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            spawnSkidMark(&p, s->effectId, gFootEffectParams[0]);
+            spawnSkidMark(&p, s->effectId, (SkidMarkParams *)gFootEffectParams[0]);
             getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            spawnSkidMark(&p, s->effectId + 1, gFootEffectParams[0]);
+            spawnSkidMark(&p, s->effectId + 1, (SkidMarkParams *)gFootEffectParams[0]);
         } else {
-            spawnSkidMark(&s->pos, s->effectId, gFootEffectParams[0]);
+            spawnSkidMark(&s->pos, s->effectId, (SkidMarkParams *)gFootEffectParams[0]);
         }
     } else {
         if (s->atFeet != 0) {
@@ -5061,10 +5066,10 @@ void charView_movingEffectPage(void) {
 void charView_flareEffectPage(void) {
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_A) {
-        flareBurstParams[0] = gStarTexture;
-        spawnFlareBurstAtBone(gFlareEffectPartIds[0], 0, -1, flareBurstParams);
+        flareBurstParams.texture = (void *)gStarTexture;
+        spawnFlareBurstAtBone(gFlareEffectPartIds[0], 0, -1, &flareBurstParams);
     } else if (b & INPUT_BUTTON_B) {
-        flareBurstParams[0] = 0;
+        flareBurstParams.texture = NULL;
         gCharViewCursor = 0;
         gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
@@ -5086,9 +5091,9 @@ void charView_fireEffectTask(void) {
     v.y = 0.0f;
     v.z = 1.0f;
     PSMTXMultVec(m, &v, &v);
-    spawnParticleBurst(&p, &v, gFirePresets[0], 5);
-    spawnParticleBurst(&p, &v, gFirePresets[1], 5);
-    spawnParticleBurst(&p, &v, gFirePresets[2], 5);
+    spawnParticleBurst(&p, &v, (ParticleBurstParams *)gFirePresets[0], 5);
+    spawnParticleBurst(&p, &v, (ParticleBurstParams *)gFirePresets[1], 5);
+    spawnParticleBurst(&p, &v, (ParticleBurstParams *)gFirePresets[2], 5);
     if (--s->framesLeft == 0) {
         removeCurrentDrawingItem();
     }
@@ -5121,8 +5126,8 @@ void charView_rotatingParticlesPage(void) {
     Vec v = {0.0f, -5.0f, 0.0f};
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_A) {
-        gRotatingParticleParams[0] = gStarTexture;
-        spawnRotatingParticles(&v, 0, gRotatingParticleParams);
+        gRotatingParticleParams.texture = (void *)gStarTexture;
+        spawnRotatingParticles(&v, NULL, &gRotatingParticleParams);
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
         gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
@@ -6015,7 +6020,7 @@ void fn_1_C5A8(void) {
 }
 
 // .text:0x0000C2DC size:0x2CC
-s32 charView_formatBoneTree(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left) {
+s32 charView_formatBoneTree(sBone *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left) {
     if (*skip == 0) {
         buf[pos] = '+';
         buf[pos + 1] = '\0';
@@ -6027,19 +6032,19 @@ s32 charView_formatBoneTree(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, 
         (*skip)--;
     }
     (*rows)--;
-    if (n->child != NULL) {
-        if (n->sibling != NULL) {
+    if (n->branch.Children != NULL) {
+        if (n->branch.Next != NULL) {
             buf[pos] = '|';
         } else {
             buf[pos] = ' ';
         }
-        ret = charView_formatBoneTree(n->child, buf, pos + 1, w, ret, rows, skip, left);
+        ret = charView_formatBoneTree((sBone *)n->branch.Children, buf, pos + 1, w, ret, rows, skip, left);
         if (*left == 0) {
             return ret;
         }
     }
-    if (n->sibling != NULL) {
-        ret = charView_formatBoneTree(n->sibling, buf, pos, w, ret, rows, skip, left);
+    if (n->branch.Next != NULL) {
+        ret = charView_formatBoneTree((sBone *)n->branch.Next, buf, pos, w, ret, rows, skip, left);
         if (*left == 0) {
             return ret;
         }

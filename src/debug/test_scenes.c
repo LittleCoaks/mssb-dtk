@@ -41,6 +41,8 @@
 #include "main/model/File_0x800bdc88.h"
 #include "main/model/File_0x800bd478.h"
 #include "main/model/actor_object.h"
+#include "C3/light/light.h"
+#include "debug/character_viewer.h"
 
 
 extern void setGXPerfOverlayEnabled(s32 arg0);
@@ -55,18 +57,13 @@ extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void readGXPerfMetrics(void);
 
-extern void LITAlloc(void *slot);
-extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
-extern void LITInitPos(void *light, f32 arg1, f32 arg2, f32 arg3);
-extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
-extern void LITInitColor(void *light, GXColor *color);
 extern void fn_800B2C08(void *arg0, s32 arg1);
 
 extern s32 getGXPerfCounter(s32 arg0);
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx view);
-// BUG: it works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
+// BUG: charView_freeCamera works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
 // bytes, so the calls below read and write gRopeViewMtx and gRopeNodes past its end.
-extern void charView_freeCamera(DbgCamera *cam);
+#define TEST_CAMERA ((CharViewCamera *)&gTestCamera)
 extern void copyTextureRect(TextureBody *src, TextureBody *dst, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
 #define SCENE_HEADER                                  \
@@ -1696,7 +1693,7 @@ void waveTest_update(void) {
         }
     }
 
-    charView_freeCamera(&gTestCamera);
+    charView_freeCamera(TEST_CAMERA);
 
     if (item->paused == FALSE) {
         item->visibleCols = waveTest_buildVisibleGrid(gTestProjMtx, gTestCamera.view,
@@ -2448,7 +2445,7 @@ void chainTest_update(void) {
         item->func = testMenu_init;
     }
 
-    charView_freeCamera(&gTestCamera);
+    charView_freeCamera(TEST_CAMERA);
 
     if (item->endFixed != 0) {
         f32 windMul;

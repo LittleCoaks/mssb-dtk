@@ -88,7 +88,6 @@ extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
  * makes the copy), which light.h's GXColor* prototype would not allow. */
 extern void LITXForm(void *arg0, void *arg1);
 extern void LITInitColor(void *light, GXColor color);
-extern Vec gCollisionRay[2];
 
 static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
 static GXTexObj gEnvMapTexObj;

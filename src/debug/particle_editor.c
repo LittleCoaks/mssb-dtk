@@ -18,11 +18,12 @@
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/effects/particle_effects.h"
+#include "main/effects/dust.h"
 #include "main/file/dvdsys.h"
 
-extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, int arg);
-extern void spawnFireball(Vec *start, Vec *dir, void *header);
-extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
+extern void spawnParticleBurst(Vec *start, Vec *dir, ParticleBurstParams *params, int groupType);
+extern void spawnFireball(Vec *start, Vec *dir, void *header); // a FireballParams
+extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *vel, ParticleBurstParams *params, int groupType);
 extern void setParticleViewMtx(Mtx m);
 extern void GXDrawSphere1(u8 subdivisions);
 
@@ -30,7 +31,7 @@ extern void GXDrawSphere1(u8 subdivisions);
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
 void (*gParticleEditDrawFuncs[2])(void) = {particleEdit_drawTopMenu, particleEdit_emitPreview};
 u32 particleTexFileDescriptorDebug[4] = {ASSET_PROP_TEAM_STAR};
-ParticlePreset gParticlePresets[3] = {
+ParticleBurstParams gParticlePresets[3] = {
     {NULL, 0x0, 0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2, 0x1D4C0, 0x15F90,
      0x0, 0x80, 0xF4240, 0xF4240, -0x7A120, 0x7A120, 0xFFFFFF00, 0x0, -0x6D60, 0x1},
     {NULL, 0x0, 0xA, 0x130B0, 0xEA60, 0xC350, 0xC, 0x6, 0x1A9C8, 0x18A88,
@@ -44,52 +45,52 @@ FireballPreset gFireballPreset = {
 };
 /* Every row edits one value: kind, label, range, the three steps, address. */
 DebugMenuItem gFire0Items[15] = {
-    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[0].num},
-    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[0].size},
+    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[0].count},
+    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[0].scale},
     {1, "SPEED   ", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].speed},
-    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].slowdown},
+    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].velocityFactor},
     {0, "LIFE    ", 1, 100, {1, 10, 20}, &gParticlePresets[0].life},
-    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[0].lifeTurn},
-    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].scaleUp},
-    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].scaleDown},
-    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[0].maxAlpha},
-    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].spAngle},
-    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].hAngMax},
-    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].vAngMin},
-    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].vAngMax},
-    {1, "BIAS    ", -10000000, 10000000, {100, 10, 1000}, &gParticlePresets[0].bias},
+    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[0].fadeInFrames},
+    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].initialScaleFactor},
+    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].finalScaleFactor},
+    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[0].peakAlpha},
+    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[0].tiltSpread},
+    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].yawSpread},
+    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].pitchMin},
+    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[0].pitchMax},
+    {1, "BIAS    ", -10000000, 10000000, {100, 10, 1000}, &gParticlePresets[0].offset},
     {0},
 };
 DebugMenuItem gFire1Items[14] = {
-    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[1].num},
-    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[1].size},
+    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[1].count},
+    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[1].scale},
     {1, "SPEED   ", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].speed},
-    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].slowdown},
+    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].velocityFactor},
     {0, "LIFE    ", 1, 100, {1, 10, 20}, &gParticlePresets[1].life},
-    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[1].lifeTurn},
-    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].scaleUp},
-    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].scaleDown},
-    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[1].maxAlpha},
-    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].spAngle},
-    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].hAngMax},
-    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].vAngMin},
-    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].vAngMax},
+    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[1].fadeInFrames},
+    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].initialScaleFactor},
+    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].finalScaleFactor},
+    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[1].peakAlpha},
+    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[1].tiltSpread},
+    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].yawSpread},
+    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].pitchMin},
+    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[1].pitchMax},
     {0},
 };
 DebugMenuItem gSmokeItems[14] = {
-    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[2].num},
-    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[2].size},
+    {0, "NUM     ", 1, 100, {1, 10, 20}, &gParticlePresets[2].count},
+    {1, "SIZE    ", 10, 10000000, {100, 10, 1000}, &gParticlePresets[2].scale},
     {1, "SPEED   ", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].speed},
-    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].slowdown},
+    {1, "SLOWDOWN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].velocityFactor},
     {0, "LIFE    ", 1, 100, {1, 10, 20}, &gParticlePresets[2].life},
-    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[2].lifeTurn},
-    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].scaleUp},
-    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].scaleDown},
-    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[2].maxAlpha},
-    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].spAngle},
-    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].hAngMax},
-    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].vAngMin},
-    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].vAngMax},
+    {0, "LIFETURN", 1, 100, {1, 10, 20}, &gParticlePresets[2].fadeInFrames},
+    {1, "SCALE UP", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].initialScaleFactor},
+    {1, "SCALE DN", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].finalScaleFactor},
+    {0, "MAXALPHA", 0, 255, {1, 10, 20}, &gParticlePresets[2].peakAlpha},
+    {1, "SP ANGLE", 0, 10000000, {100, 10, 1000}, &gParticlePresets[2].tiltSpread},
+    {1, "HANG MAX", 0, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].yawSpread},
+    {1, "VANG MIN", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].pitchMin},
+    {1, "VANG MAX", -18000000, 18000000, {100000, 10000, 1000000}, &gParticlePresets[2].pitchMax},
     {0},
 };
 DebugMenuItem gFireballItems[7] = {
@@ -100,6 +101,18 @@ DebugMenuItem gFireballItems[7] = {
     {1, "LENGTH  ", 10, 10000000, {100, 10, 1000}, &gFireballPreset.length},
     {0, "CENTER  ", 0, 7, {1, 1, 1}, &gFireballPreset.center},
     {0},
+};
+
+/* Rows of the menu. */
+enum PARTICLE_ROW {
+    PARTICLE_ROW_LOOP,
+    PARTICLE_ROW_SCALE,
+    PARTICLE_ROW_RADIUS,
+    PARTICLE_ROW_FIRE_0, // this and the rest open their item list
+    PARTICLE_ROW_FIRE_1,
+    PARTICLE_ROW_SMOKE,
+    PARTICLE_ROW_FIREBALL,
+    PARTICLE_ROW_COUNT,
 };
 
 #define PARTICLE_SCENE ((ParticleEditScene *)currentDrawingItem)
@@ -290,30 +303,30 @@ void particleEdit_editPresets(void) {
             PARTICLE_SCENE->flags ^= PARTICLE_EDIT_PRESET;
         }
     } else if (g_PadInput[0].rep & INPUT_BUTTON_UP) {
-        item->cursor = (item->cursor + 6) % 7;
+        item->cursor = (item->cursor + PARTICLE_ROW_COUNT - 1) % PARTICLE_ROW_COUNT;
     } else if (g_PadInput[0].rep & INPUT_BUTTON_DOWN) {
-        item->cursor = (item->cursor + 1) % 7;
+        item->cursor = (item->cursor + 1) % PARTICLE_ROW_COUNT;
     } else if (g_PadInput[0].rep & INPUT_BUTTON_LEFT) {
         switch (item->cursor) {
-        case 0:
+        case PARTICLE_ROW_LOOP:
             item->flags ^= PARTICLE_EDIT_LOOP;
             break;
-        case 1:
+        case PARTICLE_ROW_SCALE:
             item->scale *= 0.5f;
             break;
-        case 2:
+        case PARTICLE_ROW_RADIUS:
             item->radius = item->radius - (f32)(item->radius > 1.0f);
             break;
         }
     } else if (g_PadInput[0].rep & INPUT_BUTTON_RIGHT) {
         switch (item->cursor) {
-        case 0:
+        case PARTICLE_ROW_LOOP:
             item->flags ^= PARTICLE_EDIT_LOOP;
             break;
-        case 1:
+        case PARTICLE_ROW_SCALE:
             item->scale *= 2.0f;
             break;
-        case 2:
+        case PARTICLE_ROW_RADIUS:
             item->radius += 1.0f;
             break;
         }
@@ -322,22 +335,22 @@ void particleEdit_editPresets(void) {
         item->menu->index = 0;
         item->menu->count = 0;
         switch (item->cursor) {
-        case 3:
+        case PARTICLE_ROW_FIRE_0:
             item->menu->title = "Fire 0";
             item->menu->items = gFire0Items;
             PARTICLE_SCENE->flags ^= PARTICLE_EDIT_PRESET;
             break;
-        case 4:
+        case PARTICLE_ROW_FIRE_1:
             item->menu->title = "Fire 1";
             item->menu->items = gFire1Items;
             PARTICLE_SCENE->flags ^= PARTICLE_EDIT_PRESET;
             break;
-        case 5:
+        case PARTICLE_ROW_SMOKE:
             item->menu->title = "Smoke";
             item->menu->items = gSmokeItems;
             PARTICLE_SCENE->flags ^= PARTICLE_EDIT_PRESET;
             break;
-        case 6:
+        case PARTICLE_ROW_FIREBALL:
             item->menu->title = "Fireball";
             item->menu->items = gFireballItems;
             PARTICLE_SCENE->flags ^= PARTICLE_EDIT_PRESET;

@@ -99,7 +99,7 @@ void moviePlayer_play(void) {
             size = movie_getWorkSize(st->decoder);
             st->scratch = _OSAllocFromHeap(0x20, size);
             movie_setWorkBuffer(st->decoder, st->scratch);
-            movie_play(st->decoder, 1);
+            movie_play(st->decoder, MOVIE_MODE_AUDIO);
             scene->step++;
         }
         break;

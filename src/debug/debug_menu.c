@@ -44,6 +44,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "debug/sound_test.h"
 #include "debug/movie_player.h"
 #include "debug/bat_sim.h"
+#include "debug/skin_test.h"
 
 typedef struct TextureQuadDraw {
     /* 0x00 */ u32 tag;
@@ -126,7 +127,6 @@ enum PRELOAD_STATE {
 };
 
 /* CharacterFiles has 19 files per character: two models, then motion banks. */
-#define CHARACTER_FILE_COUNT 19
 
 extern MatchFileDescriptor CharacterFiles[];
 
@@ -135,7 +135,6 @@ extern void registerBaseSceneTasks(void);
 extern BOOL jukeboxTryCmd(u32 mode);
 extern u32 jukeboxGetState(void);
 extern void jukeboxRemoveTrack(void *stream);
-extern void skinTest_init(void);
 
 MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},

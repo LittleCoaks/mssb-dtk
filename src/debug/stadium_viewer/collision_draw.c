@@ -11,7 +11,6 @@
 #include "main/graphics/graphic.h"
 
 
-extern StadiumView gStadiumView;
 Vec gCollisionRay[2] = {{0.21f, -3.f, 17.26f}, {0.21f, 3.f, 17.26f}}; // start, end
 static Vec gRayUp = {0.f, 1.f, 0.f};
 static Vec gRayHitLocal = {0.f, 0.f, 0.f};

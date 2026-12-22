@@ -6,12 +6,14 @@
 #include "Dolphin/GX/GXTypes.h"
 #include "C3/control.h"
 #include "C3/actor.h"
+#include "C3/light.h"
+#include "Dolphin/OS/OSCache.h"
+#include "C3/skinning.h"
 #include "main/model/File_0x800bdd74.h"
 #include "main/model/body_physics.h"
 #include "debug/debug_model.h"
 #include "debug/rep_7920.h"
 
-typedef struct DbgLight DbgLight;
 
 /* gCharViewPage, index of gCharViewPages. */
 enum CHAR_VIEW_PAGE {
@@ -180,20 +182,9 @@ typedef struct CharViewScene {
     /*0x40*/ E(u8, CHAR_ID) characters[4]; // character per player slot
 } CharViewScene; // size 0x44
 
-/* Same layout as C3/light.h's Light, which this unit cannot include (see LITInitColor there). */
-struct DbgLight {
-    /*0x00*/ u8 _00[0x40];
-    /*0x40*/ Vec position;
-    /*0x4C*/ Vec worldPosition;
-    /*0x58*/ Vec direction;
-    /*0x64*/ Vec worldDirection;
-    /*0x70*/ GXColor color;
-    /*0x74*/ u8 _74[0xC0 - 0x74];
-}; // size 0xC0
-
 typedef struct CharViewCamera {
     /*0x00*/ Mtx view;
-    /*0x30*/ DbgLight light; // points along the view
+    /*0x30*/ Light light; // points along the view
     /*0xF0*/ u16 pitch;
     /*0xF2*/ u16 yaw;
     /*0xF4*/ f32 strafe;
@@ -219,13 +210,6 @@ typedef struct MovingEffectTask {
     /*0x3F*/ E(u8, BOOL) atFeet;
 } MovingEffectTask;
 
-typedef struct DbgTreeNode {
-    /*0x00*/ u8 pad0[8];
-    /*0x08*/ struct DbgTreeNode *sibling;
-    /*0x0C*/ u8 padC[4];
-    /*0x10*/ struct DbgTreeNode *child;
-} DbgTreeNode;
-
 /* As in main/effects/particle_effects.c. The first record of a shape is its header: color holds
  * 0x8000 (the points have a z) | the point count, x, y and z hold the range of the coordinates. */
 typedef struct FireworkPoint {
@@ -235,14 +219,15 @@ typedef struct FireworkPoint {
     /*0x6*/ u16 z;
 } FireworkPoint;
 
+/* AssetLoadInstructions (main/file/disk_read.h) with a file name in the first word. */
 typedef struct DbgFileEnt {
     /*0x0*/ const char *name;
-    /*0x4*/ u32 w4;
-    /*0x8*/ u32 w8;
-    /*0xC*/ u32 wC;
+    /*0x4*/ u32 flagsAndSize;
+    /*0x8*/ u32 diskLocation;
+    /*0xC*/ u32 compressedSize;
 } DbgFileEnt;
 
-s32 charView_formatBoneTree(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left);
+s32 charView_formatBoneTree(sBone *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left);
 void fn_1_C5A8(void);
 void charView_drawSpotlight(void);
 void charView_drawRod(DbgDrawRow *blob);

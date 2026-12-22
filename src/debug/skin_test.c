@@ -40,12 +40,14 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
+
+/* As in game/stadium/stadium_hazards.h, which declares its own g_System and clashes with
+ * main/system/system_state.h. */
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
 extern StadiumLightInput sceneLights[4];
-
 
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
@@ -186,6 +188,15 @@ void skinTest_setActorLights(ActorObjectEntry *entry) {
     setLITLightPtr((void *)entry->drawArgs[0]);
 }
 
+/* Steps of the task that loads the models. */
+enum SKIN_LOAD {
+    SKIN_LOAD_INIT,
+    SKIN_LOAD_NEXT, // next slot
+    SKIN_LOAD_REQUEST,
+    SKIN_LOAD_READ,
+    SKIN_LOAD_DONE = 8,
+};
+
 // .text:0x0001CBE4 size:0x504
 void skinTest_loadModels(void) {
     SkinTestScene *scene = DBG_SCENE();
@@ -193,7 +204,7 @@ void skinTest_loadModels(void) {
     u32 *file;
 
     switch (currentDrawingItem->state) {
-    case 0:
+    case SKIN_LOAD_INIT:
         for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
             gSkinTestIsModel[i] = FALSE;
         }
@@ -203,17 +214,17 @@ void skinTest_loadModels(void) {
         scene->showTextures = 1;
         skinTest_resetCamera();
         skinTest_initLights();
-        currentDrawingItem->state = 2;
+        currentDrawingItem->state = SKIN_LOAD_REQUEST;
         break;
-    case 1:
+    case SKIN_LOAD_NEXT:
         scene->slot++;
         if (scene->slot == PARTICLE_SLOT_COUNT) {
-            currentDrawingItem->state = 8;
+            currentDrawingItem->state = SKIN_LOAD_DONE;
         } else {
-            currentDrawingItem->state = 2;
+            currentDrawingItem->state = SKIN_LOAD_REQUEST;
         }
         break;
-    case 2:
+    case SKIN_LOAD_REQUEST:
         file = SkinTestModelFiles[scene->slot];
         if ((char *)file[0] == "test/obj/skin/mario/model11.dat" || (char *)file[0] == "test/obj/skin/test01/model11.dat"
             || (char *)file[0] == "test/obj/skin/test02/model11.dat" || (char *)file[0] == "test/obj/skin/test03/model11.dat"
@@ -224,12 +235,12 @@ void skinTest_loadModels(void) {
         hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
         currentDrawingItem->state++;
         break;
-    case 3:
+    case SKIN_LOAD_READ:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            scene->state = 1;
+            scene->state = SKIN_LOAD_NEXT;
         }
         break;
-    case 8:
+    case SKIN_LOAD_DONE:
         scene->slot = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = skinTest_setupModels;
@@ -942,13 +953,13 @@ void skinTest_drawDisplayObject(struct DODisplayObj *obj, Mtx cam) {
 // .text:0x00019D1C size:0x44
 int getGXCompTypeSize(u8 fmt) {
     switch ((u8)(fmt >> 4)) {
-    case 0:
-    case 1:
+    case GX_U8:
+    case GX_S8:
         return 1;
-    case 2:
-    case 3:
+    case GX_U16:
+    case GX_S16:
         return 2;
-    case 4:
+    case GX_F32:
         return 4;
     default:
         return 0;
