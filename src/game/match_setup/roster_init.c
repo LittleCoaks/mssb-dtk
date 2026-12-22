@@ -14,7 +14,7 @@ extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[2][9][4];
 extern f32 shopItemStatBoosts[12];
 extern f32 fielderJoggingSpeeds[2][22];
-extern const s16 FielderHitboxConsts[55][8];
+extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
 extern s16 characterHeightsCm[54];
 
 static inline u32 getFieldingAbilities(int rosterLoc) {
