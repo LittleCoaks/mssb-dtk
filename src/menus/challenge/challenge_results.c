@@ -140,7 +140,7 @@ void challenge_setBowserJrMatchSettings(void) {
 
     a = CHALLENGE_REC2(challengeState->_16C2, 0x40F0);
     if (a >= 6) {
-        /* The original compares a (>= 6 here) against 0..3, so only the last stadium of each group is reachable. */
+        // BUG: a is 6 or more here but is compared with 0-3, so only each last branch is reachable.
         if (challengeState->_16C0 == 3) {
             if (a == 0) {
                 settings->StadiumID = STADIUM_ID_MARIO_STADIUM;

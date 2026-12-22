@@ -200,6 +200,7 @@ void fn_2_8ACDC(void) {
 void fn_2_8ACB0(s32 slot, s32 flag) {
     Rep0DERec28 *rec;
 
+    // BUG: the test is inverted. It returns when the table exists and indexes from NULL when not.
     if ((*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries) != NULL) {
         return;
     }
