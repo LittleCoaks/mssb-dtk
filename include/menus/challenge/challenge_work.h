@@ -120,6 +120,14 @@ typedef enum ChallengeTimedPhase {
     TIMED_PHASE_FINISH = 2,
 } ChallengeTimedPhase;
 
+typedef enum ChallengePromptPhase {
+    PROMPT_PHASE_SETUP = 0,
+    PROMPT_PHASE_OPEN_WAIT = 1,
+    PROMPT_PHASE_INPUT = 2,
+    PROMPT_PHASE_CLOSE = 3,
+    PROMPT_PHASE_FINISH = 4,
+} ChallengePromptPhase;
+
 typedef struct ChallengeTask {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct ChallengeTask *prev;

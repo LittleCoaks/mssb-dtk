@@ -18,14 +18,6 @@ s32 playMenuSound(int sfx);
 extern u8 menuFxVolumes[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
-typedef enum ChallengePromptPhase {
-    PROMPT_PHASE_SETUP = 0,
-    PROMPT_PHASE_OPEN_WAIT = 1,
-    PROMPT_PHASE_INPUT = 2,
-    PROMPT_PHASE_CLOSE = 3,
-    PROMPT_PHASE_FINISH = 4,
-} ChallengePromptPhase;
-
 typedef enum ChallengeUseItemPhase {
     USE_ITEM_PHASE_START = 0,
     USE_ITEM_PHASE_SOUND = 1,
