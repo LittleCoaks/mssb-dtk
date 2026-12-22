@@ -1878,12 +1878,12 @@ void charGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32
 
     charSelectStruct.gridFlags[GRID_FLAG_HIDE_LOCKED] = hideLocked;
 
-    for (i = 0; i < 0x24; i++) {
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         charSelectStruct.slotUnavailable[i] = 0;
     }
 
     if (hideLocked != 0) {
-        for (i = 0; i < 0x24; i++) {
+        for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
             if (characterIconsOnCSS[i] != 0xFF && !isCharacterUnlocked(characterIconsOnCSS[i])) {
                 charSelectStruct.slotUnavailable[i] = 1;
             }
@@ -1936,10 +1936,17 @@ void charGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32
         }
     }
 
-    for (i = 0; i < 0x24; i++) {
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         charSelectStruct.slotTeam[i] = -1;
     }
 }
+
+typedef enum _CSS_GRID_PHASE {
+    CSS_GRID_PHASE_OPENING,   // the open animation plays
+    CSS_GRID_PHASE_OPEN,      // open, waiting for a close request
+    CSS_GRID_PHASE_CLOSING,   // the close animation plays, then the scene is removed
+    CSS_GRID_PHASE_CROSS_OUT, // closing while the other grid opens
+} CSS_GRID_PHASE;
 
 void charGrid_update(void) {
     DrawingSceneStruct *item;
@@ -1952,12 +1959,12 @@ void charGrid_update(void) {
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
     frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
 
-    if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+    if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         if (frame >= 20) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
-            CSS_CAPTAIN_SCENE_PHASE = 1;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPEN;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 1) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
         charSelectStruct.gridFlags[GRID_FLAG_READY] = 1;
         if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_NOW) {
             goto remove;
@@ -1967,18 +1974,18 @@ void charGrid_update(void) {
             CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 2;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CLOSING;
         } else if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_CROSS) {
             CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
             CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 3;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CROSS_OUT;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 2) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CLOSING) {
         if (frame <= 0) {
             goto remove;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 3) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CROSS_OUT) {
         if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
         }
@@ -1990,7 +1997,7 @@ void charGrid_update(void) {
         }
     }
 
-    if (CSS_CAPTAIN_SCENE_PHASE != 3) {
+    if (CSS_CAPTAIN_SCENE_PHASE != CSS_GRID_PHASE_CROSS_OUT) {
         for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
             s32 rec47 = i + 47;
             s32 rec3 = i + 3;
@@ -1998,7 +2005,7 @@ void charGrid_update(void) {
             if (characterIconsOnCSS[i] == 0xFF) {
                 continue;
             }
-            if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+            if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
                 if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) >= 5) {
                     CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                 }
@@ -2044,7 +2051,7 @@ void charGrid_update(void) {
                         break;
                     }
                 }
-                if (k >= 4) {
+                if (k >= PAD_MAX_CONTROLLERS) {
                     if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 5) {
                         CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                     } else {
@@ -2067,7 +2074,7 @@ void charGrid_update(void) {
     }
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
-        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE <= 1) {
+        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE <= CSS_GRID_PHASE_OPEN) {
             if (charSelectStruct.markerVariant[i] != 0) {
                 overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
             } else {
@@ -2139,7 +2146,7 @@ void charGrid_init(void) {
                 for (j = 0; j < NUM_CAPTAINS; j++) {
                     if (captainCharIDs[j] == icon) {
                         CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
-                        CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+                        CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
                         break;
                     }
                 }
@@ -2158,12 +2165,12 @@ void charGrid_init(void) {
         CSS_SCENE_RECORD_AT(119, i)->anchorSub = charGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
             CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(119, i)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(119, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(119, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(119, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
                 overrideUIPartTexture(item, 119 + i, 1, 0x1A, team + 4);
@@ -2184,7 +2191,7 @@ void charGrid_init(void) {
 
     charSelectStruct.gridClose[GRID_CHARACTERS] = GRID_CLOSE_NONE;
     charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    CSS_CAPTAIN_SCENE_PHASE = 0;
+    CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPENING;
     currentDrawingItem->func = charGrid_update;
 }
 
