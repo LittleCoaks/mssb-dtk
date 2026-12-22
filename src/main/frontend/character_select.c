@@ -411,13 +411,13 @@ void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3) {
 }
 
 int messageBox_handleInput(u16 input) {
-    if (messageBox.state == 4) {
+    if (messageBox.state == MESSAGE_BOX_STATE_CLOSED) {
         if (messageBox.cursor == 0) {
             return MESSAGE_BOX_INPUT_CLOSED_FIRST;
         }
         return MESSAGE_BOX_INPUT_CLOSED_SECOND;
     }
-    if (messageBox.state == 2) {
+    if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
 #if VERSION >= VERSION_US
         int quiet;
 
@@ -467,12 +467,12 @@ int messageBox_handleInput(u16 input) {
 }
 
 void messageBox_forceClosed(void) {
-    messageBox.state = 4;
+    messageBox.state = MESSAGE_BOX_STATE_CLOSED;
 }
 
 void messageBox_close(void) {
-    if (messageBox.state != 4) {
-        messageBox.state = 3;
+    if (messageBox.state != MESSAGE_BOX_STATE_CLOSED) {
+        messageBox.state = MESSAGE_BOX_STATE_CLOSING;
     }
 }
 
@@ -484,7 +484,7 @@ void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 t
     }
     messageBox.layout = layout;
     messageBox.cursor = cursor;
-    messageBox.state = 0;
+    messageBox.state = MESSAGE_BOX_STATE_SETUP;
     messageBox.hasBackground = hasBackground;
 #if VERSION >= VERSION_US
     messageBox.altChoiceElement = 0;
@@ -512,8 +512,8 @@ void messageBox_draw(void) {
     int flags;
     s32 frame;
 
-    if (messageBox.state == 0) {
-        messageBox.state = 1;
+    if (messageBox.state == MESSAGE_BOX_STATE_SETUP) {
+        messageBox.state = MESSAGE_BOX_STATE_OPENING;
         if (messageBox.textBank >= 0) {
             u16 block;
 
@@ -531,7 +531,7 @@ void messageBox_draw(void) {
                                          messageBox.substrings[2], messageBox.substrings[3]);
             }
         }
-    } else if (messageBox.state == 1) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_OPENING) {
         flags = 0;
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
@@ -551,9 +551,9 @@ void messageBox_draw(void) {
             }
         }
         if (flags == 1) {
-            messageBox.state = 2;
+            messageBox.state = MESSAGE_BOX_STATE_WAIT_INPUT;
         }
-    } else if (messageBox.state == 2) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
         if (messageBox.layout != 7 && US_JP(messageBox.layout != 8, TRUE) && messageBox.layout != US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (messageBox.cursor == 0) {
@@ -568,7 +568,7 @@ void messageBox_draw(void) {
                 CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
             }
         }
-    } else if (messageBox.state == 3) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_CLOSING) {
         if (messageBox.hasBackground != 0) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
@@ -598,7 +598,7 @@ void messageBox_draw(void) {
         if (flags == 1) {
             goto remove;
         }
-    } else if (messageBox.state == 4) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_CLOSED) {
         goto remove;
     }
 
@@ -615,7 +615,7 @@ remove:
         text_freeBlock(messageBox.textChannel);
         detachSceneText(item);
     }
-    messageBox.state = 4;
+    messageBox.state = MESSAGE_BOX_STATE_CLOSED;
     messageBox.isOpen = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
