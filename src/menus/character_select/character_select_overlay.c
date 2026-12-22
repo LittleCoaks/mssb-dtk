@@ -196,7 +196,7 @@ void css_updateOverlay(void) {
             SCENE_RECORD(scene, 0)->frame = 0;
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
-            for (i = 0; i < CSS_CPU_DIFFICULTY_COUNT; i++) {
+            for (i = 0; i < CSS_CPU_DIFFICULTY_PART_COUNT; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
@@ -232,7 +232,7 @@ void css_updateOverlay(void) {
         break;
     case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE:
         if (difficultyStepIsClear()) {
-            for (i = 0; i < CSS_CPU_DIFFICULTY_COUNT; i++) {
+            for (i = 0; i < CSS_CPU_DIFFICULTY_PART_COUNT; i++) {
                 CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
                 CHANNEL_RECORD(scene, i, 7)->playMode = UI_PLAY_STOP;
                 CHANNEL_RECORD(scene, i, 3)->frame = 0;

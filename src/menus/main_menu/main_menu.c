@@ -262,7 +262,7 @@ void setDemoRosterWarioVsDK(void) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             cursorPositions.roster.rosterCharID[team][slot] = demoRostersWarioDK[team][slot];
             cursorPositions.roster.chemWCaptain[team][slot] =
-                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / CSS_GRID_COLUMNS][demoRostersWarioDK[team][slot] % CSS_GRID_COLUMNS]
+                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / CHAR_STATS_PER_ROW][demoRostersWarioDK[team][slot] % CHAR_STATS_PER_ROW]
                     .chemistryByCharacter[Static_Stats_Tables.captainSelectedID[team]];
         }
     }
@@ -289,13 +289,13 @@ void setDemoRosterFromCaptain(void) {
                 id = demoRostersMarioWario[slot];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             } else {
                 id = demoRostersMarioWario[slot + PLAYERS_PER_TEAM];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             }
 

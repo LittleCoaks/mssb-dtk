@@ -165,7 +165,7 @@ void copyTeam0RosterToInMemRoster(void) {
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         id = cursorPositions.roster.rosterCharID[0][i];
-        src = &Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS];
+        src = &Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW];
         dst = &inMemRoster[0][i];
 
         memcpy(&dst->stats, &src->stats, 0x1E);
