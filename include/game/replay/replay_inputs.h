@@ -23,9 +23,9 @@ typedef enum _REPLAY_REASON {
 } REPLAY_REASON;
 
 void useReplayInputs(void);
-void replaceGameStructs_postReplay(int arg);
+void replaceGameStructs_postReplay(int resetCameraInd);
 void replay_saveLiveState(void);
-void replay_start(int arg);
+void replay_start(int alreadyReplayingInd);
 void determineIfReplayShouldPlay(void);
 void fn_3_7C190(void);
 BOOL checkReplaySkipButton(void);
