@@ -138,19 +138,19 @@ void handleLoadingProcess(void) {
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         initSoundHooksAndEffects();
         g_DiskLoader.entryNum = s32DataId;
-        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, 0, 0);
+        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, DISK_LOAD_DECOMPRESS, 0);
         node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
     case REL_LOADER_BUTTON_ICONS:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
-            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, 1, 0);
+            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, DISK_LOAD_RAW, 0);
             node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
     case REL_LOADER_TEXT_BANK:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initFontTextureBanks();
-            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
+            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, DISK_LOAD_RAW, 0);
             node->loaderState = REL_LOADER_INIT_TEXT;
         }
         break;
@@ -225,7 +225,7 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 1;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, 0, 0);
+        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, DISK_LOAD_DECOMPRESS, 0);
         node->moduleSize = relFileTable[REL_FILE_MENU]._4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
         node->loaderState = REL_LOADER_LINK_MENU;
@@ -263,7 +263,7 @@ void handleLoadingProcess(void) {
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[REL_FILE_GAME];
-        node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
+        node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, DISK_LOAD_DECOMPRESS, 0);
         node->moduleSize = entry->_4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = REL_LOADER_LINK_GAME;

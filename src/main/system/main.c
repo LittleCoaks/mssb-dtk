@@ -130,7 +130,7 @@ static inline s32 resetRequested(u8 cur) {
 #if VERSION >= VERSION_US
         if ((u32)resetComboHeldFrames >= RESET_COMBO_FRAMES) {
 #else
-        if (resetComboHeldFrames >= 0x1E) {
+        if (resetComboHeldFrames >= RESET_COMBO_FRAMES) {
 #endif
             resetComboTriggered = 1;
         }
@@ -140,7 +140,7 @@ static inline s32 resetRequested(u8 cur) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
-        if (OSGetResetButtonState() == 0 && !(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == -1)) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == DVD_STATE_FATAL_ERROR)) {
             if (g_System.resetAllowed != 0) {
                 return 1;
             }
@@ -318,12 +318,12 @@ void main(void) {
 
         waitRetraceAndCopyDisp();
         if (blackScreenCallback != NULL) {
-            VISetBlack(1);
+            VISetBlack(TRUE);
             VIFlush();
             VIWaitForRetrace();
             getProgressiveMode();
             blackScreenCallback();
-            VISetBlack(0);
+            VISetBlack(FALSE);
             VIFlush();
             VIWaitForRetrace();
         }
@@ -346,7 +346,7 @@ void main(void) {
     AISetStreamPlayState(0);
 #endif
     soundQuit();
-    VISetBlack(1);
+    VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
     recalibrateControllers();
