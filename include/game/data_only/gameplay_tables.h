@@ -162,7 +162,7 @@ extern f32 curveControlFrames_CursedBallMult[2];
 extern f32 strikeZone[6];
 extern f32 pitchTargetXRange[2];
 extern f32 pitchSpeedScaler[12];
-extern f32 pitchTypeStatMultipliers[13];
+extern f32 pitchTypeFactors[13];
 extern s16 pitcherStaminaChangesAndPenalties[];
 extern f32 pitchInDirtBounceFactors[3];
 extern u8 pitchTypeByCaptainStarPitch[];

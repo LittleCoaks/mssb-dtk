@@ -202,8 +202,8 @@ AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT] = {
     { FIELDER_MOVEMENT_CODE_TRACK_BALL, autoMovement16_trackFoulBall },
     { FIELDER_MOVEMENT_CODE_RUN_OFF_FIELD, autoMovement17_runningOffField },
     { FIELDER_MOVEMENT_CODE_GO_TO_BALL, autoMovement2_18_goTowardsBall_phase2 },
-    { FIELDER_MOVEMENT_CODE_STILL_ON_FOUL, autoMovement19_foulBall },
-    { FIELDER_MOVEMENT_CODE_PITCHER_LINE_DRIVE, autoMovement20_pitcherLineDrive },
+    { FIELDER_MOVEMENT_CODE_STILL_ON_FOUL, autoMovement19_standStillOnFoul },
+    { FIELDER_MOVEMENT_CODE_WAIT_UNTIL_READY, autoMovement20_waitUntilReady },
     { FIELDER_MOVEMENT_CODE_SELECTED, autoMovement21_23_humanControlInitialSelectedFielders },
     { FIELDER_MOVEMENT_CODE_SELECTED, autoMovement21_23_humanControlInitialSelectedFielders },
     { FIELDER_MOVEMENT_CODE_SELECTED, autoMovement21_23_humanControlInitialSelectedFielders },
@@ -211,7 +211,7 @@ AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT] = {
     { FIELDER_MOVEMENT_CODE_INTERCEPT_THROW, autoMovement25_readyToInterceptThrownBall },
     { FIELDER_MOVEMENT_CODE_GO_TO_BALL, autoMovement26_minigameWaitForHit },
     { FIELDER_MOVEMENT_CODE_KEEP, autoMovement27_minigameChaseBall },
-    { FIELDER_MOVEMENT_CODE_KEEP, autoMovement28_minigameAfterPanelHit },
+    { FIELDER_MOVEMENT_CODE_KEEP, autoMovement28_moveToIntendedLocation },
 };
 
 
@@ -7651,7 +7651,7 @@ void aITeam_selectInitialFielders_foulBall(void) {
 void aITeam_selectInitialFielders_linedriveThroughPitcher(void) {
     int avg;
 
-    setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_PITCHER_LINE_DRIVE);
+    setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_WAIT_UNTIL_READY);
 
     avg = (g_Fielders[FIELDING_POSITION_SECOND_BASE].angleOfFieldersStartingPosition + g_Fielders[FIELDING_POSITION_SHORTSTOP].angleOfFieldersStartingPosition) / 2;
     if (avg > g_Ball.Hit_HorizontalAngle) {
@@ -7864,7 +7864,7 @@ void assignClosestInfieldersToCoverBases(void) {
  * ============================================================================ */
 
 // .text:0x0003E34C size:0x11C mapped:0x8067D3E0
-void autoMovement20_pitcherLineDrive(int fielderIndex) {
+void autoMovement20_waitUntilReady(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
     if (fielder->fielderReadiness >= 1) {
@@ -8384,7 +8384,7 @@ void autoMovement0_stayStill_exceptForSpecialActions(int fielderIndex) {
 }
 
 // .text:0x0003C1A8 size:0x78 mapped:0x8067B23C
-void autoMovement19_foulBall(int fielderIndex) {
+void autoMovement19_standStillOnFoul(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
     if (fielder->catchAnimLockInd == 0) {
@@ -12740,7 +12740,7 @@ void minigameCpuFielderUpdate(int minigameFielderSlot) {
     fielderUpdateChasingRunnerValues(fielderIndex);
 
     if (g_Minigame.framesSincePanelHit != 0) {
-        setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT);
+        setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION);
     }
 
 updateEachFielder:
@@ -13013,12 +13013,12 @@ void autoMovement27_minigameChaseBall(int fielderIndex) {
     }
 
     if (g_Minigame.framesSincePanelHit != 0 && fielderIndex != FIELDING_POSITION_NONE) {
-        setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT);
+        setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION);
     }
 }
 
 // .text:0x0002D92C size:0x198 mapped:0x8066C9C0
-void autoMovement28_minigameAfterPanelHit(int fielderIndex) {
+void autoMovement28_moveToIntendedLocation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
     if (fielder->catchAnimLockInd == 0) {

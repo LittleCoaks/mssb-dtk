@@ -209,7 +209,7 @@ typedef struct _SceneAnimModel {
 
 typedef void (*SceneStarFn)(void* arg);
 
-extern void pitcherFire_initTexture(void* arg);
+extern void fireEffect_initTexture(void* arg);
 
 static u8 stadiumFootprintsEnabled[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
@@ -245,7 +245,7 @@ static u8 effectFileObjectTypes[6] = {
 static MatchFileDescriptor teamStarModelFileDescriptorGame = { ASSET_PROP_TEAM_STAR };
 
 static SceneStarFn effectFileReadyCallbacks[55] = {
-    pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
+    fireEffect_initTexture, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,

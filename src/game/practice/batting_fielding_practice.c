@@ -633,7 +633,7 @@ void battingPracticeBeginPlay(void) {
     }
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice.attemptCountedInd = FALSE;
+    g_Practice.attemptJudgedInd = FALSE;
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
@@ -665,17 +665,17 @@ void battingPracticeLiveBall(void) {
     }
     battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {
-        if (g_Practice.attemptCountedInd == 0) {
-            battingPracticeCountAttempt();
+        if (g_Practice.attemptJudgedInd == 0) {
+            battingPracticeCountSuccess();
         }
     }
 }
 
-void battingPracticeCountAttempt(void) {
+void battingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
-    if (g_Practice.attemptCountedInd != 0) {
+    if (g_Practice.attemptJudgedInd != 0) {
         return;
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
@@ -717,7 +717,7 @@ void battingPracticeCountAttempt(void) {
     if (g_Practice.goalProgress >= guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
         g_Practice.goalReachedInd = TRUE;
     }
-    g_Practice.attemptCountedInd = TRUE;
+    g_Practice.attemptJudgedInd = TRUE;
 }
 
 void battingPracticeCheckPlayEnd(void) {

@@ -137,7 +137,7 @@ s32 triple_cameraSceneIDs[CHARACTER_COUNT] = {
     84, 84, 84, 84, 84, 84, 84,
 };
 
-s32 championshipGoAhead_cameraSceneIDs[6] = {101, 101, 101, 101, 101, 101};
+s32 championshipWalkOff_cameraSceneIDs[6] = {101, 101, 101, 101, 101, 101};
 
 s32 championship_cameraSceneIDs[6] = {102, 102, 102, 102, 102, 102};
 
@@ -786,8 +786,8 @@ void championshipScreen(void) {
         {
             ChallengeState *tracker = &g_Challenge;
 
-            if (inning->goAheadRunOccurrences != 0) {
-                camera_switchScene(championshipGoAhead_cameraSceneIDs[tracker->captain]);
+            if (inning->walkOffInning != 0) {
+                camera_switchScene(championshipWalkOff_cameraSceneIDs[tracker->captain]);
             } else {
                 camera_switchScene(championship_cameraSceneIDs[tracker->captain]);
             }

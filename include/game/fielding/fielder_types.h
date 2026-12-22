@@ -552,7 +552,7 @@ typedef enum _FIELDER_MOVEMENT_CODE {
     FIELDER_MOVEMENT_CODE_TRACK_BALL = 11,
     FIELDER_MOVEMENT_CODE_RUN_OFF_FIELD = 12,
     FIELDER_MOVEMENT_CODE_STILL_ON_FOUL = 13,
-    FIELDER_MOVEMENT_CODE_PITCHER_LINE_DRIVE = 14,
+    FIELDER_MOVEMENT_CODE_WAIT_UNTIL_READY = 14,
     FIELDER_MOVEMENT_CODE_INTERCEPT_THROW = 15
 } FIELDER_MOVEMENT_CODE;
 
@@ -576,8 +576,8 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 16 */ AUTO_MOVEMENT_TRACK_BALL, // autoMovement16_trackFoulBall (foul balls, and human-team fielders on fair balls)
     /* 17 */ AUTO_MOVEMENT_RUN_OFF_FIELD, // autoMovement17_runningOffField
     /* 18 */ AUTO_MOVEMENT_GO_TO_BALL_AI, // autoMovement2_18_goTowardsBall_phase2 (AI counterpart of 15; sets code 1)
-    /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_foulBall (AI fielder on a foul: just stands still)
-    /* 20 */ AUTO_MOVEMENT_PITCHER_LINE_DRIVE, // autoMovement20_pitcherLineDrive (pitcher waits until ready, then -> 18 or 0)
+    /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_standStillOnFoul (AI fielder on a foul: just stands still)
+    /* 20 */ AUTO_MOVEMENT_WAIT_UNTIL_READY, // autoMovement20_waitUntilReady (pitcher waits until ready, then -> 18 or 0)
     /* 21 */ AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (selectedFielder)
     /* 22 */ AUTO_MOVEMENT_INITIAL_SECONDARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (secondaryFielder)
     /* 23 */ AUTO_MOVEMENT_INITIAL_TERTIARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (tertiaryFielder)
@@ -585,7 +585,7 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 25 */ AUTO_MOVEMENT_READY_TO_INTERCEPT_THROW, // autoMovement25_readyToInterceptThrownBall
     /* 26 */ AUTO_MOVEMENT_MINIGAME_WAIT_FOR_HIT, // autoMovement26_minigameWaitForHit (waits for hit + lockout, then -> 27)
     /* 27 */ AUTO_MOVEMENT_MINIGAME_CHASE_BALL, // autoMovement27_minigameChaseBall (runs to ball until a panel is hit, then -> 28)
-    /* 28 */ AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT, // autoMovement28_minigameAfterPanelHit (keeps moving to intended location)
+    /* 28 */ AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION, // autoMovement28_moveToIntendedLocation (keeps moving to intended location)
     AUTO_MOVEMENT_COUNT
 } AUTO_MOVEMENT_FUNCTION_INDEX;
 

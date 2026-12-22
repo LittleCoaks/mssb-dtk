@@ -185,7 +185,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     sound_crowd_EffectsStruct.musicFadeState = 1;
     sound_crowd_EffectsStruct.musicFadeFrames = 1;
     transitionToReplay();
-    sound_crowd_EffectsStruct.resumeStadiumMusic = 2;
+    sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
     ballTrail_startFade(0);
     pauseAnimations();
     pauseStateOnStadiums();
@@ -239,8 +239,8 @@ void determineIfReplayShouldPlay(void) {
     }
     if (ball->deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         reason = REPLAY_REASON_HOME_RUN;
-        if (storedInningInfo.goAheadRunOccurrences != 0) {
-            reason = REPLAY_REASON_GO_AHEAD_HOME_RUN;
+        if (storedInningInfo.walkOffInning != 0) {
+            reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
         if (g_Ball.homeRunClassification == 1) {
             reason = REPLAY_REASON_LONG_HOME_RUN;
@@ -272,8 +272,8 @@ void determineIfReplayShouldPlay(void) {
             } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= 3) { // BUG: never true, the test above has the same bound
                 reason = REPLAY_REASON_SAC_FLY;
             }
-            if (storedInningInfo.goAheadRunOccurrences != 0) {
-                reason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
+            if (storedInningInfo.walkOffInning != 0) {
+                reason = REPLAY_REASON_WALK_OFF_SAC_FLY;
             }
         }
         lead = g_Scores.scores[g_GameLogic.battingTeamIsHome].total -
@@ -351,7 +351,7 @@ void determineIfReplayShouldPlay(void) {
     }
     switch (reason) {
     case REPLAY_REASON_HOME_RUN:
-    case REPLAY_REASON_GO_AHEAD_HOME_RUN:
+    case REPLAY_REASON_WALK_OFF_HOME_RUN:
         g_Stats.replayReason = REPLAY_REASON_HOME_RUN;
         break;
     case REPLAY_REASON_LONG_HOME_RUN:
@@ -377,8 +377,8 @@ void determineIfReplayShouldPlay(void) {
         g_Stats.replayReason = REPLAY_REASON_OTHER;
         g_Stats.replayArg = 0;
         break;
-    case REPLAY_REASON_GO_AHEAD_SAC_FLY:
-        g_Stats.replayReason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
+    case REPLAY_REASON_WALK_OFF_SAC_FLY:
+        g_Stats.replayReason = REPLAY_REASON_WALK_OFF_SAC_FLY;
         break;
     default:
         g_Stats.replayReason = REPLAY_REASON_OTHER;

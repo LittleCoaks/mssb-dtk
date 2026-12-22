@@ -28,7 +28,7 @@ void battingPracticePrepareNextPlay(void);
 void battingPracticeBeginPlay(void);
 void battingPracticeAtBat(void);
 void battingPracticeLiveBall(void);
-void battingPracticeCountAttempt(void);
+void battingPracticeCountSuccess(void);
 void battingPracticeCheckPlayEnd(void);
 void battingPracticeEndPlay(void);
 

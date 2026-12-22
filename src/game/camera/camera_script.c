@@ -2135,7 +2135,7 @@ s32 camScene_splitRightHandedA[] = {
     CAM_CMD_WAIT, 1,
     CAM_CMD_END,
 };
-s32 camScene_championshipComeback[] = {
+s32 camScene_championshipWalkOff[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 2100,
@@ -2363,7 +2363,7 @@ s32 *camSceneScripts[] = {
     camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
     camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
     camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
-    camScene_splitRightHandedA, camScene_championshipComeback, camScene_championship, camScene_toyFieldTurnEnd,
+    camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship, camScene_toyFieldTurnEnd,
     camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
     camScene_unusedSplit, camScene_unused109,
 };
@@ -5075,7 +5075,7 @@ Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f3
 void camera_replay(void) {
     switch (g_Stats.replayReason) {
     case REPLAY_REASON_HOME_RUN:
-    case REPLAY_REASON_GO_AHEAD_HOME_RUN:
+    case REPLAY_REASON_WALK_OFF_HOME_RUN:
         camera_startReplayScene(REPLAY_SCENES_HOME_RUN);
         break;
     case REPLAY_REASON_RBI_HIT:
@@ -5084,7 +5084,7 @@ void camera_replay(void) {
         camera_startReplayScene(REPLAY_SCENES_RBI_HIT);
         break;
     case REPLAY_REASON_SAC_FLY:
-    case REPLAY_REASON_GO_AHEAD_SAC_FLY:
+    case REPLAY_REASON_WALK_OFF_SAC_FLY:
         camera_startReplayScene(REPLAY_SCENES_SAC_FLY);
         break;
     case REPLAY_REASON_STRIKEOUT:

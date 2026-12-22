@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void pitcherFire_spawnBurst(f32 x, f32 y, f32 z);
-void pitcherFire_initTexture(void* arg);
+void fireEffect_spawnBurst(f32 x, f32 y, f32 z);
+void fireEffect_initTexture(void* arg);
 void animatePitchersHandOnFire(void);
 void fireStarSwing_spawnTrail(int mode);
 

@@ -782,7 +782,7 @@ typedef struct _PracticeStruct {
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
     /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
-    /*0x1C9*/ u8 attemptCountedInd; // this play already counted toward goalProgress
+    /*0x1C9*/ u8 attemptJudgedInd; // this play already counted toward goalProgress
     /*0x1CA*/ u8 goalProgress; // successful attempts
     /*0x1CB*/ u8 fieldingSprintMaxed;
     /*0x1CC*/ u8 currentMessageDoneTyping;
@@ -1900,7 +1900,7 @@ extern struct SoundCrowdEffects {
     /* 0x30 */ u8 coinSoundCooldown;
     /* 0x31 */ u8 _31;
     /* 0x32 */ u8 scoutMissionMusicState;
-    /* 0x33 */ u8 resumeStadiumMusic;
+    /* 0x33 */ u8 stadiumMusicResumeFrames;
     /* 0x34 */ u8 pitchSoundPlayed;
 } sound_crowd_EffectsStruct; // size: 0x38
 
@@ -2271,16 +2271,16 @@ typedef struct _StoredInningInfo {
     /* 0x7E */ u8 firstRunHalfInningBottomInd;
     /* 0x7F */ u8 inningOfLastTie;
     /* 0x80 */ u8 lastTieHalfInningBottomInd;
-    /* 0x81 */ u8 comebackCounter;
+    /* 0x81 */ u8 timesTied;
     /* 0x82 */ u8 inningOfComeback;
     /* 0x83 */ u8 lastComebackHalfInningBottomInd;
-    /* 0x84 */ u8 comebackCounter2;
-    /* 0x85 */ u8 inningOfLeadTakenBack;
-    /* 0x86 */ u8 halfInningOfLeadTakenBack;
-    /* 0x87 */ u8 leadsTakenBack;
+    /* 0x84 */ u8 comebackCount; // times a team went from behind or level to ahead within its half inning
+    /* 0x85 */ u8 inningOfTieBroken;
+    /* 0x86 */ u8 halfInningOfTieBroken;
+    /* 0x87 */ u8 tiesBroken; // times a team broke a tie that stood when its half inning began
     /* 0x88 */ u8 inningOfGoAheadRun;
     /* 0x89 */ u8 halfInningOfGoAheadRun;
-    /* 0x8A */ u8 goAheadRunOccurrences;
+    /* 0x8A */ u8 walkOffInning; // inning in which the home team won with its last at bat, 0 when it did not
     /* 0x8B */ u8 _8B;
 } StoredInningInfo; // size: 0x8C
 

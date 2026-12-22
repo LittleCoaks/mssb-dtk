@@ -601,7 +601,7 @@ void initializeSounds(void) {
     sound_crowd_EffectsStruct.musicSeq = -1;
     sound_crowd_EffectsStruct.crowdSeq = -1;
     sound_crowd_EffectsStruct.fadeInStarted = FALSE;
-    sound_crowd_EffectsStruct.resumeStadiumMusic = 0;
+    sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
 }
 
 // .text:0x0008FC80 size:0x298 mapped:0x806CED14
@@ -902,8 +902,8 @@ void soundControl(void) {
         return;
     }
 
-    if (sound_crowd_EffectsStruct.resumeStadiumMusic != 0 && status == GAME_STATUS_DEFAULT) {
-        sound_crowd_EffectsStruct.resumeStadiumMusic--;
+    if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0 && status == GAME_STATUS_DEFAULT) {
+        sound_crowd_EffectsStruct.stadiumMusicResumeFrames--;
     }
     sound_updateFrame();
 
@@ -1236,7 +1236,7 @@ common:
                 if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
                     track = MUSIC_TRACK_SCOUT_MISSION_FAILED;
                     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-                        sound_crowd_EffectsStruct.resumeStadiumMusic = 2;
+                        sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
                     }
                     goto pick;
                 }
@@ -1244,7 +1244,7 @@ common:
                 if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
                     track = MUSIC_TRACK_SCOUT_MISSION_WON;
                     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-                        sound_crowd_EffectsStruct.resumeStadiumMusic = 2;
+                        sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
                     }
                     goto pick;
                 }
@@ -1293,8 +1293,8 @@ common:
         }
 
         if (sound_crowd_EffectsStruct.musicFadeState == 2) {
-            if (sound_crowd_EffectsStruct.resumeStadiumMusic != 0) {
-                sound_crowd_EffectsStruct.resumeStadiumMusic = 0;
+            if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
+                sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
                 sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_STADIUM;
             }
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0x78) {
@@ -1327,7 +1327,7 @@ common:
         if (status == GAME_STATUS_PAUSED) {
             return;
         }
-        if (sound_crowd_EffectsStruct.resumeStadiumMusic != 0) {
+        if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
             track = MUSIC_TRACK_STADIUM;
         } else if (g_BallsStrikesOuts.storedOuts == 0) {
             track = MUSIC_TRACK_STADIUM;

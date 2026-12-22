@@ -308,7 +308,7 @@ void pitchingPracticeBeginPlay(void) {
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice.attemptCountedInd = 0;
+    g_Practice.attemptJudgedInd = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     resetPlayAnimFlags();
@@ -330,14 +330,14 @@ void pitchingPractice_runFrame(void) {
     if (g_Practice.instructionNumber >= 0) {
         return;
     }
-    if (g_Practice.attemptCountedInd != 0) {
+    if (g_Practice.attemptJudgedInd != 0) {
         return;
     }
-    pitchingPracticeCountAttempt();
+    pitchingPracticeCountSuccess();
 }
 
 // .text:0x000B5E7C size:0x100
-void pitchingPracticeCountAttempt(void) {
+void pitchingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
@@ -368,5 +368,5 @@ void pitchingPracticeCountAttempt(void) {
         guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
         g_Practice.goalReachedInd = TRUE;
     }
-    g_Practice.attemptCountedInd = TRUE;
+    g_Practice.attemptJudgedInd = TRUE;
 }
