@@ -64,6 +64,9 @@ extern UIRecordDescriptor flameSpriteRecords[];
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
 static f32 mm_machineScale = 0.45f;
+// Wall count in g_Minigame.wallBallWalls and the wall model slots.
+#define WALL_BALL_WALL_COUNT 7
+
 static u8 lbl_3_data_22630[4] = { 0, 1, 3, 2 };
 static u8 mm_wallBreakFrames[4] = { 15, 15, 15, 15 };
 static u8 mm_barrelColourFrames[4] = { 2, 0, 3, 1 };
@@ -392,7 +395,7 @@ void mm_UnloadModels(void) {
     int i;
 
     if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) && g_Minigame.retryInd == 0) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             releaseObjectParts(i);
         }
     }
@@ -463,7 +466,7 @@ void mm_LoadWallBallModels(void) {
     mm_LoadModelAsset(6, 0xFC, 7, 0, 0);
     mm_LoadModelAsset(7, 0x103, 7, 0, 0);
     mm_LoadModelAsset(4, 0x10A, 7, 0, 0);
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         mm_StartWallAnim(0xFC + i, 0);
         mm_StartWallAnim(0x103 + i, 2);
     }
@@ -655,7 +658,7 @@ void mm_UpdateWallBallBlocks(void) {
 
     flag = 0;
     FX(0xFB).visible = FALSE;
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         wall = &g_Minigame.wallBallWalls[i];
         FX(0xE6 + i).visible = FALSE;
         FX(0xED + i).visible = FALSE;
@@ -1412,7 +1415,7 @@ static inline void pmPlaceMarker(int i) {
 void mm_PlacePlayerMarkers(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         pmPlaceMarker(i);
     }
 }
