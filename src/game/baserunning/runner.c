@@ -564,7 +564,7 @@ void running_initLiveBallWithoutContact(void) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
         }
     }
-    if (g_BallsStrikesOuts.balls >= 4) {
+    if (g_BallsStrikesOuts.balls >= BALLS_PER_WALK) {
         g_Runners[0].runnerStatus = RUNNER_STATUS_WALK_WHILE_STEALING;
     } else if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_UNUSED_4) {
         g_Runners[0].runnerStatus = RUNNER_STATUS_ON_FIELD;
@@ -609,7 +609,7 @@ void running_recordOut(int runnerIdx) {
             g_BallsStrikesOuts.outs++;
         }
 
-        if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= 3) {
+        if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             QueueTextToDisplay(HUD_BANNER_BUNT_STRIKEOUT, 0);
         } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
             QueueTextToDisplay(HUD_BANNER_OUT, 1);
@@ -3391,7 +3391,7 @@ void running_updatePosition(int runnerIdx) {
                     runner->position.x = work.xz.x;
                     runner->position.z = work.xz.z;
                 } else if (runner->overrun1BStage == OVERRUN_STAGE_RETURN) {
-                    running_lerpBetweenBases(&dest, 1, 2, runner->baseReachMargin_backwards);
+                    running_lerpBetweenBases(&dest, BASE_FIRST, BASE_SECOND, runner->baseReachMargin_backwards);
                     delta.x = dest.x - runner->position.x;
                     delta.y = dest.y - runner->position.y;
                     delta.z = dest.z - runner->position.z;
@@ -4146,11 +4146,11 @@ static inline void running_handleRetreatInput(InputStruct* inputs) {
     desiredBase = -1;
     if (!(inputs->controlStickAngle >= ANGLE4K(225) && inputs->controlStickAngle < ANGLE4K(315))) {
         if (inputs->controlStickAngle >= ANGLE4K(135)) {
-            desiredBase = 3;
+            desiredBase = BASE_THIRD;
         } else if (inputs->controlStickAngle >= ANGLE4K(45)) {
-            desiredBase = 2;
+            desiredBase = BASE_SECOND;
         } else {
-            desiredBase = 1;
+            desiredBase = BASE_FIRST;
         }
     }
     if (desiredBase < 0) {
@@ -4310,11 +4310,11 @@ void running_liveBall_human(void) {
 
         desiredBase = -1;
         if (inputs->controlStickAngle >= ANGLE4K(225) && inputs->controlStickAngle < ANGLE4K(315)) {
-            desiredBase = 0;
+            desiredBase = BASE_HOME;
         } else if (inputs->controlStickAngle >= ANGLE4K(135)) {
-            desiredBase = 3;
+            desiredBase = BASE_THIRD;
         } else if (inputs->controlStickAngle >= ANGLE4K(45)) {
-            desiredBase = 2;
+            desiredBase = BASE_SECOND;
         }
         if (desiredBase < 0) {
             return;
