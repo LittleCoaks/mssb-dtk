@@ -476,7 +476,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             }
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW);
         } else {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
             return;
         }
     } else if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&

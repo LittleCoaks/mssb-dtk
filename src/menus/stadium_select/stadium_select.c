@@ -349,7 +349,7 @@ void selectStadiumScreen(void) {
                     difficulty = Static_Stats_Tables._4711[0];
 
                     if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED - 1 + difficulty] == 0 && difficulty != 0) {
-                        sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[MENU_SFX_LOCKED - MENU_SFX_CURSOR], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[MENU_SFX_DENIED - MENU_SFX_CURSOR], 0x3F, 0);
                     } else {
                         lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_DIFFICULTY_CLOSE;
                         Static_Stats_Tables.sceneAlive = 1;
@@ -580,7 +580,7 @@ void stadiumSelectControls(u8 port) {
         if (*cursor < STADIUM_SELECT_CURSOR_COUNT) {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 &&
                 cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[MENU_SFX_LOCKED - MENU_SFX_CURSOR], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[MENU_SFX_DENIED - MENU_SFX_CURSOR], 0x3F, 0);
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors.stadium];
                 cssWork.stadiumChosen = TRUE;

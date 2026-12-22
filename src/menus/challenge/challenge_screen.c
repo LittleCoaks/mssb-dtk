@@ -276,7 +276,7 @@ void challengeDebug_editStarMissionsTask(void) {
             entry = &characterStaticIndexes[menuWork->debugCharacter];
             mission = starMissionRequirementsTable[entry->requirementRow][menuWork->debugMission].type;
             if ((s32)hasMissions == TRUE && mission != STAR_MISSION_TYPE_NONE) {
-                if (character->inGameMissionTracker[menuWork->debugMission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
+                if (STAR_MISSION_IS_COMPLETED(character->inGameMissionTracker[menuWork->debugMission].starMissionStatus)) {
                     character->inGameMissionTracker[menuWork->debugMission].starMissionStatus =
                         STAR_MISSION_TRACKING_NOT_COMPLETED;
                 } else {
@@ -1013,7 +1013,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = TEAM_STAR_WAIT_LOAD;
         break;
     case TEAM_STAR_WAIT_LOAD:
-        if ((s32)g_DiskLoader.loadStatus.flags[1] == 1) {
+        if ((s32)g_DiskLoader.loadStatus.flags[1] == DISK_LOAD_NONE_RUNNING) {
             DRAW_STATE(node) = TEAM_STAR_CONVERT;
         }
         break;

@@ -3712,7 +3712,7 @@ void records_grandPrixMedalPageTask(void) {
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
             } else {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
@@ -4090,7 +4090,7 @@ void records_mvpPageTask(void) {
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;

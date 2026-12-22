@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "header_rep_data.h"
@@ -4886,7 +4887,7 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
             tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
             a = menuWork->starIndex;
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
-            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED && a != b)) {
+            if (!(statusA < 0 && STAR_MISSION_IS_COMPLETED(tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus) && a != b)) {
                 if (statusA < 0) {
                     ENTRY_RECORD(scene, entry)->frame = 0;
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4962,7 +4963,7 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 1);
             } else {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
@@ -5012,7 +5013,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 if (menuWork->starIndex == row) {
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                     ENTRY_RECORD(scene, entry)->frame = 0;
@@ -5060,7 +5061,7 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -7226,7 +7227,7 @@ void challengeBoard_setup(void) {
     }
     for (j = 0; j < 6; j++) {
         mapObject_placeOnMap(j + MAP_OBJECT_MARKER_FIRST);
-        mapObject_placeOnMap(j + 0x10);
+        mapObject_placeOnMap(j + MAP_OBJECT_MARKER_EXTRA_FIRST);
         if ((challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
              challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_DONE) &&
             challengeState->captain != j) {
@@ -7826,7 +7827,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
-        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
@@ -7879,7 +7880,7 @@ void challenge_boardMain(void) {
             if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 break;
             }
             if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
@@ -7911,7 +7912,7 @@ void challenge_boardMain(void) {
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
                 SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
@@ -7929,7 +7930,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:
-        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             mapActor_setResult(MAP_ACTOR_PLAYER, 0);
             challenge_showMapHud();
             menuWork->waitTimer = 10;
@@ -8588,22 +8589,22 @@ void challenge_boardMain(void) {
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         }
         {
             u16 pressed = PAD.trg;
             if (pressed & INPUT_BUTTON_A) {
                 SCENE_STATE = BOARD_PAUSE_PICKED;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
                 SCENE_STATE = BOARD_PAUSE_CLOSE;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
             }
         }
         break;

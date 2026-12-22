@@ -365,7 +365,7 @@ void characterSelectControls(u16 port) {
         }
         id = cursorPositions.roster.rosterCharID[team][slot];
         if (id == CHAR_ID_NONE || id == NUM_CHOOSABLE_CHARACTERS) {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             return;
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_RANDOM) {
@@ -386,7 +386,7 @@ void characterSelectControls(u16 port) {
             css_takeSlotCharacter(slot, team);
             sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         } else {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         }
     } else if (input[1] & PAD_BUTTON_Y) {
         if (closeZMenu(team)) {
@@ -1006,20 +1006,20 @@ void characterSelectAPress(int port) {
                 locked = TRUE;
             }
             if (locked) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
             css_randomFillOrClearRoster(port);
             cursorSndFx(0x100);
         } else if (cursorPositions.roster.rosterCharID[port][slot] == Static_Stats_Tables.captainSelectedID[port]) {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         } else {
             locked = FALSE;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && cssWork.challengeRosterLocked != 0) {
                 locked = TRUE;
             }
             if (locked) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
             cssWork.onCharacterGrid[port] = TRUE;
@@ -1029,7 +1029,7 @@ void characterSelectAPress(int port) {
         return;
     }
     if (Static_Stats_Tables.charOnCharacterGridSelected[menuCursors.grid[port]] != 0 || menuCursors.grid[port] == -1) {
-        sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         return;
     }
     locked = FALSE;
@@ -1041,7 +1041,7 @@ void characterSelectAPress(int port) {
     }
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME && menuCursors.grid[port] != -1 &&
         menuCursors.grid[port] == menuCursors.grid[port ^ 1] && cssWork.onCharacterGrid[port ^ 1] != 0) {
-        sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         return;
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -1062,7 +1062,7 @@ void characterSelectAPress(int port) {
             }
         }
         if (freeCount <= (PLAYERS_PER_TEAM - 1) - filled && cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             return;
         }
         if (cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -1122,7 +1122,7 @@ void characterSelectBPress(s32 port) {
     E(s8, CHAR_ID) id;
 
     if ((u8)cssChallengeLocked() & 1) {
-        sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         return;
     }
     if (cssWork.onCharacterGrid[port] != 0) {
@@ -1142,7 +1142,7 @@ void characterSelectBPress(s32 port) {
                 }
             }
             if (freeCount <= (PLAYERS_PER_TEAM - 1) - filled) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
         }
@@ -1250,7 +1250,7 @@ void characterSelectBPress(s32 port) {
                     }
                 }
                 if (cursorPositions.roster.rosterCharID[port][slot] == captain) {
-                    sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                     return;
                 }
                 cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
@@ -3762,7 +3762,7 @@ void css_updateLineupEditor(u8 port) {
         }
         id = cursorPositions.roster.rosterCharID[team][slot];
         if (id == CHAR_ID_NONE || id == NUM_CHOOSABLE_CHARACTERS) {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             return;
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE) {
@@ -3783,7 +3783,7 @@ void css_updateLineupEditor(u8 port) {
             css_takeSlotCharacter(slot, team);
             sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         } else {
-            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
         }
     } else if (input[1] & PAD_TRIGGER_Z) {
         if (closeZMenu(team)) {

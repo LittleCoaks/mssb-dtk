@@ -3873,7 +3873,7 @@ void initMatchModelMemory(int mode) {
     clearBankFlags();
 }
 
-/* ModelInitTask.step in lineupModelLoadTask. Step 2 is the same start as MATCH_MODEL_INIT_START_BALLS.
+/* ModelInitTask.step in lineupModelLoadTask. Step 2 runs the same code as MATCH_MODEL_INIT_START_BALLS.
  * Steps 4 and 5 are never set. */
 enum LINEUP_MODEL_LOAD_STEP {
     LINEUP_MODEL_LOAD_START,         // resets the load state and the lineup step
@@ -3937,7 +3937,7 @@ void lineupModelLoadTask(void) {
         break;
     case LINEUP_MODEL_LOAD_FINISH:
         hugeAnimStruct._307C = 1;
-        node->parent->state = 1;
+        node->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         break;
     default:

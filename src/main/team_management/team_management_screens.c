@@ -328,7 +328,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 transferStatsToInMemRoster((u8)port);
                 playMenuInputSound(INPUT_TRIGGER_L);
             } else {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             }
             if (g_TeamManagement.teamManagement_cursorPos[port] != 0 &&
                 g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -2004,7 +2004,7 @@ void teamManagementGraphics_steadyState(void) {
                 teamManagementLoadAlt(scene, port);
             }
             break;
-        case 0x39:
+        case CHAR_SELECT_PROCESS_TM_START_RETURN_ENTRY:
             if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
                 break;
             }
@@ -2064,7 +2064,7 @@ void teamManagementGraphics_steadyState(void) {
         case CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS:
             teamManagementShowScoutFlags(scene);
             break;
-        case 0x46:
+        case CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAG_PANEL:
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->flags |= UI_FLAG_VISIBLE;
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.currentCharacterSelectProcess[0] = 0;

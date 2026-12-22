@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_08E8
 #include "menus/challenge/rep_08E8.h"
+#include "menus/system/menu_sounds.h"
 #include "main/text/text.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/OS/OSUtil.h"
@@ -958,7 +959,7 @@ static inline void resetSelectionSlots(void) {
     hugeAnimStruct.runnerCharId[1] = -1;
     hugeAnimStruct.runnerCharId[2] = -1;
     hugeAnimStruct.runnerCharId[3] = -1;
-    hugeAnimStruct.loadState = 0;
+    hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
     HUGE_ANIM_FLAG(0x2D7B) = 0;
     HUGE_ANIM_FLAG(0x2D7C) = 0;
 }
@@ -976,7 +977,7 @@ void menuPreview_loadCharacterTask(void) {
         initMenuModelLights();
         menuCamera_snapToPreset();
         initMenuPreviewSlots();
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         previewLoadState = PREVIEW_LOAD_CHARACTER;
         break;
     case PREVIEW_LOAD_CHARACTER:
@@ -984,7 +985,7 @@ void menuPreview_loadCharacterTask(void) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
             previewLoadState = PREVIEW_LOAD_SETUP;
-            hugeAnimStruct.loadState = 0;
+            hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
             currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
@@ -1329,7 +1330,7 @@ void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flag
                 }
             }
             *cursor = 0;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
         }
         break;
     case PAD_TRIGGER_L:
@@ -1343,12 +1344,12 @@ void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flag
                 if (flags & PAGE_WRAP) {
                     *page = lastPage;
                     *cursor = 0;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
                 }
             } else {
                 *page -= step;
                 *cursor = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             }
         }
         break;
@@ -1384,7 +1385,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                 if (*page != 0) {
                     (*page)--;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                     }
                 } else if (flags & CURSOR_WRAP) {
                     if (flags & PAGE_ALLOW_PARTIAL) {
@@ -1394,26 +1395,26 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     }
                     *page = lastPage;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                     }
                     break;
                 }
                 (*cursor)++;
             } else if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         } else {
             if (--*cursor < 0) {
                 if (flags & CURSOR_WRAP) {
                     *cursor = count - 1;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                     }
                 } else {
                     (*cursor)++;
                 }
             } else if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         }
         break;
@@ -1430,7 +1431,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     break;
                 }
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                 }
             } else if (*cursor >= pageSize - 1) {
                 if (*page < lastPage) {
@@ -1442,12 +1443,12 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     break;
                 }
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                 }
             } else {
                 (*cursor)++;
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
                 }
             }
         } else {
@@ -1460,7 +1461,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                 }
             }
             if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         }
         break;
@@ -1485,7 +1486,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
             }
             *cursor = 0;
             if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             }
         }
         break;
@@ -1500,14 +1501,14 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     *page = lastPage;
                     *cursor = 0;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
                     }
                 }
             } else {
                 *page -= step;
                 *cursor = 0;
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
                 }
             }
         }

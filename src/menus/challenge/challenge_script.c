@@ -1328,7 +1328,7 @@ void challenge_loadDialogueTextTask(void) {
         item->phase = LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD;
         break;
     case LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->phase = LOAD_DIALOGUE_TEXT_PHASE_FINISH;
         }
