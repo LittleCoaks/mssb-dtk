@@ -206,7 +206,7 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 static inline void pauseMovie(MovieDecoder* self) {
     if (self->flags & 1) {
         self->flags = 2;
-        self->startTime = OSGetTime();
+        self->pauseTime = OSGetTime();
     }
 }
 
@@ -219,7 +219,7 @@ static inline void resumeMovie(MovieDecoder* self, u8 flag) {
         OSSendMessage(&movieMessageQueue, (OSMessage)1, OS_MESSAGE_NOBLOCK);
     } else if (self->flags & 2) {
         self->flags = 1;
-        self->elapsed += OSGetTime() - self->startTime;
+        self->clockStart += OSGetTime() - self->pauseTime;
     }
 }
 
@@ -286,7 +286,7 @@ static inline void mixAudio(s16* out) {
             }
             player->audioRead += size;
             player->audioPosition += size;
-            player->elapsed = OSGetTime();
+            player->clockStart = OSGetTime();
             if (player->audioRead >= player->audioEnd) {
                 player->audioRead = player->audioStart + (player->audioRead - player->audioEnd);
             }
@@ -296,7 +296,7 @@ static inline void mixAudio(s16* out) {
 
 static inline void resetMoviePosition(MovieDecoder* movie) {
     movie->audioPosition = 0;
-    movie->elapsed = 0;
+    movie->clockStart = 0;
     movie->timedFrames = 0;
     movie->decodeMicros = 0;
     movie->audioPackets = 0;
@@ -312,7 +312,7 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
     if (rewind && !movie_read(movie, 0x44)) {
         return FALSE;
     }
-    if (!movie_read(&movie->frameHeader, sizeof(movie->frameHeader))) {
+    if (!movie_read(&movie->blockHeader, sizeof(movie->blockHeader))) {
         OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
         return FALSE;
     }
@@ -330,9 +330,9 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
 static inline void updateMovieClock(MovieDecoder* movie) {
     if (movie->mode & 1) {
         movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
-                               OSTicksToMicroseconds(OSGetTime() - movie->elapsed)) / movie->frameInterval;
+                               OSTicksToMicroseconds(OSGetTime() - movie->clockStart)) / movie->frameInterval;
     } else {
-        movie->currentFrame = OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval;
+        movie->currentFrame = OSTicksToMicroseconds(OSGetTime() - movie->clockStart) / movie->frameInterval;
     }
 }
 
@@ -343,7 +343,7 @@ static inline u32 moviePlaybackFrame(MovieDecoder* movie) {
         frame = movie->audioPosition ?
             movie->audioPosition * 1000000 / (movie->sampleRate * 4) / movie->frameInterval : 0;
     } else {
-        frame = movie->elapsed ? OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval : 0;
+        frame = movie->clockStart ? OSTicksToMicroseconds(OSGetTime() - movie->clockStart) / movie->frameInterval : 0;
     }
     return frame;
 }
@@ -441,7 +441,7 @@ s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
     case 0x20:
         found = 0;
         for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
+            if (movie->planePtrs[i]->state != 1 || current > movie->planePtrs[i]->frame) {
                 spare = movie->planePtrs[i];
                 movie->planePtrs[i] = movie->planePtrs[0];
                 movie->planePtrs[0] = movie->planePtrs[1];
@@ -453,14 +453,14 @@ s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
         if (!found) {
             return 2;
         }
-        movie->planePtrs[1]->active = 0;
+        movie->planePtrs[1]->state = 0;
         if (current + margin > frameOffset + movie->framePosition) {
             return 3;
         }
         if ((u32)frameType == 0x10) {
             HVQM4DecodeIpic(&movie->video, movie->videoData, movie->planePtrs[1]->data);
         } else {
-            if (!movie->planePtrs[0]->active) {
+            if (!movie->planePtrs[0]->state) {
                 return 3;
             }
             HVQM4DecodePpic(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
@@ -469,28 +469,28 @@ s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
         if (movie->flags == 4) {
             return 0;
         }
-        movie->planePtrs[1]->active = 1;
+        movie->planePtrs[1]->state = 1;
         break;
     case 0x30:
-        if (!movie->planePtrs[0]->active) {
+        if (!movie->planePtrs[0]->state) {
             return 3;
         }
-        if (!movie->planePtrs[1]->active) {
+        if (!movie->planePtrs[1]->state) {
             return 3;
         }
         if (current + margin > frameOffset + movie->framePosition) {
             return 3;
         }
         for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
-                movie->planePtrs[i]->active = 0;
+            if (movie->planePtrs[i]->state != 1 || current > movie->planePtrs[i]->frame) {
+                movie->planePtrs[i]->state = 0;
                 HVQM4DecodeBpic(&movie->video, movie->videoData, movie->planePtrs[i]->data,
                     movie->planePtrs[0]->data, movie->planePtrs[1]->data);
                 movie->planePtrs[i]->frame = frameOffset + movie->framePosition;
                 if (movie->flags == 4) {
                     return 0;
                 }
-                movie->planePtrs[i]->active = 1;
+                movie->planePtrs[i]->state = 1;
                 return 0;
             }
         }
@@ -512,19 +512,19 @@ s32 movie_decodePacket(MovieDecoder* movie) {
 
     switch (movieDecodeStep) {
     case 0:
-        if (movie->videoPackets == movie->frameHeader.frames && movie->audioPackets == movie->frameHeader.samples) {
-            movie->framePosition += movie->frameHeader.frames;
+        if (movie->videoPackets == movie->blockHeader.videoPackets && movie->audioPackets == movie->blockHeader.audioPackets) {
+            movie->framePosition += movie->blockHeader.videoPackets;
             movie->blockIndex++;
             if (movie->blockIndex < movie->blockCount) {
                 if (movie->flags == 4) {
                     return 0;
                 }
-                if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->frameHeader)) {
-                    movie->framePosition -= movie->frameHeader.frames;
+                if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->blockHeader)) {
+                    movie->framePosition -= movie->blockHeader.videoPackets;
                     movie->blockIndex--;
                     return 2;
                 }
-                if (!movie_read(&movie->frameHeader, sizeof(movie->frameHeader))) {
+                if (!movie_read(&movie->blockHeader, sizeof(movie->blockHeader))) {
                     return 2;
                 }
                 if (movie->flags == 4) {
@@ -553,7 +553,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
     case 2:
         size = movie->packet.size;
         type = movie->packet.type;
-        mode = movie->packet.mode;
+        mode = movie->packet.format;
         if (*movieAvailablePtrs[movieUseAram] < size) {
             return 1;
         }
@@ -674,7 +674,7 @@ void* MovDecodeThread(void* arg) {
                     }
                 } while (movie->currentFrame < movie->frameCount);
                 for (i = 0; i < 6; i++) {
-                    movie->planes[i].active = 0;
+                    movie->planes[i].state = 0;
                 }
                 movieReadPos = 0;
                 if (!movieUseAram) {
@@ -793,7 +793,7 @@ void* movie_controlThread(void* argument) {
                 }
             }
             for (i = 0; i < 6; i++) {
-                movie->planes[i].active = 0;
+                movie->planes[i].state = 0;
             }
             resetMoviePosition(movie);
             currentMovie = NULL;
@@ -1291,18 +1291,18 @@ void movie_update(void) {
     if (movie->flags & 1) {
         if (movie->flags & 8) {
             for (i = 0; i < 6; i++) {
-                if (movie->planes[i].active != 1) {
+                if (movie->planes[i].state != 1) {
                     goto draw;
                 }
             }
             if (movie->mode & 1) {
                 movie->audioPosition = 0;
             } else {
-                movie->elapsed = OSGetTime();
+                movie->clockStart = OSGetTime();
             }
             movie->flags = 1;
         }
-        ticks = OSGetTime() - movie->elapsed;
+        ticks = OSGetTime() - movie->clockStart;
         if (movie->mode & 1) {
             movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
                                    OSTicksToMicroseconds(ticks)) / movie->frameInterval;
@@ -1310,12 +1310,12 @@ void movie_update(void) {
             movie->currentFrame = OSTicksToMicroseconds(ticks) / movie->frameInterval;
         }
         for (i = 0, slot = movie->planes; i < 6; i++, slot++) {
-            if (slot->active == 1 && movie->currentFrame == slot->frame) {
+            if (slot->state == 1 && movie->currentFrame == slot->frame) {
                 u16 width;
                 u16 height;
                 u8* image;
 
-                slot->active = 2;
+                slot->state = 2;
                 width = movie->video.width;
                 height = movie->video.height;
                 movie->textureIndex ^= 1;

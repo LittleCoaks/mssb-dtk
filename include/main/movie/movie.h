@@ -46,7 +46,7 @@ typedef struct MovieBuffer {
 typedef struct MovieSlot {
     u8* data;
     u32 frame;
-    u8 active;
+    u8 state;
     u8 unk09[3];
 } MovieSlot;
 
@@ -68,14 +68,14 @@ typedef struct MovieDecoder {
     struct {
         u32 unk00;
         u32 unk04;
-        u32 frames;
-        u32 samples;
+        u32 videoPackets;
+        u32 audioPackets;
         u32 unk10;
-    } frameHeader;
+    } blockHeader;
     u8 pad074[0xC];
     struct {
         u16 type;
-        u16 mode;
+        u16 format;
         u32 size;
     } packet;
     u8 pad088[0x18];
@@ -101,8 +101,8 @@ typedef struct MovieDecoder {
     u32 videoPackets;
     u32 audioPackets;
     u8 pad194[0x4];
-    /* 0x198 */ OSTime elapsed; // start of the movie, or the last audio mix if the audio drives the clock
-    OSTime startTime;
+    /* 0x198 */ OSTime clockStart; // start of the movie, or the last audio mix if the audio drives the clock
+    OSTime pauseTime;
     /* 0x1A8 */ u64 audioPosition; // audio bytes mixed so far (2 x s16 per sample)
     /* 0x1B0 */ u16 width;
     u16 height;
