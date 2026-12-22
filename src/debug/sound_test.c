@@ -1260,7 +1260,7 @@ void sndTestAudioLoaderTask(void) {
         task->state = AUDIO_LOAD_WAIT;
         break;
     case AUDIO_LOAD_WAIT:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);

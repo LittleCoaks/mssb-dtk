@@ -900,13 +900,13 @@ void stadiumView_selectStadium(void) {
 
         case 2:
             item->index = gStadiumView.stadium * 3 + gStadiumView.variant;
-            item->file = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index * 4], 0, 0, 0);
+            item->file = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index * 4], 0, DISK_LOAD_DECOMPRESS, 0);
             item->state = 3;
             gStadiumFog = &gStadiumFogParams[gStadiumView.stadium].fog[gStadiumView.variant];
             break;
 
         case 3:
-            if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+            if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 break;
             }
             stadiumView_relocateStadium(item->file);

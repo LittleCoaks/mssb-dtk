@@ -2637,14 +2637,14 @@ void chainTest_loadModel(void) {
 
     switch (currentDrawingItem->state) {
     case 0:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
-        item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
+        item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state += 1;
         break;
     case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         item->state = 1;
@@ -2959,14 +2959,14 @@ void texTest_load(void) {
 
     switch (item->cursor) {
     case 0: {
-        item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, 0, 0);
+        item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
         item->cursor += 1;
         break;
     }
     case 1: {
         StadiumFile *file;
 
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
 
@@ -3859,7 +3859,7 @@ f32 stepClampedValue(u16 hold, BOOL negative, f32 value, f32 fineStep, f32 step,
 void tileAnim_load(void) {
     TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    item->file = ARAMTransfer(TileAnimStadiumFiles_debug, 0, 0, 0);
+    item->file = ARAMTransfer(TileAnimStadiumFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
     currentDrawingItem->func = tileAnim_setup;
 }
 
@@ -3867,7 +3867,7 @@ void tileAnim_load(void) {
 void tileAnim_setup(void) {
     TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
         return;
     }
 
