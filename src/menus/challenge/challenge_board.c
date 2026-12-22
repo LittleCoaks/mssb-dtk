@@ -37,6 +37,19 @@ typedef struct MenuUITask {
     /* 0x1E */ u16 smallState;
 } MenuUITask;
 
+// Entry states that only this file uses. They continue the shared ENTRY_STATE_* values.
+typedef enum BoardEntryState {
+    BOARD_ENTRY_STATE_REFRESHING = 0x12,   // after REFRESH, plays until the refresh animation ends
+    BOARD_ENTRY_STATE_DECREASING = 0x15,   // after DECREASE, plays the count-down animation
+    BOARD_ENTRY_STATE_DECREASE_END = 0x16, // after the count-down, the entry is hidden
+} BoardEntryState;
+
+// MenuUITask.state and smallState: the UI layout is added on the first frame, then the task runs.
+typedef enum MenuUITaskState {
+    MENU_UI_TASK_NOT_LOADED = 0,
+    MENU_UI_TASK_LOADED = 1,
+} MenuUITaskState;
+
 /* The cast keeps the compiler from adding the array offset separately. */
 #define MISSION_TRACKER(idx) \
     ((starMissionTrackingPair *)challengeState->characters[idx].inGameMissionTracker)
@@ -2246,7 +2259,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
             value = menuWork->resultCoinLines[0];
             magnitude = abs16(menuWork->resultCoinLines[0]);
             break;
-        case ENTRY_STATE_INIT_UNUSED:
+        case 1:
             value = menuWork->resultCoinLines[1];
             magnitude = abs16(menuWork->resultCoinLines[1]);
             break;
@@ -2517,7 +2530,7 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         case 0:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E0);
             break;
-        case ENTRY_STATE_INIT_UNUSED:
+        case 1:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E1);
             break;
         case 2:
@@ -2526,7 +2539,7 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         case 3:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x357, 0x35B));
             break;
-        case ENTRY_STATE_SHOWING_END:
+        case 4:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2DE);
             break;
         case 5:
@@ -3505,10 +3518,10 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
     }
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         if (menuWork->shopCursorRow != entry->row) {
             obj = ENTRY_RECORD(scene, entry);
@@ -3844,23 +3857,23 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
         } else {
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x12:
+    case BOARD_ENTRY_STATE_REFRESHING:
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_DECREASE:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
-            entry->state = 0x15;
+            entry->state = BOARD_ENTRY_STATE_DECREASING;
         } else {
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x15:
+    case BOARD_ENTRY_STATE_DECREASING:
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_PAGE_LEFT:
@@ -3943,19 +3956,19 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_DECREASE:
         ENTRY_RECORD(scene, entry)->frame = 0x160000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x15;
+        entry->state = BOARD_ENTRY_STATE_DECREASING;
         break;
-    case 0x15: {
+    case BOARD_ENTRY_STATE_DECREASING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x2D) {
             obj->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = 0x16;
+            entry->state = BOARD_ENTRY_STATE_DECREASE_END;
         }
         break;
     }
-    case 0x16:
+    case BOARD_ENTRY_STATE_DECREASE_END:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -4033,17 +4046,17 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     }
     case ENTRY_STATE_DECREASE:
         entry->timer = 0x1E;
-        entry->state = 0x15;
+        entry->state = BOARD_ENTRY_STATE_DECREASING;
         break;
-    case 0x15:
+    case BOARD_ENTRY_STATE_DECREASING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 0x16;
+            entry->state = BOARD_ENTRY_STATE_DECREASE_END;
         }
         break;
-    case 0x16: {
+    case BOARD_ENTRY_STATE_DECREASE_END: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0xE) {
@@ -5936,11 +5949,11 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
                 obj->frame = 0xA0000;
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
         }
         break;
     }
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         if (menuWork->gridCharacter != entry->index) {
             obj = ENTRY_RECORD(scene, entry);
@@ -6447,9 +6460,9 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x12C0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x15E) {
@@ -6543,9 +6556,9 @@ void teamPicture_updateCongratulations(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x780000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x82) {
             obj->playMode = UI_PLAY_STOP;
@@ -6633,14 +6646,14 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         if (flag != 0) {
             ENTRY_RECORD(scene, entry)->elementIndex = 7;
             entry->timer = 0x8C;
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
             break;
         }
         ENTRY_RECORD(scene, entry)->elementIndex = 8;
         entry->timer = 0x8C;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12:
+    case BOARD_ENTRY_STATE_REFRESHING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0;
@@ -7274,22 +7287,22 @@ void fn_2_24724(void) {
 // .text:0x000246E0 size:0x44 mapped:0x80663774
 void challengeBoard_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeBoard_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeBoardMenuEntries, US_JP(0x293, 0x28F));
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
 void challengeEnding_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEnding_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeEndingMenuEntries, 0x13A);
 }
 
 // .text:0x00024650 size:0x4C mapped:0x806636E4
 void challengeEndingOverlay_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEndingOverlay_uiTask, 2);
-    item->state = 0;
-    item->smallState = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
+    item->smallState = MENU_UI_TASK_NOT_LOADED;
     smallMenuTable_addEntries(challengeEndingOverlayMenuEntries, 2);
 }
 
@@ -7297,14 +7310,14 @@ void challengeEndingOverlay_startUI(void) {
 // .text:0x0002460C size:0x44 mapped:0x806636A0
 void challengeCredits_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeCredits_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeCreditsMenuEntries, 2);
 }
 
 // .text:0x000245C8 size:0x44 mapped:0x8066365C
 void challengeMovie_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeMovie_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeMovieMenuEntries, 8);
 }
 
@@ -7312,12 +7325,12 @@ void challengeMovie_startUI(void) {
 void challengeBoard_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeBoardUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
-    case 1:
+    case MENU_UI_TASK_LOADED:
         if ((s32)menuWork->mapHudShown == 1) {
             SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
             HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
@@ -7335,7 +7348,7 @@ void challengeBoard_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7344,11 +7357,11 @@ void challengeBoard_uiTask(void) {
 void challengeEnding_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeEndingUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7360,7 +7373,7 @@ void challengeEnding_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7369,11 +7382,11 @@ void challengeEnding_uiTask(void) {
 void challengeEndingOverlay_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->smallState) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeEndingOverlayUILayout);
-        item->smallState = 1;
+        item->smallState = MENU_UI_TASK_LOADED;
         item->_1A = 0;
         break;
     }
@@ -7383,7 +7396,7 @@ void challengeEndingOverlay_uiTask(void) {
         smallMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->smallState = 0;
+        item->smallState = MENU_UI_TASK_NOT_LOADED;
         smallMenuTable->closeRequested = 0;
     }
 }
@@ -7392,11 +7405,11 @@ void challengeEndingOverlay_uiTask(void) {
 void challengeCredits_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeCreditsUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7407,7 +7420,7 @@ void challengeCredits_uiTask(void) {
         largeMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7416,11 +7429,11 @@ void challengeCredits_uiTask(void) {
 void challengeMovie_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeMovieUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7432,7 +7445,7 @@ void challengeMovie_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
