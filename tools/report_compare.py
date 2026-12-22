@@ -14,6 +14,9 @@ Default: prints improvements and regressions, exits 1 on any regression.
          its address (a false split folded back in) is listed as "absorbed"
          and is not an error; the function that took it in is still checked.
          A function that is gone with nothing covering its address is.
+         It also fails if the share of linked code drops (a file went back to
+         the original's code), or the share of data that matches in the built
+         game.
 --same: any score change at all, or a function missing or added, is an error
         (a rename or file move changes no code); also lists every name change.
 
@@ -25,7 +28,10 @@ import argparse
 import json
 import sys
 
+from progress_badges import data_percent
+
 EPS = 1e-6
+SHARE_EPS = 1e-4  # percent; objdiff stores its percentages as 32-bit floats
 TOTALS = ("fuzzy_match_percent", "matched_code", "matched_data", "matched_functions",
           "complete_code", "complete_data")
 
@@ -41,7 +47,12 @@ def load(path):
             key = (module, int(addr)) if addr is not None else (unit["name"], fn["name"])
             funcs[key] = (unit["name"], fn["name"], float(fn.get("fuzzy_match_percent", 0)),
                           int(fn.get("size", 0)))
-    return report.get("measures", {}), funcs
+    measures = report.get("measures", {})
+    shares = {
+        "linked code": float(measures.get("complete_code_percent", 0) or 0),
+        "matching data": data_percent(report),
+    }
+    return measures, funcs, shares
 
 
 def covering(funcs, key):
@@ -62,8 +73,8 @@ def main():
     ap.add_argument("--same", action="store_true", help="expect zero score change (renames, moves)")
     args = ap.parse_args()
 
-    mb, before = load(args.before)
-    ma, after = load(args.after)
+    mb, before, shares_b = load(args.before)
+    ma, after, shares_a = load(args.after)
     errors = 0
     improved = regressed = renamed = 0
 
@@ -108,6 +119,12 @@ def main():
                 print(f"total    {field}: {vb} -> {va}")
                 if args.same:
                     errors += 1
+
+    for name, share_b in shares_b.items():
+        share_a = shares_a[name]
+        if share_a < share_b - SHARE_EPS:
+            print(f"DROPPED  {name}: {share_b:.4f}% -> {share_a:.4f}%")
+            errors += 1
 
     print(f"\n{len(before)} functions: {improved} improved, {regressed} regressed, "
           f"{renamed} renamed or moved, {len(added)} new"

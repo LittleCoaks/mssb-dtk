@@ -26,10 +26,12 @@ request, forks included.
 - **No regressions:** on a pull request, `build.yml` builds the pull request
   (the merge commit GitHub makes), then the base branch, and runs the base
   branch's `tools/report_compare.py`. It fails if any function's score went
-  down or a function disappeared, and writes the changed functions to the job
+  down, a function disappeared, or the share of linked code or matching data
+  dropped, and writes the changed functions to the job
   summary. Improvements, renames and new functions pass, and so does a function
-  absorbed by the one before it (its address now falls inside that function). Make the `build (GYQE01)` check required in
-  the branch protection rule for `main` to block merging on a regression.
+  absorbed by the one before it (its address now falls inside that function). The ruleset for `main` requires the
+  `build (GYQE01)` and `compile` checks to pass before merging. Repository
+  admins can bypass it.
 - **Fork pull requests** get the full build too, as in other dtk projects
   (tww, melee, bfbb). A fork's code (`configure.py`, `tools/`, scripts) runs in
   the container next to the game files, so the repository requires a

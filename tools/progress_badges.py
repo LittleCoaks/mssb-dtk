@@ -15,8 +15,9 @@ from typing import Any, Dict, Tuple
 
 # Units decomp-toolkit makes for data that no source file owns yet: gaps in
 # splits.txt (auto_*) and common .bss runs with no known owner (common_bss_*).
-# The original game had no such files, so they are left out of the file count
-# and counted on their own until they are folded into their owners.
+# The original game had no such files, so they are left out of the file count.
+# There are none left; a new one lowers the Data badge and fails
+# report_compare.py.
 PLACEHOLDER_UNIT = re.compile(r"(^|/)(auto_|common_bss_)")
 
 
@@ -29,10 +30,6 @@ def file_counts(report: Dict[str, Any]) -> Tuple[int, int]:
     files = [u for u in report.get("units", []) if not is_placeholder(u)]
     complete = sum(1 for u in files if u.get("metadata", {}).get("complete"))
     return complete, len(files)
-
-
-def placeholder_count(report: Dict[str, Any]) -> int:
-    return sum(1 for u in report.get("units", []) if is_placeholder(u))
 
 
 def data_percent(report: Dict[str, Any]) -> float:
@@ -129,18 +126,6 @@ def main() -> None:
     write_badge(args.out_dir, "fuzzy", "Fuzzy match", percent(measures, "fuzzy_match_percent"))
     write_badge(args.out_dir, "data", "Data", data_percent(report))
     write_badge(args.out_dir, "linked", "Linked", percent(measures, "complete_code_percent"))
-    # Placeholder units left to fold into their owning files; 0 is done.
-    left = placeholder_count(report)
-    badge = {
-        "schemaVersion": 1,
-        "label": "Unplaced data",
-        "message": f"{left} unit{'' if left == 1 else 's'}",
-        "color": "brightgreen" if left == 0 else "yellow",
-    }
-    with open(args.out_dir / "unplaced.json", "w", encoding="utf-8") as f:
-        json.dump(badge, f)
-        f.write("\n")
-
     # One code badge per category: "dol" and one per module ("game", "menus", "debug").
     for category in report.get("categories", []):
         cid = category["id"]
