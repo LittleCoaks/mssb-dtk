@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_dictionary
-#include "menus/dictionary.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/debug_menu_text.h"
 #include "menus/system/menu_work.h"

@@ -5,7 +5,7 @@
 #include "menus/main_menu/title_screen.h"
 #include "menus/main_menu/main_menu.h"
 #include "menus/options/options_screen.h"
-#include "menus/dictionary.h"
+#include "menus/dictionary/dictionary.h"
 #include "menus/records_screen.h"
 #include "menus/captain_select/teamselect.h"
 #include "menus/character_select/character_select.h"

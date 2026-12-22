@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/system/menu_tables.h"
 #include "menus/system/menu_work_buffer.h"
-#include "menus/dictionary.h"
+#include "menus/dictionary/dictionary.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"

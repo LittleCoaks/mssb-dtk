@@ -1,5 +1,5 @@
-#ifndef __MENUS_DICTIONARY_H_
-#define __MENUS_DICTIONARY_H_
+#ifndef __MENUS_DICTIONARY_DICTIONARY_H_
+#define __MENUS_DICTIONARY_DICTIONARY_H_
 
 #include "mssbTypes.h"
 #include "menus/text_35EC0.h"
@@ -42,4 +42,4 @@ void fn_2_5754C(TextScene *scene, TextHandleRec *rec);
 void fn_2_57724(TextScene *scene, TextHandleRec *rec);
 void fn_2_5786C(TextScene *scene, TextHandleRec *rec);
 
-#endif // !__MENUS_DICTIONARY_H_
+#endif // !__MENUS_DICTIONARY_DICTIONARY_H_

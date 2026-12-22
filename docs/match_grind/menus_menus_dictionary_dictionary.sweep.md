@@ -1,4 +1,4 @@
-# Sweep log: menus/menus/dictionary
+# Sweep log: menus/menus/dictionary/dictionary
 
 Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in

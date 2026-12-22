@@ -1003,7 +1003,7 @@ config.libs = [
             Object(Matching, "menus/challenge/challenge_message.c"),
             Object(Matching, "menus/text_50898.c"),
             Object(Matching, "menus/system/menu_tables.c", extra_cflags=["-common on"]),
-            Object(Matching, "menus/dictionary.c"),
+            Object(Matching, "menus/dictionary/dictionary.c"),
             Object(Matching, "menus/text_579B4.c"),
             Object(Matching, "menus/records_screen.c"),
             Object(Matching, "menus/challenge/challenge_map_actors.c"),
