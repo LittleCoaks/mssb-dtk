@@ -27,7 +27,7 @@ static inline void restoreScoutFlags(void) {
 
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
         record = &challengeState->characters[character];
-        record->scoutFlagsAchieved = record->_7;
+        record->scoutFlagsAchieved = record->savedScoutFlagsAchieved;
     }
 }
 
@@ -51,7 +51,7 @@ static inline void saveScoutFlags(void) {
 
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
         record = &challengeState->characters[character];
-        record->_7 = record->scoutFlagsAchieved;
+        record->savedScoutFlagsAchieved = record->scoutFlagsAchieved;
     }
 }
 
@@ -208,7 +208,7 @@ void challenge_setMinigameSettings(void) {
     g_d_GameSettings._36 = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
     g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
-    g_d_GameSettings._3A = menuWork->_1978F1;
+    g_d_GameSettings._3A = menuWork->talkFacing;
 
     challenge_activateShopItems();
 }

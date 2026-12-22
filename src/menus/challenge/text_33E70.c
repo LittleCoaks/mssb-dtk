@@ -183,7 +183,7 @@ void challengeSavePrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case MENU_ENTRY_SHOWN:
-        if (WORK_S16(WORK_SAVE_ANSWER) == 0) {
+        if (menuWork->saveAnswer == 0) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
                 ENTRY_RECORD(scene, entry)->frame = 5 << 16;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -198,7 +198,7 @@ void challengeSavePrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case MENU_ENTRY_HIDE:
-        if (WORK_S16(WORK_SAVE_ANSWER) == 0) {
+        if (menuWork->saveAnswer == 0) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         } else {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -206,7 +206,7 @@ void challengeSavePrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_HIDING;
         break;
     case MENU_ENTRY_HIDING:
-        if (WORK_S16(WORK_SAVE_ANSWER) == 0) {
+        if (menuWork->saveAnswer == 0) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = MENU_ENTRY_HIDDEN;

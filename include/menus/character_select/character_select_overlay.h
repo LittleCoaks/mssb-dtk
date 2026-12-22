@@ -22,12 +22,12 @@ typedef struct CssSlot {
     /* 0xD4 */ void (*handler)(struct CssSlot *slot);
 } CssSlot; // size 0xD8
 
-void challengeMapActor_runModeHandler(CssSlot *slot);
-void challengeMapActor_disable(CssSlot *slot);
-void challengeMapActor_update(CssSlot *slot);
-void challengeMapActor_updateAllTask(void);
+void mapActor_walkSlow(CssSlot *slot);
+void mapActor_hide(CssSlot *slot);
+void mapActor_update(CssSlot *slot);
+void mapActors_updateTask(void);
 void fn_2_72038(int index, s16 value);
-void challengeMapActor_setState(int index, u8 state);
+void mapActor_setState(int index, u8 state);
 void css_updateOverlay(void);
 void css_initOverlay(void);
 void css_startOverlayTask(void);

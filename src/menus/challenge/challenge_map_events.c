@@ -449,7 +449,7 @@ void mapEvent_playerWinAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
             task->phase = 2;
         }
         break;
@@ -480,7 +480,7 @@ void mapEvent_playerLoseAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 80;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
             task->phase = 2;
         }
         break;
@@ -517,7 +517,7 @@ void mapEvent_playerTieAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
             task->phase = 2;
         }
         break;
@@ -548,7 +548,7 @@ void mapEvent_playerWinAnimTimed(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
             task->phase = 2;
         }
         break;
@@ -579,7 +579,7 @@ void mapEvent_playerLoseAnimTimed(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
             task->phase = 2;
         }
         break;
@@ -610,7 +610,7 @@ void mapEvent_playerLoseAnimTimed2(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
             task->phase = 2;
         }
         break;
@@ -641,8 +641,8 @@ void mapEvent_playerBeatsHostAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 360;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
-            challengeMapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
+            mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
             task->phase = 2;
         }
         break;
@@ -676,8 +676,8 @@ void mapEvent_playerTiesHostAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
-            challengeMapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_TIE);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
+            mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_TIE);
             task->phase = 2;
         }
         break;
@@ -708,8 +708,8 @@ void mapEvent_hostBeatsPlayerAnim(void) {
     case 1:
         if (task->timer-- == 0) {
             task->timer = 60;
-            challengeMapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
-            challengeMapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_WIN);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
+            mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_WIN);
             task->phase = 2;
         }
         break;

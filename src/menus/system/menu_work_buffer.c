@@ -9,7 +9,7 @@ ChallengeState *challengeState;
 u8 *superstarFlagsPtr;
 struct SavedRecords *savedRecords;
 MenuControl *menuControlPtr;
-u8 *challengeActorSlotsPtr;
+u8 *mapActorsPtr;
 LargeMenuTable *largeMenuTable;
 SmallMenuTable *smallMenuTable;
 TrophyCamera menuCamera;

@@ -81,7 +81,7 @@ void menuWork_reset(void) {
     menuWork->_197690 = 0;
     menuWork->eventFinished = 0;
     menuWork->_197698 = 0;
-    menuWork->_19769C = 0;
+    menuWork->previewSlot = 0;
     menuWork->debugMenuCursor = 0;
     menuWork->debugSubMenuCursor = 0;
     menuWork->playingSound = 0;
@@ -100,7 +100,7 @@ void menuWork_reset(void) {
     menuWork->_1976D4 = 0;
     menuWork->_1976D6 = 0;
     menuWork->boardMenuCursor = 0;
-    menuWork->_1976DA = 0;
+    menuWork->saveAnswer = 0;
     menuWork->textPromptAnswer = 0;
     menuWork->textPromptAnswer2 = 0;
     menuWork->_1976E2 = 0;
@@ -199,7 +199,7 @@ void menuWork_reset(void) {
     menuWork->_19783A = 0;
     menuWork->_19783B = 0;
     menuWork->_19783C = 0;
-    menuWork->_19783D = 0;
+    menuWork->isWalkingBack = 0;
     menuWork->aPressed = 0;
     menuWork->skipEvent = 0;
     menuWork->messageCancelled = 0;

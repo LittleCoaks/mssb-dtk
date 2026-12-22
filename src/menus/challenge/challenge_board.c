@@ -2232,8 +2232,8 @@ void challengeDebug_editStarMissionsTask(void);
 
 extern MenuControl *menuControlPtr;
 void mapActors_reset(void);
-void challengeMapActor_updateAllTask(void);
-void challengeMapActor_setState(s32 index, s32 state);
+void mapActors_updateTask(void);
+void mapActor_setState(s32 index, s32 state);
 int challenge_getStartNode(s32 index);
 void mapActor_placeAtNode(s32 idx, s32 which);
 void mapActor_placeAt(s32 idx, Vec *src);
@@ -7461,11 +7461,11 @@ void challengeBoard_setup(void) {
     Vec pos;
 
     mapActors_reset();
-    insertSceneTask(challengeMapActor_updateAllTask, 2);
+    insertSceneTask(mapActors_updateTask, 2);
     if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME) {
-        challengeMapActor_setState(0, 8);
+        mapActor_setState(0, 8);
     } else {
-        challengeMapActor_setState(0, 4);
+        mapActor_setState(0, 4);
     }
     mode = SCENE_MODE;
     if (mode == CHALLENGE_SCENE_NEW) {
@@ -7482,7 +7482,7 @@ void challengeBoard_setup(void) {
         }
     }
     if (SCENE_MODE == CHALLENGE_SCENE_BOWSERJR) {
-        challengeMapActor_setState(1, 3);
+        mapActor_setState(1, 3);
     } else if (SCENE_MODE == 8 || SCENE_MODE == 1) {
         if (challengeState->bowserJrOnMap == 1) {
             int v = mapActor_getNearestNode(1);
@@ -7490,11 +7490,11 @@ void challengeBoard_setup(void) {
             challengeState->bowserJrTargetNode = v;
             challengeState->bowserJrPreviousNode = v;
             mapActor_placeAtNode(1, (s16)v);
-            challengeMapActor_setState(1, 6);
+            mapActor_setState(1, 6);
             challengeState->bowserJrOnMap = 1;
         }
     } else if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        challengeMapActor_setState(1, 0);
+        mapActor_setState(1, 0);
     } else {
         int pick;
         s16 *table;
@@ -7509,12 +7509,12 @@ void challengeBoard_setup(void) {
             mapActor_placeAtNode(1, table[pick]);
             challengeState->bowserJrCurrentNode = table[pick];
         }
-        challengeMapActor_setState(1, 6);
+        mapActor_setState(1, 6);
         challengeState->bowserJrOnMap = 1;
     }
     menuWork->playerOnMap = 1;
     menuWork->bowserJrOnMap = 1;
-    WORK_U8(WORK_7832) = 1;
+    menuWork->_197832 = 1;
     for (i = 0; i < 5; i++) {
         menuWork->opponentOnMap[i] = 1;
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
@@ -7524,16 +7524,16 @@ void challengeBoard_setup(void) {
         }
         if (menuWork->opponentOnMap[i] == 1) {
             if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME && challengeState->minigameOpponent == i) {
-                challengeMapActor_setState(i + 2, 8);
+                mapActor_setState(i + 2, 8);
                 if (challengeState->currentNode == challengeOpponentSideNodes[i]) {
                     mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
-                challengeMapActor_setState(i + 2, 7);
+                mapActor_setState(i + 2, 7);
                 mapActor_setPatrolStep(i + 2, 0);
             }
         } else {
-            challengeMapActor_setState(i + 2, 0);
+            mapActor_setState(i + 2, 0);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -8167,8 +8167,8 @@ void challenge_boardMain(void) {
             challengeState->targetNode = sel;
             challengeState->walkDirection = input;
             challengeState->previousNode = challengeState->currentNode;
-            menuWork->_19783D = 0;
-            challengeMapActor_setState(0, 2);
+            menuWork->isWalkingBack = 0;
+            mapActor_setState(0, 2);
             challenge_hideMapHud();
             SCENE_STATE = BOARD_WALKING;
             break;
@@ -8245,8 +8245,8 @@ void challenge_boardMain(void) {
     case BOARD_KEEP_WALKING:
     keepWalking:
         challengeState->previousNode = challengeState->currentNode;
-        menuWork->_19783D = 0;
-        challengeMapActor_setState(0, 2);
+        menuWork->isWalkingBack = 0;
+        mapActor_setState(0, 2);
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:
@@ -9384,7 +9384,7 @@ void challengeMap_clearActorShownFlags(void) {
     menuWork->bowserJrOnMap = 0;
     menuWork->_19782C = 0;
     menuWork->playerOnMap = 0;
-    WORK_U8(WORK_7832) = 0;
+    menuWork->_197832 = 0;
 }
 
 // .text:0x000201E4 size:0x34 mapped:0x8065F278
@@ -9490,15 +9490,15 @@ void fn_2_1FF0C(void) {
 #define MENU_NAV(field, count)                    \
     {                                             \
         if (PAD.rep & INPUT_BUTTON_UP) {          \
-            WORK_S32(field)--;                    \
-            if (WORK_S32(field) < 0) {            \
-                WORK_S32(field) = (count) - 1;    \
+            menuWork->field--;                    \
+            if (menuWork->field < 0) {            \
+                menuWork->field = (count) - 1;    \
             }                                     \
         }                                         \
         if (PAD.rep & INPUT_BUTTON_DOWN) {        \
-            WORK_S32(field)++;                    \
-            if (WORK_S32(field) >= (count)) {     \
-                WORK_S32(field) = 0;              \
+            menuWork->field++;                    \
+            if (menuWork->field >= (count)) {     \
+                menuWork->field = 0;              \
             }                                     \
         }                                         \
     }
@@ -9549,7 +9549,7 @@ void challengeDebugMenu_task(void) {
         item->phase = 1;
         break;
     case 1:
-        MENU_NAV(WORK_DEBUG_CURSOR, 0x13)
+        MENU_NAV(debugMenuCursor, 0x13)
         for (i = 0; i < 0x13; i++) {
             switch (i) {
             case 0:
@@ -9751,9 +9751,9 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_Y) {
-                        WORK_U8(WORK_785C) = ((s8)WORK_U8(WORK_785C) + 1) % 2;
+                        menuWork->_19785C[0] = ((s8)menuWork->_19785C[0] + 1) % 2;
                     } else if (held & INPUT_BUTTON_X) {
-                        WORK_U8(WORK_785C) = ((s8)WORK_U8(WORK_785C) + 1) % 2;
+                        menuWork->_19785C[0] = ((s8)menuWork->_19785C[0] + 1) % 2;
                     }
                     if (PAD.trg & INPUT_BUTTON_A) {
                         Vec zero;
@@ -9808,7 +9808,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 2:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 7)
+        MENU_NAV(debugSubMenuCursor, 7)
         for (i = 0; i < 7; i++) {
             switch (i) {
             case 0:
@@ -9871,7 +9871,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 3:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 6)
+        MENU_NAV(debugSubMenuCursor, 6)
         for (i = 0; i < 6; i++) {
             switch (i) {
             case 0:
@@ -9934,7 +9934,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 4:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
@@ -9953,10 +9953,10 @@ void challengeDebugMenu_task(void) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         Vec unused;
                         mapActor_getPos(0, &unused);
-                        WORK_S16(WORK_DEBUG_NODE_COUNT) = WORK_S16(WORK_DEBUG_NODE_COUNT) + 1;
+                        menuWork->debugNodeCount = menuWork->debugNodeCount + 1;
                     }
                     if (PAD.trg & INPUT_BUTTON_START) {
-                        WORK_S16(WORK_DEBUG_NODE_COUNT) = 0;
+                        menuWork->debugNodeCount = 0;
                     }
                 }
                 break;
@@ -9964,7 +9964,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 5:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
@@ -9991,7 +9991,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 6:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
@@ -10019,7 +10019,7 @@ void challengeDebugMenu_task(void) {
         }
         break;
     case 7:
-        MENU_NAV(WORK_DEBUG_SUB_CURSOR, 12)
+        MENU_NAV(debugSubMenuCursor, 12)
         for (i = 0; i < 12; i++) {
             switch (i) {
             case 0:

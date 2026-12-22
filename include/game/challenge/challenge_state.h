@@ -61,8 +61,8 @@ typedef struct _ChallengeTrackingStruct {
     /*0x004*/ E(u8, CHALLENGE_CAPTAIN) challengeCaptain; // Created by retype action
     /*0x005*/ E(s8, CHARACTER_VARIANT_CLASSIFICATION) variantClassification;
     /*0x006*/ u8 scoutFlagsAchieved;
-    /*0x007*/ u8 _7;
-    /*0x008*/ u8 _8;
+    /*0x007*/ u8 savedScoutFlagsAchieved; // copy taken before a match, put back if it is not won
+    /*0x008*/ u8 minigamesWonBits; // bit per minigame opponent beaten with the character on the team
     /*0x009*/ starMissionTrackingPair inGameMissionTracker[STAR_MISSIONS_PER_CHARACTER];
     /*0x01D*/ starMissionTrackingPair saveFileMissionTracker[STAR_MISSIONS_PER_CHARACTER];
     /*0x031*/ E(u8, CHALLENGE_RECRUITMENT_CD) recruitmentStatus;

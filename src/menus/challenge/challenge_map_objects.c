@@ -90,7 +90,7 @@ static inline void stopAnim(int idx) {
 
 // .text:0x00091D74 size:0x620 mapped:0x806D0E08
 void mapObject_loopAnim_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     if (obj->index >= MAP_OBJECT_AREA_FIRST && obj->index <= MAP_OBJECT_AREA_LAST) {
         mapObject_setAreaAnim(obj->index, 0);
     } else if (obj->index == MAP_OBJECT_BARRIER) {
@@ -147,7 +147,7 @@ void mapObject_showB(MapObject *obj) {
 
 // .text:0x00091B80 size:0x88 mapped:0x806D0C14
 void mapObject_showB_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
 }
@@ -189,7 +189,7 @@ void mapObject_playGroundAnim(MapObject *obj) {
 
 // .text:0x000919CC size:0x118 mapped:0x806D0A60
 void mapObject_playGroundAnim_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setGroundAnim(obj->index);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
@@ -212,7 +212,7 @@ void mapObject_fadeInFixed(MapObject *obj) {
 
 // .text:0x000918F4 size:0x88 mapped:0x806D0988
 void mapObject_fadeInFixed_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_IN_FIXED);
     obj->step = 1;
 }
@@ -234,7 +234,7 @@ void mapObject_areaOpen(MapObject *obj) {
 
 // .text:0x00091788 size:0x11C mapped:0x806D081C
 void mapObject_areaOpen_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setAreaAnim(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
@@ -262,7 +262,7 @@ void mapObject_warpAppear(MapObject *obj) {
 void mapObject_warpAppear_start(MapObject *obj) {
     int idx;
 
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     idx = obj->index;
     if (idx == 0x19) {
         mapObject_setWarpAAnim(obj->index, 1);
@@ -295,7 +295,7 @@ void mapObject_warpUse(MapObject *obj) {
 void mapObject_warpUse_start(MapObject *obj) {
     int idx;
 
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     idx = obj->index;
     if (idx == 0x19) {
         mapObject_setWarpAAnim(obj->index, 3);
@@ -330,7 +330,7 @@ void mapObject_giveCoins_start(MapObject *obj) {
     f32 b;
     ChallengeMapView *base = challengeState;
 
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setCoinsAnim(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->isHopping = TRUE;
@@ -402,7 +402,7 @@ void mapObject_barrierBreak(MapObject *obj) {
 
 // .text:0x00090CD0 size:0xDC mapped:0x806CFD64
 void mapObject_barrierBreak_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setBarrierAnim(obj->index, 0);
     obj->timerFrames = 28;
     obj->step = 1;
@@ -438,7 +438,7 @@ void mapObject_markerAppear(MapObject *obj) {
 
 // .text:0x00090ABC size:0x114 mapped:0x806CFB50
 void mapObject_markerAppear_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setMarkerAnim(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_OPAQUE);
     obj->step = 1;
@@ -464,10 +464,10 @@ void mapObject_fadeIn(MapObject *obj) {
 
 // .text:0x0009094C size:0xA8 mapped:0x806CF9E0
 void mapObject_fadeIn_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 0);
+    mapObject_setVisible(obj->index, 0);
     obj->fadeStep = 0.08f;
     obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setDrawFn(obj->index, MAP_OBJECT_DRAW_FADE_IN);
     obj->step = 1;
 }
@@ -498,7 +498,7 @@ void mapObject_fadeOut_start(MapObject *obj) {
 // .text:0x00090838 size:0x50 mapped:0x806CF8CC
 void mapObject_fadeOut_hide(MapObject *obj) {
     if (obj->fadeStatus == MAP_OBJECT_FADE_FINISHED) {
-        fn_2_8AC84(obj->index, 0);
+        mapObject_setVisible(obj->index, 0);
         obj->fadeStatus = MAP_OBJECT_FADE_HIDDEN;
     }
     obj->step = 2;
@@ -516,7 +516,7 @@ void mapObject_playAnimAndFadeOut(MapObject *obj) {
 
 // .text:0x00090718 size:0xDC mapped:0x806CF7AC
 void mapObject_playAnimAndFadeOut_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     mapObject_setObject24Anim(obj->index, 2);
     obj->timerFrames = 80;
     obj->fadeStatus = MAP_OBJECT_FADE_RUNNING;
@@ -536,7 +536,7 @@ void mapObject_playAnimAndFadeOut_fade(MapObject *obj) {
 // .text:0x00090628 size:0x70 mapped:0x806CF6BC
 void mapObject_playAnimAndFadeOut_end(MapObject *obj) {
     if (obj->fadeStatus == MAP_OBJECT_FADE_FINISHED) {
-        fn_2_8AC84(obj->index, 0);
+        mapObject_setVisible(obj->index, 0);
         obj->fadeStatus = MAP_OBJECT_FADE_HIDDEN;
         setState(obj->index, MAP_OBJECT_STATE_HIDE);
     }
@@ -630,7 +630,7 @@ void mapObject_placeAt(int idx, void *src, f32 f) {
 
 // .text:0x0009007C size:0x2C0 mapped:0x806CF110
 void mapObject_debugUpdate(void) {
-    int idx = *(s16 *)&((u8 *)menuWork)[0x190000 + 0x72BE];
+    int idx = menuWork->debugMapObject;
     mapObject_debugMoveWithStick(idx);
     mapObject_applySpeed(idx);
 }
@@ -942,7 +942,7 @@ void mapObject_drawFadeIn(s32 idx) {
     int v;
     switch (obj->drawStep) {
     case 0:
-        fn_2_8AC84(obj->index, 1);
+        mapObject_setVisible(obj->index, 1);
         obj->opacity = 0.0f;
         v = (int)(256.0f * obj->opacity);
         color.a = v;

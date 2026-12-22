@@ -100,7 +100,7 @@ void mapObject_hide_start(MapObject *obj) {
     GXColor color;
 
     ambient = inputParams[0].ambient;
-    fn_2_8AC84(obj->index, 0);
+    mapObject_setVisible(obj->index, 0);
     ambient.a = 0xFF;
     color = ambient;
     adjustLightingParams(FALSE, color);
@@ -118,7 +118,7 @@ void mapObject_show(MapObject *obj) {
 
 // .text:0x000923E4 size:0x88 mapped:0x806D1478
 void mapObject_show_start(MapObject *obj) {
-    fn_2_8AC84(obj->index, 1);
+    mapObject_setVisible(obj->index, 1);
     setOpaqueDrawFn(obj->index);
     obj->step = 1;
 }

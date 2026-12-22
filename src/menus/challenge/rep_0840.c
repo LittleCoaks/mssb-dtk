@@ -12,7 +12,7 @@
 extern ChallengeState *challengeState;
 extern MenuWorkBuffer *menuWork;
 
-extern void challengeMapActor_setState(s32 arg0, s32 arg1);
+extern void mapActor_setState(s32 arg0, s32 arg1);
 extern void mapObject_setState(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
 extern s32 mapActor_hasLanded(s32 arg0);
@@ -36,7 +36,7 @@ void challengeMap_warpTask(void) {
             if (item->timer-- != 0) {
                 break;
             }
-            challengeMapActor_setState(0, 0x13);
+            mapActor_setState(0, 0x13);
             item->timer = 50;
             item->phase = 2;
             break;
@@ -77,13 +77,13 @@ void challengeMap_warpTask(void) {
             break;
         }
         case 5:
-            challengeMapActor_setState(0, 0x14);
+            mapActor_setState(0, 0x14);
             item->phase = 6;
             break;
         case 6:
             if (mapActor_hasLanded(0) == 1) {
                 mapActor_setResult(0, 0);
-                challengeMapActor_setState(0, 4);
+                mapActor_setState(0, 4);
                 if (challengeState->targetNode == NODE_WARP_A) {
                     challengeState->currentNode = NODE_TOY_FIELD;
                     challengeState->targetNode = NODE_TOY_FIELD;

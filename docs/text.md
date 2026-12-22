@@ -126,7 +126,7 @@ The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `lo
 
 `src/menus/challenge/challenge_script.c`, header `include/menus/challenge/challenge_script.h`.
 
-A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_3EA44`, `CS_WAIT_3EA44`) until the function gets a real name. The text-related opcodes:
+A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_PLAYER_BEATS_HOST`, `CS_WAIT_PLAYER_BEATS_HOST`) until the function gets a real name. The text-related opcodes:
 
 | op | macro | effect |
 |---|---|---|

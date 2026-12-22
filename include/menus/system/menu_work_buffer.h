@@ -213,7 +213,7 @@ typedef struct MenuWorkBuffer {
     /* 0x197690 */ s32 _197690;
     /* 0x197694 */ BOOL eventFinished;
     /* 0x197698 */ s32 _197698;
-    /* 0x19769C */ s32 _19769C;
+    /* 0x19769C */ s32 previewSlot; // hugeAnimStruct.poolObjects index of the previewed character
     /* 0x1976A0 */ s32 debugMenuCursor;
     /* 0x1976A4 */ s32 debugSubMenuCursor;
     /* 0x1976A8 */ s32 playingSound; // voice id from playMenuSound
@@ -234,7 +234,7 @@ typedef struct MenuWorkBuffer {
     /* 0x1976D4 */ s16 _1976D4;
     /* 0x1976D6 */ s16 _1976D6;
     /* 0x1976D8 */ s16 boardMenuCursor; // 0-3
-    /* 0x1976DA */ s16 _1976DA;
+    /* 0x1976DA */ s16 saveAnswer; // cursor of the save question, 0 or 1
     /* 0x1976DC */ s16 textPromptAnswer; // fn_2_397AC, uncalled
     /* 0x1976DE */ s16 yesNoAnswer; // 0 yes, 1 no
     /* 0x1976E0 */ s16 textPromptAnswer2; // fn_2_391B4, uncalled
@@ -315,7 +315,7 @@ typedef struct MenuWorkBuffer {
     /* 0x197794 */ s16 coinDeltaToyFieldLoss;
     /* 0x197796 */ s16 coinDeltaDraw;
     /* 0x197798 */ s16 coinDeltaTotal;
-    /* 0x19779A */ s16 _19779A;
+    /* 0x19779A */ s16 debugNodeCount; // debug menu only, counts A presses
     /* 0x19779C */ s16 debugCoinsToAdd;
     /* 0x19779E */ s16 debugCoinsToSubtract;
     /* 0x1977A0 */ s16 cancelScriptID;
@@ -345,7 +345,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19783A */ u8 _19783A;
     /* 0x19783B */ u8 _19783B;
     /* 0x19783C */ u8 _19783C;
-    /* 0x19783D */ u8 _19783D;
+    /* 0x19783D */ E(u8, BOOL) isWalkingBack; // the player walks back to the node he came from
     /* 0x19783E */ E(u8, BOOL) aPressed; // set by challenge_waitForATask
     /* 0x19783F */ E(u8, BOOL) skipEvent; // Start was pressed: every running task ends
     /* 0x197840 */ E(u8, BOOL) messageCancelled;
@@ -383,11 +383,11 @@ typedef struct MenuWorkBuffer {
     /* 0x19789E */ E(u8, BOOL) secretMapBought;
     /* 0x19789F */ s8 shopSlots[20]; // ShopSlotState
     /* 0x1978B3 */ s8 itemList[20];
-    /* 0x1978C7 */ s8 previousItemOwned[20]; // challengeState->_43C2 before the shop visit
+    /* 0x1978C7 */ s8 previousItemOwned[20]; // challengeState->itemOwned before the shop visit
     /* 0x1978DB */ s8 newStarItems[20];
     /* 0x1978EF */ s8 newStarItemCount;
     /* 0x1978F0 */ s8 newStarItemIndex;
-    /* 0x1978F1 */ u8 _1978F1;
+    /* 0x1978F1 */ u8 talkFacing; // 0: the host faces the player, 2: faces away, 1: otherwise
     /* 0x1978F2 */ u8 _1978F2;
     /* 0x1978F3 */ E(u8, BOOL) mapModelsLoaded;
     /* 0x1978F4 */ E(u8, BOOL) boughtShopItem;

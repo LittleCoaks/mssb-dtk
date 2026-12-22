@@ -693,7 +693,7 @@ void challenge_showPostGameGrowthTask(void) {
             cur->timer = 1;
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        challengeMapActor_setState(0, 4);
+        mapActor_setState(0, 4);
         cur->phase = 16;
         break;
     case 16:

@@ -211,7 +211,7 @@ void fn_2_8ACB0(s32 slot, s32 flag) {
     rec->unk26 = flag;
 }
 
-void fn_2_8AC84(s32 slot, s32 flag) {
+void mapObject_setVisible(s32 slot, s32 flag) {
     if ((*(MenuActorEntry**)&hugeAnimStructPtr->actorEntries) == NULL) {
         return;
     }

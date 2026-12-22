@@ -113,7 +113,7 @@ MapActorFn mapActorJumpOutOfWarpSteps[3] = {
 };
 
 MapActorFn mapActorStateFns[21] = {
-    (MapActorFn)challengeMapActor_disable, (MapActorFn)challengeMapActor_runModeHandler, mapActor_walkToNode, mapActor_stand,
+    (MapActorFn)mapActor_hide, (MapActorFn)mapActor_walkSlow, mapActor_walkToNode, mapActor_stand,
     mapActor_standCheckContact, mapActor_waitForPlayer, mapActor_wander, mapActor_patrol,
     mapActor_standFacingFront, mapActor_win, mapActor_lose, mapActor_tie,
     mapActor_walkBack, mapActor_appearByPlayer, mapActor_runAway, mapActor_greetPlayer,
@@ -174,12 +174,12 @@ static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     f32 diff = wrapAngleRad(other->heading) - heading;
     if (other->state == MAP_ACTOR_STATE_PATROL && (actor->step == 0 || actor->step == 1)) {
         if ((f32)fabs(diff) < DEGREES(90.0f)) {
-            menuWork->_1978F1 = 0;
+            menuWork->talkFacing = 0;
         } else {
-            menuWork->_1978F1 = 2;
+            menuWork->talkFacing = 2;
         }
     } else {
-        menuWork->_1978F1 = 1;
+        menuWork->talkFacing = 1;
     }
 }
 
@@ -341,7 +341,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
     }
     actor->moveMode = MAP_ACTOR_MOVE_STOP_NOW;
     actor->result = MAP_ACTOR_RESULT_ARRIVED;
-    if (menuWork->_19783D == 0) { // not walking back
+    if (menuWork->isWalkingBack == 0) { // not walking back
         MAP->actors[MAP_ACTOR_PLAYER].currentNode = MAP->actors[MAP_ACTOR_PLAYER].targetNode;
     } else {
         MAP->actors[MAP_ACTOR_PLAYER].currentNode = MAP->actors[MAP_ACTOR_PLAYER].previousNode;
@@ -391,7 +391,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
     if (actor->targetDistance <= 0.0f) {
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        if (menuWork->_19783D == 0) { // not walking back
+        if (menuWork->isWalkingBack == 0) { // not walking back
             MAP->actors[MAP_ACTOR_PLAYER].currentNode = MAP->actors[MAP_ACTOR_PLAYER].targetNode;
         } else {
             MAP->actors[MAP_ACTOR_PLAYER].currentNode = MAP->actors[MAP_ACTOR_PLAYER].previousNode;

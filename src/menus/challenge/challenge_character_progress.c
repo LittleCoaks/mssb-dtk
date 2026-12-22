@@ -37,9 +37,9 @@ void challenge_initCharacterTrackers(void) {
         c->scoutFlagPointer = table;
         c->challengeCaptain = c->scoutFlagPointer->challengeCaptain;
         c->variantClassification = c->scoutFlagPointer->variantClassification;
-        c->_7 = 0;
+        c->savedScoutFlagsAchieved = 0;
         c->scoutFlagsAchieved = 0;
-        c->_8 = 0;
+        c->minigamesWonBits = 0;
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             c->inGameMissionTracker[k].starMissionStatus =
                 c->saveFileMissionTracker[k].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
@@ -131,9 +131,9 @@ void challenge_restoreCarryOver(void) {
     memcpy(challengeState, &challengeState->carriedCharacters,
            sizeof(challengeState->characters));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        challengeState->characters[i]._7 = 0;
+        challengeState->characters[i].savedScoutFlagsAchieved = 0;
         challengeState->characters[i].scoutFlagsAchieved = 0;
-        challengeState->characters[i]._8 = 0;
+        challengeState->characters[i].minigamesWonBits = 0;
         challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
     ((u8 *)challengeState)[0x442A] = ((u8 *)challengeState)[0x15F0];
@@ -144,9 +144,9 @@ void challenge_saveCarryOver(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        challengeState->characters[i]._7 = 0;
+        challengeState->characters[i].savedScoutFlagsAchieved = 0;
         challengeState->characters[i].scoutFlagsAchieved = 0;
-        challengeState->characters[i]._8 = 0;
+        challengeState->characters[i].minigamesWonBits = 0;
         challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
     memcpy(&challengeState->carriedCharacters, challengeState,
@@ -180,7 +180,7 @@ void challenge_backupScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
-        c->_7 = c->scoutFlagsAchieved;
+        c->savedScoutFlagsAchieved = c->scoutFlagsAchieved;
     }
 }
 
@@ -202,7 +202,7 @@ void challenge_restoreScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
-        c->scoutFlagsAchieved = c->_7;
+        c->scoutFlagsAchieved = c->savedScoutFlagsAchieved;
     }
 }
 
@@ -243,7 +243,7 @@ void challenge_finishEvent(void) {
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
-        c->_7 = c->scoutFlagsAchieved;
+        c->savedScoutFlagsAchieved = c->scoutFlagsAchieved;
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             c->saveFileMissionTracker[k].starMissionStatus = c->inGameMissionTracker[k].starMissionStatus;
             c->saveFileMissionTracker[k].shownOnPauseMenu = c->inGameMissionTracker[k].shownOnPauseMenu;

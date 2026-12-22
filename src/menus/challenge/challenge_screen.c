@@ -42,7 +42,7 @@ u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
 extern SmallMenuTable *smallMenuTable;
-extern u8 *challengeActorSlotsPtr;
+extern u8 *mapActorsPtr;
 extern u8 *superstarFlagsPtr;
 extern u8 *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
@@ -559,7 +559,7 @@ void challengeModeScreen(void) {
     stats = &Static_Stats_Tables;
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
-    challengeActorSlotsPtr = (u8 *)&g_Challenge + 0x1610;
+    mapActorsPtr = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;
     menuControlPtr = (u8 *)&g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;

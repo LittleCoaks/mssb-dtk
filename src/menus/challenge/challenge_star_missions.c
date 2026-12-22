@@ -513,10 +513,10 @@ void challenge_checkEventResultMissions(void) {
                         player = settings->_36;
                         if (type == STAR_MISSION_TYPE_WIN_ALL_MINIGAMES && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
-                            if (!(character->_8 & (1 << challengeState->_4420[0]))) {
-                                character->_8 |= 1 << challengeState->_4420[0];
+                            if (!(character->minigamesWonBits & (1 << challengeState->_4420[0]))) {
+                                character->minigamesWonBits |= 1 << challengeState->_4420[0];
                             }
-                            if (character->_8 == 0x1F) {
+                            if (character->minigamesWonBits == 0x1F) {
                                 character->inGameMissionTracker[mission].starMissionStatus =
                                     STAR_MISSION_TRACKING_COMPLETED_SAVED;
                             }

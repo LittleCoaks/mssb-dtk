@@ -18,7 +18,7 @@ void saveSelect_initFileMenuScene(void);
 void saveSelect_setFileRecords(DrawingSceneStruct *node);
 void saveSelect_updateFileScene(void);
 void saveSelect_initFileScene(void);
-void fn_2_8AC84(s32 slot, s32 flag);
+void mapObject_setVisible(s32 slot, s32 flag);
 void fn_2_8ACB0(s32 slot, s32 flag);
 void fn_2_8ACDC(void);
 

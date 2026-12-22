@@ -23,7 +23,7 @@
 // Local prototypes and externs for symbols owned by other units.
 void challenge_showPostGameGrowthTask(void);
 void challengeMap_warpTask(void);
-void challengeMapActor_setState(s32 index, u8 state);
+void mapActor_setState(s32 index, u8 state);
 void playMenuSound(s32 arg);
 void relocateTextBank(void *bank);
 void challengeMap_clearActorShownFlags(void);
@@ -123,14 +123,14 @@ s32 challengeScript4[2] = {
 
 s32 challengeScript5[18] = {
     CS_BEGIN,
-    CS_START_405B4,
-    CS_WAIT_405B4,
+    CS_START_RAISE_CAPTAIN_MARKER,
+    CS_WAIT_RAISE_CAPTAIN_MARKER,
     CS_MESSAGE_28,
     CS_WAIT_MESSAGE,
-    CS_START_3F188,
-    CS_WAIT_3F188,
-    CS_START_3E38C,
-    CS_WAIT_3E38C,
+    CS_START_PLAYER_WIN,
+    CS_WAIT_PLAYER_WIN,
+    CS_START_FINAL_AREA_CUTSCENE,
+    CS_WAIT_FINAL_AREA_CUTSCENE,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -144,14 +144,14 @@ s32 challengeScript5[18] = {
 
 s32 challengeScript6[18] = {
     CS_BEGIN,
-    CS_START_405B4,
-    CS_WAIT_405B4,
+    CS_START_RAISE_CAPTAIN_MARKER,
+    CS_WAIT_RAISE_CAPTAIN_MARKER,
     CS_MESSAGE_28,
     CS_WAIT_MESSAGE,
-    CS_START_3F188,
-    CS_WAIT_3F188,
-    CS_START_3E058,
-    CS_WAIT_3E058,
+    CS_START_PLAYER_WIN,
+    CS_WAIT_PLAYER_WIN,
+    CS_START_FINAL_AREA_CUTSCENE_BOWSER,
+    CS_WAIT_FINAL_AREA_CUTSCENE_BOWSER,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -167,8 +167,8 @@ s32 challengeScript7[14] = {
     CS_BEGIN,
     CS_MESSAGE_29,
     CS_WAIT_MESSAGE,
-    CS_START_3F004,
-    CS_WAIT_3F004,
+    CS_START_PLAYER_LOSE,
+    CS_WAIT_PLAYER_LOSE,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -184,8 +184,8 @@ s32 challengeScript8[14] = {
     CS_BEGIN,
     CS_MESSAGE_72,
     CS_WAIT_MESSAGE,
-    CS_START_3EEF0,
-    CS_WAIT_3EEF0,
+    CS_START_PLAYER_TIE,
+    CS_WAIT_PLAYER_TIE,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -201,8 +201,8 @@ s32 challengeScript9[17] = {
     CS_BEGIN,
     CS_MESSAGE_31,
     CS_WAIT_MESSAGE,
-    CS_19,
-    CS_20,
+    CS_START_BOWSERJR_RUN_AWAY,
+    CS_WAIT_BOWSERJR_RUN_AWAY,
     CS_WAIT_COUNTER,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
@@ -211,8 +211,8 @@ s32 challengeScript9[17] = {
     CS_WAIT_NEW_SUPERSTARS,
     CS_START_USE_UP_ITEM,
     CS_WAIT_USE_UP_ITEM,
-    CS_21,
-    CS_22,
+    CS_START_PLAYER_WALK,
+    CS_WAIT_PLAYER_WALK,
     CS_75,
     CS_END,
 };
@@ -221,8 +221,8 @@ s32 challengeScript10[16] = {
     CS_BEGIN,
     CS_MESSAGE_32,
     CS_WAIT_MESSAGE,
-    CS_19,
-    CS_20,
+    CS_START_BOWSERJR_RUN_AWAY,
+    CS_WAIT_BOWSERJR_RUN_AWAY,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -230,8 +230,8 @@ s32 challengeScript10[16] = {
     CS_WAIT_NEW_SUPERSTARS,
     CS_START_USE_UP_ITEM,
     CS_WAIT_USE_UP_ITEM,
-    CS_21,
-    CS_22,
+    CS_START_PLAYER_WALK,
+    CS_WAIT_PLAYER_WALK,
     CS_75,
     CS_END,
 };
@@ -240,8 +240,8 @@ s32 challengeScript11[16] = {
     CS_BEGIN,
     CS_MESSAGE_73,
     CS_WAIT_MESSAGE,
-    CS_19,
-    CS_20,
+    CS_START_BOWSERJR_RUN_AWAY,
+    CS_WAIT_BOWSERJR_RUN_AWAY,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -249,20 +249,20 @@ s32 challengeScript11[16] = {
     CS_WAIT_NEW_SUPERSTARS,
     CS_START_USE_UP_ITEM,
     CS_WAIT_USE_UP_ITEM,
-    CS_21,
-    CS_22,
+    CS_START_PLAYER_WALK,
+    CS_WAIT_PLAYER_WALK,
     CS_75,
     CS_END,
 };
 
 s32 challengeScript12[14] = {
     CS_BEGIN,
-    CS_START_3EA44,
-    CS_WAIT_3EA44,
+    CS_START_PLAYER_BEATS_HOST,
+    CS_WAIT_PLAYER_BEATS_HOST,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
-    CS_START_3FA14,
-    CS_WAIT_3FA14,
+    CS_START_COUNT_COINS_UP,
+    CS_WAIT_COUNT_COINS_UP,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -274,12 +274,12 @@ s32 challengeScript12[14] = {
 
 s32 challengeScript13[14] = {
     CS_BEGIN,
-    CS_START_3E7EC,
-    CS_WAIT_3E7EC,
+    CS_START_HOST_BEATS_PLAYER,
+    CS_WAIT_HOST_BEATS_PLAYER,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
-    CS_START_3F66C,
-    CS_WAIT_3F66C,
+    CS_START_COUNT_COINS_DOWN,
+    CS_WAIT_COUNT_COINS_DOWN,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -291,8 +291,8 @@ s32 challengeScript13[14] = {
 
 s32 challengeScript14[12] = {
     CS_BEGIN,
-    CS_START_3E918,
-    CS_WAIT_3E918,
+    CS_START_PLAYER_TIES_HOST,
+    CS_WAIT_PLAYER_TIES_HOST,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
     CS_CHECK_COIN_MISSIONS,
@@ -306,12 +306,12 @@ s32 challengeScript14[12] = {
 
 s32 challengeScript15[14] = {
     CS_BEGIN,
-    CS_START_3F188,
-    CS_WAIT_3F188,
+    CS_START_PLAYER_WIN,
+    CS_WAIT_PLAYER_WIN,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
-    CS_START_3FA14,
-    CS_WAIT_3FA14,
+    CS_START_COUNT_COINS_UP,
+    CS_WAIT_COUNT_COINS_UP,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -323,12 +323,12 @@ s32 challengeScript15[14] = {
 
 s32 challengeScript16[14] = {
     CS_BEGIN,
-    CS_START_3F004,
-    CS_WAIT_3F004,
+    CS_START_PLAYER_LOSE,
+    CS_WAIT_PLAYER_LOSE,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
-    CS_START_3F66C,
-    CS_WAIT_3F66C,
+    CS_START_COUNT_COINS_DOWN,
+    CS_WAIT_COUNT_COINS_DOWN,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -340,12 +340,12 @@ s32 challengeScript16[14] = {
 
 s32 challengeScript17[14] = {
     CS_BEGIN,
-    CS_START_3EEF0,
-    CS_WAIT_3EEF0,
+    CS_START_PLAYER_TIE,
+    CS_WAIT_PLAYER_TIE,
     CS_START_COIN_RESULTS,
     CS_WAIT_COIN_RESULTS,
-    CS_START_3F66C,
-    CS_WAIT_3F66C,
+    CS_START_COUNT_COINS_DOWN,
+    CS_WAIT_COUNT_COINS_DOWN,
     CS_CHECK_COIN_MISSIONS,
     CS_START_POST_GAME_GROWTH,
     CS_WAIT_POST_GAME_GROWTH,
@@ -560,8 +560,8 @@ s32 challengeScript46[5] = {
 
 s32 challengeScript47[4] = {
     CS_BEGIN,
-    CS_START_3F29C,
-    CS_WAIT_3F29C,
+    CS_START_BREAK_BARRIER,
+    CS_WAIT_BREAK_BARRIER,
     CS_END,
 };
 
@@ -593,15 +593,15 @@ s32 challengeScript51[4] = {
 
 s32 challengeScript52[4] = {
     CS_BEGIN,
-    CS_START_3BD88,
-    CS_WAIT_3BD88,
+    CS_START_WARP,
+    CS_WAIT_WARP,
     CS_END,
 };
 
 s32 challengeScript53[4] = {
     CS_BEGIN,
-    CS_START_3BD88_2,
-    CS_WAIT_3BD88_2,
+    CS_START_WARP_2,
+    CS_WAIT_WARP_2,
     CS_END,
 };
 
@@ -829,33 +829,33 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_MESSAGE:
             waitForScriptChild(item);
             break;
-        case CS_OP_07:
-            menuWork->_19783D = 1;
+        case CS_OP_START_PLAYER_WALK_BACK:
+            menuWork->isWalkingBack = 1;
             if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
-                challengeMapActor_setState(0, 0xC);
+                mapActor_setState(0, 0xC);
                 challengeState->targetNode = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {
                 mapActor_setResult(0, 1);
             }
             advanceScript(1);
             continue;
-        case CS_OP_08:
+        case CS_OP_WAIT_PLAYER_WALK_BACK:
             if (mapActor_takeResult(0) == TRUE) {
                 advanceScript(1);
             }
             break;
-        case CS_OP_START_405B4:
+        case CS_OP_START_RAISE_CAPTAIN_MARKER:
             startScriptChild(item, mapEvent_raiseCaptainMarker);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_405B4:
+        case CS_OP_WAIT_RAISE_CAPTAIN_MARKER:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_4041C:
+        case CS_OP_START_MARK_CAPTAIN_NODE:
             startScriptChild(item, mapEvent_markCaptainNode);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_4041C:
+        case CS_OP_WAIT_MARK_CAPTAIN_NODE:
             waitForScriptChild(item);
             break;
         case CS_OP_NOP:
@@ -870,7 +870,7 @@ s32 challengeScript_step(void) {
         case CS_OP_YIELD_14:
             advanceScript(1);
             break;
-        case CS_OP_START_3FA14:
+        case CS_OP_START_COUNT_COINS_UP:
             if (*(s16 *)challengeState->_43BE < 999) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
@@ -879,10 +879,10 @@ s32 challengeScript_step(void) {
             }
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3FA14:
+        case CS_OP_WAIT_COUNT_COINS_UP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3F66C:
+        case CS_OP_START_COUNT_COINS_DOWN:
             if (*(s16 *)challengeState->_43BE > 0) {
                 startScriptChild(item, mapEvent_countCoinsDown);
             } else {
@@ -891,35 +891,35 @@ s32 challengeScript_step(void) {
             }
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F66C:
+        case CS_OP_WAIT_COUNT_COINS_DOWN:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3F55C:
+        case CS_OP_START_BOWSERJR_COUNTER_UP:
             startScriptChild(item, mapEvent_playBowserJrCounterUpSound);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F55C:
+        case CS_OP_WAIT_BOWSERJR_COUNTER_UP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3F44C:
+        case CS_OP_START_BOWSERJR_COUNTER_DOWN:
             startScriptChild(item, mapEvent_playBowserJrCounterDownSound);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F44C:
+        case CS_OP_WAIT_BOWSERJR_COUNTER_DOWN:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3FDE0:
+        case CS_OP_START_OPEN_NEXT_AREA:
             startScriptChild(item, mapEvent_openNextArea);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3FDE0:
+        case CS_OP_WAIT_OPEN_NEXT_AREA:
             waitForScriptChild(item);
             break;
-        case CS_OP_19:
-            challengeMapActor_setState(1, 0xE);
+        case CS_OP_START_BOWSERJR_RUN_AWAY:
+            mapActor_setState(1, 0xE);
             advanceScript(1);
             continue;
-        case CS_OP_20:
+        case CS_OP_WAIT_BOWSERJR_RUN_AWAY:
             if (mapActor_takeResult(1) == 1) {
                 advanceScript(1);
             }
@@ -930,11 +930,11 @@ s32 challengeScript_step(void) {
                 advanceScript(1);
             }
             break;
-        case CS_OP_21:
-            challengeMapActor_setState(0, 2);
+        case CS_OP_START_PLAYER_WALK:
+            mapActor_setState(0, 2);
             advanceScript(1);
             continue;
-        case CS_OP_22:
+        case CS_OP_WAIT_PLAYER_WALK:
             if (mapActor_takeResult(0) == TRUE) {
                 advanceScript(1);
             }
@@ -964,78 +964,78 @@ s32 challengeScript_step(void) {
                 advanceScript(1);
             }
             break;
-        case CS_OP_START_3F29C:
+        case CS_OP_START_BREAK_BARRIER:
             startScriptChild(item, mapEvent_breakBarrier);
             menuWork->eventSavedOpcode = *SCRIPT();
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F29C:
+        case CS_OP_WAIT_BREAK_BARRIER:
             if (item->childResult == TRUE) {
                 *SCRIPT() = menuWork->eventSavedOpcode;
                 advanceScript(1);
             }
             break;
-        case CS_OP_START_3EA44:
+        case CS_OP_START_PLAYER_BEATS_HOST:
             startScriptChild(item, mapEvent_playerBeatsHostAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3EA44:
+        case CS_OP_WAIT_PLAYER_BEATS_HOST:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3E7EC:
+        case CS_OP_START_HOST_BEATS_PLAYER:
             startScriptChild(item, mapEvent_hostBeatsPlayerAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3E7EC:
+        case CS_OP_WAIT_HOST_BEATS_PLAYER:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3E918:
+        case CS_OP_START_PLAYER_TIES_HOST:
             startScriptChild(item, mapEvent_playerTiesHostAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3E918:
+        case CS_OP_WAIT_PLAYER_TIES_HOST:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3F188:
+        case CS_OP_START_PLAYER_WIN:
             startScriptChild(item, mapEvent_playerWinAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F188:
+        case CS_OP_WAIT_PLAYER_WIN:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3F004:
+        case CS_OP_START_PLAYER_LOSE:
             startScriptChild(item, mapEvent_playerLoseAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3F004:
+        case CS_OP_WAIT_PLAYER_LOSE:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3EEF0:
+        case CS_OP_START_PLAYER_TIE:
             startScriptChild(item, mapEvent_playerTieAnim);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3EEF0:
+        case CS_OP_WAIT_PLAYER_TIE:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3EDD8:
+        case CS_OP_START_PLAYER_WIN_TIMED:
             startScriptChild(item, mapEvent_playerWinAnimTimed);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3EDD8:
+        case CS_OP_WAIT_PLAYER_WIN_TIMED:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3ECC0:
+        case CS_OP_START_PLAYER_LOSE_TIMED:
             startScriptChild(item, mapEvent_playerLoseAnimTimed);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3ECC0:
+        case CS_OP_WAIT_PLAYER_LOSE_TIMED:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3EBA8:
+        case CS_OP_START_PLAYER_LOSE_TIMED_2:
             startScriptChild(item, mapEvent_playerLoseAnimTimed2);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3EBA8:
+        case CS_OP_WAIT_PLAYER_LOSE_TIMED_2:
             waitForScriptChild(item);
             break;
         case CS_OP_START_408BC:
@@ -1093,20 +1093,20 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_74:
-            challengeMapActor_setState(0, 3);
+            mapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_75:
-            challengeMapActor_setState(0, 3);
+            mapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_76:
-            challengeMapActor_setState(0, 3);
-            challengeMapActor_setState(challengeState->opponentCaptain, 7);
+            mapActor_setState(0, 3);
+            mapActor_setState(challengeState->opponentCaptain, 7);
             advanceScript(1);
             continue;
         case CS_OP_77:
-            challengeMapActor_setState(0, 3);
+            mapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_START_MEET_OPPONENT:
@@ -1133,24 +1133,24 @@ s32 challengeScript_step(void) {
         case CS_OP_MESSAGE_84:
             startScriptDialogue(item,  (challengeState->captain + 0x23A), 1);
             continue;
-        case CS_OP_START_3E38C:
+        case CS_OP_START_FINAL_AREA_CUTSCENE:
             child = (ChallengeTask *)insertSceneTask(mapEvent_openFinalAreaCutscene, 2);
             child->phase = 0;
             child->arg = 0;
             item->childResult = FALSE;
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3E38C:
+        case CS_OP_WAIT_FINAL_AREA_CUTSCENE:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3E058:
+        case CS_OP_START_FINAL_AREA_CUTSCENE_BOWSER:
             child = (ChallengeTask *)insertSceneTask(mapEvent_finalAreaCutsceneAsBowser, 2);
             child->phase = 0;
             child->arg = 0;
             item->childResult = FALSE;
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3E058:
+        case CS_OP_WAIT_FINAL_AREA_CUTSCENE_BOWSER:
             waitForScriptChild(item);
             break;
         case CS_OP_START_NEW_SUPERSTARS:
@@ -1174,18 +1174,18 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_SHOP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3BD88:
+        case CS_OP_START_WARP:
             startScriptChild(item, challengeMap_warpTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BD88:
+        case CS_OP_WAIT_WARP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3BD88_2:
+        case CS_OP_START_WARP_2:
             startScriptChild(item, challengeMap_warpTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BD88_2:
+        case CS_OP_WAIT_WARP_2:
             waitForScriptChild(item);
             break;
         case CS_OP_START_SECRET_MAP:
@@ -1315,7 +1315,7 @@ void fn_2_408BC(void) {
     case 0:
         item->timer = 0x3C;
         menuWork->_19782C = 1;
-        challengeMapActor_setState(1, 0xD);
+        mapActor_setState(1, 0xD);
         playMenuSound(9);
         item->phase = 1;
         break;

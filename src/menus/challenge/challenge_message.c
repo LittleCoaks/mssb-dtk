@@ -7106,7 +7106,7 @@ static inline void backupScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *record = getChallengeRecord(i);
-        record->_7 = record->scoutFlagsAchieved;
+        record->savedScoutFlagsAchieved = record->scoutFlagsAchieved;
     }
 }
 

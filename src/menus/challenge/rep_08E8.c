@@ -879,7 +879,7 @@ void transformMenuModelLights(void) {
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
 void menuPreview_resetTransform(void) {
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     player->position.x = 0.0f;
     player->position.y = 0.0f;
@@ -893,7 +893,7 @@ void menuPreview_resetTransform(void) {
 void menuPreview_updateFacing(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->position, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_132F8, &delta);
@@ -915,7 +915,7 @@ void menuPreview_updateFacing(void) {
 void menuPreview_moveWithStick(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->position, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
@@ -1004,7 +1004,7 @@ void menuPreview_loadCharacterTask(void) {
         break;
     case 1:
         if (fn_80016710(character, task->arg) != 0) {
-            WORK_S32(WORK_PREVIEW_SLOT) = task->arg;
+            menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
             previewLoadState = 0;
             hugeAnimStruct.loadState = 0;
