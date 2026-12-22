@@ -27,12 +27,16 @@ from tools.project import (
 )
 
 # Game versions
-DEFAULT_VERSION = 0
+# In build date order, so that #if VERSION >= works. include/BuildSettings.h
+# has the same list.
 VERSIONS = [
-    "GYQE01",  # 0
-    "US_DEMO",  # 1
-    "JP_DEMO",  # 2
+    "US_DEMO",  # 0, 2005-06-07 21:39, the USA and Europe demo
+    "JP_DEMO",  # 1, 2005-06-07 22:12
+    "GYQJ01",   # 2, 2005-06-22, Japan
+    "GYQE01",   # 3, 2005-07-23, USA
+    "GYQP01",   # 4, 2005-09-23, Europe
 ]
+DEFAULT_VERSION = VERSIONS.index("GYQE01")
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -222,7 +226,7 @@ cflags_base = [
     "-use_lmw_stmw on",
     "-sdata 8",
     "-sdata2 8",
-    "-DVERNUM={version_num}",
+    f"-DVERSION={version_num}",
     "-i include",
     *LIB_INCLUDE_FLAGS,
 ]
@@ -322,7 +326,16 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "objects": objects,
     }
 
-Matching = True                   # Object matches and should be linked
+
+
+def MatchingFor(*versions):
+    """The object matches, and is linked, in these versions only."""
+    return config.version in versions
+
+
+# Matches in GYQE01, and hasn't been checked in the other versions. When it
+# matches in more, use MatchingFor("GYQE01", "US_DEMO").
+Matching = MatchingFor("GYQE01")
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
