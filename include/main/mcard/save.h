@@ -9,6 +9,9 @@
 /* blockMask bits of the card tasks and mode of applyLoadedSaveData. Bit 2 selects one Challenge slot. */
 #define SAVE_BLOCK_CHALLENGE 2
 #define SAVE_BLOCK_ALL 7
+#define SAVE_ICON_BYTES 0x2380   // the save file icon data
+#define SAVE_BANNER_BYTES 0xE60  // the save file banner data (RGB)
+#define SAVE_IMAGE_BYTES 0x10000 // the memory card I/O buffer
 
 // Block header written in front of each checksummed block of the save image.
 typedef struct SaveBlockHeader {
@@ -46,7 +49,7 @@ typedef struct SaveImage {
     /* 0x044 */ SaveBlockHeader header;
     /* 0x048 */ SaveOptions options;
     /* 0x5F8 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xD51C */ u8 padding[0x10000 - 0xD51C];
+    /* 0xD51C */ u8 padding[SAVE_IMAGE_BYTES - 0xD51C];
 } SaveImage; // size: 0x10000
 
 // In-memory copy of the save's Challenge slots and option tables.

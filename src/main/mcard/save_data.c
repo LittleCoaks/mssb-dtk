@@ -137,10 +137,10 @@ BOOL validateChallengeSave(void) {
                 }
             }
         }
-        if (g_Challenge.difficulty >= 4) {
+        if (g_Challenge.difficulty >= SAVE_CHALLENGE_DIFFICULTIES) {
             ok = FALSE;
         }
-        if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
+        if (g_Challenge.coins < 0 || g_Challenge.coins > SAVE_MAX_COINS) {
             ok = FALSE;
         }
         return ok;
@@ -152,13 +152,13 @@ BOOL validateChallengeSave(void) {
             }
         }
     }
-    if (g_Challenge.difficulty >= 4) {
+    if (g_Challenge.difficulty >= SAVE_CHALLENGE_DIFFICULTIES) {
         ok = FALSE;
     }
-    if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
+    if (g_Challenge.coins < 0 || g_Challenge.coins > SAVE_MAX_COINS) {
         ok = FALSE;
     }
-    if (g_Challenge.captain >= 6) {
+    if (g_Challenge.captain > CHALLENGE_CAPTAIN_BOWSER) {
         ok = FALSE;
     }
     return ok;
@@ -166,9 +166,9 @@ BOOL validateChallengeSave(void) {
 
 // Icon and banner sizes of the save file, and the card blocks it needs.
 void calcSaveFileSize(void) {
-    saveIconSize = 0x2380;
-    saveBannerSize = 0xE60;
-    saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, 0x2380, 0x10000);
+    saveIconSize = SAVE_ICON_BYTES;
+    saveBannerSize = SAVE_BANNER_BYTES;
+    saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, SAVE_ICON_BYTES, SAVE_IMAGE_BYTES);
 }
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.

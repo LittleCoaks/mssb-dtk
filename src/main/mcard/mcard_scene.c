@@ -271,11 +271,11 @@ static u8 lbl_800F7B00[0x40] = {
 };
 #endif
 
-static u8 sCardIcon[0x2380] = {
+static u8 sCardIcon[SAVE_ICON_BYTES] = {
 #include "card/sCardIcon.inc"
 };
 
-static u8 sCardBanner[0xE60] = {
+static u8 sCardBanner[SAVE_BANNER_BYTES] = {
 #include "card/sCardBanner.inc"
 };
 
