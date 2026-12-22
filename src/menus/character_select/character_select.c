@@ -80,7 +80,7 @@ void unregisterUIContainer(s32 id);
 
 // Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
 #define CSS_CONFIRM_WAIT_FRAMES 30
-/// Team 1's lineup indexes differ from team 0's by this much. Only css_getTeamLineupIndex, css_getLastLineupIndex
+// Team 1's lineup indexes differ from team 0's by this much. Only css_getTeamLineupIndex, css_getLastLineupIndex
 // and one cursor function (which subtracts it) use it.
 #define CSS_TEAM1_INDEX_OFFSET 10
 // Variant table: variantPairs[VARIANT_GROUP_COUNT][VARIANT_GROUP_SIZE] (mb_subfunc.h). Entry 0 is the base character.

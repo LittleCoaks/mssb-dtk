@@ -6,13 +6,13 @@
 // The character grid has 9 columns. CHAR_ID / CSS_GRID_COLUMNS is the row, CHAR_ID % CSS_GRID_COLUMNS the column.
 #define CSS_GRID_COLUMNS 9
 
-/// gameSetUpStep.stepFlags row of the team panel animations, one column per team (channel).
+// gameSetUpStep.stepFlags row of the team panel animations, one column per team (channel).
 // Captain select (captain_select.c) uses this row too.
 #define TEAM_PANEL_STEP_ROW 2
 
 // gameSetUpStep.stepFlags row of the CPU difficulty menu animation (character_select_overlay.c).
 #define CSS_CPU_DIFFICULTY_STEP_ROW 5
-/// The CPU difficulty cursor wraps at this count. The menu builds 4 parts (CSS_CPU_DIFFICULTY_PART_COUNT),
+// The CPU difficulty cursor wraps at this count. The menu builds 4 parts (CSS_CPU_DIFFICULTY_PART_COUNT),
 // but aiDifficultyOptions (mb_subfunc.c) has only 3 entries, so cursor 3 reads one past its end.
 #define CSS_CPU_DIFFICULTY_COUNT 4
 // UI parts (channel records) of the CPU difficulty menu.
