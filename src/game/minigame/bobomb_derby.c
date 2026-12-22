@@ -23,6 +23,7 @@
 #include "game/fielding/fielder.h"
 #include "game/pitching/pitcher.h"
 #include "game/animation/scene_effects.h"
+#include "game/animation/animation_dispatch.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/graphics/File_0x8003a538.h"
 #include "main/ui/File_0x800204cc.h"
@@ -37,7 +38,7 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 g_BatterAnimState[0x10];
+extern PlayTracking g_BatterAnimState;
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u8 g_PlayAnimState[8];
@@ -648,7 +649,7 @@ void bOD_SetRunnerAngleFromHit(void) {
     InMemRunnerType *runner = &g_Runners[0];
     s32 angle;
 
-    if (g_BatterAnimState[8] == 4) {
+    if (g_BatterAnimState.reaction == BATTER_REACTION_WATCHING) {
         angle = g_Ball.Hit_HorizontalAngle;
 
         if (angle < 0x200) {

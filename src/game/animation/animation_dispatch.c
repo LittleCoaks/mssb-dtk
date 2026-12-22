@@ -1071,7 +1071,7 @@ void batterAnimations(void) {
         }
     }
     if (obj->animId == CHARACTER_ANIM_HOME_RUN_WATCH || obj->animId == CHARACTER_ANIM_WATCH_PICKOFF) {
-        g_BatterAnimState.reaction = BATTER_REACTION_4;
+        g_BatterAnimState.reaction = BATTER_REACTION_WATCHING;
     }
 
     if (g_BatterAnimState.reaction == BATTER_REACTION_NONE) {

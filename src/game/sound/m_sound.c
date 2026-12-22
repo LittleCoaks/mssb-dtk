@@ -101,7 +101,7 @@ static f32 musicFadeInVolume;
 static u8 musicFadeOutActive;
 static u8 peachSwingFallSoundPlayed;
 
-// What processStreamCommandQueue does with a queued record.
+// What processStreamCommandQueue does with a queued command.
 typedef enum STREAM_COMMAND {
     STREAM_COMMAND_SET_VOLUME_AND_START = 0,
     STREAM_COMMAND_LOAD = 1, // the queue moves a record from 0 to 1 to 2 by itself
@@ -111,7 +111,7 @@ typedef enum STREAM_COMMAND {
 } STREAM_COMMAND;
 
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
-// file's callback as a 14-entry circular queue of 3-byte replay records.
+// file's callback as a 14-entry circular queue of 3-byte stream commands.
 typedef struct StreamCommandRecord {
     u8 streamId;
     u8 command; // STREAM_COMMAND
