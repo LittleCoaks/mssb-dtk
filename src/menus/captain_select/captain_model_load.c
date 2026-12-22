@@ -339,11 +339,11 @@ void fn_2_19224(ActorObjectTable *table) {
                 if (e->speedPending != 0) {
                     ACTSetSpeed(e->actor, e->speed);
                 }
-                bp = e->boneParam;
+                bp = e->loopAnim;
                 if (bp & 2) {
                     updateBoneParam(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->unk68);
+                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
@@ -351,7 +351,7 @@ void fn_2_19224(ActorObjectTable *table) {
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
-                e->boneParam &= 1;
+                e->loopAnim &= 1;
             }
         }
     }
@@ -377,11 +377,11 @@ void fn_2_190DC(ActorObjectTable *table) {
                 if (e->speedPending != 0) {
                     ACTSetSpeed(e->actor, e->speed);
                 }
-                bp = e->boneParam;
+                bp = e->loopAnim;
                 if (bp & 2) {
                     updateBoneParam(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->unk68);
+                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
                     applyActorControl(e);
                 }
@@ -389,7 +389,7 @@ void fn_2_190DC(ActorObjectTable *table) {
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
-                e->boneParam &= 1;
+                e->loopAnim &= 1;
             }
         }
     }
@@ -910,8 +910,8 @@ void captainSelectLoad_setupModel(u8 idx) {
         }
     }
     slot->entry->_CC = 1;
-    slot->entry->bufs[1].effect.ctl.f04 = 0.5f;
-    slot->entry->bufs[0].effect.ctl.f04 = 0.5f;
+    slot->entry->bufs[1].effect.ctl.speed = 0.5f;
+    slot->entry->bufs[0].effect.ctl.speed = 0.5f;
     switch (slot->charID) {
     case CHAR_ID_DK:
         setDonkeyKongMirrorCallback(slot, entry);
@@ -1048,9 +1048,9 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             }
         }
         if (loop != 0) {
-            e->boneParam = 3;
+            e->loopAnim = 3;
         } else {
-            e->boneParam = 2;
+            e->loopAnim = 2;
         }
         e->frame = frameScale * obj->_4C;
         e->framePending = TRUE;

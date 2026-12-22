@@ -3627,8 +3627,8 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
             if (o->speedPending != 0) {
                 ACTSetSpeed((Actor *)o->model, o->speed);
             }
-            if (o->boneParam & 2) {
-                updateBoneParam(o->model, (o->boneParam & 1) != 0);
+            if (o->loopAnim & 2) {
+                updateBoneParam(o->model, (o->loopAnim & 1) != 0);
             }
             Set_FUN_800b2b6c((void *)o->model, o->unk68);
             if (objs->e[i].applyControl != 0) {
@@ -3657,7 +3657,7 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
             objs->e[i].animPending = FALSE;
             objs->e[i].framePending = FALSE;
             objs->e[i].speedPending = FALSE;
-            objs->e[i].boneParam &= 1;
+            objs->e[i].loopAnim &= 1;
         }
     }
 }

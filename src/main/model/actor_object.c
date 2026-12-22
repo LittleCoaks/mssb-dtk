@@ -14,7 +14,7 @@ static inline void applyEntryControl(ActorObjectEntry* entry) {
     Actor* actor = entry->actor;
 
     memcpy(dst, &entry->control, sizeof(Control));
-    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->unk64, entry->unk66);
+    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
     AnimateActorBones(actor);
     fn_800B3F20((StadiumModelNode*)actor);
     fn_800B313C((StadiumModelNode*)actor);
@@ -39,10 +39,10 @@ void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
             if (table->entries[i].speedPending) {
                 ACTSetSpeed(table->entries[i].actor, table->entries[i].speed);
             }
-            if (table->entries[i].boneParam & 2) {
-                updateBoneParam(table->entries[i].actor, (table->entries[i].boneParam & 1) != 0);
+            if (table->entries[i].loopAnim & 2) {
+                updateBoneParam(table->entries[i].actor, (table->entries[i].loopAnim & 1) != 0);
             }
-            Set_FUN_800b2b6c((UnkB2B4C*)table->entries[i].actor, table->entries[i].unk68);
+            Set_FUN_800b2b6c((UnkB2B4C*)table->entries[i].actor, table->entries[i].mirrorBones);
             if (table->entries[i].applyControl) {
                 applyEntryControl(&table->entries[i]);
             }
@@ -50,7 +50,7 @@ void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
             table->entries[i].animPending = FALSE;
             table->entries[i].framePending = FALSE;
             table->entries[i].speedPending = FALSE;
-            table->entries[i].boneParam &= 1;
+            table->entries[i].loopAnim &= 1;
         }
     }
 }
@@ -60,7 +60,7 @@ void applyActorControl(ActorObjectEntry* entry) {
     Actor* actor = entry->actor;
 
     memcpy(dst, &entry->control, sizeof(Control));
-    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->unk64, entry->unk66);
+    fn_800B2BFC((StadiumModelNode*)entry->actor, entry->rootMotionStartBone, entry->rootMotionEndBone);
     AnimateActorBones(actor);
     fn_800B3F20((StadiumModelNode*)actor);
     fn_800B313C((StadiumModelNode*)actor);
@@ -115,9 +115,9 @@ void initActorObjectEntry(void* table, u16 index, u16 slot, void* data, int anim
     ACTSetSkinHeader(t->entries[index].actor, arg5);
     t->entries[index].seqNum = 0;
     t->entries[index].speed = 1.0f;
-    t->entries[index].unk64 = 0;
-    t->entries[index].unk66 = 0;
-    t->entries[index].unk68 = 0;
+    t->entries[index].rootMotionStartBone = 0;
+    t->entries[index].rootMotionEndBone = 0;
+    t->entries[index].mirrorBones = 0;
     t->entries[index].drawArgCount = 0;
     t->entries[index].drawArgs[0] = 0;
     t->entries[index].drawArgs[1] = 0;
@@ -161,9 +161,9 @@ void* ActorObjectInitTable(u16 count) {
         t->entries[i].speed = 1.0f;
         t->entries[i].frame = 0.0f;
         t->entries[i].blendTime = 0.0f;
-        t->entries[i].unk64 = 0;
-        t->entries[i].unk66 = 0;
-        t->entries[i].unk68 = 0;
+        t->entries[i].rootMotionStartBone = 0;
+        t->entries[i].rootMotionEndBone = 0;
+        t->entries[i].mirrorBones = 0;
         t->entries[i].drawArgCount = 0;
         t->entries[i].drawArgs[0] = 0;
         t->entries[i].drawArgs[1] = 0;
@@ -178,7 +178,7 @@ void* ActorObjectInitTable(u16 count) {
         t->entries[i].animPending = 0;
         t->entries[i].speedPending = 0;
         t->entries[i].framePending = 0;
-        t->entries[i].boneParam = 1;
+        t->entries[i].loopAnim = 1;
         t->entries[i].control.type = 0;
         t->entries[i].slot = i;
     }

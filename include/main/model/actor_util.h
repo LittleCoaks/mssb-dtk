@@ -139,16 +139,16 @@ typedef struct MorphTrack {
 } MorphTrack;
 
 typedef struct MorphTrackState {
-    /*0x00*/ f32 f00;
-    /*0x04*/ f32 f04;
+    /*0x00*/ f32 time;
+    /*0x04*/ f32 speed; // added to time each step
     /*0x08*/ s16 s08;
-    /*0x0A*/ u16 s0A;
-    /*0x0C*/ u16 s0C;
-    /*0x0E*/ s16 s0E;
+    /*0x0A*/ u16 trackIndex;
+    /*0x0C*/ u16 keyIndex;
+    /*0x0E*/ s16 loopsLeft; // negative: forever
     /*0x10*/ u8 b10;
     /*0x11*/ u8 active : 1;
-    /*0x11*/ u8 flagMid : 2;
-    /*0x11*/ u8 flagLow : 2;
+    /*0x11*/ u8 dirtyBuffers : 2;  // draw buffers still to be written
+    /*0x11*/ u8 newKeyBuffers : 2; // the same, set only when the key changed
     /*0x11*/ u8 flagTail : 3;
     /*0x12*/ u8 _12[2];
     /*0x14*/ u32 w14;

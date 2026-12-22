@@ -15,6 +15,7 @@ enum {
     ANIM_START_NONE = 0,
     ANIM_START_NOW = 1,
     ANIM_START_AFTER_CURRENT = 2, // when the playing animation wraps to frame 0
+    ANIM_START_RESTART = 3,       // AnimateCharacter argument: NOW, even if it is already playing
 };
 
 /* One character on the field: its model, animation banks and animation state.

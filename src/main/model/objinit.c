@@ -302,9 +302,9 @@ void initHandItemActorEntry(ActorObjectTable* table, u16 index, u16 slot, ActorL
     table->entries[index].actor = f_InitActorWithLayout(layout, handItemActorBuffers[index]);
     table->entries[index].seqNum = 0;
     table->entries[index].speed = 1.0f;
-    table->entries[index].unk64 = 0;
-    table->entries[index].unk66 = 0;
-    table->entries[index].unk68 = 0;
+    table->entries[index].rootMotionStartBone = 0;
+    table->entries[index].rootMotionEndBone = 0;
+    table->entries[index].mirrorBones = 0;
     table->entries[index].drawArgCount = 0;
     table->entries[index].drawArgs[0] = 0;
     table->entries[index].drawArgs[1] = 0;
@@ -327,9 +327,9 @@ void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, Acto
     ACTSetSkinHeader(entry->actor, arg5);
     entry->seqNum = 0;
     entry->speed = 1.0f;
-    entry->unk64 = 0;
-    entry->unk66 = 0;
-    entry->unk68 = 0;
+    entry->rootMotionStartBone = 0;
+    entry->rootMotionEndBone = 0;
+    entry->mirrorBones = 0;
     entry->drawArgCount = 0;
     entry->drawArgs[0] = 0;
     entry->drawArgs[1] = 0;

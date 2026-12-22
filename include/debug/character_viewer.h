@@ -51,7 +51,7 @@ typedef struct DbgActorEnt {
     /*0x58*/ u8 animPending;
     /*0x59*/ u8 framePending;
     /*0x5A*/ u8 speedPending;
-    /*0x5B*/ u8 boneParam;
+    /*0x5B*/ u8 loopAnim;
     /*0x5C*/ f32 frame;
     /*0x60*/ f32 blendTime;
     /*0x64*/ u8 pad64[4];

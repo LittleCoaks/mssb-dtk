@@ -17,12 +17,12 @@ struct ActorObjectEntry {
     /* 0x58 */ u8 animPending;       // the four pending flags are consumed by updateActorObjectTable
     /* 0x59 */ u8 framePending;
     /* 0x5A */ u8 speedPending;
-    /* 0x5B */ u8 boneParam;         // bit 1: pending, bit 0: value for updateBoneParam
+    /* 0x5B */ u8 loopAnim;         // bit 1: pending, bit 0: loop the animation
     /* 0x5C */ f32 frame;            // setActorAnimFrame
     /* 0x60 */ f32 blendTime;        // ACTSetAnimation's time
-    /* 0x64 */ u16 unk64;
-    /* 0x66 */ u16 unk66;
-    /* 0x68 */ u32 unk68;
+    /* 0x64 */ u16 rootMotionStartBone; // when the two differ, the movement between them is
+    /* 0x66 */ u16 rootMotionEndBone;   // taken off the actor position
+    /* 0x68 */ u32 mirrorBones;     // bone index map for a mirrored actor, or 0
     /* 0x6C */ u8 applyControl;
     /* 0x6D */ u8 drawArgCount;      // number of drawArgs drawActorObjectEntry forwards (0-8)
     /* 0x6E */ u8 _6E[2];

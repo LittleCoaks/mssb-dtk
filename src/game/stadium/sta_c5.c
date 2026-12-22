@@ -266,8 +266,8 @@ void loadDKJungle(void** files) {
     initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
     act = getJungleActor(idx);
     actorSetAnimBank((ACTActor*)act, (u32)files[ids[2] + 2]);
-    getJungleActor(idx)->boneParam = 2;
-    updateBoneParam(getJungleActor(idx)->actor, getJungleActor(idx)->boneParam & 1);
+    getJungleActor(idx)->loopAnim = 2;
+    updateBoneParam(getJungleActor(idx)->actor, getJungleActor(idx)->loopAnim & 1);
     cannonAnim = idx + 1;
     initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
     idx += 2;

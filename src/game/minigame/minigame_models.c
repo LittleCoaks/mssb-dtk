@@ -364,7 +364,7 @@ void mm_ParseCommonArchive(void) {
         bindMorphFile(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
         selectMorphTrack(&PM_ASSETS.effects[i], 0, 0);
         if (i == 0) {
-            PM_ASSETS.effects[i].ctl.s0E = 1;
+            PM_ASSETS.effects[i].ctl.loopsLeft = 1;
         }
     }
     convertTextureHeader(PM_ASSETS.textures[0]);
@@ -477,7 +477,7 @@ void mm_LoadBobombDerbyModels(void) {
     mm_LoadModelAsset(13, 0, 1, 0, 0);
     mm_LoadModelAsset(14, 1, 1, 0, 0);
     mm_LoadModelAsset(15, 2, 1, 0, 0);
-    PM_ASSETS.effects[0].ctl.f04 = 0.5f;
+    PM_ASSETS.effects[0].ctl.speed = 0.5f;
     bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
 
@@ -630,9 +630,9 @@ void mm_UpdatePitchingMachine(void) {
             advanceMorphTrack((u8*)state);
             applyMorphTrack((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
         } else if (g_Pitcher.pitcherActionState < PITCHER_ACTION_STATE_WINDUP) {
-            if (PM_ASSETS.effects[0].ctl.s0E == FALSE) {
-                PM_ASSETS.effects[0].ctl.f00 = PM_ASSETS.effects[0].ctl.s0C = 0;
-                PM_ASSETS.effects[0].ctl.s0E = TRUE;
+            if (PM_ASSETS.effects[0].ctl.loopsLeft == FALSE) {
+                PM_ASSETS.effects[0].ctl.time = PM_ASSETS.effects[0].ctl.keyIndex = 0;
+                PM_ASSETS.effects[0].ctl.loopsLeft = TRUE;
             }
         }
     }
@@ -804,7 +804,7 @@ void mm_StartWallAnim(int idx, int kind) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x0011A350 size:0x3C mapped:0x807593E4
@@ -987,7 +987,7 @@ void mm_StartBarrelAnim(int idx) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x00119C34 size:0x74 mapped:0x80758CC8
@@ -1007,7 +1007,7 @@ void mm_StartBarrelMachineAnim(void) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x00119934 size:0x300 mapped:0x807589C8
@@ -1322,9 +1322,9 @@ void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
     obj->frame = frame + lbl_3_data_226AC[kind];
     obj->framePending = 1;
     if (flag) {
-        obj->boneParam = 3;
+        obj->loopAnim = 3;
     } else {
-        obj->boneParam = 2;
+        obj->loopAnim = 2;
     }
     sp->_33 = kind;
     sp->_28 = frame;

@@ -397,9 +397,9 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     PSMTXConcat(getDrawCamera(getCurrentDrawView())->view, mtx, mtx);
     i = 1;
     do {
-        states[i]->f00 = 0.0f;
-        states[i]->s0C = 0;
-        states[i]->f04 = entry->frame;
+        states[i]->time = 0.0f;
+        states[i]->keyIndex = 0;
+        states[i]->speed = entry->frame;
         advanceMorphTrack((u8*)states[i]);
         applyMorphTrack(model, handles[i], (u8*)states[i], -1);
     } while (i-- != 0);

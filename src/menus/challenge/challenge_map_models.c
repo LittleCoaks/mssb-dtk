@@ -979,7 +979,7 @@ void fn_2_8D024(void) {
 }
 
 // .text:0x0008CD58 size:0x2CC mapped:0x806CBDEC
-void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames) {
+void fn_2_8CD58(int slot, int sequence, u8 loopAnim, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames) {
     f32 scale = 0.0f;
     Rep0F60Obj *obj = lbl_2_bss_340140->objects[slot];
     u32 tableA;
@@ -1035,10 +1035,10 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
         entry->speedPending = entry->framePending = anim != NULL;
         entry->blendTime = scale;
     }
-    if (boneParam != 0) {
-        entry->boneParam = 3;
+    if (loopAnim != 0) {
+        entry->loopAnim = 3;
     } else {
-        entry->boneParam = 2;
+        entry->loopAnim = 2;
     }
     entry->frame = frame * obj->frameScale;
     entry->framePending = TRUE;
@@ -1048,7 +1048,7 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
 }
 
 // .text:0x0008CCCC size:0x8C mapped:0x806CBD60
-void fn_2_8CCCC(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames) {
+void fn_2_8CCCC(int slot, int sequence, u8 loopAnim, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames) {
     Rep0F60Obj *obj = lbl_2_bss_340140->objects[slot];
 
     if (obj == NULL) {
@@ -1062,7 +1062,7 @@ void fn_2_8CCCC(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange
     }
     obj->nextSequence = sequence;
     obj->nextFrame = frame;
-    obj->nextBoneParam = boneParam;
+    obj->nextBoneParam = loopAnim;
     obj->transitionMode = mode;
     obj->nextAlternateRange = alternateRange;
     obj->nextAttach = attach;

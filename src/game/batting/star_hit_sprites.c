@@ -335,7 +335,7 @@ void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId) {
         &hugeAnimStruct.actorTables[1]->entries[charId - (CHAR_ID_DRYBONES_GRAY - FIRST_DRY_BONES_MODEL)];
 
     animRelated.dryBonesHitByPitchActive = TRUE;
-    model->boneParam = 2;
+    model->loopAnim = 2;
     model->frame = 0.0f;
     model->framePending = TRUE;
     model->speed = 1.0f;

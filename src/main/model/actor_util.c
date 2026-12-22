@@ -79,21 +79,21 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
     }
 }
 
-#define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
+#define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->trackIndex * 8))
 
 s32 morphBias; // added to every blended component; nothing sets it
 extern u8 drawBufferIndex;
 
 static inline int ctlMidActive(MorphTrackState* ctl) {
     if (ctl != NULL) {
-        return ctl->flagMid & (1 << (drawBufferIndex != 0));
+        return ctl->dirtyBuffers & (1 << (drawBufferIndex != 0));
     }
     return 0;
 }
 
 static inline int ctlLowActive(MorphTrackState* ctl) {
     if (ctl != NULL) {
-        return ctl->flagLow & (1 << (drawBufferIndex != 0));
+        return ctl->newKeyBuffers & (1 << (drawBufferIndex != 0));
     }
     return 0;
 }
@@ -104,7 +104,7 @@ u32 getHandTrackFlags(void* p) {
     s32 i = desc->keyCount;
 
     while (i-- != 0) {
-        if ((f32)desc->keys[i].time <= ctl->f00) {
+        if ((f32)desc->keys[i].time <= ctl->time) {
             return ((u32*)desc->keys)[i] & 0xF0000000;
         }
     }
@@ -119,41 +119,41 @@ s32 advanceMorphTrack(void* p) {
     u16 oldIdx;
     s32 done;
 
-    if (ctl->s0E == 0) {
+    if (ctl->loopsLeft == 0) {
         return 0;
     }
     if (!ctl->active) {
         return 0;
     }
-    atRest = 0.0f == ctl->f00;
-    oldIdx = ctl->s0C;
-    ctl->f00 = ctl->f00 + ctl->f04;
+    atRest = 0.0f == ctl->time;
+    oldIdx = ctl->keyIndex;
+    ctl->time = ctl->time + ctl->speed;
     if (ctl != NULL) {
-        ctl->flagMid = 3;
+        ctl->dirtyBuffers = 3;
     }
-    done = ctl->f00 >= (f32)desc->duration;
+    done = ctl->time >= (f32)desc->duration;
     if (done) {
-        if (ctl->s0E > 0) {
-            ctl->s0E--;
+        if (ctl->loopsLeft > 0) {
+            ctl->loopsLeft--;
         }
-        if (ctl->s0E != 0) {
-            ctl->f00 = ctl->f00 - (f32)desc->duration;
-            ctl->s0C = desc->keyCount;
+        if (ctl->loopsLeft != 0) {
+            ctl->time = ctl->time - (f32)desc->duration;
+            ctl->keyIndex = desc->keyCount;
             do {
-                ctl->s0C--;
+                ctl->keyIndex--;
                 keys = desc->keys;
-            } while ((f32)keys[ctl->s0C].time > ctl->f00);
+            } while ((f32)keys[ctl->keyIndex].time > ctl->time);
         } else {
-            ctl->f00 = (f32)desc->duration;
+            ctl->time = (f32)desc->duration;
         }
-    } else if (ctl->s0C < desc->keyCount - 1) {
-        while (keys = desc->keys, ctl->f00 >= (f32)keys[ctl->s0C + 1].time) {
-            ctl->s0C++;
+    } else if (ctl->keyIndex < desc->keyCount - 1) {
+        while (keys = desc->keys, ctl->time >= (f32)keys[ctl->keyIndex + 1].time) {
+            ctl->keyIndex++;
         }
     }
-    if (atRest != 0 || oldIdx != ctl->s0C) {
+    if (atRest != 0 || oldIdx != ctl->keyIndex) {
         if (ctl != NULL) {
-            ctl->flagLow = 3;
+            ctl->newKeyBuffers = 3;
         }
     }
     return done;
@@ -278,7 +278,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
         return;
     }
 
-    if (ctl->s0C == desc->keyCount || (hold = desc->keys[ctl->s0C + 1].hold) != 0) {
+    if (ctl->keyIndex == desc->keyCount || (hold = desc->keys[ctl->keyIndex + 1].hold) != 0) {
         if (!ctlLowActive(ctl)) {
             return;
         }
@@ -286,12 +286,12 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
 
     getMorphSource(actor, &src);
 
-    t0 = (f32)desc->keys[ctl->s0C].time;
-    if (ctl->s0C + 1 == desc->keyCount) {
+    t0 = (f32)desc->keys[ctl->keyIndex].time;
+    if (ctl->keyIndex + 1 == desc->keyCount) {
         t1 = 0.0f;
         hold = 1;
     } else {
-        t1 = (f32)desc->keys[ctl->s0C + 1].time;
+        t1 = (f32)desc->keys[ctl->keyIndex + 1].time;
     }
 
     if (hold) {
@@ -300,24 +300,24 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
         f32 wA;
         f32 wB;
 
-        if (desc->keys[ctl->s0C].hasWeight) {
-            wA = 1.0f - (f32)desc->keys[ctl->s0C].weight / 100.0f;
+        if (desc->keys[ctl->keyIndex].hasWeight) {
+            wA = 1.0f - (f32)desc->keys[ctl->keyIndex].weight / 100.0f;
         } else {
             wA = 0.0f;
         }
-        if (desc->keys[ctl->s0C + 1].hasWeight) {
-            wB = (f32)desc->keys[ctl->s0C + 1].weight / 100.0f;
+        if (desc->keys[ctl->keyIndex + 1].hasWeight) {
+            wB = (f32)desc->keys[ctl->keyIndex + 1].weight / 100.0f;
         } else {
             wB = 1.0f;
         }
-        if (ctl->f00 == t0) {
+        if (ctl->time == t0) {
             w = wA;
             mode = 0;
-        } else if (ctl->f00 == t1) {
+        } else if (ctl->time == t1) {
             w = wB;
             mode = 1;
         } else {
-            f32 ratio = (ctl->f00 - t0) / (t1 - t0);
+            f32 ratio = (ctl->time - t0) / (t1 - t0);
             mode = 2;
             w = ratio * (wB - wA) + wA;
         }
@@ -330,17 +330,17 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
         w16[1] = 0x10000 - w16[0];
     }
 
-    if (desc->keys[ctl->s0C].override && slot != -1) {
+    if (desc->keys[ctl->keyIndex].override && slot != -1) {
         slotA = slot;
     } else {
-        slotA = desc->keys[ctl->s0C].slot;
+        slotA = desc->keys[ctl->keyIndex].slot;
     }
     if (hold) {
         slotB = slotA;
-    } else if (desc->keys[ctl->s0C + 1].override && slot != -1) {
+    } else if (desc->keys[ctl->keyIndex + 1].override && slot != -1) {
         slotB = slot;
     } else {
-        slotB = desc->keys[ctl->s0C + 1].slot;
+        slotB = desc->keys[ctl->keyIndex + 1].slot;
     }
     wi = 1.0f - w;
 
@@ -438,10 +438,10 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
 
     if (ctl != NULL) {
-        ctl->flagMid = ctl->flagMid & (1 << (drawBufferIndex == 0));
+        ctl->dirtyBuffers = ctl->dirtyBuffers & (1 << (drawBufferIndex == 0));
     }
     if (ctl != NULL) {
-        ctl->flagLow = ctl->flagLow & (1 << (drawBufferIndex == 0));
+        ctl->newKeyBuffers = ctl->newKeyBuffers & (1 << (drawBufferIndex == 0));
     }
 }
 
@@ -463,12 +463,12 @@ static inline void initMorphTrackState(MorphTrackState* ctl) {
     if (ctl != NULL) {
         defaultA = 0.0f;
         defaultB = 0.5f;
-        ctl->f00 = defaultA;
-        ctl->f04 = defaultB;
+        ctl->time = defaultA;
+        ctl->speed = defaultB;
         ctl->s08 = 1;
-        ctl->s0A = 0;
-        ctl->s0C = 0;
-        ctl->s0E = -1;
+        ctl->trackIndex = 0;
+        ctl->keyIndex = 0;
+        ctl->loopsLeft = -1;
         ctl->b10 = 1;
         ctl->w14 = 0;
     }
@@ -513,7 +513,7 @@ void relocateMorphFile(void* file) {
 static inline void selectTrack(MorphTrackState* ctl, MorphEffect* act, s32 id) {
     if ((ctl->active = id > -1)) {
         EffectTrack* track = act->tracks[id];
-        ctl->s0A = 0;
+        ctl->trackIndex = 0;
         ctl->track.duration = track->duration;
         ctl->track.keyCount = track->keyCount;
         ctl->track.keys = track->keys;
@@ -534,10 +534,10 @@ void selectMorphTrack(void* effect, int category, int animation) {
     selectTrack(ctl, act, id);
     initMorphTrackState(ctl);
     if (ctl != NULL) {
-        ctl->flagMid = 3;
+        ctl->dirtyBuffers = 3;
     }
     if (ctl != NULL) {
-        ctl->flagLow = 3;
+        ctl->newKeyBuffers = 3;
     }
     act->cur = id;
 }
