@@ -87,7 +87,7 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         gameSettings.page = GAME_SETTINGS_PAGE_CONTROLS;
-        gameSettings.step = 3;
+        gameSettings.step = GAME_SETTINGS_STEP_CONTROLS_INPUT;
         gameSettings.prevCursor[0] = gameSettings.cursor[0];
         gameSettings.cursor[0] = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -118,7 +118,7 @@ void gameSettingsControllerInputs(u8 port) {
             gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }
         changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-        gameSettings.step = 5;
+        gameSettings.step = GAME_SETTINGS_STEP_EXIT;
         gameSettings.startMatch = 1;
         playMenuInputSound(0x100);
     } else if (inputs.newInput & INPUT_BUTTON_B) {
@@ -129,7 +129,7 @@ void gameSettingsControllerInputs(u8 port) {
         } else {
             lbl_803CBCF0 = 0;
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_EXIT);
-            gameSettings.step = 5;
+            gameSettings.step = GAME_SETTINGS_STEP_EXIT;
             gameSettings.startMatch = 0;
             gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }

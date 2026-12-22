@@ -89,7 +89,7 @@ void controlOptionsScreen(u8 port) {
     } else if ((inputs.newInput & INPUT_TRIGGER_L) || (inputs.newInput & INPUT_BUTTON_B)) {
         if (g_d_GameSettings._06 != 2 && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
             gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
-            gameSettings.step = 2;
+            gameSettings.step = GAME_SETTINGS_STEP_SETTINGS_INPUT;
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 menuNumber.screen = MENU_HEADER_CHALLENGE_GAME_SETTINGS;

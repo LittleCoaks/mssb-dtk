@@ -38,6 +38,16 @@ typedef enum _GAME_SETTINGS_PROCESS {
     GAME_SETTINGS_PROCESS_START_MATCH = 0x31,
 } GAME_SETTINGS_PROCESS;
 
+/* GameSettingsScreenState.step: the state machine of updateGameSettingsScreen. */
+typedef enum _GAME_SETTINGS_STEP {
+    GAME_SETTINGS_STEP_STADIUM_SELECT = 0,   // runs stadiumSelect; the reset value
+    GAME_SETTINGS_STEP_WAIT_PROCESS = 1,     // waits for the set-up process of port 0 to finish
+    GAME_SETTINGS_STEP_SETTINGS_INPUT = 2,   // reads the settings page (and the controls page's back button)
+    GAME_SETTINGS_STEP_CONTROLS_INPUT = 3,   // runs controlOptionsScreen for each port
+    GAME_SETTINGS_STEP_LOAD_SKY = 4,         // loads the sky and stadium background
+    GAME_SETTINGS_STEP_EXIT = 5,             // exitGameSettings
+} GAME_SETTINGS_STEP;
+
 /* GameSettingsScreenState.exitStep: exitGameSettings runs from BEGIN; the challenge path starts at APPLY. */
 typedef enum _GAME_SETTINGS_EXIT_STEP {
     GAME_SETTINGS_EXIT_BEGIN = 0,
@@ -49,7 +59,7 @@ typedef struct GameSettingsScreenState {
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ u8 unk2E;
     /* 0x2F */ u8 _2F;
-    /* 0x30 */ u16 step;
+    /* 0x30 */ E(u16, GAME_SETTINGS_STEP) step;
     /* 0x32 */ u8 unk32;
     /* 0x33 */ u8 _33;
     /* 0x34 */ u8 startMatch;      // leave for the match, not back to the previous screen

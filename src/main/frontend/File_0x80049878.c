@@ -108,11 +108,11 @@ void initGameSettingsScreenState(void) {
             gameSettings.prevCursor[i] = 0;
             gameSettings.cursor[i] = 0;
         }
-        gameSettings.step = 3;
+        gameSettings.step = GAME_SETTINGS_STEP_CONTROLS_INPUT;
     } else {
         gameSettings.prevCursor[0] = 0;
         gameSettings.cursor[0] = 0;
         gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
-        gameSettings.step = 1;
+        gameSettings.step = GAME_SETTINGS_STEP_WAIT_PROCESS;
     }
 }
