@@ -87,7 +87,7 @@ seen: game/game/fielding/fielder
 
 ### Wrong prototype in another unit's header → declare the correct prototype locally
 Three headers carried `void f(void)` for functions that take arguments. Local extern declarations avoid editing those headers. Check each prototype against the asm, since two others were correct.
-Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of fn_2_46C88. The local declaration keeps all 132 functions exact.
+Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of challengeMap_spawnActorBurst. The local declaration keeps all 132 functions exact.
 seen: menus/menus/challenge/challenge_map_actors, game/game/fielding/fielder
 
 ### Dolphin SDK functions in an Unknown split score 57-82% → set mw_version GC/1.2.5n

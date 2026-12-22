@@ -18,7 +18,7 @@ void fn_2_4E8E0(void);
 s32 loadChallengeTextures(void);
 void menuMessage_init(s32 arg);
 void menuTables_reset(void);
-void fn_2_245C8(void);
+void challengeMovie_startUI(void);
 void challengeScript_load(s32 arg);
 void challengeScript_runTask(void);
 void changeScene(u8 request, u16 duration);
@@ -190,7 +190,7 @@ void fn_2_379D0(void) {
         *(u8 *)(UI_1A8234() + 0x2992) = 0;
         *(u8 *)(UI_1A8230() + 0x2A86) = 0;
         menuTables_reset();
-        fn_2_245C8();
+        challengeMovie_startUI();
         *(s16 *)(WORK_BASE() + 0x76E4) = 0x168;
         movieWork.skipped = FALSE;
         ITEM_STATE(item) = 2;

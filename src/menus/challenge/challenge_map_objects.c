@@ -521,7 +521,7 @@ void fn_2_90EC4(UnkObjBC *obj) {
     obj->unk0 -= v.x;
     obj->unk8 -= v.z;
     if (obj->unk4 >= 0.0f) {
-        challenge_addStatCounter(lbl_2_data_38BC);
+        challenge_addCoins(challengeMapObjectCoins);
         if (challengeState->unk43BE < 999) {
             DrawingSceneStruct *d = insertSceneTask(fn_2_3FA14, 2);
             *((u8 *) d + 0x28) = 0;
@@ -892,9 +892,9 @@ void fn_2_90428(int idx) {
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
 void fn_2_903A8(int idx) {
     UnkObjBC *o = &challengeState->objs[idx];
-    memcpy(o, &lbl_2_data_369C[idx], 0xC);
+    memcpy(o, &recordsMapObjectPlacements[idx], 0xC);
     o->unk30 = 0.0f;
-    o->unk28 = lbl_2_data_369C[idx].unkC;
+    o->unk28 = recordsMapObjectPlacements[idx].unkC;
 }
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0

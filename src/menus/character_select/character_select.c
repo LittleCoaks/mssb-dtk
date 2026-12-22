@@ -2302,7 +2302,7 @@ s32 fn_2_8780(s32 arg0) {
 // .text:0x000086EC size:0x94 mapped:0x80647780
 void css_reload(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C.done == 0) {
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[g_Challenge.opponentCaptain]);
     }
     cssLoadingScreenRelated();
     cssResetRosterStruct();

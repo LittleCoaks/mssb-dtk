@@ -282,7 +282,7 @@ void fn_2_86FEC(void) {
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_2_48D54();
+    transformMenuModelLights();
     fn_2_86470();
     fn_2_85D6C(&lbl_2_bss_1A81D4);
     cam = getCameraByMode(0);

@@ -2747,7 +2747,7 @@ All four units named above that were `NonMatching` here (`character_select/chara
 
 Update 2026-12-19. `challenge_star_missions.c` now links from C with these boundaries.
 The 18 functions and the data match. The descriptor block has a relocation at
-`0x13320` to `fn_2_481B8`. Its pointer at `0x13374` refers to the particle record
+`0x13320` to `drawMenuActorTable`. Its pointer at `0x13374` refers to the particle record
 at `0x13324`. All four retail checksums pass.
 
 ## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x11300`

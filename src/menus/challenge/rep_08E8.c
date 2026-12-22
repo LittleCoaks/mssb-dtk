@@ -89,9 +89,9 @@ static u16 numberGlyphs[16];
 static u16 numberSeparator;
 static u16 numberMinus;
 static u16 numberSpace;
-static u8 lbl_2_bss_55C0;
-static f32 lbl_2_bss_55BC;
-static f32 lbl_2_bss_55B8;
+static u8 previewLoadState;
+static f32 stickMoveFacing;
+static f32 previewFacing;
 
 static inline void addStatCounter(s32 delta) {
     *(s16 *)(challengeState + 0x43BE) = *(s16 *)(challengeState + 0x43BC);
@@ -122,7 +122,7 @@ void fn_2_9007C(void);
 f64 atan2(f64 y, f64 x);
 
 // .text:0x0004AEE4 size:0x2C8 mapped:0x80689F78
-void fn_2_4AEE4(void) {
+void challenge_applyOpponentMinigameResult(void) {
     GameInitVariables *gs = &g_d_GameSettings;
     s32 delta;
 
@@ -159,7 +159,7 @@ void fn_2_4AEE4(void) {
 }
 
 // .text:0x0004ACF8 size:0x1EC mapped:0x80689D8C
-void fn_2_4ACF8(void) {
+void challenge_applyToyFieldResult(void) {
     GameInitVariables *gs = &g_d_GameSettings;
 
     fn_2_4B2D0();
@@ -168,9 +168,9 @@ void fn_2_4ACF8(void) {
         *(s16 *)(menuWork + 0x190000 + 0x7792) = gs->challengeMinigame_baseCoinsEarned;
         *(s16 *)(menuWork + 0x190000 + 0x7798) = gs->challengeMinigame_baseCoinsEarned;
     } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-        addStatCounter(lbl_2_data_38B8);
-        *(s16 *)(menuWork + 0x190000 + 0x7794) = (s16)lbl_2_data_38B8;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = (s16)lbl_2_data_38B8;
+        addStatCounter(challengeToyFieldLossCoins);
+        *(s16 *)(menuWork + 0x190000 + 0x7794) = (s16)challengeToyFieldLossCoins;
+        *(s16 *)(menuWork + 0x190000 + 0x7798) = (s16)challengeToyFieldLossCoins;
     } else if (*(s8 *)(menuWork + 0x197843) == 2) {
         *(s16 *)(menuWork + 0x190000 + 0x7796) = 0;
         *(s16 *)(menuWork + 0x190000 + 0x7798) = 0;
@@ -187,7 +187,7 @@ void fn_2_4ACF8(void) {
 }
 
 // .text:0x0004AB1C size:0x1DC mapped:0x80689BB0
-void fn_2_4AB1C(void) {
+void challenge_applyCaptainMatchResult(void) {
     s32 score[2];
     int i;
 
@@ -245,7 +245,7 @@ void fn_2_4AB1C(void) {
 #define TIMING_FIELD(offset) (*(s16 *)(menuWork + 0x190000 + (offset)))
 
 // .text:0x0004A6E8 size:0x434 mapped:0x8068977C
-void fn_2_4A6E8(void) {
+void challenge_setCoinResultLines(void) {
     s32 kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
 
     if (kind == 3) {
@@ -328,7 +328,7 @@ void fn_2_4A6E8(void) {
 #undef TIMING_FIELD
 
 // .text:0x0004A340 size:0x3A8 mapped:0x806893D4
-void fn_2_4A340(void) {
+void challenge_fillTestMatchStats(void) {
     s32 i;
     s32 team;
     s32 other;
@@ -558,7 +558,7 @@ s32 glyphStrlen(u16 *str) {
 }
 
 // .text:0x00049F7C size:0xEC mapped:0x80689010
-u16 *fn_2_49F7C(u16 *str, s32 capacity, u16 ch, s32 pos) {
+u16 *glyphStrInsert(u16 *str, s32 capacity, u16 ch, s32 pos) {
     s32 len = glyphStrlen(str);
     if (len < pos || ch == 0x4000 || len + 2 > capacity) {
         return NULL;
@@ -800,19 +800,19 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
     }
 
     if (flags & NUMBER_TWO_DECIMALS) {
-        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 2);
+        glyphStrInsert(numberGlyphs, 16, numberSeparator, count - 2);
         if (value < 0) {
-            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 4);
+            glyphStrInsert(numberGlyphs, 16, numberMinus, count - 4);
         }
     } else if (flags & NUMBER_THREE_DECIMALS) {
-        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 3);
+        glyphStrInsert(numberGlyphs, 16, numberSeparator, count - 3);
         if (value < 0) {
-            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 5);
+            glyphStrInsert(numberGlyphs, 16, numberMinus, count - 5);
         }
     } else if (flags & NUMBER_ONE_DECIMAL) {
-        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 1);
+        glyphStrInsert(numberGlyphs, 16, numberSeparator, count - 1);
         if (value < 0) {
-            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 3);
+            glyphStrInsert(numberGlyphs, 16, numberMinus, count - 3);
         }
     }
     if (output != NULL) {
@@ -822,7 +822,7 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
 }
 
 // .text:0x0004906C size:0x110 mapped:0x80688100
-void fn_2_4906C(void) {
+void initNumberFonts(void) {
     s32 i;
 
     for (i = 0; i < NUMBER_FONT_COUNT; i++) {
@@ -838,7 +838,7 @@ static inline void setLightColor(void *light, GXColor color) {
     LITInitColor(light, &color);
 }
 
-void fn_2_48DB4(void) {
+void initMenuModelLights(void) {
     GXColor color2 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color0 = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -872,7 +872,7 @@ void fn_2_48DB4(void) {
 }
 
 // .text:0x00048D54 size:0x60 mapped:0x80687DE8
-void fn_2_48D54(void) {
+void transformMenuModelLights(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
         LITXForm(hugeAnimStruct.lights[i], getCameraByMode(0)->view);
@@ -880,7 +880,7 @@ void fn_2_48D54(void) {
 }
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
-void fn_2_48D08(void) {
+void menuPreview_resetTransform(void) {
     MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
 
     player->position.x = 0.0f;
@@ -892,7 +892,7 @@ void fn_2_48D08(void) {
 }
 
 // .text:0x00048BE0 size:0x128 mapped:0x80687C74
-void fn_2_48BE0(void) {
+void menuPreview_updateFacing(void) {
     Vec pos;
     Vec delta;
     MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
@@ -902,19 +902,19 @@ void fn_2_48BE0(void) {
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
-        lbl_2_bss_55B8 = atan2Safe(delta.z, delta.x);
+        previewFacing = atan2Safe(delta.z, delta.x);
     }
     memcpy(&lbl_2_data_132F8, &player->position, sizeof(Vec));
     player->position.x = pos.x;
     player->position.y = pos.y;
     player->position.z = pos.z;
     player->rotation.x = lbl_2_data_132EC.x;
-    player->rotation.y = lbl_2_bss_55B8;
+    player->rotation.y = previewFacing;
     player->rotation.z = lbl_2_data_132EC.z;
 }
 
 // .text:0x00048A1C size:0x1C4 mapped:0x80687AB0
-void fn_2_48A1C(void) {
+void menuPreview_moveWithStick(void) {
     Vec pos;
     Vec delta;
     MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
@@ -926,24 +926,24 @@ void fn_2_48A1C(void) {
     pos.x += g_PadInput[(s8)menuWork[0x197863]].stickX / 768.0f;
     pos.z += g_PadInput[(s8)menuWork[0x197863]].stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
-        lbl_2_bss_55BC = atan2Safe(delta.z, delta.x);
+        stickMoveFacing = atan2Safe(delta.z, delta.x);
     }
     memcpy(&lbl_2_data_13310, &player->position, sizeof(Vec));
     player->position.x = pos.x;
     player->position.y = pos.y;
     player->position.z = pos.z;
     player->rotation.x = lbl_2_data_13304.x;
-    player->rotation.y = lbl_2_bss_55BC;
+    player->rotation.y = stickMoveFacing;
     player->rotation.z = lbl_2_data_13304.z;
 }
 
 // .text:0x000489DC size:0x40 mapped:0x80687A70
-void addMenuDrawCallback(void) {
+void addMenuDebugGridDrawCallback(void) {
     addDrawCallback(12, lbl_2_data_13228 + drawBufferIndex * 8);
 }
 
 // .text:0x000487A0 size:0x23C mapped:0x80687834
-void fn_2_487A0(void) {
+void drawMenuDebugGrid(void) {
     s32 i;
     f32 f;
 
@@ -989,26 +989,26 @@ static inline void resetSelectionSlots(void) {
 }
 
 // .text:0x000481F4 size:0x5AC mapped:0x80687288
-void fn_2_481F4(void) {
+void menuPreview_loadCharacterTask(void) {
     u8 *cdi = currentDrawingItem;
     E(u8, CHAR_ID) character = challengeState[0x441D];
 
-    switch (lbl_2_bss_55C0) {
+    switch (previewLoadState) {
     case 0:
         MENU_FONT_STATE->memoryLow = memoryUsedOrStorage[1];
         MENU_FONT_STATE->memoryHigh = memoryUsedOrStorage[2];
 
-        fn_2_48DB4();
+        initMenuModelLights();
         menuCamera_snapToPreset();
-        fn_2_478F4();
+        initMenuPreviewSlots();
         hugeAnimStruct.loadState = 0;
-        lbl_2_bss_55C0 = 1;
+        previewLoadState = 1;
         break;
     case 1:
         if (fn_80016710(character, *(s16 *)(cdi + 0x16)) != 0) {
             *(s32 *)(menuWork + 0x19769C) = *(s16 *)(cdi + 0x16);
-            fn_2_48D08();
-            lbl_2_bss_55C0 = 0;
+            menuPreview_resetTransform();
+            previewLoadState = 0;
             hugeAnimStruct.loadState = 0;
             *(s16 *)(*(u8 **)(currentDrawingItem + 0xC) + 0x10) = 1;
             removeCurrentDrawingItem();
@@ -1018,16 +1018,16 @@ void fn_2_481F4(void) {
 }
 
 // .text:0x000481B8 size:0x3C mapped:0x8068724C
-void fn_2_481B8(void) {
+void drawMenuActorTable(void) {
     drawActorObjectTable(hugeAnimStruct.actorTables[0], getCameraByMode(0)->view);
 }
 
 // .text:0x00047FF8 size:0x1C0 mapped:0x8068708C
-void fn_2_47FF8(void) {
+void updateMenuSceneCamera(void) {
     Mtx44 proj;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_2_48D54();
+    transformMenuModelLights();
     if ((menuWork + 0x190000)[0x784A] != 0) {
         if ((menuWork + 0x190000)[0x7846] == 1) {
             if ((menuWork + 0x190000)[0x7847] == 0) {
@@ -1070,7 +1070,7 @@ static inline void applyAnimPose(u8 *sub, u8 *pose) {
     fn_80024FA4(pose, *(void **)(sub + 0x2C), sub + 0xC, -1);
 }
 
-void fn_2_47CFC(void) {
+void updateMenuSceneActors(void) {
     Mtx44 proj;
     Vec tmp;
     u8 *sub;
@@ -1118,11 +1118,11 @@ void fn_2_47CFC(void) {
                           *(u8 **)(HUGE_ANIM_BYTES + 0x13C) + (*(u8 **)(sub + 0x30))[0xC4] * 0x90 + 0x34);
         }
     }
-    fn_2_47B24(*(u16 **)(HUGE_ANIM_BYTES + 0x60));
+    updateMenuActorModels(*(u16 **)(HUGE_ANIM_BYTES + 0x60));
 }
 
 // .text:0x00047B24 size:0x1D8 mapped:0x80686BB8
-void fn_2_47B24(u16 *list) {
+void updateMenuActorModels(u16 *list) {
     u8 *cam;
     u8 *root;
     u16 i;
@@ -1181,11 +1181,11 @@ void fn_2_47AFC(void) {
 }
 
 // .text:0x000478F4 size:0x208 mapped:0x80686988
-void fn_2_478F4(void) {
+void initMenuPreviewSlots(void) {
     s32 i;
 
-    fn_2_477C0();
-    fn_2_47540();
+    allocMenuModelData();
+    allocMenuAnimBank();
     initActorArray(HUGE_ANIM_OBJECT_COUNT);
     fn_80014204(4);
     hugeAnimStruct._013C = initObjectBuffers();
@@ -1202,7 +1202,7 @@ void fn_2_478F4(void) {
 }
 
 // .text:0x000477C0 size:0x134 mapped:0x80686854
-void fn_2_477C0(void) {
+void allocMenuModelData(void) {
     u32 maxSize = 0;
     u32 size;
     s32 index;
@@ -1238,7 +1238,7 @@ void freeMenuModelData(void) {
 }
 
 // .text:0x00047540 size:0x23C mapped:0x806865D4
-void fn_2_47540(void) {
+void allocMenuAnimBank(void) {
     u32 max2;
     u32 max1;
     u32 max3;
@@ -1317,7 +1317,7 @@ enum {
 };
 
 // .text:0x000472C4 size:0x234 mapped:0x80686358
-void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
+void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
     s16 lastPage;
     s16 lastPageSize;
     s16 step;
@@ -1547,12 +1547,12 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
 }
 
 // .text:0x00046D34 size:0x60 mapped:0x80685DC8
-void challenge_addStatCounter(s32 delta) {
+void challenge_addCoins(s32 delta) {
     addStatCounter(delta);
 }
 
 // .text:0x00046D00 size:0x34 mapped:0x80685D94
-BOOL fn_2_46D00(void) {
+BOOL challenge_isBowserCampaignComplete(void) {
     u8 *state = challengeState;
     if (state[0x441C] == 5 && state[0x4422] >= 6) {
         return TRUE;
@@ -1561,7 +1561,7 @@ BOOL fn_2_46D00(void) {
 }
 
 // .text:0x00046C88 size:0x78 mapped:0x80685D1C
-void fn_2_46C88(void *self) {
+void challengeMap_spawnActorBurst(void *self) {
     Vec v;
     fn_2_68690(0);
     fn_2_68DAC(self, &v);

@@ -213,9 +213,9 @@ seen: main/main/text/text
 ### Menu descriptor reads use a larger stride than the asset table
 The retail menus REL stores 54 consecutive 0x10-byte asset descriptors at .data 0x12EC0 through 0x1321F. Each descriptor has a size and flags at +4. The next two words at 0x13220 are zero.
 
-The loop in fn_2_477C0 reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
+The loop in allocMenuModelData reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
 
-The same allocation code appears inline in fn_2_478F4 and fn_2_481F4. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
+The same allocation code appears inline in initMenuPreviewSlots and menuPreview_loadCharacterTask. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
 seen: menus/menus/challenge/rep_08E8
 
 ### Challenge Map model records and the animation set

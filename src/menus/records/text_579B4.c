@@ -14,7 +14,7 @@
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
 void fn_2_1FF10(s32 arg0);
-void fn_2_1FFC4(s32 arg0);
+void debugMenu_moveCursor(s32 arg0);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void fn_8006C2B4(void *dst, void *src);
 
@@ -1611,7 +1611,7 @@ void fn_2_587F8(void) {
         ITEM_STATE(item) = 1;
         break;
     case 1:
-        fn_2_1FFC4(8);
+        debugMenu_moveCursor(8);
         for (i = 0; i < 8; i++) {
             fn_2_1FF10(i);
             switch (i) {

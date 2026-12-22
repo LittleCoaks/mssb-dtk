@@ -45,12 +45,12 @@ void changeScene(u8 request, u16 duration);
 void menuTables_reset(void);
 void initMenuHeaderScene(void);
 void fn_2_5389C(void);
-void fn_2_1FFC4(s32 arg);
+void debugMenu_moveCursor(s32 arg);
 void fn_2_1FF10(s32 arg);
-void fn_2_1FF14(s32 arg);
+void debugMenu_moveSubCursor(s32 arg);
 void fn_2_1FF0C(s32 arg);
 void menuCamera_snapToPreset(void);
-void addMenuDrawCallback(void);
+void addMenuDebugGridDrawCallback(void);
 void addSceneElements(void *item, const void *data);
 void removeSceneElements(void *item);
 void fn_8000F8F4(void *item);
@@ -395,7 +395,7 @@ void fn_2_535B0(void) {
         item->phase = 1;
         break;
     case 1:
-        fn_2_1FFC4(2);
+        debugMenu_moveCursor(2);
         for (i = 0; i < 2; i++) {
             fn_2_1FF10(i);
             switch (i) {
@@ -424,7 +424,7 @@ void fn_2_535B0(void) {
         }
         break;
     case 2:
-        fn_2_1FF14(1);
+        debugMenu_moveSubCursor(1);
         for (i = 0; i < 1; i++) {
             fn_2_1FF0C(i);
             switch (i) {
@@ -444,7 +444,7 @@ void fn_2_535B0(void) {
                         menuCamera_snapToPreset();
                     }
                     if ((s8)lbl_2_bss_9E10[0] != 0) {
-                        addMenuDrawCallback();
+                        addMenuDebugGridDrawCallback();
                     }
                 }
                 break;

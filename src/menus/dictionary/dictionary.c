@@ -61,8 +61,8 @@ extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
 extern void changeScene(u8 request, u16 duration);
-extern void fn_2_47FF8(void);
-extern void fn_2_47CFC(void);
+extern void updateMenuSceneCamera(void);
+extern void updateMenuSceneActors(void);
 extern void restoreMenuHeapMarks(void);
 extern void resetGameStadiumStateOnExit(void);
 extern void freeMemoryBlock(void *arg0);
@@ -998,9 +998,9 @@ static inline void finishDictionaryFrame(void) {
         if (challengeState->_44F2 != 4) {
             fn_2_68E68();
         }
-        fn_2_47FF8();
+        updateMenuSceneCamera();
         if (challengeState->_44F2 != 4) {
-            fn_2_47CFC();
+            updateMenuSceneActors();
         }
     }
     GXSetZCompLoc(FALSE);

@@ -163,7 +163,7 @@ MWCC sets cr1eq before a call to an integer-only variadic function. Declaring th
 seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
-The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and fn_2_48DB4 reached 100%.
+The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and initMenuModelLights reached 100%.
 seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
 
 ### Unused call result looks redundant → keep the call

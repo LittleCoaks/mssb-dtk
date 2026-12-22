@@ -105,9 +105,9 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_3CD34 = 95,         // wait for the child task
     CS_OP_START_3E058 = 96,        // start task fn_2_3E058
     CS_OP_WAIT_3E058 = 97,         // wait for the child task
-    CS_OP_START_3BD88 = 98,        // start task fn_2_3BD88
+    CS_OP_START_3BD88 = 98,        // start task challengeMap_warpTask
     CS_OP_WAIT_3BD88 = 99,         // wait for the child task
-    CS_OP_START_3BD88_2 = 100,     // start task fn_2_3BD88
+    CS_OP_START_3BD88_2 = 100,     // start task challengeMap_warpTask
     CS_OP_WAIT_3BD88_2 = 101,      // wait for the child task
     CS_OP_START_3BC24 = 102,       // start task fn_2_3BC24
     CS_OP_WAIT_3BC24 = 103,        // wait for the child task

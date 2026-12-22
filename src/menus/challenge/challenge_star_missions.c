@@ -86,7 +86,7 @@ MatchFileDescriptor CharacterCaptainSelectModelFiles_text42BE8[NUM_CHOOSABLE_CHA
 void *lbl_2_data_13220 = CharacterHandFiles;
 void *lbl_2_data_13224 = HandPoseEventSetFiles;
 
-DrawCallbackNode lbl_2_data_13228[2] = {{2, fn_2_487A0}, {2, fn_2_487A0}};
+DrawCallbackNode lbl_2_data_13228[2] = {{2, drawMenuDebugGrid}, {2, drawMenuDebugGrid}};
 u16 fontGlyphWidths[2] = {22, 11};
 
 MatchFileDescriptor challengeMapTexturesFileDescriptorChallengeScript =
@@ -116,7 +116,7 @@ Vec lbl_2_data_132EC = {0.0f, 0.0f, 0.0f};
 Vec lbl_2_data_132F8 = {0.0f, 0.0f, 0.0f};
 Vec lbl_2_data_13304 = {0.0f, 0.0f, 0.0f};
 Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
-DrawCallbackNode lbl_2_data_1331C = {2, fn_2_481B8};
+DrawCallbackNode lbl_2_data_1331C = {2, drawMenuActorTable};
 ParticleBurstParams lbl_2_data_13324 = {
     NULL, 4, 20, 80000, 30000,
     {78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0},

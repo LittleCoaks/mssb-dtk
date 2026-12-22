@@ -190,7 +190,7 @@ seen: debug/debug/test_scenes, game/game/fielding/fielder, main/main/mcard/mcard
 seen: main/main/model/actor_util, main/main/model/body_physics, captainSelectScreenInputs, debug REL
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
-Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (fn_2_4AEE4 to 99.94%). A cached local gets one extension, and each re-read gets its own.
+Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (challenge_applyOpponentMinigameResult to 99.94%). A cached local gets one extension, and each re-read gets its own.
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row

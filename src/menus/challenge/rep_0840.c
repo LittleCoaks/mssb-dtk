@@ -22,7 +22,7 @@ extern void *memcpy(void *dest, const void *src, size_t n);
 #define SCENE_TIMER(item) (*(s16 *)((u8 *)(item) + 0x14))
 
 // .text:0x0003BD88 size:0x2B4 mapped:0x8067AE1C
-void fn_2_3BD88(void) {
+void challengeMap_warpTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch (SCENE_STEP(item)) {

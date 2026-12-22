@@ -90,13 +90,13 @@ void fn_2_92654(int arg0, int arg1);
 void restoreMenuHeapMarks(void);
 void fn_2_8FD14(void);
 void fn_2_8AEE0(void);
-void fn_2_47FF8(void);
-void fn_2_47CFC(void);
-void fn_2_1FFC4(int arg0);
+void updateMenuSceneCamera(void);
+void updateMenuSceneActors(void);
+void debugMenu_moveCursor(int arg0);
 void fn_2_1FF10(int arg0);
-void fn_2_1FF14(int arg0);
+void debugMenu_moveSubCursor(int arg0);
 void fn_2_1FF0C(int arg0);
-void addMenuDrawCallback(void);
+void addMenuDebugGridDrawCallback(void);
 void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
@@ -275,9 +275,9 @@ void fn_2_68308(void) {
 // .text:0x00068260 size:0xA8 mapped:0x806A72F4
 void fn_2_68260(CssSlot *slot) {
     u8 kind = challengeState[0x441C];
-    s32 base = lbl_2_data_2E80[kind][0] * 2;
-    s32 first = base - lbl_2_data_2E80[kind][2] * 2;
-    s32 second = base - lbl_2_data_2E80[kind][1] * 2;
+    s32 base = challengeCaptainStepCues[kind][0] * 2;
+    s32 first = base - challengeCaptainStepCues[kind][2] * 2;
+    s32 second = base - challengeCaptainStepCues[kind][1] * 2;
     u8 *player;
 
     if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
@@ -3413,8 +3413,8 @@ void fn_2_5D26C(void) {
     if (*(u8 *)(lbl_2_bss_340140 + 0x307A) == 3) {
         fn_2_8FD14();
         fn_2_8AEE0();
-        fn_2_47FF8();
-        fn_2_47CFC();
+        updateMenuSceneCamera();
+        updateMenuSceneActors();
     }
 }
 
@@ -4279,8 +4279,8 @@ void fn_2_5A224(void) {
     }
     if (hugeAnimStruct._307A == 2) {
         fn_2_68E68();
-        fn_2_47FF8();
-        fn_2_47CFC();
+        updateMenuSceneCamera();
+        updateMenuSceneActors();
     }
     GXSetZCompLoc(GX_FALSE);
 }
@@ -4302,7 +4302,7 @@ void fn_2_59CF8(void) {
         break;
 
     case 1:
-        fn_2_1FFC4(3);
+        debugMenu_moveCursor(3);
         for (slot = 0; slot < 3; slot++) {
             fn_2_1FF10(slot);
             switch (slot) {
@@ -4350,7 +4350,7 @@ void fn_2_59CF8(void) {
         break;
 
     case 2:
-        fn_2_1FF14(1);
+        debugMenu_moveSubCursor(1);
         for (slot = 0; slot < 1; slot++) {
             fn_2_1FF0C(slot);
             switch (slot) {
@@ -4371,7 +4371,7 @@ void fn_2_59CF8(void) {
                         }
                     }
                     if ((s8)lbl_2_bss_A168 != 0) {
-                        addMenuDrawCallback();
+                        addMenuDebugGridDrawCallback();
                     }
                 }
                 break;
@@ -4401,7 +4401,7 @@ void fn_2_5979C(void) {
         break;
 
     case 1:
-        fn_2_1FFC4(4);
+        debugMenu_moveCursor(4);
         for (slot = 0; slot < 4; slot++) {
             fn_2_1FF10(slot);
             switch (slot) {
@@ -4454,7 +4454,7 @@ void fn_2_5979C(void) {
         break;
 
     case 2:
-        fn_2_1FF14(1);
+        debugMenu_moveSubCursor(1);
         for (slot = 0; slot < 1; slot++) {
             fn_2_1FF0C(slot);
             switch (slot) {
@@ -4472,7 +4472,7 @@ void fn_2_5979C(void) {
                         menuCamera_snapToPreset();
                     }
                     if ((s8)lbl_2_bss_A169 != 0) {
-                        addMenuDrawCallback();
+                        addMenuDebugGridDrawCallback();
                     }
                 }
                 break;
@@ -4481,7 +4481,7 @@ void fn_2_5979C(void) {
         break;
 
     case 3:
-        fn_2_1FF14(1);
+        debugMenu_moveSubCursor(1);
         for (slot = 0; slot < 1; slot++) {
             fn_2_1FF0C(slot);
             switch (slot) {

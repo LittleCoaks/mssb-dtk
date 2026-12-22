@@ -9,8 +9,8 @@ void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
-extern s16 lbl_2_data_C8F8[];
-extern s16 lbl_2_data_C904[];
+extern s16 messageAccentOpenFrames[];
+extern s16 messageAccentCloseFrames[];
 
 #define WORK_BASE() (menuWork + 0x190000)
 
@@ -188,18 +188,18 @@ void fn_2_36D04(TextScene *scene, TextHandleRec *rec) {
         rec->state = 3;
         break;
     case 3:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= lbl_2_data_C8F8[rec->unk10]) {
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= messageAccentOpenFrames[rec->unk10]) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
             rec->state = 0x25;
         }
         break;
     case 5:
-        nodeSetFrame(nodeOf(scene, rec), (u32)lbl_2_data_C8F8[rec->unk10] << 16);
+        nodeSetFrame(nodeOf(scene, rec), (u32)messageAccentOpenFrames[rec->unk10] << 16);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 6;
         break;
     case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= lbl_2_data_C904[rec->unk10]) {
+        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= messageAccentCloseFrames[rec->unk10]) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
             rec->state = 7;
         }

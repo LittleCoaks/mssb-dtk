@@ -56,15 +56,15 @@ void resetGameStadiumStateOnExit(void);
 BOOL maybeLoadsGameSoundFiles(void);
 int countStarMissionsCompleted(int charID);
 void fn_8006C488(void);
-void fn_2_20328(void);
+void challenge_initNewGameKeepItems(void);
 void fn_2_46418(void);
 void fn_2_468DC(void);
 void fn_2_466AC(void);
 void fn_2_467FC(void);
 void fn_2_454E8(void);
-void fn_2_207FC(void);
-void fn_2_2460C(void);
-s32 fn_2_20CB0(s32 x);
+void challenge_initNewGame(void);
+void challengeCredits_startUI(void);
+s32 challenge_captainFromCharID(s32 x);
 void challenge_playMovie3Task(void);
 void fn_2_37D98(void);
 void fn_2_40A9C(void);
@@ -564,10 +564,10 @@ static inline BOOL shouldChangeChallengeScene(void) {
     BOOL change = FALSE;
 
     if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode == 3) {
-        fn_2_4AB1C();
+        challenge_applyCaptainMatchResult();
         if ((s8)menuWork[0x197843] == 0) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                if (fn_2_46D00() != 0) {
+                if (challenge_isBowserCampaignComplete() != 0) {
                     change = TRUE;
                 }
             } else if (CHALLENGE_BYTES[0x4426] & 0x20) {
@@ -646,7 +646,7 @@ void challengeModeScreen(void) {
         largeMenuTable[0x162992] = 0;
         smallMenuTable[0x32A86] = 0;
         menuTables_reset();
-        fn_2_2460C();
+        challengeCredits_startUI();
         SCENE_STATE = 8;
         break;
     case 8:
@@ -703,14 +703,14 @@ void challengeModeScreen(void) {
     case 18:
         switch (((MenuControl *)lbl_2_bss_1A823C)->sceneMode) {
         case 0:
-            CHALLENGE->captain = fn_2_20CB0(stats->captainSelectedID[0]);
+            CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
             if (CHALLENGE->_1606 == 0) {
                 CHALLENGE_BYTES[0x1605] = 0;
-                fn_2_207FC();
+                challenge_initNewGame();
                 fn_2_466AC();
             } else {
-                fn_2_20328();
+                challenge_initNewGameKeepItems();
                 fn_2_46418();
                 fn_2_468DC();
                 fn_2_466AC();
@@ -915,18 +915,18 @@ void fn_2_1B314(void) {
         DRAW_STATE(node) = 5;
         break;
     case 5:
-        fn_2_47CFC();
+        updateMenuSceneActors();
         DRAW_STATE(node) = 6;
         break;
     case 6:
         for (i = 0; i < *(s16 *)&menuWork[0x197746]; i++) {
             fn_2_8CCAC(i, 0);
         }
-        fn_2_47CFC();
+        updateMenuSceneActors();
         DRAW_STATE(node) = 7;
         break;
     case 7:
-        fn_2_47CFC();
+        updateMenuSceneActors();
         DRAW_STATE(node) = 8;
         break;
     case 8:

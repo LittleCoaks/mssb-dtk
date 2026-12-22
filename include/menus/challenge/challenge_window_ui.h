@@ -18,7 +18,7 @@ typedef struct TextHandleRec {
     /* 0x0A */ s16 unkA;       // index into a per-slot s16 table in the work area
     /* 0x0C */ u8 unkC[2];
     /* 0x0E */ s16 handle;     // added to scene->firstHandle
-    /* 0x10 */ s16 unk10;      // index into lbl_2_data_C8F8 / C904
+    /* 0x10 */ s16 unk10;      // index into messageAccentOpenFrames / C904
 } TextHandleRec;
 
 void fn_2_35EC0(TextScene *scene, TextHandleRec *rec);

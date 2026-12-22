@@ -209,6 +209,6 @@ The table itself is still assembly (`auto_08_800FEF70_data`): it sits between `m
 ## Open questions
 
 - **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
-- **Portrait ids 6-9** and the yes/no prompt styles (`lbl_2_data_38CC`).
+- **Portrait ids 6-9** and the yes/no prompt styles (`yesNoPromptStyles`).
 - **Text ID names.** `text.h` names the menu text IDs whose meaning the code shows (`TEXT_MENUS_*`, `TEXT_RECORDS_*`); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A full per-bank enum would need each ID's meaning from code, not from the file's contents.
 - **Header labels and Records sub-screens.** `MenuScreenInfo.label` (records 7 and 8's frame) is not understood, and header ids `0x54`-`0x5A` (Records sub-screens) wait for their setters' names.

@@ -237,7 +237,7 @@ void fn_2_4C6A8(void) {
         settings->challengeShopItemActive[item] = FALSE;
     }
     for (item = 0; item < CHALLENGE_SHOP_ITEM_COUNT; item++) {
-        if (lbl_2_data_373C[item] == 0 && challengeState->_43C2[item] != 0) {
+        if (challengeShopItemIsEquippable[item] == 0 && challengeState->_43C2[item] != 0) {
             settings->challengeShopItemActive[item] = TRUE;
         }
     }

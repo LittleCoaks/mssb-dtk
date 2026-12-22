@@ -44,8 +44,8 @@ extern u8 lbl_8037169C[0x1C];
 
 void clearModelState(void);
 void changeScreenVariables(u16 screen);
-void fn_2_4AB1C(void);
-int fn_2_46D00(void);
+void challenge_applyCaptainMatchResult(void);
+int challenge_isBowserCampaignComplete(void);
 
 #define WB(off) (menuWork[(off)])
 
@@ -70,10 +70,10 @@ BOOL fn_2_1A420(void) {
     BOOL found = FALSE;
 
     if (lbl_2_bss_1A823C->sceneMode == 3) {
-        fn_2_4AB1C();
+        challenge_applyCaptainMatchResult();
         if ((s8)WB(0x197843) == 0) {
             if (challengeState[0x441C] == 5) {
-                if (fn_2_46D00() != 0) {
+                if (challenge_isBowserCampaignComplete() != 0) {
                     found = TRUE;
                 }
             } else if (challengeState[0x4426] & 0x20) {

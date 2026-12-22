@@ -71,8 +71,8 @@ void fn_80036270(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
 void fn_2_68E68(void);
 void fn_2_8FD14(void);
 void fn_2_8AEE0(void);
-void fn_2_47FF8(void);
-void fn_2_47CFC(void);
+void updateMenuSceneCamera(void);
+void updateMenuSceneActors(void);
 extern DrawingSceneStruct *currentDrawingItem;
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
@@ -101,7 +101,7 @@ typedef struct {
     /* 0xE */ s16 unkE;
 } MenuRowDef;
 
-UIRecordDescriptor lbl_2_data_4C68[667] = {
+UIRecordDescriptor challengeBoardUILayout[667] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFF00, 0, 9, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 291, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
@@ -771,7 +771,7 @@ UIRecordDescriptor lbl_2_data_4C68[667] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_9FC8[659] = {
+MenuRowDef challengeBoardMenuEntries[659] = {
     { (MenuRowFunc)fn_2_37430, 0, 0, 0, 0, 0, 0 },
     { (MenuRowFunc)fn_2_372AC, 1, 0, 1, 1, 0, 0 },
     { (MenuRowFunc)fn_2_3735C, 2, 0, 0, 2, 0, 0 },
@@ -795,659 +795,659 @@ MenuRowDef lbl_2_data_9FC8[659] = {
     { (MenuRowFunc)fn_2_36204, 20, 1, 12, 21, 0, 0 },
     { (MenuRowFunc)fn_2_36074, 21, 0, 54, 22, 0, 0 },
     { (MenuRowFunc)fn_2_35EC0, 26, 0, 22, 27, 0, 0 },
-    { (MenuRowFunc)fn_2_35DB4, 27, 0, 22, 28, 0, 0 },
-    { (MenuRowFunc)fn_2_35A14, 28, 0, 22, 29, 0, 0 },
-    { (MenuRowFunc)fn_2_35A14, 29, 1, 22, 30, 1, 0 },
-    { (MenuRowFunc)fn_2_35A14, 30, 2, 22, 31, 25, 0 },
-    { (MenuRowFunc)fn_2_35A14, 31, 3, 22, 32, 3, 0 },
-    { (MenuRowFunc)fn_2_35860, 32, 0, 23, 33, 0, 0 },
-    { (MenuRowFunc)fn_2_35754, 33, 0, 23, 34, 0, 0 },
-    { (MenuRowFunc)fn_2_353FC, 34, 0, 23, 35, 0, 0 },
-    { (MenuRowFunc)fn_2_3523C, 35, 0, 23, 36, 0, 0 },
-    { (MenuRowFunc)fn_2_35088, 36, 0, 24, 37, 0, 0 },
-    { (MenuRowFunc)fn_2_34F6C, 37, 0, 24, 38, 0, 0 },
-    { (MenuRowFunc)fn_2_34D70, 38, 0, 24, 39, 3, 0 },
-    { (MenuRowFunc)fn_2_34BCC, 39, 0, 24, 40, 0, 0 },
-    { (MenuRowFunc)fn_2_349F8, 40, 0, 24, 41, 0, 0 },
-    { fn_2_33720, 41, 0, 36, 42, 0, 0 },
-    { fn_2_33614, 42, 0, 36, 43, 0, 0 },
-    { fn_2_331C8, 43, 0, 36, 44, 0, 0 },
-    { fn_2_32F08, 44, 0, 36, 45, 0, 0 },
-    { fn_2_32D54, 45, 0, 39, 46, 0, 0 },
-    { fn_2_32C64, 46, 0, 39, 47, 0, 0 },
-    { fn_2_32A78, 47, 0, 39, 48, 0, 0 },
-    { fn_2_328C4, 48, 0, 40, 49, 0, 0 },
-    { fn_2_327D4, 49, 0, 40, 50, 0, 0 },
-    { fn_2_325E8, 50, 0, 40, 51, 0, 0 },
-    { fn_2_32434, 51, 0, 41, 52, 0, 0 },
-    { fn_2_322E4, 52, 0, 41, 53, 0, 0 },
-    { fn_2_320D8, 53, 0, 41, 54, 3, 0 },
-    { fn_2_31F50, 54, 0, 41, 55, 0, 0 },
-    { fn_2_31D94, 55, 0, 41, 56, 0, 0 },
-    { fn_2_31BE0, 56, 0, 42, 57, 0, 0 },
-    { fn_2_31A90, 57, 0, 42, 58, 0, 0 },
-    { fn_2_31880, 58, 0, 42, 59, 3, 0 },
-    { fn_2_316F8, 59, 0, 42, 60, 0, 0 },
-    { fn_2_31538, 60, 0, 42, 61, 0, 0 },
-    { fn_2_31384, 61, 0, 43, 62, 0, 0 },
-    { fn_2_31250, 62, 0, 43, 63, 0, 0 },
-    { fn_2_3109C, 63, 0, 43, 64, 0, 0 },
-    { fn_2_30C4C, 64, 0, 43, 70, 0, 0 },
-    { fn_2_30C4C, 65, 1, 43, 69, 0, 0 },
-    { fn_2_30C4C, 66, 2, 43, 68, 0, 0 },
-    { fn_2_30C4C, 67, 3, 43, 67, 0, 0 },
-    { fn_2_30C4C, 68, 4, 43, 66, 0, 0 },
-    { fn_2_30C4C, 69, 5, 43, 65, 0, 0 },
-    { fn_2_30894, 70, 0, 43, 76, 0, 0 },
-    { fn_2_30894, 71, 1, 43, 75, 0, 0 },
-    { fn_2_30894, 72, 2, 43, 74, 0, 0 },
-    { fn_2_30894, 73, 3, 43, 73, 0, 0 },
-    { fn_2_30894, 74, 4, 43, 72, 0, 0 },
-    { fn_2_30894, 75, 5, 43, 71, 0, 0 },
-    { fn_2_306D8, 76, 0, 43, 82, 0, 0 },
-    { fn_2_306D8, 77, 1, 43, 81, 0, 0 },
-    { fn_2_306D8, 78, 2, 43, 80, 0, 0 },
-    { fn_2_306D8, 79, 3, 43, 79, 0, 0 },
-    { fn_2_306D8, 80, 4, 43, 78, 0, 0 },
-    { fn_2_306D8, 81, 5, 43, 77, 0, 0 },
-    { fn_2_3039C, 82, 0, 43, 88, 0, 0 },
-    { fn_2_3039C, 83, 1, 43, 87, 0, 0 },
-    { fn_2_3039C, 84, 2, 43, 86, 0, 0 },
-    { fn_2_3039C, 85, 3, 43, 85, 0, 0 },
-    { fn_2_3039C, 86, 4, 43, 84, 0, 0 },
-    { fn_2_3039C, 87, 5, 43, 83, 0, 0 },
-    { fn_2_300BC, 88, 0, 43, 94, 0, 0 },
-    { fn_2_300BC, 89, 1, 43, 93, 0, 0 },
-    { fn_2_300BC, 90, 2, 43, 92, 0, 0 },
-    { fn_2_300BC, 91, 3, 43, 91, 0, 0 },
-    { fn_2_300BC, 92, 4, 43, 90, 0, 0 },
-    { fn_2_300BC, 93, 5, 43, 89, 0, 0 },
-    { fn_2_2FE50, 94, 0, 43, 100, 0, 0 },
-    { fn_2_2FE50, 95, 1, 43, 99, 0, 0 },
-    { fn_2_2FE50, 96, 2, 43, 98, 0, 0 },
-    { fn_2_2FE50, 97, 3, 43, 97, 0, 0 },
-    { fn_2_2FE50, 98, 4, 43, 96, 0, 0 },
-    { fn_2_2FE50, 99, 5, 43, 95, 0, 0 },
-    { fn_2_2FD00, 100, 0, 43, 103, 0, 0 },
-    { fn_2_30EF8, 101, 0, 43, 101, 0, 0 },
-    { fn_2_30D80, 102, 0, 43, 102, 0, 0 },
-    { fn_2_2FBCC, 103, 0, 44, 104, 0, 0 },
-    { fn_2_2FA7C, 104, 0, 44, 105, 0, 0 },
-    { fn_2_2F8A4, 105, 0, 44, 107, 0, 0 },
-    { fn_2_2F710, 106, 0, 44, 108, 0, 0 },
-    { fn_2_2F544, 107, 0, 44, 114, 0, 0 },
-    { fn_2_2F544, 108, 1, 44, 115, 0, 0 },
-    { fn_2_2F544, 109, 2, 44, 116, 0, 0 },
-    { fn_2_2F544, 110, 3, 44, 117, 0, 0 },
-    { fn_2_2F544, 111, 4, 44, 118, 0, 0 },
-    { fn_2_2F544, 112, 5, 44, 119, 0, 0 },
-    { fn_2_2F544, 113, 6, 44, 120, 0, 0 },
-    { fn_2_2F544, 114, 7, 44, 121, 0, 0 },
-    { fn_2_2EFCC, 115, 0, 45, 109, 0, 0 },
-    { fn_2_2EFCC, 116, 1, 45, 110, 0, 0 },
-    { fn_2_2EFCC, 117, 2, 45, 111, 0, 0 },
-    { fn_2_2EBE4, 118, 0, 46, 112, 0, 0 },
-    { fn_2_2E7D0, 119, 0, 46, 113, 0, 0 },
+    { (MenuRowFunc)challengePauseMenu_updateElement190, 27, 0, 22, 28, 0, 0 },
+    { (MenuRowFunc)challengePauseMenu_updateOption, 28, 0, 22, 29, 0, 0 },
+    { (MenuRowFunc)challengePauseMenu_updateOption, 29, 1, 22, 30, 1, 0 },
+    { (MenuRowFunc)challengePauseMenu_updateOption, 30, 2, 22, 31, 25, 0 },
+    { (MenuRowFunc)challengePauseMenu_updateOption, 31, 3, 22, 32, 3, 0 },
+    { (MenuRowFunc)challengeSavePrompt_updateRoot, 32, 0, 23, 33, 0, 0 },
+    { (MenuRowFunc)challengeSavePrompt_updateBacking, 33, 0, 23, 34, 0, 0 },
+    { (MenuRowFunc)challengeSavePrompt_updateCursor, 34, 0, 23, 35, 0, 0 },
+    { (MenuRowFunc)challengeSavePrompt_updateText, 35, 0, 23, 36, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateRoot, 36, 0, 24, 37, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateElement196, 37, 0, 24, 38, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateText, 38, 0, 24, 39, 3, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateElement204, 39, 0, 24, 40, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateDifficultyIcon, 40, 0, 24, 41, 0, 0 },
+    { yesNoPrompt_updateRoot, 41, 0, 36, 42, 0, 0 },
+    { yesNoPrompt_updateBacking, 42, 0, 36, 43, 0, 0 },
+    { yesNoPrompt_updateCursor, 43, 0, 36, 44, 0, 0 },
+    { yesNoPrompt_updateText, 44, 0, 36, 45, 0, 0 },
+    { bowserUnlockPopup_updateRoot, 45, 0, 39, 46, 0, 0 },
+    { bowserUnlockPopup_updateElement196, 46, 0, 39, 47, 0, 0 },
+    { bowserUnlockPopup_updateText, 47, 0, 39, 48, 0, 0 },
+    { bowserCastleUnlockPopup_updateRoot, 48, 0, 40, 49, 0, 0 },
+    { bowserCastleUnlockPopup_updateElement196, 49, 0, 40, 50, 0, 0 },
+    { bowserCastleUnlockPopup_updateText, 50, 0, 40, 51, 0, 0 },
+    { characterUnlockPopup_updateRoot, 51, 0, 41, 52, 0, 0 },
+    { characterUnlockPopup_updateElement196, 52, 0, 41, 53, 0, 0 },
+    { characterUnlockPopup_updateText, 53, 0, 41, 54, 3, 0 },
+    { characterUnlockPopup_updateElement204, 54, 0, 41, 55, 0, 0 },
+    { characterUnlockPopup_updateCharacterIcon, 55, 0, 41, 56, 0, 0 },
+    { newSuperstarPopup_updateRoot, 56, 0, 42, 57, 0, 0 },
+    { newSuperstarPopup_updateElement196, 57, 0, 42, 58, 0, 0 },
+    { newSuperstarPopup_updateText, 58, 0, 42, 59, 3, 0 },
+    { newSuperstarPopup_updateElement204, 59, 0, 42, 60, 0, 0 },
+    { newSuperstarPopup_updateCharacterIcon, 60, 0, 42, 61, 0, 0 },
+    { challengeShop_updateRoot, 61, 0, 43, 62, 0, 0 },
+    { challengeShop_updateListRoot, 62, 0, 43, 63, 0, 0 },
+    { challengeShop_updateElement89, 63, 0, 43, 64, 0, 0 },
+    { challengeShop_updateRowPlate, 64, 0, 43, 70, 0, 0 },
+    { challengeShop_updateRowPlate, 65, 1, 43, 69, 0, 0 },
+    { challengeShop_updateRowPlate, 66, 2, 43, 68, 0, 0 },
+    { challengeShop_updateRowPlate, 67, 3, 43, 67, 0, 0 },
+    { challengeShop_updateRowPlate, 68, 4, 43, 66, 0, 0 },
+    { challengeShop_updateRowPlate, 69, 5, 43, 65, 0, 0 },
+    { challengeShop_updateRowMark, 70, 0, 43, 76, 0, 0 },
+    { challengeShop_updateRowMark, 71, 1, 43, 75, 0, 0 },
+    { challengeShop_updateRowMark, 72, 2, 43, 74, 0, 0 },
+    { challengeShop_updateRowMark, 73, 3, 43, 73, 0, 0 },
+    { challengeShop_updateRowMark, 74, 4, 43, 72, 0, 0 },
+    { challengeShop_updateRowMark, 75, 5, 43, 71, 0, 0 },
+    { challengeShop_updateRowName, 76, 0, 43, 82, 0, 0 },
+    { challengeShop_updateRowName, 77, 1, 43, 81, 0, 0 },
+    { challengeShop_updateRowName, 78, 2, 43, 80, 0, 0 },
+    { challengeShop_updateRowName, 79, 3, 43, 79, 0, 0 },
+    { challengeShop_updateRowName, 80, 4, 43, 78, 0, 0 },
+    { challengeShop_updateRowName, 81, 5, 43, 77, 0, 0 },
+    { challengeShop_updateRowPrice, 82, 0, 43, 88, 0, 0 },
+    { challengeShop_updateRowPrice, 83, 1, 43, 87, 0, 0 },
+    { challengeShop_updateRowPrice, 84, 2, 43, 86, 0, 0 },
+    { challengeShop_updateRowPrice, 85, 3, 43, 85, 0, 0 },
+    { challengeShop_updateRowPrice, 86, 4, 43, 84, 0, 0 },
+    { challengeShop_updateRowPrice, 87, 5, 43, 83, 0, 0 },
+    { challengeShop_updateRowHighlight, 88, 0, 43, 94, 0, 0 },
+    { challengeShop_updateRowHighlight, 89, 1, 43, 93, 0, 0 },
+    { challengeShop_updateRowHighlight, 90, 2, 43, 92, 0, 0 },
+    { challengeShop_updateRowHighlight, 91, 3, 43, 91, 0, 0 },
+    { challengeShop_updateRowHighlight, 92, 4, 43, 90, 0, 0 },
+    { challengeShop_updateRowHighlight, 93, 5, 43, 89, 0, 0 },
+    { challengeShop_updateRowCursor, 94, 0, 43, 100, 0, 0 },
+    { challengeShop_updateRowCursor, 95, 1, 43, 99, 0, 0 },
+    { challengeShop_updateRowCursor, 96, 2, 43, 98, 0, 0 },
+    { challengeShop_updateRowCursor, 97, 3, 43, 97, 0, 0 },
+    { challengeShop_updateRowCursor, 98, 4, 43, 96, 0, 0 },
+    { challengeShop_updateRowCursor, 99, 5, 43, 95, 0, 0 },
+    { challengeShop_updateElement99, 100, 0, 43, 103, 0, 0 },
+    { challengeShop_updateSelectedItemFrame, 101, 0, 43, 101, 0, 0 },
+    { challengeShop_updateSelectedItemPicture, 102, 0, 43, 102, 0, 0 },
+    { challengeHud_updateRoot, 103, 0, 44, 104, 0, 0 },
+    { challengeHud_updateElement15, 104, 0, 44, 105, 0, 0 },
+    { challengeHud_updateDifficultyIcon, 105, 0, 44, 107, 0, 0 },
+    { challengeHud_updateLineupPanel, 106, 0, 44, 108, 0, 0 },
+    { challengeHud_updateTeammateIcon, 107, 0, 44, 114, 0, 0 },
+    { challengeHud_updateTeammateIcon, 108, 1, 44, 115, 0, 0 },
+    { challengeHud_updateTeammateIcon, 109, 2, 44, 116, 0, 0 },
+    { challengeHud_updateTeammateIcon, 110, 3, 44, 117, 0, 0 },
+    { challengeHud_updateTeammateIcon, 111, 4, 44, 118, 0, 0 },
+    { challengeHud_updateTeammateIcon, 112, 5, 44, 119, 0, 0 },
+    { challengeHud_updateTeammateIcon, 113, 6, 44, 120, 0, 0 },
+    { challengeHud_updateTeammateIcon, 114, 7, 44, 121, 0, 0 },
+    { challengeHud_updateCoinDigit, 115, 0, 45, 109, 0, 0 },
+    { challengeHud_updateCoinDigit, 116, 1, 45, 110, 0, 0 },
+    { challengeHud_updateCoinDigit, 117, 2, 45, 111, 0, 0 },
+    { challengeHud_updateCurrentItem, 118, 0, 46, 112, 0, 0 },
+    { challengeHud_updateNoItem, 119, 0, 46, 113, 0, 0 },
     { fn_2_2E5C8, 120, 0, 47, 122, 0, 0 },
     { fn_2_2E44C, 121, 0, 48, 123, 0, 0 },
-    { fn_2_2E298, 122, 0, 44, 106, 0, 0 },
+    { challengeHud_updateElement18, 122, 0, 44, 106, 0, 0 },
     { fn_2_2E17C, 123, 0, 49, 124, 0, 0 },
-    { fn_2_2DFC8, 124, 0, 50, 125, 0, 0 },
-    { fn_2_2DE78, 125, 0, 50, 126, 0, 0 },
-    { fn_2_2DCA8, 126, 0, 50, 130, 0, 0 },
-    { fn_2_2DAA8, 127, 0, 50, 129, 0, 0 },
-    { fn_2_2D640, 128, 0, 50, 127, 0, 0 },
-    { fn_2_2D8C4, 129, 0, 50, 128, 0, 0 },
-    { fn_2_2DE78, 130, 0, 50, 131, 1, 0 },
-    { fn_2_2DCA8, 131, 0, 50, 135, 1, 0 },
-    { fn_2_2DAA8, 132, 0, 50, 134, 1, 0 },
-    { fn_2_2D640, 133, 0, 50, 132, 1, 0 },
-    { fn_2_2D8C4, 134, 0, 50, 133, 1, 0 },
-    { fn_2_2DE78, 135, 0, 50, 136, 2, 0 },
-    { fn_2_2DCA8, 136, 0, 50, 140, 2, 0 },
-    { fn_2_2DAA8, 137, 0, 50, 139, 2, 0 },
-    { fn_2_2D640, 138, 0, 50, 137, 2, 0 },
-    { fn_2_2D8C4, 139, 0, 50, 138, 2, 0 },
-    { fn_2_2DE78, 140, 0, 50, 141, 3, 0 },
-    { fn_2_2DCA8, 141, 0, 50, 145, 3, 0 },
-    { fn_2_2DAA8, 142, 0, 50, 144, 3, 0 },
-    { fn_2_2D640, 143, 0, 50, 142, 3, 0 },
-    { fn_2_2D8C4, 144, 0, 50, 143, 3, 0 },
-    { fn_2_2DE78, 145, 0, 50, 146, 4, 0 },
-    { fn_2_2DCA8, 146, 0, 50, 150, 4, 0 },
-    { fn_2_2DAA8, 147, 0, 50, 149, 4, 0 },
-    { fn_2_2D640, 148, 0, 50, 147, 4, 0 },
-    { fn_2_2D8C4, 149, 0, 50, 148, 4, 0 },
-    { fn_2_2DE78, 150, 0, 50, 151, 5, 0 },
-    { fn_2_2DCA8, 151, 0, 50, 155, 5, 0 },
-    { fn_2_2DAA8, 152, 0, 50, 154, 5, 0 },
-    { fn_2_2D640, 153, 0, 50, 152, 5, 0 },
-    { fn_2_2D8C4, 154, 0, 50, 153, 5, 0 },
-    { fn_2_2DE78, 155, 0, 50, 156, 6, 0 },
-    { fn_2_2DCA8, 156, 0, 50, 160, 6, 0 },
-    { fn_2_2DAA8, 157, 0, 50, 159, 6, 0 },
-    { fn_2_2D640, 158, 0, 50, 157, 6, 0 },
-    { fn_2_2D8C4, 159, 0, 50, 158, 6, 0 },
-    { fn_2_2DE78, 160, 0, 50, 161, 7, 0 },
-    { fn_2_2DCA8, 161, 0, 50, 165, 7, 0 },
-    { fn_2_2DAA8, 162, 0, 50, 164, 7, 0 },
-    { fn_2_2D640, 163, 0, 50, 162, 7, 0 },
-    { fn_2_2D8C4, 164, 0, 50, 163, 7, 0 },
-    { fn_2_2DE78, 165, 0, 50, 166, 8, 0 },
-    { fn_2_2DCA8, 166, 0, 50, 170, 8, 0 },
-    { fn_2_2DAA8, 167, 0, 50, 169, 8, 0 },
-    { fn_2_2D640, 168, 0, 50, 167, 8, 0 },
-    { fn_2_2D8C4, 169, 0, 50, 168, 8, 0 },
-    { fn_2_2DE78, 170, 0, 50, 171, 9, 0 },
-    { fn_2_2DCA8, 171, 0, 50, 175, 9, 0 },
-    { fn_2_2DAA8, 172, 0, 50, 174, 9, 0 },
-    { fn_2_2D640, 173, 0, 50, 172, 9, 0 },
-    { fn_2_2D8C4, 174, 0, 50, 173, 9, 0 },
-    { fn_2_2DE78, 175, 0, 50, 176, 10, 0 },
-    { fn_2_2DCA8, 176, 0, 50, 180, 10, 0 },
-    { fn_2_2DAA8, 177, 0, 50, 179, 10, 0 },
-    { fn_2_2D640, 178, 0, 50, 177, 10, 0 },
-    { fn_2_2D8C4, 179, 0, 50, 178, 10, 0 },
-    { fn_2_2DE78, 180, 0, 50, 181, 11, 0 },
-    { fn_2_2DCA8, 181, 0, 50, 185, 11, 0 },
-    { fn_2_2DAA8, 182, 0, 50, 184, 11, 0 },
-    { fn_2_2D640, 183, 0, 50, 182, 11, 0 },
-    { fn_2_2D8C4, 184, 0, 50, 183, 11, 0 },
-    { fn_2_2DE78, 185, 0, 50, 186, 12, 0 },
-    { fn_2_2DCA8, 186, 0, 50, 190, 12, 0 },
-    { fn_2_2DAA8, 187, 0, 50, 189, 12, 0 },
-    { fn_2_2D640, 188, 0, 50, 187, 12, 0 },
-    { fn_2_2D8C4, 189, 0, 50, 188, 12, 0 },
-    { fn_2_2DE78, 190, 0, 50, 191, 13, 0 },
-    { fn_2_2DCA8, 191, 0, 50, 195, 13, 0 },
-    { fn_2_2DAA8, 192, 0, 50, 194, 13, 0 },
-    { fn_2_2D640, 193, 0, 50, 192, 13, 0 },
-    { fn_2_2D8C4, 194, 0, 50, 193, 13, 0 },
-    { fn_2_2DE78, 195, 0, 50, 196, 14, 0 },
-    { fn_2_2DCA8, 196, 0, 50, 200, 14, 0 },
-    { fn_2_2DAA8, 197, 0, 50, 199, 14, 0 },
-    { fn_2_2D640, 198, 0, 50, 197, 14, 0 },
-    { fn_2_2D8C4, 199, 0, 50, 198, 14, 0 },
-    { fn_2_2DE78, 200, 0, 50, 201, 15, 0 },
-    { fn_2_2DCA8, 201, 0, 50, 205, 15, 0 },
-    { fn_2_2DAA8, 202, 0, 50, 204, 15, 0 },
-    { fn_2_2D640, 203, 0, 50, 202, 15, 0 },
-    { fn_2_2D8C4, 204, 0, 50, 203, 15, 0 },
-    { fn_2_2DE78, 205, 0, 50, 206, 16, 0 },
-    { fn_2_2DCA8, 206, 0, 50, 210, 16, 0 },
-    { fn_2_2DAA8, 207, 0, 50, 209, 16, 0 },
-    { fn_2_2D640, 208, 0, 50, 207, 16, 0 },
-    { fn_2_2D8C4, 209, 0, 50, 208, 16, 0 },
-    { fn_2_2DE78, 210, 0, 50, 211, 17, 0 },
-    { fn_2_2DCA8, 211, 0, 50, 215, 17, 0 },
-    { fn_2_2DAA8, 212, 0, 50, 214, 17, 0 },
-    { fn_2_2D640, 213, 0, 50, 212, 17, 0 },
-    { fn_2_2D8C4, 214, 0, 50, 213, 17, 0 },
-    { fn_2_2DE78, 215, 0, 50, 216, 18, 0 },
-    { fn_2_2DCA8, 216, 0, 50, 220, 18, 0 },
-    { fn_2_2DAA8, 217, 0, 50, 219, 18, 0 },
-    { fn_2_2D640, 218, 0, 50, 217, 18, 0 },
-    { fn_2_2D8C4, 219, 0, 50, 218, 18, 0 },
-    { fn_2_2DE78, 220, 0, 50, 221, 19, 0 },
-    { fn_2_2DCA8, 221, 0, 50, 225, 19, 0 },
-    { fn_2_2DAA8, 222, 0, 50, 224, 19, 0 },
-    { fn_2_2D640, 223, 0, 50, 222, 19, 0 },
-    { fn_2_2D8C4, 224, 0, 50, 223, 19, 0 },
-    { fn_2_2DE78, 225, 0, 50, 226, 20, 0 },
-    { fn_2_2DCA8, 226, 0, 50, 230, 20, 0 },
-    { fn_2_2DAA8, 227, 0, 50, 229, 20, 0 },
-    { fn_2_2D640, 228, 0, 50, 227, 20, 0 },
-    { fn_2_2D8C4, 229, 0, 50, 228, 20, 0 },
-    { fn_2_2DE78, 230, 0, 50, 231, 21, 0 },
-    { fn_2_2DCA8, 231, 0, 50, 235, 21, 0 },
-    { fn_2_2DAA8, 232, 0, 50, 234, 21, 0 },
-    { fn_2_2D640, 233, 0, 50, 232, 21, 0 },
-    { fn_2_2D8C4, 234, 0, 50, 233, 21, 0 },
-    { fn_2_2DE78, 235, 0, 50, 236, 22, 0 },
-    { fn_2_2DCA8, 236, 0, 50, 240, 22, 0 },
-    { fn_2_2DAA8, 237, 0, 50, 239, 22, 0 },
-    { fn_2_2D640, 238, 0, 50, 237, 22, 0 },
-    { fn_2_2D8C4, 239, 0, 50, 238, 22, 0 },
-    { fn_2_2DE78, 240, 0, 50, 241, 23, 0 },
-    { fn_2_2DCA8, 241, 0, 50, 245, 23, 0 },
-    { fn_2_2DAA8, 242, 0, 50, 244, 23, 0 },
-    { fn_2_2D640, 243, 0, 50, 242, 23, 0 },
-    { fn_2_2D8C4, 244, 0, 50, 243, 23, 0 },
-    { fn_2_2DE78, 245, 0, 50, 246, 24, 0 },
-    { fn_2_2DCA8, 246, 0, 50, 250, 24, 0 },
-    { fn_2_2DAA8, 247, 0, 50, 249, 24, 0 },
-    { fn_2_2D640, 248, 0, 50, 247, 24, 0 },
-    { fn_2_2D8C4, 249, 0, 50, 248, 24, 0 },
-    { fn_2_2DE78, 250, 0, 50, 251, 25, 0 },
-    { fn_2_2DCA8, 251, 0, 50, 255, 25, 0 },
-    { fn_2_2DAA8, 252, 0, 50, 254, 25, 0 },
-    { fn_2_2D640, 253, 0, 50, 252, 25, 0 },
-    { fn_2_2D8C4, 254, 0, 50, 253, 25, 0 },
-    { fn_2_2DE78, 255, 0, 50, 256, 26, 0 },
-    { fn_2_2DCA8, 256, 0, 50, 260, 26, 0 },
-    { fn_2_2DAA8, 257, 0, 50, 259, 26, 0 },
-    { fn_2_2D640, 258, 0, 50, 257, 26, 0 },
-    { fn_2_2D8C4, 259, 0, 50, 258, 26, 0 },
-    { fn_2_2DE78, 260, 0, 50, 261, 27, 0 },
-    { fn_2_2DCA8, 261, 0, 50, 265, 27, 0 },
-    { fn_2_2DAA8, 262, 0, 50, 264, 27, 0 },
-    { fn_2_2D640, 263, 0, 50, 262, 27, 0 },
-    { fn_2_2D8C4, 264, 0, 50, 263, 27, 0 },
-    { fn_2_2DE78, 265, 0, 50, 266, 28, 0 },
-    { fn_2_2DCA8, 266, 0, 50, 270, 28, 0 },
-    { fn_2_2DAA8, 267, 0, 50, 269, 28, 0 },
-    { fn_2_2D640, 268, 0, 50, 267, 28, 0 },
-    { fn_2_2D8C4, 269, 0, 50, 268, 28, 0 },
-    { fn_2_2DE78, 270, 0, 50, 271, 29, 0 },
-    { fn_2_2DCA8, 271, 0, 50, 275, 29, 0 },
-    { fn_2_2DAA8, 272, 0, 50, 274, 29, 0 },
-    { fn_2_2D640, 273, 0, 50, 272, 29, 0 },
-    { fn_2_2D8C4, 274, 0, 50, 273, 29, 0 },
-    { fn_2_2DE78, 275, 0, 50, 276, 30, 0 },
-    { fn_2_2DCA8, 276, 0, 50, 280, 30, 0 },
-    { fn_2_2DAA8, 277, 0, 50, 279, 30, 0 },
-    { fn_2_2D640, 278, 0, 50, 277, 30, 0 },
-    { fn_2_2D8C4, 279, 0, 50, 278, 30, 0 },
-    { fn_2_2DE78, 280, 0, 50, 281, 31, 0 },
-    { fn_2_2DCA8, 281, 0, 50, 285, 31, 0 },
-    { fn_2_2DAA8, 282, 0, 50, 284, 31, 0 },
-    { fn_2_2D640, 283, 0, 50, 282, 31, 0 },
-    { fn_2_2D8C4, 284, 0, 50, 283, 31, 0 },
-    { fn_2_2D508, 285, 0, 52, 286, 0, 0 },
-    { fn_2_2D0D4, 286, 0, 52, 288, 0, 0 },
-    { fn_2_2CF58, 287, 0, 52, 287, 0, 0 },
-    { fn_2_2CDA4, 288, 0, 51, 289, 0, 0 },
-    { fn_2_2CBCC, 289, 0, 51, 290, 0, 0 },
-    { fn_2_2CBCC, 290, 1, 51, 291, 0, 0 },
-    { fn_2_2CBCC, 291, 2, 51, 292, 0, 0 },
-    { fn_2_2CBCC, 292, 3, 51, 293, 0, 0 },
-    { fn_2_2CBCC, 293, 4, 51, 294, 0, 0 },
-    { fn_2_2CBCC, 294, 5, 51, 295, 0, 0 },
-    { fn_2_2CBCC, 295, 6, 51, 296, 0, 0 },
-    { fn_2_2CBCC, 296, 7, 51, 297, 0, 0 },
-    { fn_2_2CBCC, 297, 8, 51, 298, 0, 0 },
-    { fn_2_2CBCC, 298, 9, 51, 299, 0, 0 },
-    { fn_2_2CBCC, 299, 10, 51, 300, 0, 0 },
-    { fn_2_2CBCC, 300, 11, 51, 301, 0, 0 },
-    { fn_2_2CBCC, 301, 12, 51, 302, 0, 0 },
-    { fn_2_2CBCC, 302, 13, 51, 303, 0, 0 },
-    { fn_2_2CBCC, 303, 14, 51, 304, 0, 0 },
-    { fn_2_2CBCC, 304, 15, 51, 305, 0, 0 },
-    { fn_2_2CBCC, 305, 16, 51, 306, 0, 0 },
-    { fn_2_2CBCC, 306, 17, 51, 307, 0, 0 },
-    { fn_2_2CBCC, 307, 18, 51, 308, 0, 0 },
-    { fn_2_2CBCC, 308, 19, 51, 309, 0, 0 },
-    { fn_2_2CA30, 309, 0, 51, 310, 0, 0 },
-    { fn_2_2C860, 310, 0, 51, 311, 0, 0 },
-    { fn_2_2CA30, 311, 1, 51, 312, 0, 0 },
-    { fn_2_2C860, 312, 1, 51, 313, 0, 0 },
-    { fn_2_2CA30, 313, 2, 51, 314, 0, 0 },
-    { fn_2_2C860, 314, 2, 51, 315, 0, 0 },
-    { fn_2_2CA30, 315, 3, 51, 316, 0, 0 },
-    { fn_2_2C860, 316, 3, 51, 317, 0, 0 },
-    { fn_2_2CA30, 317, 4, 51, 318, 0, 0 },
-    { fn_2_2C860, 318, 4, 51, 319, 0, 0 },
-    { fn_2_2CA30, 319, 5, 51, 320, 0, 0 },
-    { fn_2_2C860, 320, 5, 51, 321, 0, 0 },
-    { fn_2_2CA30, 321, 6, 51, 322, 0, 0 },
-    { fn_2_2C860, 322, 6, 51, 323, 0, 0 },
-    { fn_2_2CA30, 323, 7, 51, 324, 0, 0 },
-    { fn_2_2C860, 324, 7, 51, 325, 0, 0 },
-    { fn_2_2CA30, 325, 8, 51, 326, 0, 0 },
-    { fn_2_2C860, 326, 8, 51, 327, 0, 0 },
-    { fn_2_2CA30, 327, 9, 51, 328, 0, 0 },
-    { fn_2_2C860, 328, 9, 51, 329, 0, 0 },
-    { fn_2_2CA30, 329, 10, 51, 330, 0, 0 },
-    { fn_2_2C860, 330, 10, 51, 331, 0, 0 },
-    { fn_2_2CA30, 331, 11, 51, 332, 0, 0 },
-    { fn_2_2C860, 332, 11, 51, 333, 0, 0 },
-    { fn_2_2CA30, 333, 12, 51, 334, 0, 0 },
-    { fn_2_2C860, 334, 12, 51, 335, 0, 0 },
-    { fn_2_2CA30, 335, 13, 51, 336, 0, 0 },
-    { fn_2_2C860, 336, 13, 51, 337, 0, 0 },
-    { fn_2_2CA30, 337, 14, 51, 338, 0, 0 },
-    { fn_2_2C860, 338, 14, 51, 339, 0, 0 },
-    { fn_2_2CA30, 339, 15, 51, 340, 0, 0 },
-    { fn_2_2C860, 340, 15, 51, 341, 0, 0 },
-    { fn_2_2CA30, 341, 16, 51, 342, 0, 0 },
-    { fn_2_2C860, 342, 16, 51, 343, 0, 0 },
-    { fn_2_2CA30, 343, 17, 51, 344, 0, 0 },
-    { fn_2_2C860, 344, 17, 51, 345, 0, 0 },
-    { fn_2_2CA30, 345, 18, 51, 346, 0, 0 },
-    { fn_2_2C860, 346, 18, 51, 347, 0, 0 },
-    { fn_2_2CA30, 347, 19, 51, 348, 0, 0 },
-    { fn_2_2C860, 348, 19, 51, 349, 0, 0 },
-    { fn_2_2C698, 349, 0, 51, 350, 0, 0 },
-    { fn_2_2C698, 350, 1, 51, 351, 0, 0 },
-    { fn_2_2C698, 351, 2, 51, 352, 0, 0 },
-    { fn_2_2C698, 352, 3, 51, 353, 0, 0 },
-    { fn_2_2C698, 353, 4, 51, 354, 0, 0 },
-    { fn_2_2C698, 354, 5, 51, 355, 0, 0 },
-    { fn_2_2C698, 355, 6, 51, 356, 0, 0 },
-    { fn_2_2C698, 356, 7, 51, 357, 0, 0 },
-    { fn_2_2C698, 357, 8, 51, 358, 0, 0 },
-    { fn_2_2C698, 358, 9, 51, 359, 0, 0 },
-    { fn_2_2C698, 359, 10, 51, 360, 0, 0 },
-    { fn_2_2C698, 360, 11, 51, 361, 0, 0 },
-    { fn_2_2C698, 361, 12, 51, 362, 0, 0 },
-    { fn_2_2C698, 362, 13, 51, 363, 0, 0 },
-    { fn_2_2C698, 363, 14, 51, 364, 0, 0 },
-    { fn_2_2C698, 364, 15, 51, 365, 0, 0 },
-    { fn_2_2C698, 365, 16, 51, 366, 0, 0 },
-    { fn_2_2C698, 366, 17, 51, 367, 0, 0 },
-    { fn_2_2C698, 367, 18, 51, 368, 0, 0 },
-    { fn_2_2C698, 368, 19, 51, 369, 0, 0 },
-    { fn_2_2C4E4, 369, 0, 53, 370, 0, 0 },
-    { fn_2_2C378, 370, 0, 53, 371, 0, 0 },
-    { fn_2_2C1A8, 371, 0, 53, 372, 0, 0 },
-    { fn_2_2BF20, 372, 0, 53, 373, 0, 0 },
-    { fn_2_2BDA4, 373, 0, 53, 375, 0, 0 },
-    { fn_2_2BB34, 374, 0, 53, 376, 0, 0 },
-    { fn_2_2BB34, 375, 1, 53, 377, 0, 0 },
-    { fn_2_2BB34, 376, 2, 53, 378, 0, 0 },
-    { fn_2_2BB34, 377, 3, 53, 379, 0, 0 },
-    { fn_2_2BB34, 378, 4, 53, 380, 0, 0 },
-    { fn_2_2BB34, 379, 5, 53, 381, 0, 0 },
-    { fn_2_2BB34, 380, 6, 53, 382, 0, 0 },
-    { fn_2_2BB34, 381, 7, 53, 383, 0, 0 },
-    { fn_2_2BB34, 382, 8, 53, 384, 0, 0 },
-    { fn_2_2BB34, 383, 9, 53, 385, 0, 0 },
-    { fn_2_2B884, 384, 0, 53, 386, 0, 0 },
-    { fn_2_2B884, 385, 1, 53, 387, 0, 0 },
-    { fn_2_2B884, 386, 2, 53, 388, 0, 0 },
-    { fn_2_2B884, 387, 3, 53, 389, 0, 0 },
-    { fn_2_2B884, 388, 4, 53, 390, 0, 0 },
-    { fn_2_2B884, 389, 5, 53, 391, 0, 0 },
-    { fn_2_2B884, 390, 6, 53, 392, 0, 0 },
-    { fn_2_2B884, 391, 7, 53, 393, 0, 0 },
-    { fn_2_2B884, 392, 8, 53, 394, 0, 0 },
-    { fn_2_2B884, 393, 9, 53, 395, 0, 0 },
-    { fn_2_2B654, 394, 0, 53, 396, 0, 0 },
-    { fn_2_2B654, 395, 1, 53, 397, 0, 0 },
-    { fn_2_2B654, 396, 2, 53, 398, 0, 0 },
-    { fn_2_2B654, 397, 3, 53, 399, 0, 0 },
-    { fn_2_2B654, 398, 4, 53, 400, 0, 0 },
-    { fn_2_2B654, 399, 5, 53, 401, 0, 0 },
-    { fn_2_2B654, 400, 6, 53, 402, 0, 0 },
-    { fn_2_2B654, 401, 7, 53, 403, 0, 0 },
-    { fn_2_2B654, 402, 8, 53, 404, 0, 0 },
-    { fn_2_2B654, 403, 9, 53, 405, 0, 0 },
-    { fn_2_2B43C, 404, 0, 53, 406, 0, 0 },
-    { fn_2_2B43C, 405, 1, 53, 407, 0, 0 },
-    { fn_2_2B43C, 406, 2, 53, 408, 0, 0 },
-    { fn_2_2B43C, 407, 3, 53, 409, 0, 0 },
-    { fn_2_2B43C, 408, 4, 53, 410, 0, 0 },
-    { fn_2_2B43C, 409, 5, 53, 411, 0, 0 },
-    { fn_2_2B43C, 410, 6, 53, 412, 0, 0 },
-    { fn_2_2B43C, 411, 7, 53, 413, 0, 0 },
-    { fn_2_2B43C, 412, 8, 53, 414, 0, 0 },
-    { fn_2_2B43C, 413, 9, 53, 415, 0, 0 },
-    { fn_2_2B250, 414, 0, 53, 416, 0, 0 },
-    { fn_2_2B064, 415, 0, 53, 417, 0, 0 },
-    { fn_2_2AEDC, 416, 0, 53, 418, 0, 0 },
-    { fn_2_2AD30, 417, 0, 53, 374, 0, 0 },
-    { fn_2_2AA8C, 418, 0, 53, 419, 0, 0 },
-    { fn_2_2A77C, 419, 0, 53, 420, 1, 0 },
-    { fn_2_2A338, 420, 0, 53, 421, 0, 0 },
-    { fn_2_33720, 421, 0, 38, 422, 0, 0 },
-    { fn_2_33614, 422, 0, 38, 423, 0, 0 },
-    { fn_2_331C8, 423, 0, 38, 424, 0, 0 },
-    { fn_2_32F08, 424, 0, 38, 425, 2, 0 },
+    { growthRoster_updateRoot, 124, 0, 50, 125, 0, 0 },
+    { growthRoster_updateSlot, 125, 0, 50, 126, 0, 0 },
+    { growthRoster_updateCharacterIcon, 126, 0, 50, 130, 0, 0 },
+    { growthRoster_updateSuperstarMark, 127, 0, 50, 129, 0, 0 },
+    { growthRoster_updateCursor, 128, 0, 50, 127, 0, 0 },
+    { growthRoster_updateNonSuperstarPlate, 129, 0, 50, 128, 0, 0 },
+    { growthRoster_updateSlot, 130, 0, 50, 131, 1, 0 },
+    { growthRoster_updateCharacterIcon, 131, 0, 50, 135, 1, 0 },
+    { growthRoster_updateSuperstarMark, 132, 0, 50, 134, 1, 0 },
+    { growthRoster_updateCursor, 133, 0, 50, 132, 1, 0 },
+    { growthRoster_updateNonSuperstarPlate, 134, 0, 50, 133, 1, 0 },
+    { growthRoster_updateSlot, 135, 0, 50, 136, 2, 0 },
+    { growthRoster_updateCharacterIcon, 136, 0, 50, 140, 2, 0 },
+    { growthRoster_updateSuperstarMark, 137, 0, 50, 139, 2, 0 },
+    { growthRoster_updateCursor, 138, 0, 50, 137, 2, 0 },
+    { growthRoster_updateNonSuperstarPlate, 139, 0, 50, 138, 2, 0 },
+    { growthRoster_updateSlot, 140, 0, 50, 141, 3, 0 },
+    { growthRoster_updateCharacterIcon, 141, 0, 50, 145, 3, 0 },
+    { growthRoster_updateSuperstarMark, 142, 0, 50, 144, 3, 0 },
+    { growthRoster_updateCursor, 143, 0, 50, 142, 3, 0 },
+    { growthRoster_updateNonSuperstarPlate, 144, 0, 50, 143, 3, 0 },
+    { growthRoster_updateSlot, 145, 0, 50, 146, 4, 0 },
+    { growthRoster_updateCharacterIcon, 146, 0, 50, 150, 4, 0 },
+    { growthRoster_updateSuperstarMark, 147, 0, 50, 149, 4, 0 },
+    { growthRoster_updateCursor, 148, 0, 50, 147, 4, 0 },
+    { growthRoster_updateNonSuperstarPlate, 149, 0, 50, 148, 4, 0 },
+    { growthRoster_updateSlot, 150, 0, 50, 151, 5, 0 },
+    { growthRoster_updateCharacterIcon, 151, 0, 50, 155, 5, 0 },
+    { growthRoster_updateSuperstarMark, 152, 0, 50, 154, 5, 0 },
+    { growthRoster_updateCursor, 153, 0, 50, 152, 5, 0 },
+    { growthRoster_updateNonSuperstarPlate, 154, 0, 50, 153, 5, 0 },
+    { growthRoster_updateSlot, 155, 0, 50, 156, 6, 0 },
+    { growthRoster_updateCharacterIcon, 156, 0, 50, 160, 6, 0 },
+    { growthRoster_updateSuperstarMark, 157, 0, 50, 159, 6, 0 },
+    { growthRoster_updateCursor, 158, 0, 50, 157, 6, 0 },
+    { growthRoster_updateNonSuperstarPlate, 159, 0, 50, 158, 6, 0 },
+    { growthRoster_updateSlot, 160, 0, 50, 161, 7, 0 },
+    { growthRoster_updateCharacterIcon, 161, 0, 50, 165, 7, 0 },
+    { growthRoster_updateSuperstarMark, 162, 0, 50, 164, 7, 0 },
+    { growthRoster_updateCursor, 163, 0, 50, 162, 7, 0 },
+    { growthRoster_updateNonSuperstarPlate, 164, 0, 50, 163, 7, 0 },
+    { growthRoster_updateSlot, 165, 0, 50, 166, 8, 0 },
+    { growthRoster_updateCharacterIcon, 166, 0, 50, 170, 8, 0 },
+    { growthRoster_updateSuperstarMark, 167, 0, 50, 169, 8, 0 },
+    { growthRoster_updateCursor, 168, 0, 50, 167, 8, 0 },
+    { growthRoster_updateNonSuperstarPlate, 169, 0, 50, 168, 8, 0 },
+    { growthRoster_updateSlot, 170, 0, 50, 171, 9, 0 },
+    { growthRoster_updateCharacterIcon, 171, 0, 50, 175, 9, 0 },
+    { growthRoster_updateSuperstarMark, 172, 0, 50, 174, 9, 0 },
+    { growthRoster_updateCursor, 173, 0, 50, 172, 9, 0 },
+    { growthRoster_updateNonSuperstarPlate, 174, 0, 50, 173, 9, 0 },
+    { growthRoster_updateSlot, 175, 0, 50, 176, 10, 0 },
+    { growthRoster_updateCharacterIcon, 176, 0, 50, 180, 10, 0 },
+    { growthRoster_updateSuperstarMark, 177, 0, 50, 179, 10, 0 },
+    { growthRoster_updateCursor, 178, 0, 50, 177, 10, 0 },
+    { growthRoster_updateNonSuperstarPlate, 179, 0, 50, 178, 10, 0 },
+    { growthRoster_updateSlot, 180, 0, 50, 181, 11, 0 },
+    { growthRoster_updateCharacterIcon, 181, 0, 50, 185, 11, 0 },
+    { growthRoster_updateSuperstarMark, 182, 0, 50, 184, 11, 0 },
+    { growthRoster_updateCursor, 183, 0, 50, 182, 11, 0 },
+    { growthRoster_updateNonSuperstarPlate, 184, 0, 50, 183, 11, 0 },
+    { growthRoster_updateSlot, 185, 0, 50, 186, 12, 0 },
+    { growthRoster_updateCharacterIcon, 186, 0, 50, 190, 12, 0 },
+    { growthRoster_updateSuperstarMark, 187, 0, 50, 189, 12, 0 },
+    { growthRoster_updateCursor, 188, 0, 50, 187, 12, 0 },
+    { growthRoster_updateNonSuperstarPlate, 189, 0, 50, 188, 12, 0 },
+    { growthRoster_updateSlot, 190, 0, 50, 191, 13, 0 },
+    { growthRoster_updateCharacterIcon, 191, 0, 50, 195, 13, 0 },
+    { growthRoster_updateSuperstarMark, 192, 0, 50, 194, 13, 0 },
+    { growthRoster_updateCursor, 193, 0, 50, 192, 13, 0 },
+    { growthRoster_updateNonSuperstarPlate, 194, 0, 50, 193, 13, 0 },
+    { growthRoster_updateSlot, 195, 0, 50, 196, 14, 0 },
+    { growthRoster_updateCharacterIcon, 196, 0, 50, 200, 14, 0 },
+    { growthRoster_updateSuperstarMark, 197, 0, 50, 199, 14, 0 },
+    { growthRoster_updateCursor, 198, 0, 50, 197, 14, 0 },
+    { growthRoster_updateNonSuperstarPlate, 199, 0, 50, 198, 14, 0 },
+    { growthRoster_updateSlot, 200, 0, 50, 201, 15, 0 },
+    { growthRoster_updateCharacterIcon, 201, 0, 50, 205, 15, 0 },
+    { growthRoster_updateSuperstarMark, 202, 0, 50, 204, 15, 0 },
+    { growthRoster_updateCursor, 203, 0, 50, 202, 15, 0 },
+    { growthRoster_updateNonSuperstarPlate, 204, 0, 50, 203, 15, 0 },
+    { growthRoster_updateSlot, 205, 0, 50, 206, 16, 0 },
+    { growthRoster_updateCharacterIcon, 206, 0, 50, 210, 16, 0 },
+    { growthRoster_updateSuperstarMark, 207, 0, 50, 209, 16, 0 },
+    { growthRoster_updateCursor, 208, 0, 50, 207, 16, 0 },
+    { growthRoster_updateNonSuperstarPlate, 209, 0, 50, 208, 16, 0 },
+    { growthRoster_updateSlot, 210, 0, 50, 211, 17, 0 },
+    { growthRoster_updateCharacterIcon, 211, 0, 50, 215, 17, 0 },
+    { growthRoster_updateSuperstarMark, 212, 0, 50, 214, 17, 0 },
+    { growthRoster_updateCursor, 213, 0, 50, 212, 17, 0 },
+    { growthRoster_updateNonSuperstarPlate, 214, 0, 50, 213, 17, 0 },
+    { growthRoster_updateSlot, 215, 0, 50, 216, 18, 0 },
+    { growthRoster_updateCharacterIcon, 216, 0, 50, 220, 18, 0 },
+    { growthRoster_updateSuperstarMark, 217, 0, 50, 219, 18, 0 },
+    { growthRoster_updateCursor, 218, 0, 50, 217, 18, 0 },
+    { growthRoster_updateNonSuperstarPlate, 219, 0, 50, 218, 18, 0 },
+    { growthRoster_updateSlot, 220, 0, 50, 221, 19, 0 },
+    { growthRoster_updateCharacterIcon, 221, 0, 50, 225, 19, 0 },
+    { growthRoster_updateSuperstarMark, 222, 0, 50, 224, 19, 0 },
+    { growthRoster_updateCursor, 223, 0, 50, 222, 19, 0 },
+    { growthRoster_updateNonSuperstarPlate, 224, 0, 50, 223, 19, 0 },
+    { growthRoster_updateSlot, 225, 0, 50, 226, 20, 0 },
+    { growthRoster_updateCharacterIcon, 226, 0, 50, 230, 20, 0 },
+    { growthRoster_updateSuperstarMark, 227, 0, 50, 229, 20, 0 },
+    { growthRoster_updateCursor, 228, 0, 50, 227, 20, 0 },
+    { growthRoster_updateNonSuperstarPlate, 229, 0, 50, 228, 20, 0 },
+    { growthRoster_updateSlot, 230, 0, 50, 231, 21, 0 },
+    { growthRoster_updateCharacterIcon, 231, 0, 50, 235, 21, 0 },
+    { growthRoster_updateSuperstarMark, 232, 0, 50, 234, 21, 0 },
+    { growthRoster_updateCursor, 233, 0, 50, 232, 21, 0 },
+    { growthRoster_updateNonSuperstarPlate, 234, 0, 50, 233, 21, 0 },
+    { growthRoster_updateSlot, 235, 0, 50, 236, 22, 0 },
+    { growthRoster_updateCharacterIcon, 236, 0, 50, 240, 22, 0 },
+    { growthRoster_updateSuperstarMark, 237, 0, 50, 239, 22, 0 },
+    { growthRoster_updateCursor, 238, 0, 50, 237, 22, 0 },
+    { growthRoster_updateNonSuperstarPlate, 239, 0, 50, 238, 22, 0 },
+    { growthRoster_updateSlot, 240, 0, 50, 241, 23, 0 },
+    { growthRoster_updateCharacterIcon, 241, 0, 50, 245, 23, 0 },
+    { growthRoster_updateSuperstarMark, 242, 0, 50, 244, 23, 0 },
+    { growthRoster_updateCursor, 243, 0, 50, 242, 23, 0 },
+    { growthRoster_updateNonSuperstarPlate, 244, 0, 50, 243, 23, 0 },
+    { growthRoster_updateSlot, 245, 0, 50, 246, 24, 0 },
+    { growthRoster_updateCharacterIcon, 246, 0, 50, 250, 24, 0 },
+    { growthRoster_updateSuperstarMark, 247, 0, 50, 249, 24, 0 },
+    { growthRoster_updateCursor, 248, 0, 50, 247, 24, 0 },
+    { growthRoster_updateNonSuperstarPlate, 249, 0, 50, 248, 24, 0 },
+    { growthRoster_updateSlot, 250, 0, 50, 251, 25, 0 },
+    { growthRoster_updateCharacterIcon, 251, 0, 50, 255, 25, 0 },
+    { growthRoster_updateSuperstarMark, 252, 0, 50, 254, 25, 0 },
+    { growthRoster_updateCursor, 253, 0, 50, 252, 25, 0 },
+    { growthRoster_updateNonSuperstarPlate, 254, 0, 50, 253, 25, 0 },
+    { growthRoster_updateSlot, 255, 0, 50, 256, 26, 0 },
+    { growthRoster_updateCharacterIcon, 256, 0, 50, 260, 26, 0 },
+    { growthRoster_updateSuperstarMark, 257, 0, 50, 259, 26, 0 },
+    { growthRoster_updateCursor, 258, 0, 50, 257, 26, 0 },
+    { growthRoster_updateNonSuperstarPlate, 259, 0, 50, 258, 26, 0 },
+    { growthRoster_updateSlot, 260, 0, 50, 261, 27, 0 },
+    { growthRoster_updateCharacterIcon, 261, 0, 50, 265, 27, 0 },
+    { growthRoster_updateSuperstarMark, 262, 0, 50, 264, 27, 0 },
+    { growthRoster_updateCursor, 263, 0, 50, 262, 27, 0 },
+    { growthRoster_updateNonSuperstarPlate, 264, 0, 50, 263, 27, 0 },
+    { growthRoster_updateSlot, 265, 0, 50, 266, 28, 0 },
+    { growthRoster_updateCharacterIcon, 266, 0, 50, 270, 28, 0 },
+    { growthRoster_updateSuperstarMark, 267, 0, 50, 269, 28, 0 },
+    { growthRoster_updateCursor, 268, 0, 50, 267, 28, 0 },
+    { growthRoster_updateNonSuperstarPlate, 269, 0, 50, 268, 28, 0 },
+    { growthRoster_updateSlot, 270, 0, 50, 271, 29, 0 },
+    { growthRoster_updateCharacterIcon, 271, 0, 50, 275, 29, 0 },
+    { growthRoster_updateSuperstarMark, 272, 0, 50, 274, 29, 0 },
+    { growthRoster_updateCursor, 273, 0, 50, 272, 29, 0 },
+    { growthRoster_updateNonSuperstarPlate, 274, 0, 50, 273, 29, 0 },
+    { growthRoster_updateSlot, 275, 0, 50, 276, 30, 0 },
+    { growthRoster_updateCharacterIcon, 276, 0, 50, 280, 30, 0 },
+    { growthRoster_updateSuperstarMark, 277, 0, 50, 279, 30, 0 },
+    { growthRoster_updateCursor, 278, 0, 50, 277, 30, 0 },
+    { growthRoster_updateNonSuperstarPlate, 279, 0, 50, 278, 30, 0 },
+    { growthRoster_updateSlot, 280, 0, 50, 281, 31, 0 },
+    { growthRoster_updateCharacterIcon, 281, 0, 50, 285, 31, 0 },
+    { growthRoster_updateSuperstarMark, 282, 0, 50, 284, 31, 0 },
+    { growthRoster_updateCursor, 283, 0, 50, 282, 31, 0 },
+    { growthRoster_updateNonSuperstarPlate, 284, 0, 50, 283, 31, 0 },
+    { growthHeader_updateRoot, 285, 0, 52, 286, 0, 0 },
+    { growthHeader_updateTitleIcon, 286, 0, 52, 288, 0, 0 },
+    { growthHeader_updateElement62, 287, 0, 52, 287, 0, 0 },
+    { itemHistory_updateRoot, 288, 0, 51, 289, 0, 0 },
+    { itemHistory_updateSlot, 289, 0, 51, 290, 0, 0 },
+    { itemHistory_updateSlot, 290, 1, 51, 291, 0, 0 },
+    { itemHistory_updateSlot, 291, 2, 51, 292, 0, 0 },
+    { itemHistory_updateSlot, 292, 3, 51, 293, 0, 0 },
+    { itemHistory_updateSlot, 293, 4, 51, 294, 0, 0 },
+    { itemHistory_updateSlot, 294, 5, 51, 295, 0, 0 },
+    { itemHistory_updateSlot, 295, 6, 51, 296, 0, 0 },
+    { itemHistory_updateSlot, 296, 7, 51, 297, 0, 0 },
+    { itemHistory_updateSlot, 297, 8, 51, 298, 0, 0 },
+    { itemHistory_updateSlot, 298, 9, 51, 299, 0, 0 },
+    { itemHistory_updateSlot, 299, 10, 51, 300, 0, 0 },
+    { itemHistory_updateSlot, 300, 11, 51, 301, 0, 0 },
+    { itemHistory_updateSlot, 301, 12, 51, 302, 0, 0 },
+    { itemHistory_updateSlot, 302, 13, 51, 303, 0, 0 },
+    { itemHistory_updateSlot, 303, 14, 51, 304, 0, 0 },
+    { itemHistory_updateSlot, 304, 15, 51, 305, 0, 0 },
+    { itemHistory_updateSlot, 305, 16, 51, 306, 0, 0 },
+    { itemHistory_updateSlot, 306, 17, 51, 307, 0, 0 },
+    { itemHistory_updateSlot, 307, 18, 51, 308, 0, 0 },
+    { itemHistory_updateSlot, 308, 19, 51, 309, 0, 0 },
+    { itemHistory_updateOwnedMark, 309, 0, 51, 310, 0, 0 },
+    { itemHistory_updateItemPicture, 310, 0, 51, 311, 0, 0 },
+    { itemHistory_updateOwnedMark, 311, 1, 51, 312, 0, 0 },
+    { itemHistory_updateItemPicture, 312, 1, 51, 313, 0, 0 },
+    { itemHistory_updateOwnedMark, 313, 2, 51, 314, 0, 0 },
+    { itemHistory_updateItemPicture, 314, 2, 51, 315, 0, 0 },
+    { itemHistory_updateOwnedMark, 315, 3, 51, 316, 0, 0 },
+    { itemHistory_updateItemPicture, 316, 3, 51, 317, 0, 0 },
+    { itemHistory_updateOwnedMark, 317, 4, 51, 318, 0, 0 },
+    { itemHistory_updateItemPicture, 318, 4, 51, 319, 0, 0 },
+    { itemHistory_updateOwnedMark, 319, 5, 51, 320, 0, 0 },
+    { itemHistory_updateItemPicture, 320, 5, 51, 321, 0, 0 },
+    { itemHistory_updateOwnedMark, 321, 6, 51, 322, 0, 0 },
+    { itemHistory_updateItemPicture, 322, 6, 51, 323, 0, 0 },
+    { itemHistory_updateOwnedMark, 323, 7, 51, 324, 0, 0 },
+    { itemHistory_updateItemPicture, 324, 7, 51, 325, 0, 0 },
+    { itemHistory_updateOwnedMark, 325, 8, 51, 326, 0, 0 },
+    { itemHistory_updateItemPicture, 326, 8, 51, 327, 0, 0 },
+    { itemHistory_updateOwnedMark, 327, 9, 51, 328, 0, 0 },
+    { itemHistory_updateItemPicture, 328, 9, 51, 329, 0, 0 },
+    { itemHistory_updateOwnedMark, 329, 10, 51, 330, 0, 0 },
+    { itemHistory_updateItemPicture, 330, 10, 51, 331, 0, 0 },
+    { itemHistory_updateOwnedMark, 331, 11, 51, 332, 0, 0 },
+    { itemHistory_updateItemPicture, 332, 11, 51, 333, 0, 0 },
+    { itemHistory_updateOwnedMark, 333, 12, 51, 334, 0, 0 },
+    { itemHistory_updateItemPicture, 334, 12, 51, 335, 0, 0 },
+    { itemHistory_updateOwnedMark, 335, 13, 51, 336, 0, 0 },
+    { itemHistory_updateItemPicture, 336, 13, 51, 337, 0, 0 },
+    { itemHistory_updateOwnedMark, 337, 14, 51, 338, 0, 0 },
+    { itemHistory_updateItemPicture, 338, 14, 51, 339, 0, 0 },
+    { itemHistory_updateOwnedMark, 339, 15, 51, 340, 0, 0 },
+    { itemHistory_updateItemPicture, 340, 15, 51, 341, 0, 0 },
+    { itemHistory_updateOwnedMark, 341, 16, 51, 342, 0, 0 },
+    { itemHistory_updateItemPicture, 342, 16, 51, 343, 0, 0 },
+    { itemHistory_updateOwnedMark, 343, 17, 51, 344, 0, 0 },
+    { itemHistory_updateItemPicture, 344, 17, 51, 345, 0, 0 },
+    { itemHistory_updateOwnedMark, 345, 18, 51, 346, 0, 0 },
+    { itemHistory_updateItemPicture, 346, 18, 51, 347, 0, 0 },
+    { itemHistory_updateOwnedMark, 347, 19, 51, 348, 0, 0 },
+    { itemHistory_updateItemPicture, 348, 19, 51, 349, 0, 0 },
+    { itemHistory_updateOwnedIcon, 349, 0, 51, 350, 0, 0 },
+    { itemHistory_updateOwnedIcon, 350, 1, 51, 351, 0, 0 },
+    { itemHistory_updateOwnedIcon, 351, 2, 51, 352, 0, 0 },
+    { itemHistory_updateOwnedIcon, 352, 3, 51, 353, 0, 0 },
+    { itemHistory_updateOwnedIcon, 353, 4, 51, 354, 0, 0 },
+    { itemHistory_updateOwnedIcon, 354, 5, 51, 355, 0, 0 },
+    { itemHistory_updateOwnedIcon, 355, 6, 51, 356, 0, 0 },
+    { itemHistory_updateOwnedIcon, 356, 7, 51, 357, 0, 0 },
+    { itemHistory_updateOwnedIcon, 357, 8, 51, 358, 0, 0 },
+    { itemHistory_updateOwnedIcon, 358, 9, 51, 359, 0, 0 },
+    { itemHistory_updateOwnedIcon, 359, 10, 51, 360, 0, 0 },
+    { itemHistory_updateOwnedIcon, 360, 11, 51, 361, 0, 0 },
+    { itemHistory_updateOwnedIcon, 361, 12, 51, 362, 0, 0 },
+    { itemHistory_updateOwnedIcon, 362, 13, 51, 363, 0, 0 },
+    { itemHistory_updateOwnedIcon, 363, 14, 51, 364, 0, 0 },
+    { itemHistory_updateOwnedIcon, 364, 15, 51, 365, 0, 0 },
+    { itemHistory_updateOwnedIcon, 365, 16, 51, 366, 0, 0 },
+    { itemHistory_updateOwnedIcon, 366, 17, 51, 367, 0, 0 },
+    { itemHistory_updateOwnedIcon, 367, 18, 51, 368, 0, 0 },
+    { itemHistory_updateOwnedIcon, 368, 19, 51, 369, 0, 0 },
+    { starMissionPage_updateRoot, 369, 0, 53, 370, 0, 0 },
+    { starMissionPage_updateElement72, 370, 0, 53, 371, 0, 0 },
+    { starMissionPage_updateClassIcon, 371, 0, 53, 372, 0, 0 },
+    { starMissionPage_updateSelectedCompleteMark, 372, 0, 53, 373, 0, 0 },
+    { starMissionPage_updateGrid, 373, 0, 53, 375, 0, 0 },
+    { starMissionPage_updateStar, 374, 0, 53, 376, 0, 0 },
+    { starMissionPage_updateStar, 375, 1, 53, 377, 0, 0 },
+    { starMissionPage_updateStar, 376, 2, 53, 378, 0, 0 },
+    { starMissionPage_updateStar, 377, 3, 53, 379, 0, 0 },
+    { starMissionPage_updateStar, 378, 4, 53, 380, 0, 0 },
+    { starMissionPage_updateStar, 379, 5, 53, 381, 0, 0 },
+    { starMissionPage_updateStar, 380, 6, 53, 382, 0, 0 },
+    { starMissionPage_updateStar, 381, 7, 53, 383, 0, 0 },
+    { starMissionPage_updateStar, 382, 8, 53, 384, 0, 0 },
+    { starMissionPage_updateStar, 383, 9, 53, 385, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 384, 0, 53, 386, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 385, 1, 53, 387, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 386, 2, 53, 388, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 387, 3, 53, 389, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 388, 4, 53, 390, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 389, 5, 53, 391, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 390, 6, 53, 392, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 391, 7, 53, 393, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 392, 8, 53, 394, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 393, 9, 53, 395, 0, 0 },
+    { starMissionPage_updateCompletedMark, 394, 0, 53, 396, 0, 0 },
+    { starMissionPage_updateCompletedMark, 395, 1, 53, 397, 0, 0 },
+    { starMissionPage_updateCompletedMark, 396, 2, 53, 398, 0, 0 },
+    { starMissionPage_updateCompletedMark, 397, 3, 53, 399, 0, 0 },
+    { starMissionPage_updateCompletedMark, 398, 4, 53, 400, 0, 0 },
+    { starMissionPage_updateCompletedMark, 399, 5, 53, 401, 0, 0 },
+    { starMissionPage_updateCompletedMark, 400, 6, 53, 402, 0, 0 },
+    { starMissionPage_updateCompletedMark, 401, 7, 53, 403, 0, 0 },
+    { starMissionPage_updateCompletedMark, 402, 8, 53, 404, 0, 0 },
+    { starMissionPage_updateCompletedMark, 403, 9, 53, 405, 0, 0 },
+    { starMissionPage_updateCursor, 404, 0, 53, 406, 0, 0 },
+    { starMissionPage_updateCursor, 405, 1, 53, 407, 0, 0 },
+    { starMissionPage_updateCursor, 406, 2, 53, 408, 0, 0 },
+    { starMissionPage_updateCursor, 407, 3, 53, 409, 0, 0 },
+    { starMissionPage_updateCursor, 408, 4, 53, 410, 0, 0 },
+    { starMissionPage_updateCursor, 409, 5, 53, 411, 0, 0 },
+    { starMissionPage_updateCursor, 410, 6, 53, 412, 0, 0 },
+    { starMissionPage_updateCursor, 411, 7, 53, 413, 0, 0 },
+    { starMissionPage_updateCursor, 412, 8, 53, 414, 0, 0 },
+    { starMissionPage_updateCursor, 413, 9, 53, 415, 0, 0 },
+    { starMissionPage_updateElement87, 414, 0, 53, 416, 0, 0 },
+    { starMissionPage_updateElement79, 415, 0, 53, 417, 0, 0 },
+    { starMissionPage_updateCharacterPicture, 416, 0, 53, 418, 0, 0 },
+    { starMissionPage_updateElement89, 417, 0, 53, 374, 0, 0 },
+    { starMissionPage_updateNameText, 418, 0, 53, 419, 0, 0 },
+    { starMissionPage_updateRankText, 419, 0, 53, 420, 1, 0 },
+    { starMissionPage_updateDescriptionText, 420, 0, 53, 421, 0, 0 },
+    { yesNoPrompt_updateRoot, 421, 0, 38, 422, 0, 0 },
+    { yesNoPrompt_updateBacking, 422, 0, 38, 423, 0, 0 },
+    { yesNoPrompt_updateCursor, 423, 0, 38, 424, 0, 0 },
+    { yesNoPrompt_updateText, 424, 0, 38, 425, 2, 0 },
     { fn_2_2A21C, 425, 0, 55, 426, 0, 0 },
-    { fn_2_2A068, 426, 0, 58, 429, 0, 0 },
-    { fn_2_29F18, 427, 0, 58, 430, 0, 0 },
-    { fn_2_29884, 428, 0, 58, 435, 0, 0 },
-    { fn_2_2926C, 429, 0, 58, 433, 0, 0 },
-    { fn_2_28EA0, 430, 0, 58, 434, 0, 0 },
-    { fn_2_28948, 431, 0, 58, 431, 0, 0 },
-    { fn_2_28D24, 432, 0, 58, 432, 0, 0 },
-    { fn_2_29F18, 433, 0, 58, 436, 1, 0 },
-    { fn_2_29884, 434, 0, 58, 441, 1, 0 },
-    { fn_2_2926C, 435, 0, 58, 439, 1, 0 },
-    { fn_2_28EA0, 436, 0, 58, 440, 1, 0 },
-    { fn_2_28948, 437, 0, 58, 437, 1, 0 },
-    { fn_2_28D24, 438, 0, 58, 438, 1, 0 },
-    { fn_2_29F18, 439, 0, 58, 442, 2, 0 },
-    { fn_2_29884, 440, 0, 58, 447, 2, 0 },
-    { fn_2_2926C, 441, 0, 58, 445, 2, 0 },
-    { fn_2_28EA0, 442, 0, 58, 446, 2, 0 },
-    { fn_2_28948, 443, 0, 58, 443, 2, 0 },
-    { fn_2_28D24, 444, 0, 58, 444, 2, 0 },
-    { fn_2_29F18, 445, 0, 58, 448, 3, 0 },
-    { fn_2_29884, 446, 0, 58, 453, 3, 0 },
-    { fn_2_2926C, 447, 0, 58, 451, 3, 0 },
-    { fn_2_28EA0, 448, 0, 58, 452, 3, 0 },
-    { fn_2_28948, 449, 0, 58, 449, 3, 0 },
-    { fn_2_28D24, 450, 0, 58, 450, 3, 0 },
-    { fn_2_29F18, 451, 0, 58, 454, 4, 0 },
-    { fn_2_29884, 452, 0, 58, 459, 4, 0 },
-    { fn_2_2926C, 453, 0, 58, 457, 4, 0 },
-    { fn_2_28EA0, 454, 0, 58, 458, 4, 0 },
-    { fn_2_28948, 455, 0, 58, 455, 4, 0 },
-    { fn_2_28D24, 456, 0, 58, 456, 4, 0 },
-    { fn_2_29F18, 457, 0, 58, 460, 5, 0 },
-    { fn_2_29884, 458, 0, 58, 465, 5, 0 },
-    { fn_2_2926C, 459, 0, 58, 463, 5, 0 },
-    { fn_2_28EA0, 460, 0, 58, 464, 5, 0 },
-    { fn_2_28948, 461, 0, 58, 461, 5, 0 },
-    { fn_2_28D24, 462, 0, 58, 462, 5, 0 },
-    { fn_2_29F18, 463, 0, 58, 466, 6, 0 },
-    { fn_2_29884, 464, 0, 58, 471, 6, 0 },
-    { fn_2_2926C, 465, 0, 58, 469, 6, 0 },
-    { fn_2_28EA0, 466, 0, 58, 470, 6, 0 },
-    { fn_2_28948, 467, 0, 58, 467, 6, 0 },
-    { fn_2_28D24, 468, 0, 58, 468, 6, 0 },
-    { fn_2_29F18, 469, 0, 58, 472, 7, 0 },
-    { fn_2_29884, 470, 0, 58, 477, 7, 0 },
-    { fn_2_2926C, 471, 0, 58, 475, 7, 0 },
-    { fn_2_28EA0, 472, 0, 58, 476, 7, 0 },
-    { fn_2_28948, 473, 0, 58, 473, 7, 0 },
-    { fn_2_28D24, 474, 0, 58, 474, 7, 0 },
-    { fn_2_29F18, 475, 0, 58, 478, 8, 0 },
-    { fn_2_29884, 476, 0, 58, 483, 8, 0 },
-    { fn_2_2926C, 477, 0, 58, 481, 8, 0 },
-    { fn_2_28EA0, 478, 0, 58, 482, 8, 0 },
-    { fn_2_28948, 479, 0, 58, 479, 8, 0 },
-    { fn_2_28D24, 480, 0, 58, 480, 8, 0 },
-    { fn_2_29F18, 481, 0, 58, 484, 9, 0 },
-    { fn_2_29884, 482, 0, 58, 489, 9, 0 },
-    { fn_2_2926C, 483, 0, 58, 487, 9, 0 },
-    { fn_2_28EA0, 484, 0, 58, 488, 9, 0 },
-    { fn_2_28948, 485, 0, 58, 485, 9, 0 },
-    { fn_2_28D24, 486, 0, 58, 486, 9, 0 },
-    { fn_2_29F18, 487, 0, 58, 490, 10, 0 },
-    { fn_2_29884, 488, 0, 58, 495, 10, 0 },
-    { fn_2_2926C, 489, 0, 58, 493, 10, 0 },
-    { fn_2_28EA0, 490, 0, 58, 494, 10, 0 },
-    { fn_2_28948, 491, 0, 58, 491, 10, 0 },
-    { fn_2_28D24, 492, 0, 58, 492, 10, 0 },
-    { fn_2_29F18, 493, 0, 58, 496, 11, 0 },
-    { fn_2_29884, 494, 0, 58, 501, 11, 0 },
-    { fn_2_2926C, 495, 0, 58, 499, 11, 0 },
-    { fn_2_28EA0, 496, 0, 58, 500, 11, 0 },
-    { fn_2_28948, 497, 0, 58, 497, 11, 0 },
-    { fn_2_28D24, 498, 0, 58, 498, 11, 0 },
-    { fn_2_29F18, 499, 0, 58, 502, 12, 0 },
-    { fn_2_29884, 500, 0, 58, 507, 12, 0 },
-    { fn_2_2926C, 501, 0, 58, 505, 12, 0 },
-    { fn_2_28EA0, 502, 0, 58, 506, 12, 0 },
-    { fn_2_28948, 503, 0, 58, 503, 12, 0 },
-    { fn_2_28D24, 504, 0, 58, 504, 12, 0 },
-    { fn_2_29F18, 505, 0, 58, 508, 13, 0 },
-    { fn_2_29884, 506, 0, 58, 513, 13, 0 },
-    { fn_2_2926C, 507, 0, 58, 511, 13, 0 },
-    { fn_2_28EA0, 508, 0, 58, 512, 13, 0 },
-    { fn_2_28948, 509, 0, 58, 509, 13, 0 },
-    { fn_2_28D24, 510, 0, 58, 510, 13, 0 },
-    { fn_2_29F18, 511, 0, 58, 514, 14, 0 },
-    { fn_2_29884, 512, 0, 58, 519, 14, 0 },
-    { fn_2_2926C, 513, 0, 58, 517, 14, 0 },
-    { fn_2_28EA0, 514, 0, 58, 518, 14, 0 },
-    { fn_2_28948, 515, 0, 58, 515, 14, 0 },
-    { fn_2_28D24, 516, 0, 58, 516, 14, 0 },
-    { fn_2_29F18, 517, 0, 58, 520, 15, 0 },
-    { fn_2_29884, 518, 0, 58, 525, 15, 0 },
-    { fn_2_2926C, 519, 0, 58, 523, 15, 0 },
-    { fn_2_28EA0, 520, 0, 58, 524, 15, 0 },
-    { fn_2_28948, 521, 0, 58, 521, 15, 0 },
-    { fn_2_28D24, 522, 0, 58, 522, 15, 0 },
-    { fn_2_29F18, 523, 0, 58, 526, 16, 0 },
-    { fn_2_29884, 524, 0, 58, 531, 16, 0 },
-    { fn_2_2926C, 525, 0, 58, 529, 16, 0 },
-    { fn_2_28EA0, 526, 0, 58, 530, 16, 0 },
-    { fn_2_28948, 527, 0, 58, 527, 16, 0 },
-    { fn_2_28D24, 528, 0, 58, 528, 16, 0 },
-    { fn_2_29F18, 529, 0, 58, 532, 17, 0 },
-    { fn_2_29884, 530, 0, 58, 537, 17, 0 },
-    { fn_2_2926C, 531, 0, 58, 535, 17, 0 },
-    { fn_2_28EA0, 532, 0, 58, 536, 17, 0 },
-    { fn_2_28948, 533, 0, 58, 533, 17, 0 },
-    { fn_2_28D24, 534, 0, 58, 534, 17, 0 },
-    { fn_2_29F18, 535, 0, 58, 538, 18, 0 },
-    { fn_2_29884, 536, 0, 58, 543, 18, 0 },
-    { fn_2_2926C, 537, 0, 58, 541, 18, 0 },
-    { fn_2_28EA0, 538, 0, 58, 542, 18, 0 },
-    { fn_2_28948, 539, 0, 58, 539, 18, 0 },
-    { fn_2_28D24, 540, 0, 58, 540, 18, 0 },
-    { fn_2_29F18, 541, 0, 58, 544, 19, 0 },
-    { fn_2_29884, 542, 0, 58, 549, 19, 0 },
-    { fn_2_2926C, 543, 0, 58, 547, 19, 0 },
-    { fn_2_28EA0, 544, 0, 58, 548, 19, 0 },
-    { fn_2_28948, 545, 0, 58, 545, 19, 0 },
-    { fn_2_28D24, 546, 0, 58, 546, 19, 0 },
-    { fn_2_29F18, 547, 0, 58, 550, 20, 0 },
-    { fn_2_29884, 548, 0, 58, 555, 20, 0 },
-    { fn_2_2926C, 549, 0, 58, 553, 20, 0 },
-    { fn_2_28EA0, 550, 0, 58, 554, 20, 0 },
-    { fn_2_28948, 551, 0, 58, 551, 20, 0 },
-    { fn_2_28D24, 552, 0, 58, 552, 20, 0 },
-    { fn_2_29F18, 553, 0, 58, 556, 21, 0 },
-    { fn_2_29884, 554, 0, 58, 561, 21, 0 },
-    { fn_2_2926C, 555, 0, 58, 559, 21, 0 },
-    { fn_2_28EA0, 556, 0, 58, 560, 21, 0 },
-    { fn_2_28948, 557, 0, 58, 557, 21, 0 },
-    { fn_2_28D24, 558, 0, 58, 558, 21, 0 },
-    { fn_2_29F18, 559, 0, 58, 562, 22, 0 },
-    { fn_2_29884, 560, 0, 58, 567, 22, 0 },
-    { fn_2_2926C, 561, 0, 58, 565, 22, 0 },
-    { fn_2_28EA0, 562, 0, 58, 566, 22, 0 },
-    { fn_2_28948, 563, 0, 58, 563, 22, 0 },
-    { fn_2_28D24, 564, 0, 58, 564, 22, 0 },
-    { fn_2_29F18, 565, 0, 58, 568, 23, 0 },
-    { fn_2_29884, 566, 0, 58, 573, 23, 0 },
-    { fn_2_2926C, 567, 0, 58, 571, 23, 0 },
-    { fn_2_28EA0, 568, 0, 58, 572, 23, 0 },
-    { fn_2_28948, 569, 0, 58, 569, 23, 0 },
-    { fn_2_28D24, 570, 0, 58, 570, 23, 0 },
-    { fn_2_29F18, 571, 0, 58, 574, 24, 0 },
-    { fn_2_29884, 572, 0, 58, 579, 24, 0 },
-    { fn_2_2926C, 573, 0, 58, 577, 24, 0 },
-    { fn_2_28EA0, 574, 0, 58, 578, 24, 0 },
-    { fn_2_28948, 575, 0, 58, 575, 24, 0 },
-    { fn_2_28D24, 576, 0, 58, 576, 24, 0 },
-    { fn_2_29F18, 577, 0, 58, 580, 25, 0 },
-    { fn_2_29884, 578, 0, 58, 585, 25, 0 },
-    { fn_2_2926C, 579, 0, 58, 583, 25, 0 },
-    { fn_2_28EA0, 580, 0, 58, 584, 25, 0 },
-    { fn_2_28948, 581, 0, 58, 581, 25, 0 },
-    { fn_2_28D24, 582, 0, 58, 582, 25, 0 },
-    { fn_2_29F18, 583, 0, 58, 586, 26, 0 },
-    { fn_2_29884, 584, 0, 58, 591, 26, 0 },
-    { fn_2_2926C, 585, 0, 58, 589, 26, 0 },
-    { fn_2_28EA0, 586, 0, 58, 590, 26, 0 },
-    { fn_2_28948, 587, 0, 58, 587, 26, 0 },
-    { fn_2_28D24, 588, 0, 58, 588, 26, 0 },
-    { fn_2_29F18, 589, 0, 58, 592, 27, 0 },
-    { fn_2_29884, 590, 0, 58, 597, 27, 0 },
-    { fn_2_2926C, 591, 0, 58, 595, 27, 0 },
-    { fn_2_28EA0, 592, 0, 58, 596, 27, 0 },
-    { fn_2_28948, 593, 0, 58, 593, 27, 0 },
-    { fn_2_28D24, 594, 0, 58, 594, 27, 0 },
-    { fn_2_29F18, 595, 0, 58, 598, 28, 0 },
-    { fn_2_29884, 596, 0, 58, 603, 28, 0 },
-    { fn_2_2926C, 597, 0, 58, 601, 28, 0 },
-    { fn_2_28EA0, 598, 0, 58, 602, 28, 0 },
-    { fn_2_28948, 599, 0, 58, 599, 28, 0 },
-    { fn_2_28D24, 600, 0, 58, 600, 28, 0 },
-    { fn_2_29F18, 601, 0, 58, 604, 29, 0 },
-    { fn_2_29884, 602, 0, 58, 609, 29, 0 },
-    { fn_2_2926C, 603, 0, 58, 607, 29, 0 },
-    { fn_2_28EA0, 604, 0, 58, 608, 29, 0 },
-    { fn_2_28948, 605, 0, 58, 605, 29, 0 },
-    { fn_2_28D24, 606, 0, 58, 606, 29, 0 },
-    { fn_2_29F18, 607, 0, 58, 610, 30, 0 },
-    { fn_2_29884, 608, 0, 58, 615, 30, 0 },
-    { fn_2_2926C, 609, 0, 58, 613, 30, 0 },
-    { fn_2_28EA0, 610, 0, 58, 614, 30, 0 },
-    { fn_2_28948, 611, 0, 58, 611, 30, 0 },
-    { fn_2_28D24, 612, 0, 58, 612, 30, 0 },
-    { fn_2_29F18, 613, 0, 58, 616, 31, 0 },
-    { fn_2_29884, 614, 0, 58, 621, 31, 0 },
-    { fn_2_2926C, 615, 0, 58, 619, 31, 0 },
-    { fn_2_28EA0, 616, 0, 58, 620, 31, 0 },
-    { fn_2_28948, 617, 0, 58, 617, 31, 0 },
-    { fn_2_28D24, 618, 0, 58, 618, 31, 0 },
-    { fn_2_28794, 619, 0, 59, 427, 0, 0 },
-    { fn_2_284B0, 620, 0, 59, 428, 32, 0 },
-    { fn_2_2835C, 621, 0, 56, 622, 0, 0 },
-    { fn_2_28224, 622, 0, 56, 623, 0, 0 },
-    { fn_2_28090, 623, 0, 56, 624, 0, 0 },
-    { fn_2_27EDC, 624, 0, 60, 625, 0, 0 },
-    { fn_2_27D8C, 625, 0, 60, 626, 0, 0 },
-    { fn_2_27B7C, 626, 0, 60, 627, 3, 0 },
-    { fn_2_279F4, 627, 0, 60, 628, 0, 0 },
-    { fn_2_27824, 628, 0, 60, 629, 0, 0 },
-    { (MenuRowFunc)fn_2_34844, 629, 0, 31, 630, 0, 0 },
-    { (MenuRowFunc)fn_2_346D8, 630, 0, 31, 631, 0, 0 },
-    { (MenuRowFunc)fn_2_34524, 631, 0, 31, 632, 0, 0 },
-    { (MenuRowFunc)fn_2_3439C, 632, 0, 31, 633, 0, 0 },
-    { (MenuRowFunc)fn_2_3439C, 633, 1, 31, 634, 0, 0 },
-    { (MenuRowFunc)fn_2_34214, 634, 0, 31, 635, 0, 0 },
-    { (MenuRowFunc)fn_2_34060, 635, 0, 31, 636, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 636, 0, 31, 639, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 637, 1, 31, 638, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 638, 2, 31, 637, 0, 0 },
-    { fn_2_338D4, 639, 3, 32, 656, 0, 0 },
-    { fn_2_338D4, 640, 2, 32, 655, 1, 0 },
-    { fn_2_338D4, 641, 1, 32, 654, 2, 0 },
-    { fn_2_338D4, 642, 0, 32, 653, 3, 0 },
-    { fn_2_338D4, 643, 3, 33, 652, 20, 0 },
-    { fn_2_338D4, 644, 2, 33, 651, 21, 0 },
-    { fn_2_338D4, 645, 1, 33, 650, 22, 0 },
-    { fn_2_338D4, 646, 0, 33, 649, 23, 0 },
-    { fn_2_338D4, 647, 3, 34, 648, 40, 0 },
-    { fn_2_338D4, 648, 2, 34, 647, 41, 0 },
-    { fn_2_338D4, 649, 1, 34, 646, 42, 0 },
-    { fn_2_338D4, 650, 0, 34, 645, 43, 0 },
-    { fn_2_338D4, 651, 3, 35, 644, 60, 0 },
-    { fn_2_338D4, 652, 2, 35, 643, 61, 0 },
-    { fn_2_338D4, 653, 1, 35, 642, 62, 0 },
-    { fn_2_338D4, 654, 0, 35, 641, 63, 0 },
-    { fn_2_27660, 655, 0, 61, 657, 0, 0 },
-    { fn_2_2749C, 656, 0, 62, 658, 5, 0 },
+    { matchResultRoster_updateRoot, 426, 0, 58, 429, 0, 0 },
+    { matchResultRoster_updateSlot, 427, 0, 58, 430, 0, 0 },
+    { matchResultRoster_updateCharacterIcon, 428, 0, 58, 435, 0, 0 },
+    { matchResultRoster_updateBadge, 429, 0, 58, 433, 0, 0 },
+    { matchResultRoster_updateNewStarBadge, 430, 0, 58, 434, 0, 0 },
+    { matchResultRoster_updateCursor, 431, 0, 58, 431, 0, 0 },
+    { matchResultRoster_updatePlate, 432, 0, 58, 432, 0, 0 },
+    { matchResultRoster_updateSlot, 433, 0, 58, 436, 1, 0 },
+    { matchResultRoster_updateCharacterIcon, 434, 0, 58, 441, 1, 0 },
+    { matchResultRoster_updateBadge, 435, 0, 58, 439, 1, 0 },
+    { matchResultRoster_updateNewStarBadge, 436, 0, 58, 440, 1, 0 },
+    { matchResultRoster_updateCursor, 437, 0, 58, 437, 1, 0 },
+    { matchResultRoster_updatePlate, 438, 0, 58, 438, 1, 0 },
+    { matchResultRoster_updateSlot, 439, 0, 58, 442, 2, 0 },
+    { matchResultRoster_updateCharacterIcon, 440, 0, 58, 447, 2, 0 },
+    { matchResultRoster_updateBadge, 441, 0, 58, 445, 2, 0 },
+    { matchResultRoster_updateNewStarBadge, 442, 0, 58, 446, 2, 0 },
+    { matchResultRoster_updateCursor, 443, 0, 58, 443, 2, 0 },
+    { matchResultRoster_updatePlate, 444, 0, 58, 444, 2, 0 },
+    { matchResultRoster_updateSlot, 445, 0, 58, 448, 3, 0 },
+    { matchResultRoster_updateCharacterIcon, 446, 0, 58, 453, 3, 0 },
+    { matchResultRoster_updateBadge, 447, 0, 58, 451, 3, 0 },
+    { matchResultRoster_updateNewStarBadge, 448, 0, 58, 452, 3, 0 },
+    { matchResultRoster_updateCursor, 449, 0, 58, 449, 3, 0 },
+    { matchResultRoster_updatePlate, 450, 0, 58, 450, 3, 0 },
+    { matchResultRoster_updateSlot, 451, 0, 58, 454, 4, 0 },
+    { matchResultRoster_updateCharacterIcon, 452, 0, 58, 459, 4, 0 },
+    { matchResultRoster_updateBadge, 453, 0, 58, 457, 4, 0 },
+    { matchResultRoster_updateNewStarBadge, 454, 0, 58, 458, 4, 0 },
+    { matchResultRoster_updateCursor, 455, 0, 58, 455, 4, 0 },
+    { matchResultRoster_updatePlate, 456, 0, 58, 456, 4, 0 },
+    { matchResultRoster_updateSlot, 457, 0, 58, 460, 5, 0 },
+    { matchResultRoster_updateCharacterIcon, 458, 0, 58, 465, 5, 0 },
+    { matchResultRoster_updateBadge, 459, 0, 58, 463, 5, 0 },
+    { matchResultRoster_updateNewStarBadge, 460, 0, 58, 464, 5, 0 },
+    { matchResultRoster_updateCursor, 461, 0, 58, 461, 5, 0 },
+    { matchResultRoster_updatePlate, 462, 0, 58, 462, 5, 0 },
+    { matchResultRoster_updateSlot, 463, 0, 58, 466, 6, 0 },
+    { matchResultRoster_updateCharacterIcon, 464, 0, 58, 471, 6, 0 },
+    { matchResultRoster_updateBadge, 465, 0, 58, 469, 6, 0 },
+    { matchResultRoster_updateNewStarBadge, 466, 0, 58, 470, 6, 0 },
+    { matchResultRoster_updateCursor, 467, 0, 58, 467, 6, 0 },
+    { matchResultRoster_updatePlate, 468, 0, 58, 468, 6, 0 },
+    { matchResultRoster_updateSlot, 469, 0, 58, 472, 7, 0 },
+    { matchResultRoster_updateCharacterIcon, 470, 0, 58, 477, 7, 0 },
+    { matchResultRoster_updateBadge, 471, 0, 58, 475, 7, 0 },
+    { matchResultRoster_updateNewStarBadge, 472, 0, 58, 476, 7, 0 },
+    { matchResultRoster_updateCursor, 473, 0, 58, 473, 7, 0 },
+    { matchResultRoster_updatePlate, 474, 0, 58, 474, 7, 0 },
+    { matchResultRoster_updateSlot, 475, 0, 58, 478, 8, 0 },
+    { matchResultRoster_updateCharacterIcon, 476, 0, 58, 483, 8, 0 },
+    { matchResultRoster_updateBadge, 477, 0, 58, 481, 8, 0 },
+    { matchResultRoster_updateNewStarBadge, 478, 0, 58, 482, 8, 0 },
+    { matchResultRoster_updateCursor, 479, 0, 58, 479, 8, 0 },
+    { matchResultRoster_updatePlate, 480, 0, 58, 480, 8, 0 },
+    { matchResultRoster_updateSlot, 481, 0, 58, 484, 9, 0 },
+    { matchResultRoster_updateCharacterIcon, 482, 0, 58, 489, 9, 0 },
+    { matchResultRoster_updateBadge, 483, 0, 58, 487, 9, 0 },
+    { matchResultRoster_updateNewStarBadge, 484, 0, 58, 488, 9, 0 },
+    { matchResultRoster_updateCursor, 485, 0, 58, 485, 9, 0 },
+    { matchResultRoster_updatePlate, 486, 0, 58, 486, 9, 0 },
+    { matchResultRoster_updateSlot, 487, 0, 58, 490, 10, 0 },
+    { matchResultRoster_updateCharacterIcon, 488, 0, 58, 495, 10, 0 },
+    { matchResultRoster_updateBadge, 489, 0, 58, 493, 10, 0 },
+    { matchResultRoster_updateNewStarBadge, 490, 0, 58, 494, 10, 0 },
+    { matchResultRoster_updateCursor, 491, 0, 58, 491, 10, 0 },
+    { matchResultRoster_updatePlate, 492, 0, 58, 492, 10, 0 },
+    { matchResultRoster_updateSlot, 493, 0, 58, 496, 11, 0 },
+    { matchResultRoster_updateCharacterIcon, 494, 0, 58, 501, 11, 0 },
+    { matchResultRoster_updateBadge, 495, 0, 58, 499, 11, 0 },
+    { matchResultRoster_updateNewStarBadge, 496, 0, 58, 500, 11, 0 },
+    { matchResultRoster_updateCursor, 497, 0, 58, 497, 11, 0 },
+    { matchResultRoster_updatePlate, 498, 0, 58, 498, 11, 0 },
+    { matchResultRoster_updateSlot, 499, 0, 58, 502, 12, 0 },
+    { matchResultRoster_updateCharacterIcon, 500, 0, 58, 507, 12, 0 },
+    { matchResultRoster_updateBadge, 501, 0, 58, 505, 12, 0 },
+    { matchResultRoster_updateNewStarBadge, 502, 0, 58, 506, 12, 0 },
+    { matchResultRoster_updateCursor, 503, 0, 58, 503, 12, 0 },
+    { matchResultRoster_updatePlate, 504, 0, 58, 504, 12, 0 },
+    { matchResultRoster_updateSlot, 505, 0, 58, 508, 13, 0 },
+    { matchResultRoster_updateCharacterIcon, 506, 0, 58, 513, 13, 0 },
+    { matchResultRoster_updateBadge, 507, 0, 58, 511, 13, 0 },
+    { matchResultRoster_updateNewStarBadge, 508, 0, 58, 512, 13, 0 },
+    { matchResultRoster_updateCursor, 509, 0, 58, 509, 13, 0 },
+    { matchResultRoster_updatePlate, 510, 0, 58, 510, 13, 0 },
+    { matchResultRoster_updateSlot, 511, 0, 58, 514, 14, 0 },
+    { matchResultRoster_updateCharacterIcon, 512, 0, 58, 519, 14, 0 },
+    { matchResultRoster_updateBadge, 513, 0, 58, 517, 14, 0 },
+    { matchResultRoster_updateNewStarBadge, 514, 0, 58, 518, 14, 0 },
+    { matchResultRoster_updateCursor, 515, 0, 58, 515, 14, 0 },
+    { matchResultRoster_updatePlate, 516, 0, 58, 516, 14, 0 },
+    { matchResultRoster_updateSlot, 517, 0, 58, 520, 15, 0 },
+    { matchResultRoster_updateCharacterIcon, 518, 0, 58, 525, 15, 0 },
+    { matchResultRoster_updateBadge, 519, 0, 58, 523, 15, 0 },
+    { matchResultRoster_updateNewStarBadge, 520, 0, 58, 524, 15, 0 },
+    { matchResultRoster_updateCursor, 521, 0, 58, 521, 15, 0 },
+    { matchResultRoster_updatePlate, 522, 0, 58, 522, 15, 0 },
+    { matchResultRoster_updateSlot, 523, 0, 58, 526, 16, 0 },
+    { matchResultRoster_updateCharacterIcon, 524, 0, 58, 531, 16, 0 },
+    { matchResultRoster_updateBadge, 525, 0, 58, 529, 16, 0 },
+    { matchResultRoster_updateNewStarBadge, 526, 0, 58, 530, 16, 0 },
+    { matchResultRoster_updateCursor, 527, 0, 58, 527, 16, 0 },
+    { matchResultRoster_updatePlate, 528, 0, 58, 528, 16, 0 },
+    { matchResultRoster_updateSlot, 529, 0, 58, 532, 17, 0 },
+    { matchResultRoster_updateCharacterIcon, 530, 0, 58, 537, 17, 0 },
+    { matchResultRoster_updateBadge, 531, 0, 58, 535, 17, 0 },
+    { matchResultRoster_updateNewStarBadge, 532, 0, 58, 536, 17, 0 },
+    { matchResultRoster_updateCursor, 533, 0, 58, 533, 17, 0 },
+    { matchResultRoster_updatePlate, 534, 0, 58, 534, 17, 0 },
+    { matchResultRoster_updateSlot, 535, 0, 58, 538, 18, 0 },
+    { matchResultRoster_updateCharacterIcon, 536, 0, 58, 543, 18, 0 },
+    { matchResultRoster_updateBadge, 537, 0, 58, 541, 18, 0 },
+    { matchResultRoster_updateNewStarBadge, 538, 0, 58, 542, 18, 0 },
+    { matchResultRoster_updateCursor, 539, 0, 58, 539, 18, 0 },
+    { matchResultRoster_updatePlate, 540, 0, 58, 540, 18, 0 },
+    { matchResultRoster_updateSlot, 541, 0, 58, 544, 19, 0 },
+    { matchResultRoster_updateCharacterIcon, 542, 0, 58, 549, 19, 0 },
+    { matchResultRoster_updateBadge, 543, 0, 58, 547, 19, 0 },
+    { matchResultRoster_updateNewStarBadge, 544, 0, 58, 548, 19, 0 },
+    { matchResultRoster_updateCursor, 545, 0, 58, 545, 19, 0 },
+    { matchResultRoster_updatePlate, 546, 0, 58, 546, 19, 0 },
+    { matchResultRoster_updateSlot, 547, 0, 58, 550, 20, 0 },
+    { matchResultRoster_updateCharacterIcon, 548, 0, 58, 555, 20, 0 },
+    { matchResultRoster_updateBadge, 549, 0, 58, 553, 20, 0 },
+    { matchResultRoster_updateNewStarBadge, 550, 0, 58, 554, 20, 0 },
+    { matchResultRoster_updateCursor, 551, 0, 58, 551, 20, 0 },
+    { matchResultRoster_updatePlate, 552, 0, 58, 552, 20, 0 },
+    { matchResultRoster_updateSlot, 553, 0, 58, 556, 21, 0 },
+    { matchResultRoster_updateCharacterIcon, 554, 0, 58, 561, 21, 0 },
+    { matchResultRoster_updateBadge, 555, 0, 58, 559, 21, 0 },
+    { matchResultRoster_updateNewStarBadge, 556, 0, 58, 560, 21, 0 },
+    { matchResultRoster_updateCursor, 557, 0, 58, 557, 21, 0 },
+    { matchResultRoster_updatePlate, 558, 0, 58, 558, 21, 0 },
+    { matchResultRoster_updateSlot, 559, 0, 58, 562, 22, 0 },
+    { matchResultRoster_updateCharacterIcon, 560, 0, 58, 567, 22, 0 },
+    { matchResultRoster_updateBadge, 561, 0, 58, 565, 22, 0 },
+    { matchResultRoster_updateNewStarBadge, 562, 0, 58, 566, 22, 0 },
+    { matchResultRoster_updateCursor, 563, 0, 58, 563, 22, 0 },
+    { matchResultRoster_updatePlate, 564, 0, 58, 564, 22, 0 },
+    { matchResultRoster_updateSlot, 565, 0, 58, 568, 23, 0 },
+    { matchResultRoster_updateCharacterIcon, 566, 0, 58, 573, 23, 0 },
+    { matchResultRoster_updateBadge, 567, 0, 58, 571, 23, 0 },
+    { matchResultRoster_updateNewStarBadge, 568, 0, 58, 572, 23, 0 },
+    { matchResultRoster_updateCursor, 569, 0, 58, 569, 23, 0 },
+    { matchResultRoster_updatePlate, 570, 0, 58, 570, 23, 0 },
+    { matchResultRoster_updateSlot, 571, 0, 58, 574, 24, 0 },
+    { matchResultRoster_updateCharacterIcon, 572, 0, 58, 579, 24, 0 },
+    { matchResultRoster_updateBadge, 573, 0, 58, 577, 24, 0 },
+    { matchResultRoster_updateNewStarBadge, 574, 0, 58, 578, 24, 0 },
+    { matchResultRoster_updateCursor, 575, 0, 58, 575, 24, 0 },
+    { matchResultRoster_updatePlate, 576, 0, 58, 576, 24, 0 },
+    { matchResultRoster_updateSlot, 577, 0, 58, 580, 25, 0 },
+    { matchResultRoster_updateCharacterIcon, 578, 0, 58, 585, 25, 0 },
+    { matchResultRoster_updateBadge, 579, 0, 58, 583, 25, 0 },
+    { matchResultRoster_updateNewStarBadge, 580, 0, 58, 584, 25, 0 },
+    { matchResultRoster_updateCursor, 581, 0, 58, 581, 25, 0 },
+    { matchResultRoster_updatePlate, 582, 0, 58, 582, 25, 0 },
+    { matchResultRoster_updateSlot, 583, 0, 58, 586, 26, 0 },
+    { matchResultRoster_updateCharacterIcon, 584, 0, 58, 591, 26, 0 },
+    { matchResultRoster_updateBadge, 585, 0, 58, 589, 26, 0 },
+    { matchResultRoster_updateNewStarBadge, 586, 0, 58, 590, 26, 0 },
+    { matchResultRoster_updateCursor, 587, 0, 58, 587, 26, 0 },
+    { matchResultRoster_updatePlate, 588, 0, 58, 588, 26, 0 },
+    { matchResultRoster_updateSlot, 589, 0, 58, 592, 27, 0 },
+    { matchResultRoster_updateCharacterIcon, 590, 0, 58, 597, 27, 0 },
+    { matchResultRoster_updateBadge, 591, 0, 58, 595, 27, 0 },
+    { matchResultRoster_updateNewStarBadge, 592, 0, 58, 596, 27, 0 },
+    { matchResultRoster_updateCursor, 593, 0, 58, 593, 27, 0 },
+    { matchResultRoster_updatePlate, 594, 0, 58, 594, 27, 0 },
+    { matchResultRoster_updateSlot, 595, 0, 58, 598, 28, 0 },
+    { matchResultRoster_updateCharacterIcon, 596, 0, 58, 603, 28, 0 },
+    { matchResultRoster_updateBadge, 597, 0, 58, 601, 28, 0 },
+    { matchResultRoster_updateNewStarBadge, 598, 0, 58, 602, 28, 0 },
+    { matchResultRoster_updateCursor, 599, 0, 58, 599, 28, 0 },
+    { matchResultRoster_updatePlate, 600, 0, 58, 600, 28, 0 },
+    { matchResultRoster_updateSlot, 601, 0, 58, 604, 29, 0 },
+    { matchResultRoster_updateCharacterIcon, 602, 0, 58, 609, 29, 0 },
+    { matchResultRoster_updateBadge, 603, 0, 58, 607, 29, 0 },
+    { matchResultRoster_updateNewStarBadge, 604, 0, 58, 608, 29, 0 },
+    { matchResultRoster_updateCursor, 605, 0, 58, 605, 29, 0 },
+    { matchResultRoster_updatePlate, 606, 0, 58, 606, 29, 0 },
+    { matchResultRoster_updateSlot, 607, 0, 58, 610, 30, 0 },
+    { matchResultRoster_updateCharacterIcon, 608, 0, 58, 615, 30, 0 },
+    { matchResultRoster_updateBadge, 609, 0, 58, 613, 30, 0 },
+    { matchResultRoster_updateNewStarBadge, 610, 0, 58, 614, 30, 0 },
+    { matchResultRoster_updateCursor, 611, 0, 58, 611, 30, 0 },
+    { matchResultRoster_updatePlate, 612, 0, 58, 612, 30, 0 },
+    { matchResultRoster_updateSlot, 613, 0, 58, 616, 31, 0 },
+    { matchResultRoster_updateCharacterIcon, 614, 0, 58, 621, 31, 0 },
+    { matchResultRoster_updateBadge, 615, 0, 58, 619, 31, 0 },
+    { matchResultRoster_updateNewStarBadge, 616, 0, 58, 620, 31, 0 },
+    { matchResultRoster_updateCursor, 617, 0, 58, 617, 31, 0 },
+    { matchResultRoster_updatePlate, 618, 0, 58, 618, 31, 0 },
+    { matchResultRoster_updateButtonRoot, 619, 0, 59, 427, 0, 0 },
+    { matchResultRoster_updateOkButton, 620, 0, 59, 428, 32, 0 },
+    { matchResultHeader_updateRoot, 621, 0, 56, 622, 0, 0 },
+    { matchResultHeader_updateElement61, 622, 0, 56, 623, 0, 0 },
+    { matchResultHeader_updateTitleIcon, 623, 0, 56, 624, 0, 0 },
+    { itemUnlockPopup_updateRoot, 624, 0, 60, 625, 0, 0 },
+    { itemUnlockPopup_updateElement196, 625, 0, 60, 626, 0, 0 },
+    { itemUnlockPopup_updateText, 626, 0, 60, 627, 3, 0 },
+    { itemUnlockPopup_updateElement204, 627, 0, 60, 628, 0, 0 },
+    { itemUnlockPopup_updateCharacterIcon, 628, 0, 60, 629, 0, 0 },
+    { (MenuRowFunc)coinResult_updateRoot, 629, 0, 31, 630, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement32, 630, 0, 31, 631, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement40, 631, 0, 31, 632, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement36, 632, 0, 31, 633, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement36, 633, 1, 31, 634, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement37, 634, 0, 31, 635, 0, 0 },
+    { (MenuRowFunc)coinResult_updateElement38, 635, 0, 31, 636, 0, 0 },
+    { (MenuRowFunc)coinResult_updateLineIcon, 636, 0, 31, 639, 0, 0 },
+    { (MenuRowFunc)coinResult_updateLineIcon, 637, 1, 31, 638, 0, 0 },
+    { (MenuRowFunc)coinResult_updateLineIcon, 638, 2, 31, 637, 0, 0 },
+    { coinResult_updateDigit, 639, 3, 32, 656, 0, 0 },
+    { coinResult_updateDigit, 640, 2, 32, 655, 1, 0 },
+    { coinResult_updateDigit, 641, 1, 32, 654, 2, 0 },
+    { coinResult_updateDigit, 642, 0, 32, 653, 3, 0 },
+    { coinResult_updateDigit, 643, 3, 33, 652, 20, 0 },
+    { coinResult_updateDigit, 644, 2, 33, 651, 21, 0 },
+    { coinResult_updateDigit, 645, 1, 33, 650, 22, 0 },
+    { coinResult_updateDigit, 646, 0, 33, 649, 23, 0 },
+    { coinResult_updateDigit, 647, 3, 34, 648, 40, 0 },
+    { coinResult_updateDigit, 648, 2, 34, 647, 41, 0 },
+    { coinResult_updateDigit, 649, 1, 34, 646, 42, 0 },
+    { coinResult_updateDigit, 650, 0, 34, 645, 43, 0 },
+    { coinResult_updateDigit, 651, 3, 35, 644, 60, 0 },
+    { coinResult_updateDigit, 652, 2, 35, 643, 61, 0 },
+    { coinResult_updateDigit, 653, 1, 35, 642, 62, 0 },
+    { coinResult_updateDigit, 654, 0, 35, 641, 63, 0 },
+    { challengeMessage_updateText1, 655, 0, 61, 657, 0, 0 },
+    { challengeMessage_updateText2, 656, 0, 62, 658, 5, 0 },
     { (MenuRowFunc)fn_2_363C8, 657, 0, 63, 660, 0, 0 },
-    { fn_2_272E8, 658, 0, 64, 661, 0, 0 },
-    { fn_2_33720, 659, 0, 37, 662, 0, 0 },
-    { fn_2_33614, 660, 0, 37, 663, 0, 0 },
-    { fn_2_331C8, 661, 0, 37, 664, 0, 0 },
-    { fn_2_32F08, 662, 0, 37, 665, 1, 0 },
+    { challengeHud_updateIdlePrompt, 658, 0, 64, 661, 0, 0 },
+    { yesNoPrompt_updateRoot, 659, 0, 37, 662, 0, 0 },
+    { yesNoPrompt_updateBacking, 660, 0, 37, 663, 0, 0 },
+    { yesNoPrompt_updateCursor, 661, 0, 37, 664, 0, 0 },
+    { yesNoPrompt_updateText, 662, 0, 37, 665, 1, 0 },
 };
 
-s16 lbl_2_data_C8F8[6] = {
+s16 messageAccentOpenFrames[6] = {
     25, 25, 54, 25, 25, 54,
 };
 
-u32 lbl_2_data_C904[8] = {
+u32 messageAccentCloseFrames[8] = {
     0x1D001D, 0x3A001D, 0x1D003A, 0x14, 0x14, 0x14, 0x14, 0x14,
 };
 
-u32 lbl_2_data_C924[18] = {
+u32 coinResultLineIcons[18] = {
     1, 0x50009, 0xB0005, 1, 0x5000A, 0xB0005,
     0x20004, 0xC000A, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
     0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
 };
 
-UIRecordDescriptor lbl_2_data_C96C[316] = {
+UIRecordDescriptor challengeEndingUILayout[316] = {
     {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 9, UI_NO_PARENT, 0x0C, {0}, 1, 0},
@@ -1766,367 +1766,367 @@ UIRecordDescriptor lbl_2_data_C96C[316] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_F0EC[314] = {
+MenuRowDef challengeEndingMenuEntries[314] = {
     { fn_2_272BC, 0, 0, 0, 0, 0, 0 },
-    { fn_2_270B8, 1, 0, 6, 2, 0, 0 },
-    { fn_2_26F80, 2, 0, 6, 3, 0, 0 },
-    { fn_2_32D54, 3, 0, 1, 4, 0, 0 },
-    { fn_2_32C64, 4, 0, 1, 5, 0, 0 },
-    { fn_2_32A78, 5, 0, 1, 6, 3, 0 },
-    { fn_2_328C4, 6, 0, 2, 7, 0, 0 },
-    { fn_2_327D4, 7, 0, 2, 8, 0, 0 },
-    { fn_2_325E8, 8, 0, 2, 9, 0, 0 },
-    { fn_2_32434, 9, 0, 3, 10, 0, 0 },
-    { fn_2_322E4, 10, 0, 3, 11, 0, 0 },
-    { fn_2_320D8, 11, 0, 3, 12, 3, 0 },
-    { fn_2_31F50, 12, 0, 3, 13, 0, 0 },
-    { fn_2_31D94, 13, 0, 3, 14, 0, 0 },
-    { fn_2_31BE0, 14, 0, 4, 15, 0, 0 },
-    { fn_2_31A90, 15, 0, 4, 16, 0, 0 },
-    { fn_2_31880, 16, 0, 4, 17, 3, 0 },
-    { fn_2_316F8, 17, 0, 4, 18, 0, 0 },
-    { fn_2_31538, 18, 0, 4, 19, 0, 0 },
-    { (MenuRowFunc)fn_2_35088, 19, 0, 5, 20, 0, 0 },
-    { (MenuRowFunc)fn_2_34F6C, 20, 0, 5, 21, 0, 0 },
-    { (MenuRowFunc)fn_2_34D70, 21, 0, 5, 22, 3, 0 },
-    { (MenuRowFunc)fn_2_34BCC, 22, 0, 5, 23, 0, 0 },
-    { (MenuRowFunc)fn_2_349F8, 23, 0, 5, 24, 0, 0 },
-    { fn_2_26C70, 24, 0, 6, 25, 0, 0 },
-    { fn_2_26864, 25, 0, 6, 26, 0, 0 },
-    { fn_2_26AF4, 26, 0, 6, 27, 0, 0 },
-    { fn_2_26774, 27, 0, 6, 28, 0, 0 },
-    { fn_2_26170, 28, 0, 6, 62, 0, 0 },
-    { fn_2_26170, 29, 1, 6, 61, 0, 0 },
-    { fn_2_26170, 30, 2, 6, 60, 0, 0 },
-    { fn_2_26170, 31, 3, 6, 59, 0, 0 },
-    { fn_2_26170, 32, 4, 6, 58, 0, 0 },
-    { fn_2_26170, 33, 5, 6, 57, 0, 0 },
-    { fn_2_26170, 34, 6, 6, 56, 0, 0 },
-    { fn_2_26170, 35, 7, 6, 55, 0, 0 },
-    { fn_2_26170, 36, 8, 6, 54, 0, 0 },
-    { fn_2_26170, 37, 9, 6, 53, 0, 0 },
-    { fn_2_26170, 38, 10, 6, 52, 0, 0 },
-    { fn_2_26170, 39, 11, 6, 51, 0, 0 },
-    { fn_2_26170, 40, 12, 6, 50, 0, 0 },
-    { fn_2_26170, 41, 13, 6, 49, 0, 0 },
-    { fn_2_26170, 42, 14, 6, 48, 0, 0 },
-    { fn_2_26170, 43, 15, 6, 47, 0, 0 },
-    { fn_2_26170, 44, 16, 6, 46, 0, 0 },
-    { fn_2_26170, 45, 17, 6, 45, 0, 0 },
-    { fn_2_26170, 46, 18, 6, 44, 0, 0 },
-    { fn_2_26170, 47, 19, 6, 43, 0, 0 },
-    { fn_2_26170, 48, 20, 6, 42, 0, 0 },
-    { fn_2_26170, 49, 21, 6, 41, 0, 0 },
-    { fn_2_26170, 50, 22, 6, 40, 0, 0 },
-    { fn_2_26170, 51, 23, 6, 39, 0, 0 },
-    { fn_2_26170, 52, 24, 6, 38, 0, 0 },
-    { fn_2_26010, 53, 0, 6, 37, 0, 0 },
-    { fn_2_26010, 54, 1, 6, 36, 0, 0 },
-    { fn_2_26010, 55, 2, 6, 35, 0, 0 },
-    { fn_2_26010, 56, 3, 6, 34, 0, 0 },
-    { fn_2_26010, 57, 4, 6, 33, 0, 0 },
-    { fn_2_25EB0, 58, 0, 6, 32, 0, 0 },
-    { fn_2_25EB0, 59, 1, 6, 31, 0, 0 },
-    { fn_2_25EB0, 60, 2, 6, 30, 0, 0 },
-    { fn_2_25D98, 61, 0, 6, 63, 0, 0 },
-    { fn_2_2C4E4, 62, 0, 7, 64, 0, 0 },
-    { fn_2_2C378, 63, 0, 7, 65, 0, 0 },
-    { fn_2_2C1A8, 64, 0, 7, 66, 0, 0 },
-    { fn_2_2BF20, 65, 0, 7, 67, 0, 0 },
-    { fn_2_2BDA4, 66, 0, 7, 68, 0, 0 },
-    { fn_2_2BB34, 67, 0, 7, 69, 0, 0 },
-    { fn_2_2BB34, 68, 1, 7, 70, 0, 0 },
-    { fn_2_2BB34, 69, 2, 7, 71, 0, 0 },
-    { fn_2_2BB34, 70, 3, 7, 72, 0, 0 },
-    { fn_2_2BB34, 71, 4, 7, 73, 0, 0 },
-    { fn_2_2BB34, 72, 5, 7, 74, 0, 0 },
-    { fn_2_2BB34, 73, 6, 7, 75, 0, 0 },
-    { fn_2_2BB34, 74, 7, 7, 76, 0, 0 },
-    { fn_2_2BB34, 75, 8, 7, 77, 0, 0 },
-    { fn_2_2BB34, 76, 9, 7, 78, 0, 0 },
-    { fn_2_2B884, 77, 0, 7, 79, 0, 0 },
-    { fn_2_2B884, 78, 1, 7, 80, 0, 0 },
-    { fn_2_2B884, 79, 2, 7, 81, 0, 0 },
-    { fn_2_2B884, 80, 3, 7, 82, 0, 0 },
-    { fn_2_2B884, 81, 4, 7, 83, 0, 0 },
-    { fn_2_2B884, 82, 5, 7, 84, 0, 0 },
-    { fn_2_2B884, 83, 6, 7, 85, 0, 0 },
-    { fn_2_2B884, 84, 7, 7, 86, 0, 0 },
-    { fn_2_2B884, 85, 8, 7, 87, 0, 0 },
-    { fn_2_2B884, 86, 9, 7, 88, 0, 0 },
-    { fn_2_2B654, 87, 0, 7, 89, 0, 0 },
-    { fn_2_2B654, 88, 1, 7, 90, 0, 0 },
-    { fn_2_2B654, 89, 2, 7, 91, 0, 0 },
-    { fn_2_2B654, 90, 3, 7, 92, 0, 0 },
-    { fn_2_2B654, 91, 4, 7, 93, 0, 0 },
-    { fn_2_2B654, 92, 5, 7, 94, 0, 0 },
-    { fn_2_2B654, 93, 6, 7, 95, 0, 0 },
-    { fn_2_2B654, 94, 7, 7, 96, 0, 0 },
-    { fn_2_2B654, 95, 8, 7, 97, 0, 0 },
-    { fn_2_2B654, 96, 9, 7, 98, 0, 0 },
-    { fn_2_2B43C, 97, 0, 7, 99, 0, 0 },
-    { fn_2_2B43C, 98, 1, 7, 100, 0, 0 },
-    { fn_2_2B43C, 99, 2, 7, 101, 0, 0 },
-    { fn_2_2B43C, 100, 3, 7, 102, 0, 0 },
-    { fn_2_2B43C, 101, 4, 7, 103, 0, 0 },
-    { fn_2_2B43C, 102, 5, 7, 104, 0, 0 },
-    { fn_2_2B43C, 103, 6, 7, 105, 0, 0 },
-    { fn_2_2B43C, 104, 7, 7, 106, 0, 0 },
-    { fn_2_2B43C, 105, 8, 7, 107, 0, 0 },
-    { fn_2_2B43C, 106, 9, 7, 108, 0, 0 },
-    { fn_2_2B250, 107, 0, 7, 109, 0, 0 },
-    { fn_2_2B064, 108, 0, 7, 110, 0, 0 },
-    { fn_2_2AEDC, 109, 0, 7, 111, 0, 0 },
-    { fn_2_2AA8C, 110, 0, 7, 112, 0, 0 },
-    { fn_2_2A77C, 111, 0, 7, 113, 1, 0 },
-    { fn_2_2A338, 112, 0, 7, 114, 0, 0 },
+    { teamPicture_updateRoot, 1, 0, 6, 2, 0, 0 },
+    { teamPicture_updateElement4, 2, 0, 6, 3, 0, 0 },
+    { bowserUnlockPopup_updateRoot, 3, 0, 1, 4, 0, 0 },
+    { bowserUnlockPopup_updateElement196, 4, 0, 1, 5, 0, 0 },
+    { bowserUnlockPopup_updateText, 5, 0, 1, 6, 3, 0 },
+    { bowserCastleUnlockPopup_updateRoot, 6, 0, 2, 7, 0, 0 },
+    { bowserCastleUnlockPopup_updateElement196, 7, 0, 2, 8, 0, 0 },
+    { bowserCastleUnlockPopup_updateText, 8, 0, 2, 9, 0, 0 },
+    { characterUnlockPopup_updateRoot, 9, 0, 3, 10, 0, 0 },
+    { characterUnlockPopup_updateElement196, 10, 0, 3, 11, 0, 0 },
+    { characterUnlockPopup_updateText, 11, 0, 3, 12, 3, 0 },
+    { characterUnlockPopup_updateElement204, 12, 0, 3, 13, 0, 0 },
+    { characterUnlockPopup_updateCharacterIcon, 13, 0, 3, 14, 0, 0 },
+    { newSuperstarPopup_updateRoot, 14, 0, 4, 15, 0, 0 },
+    { newSuperstarPopup_updateElement196, 15, 0, 4, 16, 0, 0 },
+    { newSuperstarPopup_updateText, 16, 0, 4, 17, 3, 0 },
+    { newSuperstarPopup_updateElement204, 17, 0, 4, 18, 0, 0 },
+    { newSuperstarPopup_updateCharacterIcon, 18, 0, 4, 19, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateRoot, 19, 0, 5, 20, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateElement196, 20, 0, 5, 21, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateText, 21, 0, 5, 22, 3, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateElement204, 22, 0, 5, 23, 0, 0 },
+    { (MenuRowFunc)difficultyUnlockPopup_updateDifficultyIcon, 23, 0, 5, 24, 0, 0 },
+    { teamPicture_updateElement6, 24, 0, 6, 25, 0, 0 },
+    { teamPicture_updateElement5, 25, 0, 6, 26, 0, 0 },
+    { teamPicture_updateGroupRoot, 26, 0, 6, 27, 0, 0 },
+    { teamPicture_updateElement2, 27, 0, 6, 28, 0, 0 },
+    { teamPicture_updateTeammate, 28, 0, 6, 62, 0, 0 },
+    { teamPicture_updateTeammate, 29, 1, 6, 61, 0, 0 },
+    { teamPicture_updateTeammate, 30, 2, 6, 60, 0, 0 },
+    { teamPicture_updateTeammate, 31, 3, 6, 59, 0, 0 },
+    { teamPicture_updateTeammate, 32, 4, 6, 58, 0, 0 },
+    { teamPicture_updateTeammate, 33, 5, 6, 57, 0, 0 },
+    { teamPicture_updateTeammate, 34, 6, 6, 56, 0, 0 },
+    { teamPicture_updateTeammate, 35, 7, 6, 55, 0, 0 },
+    { teamPicture_updateTeammate, 36, 8, 6, 54, 0, 0 },
+    { teamPicture_updateTeammate, 37, 9, 6, 53, 0, 0 },
+    { teamPicture_updateTeammate, 38, 10, 6, 52, 0, 0 },
+    { teamPicture_updateTeammate, 39, 11, 6, 51, 0, 0 },
+    { teamPicture_updateTeammate, 40, 12, 6, 50, 0, 0 },
+    { teamPicture_updateTeammate, 41, 13, 6, 49, 0, 0 },
+    { teamPicture_updateTeammate, 42, 14, 6, 48, 0, 0 },
+    { teamPicture_updateTeammate, 43, 15, 6, 47, 0, 0 },
+    { teamPicture_updateTeammate, 44, 16, 6, 46, 0, 0 },
+    { teamPicture_updateTeammate, 45, 17, 6, 45, 0, 0 },
+    { teamPicture_updateTeammate, 46, 18, 6, 44, 0, 0 },
+    { teamPicture_updateTeammate, 47, 19, 6, 43, 0, 0 },
+    { teamPicture_updateTeammate, 48, 20, 6, 42, 0, 0 },
+    { teamPicture_updateTeammate, 49, 21, 6, 41, 0, 0 },
+    { teamPicture_updateTeammate, 50, 22, 6, 40, 0, 0 },
+    { teamPicture_updateTeammate, 51, 23, 6, 39, 0, 0 },
+    { teamPicture_updateTeammate, 52, 24, 6, 38, 0, 0 },
+    { teamPicture_updateListCMember, 53, 0, 6, 37, 0, 0 },
+    { teamPicture_updateListCMember, 54, 1, 6, 36, 0, 0 },
+    { teamPicture_updateListCMember, 55, 2, 6, 35, 0, 0 },
+    { teamPicture_updateListCMember, 56, 3, 6, 34, 0, 0 },
+    { teamPicture_updateListCMember, 57, 4, 6, 33, 0, 0 },
+    { teamPicture_updateListBMember, 58, 0, 6, 32, 0, 0 },
+    { teamPicture_updateListBMember, 59, 1, 6, 31, 0, 0 },
+    { teamPicture_updateListBMember, 60, 2, 6, 30, 0, 0 },
+    { teamPicture_updateElement1, 61, 0, 6, 63, 0, 0 },
+    { starMissionPage_updateRoot, 62, 0, 7, 64, 0, 0 },
+    { starMissionPage_updateElement72, 63, 0, 7, 65, 0, 0 },
+    { starMissionPage_updateClassIcon, 64, 0, 7, 66, 0, 0 },
+    { starMissionPage_updateSelectedCompleteMark, 65, 0, 7, 67, 0, 0 },
+    { starMissionPage_updateGrid, 66, 0, 7, 68, 0, 0 },
+    { starMissionPage_updateStar, 67, 0, 7, 69, 0, 0 },
+    { starMissionPage_updateStar, 68, 1, 7, 70, 0, 0 },
+    { starMissionPage_updateStar, 69, 2, 7, 71, 0, 0 },
+    { starMissionPage_updateStar, 70, 3, 7, 72, 0, 0 },
+    { starMissionPage_updateStar, 71, 4, 7, 73, 0, 0 },
+    { starMissionPage_updateStar, 72, 5, 7, 74, 0, 0 },
+    { starMissionPage_updateStar, 73, 6, 7, 75, 0, 0 },
+    { starMissionPage_updateStar, 74, 7, 7, 76, 0, 0 },
+    { starMissionPage_updateStar, 75, 8, 7, 77, 0, 0 },
+    { starMissionPage_updateStar, 76, 9, 7, 78, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 77, 0, 7, 79, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 78, 1, 7, 80, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 79, 2, 7, 81, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 80, 3, 7, 82, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 81, 4, 7, 83, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 82, 5, 7, 84, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 83, 6, 7, 85, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 84, 7, 7, 86, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 85, 8, 7, 87, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 86, 9, 7, 88, 0, 0 },
+    { starMissionPage_updateCompletedMark, 87, 0, 7, 89, 0, 0 },
+    { starMissionPage_updateCompletedMark, 88, 1, 7, 90, 0, 0 },
+    { starMissionPage_updateCompletedMark, 89, 2, 7, 91, 0, 0 },
+    { starMissionPage_updateCompletedMark, 90, 3, 7, 92, 0, 0 },
+    { starMissionPage_updateCompletedMark, 91, 4, 7, 93, 0, 0 },
+    { starMissionPage_updateCompletedMark, 92, 5, 7, 94, 0, 0 },
+    { starMissionPage_updateCompletedMark, 93, 6, 7, 95, 0, 0 },
+    { starMissionPage_updateCompletedMark, 94, 7, 7, 96, 0, 0 },
+    { starMissionPage_updateCompletedMark, 95, 8, 7, 97, 0, 0 },
+    { starMissionPage_updateCompletedMark, 96, 9, 7, 98, 0, 0 },
+    { starMissionPage_updateCursor, 97, 0, 7, 99, 0, 0 },
+    { starMissionPage_updateCursor, 98, 1, 7, 100, 0, 0 },
+    { starMissionPage_updateCursor, 99, 2, 7, 101, 0, 0 },
+    { starMissionPage_updateCursor, 100, 3, 7, 102, 0, 0 },
+    { starMissionPage_updateCursor, 101, 4, 7, 103, 0, 0 },
+    { starMissionPage_updateCursor, 102, 5, 7, 104, 0, 0 },
+    { starMissionPage_updateCursor, 103, 6, 7, 105, 0, 0 },
+    { starMissionPage_updateCursor, 104, 7, 7, 106, 0, 0 },
+    { starMissionPage_updateCursor, 105, 8, 7, 107, 0, 0 },
+    { starMissionPage_updateCursor, 106, 9, 7, 108, 0, 0 },
+    { starMissionPage_updateElement87, 107, 0, 7, 109, 0, 0 },
+    { starMissionPage_updateElement79, 108, 0, 7, 110, 0, 0 },
+    { starMissionPage_updateCharacterPicture, 109, 0, 7, 111, 0, 0 },
+    { starMissionPage_updateNameText, 110, 0, 7, 112, 0, 0 },
+    { starMissionPage_updateRankText, 111, 0, 7, 113, 1, 0 },
+    { starMissionPage_updateDescriptionText, 112, 0, 7, 114, 0, 0 },
     { fn_2_2A21C, 113, 0, 8, 115, 0, 0 },
-    { fn_2_2A068, 114, 0, 11, 118, 0, 0 },
-    { fn_2_29F18, 115, 0, 11, 119, 0, 0 },
-    { fn_2_29884, 116, 0, 11, 124, 0, 0 },
-    { fn_2_2926C, 117, 0, 11, 122, 0, 0 },
-    { fn_2_28EA0, 118, 0, 11, 123, 0, 0 },
-    { fn_2_28948, 119, 0, 11, 120, 0, 0 },
-    { fn_2_28D24, 120, 0, 11, 121, 0, 0 },
-    { fn_2_29F18, 121, 0, 11, 125, 1, 0 },
-    { fn_2_29884, 122, 0, 11, 130, 1, 0 },
-    { fn_2_2926C, 123, 0, 11, 128, 1, 0 },
-    { fn_2_28EA0, 124, 0, 11, 129, 1, 0 },
-    { fn_2_28948, 125, 0, 11, 126, 1, 0 },
-    { fn_2_28D24, 126, 0, 11, 127, 1, 0 },
-    { fn_2_29F18, 127, 0, 11, 131, 2, 0 },
-    { fn_2_29884, 128, 0, 11, 136, 2, 0 },
-    { fn_2_2926C, 129, 0, 11, 134, 2, 0 },
-    { fn_2_28EA0, 130, 0, 11, 135, 2, 0 },
-    { fn_2_28948, 131, 0, 11, 132, 2, 0 },
-    { fn_2_28D24, 132, 0, 11, 133, 2, 0 },
-    { fn_2_29F18, 133, 0, 11, 137, 3, 0 },
-    { fn_2_29884, 134, 0, 11, 142, 3, 0 },
-    { fn_2_2926C, 135, 0, 11, 140, 3, 0 },
-    { fn_2_28EA0, 136, 0, 11, 141, 3, 0 },
-    { fn_2_28948, 137, 0, 11, 138, 3, 0 },
-    { fn_2_28D24, 138, 0, 11, 139, 3, 0 },
-    { fn_2_29F18, 139, 0, 11, 143, 4, 0 },
-    { fn_2_29884, 140, 0, 11, 148, 4, 0 },
-    { fn_2_2926C, 141, 0, 11, 146, 4, 0 },
-    { fn_2_28EA0, 142, 0, 11, 147, 4, 0 },
-    { fn_2_28948, 143, 0, 11, 144, 4, 0 },
-    { fn_2_28D24, 144, 0, 11, 145, 4, 0 },
-    { fn_2_29F18, 145, 0, 11, 149, 5, 0 },
-    { fn_2_29884, 146, 0, 11, 154, 5, 0 },
-    { fn_2_2926C, 147, 0, 11, 152, 5, 0 },
-    { fn_2_28EA0, 148, 0, 11, 153, 5, 0 },
-    { fn_2_28948, 149, 0, 11, 150, 5, 0 },
-    { fn_2_28D24, 150, 0, 11, 151, 5, 0 },
-    { fn_2_29F18, 151, 0, 11, 155, 6, 0 },
-    { fn_2_29884, 152, 0, 11, 160, 6, 0 },
-    { fn_2_2926C, 153, 0, 11, 158, 6, 0 },
-    { fn_2_28EA0, 154, 0, 11, 159, 6, 0 },
-    { fn_2_28948, 155, 0, 11, 156, 6, 0 },
-    { fn_2_28D24, 156, 0, 11, 157, 6, 0 },
-    { fn_2_29F18, 157, 0, 11, 161, 7, 0 },
-    { fn_2_29884, 158, 0, 11, 166, 7, 0 },
-    { fn_2_2926C, 159, 0, 11, 164, 7, 0 },
-    { fn_2_28EA0, 160, 0, 11, 165, 7, 0 },
-    { fn_2_28948, 161, 0, 11, 162, 7, 0 },
-    { fn_2_28D24, 162, 0, 11, 163, 7, 0 },
-    { fn_2_29F18, 163, 0, 11, 167, 8, 0 },
-    { fn_2_29884, 164, 0, 11, 172, 8, 0 },
-    { fn_2_2926C, 165, 0, 11, 170, 8, 0 },
-    { fn_2_28EA0, 166, 0, 11, 171, 8, 0 },
-    { fn_2_28948, 167, 0, 11, 168, 8, 0 },
-    { fn_2_28D24, 168, 0, 11, 169, 8, 0 },
-    { fn_2_29F18, 169, 0, 11, 173, 9, 0 },
-    { fn_2_29884, 170, 0, 11, 178, 9, 0 },
-    { fn_2_2926C, 171, 0, 11, 176, 9, 0 },
-    { fn_2_28EA0, 172, 0, 11, 177, 9, 0 },
-    { fn_2_28948, 173, 0, 11, 174, 9, 0 },
-    { fn_2_28D24, 174, 0, 11, 175, 9, 0 },
-    { fn_2_29F18, 175, 0, 11, 179, 10, 0 },
-    { fn_2_29884, 176, 0, 11, 184, 10, 0 },
-    { fn_2_2926C, 177, 0, 11, 182, 10, 0 },
-    { fn_2_28EA0, 178, 0, 11, 183, 10, 0 },
-    { fn_2_28948, 179, 0, 11, 180, 10, 0 },
-    { fn_2_28D24, 180, 0, 11, 181, 10, 0 },
-    { fn_2_29F18, 181, 0, 11, 185, 11, 0 },
-    { fn_2_29884, 182, 0, 11, 190, 11, 0 },
-    { fn_2_2926C, 183, 0, 11, 188, 11, 0 },
-    { fn_2_28EA0, 184, 0, 11, 189, 11, 0 },
-    { fn_2_28948, 185, 0, 11, 186, 11, 0 },
-    { fn_2_28D24, 186, 0, 11, 187, 11, 0 },
-    { fn_2_29F18, 187, 0, 11, 191, 12, 0 },
-    { fn_2_29884, 188, 0, 11, 196, 12, 0 },
-    { fn_2_2926C, 189, 0, 11, 194, 12, 0 },
-    { fn_2_28EA0, 190, 0, 11, 195, 12, 0 },
-    { fn_2_28948, 191, 0, 11, 192, 12, 0 },
-    { fn_2_28D24, 192, 0, 11, 193, 12, 0 },
-    { fn_2_29F18, 193, 0, 11, 197, 13, 0 },
-    { fn_2_29884, 194, 0, 11, 202, 13, 0 },
-    { fn_2_2926C, 195, 0, 11, 200, 13, 0 },
-    { fn_2_28EA0, 196, 0, 11, 201, 13, 0 },
-    { fn_2_28948, 197, 0, 11, 198, 13, 0 },
-    { fn_2_28D24, 198, 0, 11, 199, 13, 0 },
-    { fn_2_29F18, 199, 0, 11, 203, 14, 0 },
-    { fn_2_29884, 200, 0, 11, 208, 14, 0 },
-    { fn_2_2926C, 201, 0, 11, 206, 14, 0 },
-    { fn_2_28EA0, 202, 0, 11, 207, 14, 0 },
-    { fn_2_28948, 203, 0, 11, 204, 14, 0 },
-    { fn_2_28D24, 204, 0, 11, 205, 14, 0 },
-    { fn_2_29F18, 205, 0, 11, 209, 15, 0 },
-    { fn_2_29884, 206, 0, 11, 214, 15, 0 },
-    { fn_2_2926C, 207, 0, 11, 212, 15, 0 },
-    { fn_2_28EA0, 208, 0, 11, 213, 15, 0 },
-    { fn_2_28948, 209, 0, 11, 210, 15, 0 },
-    { fn_2_28D24, 210, 0, 11, 211, 15, 0 },
-    { fn_2_29F18, 211, 0, 11, 215, 16, 0 },
-    { fn_2_29884, 212, 0, 11, 220, 16, 0 },
-    { fn_2_2926C, 213, 0, 11, 218, 16, 0 },
-    { fn_2_28EA0, 214, 0, 11, 219, 16, 0 },
-    { fn_2_28948, 215, 0, 11, 216, 16, 0 },
-    { fn_2_28D24, 216, 0, 11, 217, 16, 0 },
-    { fn_2_29F18, 217, 0, 11, 221, 17, 0 },
-    { fn_2_29884, 218, 0, 11, 226, 17, 0 },
-    { fn_2_2926C, 219, 0, 11, 224, 17, 0 },
-    { fn_2_28EA0, 220, 0, 11, 225, 17, 0 },
-    { fn_2_28948, 221, 0, 11, 222, 17, 0 },
-    { fn_2_28D24, 222, 0, 11, 223, 17, 0 },
-    { fn_2_29F18, 223, 0, 11, 227, 18, 0 },
-    { fn_2_29884, 224, 0, 11, 232, 18, 0 },
-    { fn_2_2926C, 225, 0, 11, 230, 18, 0 },
-    { fn_2_28EA0, 226, 0, 11, 231, 18, 0 },
-    { fn_2_28948, 227, 0, 11, 228, 18, 0 },
-    { fn_2_28D24, 228, 0, 11, 229, 18, 0 },
-    { fn_2_29F18, 229, 0, 11, 233, 19, 0 },
-    { fn_2_29884, 230, 0, 11, 238, 19, 0 },
-    { fn_2_2926C, 231, 0, 11, 236, 19, 0 },
-    { fn_2_28EA0, 232, 0, 11, 237, 19, 0 },
-    { fn_2_28948, 233, 0, 11, 234, 19, 0 },
-    { fn_2_28D24, 234, 0, 11, 235, 19, 0 },
-    { fn_2_29F18, 235, 0, 11, 239, 20, 0 },
-    { fn_2_29884, 236, 0, 11, 244, 20, 0 },
-    { fn_2_2926C, 237, 0, 11, 242, 20, 0 },
-    { fn_2_28EA0, 238, 0, 11, 243, 20, 0 },
-    { fn_2_28948, 239, 0, 11, 240, 20, 0 },
-    { fn_2_28D24, 240, 0, 11, 241, 20, 0 },
-    { fn_2_29F18, 241, 0, 11, 245, 21, 0 },
-    { fn_2_29884, 242, 0, 11, 250, 21, 0 },
-    { fn_2_2926C, 243, 0, 11, 248, 21, 0 },
-    { fn_2_28EA0, 244, 0, 11, 249, 21, 0 },
-    { fn_2_28948, 245, 0, 11, 246, 21, 0 },
-    { fn_2_28D24, 246, 0, 11, 247, 21, 0 },
-    { fn_2_29F18, 247, 0, 11, 251, 22, 0 },
-    { fn_2_29884, 248, 0, 11, 256, 22, 0 },
-    { fn_2_2926C, 249, 0, 11, 254, 22, 0 },
-    { fn_2_28EA0, 250, 0, 11, 255, 22, 0 },
-    { fn_2_28948, 251, 0, 11, 252, 22, 0 },
-    { fn_2_28D24, 252, 0, 11, 253, 22, 0 },
-    { fn_2_29F18, 253, 0, 11, 257, 23, 0 },
-    { fn_2_29884, 254, 0, 11, 262, 23, 0 },
-    { fn_2_2926C, 255, 0, 11, 260, 23, 0 },
-    { fn_2_28EA0, 256, 0, 11, 261, 23, 0 },
-    { fn_2_28948, 257, 0, 11, 258, 23, 0 },
-    { fn_2_28D24, 258, 0, 11, 259, 23, 0 },
-    { fn_2_29F18, 259, 0, 11, 263, 24, 0 },
-    { fn_2_29884, 260, 0, 11, 268, 24, 0 },
-    { fn_2_2926C, 261, 0, 11, 266, 24, 0 },
-    { fn_2_28EA0, 262, 0, 11, 267, 24, 0 },
-    { fn_2_28948, 263, 0, 11, 264, 24, 0 },
-    { fn_2_28D24, 264, 0, 11, 265, 24, 0 },
-    { fn_2_29F18, 265, 0, 11, 269, 25, 0 },
-    { fn_2_29884, 266, 0, 11, 274, 25, 0 },
-    { fn_2_2926C, 267, 0, 11, 272, 25, 0 },
-    { fn_2_28EA0, 268, 0, 11, 273, 25, 0 },
-    { fn_2_28948, 269, 0, 11, 270, 25, 0 },
-    { fn_2_28D24, 270, 0, 11, 271, 25, 0 },
-    { fn_2_29F18, 271, 0, 11, 275, 26, 0 },
-    { fn_2_29884, 272, 0, 11, 280, 26, 0 },
-    { fn_2_2926C, 273, 0, 11, 278, 26, 0 },
-    { fn_2_28EA0, 274, 0, 11, 279, 26, 0 },
-    { fn_2_28948, 275, 0, 11, 276, 26, 0 },
-    { fn_2_28D24, 276, 0, 11, 277, 26, 0 },
-    { fn_2_29F18, 277, 0, 11, 281, 27, 0 },
-    { fn_2_29884, 278, 0, 11, 286, 27, 0 },
-    { fn_2_2926C, 279, 0, 11, 284, 27, 0 },
-    { fn_2_28EA0, 280, 0, 11, 285, 27, 0 },
-    { fn_2_28948, 281, 0, 11, 282, 27, 0 },
-    { fn_2_28D24, 282, 0, 11, 283, 27, 0 },
-    { fn_2_29F18, 283, 0, 11, 287, 28, 0 },
-    { fn_2_29884, 284, 0, 11, 292, 28, 0 },
-    { fn_2_2926C, 285, 0, 11, 290, 28, 0 },
-    { fn_2_28EA0, 286, 0, 11, 291, 28, 0 },
-    { fn_2_28948, 287, 0, 11, 288, 28, 0 },
-    { fn_2_28D24, 288, 0, 11, 289, 28, 0 },
-    { fn_2_29F18, 289, 0, 11, 293, 29, 0 },
-    { fn_2_29884, 290, 0, 11, 298, 29, 0 },
-    { fn_2_2926C, 291, 0, 11, 296, 29, 0 },
-    { fn_2_28EA0, 292, 0, 11, 297, 29, 0 },
-    { fn_2_28948, 293, 0, 11, 294, 29, 0 },
-    { fn_2_28D24, 294, 0, 11, 295, 29, 0 },
-    { fn_2_29F18, 295, 0, 11, 299, 30, 0 },
-    { fn_2_29884, 296, 0, 11, 304, 30, 0 },
-    { fn_2_2926C, 297, 0, 11, 302, 30, 0 },
-    { fn_2_28EA0, 298, 0, 11, 303, 30, 0 },
-    { fn_2_28948, 299, 0, 11, 300, 30, 0 },
-    { fn_2_28D24, 300, 0, 11, 301, 30, 0 },
-    { fn_2_29F18, 301, 0, 11, 305, 31, 0 },
-    { fn_2_29884, 302, 0, 11, 310, 31, 0 },
-    { fn_2_2926C, 303, 0, 11, 308, 31, 0 },
-    { fn_2_28EA0, 304, 0, 11, 309, 31, 0 },
-    { fn_2_28948, 305, 0, 11, 306, 31, 0 },
-    { fn_2_28D24, 306, 0, 11, 307, 31, 0 },
-    { fn_2_28794, 307, 0, 12, 116, 0, 0 },
-    { fn_2_284B0, 308, 0, 12, 117, 32, 0 },
-    { fn_2_2835C, 309, 0, 9, 311, 0, 0 },
-    { fn_2_28224, 310, 0, 9, 312, 0, 0 },
-    { fn_2_28090, 311, 0, 9, 313, 0, 0 },
-    { fn_2_26684, 312, 0, 6, 29, 0, 0 },
-    { fn_2_262D0, 313, 0, 6, 314, 0, 0 },
+    { matchResultRoster_updateRoot, 114, 0, 11, 118, 0, 0 },
+    { matchResultRoster_updateSlot, 115, 0, 11, 119, 0, 0 },
+    { matchResultRoster_updateCharacterIcon, 116, 0, 11, 124, 0, 0 },
+    { matchResultRoster_updateBadge, 117, 0, 11, 122, 0, 0 },
+    { matchResultRoster_updateNewStarBadge, 118, 0, 11, 123, 0, 0 },
+    { matchResultRoster_updateCursor, 119, 0, 11, 120, 0, 0 },
+    { matchResultRoster_updatePlate, 120, 0, 11, 121, 0, 0 },
+    { matchResultRoster_updateSlot, 121, 0, 11, 125, 1, 0 },
+    { matchResultRoster_updateCharacterIcon, 122, 0, 11, 130, 1, 0 },
+    { matchResultRoster_updateBadge, 123, 0, 11, 128, 1, 0 },
+    { matchResultRoster_updateNewStarBadge, 124, 0, 11, 129, 1, 0 },
+    { matchResultRoster_updateCursor, 125, 0, 11, 126, 1, 0 },
+    { matchResultRoster_updatePlate, 126, 0, 11, 127, 1, 0 },
+    { matchResultRoster_updateSlot, 127, 0, 11, 131, 2, 0 },
+    { matchResultRoster_updateCharacterIcon, 128, 0, 11, 136, 2, 0 },
+    { matchResultRoster_updateBadge, 129, 0, 11, 134, 2, 0 },
+    { matchResultRoster_updateNewStarBadge, 130, 0, 11, 135, 2, 0 },
+    { matchResultRoster_updateCursor, 131, 0, 11, 132, 2, 0 },
+    { matchResultRoster_updatePlate, 132, 0, 11, 133, 2, 0 },
+    { matchResultRoster_updateSlot, 133, 0, 11, 137, 3, 0 },
+    { matchResultRoster_updateCharacterIcon, 134, 0, 11, 142, 3, 0 },
+    { matchResultRoster_updateBadge, 135, 0, 11, 140, 3, 0 },
+    { matchResultRoster_updateNewStarBadge, 136, 0, 11, 141, 3, 0 },
+    { matchResultRoster_updateCursor, 137, 0, 11, 138, 3, 0 },
+    { matchResultRoster_updatePlate, 138, 0, 11, 139, 3, 0 },
+    { matchResultRoster_updateSlot, 139, 0, 11, 143, 4, 0 },
+    { matchResultRoster_updateCharacterIcon, 140, 0, 11, 148, 4, 0 },
+    { matchResultRoster_updateBadge, 141, 0, 11, 146, 4, 0 },
+    { matchResultRoster_updateNewStarBadge, 142, 0, 11, 147, 4, 0 },
+    { matchResultRoster_updateCursor, 143, 0, 11, 144, 4, 0 },
+    { matchResultRoster_updatePlate, 144, 0, 11, 145, 4, 0 },
+    { matchResultRoster_updateSlot, 145, 0, 11, 149, 5, 0 },
+    { matchResultRoster_updateCharacterIcon, 146, 0, 11, 154, 5, 0 },
+    { matchResultRoster_updateBadge, 147, 0, 11, 152, 5, 0 },
+    { matchResultRoster_updateNewStarBadge, 148, 0, 11, 153, 5, 0 },
+    { matchResultRoster_updateCursor, 149, 0, 11, 150, 5, 0 },
+    { matchResultRoster_updatePlate, 150, 0, 11, 151, 5, 0 },
+    { matchResultRoster_updateSlot, 151, 0, 11, 155, 6, 0 },
+    { matchResultRoster_updateCharacterIcon, 152, 0, 11, 160, 6, 0 },
+    { matchResultRoster_updateBadge, 153, 0, 11, 158, 6, 0 },
+    { matchResultRoster_updateNewStarBadge, 154, 0, 11, 159, 6, 0 },
+    { matchResultRoster_updateCursor, 155, 0, 11, 156, 6, 0 },
+    { matchResultRoster_updatePlate, 156, 0, 11, 157, 6, 0 },
+    { matchResultRoster_updateSlot, 157, 0, 11, 161, 7, 0 },
+    { matchResultRoster_updateCharacterIcon, 158, 0, 11, 166, 7, 0 },
+    { matchResultRoster_updateBadge, 159, 0, 11, 164, 7, 0 },
+    { matchResultRoster_updateNewStarBadge, 160, 0, 11, 165, 7, 0 },
+    { matchResultRoster_updateCursor, 161, 0, 11, 162, 7, 0 },
+    { matchResultRoster_updatePlate, 162, 0, 11, 163, 7, 0 },
+    { matchResultRoster_updateSlot, 163, 0, 11, 167, 8, 0 },
+    { matchResultRoster_updateCharacterIcon, 164, 0, 11, 172, 8, 0 },
+    { matchResultRoster_updateBadge, 165, 0, 11, 170, 8, 0 },
+    { matchResultRoster_updateNewStarBadge, 166, 0, 11, 171, 8, 0 },
+    { matchResultRoster_updateCursor, 167, 0, 11, 168, 8, 0 },
+    { matchResultRoster_updatePlate, 168, 0, 11, 169, 8, 0 },
+    { matchResultRoster_updateSlot, 169, 0, 11, 173, 9, 0 },
+    { matchResultRoster_updateCharacterIcon, 170, 0, 11, 178, 9, 0 },
+    { matchResultRoster_updateBadge, 171, 0, 11, 176, 9, 0 },
+    { matchResultRoster_updateNewStarBadge, 172, 0, 11, 177, 9, 0 },
+    { matchResultRoster_updateCursor, 173, 0, 11, 174, 9, 0 },
+    { matchResultRoster_updatePlate, 174, 0, 11, 175, 9, 0 },
+    { matchResultRoster_updateSlot, 175, 0, 11, 179, 10, 0 },
+    { matchResultRoster_updateCharacterIcon, 176, 0, 11, 184, 10, 0 },
+    { matchResultRoster_updateBadge, 177, 0, 11, 182, 10, 0 },
+    { matchResultRoster_updateNewStarBadge, 178, 0, 11, 183, 10, 0 },
+    { matchResultRoster_updateCursor, 179, 0, 11, 180, 10, 0 },
+    { matchResultRoster_updatePlate, 180, 0, 11, 181, 10, 0 },
+    { matchResultRoster_updateSlot, 181, 0, 11, 185, 11, 0 },
+    { matchResultRoster_updateCharacterIcon, 182, 0, 11, 190, 11, 0 },
+    { matchResultRoster_updateBadge, 183, 0, 11, 188, 11, 0 },
+    { matchResultRoster_updateNewStarBadge, 184, 0, 11, 189, 11, 0 },
+    { matchResultRoster_updateCursor, 185, 0, 11, 186, 11, 0 },
+    { matchResultRoster_updatePlate, 186, 0, 11, 187, 11, 0 },
+    { matchResultRoster_updateSlot, 187, 0, 11, 191, 12, 0 },
+    { matchResultRoster_updateCharacterIcon, 188, 0, 11, 196, 12, 0 },
+    { matchResultRoster_updateBadge, 189, 0, 11, 194, 12, 0 },
+    { matchResultRoster_updateNewStarBadge, 190, 0, 11, 195, 12, 0 },
+    { matchResultRoster_updateCursor, 191, 0, 11, 192, 12, 0 },
+    { matchResultRoster_updatePlate, 192, 0, 11, 193, 12, 0 },
+    { matchResultRoster_updateSlot, 193, 0, 11, 197, 13, 0 },
+    { matchResultRoster_updateCharacterIcon, 194, 0, 11, 202, 13, 0 },
+    { matchResultRoster_updateBadge, 195, 0, 11, 200, 13, 0 },
+    { matchResultRoster_updateNewStarBadge, 196, 0, 11, 201, 13, 0 },
+    { matchResultRoster_updateCursor, 197, 0, 11, 198, 13, 0 },
+    { matchResultRoster_updatePlate, 198, 0, 11, 199, 13, 0 },
+    { matchResultRoster_updateSlot, 199, 0, 11, 203, 14, 0 },
+    { matchResultRoster_updateCharacterIcon, 200, 0, 11, 208, 14, 0 },
+    { matchResultRoster_updateBadge, 201, 0, 11, 206, 14, 0 },
+    { matchResultRoster_updateNewStarBadge, 202, 0, 11, 207, 14, 0 },
+    { matchResultRoster_updateCursor, 203, 0, 11, 204, 14, 0 },
+    { matchResultRoster_updatePlate, 204, 0, 11, 205, 14, 0 },
+    { matchResultRoster_updateSlot, 205, 0, 11, 209, 15, 0 },
+    { matchResultRoster_updateCharacterIcon, 206, 0, 11, 214, 15, 0 },
+    { matchResultRoster_updateBadge, 207, 0, 11, 212, 15, 0 },
+    { matchResultRoster_updateNewStarBadge, 208, 0, 11, 213, 15, 0 },
+    { matchResultRoster_updateCursor, 209, 0, 11, 210, 15, 0 },
+    { matchResultRoster_updatePlate, 210, 0, 11, 211, 15, 0 },
+    { matchResultRoster_updateSlot, 211, 0, 11, 215, 16, 0 },
+    { matchResultRoster_updateCharacterIcon, 212, 0, 11, 220, 16, 0 },
+    { matchResultRoster_updateBadge, 213, 0, 11, 218, 16, 0 },
+    { matchResultRoster_updateNewStarBadge, 214, 0, 11, 219, 16, 0 },
+    { matchResultRoster_updateCursor, 215, 0, 11, 216, 16, 0 },
+    { matchResultRoster_updatePlate, 216, 0, 11, 217, 16, 0 },
+    { matchResultRoster_updateSlot, 217, 0, 11, 221, 17, 0 },
+    { matchResultRoster_updateCharacterIcon, 218, 0, 11, 226, 17, 0 },
+    { matchResultRoster_updateBadge, 219, 0, 11, 224, 17, 0 },
+    { matchResultRoster_updateNewStarBadge, 220, 0, 11, 225, 17, 0 },
+    { matchResultRoster_updateCursor, 221, 0, 11, 222, 17, 0 },
+    { matchResultRoster_updatePlate, 222, 0, 11, 223, 17, 0 },
+    { matchResultRoster_updateSlot, 223, 0, 11, 227, 18, 0 },
+    { matchResultRoster_updateCharacterIcon, 224, 0, 11, 232, 18, 0 },
+    { matchResultRoster_updateBadge, 225, 0, 11, 230, 18, 0 },
+    { matchResultRoster_updateNewStarBadge, 226, 0, 11, 231, 18, 0 },
+    { matchResultRoster_updateCursor, 227, 0, 11, 228, 18, 0 },
+    { matchResultRoster_updatePlate, 228, 0, 11, 229, 18, 0 },
+    { matchResultRoster_updateSlot, 229, 0, 11, 233, 19, 0 },
+    { matchResultRoster_updateCharacterIcon, 230, 0, 11, 238, 19, 0 },
+    { matchResultRoster_updateBadge, 231, 0, 11, 236, 19, 0 },
+    { matchResultRoster_updateNewStarBadge, 232, 0, 11, 237, 19, 0 },
+    { matchResultRoster_updateCursor, 233, 0, 11, 234, 19, 0 },
+    { matchResultRoster_updatePlate, 234, 0, 11, 235, 19, 0 },
+    { matchResultRoster_updateSlot, 235, 0, 11, 239, 20, 0 },
+    { matchResultRoster_updateCharacterIcon, 236, 0, 11, 244, 20, 0 },
+    { matchResultRoster_updateBadge, 237, 0, 11, 242, 20, 0 },
+    { matchResultRoster_updateNewStarBadge, 238, 0, 11, 243, 20, 0 },
+    { matchResultRoster_updateCursor, 239, 0, 11, 240, 20, 0 },
+    { matchResultRoster_updatePlate, 240, 0, 11, 241, 20, 0 },
+    { matchResultRoster_updateSlot, 241, 0, 11, 245, 21, 0 },
+    { matchResultRoster_updateCharacterIcon, 242, 0, 11, 250, 21, 0 },
+    { matchResultRoster_updateBadge, 243, 0, 11, 248, 21, 0 },
+    { matchResultRoster_updateNewStarBadge, 244, 0, 11, 249, 21, 0 },
+    { matchResultRoster_updateCursor, 245, 0, 11, 246, 21, 0 },
+    { matchResultRoster_updatePlate, 246, 0, 11, 247, 21, 0 },
+    { matchResultRoster_updateSlot, 247, 0, 11, 251, 22, 0 },
+    { matchResultRoster_updateCharacterIcon, 248, 0, 11, 256, 22, 0 },
+    { matchResultRoster_updateBadge, 249, 0, 11, 254, 22, 0 },
+    { matchResultRoster_updateNewStarBadge, 250, 0, 11, 255, 22, 0 },
+    { matchResultRoster_updateCursor, 251, 0, 11, 252, 22, 0 },
+    { matchResultRoster_updatePlate, 252, 0, 11, 253, 22, 0 },
+    { matchResultRoster_updateSlot, 253, 0, 11, 257, 23, 0 },
+    { matchResultRoster_updateCharacterIcon, 254, 0, 11, 262, 23, 0 },
+    { matchResultRoster_updateBadge, 255, 0, 11, 260, 23, 0 },
+    { matchResultRoster_updateNewStarBadge, 256, 0, 11, 261, 23, 0 },
+    { matchResultRoster_updateCursor, 257, 0, 11, 258, 23, 0 },
+    { matchResultRoster_updatePlate, 258, 0, 11, 259, 23, 0 },
+    { matchResultRoster_updateSlot, 259, 0, 11, 263, 24, 0 },
+    { matchResultRoster_updateCharacterIcon, 260, 0, 11, 268, 24, 0 },
+    { matchResultRoster_updateBadge, 261, 0, 11, 266, 24, 0 },
+    { matchResultRoster_updateNewStarBadge, 262, 0, 11, 267, 24, 0 },
+    { matchResultRoster_updateCursor, 263, 0, 11, 264, 24, 0 },
+    { matchResultRoster_updatePlate, 264, 0, 11, 265, 24, 0 },
+    { matchResultRoster_updateSlot, 265, 0, 11, 269, 25, 0 },
+    { matchResultRoster_updateCharacterIcon, 266, 0, 11, 274, 25, 0 },
+    { matchResultRoster_updateBadge, 267, 0, 11, 272, 25, 0 },
+    { matchResultRoster_updateNewStarBadge, 268, 0, 11, 273, 25, 0 },
+    { matchResultRoster_updateCursor, 269, 0, 11, 270, 25, 0 },
+    { matchResultRoster_updatePlate, 270, 0, 11, 271, 25, 0 },
+    { matchResultRoster_updateSlot, 271, 0, 11, 275, 26, 0 },
+    { matchResultRoster_updateCharacterIcon, 272, 0, 11, 280, 26, 0 },
+    { matchResultRoster_updateBadge, 273, 0, 11, 278, 26, 0 },
+    { matchResultRoster_updateNewStarBadge, 274, 0, 11, 279, 26, 0 },
+    { matchResultRoster_updateCursor, 275, 0, 11, 276, 26, 0 },
+    { matchResultRoster_updatePlate, 276, 0, 11, 277, 26, 0 },
+    { matchResultRoster_updateSlot, 277, 0, 11, 281, 27, 0 },
+    { matchResultRoster_updateCharacterIcon, 278, 0, 11, 286, 27, 0 },
+    { matchResultRoster_updateBadge, 279, 0, 11, 284, 27, 0 },
+    { matchResultRoster_updateNewStarBadge, 280, 0, 11, 285, 27, 0 },
+    { matchResultRoster_updateCursor, 281, 0, 11, 282, 27, 0 },
+    { matchResultRoster_updatePlate, 282, 0, 11, 283, 27, 0 },
+    { matchResultRoster_updateSlot, 283, 0, 11, 287, 28, 0 },
+    { matchResultRoster_updateCharacterIcon, 284, 0, 11, 292, 28, 0 },
+    { matchResultRoster_updateBadge, 285, 0, 11, 290, 28, 0 },
+    { matchResultRoster_updateNewStarBadge, 286, 0, 11, 291, 28, 0 },
+    { matchResultRoster_updateCursor, 287, 0, 11, 288, 28, 0 },
+    { matchResultRoster_updatePlate, 288, 0, 11, 289, 28, 0 },
+    { matchResultRoster_updateSlot, 289, 0, 11, 293, 29, 0 },
+    { matchResultRoster_updateCharacterIcon, 290, 0, 11, 298, 29, 0 },
+    { matchResultRoster_updateBadge, 291, 0, 11, 296, 29, 0 },
+    { matchResultRoster_updateNewStarBadge, 292, 0, 11, 297, 29, 0 },
+    { matchResultRoster_updateCursor, 293, 0, 11, 294, 29, 0 },
+    { matchResultRoster_updatePlate, 294, 0, 11, 295, 29, 0 },
+    { matchResultRoster_updateSlot, 295, 0, 11, 299, 30, 0 },
+    { matchResultRoster_updateCharacterIcon, 296, 0, 11, 304, 30, 0 },
+    { matchResultRoster_updateBadge, 297, 0, 11, 302, 30, 0 },
+    { matchResultRoster_updateNewStarBadge, 298, 0, 11, 303, 30, 0 },
+    { matchResultRoster_updateCursor, 299, 0, 11, 300, 30, 0 },
+    { matchResultRoster_updatePlate, 300, 0, 11, 301, 30, 0 },
+    { matchResultRoster_updateSlot, 301, 0, 11, 305, 31, 0 },
+    { matchResultRoster_updateCharacterIcon, 302, 0, 11, 310, 31, 0 },
+    { matchResultRoster_updateBadge, 303, 0, 11, 308, 31, 0 },
+    { matchResultRoster_updateNewStarBadge, 304, 0, 11, 309, 31, 0 },
+    { matchResultRoster_updateCursor, 305, 0, 11, 306, 31, 0 },
+    { matchResultRoster_updatePlate, 306, 0, 11, 307, 31, 0 },
+    { matchResultRoster_updateButtonRoot, 307, 0, 12, 116, 0, 0 },
+    { matchResultRoster_updateOkButton, 308, 0, 12, 117, 32, 0 },
+    { matchResultHeader_updateRoot, 309, 0, 9, 311, 0, 0 },
+    { matchResultHeader_updateElement61, 310, 0, 9, 312, 0, 0 },
+    { matchResultHeader_updateTitleIcon, 311, 0, 9, 313, 0, 0 },
+    { teamPicture_updateElement9, 312, 0, 6, 29, 0, 0 },
+    { teamPicture_updateClearMark, 313, 0, 6, 314, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_1048C[3] = {
+UIRecordDescriptor challengeEndingOverlayUILayout[3] = {
     {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x18, {0}, 0, 0},
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_104EC[2] = {
+MenuRowDef challengeEndingOverlayMenuEntries[2] = {
     { fn_2_25D6C, 0, 0, 1, 0, 0, 0 },
-    { fn_2_25A48, 2, 0, 1, 1, 0, 0 },
+    { challengeEndingOverlay_updateElement, 2, 0, 1, 1, 0, 0 },
 };
 
-s16 lbl_2_data_1050C[4][6] = {
+s16 challengeEndingOverlayElements[4][6] = {
     { 3, 8, 4, 3, 2, 3 },
     { 2, 7, 3, 2, 1, 2 },
     { 5, 10, 6, 5, 4, 5 },
     { 4, 9, 5, 4, 3, 4 },
 };
 
-s16 lbl_2_data_1053C[4][6] = {
+s16 challengeEndingOverlayHoldFrames[4][6] = {
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
 };
 
-s16 lbl_2_data_1056C[4][6] = {
+s16 challengeEndingOverlayCloseFrames[4][6] = {
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
 };
 
-UIRecordDescriptor lbl_2_data_1059C[3] = {
+UIRecordDescriptor challengeCreditsUILayout[3] = {
     {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 100, {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x17, {0}, 0, 0},
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_105FC[2] = {
+MenuRowDef challengeCreditsMenuEntries[2] = {
     { fn_2_25A1C, 0, 0, 1, 0, 0, 0 },
-    { fn_2_2587C, 1, 0, 1, 1, 0, 0 },
+    { challengeCredits_updateElement, 1, 0, 1, 1, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_1061C[9] = {
+UIRecordDescriptor challengeMovieUILayout[9] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 291, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 1, {0}, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, {0}, 0, 0},
@@ -2138,22 +2138,22 @@ UIRecordDescriptor lbl_2_data_1061C[9] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_1073C[8] = {
+MenuRowDef challengeMovieMenuEntries[8] = {
     { fn_2_25850, 0, 0, 0, 0, 0, 0 },
     { fn_2_2577C, 1, 0, 0, 1, 0, 0 },
-    { fn_2_25524, 2, 0, 1, 2, 0, 0 },
-    { fn_2_25524, 3, 1, 1, 3, 0, 0 },
-    { fn_2_25524, 4, 2, 1, 4, 0, 0 },
+    { challengeMovie_updateRow, 2, 0, 1, 2, 0, 0 },
+    { challengeMovie_updateRow, 3, 1, 1, 3, 0, 0 },
+    { challengeMovie_updateRow, 4, 2, 1, 4, 0, 0 },
     { fn_2_253B0, 5, 0, 3, 5, 0, 0 },
-    { fn_2_25200, 6, 0, 4, 6, 0, 0 },
-    { fn_2_25050, 7, 0, 5, 7, 1, 0 },
+    { challengeMovie_updateCaption4, 6, 0, 4, 6, 0, 0 },
+    { challengeMovie_updateCaption5, 7, 0, 5, 7, 1, 0 },
 };
 
-s16 lbl_2_data_107BC[4] = { 10, 410, 800, 0 };
+s16 challengeMovieRowEndFrames[4] = { 10, 410, 800, 0 };
 
 GXColor lbl_2_data_107C4 = { 0x11, 0x77, 0x55, 0x00 };
 
-GXColor lbl_2_data_107C8 = { 0x00, 0x00, 0x00, 0x00 };
+GXColor challengeBlackClearColor = { 0x00, 0x00, 0x00, 0x00 };
 
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
@@ -2233,9 +2233,9 @@ extern u8 lbl_8037169C[];
 extern u8 lbl_800EFBA4[];
 void menuMessage_init(u8 arg0);
 void menuTables_reset(void);
-void fn_2_2469C(void);
-void fn_2_24650(void);
-void fn_2_246E0(void);
+void challengeEnding_startUI(void);
+void challengeEndingOverlay_startUI(void);
+void challengeBoard_startUI(void);
 void fn_2_1B314(void);
 void challenge_loadTeamStarModelTask(void);
 void playStream(u8 streamId);
@@ -2245,15 +2245,15 @@ void fn_2_4358C(void);
 void fn_2_42BE8(void);
 void fn_2_432EC(void);
 void fn_2_4B1AC(void);
-void fn_2_4AEE4(void);
-void fn_2_4ACF8(void);
+void challenge_applyOpponentMinigameResult(void);
+void challenge_applyToyFieldResult(void);
 void challengeScript_load(int arg0);
 void challengeScript_runTask(void);
 void fn_2_38538(void);
 void fn_2_1C490(void);
 int fn_2_686B0(int arg0);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
-void challenge_addStatCounter(s32 delta);
+void challenge_addCoins(s32 delta);
 void fn_2_683EC(void);
 void fn_2_68308(void);
 void fn_2_6832C(void);
@@ -2298,7 +2298,7 @@ void menuCamera_setSpringPreset(s32 preset);
 void menuCamera_snapToPreset(void);
 
 // .text:0x000338D4 size:0x59C mapped:0x80672968
-void fn_2_338D4(void *arg0, void *arg1) {
+void coinResult_updateDigit(void *arg0, void *arg1) {
     s16 *state;
     int packed = *(s16 *)((u8 *)arg1 + 0x10);
     s16 part = packed & 0xF;
@@ -2444,7 +2444,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
 }
 
 // .text:0x00033720 size:0x1B4 mapped:0x806727B4
-void fn_2_33720(void *arg0, void *arg1) {
+void yesNoPrompt_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2494,7 +2494,7 @@ void fn_2_33720(void *arg0, void *arg1) {
 }
 
 // .text:0x00033614 size:0x10C mapped:0x806726A8
-void fn_2_33614(void *arg0, void *arg1) {
+void yesNoPrompt_updateBacking(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2526,7 +2526,7 @@ void fn_2_33614(void *arg0, void *arg1) {
 }
 
 // .text:0x000331C8 size:0x44C mapped:0x8067225C
-void fn_2_331C8(void *sceneArg, void *recordArg) {
+void yesNoPrompt_updateCursor(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
     s16 state = fn_2_53BC8(rec);
@@ -2614,7 +2614,7 @@ void fn_2_331C8(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x00032F08 size:0x2C0 mapped:0x80671F9C
-void fn_2_32F08(void *arg0, void *arg1) {
+void yesNoPrompt_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2692,7 +2692,7 @@ void fn_2_32F08(void *arg0, void *arg1) {
 }
 
 // .text:0x00032D54 size:0x1B4 mapped:0x80671DE8
-void fn_2_32D54(void *arg0, void *arg1) {
+void bowserUnlockPopup_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2742,7 +2742,7 @@ void fn_2_32D54(void *arg0, void *arg1) {
 }
 
 // .text:0x00032C64 size:0xF0 mapped:0x80671CF8
-void fn_2_32C64(void *arg0, void *arg1) {
+void bowserUnlockPopup_updateElement196(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2772,7 +2772,7 @@ void fn_2_32C64(void *arg0, void *arg1) {
 }
 
 // .text:0x00032A78 size:0x1EC mapped:0x80671B0C
-void fn_2_32A78(void *arg0, void *arg1) {
+void bowserUnlockPopup_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2822,7 +2822,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
 }
 
 // .text:0x000328C4 size:0x1B4 mapped:0x80671958
-void fn_2_328C4(void *arg0, void *arg1) {
+void bowserCastleUnlockPopup_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2872,7 +2872,7 @@ void fn_2_328C4(void *arg0, void *arg1) {
 }
 
 // .text:0x000327D4 size:0xF0 mapped:0x80671868
-void fn_2_327D4(void *arg0, void *arg1) {
+void bowserCastleUnlockPopup_updateElement196(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2902,7 +2902,7 @@ void fn_2_327D4(void *arg0, void *arg1) {
 }
 
 // .text:0x000325E8 size:0x1EC mapped:0x8067167C
-void fn_2_325E8(void *arg0, void *arg1) {
+void bowserCastleUnlockPopup_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2952,7 +2952,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
 }
 
 // .text:0x00032434 size:0x1B4 mapped:0x806714C8
-void fn_2_32434(void *arg0, void *arg1) {
+void characterUnlockPopup_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3002,7 +3002,7 @@ void fn_2_32434(void *arg0, void *arg1) {
 }
 
 // .text:0x000322E4 size:0x150 mapped:0x80671378
-void fn_2_322E4(void *arg0, void *arg1) {
+void characterUnlockPopup_updateElement196(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3043,7 +3043,7 @@ void fn_2_322E4(void *arg0, void *arg1) {
 }
 
 // .text:0x000320D8 size:0x20C mapped:0x8067116C
-void fn_2_320D8(void *arg0, void *arg1) {
+void characterUnlockPopup_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3093,7 +3093,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
 }
 
 // .text:0x00031F50 size:0x188 mapped:0x80670FE4
-void fn_2_31F50(void *arg0, void *arg1) {
+void characterUnlockPopup_updateElement204(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3138,7 +3138,7 @@ void fn_2_31F50(void *arg0, void *arg1) {
 }
 
 // .text:0x00031D94 size:0x1BC mapped:0x80670E28
-void fn_2_31D94(void *arg0, void *arg1) {
+void characterUnlockPopup_updateCharacterIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3157,7 +3157,7 @@ void fn_2_31D94(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, lbl_2_data_38C0[challengeState->captain]);
+        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -3186,7 +3186,7 @@ void fn_2_31D94(void *arg0, void *arg1) {
 }
 
 // .text:0x00031BE0 size:0x1B4 mapped:0x80670C74
-void fn_2_31BE0(void *arg0, void *arg1) {
+void newSuperstarPopup_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3236,7 +3236,7 @@ void fn_2_31BE0(void *arg0, void *arg1) {
 }
 
 // .text:0x00031A90 size:0x150 mapped:0x80670B24
-void fn_2_31A90(void *arg0, void *arg1) {
+void newSuperstarPopup_updateElement196(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3277,7 +3277,7 @@ void fn_2_31A90(void *arg0, void *arg1) {
 }
 
 // .text:0x00031880 size:0x210 mapped:0x80670914
-void fn_2_31880(void *arg0, void *arg1) {
+void newSuperstarPopup_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3330,7 +3330,7 @@ void fn_2_31880(void *arg0, void *arg1) {
 }
 
 // .text:0x000316F8 size:0x188 mapped:0x8067078C
-void fn_2_316F8(void *arg0, void *arg1) {
+void newSuperstarPopup_updateElement204(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3375,7 +3375,7 @@ void fn_2_316F8(void *arg0, void *arg1) {
 }
 
 // .text:0x00031538 size:0x1C0 mapped:0x806705CC
-void fn_2_31538(void *arg0, void *arg1) {
+void newSuperstarPopup_updateCharacterIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3423,7 +3423,7 @@ void fn_2_31538(void *arg0, void *arg1) {
 }
 
 // .text:0x00031384 size:0x1B4 mapped:0x80670418
-void fn_2_31384(void *arg0, void *arg1) {
+void challengeShop_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3473,7 +3473,7 @@ void fn_2_31384(void *arg0, void *arg1) {
 }
 
 // .text:0x00031250 size:0x134 mapped:0x806702E4
-void fn_2_31250(void *arg0, void *arg1) {
+void challengeShop_updateListRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3518,7 +3518,7 @@ void fn_2_31250(void *arg0, void *arg1) {
 }
 
 // .text:0x0003109C size:0x1B4 mapped:0x80670130
-void fn_2_3109C(void *arg0, void *arg1) {
+void challengeShop_updateElement89(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3568,7 +3568,7 @@ void fn_2_3109C(void *arg0, void *arg1) {
 }
 
 // .text:0x00030EF8 size:0x1A4 mapped:0x8066FF8C
-void fn_2_30EF8(void *arg0, void *arg1) {
+void challengeShop_updateSelectedItemFrame(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3621,7 +3621,7 @@ void fn_2_30EF8(void *arg0, void *arg1) {
 }
 
 // .text:0x00030D80 size:0x178 mapped:0x8066FE14
-void fn_2_30D80(void *arg0, void *arg1) {
+void challengeShop_updateSelectedItemPicture(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3670,7 +3670,7 @@ void fn_2_30D80(void *arg0, void *arg1) {
 }
 
 // .text:0x00030C4C size:0x134 mapped:0x8066FCE0
-void fn_2_30C4C(void *arg0, void *arg1) {
+void challengeShop_updateRowPlate(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3715,7 +3715,7 @@ void fn_2_30C4C(void *arg0, void *arg1) {
 }
 
 // .text:0x00030894 size:0x3B8 mapped:0x8066F928
-void fn_2_30894(void *arg0, void *arg1) {
+void challengeShop_updateRowMark(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3739,7 +3739,7 @@ void fn_2_30894(void *arg0, void *arg1) {
         s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
         if (challengeState->_43C2[row + idx] == 1) {
-            if (lbl_2_data_373C[row + idx] == 0) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
                 obj = SCENE_RECORD(arg0, arg1);
                 obj->flags |= UI_FLAG_VISIBLE;
                 obj = SCENE_RECORD(arg0, arg1);
@@ -3766,7 +3766,7 @@ void fn_2_30894(void *arg0, void *arg1) {
         s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
         if (challengeState->_43C2[row + idx] == 1) {
-            if (lbl_2_data_373C[row + idx] == 0) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
                 obj = SCENE_RECORD(arg0, arg1);
                 obj->flags |= UI_FLAG_VISIBLE;
                 obj = SCENE_RECORD(arg0, arg1);
@@ -3806,7 +3806,7 @@ void fn_2_30894(void *arg0, void *arg1) {
 }
 
 // .text:0x000306D8 size:0x1BC mapped:0x8066F76C
-void fn_2_306D8(void *sceneArg, void *recordArg) {
+void challengeShop_updateRowName(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
     s16 state = fn_2_53BC8(rec);
@@ -3847,7 +3847,7 @@ void fn_2_306D8(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x0003039C size:0x33C mapped:0x8066F430
-void fn_2_3039C(void *arg0, void *arg1) {
+void challengeShop_updateRowPrice(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3903,7 +3903,7 @@ void fn_2_3039C(void *arg0, void *arg1) {
 }
 
 // .text:0x000300BC size:0x2E0 mapped:0x8066F150
-void fn_2_300BC(void *arg0, void *arg1) {
+void challengeShop_updateRowHighlight(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -3984,7 +3984,7 @@ void fn_2_300BC(void *arg0, void *arg1) {
 }
 
 // .text:0x0002FE50 size:0x26C mapped:0x8066EEE4
-void fn_2_2FE50(void *arg0, void *arg1) {
+void challengeShop_updateRowCursor(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4051,7 +4051,7 @@ void fn_2_2FE50(void *arg0, void *arg1) {
 }
 
 // .text:0x0002FD00 size:0x150 mapped:0x8066ED94
-void fn_2_2FD00(void *arg0, void *arg1) {
+void challengeShop_updateElement99(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4098,7 +4098,7 @@ void fn_2_2FD00(void *arg0, void *arg1) {
 }
 
 // .text:0x0002FBCC size:0x134 mapped:0x8066EC60
-void fn_2_2FBCC(void *arg0, void *arg1) {
+void challengeHud_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4143,7 +4143,7 @@ void fn_2_2FBCC(void *arg0, void *arg1) {
 }
 
 // .text:0x0002FA7C size:0x150 mapped:0x8066EB10
-void fn_2_2FA7C(void *arg0, void *arg1) {
+void challengeHud_updateElement15(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4190,7 +4190,7 @@ void fn_2_2FA7C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002F8A4 size:0x1D8 mapped:0x8066E938
-void fn_2_2F8A4(void *arg0, void *arg1) {
+void challengeHud_updateDifficultyIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4241,7 +4241,7 @@ void fn_2_2F8A4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002F710 size:0x194 mapped:0x8066E7A4
-void fn_2_2F710(void *arg0, void *arg1) {
+void challengeHud_updateLineupPanel(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4294,7 +4294,7 @@ void fn_2_2F710(void *arg0, void *arg1) {
 }
 
 // .text:0x0002F544 size:0x1CC mapped:0x8066E5D8
-void fn_2_2F544(void *sceneArg, void *recordArg) {
+void challengeHud_updateTeammateIcon(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
     s16 result = fn_2_53BC8(rec);
@@ -4352,7 +4352,7 @@ void fn_2_2F544(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x0002EFCC size:0x578 mapped:0x8066E060
-void fn_2_2EFCC(void *arg0, void *arg1) {
+void challengeHud_updateCoinDigit(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     int digit;
     s16 result = fn_2_53BC8(arg1);
@@ -4456,7 +4456,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
 }
 
 // .text:0x0002EBE4 size:0x3E8 mapped:0x8066DC78
-void fn_2_2EBE4(void *arg0, void *arg1) {
+void challengeHud_updateCurrentItem(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4573,7 +4573,7 @@ void fn_2_2EBE4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002E7D0 size:0x414 mapped:0x8066D864
-void fn_2_2E7D0(void *arg0, void *arg1) {
+void challengeHud_updateNoItem(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4790,7 +4790,7 @@ void fn_2_2E44C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002E298 size:0x1B4 mapped:0x8066D32C
-void fn_2_2E298(void *arg0, void *arg1) {
+void challengeHud_updateElement18(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4874,7 +4874,7 @@ void fn_2_2E17C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002DFC8 size:0x1B4 mapped:0x8066D05C
-void fn_2_2DFC8(void *arg0, void *arg1) {
+void growthRoster_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4924,7 +4924,7 @@ void fn_2_2DFC8(void *arg0, void *arg1) {
 }
 
 // .text:0x0002DE78 size:0x150 mapped:0x8066CF0C
-void fn_2_2DE78(void *arg0, void *arg1) {
+void growthRoster_updateSlot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -4965,7 +4965,7 @@ void fn_2_2DE78(void *arg0, void *arg1) {
 }
 
 // .text:0x0002DCA8 size:0x1D0 mapped:0x8066CD3C
-void fn_2_2DCA8(void *arg0, void *arg1) {
+void growthRoster_updateCharacterIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5015,7 +5015,7 @@ void fn_2_2DCA8(void *arg0, void *arg1) {
 }
 
 // .text:0x0002DAA8 size:0x200 mapped:0x8066CB3C
-void fn_2_2DAA8(void *arg0, void *arg1) {
+void growthRoster_updateSuperstarMark(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5072,7 +5072,7 @@ void fn_2_2DAA8(void *arg0, void *arg1) {
 }
 
 // .text:0x0002D8C4 size:0x1E4 mapped:0x8066C958
-void fn_2_2D8C4(void *arg0, void *arg1) {
+void growthRoster_updateNonSuperstarPlate(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5127,7 +5127,7 @@ void fn_2_2D8C4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002D640 size:0x284 mapped:0x8066C6D4
-void fn_2_2D640(void *arg0, void *arg1) {
+void growthRoster_updateCursor(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5192,7 +5192,7 @@ void fn_2_2D640(void *arg0, void *arg1) {
 }
 
 // .text:0x0002D508 size:0x138 mapped:0x8066C59C
-void fn_2_2D508(void *arg0, void *arg1) {
+void growthHeader_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5228,7 +5228,7 @@ void fn_2_2D508(void *arg0, void *arg1) {
 }
 
 // .text:0x0002D0D4 size:0x434 mapped:0x8066C168
-void fn_2_2D0D4(void *arg0, void *arg1) {
+void growthHeader_updateTitleIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5339,7 +5339,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002CF58 size:0x17C mapped:0x8066BFEC
-void fn_2_2CF58(void *arg0, void *arg1) {
+void growthHeader_updateElement62(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5388,7 +5388,7 @@ void fn_2_2CF58(void *arg0, void *arg1) {
 }
 
 // .text:0x0002CDA4 size:0x1B4 mapped:0x8066BE38
-void fn_2_2CDA4(void *arg0, void *arg1) {
+void itemHistory_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5438,7 +5438,7 @@ void fn_2_2CDA4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002CBCC size:0x1D8 mapped:0x8066BC60
-void fn_2_2CBCC(void *arg0, void *arg1) {
+void itemHistory_updateSlot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5488,7 +5488,7 @@ void fn_2_2CBCC(void *arg0, void *arg1) {
 }
 
 // .text:0x0002CA30 size:0x19C mapped:0x8066BAC4
-void fn_2_2CA30(void *arg0, void *arg1) {
+void itemHistory_updateOwnedMark(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5535,7 +5535,7 @@ void fn_2_2CA30(void *arg0, void *arg1) {
 }
 
 // .text:0x0002C860 size:0x1D0 mapped:0x8066B8F4
-void fn_2_2C860(void *arg0, void *arg1) {
+void itemHistory_updateItemPicture(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5587,7 +5587,7 @@ void fn_2_2C860(void *arg0, void *arg1) {
 }
 
 // .text:0x0002C698 size:0x1C8 mapped:0x8066B72C
-void fn_2_2C698(void *arg0, void *arg1) {
+void itemHistory_updateOwnedIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5637,7 +5637,7 @@ void fn_2_2C698(void *arg0, void *arg1) {
 }
 
 // .text:0x0002C4E4 size:0x1B4 mapped:0x8066B578
-void fn_2_2C4E4(void *arg0, void *arg1) {
+void starMissionPage_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5687,7 +5687,7 @@ void fn_2_2C4E4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002C378 size:0x16C mapped:0x8066B40C
-void fn_2_2C378(void *arg0, void *arg1) {
+void starMissionPage_updateElement72(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5730,7 +5730,7 @@ void fn_2_2C378(void *arg0, void *arg1) {
 }
 
 // .text:0x0002C1A8 size:0x1D0 mapped:0x8066B23C
-void fn_2_2C1A8(void *arg0, void *arg1) {
+void starMissionPage_updateClassIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5774,7 +5774,7 @@ void fn_2_2C1A8(void *arg0, void *arg1) {
 }
 
 // .text:0x0002BF20 size:0x288 mapped:0x8066AFB4
-void fn_2_2BF20(void *arg0, void *arg1) {
+void starMissionPage_updateSelectedCompleteMark(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5846,7 +5846,7 @@ void fn_2_2BF20(void *arg0, void *arg1) {
 }
 
 // .text:0x0002BDA4 size:0x17C mapped:0x8066AE38
-void fn_2_2BDA4(void *arg0, void *arg1) {
+void starMissionPage_updateGrid(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5888,7 +5888,7 @@ void fn_2_2BDA4(void *arg0, void *arg1) {
 }
 
 // .text:0x0002BB34 size:0x270 mapped:0x8066ABC8
-void fn_2_2BB34(void *arg0, void *arg1) {
+void starMissionPage_updateStar(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -5949,7 +5949,7 @@ void fn_2_2BB34(void *arg0, void *arg1) {
 }
 
 // .text:0x0002B884 size:0x2B0 mapped:0x8066A918
-void fn_2_2B884(void *arg0, void *arg1) {
+void starMissionPage_updateCompletedCursor(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6019,7 +6019,7 @@ void fn_2_2B884(void *arg0, void *arg1) {
 }
 
 // .text:0x0002B654 size:0x230 mapped:0x8066A6E8
-void fn_2_2B654(void *arg0, void *arg1) {
+void starMissionPage_updateCompletedMark(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6076,7 +6076,7 @@ void fn_2_2B654(void *arg0, void *arg1) {
 }
 
 // .text:0x0002B43C size:0x218 mapped:0x8066A4D0
-void fn_2_2B43C(void *arg0, void *arg1) {
+void starMissionPage_updateCursor(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6136,7 +6136,7 @@ void fn_2_2B43C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002B250 size:0x1EC mapped:0x8066A2E4
-void fn_2_2B250(void *arg0, void *arg1) {
+void starMissionPage_updateElement87(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6189,7 +6189,7 @@ void fn_2_2B250(void *arg0, void *arg1) {
 }
 
 // .text:0x0002B064 size:0x1EC mapped:0x8066A0F8
-void fn_2_2B064(void *arg0, void *arg1) {
+void starMissionPage_updateElement79(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6242,7 +6242,7 @@ void fn_2_2B064(void *arg0, void *arg1) {
 }
 
 // .text:0x0002AEDC size:0x188 mapped:0x80669F70
-void fn_2_2AEDC(void *arg0, void *arg1) {
+void starMissionPage_updateCharacterPicture(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6288,7 +6288,7 @@ void fn_2_2AEDC(void *arg0, void *arg1) {
 }
 
 // .text:0x0002AD30 size:0x1AC mapped:0x80669DC4
-void fn_2_2AD30(void *arg0, void *arg1) {
+void starMissionPage_updateElement89(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6334,7 +6334,7 @@ void fn_2_2AD30(void *arg0, void *arg1) {
 }
 
 // .text:0x0002AA8C size:0x2A4 mapped:0x80669B20
-void fn_2_2AA8C(void *arg0, void *arg1) {
+void starMissionPage_updateNameText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6402,7 +6402,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002A77C size:0x310 mapped:0x80669810
-void fn_2_2A77C(void *sceneArg, void *recordArg) {
+void starMissionPage_updateRankText(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
     s16 state = fn_2_53BC8(rec);
@@ -6467,7 +6467,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x0002A338 size:0x444 mapped:0x806693CC
-void fn_2_2A338(void *sceneArg, void *recordArg) {
+void starMissionPage_updateDescriptionText(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
     s16 state = fn_2_53BC8(rec);
@@ -6593,7 +6593,7 @@ void fn_2_2A21C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002A068 size:0x1B4 mapped:0x806690FC
-void fn_2_2A068(void *arg0, void *arg1) {
+void matchResultRoster_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6643,7 +6643,7 @@ void fn_2_2A068(void *arg0, void *arg1) {
 }
 
 // .text:0x00029F18 size:0x150 mapped:0x80668FAC
-void fn_2_29F18(void *arg0, void *arg1) {
+void matchResultRoster_updateSlot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6707,7 +6707,7 @@ void fn_2_29F18(void *arg0, void *arg1) {
     }
 
 // .text:0x00029884 size:0x694 mapped:0x80668918
-void fn_2_29884(void *arg0, void *arg1) {
+void matchResultRoster_updateCharacterIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6785,7 +6785,7 @@ void fn_2_29884(void *arg0, void *arg1) {
     }
 
 // .text:0x0002926C size:0x618 mapped:0x80668300
-void fn_2_2926C(void *arg0, void *arg1) {
+void matchResultRoster_updateBadge(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6860,7 +6860,7 @@ void fn_2_2926C(void *arg0, void *arg1) {
 }
 
 // .text:0x00028EA0 size:0x3CC mapped:0x80667F34
-void fn_2_28EA0(void *arg0, void *arg1) {
+void matchResultRoster_updateNewStarBadge(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -6961,7 +6961,7 @@ void fn_2_28EA0(void *arg0, void *arg1) {
 }
 
 // .text:0x00028D24 size:0x17C mapped:0x80667DB8
-void fn_2_28D24(void *arg0, void *arg1) {
+void matchResultRoster_updatePlate(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7005,7 +7005,7 @@ void fn_2_28D24(void *arg0, void *arg1) {
 }
 
 // .text:0x00028948 size:0x3DC mapped:0x806679DC
-void fn_2_28948(void *arg0, void *arg1) {
+void matchResultRoster_updateCursor(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7104,7 +7104,7 @@ void fn_2_28948(void *arg0, void *arg1) {
 }
 
 // .text:0x00028794 size:0x1B4 mapped:0x80667828
-void fn_2_28794(void *arg0, void *arg1) {
+void matchResultRoster_updateButtonRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7154,7 +7154,7 @@ void fn_2_28794(void *arg0, void *arg1) {
 }
 
 // .text:0x000284B0 size:0x2E4 mapped:0x80667544
-void fn_2_284B0(void *arg0, void *arg1) {
+void matchResultRoster_updateOkButton(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7238,7 +7238,7 @@ void fn_2_284B0(void *arg0, void *arg1) {
 }
 
 // .text:0x0002835C size:0x154 mapped:0x806673F0
-void fn_2_2835C(void *arg0, void *arg1) {
+void matchResultHeader_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7276,7 +7276,7 @@ void fn_2_2835C(void *arg0, void *arg1) {
 }
 
 // .text:0x00028224 size:0x138 mapped:0x806672B8
-void fn_2_28224(void *arg0, void *arg1) {
+void matchResultHeader_updateElement61(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7312,7 +7312,7 @@ void fn_2_28224(void *arg0, void *arg1) {
 }
 
 // .text:0x00028090 size:0x194 mapped:0x80667124
-void fn_2_28090(void *arg0, void *arg1) {
+void matchResultHeader_updateTitleIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7353,7 +7353,7 @@ void fn_2_28090(void *arg0, void *arg1) {
 }
 
 // .text:0x00027EDC size:0x1B4 mapped:0x80666F70
-void fn_2_27EDC(void *arg0, void *arg1) {
+void itemUnlockPopup_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7403,7 +7403,7 @@ void fn_2_27EDC(void *arg0, void *arg1) {
 }
 
 // .text:0x00027D8C size:0x150 mapped:0x80666E20
-void fn_2_27D8C(void *arg0, void *arg1) {
+void itemUnlockPopup_updateElement196(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7444,7 +7444,7 @@ void fn_2_27D8C(void *arg0, void *arg1) {
 }
 
 // .text:0x00027B7C size:0x210 mapped:0x80666C10
-void fn_2_27B7C(void *arg0, void *arg1) {
+void itemUnlockPopup_updateText(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7497,7 +7497,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
 }
 
 // .text:0x000279F4 size:0x188 mapped:0x80666A88
-void fn_2_279F4(void *arg0, void *arg1) {
+void itemUnlockPopup_updateElement204(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7542,7 +7542,7 @@ void fn_2_279F4(void *arg0, void *arg1) {
 }
 
 // .text:0x00027824 size:0x1D0 mapped:0x806668B8
-void fn_2_27824(void *arg0, void *arg1) {
+void itemUnlockPopup_updateCharacterIcon(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7591,7 +7591,7 @@ void fn_2_27824(void *arg0, void *arg1) {
 }
 
 // .text:0x00027660 size:0x1C4 mapped:0x806666F4
-void fn_2_27660(void *arg0, void *arg1) {
+void challengeMessage_updateText1(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7637,7 +7637,7 @@ void fn_2_27660(void *arg0, void *arg1) {
 }
 
 // .text:0x0002749C size:0x1C4 mapped:0x80666530
-void fn_2_2749C(void *arg0, void *arg1) {
+void challengeMessage_updateText2(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7683,7 +7683,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
 }
 
 // .text:0x000272E8 size:0x1B4 mapped:0x8066637C
-void fn_2_272E8(void *arg0, void *arg1) {
+void challengeHud_updateIdlePrompt(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7740,7 +7740,7 @@ void fn_2_272BC(void *arg0, void *arg1) {
 }
 
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
-void fn_2_270B8(void *arg0, void *arg1) {
+void teamPicture_updateRoot(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7801,7 +7801,7 @@ void fn_2_270B8(void *arg0, void *arg1) {
 }
 
 // .text:0x00026F80 size:0x138 mapped:0x80666014
-void fn_2_26F80(void *arg0, void *arg1) {
+void teamPicture_updateElement4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7832,7 +7832,7 @@ void fn_2_26F80(void *arg0, void *arg1) {
 }
 
 // .text:0x00026C70 size:0x310 mapped:0x80665D04
-void fn_2_26C70(void *arg0, void *arg1) {
+void teamPicture_updateElement6(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -7921,7 +7921,7 @@ void fn_2_26C70(void *arg0, void *arg1) {
 }
 
 // .text:0x00026AF4 size:0x17C mapped:0x80665B88
-void fn_2_26AF4(void *sceneArg, void *recordArg) {
+void teamPicture_updateGroupRoot(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
     s16 state = fn_2_53BC8(rec);
@@ -7955,7 +7955,7 @@ void fn_2_26AF4(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x00026864 size:0x290 mapped:0x806658F8
-void fn_2_26864(void *arg0, void *arg1) {
+void teamPicture_updateElement5(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8030,7 +8030,7 @@ void fn_2_26864(void *arg0, void *arg1) {
 }
 
 // .text:0x00026774 size:0xF0 mapped:0x80665808
-void fn_2_26774(void *arg0, void *arg1) {
+void teamPicture_updateElement2(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8060,7 +8060,7 @@ void fn_2_26774(void *arg0, void *arg1) {
 }
 
 // .text:0x00026684 size:0xF0 mapped:0x80665718
-void fn_2_26684(void *arg0, void *arg1) {
+void teamPicture_updateElement9(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8090,7 +8090,7 @@ void fn_2_26684(void *arg0, void *arg1) {
 }
 
 // .text:0x000262D0 size:0x3B4 mapped:0x80665364
-void fn_2_262D0(void *sceneArg, void *recordArg) {
+void teamPicture_updateClearMark(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
     s16 state = fn_2_53BC8(rec);
@@ -8168,7 +8168,7 @@ void fn_2_262D0(void *sceneArg, void *recordArg) {
 }
 
 // .text:0x00026170 size:0x160 mapped:0x80665204
-void fn_2_26170(void *arg0, void *arg1) {
+void teamPicture_updateTeammate(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8207,7 +8207,7 @@ void fn_2_26170(void *arg0, void *arg1) {
 }
 
 // .text:0x00026010 size:0x160 mapped:0x806650A4
-void fn_2_26010(void *arg0, void *arg1) {
+void teamPicture_updateListCMember(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8246,7 +8246,7 @@ void fn_2_26010(void *arg0, void *arg1) {
 }
 
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
-void fn_2_25EB0(void *arg0, void *arg1) {
+void teamPicture_updateListBMember(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8285,7 +8285,7 @@ void fn_2_25EB0(void *arg0, void *arg1) {
 }
 
 // .text:0x00025D98 size:0x118 mapped:0x80664E2C
-void fn_2_25D98(void *arg0, void *arg1) {
+void teamPicture_updateElement1(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8324,7 +8324,7 @@ void fn_2_25D6C(void *arg0, void *arg1) {
 }
 
 // .text:0x00025A48 size:0x324 mapped:0x80664ADC
-void fn_2_25A48(void *sceneArg, void *recordArg) {
+void challengeEndingOverlay_updateElement(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
     s16 state = fn_2_53AA4(rec);
@@ -8334,7 +8334,7 @@ void fn_2_25A48(void *sceneArg, void *recordArg) {
     }
     switch (rec->state) {
     case 0:
-        CHALLENGE_RECORD(scene, rec)->elementIndex = lbl_2_data_1050C[challengeState->difficulty][challengeState->captain];
+        CHALLENGE_RECORD(scene, rec)->elementIndex = challengeEndingOverlayElements[challengeState->difficulty][challengeState->captain];
         CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
         rec->state = 0x26;
         break;
@@ -8353,14 +8353,14 @@ void fn_2_25A48(void *sceneArg, void *recordArg) {
         }
         break;
     case 4:
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= lbl_2_data_1053C[challengeState->difficulty][challengeState->captain]) {
-            CHALLENGE_RECORD(scene, rec)->frame = lbl_2_data_1053C[challengeState->difficulty][challengeState->captain] << 16;
+        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
+            CHALLENGE_RECORD(scene, rec)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
             CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
             rec->state = 0x25;
         }
         break;
     case 5:
-        CHALLENGE_RECORD(scene, rec)->frame = lbl_2_data_1056C[challengeState->difficulty][challengeState->captain] << 16;
+        CHALLENGE_RECORD(scene, rec)->frame = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain] << 16;
         CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
         rec->state = 6;
         break;
@@ -8386,7 +8386,7 @@ void fn_2_25A1C(void *arg0, void *arg1) {
 }
 
 // .text:0x0002587C size:0x1A0 mapped:0x80664910
-void fn_2_2587C(void *arg0, void *arg1) {
+void challengeCredits_updateElement(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8470,7 +8470,7 @@ void fn_2_2577C(void *arg0, void *arg1) {
 }
 
 // .text:0x00025524 size:0x258 mapped:0x806645B8
-void fn_2_25524(void *arg0, void *arg1) {
+void challengeMovie_updateRow(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8506,7 +8506,7 @@ void fn_2_25524(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         (*(s16 *)&menuWork[0x190000 + 0x774E])++;
         obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= (u32)lbl_2_data_107BC[*(s16 *)((u8 *)arg1 + 0xA)]) {
+        if ((((UIRecord *)obj)->frame >> 16) >= (u32)challengeMovieRowEndFrames[*(s16 *)((u8 *)arg1 + 0xA)]) {
             menuWork[0x190000 + 0x7859] = TRUE;
             *state = 0x25;
         }
@@ -8571,7 +8571,7 @@ void fn_2_253B0(void *arg0, void *arg1) {
 }
 
 // .text:0x00025200 size:0x1B0 mapped:0x80664294
-void fn_2_25200(void *arg0, void *arg1) {
+void challengeMovie_updateCaption4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8617,7 +8617,7 @@ void fn_2_25200(void *arg0, void *arg1) {
 }
 
 // .text:0x00025050 size:0x1B0 mapped:0x806640E4
-void fn_2_25050(void *arg0, void *arg1) {
+void challengeMovie_updateCaption5(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
     s16 result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -8717,7 +8717,7 @@ s16 getCurrentTaskState(void) {
 }
 
 // .text:0x00024800 size:0x69C mapped:0x80663894
-void fn_2_24800(void) {
+void challengeBoard_setup(void) {
     s32 i;
     s32 j;
     s16 mode;
@@ -8765,11 +8765,11 @@ void fn_2_24800(void) {
         fn_2_68DAC(0, &pos);
         pick = rand() % 2;
         if (pos.x > 0.0f) {
-            table = lbl_2_data_3EEC;
+            table = bowserJrStartNodesEast;
             fn_2_6ABFC(1, table[pick]);
             CHALLENGE_S16(0x179A) = table[pick];
         } else {
-            table = lbl_2_data_3EF0;
+            table = bowserJrStartNodesWest;
             fn_2_6ABFC(1, table[pick]);
             CHALLENGE_S16(0x179A) = table[pick];
         }
@@ -8788,7 +8788,7 @@ void fn_2_24800(void) {
         if (WORK_U8(0x782D + i) == 1) {
             if (SCENE_MODE == 5 && challengeState->_4420[0] == i) {
                 fn_2_72054(i + 2, 8);
-                if (challengeState->_16C2 == lbl_2_data_3EE0[i]) {
+                if (challengeState->_16C2 == challengeOpponentSideNodes[i]) {
                     fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
@@ -8883,49 +8883,49 @@ void fn_2_24724(void) {
 
 #pragma dont_inline on
 // .text:0x000246E0 size:0x44 mapped:0x80663774
-void fn_2_246E0(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_24488, 2);
+void challengeBoard_startUI(void) {
+    DrawingSceneStruct *item = insertSceneTask(challengeBoard_uiTask, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_9FC8, 0x293);
+    largeMenuTable_addEntries(challengeBoardMenuEntries, 0x293);
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
-void fn_2_2469C(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_243BC, 2);
+void challengeEnding_startUI(void) {
+    DrawingSceneStruct *item = insertSceneTask(challengeEnding_uiTask, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_F0EC, 0x13A);
+    largeMenuTable_addEntries(challengeEndingMenuEntries, 0x13A);
 }
 
 // .text:0x00024650 size:0x4C mapped:0x806636E4
-void fn_2_24650(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_242FC, 2);
+void challengeEndingOverlay_startUI(void) {
+    DrawingSceneStruct *item = insertSceneTask(challengeEndingOverlay_uiTask, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     *(s16 *)((u8 *)item + 0x1E) = 0;
-    smallMenuTable_addEntries(lbl_2_data_104EC, 2);
+    smallMenuTable_addEntries(challengeEndingOverlayMenuEntries, 2);
 }
 
 #pragma dont_inline reset
 
 // .text:0x0002460C size:0x44 mapped:0x806636A0
-void fn_2_2460C(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_24238, 2);
+void challengeCredits_startUI(void) {
+    DrawingSceneStruct *item = insertSceneTask(challengeCredits_uiTask, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_105FC, 2);
+    largeMenuTable_addEntries(challengeCreditsMenuEntries, 2);
 }
 
 // .text:0x000245C8 size:0x44 mapped:0x8066365C
-void fn_2_245C8(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_2416C, 2);
+void challengeMovie_startUI(void) {
+    DrawingSceneStruct *item = insertSceneTask(challengeMovie_uiTask, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_1073C, 8);
+    largeMenuTable_addEntries(challengeMovieMenuEntries, 8);
 }
 
 // .text:0x00024488 size:0x140 mapped:0x8066351C
-void fn_2_24488(void) {
+void challengeBoard_uiTask(void) {
     u16 *item = (u16 *)currentDrawingItem;
     switch (item[14]) {
     case 0:
-        addSceneElements(item, lbl_2_data_4C68);
+        addSceneElements(item, challengeBoardUILayout);
         item[14] = 1;
         item[12] = 0;
         break;
@@ -8953,13 +8953,13 @@ void fn_2_24488(void) {
 }
 
 // .text:0x000243BC size:0xCC mapped:0x80663450
-void fn_2_243BC(void) {
+void challengeEnding_uiTask(void) {
     u16 *item = (u16 *)currentDrawingItem;
     switch (item[14]) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_C96C);
+        addSceneElements(item, challengeEndingUILayout);
         item[14] = 1;
         item[12] = 0;
         break;
@@ -8978,13 +8978,13 @@ void fn_2_243BC(void) {
 }
 
 // .text:0x000242FC size:0xC0 mapped:0x80663390
-void fn_2_242FC(void) {
+void challengeEndingOverlay_uiTask(void) {
     u16 *item = (u16 *)currentDrawingItem;
     switch (item[15]) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1048C);
+        addSceneElements(item, challengeEndingOverlayUILayout);
         item[15] = 1;
         item[13] = 0;
         break;
@@ -9001,13 +9001,13 @@ void fn_2_242FC(void) {
 }
 
 // .text:0x00024238 size:0xC4 mapped:0x806632CC
-void fn_2_24238(void) {
+void challengeCredits_uiTask(void) {
     u16 *item = (u16 *)currentDrawingItem;
     switch (item[14]) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1059C);
+        addSceneElements(item, challengeCreditsUILayout);
         item[14] = 1;
         item[12] = 0;
         break;
@@ -9025,13 +9025,13 @@ void fn_2_24238(void) {
 }
 
 // .text:0x0002416C size:0xCC mapped:0x80663200
-void fn_2_2416C(void) {
+void challengeMovie_uiTask(void) {
     u16 *item = (u16 *)currentDrawingItem;
     switch (item[14]) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1061C);
+        addSceneElements(item, challengeMovieUILayout);
         item[14] = 1;
         item[12] = 0;
         break;
@@ -9068,7 +9068,7 @@ void fn_2_2416C(void) {
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
     } else {                                                                                       \
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeCaptainPortraits[CHALLENGE_BYTE(captainOffset)]); \
         WORK_S16(0x76F2) = 0x78;                                                                   \
     }
 
@@ -9089,8 +9089,8 @@ void challenge_boardMain(void) {
         largeMenuTable[0x160000 + 0x2992] = 0;
         smallMenuTable[0x30000 + 0x2A86] = 0;
         menuTables_reset();
-        fn_2_2469C();
-        fn_2_24650();
+        challengeEnding_startUI();
+        challengeEndingOverlay_startUI();
         WORK_U8(0x7864) = 1;
         SCENE_STATE = 0x65;
         break;
@@ -9099,7 +9099,7 @@ void challenge_boardMain(void) {
         WORK_S16(0x7746) = 7;
         child = insertSceneTask(fn_2_1B314, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         item->state = 0;
         SCENE_STATE = 2;
         break;
@@ -9123,8 +9123,8 @@ void challenge_boardMain(void) {
         largeMenuTable[0x160000 + 0x2992] = 0;
         smallMenuTable[0x30000 + 0x2A86] = 0;
         menuTables_reset();
-        fn_2_246E0();
-        fn_2_24800();
+        challengeBoard_startUI();
+        challengeBoard_setup();
         SCENE_STATE = 7;
         break;
     case 7:
@@ -9132,7 +9132,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = 0xB;
         break;
     case 11:
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         switch (SCENE_MODE) {
         case 0:
         case 1:
@@ -9145,14 +9145,14 @@ void challenge_boardMain(void) {
             if (CHALLENGE_S8(0x4443) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[CHALLENGE_BYTE(0x441E)]);
             }
             break;
         case 4:
             if (CHALLENGE_S8(0x443E) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[CHALLENGE_BYTE(0x441C)]);
             }
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
@@ -9160,7 +9160,7 @@ void challenge_boardMain(void) {
             if (CHALLENGE_S8(0x443C) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[CHALLENGE_BYTE(0x441C)]);
             }
             break;
         case 6:
@@ -9214,14 +9214,14 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x36;
                 break;
             case 5:
-                fn_2_4AEE4();
+                challenge_applyOpponentMinigameResult();
                 fn_2_4358C();
                 SCENE_STATE = 0x38;
                 fn_2_42BE8();
                 fn_2_432EC();
                 break;
             case 6:
-                fn_2_4ACF8();
+                challenge_applyToyFieldResult();
                 fn_2_4358C();
                 SCENE_STATE = 0x3A;
                 fn_2_42BE8();
@@ -9287,8 +9287,8 @@ void challenge_boardMain(void) {
             SCENE_STATE = 0x20;
             break;
         }
-        input = fn_2_20074();
-        sel = fn_2_201E4(challengeState->_16C2, input);
+        input = challengeMap_getHeldDirection();
+        sel = challengeMap_getLinkedNode(challengeState->_16C2, input);
         if (input == -1) {
             WORK_U8(0x78FB) = 1;
         }
@@ -9410,7 +9410,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            challengeState->_16C0 = fn_2_201E4(challengeState->_16C2, CHALLENGE_S8(0x4448));
+            challengeState->_16C0 = challengeMap_getLinkedNode(challengeState->_16C2, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
@@ -9760,7 +9760,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            challengeState->_16C0 = fn_2_201E4(challengeState->_16C2, CHALLENGE_S8(0x4448));
+            challengeState->_16C0 = challengeMap_getLinkedNode(challengeState->_16C2, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
@@ -9814,7 +9814,7 @@ void challenge_boardMain(void) {
         break;
     case 61:
         if (lbl_8037169C[0x13] != 0) {
-            GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
+            GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
             SCENE_STATE = 0x3E;
         }
         break;
@@ -9909,7 +9909,7 @@ void challenge_boardMain(void) {
         fn_2_439D0();
         fn_2_430F4();
         fn_2_42FC8();
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         settings->challengeShopItemActive[(s8)CHALLENGE_BYTE(0x444B)] = FALSE;
         CHALLENGE_S8(0x444C) = -1;
         CHALLENGE_S8(0x444B) = -1;
@@ -10140,7 +10140,7 @@ void challenge_boardMain(void) {
         break;
     case 76:
         WORK_S16(0x72B4) = 6;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[6];
+        WORK_U8(0x72B6) = yesNoPromptStyles[6];
         WORK_U8(0x72B7) = 0;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x4D;
@@ -10169,7 +10169,7 @@ void challenge_boardMain(void) {
         break;
     case 80:
         WORK_S16(0x72B4) = 7;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[7];
+        WORK_U8(0x72B6) = yesNoPromptStyles[7];
         WORK_U8(0x72B7) = 0;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x51;
@@ -10189,7 +10189,7 @@ void challenge_boardMain(void) {
     }
     case 82:
         WORK_S16(0x72B4) = 8;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[8];
+        WORK_U8(0x72B6) = yesNoPromptStyles[8];
         WORK_U8(0x72B7) = 1;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x53;
@@ -10272,7 +10272,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 130:
-        NEW_CHILD(fn_2_1D440)
+        NEW_CHILD(challengeDebugMenu_task)
         SCENE_STATE = 0x83;
         break;
     case 131:
@@ -10284,13 +10284,13 @@ void challenge_boardMain(void) {
     default:
         break;
     }
-    fn_2_2025C();
+    challengeBoard_draw();
     settings->FrameCountWhileNotAtMainMenu += 1;
     WORK_S32(0x76C0)++;
 }
 
 // .text:0x00020CB0 size:0x58 mapped:0x8065FD44
-int fn_2_20CB0(u32 x) {
+int challenge_captainFromCharID(u32 x) {
     int result = 0;
     switch (x) {
         case 0:
@@ -10316,17 +10316,17 @@ int fn_2_20CB0(u32 x) {
 }
 
 // .text:0x000207FC size:0x4B4 mapped:0x8065F890
-void fn_2_207FC(void) {
+void challenge_initNewGame(void) {
     int difficulty;
     s32 i;
 
-    challengeState->captain = fn_2_20CB0(Static_Stats_Tables.captainSelectedID[0]);
+    challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables._4711[0];
     CHALLENGE_BYTE(0x4416) = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, lbl_2_data_3F60[challengeState->captain], sizeof(lbl_2_data_3F60[0]));
+    memcpy(challengeState->_440C, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
     fn_2_6AE08();
     challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
     challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
@@ -10334,8 +10334,8 @@ void fn_2_207FC(void) {
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
     fn_2_90538();
-    CHALLENGE_BYTE(0x4418) = lbl_2_data_2E40[0];
-    CHALLENGE_BYTE(0x4419) = lbl_2_data_2E40[0];
+    CHALLENGE_BYTE(0x4418) = challengeBowserJrCounterStart[0];
+    CHALLENGE_BYTE(0x4419) = challengeBowserJrCounterStart[0];
     CHALLENGE_S16(0x43BC) = 0;
     CHALLENGE_S16(0x43BE) = 0;
     challengeState->stage = 0;
@@ -10403,17 +10403,17 @@ void fn_2_207FC(void) {
 }
 
 // .text:0x00020328 size:0x4D4 mapped:0x8065F3BC
-void fn_2_20328(void) {
+void challenge_initNewGameKeepItems(void) {
     int difficulty;
     s32 i;
 
-    challengeState->captain = fn_2_20CB0(Static_Stats_Tables.captainSelectedID[0]);
+    challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables._4711[0];
     CHALLENGE_BYTE(0x4416) = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, lbl_2_data_3F60[challengeState->captain], sizeof(lbl_2_data_3F60[0]));
+    memcpy(challengeState->_440C, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
     fn_2_6AE08();
     challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
     challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
@@ -10421,8 +10421,8 @@ void fn_2_20328(void) {
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
     fn_2_90538();
-    CHALLENGE_BYTE(0x4418) = lbl_2_data_2E40[challengeState->difficulty];
-    CHALLENGE_BYTE(0x4419) = lbl_2_data_2E40[challengeState->difficulty];
+    CHALLENGE_BYTE(0x4418) = challengeBowserJrCounterStart[challengeState->difficulty];
+    CHALLENGE_BYTE(0x4419) = challengeBowserJrCounterStart[challengeState->difficulty];
     CHALLENGE_S16(0x43BC) = 0;
     CHALLENGE_S16(0x43BE) = 0;
     challengeState->stage = 0;
@@ -10489,7 +10489,7 @@ void fn_2_20328(void) {
 }
 
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
-void fn_2_2025C(void) {
+void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
     if (challenge->_44F2 == 2) {
         hugeAnimStruct._307A = 0;
@@ -10502,9 +10502,9 @@ void fn_2_2025C(void) {
         }
         fn_2_8FD14();
         fn_2_8AEE0();
-        fn_2_47FF8();
+        updateMenuSceneCamera();
         if (challengeState->_44F2 != 4) {
-            fn_2_47CFC();
+            updateMenuSceneActors();
         }
     }
     GXSetZCompLoc(FALSE);
@@ -10516,7 +10516,7 @@ void fn_2_20258(void) {
 }
 
 // .text:0x00020218 size:0x40 mapped:0x8065F2AC
-void fn_2_20218(void) {
+void challengeMap_clearActorShownFlags(void) {
     menuWork[0x190000 + 0x782B] = 0;
     menuWork[0x190000 + 0x782C] = 0;
     menuWork[0x190000 + 0x782A] = 0;
@@ -10525,7 +10525,7 @@ void fn_2_20218(void) {
 
 #pragma dont_inline on
 // .text:0x000201E4 size:0x34 mapped:0x8065F278
-int fn_2_201E4(s16 row, s16 col) {
+int challengeMap_getLinkedNode(s16 row, s16 col) {
     if (col < 0) {
         return -1;
     }
@@ -10535,7 +10535,7 @@ int fn_2_201E4(s16 row, s16 col) {
 #pragma dont_inline reset
 
 // .text:0x000200E4 size:0x100 mapped:0x8065F178
-BOOL fn_2_200E4(void) {
+BOOL challengeMap_rollRandomEncounter(void) {
     u8 *entry;
     s16 *base;
     int level;
@@ -10552,7 +10552,7 @@ BOOL fn_2_200E4(void) {
     if (level > 3) {
         level = 3;
     }
-    if (lbl_2_data_2E44[challengeState->difficulty][level] >= rand() % 100 &&
+    if (challengeRandomEncounterChances[challengeState->difficulty][level] >= rand() % 100 &&
         challengeState->captain != 5) {
         if (challengeState->stage == 0) {
             return FALSE;
@@ -10567,7 +10567,7 @@ BOOL fn_2_200E4(void) {
 
 #pragma dont_inline on
 // .text:0x00020074 size:0x70 mapped:0x8065F108
-int fn_2_20074(void) {
+int challengeMap_getHeldDirection(void) {
     s8 port = menuWork[0x190000 + 0x7863];
     u16 value = *(u16 *)((u8 *)&g_PadInput + port * 32);
     int dir;
@@ -10587,7 +10587,7 @@ int fn_2_20074(void) {
 #pragma dont_inline reset
 
 // .text:0x0001FFC4 size:0xB0 mapped:0x8065F058
-void fn_2_1FFC4(s32 arg0) {
+void debugMenu_moveCursor(s32 arg0) {
     u8 *base = (u8 *)&g_PadInput + 4;
     s8 port = menuWork[0x190000 + 0x7863];
     u16 value = *(u16 *)(base + port * 32);
@@ -10610,7 +10610,7 @@ void fn_2_1FFC4(s32 arg0) {
 }
 
 // .text:0x0001FF14 size:0xB0 mapped:0x8065EFA8
-void fn_2_1FF14(s32 arg0) {
+void debugMenu_moveSubCursor(s32 arg0) {
     u8 *base = (u8 *)&g_PadInput + 4;
     s8 port = menuWork[0x190000 + 0x7863];
     u16 value = *(u16 *)(base + port * 32);
@@ -10692,7 +10692,7 @@ void fn_2_1FF0C(void) {
     }
 
 // .text:0x0001D440 size:0x2ACC mapped:0x8065C4D4
-void fn_2_1D440(void) {
+void challengeDebugMenu_task(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     int i;
     s32 j;
@@ -10720,7 +10720,7 @@ void fn_2_1D440(void) {
                     if (held & INPUT_BUTTON_LEFT) {
                         if (CHALLENGE_S16(0x43BC) > 0) {
                             playMenuSound(0x37);
-                            challenge_addStatCounter(-1);
+                            challenge_addCoins(-1);
                         } else {
                             playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 999;
@@ -10729,7 +10729,7 @@ void fn_2_1D440(void) {
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (CHALLENGE_S16(0x43BC) < 999) {
                             playMenuSound(0x37);
-                            challenge_addStatCounter(1);
+                            challenge_addCoins(1);
                         } else {
                             playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 0;
@@ -10774,7 +10774,7 @@ void fn_2_1D440(void) {
                     if (PAD_HELD() & INPUT_BUTTON_A) {
                         if (WORK_S16(0x773E) == 0) {
                             DrawingSceneStruct *child;
-                            challenge_addStatCounter(WORK_S16(0x779C));
+                            challenge_addCoins(WORK_S16(0x779C));
                             child = insertSceneTask(fn_2_3FA14, 2);
                             *(s8 *)((u8 *)child + 0x28) = 0;
                             item->state = 0;
@@ -10805,7 +10805,7 @@ void fn_2_1D440(void) {
                     }
                     if (PAD_HELD() & INPUT_BUTTON_A) {
                         if (WORK_S16(0x773E) == 0) {
-                            challenge_addStatCounter(-WORK_S16(0x779E));
+                            challenge_addCoins(-WORK_S16(0x779E));
                             if (CHALLENGE_S16(0x43BE) > 0) {
                                 DrawingSceneStruct *child = insertSceneTask(fn_2_3F66C, 2);
                                 *(s8 *)((u8 *)child + 0x28) = 0;

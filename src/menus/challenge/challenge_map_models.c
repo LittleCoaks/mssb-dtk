@@ -342,7 +342,7 @@ void fn_2_8EA80(void) {
         saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
-        fn_2_48DB4();
+        initMenuModelLights();
         menuCamera_snapToPreset();
         item[0x28] = 1;
         break;
@@ -423,7 +423,7 @@ void fn_2_8E8A4(void) {
         saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
-        fn_2_48DB4();
+        initMenuModelLights();
         menuCamera_snapToPreset();
         item[0x28] = 1;
         break;
@@ -461,7 +461,7 @@ void fn_2_8E6A4(void) {
         saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
-        fn_2_48DB4();
+        initMenuModelLights();
         menuCamera_snapToPreset();
         item[0x28] = 1;
         break;
@@ -536,7 +536,7 @@ void fn_2_8DFB0(void) {
         *(s16 *)(item + 0x14) = 0;
         saveMenuHeapMarks();
         fn_80052D70();
-        fn_2_48DB4();
+        initMenuModelLights();
         menuCamera_snapToPreset();
         item[0x28] = 1;
         break;
@@ -660,7 +660,7 @@ void fn_2_8D9DC(s32 mode) {
         bindMapModel(i, (s16)i);
         switch (mode) {
         case 0:
-            lbl_2_bss_340140->objects[i]->character = lbl_2_data_3CD0[i];
+            lbl_2_bss_340140->objects[i]->character = challengeMapActorCharacters[i];
             break;
         case 1:
             lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;

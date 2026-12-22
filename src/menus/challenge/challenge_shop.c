@@ -42,7 +42,7 @@ extern ChallengeShopWork *menuWork;
 extern u8 *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
-extern s16 lbl_2_data_1056C[][6];
+extern s16 challengeEndingOverlayCloseFrames[][6];
 extern u8 lbl_800EFBA4[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);
@@ -65,7 +65,7 @@ void fn_2_43E8C(void);
 void fn_2_44014(void);
 void menuMessage_start(s32 arg);
 void menuMessage_setScript(s16 arg0, s16 arg1);
-void challenge_addStatCounter(s32 delta);
+void challenge_addCoins(s32 delta);
 void menuList_moveCursor(s16 *a, s16 *b, s16 c, s32 d, s32 e);
 void fn_2_3F66C(void);
 void fn_2_38538(void);
@@ -226,7 +226,7 @@ void fn_2_3DAB8(void) {
 
     switch (phase) {
     case 0: {
-        u8 *flag = settings + lbl_2_data_3CC8[challengeState[0x441C]];
+        u8 *flag = settings + challengeCaptainUnlockIndex[challengeState[0x441C]];
 
         if (*(flag += OFFSET_OF(GameInitVariables, characterUnlocked)) == 0) {
             *flag = 1;
@@ -285,13 +285,13 @@ void fn_2_3D878(void) {
         if (item->timer-- == 0) {
             FLAGS[0x27AE] = 1;
             smallMenuTable[0x32A0F] = 1;
-            item->timer = lbl_2_data_1056C[challengeState[0x4415]][challengeState[0x441C]];
+            item->timer = challengeEndingOverlayCloseFrames[challengeState[0x4415]][challengeState[0x441C]];
             item->phase = 3;
         }
         break;
     case 3:
         if (item->timer == 0x32) {
-            playMenuSound(lbl_2_data_3C40[challengeState[0x441C]]);
+            playMenuSound(challengeCaptainWinVoices[challengeState[0x441C]]);
         }
         if (item->timer == 0x32) {
             playStream(0xC);
@@ -436,7 +436,7 @@ void fn_2_3CD34(void) {
                                *(s16 *)(challengeState + 0x43BC)) {
                     menuMessage_setScript(0x268, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
-                } else if ((s8)challengeState[0x444B] == slot && lbl_2_data_373C[slot] == 1) {
+                } else if ((s8)challengeState[0x444B] == slot && challengeShopItemIsEquippable[slot] == 1) {
                     menuMessage_setScript(0x269, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else {
@@ -450,7 +450,7 @@ void fn_2_3CD34(void) {
         }
         break;
     case 7:
-        if ((s8)challengeState[0x444B] == -1 || lbl_2_data_373C[menuWork->selected] == 0) {
+        if ((s8)challengeState[0x444B] == -1 || challengeShopItemIsEquippable[menuWork->selected] == 0) {
             menuMessage_start(0x264);
         } else {
             menuMessage_start(0x265);
@@ -462,7 +462,7 @@ void fn_2_3CD34(void) {
         if (item->state == 1 && WORK_S16(0x72B0) == 0) {
             FLAGS[0x2701] = 1;
             menuMessage_setScript(0x26A, 0);
-            if (lbl_2_data_373C[menuWork->selected] == 1) {
+            if (challengeShopItemIsEquippable[menuWork->selected] == 1) {
                 FLAGS[0x2704] = 1;
                 challengeState[0x444A] = 1;
                 challengeState[0x444B] = menuWork->selected;
@@ -491,7 +491,7 @@ void fn_2_3CD34(void) {
         }
         break;
     case 5:
-        challenge_addStatCounter(-challengeShopItemPrices[menuWork->selected][challengeState[0x4415]]);
+        challenge_addCoins(-challengeShopItemPrices[menuWork->selected][challengeState[0x4415]]);
         if (*(s16 *)(challengeState + 0x43BE) > 0) {
             TextItem *node = (TextItem *)insertSceneTask(fn_2_3F66C, 2);
 
@@ -504,7 +504,7 @@ void fn_2_3CD34(void) {
         break;
     case 6:
         if (item->state == 1) {
-            if (lbl_2_data_373C[menuWork->selected] == 1) {
+            if (challengeShopItemIsEquippable[menuWork->selected] == 1) {
                 challengeState[0x444C] = challengeState[0x444B];
             }
             item->phase = 2;
@@ -567,15 +567,15 @@ void fn_2_3C7DC(void) {
     challenge_countRecruitedCharacters();
 
     for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
-        if (lbl_2_data_373C[i] == 1) {
+        if (challengeShopItemIsEquippable[i] == 1) {
             if (i == CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM && challengeState[0x442C] == 0) {
                 menuWork->slots[i] = SHOP_SLOT_LOCKED;
             } else if (i == CHALLENGE_SHOP_ITEM_SUPERSTAR && !CHALLENGE_FLAGS_ALL_SET()) {
                 menuWork->slots[i] = SHOP_SLOT_LOCKED;
             }
-        } else if (lbl_2_data_373C[i] == 0 && (s8)challengeState[0x43C2 + i] == 1) {
+        } else if (challengeShopItemIsEquippable[i] == 0 && (s8)challengeState[0x43C2 + i] == 1) {
             menuWork->slots[i] = SHOP_SLOT_PURCHASED;
-        } else if (lbl_2_data_373C[i] == 0 && (s8)challengeState[0x43C2 + i] == 0) {
+        } else if (challengeShopItemIsEquippable[i] == 0 && (s8)challengeState[0x43C2 + i] == 0) {
             switch (i) {
             case CHALLENGE_SHOP_ITEM_RED_FIREBALL:
                 setIfNotRecruited(i, CHAR_ID_MARIO);

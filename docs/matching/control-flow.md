@@ -87,7 +87,7 @@ seen: main/main/movie/movie, game/game/fielding/fielder, game/game/baserunning/r
 
 ### Switch compare tree or jump table has the wrong shape → add or drop empty case labels
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
-An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
+An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took difficultyUnlockPopup_updateElement196 from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
 In `decideScoutFlagMission`, the compare against 6 marks the end of a range. Group cases 1 through 5 under one `break`. Let 6 and 7 take the default. This emits `cmpwi r0,6`, `bge`, then `b`. Both branches reach the same return. Grouping 6 and 7 instead removes the compare. Case 6 alone emits `beq`.
 seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records/records_screen (former text_5E84C and text_636A4), menus/challenge/challenge_window_ui, menus/challenge/text_33E70, and 4 more
@@ -223,7 +223,7 @@ Also check a loop with a preheader after the normal return. In menus.rel,
 the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
 `blr` at 0x4A064. Check direct branches and REL relocations before removing a
 stub. Compare the compiled bytes to the two adjacent retail ranges.
-For `fn_2_49F7C`, all 0xEC bytes match. The next function starts at 0x4A068.
+For `glyphStrInsert`, all 0xEC bytes match. The next function starts at 0x4A068.
 seen: menus challenge/challenge_message, menus/menus/challenge/rep_08E8
 
 ### Compares whose results nothing reads → a static inline that gives the same value on both paths

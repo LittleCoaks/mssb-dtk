@@ -22,11 +22,11 @@
 
 // Local prototypes and externs for symbols owned by other units.
 void fn_2_399C0(void);
-void fn_2_3BD88(void);
+void challengeMap_warpTask(void);
 void fn_2_72054(s32 index, u8 state);
 void playMenuSound(s32 arg);
 void relocateTextBank(void *bank);
-void fn_2_20218(void);
+void challengeMap_clearActorShownFlags(void);
 void fn_2_1BF50(void);
 void fn_2_1BFD0(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
@@ -732,7 +732,7 @@ void fn_2_42490(void) {
     count = 0;
     for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
         if (menuWork->previousFlags[i] == FALSE &&
-            challengeState->_43C2[i] == TRUE && lbl_2_data_36EC[i] == TRUE) {
+            challengeState->_43C2[i] == TRUE && challengeShopItemIsStarItem[i] == TRUE) {
             menuWork->newEntries[count++] = i;
         }
     }
@@ -1225,14 +1225,14 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_3BD88:
-            startScriptChild(item, fn_2_3BD88);
+            startScriptChild(item, challengeMap_warpTask);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3BD88:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3BD88_2:
-            startScriptChild(item, fn_2_3BD88);
+            startScriptChild(item, challengeMap_warpTask);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3BD88_2:
@@ -1281,7 +1281,7 @@ void fn_2_40B90(void) {
         break;
     case 1:
         hugeAnimStruct._307A = 0;
-        fn_2_20218();
+        challengeMap_clearActorShownFlags();
         *(u8 *)(UI_1A8234() + 0x2992) = 1;
         *(u8 *)(UI_1A8230() + 0x2A86) = 1;
         item->state = 2;
@@ -1316,7 +1316,7 @@ void fn_2_40A9C(void) {
         break;
     case 1:
         hugeAnimStruct._307A = 0;
-        fn_2_20218();
+        challengeMap_clearActorShownFlags();
         *(u8 *)(UI_1A8234() + 0x2992) = 1;
         *(u8 *)(UI_1A8230() + 0x2A86) = 1;
         item->state = 2;

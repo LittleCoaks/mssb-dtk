@@ -30,7 +30,7 @@ extern u8 *largeMenuTable;
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
-void fn_2_4A6E8(void);
+void challenge_setCoinResultLines(void);
 s16 lbl_2_data_122A8[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 lbl_800EFBA4[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
@@ -165,7 +165,7 @@ void fn_2_3BA40(void) {
     switch (item->phase) {
     case 0:
         item->timer = 60;
-        fn_2_4A6E8();
+        challenge_setCoinResultLines();
         for (i = 0; i < 5; i++) *UI(0x2669 + i) = TRUE;
         item->phase = 1;
         break;
@@ -203,7 +203,7 @@ void fn_2_3AF08(void) {
         }
         count = 0;
         for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
-            if (challengeState->_43C2[i] == TRUE && lbl_2_data_373C[i] == 0)
+            if (challengeState->_43C2[i] == TRUE && challengeShopItemIsEquippable[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);

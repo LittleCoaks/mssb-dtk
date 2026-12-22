@@ -7234,7 +7234,7 @@ void *memset(void *destination, s32 value, u32 size);
 void menuMessage_init(u8 arg0) {
     memset((u8 *)SCRIPT + 0x19542C, 0, 0x1E90);
     SCRIPT->textBank = arg0;
-    fn_2_4906C();
+    initNumberFonts();
 }
 
 u32 menuMessage_getString(s32 idx, u16 mode) {
@@ -7871,7 +7871,7 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_START_YES_NO:
             SCRIPT->_1972B4 = SCRIPT->pc[1];
-            SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
+            SCRIPT->_1972B6 = yesNoPromptStyles[SCRIPT->_1972B4];
             SCRIPT->_1972B7 = 0;
             child = insertSceneTask(fn_2_39408, 2);
             *(s8 *)&child->unk_28 = 0;

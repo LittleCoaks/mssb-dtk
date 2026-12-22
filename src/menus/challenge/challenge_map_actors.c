@@ -237,7 +237,7 @@ extern u8 g_PadInput[];
 static u8 lbl_2_bss_A174[0x6CC];
 static f32 lbl_2_bss_A170;
 s32 fn_2_8CC88(s32 p);
-void fn_2_46C88(s32 a, s32 b);
+void challengeMap_spawnActorBurst(s32 a, s32 b);
 void playMenuSound(s32 flag);
 
 void fn_2_9033C(s32 idx, void *src, f32 f);
@@ -261,9 +261,9 @@ static inline void rep0B08EnableObj(Rep0B08Slot *obj) {
 
 static inline void rep0B08CheckAnimCue(Rep0B08Slot *obj) {
     u8 kind = challengeState[0x441C];
-    s32 base = lbl_2_data_2E80[kind][0] * 2;
-    s32 a = base - lbl_2_data_2E80[kind][2] * 2;
-    s32 b = base - lbl_2_data_2E80[kind][1] * 2;
+    s32 base = challengeCaptainStepCues[kind][0] * 2;
+    s32 a = base - challengeCaptainStepCues[kind][2] * 2;
+    s32 b = base - challengeCaptainStepCues[kind][1] * 2;
     if (obj->index == 0) {
         u8 *hp = hugeAnimStruct.pool[0];
         if (hp != NULL && (*(s16 *)(hp + 0x68) == a || *(s16 *)(hp + 0x68) == b)) {
@@ -885,8 +885,8 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
     s16 *row;
 
     rep0B08EnableObj(obj);
-    count = lbl_2_data_3C20[idx - 2];
-    row = lbl_2_data_3C2C[idx - 2];
+    count = challengeOpponentPatrolLengths[idx - 2];
+    row = challengeOpponentPatrolNodes[idx - 2];
     pick = rand() % count;
     if (obj->unkCF == -1) {
         obj->unkCF = 0;
@@ -1021,7 +1021,7 @@ void fn_2_6DB30(Rep0B08Slot *obj) {
             return;
         }
         if (idx >= 2 && idx <= 6) {
-            if (SLOTS[idx].unkB2 == *lbl_2_data_3C2C[idx - 2]) {
+            if (SLOTS[idx].unkB2 == *challengeOpponentPatrolNodes[idx - 2]) {
                 obj->unkCB = 0;
                 obj->unkA2 = 120;
                 obj->unkCF = 0;
@@ -1109,9 +1109,9 @@ void fn_2_6D5D4(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        playMenuSound(lbl_2_data_3C40[challengeState[0x441C]]);
+        playMenuSound(challengeCaptainWinVoices[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
-        playMenuSound(lbl_2_data_3C40[6]);
+        playMenuSound(challengeCaptainWinVoices[6]);
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
@@ -1143,9 +1143,9 @@ void fn_2_6D374(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        playMenuSound(lbl_2_data_3C5C[challengeState[0x441C]]);
+        playMenuSound(challengeCaptainLossVoices[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
-        playMenuSound(lbl_2_data_3C5C[6]);
+        playMenuSound(challengeCaptainLossVoices[6]);
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
@@ -1270,7 +1270,7 @@ void fn_2_6C988(Rep0B08Slot *obj) {
     r = (f32)atan2(-(menu->slots[0].pos.x - obj->pos.x),
                    -(menu->slots[0].pos.z - obj->pos.z));
     obj->unk4C = r;
-    fn_2_46C88(obj->index, 0);
+    challengeMap_spawnActorBurst(obj->index, 0);
     obj->mode = 1;
 }
 
@@ -1370,7 +1370,7 @@ void fn_2_6C190(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
     fn_2_68FBC(obj->index, 1);
     obj->unk34 = obj->unk4C;
-    fn_2_46C88(challengeState[0x441E], 0);
+    challengeMap_spawnActorBurst(challengeState[0x441E], 0);
     obj->mode = 1;
 }
 
@@ -1718,7 +1718,7 @@ void fn_2_6ABFC(s32 idx, s32 which) {
     } else if (idx >= 2 && idx <= 6) {
         memcpy(slot, &challengeMapNodePositions[which], 12);
     } else {
-        memcpy(slot, &lbl_2_data_3150[idx - 7], 12);
+        memcpy(slot, &challengeMapExtraActorPositions[idx - 7], 12);
     }
     slot->unk0C = 0.0f;
     slot->unk10 = 0.0f;
@@ -1934,7 +1934,7 @@ void fn_2_69E1C(s32 idx) {
     case 12:
         if (idx == 0) {
             kind = challengeState[0x441C];
-            slot->unk38 = lbl_2_data_3F44[kind];
+            slot->unk38 = challengeCaptainWalkSpeeds[kind];
         } else {
             slot->unk38 = 0.04f;
         }
@@ -2269,7 +2269,7 @@ f32 fn_2_69070(s32 idx, f32 x, f32 z) {
 // .text:0x00068FBC size:0xB4 mapped:0x806A8050
 void fn_2_68FBC(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
-    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
+    ChallengeMapAnim *ent = &challengeMapAnims[val];
     if (ANIM->curAnim[slot->index] != val) {
         fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
         ANIM->curAnim[slot->index] = val;
@@ -2279,7 +2279,7 @@ void fn_2_68FBC(s32 idx, s32 val) {
 // .text:0x00068F24 size:0x98 mapped:0x806A7FB8
 void fn_2_68F24(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
-    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
+    ChallengeMapAnim *ent = &challengeMapAnims[val];
     fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
     ANIM->curAnim[slot->index] = val;
 }
@@ -2334,11 +2334,11 @@ u8 fn_2_68C80(s32 idx, s32 otherIdx) {
     f32 lhs;
     f32 rhs;
     if (idx == 0) {
-        lhs = lbl_2_data_3EF4[challengeState[0x441C]];
-        rhs = lbl_2_data_3F0C[otherIdx];
+        lhs = challengeCaptainRadii[challengeState[0x441C]];
+        rhs = challengeMapActorRadii[otherIdx];
     } else {
-        lhs = lbl_2_data_3F0C[idx];
-        rhs = lbl_2_data_3EF4[challengeState[0x441C]];
+        lhs = challengeMapActorRadii[idx];
+        rhs = challengeCaptainRadii[challengeState[0x441C]];
     }
     if (distance < lhs + rhs && slot->unkC0 != 0 && other->unkC0 != 0) {
         return TRUE;
@@ -2354,11 +2354,11 @@ u8 fn_2_68B54(s32 idx, s32 otherIdx) {
     f32 lhs;
     f32 rhs;
     if (idx == 0) {
-        lhs = lbl_2_data_3EF4[challengeState[0x441C]] + lbl_2_data_3F2C[challengeState[0x441C]];
-        rhs = lbl_2_data_3F0C[otherIdx];
+        lhs = challengeCaptainRadii[challengeState[0x441C]] + challengeCaptainExtraRadii[challengeState[0x441C]];
+        rhs = challengeMapActorRadii[otherIdx];
     } else {
-        lhs = lbl_2_data_3F0C[idx];
-        rhs = lbl_2_data_3EF4[challengeState[0x441C]] + lbl_2_data_3F2C[challengeState[0x441C]];
+        lhs = challengeMapActorRadii[idx];
+        rhs = challengeCaptainRadii[challengeState[0x441C]] + challengeCaptainExtraRadii[challengeState[0x441C]];
     }
     if (distance < lhs + rhs && slot->unkC0 != 0 && other->unkC0 != 0) {
         return TRUE;
@@ -2378,8 +2378,8 @@ BOOL fn_2_68A88(s32 idx, s32 which) {
     tmp.y = rec->y / 2.0f;
     tmp.z = rec->z / 2.0f;
     dist = PSVECDistance(&slot->pos, &tmp);
-    lhs = lbl_2_data_3EF4[challengeState[0x441C]];
-    rhs = lbl_2_data_3F5C;
+    lhs = challengeCaptainRadii[challengeState[0x441C]];
+    rhs = challengeMapObjectRadius;
     if (dist < lhs + rhs && slot->unkC0 != 0) {
         return TRUE;
     }
