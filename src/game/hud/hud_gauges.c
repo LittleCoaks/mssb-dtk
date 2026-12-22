@@ -733,7 +733,7 @@ void pitchChargeGaugeHud_update(void) {
         }
     }
 
-    if (g_Pitcher.ChargePitchType >= 2) {
+    if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
         if (scene->burstShown == 0) {
             HUD_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD(scene, 6)->frame = frame << 16;

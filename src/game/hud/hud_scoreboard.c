@@ -1925,7 +1925,7 @@ void drawDiamondMiniMap_ongoing(void) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.tutorialState == 0 ||
+        if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING ||
             g_Practice.completionMenuActive != 0) {
             goto remove;
         }

@@ -4624,7 +4624,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
-            if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
+            if (g_Ball.landingSpotZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
                 ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
