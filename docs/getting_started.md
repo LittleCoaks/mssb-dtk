@@ -20,7 +20,6 @@ whether the code still matches the original game.
 | `--no-iso` | Builds only the code. |
 | `--check` | Fails if the code differs from the original game. |
 | `--version GYQJ01` | Builds the Japanese release. It needs `--no-iso` for now. |
-| `--mssbtool PATH` | Uses your own build of mssbtool. |
 
 Other options go to `configure.py`. `mssbtool` is the program that reads the
 disc and writes the ISO. It comes from

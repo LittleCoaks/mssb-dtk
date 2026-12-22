@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import List, NoReturn, Optional
+from typing import List, NoReturn
 
 ROOT = Path(__file__).resolve().parent
 EXE = ".exe" if os.name == "nt" else ""
@@ -58,20 +58,12 @@ def ninja_cmd() -> List[str]:
     return [sys.executable, "-m", "ninja"]
 
 
-def find_mssbtool(given: Optional[Path]) -> Path:
+def find_mssbtool() -> Path:
     """The tool that reads the disc and packs the assets, the RELs and the ISO."""
     tool = Path("build/tools") / f"mssbtool{EXE}"
-    if given:
+    if not tool.is_file():
         tool.parent.mkdir(parents=True, exist_ok=True)
-        if not (tool.is_file() and sha1(tool) == sha1(given)):
-            shutil.copy2(given, tool)
-    elif not tool.is_file():
-        tool.parent.mkdir(parents=True, exist_ok=True)
-        cmd = [sys.executable, "tools/download_tool.py", "mssbtool", str(tool), "--tag", MSSBTOOL_TAG]
-        result = subprocess.run(cmd, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-        if result.returncode:
-            error = (result.stderr.strip().splitlines() or [""])[-1]
-            fail(f"couldn't download mssbtool from MSSB-Editor's {MSSBTOOL_TAG} release: {error}")
+        run(sys.executable, "tools/download_tool.py", "mssbtool", tool, "--tag", MSSBTOOL_TAG)
     return tool
 
 
@@ -177,17 +169,13 @@ def main() -> None:
                         help="version to build (default: GYQE01)")
     parser.add_argument("--no-iso", action="store_true", help="build the code only")
     parser.add_argument("--check", action="store_true", help="fail if the code differs from the original game")
-    parser.add_argument("--mssbtool", metavar="PATH", type=Path,
-                        help="use this copy of mssbtool, now and in later builds")
     args, configure_args = parser.parse_known_args()
     if args.extract_only and not args.disc:
         parser.error("--extract-only needs --disc IMAGE")
-    for name in ("disc", "mssbtool"):
-        path = getattr(args, name)
-        if path:
-            if not path.exists():
-                parser.error(f"--{name} {path}: not found")
-            setattr(args, name, path.resolve())
+    if args.disc:
+        if not args.disc.exists():
+            parser.error(f"--disc {args.disc}: not found")
+        args.disc = args.disc.resolve()
 
     os.chdir(ROOT)
     game = Game(args.version)
@@ -197,8 +185,8 @@ def main() -> None:
     mssbtool = disc = None
     if not args.disc and not args.no_iso:
         disc = game.disc()
-    if args.disc or args.mssbtool or not args.no_iso:
-        mssbtool = find_mssbtool(args.mssbtool)
+    if args.disc or not args.no_iso:
+        mssbtool = find_mssbtool()
     if args.disc:
         assert mssbtool
         game.extract(args.disc, mssbtool)
