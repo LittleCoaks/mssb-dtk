@@ -17,7 +17,7 @@ typedef struct {
     /* 0x9 */ s8 stickMax;      // stick value above which right/up is pressed
 } PadSettings;
 
-/* PadInput.rumbleState (declared in static/UnknownHomes_Static.h). */
+/* PadInput.rumbleState. The enum is declared here, in controller.c. */
 typedef enum _RUMBLE_STATE {
     RUMBLE_STATE_IDLE = 0,
     RUMBLE_STATE_START_REQUESTED = 1,

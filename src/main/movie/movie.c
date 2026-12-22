@@ -208,7 +208,7 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 #define AUDIO_MODE_NONE 0xFF
 #define AUDIO_MODE_32KHZ 0 // the AI DSP sample rate value for 32 kHz audio
 #define AUDIO_MODE_48KHZ 1 // the AI DSP sample rate value for 48 kHz audio
-#define MOVIE_SAMPLE_RATE_32KHZ 32028 // the HVQM4 header's sampleRate
+#define MOVIE_SAMPLE_RATE_32KHZ 32028 // the sample rate in the movie file
 #define MOVIE_SAMPLE_RATE_48KHZ 48042
 #define MOVIE_SCREEN_WIDTH 640 // the 640x480 frame the movie is centred in
 #define MOVIE_SCREEN_HEIGHT 480

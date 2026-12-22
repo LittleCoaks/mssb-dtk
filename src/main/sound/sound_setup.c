@@ -203,7 +203,7 @@ BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
-/* The sound group every game uses (the common group, pushed first). */
+/* The common sound group, pushed first. */
 #define COMMON_SOUND_GROUP_ID 0x1E
 
 BOOL pushCommonSoundGroup(void) {
