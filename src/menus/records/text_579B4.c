@@ -25,7 +25,7 @@ MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_
 
 MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
 
-char recordsMedalNames[4][10] = { "none", "bronze", "silver", "gold" };
+char recordsMedalNames[RECORD_MEDAL_COUNT][10] = { "none", "bronze", "silver", "gold" };
 
 s16 recordsMinigameTabToRowFrame[8] = {
     0, 1, 4, 3, 2, 5, 7, 0,
@@ -1547,13 +1547,13 @@ static inline void copyRecordRankings(void) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < 7; i++) {
-        if (i == 6) {
-            for (j = 0; j < 5; j++) {
+    for (i = 0; i < RECORDS_RANKING_TABS; i++) {
+        if (i == RECORDS_RANKING_GRAND_PRIX) {
+            for (j = 0; j < RECORDS_RANKING_ROWS; j++) {
                 copyGrandPrixRanking(i, j);
             }
         } else {
-            for (j = 0; j < 5; j++) {
+            for (j = 0; j < RECORDS_RANKING_ROWS; j++) {
                 copyMinigameRanking(i, j);
             }
         }
@@ -1604,22 +1604,22 @@ void records_debugMenuTask(void) {
                 // these lines ends the outer loop and the lines below it are not drawn that frame.
                 if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
-                        for (i = 0; i < 32; i++) {
-                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 3) % 4;
+                        for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + RECORD_MEDAL_COUNT - 1) % RECORD_MEDAL_COUNT;
                         }
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
-                        for (i = 0; i < 32; i++) {
-                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % 4;
+                        for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % RECORD_MEDAL_COUNT;
                         }
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_R) {
-                    for (i = 0; i < 32; i++) {
+                    for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
                         savedRecords->grandPrixBest[i].points = 70;
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_L) {
-                    for (i = 0; i < 32; i++) {
+                    for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
                         savedRecords->grandPrixBest[i].points = 0;
                     }
                 }
@@ -1683,7 +1683,7 @@ void records_loadSelectedGrandPrixRecord(void) {
     s32 i = menuWork->gridCharacter;
     s32 j;
 
-    for (j = 0; j < 6; j++) {
+    for (j = 0; j < RECORDS_GRAND_PRIX_MINIGAMES; j++) {
         menuWork->grandPrixRecord.minigameScores[j] = savedRecords->grandPrixBest[i].minigameScores[j];
         menuWork->grandPrixRecord.minigameOrder[j] = savedRecords->grandPrixBest[i].minigameOrder[j];
     }

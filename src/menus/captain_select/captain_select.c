@@ -20,6 +20,7 @@
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+#include "menus/system/menu_utils.h"
 
 // menuCursors as an array of s32: with the MenuCursors struct, captainSelect_handleInputs gives other code.
 extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
@@ -31,7 +32,7 @@ extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
 
-extern u8 captainIDOrderedOnCapSS[12];
+extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
 /* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of captainSelect_handleInputs. */
 
 int randomRange(int min, int max);
@@ -56,7 +57,7 @@ extern union {
     s8 raw[0x94];
     CaptainPortState ports;
 } charSelectStruct;
-extern u8 mapCaptainCursorPositionToCharID[12];
+extern u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS];
 
 int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16 processedInput);
 int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHeldInput, u16 newInput, u16 processedInput);
@@ -269,7 +270,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_MAIN) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_STAR_MOVES;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -278,7 +279,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_STAR_MOVES) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_MAIN;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -286,7 +287,7 @@ void captainSelect_handleInputs(int port) {
         } else {
             if (newI != 0 && !(newI & INPUT_BUTTON_UP) && !(newI & INPUT_BUTTON_DOWN)) {
                 cssWork.zMenuOpen[slot] = 0;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -360,7 +361,7 @@ void captainSelect_handleInputs(int port) {
     if (menuCursors[MENU_CURSOR_CAPTAIN + (u8)port] == menuCursors[MENU_CURSOR_CAPTAIN + ((u8)port ^ 1)]) {
         if (g_MatchInfo.player2Ind2 != 0) {
             menuCursors[captainCursor]++;
-            if (menuCursors[captainCursor] >= 0xC) {
+            if (menuCursors[captainCursor] >= NUM_CAPTAINS) {
                 menuCursors[captainCursor] = 0;
             }
             return;
@@ -413,7 +414,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
         if ((u32)charSelectStruct.raw[0x7F + capIdx] >> 31) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 val = captainSelect_processCursorMovement_getCharID(capIdx, currentHeldInput, newInput, processedInput);
-                for (i = 0; i < 12; i++) {
+                for (i = 0; i < NUM_CAPTAINS; i++) {
                     if (mapCaptainCursorPositionToCharID[i] == val) {
                         val = i;
                         break;
@@ -426,7 +427,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 charID = challengeCaptainSelect_returnsCharID(currentHeldInput, newInput, processedInput);
                 table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
                 val = charID;
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
                     if (charID == *table) {
                         val = i;
                         break;
@@ -472,7 +473,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 cssWork.zMenuOpen[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuActive[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuPage[gameSetUpStep.portCaptainSlot[port]] = Z_MENU_PAGE_MAIN;
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[MENU_SFX_OPEN - MENU_SFX_CURSOR], 0x3F, 0);
             }
         }
     }
@@ -709,12 +710,12 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     chosen[1] = captainIDOrderedOnCapSS[menuCursors[MENU_CURSOR_CAPTAIN + 1]];
     do {
         chosen[slot] = randomRange(0, 0x13);
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < NUM_CAPTAINS; i++) {
             if (captainIDOrderedOnCapSS[i] == chosen[slot]) {
                 break;
             }
         }
-    } while (i == 12 || chosen[0] == chosen[1]);
+    } while (i == NUM_CAPTAINS || chosen[0] == chosen[1]);
     {
         int *entry = &menuCursors[slot];
         entry[MENU_CURSOR_CAPTAIN] = i;
@@ -759,7 +760,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
         charID = captainSelect_processCursorMovement_getCharID(captainIdx, input->currentHeldInput, input->newInput, input->processedInput);
 
         val = charID;
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < NUM_CAPTAINS; i++) {
             if (mapCaptainCursorPositionToCharID[i] == charID) {
                 val = i;
                 break;
@@ -771,7 +772,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
         table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
         val = charID;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
             if (charID == *table) {
                 val = i;
                 break;
@@ -806,10 +807,10 @@ void checkForNewPlayer(void) {
     if (capSelectState.initialModelsLoaded == 0 || capSelectState.modelLoadBusy != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return;
     }
-    if (gameSetUpStep.stepFlags[2][1] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[CSS_ACTION_STEP_ROW][1] == SET_UP_STEP_PLAYING) {
         return;
     }
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < PAD_MAX_CONTROLLERS; i++) {
         if (Static_Stats_Tables.portsActiveInMatch[i] != 0 && (g_PadInput[i].trg & INPUT_BUTTON_A)) {
             port = i;
             break;
@@ -866,10 +867,10 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.gameSettingsInitialized = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
         }
         Static_Stats_Tables.controllerInputs[1].currentHeldInput = Static_Stats_Tables.controllerInputs[1].newInput = Static_Stats_Tables.controllerInputs[1].processedInput = 0;
-        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], 0x3F, 0);
     }
 }
 

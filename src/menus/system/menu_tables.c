@@ -467,8 +467,8 @@ void challengeSaveSelectScreen(void) {
                 saveSelectWork.loadState = SAVE_SELECT_START;
             }
             if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING && cardCheck.cardDeclined != 0) {
-                changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
-                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_IN, MENU_SCENE_DURATION);
+                changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
                 freeUIContainer(8);
                 g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
                 g_MenuControl.sceneState = 0;

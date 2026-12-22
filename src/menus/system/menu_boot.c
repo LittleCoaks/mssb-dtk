@@ -143,7 +143,7 @@ void menuRel_init(void) {
 void menuInput_updatePortInputs(void) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (gameSetUpStep.preventCursorMovement[i] == 1 || Static_Stats_Tables.playerNumberByPort[i] == -1) {
             Static_Stats_Tables.controllerInputs[i].currentHeldInput = 0;
             Static_Stats_Tables.controllerInputs[i].newInput = 0;

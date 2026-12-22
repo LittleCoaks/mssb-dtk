@@ -3,6 +3,12 @@
 
 #include "mssbTypes.h"
 
+// The character grid has 9 columns. CHAR_ID / CSS_GRID_COLUMNS is the row, CHAR_ID % CSS_GRID_COLUMNS the column.
+#define CSS_GRID_COLUMNS 9
+
+// gameSetUpStep.stepFlags row of the captain select and character select action animations.
+#define CSS_ACTION_STEP_ROW 2
+
 typedef struct MenuCursors {
 #if VERSION >= VERSION_US
     /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)
@@ -154,10 +160,13 @@ typedef struct CssWork {
     /* 0x65 */ u8 readyAfterLineupEdit[2];
 } CssWork; // size: 0x68
 
+// The captain model load queue is a ring of this many slots.
+#define CAPTAIN_LOAD_QUEUE_SIZE 10
+
 typedef struct CapSelectState {
     /* 0x00 */ s8 loadQueueHead;
     /* 0x01 */ s8 loadQueueTail;
-    /* 0x02 */ s8 loadQueue[10];        // slots waiting for a model load; -1 = empty
+    /* 0x02 */ s8 loadQueue[CAPTAIN_LOAD_QUEUE_SIZE];        // slots waiting for a model load; -1 = empty
     /* 0x0C */ s32 _0C;                 // only set to -1
     /* 0x10 */ u8 captainLocked[2];
     /* 0x12 */ u8 playCaptainVoice[2];
@@ -200,7 +209,9 @@ typedef struct CaptainLoadFlags {
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
 
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6]; // [Bowser unlocked][menuCursors.captain[0]]
+// Challenge captains: 6 with Bowser unlocked, 5 without (the last entry is then unused).
+#define CHALLENGE_CAPTAIN_COUNT 6
+extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][CHALLENGE_CAPTAIN_COUNT]; // [Bowser unlocked][menuCursors.captain[0]]
 extern CssWork cssWork;
 extern CapSelectState capSelectState;
 extern CaptainLoadFlags captainLoadFlags;

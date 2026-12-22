@@ -20,13 +20,24 @@ enum {
     OPTIONS_ITEM_COUNT = 3,
 };
 
+// OptionsState.soundMode. The values match audioFileDescriptors.soundMode.
+enum {
+    OPTIONS_SOUND_MODE_MONO = 0,
+    OPTIONS_SOUND_MODE_STEREO = 1,
+    OPTIONS_SOUND_MODE_SURROUND = 2,
+    OPTIONS_SOUND_MODE_COUNT = 3,
+};
+
+// gameSetUpStep.stepFlags row of the options screen.
+#define OPTIONS_STEP_ROW 13
+
 /* Working copy of the options being edited (sound mode, music, rumble). */
 typedef struct {
     /* 0x00 */ u16 screen;
     /* 0x02 */ s16 cursor; // OPTIONS_ITEM_*
     /* 0x04 */ s16 prevCursor;
     /* 0x06 */ s8 music;
-    /* 0x07 */ s8 soundMode; // 0 mono, 1 stereo, 2 surround
+    /* 0x07 */ s8 soundMode; // OPTIONS_SOUND_MODE_*
     /* 0x08 */ s8 rumble;
     /* 0x09 */ s8 prevSoundMode;
     /* 0x0A */ s8 _0A; // written by left and right on the music row, never read
