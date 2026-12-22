@@ -1588,8 +1588,8 @@ void toyfield_offScreenCharacterImage(void) {
             getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
             if (!projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
-                    dx = g_pCamera->_284C.x - pos.x;
-                    dz = g_pCamera->_284C.z - pos.z;
+                    dx = g_pCamera->target.x - pos.x;
+                    dz = g_pCamera->target.z - pos.z;
                     dx *= 0.2f;
                     dz *= 0.2f;
                     pos.x += dx;

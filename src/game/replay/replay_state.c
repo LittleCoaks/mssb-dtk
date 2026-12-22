@@ -102,7 +102,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         initializeReplayState();
         stats->_0038[0] = 2;
     }
-    if (g_pCamera->_AC5 != 0) {
+    if (g_pCamera->scripts[0].replayQueuedInd != 0) {
         fn_3_15D7C(0);
         camera_requestReplay();
         if (stats->replayReason != 0xC && stats->replayReason != 1) {

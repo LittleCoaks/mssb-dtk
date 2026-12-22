@@ -77,8 +77,8 @@ extern void fn_80011578(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void updateAtBatEffects(void) {
-    VecXYZ* eye = &g_Camera._2840;
-    VecXYZ* target = &g_Camera._284C;
+    VecXYZ* eye = &g_Camera.eye;
+    VecXYZ* target = &g_Camera.target;
     int type;
 
     lbl_3_common_bss_3223C.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);

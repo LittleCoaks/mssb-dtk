@@ -250,7 +250,7 @@ void determineIfReplayShouldPlay(void) {
                 arg = reason;
                 reason = 1;
             }
-            if (g_pCamera->_AC6 == 3) {
+            if (g_pCamera->scripts[0].deadBallReason == 3) {
                 arg = reason;
                 reason = 1;
             }
@@ -274,13 +274,13 @@ void determineIfReplayShouldPlay(void) {
         inMemCamera* cam = g_pCamera;
         BOOL gameEnding = g_GameLogic.EventTriggers_EndOfGame;
 
-        if (cam->_A50 >= 2) {
+        if (cam->scripts[0].outsBeforePlay >= 2) {
             if (gameEnding) {
-                if (cam->_A98 > 0 &&
+                if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
@@ -296,11 +296,11 @@ void determineIfReplayShouldPlay(void) {
                     count++;
                 }
                 if (g_Scores._A6 <= 4 && count == 3) {
-                    if (cam->_A98 > 0 &&
+                    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
@@ -313,11 +313,11 @@ void determineIfReplayShouldPlay(void) {
                     count2++;
                 }
                 if (g_Scores._A6 <= count2 && count2 > 0) {
-                    if (cam->_A98 > 0 &&
+                    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
                     (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
                      storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
                            storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
@@ -325,7 +325,7 @@ void determineIfReplayShouldPlay(void) {
             }
         }
         result = storedInningInfo.abResultTemporary;
-        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->_A50 == 2) {
+        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->scripts[0].outsBeforePlay == 2) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
                 reason = 6;
             } else {

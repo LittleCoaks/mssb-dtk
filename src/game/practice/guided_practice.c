@@ -1360,11 +1360,11 @@ void playPracticeCPUInputs(void) {
             g_Practice.diagramPanelShown = 1;
             break;
         case 0x5100:
-            g_Camera._2819 = 1;
-            g_Camera._2810 = (u8)cmd;
+            g_Camera.practiceViewRequest = 1;
+            g_Camera.practiceView = (u8)cmd;
             break;
         case 0x5200:
-            g_Camera._2819 = 2;
+            g_Camera.practiceViewRequest = 2;
             break;
         case 0x7F00:
             g_Practice.allInstructionsComplete = 1;
