@@ -1,4 +1,4 @@
-#include "menus/rep_0318.h"
+#include "menus/character_select/position_labels.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0318
 #include "header_rep_data.h"
 

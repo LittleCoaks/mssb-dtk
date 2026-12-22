@@ -1,5 +1,5 @@
-#ifndef __MENUS_CHALLENGE_CAPTAIN_ICONS_H_
-#define __MENUS_CHALLENGE_CAPTAIN_ICONS_H_
+#ifndef __MENUS_CHARACTER_SELECT_CHALLENGE_CAPTAIN_ICONS_H_
+#define __MENUS_CHARACTER_SELECT_CHALLENGE_CAPTAIN_ICONS_H_
 
 #include "mssbTypes.h"
 #include "main/text/text.h"
@@ -28,4 +28,4 @@ static inline void animateChallengeCaptainStars(MenuScene *scene, E(u8, CAPTAIN_
     SCENE_RECORD(scene, 0x7C)->playMode = UI_PLAY_FORWARD;
 }
 
-#endif // !__MENUS_CHALLENGE_CAPTAIN_ICONS_H_
+#endif // !__MENUS_CHARACTER_SELECT_CHALLENGE_CAPTAIN_ICONS_H_

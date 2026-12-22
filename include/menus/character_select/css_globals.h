@@ -3,7 +3,7 @@
 
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 
 /* The team-select globals, defined here without extern. Every file that
  * includes this header must be built with -common on. Each gets its own

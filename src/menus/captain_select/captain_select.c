@@ -19,7 +19,7 @@
 #include "musyx/musyx.h"
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/character_select.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"

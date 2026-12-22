@@ -1,5 +1,5 @@
-#ifndef __MENUS_REP_0318_H_
-#define __MENUS_REP_0318_H_
+#ifndef __MENUS_CHARACTER_SELECT_POSITION_LABELS_H_
+#define __MENUS_CHARACTER_SELECT_POSITION_LABELS_H_
 
 #include "mssbTypes.h"
 
@@ -14,4 +14,4 @@ extern const char lbl_2_rodata_384[];
 extern const char lbl_2_rodata_388[];
 extern const char lbl_2_rodata_38C[];
 
-#endif // !__MENUS_REP_0318_H_
+#endif // !__MENUS_CHARACTER_SELECT_POSITION_LABELS_H_

@@ -1,5 +1,5 @@
-#ifndef __MENUS_TEXT_8082C_H_
-#define __MENUS_TEXT_8082C_H_
+#ifndef __MENUS_CHARACTER_SELECT_TEAM_PANELS_H_
+#define __MENUS_CHARACTER_SELECT_TEAM_PANELS_H_
 
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
@@ -13,4 +13,4 @@ void maybeBackgroundImagesForCaptain(MenuScene *scene, s32 channel);
 void cssActions(void);
 void css_initTeamPanelsTask(void);
 
-#endif // !__MENUS_TEXT_8082C_H_
+#endif // !__MENUS_CHARACTER_SELECT_TEAM_PANELS_H_

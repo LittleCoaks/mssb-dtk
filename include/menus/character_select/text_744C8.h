@@ -1,5 +1,5 @@
-#ifndef __MENUS_TEXT_744C8_H_
-#define __MENUS_TEXT_744C8_H_
+#ifndef __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
+#define __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
 
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
@@ -29,4 +29,4 @@ void fn_2_7630C(MenuScene *scene, u8 arg);
 void fn_2_7664C(void);
 void fn_2_76650(MenuScene *scene, u8 team, u32 mask);
 
-#endif // !__MENUS_TEXT_744C8_H_
+#endif // !__MENUS_CHARACTER_SELECT_TEXT_744C8_H_

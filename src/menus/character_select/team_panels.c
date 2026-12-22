@@ -1,11 +1,11 @@
 #define SQRT2_LINKAGE static
-#include "menus/text_8082C.h"
+#include "menus/character_select/team_panels.h"
 #include "main/challenge/unlocks.h"
-#include "menus/text_7E380.h"
-#include "menus/text_7BFF8.h"
-#include "menus/text_744C8.h"
-#include "menus/text_78F78.h"
-#include "menus/text_76874.h"
+#include "menus/character_select/text_7E380.h"
+#include "menus/character_select/text_7BFF8.h"
+#include "menus/character_select/text_744C8.h"
+#include "menus/character_select/text_78F78.h"
+#include "menus/character_select/text_76874.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
@@ -14,8 +14,8 @@
 #include "main/ui/File_0x800363d8.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/team_management/orderchange.h"
-#include "menus/css_work.h"
-#include "menus/challenge_captain_icons.h"
+#include "menus/character_select/css_work.h"
+#include "menus/character_select/challenge_captain_icons.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CapSelectState capSelectState;

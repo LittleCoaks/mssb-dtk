@@ -36,7 +36,7 @@
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/stl.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
 
 #define CAP_MODEL_COUNT 13

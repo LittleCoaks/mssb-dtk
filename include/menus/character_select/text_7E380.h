@@ -1,5 +1,5 @@
-#ifndef __MENUS_TEXT_7E380_H_
-#define __MENUS_TEXT_7E380_H_
+#ifndef __MENUS_CHARACTER_SELECT_TEXT_7E380_H_
+#define __MENUS_CHARACTER_SELECT_TEXT_7E380_H_
 
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
@@ -19,4 +19,4 @@ void fn_2_802EC(MenuScene *scene);
 void fn_2_80500(MenuScene *scene, s32 channel);
 void fn_2_805DC(MenuScene *scene, s32 channel);
 
-#endif // !__MENUS_TEXT_7E380_H_
+#endif // !__MENUS_CHARACTER_SELECT_TEXT_7E380_H_

@@ -17,7 +17,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/frontend/process_code_update.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
 

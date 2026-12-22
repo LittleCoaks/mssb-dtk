@@ -50,7 +50,7 @@ menus/main_menu/main_menu.c:
 	.bss        start:0x00000020 end:0x000003A0
 	.bss        start:0x0000D988 end:0x0000DCE8 align:4 common
 
-menus/rep_0318.c:
+menus/character_select/position_labels.c:
 	.rodata     start:0x00000318 end:0x00000398
 
 menus/rep_0398.c:
@@ -235,24 +235,24 @@ menus/captain_select/captain_select_overlay.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 	.data       start:0x0002AC60 end:0x0002B0EC
 
-menus/text_744C8.c:
+menus/character_select/text_744C8.c:
 	.text       start:0x00073994 end:0x00076874
 	.data       start:0x0002B0F0 end:0x0002D920
 	.bss        start:0x0000A840 end:0x0000ABC0
 
-menus/text_76874.c:
+menus/character_select/text_76874.c:
 	.text       start:0x00076874 end:0x00078F78
 
-menus/text_78F78.c:
+menus/character_select/text_78F78.c:
 	.text       start:0x00078F78 end:0x0007BFF8
 
-menus/text_7BFF8.c:
+menus/character_select/text_7BFF8.c:
 	.text       start:0x0007BFF8 end:0x0007E380
 
-menus/text_7E380.c:
+menus/character_select/text_7E380.c:
 	.text       start:0x0007E380 end:0x0008082C
 
-menus/text_8082C.c:
+menus/character_select/team_panels.c:
 	.text       start:0x0008082C end:0x00082CF0
 	.data       start:0x0002D920 end:0x0002D998
 

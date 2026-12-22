@@ -11,7 +11,7 @@
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x800363d8.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"

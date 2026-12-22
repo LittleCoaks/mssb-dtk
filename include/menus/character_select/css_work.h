@@ -1,5 +1,5 @@
-#ifndef __MENUS_CSS_WORK_H_
-#define __MENUS_CSS_WORK_H_
+#ifndef __MENUS_CHARACTER_SELECT_CSS_WORK_H_
+#define __MENUS_CHARACTER_SELECT_CSS_WORK_H_
 
 #include "mssbTypes.h"
 
@@ -188,4 +188,4 @@ typedef struct CaptainLoadFlags {
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
 
-#endif // !__MENUS_CSS_WORK_H_
+#endif // !__MENUS_CHARACTER_SELECT_CSS_WORK_H_

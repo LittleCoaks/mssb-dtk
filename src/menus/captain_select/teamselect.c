@@ -23,7 +23,7 @@
 #include "main/sound/File_0x800628d4.h"
 #include "menus/captain_select/captain_select.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 

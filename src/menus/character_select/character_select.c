@@ -1,7 +1,7 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "menus/character_select/character_select.h"
-#include "menus/rep_0318.h"
+#include "menus/character_select/position_labels.h"
 #include "game/match_setup/match_loading.h"
 #include "main/challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
@@ -17,7 +17,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/ui/File_0x80035838.h"
 #include "main/frontend/process_code_update.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"

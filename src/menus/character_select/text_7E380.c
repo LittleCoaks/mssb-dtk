@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
-#include "menus/text_7E380.h"
-#include "menus/text_744C8.h"
+#include "menus/character_select/text_7E380.h"
+#include "menus/character_select/text_744C8.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/frontend/cursor_lock.h"
@@ -8,7 +8,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800363d8.h"
-#include "menus/css_work.h"
+#include "menus/character_select/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
