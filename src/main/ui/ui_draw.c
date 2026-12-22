@@ -539,16 +539,16 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
 
                     if (frames[0].mode != UI_KEYFRAME_ELEMENT) {
                         switch (frames[0].renderMode) {
-                        case 0:
+                        case UI_RENDER_ALPHA:
                             setTextRenderingMode(SPRITE_BLEND_ALPHA);
                             if (frames[0].mode != UI_KEYFRAME_ELEMENT && frames[0].clearFirst) {
                                 clearSpriteLayerZ();
                             }
                             break;
-                        case 1:
+                        case UI_RENDER_DST_ALPHA:
                             setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                             break;
-                        case 2:
+                        case UI_RENDER_SUBTRACT:
                             setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                             break;
                         }
@@ -915,13 +915,13 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     modulateColors(&block, tint);
 
                     switch (rec->renderMode) {
-                    case 0:
+                    case UI_RENDER_ALPHA:
                         setTextRenderingMode(SPRITE_BLEND_ALPHA);
                         break;
-                    case 1:
+                    case UI_RENDER_DST_ALPHA:
                         setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                         break;
-                    case 2:
+                    case UI_RENDER_SUBTRACT:
                         setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                         break;
                     }

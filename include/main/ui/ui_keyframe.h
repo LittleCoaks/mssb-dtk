@@ -33,8 +33,10 @@ typedef struct Vec2l {
 #define UI_KEYFRAME_ELEMENT 3 // another element
 #define UI_KEYFRAME_SPRITE 4  // 4 to 7: a textured sprite
 
-/* UIKeyframe.renderMode: the colour channels are multiplied by alpha. */
-#define UI_RENDER_PREMULTIPLIED 2
+/* UIKeyframe.renderMode: the sprite blend mode. ui_draw.c maps these to SPRITE_BLEND_ALPHA, _DST_ALPHA and _SUBTRACT. */
+#define UI_RENDER_ALPHA 0
+#define UI_RENDER_DST_ALPHA 1
+#define UI_RENDER_SUBTRACT 2
 
 /* One keyframe of a menu, background or HUD element. getUIPartRecord hands out the same record as a
  * LayoutFrameInfo. */

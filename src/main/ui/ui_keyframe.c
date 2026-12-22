@@ -134,7 +134,8 @@ u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* t
                 } else {
                     blended[k] = fromColor[k];
                 }
-                if (from->renderMode == UI_RENDER_PREMULTIPLIED && k <= 2) {
+                /* Subtract mode ignores alpha when drawn, so the colour is multiplied by alpha here. */
+                if (from->renderMode == UI_RENDER_SUBTRACT && k <= 2) {
                     blended[k] = color.channels[3] * blended[k] / 255;
                 }
             }
