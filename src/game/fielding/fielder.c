@@ -9200,7 +9200,7 @@ void updateFielderSelection(void) {
 
     selectedFielder = g_FieldingLogic.selectedFielder;
 
-    if (selectedFielder >= 0 && g_Fielders[selectedFielder].clamberStatus != 0) {
+    if (selectedFielder >= 0 && g_Fielders[selectedFielder].clamberStatus != CLAMBER_STATUS_NONE) {
         return;
     }
 
@@ -14081,18 +14081,18 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
     if (fielder->AI_Ind == 0) {
         if (fielder->wallActionAbility == 2) {
             if (wallJumpInitialization(fielderIndex) != 0) {
-                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
+                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
                 starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 1);
                 return 1;
             }
         } else if (fielder->wallActionAbility == 1) {
             if (wallSplatInitialization(fielderIndex) != 0) {
-                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
+                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
                 return 1;
             }
         } else if (fielder->wallActionAbility == 3) {
             if (clamberInitialization(fielderIndex) != 0) {
-                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
+                g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
                 starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 2);
                 return 1;
             }
@@ -14100,7 +14100,7 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
     }
 
     if (divingCatch(fielderIndex) != 0) {
-        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
+        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
         return 1;
     }
     }
@@ -14833,7 +14833,7 @@ void finishFielderCatchAnimation(int fielderIndex) {
     fielder->framesSinceThrowWasMade = 0;
     fielder->playerNeedsToMoveToCatchThrowInd = 0;
     fielder->fielderMadeThrow = 0;
-    fielder->clamberStatus = 0;
+    fielder->clamberStatus = CLAMBER_STATUS_NONE;
     fielder->wallJumpStatus = WALL_JUMP_STATUS_NONE;
 
     if (fielder->unknown_Unused != 0) {
@@ -15454,16 +15454,16 @@ void runningCatch_updatePositionAndVelocity(int fielderIndex) {
 int tryStartFielderJump(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
-    if (g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake == 0) {
+    if (g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake == FIELDER_ACTION_NONE) {
         return 0;
     }
-    if (fielder->catchAnimKind != 0) {
+    if (fielder->catchAnimKind != CATCH_ANIM_KIND_NONE) {
         return 0;
     }
 
     startFielderJump(fielderIndex);
 
-    g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
+    g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
     return 1;
 }
 
@@ -15486,7 +15486,7 @@ void fielder_setOnFire(int fielderIndex, int fireballType) {
     fielder->onFireCountdown = specialFielderActionConstants.fireballCountdownArray[fireballType];
     fielder->catchAnimation = CATCH_ANIMATION_NONE;
     fielder->isJump = 0;
-    fielder->clamberStatus = 0;
+    fielder->clamberStatus = CLAMBER_STATUS_NONE;
     fielder->wallSplatStatus = WALL_SPLAT_STATUS_NONE;
     fielder->hitKnockbackCountdown = 0;
 }
@@ -15552,7 +15552,7 @@ void fielderOnFirePosAndVelo(int fielderIndex) {
 int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
-    if (fielder->wallSplatStatus != WALL_SPLAT_STATUS_NONE || fielder->clamberStatus != 0 || fielder->wallJumpStatus != WALL_JUMP_STATUS_NONE) {
+    if (fielder->wallSplatStatus != WALL_SPLAT_STATUS_NONE || fielder->clamberStatus != CLAMBER_STATUS_NONE || fielder->wallJumpStatus != WALL_JUMP_STATUS_NONE) {
         return 0;
     }
 
