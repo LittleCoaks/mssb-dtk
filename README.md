@@ -41,7 +41,10 @@ What the measures count:
 - **Fuzzy match**: how closely all code matches, weighted by size, with partial
   credit for functions that are close but not exact. A function that is 99.9%
   matched counts as 99.9% here.
-- **Data**: bytes of data that match, out of all data bytes.
+- **Data**: bytes of data that match in the built game, out of all data bytes.
+  All data in a linked file counts, because the sha1 check proves it is
+  identical. objdiff shows slightly less: it compares files before linking,
+  and some hold unused constants or tables that the linker drops.
 - **Unplaced data**: units decomp-toolkit makes for data that no source file
   owns yet: gaps in `splits.txt` (`auto_*`) and common `.bss` runs with no
   known owner (`common_bss_*`). The original game had no such files. Each one
