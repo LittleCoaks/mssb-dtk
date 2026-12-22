@@ -283,7 +283,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
         if (idx == record->area && (record->state == 1 || record->state == 0)) {
-            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
+            if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -293,7 +293,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
                 record->state = 0;
             }
             record = challengeMapNode(i);
-            if (record->eventKind == 2) {
+            if (record->eventKind == CHALLENGE_NODE_EMPTY) {
                 record->state = 0;
             }
         }
@@ -329,7 +329,7 @@ void fn_2_1C5C8(s32 idx) {
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
         if (idx == record->area && (record->state == 1 || record->state == 0)) {
-            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
+            if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -339,7 +339,7 @@ void fn_2_1C5C8(s32 idx) {
                 record->state = 0;
             }
             record = challengeMapNode(i);
-            if (record->eventKind == 2) {
+            if (record->eventKind == CHALLENGE_NODE_EMPTY) {
                 record->state = 0;
             }
         }
@@ -373,7 +373,7 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
         if (idx == challengeMapNode(i)->area &&
             (challengeMapNode(i)->state == 1 || challengeMapNode(i)->state == 0)) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                if (challengeMapNode(i)->eventKind == 1) {
+                if (challengeMapNode(i)->eventKind == CHALLENGE_NODE_MINIGAME) {
                     challengeMapNode(i)->state = 3;
                 } else {
                     challengeMapNode(i)->state = 0;
@@ -430,7 +430,7 @@ void challenge_assertStateValid(void) {
     ChallengeState *p = CHALLENGE;
     s16 v;
 
-    if (p->captain >= CHALLENGE_CAPTAIN_BOWSER + 1) {
+    if (p->captain >= CHALLENGE_CAPTAIN_COUNT) {
         while (TRUE) {}
     }
     if (p->difficulty >= 4) {
@@ -443,7 +443,7 @@ void challenge_assertStateValid(void) {
     if (menuControlPtr->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
-    if (p->minigameOpponent >= 5) {
+    if (p->minigameOpponent >= CHALLENGE_MINIGAME_OPPONENT_COUNT) {
         while (TRUE) {}
     }
 }
@@ -484,7 +484,7 @@ void challenge_initWork(void) {
 
     menuControlPtr->_34 = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < (s32)ARRAY_COUNT(menuWork->actorAnims); i++) {
         menuWork->actorAnims[i] = -1;
     }
     menuTables_reset();
@@ -548,7 +548,7 @@ static inline BOOL shouldChangeChallengeScene(void) {
                 if (challenge_isBowserCampaignComplete() != 0) {
                     change = TRUE;
                 }
-            } else if (CHALLENGE->captainsBeatenBits & 0x20) {
+            } else if (CHALLENGE->captainsBeatenBits & (1 << CHALLENGE_CAPTAIN_BOWSER)) {
                 change = TRUE;
             }
         }
@@ -626,7 +626,7 @@ void challengeModeScreen(void) {
         } else {
             GXSetCopyClear(*(GXColor *)challengeModeCopyClearColor, 0xFFFFFF);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            if (CHALLENGE->difficulty >= 3) {
+            if (CHALLENGE->difficulty >= CHALLENGE_HARDEST_DIFFICULTY) {
                 if (loadMenuFont() == TRUE) {
                     SCENE_STATE = SCREEN_ENDING_MOVIE;
                 }
@@ -751,7 +751,7 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_LOAD_MAP_MODELS:
-        menuWork->actorCount = 7;
+        menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
         fresh = insertSceneTask(challenge_loadMapModelsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
@@ -889,7 +889,7 @@ void challenge_loadMapModelsTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        menuWork->actorCount = 7;
+        menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
         fresh = insertSceneTask(mapModels_loadActorsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
