@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/data_only/table_shapes.h"
+#include "main/system/video_rate.h"
 
 // Tables defined in gameplay_tables.c. That file defines several of them as plain arrays, so it
 // does not include this header.
@@ -45,7 +47,7 @@ extern ChemistryMults chemistryMultipliers;
 
 // Batting. [class of contact] is a HIT_CONTACT_TYPE and [swing] a BAT_CONTACT_TYPE.
 extern f32 batPositionOffsets[3];                  // [2]: how far the bat is from boxPosition.x; the others are never read
-extern s16 swingRecoveryFrames[4];                 // {slap, charge} frames before the next swing, then the same for Barrel Batter
+extern s16 swingRecoveryFrames[VIDEO_RATES][4];                 // {slap, charge} frames before the next swing, then the same for Barrel Batter
 extern u8 ballContactArray[2][5][2][2][4];         // [trimmed bat][swing][easy batting][contact size 0 or 100]: bounds for contactTypeThresholds
 extern f32 ContactPerfectThresholds[3][3];         // [swing]: {from, to} for a dead-centre hit
 extern f32 cursedBallHitPowerMults[3][2];          // [0 perfect, 1 nice, 2 sour]: {pitcher's cursed ball 0, 100}
@@ -57,20 +59,20 @@ extern HitPowerRange BobOmbDerbyExitVelocityContactArray[2][5];
 extern HitPowerRange BarrelBatterExitVelocityContactArray[2][5];
 extern HitPowerRange CaptainStarSwingExitVelocityArray[12][5]; // [CAPTAIN_STAR_TYPE - 1][contact]
 extern HitPowerRange StarSwingExitVelocityArray[3][5];         // [REGULAR_STAR_SWING - 1][contact]
-extern s16 BattingAngleRanges[3][2][FRAME_COUNT_HIT_WINDOW][2]; // [STICK_SIDEWAYS_INPUT][charge][swing frame]
-extern s16 BarrelBatterBattingAngleRanges[3][2][FRAME_COUNT_HIT_WINDOW][2];
-extern s16 ToyFieldBattingAngleRanges[3][2][FRAME_COUNT_HIT_WINDOW][2];
+extern s16 BattingAngleRanges[VIDEO_RATES][3][2][FRAME_COUNT_HIT_WINDOW][2]; // [STICK_SIDEWAYS_INPUT][charge][swing frame]
+extern s16 BarrelBatterBattingAngleRanges[VIDEO_RATES][3][2][FRAME_COUNT_HIT_WINDOW][2];
+extern s16 ToyFieldBattingAngleRanges[VIDEO_RATES][3][2][FRAME_COUNT_HIT_WINDOW][2];
 extern s16 buntHorizontalAngles0OnRight[5][2][2];  // [contact][contact size 0 or 100]
 extern s16 buntVerticalAngles[5][2][2][2];         // [contact][contact size 0 or 100][random variant]
 
 extern VecXYZ initialBoxPosition; // boxPosition at the start of every at-bat, before clamping
-extern s16 hittableFrameInd[2][FRAME_COUNT_HIT_WINDOW];
+extern s16 hittableFrameInd[VIDEO_RATES][2][FRAME_COUNT_HIT_WINDOW];
 extern BatNearFarReach batContactRange[2];
-extern HitFloats g_hitFloats;
-extern HitShorts g_hitShorts;
+extern HitFloats g_hitFloats[VIDEO_RATES];
+extern HitShorts g_hitShorts[VIDEO_RATES];
 extern u8 buntPower[5][2];
 extern VecXYZ s_ballCurveData[2];
-extern u8 swingTimingFrames[2][4];                 // {slap, charge}: [1] is the contact frame, which also plays the swing sound
+extern u8 swingTimingFrames[VIDEO_RATES][2][4];                 // {slap, charge}: [1] is the contact frame, which also plays the swing sound
 extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
@@ -84,14 +86,14 @@ extern s16 toyFieldHitVertTraj[2][5][5][2];
 extern s16 bODHitVertTraj[5][5][2];
 
 // Ball. [stadium] is a STADIUM_ID.
-extern BallBounceConstants ballBounceConstants[7]; // [stadium]
+extern BallBounceConstants ballBounceConstants[VIDEO_RATES][7]; // [stadium]
 extern BallBounceConstants toyFieldPadBounceConstants;
 extern f32 stadiumWallHitSpeedKept[7];             // [stadium]
 extern f32 stadiumObjectHitSpeedKept[6];
 extern f32 bounceGroundHeights[2];                 // [toy field]
-extern f32 defaultBallGravity;
-extern u8 defaultBallAirResistance;
-extern f32 rollStartMaxBounceVelocity;
+extern f32 defaultBallGravity[VIDEO_RATES];
+extern u8 defaultBallAirResistance[VIDEO_RATES];
+extern f32 rollStartMaxBounceVelocity[VIDEO_RATES];
 extern u8 rollStartMinBounceFrames;
 extern u8 stadiumHitAngleCFOffsets[8];             // [stadium]
 extern f32 fielderHitRadius_ByWeight[5];
@@ -111,13 +113,13 @@ extern f32 dugoutExitFormationAngles[7][2];        // [stadium][home team]
 extern s16 chemThresholds[4];
 extern f32 ballDashSpeedMultiplier;
 extern f32 klaptrapSpeedMultiplier;
-extern u8 fielderLockout[2][9];
-extern u8 aiLockoutExtraFramesRange[2];
-extern u8 fielderAIThrowDecisionFrames[2];
+extern u8 fielderLockout[VIDEO_RATES][2][9];
+extern u8 aiLockoutExtraFramesRange[VIDEO_RATES][2];
+extern u8 fielderAIThrowDecisionFrames[VIDEO_RATES][2];
 extern u8 bobbleChances_ByClass[2][4][6];          // [toy field][CHARACTER_CLASS][situation], percent
-extern const u8 throwSpeedArray[];
-extern const u8 throwWindUpFrames[];
-extern u8 bufferedThrowSmashMaxFrames;
+extern const ThrowSpeed throwSpeedArray[VIDEO_RATES][22];
+extern const u8 throwWindUpFrames[VIDEO_RATES][6];
+extern u8 bufferedThrowSmashMaxFrames[VIDEO_RATES];
 extern f32 smashStealLaserThrowModifiers[3];
 extern u8 badChemistryThrowProb[2];
 extern f32 fielderCollisionRadius_ByWeight[];
@@ -125,22 +127,22 @@ extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
 extern WeightFactors modWeightBasedFactors[6];
 extern f32 runningCatch_CatchThrowDistances[10];
 extern f32 selectionKeepFielderLandingSpotDist;
-extern s16 fielderSelectionConsts[10];
+extern s16 fielderSelectionConsts[VIDEO_RATES][9];
 extern BodyCheckBallAngles bodyCheckBallAngles[4]; // [base]
 extern f32 bodyCheckKnockbackSpeedAndDecay[2];
-extern s16 bodyCheckStatus2Frames;
-extern f32 fielderJumpConsts[2][4];                // [super jump]{y velocity, gravity, run speed kept, extra air frames}
-extern s16 wallBounceAIConsts_ByAILevel[3][5];
-extern const u8 wallReboundStartFrames_ByAILevel[8];
+extern s16 bodyCheckStatus2Frames[VIDEO_RATES];
+extern f32 fielderJumpConsts[VIDEO_RATES][2][4];                // [super jump]{y velocity, gravity, run speed kept, extra air frames}
+extern s16 wallBounceAIConsts_ByAILevel[VIDEO_RATES][3][5];
+extern const u8 wallReboundStartFrames_ByAILevel[5][VIDEO_RATES];
 extern f32 bobbleSlowBallMaxVelocity;
 extern s16 bobbleAngleRanges[2][12];
-extern f32 slidingCatchMultipliers[6];
-extern s16 slidingCatchFrames[6];                  // {last frame, first frame, lunge frames}, without and with the ability
-extern f32 fielderActionConstants[43];
-extern f32 ballEnergyKnockbackBobbleFactors[11];
+extern f32 slidingCatchMultipliers[VIDEO_RATES][6];
+extern s16 slidingCatchFrames[VIDEO_RATES][6];                  // {last frame, first frame, lunge frames}, without and with the ability
+extern f32 fielderActionConstants[VIDEO_RATES][43];
+extern f32 ballEnergyKnockbackBobbleFactors[VIDEO_RATES][11];
 extern f32 knockbackFrameMultiplier[5];
 extern f32 sprintMaxSpeedBonus;
-extern s16 sprintChargeAndTimers[6];
+extern s16 sprintChargeAndTimers[VIDEO_RATES][6];
 extern f32 shopItemStatBoosts[12];
 
 // Baserunning.
@@ -149,24 +151,24 @@ extern VecXZ baseRoundingPathPoints[][13];
 extern VecXZ overrun1BPathPoints[];
 extern f32 roundingStrengthPerFrame;
 extern f32 overrunBaseDistance;
-extern f32 dugoutRunSpeed;
-extern s16 dugoutRunFrames;
+extern f32 dugoutRunSpeed[VIDEO_RATES];
+extern s16 dugoutRunFrames[VIDEO_RATES];
 extern u8 bodyCheckProbabilities[][5];
 
 // Pitching.
 extern f32 pitcherMoundStartPos[2];
-extern s16 chargePitchFrames[];
-extern s16 pitchReleaseFreezeFrames[];
-extern s16 pitchConstantsArray[][7];
-extern f32 curveControlFrames_CursedBallMult[2];
+extern s16 chargePitchFrames[VIDEO_RATES][3];
+extern s16 pitchReleaseFreezeFrames[VIDEO_RATES][2];
+extern s16 pitchConstantsArray[VIDEO_RATES][19][7];
+extern f32 curveControlFrames_CursedBallMult[VIDEO_RATES][2];
 extern f32 strikeZone[6];
 extern f32 pitchTargetXRange[2];
-extern f32 pitchSpeedScaler[12];
+extern f32 pitchSpeedScaler[VIDEO_RATES][PITCH_SPEED_SCALER_COUNT];
 extern f32 pitchTypeFactors[13];
 extern s16 pitcherStaminaChangesAndPenalties[];
 extern f32 pitchInDirtBounceFactors[3];
 extern u8 pitchTypeByCaptainStarPitch[];
-extern u8 bulletBallConstants[];
+extern u8 bulletBallConstants[VIDEO_RATES][10];
 extern f32 eggConstants[8];
 extern s16 yoshiBirdoStarPitchRanges[];
 extern f32 waluigiStarPitchOffsetAndDistances[3];

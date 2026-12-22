@@ -203,6 +203,17 @@ typedef struct _CastleLightningPos {
 // The ball or a fielder this close sets a fireball off.
 #define CASTLE_FIREBALL_HIT_RADIUS 2.6f
 
+// What each file of the stadium's archive holds. The European release puts the table first in .data.
+#define CASTLE_FILE_TYPES \
+    {                                                                                                          \
+        STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,                \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH,             \
+        STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,                                     \
+    }
+#if VERSION >= VERSION_EU
+static u8 bowserCastleFileTypes[CASTLE_FILE_ENTRY_COUNT] = CASTLE_FILE_TYPES;
+#endif
 static f32 thwompFallSpeeds[3] = { 1.0f, 3.0f, 5.0f };
 
 static CastlePlacement thwompPlacements[CASTLE_PLACEMENT_SLOTS] = {
@@ -248,12 +259,9 @@ static CastlePlacement castleStarPadPlacements[CASTLE_PLACEMENT_SLOTS] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
 };
-static u8 bowserCastleFileTypes[CASTLE_FILE_ENTRY_COUNT] = {
-    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH,
-    STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
-};
+#if VERSION < VERSION_EU
+static u8 bowserCastleFileTypes[CASTLE_FILE_ENTRY_COUNT] = CASTLE_FILE_TYPES;
+#endif
 
 static u16 castleMorphingLavaTexIndex = 4;
 static u32 castleLightningBlurRepeat = 2;
@@ -298,7 +306,9 @@ static u8 castleFireballCount;
 static u8 castleFirstFireball;
 static u8 castleStarPadCount;
 static u8 castleFirstStarPad;
+#if VERSION < VERSION_EU
 static u8 lbl_3_bss_9DA0[0x40];
+#endif
 static s32 castleLightningStopped;
 static TextureBody* castleLightningTextures;
 static s32 castleShadowObject;
@@ -695,6 +705,7 @@ void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
 void thwomp_slamControl(CastleObj* thwomp) {
     Vec soundPos;
     HazardParticleGroup* handle;
+    f32 frameScale = FRAME_SCALE;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (!thwomp->isReset) {
@@ -706,7 +717,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->isReset = TRUE;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-            thwomp->thwomp.fallSpeed = thwompFallSpeeds[rng(3)];
+            thwomp->thwomp.fallSpeed = SCALE_TO_FRAME(thwompFallSpeeds[rng(3)], frameScale);
         }
         return;
     }
@@ -743,7 +754,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->pos.y = thwompPlacements[thwomp->index].pos.y - 2.5;
             thwomp->thwomp.state = THWOMP_FALLING;
         } else {
-            thwomp->pos.y = thwomp->pos.y - 0.25;
+            thwomp->pos.y = thwomp->pos.y - SCALE_TO_FRAME(0.25, frameScale);
         }
         break;
     case THWOMP_FALLING:
@@ -776,7 +787,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->pos.y = thwompPlacements[thwomp->index].pos.y;
             thwomp->thwomp.state = THWOMP_PERCHED;
         } else {
-            thwomp->pos.y = thwomp->pos.y - 0.2;
+            thwomp->pos.y = thwomp->pos.y - SCALE_TO_FRAME(0.2, frameScale);
         }
         break;
     }
@@ -946,6 +957,7 @@ void castleFireball_update(CastleObj* fire) {
     u32 i;
     u32 type;
     u8 hit = 0;
+    f32 frameScale = FRAME_SCALE;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (!fire->isReset) {
@@ -980,9 +992,9 @@ void castleFireball_update(CastleObj* fire) {
             fire->isVisible = TRUE;
             ang = 3.1415927f * (f32)(fire->fire.launchAngleBase + rng((s16)fire->fire.launchAngleSpread)) / 180.0f;
             speed = castleFireballSpeeds[rng(3)];
-            fire->fire.vel.x = speed * cos(ang);
-            fire->fire.vel.y = 0.37f;
-            fire->fire.vel.z = speed * sin(ang);
+            fire->fire.vel.x = SCALE_TO_FRAME(speed * cos(ang), frameScale);
+            fire->fire.vel.y = SCALE_TO_FRAME(0.37f, frameScale);
+            fire->fire.vel.z = SCALE_TO_FRAME(speed * sin(ang), frameScale);
             handle = allocParticleEffect(castleFireball_updateTrail, 0x80, 0, 7, TRUE, fire->index + PARTICLES_FIREBALL_TRAIL);
             if (handle != NULL) {
                 castleFireball_initTrail(handle, (StadiumObject*)fire);
@@ -1000,7 +1012,7 @@ void castleFireball_update(CastleObj* fire) {
         fire->pos.y -= fire->fire.vel.y;
         fire->pos.z += fire->fire.vel.z;
         seg.dst = fire->pos;
-        fire->fire.vel.y -= 0.0044f;
+        fire->fire.vel.y -= SCALE_TO_FRAME(0.0044f, frameScale);
         PSVECNormalize(&fire->fire.vel, &dir);
         PSVECCrossProduct(&dir, &up, &axis);
         C_QUATRotAxisRad(&q, &axis, acos(PSVECDotProduct(&dir, &up)));
@@ -1945,7 +1957,7 @@ void castleLightning_updateFlash(void) {
         }
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.alpha = brightness;
         screenBlurState.repeat = (u8)castleLightningBlurRepeat;
         screenBlurState.textMode = 1;

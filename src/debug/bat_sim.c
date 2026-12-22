@@ -1,5 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7BF0
 #include "debug/bat_sim.h"
+#include "main/graphics/screen_size.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -128,7 +129,7 @@ void batSim_init(void) {
     gBatSimParams.mode = BAT_SIM_RESET;
     batSim_openMenu(&gBatSimMenu, 0, NULL);
 
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
     currentDrawingItem->func = batSim_update;
 }

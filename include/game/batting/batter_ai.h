@@ -2,6 +2,7 @@
 #define __GAME_BATTING_BATTER_AI_H_
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 // g_AiLogic.batterAILeftRightInput and batterAIUpDownInput: the stick direction the CPU batter picks.
 // The stick values in mssbTypes.h do not match these, so use these names for the AI fields.
@@ -42,7 +43,7 @@ extern u8 batterAIStayInPlaceProb[4];      // [difficulty]: don't move before th
 // Guessing and reading the pitch location
 extern u8 batterAIGuessLastPitchZoneProb[4];    // [class]: guess the zone of the last pitch
 extern u8 batterAIGuessPitchZoneWeights[4][5];  // [class]
-extern u8 batterAIStartTrackingWindupFrames[4]; // [difficulty]: windup frames left when the batter starts to follow the pitch
+extern u8 batterAIStartTrackingWindupFrames[VIDEO_RATES][4]; // [difficulty]: windup frames left when the batter starts to follow the pitch
 extern u8 batterAIReadPitchProb[6][4];          // [class, 4 = down the middle, 5 = garlic star pitch][difficulty]
 extern u8 batterAIMisreadPitchProb[3][4][4];    // [0 = new mound spot, 1 = same mound spot, 2 = down the middle][class][difficulty]
 extern f32 batterAIMisreadOffsetRange[4][2];    // [difficulty]
@@ -57,17 +58,17 @@ extern u8 batterAIWrongGuessRecoverProb[2][4][4]; // [0 = charge pitch, 1 = chan
 extern u8 batterAIConsiderSwingProb[4][4];   // [fooled * 2 + read the pitch][difficulty]
 extern u8 batterAISwingProbByZone[6][4][4];  // [0 = middle, 1 = edges, 2 = outside; + 3 in Toy Field][class][difficulty]
 extern u8 batterAISwingProbBonus[2];         // added for {a bunt, a star swing}
-extern u8 batterAIDecisionFrameRange[2][2];  // [bunting]: from the strongest CPU toward the weakest
-extern u8 batterAIPitchReadFrameRange[2];    // from the strongest CPU toward the weakest
+extern u8 batterAIDecisionFrameRange[VIDEO_RATES][2][2];  // [bunting]: from the strongest CPU toward the weakest
+extern u8 batterAIPitchReadFrameRange[VIDEO_RATES][2];    // from the strongest CPU toward the weakest
 
 // Swing timing, in frames from perfect
 extern u8 batterAISwingTimingWeights[4][2][9];     // [difficulty][charge]: index 4 is a perfect swing
 extern u8 batterAITimingSlipProb[4][4];            // [class][difficulty]
-extern u8 batterAITimingSlipFrames[4];             // [difficulty]; 253 and 254 wrap around to -3 and -2
-extern s8 batterAIFooledTimingRange[2][4][2];      // [0 = early, 1 = late][difficulty]
-extern s8 batterAIPrincessPitchTimingRange[4][2];  // [difficulty]
-extern s8 batterAIFireballPitchTimingRange[4][2];  // [difficulty]
-extern s8 batterAIEggPitchTimingRange[4][2];       // [difficulty]
+extern u8 batterAITimingSlipFrames[VIDEO_RATES][4];             // [difficulty]; 253 and 254 wrap around to -3 and -2
+extern s8 batterAIFooledTimingRange[VIDEO_RATES][2][4][2];      // [0 = early, 1 = late][difficulty]
+extern s8 batterAIPrincessPitchTimingRange[VIDEO_RATES][4][2];  // [difficulty]
+extern s8 batterAIFireballPitchTimingRange[VIDEO_RATES][4][2];  // [difficulty]
+extern s8 batterAIEggPitchTimingRange[VIDEO_RATES][4][2];       // [difficulty]
 extern u8 batterAIIgnoreBulletLoopProb[4];         // [difficulty]: swing as if the bullet pitch would not loop
 
 // Stick input at contact: weights for {0, 1, 2}
@@ -82,7 +83,7 @@ extern u8 batterAIPerfectStealProb[8];
 extern f32 batterAIBatterClassMultOnStealing[6]; // [class], then [4] at three balls and [5] per 10 points of speed over 50
 
 // Other files
-extern s16 perfectStealWindowFrames[4];
+extern s16 perfectStealWindowFrames[VIDEO_RATES][4];
 // Mound move limits and steps, as indexes into pitcherMoundMoveLimitsAndSteps.
 #define MOUND_MOVE_MIN_X 0
 #define MOUND_MOVE_MAX_X 1

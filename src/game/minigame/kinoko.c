@@ -393,7 +393,7 @@ void kinoko_buildRibbonEdges(RibbonPoint* points) {
             if (i == 0) {
                 memcpy(&prevPos, p, sizeof(Vec));
             } else {
-                memcpy(&prevPos, &points[i - 1], sizeof(Vec));
+                memcpy(&prevPos, EU_VALUE(p, &points[i - 1]), sizeof(Vec));
             }
             if (i == RIBBON_POINTS - 1) {
                 memcpy(&nextPos, p, sizeof(Vec));

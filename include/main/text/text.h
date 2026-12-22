@@ -15,7 +15,7 @@
 #define TEXT_BANK_RECORDS 2        // text/records.dat: the Records book (dictionary.c) and Records screen
 // Bank 3: no code in the decomp loads it.
 #define TEXT_BANK_CHALLENGE 4      // text/challenge_dialogue.dat: Challenge mode dialogue (challenge_loadDialogueTextTask)
-#define TEXT_BANK_PRACTICE 5       // text/practice.dat (practice_simulation.c)
+#define TEXT_BANK_PRACTICE 5       // text/practice.dat (guided_practice.c)
 #define TEXT_BANK_MATCH 6          // text/match.dat, loaded by match_loading.c
 #define TEXT_BANK_MENUS_SHIFTED 7  // set by initTextRendering: TEXT_BANK_MENUS one string on
 #define TEXT_BANK_FONT 8           // the fonts' texture pages, one per TEXT_STYLE_x
@@ -30,9 +30,9 @@
 #define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE US_JP(0x8C, 0x8A) // + level (1-3): message box, a minigame level unlocked
 #define TEXT_MENUS_GRAND_PRIX_UNLOCKED US_JP(0x91, 0x8F)       // message box: Grand Prix unlocked
 #define TEXT_MENUS_LOADING_CAPTION_BASE US_JP(0x92, 0x90)      // + loading picture (sceneTransition.textureFile): its caption
-#define TEXT_MENUS_SCOUT_FLAG_HELP US_JP(0x1C1, 0x1B2)          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
-#define TEXT_MENUS_STAR_MISSION_HIDDEN US_JP(0x1C5, 0x1B6)      // a star mission not yet shown, open at this difficulty
-#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY US_JP(0x1C6, 0x1B7) // a star mission whose minScoutRow is above the difficulty
+#define TEXT_MENUS_SCOUT_FLAG_HELP EU_US_JP(0x1C4, 0x1C1, 0x1B2)          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
+#define TEXT_MENUS_STAR_MISSION_HIDDEN EU_US_JP(0x1C8, 0x1C5, 0x1B6)      // a star mission not yet shown, open at this difficulty
+#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY EU_US_JP(0x1C9, 0x1C6, 0x1B7) // a star mission whose minScoutRow is above the difficulty
 #define TEXT_RECORDS_CHARACTER_PROFILE_BASE 0x217 // + character: the Records screen's character profile
 
 // ScreenText.state

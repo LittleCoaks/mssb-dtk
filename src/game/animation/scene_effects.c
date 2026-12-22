@@ -49,6 +49,7 @@
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/effects/dust.h"
+#include "main/graphics/screen_size.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -1854,7 +1855,7 @@ void contactWord_update(void) {
                 pos.y = 0.0f;
             }
             pos.x *= 320.0f;
-            pos.y *= 224.0f;
+            pos.y *= (f32)(GAME_SCREEN_HEIGHT / 2);
             for (i = 4; i < 10; i++) {
                 overrideUIPartTexture(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
@@ -1865,7 +1866,7 @@ void contactWord_update(void) {
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_RUNNING;
                 UI_REC(7)->x = 320.0f + pos.x;
-                UI_REC(7)->y = 224.0f - pos.y;
+                UI_REC(7)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
                 UI_REC(7)->z = 0.0f;
                 UI_REC(7)->flags |= 2;
                 UI_REC(7)->rgba = (UI_REC(7)->rgba & 0xFFFFFF00) | alpha;
@@ -1875,10 +1876,10 @@ void contactWord_update(void) {
                 UI_REC(7)->frame = 0;
                 if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
                     UI_REC(8)->x = 320.0f;
-                    UI_REC(8)->y = 224.0f - pos.y;
+                    UI_REC(8)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
                     UI_REC(8)->z = 0.0f;
                     UI_REC(9)->x = 320.0f;
-                    UI_REC(9)->y = 224.0f;
+                    UI_REC(9)->y = (f32)(GAME_SCREEN_HEIGHT / 2);
                     UI_REC(9)->z = 0.0f;
                     UI_REC(8)->flags |= 2;
                     UI_REC(9)->flags |= 2;
@@ -1909,7 +1910,7 @@ void contactWord_update(void) {
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
-            pos.y *= 224.0f;
+            pos.y *= (f32)(GAME_SCREEN_HEIGHT / 2);
             for (i = 4; i < 10; i++) {
                 overrideUIPartTexture(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
@@ -1917,10 +1918,10 @@ void contactWord_update(void) {
                 setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             UI_REC(5)->x = 320.0f;
-            UI_REC(5)->y = 224.0f - pos.y;
+            UI_REC(5)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
             UI_REC(5)->z = 0.0f;
             UI_REC(6)->x = 320.0f;
-            UI_REC(6)->y = 224.0f;
+            UI_REC(6)->y = (f32)(GAME_SCREEN_HEIGHT / 2);
             UI_REC(6)->z = 0.0f;
             if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING_START) {
                 UI_REC(5)->flags |= 2;
@@ -1947,9 +1948,9 @@ void contactWord_update(void) {
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
-            pos.y *= 224.0f;
+            pos.y *= (f32)(GAME_SCREEN_HEIGHT / 2);
             UI_REC(4)->x = 320.0f + pos.x;
-            UI_REC(4)->y = 224.0f - pos.y;
+            UI_REC(4)->y = (f32)(GAME_SCREEN_HEIGHT / 2) - pos.y;
             UI_REC(4)->z = 0.0f;
             if (g_SceneEffects.flags & SCENE_FX_STAR_SWING_START) {
                 UI_REC(4)->flags |= 2;
@@ -2114,7 +2115,7 @@ void contactBurst_draw(ContactWordBuf* buf) {
     scale = 0.00078125f * buf->invZoom;
     projectPointsToScreen(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, contactBurstFlipY);
     cx = (-(640.0f * pos[0] + -320.0f)) * scale;
-    cy = (-(448.0f * pos[1] + -224.0f)) * scale;
+    cy = (-((f32)GAME_SCREEN_HEIGHT * pos[1] + -(f32)(GAME_SCREEN_HEIGHT / 2))) * scale;
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -2297,7 +2298,7 @@ void setSunLocation(int stadiumID, int timeOfDay) {
     int i;
 
     g_SceneEffects.sunLayers = sunLayers[stadiumID + timeOfDay * 7].layers;
-    g_SceneEffects.sunPeriod = 0x1518;
+    g_SceneEffects.sunPeriod = 1.5 * FRAMES_PER_SECOND * FRAMES_PER_SECOND;
     g_SceneEffects.sunTick = 0;
     g_SceneEffects.sunFlareTilt = 0.3125f;
     g_SceneEffects.sunFlareSpin = 0.0002f;
@@ -2332,7 +2333,7 @@ void updateSunScreenPos(Mtx view) {
     PSVECScale((Vec*)&g_SceneEffects.sunPos, 1.0f, &tmp);
     PSMTXMultVec(view, &tmp, (Vec*)&sunViewPos[0]);
     if (sunViewPos[0].z <= -1.0f) {
-        halfH = -448.0f * sunViewPos[0].z / 2 / -1280.0f * invZoom;
+        halfH = -(f32)GAME_SCREEN_HEIGHT * sunViewPos[0].z / 2 / -1280.0f * invZoom;
         halfW = 640.0f * sunViewPos[0].z / 2 / -1280.0f * invZoom;
         top = 384.0f + sunViewPos[0].y;
         negW = -halfW;
@@ -2414,7 +2415,7 @@ void drawSun(void) {
         toSun.z = 0.0f;
         dist = PSVECMag(&toSun);
         toSun.x = 640.0f * sunViewPos[0].z * invZoom / 2 / -1280.0f;
-        toSun.y = 448.0f * sunViewPos[0].z * invZoom / 2 / -1280.0f;
+        toSun.y = (f32)GAME_SCREEN_HEIGHT * sunViewPos[0].z * invZoom / 2 / -1280.0f;
         toSun.z = 0.0f;
         halfDiag = PSVECMag(&toSun);
         fade = -255.0f * dist / halfDiag;
@@ -2899,11 +2900,11 @@ void screenParticles_drawQuad(SceneParticle* quad) {
     verts[3].y = halfH;
     verts[0].z = verts[1].z = verts[2].z = verts[3].z = 0.0f;
     CTRLSetRotation(&ctrl, quad->rotX, quad->rotY, quad->rotZ);
-    CTRLSetTranslation(&ctrl, 0.5f * quad->x / 2.0f * quad->scale, 0.35f * quad->y / 2.0f * quad->scale, -1.5f);
+    CTRLSetTranslation(&ctrl, 0.5f * quad->x / 2.0f * quad->scale, (2.0f * FRUSTUM_HALF_HEIGHT) * quad->y / 2.0f * quad->scale, -1.5f);
     CTRLBuildMatrix(&ctrl, mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    C_MTXOrtho(proj, quad->scale * -0.175f, quad->scale * 0.175f, quad->scale * 0.25f, quad->scale * -0.25f, 1.0f, 512.0f);
+    C_MTXOrtho(proj, quad->scale * -FRUSTUM_HALF_HEIGHT, quad->scale * FRUSTUM_HALF_HEIGHT, quad->scale * 0.25f, quad->scale * -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_BACK);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

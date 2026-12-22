@@ -1614,6 +1614,1590 @@
 
 #else
 
+#if VERSION == VERSION_EU
+
+/* Files that no table names in GYQP01 are left out. */
+#define ASSET_ARAM_CHUNK_OFFSET 0x1A310000
+
+#define ASSET_MOVIE_MOVIE1                                             0x00000000, 0x05233458, 0x00012000, 0x05233458 /* movie/movie1.dat */
+#define ASSET_MOVIE_MOVIE2                                             0x00000000, 0x0033452C, 0x05245800, 0x0033452C /* movie/movie2.dat */
+#define ASSET_MOVIE_MOVIE3                                             0x00000000, 0x01700804, 0x0557A000, 0x01700804 /* movie/movie3.dat */
+#define ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO            0x0000040B, 0x40078860, 0x06C7B000, 0x0001BC9C /* tex/boot_screens_health_warning_nintendo_logo.dat */
+#define ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK                        0x0000040B, 0x4006C850, 0x06C97000, 0x0002C884 /* tex/title_screen_logo_and_artwork.dat */
+#define ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK                    0x0000040B, 0x4005B178, 0x06CC4000, 0x0003555C /* tex/title_screen_mario_and_dk_artwork.dat */
+#define ASSET_DATA_CHARACTER_STATS_AND_LINEUPS                         0x00000000, 0x000046E0, 0x06CF9800, 0x000046E0 /* data/character_stats_and_lineups.dat */
+#define ASSET_STADIUM_MARIO_STADIUM                                    0x0000040B, 0x40168A6C, 0x06CFE000, 0x000C69A8 /* stadium/mario_stadium.dat */
+#define ASSET_STADIUM_MARIO_STADIUM_MINIGAME                           0x0000040B, 0x401331E0, 0x06DC5000, 0x000B67C4 /* stadium/mario_stadium_minigame.dat */
+#define ASSET_STADIUM_MARIO_STADIUM_PRACTICE                           0x0000040B, 0x4011924C, 0x06E7B800, 0x000A5764 /* stadium/mario_stadium_practice.dat */
+#define ASSET_STADIUM_BOWSERS_CASTLE                                   0x0000040B, 0x400FBAE0, 0x06F21000, 0x000BE038 /* stadium/bowsers_castle.dat */
+#define ASSET_STADIUM_BOWSERS_CASTLE_MINIGAME                          0x0000040B, 0x400E5AC0, 0x06FDF800, 0x000B4FB8 /* stadium/bowsers_castle_minigame.dat */
+#define ASSET_STADIUM_BOWSERS_CASTLE_PRACTICE                          0x0000040B, 0x40131200, 0x07094800, 0x000A317C /* stadium/bowsers_castle_practice.dat */
+#define ASSET_STADIUM_WARIO_PALACE                                     0x0000040B, 0x4011B660, 0x07138000, 0x000D0294 /* stadium/wario_palace.dat */
+#define ASSET_STADIUM_YOSHI_PARK                                       0x0000040B, 0x40141C60, 0x07208800, 0x000CE904 /* stadium/yoshi_park.dat */
+#define ASSET_STADIUM_YOSHI_PARK_MINIGAME                              0x0000040B, 0x4013CA40, 0x072D7800, 0x000CA560 /* stadium/yoshi_park_minigame.dat */
+#define ASSET_STADIUM_PEACH_GARDEN                                     0x0000040B, 0x4016C138, 0x073A2000, 0x000ED41C /* stadium/peach_garden.dat */
+#define ASSET_STADIUM_PEACH_GARDEN_MINIGAME                            0x0000040B, 0x401157B8, 0x0748F800, 0x000CA83C /* stadium/peach_garden_minigame.dat */
+#define ASSET_STADIUM_DK_JUNGLE                                        0x0000040B, 0x400EB1C0, 0x0755A800, 0x000A3510 /* stadium/dk_jungle.dat */
+#define ASSET_STADIUM_TOY_FIELD                                        0x0000040B, 0x400D04E0, 0x075FE000, 0x00087390 /* stadium/toy_field.dat */
+#define ASSET_STADIUM_PROPS_MARIO_STADIUM                              0x0000040B, 0x40022EF0, 0x07685800, 0x00016B18 /* stadium/props/mario_stadium.dat */
+#define ASSET_STADIUM_PROPS_BOWSERS_CASTLE                             0x0000040B, 0x40020260, 0x0769C800, 0x00012864 /* stadium/props/bowsers_castle.dat */
+#define ASSET_STADIUM_PROPS_WARIO_PALACE                               0x0000040B, 0x4002FDC0, 0x076AF800, 0x000207F8 /* stadium/props/wario_palace.dat */
+#define ASSET_STADIUM_PROPS_YOSHI_PARK                                 0x0000040B, 0x40024E2C, 0x076D0000, 0x000159AC /* stadium/props/yoshi_park.dat */
+#define ASSET_STADIUM_PROPS_PEACH_GARDEN                               0x0000040B, 0x4001CB88, 0x076E6000, 0x0000EE60 /* stadium/props/peach_garden.dat */
+#define ASSET_STADIUM_PROPS_DK_JUNGLE                                  0x0000040B, 0x40035BD0, 0x076F5000, 0x000257FC /* stadium/props/dk_jungle.dat */
+#define ASSET_STADIUM_PROPS_TOY_FIELD                                  0x0000040B, 0x400397CC, 0x0771A800, 0x00023FF4 /* stadium/props/toy_field.dat */
+#define ASSET_AUDIO_SEQUENCED_SONGS                                    0x0000040B, 0x400098A0, 0x0773E800, 0x00003C88 /* audio/sequenced_songs.dat */
+#define ASSET_AUDIO_SEQUENCED_SONGS_PRACTICE                           0x0000040B, 0x40000970, 0x07742800, 0x00000368 /* audio/sequenced_songs_practice.dat */
+#define ASSET_AUDIO_GROUP_30                                           0x00000000, 0x0002B060, 0x07743000, 0x0002B060 /* audio/group_30.dat */
+#define ASSET_AUDIO_GROUP_28                                           0x00000000, 0x00415EA0, 0x0776E800, 0x00415EA0 /* audio/group_28.dat */
+#define ASSET_AUDIO_GROUP_31                                           0x00000000, 0x00103340, 0x07B84800, 0x00103340 /* audio/group_31.dat */
+#define ASSET_AUDIO_GROUP_28_PRACTICE                                  0x00000000, 0x0029D520, 0x07C88000, 0x0029D520 /* audio/group_28_practice.dat */
+#define ASSET_AUDIO_GROUP_00                                           0x00000000, 0x001364E0, 0x07F25800, 0x001364E0 /* audio/group_00.dat */
+#define ASSET_AUDIO_GROUP_27                                           0x00000000, 0x0002BB40, 0x0805C000, 0x0002BB40 /* audio/group_27.dat */
+#define ASSET_AUDIO_GROUP_26                                           0x00000000, 0x00028800, 0x08088000, 0x00028800 /* audio/group_26.dat */
+#define ASSET_AUDIO_GROUP_25                                           0x00000000, 0x0003DC00, 0x080B0800, 0x0003DC00 /* audio/group_25.dat */
+#define ASSET_AUDIO_GROUP_24                                           0x00000000, 0x00039DC0, 0x080EE800, 0x00039DC0 /* audio/group_24.dat */
+#define ASSET_AUDIO_GROUP_23                                           0x00000000, 0x00022260, 0x08128800, 0x00022260 /* audio/group_23.dat */
+#define ASSET_AUDIO_GROUP_22                                           0x00000000, 0x0001B180, 0x0814B000, 0x0001B180 /* audio/group_22.dat */
+#define ASSET_AUDIO_GROUP_21                                           0x00000000, 0x00021140, 0x08166800, 0x00021140 /* audio/group_21.dat */
+#define ASSET_AUDIO_GROUP_20                                           0x00000000, 0x0002E080, 0x08188000, 0x0002E080 /* audio/group_20.dat */
+#define ASSET_AUDIO_GROUP_19                                           0x00000000, 0x00029500, 0x081B6800, 0x00029500 /* audio/group_19.dat */
+#define ASSET_AUDIO_GROUP_18                                           0x00000000, 0x0002FEA0, 0x081E0000, 0x0002FEA0 /* audio/group_18.dat */
+#define ASSET_AUDIO_GROUP_17                                           0x00000000, 0x0002D360, 0x08210000, 0x0002D360 /* audio/group_17.dat */
+#define ASSET_AUDIO_GROUP_16                                           0x00000000, 0x00039DC0, 0x0823D800, 0x00039DC0 /* audio/group_16.dat */
+#define ASSET_AUDIO_GROUP_15                                           0x00000000, 0x0000F760, 0x08277800, 0x0000F760 /* audio/group_15.dat */
+#define ASSET_AUDIO_GROUP_14                                           0x00000000, 0x00023EA0, 0x08287000, 0x00023EA0 /* audio/group_14.dat */
+#define ASSET_AUDIO_GROUP_13                                           0x00000000, 0x00026600, 0x082AB000, 0x00026600 /* audio/group_13.dat */
+#define ASSET_AUDIO_GROUP_12                                           0x00000000, 0x0001D8C0, 0x082D1800, 0x0001D8C0 /* audio/group_12.dat */
+#define ASSET_AUDIO_GROUP_11                                           0x00000000, 0x00021DE0, 0x082EF800, 0x00021DE0 /* audio/group_11.dat */
+#define ASSET_AUDIO_GROUP_10                                           0x00000000, 0x00035100, 0x08311800, 0x00035100 /* audio/group_10.dat */
+#define ASSET_AUDIO_GROUP_35                                           0x00000000, 0x00016F40, 0x08347000, 0x00016F40 /* audio/group_35.dat */
+#define ASSET_AUDIO_GROUP_07                                           0x00000000, 0x000246A0, 0x0835E000, 0x000246A0 /* audio/group_07.dat */
+#define ASSET_AUDIO_GROUP_09                                           0x00000000, 0x00013240, 0x08382800, 0x00013240 /* audio/group_09.dat */
+#define ASSET_AUDIO_GROUP_33                                           0x00000000, 0x0002CB20, 0x08396000, 0x0002CB20 /* audio/group_33.dat */
+#define ASSET_AUDIO_GROUP_34                                           0x00000000, 0x00020BE0, 0x083C3000, 0x00020BE0 /* audio/group_34.dat */
+#define ASSET_AUDIO_GROUP_08                                           0x00000000, 0x0001D020, 0x083E4000, 0x0001D020 /* audio/group_08.dat */
+#define ASSET_AUDIO_GROUP_48                                           0x00000000, 0x000190E0, 0x08401800, 0x000190E0 /* audio/group_48.dat */
+#define ASSET_AUDIO_GROUP_46                                           0x00000000, 0x00026280, 0x0841B000, 0x00026280 /* audio/group_46.dat */
+#define ASSET_AUDIO_GROUP_39                                           0x00000000, 0x000217A0, 0x08441800, 0x000217A0 /* audio/group_39.dat */
+#define ASSET_AUDIO_GROUP_47                                           0x00000000, 0x0001A000, 0x08463000, 0x0001A000 /* audio/group_47.dat */
+#define ASSET_AUDIO_GROUP_50                                           0x00000000, 0x000291C0, 0x0847D000, 0x000291C0 /* audio/group_50.dat */
+#define ASSET_AUDIO_GROUP_37                                           0x00000000, 0x00016BA0, 0x084A6800, 0x00016BA0 /* audio/group_37.dat */
+#define ASSET_AUDIO_GROUP_36                                           0x00000000, 0x0001A500, 0x084BD800, 0x0001A500 /* audio/group_36.dat */
+#define ASSET_AUDIO_GROUP_38                                           0x00000000, 0x0001A060, 0x084D8000, 0x0001A060 /* audio/group_38.dat */
+#define ASSET_AUDIO_GROUP_32                                           0x00000000, 0x00334600, 0x084F2800, 0x00334600 /* audio/group_32.dat */
+#define ASSET_AUDIO_GROUP_49                                           0x00000000, 0x001B65E0, 0x08827000, 0x001B65E0 /* audio/group_49.dat */
+#define ASSET_AUDIO_GROUP_42                                           0x00000000, 0x00047F20, 0x089DD800, 0x00047F20 /* audio/group_42.dat */
+#define ASSET_AUDIO_GROUP_43                                           0x00000000, 0x000353E0, 0x08A25800, 0x000353E0 /* audio/group_43.dat */
+#define ASSET_AUDIO_GROUP_44                                           0x00000000, 0x00020FA0, 0x08A5B000, 0x00020FA0 /* audio/group_44.dat */
+#define ASSET_AUDIO_GROUP_52                                           0x00000000, 0x000444E0, 0x08A7C000, 0x000444E0 /* audio/group_52.dat */
+#define ASSET_AUDIO_GROUP_02                                           0x00000000, 0x000145C0, 0x08AC0800, 0x000145C0 /* audio/group_02.dat */
+#define ASSET_AUDIO_GROUP_01                                           0x00000000, 0x00044CA0, 0x08AD5000, 0x00044CA0 /* audio/group_01.dat */
+#define ASSET_AUDIO_GROUP_06                                           0x00000000, 0x0010F6A0, 0x08B1A000, 0x0010F6A0 /* audio/group_06.dat */
+#define ASSET_AUDIO_GROUP_51                                           0x00000000, 0x001622E0, 0x08C29800, 0x001622E0 /* audio/group_51.dat */
+#define ASSET_AUDIO_GROUP_53                                           0x00000000, 0x000EBF80, 0x08D8C000, 0x000EBF80 /* audio/group_53.dat */
+#define ASSET_TEX_MENU_FONT_PAGES                                      0x0000050E, 0x400341A0, 0x08E78000, 0x000117BC /* tex/menu_font_pages.dat */
+#define ASSET_TEXT_MENUS                                               0x00000000, 0x0000B7B6, 0x08E89800, 0x0000B7B8 /* text/menus.dat */
+#define ASSET_TEX_CONTROLLER_BUTTON_ICONS                              0x00000000, 0x00000FE0, 0x08E95000, 0x00000FE0 /* tex/controller_button_icons.dat */
+#define ASSET_TEXT_TEST                                                0x00000000, 0x000000B4, 0x08E96000, 0x000000B4 /* text/test.dat */
+#define ASSET_TEXT_CHALLENGE_DIALOGUE                                  0x00000000, 0x000150CE, 0x08E96800, 0x000150D0 /* text/challenge_dialogue.dat */
+#define ASSET_TEXT_RECORDS                                             0x00000000, 0x00006526, 0x08EAC000, 0x00006528 /* text/records.dat */
+#define ASSET_PROP_COIN                                                0x0000040B, 0x40001640, 0x08EB2800, 0x00000C38 /* prop/coin.dat */
+#define ASSET_PROP_BALL_SHADOW                                         0x0000040B, 0x400B2D00, 0x08EB3800, 0x0006A948 /* prop/ball_shadow.dat */
+#define ASSET_TEXT_MATCH                                               0x00000000, 0x00000686, 0x08F1E800, 0x00000688 /* text/match.dat */
+#define ASSET_TEXT_PRACTICE                                            0x00000000, 0x00003C98, 0x08F1F000, 0x00003C98 /* text/practice.dat */
+#define ASSET_PROP_PITCHING_MACHINE                                    0x0000040B, 0x4000EBBC, 0x08F23000, 0x00009570 /* prop/pitching_machine.dat */
+#define ASSET_PROP_CHAIN                                               0x0000040B, 0x40000528, 0x09436800, 0x00000424 /* prop/chain.dat */
+#define ASSET_CHAR_MARIO_MODEL                                         0x0000040B, 0x4001E0CC, 0x09437000, 0x00012DE4 /* char/mario/model.dat */
+#define ASSET_CHAR_MARIO_MODEL_LOD                                     0x0000040B, 0x4000D740, 0x0944A000, 0x00009230 /* char/mario/model_lod.dat */
+#define ASSET_CHAR_MARIO_ANIM_BATTING                                  0x0000040B, 0x4006B68A, 0x09453800, 0x000482D0 /* char/mario/anim_batting.dat */
+#define ASSET_CHAR_MARIO_ANIM_RUNNING                                  0x0000040B, 0x4003530A, 0x0949C000, 0x00022FBC /* char/mario/anim_running.dat */
+#define ASSET_CHAR_MARIO_ANIM_FIELDING                                 0x0000040B, 0x4006C460, 0x094BF000, 0x000461C4 /* char/mario/anim_fielding.dat */
+#define ASSET_CHAR_MARIO_ANIM_PITCHING                                 0x0000040B, 0x400463F6, 0x09505800, 0x0002F958 /* char/mario/anim_pitching.dat */
+#define ASSET_CHAR_MARIO_ANIM_CATCHING                                 0x0000040B, 0x40004F52, 0x09535800, 0x000032A0 /* char/mario/anim_catching.dat */
+#define ASSET_CHAR_MARIO_ANIM_CUTSCENE                                 0x0000040B, 0x4004134C, 0x09539000, 0x0002B6C4 /* char/mario/anim_cutscene.dat */
+#define ASSET_CHAR_MARIO_ANIM_TEST                                     0x0000040B, 0x40060268, 0x09564800, 0x00039908 /* char/mario/anim_test.dat */
+#define ASSET_CHAR_MARIO_ANIM_BATTING_MINIGAME                         0x0000040B, 0x4003EF10, 0x0959E800, 0x00028C6C /* char/mario/anim_batting_minigame.dat */
+#define ASSET_CHAR_MARIO_ANIM_BATTING_PRACTICE                         0x0000040B, 0x40053C78, 0x095C7800, 0x000379C4 /* char/mario/anim_batting_practice.dat */
+#define ASSET_CHAR_MARIO_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x4002151A, 0x095FF800, 0x00014F54 /* char/mario/anim_running_practice.dat */
+#define ASSET_CHAR_MARIO_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000E51E, 0x09614800, 0x00008184 /* char/mario/anim_running_minigame.dat */
+#define ASSET_CHAR_MARIO_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x4003FA2A, 0x0961D000, 0x00026DB4 /* char/mario/anim_fielding_minigame.dat */
+#define ASSET_CHAR_MARIO_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x09644000, 0x00000AE8 /* char/mario/anim_running_toy_field.dat */
+#define ASSET_CHAR_MARIO_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000EFCE, 0x09645000, 0x00008CDC /* char/mario/anim_cutscene_select.dat */
+#define ASSET_CHAR_MARIO_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x4002A1AE, 0x0964E000, 0x0001BA08 /* char/mario/anim_cutscene_results.dat */
+#define ASSET_CHAR_MARIO_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x40014CC8, 0x0966A000, 0x0000D1DC /* char/mario/anim_cutscene_championship.dat */
+#define ASSET_CHAR_MARIO_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x40039BD8, 0x09677800, 0x00026FD4 /* char/mario/anim_pitching_minigame.dat */
+#define ASSET_CHAR_LUIGI_MODEL                                         0x0000040B, 0x40025734, 0x0969E800, 0x0001803C /* char/luigi/model.dat */
+#define ASSET_CHAR_LUIGI_MODEL_LOD                                     0x0000040B, 0x40010340, 0x096B7000, 0x0000B790 /* char/luigi/model_lod.dat */
+#define ASSET_CHAR_LUIGI_ANIM_BATTING                                  0x0000040B, 0x40071B74, 0x096C2800, 0x0004CBE0 /* char/luigi/anim_batting.dat */
+#define ASSET_CHAR_LUIGI_ANIM_RUNNING                                  0x0000040B, 0x400330EA, 0x0970F800, 0x00021CB8 /* char/luigi/anim_running.dat */
+#define ASSET_CHAR_LUIGI_ANIM_FIELDING                                 0x0000040B, 0x4006E90E, 0x09731800, 0x0004798C /* char/luigi/anim_fielding.dat */
+#define ASSET_CHAR_LUIGI_ANIM_PITCHING                                 0x0000040B, 0x4003E156, 0x09779800, 0x0002A490 /* char/luigi/anim_pitching.dat */
+#define ASSET_CHAR_LUIGI_ANIM_CATCHING                                 0x0000040B, 0x400051F6, 0x097A4000, 0x0000356C /* char/luigi/anim_catching.dat */
+#define ASSET_CHAR_LUIGI_ANIM_CUTSCENE                                 0x0000040B, 0x400381B0, 0x097A7800, 0x00025678 /* char/luigi/anim_cutscene.dat */
+#define ASSET_CHAR_LUIGI_ANIM_TEST                                     0x0000040B, 0x400336E0, 0x097CD000, 0x0001FB54 /* char/luigi/anim_test.dat */
+#define ASSET_CHAR_LUIGI_ANIM_BATTING_MINIGAME                         0x0000040B, 0x40042B48, 0x097ED000, 0x0002B5FC /* char/luigi/anim_batting_minigame.dat */
+#define ASSET_CHAR_LUIGI_ANIM_BATTING_PRACTICE                         0x0000040B, 0x40057066, 0x09818800, 0x0003A394 /* char/luigi/anim_batting_practice.dat */
+#define ASSET_CHAR_LUIGI_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x40020BB4, 0x09853000, 0x000150B8 /* char/luigi/anim_running_practice.dat */
+#define ASSET_CHAR_LUIGI_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x40010964, 0x09868800, 0x00009CE8 /* char/luigi/anim_running_minigame.dat */
+#define ASSET_CHAR_LUIGI_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x4003F8D8, 0x09872800, 0x0002706C /* char/luigi/anim_fielding_minigame.dat */
+#define ASSET_CHAR_LUIGI_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x0989A000, 0x00000AE8 /* char/luigi/anim_running_toy_field.dat */
+#define ASSET_CHAR_LUIGI_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000E896, 0x0989B000, 0x00008ADC /* char/luigi/anim_cutscene_select.dat */
+#define ASSET_CHAR_LUIGI_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x40029E6C, 0x098A4000, 0x0001B9A4 /* char/luigi/anim_cutscene_results.dat */
+#define ASSET_CHAR_LUIGI_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4000FB9C, 0x098C0000, 0x00009A00 /* char/luigi/anim_cutscene_championship.dat */
+#define ASSET_CHAR_LUIGI_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x40036258, 0x098CA000, 0x00024C3C /* char/luigi/anim_pitching_minigame.dat */
+#define ASSET_CHAR_DONKEY_KONG_MODEL                                   0x0000040B, 0x4001D3B8, 0x098EF000, 0x00015034 /* char/donkey_kong/model.dat */
+#define ASSET_CHAR_DONKEY_KONG_MODEL_LOD                               0x0000040B, 0x4000EDE0, 0x09904800, 0x0000AD10 /* char/donkey_kong/model_lod.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_BATTING                            0x0000040B, 0x4004F750, 0x0990F800, 0x000330FC /* char/donkey_kong/anim_batting.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_RUNNING                            0x0000040B, 0x40026116, 0x09943000, 0x000176E8 /* char/donkey_kong/anim_running.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_FIELDING                           0x0000040B, 0x400512CA, 0x0995A800, 0x000314FC /* char/donkey_kong/anim_fielding.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_PITCHING                           0x0000040B, 0x40030326, 0x0998C000, 0x0001F2F4 /* char/donkey_kong/anim_pitching.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_CATCHING                           0x0000040B, 0x40003DFA, 0x099AB800, 0x0000259C /* char/donkey_kong/anim_catching.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE                           0x0000040B, 0x4002AE18, 0x099AE000, 0x0001B4AC /* char/donkey_kong/anim_cutscene.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_TEST                               0x0000040B, 0x40033688, 0x099C9800, 0x0001FBB8 /* char/donkey_kong/anim_test.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_BATTING_MINIGAME                   0x0000040B, 0x4002D4E4, 0x099E9800, 0x0001BC0C /* char/donkey_kong/anim_batting_minigame.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_BATTING_PRACTICE                   0x0000040B, 0x40041982, 0x09A05800, 0x00029C54 /* char/donkey_kong/anim_batting_practice.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_RUNNING_PRACTICE                   0x0000040B, 0x40019D7C, 0x09A2F800, 0x0000EFDC /* char/donkey_kong/anim_running_practice.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_RUNNING_MINIGAME                   0x0000040B, 0x4000C01A, 0x09A3E800, 0x0000626C /* char/donkey_kong/anim_running_minigame.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_FIELDING_MINIGAME                  0x0000040B, 0x4002D21A, 0x09A45000, 0x00019420 /* char/donkey_kong/anim_fielding_minigame.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_RUNNING_TOY_FIELD                  0x0000040B, 0x40003D7E, 0x09A5E800, 0x00000AE8 /* char/donkey_kong/anim_running_toy_field.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x4000A1B0, 0x09A5F800, 0x00005930 /* char/donkey_kong/anim_cutscene_select.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE_RESULTS                   0x0000040B, 0x40015A48, 0x09A65800, 0x0000CFC0 /* char/donkey_kong/anim_cutscene_results.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE_CHAMPIONSHIP              0x0000040B, 0x4001545A, 0x09A72800, 0x0000DCEC /* char/donkey_kong/anim_cutscene_championship.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_PITCHING_MINIGAME                  0x0000040B, 0x40024B20, 0x09A80800, 0x00017880 /* char/donkey_kong/anim_pitching_minigame.dat */
+#define ASSET_CHAR_DIDDY_KONG_MODEL                                    0x0000040B, 0x40021A44, 0x09A98800, 0x00015E08 /* char/diddy_kong/model.dat */
+#define ASSET_CHAR_DIDDY_KONG_MODEL_LOD                                0x0000040B, 0x40013E80, 0x09AAE800, 0x0000C09C /* char/diddy_kong/model_lod.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_BATTING                             0x0000040B, 0x4005B674, 0x09ABB000, 0x0003B850 /* char/diddy_kong/anim_batting.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_RUNNING                             0x0000040B, 0x4002A888, 0x09AF7000, 0x0001AD54 /* char/diddy_kong/anim_running.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_FIELDING                            0x0000040B, 0x40066E30, 0x09B12000, 0x0003FDB0 /* char/diddy_kong/anim_fielding.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_PITCHING                            0x0000040B, 0x40034D20, 0x09B52000, 0x000229F8 /* char/diddy_kong/anim_pitching.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_CATCHING                            0x0000040B, 0x40004FA6, 0x09B75000, 0x0000325C /* char/diddy_kong/anim_catching.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE                            0x0000040B, 0x4002A838, 0x09B78800, 0x0001AF58 /* char/diddy_kong/anim_cutscene.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_TEST                                0x0000040B, 0x400336E0, 0x09B93800, 0x0001FB54 /* char/diddy_kong/anim_test.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_BATTING_MINIGAME                    0x0000040B, 0x400326BC, 0x09BB3800, 0x0001ED5C /* char/diddy_kong/anim_batting_minigame.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40049FB6, 0x09BD2800, 0x0002F7F4 /* char/diddy_kong/anim_batting_practice.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x4001DBE2, 0x09C02000, 0x00011EB0 /* char/diddy_kong/anim_running_practice.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000D434, 0x09C14000, 0x00007404 /* char/diddy_kong/anim_running_minigame.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x40037CB2, 0x09C1B800, 0x00020D5C /* char/diddy_kong/anim_fielding_minigame.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x09C3C800, 0x00000AE8 /* char/diddy_kong/anim_running_toy_field.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000D3E4, 0x09C3D800, 0x00007AC8 /* char/diddy_kong/anim_cutscene_select.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x400241E0, 0x09C45800, 0x00017754 /* char/diddy_kong/anim_cutscene_results.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x400074FA, 0x09C5D000, 0x00003B58 /* char/diddy_kong/anim_cutscene_championship.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x400296F0, 0x09C61000, 0x0001B180 /* char/diddy_kong/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PEACH_MODEL                                         0x0000040B, 0x4001DA50, 0x09C7C800, 0x00014788 /* char/peach/model.dat */
+#define ASSET_CHAR_PEACH_MODEL_LOD                                     0x0000040B, 0x40012940, 0x09C91000, 0x0000C298 /* char/peach/model_lod.dat */
+#define ASSET_CHAR_PEACH_ANIM_BATTING                                  0x0000040B, 0x4006A3E0, 0x09C9D800, 0x000433F4 /* char/peach/anim_batting.dat */
+#define ASSET_CHAR_PEACH_ANIM_RUNNING                                  0x0000040B, 0x40027CE6, 0x09CE1000, 0x00019288 /* char/peach/anim_running.dat */
+#define ASSET_CHAR_PEACH_ANIM_FIELDING                                 0x0000040B, 0x4004CB76, 0x09CFA800, 0x0002E608 /* char/peach/anim_fielding.dat */
+#define ASSET_CHAR_PEACH_ANIM_PITCHING                                 0x0000040B, 0x4002CE6E, 0x09D29000, 0x0001CD24 /* char/peach/anim_pitching.dat */
+#define ASSET_CHAR_PEACH_ANIM_CATCHING                                 0x0000040B, 0x400036F6, 0x09D46000, 0x000021D4 /* char/peach/anim_catching.dat */
+#define ASSET_CHAR_PEACH_ANIM_CUTSCENE                                 0x0000040B, 0x4003C714, 0x09D48800, 0x00026594 /* char/peach/anim_cutscene.dat */
+#define ASSET_CHAR_PEACH_ANIM_TEST                                     0x0000040B, 0x40041E74, 0x09D6F000, 0x00028DE4 /* char/peach/anim_test.dat */
+#define ASSET_CHAR_PEACH_ANIM_BATTING_MINIGAME                         0x0000040B, 0x400419F0, 0x09D98000, 0x00027E8C /* char/peach/anim_batting_minigame.dat */
+#define ASSET_CHAR_PEACH_ANIM_BATTING_PRACTICE                         0x0000040B, 0x4005062C, 0x09DC0000, 0x00032064 /* char/peach/anim_batting_practice.dat */
+#define ASSET_CHAR_PEACH_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x4001A68E, 0x09DF2800, 0x00010100 /* char/peach/anim_running_practice.dat */
+#define ASSET_CHAR_PEACH_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000BD0C, 0x09E03000, 0x00006490 /* char/peach/anim_running_minigame.dat */
+#define ASSET_CHAR_PEACH_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x4002BA3A, 0x09E09800, 0x00018890 /* char/peach/anim_fielding_minigame.dat */
+#define ASSET_CHAR_PEACH_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x09E22800, 0x00000AE8 /* char/peach/anim_running_toy_field.dat */
+#define ASSET_CHAR_PEACH_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000C5B2, 0x09E23800, 0x00006B28 /* char/peach/anim_cutscene_select.dat */
+#define ASSET_CHAR_PEACH_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x40020164, 0x09E2A800, 0x000136F8 /* char/peach/anim_cutscene_results.dat */
+#define ASSET_CHAR_PEACH_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4001CBB4, 0x09E3E000, 0x00012298 /* char/peach/anim_cutscene_championship.dat */
+#define ASSET_CHAR_PEACH_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x400226E4, 0x09E50800, 0x00015C94 /* char/peach/anim_pitching_minigame.dat */
+#define ASSET_CHAR_DAISY_MODEL                                         0x0000040B, 0x40022118, 0x09E66800, 0x000187C0 /* char/daisy/model.dat */
+#define ASSET_CHAR_DAISY_MODEL_LOD                                     0x0000040B, 0x400123C0, 0x09E7F000, 0x0000BFF0 /* char/daisy/model_lod.dat */
+#define ASSET_CHAR_DAISY_ANIM_BATTING                                  0x0000040B, 0x40050AD6, 0x09E8B000, 0x00033BC0 /* char/daisy/anim_batting.dat */
+#define ASSET_CHAR_DAISY_ANIM_RUNNING                                  0x0000040B, 0x4002B29A, 0x09EBF000, 0x0001B754 /* char/daisy/anim_running.dat */
+#define ASSET_CHAR_DAISY_ANIM_FIELDING                                 0x0000040B, 0x4004A654, 0x09EDA800, 0x0002D3CC /* char/daisy/anim_fielding.dat */
+#define ASSET_CHAR_DAISY_ANIM_PITCHING                                 0x0000040B, 0x4002BEC8, 0x09F08000, 0x0001C92C /* char/daisy/anim_pitching.dat */
+#define ASSET_CHAR_DAISY_ANIM_CATCHING                                 0x0000040B, 0x40003118, 0x09F25000, 0x00001D60 /* char/daisy/anim_catching.dat */
+#define ASSET_CHAR_DAISY_ANIM_CUTSCENE                                 0x0000040B, 0x400247BA, 0x09F27000, 0x0001667C /* char/daisy/anim_cutscene.dat */
+#define ASSET_CHAR_DAISY_ANIM_TEST                                     0x0000040B, 0x400336E0, 0x09F3D800, 0x0001FB54 /* char/daisy/anim_test.dat */
+#define ASSET_CHAR_DAISY_ANIM_BATTING_MINIGAME                         0x0000040B, 0x4003179A, 0x09F5D800, 0x0001E794 /* char/daisy/anim_batting_minigame.dat */
+#define ASSET_CHAR_DAISY_ANIM_BATTING_PRACTICE                         0x0000040B, 0x4003E9CA, 0x09F7C000, 0x000277FC /* char/daisy/anim_batting_practice.dat */
+#define ASSET_CHAR_DAISY_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x4001C9AC, 0x09FA3800, 0x0001160C /* char/daisy/anim_running_practice.dat */
+#define ASSET_CHAR_DAISY_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000C6AE, 0x09FB5000, 0x00006854 /* char/daisy/anim_running_minigame.dat */
+#define ASSET_CHAR_DAISY_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x4002C2A0, 0x09FBC000, 0x00018E60 /* char/daisy/anim_fielding_minigame.dat */
+#define ASSET_CHAR_DAISY_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x09FD5000, 0x00000AE8 /* char/daisy/anim_running_toy_field.dat */
+#define ASSET_CHAR_DAISY_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000AEE6, 0x09FD6000, 0x00006214 /* char/daisy/anim_cutscene_select.dat */
+#define ASSET_CHAR_DAISY_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x40018F00, 0x09FDC800, 0x0000F6DC /* char/daisy/anim_cutscene_results.dat */
+#define ASSET_CHAR_DAISY_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4000BBFC, 0x09FEC000, 0x00005C28 /* char/daisy/anim_cutscene_championship.dat */
+#define ASSET_CHAR_DAISY_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x40022828, 0x09FF2000, 0x000160CC /* char/daisy/anim_pitching_minigame.dat */
+#define ASSET_CHAR_YOSHI_MODEL                                         0x0000040B, 0x40018A20, 0x0A008800, 0x00012304 /* char/yoshi/model.dat */
+#define ASSET_CHAR_YOSHI_MODEL_LOD                                     0x0000040B, 0x4000F780, 0x0A01B000, 0x0000AB70 /* char/yoshi/model_lod.dat */
+#define ASSET_CHAR_YOSHI_ANIM_BATTING                                  0x0000040B, 0x4005A288, 0x0A026000, 0x00039AEC /* char/yoshi/anim_batting.dat */
+#define ASSET_CHAR_YOSHI_ANIM_RUNNING                                  0x0000040B, 0x400243C0, 0x0A060000, 0x00015F24 /* char/yoshi/anim_running.dat */
+#define ASSET_CHAR_YOSHI_ANIM_FIELDING                                 0x0000040B, 0x400646EE, 0x0A076000, 0x0003CCEC /* char/yoshi/anim_fielding.dat */
+#define ASSET_CHAR_YOSHI_ANIM_PITCHING                                 0x0000040B, 0x400367C6, 0x0A0B3000, 0x00023434 /* char/yoshi/anim_pitching.dat */
+#define ASSET_CHAR_YOSHI_ANIM_CATCHING                                 0x0000040B, 0x40004876, 0x0A0D6800, 0x000029F8 /* char/yoshi/anim_catching.dat */
+#define ASSET_CHAR_YOSHI_ANIM_CUTSCENE                                 0x0000040B, 0x40034CBA, 0x0A0D9800, 0x00021AD0 /* char/yoshi/anim_cutscene.dat */
+#define ASSET_CHAR_YOSHI_ANIM_TEST                                     0x0000040B, 0x40047D12, 0x0A0FB800, 0x0002EC54 /* char/yoshi/anim_test.dat */
+#define ASSET_CHAR_YOSHI_ANIM_BATTING_MINIGAME                         0x0000040B, 0x400365E6, 0x0A12A800, 0x000212F8 /* char/yoshi/anim_batting_minigame.dat */
+#define ASSET_CHAR_YOSHI_ANIM_BATTING_PRACTICE                         0x0000040B, 0x4004AC40, 0x0A14C000, 0x0002F514 /* char/yoshi/anim_batting_practice.dat */
+#define ASSET_CHAR_YOSHI_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x400194C0, 0x0A17B800, 0x0000EB48 /* char/yoshi/anim_running_practice.dat */
+#define ASSET_CHAR_YOSHI_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000B016, 0x0A18A800, 0x00005714 /* char/yoshi/anim_running_minigame.dat */
+#define ASSET_CHAR_YOSHI_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x40034024, 0x0A190000, 0x0001DD38 /* char/yoshi/anim_fielding_minigame.dat */
+#define ASSET_CHAR_YOSHI_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x0A1AE000, 0x00000AE8 /* char/yoshi/anim_running_toy_field.dat */
+#define ASSET_CHAR_YOSHI_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000BDA2, 0x0A1AF000, 0x00006620 /* char/yoshi/anim_cutscene_select.dat */
+#define ASSET_CHAR_YOSHI_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x4001AD8C, 0x0A1B5800, 0x0000FC34 /* char/yoshi/anim_cutscene_results.dat */
+#define ASSET_CHAR_YOSHI_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4001A11C, 0x0A1C5800, 0x00010ADC /* char/yoshi/anim_cutscene_championship.dat */
+#define ASSET_CHAR_YOSHI_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x40029CE2, 0x0A1D6800, 0x0001B300 /* char/yoshi/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BABY_MARIO_MODEL                                    0x0000040B, 0x4001C328, 0x0A1F2000, 0x0001365C /* char/baby_mario/model.dat */
+#define ASSET_CHAR_BABY_MARIO_MODEL_LOD                                0x0000040B, 0x4000EAE0, 0x0A205800, 0x00008F28 /* char/baby_mario/model_lod.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_BATTING                             0x0000040B, 0x4005B686, 0x0A20E800, 0x0003AB30 /* char/baby_mario/anim_batting.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_RUNNING                             0x0000040B, 0x40024D32, 0x0A249800, 0x00017034 /* char/baby_mario/anim_running.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_FIELDING                            0x0000040B, 0x40052E02, 0x0A261000, 0x00032730 /* char/baby_mario/anim_fielding.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_PITCHING                            0x0000040B, 0x400300AE, 0x0A293800, 0x0001E3C8 /* char/baby_mario/anim_pitching.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_CATCHING                            0x0000040B, 0x40003006, 0x0A2B2000, 0x00001AD4 /* char/baby_mario/anim_catching.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE                            0x0000040B, 0x400238FE, 0x0A2B4000, 0x00014504 /* char/baby_mario/anim_cutscene.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_TEST                                0x0000040B, 0x400336E0, 0x0A2C8800, 0x0001FB54 /* char/baby_mario/anim_test.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_BATTING_MINIGAME                    0x0000040B, 0x400368F4, 0x0A2E8800, 0x00021C08 /* char/baby_mario/anim_batting_minigame.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40048258, 0x0A30A800, 0x0002D55C /* char/baby_mario/anim_batting_practice.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x4001A49A, 0x0A338000, 0x00010014 /* char/baby_mario/anim_running_practice.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000B5B2, 0x0A348800, 0x00005FE4 /* char/baby_mario/anim_running_minigame.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x4002E658, 0x0A34E800, 0x0001A45C /* char/baby_mario/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0A369000, 0x00000AE8 /* char/baby_mario/anim_running_toy_field.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000B8F8, 0x0A36A000, 0x00006478 /* char/baby_mario/anim_cutscene_select.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x40019758, 0x0A370800, 0x0000ECA0 /* char/baby_mario/anim_cutscene_results.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000A088, 0x0A37F800, 0x00004AC4 /* char/baby_mario/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x40025B00, 0x0A384800, 0x00017934 /* char/baby_mario/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BABY_LUIGI_MODEL                                    0x0000040B, 0x4001D77C, 0x0A39C800, 0x00014104 /* char/baby_luigi/model.dat */
+#define ASSET_CHAR_BABY_LUIGI_MODEL_LOD                                0x0000040B, 0x400103C0, 0x0A3B1000, 0x00009A1C /* char/baby_luigi/model_lod.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_BATTING                             0x0000040B, 0x4005EEA8, 0x0A3BB000, 0x0003D418 /* char/baby_luigi/anim_batting.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_RUNNING                             0x0000040B, 0x40025B5E, 0x0A3F8800, 0x00017480 /* char/baby_luigi/anim_running.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_FIELDING                            0x0000040B, 0x40051204, 0x0A410000, 0x000316C0 /* char/baby_luigi/anim_fielding.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_PITCHING                            0x0000040B, 0x4002F91C, 0x0A441800, 0x0001E5D4 /* char/baby_luigi/anim_pitching.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_CATCHING                            0x0000040B, 0x40003006, 0x0A460000, 0x00001AD4 /* char/baby_luigi/anim_catching.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE                            0x0000040B, 0x40020EC0, 0x0A462000, 0x00013524 /* char/baby_luigi/anim_cutscene.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_TEST                                0x0000040B, 0x400336E0, 0x0A475800, 0x0001FB54 /* char/baby_luigi/anim_test.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_BATTING_MINIGAME                    0x0000040B, 0x40039F6C, 0x0A495800, 0x000246BC /* char/baby_luigi/anim_batting_minigame.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_BATTING_PRACTICE                    0x0000040B, 0x4004CB3A, 0x0A4BA000, 0x00030AF0 /* char/baby_luigi/anim_batting_practice.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x400190BA, 0x0A4EB000, 0x0000F270 /* char/baby_luigi/anim_running_practice.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000AB5A, 0x0A4FA800, 0x00005938 /* char/baby_luigi/anim_running_minigame.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x4002CB32, 0x0A500800, 0x00019510 /* char/baby_luigi/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0A51A000, 0x00000AE8 /* char/baby_luigi/anim_running_toy_field.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x400072FA, 0x0A51B000, 0x00003440 /* char/baby_luigi/anim_cutscene_select.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x40016576, 0x0A51E800, 0x0000D6B0 /* char/baby_luigi/anim_cutscene_results.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000B434, 0x0A52C000, 0x000056CC /* char/baby_luigi/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x400239BA, 0x0A531800, 0x000169B0 /* char/baby_luigi/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BOWSER_MODEL                                        0x0000040B, 0x40018B54, 0x0A548800, 0x00012A70 /* char/bowser/model.dat */
+#define ASSET_CHAR_BOWSER_MODEL_LOD                                    0x0000040B, 0x4000D540, 0x0A55B800, 0x00009CC0 /* char/bowser/model_lod.dat */
+#define ASSET_CHAR_BOWSER_ANIM_BATTING                                 0x0000040B, 0x4004D7E4, 0x0A565800, 0x00031D7C /* char/bowser/anim_batting.dat */
+#define ASSET_CHAR_BOWSER_ANIM_RUNNING                                 0x0000040B, 0x40037FC6, 0x0A597800, 0x00022C80 /* char/bowser/anim_running.dat */
+#define ASSET_CHAR_BOWSER_ANIM_FIELDING                                0x0000040B, 0x4005EBEE, 0x0A5BA800, 0x000387F4 /* char/bowser/anim_fielding.dat */
+#define ASSET_CHAR_BOWSER_ANIM_PITCHING                                0x0000040B, 0x4002CF56, 0x0A5F3000, 0x0001D058 /* char/bowser/anim_pitching.dat */
+#define ASSET_CHAR_BOWSER_ANIM_CATCHING                                0x0000040B, 0x40002F1A, 0x0A610800, 0x000018FC /* char/bowser/anim_catching.dat */
+#define ASSET_CHAR_BOWSER_ANIM_CUTSCENE                                0x0000040B, 0x40028434, 0x0A612800, 0x00018E74 /* char/bowser/anim_cutscene.dat */
+#define ASSET_CHAR_BOWSER_ANIM_TEST                                    0x0000040B, 0x400336E0, 0x0A62B800, 0x0001FB54 /* char/bowser/anim_test.dat */
+#define ASSET_CHAR_BOWSER_ANIM_BATTING_MINIGAME                        0x0000040B, 0x4002E0C0, 0x0A64B800, 0x0001C780 /* char/bowser/anim_batting_minigame.dat */
+#define ASSET_CHAR_BOWSER_ANIM_BATTING_PRACTICE                        0x0000040B, 0x4003E236, 0x0A668000, 0x000273D0 /* char/bowser/anim_batting_practice.dat */
+#define ASSET_CHAR_BOWSER_ANIM_RUNNING_PRACTICE                        0x0000040B, 0x4002CCB6, 0x0A68F800, 0x0001B1AC /* char/bowser/anim_running_practice.dat */
+#define ASSET_CHAR_BOWSER_ANIM_RUNNING_MINIGAME                        0x0000040B, 0x4000FE7E, 0x0A6AB000, 0x00009080 /* char/bowser/anim_running_minigame.dat */
+#define ASSET_CHAR_BOWSER_ANIM_FIELDING_MINIGAME                       0x0000040B, 0x40033542, 0x0A6B4800, 0x0001CBAC /* char/bowser/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BOWSER_ANIM_RUNNING_TOY_FIELD                       0x0000040B, 0x40003D7E, 0x0A6D1800, 0x00000AE8 /* char/bowser/anim_running_toy_field.dat */
+#define ASSET_CHAR_BOWSER_ANIM_CUTSCENE_SELECT                         0x0000040B, 0x4000AC66, 0x0A6D2800, 0x00005A5C /* char/bowser/anim_cutscene_select.dat */
+#define ASSET_CHAR_BOWSER_ANIM_CUTSCENE_RESULTS                        0x0000040B, 0x40016AC0, 0x0A6D8800, 0x0000D1FC /* char/bowser/anim_cutscene_results.dat */
+#define ASSET_CHAR_BOWSER_ANIM_CUTSCENE_CHAMPIONSHIP                   0x0000040B, 0x400123B4, 0x0A6E6000, 0x0000B4DC /* char/bowser/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BOWSER_ANIM_PITCHING_MINIGAME                       0x0000040B, 0x40024998, 0x0A6F1800, 0x000176D0 /* char/bowser/anim_pitching_minigame.dat */
+#define ASSET_CHAR_WARIO_MODEL                                         0x0000040B, 0x40020F10, 0x0A709000, 0x000147E0 /* char/wario/model.dat */
+#define ASSET_CHAR_WARIO_MODEL_LOD                                     0x0000040B, 0x400124A0, 0x0A71D800, 0x0000C3F4 /* char/wario/model_lod.dat */
+#define ASSET_CHAR_WARIO_ANIM_BATTING                                  0x0000040B, 0x400781B0, 0x0A72A000, 0x000503D0 /* char/wario/anim_batting.dat */
+#define ASSET_CHAR_WARIO_ANIM_RUNNING                                  0x0000040B, 0x40031DC0, 0x0A77A800, 0x00020478 /* char/wario/anim_running.dat */
+#define ASSET_CHAR_WARIO_ANIM_FIELDING                                 0x0000040B, 0x4006F6A4, 0x0A79B000, 0x000474BC /* char/wario/anim_fielding.dat */
+#define ASSET_CHAR_WARIO_ANIM_PITCHING                                 0x0000040B, 0x4004A76A, 0x0A7E2800, 0x000323A0 /* char/wario/anim_pitching.dat */
+#define ASSET_CHAR_WARIO_ANIM_CATCHING                                 0x0000040B, 0x400045B8, 0x0A815000, 0x00002A84 /* char/wario/anim_catching.dat */
+#define ASSET_CHAR_WARIO_ANIM_CUTSCENE                                 0x0000040B, 0x40053C9C, 0x0A818000, 0x00036ED4 /* char/wario/anim_cutscene.dat */
+#define ASSET_CHAR_WARIO_ANIM_TEST                                     0x0000040B, 0x400336E0, 0x0A84F000, 0x0001FB54 /* char/wario/anim_test.dat */
+#define ASSET_CHAR_WARIO_ANIM_BATTING_MINIGAME                         0x0000040B, 0x40045274, 0x0A86F000, 0x0002CA68 /* char/wario/anim_batting_minigame.dat */
+#define ASSET_CHAR_WARIO_ANIM_BATTING_PRACTICE                         0x0000040B, 0x4005D642, 0x0A89C000, 0x0003E028 /* char/wario/anim_batting_practice.dat */
+#define ASSET_CHAR_WARIO_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x40022E6C, 0x0A8DA800, 0x000165FC /* char/wario/anim_running_practice.dat */
+#define ASSET_CHAR_WARIO_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000D904, 0x0A8F1000, 0x00007970 /* char/wario/anim_running_minigame.dat */
+#define ASSET_CHAR_WARIO_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x4003A402, 0x0A8F9000, 0x00022C60 /* char/wario/anim_fielding_minigame.dat */
+#define ASSET_CHAR_WARIO_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x0A91C000, 0x00000AE8 /* char/wario/anim_running_toy_field.dat */
+#define ASSET_CHAR_WARIO_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x40012FA4, 0x0A91D000, 0x0000B900 /* char/wario/anim_cutscene_select.dat */
+#define ASSET_CHAR_WARIO_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x4002EF92, 0x0A929000, 0x0001E018 /* char/wario/anim_cutscene_results.dat */
+#define ASSET_CHAR_WARIO_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4001F4E2, 0x0A947800, 0x000141D0 /* char/wario/anim_cutscene_championship.dat */
+#define ASSET_CHAR_WARIO_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x400343CA, 0x0A95C000, 0x00022780 /* char/wario/anim_pitching_minigame.dat */
+#define ASSET_CHAR_WALUIGI_MODEL                                       0x0000040B, 0x4001F64C, 0x0A97E800, 0x00017088 /* char/waluigi/model.dat */
+#define ASSET_CHAR_WALUIGI_MODEL_LOD                                   0x0000040B, 0x40012BE0, 0x0A996000, 0x0000CC14 /* char/waluigi/model_lod.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_BATTING                                0x0000040B, 0x40068578, 0x0A9A3000, 0x00046BB4 /* char/waluigi/anim_batting.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_RUNNING                                0x0000040B, 0x40031280, 0x0A9EA000, 0x0002089C /* char/waluigi/anim_running.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_FIELDING                               0x0000040B, 0x40069882, 0x0AA0B000, 0x000445B0 /* char/waluigi/anim_fielding.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_PITCHING                               0x0000040B, 0x4003D6AA, 0x0AA4F800, 0x00029480 /* char/waluigi/anim_pitching.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_CATCHING                               0x0000040B, 0x40004B94, 0x0AA79000, 0x00003224 /* char/waluigi/anim_catching.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE                               0x0000040B, 0x4003BBE2, 0x0AA7C800, 0x000282E0 /* char/waluigi/anim_cutscene.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_TEST                                   0x0000040B, 0x400336E0, 0x0AAA5000, 0x0001FB54 /* char/waluigi/anim_test.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_BATTING_MINIGAME                       0x0000040B, 0x40040560, 0x0AAC5000, 0x0002A4A0 /* char/waluigi/anim_batting_minigame.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_BATTING_PRACTICE                       0x0000040B, 0x40051990, 0x0AAEF800, 0x000369E4 /* char/waluigi/anim_batting_practice.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_RUNNING_PRACTICE                       0x0000040B, 0x400203A2, 0x0AB26800, 0x00014828 /* char/waluigi/anim_running_practice.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_RUNNING_MINIGAME                       0x0000040B, 0x400101B6, 0x0AB3B800, 0x00009564 /* char/waluigi/anim_running_minigame.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_FIELDING_MINIGAME                      0x0000040B, 0x4003F2A8, 0x0AB45000, 0x00026994 /* char/waluigi/anim_fielding_minigame.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_RUNNING_TOY_FIELD                      0x0000040B, 0x40003D7E, 0x0AB6C000, 0x00000AE8 /* char/waluigi/anim_running_toy_field.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_SELECT                        0x0000040B, 0x40014482, 0x0AB6D000, 0x0000CC6C /* char/waluigi/anim_cutscene_select.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_RESULTS                       0x0000040B, 0x4002A7F4, 0x0AB7A000, 0x0001BFE4 /* char/waluigi/anim_cutscene_results.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_CHAMPIONSHIP                  0x0000040B, 0x4000E6B8, 0x0AB96000, 0x00008B44 /* char/waluigi/anim_cutscene_championship.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_PITCHING_MINIGAME                      0x0000040B, 0x4002EA98, 0x0AB9F000, 0x0001EEC8 /* char/waluigi/anim_pitching_minigame.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                            0x0000040B, 0x40020FDC, 0x0ABBE000, 0x00017938 /* char/koopa_troopa_green/model.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL_LOD                        0x0000040B, 0x4000DFC0, 0x0ABD6000, 0x0000A1FC /* char/koopa_troopa_green/model_lod.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING                     0x0000040B, 0x40049138, 0x0ABE0800, 0x0002F164 /* char/koopa_troopa_green/anim_batting.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING                     0x0000040B, 0x40031382, 0x0AC10000, 0x0001F8DC /* char/koopa_troopa_green/anim_running.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_FIELDING                    0x0000040B, 0x4005105A, 0x0AC30000, 0x00030DEC /* char/koopa_troopa_green/anim_fielding.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_PITCHING                    0x0000040B, 0x4002C1C6, 0x0AC61000, 0x0001CC24 /* char/koopa_troopa_green/anim_pitching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CATCHING                    0x0000040B, 0x40002E32, 0x0AC7E000, 0x00001974 /* char/koopa_troopa_green/anim_catching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE                    0x0000040B, 0x4001E428, 0x0AC80000, 0x00010C08 /* char/koopa_troopa_green/anim_cutscene.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_TEST                        0x0000040B, 0x400336E0, 0x0AC91000, 0x0001FB54 /* char/koopa_troopa_green/anim_test.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING_MINIGAME            0x0000040B, 0x4002E522, 0x0ACB1000, 0x0001CD78 /* char/koopa_troopa_green/anim_batting_minigame.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING_PRACTICE            0x0000040B, 0x40034EF2, 0x0ACCE000, 0x00021214 /* char/koopa_troopa_green/anim_batting_practice.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_PRACTICE            0x0000040B, 0x40028D72, 0x0ACEF800, 0x0001A2BC /* char/koopa_troopa_green/anim_running_practice.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_MINIGAME            0x0000040B, 0x40010670, 0x0AD0A000, 0x000094DC /* char/koopa_troopa_green/anim_running_minigame.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_FIELDING_MINIGAME           0x0000040B, 0x4002E65C, 0x0AD13800, 0x0001A2F0 /* char/koopa_troopa_green/anim_fielding_minigame.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_TOY_FIELD           0x0000040B, 0x40003D7E, 0x0AD2E000, 0x00000AE8 /* char/koopa_troopa_green/anim_running_toy_field.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_SELECT             0x0000040B, 0x400094FC, 0x0AD2F000, 0x00004898 /* char/koopa_troopa_green/anim_cutscene_select.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_RESULTS            0x0000040B, 0x4001327A, 0x0AD34000, 0x0000AE18 /* char/koopa_troopa_green/anim_cutscene_results.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_CHAMPIONSHIP       0x0000040B, 0x4000C15C, 0x0AD3F000, 0x00005F60 /* char/koopa_troopa_green/anim_cutscene_championship.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_PITCHING_MINIGAME           0x0000040B, 0x40026034, 0x0AD45000, 0x00018D34 /* char/koopa_troopa_green/anim_pitching_minigame.dat */
+#define ASSET_CHAR_TOAD_RED_MODEL                                      0x0000040B, 0x400195B0, 0x0AD5E000, 0x0000F888 /* char/toad_red/model.dat */
+#define ASSET_CHAR_TOAD_RED_MODEL_LOD                                  0x0000040B, 0x4000E380, 0x0AD6E000, 0x00009378 /* char/toad_red/model_lod.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_BATTING                               0x0000040B, 0x40040FD2, 0x0AD77800, 0x000288D0 /* char/toad_red/anim_batting.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_RUNNING                               0x0000040B, 0x40028B14, 0x0ADA0800, 0x00018898 /* char/toad_red/anim_running.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_FIELDING                              0x0000040B, 0x4004970A, 0x0ADB9800, 0x0002BF80 /* char/toad_red/anim_fielding.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_PITCHING                              0x0000040B, 0x40027110, 0x0ADE5800, 0x00019234 /* char/toad_red/anim_pitching.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_CATCHING                              0x0000040B, 0x40003240, 0x0ADFF000, 0x00001D98 /* char/toad_red/anim_catching.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE                              0x0000040B, 0x40021204, 0x0AE01000, 0x000126C4 /* char/toad_red/anim_cutscene.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_TEST                                  0x0000040B, 0x400336E0, 0x0AE13800, 0x0001FB54 /* char/toad_red/anim_test.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_BATTING_MINIGAME                      0x0000040B, 0x400287E0, 0x0AE33800, 0x000185F8 /* char/toad_red/anim_batting_minigame.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_BATTING_PRACTICE                      0x0000040B, 0x40034F7C, 0x0AE4C000, 0x000208EC /* char/toad_red/anim_batting_practice.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_RUNNING_PRACTICE                      0x0000040B, 0x4001C13E, 0x0AE6D000, 0x000103B4 /* char/toad_red/anim_running_practice.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_RUNNING_MINIGAME                      0x0000040B, 0x4000A8D6, 0x0AE7D800, 0x000053E4 /* char/toad_red/anim_running_minigame.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_FIELDING_MINIGAME                     0x0000040B, 0x4002C7BC, 0x0AE83000, 0x00018900 /* char/toad_red/anim_fielding_minigame.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_RUNNING_TOY_FIELD                     0x0000040B, 0x40003D7E, 0x0AE9C000, 0x00000AE8 /* char/toad_red/anim_running_toy_field.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_SELECT                       0x0000040B, 0x4000A956, 0x0AE9D000, 0x000058FC /* char/toad_red/anim_cutscene_select.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_RESULTS                      0x0000040B, 0x400153CE, 0x0AEA3000, 0x0000BDEC /* char/toad_red/anim_cutscene_results.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_CHAMPIONSHIP                 0x0000040B, 0x4000C1D4, 0x0AEAF000, 0x00006160 /* char/toad_red/anim_cutscene_championship.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_PITCHING_MINIGAME                     0x0000040B, 0x4001F8E2, 0x0AEB5800, 0x00013EC8 /* char/toad_red/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BOO_MODEL                                           0x0000040B, 0x40015CE0, 0x0AEC9800, 0x0000E0D0 /* char/boo/model.dat */
+#define ASSET_CHAR_BOO_MODEL_LOD                                       0x0000040B, 0x40010700, 0x0AED8000, 0x00009E1C /* char/boo/model_lod.dat */
+#define ASSET_CHAR_BOO_ANIM_BATTING                                    0x0000040B, 0x400263BC, 0x0AEE2000, 0x00017774 /* char/boo/anim_batting.dat */
+#define ASSET_CHAR_BOO_ANIM_RUNNING                                    0x0000040B, 0x40011560, 0x0AEF9800, 0x00009CA8 /* char/boo/anim_running.dat */
+#define ASSET_CHAR_BOO_ANIM_FIELDING                                   0x0000040B, 0x4002BEEE, 0x0AF03800, 0x000182D8 /* char/boo/anim_fielding.dat */
+#define ASSET_CHAR_BOO_ANIM_PITCHING                                   0x0000040B, 0x40018D02, 0x0AF1C000, 0x0000FEC8 /* char/boo/anim_pitching.dat */
+#define ASSET_CHAR_BOO_ANIM_CATCHING                                   0x0000040B, 0x40003542, 0x0AF2C000, 0x00002188 /* char/boo/anim_catching.dat */
+#define ASSET_CHAR_BOO_ANIM_CUTSCENE                                   0x0000040B, 0x400111D2, 0x0AF2E800, 0x00009B94 /* char/boo/anim_cutscene.dat */
+#define ASSET_CHAR_BOO_ANIM_TEST                                       0x0000040B, 0x400338F0, 0x0AF38800, 0x0001FCB0 /* char/boo/anim_test.dat */
+#define ASSET_CHAR_BOO_ANIM_BATTING_MINIGAME                           0x0000040B, 0x40017428, 0x0AF58800, 0x0000C900 /* char/boo/anim_batting_minigame.dat */
+#define ASSET_CHAR_BOO_ANIM_BATTING_PRACTICE                           0x0000040B, 0x4002243A, 0x0AF65800, 0x000147AC /* char/boo/anim_batting_practice.dat */
+#define ASSET_CHAR_BOO_ANIM_RUNNING_PRACTICE                           0x0000040B, 0x40010B90, 0x0AF7A000, 0x000092D8 /* char/boo/anim_running_practice.dat */
+#define ASSET_CHAR_BOO_ANIM_RUNNING_MINIGAME                           0x0000040B, 0x40008F30, 0x0AF83800, 0x0000453C /* char/boo/anim_running_minigame.dat */
+#define ASSET_CHAR_BOO_ANIM_FIELDING_MINIGAME                          0x0000040B, 0x4001D1D0, 0x0AF88000, 0x0000EAF8 /* char/boo/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BOO_ANIM_RUNNING_TOY_FIELD                          0x0000040B, 0x40003D7E, 0x0AF97000, 0x00000AE8 /* char/boo/anim_running_toy_field.dat */
+#define ASSET_CHAR_BOO_ANIM_CUTSCENE_SELECT                            0x0000040B, 0x40007FCC, 0x0AF98000, 0x00003DD4 /* char/boo/anim_cutscene_select.dat */
+#define ASSET_CHAR_BOO_ANIM_CUTSCENE_RESULTS                           0x0000040B, 0x4000F10A, 0x0AF9C000, 0x000088EC /* char/boo/anim_cutscene_results.dat */
+#define ASSET_CHAR_BOO_ANIM_CUTSCENE_CHAMPIONSHIP                      0x0000040B, 0x40006260, 0x0AFA5000, 0x000029C8 /* char/boo/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BOO_ANIM_PITCHING_MINIGAME                          0x0000040B, 0x40018028, 0x0AFA8000, 0x0000F504 /* char/boo/anim_pitching_minigame.dat */
+#define ASSET_CHAR_TOADETTE_MODEL                                      0x0000040B, 0x40019EF0, 0x0AFB7800, 0x00010BDC /* char/toadette/model.dat */
+#define ASSET_CHAR_TOADETTE_MODEL_LOD                                  0x0000040B, 0x400118C0, 0x0AFC8800, 0x0000A8D8 /* char/toadette/model_lod.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_BATTING                               0x0000040B, 0x40057EF6, 0x0AFD3800, 0x00037E90 /* char/toadette/anim_batting.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_RUNNING                               0x0000040B, 0x4002D4BA, 0x0B00B800, 0x0001B2E8 /* char/toadette/anim_running.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_FIELDING                              0x0000040B, 0x4005F900, 0x0B027000, 0x00039650 /* char/toadette/anim_fielding.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_PITCHING                              0x0000040B, 0x4003328A, 0x0B060800, 0x00020D0C /* char/toadette/anim_pitching.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_CATCHING                              0x0000040B, 0x4000445C, 0x0B081800, 0x00002914 /* char/toadette/anim_catching.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_CUTSCENE                              0x0000040B, 0x4002BB78, 0x0B084800, 0x000198BC /* char/toadette/anim_cutscene.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_TEST                                  0x0000040B, 0x400336E0, 0x0B09E800, 0x0001FB54 /* char/toadette/anim_test.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_BATTING_MINIGAME                      0x0000040B, 0x400367B0, 0x0B0BE800, 0x000215C8 /* char/toadette/anim_batting_minigame.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_BATTING_PRACTICE                      0x0000040B, 0x40046816, 0x0B0E0000, 0x0002C1C0 /* char/toadette/anim_batting_practice.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_RUNNING_PRACTICE                      0x0000040B, 0x40020532, 0x0B10C800, 0x00013118 /* char/toadette/anim_running_practice.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_RUNNING_MINIGAME                      0x0000040B, 0x4000D9C4, 0x0B120000, 0x000071A8 /* char/toadette/anim_running_minigame.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_FIELDING_MINIGAME                     0x0000040B, 0x400348B2, 0x0B127800, 0x0001DC44 /* char/toadette/anim_fielding_minigame.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_RUNNING_TOY_FIELD                     0x0000040B, 0x40003D7E, 0x0B145800, 0x00000AE8 /* char/toadette/anim_running_toy_field.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_SELECT                       0x0000040B, 0x4000CEF0, 0x0B146800, 0x00007364 /* char/toadette/anim_cutscene_select.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_RESULTS                      0x0000040B, 0x4001BA58, 0x0B14E000, 0x00010264 /* char/toadette/anim_cutscene_results.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_CHAMPIONSHIP                 0x0000040B, 0x4000D9EA, 0x0B15E800, 0x00006DA0 /* char/toadette/anim_cutscene_championship.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_PITCHING_MINIGAME                     0x0000040B, 0x4002A708, 0x0B165800, 0x0001B308 /* char/toadette/anim_pitching_minigame.dat */
+#define ASSET_CHAR_SHY_GUY_RED_MODEL                                   0x0000040B, 0x40016320, 0x0B181000, 0x0000E1B8 /* char/shy_guy_red/model.dat */
+#define ASSET_CHAR_SHY_GUY_RED_MODEL_LOD                               0x0000040B, 0x40012C40, 0x0B18F800, 0x0000B6EC /* char/shy_guy_red/model_lod.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_BATTING                            0x0000040B, 0x400458E4, 0x0B19B000, 0x0002A024 /* char/shy_guy_red/anim_batting.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_RUNNING                            0x0000040B, 0x40020E66, 0x0B1C5800, 0x00012FA0 /* char/shy_guy_red/anim_running.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_FIELDING                           0x0000040B, 0x4004D5C8, 0x0B1D8800, 0x0002C2FC /* char/shy_guy_red/anim_fielding.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_PITCHING                           0x0000040B, 0x40027776, 0x0B205000, 0x000171A4 /* char/shy_guy_red/anim_pitching.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_CATCHING                           0x0000040B, 0x400032EC, 0x0B21C800, 0x00001EDC /* char/shy_guy_red/anim_catching.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE                           0x0000040B, 0x4001F090, 0x0B21E800, 0x000107BC /* char/shy_guy_red/anim_cutscene.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_TEST                               0x0000040B, 0x400336E0, 0x0B22F000, 0x0001FB54 /* char/shy_guy_red/anim_test.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_BATTING_MINIGAME                   0x0000040B, 0x4002A278, 0x0B24F000, 0x000180AC /* char/shy_guy_red/anim_batting_minigame.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_BATTING_PRACTICE                   0x0000040B, 0x400360EE, 0x0B267800, 0x0002033C /* char/shy_guy_red/anim_batting_practice.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_RUNNING_PRACTICE                   0x0000040B, 0x4001768C, 0x0B288000, 0x0000D18C /* char/shy_guy_red/anim_running_practice.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_RUNNING_MINIGAME                   0x0000040B, 0x4000BB46, 0x0B295800, 0x00005F20 /* char/shy_guy_red/anim_running_minigame.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_FIELDING_MINIGAME                  0x0000040B, 0x4002C576, 0x0B29B800, 0x00017A08 /* char/shy_guy_red/anim_fielding_minigame.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_RUNNING_TOY_FIELD                  0x0000040B, 0x40003D7E, 0x0B2B3800, 0x00000AE8 /* char/shy_guy_red/anim_running_toy_field.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x4000A4DC, 0x0B2B4800, 0x00005138 /* char/shy_guy_red/anim_cutscene_select.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE_RESULTS                   0x0000040B, 0x4001464C, 0x0B2BA000, 0x0000B2AC /* char/shy_guy_red/anim_cutscene_results.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE_CHAMPIONSHIP              0x0000040B, 0x4000A8BE, 0x0B2C5800, 0x00004E84 /* char/shy_guy_red/anim_cutscene_championship.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_PITCHING_MINIGAME                  0x0000040B, 0x40020A94, 0x0B2CA800, 0x000128C4 /* char/shy_guy_red/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BIRDO_MODEL                                         0x0000040B, 0x4001D724, 0x0B2DD800, 0x00012518 /* char/birdo/model.dat */
+#define ASSET_CHAR_BIRDO_MODEL_LOD                                     0x0000040B, 0x40012F00, 0x0B2F0000, 0x0000AB08 /* char/birdo/model_lod.dat */
+#define ASSET_CHAR_BIRDO_ANIM_BATTING                                  0x0000040B, 0x4005D366, 0x0B2FB000, 0x0003C424 /* char/birdo/anim_batting.dat */
+#define ASSET_CHAR_BIRDO_ANIM_RUNNING                                  0x0000040B, 0x4002DF2C, 0x0B337800, 0x0001C508 /* char/birdo/anim_running.dat */
+#define ASSET_CHAR_BIRDO_ANIM_FIELDING                                 0x0000040B, 0x40060B9A, 0x0B354000, 0x0003A5D4 /* char/birdo/anim_fielding.dat */
+#define ASSET_CHAR_BIRDO_ANIM_PITCHING                                 0x0000040B, 0x400380CE, 0x0B38E800, 0x000246B0 /* char/birdo/anim_pitching.dat */
+#define ASSET_CHAR_BIRDO_ANIM_CATCHING                                 0x0000040B, 0x40004A8E, 0x0B3B3000, 0x000030B4 /* char/birdo/anim_catching.dat */
+#define ASSET_CHAR_BIRDO_ANIM_CUTSCENE                                 0x0000040B, 0x400298A0, 0x0B3B6800, 0x00019DFC /* char/birdo/anim_cutscene.dat */
+#define ASSET_CHAR_BIRDO_ANIM_TEST                                     0x0000040B, 0x400336E0, 0x0B3D0800, 0x0001FB54 /* char/birdo/anim_test.dat */
+#define ASSET_CHAR_BIRDO_ANIM_BATTING_MINIGAME                         0x0000040B, 0x40036B26, 0x0B3F0800, 0x00021F44 /* char/birdo/anim_batting_minigame.dat */
+#define ASSET_CHAR_BIRDO_ANIM_BATTING_PRACTICE                         0x0000040B, 0x4004DA60, 0x0B412800, 0x00031808 /* char/birdo/anim_batting_practice.dat */
+#define ASSET_CHAR_BIRDO_ANIM_RUNNING_PRACTICE                         0x0000040B, 0x40021438, 0x0B444800, 0x000139F8 /* char/birdo/anim_running_practice.dat */
+#define ASSET_CHAR_BIRDO_ANIM_RUNNING_MINIGAME                         0x0000040B, 0x4000CF50, 0x0B458800, 0x00006E08 /* char/birdo/anim_running_minigame.dat */
+#define ASSET_CHAR_BIRDO_ANIM_FIELDING_MINIGAME                        0x0000040B, 0x40033E76, 0x0B45F800, 0x0001DDE8 /* char/birdo/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BIRDO_ANIM_RUNNING_TOY_FIELD                        0x0000040B, 0x40003D7E, 0x0B47D800, 0x00000AE8 /* char/birdo/anim_running_toy_field.dat */
+#define ASSET_CHAR_BIRDO_ANIM_CUTSCENE_SELECT                          0x0000040B, 0x4000C0B2, 0x0B47E800, 0x00006B48 /* char/birdo/anim_cutscene_select.dat */
+#define ASSET_CHAR_BIRDO_ANIM_CUTSCENE_RESULTS                         0x0000040B, 0x4001AFF8, 0x0B485800, 0x00010BD8 /* char/birdo/anim_cutscene_results.dat */
+#define ASSET_CHAR_BIRDO_ANIM_CUTSCENE_CHAMPIONSHIP                    0x0000040B, 0x4000C984, 0x0B496800, 0x000066D0 /* char/birdo/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BIRDO_ANIM_PITCHING_MINIGAME                        0x0000040B, 0x4002D3D6, 0x0B49D000, 0x0001D1DC /* char/birdo/anim_pitching_minigame.dat */
+#define ASSET_CHAR_MONTY_MOLE_MODEL                                    0x0000040B, 0x40017DE0, 0x0B4BA800, 0x00010298 /* char/monty_mole/model.dat */
+#define ASSET_CHAR_MONTY_MOLE_MODEL_LOD                                0x0000040B, 0x4000F020, 0x0B4CB000, 0x00008B10 /* char/monty_mole/model_lod.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_BATTING                             0x0000040B, 0x4003CBF8, 0x0B4D4000, 0x00026744 /* char/monty_mole/anim_batting.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_RUNNING                             0x0000040B, 0x40021AE4, 0x0B4FA800, 0x00014CF8 /* char/monty_mole/anim_running.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_FIELDING                            0x0000040B, 0x40053E92, 0x0B50F800, 0x000335AC /* char/monty_mole/anim_fielding.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_PITCHING                            0x0000040B, 0x400283FA, 0x0B543000, 0x000198E0 /* char/monty_mole/anim_pitching.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_CATCHING                            0x0000040B, 0x4000487E, 0x0B55D000, 0x00002F20 /* char/monty_mole/anim_catching.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE                            0x0000040B, 0x4001D696, 0x0B560000, 0x00011754 /* char/monty_mole/anim_cutscene.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_TEST                                0x0000040B, 0x4009C7A8, 0x0B571800, 0x0005C1DC /* char/monty_mole/anim_test.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_BATTING_MINIGAME                    0x0000040B, 0x4002596A, 0x0B5CE000, 0x00016CB4 /* char/monty_mole/anim_batting_minigame.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40032728, 0x0B5E5000, 0x0001F8E4 /* char/monty_mole/anim_batting_practice.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x4001969E, 0x0B605000, 0x0000F278 /* char/monty_mole/anim_running_practice.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000BB26, 0x0B614800, 0x000063F8 /* char/monty_mole/anim_running_minigame.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x40030CB0, 0x0B61B000, 0x0001C030 /* char/monty_mole/anim_fielding_minigame.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0B637800, 0x00000AE8 /* char/monty_mole/anim_running_toy_field.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000BCBA, 0x0B638800, 0x00006588 /* char/monty_mole/anim_cutscene_select.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x40015AB0, 0x0B63F000, 0x0000CE94 /* char/monty_mole/anim_cutscene_results.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x40006E06, 0x0B64C000, 0x00003464 /* char/monty_mole/anim_cutscene_championship.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x40021344, 0x0B64F800, 0x00014A5C /* char/monty_mole/anim_pitching_minigame.dat */
+#define ASSET_CHAR_BOWSER_JR_MODEL                                     0x0000040B, 0x4001ABB8, 0x0B664800, 0x0001390C /* char/bowser_jr/model.dat */
+#define ASSET_CHAR_BOWSER_JR_MODEL_LOD                                 0x0000040B, 0x4000D5C0, 0x0B678800, 0x00008CF0 /* char/bowser_jr/model_lod.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_BATTING                              0x0000040B, 0x400511C0, 0x0B681800, 0x00033070 /* char/bowser_jr/anim_batting.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_RUNNING                              0x0000040B, 0x40029DF6, 0x0B6B5000, 0x0001A77C /* char/bowser_jr/anim_running.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_FIELDING                             0x0000040B, 0x40056008, 0x0B6CF800, 0x000356FC /* char/bowser_jr/anim_fielding.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_PITCHING                             0x0000040B, 0x40031126, 0x0B705000, 0x00020050 /* char/bowser_jr/anim_pitching.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_CATCHING                             0x0000040B, 0x40003046, 0x0B725800, 0x00001CF4 /* char/bowser_jr/anim_catching.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE                             0x0000040B, 0x4001E068, 0x0B727800, 0x00011720 /* char/bowser_jr/anim_cutscene.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_TEST                                 0x0000040B, 0x400336E0, 0x0B739000, 0x0001FB54 /* char/bowser_jr/anim_test.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_BATTING_MINIGAME                     0x0000040B, 0x4002C38C, 0x0B759000, 0x0001A994 /* char/bowser_jr/anim_batting_minigame.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_BATTING_PRACTICE                     0x0000040B, 0x40045058, 0x0B774000, 0x0002B49C /* char/bowser_jr/anim_batting_practice.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_RUNNING_PRACTICE                     0x0000040B, 0x4001D1F8, 0x0B79F800, 0x00011ED0 /* char/bowser_jr/anim_running_practice.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_RUNNING_MINIGAME                     0x0000040B, 0x4000BB9E, 0x0B7B1800, 0x00006454 /* char/bowser_jr/anim_running_minigame.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_FIELDING_MINIGAME                    0x0000040B, 0x4002FF30, 0x0B7B8000, 0x0001B748 /* char/bowser_jr/anim_fielding_minigame.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_RUNNING_TOY_FIELD                    0x0000040B, 0x40003D7E, 0x0B7D3800, 0x00000AE8 /* char/bowser_jr/anim_running_toy_field.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE_SELECT                      0x0000040B, 0x4000A028, 0x0B7D4800, 0x00005460 /* char/bowser_jr/anim_cutscene_select.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE_RESULTS                     0x0000040B, 0x40012554, 0x0B7DA000, 0x0000AEBC /* char/bowser_jr/anim_cutscene_results.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE_CHAMPIONSHIP                0x0000040B, 0x4000B274, 0x0B7E5000, 0x00005774 /* char/bowser_jr/anim_cutscene_championship.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_PITCHING_MINIGAME                    0x0000040B, 0x40026860, 0x0B7EA800, 0x00019188 /* char/bowser_jr/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PARATROOPA_RED_MODEL                                0x0000040B, 0x40022D3C, 0x0B804000, 0x00019184 /* char/paratroopa_red/model.dat */
+#define ASSET_CHAR_PARATROOPA_RED_MODEL_LOD                            0x0000040B, 0x4000FD40, 0x0B81D800, 0x0000B93C /* char/paratroopa_red/model_lod.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_BATTING                         0x0000040B, 0x4003B996, 0x0B829800, 0x00025900 /* char/paratroopa_red/anim_batting.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_RUNNING                         0x0000040B, 0x400229E2, 0x0B84F800, 0x000147AC /* char/paratroopa_red/anim_running.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_FIELDING                        0x0000040B, 0x4003FFC8, 0x0B864000, 0x000257DC /* char/paratroopa_red/anim_fielding.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_PITCHING                        0x0000040B, 0x4002C386, 0x0B889800, 0x0001C328 /* char/paratroopa_red/anim_pitching.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_CATCHING                        0x0000040B, 0x40002F9A, 0x0B8A6000, 0x00001A28 /* char/paratroopa_red/anim_catching.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE                        0x0000040B, 0x400182F0, 0x0B8A8000, 0x0000CC9C /* char/paratroopa_red/anim_cutscene.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_TEST                            0x0000040B, 0x400336E0, 0x0B8B5000, 0x0001FB54 /* char/paratroopa_red/anim_test.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_BATTING_MINIGAME                0x0000040B, 0x400213EE, 0x0B8D5000, 0x00013540 /* char/paratroopa_red/anim_batting_minigame.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_BATTING_PRACTICE                0x0000040B, 0x40031ECA, 0x0B8E8800, 0x0001F04C /* char/paratroopa_red/anim_batting_practice.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_RUNNING_PRACTICE                0x0000040B, 0x40018A28, 0x0B908000, 0x0000E00C /* char/paratroopa_red/anim_running_practice.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_RUNNING_MINIGAME                0x0000040B, 0x4000BDEA, 0x0B916800, 0x000061F8 /* char/paratroopa_red/anim_running_minigame.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_FIELDING_MINIGAME               0x0000040B, 0x40024616, 0x0B91D000, 0x000130CC /* char/paratroopa_red/anim_fielding_minigame.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_RUNNING_TOY_FIELD               0x0000040B, 0x40003D7E, 0x0B930800, 0x00000AE8 /* char/paratroopa_red/anim_running_toy_field.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x40007B86, 0x0B931800, 0x000039A8 /* char/paratroopa_red/anim_cutscene_select.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE_RESULTS                0x0000040B, 0x4000F814, 0x0B935800, 0x0000831C /* char/paratroopa_red/anim_cutscene_results.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE_CHAMPIONSHIP           0x0000040B, 0x4000A68C, 0x0B93E000, 0x00004D44 /* char/paratroopa_red/anim_cutscene_championship.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_PITCHING_MINIGAME               0x0000040B, 0x400246A6, 0x0B943000, 0x00017314 /* char/paratroopa_red/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PIANTA_BLUE_MODEL                                   0x0000040B, 0x4001881C, 0x0B95A800, 0x00010B50 /* char/pianta_blue/model.dat */
+#define ASSET_CHAR_PIANTA_BLUE_MODEL_LOD                               0x0000040B, 0x4000F500, 0x0B96B800, 0x00009DA8 /* char/pianta_blue/model_lod.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_BATTING                            0x0000040B, 0x4005781C, 0x0B975800, 0x00037718 /* char/pianta_blue/anim_batting.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_RUNNING                            0x0000040B, 0x400275C6, 0x0B9AD000, 0x00017994 /* char/pianta_blue/anim_running.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_FIELDING                           0x0000040B, 0x400537C0, 0x0B9C5000, 0x0003152C /* char/pianta_blue/anim_fielding.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_PITCHING                           0x0000040B, 0x4002D706, 0x0B9F6800, 0x0001C6C4 /* char/pianta_blue/anim_pitching.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_CATCHING                           0x0000040B, 0x400033A0, 0x0BA13000, 0x00001CF4 /* char/pianta_blue/anim_catching.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE                           0x0000040B, 0x40027F1A, 0x0BA15000, 0x00018568 /* char/pianta_blue/anim_cutscene.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_TEST                               0x0000040B, 0x4004F674, 0x0BA2D800, 0x0002E878 /* char/pianta_blue/anim_test.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_BATTING_MINIGAME                   0x0000040B, 0x4003316A, 0x0BA5C800, 0x0001EF94 /* char/pianta_blue/anim_batting_minigame.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_BATTING_PRACTICE                   0x0000040B, 0x40044332, 0x0BA7B800, 0x0002A1E0 /* char/pianta_blue/anim_batting_practice.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_RUNNING_PRACTICE                   0x0000040B, 0x40019734, 0x0BAA6000, 0x0000EEC4 /* char/pianta_blue/anim_running_practice.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_RUNNING_MINIGAME                   0x0000040B, 0x4000BA08, 0x0BAB5000, 0x0000610C /* char/pianta_blue/anim_running_minigame.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_FIELDING_MINIGAME                  0x0000040B, 0x4002BD48, 0x0BABB800, 0x00017EE0 /* char/pianta_blue/anim_fielding_minigame.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_RUNNING_TOY_FIELD                  0x0000040B, 0x40003D7E, 0x0BAD3800, 0x00000AE8 /* char/pianta_blue/anim_running_toy_field.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x4000D3D6, 0x0BAD4800, 0x00007510 /* char/pianta_blue/anim_cutscene_select.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE_RESULTS                   0x0000040B, 0x4002146A, 0x0BADC000, 0x000147E0 /* char/pianta_blue/anim_cutscene_results.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE_CHAMPIONSHIP              0x0000040B, 0x40009344, 0x0BAF0800, 0x00004C7C /* char/pianta_blue/anim_cutscene_championship.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_PITCHING_MINIGAME                  0x0000040B, 0x40024B40, 0x0BAF5800, 0x000170B8 /* char/pianta_blue/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PIANTA_RED_MODEL                                    0x0000040B, 0x400176FC, 0x0BB0D000, 0x0000FEA4 /* char/pianta_red/model.dat */
+#define ASSET_CHAR_PIANTA_RED_MODEL_LOD                                0x0000040B, 0x4000F500, 0x0BB1D000, 0x00009D94 /* char/pianta_red/model_lod.dat */
+#define ASSET_CHAR_PIANTA_YELLOW_MODEL                                 0x0000040B, 0x400176FC, 0x0BB27000, 0x0000FEA4 /* char/pianta_yellow/model.dat */
+#define ASSET_CHAR_PIANTA_YELLOW_MODEL_LOD                             0x0000040B, 0x4000F500, 0x0BB37000, 0x00009D90 /* char/pianta_yellow/model_lod.dat */
+#define ASSET_CHAR_NOKI_BLUE_MODEL                                     0x0000040B, 0x40011810, 0x0BB41000, 0x0000BAFC /* char/noki_blue/model.dat */
+#define ASSET_CHAR_NOKI_BLUE_MODEL_LOD                                 0x0000040B, 0x4000BC80, 0x0BB4D000, 0x00007764 /* char/noki_blue/model_lod.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_BATTING                              0x0000040B, 0x4004A62A, 0x0BB54800, 0x0002FAF0 /* char/noki_blue/anim_batting.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_RUNNING                              0x0000040B, 0x40026690, 0x0BB84800, 0x0001806C /* char/noki_blue/anim_running.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_FIELDING                             0x0000040B, 0x4005235C, 0x0BB9D000, 0x00032A10 /* char/noki_blue/anim_fielding.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_PITCHING                             0x0000040B, 0x4002B7DC, 0x0BBD0000, 0x0001BC18 /* char/noki_blue/anim_pitching.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_CATCHING                             0x0000040B, 0x40002620, 0x0BBEC000, 0x00001438 /* char/noki_blue/anim_catching.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE                             0x0000040B, 0x4001E502, 0x0BBED800, 0x00011E68 /* char/noki_blue/anim_cutscene.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_TEST                                 0x0000040B, 0x4009C7A4, 0x0BBFF800, 0x0005C22C /* char/noki_blue/anim_test.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_BATTING_MINIGAME                     0x0000040B, 0x4002E758, 0x0BC5C000, 0x0001C634 /* char/noki_blue/anim_batting_minigame.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_BATTING_PRACTICE                     0x0000040B, 0x4003AD24, 0x0BC78800, 0x00025248 /* char/noki_blue/anim_batting_practice.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_RUNNING_PRACTICE                     0x0000040B, 0x40019A3C, 0x0BC9E000, 0x0000F4A0 /* char/noki_blue/anim_running_practice.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_RUNNING_MINIGAME                     0x0000040B, 0x4000A1D0, 0x0BCAD800, 0x000051CC /* char/noki_blue/anim_running_minigame.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_FIELDING_MINIGAME                    0x0000040B, 0x4002D9DC, 0x0BCB3000, 0x00019D60 /* char/noki_blue/anim_fielding_minigame.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_RUNNING_TOY_FIELD                    0x0000040B, 0x40003D7E, 0x0BCCD000, 0x00000AE8 /* char/noki_blue/anim_running_toy_field.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE_SELECT                      0x0000040B, 0x400094DA, 0x0BCCE000, 0x00004DC0 /* char/noki_blue/anim_cutscene_select.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE_RESULTS                     0x0000040B, 0x400141EC, 0x0BCD3000, 0x0000C3D4 /* char/noki_blue/anim_cutscene_results.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE_CHAMPIONSHIP                0x0000040B, 0x4000BBA0, 0x0BCDF800, 0x00005C40 /* char/noki_blue/anim_cutscene_championship.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_PITCHING_MINIGAME                    0x0000040B, 0x40021A5E, 0x0BCE5800, 0x000153A4 /* char/noki_blue/anim_pitching_minigame.dat */
+#define ASSET_CHAR_NOKI_RED_MODEL                                      0x0000040B, 0x40011810, 0x0BCFB000, 0x0000BB1C /* char/noki_red/model.dat */
+#define ASSET_CHAR_NOKI_RED_MODEL_LOD                                  0x0000040B, 0x4000BC80, 0x0BD07000, 0x00007784 /* char/noki_red/model_lod.dat */
+#define ASSET_CHAR_NOKI_GREEN_MODEL                                    0x0000040B, 0x40011810, 0x0BD0E800, 0x0000BB48 /* char/noki_green/model.dat */
+#define ASSET_CHAR_NOKI_GREEN_MODEL_LOD                                0x0000040B, 0x4000BC80, 0x0BD1A800, 0x000077B0 /* char/noki_green/model_lod.dat */
+#define ASSET_CHAR_HAMMER_BRO_MODEL                                    0x0000040B, 0x4001A71C, 0x0BD22000, 0x0001128C /* char/hammer_bro/model.dat */
+#define ASSET_CHAR_HAMMER_BRO_MODEL_LOD                                0x0000040B, 0x4000F8E0, 0x0BD33800, 0x000098E4 /* char/hammer_bro/model_lod.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_BATTING                             0x0000040B, 0x4003D09E, 0x0BD3D800, 0x00026BD8 /* char/hammer_bro/anim_batting.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_RUNNING                             0x0000040B, 0x4001CB5C, 0x0BD64800, 0x00011928 /* char/hammer_bro/anim_running.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_FIELDING                            0x0000040B, 0x4004BA56, 0x0BD76800, 0x0002DB30 /* char/hammer_bro/anim_fielding.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_PITCHING                            0x0000040B, 0x4001D9BA, 0x0BDA4800, 0x0001275C /* char/hammer_bro/anim_pitching.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_CATCHING                            0x0000040B, 0x400034E6, 0x0BDB7000, 0x00001EF0 /* char/hammer_bro/anim_catching.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE                            0x0000040B, 0x4001B818, 0x0BDB9000, 0x0000F9C8 /* char/hammer_bro/anim_cutscene.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_TEST                                0x0000040B, 0x400336E0, 0x0BDC9000, 0x0001FB54 /* char/hammer_bro/anim_test.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_BATTING_MINIGAME                    0x0000040B, 0x40024AC6, 0x0BDE9000, 0x000161B0 /* char/hammer_bro/anim_batting_minigame.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40033428, 0x0BDFF800, 0x0001FF84 /* char/hammer_bro/anim_batting_practice.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x40013EBC, 0x0BE1F800, 0x0000B978 /* char/hammer_bro/anim_running_practice.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000A3F0, 0x0BE2B800, 0x000051B4 /* char/hammer_bro/anim_running_minigame.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x40029748, 0x0BE31000, 0x00017464 /* char/hammer_bro/anim_fielding_minigame.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0BE48800, 0x00000AE8 /* char/hammer_bro/anim_running_toy_field.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x40008E8E, 0x0BE49800, 0x00004890 /* char/hammer_bro/anim_cutscene_select.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x40010250, 0x0BE4E800, 0x00009470 /* char/hammer_bro/anim_cutscene_results.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000C09C, 0x0BE58000, 0x0000613C /* char/hammer_bro/anim_cutscene_championship.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x40018694, 0x0BE5E800, 0x0000F23C /* char/hammer_bro/anim_pitching_minigame.dat */
+#define ASSET_CHAR_TOADSWORTH_MODEL                                    0x0000040B, 0x4001CE58, 0x0BE6E000, 0x000132DC /* char/toadsworth/model.dat */
+#define ASSET_CHAR_TOADSWORTH_MODEL_LOD                                0x0000040B, 0x4000FE80, 0x0BE81800, 0x0000A0FC /* char/toadsworth/model_lod.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_BATTING                             0x0000040B, 0x4003EA32, 0x0BE8C000, 0x00026D14 /* char/toadsworth/anim_batting.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_RUNNING                             0x0000040B, 0x4001ED2C, 0x0BEB3000, 0x0001206C /* char/toadsworth/anim_running.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_FIELDING                            0x0000040B, 0x4004EA54, 0x0BEC5800, 0x0002EE10 /* char/toadsworth/anim_fielding.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_PITCHING                            0x0000040B, 0x4002275A, 0x0BEF4800, 0x00015F34 /* char/toadsworth/anim_pitching.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_CATCHING                            0x0000040B, 0x40002CD0, 0x0BF0A800, 0x00001A20 /* char/toadsworth/anim_catching.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE                            0x0000040B, 0x4001B8A4, 0x0BF0C800, 0x0000F6B0 /* char/toadsworth/anim_cutscene.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_TEST                                0x0000040B, 0x4009C7A8, 0x0BF1C000, 0x0005C1DC /* char/toadsworth/anim_test.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_BATTING_MINIGAME                    0x0000040B, 0x40028976, 0x0BF78800, 0x0001830C /* char/toadsworth/anim_batting_minigame.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40034E38, 0x0BF91000, 0x00020530 /* char/toadsworth/anim_batting_practice.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x4001A288, 0x0BFB1800, 0x0000F210 /* char/toadsworth/anim_running_practice.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000C7EC, 0x0BFC1000, 0x0000690C /* char/toadsworth/anim_running_minigame.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x4002C5BA, 0x0BFC8000, 0x00018BD0 /* char/toadsworth/anim_fielding_minigame.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0BFE1000, 0x00000AE8 /* char/toadsworth/anim_running_toy_field.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000A3F8, 0x0BFE2000, 0x000055E4 /* char/toadsworth/anim_cutscene_select.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x40011862, 0x0BFE7800, 0x0000A168 /* char/toadsworth/anim_cutscene_results.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000A984, 0x0BFF2000, 0x00004FF8 /* char/toadsworth/anim_cutscene_championship.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x4001E0E0, 0x0BFF7000, 0x00012E10 /* char/toadsworth/anim_pitching_minigame.dat */
+#define ASSET_CHAR_TOAD_BLUE_MODEL                                     0x0000040B, 0x400195B0, 0x0C00A000, 0x0000F9DC /* char/toad_blue/model.dat */
+#define ASSET_CHAR_TOAD_BLUE_MODEL_LOD                                 0x0000040B, 0x4000E380, 0x0C01A000, 0x0000961C /* char/toad_blue/model_lod.dat */
+#define ASSET_CHAR_TOAD_YELLOW_MODEL                                   0x0000040B, 0x400195B0, 0x0C023800, 0x0000F9BC /* char/toad_yellow/model.dat */
+#define ASSET_CHAR_TOAD_YELLOW_MODEL_LOD                               0x0000040B, 0x4000E380, 0x0C033800, 0x00009368 /* char/toad_yellow/model_lod.dat */
+#define ASSET_CHAR_TOAD_GREEN_MODEL                                    0x0000040B, 0x400195B0, 0x0C03D000, 0x0000F8B0 /* char/toad_green/model.dat */
+#define ASSET_CHAR_TOAD_GREEN_MODEL_LOD                                0x0000040B, 0x4000E380, 0x0C04D000, 0x0000926C /* char/toad_green/model_lod.dat */
+#define ASSET_CHAR_TOAD_PURPLE_MODEL                                   0x0000040B, 0x400195B0, 0x0C056800, 0x0000F8B0 /* char/toad_purple/model.dat */
+#define ASSET_CHAR_TOAD_PURPLE_MODEL_LOD                               0x0000040B, 0x4000E380, 0x0C066800, 0x00009278 /* char/toad_purple/model_lod.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL                                0x0000040B, 0x400150EC, 0x0C070000, 0x0000DD9C /* char/magikoopa_blue/model.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL_LOD                            0x0000040B, 0x4000F000, 0x0C07E000, 0x00009BF8 /* char/magikoopa_blue/model_lod.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_BATTING                         0x0000040B, 0x40049E14, 0x0C088000, 0x0002EB64 /* char/magikoopa_blue/anim_batting.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_RUNNING                         0x0000040B, 0x40027298, 0x0C0B7000, 0x0001892C /* char/magikoopa_blue/anim_running.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_FIELDING                        0x0000040B, 0x40054A5E, 0x0C0D0000, 0x00033308 /* char/magikoopa_blue/anim_fielding.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_PITCHING                        0x0000040B, 0x4002A87C, 0x0C103800, 0x0001B6D8 /* char/magikoopa_blue/anim_pitching.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CATCHING                        0x0000040B, 0x40002DC4, 0x0C11F000, 0x00001B18 /* char/magikoopa_blue/anim_catching.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE                        0x0000040B, 0x40023C14, 0x0C121000, 0x00015948 /* char/magikoopa_blue/anim_cutscene.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_TEST                            0x0000040B, 0x4009C7A8, 0x0C137000, 0x0005C1DC /* char/magikoopa_blue/anim_test.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_BATTING_MINIGAME                0x0000040B, 0x4002DC16, 0x0C193800, 0x0001BB68 /* char/magikoopa_blue/anim_batting_minigame.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_BATTING_PRACTICE                0x0000040B, 0x4003BDA4, 0x0C1AF800, 0x0002535C /* char/magikoopa_blue/anim_batting_practice.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_RUNNING_PRACTICE                0x0000040B, 0x4001D84C, 0x0C1D5000, 0x00011AE4 /* char/magikoopa_blue/anim_running_practice.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_RUNNING_MINIGAME                0x0000040B, 0x4000E09A, 0x0C1E7000, 0x00007BB0 /* char/magikoopa_blue/anim_running_minigame.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_FIELDING_MINIGAME               0x0000040B, 0x40031D66, 0x0C1EF000, 0x0001C7FC /* char/magikoopa_blue/anim_fielding_minigame.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_RUNNING_TOY_FIELD               0x0000040B, 0x40003D7E, 0x0C20B800, 0x00000AE8 /* char/magikoopa_blue/anim_running_toy_field.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000B4A4, 0x0C20C800, 0x000064C4 /* char/magikoopa_blue/anim_cutscene_select.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE_RESULTS                0x0000040B, 0x40018C14, 0x0C213000, 0x0000F6E0 /* char/magikoopa_blue/anim_cutscene_results.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE_CHAMPIONSHIP           0x0000040B, 0x4000B88E, 0x0C222800, 0x00005B3C /* char/magikoopa_blue/anim_cutscene_championship.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_PITCHING_MINIGAME               0x0000040B, 0x40022658, 0x0C228800, 0x00015F24 /* char/magikoopa_blue/anim_pitching_minigame.dat */
+#define ASSET_CHAR_MAGIKOOPA_RED_MODEL                                 0x0000040B, 0x400150EC, 0x0C23E800, 0x0000DD6C /* char/magikoopa_red/model.dat */
+#define ASSET_CHAR_MAGIKOOPA_RED_MODEL_LOD                             0x0000040B, 0x4000F000, 0x0C24C800, 0x00009BCC /* char/magikoopa_red/model_lod.dat */
+#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL                               0x0000040B, 0x400150EC, 0x0C256800, 0x0000DD50 /* char/magikoopa_green/model.dat */
+#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL_LOD                           0x0000040B, 0x4000F000, 0x0C264800, 0x00009BAC /* char/magikoopa_green/model_lod.dat */
+#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL                              0x0000040B, 0x400150EC, 0x0C26E800, 0x0000DE80 /* char/magikoopa_yellow/model.dat */
+#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL_LOD                          0x0000040B, 0x4000F000, 0x0C27C800, 0x00009CDC /* char/magikoopa_yellow/model_lod.dat */
+#define ASSET_CHAR_KING_BOO_MODEL                                      0x0000040B, 0x40017300, 0x0C286800, 0x0000F260 /* char/king_boo/model.dat */
+#define ASSET_CHAR_KING_BOO_MODEL_LOD                                  0x0000040B, 0x40011D40, 0x0C296000, 0x0000AED0 /* char/king_boo/model_lod.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_BATTING                               0x0000040B, 0x4002D4D6, 0x0C2A1000, 0x0001C5A4 /* char/king_boo/anim_batting.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_RUNNING                               0x0000040B, 0x40015DEE, 0x0C2BD800, 0x0000CFE0 /* char/king_boo/anim_running.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_FIELDING                              0x0000040B, 0x4002DB4C, 0x0C2CA800, 0x00018E78 /* char/king_boo/anim_fielding.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_PITCHING                              0x0000040B, 0x40019FE2, 0x0C2E3800, 0x00010C58 /* char/king_boo/anim_pitching.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_CATCHING                              0x0000040B, 0x40003542, 0x0C2F4800, 0x00002188 /* char/king_boo/anim_catching.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_CUTSCENE                              0x0000040B, 0x400108C2, 0x0C2F7000, 0x00009730 /* char/king_boo/anim_cutscene.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_TEST                                  0x0000040B, 0x4009C9B8, 0x0C300800, 0x0005C2D0 /* char/king_boo/anim_test.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_BATTING_MINIGAME                      0x0000040B, 0x4001E53A, 0x0C35D000, 0x000116C8 /* char/king_boo/anim_batting_minigame.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_BATTING_PRACTICE                      0x0000040B, 0x4002241E, 0x0C36E800, 0x000147A4 /* char/king_boo/anim_batting_practice.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_RUNNING_PRACTICE                      0x0000040B, 0x40010B90, 0x0C383000, 0x000092D8 /* char/king_boo/anim_running_practice.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_RUNNING_MINIGAME                      0x0000040B, 0x40008F30, 0x0C38C800, 0x0000453C /* char/king_boo/anim_running_minigame.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_FIELDING_MINIGAME                     0x0000040B, 0x4001D1D0, 0x0C391000, 0x0000EAF8 /* char/king_boo/anim_fielding_minigame.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_RUNNING_TOY_FIELD                     0x0000040B, 0x40003D7E, 0x0C3A0000, 0x00000AE8 /* char/king_boo/anim_running_toy_field.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_CUTSCENE_SELECT                       0x0000040B, 0x40007FCC, 0x0C3A1000, 0x00003DD4 /* char/king_boo/anim_cutscene_select.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_CUTSCENE_RESULTS                      0x0000040B, 0x4000F10A, 0x0C3A5000, 0x000088EC /* char/king_boo/anim_cutscene_results.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_CUTSCENE_CHAMPIONSHIP                 0x0000040B, 0x40004D48, 0x0C3AE000, 0x00001A78 /* char/king_boo/anim_cutscene_championship.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_PITCHING_MINIGAME                     0x0000040B, 0x400188F6, 0x0C3B0000, 0x0000FBD8 /* char/king_boo/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_MODEL                                 0x0000040B, 0x400196C0, 0x0C3C0000, 0x000126C0 /* char/petey_piranha/model.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_MODEL_LOD                             0x0000040B, 0x40010B60, 0x0C3D2800, 0x0000B3F4 /* char/petey_piranha/model_lod.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_BATTING                          0x0000040B, 0x4005DC16, 0x0C3DE000, 0x00038DAC /* char/petey_piranha/anim_batting.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_RUNNING                          0x0000040B, 0x40034C00, 0x0C417000, 0x0001E9A4 /* char/petey_piranha/anim_running.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_FIELDING                         0x0000040B, 0x4005E28A, 0x0C436000, 0x00034A04 /* char/petey_piranha/anim_fielding.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_PITCHING                         0x0000040B, 0x4003DFD2, 0x0C46B000, 0x00025B94 /* char/petey_piranha/anim_pitching.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_CATCHING                         0x0000040B, 0x40002920, 0x0C491000, 0x000015AC /* char/petey_piranha/anim_catching.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE                         0x0000040B, 0x4002B206, 0x0C492800, 0x00018DDC /* char/petey_piranha/anim_cutscene.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_TEST                             0x0000040B, 0x4009C7A8, 0x0C4AB800, 0x0005C1DC /* char/petey_piranha/anim_test.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_BATTING_MINIGAME                 0x0000040B, 0x4003AFA0, 0x0C508000, 0x00022830 /* char/petey_piranha/anim_batting_minigame.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_BATTING_PRACTICE                 0x0000040B, 0x4004973E, 0x0C52B000, 0x0002BE60 /* char/petey_piranha/anim_batting_practice.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_RUNNING_PRACTICE                 0x0000040B, 0x40026E14, 0x0C557000, 0x00016560 /* char/petey_piranha/anim_running_practice.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_RUNNING_MINIGAME                 0x0000040B, 0x4000CAC8, 0x0C56D800, 0x000066B4 /* char/petey_piranha/anim_running_minigame.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_FIELDING_MINIGAME                0x0000040B, 0x4003594A, 0x0C574000, 0x0001C83C /* char/petey_piranha/anim_fielding_minigame.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_RUNNING_TOY_FIELD                0x0000040B, 0x40003D7E, 0x0C591000, 0x00000AE8 /* char/petey_piranha/anim_running_toy_field.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000DD92, 0x0C592000, 0x00007374 /* char/petey_piranha/anim_cutscene_select.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE_RESULTS                 0x0000040B, 0x4001D630, 0x0C599800, 0x000111C0 /* char/petey_piranha/anim_cutscene_results.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE_CHAMPIONSHIP            0x0000040B, 0x4000C4E0, 0x0C5AB000, 0x00005BBC /* char/petey_piranha/anim_cutscene_championship.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_PITCHING_MINIGAME                0x0000040B, 0x40030736, 0x0C5B1000, 0x0001CAEC /* char/petey_piranha/anim_pitching_minigame.dat */
+#define ASSET_CHAR_DIXIE_KONG_MODEL                                    0x0000040B, 0x4001F27C, 0x0C5CE000, 0x000154D0 /* char/dixie_kong/model.dat */
+#define ASSET_CHAR_DIXIE_KONG_MODEL_LOD                                0x0000040B, 0x40012B00, 0x0C5E3800, 0x0000C0A4 /* char/dixie_kong/model_lod.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_BATTING                             0x0000040B, 0x4005DE26, 0x0C5F0000, 0x0003CDD8 /* char/dixie_kong/anim_batting.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_RUNNING                             0x0000040B, 0x4002C266, 0x0C62D000, 0x0001B364 /* char/dixie_kong/anim_running.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_FIELDING                            0x0000040B, 0x40063F5E, 0x0C648800, 0x0003CA20 /* char/dixie_kong/anim_fielding.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_PITCHING                            0x0000040B, 0x4003797E, 0x0C685800, 0x0002449C /* char/dixie_kong/anim_pitching.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_CATCHING                            0x0000040B, 0x40004BAC, 0x0C6AA000, 0x00002FE0 /* char/dixie_kong/anim_catching.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE                            0x0000040B, 0x4002A402, 0x0C6AD000, 0x00019B20 /* char/dixie_kong/anim_cutscene.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_TEST                                0x0000040B, 0x4009C7A8, 0x0C6C7000, 0x0005C1DC /* char/dixie_kong/anim_test.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_BATTING_MINIGAME                    0x0000040B, 0x4003A81A, 0x0C723800, 0x00024E1C /* char/dixie_kong/anim_batting_minigame.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_BATTING_PRACTICE                    0x0000040B, 0x4004C49A, 0x0C748800, 0x00030B2C /* char/dixie_kong/anim_batting_practice.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x4001FD10, 0x0C779800, 0x00012AC0 /* char/dixie_kong/anim_running_practice.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000ECCE, 0x0C78C800, 0x000080A8 /* char/dixie_kong/anim_running_minigame.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x400358B2, 0x0C795000, 0x0001E9D4 /* char/dixie_kong/anim_fielding_minigame.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0C7B4000, 0x00000AE8 /* char/dixie_kong/anim_running_toy_field.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000D5B0, 0x0C7B5000, 0x00007A18 /* char/dixie_kong/anim_cutscene_select.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x4002085C, 0x0C7BD000, 0x000143AC /* char/dixie_kong/anim_cutscene_results.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x400093AE, 0x0C7D1800, 0x0000474C /* char/dixie_kong/anim_cutscene_championship.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x4002CE76, 0x0C7D6000, 0x0001D144 /* char/dixie_kong/anim_pitching_minigame.dat */
+#define ASSET_CHAR_GOOMBA_MODEL                                        0x0000040B, 0x400118C8, 0x0C7F3800, 0x0000D7B8 /* char/goomba/model.dat */
+#define ASSET_CHAR_GOOMBA_MODEL_LOD                                    0x0000040B, 0x40007C20, 0x0C801000, 0x000052E8 /* char/goomba/model_lod.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_BATTING                                 0x0000040B, 0x40041B10, 0x0C806800, 0x00028878 /* char/goomba/anim_batting.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_RUNNING                                 0x0000040B, 0x4001D6F4, 0x0C82F800, 0x00011378 /* char/goomba/anim_running.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_FIELDING                                0x0000040B, 0x40047664, 0x0C841000, 0x0002A50C /* char/goomba/anim_fielding.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_PITCHING                                0x0000040B, 0x40021F52, 0x0C86B800, 0x000156BC /* char/goomba/anim_pitching.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_CATCHING                                0x0000040B, 0x400030E2, 0x0C881000, 0x00001C34 /* char/goomba/anim_catching.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_CUTSCENE                                0x0000040B, 0x4001F04E, 0x0C883000, 0x00010888 /* char/goomba/anim_cutscene.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_TEST                                    0x0000040B, 0x4009C7A8, 0x0C894000, 0x0005C1DC /* char/goomba/anim_test.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_BATTING_MINIGAME                        0x0000040B, 0x400296AC, 0x0C8F0800, 0x00018924 /* char/goomba/anim_batting_minigame.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_BATTING_PRACTICE                        0x0000040B, 0x400347F4, 0x0C909800, 0x0001FD6C /* char/goomba/anim_batting_practice.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_RUNNING_PRACTICE                        0x0000040B, 0x40016ED4, 0x0C929800, 0x0000D008 /* char/goomba/anim_running_practice.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_RUNNING_MINIGAME                        0x0000040B, 0x4000AA58, 0x0C937000, 0x00005630 /* char/goomba/anim_running_minigame.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_FIELDING_MINIGAME                       0x0000040B, 0x4002F530, 0x0C93C800, 0x0001A5B8 /* char/goomba/anim_fielding_minigame.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_RUNNING_TOY_FIELD                       0x0000040B, 0x40003D7E, 0x0C957000, 0x00000AE8 /* char/goomba/anim_running_toy_field.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_CUTSCENE_SELECT                         0x0000040B, 0x4000AA9C, 0x0C958000, 0x00005AE0 /* char/goomba/anim_cutscene_select.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_CUTSCENE_RESULTS                        0x0000040B, 0x40014292, 0x0C95E000, 0x0000AD54 /* char/goomba/anim_cutscene_results.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_CUTSCENE_CHAMPIONSHIP                   0x0000040B, 0x4000B870, 0x0C969000, 0x00005714 /* char/goomba/anim_cutscene_championship.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_PITCHING_MINIGAME                       0x0000040B, 0x4001AE56, 0x0C96E800, 0x00010988 /* char/goomba/anim_pitching_minigame.dat */
+#define ASSET_CHAR_PARAGOOMBA_MODEL                                    0x0000040B, 0x40018028, 0x0C97F800, 0x00012FD0 /* char/paragoomba/model.dat */
+#define ASSET_CHAR_PARAGOOMBA_MODEL_LOD                                0x0000040B, 0x4000A1E0, 0x0C992800, 0x00006CCC /* char/paragoomba/model_lod.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_BATTING                             0x0000040B, 0x4004F4A8, 0x0C999800, 0x0002FAF4 /* char/paragoomba/anim_batting.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_RUNNING                             0x0000040B, 0x4002BCF0, 0x0C9C9800, 0x000192D4 /* char/paragoomba/anim_running.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_FIELDING                            0x0000040B, 0x40059A24, 0x0C9E3000, 0x0003356C /* char/paragoomba/anim_fielding.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_PITCHING                            0x0000040B, 0x4002CCBE, 0x0CA16800, 0x0001AE14 /* char/paragoomba/anim_pitching.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_CATCHING                            0x0000040B, 0x40004272, 0x0CA31800, 0x00002470 /* char/paragoomba/anim_catching.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE                            0x0000040B, 0x4002BD44, 0x0CA34000, 0x00017730 /* char/paragoomba/anim_cutscene.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_TEST                                0x0000040B, 0x4009C7A8, 0x0CA4B800, 0x0005C1DC /* char/paragoomba/anim_test.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_BATTING_MINIGAME                    0x0000040B, 0x4002FBC0, 0x0CAA8000, 0x0001B5F0 /* char/paragoomba/anim_batting_minigame.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_BATTING_PRACTICE                    0x0000040B, 0x40040DCE, 0x0CAC3800, 0x000269B0 /* char/paragoomba/anim_batting_practice.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_RUNNING_PRACTICE                    0x0000040B, 0x40020A8A, 0x0CAEA800, 0x000123B4 /* char/paragoomba/anim_running_practice.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_RUNNING_MINIGAME                    0x0000040B, 0x4000D5C8, 0x0CAFD000, 0x00007070 /* char/paragoomba/anim_running_minigame.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_FIELDING_MINIGAME                   0x0000040B, 0x4003A152, 0x0CB04800, 0x00020228 /* char/paragoomba/anim_fielding_minigame.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_RUNNING_TOY_FIELD                   0x0000040B, 0x40003D7E, 0x0CB25000, 0x00000AE8 /* char/paragoomba/anim_running_toy_field.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000E134, 0x0CB26000, 0x00007100 /* char/paragoomba/anim_cutscene_select.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x4001EFB4, 0x0CB2D800, 0x00010D88 /* char/paragoomba/anim_cutscene_results.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000D24C, 0x0CB3E800, 0x00006478 /* char/paragoomba/anim_cutscene_championship.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x4002656A, 0x0CB45000, 0x00017164 /* char/paragoomba/anim_pitching_minigame.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                              0x0000040B, 0x40020FDC, 0x0CB5C800, 0x00017934 /* char/koopa_troopa_red/model.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL_LOD                          0x0000040B, 0x4000DFC0, 0x0CB74800, 0x0000A1F4 /* char/koopa_troopa_red/model_lod.dat */
+#define ASSET_CHAR_PARATROOPA_GREEN_MODEL                              0x0000040B, 0x40022D3C, 0x0CB7F000, 0x000191A4 /* char/paratroopa_green/model.dat */
+#define ASSET_CHAR_PARATROOPA_GREEN_MODEL_LOD                          0x0000040B, 0x4000FD40, 0x0CB98800, 0x0000B958 /* char/paratroopa_green/model_lod.dat */
+#define ASSET_CHAR_SHY_GUY_BLUE_MODEL                                  0x0000040B, 0x40016320, 0x0CBA4800, 0x0000E1BC /* char/shy_guy_blue/model.dat */
+#define ASSET_CHAR_SHY_GUY_BLUE_MODEL_LOD                              0x0000040B, 0x40012C40, 0x0CBB3000, 0x0000B6F0 /* char/shy_guy_blue/model_lod.dat */
+#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL                                0x0000040B, 0x40016320, 0x0CBBE800, 0x0000E198 /* char/shy_guy_yellow/model.dat */
+#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL_LOD                            0x0000040B, 0x40012C40, 0x0CBCD000, 0x0000B6CC /* char/shy_guy_yellow/model_lod.dat */
+#define ASSET_CHAR_SHY_GUY_GREEN_MODEL                                 0x0000040B, 0x40016320, 0x0CBD8800, 0x0000E1C4 /* char/shy_guy_green/model.dat */
+#define ASSET_CHAR_SHY_GUY_GREEN_MODEL_LOD                             0x0000040B, 0x40012C40, 0x0CBE7000, 0x0000B6F8 /* char/shy_guy_green/model_lod.dat */
+#define ASSET_CHAR_SHY_GUY_BLACK_MODEL                                 0x0000040B, 0x40016320, 0x0CBF2800, 0x0000E0FC /* char/shy_guy_black/model.dat */
+#define ASSET_CHAR_SHY_GUY_BLACK_MODEL_LOD                             0x0000040B, 0x40012C40, 0x0CC01000, 0x0000B630 /* char/shy_guy_black/model_lod.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_MODEL                                0x0000040B, 0x40012910, 0x0CC0C800, 0x0000CF04 /* char/dry_bones_gray/model.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_MODEL_LOD                            0x0000040B, 0x4000D4C0, 0x0CC19800, 0x000089BC /* char/dry_bones_gray/model_lod.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_BATTING                         0x0000040B, 0x4004692A, 0x0CC22800, 0x0002BDA0 /* char/dry_bones_gray/anim_batting.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_RUNNING                         0x0000040B, 0x40022760, 0x0CC4E800, 0x00014394 /* char/dry_bones_gray/anim_running.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_FIELDING                        0x0000040B, 0x40058C62, 0x0CC63000, 0x00035348 /* char/dry_bones_gray/anim_fielding.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_PITCHING                        0x0000040B, 0x4002A978, 0x0CC98800, 0x0001AF6C /* char/dry_bones_gray/anim_pitching.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_CATCHING                        0x0000040B, 0x40002E50, 0x0CCB3800, 0x00001A40 /* char/dry_bones_gray/anim_catching.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE                        0x0000040B, 0x400219D2, 0x0CCB5800, 0x00012A88 /* char/dry_bones_gray/anim_cutscene.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_TEST                            0x0000040B, 0x4004E820, 0x0CCC8800, 0x0002E358 /* char/dry_bones_gray/anim_test.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_BATTING_MINIGAME                0x0000040B, 0x4002CEBA, 0x0CCF7000, 0x0001AC10 /* char/dry_bones_gray/anim_batting_minigame.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_BATTING_PRACTICE                0x0000040B, 0x4003BFE6, 0x0CD12000, 0x00024E48 /* char/dry_bones_gray/anim_batting_practice.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_RUNNING_PRACTICE                0x0000040B, 0x4001A25C, 0x0CD37000, 0x0000EC58 /* char/dry_bones_gray/anim_running_practice.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_RUNNING_MINIGAME                0x0000040B, 0x4000BEC4, 0x0CD46000, 0x0000616C /* char/dry_bones_gray/anim_running_minigame.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_FIELDING_MINIGAME               0x0000040B, 0x40033CDA, 0x0CD4C800, 0x0001D2AC /* char/dry_bones_gray/anim_fielding_minigame.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_RUNNING_TOY_FIELD               0x0000040B, 0x40003D7E, 0x0CD6A000, 0x00000AE8 /* char/dry_bones_gray/anim_running_toy_field.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000B02E, 0x0CD6B000, 0x00005BDC /* char/dry_bones_gray/anim_cutscene_select.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE_RESULTS                0x0000040B, 0x400168E2, 0x0CD71000, 0x0000CD08 /* char/dry_bones_gray/anim_cutscene_results.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE_CHAMPIONSHIP           0x0000040B, 0x4000C4EC, 0x0CD7E000, 0x00005E34 /* char/dry_bones_gray/anim_cutscene_championship.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_PITCHING_MINIGAME               0x0000040B, 0x4002346C, 0x0CD84000, 0x00016348 /* char/dry_bones_gray/anim_pitching_minigame.dat */
+#define ASSET_CHAR_DRY_BONES_GREEN_MODEL                               0x0000040B, 0x40012910, 0x0CD9A800, 0x0000CEDC /* char/dry_bones_green/model.dat */
+#define ASSET_CHAR_DRY_BONES_GREEN_MODEL_LOD                           0x0000040B, 0x4000D4C0, 0x0CDA7800, 0x00008994 /* char/dry_bones_green/model_lod.dat */
+#define ASSET_CHAR_DRY_BONES_RED_MODEL                                 0x0000040B, 0x40013AD4, 0x0CDB0800, 0x0000DDC8 /* char/dry_bones_red/model.dat */
+#define ASSET_CHAR_DRY_BONES_RED_MODEL_LOD                             0x0000040B, 0x4000D7E0, 0x0CDBE800, 0x00008C38 /* char/dry_bones_red/model_lod.dat */
+#define ASSET_CHAR_DRY_BONES_BLUE_MODEL                                0x0000040B, 0x40012910, 0x0CDC7800, 0x0000CEB0 /* char/dry_bones_blue/model.dat */
+#define ASSET_CHAR_DRY_BONES_BLUE_MODEL_LOD                            0x0000040B, 0x4000D4C0, 0x0CDD4800, 0x00008968 /* char/dry_bones_blue/model_lod.dat */
+#define ASSET_CHAR_FIRE_BRO_MODEL                                      0x0000040B, 0x4001AE1C, 0x0CDDD800, 0x0001157C /* char/fire_bro/model.dat */
+#define ASSET_CHAR_FIRE_BRO_MODEL_LOD                                  0x0000040B, 0x4000FFE0, 0x0CDEF000, 0x00009BD8 /* char/fire_bro/model_lod.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_MODEL                                 0x0000040B, 0x4001A71C, 0x0CDF9000, 0x000112D0 /* char/boomerang_bro/model.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_MODEL_LOD                             0x0000040B, 0x4000F8E0, 0x0CE0A800, 0x00009924 /* char/boomerang_bro/model_lod.dat */
+#define ASSET_PROP_BALL                                                0x0000040B, 0x40093FF8, 0x0E57F000, 0x0005F484 /* prop/ball.dat */
+#define ASSET_PROP_TOY_BALL                                            0x0000040B, 0x40095BB8, 0x0E5DE800, 0x0006053C /* prop/toy_ball.dat */
+#define ASSET_PROP_TEAM_STAR                                           0x0000040B, 0x40046100, 0x0E63F000, 0x00024B48 /* prop/team_star.dat */
+#define ASSET_PROP_CONTACT_WORDS                                       0x0000040B, 0x4000D320, 0x0E664000, 0x00006364 /* prop/contact_words.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                        0x0000040B, 0x400004D8, 0x0E66A800, 0x00000340 /* char/shared/handpose_event_set_00.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                        0x0000040B, 0x40000314, 0x0E66B000, 0x00000204 /* char/shared/handpose_event_set_01.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                        0x0000040B, 0x40000280, 0x0E66B800, 0x000001C4 /* char/shared/handpose_event_set_02.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03                        0x0000040B, 0x4000026C, 0x0E66C000, 0x000001A0 /* char/shared/handpose_event_set_03.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04                        0x0000040B, 0x40000464, 0x0E66C800, 0x000002F0 /* char/shared/handpose_event_set_04.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05                        0x0000040B, 0x40000544, 0x0E66D000, 0x00000364 /* char/shared/handpose_event_set_05.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06                        0x0000040B, 0x400002E4, 0x0E66D800, 0x000001D4 /* char/shared/handpose_event_set_06.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07                        0x0000040B, 0x40000418, 0x0E66E000, 0x000002C8 /* char/shared/handpose_event_set_07.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08                        0x0000040B, 0x40000444, 0x0E66E800, 0x000002CC /* char/shared/handpose_event_set_08.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09                        0x0000040B, 0x400003D8, 0x0E66F000, 0x00000278 /* char/shared/handpose_event_set_09.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10                        0x0000040B, 0x40000630, 0x0E66F800, 0x0000040C /* char/shared/handpose_event_set_10.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11                        0x0000040B, 0x400001CC, 0x0E670000, 0x00000130 /* char/shared/handpose_event_set_11.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12                        0x0000040B, 0x40000448, 0x0E670800, 0x000002AC /* char/shared/handpose_event_set_12.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13                        0x0000040B, 0x40000390, 0x0E671000, 0x00000258 /* char/shared/handpose_event_set_13.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14                        0x0000040B, 0x40000394, 0x0E671800, 0x00000248 /* char/shared/handpose_event_set_14.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15                        0x0000040B, 0x400004F8, 0x0E672000, 0x00000304 /* char/shared/handpose_event_set_15.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16                        0x0000040B, 0x400003D8, 0x0E672800, 0x00000220 /* char/shared/handpose_event_set_16.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17                        0x0000040B, 0x4000033C, 0x0E673000, 0x00000238 /* char/shared/handpose_event_set_17.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18                        0x0000040B, 0x40000444, 0x0E673800, 0x000002AC /* char/shared/handpose_event_set_18.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19                        0x0000040B, 0x400001B0, 0x0E674000, 0x00000110 /* char/shared/handpose_event_set_19.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20                        0x0000040B, 0x400002C0, 0x0E674800, 0x000001D4 /* char/shared/handpose_event_set_20.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21                        0x0000040B, 0x40000168, 0x0E675000, 0x000000E4 /* char/shared/handpose_event_set_21.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22                        0x0000040B, 0x400000D8, 0x0E675800, 0x00000058 /* char/shared/handpose_event_set_22.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23                        0x0000040B, 0x40000284, 0x0E676000, 0x00000178 /* char/shared/handpose_event_set_23.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24                        0x0000040B, 0x400000C8, 0x0E676800, 0x00000050 /* char/shared/handpose_event_set_24.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25                        0x0000040B, 0x4000019C, 0x0E677000, 0x00000100 /* char/shared/handpose_event_set_25.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26                        0x0000040B, 0x40000278, 0x0E677800, 0x0000019C /* char/shared/handpose_event_set_26.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                        0x0000040B, 0x4000021C, 0x0E678000, 0x00000164 /* char/shared/handpose_event_set_27.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                        0x0000040B, 0x400000C8, 0x0E678800, 0x0000004C /* char/shared/handpose_event_set_28.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29                        0x0000040B, 0x40000145, 0x0E679000, 0x000000A4 /* char/shared/handpose_event_set_29.dat */
+#define ASSET_CHAR_WARIO_ANIM_PITCHING_50HZ                            0x0000040B, 0x4004894C, 0x0E679800, 0x00030DB0 /* char/wario/anim_pitching_50hz.dat */
+#define ASSET_CHAR_WARIO_ANIM_CUTSCENE_50HZ                            0x0000040B, 0x40056342, 0x0E6AA800, 0x00038C54 /* char/wario/anim_cutscene_50hz.dat */
+#define ASSET_CHAR_YOSHI_ANIM_FIELDING_50HZ                            0x0000040B, 0x40063A46, 0x0E6E3800, 0x0003C474 /* char/yoshi/anim_fielding_50hz.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING_50HZ                0x0000040B, 0x40047C1E, 0x0E720000, 0x0002E1AC /* char/koopa_troopa_green/anim_batting_50hz.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_50HZ                0x0000040B, 0x40030390, 0x0E74E800, 0x0001EDD4 /* char/koopa_troopa_green/anim_running_50hz.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_FIELDING_50HZ               0x0000040B, 0x4004F9AE, 0x0E76D800, 0x0002FFA0 /* char/koopa_troopa_green/anim_fielding_50hz.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_PITCHING_50HZ                   0x0000040B, 0x4002B7A6, 0x0E79D800, 0x0001BB2C /* char/paratroopa_red/anim_pitching_50hz.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_BATTING_50HZ                    0x0000040B, 0x4003ACD4, 0x0E7B9800, 0x00025134 /* char/paratroopa_red/anim_batting_50hz.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_BATTING_50HZ                         0x0000040B, 0x4004A042, 0x0E7DF000, 0x0002F5F8 /* char/noki_blue/anim_batting_50hz.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_RUNNING_50HZ                     0x0000040B, 0x40034300, 0x0E80E800, 0x0001E330 /* char/petey_piranha/anim_running_50hz.dat */
+#define ASSET_PROP_SKIN_TEST_MARIO00                                   0x0000040B, 0x40021A48, 0x0E82D000, 0x00018844 /* prop/skin_test/mario00.dat */
+#define ASSET_PROP_SKIN_TEST_BOWSER_T00                                0x0000040B, 0x4001C1FC, 0x0E846000, 0x00016E90 /* prop/skin_test/bowser_t00.dat */
+#define ASSET_PROP_SKIN_TEST_PEACH_TEST00                              0x0000040B, 0x4001E21C, 0x0E85D000, 0x000146D0 /* prop/skin_test/peach_test00.dat */
+#define ASSET_PROP_SKIN_TEST_STA                                       0x0000040B, 0x4001ED7C, 0x0E871800, 0x00011D04 /* prop/skin_test/sta.dat */
+#define ASSET_PROP_SKIN_TEST_BABY_MARIO                                0x0000040B, 0x40011A3C, 0x0E883800, 0x0000A890 /* prop/skin_test/baby_mario.dat */
+#define ASSET_PROP_SKIN_TEST_DAISY_T00                                 0x0000040B, 0x4001F938, 0x0E88E800, 0x000158FC /* prop/skin_test/daisy_t00.dat */
+#define ASSET_PROP_SKIN_TEST_DIDDY_T00                                 0x0000040B, 0x4001A89C, 0x0E8A4800, 0x0001275C /* prop/skin_test/diddy_t00.dat */
+#define ASSET_PROP_SKIN_TEST_BOWSER_T00_COPY                           0x0000040B, 0x4001C1FC, 0x0E8B7000, 0x00016E90 /* prop/skin_test/bowser_t00_copy.dat */
+#define ASSET_PROP_SKIN_TEST_WARIO                                     0x0000040B, 0x400347F8, 0x0E8CE000, 0x0001432C /* prop/skin_test/wario.dat */
+#define ASSET_PROP_SKIN_TEST_HEIHACHI                                  0x0000040B, 0x4002511C, 0x0E8E2800, 0x0001304C /* prop/skin_test/heihachi.dat */
+#define ASSET_PROP_SKIN_TEST_YOSHI00                                   0x0000040B, 0x4001A9C4, 0x0E8F6000, 0x000160C0 /* prop/skin_test/yoshi00.dat */
+#define ASSET_PROP_SKIN_TEST_BOWSER_SKINTEST00                         0x0000040B, 0x400253B4, 0x0E90C800, 0x0001CEB0 /* prop/skin_test/bowser_skintest00.dat */
+#define ASSET_PROP_SKIN_TEST_BABY_MARIO00                              0x0000040B, 0x40016040, 0x0E929800, 0x0000DCBC /* prop/skin_test/baby_mario00.dat */
+#define ASSET_PROP_SKIN_TEST_BABY_LUIGI00                              0x0000040B, 0x4001B060, 0x0E937800, 0x0001235C /* prop/skin_test/baby_luigi00.dat */
+#define ASSET_PROP_SKIN_TEST_LUIGI00                                   0x0000040B, 0x4002573C, 0x0E94A000, 0x0001D2B0 /* prop/skin_test/luigi00.dat */
+#define ASSET_PROP_SKIN_TEST_DIDDY_SKIN_T00                            0x0000040B, 0x40021FCC, 0x0E967800, 0x00016FBC /* prop/skin_test/diddy_skin_t00.dat */
+#define ASSET_PROP_SKIN_TEST_YAKYUKUN00                                0x0000040B, 0x4000FEAC, 0x0E97E800, 0x0000B05C /* prop/skin_test/yakyukun00.dat */
+#define ASSET_PROP_SKIN_TEST_TEST01                                    0x0000040B, 0x400B0ADC, 0x0E98A000, 0x00052EB0 /* prop/skin_test/test01.dat */
+#define ASSET_PROP_SKIN_TEST_TEST02                                    0x0000040B, 0x400B0A88, 0x0E9DD000, 0x00052E98 /* prop/skin_test/test02.dat */
+#define ASSET_PROP_SKIN_TEST_TEST03                                    0x0000040B, 0x400B0ABC, 0x0EA30000, 0x00052EAC /* prop/skin_test/test03.dat */
+#define ASSET_PROP_SKIN_TEST_TEST04                                    0x0000040B, 0x400B0D7C, 0x0EA83000, 0x00052F34 /* prop/skin_test/test04.dat */
+#define ASSET_PROP_SKIN_TEST_TEST05                                    0x0000040B, 0x400AA97C, 0x0EAD6000, 0x00050DF4 /* prop/skin_test/test05.dat */
+#define ASSET_PROP_SKIN_TEST_TEST06                                    0x0000040B, 0x4000289C, 0x0EB27000, 0x00001C28 /* prop/skin_test/test06.dat */
+#define ASSET_PROP_SKIN_TEST_TEST07                                    0x0000040B, 0x40006588, 0x0EB29000, 0x00002F60 /* prop/skin_test/test07.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS                         0x0000040B, 0x4010E5A0, 0x0EB2C000, 0x0009BCAC /* tex/team_name_logos_all_captains.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_MARIO                                0x0000040B, 0x40016980, 0x0EBC8000, 0x0000D6C4 /* tex/team_name_logos_mario.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_LUIGI                                0x0000040B, 0x40016980, 0x0EBD5800, 0x0000C944 /* tex/team_name_logos_luigi.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_PEACH                                0x0000040B, 0x40016980, 0x0EBE2800, 0x0000E700 /* tex/team_name_logos_peach.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_DAISY                                0x0000040B, 0x40016980, 0x0EBF1000, 0x0000D64C /* tex/team_name_logos_daisy.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_YOSHI                                0x0000040B, 0x40016980, 0x0EBFE800, 0x0000C900 /* tex/team_name_logos_yoshi.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_BIRDO                                0x0000040B, 0x40016980, 0x0EC0B800, 0x0000CFFC /* tex/team_name_logos_birdo.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_WARIO                                0x0000040B, 0x40016980, 0x0EC18800, 0x0000D720 /* tex/team_name_logos_wario.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI                              0x0000040B, 0x40016980, 0x0EC26000, 0x0000D6CC /* tex/team_name_logos_waluigi.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG                          0x0000040B, 0x40016980, 0x0EC33800, 0x0000D21C /* tex/team_name_logos_donkey_kong.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG                           0x0000040B, 0x40016980, 0x0EC41000, 0x0000D0BC /* tex/team_name_logos_diddy_kong.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_BOWSER                               0x0000040B, 0x40016980, 0x0EC4E800, 0x0000B544 /* tex/team_name_logos_bowser.dat */
+#define ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR                            0x0000040B, 0x40016980, 0x0EC5A000, 0x0000C4F8 /* tex/team_name_logos_bowser_jr.dat */
+#define ASSET_TEX_DEBUG_MENU_GRAPHICS_1                                0x0000040B, 0x4005BDE4, 0x0EC66800, 0x000161A0 /* tex/debug_menu_graphics_1.dat */
+#define ASSET_TEX_DEBUG_MENU_GRAPHICS_2                                0x0000040B, 0x40002BDC, 0x0EC7D000, 0x00001430 /* tex/debug_menu_graphics_2.dat */
+#define ASSET_TEX_DEBUG_MENU_GRAPHICS_3                                0x0000040B, 0x40004E98, 0x0EC7E800, 0x00001E18 /* tex/debug_menu_graphics_3.dat */
+#define ASSET_TEX_DEBUG_HUD_DISTANCE_SIGN_STATS                        0x0000040B, 0x40011910, 0x0EC80800, 0x00006C30 /* tex/debug_hud_distance_sign_stats.dat */
+#define ASSET_TEX_DEBUG_MENU_ICONS_1                                   0x0000040B, 0x40006038, 0x0EC87800, 0x0000338C /* tex/debug_menu_icons_1.dat */
+#define ASSET_TEX_DEBUG_MENU_ICONS_2                                   0x0000040B, 0x40006044, 0x0EC8B000, 0x00003390 /* tex/debug_menu_icons_2.dat */
+#define ASSET_TEX_DEBUG_MENU_ICONS_3                                   0x0000040B, 0x40004380, 0x0EC8E800, 0x000018DC /* tex/debug_menu_icons_3.dat */
+#define ASSET_TEX_DEBUG_MENU_ICONS_4                                   0x0000040B, 0x4000124C, 0x0EC90800, 0x00000488 /* tex/debug_menu_icons_4.dat */
+#define ASSET_TEX_DEBUG_DIGIT                                          0x0000040B, 0x40000478, 0x0EC91000, 0x00000208 /* tex/debug_digit.dat */
+#define ASSET_TEX_DEBUG_CAMP_ICON                                      0x0000040B, 0x40002E6C, 0x0EC91800, 0x00001510 /* tex/debug_camp_icon.dat */
+#define ASSET_TEX_DEBUG_MENU_ICONS_5                                   0x0000040B, 0x4000785C, 0x0EC93000, 0x000023A8 /* tex/debug_menu_icons_5.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MARIO                                0x0000040B, 0x4003C4B8, 0x0ECA8800, 0x000265A8 /* prop/captain_select/mario.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_LUIGI                                0x0000040B, 0x400431B4, 0x0ECCF000, 0x0002B22C /* prop/captain_select/luigi.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG                          0x0000040B, 0x400396A0, 0x0ECFA800, 0x00026ED4 /* prop/captain_select/donkey_kong.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DIDDY_KONG                           0x0000040B, 0x4003ED8C, 0x0ED21800, 0x00028C4C /* prop/captain_select/diddy_kong.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PEACH                                0x0000040B, 0x40036944, 0x0ED4A800, 0x00022DF4 /* prop/captain_select/peach.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DAISY                                0x0000040B, 0x40039B44, 0x0ED6D800, 0x00026618 /* prop/captain_select/daisy.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_YOSHI                                0x0000040B, 0x400320E4, 0x0ED94000, 0x00021E2C /* prop/captain_select/yoshi.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BABY_MARIO                           0x0000040B, 0x40030878, 0x0EDB6000, 0x0001DD80 /* prop/captain_select/baby_mario.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BABY_LUIGI                           0x0000040B, 0x4002D3C4, 0x0EDD4000, 0x0001B3EC /* prop/captain_select/baby_luigi.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BOWSER                               0x0000040B, 0x40035258, 0x0EDEF800, 0x000238DC /* prop/captain_select/bowser.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_WARIO                                0x0000040B, 0x40041ED0, 0x0EE13800, 0x00029B84 /* prop/captain_select/wario.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_WALUIGI                              0x0000040B, 0x400414AC, 0x0EE3D800, 0x0002D160 /* prop/captain_select/waluigi.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_GREEN                   0x0000040B, 0x4002E988, 0x0EE6B000, 0x0001E0BC /* prop/captain_select/koopa_troopa_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_RED                             0x0000040B, 0x4002FED0, 0x0EE89800, 0x0001C398 /* prop/captain_select/toad_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BOO                                  0x0000040B, 0x4001FF28, 0x0EEA6000, 0x00015000 /* prop/captain_select/boo.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOADETTE                             0x0000040B, 0x40032CF4, 0x0EEBB000, 0x0001F4E4 /* prop/captain_select/toadette.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_RED                          0x0000040B, 0x40021EF4, 0x0EEDA800, 0x00015114 /* prop/captain_select/shy_guy_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BIRDO                                0x0000040B, 0x40038998, 0x0EEF0000, 0x00023948 /* prop/captain_select/birdo.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MONTY_MOLE                           0x0000040B, 0x4001CE38, 0x0EF14000, 0x00011B30 /* prop/captain_select/monty_mole.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BOWSER_JR                            0x0000040B, 0x40032FDC, 0x0EF26000, 0x00021154 /* prop/captain_select/bowser_jr.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_RED                       0x0000040B, 0x4002ED24, 0x0EF47800, 0x0001E94C /* prop/captain_select/paratroopa_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_BLUE                          0x0000040B, 0x40031490, 0x0EF66800, 0x0001F824 /* prop/captain_select/pianta_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_RED                           0x0000040B, 0x40030370, 0x0EF86800, 0x0001EB70 /* prop/captain_select/pianta_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_YELLOW                        0x0000040B, 0x40030370, 0x0EFA5800, 0x0001EB70 /* prop/captain_select/pianta_yellow.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_BLUE                            0x0000040B, 0x400246C0, 0x0EFC4800, 0x00016D78 /* prop/captain_select/noki_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_RED                             0x0000040B, 0x400244FC, 0x0EFDB800, 0x00016C4C /* prop/captain_select/noki_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_GREEN                           0x0000040B, 0x400244FC, 0x0EFF2800, 0x00016C78 /* prop/captain_select/noki_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_HAMMER_BRO                           0x0000040B, 0x40032428, 0x0F009800, 0x0001F020 /* prop/captain_select/hammer_bro.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOADSWORTH                           0x0000040B, 0x40036CD8, 0x0F029000, 0x00023828 /* prop/captain_select/toadsworth.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_BLUE                            0x0000040B, 0x40029590, 0x0F04D000, 0x000196B4 /* prop/captain_select/toad_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_YELLOW                          0x0000040B, 0x40029590, 0x0F066800, 0x00019400 /* prop/captain_select/toad_yellow.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_GREEN                           0x0000040B, 0x40029590, 0x0F080000, 0x00019304 /* prop/captain_select/toad_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_PURPLE                          0x0000040B, 0x40029590, 0x0F099800, 0x00019310 /* prop/captain_select/toad_purple.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_BLUE                       0x0000040B, 0x4002F524, 0x0F0B3000, 0x0001E128 /* prop/captain_select/magikoopa_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_RED                        0x0000040B, 0x4002F520, 0x0F0D1800, 0x0001E100 /* prop/captain_select/magikoopa_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_GREEN                      0x0000040B, 0x4002F520, 0x0F0F0000, 0x0001E0E4 /* prop/captain_select/magikoopa_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_YELLOW                     0x0000040B, 0x4002F520, 0x0F10E800, 0x0001E210 /* prop/captain_select/magikoopa_yellow.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_KING_BOO                             0x0000040B, 0x40024A18, 0x0F12D000, 0x00016A9C /* prop/captain_select/king_boo.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PETEY_PIRANHA                        0x0000040B, 0x40025E78, 0x0F144000, 0x00019A98 /* prop/captain_select/petey_piranha.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DIXIE_KONG                           0x0000040B, 0x4003B93C, 0x0F15E000, 0x00027A9C /* prop/captain_select/dixie_kong.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_GOOMBA                               0x0000040B, 0x40016318, 0x0F186000, 0x0000F7B8 /* prop/captain_select/goomba.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PARAGOOMBA                           0x0000040B, 0x4001BF1C, 0x0F195800, 0x00012754 /* prop/captain_select/paragoomba.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_RED                     0x0000040B, 0x40035468, 0x0F1A8000, 0x00023CE4 /* prop/captain_select/koopa_troopa_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_GREEN                     0x0000040B, 0x400357E0, 0x0F1CC000, 0x00024580 /* prop/captain_select/paratroopa_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLUE                         0x0000040B, 0x40021C78, 0x0F1F0800, 0x00015000 /* prop/captain_select/shy_guy_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_YELLOW                       0x0000040B, 0x4001E814, 0x0F205800, 0x00012450 /* prop/captain_select/shy_guy_yellow.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_GREEN                        0x0000040B, 0x4001E814, 0x0F218000, 0x00012484 /* prop/captain_select/shy_guy_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLACK                        0x0000040B, 0x4001E814, 0x0F22A800, 0x00012468 /* prop/captain_select/shy_guy_black.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GRAY                       0x0000040B, 0x40029748, 0x0F23D000, 0x0001ABF4 /* prop/captain_select/dry_bones_gray.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GREEN                      0x0000040B, 0x400296E8, 0x0F258000, 0x0001AB78 /* prop/captain_select/dry_bones_green.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_RED                        0x0000040B, 0x4002A908, 0x0F273000, 0x0001BABC /* prop/captain_select/dry_bones_red.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_BLUE                       0x0000040B, 0x400296E8, 0x0F28F000, 0x0001AB4C /* prop/captain_select/dry_bones_blue.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_FIRE_BRO                             0x0000040B, 0x4002A7E8, 0x0F2AA000, 0x00019ACC /* prop/captain_select/fire_bro.dat */
+#define ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO                        0x0000040B, 0x4002A0E8, 0x0F2C4000, 0x0001981C /* prop/captain_select/boomerang_bro.dat */
+#define ASSET_CHAR_MARIO_HAND_L_BATTING                                0x0000040B, 0x40008900, 0x18853000, 0x00005778 /* char/mario/hand_l_batting.dat */
+#define ASSET_CHAR_MARIO_HAND_R_BATTING                                0x0000040B, 0x400088E4, 0x18858800, 0x000057D0 /* char/mario/hand_r_batting.dat */
+#define ASSET_CHAR_MARIO_GLOVE_L                                       0x0000040B, 0x40001B14, 0x1885E000, 0x0000144C /* char/mario/glove_l.dat */
+#define ASSET_CHAR_MARIO_GLOVE_R                                       0x0000040B, 0x40001B34, 0x1885F800, 0x00001478 /* char/mario/glove_r.dat */
+#define ASSET_CHAR_MARIO_HAND_L_PITCHING                               0x0000040B, 0x40008964, 0x18861000, 0x000057C4 /* char/mario/hand_l_pitching.dat */
+#define ASSET_CHAR_MARIO_HAND_R_PITCHING                               0x0000040B, 0x40008880, 0x18866800, 0x0000577C /* char/mario/hand_r_pitching.dat */
+#define ASSET_CHAR_LUIGI_HAND_L_BATTING                                0x0000040B, 0x4000860C, 0x1886C000, 0x000055AC /* char/luigi/hand_l_batting.dat */
+#define ASSET_CHAR_LUIGI_HAND_R_BATTING                                0x0000040B, 0x40008B58, 0x18871800, 0x000057DC /* char/luigi/hand_r_batting.dat */
+#define ASSET_CHAR_LUIGI_GLOVE_L                                       0x0000040B, 0x40001FE8, 0x18877000, 0x00001674 /* char/luigi/glove_l.dat */
+#define ASSET_CHAR_LUIGI_GLOVE_R                                       0x0000040B, 0x40002008, 0x18878800, 0x000016A4 /* char/luigi/glove_r.dat */
+#define ASSET_CHAR_LUIGI_HAND_L_PITCHING                               0x0000040B, 0x40008BB8, 0x1887A000, 0x0000586C /* char/luigi/hand_l_pitching.dat */
+#define ASSET_CHAR_LUIGI_HAND_R_PITCHING                               0x0000040B, 0x400085AC, 0x18880000, 0x0000551C /* char/luigi/hand_r_pitching.dat */
+#define ASSET_CHAR_DONKEY_KONG_HAND_L_BATTING                          0x0000040B, 0x40009C54, 0x18885800, 0x00006490 /* char/donkey_kong/hand_l_batting.dat */
+#define ASSET_CHAR_DONKEY_KONG_HAND_R_BATTING                          0x0000040B, 0x4000A3B0, 0x1888C000, 0x00006874 /* char/donkey_kong/hand_r_batting.dat */
+#define ASSET_CHAR_DONKEY_KONG_GLOVE_L                                 0x0000040B, 0x40001FF0, 0x18893000, 0x0000174C /* char/donkey_kong/glove_l.dat */
+#define ASSET_CHAR_DONKEY_KONG_GLOVE_R                                 0x0000040B, 0x40001FF0, 0x18894800, 0x00001780 /* char/donkey_kong/glove_r.dat */
+#define ASSET_CHAR_DONKEY_KONG_HAND_L_PITCHING                         0x0000040B, 0x4000A3B0, 0x18896000, 0x00006850 /* char/donkey_kong/hand_l_pitching.dat */
+#define ASSET_CHAR_DONKEY_KONG_HAND_R_PITCHING                         0x0000040B, 0x40009C54, 0x1889D000, 0x000064B8 /* char/donkey_kong/hand_r_pitching.dat */
+#define ASSET_CHAR_DIDDY_KONG_HAND_L_BATTING                           0x0000040B, 0x40008CAC, 0x188A3800, 0x00005B40 /* char/diddy_kong/hand_l_batting.dat */
+#define ASSET_CHAR_DIDDY_KONG_HAND_R_BATTING                           0x0000040B, 0x400092D8, 0x188A9800, 0x00005ED0 /* char/diddy_kong/hand_r_batting.dat */
+#define ASSET_CHAR_DIDDY_KONG_GLOVE_L                                  0x0000040B, 0x4000201C, 0x188AF800, 0x000016F0 /* char/diddy_kong/glove_l.dat */
+#define ASSET_CHAR_DIDDY_KONG_GLOVE_R                                  0x0000040B, 0x4000201C, 0x188B1000, 0x000016F4 /* char/diddy_kong/glove_r.dat */
+#define ASSET_CHAR_DIDDY_KONG_HAND_L_PITCHING                          0x0000040B, 0x40009298, 0x188B2800, 0x00005E38 /* char/diddy_kong/hand_l_pitching.dat */
+#define ASSET_CHAR_DIDDY_KONG_HAND_R_PITCHING                          0x0000040B, 0x40008CEC, 0x188B8800, 0x00005BE4 /* char/diddy_kong/hand_r_pitching.dat */
+#define ASSET_CHAR_PEACH_HAND_L_BATTING                                0x0000040B, 0x4000738C, 0x188BE800, 0x00004018 /* char/peach/hand_l_batting.dat */
+#define ASSET_CHAR_PEACH_HAND_R_BATTING                                0x0000040B, 0x400073A8, 0x188C3000, 0x00003FE4 /* char/peach/hand_r_batting.dat */
+#define ASSET_CHAR_PEACH_GLOVE_L                                       0x0000040B, 0x4000194C, 0x188C7000, 0x00001390 /* char/peach/glove_l.dat */
+#define ASSET_CHAR_PEACH_GLOVE_R                                       0x0000040B, 0x4000194C, 0x188C8800, 0x00001388 /* char/peach/glove_r.dat */
+#define ASSET_CHAR_PEACH_HAND_L_PITCHING                               0x0000040B, 0x400072C8, 0x188CA000, 0x00003F9C /* char/peach/hand_l_pitching.dat */
+#define ASSET_CHAR_PEACH_HAND_R_PITCHING                               0x0000040B, 0x4000746C, 0x188CE000, 0x0000405C /* char/peach/hand_r_pitching.dat */
+#define ASSET_CHAR_DAISY_HAND_L_BATTING                                0x0000040B, 0x40007478, 0x188D2800, 0x000040B4 /* char/daisy/hand_l_batting.dat */
+#define ASSET_CHAR_DAISY_HAND_R_BATTING                                0x0000040B, 0x40007408, 0x188D7000, 0x00004010 /* char/daisy/hand_r_batting.dat */
+#define ASSET_CHAR_DAISY_GLOVE_L                                       0x0000040B, 0x400018F8, 0x188DB800, 0x00001348 /* char/daisy/glove_l.dat */
+#define ASSET_CHAR_DAISY_GLOVE_R                                       0x0000040B, 0x400018F8, 0x188DD000, 0x00001358 /* char/daisy/glove_r.dat */
+#define ASSET_CHAR_DAISY_HAND_L_PITCHING                               0x0000040B, 0x40007348, 0x188DE800, 0x00003FE4 /* char/daisy/hand_l_pitching.dat */
+#define ASSET_CHAR_DAISY_HAND_R_PITCHING                               0x0000040B, 0x40007538, 0x188E2800, 0x000040EC /* char/daisy/hand_r_pitching.dat */
+#define ASSET_CHAR_YOSHI_HAND_L_BATTING                                0x0000040B, 0x40007C38, 0x188E7000, 0x00004D4C /* char/yoshi/hand_l_batting.dat */
+#define ASSET_CHAR_YOSHI_HAND_R_BATTING                                0x0000040B, 0x40007CA4, 0x188EC000, 0x00004DD4 /* char/yoshi/hand_r_batting.dat */
+#define ASSET_CHAR_YOSHI_GLOVE_L                                       0x0000040B, 0x40001C8C, 0x188F1000, 0x000014C0 /* char/yoshi/glove_l.dat */
+#define ASSET_CHAR_YOSHI_GLOVE_R                                       0x0000040B, 0x40001C8C, 0x188F2800, 0x00001508 /* char/yoshi/glove_r.dat */
+#define ASSET_CHAR_YOSHI_HAND_L_PITCHING                               0x0000040B, 0x40007CC4, 0x188F4000, 0x00004DB4 /* char/yoshi/hand_l_pitching.dat */
+#define ASSET_CHAR_YOSHI_HAND_R_PITCHING                               0x0000040B, 0x40007C18, 0x188F9000, 0x00004D70 /* char/yoshi/hand_r_pitching.dat */
+#define ASSET_CHAR_BABY_MARIO_HAND_L_BATTING                           0x0000040B, 0x4000849C, 0x188FE000, 0x00004BD8 /* char/baby_mario/hand_l_batting.dat */
+#define ASSET_CHAR_BABY_MARIO_HAND_R_BATTING                           0x0000040B, 0x40008458, 0x18903000, 0x00004C20 /* char/baby_mario/hand_r_batting.dat */
+#define ASSET_CHAR_BABY_MARIO_GLOVE_L                                  0x0000040B, 0x400018EC, 0x18908000, 0x00001324 /* char/baby_mario/glove_l.dat */
+#define ASSET_CHAR_BABY_MARIO_GLOVE_R                                  0x0000040B, 0x400018EC, 0x18909800, 0x00001324 /* char/baby_mario/glove_r.dat */
+#define ASSET_CHAR_BABY_MARIO_HAND_L_PITCHING                          0x0000040B, 0x40008478, 0x1890B000, 0x00004BB0 /* char/baby_mario/hand_l_pitching.dat */
+#define ASSET_CHAR_BABY_MARIO_HAND_R_PITCHING                          0x0000040B, 0x4000847C, 0x18910000, 0x00004C48 /* char/baby_mario/hand_r_pitching.dat */
+#define ASSET_CHAR_BABY_LUIGI_HAND_L_BATTING                           0x0000040B, 0x400084D4, 0x18915000, 0x00004C10 /* char/baby_luigi/hand_l_batting.dat */
+#define ASSET_CHAR_BABY_LUIGI_HAND_R_BATTING                           0x0000040B, 0x40008458, 0x1891A000, 0x00004BF0 /* char/baby_luigi/hand_r_batting.dat */
+#define ASSET_CHAR_BABY_LUIGI_GLOVE_L                                  0x0000040B, 0x400018E8, 0x1891F000, 0x00001304 /* char/baby_luigi/glove_l.dat */
+#define ASSET_CHAR_BABY_LUIGI_GLOVE_R                                  0x0000040B, 0x400018E8, 0x18920800, 0x00001318 /* char/baby_luigi/glove_r.dat */
+#define ASSET_CHAR_BABY_LUIGI_HAND_L_PITCHING                          0x0000040B, 0x40008478, 0x18922000, 0x00004BB4 /* char/baby_luigi/hand_l_pitching.dat */
+#define ASSET_CHAR_BABY_LUIGI_HAND_R_PITCHING                          0x0000040B, 0x400084B4, 0x18927000, 0x00004C4C /* char/baby_luigi/hand_r_pitching.dat */
+#define ASSET_CHAR_BOWSER_HAND_L_BATTING                               0x0000040B, 0x40009D74, 0x1892C000, 0x00005D60 /* char/bowser/hand_l_batting.dat */
+#define ASSET_CHAR_BOWSER_HAND_R_BATTING                               0x0000040B, 0x40009BF8, 0x18932000, 0x00005C04 /* char/bowser/hand_r_batting.dat */
+#define ASSET_CHAR_BOWSER_GLOVE_L                                      0x0000040B, 0x40001B68, 0x18938000, 0x00001678 /* char/bowser/glove_l.dat */
+#define ASSET_CHAR_BOWSER_GLOVE_R                                      0x0000040B, 0x40001B68, 0x18939800, 0x0000169C /* char/bowser/glove_r.dat */
+#define ASSET_CHAR_BOWSER_HAND_L_PITCHING                              0x0000040B, 0x40009C78, 0x1893B000, 0x00005CAC /* char/bowser/hand_l_pitching.dat */
+#define ASSET_CHAR_BOWSER_HAND_R_PITCHING                              0x0000040B, 0x40009CF4, 0x18941000, 0x00005CB0 /* char/bowser/hand_r_pitching.dat */
+#define ASSET_CHAR_WARIO_HAND_L_BATTING                                0x0000040B, 0x40007F5C, 0x18947000, 0x00004F7C /* char/wario/hand_l_batting.dat */
+#define ASSET_CHAR_WARIO_HAND_R_BATTING                                0x0000040B, 0x40007D4C, 0x1894C000, 0x00004ECC /* char/wario/hand_r_batting.dat */
+#define ASSET_CHAR_WARIO_GLOVE_L                                       0x0000040B, 0x40001B34, 0x18951000, 0x00001464 /* char/wario/glove_l.dat */
+#define ASSET_CHAR_WARIO_GLOVE_R                                       0x0000040B, 0x40001B34, 0x18952800, 0x00001498 /* char/wario/glove_r.dat */
+#define ASSET_CHAR_WARIO_HAND_L_PITCHING                               0x0000040B, 0x40007E2C, 0x18954000, 0x00004EAC /* char/wario/hand_l_pitching.dat */
+#define ASSET_CHAR_WARIO_HAND_R_PITCHING                               0x0000040B, 0x40007E7C, 0x18959000, 0x00004F9C /* char/wario/hand_r_pitching.dat */
+#define ASSET_CHAR_WALUIGI_HAND_L_BATTING                              0x0000040B, 0x40007E60, 0x1895E000, 0x00004E3C /* char/waluigi/hand_l_batting.dat */
+#define ASSET_CHAR_WALUIGI_HAND_R_BATTING                              0x0000040B, 0x40007C48, 0x18963000, 0x00004D10 /* char/waluigi/hand_r_batting.dat */
+#define ASSET_CHAR_WALUIGI_GLOVE_L                                     0x0000040B, 0x40001A88, 0x18968000, 0x00001418 /* char/waluigi/glove_l.dat */
+#define ASSET_CHAR_WALUIGI_GLOVE_R                                     0x0000040B, 0x40001A88, 0x18969800, 0x0000145C /* char/waluigi/glove_r.dat */
+#define ASSET_CHAR_WALUIGI_HAND_L_PITCHING                             0x0000040B, 0x40007DA8, 0x1896B000, 0x00004DA0 /* char/waluigi/hand_l_pitching.dat */
+#define ASSET_CHAR_WALUIGI_HAND_R_PITCHING                             0x0000040B, 0x40007D00, 0x18970000, 0x00004DA8 /* char/waluigi/hand_r_pitching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L_BATTING                   0x0000040B, 0x400066A4, 0x18975000, 0x00003F9C /* char/koopa_troopa_green/hand_l_batting.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R_BATTING                   0x0000040B, 0x40006734, 0x18979000, 0x00003FE4 /* char/koopa_troopa_green/hand_r_batting.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_L                          0x0000040B, 0x40001BDC, 0x1897D000, 0x000014E8 /* char/koopa_troopa_green/glove_l.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_R                          0x0000040B, 0x40001BDC, 0x1897E800, 0x00001508 /* char/koopa_troopa_green/glove_r.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L_PITCHING                  0x0000040B, 0x400066D4, 0x18980000, 0x00003FD0 /* char/koopa_troopa_green/hand_l_pitching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R_PITCHING                  0x0000040B, 0x40006704, 0x18984000, 0x00003FB4 /* char/koopa_troopa_green/hand_r_pitching.dat */
+#define ASSET_CHAR_TOAD_RED_HAND_L_BATTING                             0x0000040B, 0x400081F0, 0x18988000, 0x000048AC /* char/toad_red/hand_l_batting.dat */
+#define ASSET_CHAR_TOAD_RED_HAND_R_BATTING                             0x0000040B, 0x4000816C, 0x1898D000, 0x00004920 /* char/toad_red/hand_r_batting.dat */
+#define ASSET_CHAR_TOAD_RED_GLOVE_L                                    0x0000040B, 0x40001A88, 0x18992000, 0x00001384 /* char/toad_red/glove_l.dat */
+#define ASSET_CHAR_TOAD_RED_GLOVE_R                                    0x0000040B, 0x40001AA8, 0x18993800, 0x00001378 /* char/toad_red/glove_r.dat */
+#define ASSET_CHAR_TOAD_RED_HAND_L_PITCHING                            0x0000040B, 0x400081AC, 0x18995000, 0x00004868 /* char/toad_red/hand_l_pitching.dat */
+#define ASSET_CHAR_TOAD_RED_HAND_R_PITCHING                            0x0000040B, 0x400081B0, 0x1899A000, 0x00004968 /* char/toad_red/hand_r_pitching.dat */
+#define ASSET_CHAR_BOO_HAND_L_BATTING                                  0x0000040B, 0x40002658, 0x1899F000, 0x00001D94 /* char/boo/hand_l_batting.dat */
+#define ASSET_CHAR_BOO_HAND_R_BATTING                                  0x0000040B, 0x40002648, 0x189A1000, 0x00001D80 /* char/boo/hand_r_batting.dat */
+#define ASSET_CHAR_BOO_GLOVE_L                                         0x0000040B, 0x40001AEC, 0x189A3000, 0x00001518 /* char/boo/glove_l.dat */
+#define ASSET_CHAR_BOO_GLOVE_R                                         0x0000040B, 0x40001AEC, 0x189A4800, 0x00001538 /* char/boo/glove_r.dat */
+#define ASSET_CHAR_BOO_HAND_L_PITCHING                                 0x0000040B, 0x40002648, 0x189A6000, 0x00001D8C /* char/boo/hand_l_pitching.dat */
+#define ASSET_CHAR_BOO_HAND_R_PITCHING                                 0x0000040B, 0x40002658, 0x189A8000, 0x00001D88 /* char/boo/hand_r_pitching.dat */
+#define ASSET_CHAR_TOADETTE_HAND_L_BATTING                             0x0000040B, 0x4000815C, 0x189AA000, 0x00004A34 /* char/toadette/hand_l_batting.dat */
+#define ASSET_CHAR_TOADETTE_HAND_R_BATTING                             0x0000040B, 0x40008184, 0x189AF000, 0x00004B78 /* char/toadette/hand_r_batting.dat */
+#define ASSET_CHAR_TOADETTE_GLOVE_L                                    0x0000040B, 0x40001AAC, 0x189B4000, 0x0000140C /* char/toadette/glove_l.dat */
+#define ASSET_CHAR_TOADETTE_GLOVE_R                                    0x0000040B, 0x40001ACC, 0x189B5800, 0x0000141C /* char/toadette/glove_r.dat */
+#define ASSET_CHAR_TOADETTE_HAND_L_PITCHING                            0x0000040B, 0x400081C4, 0x189B7000, 0x00004A84 /* char/toadette/hand_l_pitching.dat */
+#define ASSET_CHAR_TOADETTE_HAND_R_PITCHING                            0x0000040B, 0x4000811C, 0x189BC000, 0x00004B2C /* char/toadette/hand_r_pitching.dat */
+#define ASSET_CHAR_SHY_GUY_RED_HAND_L_BATTING                          0x0000040B, 0x40001C88, 0x189C1000, 0x00001260 /* char/shy_guy_red/hand_l_batting.dat */
+#define ASSET_CHAR_SHY_GUY_RED_HAND_R_BATTING                          0x0000040B, 0x40001D14, 0x189C2800, 0x000012D4 /* char/shy_guy_red/hand_r_batting.dat */
+#define ASSET_CHAR_SHY_GUY_RED_GLOVE_L                                 0x0000040B, 0x40001AD8, 0x189C4000, 0x0000143C /* char/shy_guy_red/glove_l.dat */
+#define ASSET_CHAR_SHY_GUY_RED_GLOVE_R                                 0x0000040B, 0x40001AD8, 0x189C5800, 0x0000144C /* char/shy_guy_red/glove_r.dat */
+#define ASSET_CHAR_SHY_GUY_RED_HAND_L_PITCHING                         0x0000040B, 0x40001D14, 0x189C7000, 0x000012CC /* char/shy_guy_red/hand_l_pitching.dat */
+#define ASSET_CHAR_SHY_GUY_RED_HAND_R_PITCHING                         0x0000040B, 0x40001C88, 0x189C8800, 0x00001268 /* char/shy_guy_red/hand_r_pitching.dat */
+#define ASSET_CHAR_BIRDO_HAND_L_BATTING                                0x0000040B, 0x40009304, 0x189CA000, 0x0000601C /* char/birdo/hand_l_batting.dat */
+#define ASSET_CHAR_BIRDO_HAND_R_BATTING                                0x0000040B, 0x40007C2C, 0x189D0800, 0x00004D4C /* char/birdo/hand_r_batting.dat */
+#define ASSET_CHAR_BIRDO_GLOVE_L                                       0x0000040B, 0x40001AD0, 0x189D5800, 0x0000147C /* char/birdo/glove_l.dat */
+#define ASSET_CHAR_BIRDO_GLOVE_R                                       0x0000040B, 0x40001AD0, 0x189D7000, 0x000014EC /* char/birdo/glove_r.dat */
+#define ASSET_CHAR_BIRDO_HAND_L_PITCHING                               0x0000040B, 0x4000938C, 0x189D8800, 0x00006078 /* char/birdo/hand_l_pitching.dat */
+#define ASSET_CHAR_BIRDO_HAND_R_PITCHING                               0x0000040B, 0x40007BA4, 0x189DF000, 0x00004CF4 /* char/birdo/hand_r_pitching.dat */
+#define ASSET_CHAR_MONTY_MOLE_HAND_L_BATTING                           0x0000040B, 0x40001FEC, 0x189E4000, 0x000017AC /* char/monty_mole/hand_l_batting.dat */
+#define ASSET_CHAR_MONTY_MOLE_HAND_R_BATTING                           0x0000040B, 0x40002030, 0x189E5800, 0x000017C0 /* char/monty_mole/hand_r_batting.dat */
+#define ASSET_CHAR_MONTY_MOLE_GLOVE_R                                  0x0000040B, 0x4000200C, 0x189E7000, 0x000017B0 /* char/monty_mole/glove_r.dat */
+#define ASSET_CHAR_MONTY_MOLE_HAND_L_PITCHING                          0x0000040B, 0x40002010, 0x189E8800, 0x000017C0 /* char/monty_mole/hand_l_pitching.dat */
+#define ASSET_CHAR_BOWSER_JR_HAND_L_BATTING                            0x0000040B, 0x40008198, 0x189EA000, 0x0000444C /* char/bowser_jr/hand_l_batting.dat */
+#define ASSET_CHAR_BOWSER_JR_HAND_R_BATTING                            0x0000040B, 0x400081A8, 0x189EE800, 0x000044C8 /* char/bowser_jr/hand_r_batting.dat */
+#define ASSET_CHAR_BOWSER_JR_GLOVE_L                                   0x0000040B, 0x40001958, 0x189F3000, 0x000013C0 /* char/bowser_jr/glove_l.dat */
+#define ASSET_CHAR_BOWSER_JR_GLOVE_R                                   0x0000040B, 0x40001958, 0x189F4800, 0x000013F0 /* char/bowser_jr/glove_r.dat */
+#define ASSET_CHAR_BOWSER_JR_HAND_L_PITCHING                           0x0000040B, 0x400081E8, 0x189F6000, 0x000044A0 /* char/bowser_jr/hand_l_pitching.dat */
+#define ASSET_CHAR_BOWSER_JR_HAND_R_PITCHING                           0x0000040B, 0x40008158, 0x189FA800, 0x00004474 /* char/bowser_jr/hand_r_pitching.dat */
+#define ASSET_CHAR_PARATROOPA_RED_HAND_L_BATTING                       0x0000040B, 0x40006688, 0x189FF000, 0x00003F7C /* char/paratroopa_red/hand_l_batting.dat */
+#define ASSET_CHAR_PARATROOPA_RED_HAND_R_BATTING                       0x0000040B, 0x400066EC, 0x18A03000, 0x00003FAC /* char/paratroopa_red/hand_r_batting.dat */
+#define ASSET_CHAR_PARATROOPA_RED_GLOVE_L                              0x0000040B, 0x40001BCC, 0x18A07000, 0x000014D8 /* char/paratroopa_red/glove_l.dat */
+#define ASSET_CHAR_PARATROOPA_RED_GLOVE_R                              0x0000040B, 0x40001BCC, 0x18A08800, 0x000014F4 /* char/paratroopa_red/glove_r.dat */
+#define ASSET_CHAR_PARATROOPA_RED_HAND_L_PITCHING                      0x0000040B, 0x400066AC, 0x18A0A000, 0x00003F9C /* char/paratroopa_red/hand_l_pitching.dat */
+#define ASSET_CHAR_PARATROOPA_RED_HAND_R_PITCHING                      0x0000040B, 0x400066C8, 0x18A0E000, 0x00003F90 /* char/paratroopa_red/hand_r_pitching.dat */
+#define ASSET_CHAR_PIANTA_BLUE_HAND_L_BATTING                          0x0000040B, 0x40006C40, 0x18A12000, 0x00003EC4 /* char/pianta_blue/hand_l_batting.dat */
+#define ASSET_CHAR_PIANTA_BLUE_HAND_R_BATTING                          0x0000040B, 0x40006D24, 0x18A16000, 0x00003F90 /* char/pianta_blue/hand_r_batting.dat */
+#define ASSET_CHAR_PIANTA_BLUE_GLOVE_L                                 0x0000040B, 0x40001944, 0x18A1A000, 0x000013B4 /* char/pianta_blue/glove_l.dat */
+#define ASSET_CHAR_PIANTA_BLUE_GLOVE_R                                 0x0000040B, 0x40001944, 0x18A1B800, 0x000013D0 /* char/pianta_blue/glove_r.dat */
+#define ASSET_CHAR_PIANTA_BLUE_HAND_L_PITCHING                         0x0000040B, 0x40006D44, 0x18A1D000, 0x00003F78 /* char/pianta_blue/hand_l_pitching.dat */
+#define ASSET_CHAR_PIANTA_BLUE_HAND_R_PITCHING                         0x0000040B, 0x40006C20, 0x18A21000, 0x00003EDC /* char/pianta_blue/hand_r_pitching.dat */
+#define ASSET_CHAR_NOKI_BLUE_HAND_L_BATTING                            0x0000040B, 0x40005C84, 0x18A25000, 0x000034E0 /* char/noki_blue/hand_l_batting.dat */
+#define ASSET_CHAR_NOKI_BLUE_HAND_R_BATTING                            0x0000040B, 0x40005CF8, 0x18A28800, 0x00003570 /* char/noki_blue/hand_r_batting.dat */
+#define ASSET_CHAR_NOKI_BLUE_GLOVE_L                                   0x0000040B, 0x40001978, 0x18A2C000, 0x000013B0 /* char/noki_blue/glove_l.dat */
+#define ASSET_CHAR_NOKI_BLUE_GLOVE_R                                   0x0000040B, 0x40001978, 0x18A2D800, 0x000013C8 /* char/noki_blue/glove_r.dat */
+#define ASSET_CHAR_NOKI_BLUE_HAND_L_PITCHING                           0x0000040B, 0x40005D38, 0x18A2F000, 0x00003564 /* char/noki_blue/hand_l_pitching.dat */
+#define ASSET_CHAR_NOKI_BLUE_HAND_R_PITCHING                           0x0000040B, 0x40005C44, 0x18A32800, 0x000034EC /* char/noki_blue/hand_r_pitching.dat */
+#define ASSET_CHAR_HAMMER_BRO_HAND_L_BATTING                           0x0000040B, 0x400087E4, 0x18A36000, 0x00004DCC /* char/hammer_bro/hand_l_batting.dat */
+#define ASSET_CHAR_HAMMER_BRO_HAND_R_BATTING                           0x0000040B, 0x400087BC, 0x18A3B000, 0x00004DA4 /* char/hammer_bro/hand_r_batting.dat */
+#define ASSET_CHAR_HAMMER_BRO_GLOVE_L                                  0x0000040B, 0x40001948, 0x18A40000, 0x000013CC /* char/hammer_bro/glove_l.dat */
+#define ASSET_CHAR_HAMMER_BRO_GLOVE_R                                  0x0000040B, 0x40001928, 0x18A41800, 0x000013FC /* char/hammer_bro/glove_r.dat */
+#define ASSET_CHAR_HAMMER_BRO_HAND_L_PITCHING                          0x0000040B, 0x400087BC, 0x18A43000, 0x00004DAC /* char/hammer_bro/hand_l_pitching.dat */
+#define ASSET_CHAR_HAMMER_BRO_HAND_R_PITCHING                          0x0000040B, 0x400087E4, 0x18A48000, 0x00004DC4 /* char/hammer_bro/hand_r_pitching.dat */
+#define ASSET_CHAR_TOADSWORTH_HAND_L_BATTING                           0x0000040B, 0x40008F48, 0x18A4D000, 0x00005B64 /* char/toadsworth/hand_l_batting.dat */
+#define ASSET_CHAR_TOADSWORTH_HAND_R_BATTING                           0x0000040B, 0x40008D20, 0x18A53000, 0x00005B10 /* char/toadsworth/hand_r_batting.dat */
+#define ASSET_CHAR_TOADSWORTH_GLOVE_L                                  0x0000040B, 0x40001AA0, 0x18A59000, 0x00001474 /* char/toadsworth/glove_l.dat */
+#define ASSET_CHAR_TOADSWORTH_GLOVE_R                                  0x0000040B, 0x40001AC0, 0x18A5A800, 0x000014A0 /* char/toadsworth/glove_r.dat */
+#define ASSET_CHAR_TOADSWORTH_HAND_L_PITCHING                          0x0000040B, 0x40008F60, 0x18A5C000, 0x00005B74 /* char/toadsworth/hand_l_pitching.dat */
+#define ASSET_CHAR_TOADSWORTH_HAND_R_PITCHING                          0x0000040B, 0x40008D08, 0x18A62000, 0x00005B08 /* char/toadsworth/hand_r_pitching.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_HAND_L_BATTING                       0x0000040B, 0x400087CC, 0x18A68000, 0x00005260 /* char/magikoopa_blue/hand_l_batting.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_HAND_R_BATTING                       0x0000040B, 0x400087A8, 0x18A6D800, 0x00005230 /* char/magikoopa_blue/hand_r_batting.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_GLOVE_R                              0x0000040B, 0x400088CC, 0x18A73000, 0x00005318 /* char/magikoopa_blue/glove_r.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_HAND_L_PITCHING                      0x0000040B, 0x400086A8, 0x18A78800, 0x00005174 /* char/magikoopa_blue/hand_l_pitching.dat */
+#define ASSET_CHAR_KING_BOO_HAND_L_BATTING                             0x0000040B, 0x400040F8, 0x18A7E000, 0x000023AC /* char/king_boo/hand_l_batting.dat */
+#define ASSET_CHAR_KING_BOO_HAND_R_BATTING                             0x0000040B, 0x40004158, 0x18A80800, 0x00002374 /* char/king_boo/hand_r_batting.dat */
+#define ASSET_CHAR_KING_BOO_GLOVE_L                                    0x0000040B, 0x40001A5C, 0x18A83000, 0x000013F4 /* char/king_boo/glove_l.dat */
+#define ASSET_CHAR_KING_BOO_GLOVE_R                                    0x0000040B, 0x40001A5C, 0x18A84800, 0x0000140C /* char/king_boo/glove_r.dat */
+#define ASSET_CHAR_KING_BOO_HAND_L_PITCHING                            0x0000040B, 0x400040F8, 0x18A86000, 0x000023AC /* char/king_boo/hand_l_pitching.dat */
+#define ASSET_CHAR_KING_BOO_HAND_R_PITCHING                            0x0000040B, 0x40004158, 0x18A88800, 0x00002374 /* char/king_boo/hand_r_pitching.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_HAND_L_BATTING                        0x0000040B, 0x400005F8, 0x18A8B000, 0x00000474 /* char/petey_piranha/hand_l_batting.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_HAND_R_BATTING                        0x0000040B, 0x40000638, 0x18A8B800, 0x0000049C /* char/petey_piranha/hand_r_batting.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_GLOVE_R                               0x0000040B, 0x40000638, 0x18A8C000, 0x0000049C /* char/petey_piranha/glove_r.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_HAND_L_PITCHING                       0x0000040B, 0x400005F8, 0x18A8C800, 0x00000474 /* char/petey_piranha/hand_l_pitching.dat */
+#define ASSET_CHAR_DIXIE_KONG_HAND_L_BATTING                           0x0000040B, 0x40008920, 0x18A8D000, 0x000058FC /* char/dixie_kong/hand_l_batting.dat */
+#define ASSET_CHAR_DIXIE_KONG_HAND_R_BATTING                           0x0000040B, 0x40008914, 0x18A93000, 0x00005964 /* char/dixie_kong/hand_r_batting.dat */
+#define ASSET_CHAR_DIXIE_KONG_GLOVE_L                                  0x0000040B, 0x40001A9C, 0x18A99000, 0x0000142C /* char/dixie_kong/glove_l.dat */
+#define ASSET_CHAR_DIXIE_KONG_GLOVE_R                                  0x0000040B, 0x40001A9C, 0x18A9A800, 0x00001430 /* char/dixie_kong/glove_r.dat */
+#define ASSET_CHAR_DIXIE_KONG_HAND_L_PITCHING                          0x0000040B, 0x400088D4, 0x18A9C000, 0x000058C4 /* char/dixie_kong/hand_l_pitching.dat */
+#define ASSET_CHAR_DIXIE_KONG_HAND_R_PITCHING                          0x0000040B, 0x40008960, 0x18AA2000, 0x0000599C /* char/dixie_kong/hand_r_pitching.dat */
+#define ASSET_CHAR_GOOMBA_HAND_L_BATTING                               0x0000040B, 0x40000A78, 0x18AA8000, 0x0000087C /* char/goomba/hand_l_batting.dat */
+#define ASSET_CHAR_GOOMBA_HAND_R_BATTING                               0x0000040B, 0x40000A98, 0x18AA9000, 0x0000088C /* char/goomba/hand_r_batting.dat */
+#define ASSET_CHAR_GOOMBA_GLOVE_L                                      0x0000040B, 0x4000191C, 0x18AAA000, 0x00001390 /* char/goomba/glove_l.dat */
+#define ASSET_CHAR_GOOMBA_GLOVE_R                                      0x0000040B, 0x4000191C, 0x18AAB800, 0x000013C0 /* char/goomba/glove_r.dat */
+#define ASSET_CHAR_GOOMBA_HAND_L_PITCHING                              0x0000040B, 0x40000A78, 0x18AAD000, 0x0000087C /* char/goomba/hand_l_pitching.dat */
+#define ASSET_CHAR_GOOMBA_HAND_R_PITCHING                              0x0000040B, 0x40000A98, 0x18AAE000, 0x0000088C /* char/goomba/hand_r_pitching.dat */
+#define ASSET_CHAR_PARAGOOMBA_HAND_L_BATTING                           0x0000040B, 0x40000A78, 0x18AAF000, 0x00000878 /* char/paragoomba/hand_l_batting.dat */
+#define ASSET_CHAR_PARAGOOMBA_HAND_R_BATTING                           0x0000040B, 0x40000A98, 0x18AB0000, 0x00000884 /* char/paragoomba/hand_r_batting.dat */
+#define ASSET_CHAR_PARAGOOMBA_GLOVE_L                                  0x0000040B, 0x4000191C, 0x18AB1000, 0x00001390 /* char/paragoomba/glove_l.dat */
+#define ASSET_CHAR_PARAGOOMBA_GLOVE_R                                  0x0000040B, 0x4000191C, 0x18AB2800, 0x000013BC /* char/paragoomba/glove_r.dat */
+#define ASSET_CHAR_PARAGOOMBA_HAND_L_PITCHING                          0x0000040B, 0x40000A78, 0x18AB4000, 0x00000874 /* char/paragoomba/hand_l_pitching.dat */
+#define ASSET_CHAR_PARAGOOMBA_HAND_R_PITCHING                          0x0000040B, 0x40000A98, 0x18AB5000, 0x0000088C /* char/paragoomba/hand_r_pitching.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_HAND_L_BATTING                       0x0000040B, 0x40006FC8, 0x18AB6000, 0x00004450 /* char/dry_bones_gray/hand_l_batting.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_HAND_R_BATTING                       0x0000040B, 0x40007008, 0x18ABA800, 0x00004410 /* char/dry_bones_gray/hand_r_batting.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_GLOVE_L                              0x0000040B, 0x40001950, 0x18ABF000, 0x00001358 /* char/dry_bones_gray/glove_l.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_GLOVE_R                              0x0000040B, 0x40001930, 0x18AC0800, 0x00001390 /* char/dry_bones_gray/glove_r.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_HAND_L_PITCHING                      0x0000040B, 0x40007028, 0x18AC2000, 0x00004488 /* char/dry_bones_gray/hand_l_pitching.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_HAND_R_PITCHING                      0x0000040B, 0x40006FA8, 0x18AC6800, 0x000043D8 /* char/dry_bones_gray/hand_r_pitching.dat */
+#define ASSET_CHAR_FIRE_BRO_HAND_L_BATTING                             0x0000040B, 0x40006A84, 0x18ACB000, 0x0000405C /* char/fire_bro/hand_l_batting.dat */
+#define ASSET_CHAR_FIRE_BRO_HAND_R_BATTING                             0x0000040B, 0x40006A7C, 0x18ACF800, 0x00004030 /* char/fire_bro/hand_r_batting.dat */
+#define ASSET_CHAR_FIRE_BRO_GLOVE_L                                    0x0000040B, 0x40001948, 0x18AD4000, 0x000013CC /* char/fire_bro/glove_l.dat */
+#define ASSET_CHAR_FIRE_BRO_GLOVE_R                                    0x0000040B, 0x40001928, 0x18AD5800, 0x000013FC /* char/fire_bro/glove_r.dat */
+#define ASSET_CHAR_FIRE_BRO_HAND_L_PITCHING                            0x0000040B, 0x40006A5C, 0x18AD7000, 0x00004038 /* char/fire_bro/hand_l_pitching.dat */
+#define ASSET_CHAR_FIRE_BRO_HAND_R_PITCHING                            0x0000040B, 0x40006AA4, 0x18ADB800, 0x00004050 /* char/fire_bro/hand_r_pitching.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_HAND_L_BATTING                        0x0000040B, 0x40005D04, 0x18AE0000, 0x00003A24 /* char/boomerang_bro/hand_l_batting.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_HAND_R_BATTING                        0x0000040B, 0x40005C9C, 0x18AE4000, 0x00003A10 /* char/boomerang_bro/hand_r_batting.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_GLOVE_L                               0x0000040B, 0x40001948, 0x18AE8000, 0x000013CC /* char/boomerang_bro/glove_l.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_GLOVE_R                               0x0000040B, 0x40001928, 0x18AE9800, 0x000013FC /* char/boomerang_bro/glove_r.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_HAND_L_PITCHING                       0x0000040B, 0x40005CDC, 0x18AEB000, 0x000039FC /* char/boomerang_bro/hand_l_pitching.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_HAND_R_PITCHING                       0x0000040B, 0x40005CC4, 0x18AEF000, 0x00003A34 /* char/boomerang_bro/hand_r_pitching.dat */
+#define ASSET_HAND_DEBUG_VIEWER_MARIO                                  0x0000040B, 0x40014D14, 0x18AF3000, 0x0000D8F8 /* hand/debug_viewer/mario.dat */
+#define ASSET_HAND_DEBUG_VIEWER_LUIGI                                  0x0000040B, 0x40015488, 0x18B01000, 0x0000D818 /* hand/debug_viewer/luigi.dat */
+#define ASSET_HAND_DEBUG_VIEWER_DONKEY_KONG                            0x0000040B, 0x40018270, 0x18B0F000, 0x0000F8DC /* hand/debug_viewer/donkey_kong.dat */
+#define ASSET_HAND_DEBUG_VIEWER_DIDDY_KONG                             0x0000040B, 0x4001623C, 0x18B1F000, 0x0000E490 /* hand/debug_viewer/diddy_kong.dat */
+#define ASSET_HAND_DEBUG_VIEWER_PEACH                                  0x0000040B, 0x40011E6C, 0x18B2D800, 0x0000A778 /* hand/debug_viewer/peach.dat */
+#define ASSET_HAND_DEBUG_VIEWER_DAISY                                  0x0000040B, 0x40011FD8, 0x18B38000, 0x0000A850 /* hand/debug_viewer/daisy.dat */
+#define ASSET_HAND_DEBUG_VIEWER_YOSHI                                  0x0000040B, 0x4001350C, 0x18B43000, 0x0000C468 /* hand/debug_viewer/yoshi.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BABY_MARIO                             0x0000040B, 0x40013EEC, 0x18B4F800, 0x0000BEAC /* hand/debug_viewer/baby_mario.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BABY_LUIGI                             0x0000040B, 0x40013F68, 0x18B5B800, 0x0000BE84 /* hand/debug_viewer/baby_luigi.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BOWSER                                 0x0000040B, 0x40017428, 0x18B67800, 0x0000E704 /* hand/debug_viewer/bowser.dat */
+#define ASSET_HAND_DEBUG_VIEWER_WARIO                                  0x0000040B, 0x40013954, 0x18B76000, 0x0000C884 /* hand/debug_viewer/wario.dat */
+#define ASSET_HAND_DEBUG_VIEWER_WALUIGI                                0x0000040B, 0x400131A8, 0x18B83000, 0x0000C35C /* hand/debug_viewer/waluigi.dat */
+#define ASSET_HAND_DEBUG_VIEWER_KOOPA_TROOPA_GREEN                     0x0000040B, 0x400109FC, 0x18B8F800, 0x0000AA9C /* hand/debug_viewer/koopa_troopa_green.dat */
+#define ASSET_HAND_DEBUG_VIEWER_TOAD_RED                               0x0000040B, 0x40013C48, 0x18B9A800, 0x0000BA28 /* hand/debug_viewer/toad_red.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BOO                                    0x0000040B, 0x4000836C, 0x18BA6800, 0x00006454 /* hand/debug_viewer/boo.dat */
+#define ASSET_HAND_DEBUG_VIEWER_TOADETTE                               0x0000040B, 0x40013C0C, 0x18BAD000, 0x0000BEE4 /* hand/debug_viewer/toadette.dat */
+#define ASSET_HAND_DEBUG_VIEWER_SHY_GUY_RED                            0x0000040B, 0x40007038, 0x18BB9000, 0x00004CAC /* hand/debug_viewer/shy_guy_red.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BIRDO                                  0x0000040B, 0x400149F0, 0x18BBE000, 0x0000D820 /* hand/debug_viewer/birdo.dat */
+#define ASSET_HAND_DEBUG_VIEWER_MONTY_MOLE                             0x0000040B, 0x40008430, 0x18BCC000, 0x00005FE0 /* hand/debug_viewer/monty_mole.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BOWSER_JR                              0x0000040B, 0x40013938, 0x18BD2000, 0x0000B038 /* hand/debug_viewer/bowser_jr.dat */
+#define ASSET_HAND_DEBUG_VIEWER_PARATROOPA_RED                         0x0000040B, 0x4001098C, 0x18BDD800, 0x0000AA3C /* hand/debug_viewer/paratroopa_red.dat */
+#define ASSET_HAND_DEBUG_VIEWER_PIANTA_BLUE                            0x0000040B, 0x40010C64, 0x18BE8800, 0x0000A444 /* hand/debug_viewer/pianta_blue.dat */
+#define ASSET_HAND_DEBUG_VIEWER_NOKI_BLUE                              0x0000040B, 0x4000EDB8, 0x18BF3000, 0x000090C0 /* hand/debug_viewer/noki_blue.dat */
+#define ASSET_HAND_DEBUG_VIEWER_HAMMER_BRO                             0x0000040B, 0x400143A8, 0x18BFC800, 0x0000C2A4 /* hand/debug_viewer/hammer_bro.dat */
+#define ASSET_HAND_DEBUG_VIEWER_TOADSWORTH                             0x0000040B, 0x400152A0, 0x18C09000, 0x0000DE78 /* hand/debug_viewer/toadsworth.dat */
+#define ASSET_HAND_DEBUG_VIEWER_MAGIKOOPA_BLUE                         0x0000040B, 0x400144D8, 0x18C17000, 0x0000CCBC /* hand/debug_viewer/magikoopa_blue.dat */
+#define ASSET_HAND_DEBUG_VIEWER_KING_BOO                               0x0000040B, 0x4000B7DC, 0x18C24000, 0x00006E3C /* hand/debug_viewer/king_boo.dat */
+#define ASSET_HAND_DEBUG_VIEWER_PETEY_PIRANHA                          0x0000040B, 0x40001918, 0x18C2B000, 0x00000CF4 /* hand/debug_viewer/petey_piranha.dat */
+#define ASSET_HAND_DEBUG_VIEWER_DIXIE_KONG                             0x0000040B, 0x400148FC, 0x18C2C000, 0x0000D9D8 /* hand/debug_viewer/dixie_kong.dat */
+#define ASSET_HAND_DEBUG_VIEWER_GOOMBA                                 0x0000040B, 0x400049BC, 0x18C3A000, 0x00003804 /* hand/debug_viewer/goomba.dat */
+#define ASSET_HAND_DEBUG_VIEWER_PARAGOOMBA                             0x0000040B, 0x4000495C, 0x18C3E000, 0x000037C8 /* hand/debug_viewer/paragoomba.dat */
+#define ASSET_HAND_DEBUG_VIEWER_DRY_BONES_GRAY                         0x0000040B, 0x40011210, 0x18C41800, 0x0000ADD4 /* hand/debug_viewer/dry_bones_gray.dat */
+#define ASSET_HAND_DEBUG_VIEWER_FIRE_BRO                               0x0000040B, 0x40010908, 0x18C4C800, 0x0000A7D4 /* hand/debug_viewer/fire_bro.dat */
+#define ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO                          0x0000040B, 0x4000EDA8, 0x18C57000, 0x00009B8C /* hand/debug_viewer/boomerang_bro.dat */
+#define ASSET_DATA_CAMERA_DATA_SETS                                    0x0000040B, 0x40073538, 0x18C78800, 0x00027344 /* data/camera_data_sets.dat */
+#define ASSET_TEX_HELP_TEXT_PAGES                                      0x0000040B, 0x400ADFFC, 0x18CA0000, 0x0004BAB0 /* tex/help_text_pages.dat */
+#define ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS                 0x0000040B, 0x4037CF5C, 0x18CEC000, 0x00208AF0 /* tex/sky_and_stadium_background_panoramas.dat */
+#define ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP                   0x0000040B, 0x401EB174, 0x18EF5000, 0x000FB220 /* tex/menu_screen_backgrounds_team_setup.dat */
+#define ASSET_TEX_CHALLENGE_MODE_MAP_AND_SPEECH_BUBBLES                0x0000040B, 0x400B2CB8, 0x18FF0800, 0x00053454 /* tex/challenge_mode_map_and_speech_bubbles.dat */
+#define ASSET_TEX_CHALLENGE_MODE_BACKGROUNDS_STADIUM_BOWSER_FLAG       0x0000040B, 0x40069DFC, 0x19044000, 0x000408D0 /* tex/challenge_mode_backgrounds_stadium_bowser_flag.dat */
+#define ASSET_TEX_RECORDS_BOOK                                         0x0000040B, 0x4000A820, 0x19085000, 0x00003758 /* tex/records_book.dat */
+#define ASSET_TEX_MENU_BARS_AND_CURSORS                                0x0000040B, 0x40076AE0, 0x19088800, 0x00036BC8 /* tex/menu_bars_and_cursors.dat */
+#define ASSET_STADIUM_PREVIEWS                                         0x0000040B, 0x4011EC24, 0x190BF800, 0x000D8818 /* stadium/previews.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_MARIO                                0x0000040B, 0x4009947C, 0x19198800, 0x0002F758 /* tex/captain_artwork_mario.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_PEACH                                0x0000040B, 0x4006DC60, 0x191C8000, 0x00024F50 /* tex/captain_artwork_peach.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_WARIO                                0x0000040B, 0x400A2AB4, 0x191ED000, 0x000371F8 /* tex/captain_artwork_wario.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_DONKEY_KONG                          0x0000040B, 0x400A97F4, 0x19224800, 0x00048EEC /* tex/captain_artwork_donkey_kong.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_YOSHI                                0x0000040B, 0x4007B2D0, 0x1926D800, 0x0002B520 /* tex/captain_artwork_yoshi.dat */
+#define ASSET_TEX_CAPTAIN_ARTWORK_BOWSER                               0x0000040B, 0x400AF4E8, 0x19299000, 0x0004D804 /* tex/captain_artwork_bowser.dat */
+#define ASSET_TEX_MENU_FONT_NINTENDO_LOGO_AND_FRAMES                   0x0000040B, 0x4023491C, 0x192E7000, 0x00082928 /* tex/menu_font_nintendo_logo_and_frames.dat */
+#define ASSET_TEX_OPTIONS_SCREEN_TEXT                                  0x0000040B, 0x400193E8, 0x1936A000, 0x000089D8 /* tex/options_screen_text.dat */
+#define ASSET_PROP_MUSHROOM_CUP                                        0x0000040B, 0x400204C0, 0x19373000, 0x00013FCC /* prop/mushroom_cup.dat */
+#define ASSET_PROP_CHALLENGE_MAP_GROUND                                0x0000040B, 0x400D198C, 0x19387000, 0x0005D268 /* prop/challenge_map/ground.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MARIO                                 0x0000040B, 0x4005A338, 0x193E4800, 0x0003A448 /* prop/challenge_map/mario.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PEACH                                 0x0000040B, 0x4004D644, 0x1941F000, 0x00030E60 /* prop/challenge_map/peach.dat */
+#define ASSET_PROP_CHALLENGE_MAP_WARIO                                 0x0000040B, 0x40061CB0, 0x19450000, 0x0003E260 /* prop/challenge_map/wario.dat */
+#define ASSET_PROP_CHALLENGE_MAP_YOSHI                                 0x0000040B, 0x40046B64, 0x1948E800, 0x0002E4EC /* prop/challenge_map/yoshi.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DONKEY_KONG                           0x0000040B, 0x4004A820, 0x194BD000, 0x000316E0 /* prop/challenge_map/donkey_kong.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BOWSER                                0x0000040B, 0x40047D78, 0x194EE800, 0x0002F2DC /* prop/challenge_map/bowser.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BOWSER_JR                             0x0000040B, 0x40042A7C, 0x1951E000, 0x0002AD8C /* prop/challenge_map/bowser_jr.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PIANTA_BLUE                           0x0000040B, 0x40047B30, 0x19549000, 0x0002D5A8 /* prop/challenge_map/pianta_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_RED                              0x0000040B, 0x4003F9D0, 0x19576800, 0x00025C68 /* prop/challenge_map/toad_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_BLUE                        0x0000040B, 0x400413A4, 0x1959C800, 0x000292B0 /* prop/challenge_map/magikoopa_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_RED                           0x0000040B, 0x40030574, 0x195C6000, 0x0001D740 /* prop/challenge_map/shy_guy_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_KOOPA_TROOPA_GREEN                    0x0000040B, 0x40044F28, 0x195E3800, 0x0002D5EC /* prop/challenge_map/koopa_troopa_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOADSWORTH                            0x0000040B, 0x40036CD8, 0x19611000, 0x00023828 /* prop/challenge_map/toadsworth.dat */
+#define ASSET_PROP_CHALLENGE_MAP_LUIGI                                 0x0000040B, 0x40062C34, 0x19635000, 0x000405F4 /* prop/challenge_map/luigi.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DIDDY_KONG                            0x0000040B, 0x4005C0CC, 0x19675800, 0x0003C38C /* prop/challenge_map/diddy_kong.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DAISY                                 0x0000040B, 0x4004E624, 0x196B2000, 0x000333F4 /* prop/challenge_map/daisy.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BABY_MARIO                            0x0000040B, 0x40047BF8, 0x196E5800, 0x0002D124 /* prop/challenge_map/baby_mario.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BABY_LUIGI                            0x0000040B, 0x400474C4, 0x19713000, 0x0002D2C4 /* prop/challenge_map/baby_luigi.dat */
+#define ASSET_PROP_CHALLENGE_MAP_WALUIGI                               0x0000040B, 0x4005C08C, 0x19740800, 0x0003F088 /* prop/challenge_map/waluigi.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BOO                                   0x0000040B, 0x4002F3E8, 0x19780000, 0x0001E374 /* prop/challenge_map/boo.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOADETTE                              0x0000040B, 0x40049F94, 0x1979E800, 0x0002D67C /* prop/challenge_map/toadette.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BIRDO                                 0x0000040B, 0x4004EB58, 0x197CC000, 0x00031A64 /* prop/challenge_map/birdo.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MONTY_MOLE                            0x0000040B, 0x4002D3B8, 0x197FE000, 0x0001C224 /* prop/challenge_map/monty_mole.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PARATROOPA_RED                        0x0000040B, 0x400425E0, 0x1981A800, 0x0002BC8C /* prop/challenge_map/paratroopa_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PIANTA_YELLOW                         0x0000040B, 0x40040EF0, 0x19846800, 0x00028E20 /* prop/challenge_map/pianta_yellow.dat */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_BLUE                             0x0000040B, 0x40035DC0, 0x1986F800, 0x00021B80 /* prop/challenge_map/noki_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_RED                              0x0000040B, 0x40027FF8, 0x19891800, 0x00018538 /* prop/challenge_map/noki_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_GREEN                            0x0000040B, 0x40027FF8, 0x198AA000, 0x00018538 /* prop/challenge_map/noki_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_HAMMER_BRO                            0x0000040B, 0x4003F0E8, 0x198C2800, 0x00026FA4 /* prop/challenge_map/hammer_bro.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_BLUE                             0x0000040B, 0x4003F9D0, 0x198E9800, 0x00025C68 /* prop/challenge_map/toad_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_YELLOW                           0x0000040B, 0x4003F9D0, 0x1990F800, 0x00025C68 /* prop/challenge_map/toad_yellow.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_GREEN                            0x0000040B, 0x4003F9D0, 0x19935800, 0x00025C68 /* prop/challenge_map/toad_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_PURPLE                           0x0000040B, 0x4003F9D0, 0x1995B800, 0x00025C68 /* prop/challenge_map/toad_purple.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_RED                         0x0000040B, 0x40034750, 0x19981800, 0x000200C4 /* prop/challenge_map/magikoopa_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_GREEN                       0x0000040B, 0x40034750, 0x199A2000, 0x000200C4 /* prop/challenge_map/magikoopa_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_YELLOW                      0x0000040B, 0x40034750, 0x199C2800, 0x000200C4 /* prop/challenge_map/magikoopa_yellow.dat */
+#define ASSET_PROP_CHALLENGE_MAP_KING_BOO                              0x0000040B, 0x4002E558, 0x199E3000, 0x0001C538 /* prop/challenge_map/king_boo.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PETEY_PIRANHA                         0x0000040B, 0x4003CA98, 0x199FF800, 0x0002768C /* prop/challenge_map/petey_piranha.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DIXIE_KONG                            0x0000040B, 0x4005577C, 0x19A27000, 0x000386A0 /* prop/challenge_map/dixie_kong.dat */
+#define ASSET_PROP_CHALLENGE_MAP_GOOMBA                                0x0000040B, 0x40023EF8, 0x19A5F800, 0x00017274 /* prop/challenge_map/goomba.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PARAGOOMBA                            0x0000040B, 0x4003307C, 0x19A77000, 0x000203B8 /* prop/challenge_map/paragoomba.dat */
+#define ASSET_PROP_CHALLENGE_MAP_KOOPA_TROOPA_RED                      0x0000040B, 0x4003EF28, 0x19A97800, 0x000297C4 /* prop/challenge_map/koopa_troopa_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_PARATROOPA_GREEN                      0x0000040B, 0x4003CC00, 0x19AC1000, 0x00027F38 /* prop/challenge_map/paratroopa_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_BLUE                          0x0000040B, 0x40030574, 0x19AE9000, 0x0001D740 /* prop/challenge_map/shy_guy_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_YELLOW                        0x0000040B, 0x40030574, 0x19B06800, 0x0001D740 /* prop/challenge_map/shy_guy_yellow.dat */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_GREEN                         0x0000040B, 0x40030574, 0x19B24000, 0x0001D740 /* prop/challenge_map/shy_guy_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_BLACK                         0x0000040B, 0x40030574, 0x19B41800, 0x0001D740 /* prop/challenge_map/shy_guy_black.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_GRAY                        0x0000040B, 0x40038A88, 0x19B5F000, 0x00023C60 /* prop/challenge_map/dry_bones_gray.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_GREEN                       0x0000040B, 0x4002A408, 0x19B83000, 0x0001AB60 /* prop/challenge_map/dry_bones_green.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_RED                         0x0000040B, 0x40038A88, 0x19B9E000, 0x00023C60 /* prop/challenge_map/dry_bones_red.dat */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_BLUE                        0x0000040B, 0x4002A408, 0x19BC2000, 0x0001AB60 /* prop/challenge_map/dry_bones_blue.dat */
+#define ASSET_PROP_CHALLENGE_MAP_FIRE_BRO                              0x0000040B, 0x4003AD18, 0x19BDD000, 0x00021DBC /* prop/challenge_map/fire_bro.dat */
+#define ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO                         0x0000040B, 0x4003AD18, 0x19BFF000, 0x00021DBC /* prop/challenge_map/boomerang_bro.dat */
+#define ARAM_ASSET_CHAR_MARIO_MODEL                                    0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* aram/char/mario/model.dat @ 0x1A310000 */
+#define ARAM_ASSET_CHAR_LUIGI_MODEL                                    0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* aram/char/luigi/model.dat @ 0x1A322E00 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_MODEL                              0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* aram/char/donkey_kong/model.dat @ 0x1A33AE40 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_MODEL                               0x0000040B, 0x40021A44, 0x0003FE80, 0x00015E08 /* aram/char/diddy_kong/model.dat @ 0x1A34FE80 */
+#define ARAM_ASSET_CHAR_PEACH_MODEL                                    0x0000040B, 0x4001DA50, 0x00055CA0, 0x00014788 /* aram/char/peach/model.dat @ 0x1A365CA0 */
+#define ARAM_ASSET_CHAR_DAISY_MODEL                                    0x0000040B, 0x40022118, 0x0006A440, 0x000187C0 /* aram/char/daisy/model.dat @ 0x1A37A440 */
+#define ARAM_ASSET_CHAR_YOSHI_MODEL                                    0x0000040B, 0x40018A20, 0x00082C00, 0x00012304 /* aram/char/yoshi/model.dat @ 0x1A392C00 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_MODEL                               0x0000040B, 0x4001C328, 0x00094F20, 0x0001365C /* aram/char/baby_mario/model.dat @ 0x1A3A4F20 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_MODEL                               0x0000040B, 0x4001D77C, 0x000A8580, 0x00014104 /* aram/char/baby_luigi/model.dat @ 0x1A3B8580 */
+#define ARAM_ASSET_CHAR_BOWSER_MODEL                                   0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* aram/char/bowser/model.dat @ 0x1A3CC6A0 */
+#define ARAM_ASSET_CHAR_WARIO_MODEL                                    0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* aram/char/wario/model.dat @ 0x1A3DF120 */
+#define ARAM_ASSET_CHAR_WALUIGI_MODEL                                  0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* aram/char/waluigi/model.dat @ 0x1A3F3900 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                       0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* aram/char/koopa_troopa_green/model.dat @ 0x1A40A9A0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_MODEL                                 0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* aram/char/toad_red/model.dat @ 0x1A4222E0 */
+#define ARAM_ASSET_CHAR_BOO_MODEL                                      0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* aram/char/boo/model.dat @ 0x1A431B80 */
+#define ARAM_ASSET_CHAR_TOADETTE_MODEL                                 0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* aram/char/toadette/model.dat @ 0x1A43FC60 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_MODEL                              0x0000040B, 0x40016320, 0x00140840, 0x0000E1B8 /* aram/char/shy_guy_red/model.dat @ 0x1A450840 */
+#define ARAM_ASSET_CHAR_BIRDO_MODEL                                    0x0000040B, 0x4001D724, 0x0014EA00, 0x00012518 /* aram/char/birdo/model.dat @ 0x1A45EA00 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_MODEL                               0x0000040B, 0x40017DE0, 0x00160F20, 0x00010298 /* aram/char/monty_mole/model.dat @ 0x1A470F20 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_MODEL                                0x0000040B, 0x4001ABB8, 0x001711C0, 0x0001390C /* aram/char/bowser_jr/model.dat @ 0x1A4811C0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_MODEL                           0x0000040B, 0x40022D3C, 0x00184AE0, 0x00019184 /* aram/char/paratroopa_red/model.dat @ 0x1A494AE0 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_MODEL                              0x0000040B, 0x4001881C, 0x0019DC80, 0x00010B50 /* aram/char/pianta_blue/model.dat @ 0x1A4ADC80 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_MODEL                                0x0000040B, 0x40011810, 0x001AE7E0, 0x0000BAFC /* aram/char/noki_blue/model.dat @ 0x1A4BE7E0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_MODEL                               0x0000040B, 0x4001CE58, 0x001BA2E0, 0x000132DC /* aram/char/toadsworth/model.dat @ 0x1A4CA2E0 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_MODEL                           0x0000040B, 0x400150EC, 0x001CD5C0, 0x0000DD9C /* aram/char/magikoopa_blue/model.dat @ 0x1A4DD5C0 */
+#define ARAM_ASSET_CHAR_KING_BOO_MODEL                                 0x0000040B, 0x40017300, 0x001DB360, 0x0000F260 /* aram/char/king_boo/model.dat @ 0x1A4EB360 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_MODEL                            0x0000040B, 0x400196C0, 0x001EA5C0, 0x000126C0 /* aram/char/petey_piranha/model.dat @ 0x1A4FA5C0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_MODEL                               0x0000040B, 0x4001F27C, 0x001FCC80, 0x000154D0 /* aram/char/dixie_kong/model.dat @ 0x1A50CC80 */
+#define ARAM_ASSET_CHAR_GOOMBA_MODEL                                   0x0000040B, 0x400118C8, 0x00212160, 0x0000D7B8 /* aram/char/goomba/model.dat @ 0x1A522160 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_MODEL                               0x0000040B, 0x40018028, 0x0021F920, 0x00012FD0 /* aram/char/paragoomba/model.dat @ 0x1A52F920 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_MODEL                           0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* aram/char/dry_bones_gray/model.dat @ 0x1A542900 */
+#define ARAM_ASSET_CHAR_DRY_BONES_RED_MODEL                            0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* aram/char/dry_bones_red/model.dat @ 0x1A54F820 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_MODEL                                 0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* aram/char/fire_bro/model.dat @ 0x1A55D600 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_TEXTURES                      0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* aram/char/koopa_troopa_red/textures.dat @ 0x1A56EB80 */
+#define ARAM_ASSET_CHAR_TOAD_BLUE_TEXTURES                             0x0000040B, 0x40007960, 0x00263C20, 0x00003E14 /* aram/char/toad_blue/textures.dat @ 0x1A573C20 */
+#define ARAM_ASSET_CHAR_TOAD_YELLOW_TEXTURES                           0x0000040B, 0x40007960, 0x00267A40, 0x00003DF4 /* aram/char/toad_yellow/textures.dat @ 0x1A577A40 */
+#define ARAM_ASSET_CHAR_TOAD_GREEN_TEXTURES                            0x0000040B, 0x40007960, 0x0026B840, 0x00003CEC /* aram/char/toad_green/textures.dat @ 0x1A57B840 */
+#define ARAM_ASSET_CHAR_TOAD_PURPLE_TEXTURES                           0x0000040B, 0x40007960, 0x0026F540, 0x00003CE8 /* aram/char/toad_purple/textures.dat @ 0x1A57F540 */
+#define ARAM_ASSET_CHAR_SHY_GUY_BLUE_TEXTURES                          0x0000040B, 0x400066A0, 0x00273240, 0x00002FD4 /* aram/char/shy_guy_blue/textures.dat @ 0x1A583240 */
+#define ARAM_ASSET_CHAR_SHY_GUY_YELLOW_TEXTURES                        0x0000040B, 0x400066A0, 0x00276220, 0x00002FB0 /* aram/char/shy_guy_yellow/textures.dat @ 0x1A586220 */
+#define ARAM_ASSET_CHAR_SHY_GUY_GREEN_TEXTURES                         0x0000040B, 0x400066A0, 0x002791E0, 0x00002FDC /* aram/char/shy_guy_green/textures.dat @ 0x1A5891E0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_BLACK_TEXTURES                         0x0000040B, 0x400066A0, 0x0027C1C0, 0x00002F14 /* aram/char/shy_guy_black/textures.dat @ 0x1A58C1C0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_GREEN_TEXTURES                      0x0000040B, 0x40008F60, 0x0027F0E0, 0x000054F0 /* aram/char/paratroopa_green/textures.dat @ 0x1A58F0E0 */
+#define ARAM_ASSET_CHAR_PIANTA_RED_TEXTURES                            0x0000040B, 0x40005BE0, 0x002845E0, 0x00003AEC /* aram/char/pianta_red/textures.dat @ 0x1A5945E0 */
+#define ARAM_ASSET_CHAR_PIANTA_YELLOW_TEXTURES                         0x0000040B, 0x40005BE0, 0x002880E0, 0x00003AEC /* aram/char/pianta_yellow/textures.dat @ 0x1A5980E0 */
+#define ARAM_ASSET_CHAR_NOKI_RED_TEXTURES                              0x0000040B, 0x400047A0, 0x0028BBE0, 0x000028F8 /* aram/char/noki_red/textures.dat @ 0x1A59BBE0 */
+#define ARAM_ASSET_CHAR_NOKI_GREEN_TEXTURES                            0x0000040B, 0x400047A0, 0x0028E4E0, 0x00002924 /* aram/char/noki_green/textures.dat @ 0x1A59E4E0 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_TEXTURES                            0x0000040B, 0x40006D00, 0x00290E20, 0x00003DF0 /* aram/char/hammer_bro/textures.dat @ 0x1A5A0E20 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_TEXTURES                         0x0000040B, 0x40006D00, 0x00294C20, 0x00003E2C /* aram/char/boomerang_bro/textures.dat @ 0x1A5A4C20 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_RED_TEXTURES                         0x0000040B, 0x40004240, 0x00298A60, 0x00002BC0 /* aram/char/magikoopa_red/textures.dat @ 0x1A5A8A60 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_GREEN_TEXTURES                       0x0000040B, 0x40004240, 0x0029B620, 0x00002BA0 /* aram/char/magikoopa_green/textures.dat @ 0x1A5AB620 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_YELLOW_TEXTURES                      0x0000040B, 0x40004240, 0x0029E1C0, 0x00002CD4 /* aram/char/magikoopa_yellow/textures.dat @ 0x1A5AE1C0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GREEN_TEXTURES                       0x0000040B, 0x40005FA0, 0x002A0EA0, 0x000039F0 /* aram/char/dry_bones_green/textures.dat @ 0x1A5B0EA0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_BLUE_TEXTURES                        0x0000040B, 0x40005FA0, 0x002A48A0, 0x000039C8 /* aram/char/dry_bones_blue/textures.dat @ 0x1A5B48A0 */
+#define ARAM_ASSET_CHAR_MARIO_HAND_L                                   0x0000040B, 0x40008608, 0x002A8280, 0x00005578 /* aram/char/mario/hand_l.dat @ 0x1A5B8280 */
+#define ARAM_ASSET_CHAR_MARIO_HAND_R                                   0x0000040B, 0x40008588, 0x002AD800, 0x00005584 /* aram/char/mario/hand_r.dat @ 0x1A5BD800 */
+#define ARAM_ASSET_CHAR_MARIO_GLOVE_L                                  0x0000040B, 0x400019A4, 0x002B2DA0, 0x0000137C /* aram/char/mario/glove_l.dat @ 0x1A5C2DA0 */
+#define ARAM_ASSET_CHAR_MARIO_GLOVE_R                                  0x0000040B, 0x400019C4, 0x002B4120, 0x000013AC /* aram/char/mario/glove_r.dat @ 0x1A5C4120 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_BATTING                         0x0000040B, 0x400002E0, 0x002B54E0, 0x000001F0 /* aram/char/mario/handpose_batting.dat @ 0x1A5C54E0 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_PITCHING                        0x0000040B, 0x40000344, 0x002B56E0, 0x0000023C /* aram/char/mario/handpose_pitching.dat @ 0x1A5C56E0 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_CATCHING                        0x0000040B, 0x40000154, 0x002B5920, 0x000000CC /* aram/char/mario/handpose_catching.dat @ 0x1A5C5920 */
+#define ARAM_ASSET_CHAR_LUIGI_HAND_L                                   0x0000040B, 0x40007FA8, 0x002B5A00, 0x00005194 /* aram/char/luigi/hand_l.dat @ 0x1A5C5A00 */
+#define ARAM_ASSET_CHAR_LUIGI_HAND_R                                   0x0000040B, 0x40007F48, 0x002BABA0, 0x0000510C /* aram/char/luigi/hand_r.dat @ 0x1A5CABA0 */
+#define ARAM_ASSET_CHAR_LUIGI_GLOVE_L                                  0x0000040B, 0x400019A4, 0x002BFCC0, 0x0000137C /* aram/char/luigi/glove_l.dat @ 0x1A5CFCC0 */
+#define ARAM_ASSET_CHAR_LUIGI_GLOVE_R                                  0x0000040B, 0x400019C4, 0x002C1040, 0x000013AC /* aram/char/luigi/glove_r.dat @ 0x1A5D1040 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_BATTING                         0x0000040B, 0x4000064C, 0x002C2400, 0x000003F8 /* aram/char/luigi/handpose_batting.dat @ 0x1A5D2400 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_PITCHING                        0x0000040B, 0x40000BF8, 0x002C2800, 0x000006B8 /* aram/char/luigi/handpose_pitching.dat @ 0x1A5D2800 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_CATCHING                        0x0000040B, 0x40000628, 0x002C2EC0, 0x000002E4 /* aram/char/luigi/handpose_catching.dat @ 0x1A5D2EC0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_L                             0x0000040B, 0x4000972C, 0x002C31C0, 0x00006198 /* aram/char/donkey_kong/hand_l.dat @ 0x1A5D31C0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_R                             0x0000040B, 0x4000972C, 0x002C9360, 0x000061C4 /* aram/char/donkey_kong/hand_r.dat @ 0x1A5D9360 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_L                            0x0000040B, 0x400019A4, 0x002CF540, 0x00001444 /* aram/char/donkey_kong/glove_l.dat @ 0x1A5DF540 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_R                            0x0000040B, 0x400019A4, 0x002D09A0, 0x00001470 /* aram/char/donkey_kong/glove_r.dat @ 0x1A5E09A0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_BATTING                   0x0000040B, 0x40000514, 0x002D1E20, 0x000002E0 /* aram/char/donkey_kong/handpose_batting.dat @ 0x1A5E1E20 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_PITCHING                  0x0000040B, 0x40000C70, 0x002D2100, 0x00000698 /* aram/char/donkey_kong/handpose_pitching.dat @ 0x1A5E2100 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_CATCHING                  0x0000040B, 0x40000630, 0x002D27A0, 0x000002FC /* aram/char/donkey_kong/handpose_catching.dat @ 0x1A5E27A0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_L                              0x0000040B, 0x400086A8, 0x002D2AA0, 0x0000574C /* aram/char/diddy_kong/hand_l.dat @ 0x1A5E2AA0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_R                              0x0000040B, 0x400086E8, 0x002D8200, 0x000057F0 /* aram/char/diddy_kong/hand_r.dat @ 0x1A5E8200 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_L                             0x0000040B, 0x400019A4, 0x002DDA00, 0x000013BC /* aram/char/diddy_kong/glove_l.dat @ 0x1A5EDA00 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_R                             0x0000040B, 0x400019A4, 0x002DEDC0, 0x000013C4 /* aram/char/diddy_kong/glove_r.dat @ 0x1A5EEDC0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_BATTING                    0x0000040B, 0x400005EC, 0x002E01A0, 0x000003DC /* aram/char/diddy_kong/handpose_batting.dat @ 0x1A5F01A0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_PITCHING                   0x0000040B, 0x40000BD8, 0x002E0580, 0x000006CC /* aram/char/diddy_kong/handpose_pitching.dat @ 0x1A5F0580 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_CATCHING                   0x0000040B, 0x4000065C, 0x002E0C60, 0x00000318 /* aram/char/diddy_kong/handpose_catching.dat @ 0x1A5F0C60 */
+#define ARAM_ASSET_CHAR_PEACH_HAND_L                                   0x0000040B, 0x40007074, 0x002E0F80, 0x00003DF4 /* aram/char/peach/hand_l.dat @ 0x1A5F0F80 */
+#define ARAM_ASSET_CHAR_PEACH_HAND_R                                   0x0000040B, 0x40007154, 0x002E4D80, 0x00003E40 /* aram/char/peach/hand_r.dat @ 0x1A5F4D80 */
+#define ARAM_ASSET_CHAR_PEACH_GLOVE_L                                  0x0000040B, 0x40001804, 0x002E8BC0, 0x000012EC /* aram/char/peach/glove_l.dat @ 0x1A5F8BC0 */
+#define ARAM_ASSET_CHAR_PEACH_GLOVE_R                                  0x0000040B, 0x40001804, 0x002E9EC0, 0x000012E4 /* aram/char/peach/glove_r.dat @ 0x1A5F9EC0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_BATTING                         0x0000040B, 0x4000030C, 0x002EB1C0, 0x00000220 /* aram/char/peach/handpose_batting.dat @ 0x1A5FB1C0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_PITCHING                        0x0000040B, 0x40000248, 0x002EB3E0, 0x000001A0 /* aram/char/peach/handpose_pitching.dat @ 0x1A5FB3E0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_CATCHING                        0x0000040B, 0x4000012C, 0x002EB580, 0x0000009C /* aram/char/peach/handpose_catching.dat @ 0x1A5FB580 */
+#define ARAM_ASSET_CHAR_DAISY_HAND_L                                   0x0000040B, 0x400070B4, 0x002EB620, 0x00003E24 /* aram/char/daisy/hand_l.dat @ 0x1A5FB620 */
+#define ARAM_ASSET_CHAR_DAISY_HAND_R                                   0x0000040B, 0x40007174, 0x002EF460, 0x00003E58 /* aram/char/daisy/hand_r.dat @ 0x1A5FF460 */
+#define ARAM_ASSET_CHAR_DAISY_GLOVE_L                                  0x0000040B, 0x40001804, 0x002F32C0, 0x000012EC /* aram/char/daisy/glove_l.dat @ 0x1A6032C0 */
+#define ARAM_ASSET_CHAR_DAISY_GLOVE_R                                  0x0000040B, 0x40001804, 0x002F45C0, 0x000012F8 /* aram/char/daisy/glove_r.dat @ 0x1A6045C0 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_BATTING                         0x0000040B, 0x400003B8, 0x002F58C0, 0x00000290 /* aram/char/daisy/handpose_batting.dat @ 0x1A6058C0 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_PITCHING                        0x0000040B, 0x40000288, 0x002F5B60, 0x000001C4 /* aram/char/daisy/handpose_pitching.dat @ 0x1A605B60 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_CATCHING                        0x0000040B, 0x400000D8, 0x002F5D40, 0x0000005C /* aram/char/daisy/handpose_catching.dat @ 0x1A605D40 */
+#define ARAM_ASSET_CHAR_YOSHI_HAND_L                                   0x0000040B, 0x400078F0, 0x002F5DA0, 0x00004B18 /* aram/char/yoshi/hand_l.dat @ 0x1A605DA0 */
+#define ARAM_ASSET_CHAR_YOSHI_HAND_R                                   0x0000040B, 0x400078D0, 0x002FA8C0, 0x00004B34 /* aram/char/yoshi/hand_r.dat @ 0x1A60A8C0 */
+#define ARAM_ASSET_CHAR_YOSHI_GLOVE_L                                  0x0000040B, 0x40001B24, 0x002FF400, 0x000013F8 /* aram/char/yoshi/glove_l.dat @ 0x1A60F400 */
+#define ARAM_ASSET_CHAR_YOSHI_GLOVE_R                                  0x0000040B, 0x40001B24, 0x00300800, 0x00001438 /* aram/char/yoshi/glove_r.dat @ 0x1A610800 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_BATTING                         0x0000040B, 0x40000338, 0x00301C40, 0x00000224 /* aram/char/yoshi/handpose_batting.dat @ 0x1A611C40 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_PITCHING                        0x0000040B, 0x400003C4, 0x00301E80, 0x00000284 /* aram/char/yoshi/handpose_pitching.dat @ 0x1A611E80 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_CATCHING                        0x0000040B, 0x4000014C, 0x00302120, 0x000000C0 /* aram/char/yoshi/handpose_catching.dat @ 0x1A612120 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_L                              0x0000040B, 0x40008338, 0x003021E0, 0x00004AFC /* aram/char/baby_mario/hand_l.dat @ 0x1A6121E0 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_R                              0x0000040B, 0x40008318, 0x00306CE0, 0x00004B6C /* aram/char/baby_mario/hand_r.dat @ 0x1A616CE0 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_L                             0x0000040B, 0x40001804, 0x0030B860, 0x000012CC /* aram/char/baby_mario/glove_l.dat @ 0x1A61B860 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_R                             0x0000040B, 0x40001804, 0x0030CB40, 0x000012C8 /* aram/char/baby_mario/glove_r.dat @ 0x1A61CB40 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_BATTING                    0x0000040B, 0x4000015C, 0x0030DE20, 0x000000E0 /* aram/char/baby_mario/handpose_batting.dat @ 0x1A61DE20 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_PITCHING                   0x0000040B, 0x40000138, 0x0030DF00, 0x000000B4 /* aram/char/baby_mario/handpose_pitching.dat @ 0x1A61DF00 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_CATCHING                   0x0000040B, 0x400000CC, 0x0030DFC0, 0x00000058 /* aram/char/baby_mario/handpose_catching.dat @ 0x1A61DFC0 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_L                              0x0000040B, 0x40008338, 0x0030E020, 0x00004B04 /* aram/char/baby_luigi/hand_l.dat @ 0x1A61E020 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_R                              0x0000040B, 0x40008318, 0x00312B40, 0x00004B40 /* aram/char/baby_luigi/hand_r.dat @ 0x1A622B40 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_L                             0x0000040B, 0x40001804, 0x00317680, 0x000012A8 /* aram/char/baby_luigi/glove_l.dat @ 0x1A627680 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_R                             0x0000040B, 0x40001804, 0x00318940, 0x000012C0 /* aram/char/baby_luigi/glove_r.dat @ 0x1A628940 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_BATTING                    0x0000040B, 0x40000194, 0x00319C00, 0x00000110 /* aram/char/baby_luigi/handpose_batting.dat @ 0x1A629C00 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_PITCHING                   0x0000040B, 0x40000138, 0x00319D20, 0x000000B0 /* aram/char/baby_luigi/handpose_pitching.dat @ 0x1A629D20 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_CATCHING                   0x0000040B, 0x400000C8, 0x00319DE0, 0x00000058 /* aram/char/baby_luigi/handpose_catching.dat @ 0x1A629DE0 */
+#define ARAM_ASSET_CHAR_BOWSER_HAND_L                                  0x0000040B, 0x40009960, 0x00319E40, 0x00005AB8 /* aram/char/bowser/hand_l.dat @ 0x1A629E40 */
+#define ARAM_ASSET_CHAR_BOWSER_HAND_R                                  0x0000040B, 0x400098E0, 0x0031F900, 0x00005A0C /* aram/char/bowser/hand_r.dat @ 0x1A62F900 */
+#define ARAM_ASSET_CHAR_BOWSER_GLOVE_L                                 0x0000040B, 0x40001A84, 0x00325320, 0x00001620 /* aram/char/bowser/glove_l.dat @ 0x1A635320 */
+#define ARAM_ASSET_CHAR_BOWSER_GLOVE_R                                 0x0000040B, 0x40001A84, 0x00326940, 0x00001644 /* aram/char/bowser/glove_r.dat @ 0x1A636940 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_BATTING                        0x0000040B, 0x40000414, 0x00327FA0, 0x0000029C /* aram/char/bowser/handpose_batting.dat @ 0x1A637FA0 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_PITCHING                       0x0000040B, 0x40000318, 0x00328240, 0x000001E4 /* aram/char/bowser/handpose_pitching.dat @ 0x1A638240 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_CATCHING                       0x0000040B, 0x400000C8, 0x00328440, 0x00000050 /* aram/char/bowser/handpose_catching.dat @ 0x1A638440 */
+#define ARAM_ASSET_CHAR_WARIO_HAND_L                                   0x0000040B, 0x40007870, 0x003284A0, 0x00004AC8 /* aram/char/wario/hand_l.dat @ 0x1A6384A0 */
+#define ARAM_ASSET_CHAR_WARIO_HAND_R                                   0x0000040B, 0x40007790, 0x0032CF80, 0x00004AE8 /* aram/char/wario/hand_r.dat @ 0x1A63CF80 */
+#define ARAM_ASSET_CHAR_WARIO_GLOVE_L                                  0x0000040B, 0x400019A4, 0x00331A80, 0x00001388 /* aram/char/wario/glove_l.dat @ 0x1A641A80 */
+#define ARAM_ASSET_CHAR_WARIO_GLOVE_R                                  0x0000040B, 0x400019A4, 0x00332E20, 0x000013B8 /* aram/char/wario/glove_r.dat @ 0x1A642E20 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_BATTING                         0x0000040B, 0x400006DC, 0x003341E0, 0x000004A4 /* aram/char/wario/handpose_batting.dat @ 0x1A6441E0 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_PITCHING                        0x0000040B, 0x400005AC, 0x003346A0, 0x000003D0 /* aram/char/wario/handpose_pitching.dat @ 0x1A6446A0 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_CATCHING                        0x0000040B, 0x40000174, 0x00334A80, 0x000000D8 /* aram/char/wario/handpose_catching.dat @ 0x1A644A80 */
+#define ARAM_ASSET_CHAR_WALUIGI_HAND_L                                 0x0000040B, 0x40007C10, 0x00334B60, 0x00004CAC /* aram/char/waluigi/hand_l.dat @ 0x1A644B60 */
+#define ARAM_ASSET_CHAR_WALUIGI_HAND_R                                 0x0000040B, 0x40007AB0, 0x00339820, 0x00004C1C /* aram/char/waluigi/hand_r.dat @ 0x1A649820 */
+#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_L                                0x0000040B, 0x400019A4, 0x0033E440, 0x000013BC /* aram/char/waluigi/glove_l.dat @ 0x1A64E440 */
+#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_R                                0x0000040B, 0x400019A4, 0x0033F800, 0x00001404 /* aram/char/waluigi/glove_r.dat @ 0x1A64F800 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_BATTING                       0x0000040B, 0x40000240, 0x00340C20, 0x00000184 /* aram/char/waluigi/handpose_batting.dat @ 0x1A650C20 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_PITCHING                      0x0000040B, 0x40000188, 0x00340DC0, 0x000000EC /* aram/char/waluigi/handpose_pitching.dat @ 0x1A650DC0 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_CATCHING                      0x0000040B, 0x400000C8, 0x00340EC0, 0x00000050 /* aram/char/waluigi/handpose_catching.dat @ 0x1A650EC0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L                      0x0000040B, 0x40006580, 0x00340F20, 0x00003EFC /* aram/char/koopa_troopa_green/hand_l.dat @ 0x1A650F20 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R                      0x0000040B, 0x400065E0, 0x00344E20, 0x00003F14 /* aram/char/koopa_troopa_green/hand_r.dat @ 0x1A654E20 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_L                     0x0000040B, 0x40001AE4, 0x00348D40, 0x0000147C /* aram/char/koopa_troopa_green/glove_l.dat @ 0x1A658D40 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_R                     0x0000040B, 0x40001AE4, 0x0034A1C0, 0x000014A0 /* aram/char/koopa_troopa_green/glove_r.dat @ 0x1A65A1C0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_BATTING            0x0000040B, 0x40000124, 0x0034B660, 0x0000009C /* aram/char/koopa_troopa_green/handpose_batting.dat @ 0x1A65B660 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_PITCHING           0x0000040B, 0x40000154, 0x0034B700, 0x000000C8 /* aram/char/koopa_troopa_green/handpose_pitching.dat @ 0x1A65B700 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_CATCHING           0x0000040B, 0x400000DC, 0x0034B7E0, 0x00000064 /* aram/char/koopa_troopa_green/handpose_catching.dat @ 0x1A65B7E0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HAND_L                                0x0000040B, 0x40008070, 0x0034B860, 0x000047BC /* aram/char/toad_red/hand_l.dat @ 0x1A65B860 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HAND_R                                0x0000040B, 0x40008030, 0x00350020, 0x00004870 /* aram/char/toad_red/hand_r.dat @ 0x1A660020 */
+#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_L                               0x0000040B, 0x400019A4, 0x003548A0, 0x00001330 /* aram/char/toad_red/glove_l.dat @ 0x1A6648A0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_R                               0x0000040B, 0x400019C4, 0x00355BE0, 0x00001324 /* aram/char/toad_red/glove_r.dat @ 0x1A665BE0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_BATTING                      0x0000040B, 0x40000170, 0x00356F20, 0x000000EC /* aram/char/toad_red/handpose_batting.dat @ 0x1A666F20 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_PITCHING                     0x0000040B, 0x4000012C, 0x00357020, 0x000000AC /* aram/char/toad_red/handpose_pitching.dat @ 0x1A667020 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_CATCHING                     0x0000040B, 0x400000C8, 0x003570E0, 0x00000050 /* aram/char/toad_red/handpose_catching.dat @ 0x1A6670E0 */
+#define ARAM_ASSET_CHAR_BOO_HAND_L                                     0x0000040B, 0x40002544, 0x00357140, 0x00001D2C /* aram/char/boo/hand_l.dat @ 0x1A667140 */
+#define ARAM_ASSET_CHAR_BOO_HAND_R                                     0x0000040B, 0x40002544, 0x00358E80, 0x00001D24 /* aram/char/boo/hand_r.dat @ 0x1A668E80 */
+#define ARAM_ASSET_CHAR_BOO_GLOVE_L                                    0x0000040B, 0x40001A04, 0x0035ABC0, 0x000014B8 /* aram/char/boo/glove_l.dat @ 0x1A66ABC0 */
+#define ARAM_ASSET_CHAR_BOO_GLOVE_R                                    0x0000040B, 0x40001A04, 0x0035C080, 0x000014DC /* aram/char/boo/glove_r.dat @ 0x1A66C080 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_BATTING                           0x0000040B, 0x400000F8, 0x0035D560, 0x00000064 /* aram/char/boo/handpose_batting.dat @ 0x1A66D560 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_PITCHING                          0x0000040B, 0x400000E8, 0x0035D5E0, 0x0000005C /* aram/char/boo/handpose_pitching.dat @ 0x1A66D5E0 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_CATCHING                          0x0000040B, 0x400000CC, 0x0035D640, 0x00000060 /* aram/char/boo/handpose_catching.dat @ 0x1A66D640 */
+#define ARAM_ASSET_CHAR_TOADETTE_HAND_L                                0x0000040B, 0x40008070, 0x0035D6A0, 0x000049CC /* aram/char/toadette/hand_l.dat @ 0x1A66D6A0 */
+#define ARAM_ASSET_CHAR_TOADETTE_HAND_R                                0x0000040B, 0x40008030, 0x00362080, 0x00004AC4 /* aram/char/toadette/hand_r.dat @ 0x1A672080 */
+#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_L                               0x0000040B, 0x400019A4, 0x00366B60, 0x00001394 /* aram/char/toadette/glove_l.dat @ 0x1A676B60 */
+#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_R                               0x0000040B, 0x400019C4, 0x00367F00, 0x000013A0 /* aram/char/toadette/glove_r.dat @ 0x1A677F00 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_BATTING                      0x0000040B, 0x400000DC, 0x003692A0, 0x00000064 /* aram/char/toadette/handpose_batting.dat @ 0x1A6792A0 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_PITCHING                     0x0000040B, 0x40000144, 0x00369320, 0x000000B0 /* aram/char/toadette/handpose_pitching.dat @ 0x1A679320 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_CATCHING                     0x0000040B, 0x400000EC, 0x003693E0, 0x00000078 /* aram/char/toadette/handpose_catching.dat @ 0x1A6793E0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_L                             0x0000040B, 0x40001B98, 0x00369460, 0x000011F4 /* aram/char/shy_guy_red/hand_l.dat @ 0x1A679460 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_R                             0x0000040B, 0x40001B98, 0x0036A660, 0x00001200 /* aram/char/shy_guy_red/hand_r.dat @ 0x1A67A660 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_L                            0x0000040B, 0x400019A4, 0x0036B860, 0x00001398 /* aram/char/shy_guy_red/glove_l.dat @ 0x1A67B860 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_R                            0x0000040B, 0x400019A4, 0x0036CC00, 0x000013A0 /* aram/char/shy_guy_red/glove_r.dat @ 0x1A67CC00 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_BATTING                   0x0000040B, 0x400000E8, 0x0036DFA0, 0x00000064 /* aram/char/shy_guy_red/handpose_batting.dat @ 0x1A67DFA0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_PITCHING                  0x0000040B, 0x40000174, 0x0036E020, 0x000000D0 /* aram/char/shy_guy_red/handpose_pitching.dat @ 0x1A67E020 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_CATCHING                  0x0000040B, 0x40000118, 0x0036E100, 0x000000A0 /* aram/char/shy_guy_red/handpose_catching.dat @ 0x1A67E100 */
+#define ARAM_ASSET_CHAR_BIRDO_HAND_L                                   0x0000040B, 0x400090E4, 0x0036E1A0, 0x00005EC8 /* aram/char/birdo/hand_l.dat @ 0x1A67E1A0 */
+#define ARAM_ASSET_CHAR_BIRDO_HAND_R                                   0x0000040B, 0x4000799C, 0x00374080, 0x00004B94 /* aram/char/birdo/hand_r.dat @ 0x1A684080 */
+#define ARAM_ASSET_CHAR_BIRDO_GLOVE_L                                  0x0000040B, 0x400019A4, 0x00378C20, 0x000013D8 /* aram/char/birdo/glove_l.dat @ 0x1A688C20 */
+#define ARAM_ASSET_CHAR_BIRDO_GLOVE_R                                  0x0000040B, 0x400019A4, 0x0037A000, 0x00001448 /* aram/char/birdo/glove_r.dat @ 0x1A68A000 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_BATTING                         0x0000040B, 0x40000204, 0x0037B460, 0x00000150 /* aram/char/birdo/handpose_batting.dat @ 0x1A68B460 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_PITCHING                        0x0000040B, 0x4000028C, 0x0037B5C0, 0x000001A4 /* aram/char/birdo/handpose_pitching.dat @ 0x1A68B5C0 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_CATCHING                        0x0000040B, 0x40000110, 0x0037B780, 0x0000009C /* aram/char/birdo/handpose_catching.dat @ 0x1A68B780 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_L                              0x0000040B, 0x40001EE4, 0x0037B820, 0x00001734 /* aram/char/monty_mole/hand_l.dat @ 0x1A68B820 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_R                              0x0000040B, 0x40001F04, 0x0037CF60, 0x00001738 /* aram/char/monty_mole/hand_r.dat @ 0x1A68CF60 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_GLOVE_R                             0x0000040B, 0x40000110, 0x0037E6A0, 0x00000080 /* aram/char/monty_mole/glove_r.dat @ 0x1A68E6A0 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_BATTING                    0x0000040B, 0x400000EC, 0x0037E720, 0x00000070 /* aram/char/monty_mole/handpose_batting.dat @ 0x1A68E720 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_CATCHING                   0x0000040B, 0x400000DC, 0x0037E7A0, 0x00000064 /* aram/char/monty_mole/handpose_catching.dat @ 0x1A68E7A0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_L                               0x0000040B, 0x40007F28, 0x0037E820, 0x000042C0 /* aram/char/bowser_jr/hand_l.dat @ 0x1A68E820 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_R                               0x0000040B, 0x40007EE8, 0x00382AE0, 0x000042E0 /* aram/char/bowser_jr/hand_r.dat @ 0x1A692AE0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_L                              0x0000040B, 0x40001804, 0x00386DC0, 0x00001300 /* aram/char/bowser_jr/glove_l.dat @ 0x1A696DC0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_R                              0x0000040B, 0x40001804, 0x003880C0, 0x0000132C /* aram/char/bowser_jr/glove_r.dat @ 0x1A6980C0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_BATTING                     0x0000040B, 0x40000258, 0x00389400, 0x0000018C /* aram/char/bowser_jr/handpose_batting.dat @ 0x1A699400 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_PITCHING                    0x0000040B, 0x400002A8, 0x003895A0, 0x000001D8 /* aram/char/bowser_jr/handpose_pitching.dat @ 0x1A6995A0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_CATCHING                    0x0000040B, 0x40000138, 0x00389780, 0x000000C0 /* aram/char/bowser_jr/handpose_catching.dat @ 0x1A699780 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_L                          0x0000040B, 0x40006580, 0x00389840, 0x00003EEC /* aram/char/paratroopa_red/hand_l.dat @ 0x1A699840 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_R                          0x0000040B, 0x400065C0, 0x0038D740, 0x00003F00 /* aram/char/paratroopa_red/hand_r.dat @ 0x1A69D740 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_L                         0x0000040B, 0x40001AE4, 0x00391640, 0x0000147C /* aram/char/paratroopa_red/glove_l.dat @ 0x1A6A1640 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_R                         0x0000040B, 0x40001AE4, 0x00392AC0, 0x000014A0 /* aram/char/paratroopa_red/glove_r.dat @ 0x1A6A2AC0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_BATTING                0x0000040B, 0x40000108, 0x00393F60, 0x0000008C /* aram/char/paratroopa_red/handpose_batting.dat @ 0x1A6A3F60 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_PITCHING               0x0000040B, 0x4000012C, 0x00394000, 0x000000A8 /* aram/char/paratroopa_red/handpose_pitching.dat @ 0x1A6A4000 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_CATCHING               0x0000040B, 0x400000CC, 0x003940C0, 0x00000058 /* aram/char/paratroopa_red/handpose_catching.dat @ 0x1A6A40C0 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_L                             0x0000040B, 0x40006AF4, 0x00394120, 0x00003E04 /* aram/char/pianta_blue/hand_l.dat @ 0x1A6A4120 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_R                             0x0000040B, 0x40006AD4, 0x00397F40, 0x00003E20 /* aram/char/pianta_blue/hand_r.dat @ 0x1A6A7F40 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_L                            0x0000040B, 0x40001804, 0x0039BD60, 0x00001308 /* aram/char/pianta_blue/glove_l.dat @ 0x1A6ABD60 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_R                            0x0000040B, 0x40001804, 0x0039D080, 0x00001324 /* aram/char/pianta_blue/glove_r.dat @ 0x1A6AD080 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_BATTING                   0x0000040B, 0x40000140, 0x0039E3C0, 0x000000B8 /* aram/char/pianta_blue/handpose_batting.dat @ 0x1A6AE3C0 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_PITCHING                  0x0000040B, 0x40000244, 0x0039E480, 0x00000164 /* aram/char/pianta_blue/handpose_pitching.dat @ 0x1A6AE480 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_CATCHING                  0x0000040B, 0x40000124, 0x0039E600, 0x000000AC /* aram/char/pianta_blue/handpose_catching.dat @ 0x1A6AE600 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_L                               0x0000040B, 0x40005B5C, 0x0039E6C0, 0x00003434 /* aram/char/noki_blue/hand_l.dat @ 0x1A6AE6C0 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_R                               0x0000040B, 0x40005B1C, 0x003A1B00, 0x00003440 /* aram/char/noki_blue/hand_r.dat @ 0x1A6B1B00 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_L                              0x0000040B, 0x40001804, 0x003A4F40, 0x000012E4 /* aram/char/noki_blue/glove_l.dat @ 0x1A6B4F40 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_R                              0x0000040B, 0x40001804, 0x003A6240, 0x000012FC /* aram/char/noki_blue/glove_r.dat @ 0x1A6B6240 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_BATTING                     0x0000040B, 0x40000124, 0x003A7540, 0x000000AC /* aram/char/noki_blue/handpose_batting.dat @ 0x1A6B7540 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_PITCHING                    0x0000040B, 0x400001D8, 0x003A7600, 0x00000130 /* aram/char/noki_blue/handpose_pitching.dat @ 0x1A6B7600 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_CATCHING                    0x0000040B, 0x40000158, 0x003A7740, 0x000000C4 /* aram/char/noki_blue/handpose_catching.dat @ 0x1A6B7740 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_L                              0x0000040B, 0x400086AC, 0x003A7820, 0x00004D1C /* aram/char/hammer_bro/hand_l.dat @ 0x1A6B7820 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_R                              0x0000040B, 0x400086AC, 0x003AC540, 0x00004D1C /* aram/char/hammer_bro/hand_r.dat @ 0x1A6BC540 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_L                             0x0000040B, 0x40001864, 0x003B1260, 0x00001370 /* aram/char/hammer_bro/glove_l.dat @ 0x1A6C1260 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_R                             0x0000040B, 0x40001844, 0x003B25E0, 0x0000139C /* aram/char/hammer_bro/glove_r.dat @ 0x1A6C25E0 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_BATTING                    0x0000040B, 0x40000124, 0x003B3980, 0x000000A4 /* aram/char/hammer_bro/handpose_batting.dat @ 0x1A6C3980 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_PITCHING                   0x0000040B, 0x400000FC, 0x003B3A40, 0x00000080 /* aram/char/hammer_bro/handpose_pitching.dat @ 0x1A6C3A40 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_CATCHING                   0x0000040B, 0x400000C8, 0x003B3AC0, 0x00000058 /* aram/char/hammer_bro/handpose_catching.dat @ 0x1A6C3AC0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_L                              0x0000040B, 0x40008E38, 0x003B3B20, 0x00005AD4 /* aram/char/toadsworth/hand_l.dat @ 0x1A6C3B20 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_R                              0x0000040B, 0x40008BF8, 0x003B9600, 0x00005A74 /* aram/char/toadsworth/hand_r.dat @ 0x1A6C9600 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_L                             0x0000040B, 0x400019A4, 0x003BF080, 0x0000140C /* aram/char/toadsworth/glove_l.dat @ 0x1A6CF080 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_R                             0x0000040B, 0x400019C4, 0x003C04A0, 0x00001434 /* aram/char/toadsworth/glove_r.dat @ 0x1A6D04A0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_BATTING                    0x0000040B, 0x40000108, 0x003C18E0, 0x00000094 /* aram/char/toadsworth/handpose_batting.dat @ 0x1A6D18E0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_PITCHING                   0x0000040B, 0x40000120, 0x003C1980, 0x0000009C /* aram/char/toadsworth/handpose_pitching.dat @ 0x1A6D1980 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_CATCHING                   0x0000040B, 0x400000E0, 0x003C1A20, 0x00000068 /* aram/char/toadsworth/handpose_catching.dat @ 0x1A6D1A20 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_L                          0x0000040B, 0x40008558, 0x003C1AA0, 0x000050B0 /* aram/char/magikoopa_blue/hand_l.dat @ 0x1A6D1AA0 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_R                          0x0000040B, 0x40008658, 0x003C6B60, 0x00005168 /* aram/char/magikoopa_blue/hand_r.dat @ 0x1A6D6B60 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_BATTING                0x0000040B, 0x4000026C, 0x003CBCE0, 0x000001A4 /* aram/char/magikoopa_blue/handpose_batting.dat @ 0x1A6DBCE0 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_PITCHING               0x0000040B, 0x40000148, 0x003CBEA0, 0x000000BC /* aram/char/magikoopa_blue/handpose_pitching.dat @ 0x1A6DBEA0 */
+#define ARAM_ASSET_CHAR_KING_BOO_HAND_L                                0x0000040B, 0x40004020, 0x003CBF60, 0x00002354 /* aram/char/king_boo/hand_l.dat @ 0x1A6DBF60 */
+#define ARAM_ASSET_CHAR_KING_BOO_HAND_R                                0x0000040B, 0x40004080, 0x003CE2C0, 0x00002318 /* aram/char/king_boo/hand_r.dat @ 0x1A6DE2C0 */
+#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_L                               0x0000040B, 0x40001964, 0x003D05E0, 0x00001384 /* aram/char/king_boo/glove_l.dat @ 0x1A6E05E0 */
+#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_R                               0x0000040B, 0x40001964, 0x003D1980, 0x0000139C /* aram/char/king_boo/glove_r.dat @ 0x1A6E1980 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_BATTING                      0x0000040B, 0x400000D8, 0x003D2D20, 0x0000005C /* aram/char/king_boo/handpose_batting.dat @ 0x1A6E2D20 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_PITCHING                     0x0000040B, 0x400000D8, 0x003D2D80, 0x0000005C /* aram/char/king_boo/handpose_pitching.dat @ 0x1A6E2D80 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_CATCHING                     0x0000040B, 0x400000DC, 0x003D2DE0, 0x00000068 /* aram/char/king_boo/handpose_catching.dat @ 0x1A6E2DE0 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_L                           0x0000040B, 0x40000514, 0x003D2E60, 0x0000041C /* aram/char/petey_piranha/hand_l.dat @ 0x1A6E2E60 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_R                           0x0000040B, 0x40000554, 0x003D3280, 0x00000440 /* aram/char/petey_piranha/hand_r.dat @ 0x1A6E3280 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_BATTING                 0x0000040B, 0x400000D8, 0x003D36C0, 0x00000060 /* aram/char/petey_piranha/handpose_batting.dat @ 0x1A6E36C0 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_PITCHING                0x0000040B, 0x400000D8, 0x003D3720, 0x00000060 /* aram/char/petey_piranha/handpose_pitching.dat @ 0x1A6E3720 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_L                              0x0000040B, 0x400086A8, 0x003D3780, 0x0000574C /* aram/char/dixie_kong/hand_l.dat @ 0x1A6E3780 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_R                              0x0000040B, 0x400086E8, 0x003D8EE0, 0x000057F0 /* aram/char/dixie_kong/hand_r.dat @ 0x1A6E8EE0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_L                             0x0000040B, 0x400019A4, 0x003DE6E0, 0x000013BC /* aram/char/dixie_kong/glove_l.dat @ 0x1A6EE6E0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_R                             0x0000040B, 0x400019A4, 0x003DFAA0, 0x000013C4 /* aram/char/dixie_kong/glove_r.dat @ 0x1A6EFAA0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_BATTING                    0x0000040B, 0x40000260, 0x003E0E80, 0x000001A0 /* aram/char/dixie_kong/handpose_batting.dat @ 0x1A6F0E80 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_PITCHING                   0x0000040B, 0x40000214, 0x003E1020, 0x00000164 /* aram/char/dixie_kong/handpose_pitching.dat @ 0x1A6F1020 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_CATCHING                   0x0000040B, 0x400000DC, 0x003E11A0, 0x00000068 /* aram/char/dixie_kong/handpose_catching.dat @ 0x1A6F11A0 */
+#define ARAM_ASSET_CHAR_GOOMBA_HAND_L                                  0x0000040B, 0x40000994, 0x003E1220, 0x00000824 /* aram/char/goomba/hand_l.dat @ 0x1A6F1220 */
+#define ARAM_ASSET_CHAR_GOOMBA_HAND_R                                  0x0000040B, 0x400009B4, 0x003E1A60, 0x00000830 /* aram/char/goomba/hand_r.dat @ 0x1A6F1A60 */
+#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_L                                 0x0000040B, 0x40001804, 0x003E22A0, 0x00001304 /* aram/char/goomba/glove_l.dat @ 0x1A6F22A0 */
+#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_R                                 0x0000040B, 0x40001804, 0x003E35C0, 0x00001330 /* aram/char/goomba/glove_r.dat @ 0x1A6F35C0 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_BATTING                        0x0000040B, 0x400000D8, 0x003E4900, 0x00000060 /* aram/char/goomba/handpose_batting.dat @ 0x1A6F4900 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_PITCHING                       0x0000040B, 0x400000D8, 0x003E4960, 0x0000005C /* aram/char/goomba/handpose_pitching.dat @ 0x1A6F4960 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_CATCHING                       0x0000040B, 0x400000FC, 0x003E49C0, 0x0000008C /* aram/char/goomba/handpose_catching.dat @ 0x1A6F49C0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_L                              0x0000040B, 0x40000994, 0x003E4A60, 0x00000824 /* aram/char/paragoomba/hand_l.dat @ 0x1A6F4A60 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_R                              0x0000040B, 0x400009B4, 0x003E52A0, 0x00000830 /* aram/char/paragoomba/hand_r.dat @ 0x1A6F52A0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_L                             0x0000040B, 0x40001804, 0x003E5AE0, 0x00001304 /* aram/char/paragoomba/glove_l.dat @ 0x1A6F5AE0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_R                             0x0000040B, 0x40001804, 0x003E6E00, 0x00001330 /* aram/char/paragoomba/glove_r.dat @ 0x1A6F6E00 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_BATTING                    0x0000040B, 0x400000D8, 0x003E8140, 0x0000005C /* aram/char/paragoomba/handpose_batting.dat @ 0x1A6F8140 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_PITCHING                   0x0000040B, 0x400000D8, 0x003E81A0, 0x00000058 /* aram/char/paragoomba/handpose_pitching.dat @ 0x1A6F81A0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_CATCHING                   0x0000040B, 0x400000FC, 0x003E8200, 0x0000008C /* aram/char/paragoomba/handpose_catching.dat @ 0x1A6F8200 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_L                          0x0000040B, 0x40006E6C, 0x003E82A0, 0x00004380 /* aram/char/dry_bones_gray/hand_l.dat @ 0x1A6F82A0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_R                          0x0000040B, 0x40006E4C, 0x003EC620, 0x00004308 /* aram/char/dry_bones_gray/hand_r.dat @ 0x1A6FC620 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_L                         0x0000040B, 0x40001824, 0x003F0940, 0x000012B8 /* aram/char/dry_bones_gray/glove_l.dat @ 0x1A700940 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_R                         0x0000040B, 0x40001804, 0x003F1C00, 0x000012E8 /* aram/char/dry_bones_gray/glove_r.dat @ 0x1A701C00 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_BATTING                0x0000040B, 0x40000148, 0x003F2F00, 0x000000C8 /* aram/char/dry_bones_gray/handpose_batting.dat @ 0x1A702F00 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_PITCHING               0x0000040B, 0x400001A8, 0x003F2FE0, 0x000000FC /* aram/char/dry_bones_gray/handpose_pitching.dat @ 0x1A702FE0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_CATCHING               0x0000040B, 0x40000110, 0x003F30E0, 0x0000009C /* aram/char/dry_bones_gray/handpose_catching.dat @ 0x1A7030E0 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_L                                0x0000040B, 0x40006960, 0x003F3180, 0x00003FB0 /* aram/char/fire_bro/hand_l.dat @ 0x1A703180 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_R                                0x0000040B, 0x40006980, 0x003F7140, 0x00003FAC /* aram/char/fire_bro/hand_r.dat @ 0x1A707140 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_L                               0x0000040B, 0x40001864, 0x003FB100, 0x00001370 /* aram/char/fire_bro/glove_l.dat @ 0x1A70B100 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_R                               0x0000040B, 0x40001844, 0x003FC480, 0x0000139C /* aram/char/fire_bro/glove_r.dat @ 0x1A70C480 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_BATTING                      0x0000040B, 0x40000124, 0x003FD820, 0x000000A4 /* aram/char/fire_bro/handpose_batting.dat @ 0x1A70D820 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_PITCHING                     0x0000040B, 0x400000FC, 0x003FD8E0, 0x00000080 /* aram/char/fire_bro/handpose_pitching.dat @ 0x1A70D8E0 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_CATCHING                     0x0000040B, 0x400000C8, 0x003FD960, 0x00000058 /* aram/char/fire_bro/handpose_catching.dat @ 0x1A70D960 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_L                           0x0000040B, 0x40005BE0, 0x003FD9C0, 0x0000397C /* aram/char/boomerang_bro/hand_l.dat @ 0x1A70D9C0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_R                           0x0000040B, 0x40005BA0, 0x00401340, 0x0000398C /* aram/char/boomerang_bro/hand_r.dat @ 0x1A711340 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_L                          0x0000040B, 0x40001864, 0x00404CE0, 0x00001370 /* aram/char/boomerang_bro/glove_l.dat @ 0x1A714CE0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_R                          0x0000040B, 0x40001844, 0x00406060, 0x0000139C /* aram/char/boomerang_bro/glove_r.dat @ 0x1A716060 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_BATTING                 0x0000040B, 0x40000124, 0x00407400, 0x000000A4 /* aram/char/boomerang_bro/handpose_batting.dat @ 0x1A717400 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_PITCHING                0x0000040B, 0x400000FC, 0x004074C0, 0x00000080 /* aram/char/boomerang_bro/handpose_pitching.dat @ 0x1A7174C0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_CATCHING                0x0000040B, 0x400000C8, 0x00407540, 0x00000058 /* aram/char/boomerang_bro/handpose_catching.dat @ 0x1A717540 */
+#define ARAM_ASSET_CHAR_MARIO_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000EFCE, 0x004075A0, 0x00008CDC /* aram/char/mario/anim_cutscene_select.dat @ 0x1A7175A0 */
+#define ARAM_ASSET_CHAR_LUIGI_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000E896, 0x00410280, 0x00008ADC /* aram/char/luigi/anim_cutscene_select.dat @ 0x1A720280 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000A1B0, 0x00418D60, 0x00005930 /* aram/char/donkey_kong/anim_cutscene_select.dat @ 0x1A728D60 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000D3E4, 0x0041E6A0, 0x00007AC8 /* aram/char/diddy_kong/anim_cutscene_select.dat @ 0x1A72E6A0 */
+#define ARAM_ASSET_CHAR_PEACH_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000C5B2, 0x00426180, 0x00006B28 /* aram/char/peach/anim_cutscene_select.dat @ 0x1A736180 */
+#define ARAM_ASSET_CHAR_DAISY_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000AEE6, 0x0042CCC0, 0x00006214 /* aram/char/daisy/anim_cutscene_select.dat @ 0x1A73CCC0 */
+#define ARAM_ASSET_CHAR_YOSHI_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000BDA2, 0x00432EE0, 0x00006620 /* aram/char/yoshi/anim_cutscene_select.dat @ 0x1A742EE0 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000B8F8, 0x00439500, 0x00006478 /* aram/char/baby_mario/anim_cutscene_select.dat @ 0x1A749500 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE_SELECT                0x0000040B, 0x400072FA, 0x0043F980, 0x00003440 /* aram/char/baby_luigi/anim_cutscene_select.dat @ 0x1A74F980 */
+#define ARAM_ASSET_CHAR_BOWSER_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* aram/char/bowser/anim_cutscene_select.dat @ 0x1A752DC0 */
+#define ARAM_ASSET_CHAR_WARIO_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* aram/char/wario/anim_cutscene_select.dat @ 0x1A758820 */
+#define ARAM_ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_SELECT                   0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* aram/char/waluigi/anim_cutscene_select.dat @ 0x1A764120 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_SELECT        0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* aram/char/koopa_troopa_green/anim_cutscene_select.dat @ 0x1A770DA0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* aram/char/toad_red/anim_cutscene_select.dat @ 0x1A775640 */
+#define ARAM_ASSET_CHAR_BOO_ANIM_CUTSCENE_SELECT                       0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* aram/char/boo/anim_cutscene_select.dat @ 0x1A77AF40 */
+#define ARAM_ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* aram/char/toadette/anim_cutscene_select.dat @ 0x1A77ED20 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000A4DC, 0x004760A0, 0x00005138 /* aram/char/shy_guy_red/anim_cutscene_select.dat @ 0x1A7860A0 */
+#define ARAM_ASSET_CHAR_BIRDO_ANIM_CUTSCENE_SELECT                     0x0000040B, 0x4000C0B2, 0x0047B1E0, 0x00006B48 /* aram/char/birdo/anim_cutscene_select.dat @ 0x1A78B1E0 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000BCBA, 0x00481D40, 0x00006588 /* aram/char/monty_mole/anim_cutscene_select.dat @ 0x1A791D40 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000A028, 0x004882E0, 0x00005460 /* aram/char/bowser_jr/anim_cutscene_select.dat @ 0x1A7982E0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE_SELECT            0x0000040B, 0x40007B86, 0x0048D740, 0x000039A8 /* aram/char/paratroopa_red/anim_cutscene_select.dat @ 0x1A79D740 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000D3D6, 0x00491100, 0x00007510 /* aram/char/pianta_blue/anim_cutscene_select.dat @ 0x1A7A1100 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x400094DA, 0x00498620, 0x00004DC0 /* aram/char/noki_blue/anim_cutscene_select.dat @ 0x1A7A8620 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_SELECT                0x0000040B, 0x40008E8E, 0x0049D3E0, 0x00004890 /* aram/char/hammer_bro/anim_cutscene_select.dat @ 0x1A7AD3E0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000A3F8, 0x004A1C80, 0x000055E4 /* aram/char/toadsworth/anim_cutscene_select.dat @ 0x1A7B1C80 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE_SELECT            0x0000040B, 0x4000B4A4, 0x004A7280, 0x000064C4 /* aram/char/magikoopa_blue/anim_cutscene_select.dat @ 0x1A7B7280 */
+#define ARAM_ASSET_CHAR_KING_BOO_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x40007FCC, 0x004AD760, 0x00003DD4 /* aram/char/king_boo/anim_cutscene_select.dat @ 0x1A7BD760 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000DD92, 0x004B1540, 0x00007374 /* aram/char/petey_piranha/anim_cutscene_select.dat @ 0x1A7C1540 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000D5B0, 0x004B88C0, 0x00007A18 /* aram/char/dixie_kong/anim_cutscene_select.dat @ 0x1A7C88C0 */
+#define ARAM_ASSET_CHAR_GOOMBA_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x4000AA9C, 0x004C02E0, 0x00005AE0 /* aram/char/goomba/anim_cutscene_select.dat @ 0x1A7D02E0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_SELECT                0x0000040B, 0x4000E134, 0x004C5DC0, 0x00007100 /* aram/char/paragoomba/anim_cutscene_select.dat @ 0x1A7D5DC0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE_SELECT            0x0000040B, 0x4000B02E, 0x004CCEC0, 0x00005BDC /* aram/char/dry_bones_gray/anim_cutscene_select.dat @ 0x1A7DCEC0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                   0x0000040B, 0x400004D8, 0x004D2AA0, 0x00000340 /* aram/char/shared/handpose_event_set_00.dat @ 0x1A7E2AA0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                   0x0000040B, 0x40000314, 0x004D2DE0, 0x00000204 /* aram/char/shared/handpose_event_set_01.dat @ 0x1A7E2DE0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                   0x0000040B, 0x40000280, 0x004D3000, 0x000001C4 /* aram/char/shared/handpose_event_set_02.dat @ 0x1A7E3000 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03                   0x0000040B, 0x4000026C, 0x004D31E0, 0x000001A0 /* aram/char/shared/handpose_event_set_03.dat @ 0x1A7E31E0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04                   0x0000040B, 0x40000464, 0x004D3380, 0x000002F0 /* aram/char/shared/handpose_event_set_04.dat @ 0x1A7E3380 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05                   0x0000040B, 0x40000544, 0x004D3680, 0x00000364 /* aram/char/shared/handpose_event_set_05.dat @ 0x1A7E3680 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06                   0x0000040B, 0x400002E4, 0x004D3A00, 0x000001D4 /* aram/char/shared/handpose_event_set_06.dat @ 0x1A7E3A00 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07                   0x0000040B, 0x40000418, 0x004D3BE0, 0x000002C8 /* aram/char/shared/handpose_event_set_07.dat @ 0x1A7E3BE0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08                   0x0000040B, 0x40000444, 0x004D3EC0, 0x000002CC /* aram/char/shared/handpose_event_set_08.dat @ 0x1A7E3EC0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09                   0x0000040B, 0x400003D8, 0x004D41A0, 0x00000278 /* aram/char/shared/handpose_event_set_09.dat @ 0x1A7E41A0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10                   0x0000040B, 0x40000630, 0x004D4420, 0x0000040C /* aram/char/shared/handpose_event_set_10.dat @ 0x1A7E4420 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11                   0x0000040B, 0x400001CC, 0x004D4840, 0x00000130 /* aram/char/shared/handpose_event_set_11.dat @ 0x1A7E4840 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12                   0x0000040B, 0x40000448, 0x004D4980, 0x000002AC /* aram/char/shared/handpose_event_set_12.dat @ 0x1A7E4980 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13                   0x0000040B, 0x40000390, 0x004D4C40, 0x00000258 /* aram/char/shared/handpose_event_set_13.dat @ 0x1A7E4C40 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14                   0x0000040B, 0x40000394, 0x004D4EA0, 0x00000248 /* aram/char/shared/handpose_event_set_14.dat @ 0x1A7E4EA0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15                   0x0000040B, 0x400004F8, 0x004D5100, 0x00000304 /* aram/char/shared/handpose_event_set_15.dat @ 0x1A7E5100 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16                   0x0000040B, 0x400003D8, 0x004D5420, 0x00000220 /* aram/char/shared/handpose_event_set_16.dat @ 0x1A7E5420 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17                   0x0000040B, 0x4000033C, 0x004D5640, 0x00000238 /* aram/char/shared/handpose_event_set_17.dat @ 0x1A7E5640 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18                   0x0000040B, 0x40000444, 0x004D5880, 0x000002AC /* aram/char/shared/handpose_event_set_18.dat @ 0x1A7E5880 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19                   0x0000040B, 0x400001B0, 0x004D5B40, 0x00000110 /* aram/char/shared/handpose_event_set_19.dat @ 0x1A7E5B40 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20                   0x0000040B, 0x400002C0, 0x004D5C60, 0x000001D4 /* aram/char/shared/handpose_event_set_20.dat @ 0x1A7E5C60 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21                   0x0000040B, 0x40000168, 0x004D5E40, 0x000000E4 /* aram/char/shared/handpose_event_set_21.dat @ 0x1A7E5E40 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22                   0x0000040B, 0x400000D8, 0x004D5F40, 0x00000058 /* aram/char/shared/handpose_event_set_22.dat @ 0x1A7E5F40 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23                   0x0000040B, 0x40000284, 0x004D5FA0, 0x00000178 /* aram/char/shared/handpose_event_set_23.dat @ 0x1A7E5FA0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24                   0x0000040B, 0x400000C8, 0x004D6120, 0x00000050 /* aram/char/shared/handpose_event_set_24.dat @ 0x1A7E6120 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25                   0x0000040B, 0x4000019C, 0x004D6180, 0x00000100 /* aram/char/shared/handpose_event_set_25.dat @ 0x1A7E6180 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26                   0x0000040B, 0x40000278, 0x004D6280, 0x0000019C /* aram/char/shared/handpose_event_set_26.dat @ 0x1A7E6280 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                   0x0000040B, 0x4000021C, 0x004D6420, 0x00000164 /* aram/char/shared/handpose_event_set_27.dat @ 0x1A7E6420 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                   0x0000040B, 0x400000C8, 0x004D65A0, 0x0000004C /* aram/char/shared/handpose_event_set_28.dat @ 0x1A7E65A0 */
+#define ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS           0x0000040B, 0x4013764C, 0x1A7E6800, 0x0007DB48 /* tex/in_game_hud_text_counts_team_names_results.dat */
+#define ASSET_TEX_HUD_FRAMES                                           0x0000040B, 0x4003E3DC, 0x1A864800, 0x00021420 /* tex/hud_frames.dat */
+#define ASSET_TEX_CONTROLS_SCREEN                                      0x0000040B, 0x4002EC10, 0x1A886000, 0x00013108 /* tex/controls_screen.dat */
+#define ASSET_TEX_RESULTS_AND_RANKING_SCREENS                          0x0000040B, 0x400E72C0, 0x1A899800, 0x00060768 /* tex/results_and_ranking_screens.dat */
+#define ASSET_TEX_PLAY_CALL_TEXT_DOUBLE_LIGHTNING                      0x0000040B, 0x40049404, 0x1A8FA000, 0x00020E34 /* tex/play_call_text_double_lightning.dat */
+#define ASSET_TEX_HELP_SCREENS_BATTING_MARIO                           0x0000040B, 0x4010FD70, 0x1A91B000, 0x0005E284 /* tex/help_screens_batting_mario.dat */
+#define ASSET_TEX_HELP_SCREENS_PITCHING_BOWSER                         0x0000040B, 0x400DB738, 0x1A979800, 0x00049AB4 /* tex/help_screens_pitching_bowser.dat */
+#define ASSET_TEX_HELP_SCREENS_3                                       0x0000040B, 0x400E9864, 0x1A9C3800, 0x00059DC0 /* tex/help_screens_3.dat */
+#define ASSET_TEX_HELP_SCREENS_4                                       0x0000040B, 0x400B7718, 0x1AA1D800, 0x00050288 /* tex/help_screens_4.dat */
+#define ASSET_TEX_HELP_SCREENS_5                                       0x0000040B, 0x400D87FC, 0x1AA6E000, 0x00047BC4 /* tex/help_screens_5.dat */
+#define ASSET_TEX_HELP_SCREENS_6                                       0x0000040B, 0x400D643C, 0x1AAB6000, 0x0004E3AC /* tex/help_screens_6.dat */
+#define ASSET_TEX_HELP_SCREENS_7                                       0x0000040B, 0x400D5C7C, 0x1AB04800, 0x00048D9C /* tex/help_screens_7.dat */
+#define ASSET_TEX_HELP_SCREENS_8                                       0x0000040B, 0x400B767C, 0x1AB4D800, 0x00047518 /* tex/help_screens_8.dat */
+#define ASSET_TEX_PRACTICE_ICONS_BALL_BAT_GOOD_JOB                     0x0000040B, 0x400441F8, 0x1AB95000, 0x0001AA84 /* tex/practice_icons_ball_bat_good_job.dat */
+#define ASSET_TEX_TEXT_GLYPH_SHEETS                                    0x0000040B, 0x40107BCC, 0x1ABB0000, 0x0006911C /* tex/text_glyph_sheets.dat */
+#define ASSET_TEX_CHARACTER_PORTRAITS_DOTTED                           0x0000040B, 0x4001ED60, 0x1AC19800, 0x0000CFF0 /* tex/character_portraits_dotted.dat */
+#define ASSET_TEX_BLANK_TEXTURE_1                                      0x0000040B, 0x4000BF30, 0x1AC26800, 0x000026E0 /* tex/blank_texture_1.dat */
+#define ASSET_TEX_BLANK_TEXTURE_2                                      0x0000040B, 0x40003498, 0x1AC29000, 0x00000E28 /* tex/blank_texture_2.dat */
+#define ASSET_TEX_BLANK_TEXTURE_3                                      0x0000040B, 0x4000BDE0, 0x1AC2A000, 0x000024F4 /* tex/blank_texture_3.dat */
+#define ASSET_TEX_BLANK_TEXTURE_4                                      0x0000040B, 0x40006088, 0x1AC2C800, 0x00001290 /* tex/blank_texture_4.dat */
+#define ASSET_TEX_BLANK_TEXTURE_5                                      0x0000040B, 0x400049F0, 0x1AC2E000, 0x000018F4 /* tex/blank_texture_5.dat */
+#define ASSET_TEX_BLANK_TEXTURE_6                                      0x0000040B, 0x40005ECC, 0x1AC30000, 0x00001D38 /* tex/blank_texture_6.dat */
+#define ASSET_TEX_BLANK_TEXTURE_7                                      0x0000040B, 0x40002670, 0x1AC32000, 0x00000BE8 /* tex/blank_texture_7.dat */
+#define ASSET_TEX_LOADING_TIP_WELCOME_TO_MARIO_SUPERSTAR_BASEBALL      0x00000000, 0x00028240, 0x1AC33000, 0x00028240 /* tex/loading_tip_welcome_to_mario_superstar_baseball.dat */
+#define ASSET_TEX_LOADING_TIP_WHAT_S_A_STAR_CHANCE                     0x00000000, 0x00028240, 0x1AC5B800, 0x00028240 /* tex/loading_tip_what_s_a_star_chance.dat */
+#define ASSET_TEX_LOADING_TIP_STAR_CHANCE                              0x00000000, 0x00028240, 0x1AC84000, 0x00028240 /* tex/loading_tip_star_chance.dat */
+#define ASSET_TEX_LOADING_TIP_WHAT_S_CHEMISTRY                         0x00000000, 0x00028240, 0x1ACAC800, 0x00028240 /* tex/loading_tip_what_s_chemistry.dat */
+#define ASSET_TEX_LOADING_TIP_WATCH_YOUR_STAMINA                       0x00000000, 0x00028240, 0x1ACD5000, 0x00028240 /* tex/loading_tip_watch_your_stamina.dat */
+#define ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_THE_BLOCKS             0x00000000, 0x00028240, 0x1ACFD800, 0x00028240 /* tex/loading_tip_hit_the_ball_onto_the_blocks.dat */
+#define ASSET_TEX_LOADING_TIP_WATCH_OUT_FOR_BARRELS                    0x00000000, 0x00028240, 0x1AD26000, 0x00028240 /* tex/loading_tip_watch_out_for_barrels.dat */
+#define ASSET_TEX_LOADING_TIP_CAREFUL_WHEN_YOU_CROSS_THE_RIVER         0x00000000, 0x00028240, 0x1AD4E800, 0x00028240 /* tex/loading_tip_careful_when_you_cross_the_river.dat */
+#define ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_A_KLAPTRAP             0x00000000, 0x00028240, 0x1AD77000, 0x00028240 /* tex/loading_tip_hit_the_ball_onto_a_klaptrap.dat */
+#define ASSET_TEX_LOADING_TIP_STAY_AWAY_FROM_CHAIN_CHOMPS              0x00000000, 0x00028240, 0x1AD9F800, 0x00028240 /* tex/loading_tip_stay_away_from_chain_chomps.dat */
+#define ASSET_TEX_LOADING_TIP_FORECAST_SANDSTORMS                      0x00000000, 0x00028240, 0x1ADC8000, 0x00028240 /* tex/loading_tip_forecast_sandstorms.dat */
+#define ASSET_TEX_LOADING_TIP_TEAM_STARS_ARE_HIDDEN_IN_THE_SAND        0x00000000, 0x00028240, 0x1ADF0800, 0x00028240 /* tex/loading_tip_team_stars_are_hidden_in_the_sand.dat */
+#define ASSET_TEX_LOADING_TIP_PIRANHA_PLANT_INFESTATION                0x00000000, 0x00028240, 0x1AE19000, 0x00028240 /* tex/loading_tip_piranha_plant_infestation.dat */
+#define ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_THE_STAR_PIRANHA_PLANT 0x00000000, 0x00028240, 0x1AE41800, 0x00028240 /* tex/loading_tip_hit_the_ball_onto_the_star_piranha_plant.dat */
+#define ASSET_TEX_LOADING_TIP_THWOMPS_CAN_BE_A_PAIN                    0x00000000, 0x00028240, 0x1AE6A000, 0x00028240 /* tex/loading_tip_thwomps_can_be_a_pain.dat */
+#define ASSET_TEX_LOADING_TIP_DON_T_GET_BURNT                          0x00000000, 0x00028240, 0x1AE92800, 0x00028240 /* tex/loading_tip_don_t_get_burnt.dat */
+#define ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL                   0x00000000, 0x00028240, 0x1AEBB000, 0x00028240 /* tex/loading_tip_aim_for_the_star_panel.dat */
+
+#else
+
 #define ASSET_ARAM_CHUNK_OFFSET 0x1A15E800
 
 #define ASSET_TEX_HAND_AND_GLOVE_TEXTURES_VSSITUATIONS                 0x00000000, 0x00010100, 0x00000000, 0x00010100 /* tex/hand_and_glove_textures_vssituations.dat */
@@ -3184,5 +4768,6 @@
 #define ASSET_TEX_LOADING_TIP_DON_T_GET_BURNT                          0x00000000, 0x00028240, 0x1ACE0800, 0x00028240 /* tex/loading_tip_don_t_get_burnt.dat */
 #define ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL                   0x00000000, 0x00028240, 0x1AD09000, 0x00028240 /* tex/loading_tip_aim_for_the_star_panel.dat */
 
+#endif
 #endif
 #endif

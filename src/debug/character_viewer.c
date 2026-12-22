@@ -48,6 +48,7 @@
 #include "main/model/hand_items.h"
 #include "main/model/actor_object.h"
 #include "main/effects/dust.h"
+#include "main/graphics/screen_size.h"
 #include "main/model/actor_util.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/character_anims.h"
@@ -63,7 +64,6 @@ extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, voi
 extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
-extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void initCameras(void);
 extern void spawnSkidMark(Vec *pos, s32 id, SkidMarkParams *params);
 extern void extendSkidMark(Vec *pos, s32 id);
@@ -1416,9 +1416,9 @@ static u8 gMotionCategoryBaseIds[8] = {
     CHARACTER_ANIM_MENU_IDLE,
 };
 
-static u32 gGroundTextureFile[4] = {0x0, 0x200, US_JP(0x18AAF800, 0x18AA0800), 0x15450};
+static u32 gGroundTextureFile[4] = {0x0, 0x200, EU_US_JP(0x18C61000, 0x18AAF800, 0x18AA0800), 0x15450};
 
-static u32 gAttachModelFile[4] = {0x40B, 0x400204C0, US_JP(0x191C1800, 0x191C1000), 0x13FCC};
+static u32 gAttachModelFile[4] = {ASSET_PROP_MUSHROOM_CUP};
 static u8 lbl_1_data_A960[16] = {3, 3};
 static const char *gHandModelNames[2] = {"HAND", "GLOVE"};
 
@@ -2351,7 +2351,7 @@ void charView_update(void) {
     screenBlurState.alpha = 0xFF;
     screenBlurState.jitterX = 0.0f;
     screenBlurState.jitterY = 0.0f;
-    screenBlurState.textureHeight = 0x1C0;
+    screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
     startScreenCaptureTask();
     addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
@@ -3666,7 +3666,7 @@ void charView_setupModel(void) {
     hugeAnimStruct.poolObjects[0].rotation.x = hugeAnimStruct.poolObjects[0].rotation.y = hugeAnimStruct.poolObjects[0].rotation.z = 0.0f;
     CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
-    dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], 0.5f);
+    dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], ANIMATION_STEP);
     {
         id = s0->partBones[3];
         entry0 = &hugeAnimStruct.actorTables[0]->entries[0];
@@ -3700,7 +3700,7 @@ void charView_setupModel(void) {
     s0->pos.x = 0.0f;
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
-    s0->speed = 0.5f;
+    s0->speed = ANIMATION_STEP;
     s0->drawMode = DRAW_MODE_NORMAL;
     s0->charId = gCharViewScene.characters[0];
     s0->active = TRUE;
@@ -3770,7 +3770,7 @@ void charView_resetCamera(void) {
     gCharViewCamera.target.z = 10.0f;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
     gCharViewCamera.orbit = CHAR_VIEW_CAMERA_FLY;
     gCharViewCamera.forward = 0.0f;
     gCharViewCamera.pitch = 0;
@@ -6025,7 +6025,7 @@ void charView_drawRod(DbgDrawRow *blob) {
 void charView_drawSpotlight(void) {
     Mtx44 proj;
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
+    C_MTXOrtho(proj, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -6038,9 +6038,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
@@ -6051,9 +6051,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(310.0f, 0.0f, -1.0f);
     GXColor1u32(gSpotlightColors[0]);
-    GXPosition3f32(220.0f, 336.0f, -1.0f);
+    GXPosition3f32(220.0f, (f32)(GAME_SCREEN_HEIGHT * 3 / 4), -1.0f);
     GXColor1u32(gSpotlightColors[1]);
-    GXPosition3f32(420.0f, 336.0f, -1.0f);
+    GXPosition3f32(420.0f, (f32)(GAME_SCREEN_HEIGHT * 3 / 4), -1.0f);
     GXColor1u32(gSpotlightColors[1]);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -6061,9 +6061,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -2.0f);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -2.0f);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -2.0f);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -2.0f);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -2.0f);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_FALSE);
     GXSetAlphaUpdate(GX_FALSE);
@@ -6073,9 +6073,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);

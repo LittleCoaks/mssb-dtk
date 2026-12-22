@@ -44,7 +44,7 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 What exists:
 
 - All five versions split and rebuild, and pass their sha1 checks.
-- `GYQE01` and `GYQJ01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
+- `GYQE01` and `GYQJ01` are linked from our source, and `GYQP01` except for `pitcher.c`. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `objects.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
@@ -52,7 +52,8 @@ What exists:
 
 To do:
 
-- Do the same for `GYQP01` and the demos: run the carry-over script and compile the shared source.
+- Match `pitchSetPhysicsConstants` for `GYQP01`.
+- Do the same for the demos: run the carry-over script and compile the shared source.
 
 ## 2. Organization
 
@@ -70,7 +71,7 @@ Move files in their own pull request, with one commit per folder and no other ch
 
 Suggested order: `GYQJ01`, `GYQP01`, then the two demos. The Japanese release is by far the closest to `GYQE01`, so it tests the tools with the fewest real differences. The demos are nearly the same as each other.
 
-`GYQJ01` is done ([versions.md](versions.md)).
+`GYQJ01` is done, and `GYQP01` is done except for one function ([versions.md](versions.md)).
 
 For each version, get the shared source to compile first, then work through the functions that differ.
 

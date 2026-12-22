@@ -8,6 +8,7 @@
  * where they were with the other shared enums. */
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 typedef struct {
     /*0x00*/ f32 dirX; // unit vector the fielder was running along when the dash began
@@ -849,6 +850,6 @@ typedef struct _SpecialFieldingActionConstants {
     /*0x56*/ s16 cutoffFrameCycleReset; // 20
 } SpecialFieldingActionConstants; // size: 0x58
 
-extern SpecialFieldingActionConstants specialFielderActionConstants;
+extern SpecialFieldingActionConstants specialFielderActionConstants[VIDEO_RATES];
 
 #endif // __FIELDER_TYPES_H_

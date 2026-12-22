@@ -3,8 +3,9 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
-extern u8 rumbleFramesByStrength[];
+extern u8 rumbleFramesByStrength[VIDEO_RATES][10];
 extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
@@ -81,6 +82,6 @@ void rumblePlayer(int player, int strength) {
         } else {
             player = g_GameLogic.teamPort[player];
         }
-        startRumble(player, rumbleFramesByStrength[strength * 2], rumbleFramesByStrength[strength * 2 + 1]);
+        startRumble(player, rumbleFramesByStrength[VIDEO_RATE][strength * 2], rumbleFramesByStrength[VIDEO_RATE][strength * 2 + 1]);
     }
 }

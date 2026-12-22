@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera_script.h"
 #include "game/animation/anim_object.h"
+#include "main/graphics/screen_size.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/dvdsys.h"
 #include "main/system/memory_stack.h"
@@ -2790,7 +2791,7 @@ void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     s16 right = x + w;
     s16 bottom = y + h;
 
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, -100.0f);
+    C_MTXOrtho(proj, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, -100.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     PSMTXIdentity(mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
@@ -2831,7 +2832,7 @@ void camDebugPoints_draw(void) {
             int wholeX = (int)point->x;
             int wholeZ = (int)point->z;
             int screenX = wholeX * 320 + 320;
-            int screenY = wholeZ * 224 + 224;
+            int screenY = wholeZ * (GAME_SCREEN_HEIGHT / 2) + GAME_SCREEN_HEIGHT / 2;
             // No effect; breakpoint hooks.
             if (i == 0x87) {
                 i = 0x87;

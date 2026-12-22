@@ -40,6 +40,7 @@ enum {
     SPRITE_Z_PRESET_LESS = 2,
 };
 
+void setSpriteScissor(s32 x, s32 y, s32 width, s32 height);
 void setSpriteZPreset(int mode);
 
 #endif // !__GRAPHICS_SPRT_H_

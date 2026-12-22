@@ -18,7 +18,6 @@
 #include "game/baserunning/runner.h"
 #include "game/fielding/fielder.h"
 #include "game/match_setup/roster_init.h"
-#include "game/practice/player_control_transition.h"
 #include "game/math/saturating_increment.h"
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
@@ -78,8 +77,12 @@ void practiceRunning_runFrame(void) {
 
 // .text:0x000B6C9C size:0xE4
 void practiceRunning_checkPlayEnd(void) {
+    s16 endFrame;
+
     if (g_Practice.instructionNumber >= 0) {
-        if (g_Practice.allowPlayToEndIndicator == FALSE) {
+        if (g_Practice.allowPlayToEndIndicator != FALSE) {
+            endFrame = FRAMES(60);
+        } else {
             g_FieldingLogic.playOverCounter = 0;
             return;
         }
@@ -90,9 +93,9 @@ void practiceRunning_checkPlayEnd(void) {
         return;
     }
     SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
-    if (g_FieldingLogic.playOverCounter >= 0x3c) {
+    if (g_FieldingLogic.playOverCounter >= endFrame) {
         practice_endPlay();
-    } else if (g_FieldingLogic.playOverCounter == 0x36) {
+    } else if (g_FieldingLogic.playOverCounter == endFrame - 6) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
 }
@@ -185,7 +188,15 @@ void pitchingPracticeSetup(void) {
             setTutorialState(TUTORIAL_STATE_PLAYER_CONTROL);
         } else {
             practice_resetInstructionState();
+#if VERSION >= VERSION_EU
+            if (g_System.is50Hz) {
+                g_Practice.commandList = practice_instructions_pitchingPtrs_50hz[g_Practice.practiceLevel];
+            } else {
+                g_Practice.commandList = practice_instructions_pitchingPtrs[g_Practice.practiceLevel];
+            }
+#else
             g_Practice.commandList = practice_instructions_pitchingPtrs[g_Practice.practiceLevel];
+#endif
             setTutorialState(TUTORIAL_STATE_DEMONSTRATION);
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);

@@ -2,9 +2,47 @@
 object: orig/GYQP01/sys/main.dol
 hash: 04190af5b26d65659999e2eee1e00092234619c0
 mw_comment_version: 8
+# Earlier common groups still use ordinary .bss until their boundaries are known.
+common_start: 0x80381650
 
 symbols: config/GYQP01/symbols.txt
 splits: config/GYQP01/splits.txt
+
+# The text engine's display lists (text/text.c) start with a GX draw opcode
+# and vertex count that read as pointers into .text/.init.
+block_relocations:
+- source: 0x800ED7A0
+  end: 0x800EEE40
+# The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
+# holds a word that reads as a pointer into .bss.
+- source: 0x800F83A0
+  end: 0x800FA720
+
+# The MusyX DSP microcode, extracted at build time so the binary stays out of git
+# (included by libs/Musyx/src/dsp_import.c).
+extract:
+- symbol: dspSlave
+  binary: musyx/dspSlave.bin
+  header: musyx/dspSlave.inc
+  header_type: raw
+- symbol: lbl_800F7B00
+  header: card/lbl_800F7B00.inc
+  header_type: raw
+- symbol: sCardIcon
+  header: card/sCardIcon.inc
+  header_type: raw
+- symbol: sCardBanner
+  header: card/sCardBanner.inc
+  header_type: raw
+- symbol: sCardComment
+  header: card/sCardComment.inc
+  header_type: raw
+- symbol: sCardTitle
+  header: card/sCardTitle.inc
+  header_type: raw
+
+# Nothing reads the build date (main/system/build_date.c), so the linker would strip it.
+force_active: [buildDate]
 
 modules:
 - object: orig/GYQP01/files/game.rel
@@ -16,6 +54,8 @@ modules:
   hash: 98141d0e75e32c344cbd2b40c98d49cfa31cb7c6
   symbols: config/GYQP01/menus/symbols.txt
   splits: config/GYQP01/menus/splits.txt
+  block_relocations:
+  - source: .text:0x00001480
 
 - object: orig/GYQP01/files/debug.rel
   hash: 887fc9d08bc8e8016f108fe9e5d963f9aadd399f

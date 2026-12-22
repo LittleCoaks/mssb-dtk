@@ -2,6 +2,7 @@
 #define __GAME_MATCH_SETUP_AI_TABLES_H_
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 // Tables defined in ai_tables.c, except the batter's, which are in game/batting/batter_ai.h.
 
@@ -17,14 +18,14 @@ extern u8 perfectPitchProb[3][4];
 extern u8 pitcherAIStarPitchProb[5][4];
 extern s8 pitcherAIStarPitchProbAdjust[2];
 extern u8 pickOffProb[4][4]; // [CHARACTER_CLASS][AI level], percent
-extern s16 pitcherAIPitchStartFrames[4];
+extern s16 pitcherAIPitchStartFrames[3][VIDEO_RATES];
 
 // Fielder AI
 extern const f32 toyFieldCpuWanderPushDist[4];
-extern const s16 toyFieldCpuWanderDurationRange[2];
+extern const s16 toyFieldCpuWanderDurationRange[VIDEO_RATES][2];
 extern s16 fielderReactionFrameOffsets[2];
 extern u8 fielderAINormalThrowProb[2];
-extern s16 fielderAIThrowFramesMargin;
+extern s16 fielderAIThrowFramesMargin[VIDEO_RATES];
 
 // Runner AI
 extern s16 runnerAIDropGradeAdjust[];

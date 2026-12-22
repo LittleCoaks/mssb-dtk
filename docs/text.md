@@ -15,7 +15,7 @@ A mode loads a bank file with `ARAMTransfer`, `relocateTextBank` turns its strin
 | 2 | `RECORDS` | `text/records.dat` | the Records book (`dictionary.c`) and Records screen (`records_screen.c`) |
 | 3 | - | - | nothing in the decomp |
 | 4 | `CHALLENGE` | `text/challenge_dialogue.dat` | `challenge_loadDialogueTextTask` (`challenge_script.c`) |
-| 5 | `PRACTICE` | `text/practice.dat` | `practice_simulation.c` |
+| 5 | `PRACTICE` | `text/practice.dat` | `guided_practice.c` |
 | 6 | `MATCH` | `text/match.dat` | `match_loading.c` |
 | 7 | `MENUS_SHIFTED` | - | `initTextRendering`: bank 0's string array viewed as a bank, so its string `i` is bank 0's string `i + 1` |
 | 8-11 | `FONT` + style | - | the fonts' texture pages |

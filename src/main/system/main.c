@@ -22,6 +22,8 @@
 #include "main/text/text.h"
 #include "main/graphics/screen_capture.h"
 #include "main/graphics/shadow_map.h"
+#include "main/system/video_rate.h"
+#include "main/frontend/mb_subfunc.h"
 
 /* Holding all three for 30 frames requests a reset. */
 #define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
@@ -80,6 +82,13 @@ s32 discErrorStatus;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
 __declspec(section ".sdata2") const u32 shadowClearColor;
+
+#if VERSION >= VERSION_EU
+// These follow character_tables.c's data with no 8-byte alignment between, so they are defined there too.
+extern u32 motorsOff[4];
+extern const char motorsOffMessage[];
+extern void OSReport(const char* format, ...);
+#endif
 
 extern void updateModelAnimations(void);
 
@@ -201,6 +210,16 @@ void registerBaseSceneTasks(void) {
     insertSceneTask(uiDrawTask, 0x7000);
 }
 
+// Nothing in the European release, which has already stopped them.
+static inline void stopMotors(void) {
+#if VERSION <= VERSION_US
+    PADControlMotor(0, PAD_MOTOR_STOP_HARD);
+    PADControlMotor(1, PAD_MOTOR_STOP_HARD);
+    PADControlMotor(2, PAD_MOTOR_STOP_HARD);
+    PADControlMotor(3, PAD_MOTOR_STOP_HARD);
+#endif
+}
+
 void main(void) {
     void* sem;
     u32 mode = 0;
@@ -208,7 +227,11 @@ void main(void) {
     u32 status;
     u16 token;
     u8 cur;
+#if VERSION >= VERSION_EU
+    u32 code;
 
+    OSReport("start!");
+#endif
     initRenderMode(NULL, 0x40000, 0x10);
     initShadowMaps(1);
     initDiscErrorTexture();
@@ -227,12 +250,18 @@ void main(void) {
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-#if VERSION >= VERSION_US
+#if VERSION >= VERSION_EU
+    resetEnabled = TRUE;
+    g_System.resetAllowed = 1;
+    g_System.resetComboReleased = 1;
+#elif VERSION >= VERSION_US
     g_System.resetAllowed = 0;
 #else
     g_System.resetAllowed = 1;
 #endif
+#if VERSION <= VERSION_US
     g_System.resetComboReleased = 0;
+#endif
     g_System.consoleMenuRequested = 0;
 #if VERSION >= VERSION_US
     g_System.resetCode = OSGetResetCode();
@@ -244,6 +273,15 @@ void main(void) {
     resetEffectState();
     g_System.animationsFrozen = 0;
     resetCharGridTransitions();
+#if VERSION >= VERSION_EU
+    if (HAS_RESET_CODE(RESET_CODE_VIDEO_RATE_CHOSEN)) {
+        initVideoRate(OSGetEuRgb60Mode() == 0);
+    } else {
+        initVideoRate(1);
+    }
+    setHealthWarningShown(HAS_RESET_CODE(RESET_CODE_HEALTH_WARNING_SHOWN));
+    setVideoRateChosen(HAS_RESET_CODE(RESET_CODE_VIDEO_RATE_CHOSEN));
+#endif
     loadDefaultMinigameRecords();
 
     sem = &g_Graphic.doneSemaphore;
@@ -321,8 +359,12 @@ void main(void) {
             VISetBlack(TRUE);
             VIFlush();
             VIWaitForRetrace();
+#if VERSION >= VERSION_EU
+            ((void (*)(s32))blackScreenCallback)(videoIs50Hz != 1);
+#else
             getProgressiveMode();
             blackScreenCallback();
+#endif
             VISetBlack(FALSE);
             VIFlush();
             VIWaitForRetrace();
@@ -331,6 +373,10 @@ void main(void) {
         blackScreenCallback = NULL;
     } while (!resetRequested(cur));
 
+#if VERSION >= VERSION_EU
+    PADControlAllMotors(motorsOff);
+    OSReport(motorsOffMessage);
+#endif
 #if VERSION >= VERSION_US
     DVDDumpWaitingQueue();
 #endif
@@ -355,26 +401,32 @@ void main(void) {
 #if VERSION <= VERSION_JP
         OSReport(lbl_800E4DCC);
 #endif
-        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
+        stopMotors();
         OSResetSystem(1, 0, 1);
     } else {
 #if VERSION >= VERSION_US
         mode = 0;
-        if (DVDCheckDisk() != 0 && mutedForDiscError == 0) {
+        if (DVDCheckDisk() != 0 && mutedForDiscError == 0
+#if VERSION >= VERSION_EU
+            && DVDGetDriveStatus() != DVD_STATE_WAITING
+#endif
+        ) {
             mode = 1;
         }
         mode = (mode == 0);
 #else
         OSReport(lbl_800E4DEC);
 #endif
-        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
-        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
-#if VERSION >= VERSION_US
+        stopMotors();
+#if VERSION >= VERSION_EU
+        if (!mode) {
+            code = (videoIs50Hz != 1 ? RESET_CODE_60HZ : 0) | 1 | (isHealthWarningShown() ? RESET_CODE_HEALTH_WARNING_SHOWN : 0) |
+                   (isVideoRateChosen() ? RESET_CODE_VIDEO_RATE_CHOSEN : 0);
+        } else {
+            code = 1;
+        }
+        OSResetSystem(mode, code, 0);
+#elif VERSION >= VERSION_US
         OSResetSystem(mode, (getProgressiveMode() ? 2 : 0) | 1, 0);
 #else
         if (resetComboTriggered) {

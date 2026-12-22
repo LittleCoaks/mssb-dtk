@@ -119,6 +119,34 @@ typedef struct _ToyFieldObj {
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
 extern void attachShadowDisplayObjects(void* actor, void* file);
 
+// What each file of the stadium's archive holds. The European release puts the table first in .data.
+#define TOY_FIELD_FILE_TYPES \
+    {                                                                                                       \
+        STADIUM_FILE_TEXTURES,                                                                              \
+     /* ground and wall panels */                                                                           \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,                     \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,                     \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,                     \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,                     \
+     /* pop-ups */                                                                                          \
+        STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, \
+        STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,                          \
+        STADIUM_FILE_MODEL, /* ground panel extra */                                                        \
+        STADIUM_FILE_MODEL, /* wall panel extra */                                                          \
+        STADIUM_FILE_MODEL_ANIM, /* pop-up overlay */                                                       \
+        STADIUM_FILE_MODEL, /* wall lights */                                                               \
+        STADIUM_FILE_MODEL, /* base lights */                                                               \
+        STADIUM_FILE_MODEL_ANIM, /* TOY_TYPE_ANIM_20_TO_340 */                                              \
+        STADIUM_FILE_MODEL_ANIM, /* TOY_TYPE_ANIM_60_TO_420 */                                              \
+     /* ground and wall panels */                                                                           \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,     \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,     \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,     \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,     \
+    }
+#if VERSION >= VERSION_EU
+static u8 toyFieldFileTypes[47] = TOY_FIELD_FILE_TYPES;
+#endif
 static u8 toyFieldPanelColors[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
 static u8 toyFieldTypeColors[9][3][4] = {
     {{0x05, 0x48, 0x00, 0xFF}, {0x0D, 0xB4, 0x00, 0xFF}, {0x12, 0xFA, 0x00, 0xFF}},
@@ -243,29 +271,9 @@ static ToyWallPanelType toyFieldWallTypesAllHits[TOY_WALL_SLOTS] = {
     {15, 1, 1, 15},
     {TOY_TYPE_END, 0, 255, TOY_TYPE_END},
 };
-static u8 toyFieldFileTypes[47] = {
-    STADIUM_FILE_TEXTURES,
-    // ground and wall panels
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
-    // pop-ups
-    STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,
-    STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,
-    STADIUM_FILE_MODEL,      // ground panel extra
-    STADIUM_FILE_MODEL,      // wall panel extra
-    STADIUM_FILE_MODEL_ANIM, // pop-up overlay
-    STADIUM_FILE_MODEL,      // wall lights
-    STADIUM_FILE_MODEL,      // base lights
-    STADIUM_FILE_MODEL_ANIM, // TOY_TYPE_ANIM_20_TO_340
-    STADIUM_FILE_MODEL_ANIM, // TOY_TYPE_ANIM_60_TO_420
-    // ground and wall panels
-    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
-};
+#if VERSION < VERSION_EU
+static u8 toyFieldFileTypes[47] = TOY_FIELD_FILE_TYPES;
+#endif
 static s8 confirmedPanel = -1;
 static s8 touchedPanel = -1;
 static u8 lbl_3_data_19641 = 0xFF;
@@ -1041,7 +1049,7 @@ void toyField_setPanelTevMode(ToyFieldObj* obj) {
         disp = obj->extraModel->actor->boneArray[1]->dispObj;
         textures = disp->textureData;
         if (disp->displayData->displayStateList[2].id != TOY_DISPLAY_TEV) {
-            OSPanic("sta_c6.c", 0x713, "参照するディスプレイステートがTEV設定部分じゃないです\n");
+            OSPanic("sta_c6.c", EU_VALUE(0x718, 0x713), "参照するディスプレイステートがTEV設定部分じゃないです\n");
         }
         if (obj->type == 2) {
             ((ToyTevSetting*)textures->texturePalette)->mode = 1;

@@ -1,8 +1,11 @@
 #define SQRT2_LINKAGE static
 #include "game/practice/practice_menu.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_practiceMenu
+#include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/practice/guided_practice.h"
-#include "game/practice/batting_fielding_practice.h"
+#include "game/practice/batting_practice.h"
+#include "game/practice/fielding_practice.h"
 #include "game/practice/practice_scene.h"
 #include "game/match_setup/roster_init.h"
 #include "game/match_setup/pause_menu.h"
@@ -405,7 +408,7 @@ void practiceMenu_characterSelectStateHandling(void) {
 
             g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
             g_Minigame.selectSlots[i].confirmedInd = 0;
-            g_Minigame.charChangeFrames[i] = 20;
+            g_Minigame.charChangeFrames[i] = FRAMES(20);
             player = &CHAR_STATS(g_Minigame.selectSlots[i].charID);
             g_Minigame.battingHandedness[i] = player->stats.BattingStance + player->stats.FieldingArm * 2;
         }
@@ -430,7 +433,7 @@ void practiceMenu_characterSelectStateHandling(void) {
             g_Minigame.selectSlots[g_Practice.playerPort].charID = sel;
             g_Minigame.battingHandedness[g_Practice.playerPort] = PLAYER_KEY(g_Minigame.selectSlots[g_Practice.playerPort].charID);
         }
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(30)) {
             g_Minigame.charSelectState = 0;
             g_Practice.practiceState++;
         }
@@ -445,7 +448,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         if (!practice_loadCharacterVoices()) {
             break;
         }
-        if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {
+        if (g_GameLogic.framesInGameStatus_copy >= FRAMES(90)) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (sceneTransition.covered != 0) {

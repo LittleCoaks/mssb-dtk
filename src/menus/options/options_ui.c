@@ -82,11 +82,11 @@ UIRecordDescriptor optionsUIRecords[39] = {
 };
 
 UIRecordDescriptor optionsOverlayUIRecords[6] = {
-    {0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(300, 299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(300, 299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(303, 302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 extern GameSetUpStep gameSetUpStep;

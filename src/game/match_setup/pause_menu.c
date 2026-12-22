@@ -178,7 +178,7 @@ void match_checkForPause(void) {
     pauseMenu_setScreen(PAUSE_SCREEN_OPENING);
     QueueTextToDisplay(HUD_BANNER_PAUSED, 0);
     sound_crowd_EffectsStruct.musicFadeState = TRUE;
-    sound_crowd_EffectsStruct.musicFadeFrames = 0x3B;
+    sound_crowd_EffectsStruct.musicFadeFrames = FRAMES(60) - 1;
 }
 
 // Frames the pause counter runs before the pause screen opens (60 frames, one second at 60 fps)
@@ -192,7 +192,7 @@ void transitionToPauseScreen(void) {
     }
 
     highLevelSimulationFlag[0] = TRUE;
-    if (pauseControl.counter > PAUSE_SCREEN_OPEN_FRAMES) {
+    if (pauseControl.counter > FRAMES(PAUSE_SCREEN_OPEN_FRAMES)) {
         if (pauseControl.side == FALSE) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 pauseControl.optionSet = PAUSE_OPTION_SET_CHALLENGE_FIELDING;
@@ -488,7 +488,7 @@ void pauseMenu_updateBattingTeamMenu(void) {
         }
         break;
     case PAUSE_MENU_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
                     changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
@@ -710,7 +710,7 @@ void pauseMenu_updateFieldingTeamMenu(void) {
         }
         break;
     case PAUSE_MENU_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
                     changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);

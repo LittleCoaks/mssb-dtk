@@ -15,6 +15,7 @@ config/<VERSION>/carry.txt, which has one fix per line ('#' starts a comment):
     nocommon MODULE                  leave the common .bss in one ordinary object, until every file that
                                      has some is linked from source (docs/common_bss.md)
     symbol MODULE NAME = ...         a line for symbols.txt, for a symbol only this version has
+    asset PATH OFFSET DISC_SIZE FLAGS_SIZE LOOKBACK REPEAT    a line for assets.txt, for a file only this version has
     extract SYMBOL HEADER            an extract entry for config.yml (a raw header), for data in the DOL that USA has in its source
 
 How it pairs, in order: functions with the same code (addresses, load and store offsets and other values
@@ -426,6 +427,14 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         for a, c in v.items():
             for b, n in c.items():
                 pts.append((a, b, n))
+        # The order in a section is mostly the same in both. carry.txt can name symbols that moved: those stay out of it.
+        order = {p[0] for p in chain([(s.addr, fixed[s.name], max(s.size, 1)) for s in syms if s.name in fixed])}
+        moved = [s for s in syms if s.name in fixed and s.addr not in order]
+        syms = [s for s in syms if s not in moved]
+        taken = {a for s in moved for a in range(fixed[s.name], fixed[s.name] + max(sizes.get(s.name, s.size), 1))}
+        for s in moved:
+            pts = [p for p in pts if p[0] != s.addr]
+        pts = [p for p in pts if p[1] not in taken]
         for s in syms:
             if s.name in fixed:
                 pts = [p for p in pts if p[0] != s.addr] + [(s.addr, fixed[s.name], 10 ** 6)]
@@ -440,7 +449,7 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         inside = {a for y, z in jump.items() for a in range(y, y + z, 4)}
 
         def fits(s, y):
-            return y in jump if s.name.startswith("jumptable_") else y & ~3 not in inside
+            return y in jump if s.name.startswith("jumptable_") else y & ~3 not in inside and y not in taken
         for s in syms:
             if s.name in banned:
                 continue
@@ -493,6 +502,8 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
         keep = {(a, b) for a, b, _ in chain([(p[0].addr, p[1], 10 ** 6 if p[3] == "carry.txt" else rank[p[2]]) for p in placed])}
         placed = [p for p in placed if (p[0].addr, p[1]) in keep]
         nxt = [p[1] for p in placed[1:]] + [jend]
+        at = sorted(fixed[s.name] for s in moved)
+        nxt = [min([b] + [a for a in at if a > p[1]]) for p, b in zip(placed, nxt)]
         tables = sorted(jump)
         for (s, y, c, r), end in zip(placed, nxt):
             size = sizes.get(s.name, s.size)
@@ -504,6 +515,8 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
             if y + size > end:
                 size, c, r = end - y, "low" if c == "low" else "medium", r + ", smaller"
             out[s] = (y, size, c, r)
+        for s in moved:
+            out[s] = (fixed[s.name], sizes.get(s.name, s.size), "high", "carry.txt, moved")
     return out
 
 
@@ -519,6 +532,8 @@ def read_fixes(path):
             fix["nocommon"][w[1]] = True
         elif w[0] == "nopair":
             ban[w[1]].add(w[2])
+        elif w[0] == "asset":
+            extra["asset"].append(" ".join(w[1:]))
         elif w[0] == "symbol":
             extra[w[1]].append(l.split(None, 2)[2])
         elif w[0] == "extract":
@@ -704,7 +719,14 @@ def config(version, conf, us, where, nocommon, extra, extract):
     return "\n".join(out) + "\n"
 
 
-def assets(version, us, jp, where):
+def asset_line(path, off, disc, flags, look, rept):
+    rel = path.startswith("aram/")
+    unit = 0x20 if rel else 0x800
+    slot = (disc + unit - 1) // unit * unit
+    return f"{path} 0x{off:08X} 0x{disc:X} {flags} {look} {rept} 0x{slot:X} {int(rel)}"
+
+
+def assets(version, us, jp, where, own):
     """The records of ZZZZ.dat's files (docs/file_descriptor_tables.md) in this version, read from the tables that
     hold them. gen_assets_h.py turns the list into macros. A file that no table names is left out."""
     base = [l.split() for l in (ROOT / "config" / BASE / "assets.txt").read_text(encoding="utf-8").splitlines() if l and l[0] != "#"]
@@ -739,9 +761,9 @@ def assets(version, us, jp, where):
         if len(c) > 1:
             print(f"assets: {path} has {len(c)} different records; took the most common")
         w0, rept, look, flags, off, disc = struct.unpack(">HBBIII", c.most_common(1)[0][0])
-        unit = 0x20 if rel else 0x800
-        slot = (disc + unit - 1) // unit * unit
-        out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept} 0x{slot:X} {int(rel)}")
+        out.append(asset_line(path, off + (there if rel else 0), disc, f"0x{flags:08X}", look, rept))
+    for path, off, disc, flags, look, rept in (l.split() for l in own):
+        out.append(asset_line(path, int(off, 16), int(disc, 16), flags, look, rept))
     print(f"assets    {len(found)} of {len(order)} files")
     return "\n".join(out) + "\n"
 
@@ -814,7 +836,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
         if dup:
             sys.exit(f"{n}: names used twice: {dup[:10]}")
     (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"], extra, fix["extract"]), encoding="utf-8", newline="\n")
-    (work / "new/assets.txt").write_text(assets(version, us, jp, where), encoding="utf-8", newline="\n")
+    (work / "new/assets.txt").write_text(assets(version, us, jp, where, extra["asset"]), encoding="utf-8", newline="\n")
     (work / "pairs.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8", newline="\n")
     for a in args.addr:
         n, a = a.split(":")

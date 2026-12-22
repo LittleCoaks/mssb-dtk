@@ -200,7 +200,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
 
 // .text:0x0007C194 size:0x68 mapped:0x806BB228
 BOOL checkReplaySkipButton(void) {
-    if (g_Stats.playFrameCounter < REPLAY_SKIP_FIRST_FRAME) {
+    if ((s32)g_Stats.playFrameCounter < FRAMES(REPLAY_SKIP_FIRST_FRAME)) {
         return FALSE;
     }
     if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {

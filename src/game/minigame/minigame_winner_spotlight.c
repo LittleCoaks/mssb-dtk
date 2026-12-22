@@ -17,6 +17,7 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "game/stadium/sta_c5.h"
+#include "main/graphics/screen_size.h"
 
 // One spotlight beam per player slot.
 #define SPOTLIGHT_PLAYER_COUNT 4
@@ -144,7 +145,7 @@ static const f64 lbl_3_rodata_3D38 = 4503601774854144.0;
 static const f32 sScreenOrigin = 0.0f;
 static const f32 sScreenFarZ = -16777215.0f;
 static const f32 sScreenWidth = 640.0f;
-static const f32 sScreenHeight = 448.0f;
+static const f32 sScreenHeight = GAME_SCREEN_HEIGHT;
 
 // .text:0x0015FF28 size:0x650 mapped:0x8079EFBC
 void minigameWinnerSpotlight_draw(void* arg) {

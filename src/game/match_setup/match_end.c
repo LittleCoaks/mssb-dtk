@@ -118,7 +118,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_MVP_BANNER;
         break;
     case MVP_END_GAME_STEP_MVP_BANNER:
-        if (g_GameLogic.framesInGameStatus_copy > 0xB4) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(180)) {
             g_GameLogic.framesInGameStatus_copy = 0;
             if (g_GameLogic.humanMvpInd != 0) {
                 if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -159,12 +159,12 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case MVP_END_GAME_STEP_SCOREBOARD:
-        if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             endOfGame_menuControl();
         }
         break;
     case MVP_END_GAME_STEP_STAT_BOOK_CLOSE:
-        if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             pauseControl.side ^= 1;
             pauseControl.stateFrames = 0;
             g_GameLogic.framesInGameStatus_copy = 0;

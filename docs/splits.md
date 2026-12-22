@@ -69,11 +69,11 @@ Done so far with this method:
 | `rep_1720` | `0x97144-0x993A8` | `match_setup/match_scene.c` |
 | `rep_1668` | `0x9143C-0x91520` | `hud/toyfield_score_update.c` |
 | `rep_1A80` | `0xAC9F8-0xAFDC0` | `match_setup/pause_menu.c` |
-| `rep_1AD0` | `0xAFDC0-0xB1CB0` | `practice/practice_modes.c` |
-| `rep_1B20` | `0xB1CB0-0xB3A4C` | `practice/guided_practice.c` |
+| `rep_1AD0`, `rep_1B20` | `0xAFDC0-0xB1CB0` | `practice/batting_practice.c` (to `0xB0B5C`) and `practice/fielding_practice.c`, one jump table each |
+| `rep_1B70` | `0xB1CB0-0xB49D4` | `practice/guided_practice.c`. In the European release the jump table of `practiceSimulation` follows the ones before `transitionToPlayerControl` with no 8-byte alignment, so all of this is one file. It was three until then, and each had taken the header table of a neighbour |
 | `rep_31A0` | `0x106DFC-0x110634` | `minigame/minigame_framework.c` |
 | `rep_1C68` | `0xB707C-0xB79AC` | `practice/baserunning_practice.c` (grouping supported by names/call graph and section order; original TU boundary inferred) |
-| `rep_1BC8` | `0xB3B70-0xB5E7C` | two TUs: `practice/practice_simulation.c` (`0xB3B70-0xB49D4`, `.rodata`, `.data 0x10A08-0x10A30`) and `practice/practice_menu.c` (`0xB49D4-0xB5E7C`, `.data 0x10A30-0x10A90`). The `.data` shows it: tables are 0x24 | 4-byte pad | 0x1C, 0x20, 0x24, and the pad is exactly the linker's 8-byte alignment of a one-table unit (cf. `ball_physics`, `loading_state`). Compiling the two halves separately gives `.data` 0x24 and 0x60 and 100% `.data` in both. The boundary between the two jump-table functions is `practiceSimulation` (last of the first) / `practiceMenu_characterSelectStateHandling` (first table of the second); `fn_3_B49D4`, the char-select cursor helper called only by `practiceMenu_characterSelectStateHandling`, was put with the menu. |
+| `rep_1BC8` | `0xB49D4-0xB5E7C` | `practice/practice_menu.c`. The 4-byte pad between its tables and the one before it is the linker's 8-byte alignment of a new file |
 | `rep_1C18` | `0xB5E7C-0xB707C` | `practice/pitching_practice.c` (owns the jump table at `.data 0x10A90`; boundary after `practiceMenu`, where the pitching-practice state references begin) |
 | `rep_3A98` | `0x15AD94-0x15B79C` | `practice/free_fielding_practice.c`, split off the tail of `practice_scene.c` (owns the three jump tables at `.data 0x26F00-0x26F78`) |
 | `rep_CC8`, `rep_D18`, `rep_D68`, `rep_DB8` | `0x59918-0x60768` | `match_setup/match_loading.c`, `match_main.c`, `match_end.c`, `match_flow.c`: the old `match_flow.c` was three TUs (see [the 2026-10-18 section](#the-match-units-between-fielderc-and-animation_dispatchc-2026-10-18)) |
@@ -234,11 +234,11 @@ Units renamed or re-foldered (link order unchanged):
 | `hud/rep_4138.c` | `stadium/stadium_scoreboard_digits.c` |
 | `hud/stadium_draw.c` | `stadium/stadium_draw.c` |
 | `match_setup/rep_0.c` | `match_setup/game_rel_entry.c` |
-| `match_setup/player_control_transition.c` | `practice/player_control_transition.c` |
+| `match_setup/player_control_transition.c` | `practice/player_control_transition.c`, later part of `practice/guided_practice.c` |
 | `fielding/fielder_orientation.c` | `animation/defence_animation.c` |
 | `fielding/offence_animation.c` | `animation/offence_animation.c` |
 | `animation/magikoopa_star_anim.c` | `animation/star_sparks.c` |
-| `practice/practice_modes.c` | `practice/batting_fielding_practice.c` |
+| `practice/practice_modes.c` | `practice/batting_fielding_practice.c`, later split into `batting_practice.c` and `fielding_practice.c` |
 | `match_setup/replay_inputs.c`, `replay_state.c` | `replay/` |
 | `match_setup/stat_tracking.c`, `stat_book.c`, `result_stats.c`, `stat_lookups.c`, `run_scoring.c` | `stats/` |
 | `match_setup/star_missions.c` | `challenge/star_missions.c` |
@@ -1989,7 +1989,7 @@ now starts at `0xC8`.
   so the 8-alignment rule of the main DOL does not apply in this REL, and
   nothing says whether the word at `0x0` is the entry TU's or `menu_boot`'s.
 - **`0x13BA4-0x14574`** lacked a separate `.rodata` header. The six functions
-  now link in `menus/captain_select/debug_unlocks.c`. See 2026-12-12 below.
+  now link in `menus/captain_select/teamselect.c`. See 2026-12-12 below.
 
 Four functions moved; every function keeps its score.
 
@@ -2206,7 +2206,7 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 - `fn_800A6870` ... `fn_800A7BAC`, `fn_800A84C4`, `fn_800A94C4`: only the
   common `g_DiskLoader`/`lbl_803C7420`/`AtBat_ButtonInput1`.
 - The menu functions at `0x13BA4-0x14574` use the shared `capSelectState`
-  (`.bss`) and main-DOL globals. They now belong to `debug_unlocks.c`.
+  (`.bss`) and main-DOL globals. They now belong to `teamselect.c`.
 
 ## 2026-12-10: gap functions placed by default
 
@@ -2433,7 +2433,7 @@ instructions) are `bl`'d from `captain_select.c`, `teamselect.c` and `character_
 (`-inline deferred` inlines such leaves within their own TU), that keeps them out of `captain_select`'s TU, so they
 stay with `captainSelectLoad_updateModels`. All five are drafted: four at 100%, `captainSelectLoad_updateModels` at 99.51%.
 
-**Captain-select debug menu.** `menus/captain_select/debug_unlocks.c` now owns
+**Captain-select debug menu.** `menus/captain_select/debug_unlocks.c` (part of `teamselect.c` since the European release was matched) now owns
 `.text 0x13BA4-0x14574`. The neighbouring `.rodata` ranges each contain one
 table and local constants. `teamselect.c` owns `0x438-0x4B0` and
 `captain_select.c` owns `0x4B0-0x568`. Neither table identifies the original
@@ -3324,7 +3324,7 @@ give the evidence per fold.
 |---|---|---|
 | game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `g_CameraYawWhenUpdated` takes `0x4DC = 0xD4 + 0x408` (the other six) |
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
-| game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
+| game `g_Practice` | `practice/batting_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |
 | menus `saveSelectMessageBox` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `saveSelectState` is read here) |
 | menus `lbl_2_bss_33FBF8` | `challenge/challenge_save_select_ui.c` | `0x4A4 = 0x400 + 0xA4` (`lbl_2_bss_34009C`); no reader, so the 0x400 size is inferred |
@@ -3370,7 +3370,7 @@ the same link slot, the rule picks the owner and the binary does not.
 | `.bss 0x0-0x8` | `menu_boot.c` | only reader of `stadiumLoadQueue` (`0x4`); `0x4` is 4 mod 8, so the section starts at `0x0` |
 | `.bss 0x8-0x18` | `menu_boot.c` | the rule only; `menu_music` links next and would link the same |
 | `.bss 0x18-0x20` | `menu_music.c` | only reader of `menuSoundEffectVolume` and `menuSoundEffectFadeActive` |
-| `.bss 0xAE0-0x1220` | `captain_select/teamselect.c` | only reader of the `u16` at `0xAE0`; the `0x73C` block by the rule (`debug_unlocks`, `captain_select` in the slot) |
+| `.bss 0xAE0-0x1220` | `captain_select/teamselect.c` | only reader of the `u16` at `0xAE0`; the `0x73C` block by the rule (`captain_select` in the slot) |
 | `.bss 0x1220-0x1598` | `captain_select/captain_model_load.c` | only reader of `0x1224`, `0x1228`, `0x122C`; `0x1224` is 4 mod 8, so the section starts at `0x1220`; the `0x368` block by the rule (`options_screen`, `model_state_reset`) |
 | `.bss 0x1598-0x15A0` | `system/after_match.c` | only reader of the `int`; the next word is alignment |
 | `.bss 0xA170-0xA840` | `challenge/challenge_map_actors.c` | only reader of the f32; the `0x6CC` block by the rule (`rep_0C50`, `rep_0CA0`, both overlays) |

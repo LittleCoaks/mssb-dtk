@@ -32,7 +32,6 @@ typedef struct {
 
 extern PracticeModelEffect g_MatchHudState;
 extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
-static const f32 practiceModelAnimSpeed = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_TEXT_PRACTICE },
@@ -112,6 +111,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    g_MatchHudState.effect.ctl.speed = practiceModelAnimSpeed;
+    g_MatchHudState.effect.ctl.speed = ANIMATION_STEP;
     bindMorphTracksToActor(g_MatchHudState.morphFile, hugeAnimStruct.actorTables[2]->entries);
 }

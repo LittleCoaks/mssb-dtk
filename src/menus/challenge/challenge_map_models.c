@@ -25,6 +25,7 @@
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 // The mode argument of mapModels_setupActors: which characters go on the actors.
 typedef enum MapModelSetupMode {
@@ -689,7 +690,7 @@ void mapModels_setupActor(u8 idx) {
     obj->rotation.x = obj->rotation.y = obj->rotation.z = 0.0f;
     CTRLSetTranslation(&entry->control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&entry->control, 0.0f, 0.0f, 0.0f);
-    entry->speed = 0.5f;
+    entry->speed = ANIMATION_STEP;
     entry->speedPending = TRUE;
     shareBone(obj, entry, 3);
     shareBone(obj, entry, 2);
@@ -741,8 +742,7 @@ void mapModels_setupActor(u8 idx) {
         }
     }
     obj->handItems->ready = TRUE;
-    obj->handItems->blocks[1].effect.ctl.speed = 0.5f;
-    obj->handItems->blocks[0].effect.ctl.speed = 0.5f;
+    obj->handItems->blocks[0].effect.ctl.speed = obj->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
     fn_800B2C08(entry->actor, obj->partBones[4]);
     initMirrorBoneMap(obj);
     entry->callback = mapModels_setActorLight;
@@ -778,7 +778,7 @@ void mapModels_setupActor(u8 idx) {
     obj->_273 = 0;
     obj->alpha = 0xFF;
     obj->tevCallback = 0;
-    obj->speed = 0.5f;
+    obj->speed = ANIMATION_STEP;
     switch (obj->charId) {
     case CHAR_ID_DK:
         setDonkeyKongMirrorCallback(obj, entry);

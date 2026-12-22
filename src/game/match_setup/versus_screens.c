@@ -13,6 +13,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "game/hud/runner_items.h"
 #include "main/graphics/File_0x80052734.h"
+#include "main/graphics/screen_size.h"
 #include "game/challenge/star_missions.h"
 #include "menus/challenge/challenge_tables.h"
 #include "game/match_setup/scene_skip.h"
@@ -116,7 +117,7 @@ typedef enum _CROSSFADE_STATE {
 // Frames of the fade out that ends a cutscene (the scene fades for 6 frames). It starts 7 frames before the end, and a skip jumps to 8 before the end.
 #define CUTSCENE_END_FADE_FRAMES 6
 // A cutscene can be skipped once the game status has run this many frames.
-#define CUTSCENE_SKIP_DELAY_FRAMES 0x3C
+#define CUTSCENE_SKIP_DELAY_FRAMES FRAMES(60)
 
 extern void setCharacterCastsShadow(int index, int enable);
 
@@ -608,7 +609,15 @@ void postReplayBatterCelebration(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_LAP) {
-        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]) {
+        int voiceFrame = FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]);
+
+#if VERSION >= VERSION_EU
+        // Scaled to the video rate a second time.
+        if (g_System.is50Hz) {
+            voiceFrame = voiceFrame * 5 / 6;
+        }
+#endif
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == voiceFrame) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -669,7 +678,7 @@ void homeRunEnd(void) {
     }
 
     if (ANIM_OBJ(ACTOR_SLOT_BATTER)->animId == CHARACTER_ANIM_HOME_RUN_END) {
-        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0]) {
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER)->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0])) {
             playCharacterSound(g_Batter.charID, 0);
         }
     }
@@ -711,13 +720,13 @@ void homeRunTrot(void) {
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A)) {
-            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x1F && settings->GameModeSelected != GAME_TYPE_DEMO &&
+            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - FRAMES(30) - 1 && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
                 g_pCutsceneState->skippedInd = TRUE;
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x1F;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - FRAMES(30) - 1;
             }
         }
-        if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 0x1F) {
+        if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - FRAMES(30) - 1) {
             g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
@@ -945,7 +954,7 @@ void championshipScreen(void) {
         int team = scoutState.humanTeam;
         int charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
 
-        if (g_pCutsceneState->frame == celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow][3]) {
+        if (g_pCutsceneState->frame == FRAMES(celebrationVoiceFrames[characterStaticIndexes[charID].requirementRow][3])) {
             playCharacterSound(charID, 7);
         }
     }
@@ -1255,7 +1264,7 @@ void cutscene_holdPictureTask(void) {
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1267,7 +1276,7 @@ void cutscene_holdPictureTask(void) {
     case HOLD_PICTURE_STATE_HOLD:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1297,7 +1306,7 @@ void cutscene_crossfadeTask(void) {
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1309,7 +1318,7 @@ void cutscene_crossfadeTask(void) {
     case CROSSFADE_STATE_FADE:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;

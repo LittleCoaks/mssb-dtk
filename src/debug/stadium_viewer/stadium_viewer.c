@@ -23,6 +23,7 @@
 #include "main/graphics/File_0x80052968.h"
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
+#include "main/graphics/screen_size.h"
 
 /* The three colour lights of the viewer. */
 #define VIEWER_LIGHT_COUNT 3
@@ -129,53 +130,53 @@ static StadiumViewParams gStadiumFogParams[15] = {
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
         {{40.0f, 1.0f, 1.0f, 0x70, 0x10A},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0}},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08800000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
-        {{42.0f, 1.5f, 1.5f, 0xFA0, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF80, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF50, 0x1C0}},
+        {{42.0f, 1.5f, 1.5f, 0xFA0, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF80, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF50, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08400000},
     },
     {
         {{{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f},
          {{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f},
          {{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f}},
-        {{42.0f, 1.5f, 1.5f, 0xFA0, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF80, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF50, 0x1C0}},
+        {{42.0f, 1.5f, 1.5f, 0xFA0, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF80, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF50, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08750000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
-        {{40.0f, 1.0f, 1.0f, 0xB70, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0}},
+        {{40.0f, 1.0f, 1.0f, 0xB70, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08600000},
     },
     {
         {{{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f},
          {{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f},
          {{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f}},
-        {{40.0f, 1.0f, 1.0f, 0xB70, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0}},
+        {{40.0f, 1.0f, 1.0f, 0xB70, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT}},
         {0x00000000, 0x00FFFF00, 0x08600000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f},
          {{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f},
          {{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f}},
-        {{50.0f, 1.0f, 1.0f, 0xB80, 0x1C0},
-         {50.0f, 1.0f, 1.0f, 0x80, 0x1C0},
-         {50.0f, 1.0f, 1.0f, 0xB80, 0x1C0}},
+        {{50.0f, 1.0f, 1.0f, 0xB80, GAME_SCREEN_HEIGHT},
+         {50.0f, 1.0f, 1.0f, 0x80, GAME_SCREEN_HEIGHT},
+         {50.0f, 1.0f, 1.0f, 0xB80, GAME_SCREEN_HEIGHT}},
         {0x392B92A6, 0x00000000, 0x08480000},
     },
     {
@@ -183,8 +184,8 @@ static StadiumViewParams gStadiumFogParams[15] = {
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
         {{40.0f, 1.0f, 1.0f, 0x70, 0x10A},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0}},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08800000},
     },
     {
@@ -192,53 +193,53 @@ static StadiumViewParams gStadiumFogParams[15] = {
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
         {{40.0f, 1.0f, 1.0f, 0x70, 0x10A},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0}},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08800000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
-        {{42.0f, 1.5f, 1.5f, 0xFA0, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF80, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF50, 0x1C0}},
+        {{42.0f, 1.5f, 1.5f, 0xFA0, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF80, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF50, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08400000},
     },
     {
         {{{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f},
          {{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f},
          {{0xFF, 0xDC, 0x96, 0}, 0.0f, 512.0f}},
-        {{42.0f, 1.5f, 1.5f, 0xFA0, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF80, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xF50, 0x1C0}},
+        {{42.0f, 1.5f, 1.5f, 0xFA0, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF80, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xF50, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08750000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
-        {{40.0f, 1.0f, 1.0f, 0xB70, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0}},
+        {{40.0f, 1.0f, 1.0f, 0xB70, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08600000},
     },
     {
         {{{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f},
          {{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f},
          {{0x96, 0xAA, 0xDC, 2}, 80.0f, 300.0f}},
-        {{40.0f, 1.0f, 1.0f, 0xB70, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0xB40, 0x1C0}},
+        {{40.0f, 1.0f, 1.0f, 0xB70, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0xB40, GAME_SCREEN_HEIGHT}},
         {0x00000000, 0x00FFFF00, 0x08600000},
     },
     {
         {{{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f},
          {{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f},
          {{0xAA, 0xBE, 0xD2, 7}, 0.0f, 380.0f}},
-        {{50.0f, 1.0f, 1.0f, 0xB80, 0x1C0},
-         {50.0f, 1.0f, 1.0f, 0x80, 0x1C0},
-         {50.0f, 1.0f, 1.0f, 0xB80, 0x1C0}},
+        {{50.0f, 1.0f, 1.0f, 0xB80, GAME_SCREEN_HEIGHT},
+         {50.0f, 1.0f, 1.0f, 0x80, GAME_SCREEN_HEIGHT},
+         {50.0f, 1.0f, 1.0f, 0xB80, GAME_SCREEN_HEIGHT}},
         {0x392B92A6, 0x00000000, 0x08480000},
     },
     {
@@ -246,8 +247,8 @@ static StadiumViewParams gStadiumFogParams[15] = {
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
         {{40.0f, 1.0f, 1.0f, 0x70, 0x10A},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0}},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08800000},
     },
     {
@@ -255,8 +256,8 @@ static StadiumViewParams gStadiumFogParams[15] = {
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f},
          {{0xAA, 0xBE, 0xD2, 0}, 80.0f, 450.0f}},
         {{40.0f, 1.0f, 1.0f, 0x70, 0x10A},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0},
-         {80.0f, 1.0f, 1.0f, 0x40, 0x1C0}},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT},
+         {80.0f, 1.0f, 1.0f, 0x40, GAME_SCREEN_HEIGHT}},
         {0x37F403C5, 0x00000000, 0x08800000},
     },
 };
@@ -488,7 +489,7 @@ void stadiumView_setProjection(f32 zoom) {
 
     C_MTXFrustum(frustum, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f * inv, 240.0f * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x00007960 size:0x4A4
@@ -539,7 +540,7 @@ void stadiumView_updateCamera(void) {
     inv = 1.0f / inv;
     C_MTXFrustum(frustum, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f * inv, 240.0f * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM * inv, UI_VIEW_TOP * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 
     stadiumView_transformLights(gStadiumView.view);
     applyYScale14Over15(gStadiumView.view, gStadiumView.view);
@@ -1297,7 +1298,7 @@ void stadiumView_drawEnvMapPreview(void) {
     Mtx44 ortho;
     Mtx posMtx;
 
-    C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, -0.0f, -0.5f);
+    C_MTXOrtho(ortho, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, -0.0f, -0.5f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     PSMTXIdentity(posMtx);
     GXLoadPosMtxImm(posMtx, GX_PNMTX0);

@@ -26,6 +26,8 @@
 #include "main/file/character_files.h"
 #include "main/system/progressive_mode.h"
 #include "main/system/File_0x80009180.h"
+#include "main/system/video_rate.h"
+#include "main/frontend/mb_subfunc.h"
 
 extern s32 s32DataId;
 extern s32 s32ProgId;
@@ -34,18 +36,21 @@ void initFontTextureBanks(void);
 void relocateTextBank(void* bank);
 void initSceneTransition(void);
 
-/* OSGetResetCode sets the top bit when the game itself reset the console. */
-#define OS_RESET_CODE_FROM_GAME 0x80000000
-
 #define REL_FILE_MENU 0
 #define REL_FILE_GAME 1
 #define FILE_SIZE_MASK 0x0FFFFFFF // the top bits hold the compression type
 
 /* The RELs, in aaaa.dat. The third, debug.rel, is never loaded here. */
 static MatchFileDescriptor relFileTable[3] = {
+#if VERSION >= VERSION_EU
+    { 0x0000040B, 0x40102984, 0x00000800, 0x0005A998 },
+    { 0x0000040B, 0x40229DC0, 0x0005B800, 0x000F81A4 },
+    { 0x0000040B, 0x4005957C, 0x00154000, 0x00027504 },
+#else
     { 0x0000040B, US_JP(0x401027E4, 0x40102074), 0x00000800, US_JP(0x0005A818, 0x0005A544) },
     { 0x0000040B, US_JP(0x402220F8, 0x40222A88), US_JP(0x0005B800, 0x0005B000), US_JP(0x000F4450, 0x000F4724) },
     { 0x0000040B, US_JP(0x4005912C, 0x40058794), US_JP(0x00150000, 0x0014F800), US_JP(0x000271C0, 0x00026D54) },
+#endif
 };
 
 static MatchFileDescriptor textFileTable[3] = {
@@ -122,10 +127,40 @@ static MatchFileDescriptor loaderFileTable[62] = {
 FileEntry aaaaDatFileDescriptor = {(char*)aaaaDatPath};
 FileEntry zzzzDatFileDescriptor = {(char*)zzzzDatPath};
 
+// Links the REL that was just loaded and runs its first function.
+#define LINK_REL(node) {                                            \
+    OSModuleHeader* module = node->module;                          \
+    g_DiskLoader.entryNum = s32DataId;                              \
+    OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize)); \
+    ICInvalidateRange(node->module, node->moduleSize);              \
+    g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;                \
+    ((void (*)(void))module->prolog)();                             \
+}
+
+// Runs the REL's last function and unlinks it, before the other one is loaded.
+#define UNLINK_REL(node) {              \
+    OSModuleHeader* module;             \
+                                        \
+    popAllButCommonSoundGroup();        \
+    resetAllDrawingStructs();           \
+    registerBaseSceneTasks();           \
+    module = node->module;              \
+    ((void (*)(void))module->epilog)(); \
+    OSUnlink(&module->info);            \
+}
+
+// These are functions in the European release and written out in place in the others.
+#if VERSION >= VERSION_EU
+static inline void linkRel(RelLoaderNode* node) LINK_REL(node)
+static inline void unlinkRel(RelLoaderNode* node) UNLINK_REL(node)
+#else
+#define linkRel(node) LINK_REL(node)
+#define unlinkRel(node) UNLINK_REL(node)
+#endif
+
 void handleLoadingProcess(void) {
     BOOL result;
     RelLoaderNode* node;
-    OSModuleHeader* module;
     MatchFileDescriptor* entry;
 
     g_System.unk26 = 0;
@@ -186,6 +221,14 @@ void handleLoadingProcess(void) {
             break;
         }
         g_System.heapLo = (u32)g_MemoryStack.lo;
+#if VERSION >= VERSION_EU
+        if (!HAS_RESET_CODE(RESET_CODE_VIDEO_RATE_CHOSEN)) {
+            g_System.menuEntry = MENU_ENTRY_PROGRESSIVE_SCAN;
+        } else {
+            g_System.menuEntry = MENU_ENTRY_BOOT;
+        }
+        if (isHealthWarningShown()) {
+#else
 #if VERSION >= VERSION_US
         if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
             setProgressiveMode((g_System.resetCode >> 1) & 1);
@@ -212,6 +255,7 @@ void handleLoadingProcess(void) {
 #else
         if (g_System.restartedByGame) {
 #endif
+#endif
             g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
             g_System.bootEntry = BOOT_ENTRY_COLD;
@@ -232,12 +276,7 @@ void handleLoadingProcess(void) {
         break;
     case REL_LOADER_LINK_MENU:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
-            module = node->module;
-            g_DiskLoader.entryNum = s32DataId;
-            OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
-            ICInvalidateRange(node->module, node->moduleSize);
-            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
-            ((void (*)(void))module->prolog)();
+            linkRel(node);
             node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
             node->loaderState = REL_LOADER_RUN_MENU;
@@ -245,12 +284,7 @@ void handleLoadingProcess(void) {
         break;
     case REL_LOADER_RUN_MENU:
         if (node->childResult != 0) {
-            popAllButCommonSoundGroup();
-            resetAllDrawingStructs();
-            registerBaseSceneTasks();
-            module = node->module;
-            ((void (*)(void))module->epilog)();
-            OSUnlink(&module->info);
+            unlinkRel(node);
             switch (node->childResult) {
             case 1:
                 node->loaderState = REL_LOADER_LOAD_GAME;
@@ -271,12 +305,7 @@ void handleLoadingProcess(void) {
         break;
     case REL_LOADER_LINK_GAME:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
-            module = node->module;
-            g_DiskLoader.entryNum = s32DataId;
-            OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
-            ICInvalidateRange(node->module, node->moduleSize);
-            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
-            ((void (*)(void))module->prolog)();
+            linkRel(node);
             node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
             node->loaderState = REL_LOADER_GAME_ENDING;
@@ -292,12 +321,7 @@ void handleLoadingProcess(void) {
     case REL_LOADER_RUN_GAME:
         if (g_System.matchExitCode != 0 && jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
             jukeboxRemoveTrack(jukeboxGetCurrent());
-            popAllButCommonSoundGroup();
-            resetAllDrawingStructs();
-            registerBaseSceneTasks();
-            module = node->module;
-            ((void (*)(void))module->epilog)();
-            OSUnlink(&module->info);
+            unlinkRel(node);
             node->loaderState = REL_LOADER_LOAD_MENU;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {

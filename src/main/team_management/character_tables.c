@@ -4,6 +4,8 @@
 #include "static/menu_control.h"
 #include "game/character_stats.h"
 #include "game/challenge/star_mission_data.h"
+#include "Dolphin/pad.h"
+#include "main/graphics/screen_size.h"
 
 f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.18f, 1.1f }, { 1.18f, 1.1f }, { 1.11f, 1.0f },
@@ -160,6 +162,9 @@ __declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home
 // main() in main/system/main.c reports these.
 __declspec(section ".rodata") const char lbl_800E4DCC[] = "########< Goto IPL!! >########\n";
 __declspec(section ".rodata") const char lbl_800E4DEC[] = "########< Restart!! >########\n";
+#elif VERSION >= VERSION_EU
+// main() in main/system/main.c reports this. It is Japanese (Shift JIS) for "controller vibration OFF".
+__declspec(section ".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";
 #endif
 
 StreamDescriptor streamDescriptors[15] = {
@@ -254,3 +259,12 @@ f32 toyFieldBallScales[2] = { 0.4f, 1.0f }; // ball scale in Toy Field, by scene
  * GameInitVariables.characterUnlocked. */
 u8 unlockableCharacter_noDupeNoGapCharID[6] = { 18, 15, 27, 8, 28, 23 };
 u32 menuRandomSeed = 1; // random number state
+
+#if VERSION >= VERSION_EU
+// For main/system/main.c, whose data follows this file's with no 8-byte alignment between.
+s32 screenHeights[VIDEO_RATES][3] = {
+    { 448, 448, 448 }, // 60 Hz
+    { 496, 496, 496 }, // 50 Hz
+};
+u32 motorsOff[4] = { PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD };
+#endif

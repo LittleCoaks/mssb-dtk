@@ -66,16 +66,21 @@
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 #include "menus/system/menu_sounds.h"
 
 // minigameParticipantCounts has this many entries per game: 4 solo difficulty rows, then the multiplayer row.
 #define MINIGAME_PARTICIPANT_ROWS 5
 // minigameChallengeOpponentPools has this many entries per game: the opponent count, then the pool.
 #define MINIGAME_OPPONENT_POOL_STRIDE 7
+// The European release's row for the toy field when Bowser is the Challenge captain.
+#define MINIGAME_BOWSER_OPPONENT_POOL 6
+// The row for the challenge game being set up.
+#define MINIGAME_CHALLENGE_POOL_ROW EU_VALUE(poolRow, g_Minigame.GameMode_MiniGame)
 // Frames a screen ignores input after it opens. Used by character select, the results screen and the end-of-game screen.
-#define MINIGAME_INPUT_DELAY_FRAMES 30
+#define MINIGAME_INPUT_DELAY_FRAMES FRAMES(30)
 // Frames the results wait takes before the unlock screens or the exit check.
-#define MINIGAME_RESULTS_WAIT_FRAMES 300
+#define MINIGAME_RESULTS_WAIT_FRAMES FRAMES(300)
 
 // battingHandedness: left-handed fielding adds 2, left-handed batting adds 1
 #define CHARACTER_HANDEDNESS(charID)                                         \
@@ -139,7 +144,12 @@ E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_STAR_DASH, MINI_GAME_ID_MARIO_GRAND_PRIX, MINI_GAME_ID_NONE,
 };
 u8 lbl_3_data_21270[8] = { 1, 4, 1, 4, 0, 3, 1, 0 };
-u8 minigameIntroFrames[2] = { 30, 60 };
+u8 minigameIntroFrames[VIDEO_RATES][2] = {
+    { 30, 60 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 25, 50 },
+#endif
+};
 u8 minigameAIStrengthTable[8][5] = {
     { 0, 1, 2, 3, 0 },
     { 0, 1, 2, 2, 0 },
@@ -179,7 +189,12 @@ f32 resultsFielderMinigameOffsets[7][4] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
-s16 minigameResultsFrames[2] = { 120, 60 };
+s16 minigameResultsFrames[VIDEO_RATES][2] = {
+    { 120, 60 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 100, 50 },
+#endif
+};
 VecXYZ bOD_bB_pitchBallPos = { 0.0f, 1.6f, 18.0f };
 f32 bOD_bB_maxMovement[4] = { 0.005f, 0.005f, 0.005f, 0.005f };
 u8 minigamePitchSpeeds_base[8] = { 120, 140, 160, 170, 190, 0, 0, 0 };
@@ -193,7 +208,12 @@ u8 bOD_pitchSpeedWeights[48] = {
 };
 u8 soloBODPitchSelectionType[8] = { 0, 0, 1, 2, 2, 3, 0, 0 };
 u8 bOD_multiPitchSelectionTypes[4] = { 0, 2, 4, 0 };
-u8 bOD_fireworkTimerRanges[4] = { 25, 55, 15, 30 };
+u8 bOD_fireworkTimerRanges[VIDEO_RATES][4] = {
+    { 25, 55, 15, 30 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 21, 46, 13, 25 },
+#endif
+};
 u8 bOD_multiInningsAndPitches[8] = { 3, 3, 3, 3, 3, 3, 0, 0 };
 s16 bOD_scoreConsts[10] = {
     50, 60, 70, 80, 90, 100, 25, 200,
@@ -211,11 +231,18 @@ s16 bOD_hitVertAngleRanges[14] = {
     310, 340, 330, 360, 350, 380,
 };
 BODBallConsts bOD_ballConsts = { 0.001f, 1.7e+02f, 1.5f, 1.3e+02f };
-s16 bOD_frameConsts[10] = {
-    90, 30, 160, 90, 90, 128, 64, 10,
-    30, 90,
+s16 bOD_frameConsts[VIDEO_RATES][10] = {
+    { 90, 30, 160, 90, 90, 128, 64, 10, 30, 90 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 75, 25, 133, 75, 75, 128, 64, 10, 25, 75 },
+#endif
 };
-u16 minigameHudBodHomeRunPointsDelays[2] = { 20, 70 };
+u16 minigameHudBodHomeRunPointsDelays[VIDEO_RATES][2] = {
+    { 20, 70 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 17, 58 },
+#endif
+};
 u8 bOD_bB_pitchRouletteTypes[8] = { 0, 1, 2, 4, 3, 5, 3, 0 };
 u8 bOD_bB_pitchRouletteWeights[24] = {
     60, 30, 10, 0, 0, 0, 30, 40,
@@ -233,11 +260,21 @@ u8 bOD_aiBaseWeights[8][3] = {
     { 0, 100, 0 },
     { 0, 100, 0 },
 };
-s8 bOD_aiTimingOffsetRanges[4][6] = {
-    { 0, 0, -6, 4, 0, 0 },
-    { 0, 0, -4, 3, 0, 0 },
-    { 0, 0, -3, 2, 0, 0 },
-    { 0, 0, -3, 1, 0, 0 },
+s8 bOD_aiTimingOffsetRanges[VIDEO_RATES][4][6] = {
+    {
+        { 0, 0, -6, 4, 0, 0 },
+        { 0, 0, -4, 3, 0, 0 },
+        { 0, 0, -3, 2, 0, 0 },
+        { 0, 0, -3, 1, 0, 0 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 0, 0, -5, 3, 0, 0 },
+        { 0, 0, -3, 2, 0, 0 },
+        { 0, 0, -2, 1, 0, 0 },
+        { 0, 0, -2, 1, 0, 0 },
+    },
+#endif
 };
 s8 bOD_aiChargeWeightsPerStreak[4][3] = {
     { 15, -10, 10 },
@@ -292,7 +329,12 @@ VecXYZ wallBall_wallPosTable[14] = {
     { 0.0f, 35.0f, 0.0f },
     { 0.0f, 38.0f, 0.0f },
 };
-f32 wallBall_wallStateOffsets[6] = { 0.0f, -0.5f, 0.0f, 0.0f, 0.0f, 0.2f };
+f32 wallBall_wallStateOffsets[VIDEO_RATES][6] = {
+    { 0.0f, -0.5f, 0.0f, 0.0f, 0.0f, 0.2f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.0f, -0.6f, 0.0f, 0.0f, 0.0f, 0.24f },
+#endif
+};
 VecXYZ wallBall_coinSpawnPositions[7] = {
     { 0.0f, 1.5f, 10.2f },
     { 0.0f, 1.5f, 8.5f },
@@ -302,7 +344,12 @@ VecXYZ wallBall_coinSpawnPositions[7] = {
     { 0.0f, 1.5f, 1.7f },
     { 0.0f, 1.5f, 0.0f },
 };
-f32 wallBall_coinPhysicsConsts[5] = { 0.2f, 0.1f, 0.0044f, 0.5f, 0.3f };
+f32 wallBall_coinPhysicsConsts[VIDEO_RATES][5] = {
+    { 0.2f, 0.1f, 0.0044f, 0.5f, 0.3f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.24f, 0.12f, 0.00528f, 0.6f, 0.36f },
+#endif
+};
 u32 wallBall_nCoinsToGenerate[3] = { 0x1, 0x2, 0x5 };
 s16 wallBall_pitchPowerAndCoinTable[12] = {
     30, 123, 150, 10, 17, 22, 17, 5,
@@ -312,8 +359,18 @@ u8 wallBall_inningLimits[5] = { 3, 3, 3, 3, 3 };
 u8 wallBall_inningLimitThreshold = 3;
 s16 wallBall_lastInningMultiplier = 1;
 f32 wallBall_wallBounceConsts[2] = { 0.1f, 0.1f };
-s16 wallBall_frameConsts[6] = { 90, 60, 90, 30, 60, 0 };
-f32 wallBall_wallMotionConsts[3] = { 0.1f, 0.3f, 1.0f };
+s16 wallBall_frameConsts[VIDEO_RATES][5] = {
+    { 90, 60, 90, 30, 60 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 75, 50, 75, 30, 50 },
+#endif
+};
+f32 wallBall_wallMotionConsts[VIDEO_RATES][3] = {
+    { 0.1f, 0.3f, 1.0f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.12f, 0.36f, 1.2f },
+#endif
+};
 s8 wallBall_aiOffsetChance[4][7] = {
     { 90, 95, 100, 100, 100, 100, 80 },
     { 75, 80, 85, 85, 85, 90, 65 },
@@ -344,22 +401,39 @@ VecXYZ barrelBaseCoordinates[15] = {
     { 8.4f, 4.5f, 25.0f },
     { 8.4f, 9.0f, 25.0f },
 };
-f32 bB_barrelConsts[6] = { 2e+01f, -1.0f, 2.1f, 4.5f, 0.2f, 0.1f };
-s16 bB_dropConsts[4] = { 3, 5, 10, 0 };
+f32 bB_barrelConsts[VIDEO_RATES][6] = {
+    { 2e+01f, -1.0f, 2.1f, 4.5f, 0.2f, 0.1f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 20.0f, -1.0f, 2.1f, 4.5f, 0.24f, 0.12f },
+#endif
+};
+s16 bB_dropConsts[VIDEO_RATES][3] = {
+    { 3, 5, 10 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 3, 4, 10 },
+#endif
+};
 s16 bB_challengePointsRequired[4] = { 1000, 1500, 2000, 0 };
 u8 bB_turnConsts[12] = {
     15, 15, 15, 15, 5, 3, 3, 0,
     63, 0, 0, 0,
 };
-s16 bOD_bB_frameConsts[12] = {
-    20, 30, 80, 180, 45, 4, 20, 30,
-    120, 130, 90, 0,
+s16 bOD_bB_frameConsts[VIDEO_RATES][11] = {
+    { 20, 30, 80, 180, 45, 4, 20, 30, 120, 130, 90 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 17, 25, 67, 150, 38, 4, 17, 25, 100, 130, 75 },
+#endif
 };
 s8 bBAI_swingFrameOffsetByColumn[8] = { 1, 0, -1, -3, -4, 0, 0, 0 };
 u8 bBAI_canPreferFewestBarrels[4] = { 1, 1, 1, 1 };
 s8 bBAI_chanceToPreferFewestBarrels[4] = { 15, 20, 30, 50 };
 s8 bBAI_chanceToMissTimeSwing[4] = { 70, 55, 45, 30 };
-s8 bBAI_framesMistimedBy[4] = { 3, 2, 2, 1 };
+s8 bBAI_framesMistimedBy[VIDEO_RATES][4] = {
+    { 3, 2, 2, 1 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 3, 2, 2, 1 },
+#endif
+};
 s8 bBAI_chanceToOverrideVertAngleToMiddleRow[4] = { 30, 25, 15, 15 };
 f32 ccs_resultsRunnerOffsets[4][2] = {
     { 1.5f, 0.0f },
@@ -395,7 +469,12 @@ CCSGemType ccs_itemGemCounts[4] = {
     { 1, 10 },
     { 0, 0 },
 };
-f32 ccs_coinPhysicsConsts[7] = { 0.1f, 0.3f, 0.1f, 0.3f, -0.01f, 0.7f, 0.5f };
+f32 ccs_coinPhysicsConsts[VIDEO_RATES][7] = {
+    { 0.1f, 0.3f, 0.1f, 0.3f, -0.01f, 0.7f, 0.5f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.12f, 0.36f, 0.12f, 0.36f, -0.012f, 0.84f, 0.6f },
+#endif
+};
 s16 ccs_coinLifetimeFrames = 120;
 u8 ccs_chompTargetThresholds[5][3] = {
     { 180, 160, 150 },
@@ -404,55 +483,133 @@ u8 ccs_chompTargetThresholds[5][3] = {
     { 130, 120, 110 },
     { 150, 130, 110 },
 };
-CcsGameplayConsts ccs_gameplayConsts = {
-    4.0f, 0.3f, 0.07f, 0.3f, 0.2f, 0.2f, 0.04f, 0.5f,
-    { 0.05f, 0.05f, 0.1f, 0.1f },
-    { 15.0f, 3e+01f },
-    { 0.1f, 0.2f },
-    0.04f, 1.8f,
+CcsGameplayConsts ccs_gameplayConsts[VIDEO_RATES] = {
+    {
+        4.0f, 0.3f, 0.07f, 0.3f, 0.2f, 0.2f, 0.04f, 0.5f,
+        { 0.05f, 0.05f, 0.1f, 0.1f },
+        { 15.0f, 3e+01f },
+        { 0.1f, 0.2f },
+        0.04f, 1.8f,
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        4.0f, 0.36f, 0.084f, 0.36f, 0.24f, 0.24f, 0.048f, 0.6f,
+        { 0.05f, 0.05f, 0.1f, 0.1f },
+        { 12.0f, 24.0f },
+        { 0.1f, 0.2f },
+        0.048f, 2.16f,
+    },
+#endif
 };
-CcsTimingConsts ccs_timingConsts = {
-    90, 120, 60, 90, 180, 10, 20, 30,
-    50, 120, 10, 0,
+CcsTimingConsts ccs_timingConsts[VIDEO_RATES] = {
+    { 90, 120, 60, 90, 180, 10, 20, 30, 50, 120, 10 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 75, 100, 50, 75, 150, 10, 20, 30, 50, 100, 10 },
+#endif
 };
 CcsSpeedMults ccs_speedMults = { 0.85f, 2.0f };
-s16 ccs_powerupTimers[4] = { 545, 300, 180, 0 };
-s8 ccsAI_bPressDelayRanges[4][2] = {
-    { 30, 40 },
-    { 10, 20 },
-    { 5, 10 },
-    { 5, 10 },
+s16 ccs_powerupTimers[VIDEO_RATES][3] = {
+    { 545, 300, 180 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 454, 250, 150 },
+#endif
+};
+s8 ccsAI_bPressDelayRanges[VIDEO_RATES][4][2] = {
+    {
+        { 30, 40 },
+        { 10, 20 },
+        { 5, 10 },
+        { 5, 10 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 25, 33 },
+        { 8, 17 },
+        { 4, 8 },
+        { 4, 8 },
+    },
+#endif
 };
 f32 ccsAI_targetDistThresholds[4] = { 0.7f, 0.6f, 0.5f, 0.4f };
-s8 ccsAI_decisionDelayRanges[4][2] = {
-    { 30, 40 },
-    { 20, 30 },
-    { 15, 20 },
-    { 10, 15 },
+s8 ccsAI_decisionDelayRanges[VIDEO_RATES][4][2] = {
+    {
+        { 30, 40 },
+        { 20, 30 },
+        { 15, 20 },
+        { 10, 15 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 25, 33 },
+        { 17, 25 },
+        { 13, 17 },
+        { 8, 13 },
+    },
+#endif
 };
-s16 ccsAI_evadeLeadRanges[4][2] = {
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
+s16 ccsAI_evadeLeadRanges[VIDEO_RATES][4][2] = {
+    {
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+    },
+#endif
 };
-s16 ccsAI_evadeLeadRangesBehind[4][2] = {
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
+s16 ccsAI_evadeLeadRangesBehind[VIDEO_RATES][4][2] = {
+    {
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+        { 0, 0 },
+    },
+#endif
 };
-s8 ccsAI_dodgeDelayRanges[4][2] = {
-    { 70, 80 },
-    { 50, 60 },
-    { 20, 30 },
-    { 10, 20 },
+s8 ccsAI_dodgeDelayRanges[VIDEO_RATES][4][2] = {
+    {
+        { 70, 80 },
+        { 50, 60 },
+        { 20, 30 },
+        { 10, 20 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 58, 67 },
+        { 42, 50 },
+        { 17, 25 },
+        { 8, 17 },
+    },
+#endif
 };
-s8 ccsAI_dodgeDelayRangesSpecial[4][2] = {
-    { 80, 90 },
-    { 60, 70 },
-    { 30, 40 },
-    { 20, 30 },
+s8 ccsAI_dodgeDelayRangesSpecial[VIDEO_RATES][4][2] = {
+    {
+        { 80, 90 },
+        { 60, 70 },
+        { 30, 40 },
+        { 20, 30 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 67, 75 },
+        { 50, 58 },
+        { 25, 33 },
+        { 17, 25 },
+    },
+#endif
 };
 s8 ccsAI_stopChances[4] = { 10, 20, 30, 30 };
 s8 ccsAI_earliestStopCycles[4] = { 4, 5, 6, 7 };
@@ -464,14 +621,33 @@ VecXZ sD_fielderStartPositions[4] = {
     { 0.0f, 3e+01f },
 };
 VecXYZ sD_starSpawnPos = { 0.0f, 4.0f, 2e+01f };
-f32 sD_coinPhysicsConsts[19] = {
-    0.28f, 0.3f, 0.05f, 0.18f, 0.03f, 0.25f, 0.55f, 0.5f,
-    0.5f, 0.05f, 0.15f, -0.01f, 0.5f, 0.5f, 0.45f, 0.3f,
-    0.05f, 0.08f, 0.25f,
+f32 sD_coinPhysicsConsts[VIDEO_RATES][19] = {
+    {
+        0.28f, 0.3f, 0.05f, 0.18f, 0.03f, 0.25f, 0.55f, 0.5f,
+        0.5f, 0.05f, 0.15f, -0.01f, 0.5f, 0.5f, 0.45f, 0.3f,
+        0.05f, 0.08f, 0.25f,
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        0.336f, 0.36f, 0.06f, 0.216f, 0.036f, 0.3f, 0.66f, 0.6f,
+        0.6f, 0.06f, 0.18f, -0.012f, 0.6f, 0.6f, 0.45f, 0.3f,
+        0.06f, 0.096f, 0.3f,
+    },
+#endif
 };
-s16 sD_coinConsts[8] = { 15, 30, 1, 420, 128, 1, 10, 10 };
+SDCoinConsts sD_coinConsts[VIDEO_RATES] = {
+    { 15, 30, 1, 420, 128, 1, 10, 10 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 12, 24, 1, 336, 128, 1, 10, 10 },
+#endif
+};
 f32 sD_starConsts[7] = { 14.0f, 15.0f, 1e+01f, 13.0f, 1.4f, 1.5f, 1.05f };
-s16 sD_starTimings[6] = { 480, 420, 600, 90, 100, 10 };
+s16 sD_starTimings[VIDEO_RATES][6] = {
+    { 480, 420, 600, 90, 100, 10 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 400, 350, 500, 75, 83, 10 },
+#endif
+};
 s16 sD_fireBarWaveTimes[2][2] = {
     { 500, 505 },
     { -1, -1 },
@@ -480,9 +656,11 @@ s16 sD_fireBarAngleStep = 2;
 VecXYZ sD_fireBarCenter = { 0.0f, 0.5f, 2e+01f };
 f32 sD_fireBarRadii[3] = { 2.0f, 13.0f, 0.4f };
 s16 sD_fireBarGrowParams[2] = { 60, 10 };
-f32 sD_thwompConsts[9] = {
-    3e+01f, 1.5f, 0.4f, 0.7f, 5e+01f, 0.5f, 6e+01f, 1.2e+02f,
-    3e+02f,
+f32 sD_thwompConsts[VIDEO_RATES][9] = {
+    { 3e+01f, 1.5f, 0.4f, 0.7f, 5e+01f, 0.5f, 6e+01f, 1.2e+02f, 3e+02f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 30.0f, 1.8f, 0.48f, 0.84f, 60.0f, 0.6f, 50.0f, 100.0f, 300.0f },
+#endif
 };
 s16 sD_thwompSectorDivisors[4] = { 2, 3, 4, 4 };
 s16 sD_thwompTimingRanges[4][4][2] = {
@@ -517,13 +695,38 @@ s16 sD_thwompHoverSeconds[4][4] = {
     { 4, 3, 2, 1 },
     { 4, 3, 2, 1 },
 };
-s16 sD_cameraShakeDuration = 20;
+s16 sD_cameraShakeDuration[VIDEO_RATES] = {
+    20,
+#if VERSION >= VERSION_EU // 50 Hz
+    16,
+#endif
+};
 f32 sD_cameraShakeAmplitude = 0.2f;
-f32 sD_powerupConsts[6] = { 0.3f, 0.15f, -0.01f, 0.85f, 1.5f, 0.5f };
-s16 sD_powerupTimers[3] = { 60, 300, 300 };
+SDPowerupConsts sD_powerupConsts[VIDEO_RATES] = {
+    { 0.3f, 0.15f, -0.01f, 0.85f, 1.5f, 0.5f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.36f, 0.18f, -0.012f, 0.85f, 1.5f, 0.5f },
+#endif
+};
+s16 sD_powerupTimers[VIDEO_RATES][3] = {
+    { 60, 300, 300 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 50, 250, 250 },
+#endif
+};
 u8 sD_powerupRollThreshold = 80;
-f32 sD_stunPushFactors[2] = { 0.1f, 0.95f };
-s16 sD_frameConsts[4] = { 90, 120, 180, 10 };
+f32 sD_stunPushFactors[VIDEO_RATES][2] = {
+    { 0.1f, 0.95f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.12f, 0.96f },
+#endif
+};
+s16 sD_frameConsts[VIDEO_RATES][4] = {
+    { 90, 120, 180, 10 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 75, 100, 150, 10 },
+#endif
+};
 f32 sD_aiSprintThresholds[4] = { 1.0f, 1.2f, 1.3f, 1.3f };
 f32 sD_aiHolderChaseRadii[4] = { 3.0f, 4.0f, 5.0f, 6.0f };
 f32 sD_aiThwompAvoidRadii[4] = { 2.0f, 3.0f, 5.0f, 6.0f };
@@ -531,7 +734,12 @@ f32 sD_aiPowerup2Radii[4] = { 2.0f, 3.0f, 4.0f, 5.0f };
 f32 sD_aiPowerup1Radii[4] = { 3.0f, 4.0f, 6.0f, 7.0f };
 f32 sD_aiCoinBagRadii[4] = { 3.0f, 4.0f, 6.0f, 7.0f };
 s8 sD_aiFireBarWideAvoidChance[4] = { 30, 20, 10, 5 };
-s16 sD_aiTurnDivisors[4] = { 15, 10, 9, 8 };
+s16 sD_aiTurnDivisors[VIDEO_RATES][4] = {
+    { 15, 10, 9, 8 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 13, 8, 7, 6 },
+#endif
+};
 VecXYZ pP_fielderStartPositions[4] = {
     { -7.5f, 0.0f, 0.0f },
     { -2.5f, 0.0f, 0.0f },
@@ -558,7 +766,12 @@ VecXYZ pP_goalBallPositions[4][3] = {
     { { 2.5f, 1.0f, -2.0f }, { 2.5f, 0.5f, -4.0f }, { 2.5f, 0.0f, -6.0f } },
     { { 7.5f, 1.0f, -2.0f }, { 7.5f, 0.5f, -4.0f }, { 7.5f, 0.0f, -6.0f } },
 };
-s16 pP_spawnDelayRange[2] = { 30, 45 };
+s16 pP_spawnDelayRange[VIDEO_RATES][2] = {
+    { 30, 45 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 25, 38 },
+#endif
+};
 s16 pP_bigPiranhaTimes[5][6] = {
     { 20, 30, 20, 50, 60, 50 },
     { 20, 30, 20, 50, 60, 50 },
@@ -566,22 +779,51 @@ s16 pP_bigPiranhaTimes[5][6] = {
     { 40, 60, 40, 70, 90, 70 },
     { 20, 30, 20, 50, 60, 50 },
 };
-s16 lbl_3_data_21E04[2] = { 180, 240 };
+s16 lbl_3_data_21E04[VIDEO_RATES][2] = {
+    { 180, 240 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 150, 200 },
+#endif
+};
 u8 pP_timeLimitSeconds[8] = { 60, 60, 60, 90, 60, 0, 0, 0 };
 u8 pP_hitsRequiredByKind[8] = { 5, 5, 5, 5, 30, 40, 0, 0 };
 u8 pP_piranhaPoints[4] = { 1, 1, 2, 2 };
-u8 pP_throwFramesRange[2] = { 45, 30 };
-s8 pP_opponentRankWeights[3] = { 70, 20, 10 };
-f32 pP_ballPhysicsConsts[17] = {
-    0.5f, 2.0f, 0.25f, 1.0f, 0.75f, 1.0f, 0.75f, 1.0f,
-    0.3f, 0.3f, 0.2f, -0.01f, 0.99f, 0.75f, 1.0f, 3.0f,
-    0.01f,
+u8 pP_throwFramesRange[VIDEO_RATES][2] = {
+    { 45, 30 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 38, 25 },
+#endif
 };
-s16 pP_frameConsts[26] = {
-    90, 10, 30, 15, 5, 30, 30, 30,
-    40, 15, 180, 30, 115, 15, 30, 60,
-    10, 90, 30, 0, 150, 50, 80, 60,
-    3, 0,
+s8 pP_opponentRankWeights[3] = { 70, 20, 10 };
+f32 pP_ballPhysicsConsts[VIDEO_RATES][17] = {
+    {
+        0.5f, 2.0f, 0.25f, 1.0f, 0.75f, 1.0f, 0.75f, 1.0f,
+        0.3f, 0.3f, 0.2f, -0.01f, 0.99f, 0.75f, 1.0f, 3.0f,
+        0.01f,
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        0.5f, 2.0f, 0.25f, 1.0f, 0.75f, 1.0f, 0.75f, 1.0f,
+        0.36f, 0.36f, 0.24f, -0.012f, 1.0f, 0.75f, 1.2f, 3.6f,
+        0.012f,
+    },
+#endif
+};
+s16 pP_frameConsts[VIDEO_RATES][25] = {
+    {
+        90, 10, 30, 15, 5, 30, 30, 30,
+        40, 15, 180, 30, 115, 15, 30, 60,
+        10, 90, 30, 0, 150, 50, 80, 60,
+        3,
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        75, 10, 25, 13, 4, 25, 25, 25,
+        33, 13, 150, 25, 96, 13, 25, 50,
+        8, 75, 25, 0, 125, 42, 67, 50,
+        3,
+    },
+#endif
 };
 u8 pP_aiActionWeights[4][4] = {
     { 0, 10, 20, 70 },
@@ -589,11 +831,21 @@ u8 pP_aiActionWeights[4][4] = {
     { 40, 20, 20, 20 },
     { 50, 20, 20, 20 },
 };
-s16 pP_aiActionDelayRanges[4][2] = {
-    { 30, 60 },
-    { 20, 35 },
-    { 8, 15 },
-    { 8, 15 },
+s16 pP_aiActionDelayRanges[VIDEO_RATES][4][2] = {
+    {
+        { 30, 60 },
+        { 20, 35 },
+        { 8, 15 },
+        { 8, 15 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 25, 50 },
+        { 17, 29 },
+        { 7, 13 },
+        { 7, 13 },
+    },
+#endif
 };
 s8 pP_aiAnyThrowChance[4] = { 70, 40, 20, 15 };
 s8 pP_aiBombPlayerChance[4] = { 30, 50, 70, 85 };
@@ -734,7 +986,7 @@ void minigameSimulation(void) {
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
             starDashSwitcher();
         }
-        if (g_Minigame.minigameFramesRemaining == 600) {
+        if (g_Minigame.minigameFramesRemaining == FRAMES_PER_SECOND * 10) {
             callSfx(0x2FD);
         }
         break;
@@ -783,7 +1035,7 @@ void minigames_init(void) {
         g_Minigame.selectSlots[i].charReadyInd = FALSE;
         g_Minigame.selectSlots[i].charReadyPrevInd = 0;
         g_Minigame.charLoadQueue[i] = -1;
-        g_Minigame.charChangeFrames[i] = 20;
+        g_Minigame.charChangeFrames[i] = FRAMES(20);
         g_Minigame.charLoadPending[i] = FALSE;
         g_Minigame.playerSlots.aiStrength[i] = 0;
         g_Minigame.playerSlots.superstarBoostInd[i] = 0;
@@ -843,6 +1095,9 @@ void minigames_setupChallengeRoster(void) {
     int slot;
     int pick;
     int k;
+#if VERSION >= VERSION_EU
+    int poolRow;
+#endif
 
     g_Minigame.GameMode_MiniGame = g_d_GameSettings._33;
     g_Minigame.selectSlotState[g_d_GameSettings._35] = 0;
@@ -865,8 +1120,14 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.humanPlayerCount = 1;
     g_Minigame.multiPlayerInd = TRUE;
     g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
+#if VERSION >= VERSION_EU
+    poolRow = g_Minigame.GameMode_MiniGame;
+    if (poolRow == 0 && g_Challenge.captain == CHALLENGE_CAPTAIN_BOWSER) {
+        poolRow = MINIGAME_BOWSER_OPPONENT_POOL;
+    }
+#endif
     for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
-        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE)[k + 1];
+        pool[k] = (minigameChallengeOpponentPools + MINIGAME_CHALLENGE_POOL_ROW * MINIGAME_OPPONENT_POOL_STRIDE)[k + 1];
     }
     for (i = 0, slot = 0; i < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; i++) {
         for (;;) {
@@ -875,7 +1136,7 @@ void minigames_setupChallengeRoster(void) {
             }
             slot++;
         }
-        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE] - i);
+        pick = RandomInt_Sim(minigameChallengeOpponentPools[MINIGAME_CHALLENGE_POOL_ROW * MINIGAME_OPPONENT_POOL_STRIDE] - i);
         for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
             if (pool[k] == (u8)CHAR_ID_NONE) {
                 continue;
@@ -1022,7 +1283,7 @@ void minigameSelectSwitcher(void) {
         }
         break;
     case MINIGAME_SELECT_STEP_FADE_OUT:
-        if (g_GameLogic.framesInGameStatus_copy > 45) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
@@ -1126,7 +1387,7 @@ void toyFieldCharSelectSwitcher(void) {
                             g_Minigame.selectSlots[2].charID, g_Minigame.selectSlots[3].charID, 1);
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.selectSlots[i].confirmedInd = FALSE;
-            g_Minigame.charChangeFrames[i] = 20;
+            g_Minigame.charChangeFrames[i] = FRAMES(20);
         }
         hugeAnimStruct._307E = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
@@ -1155,7 +1416,7 @@ void toyFieldCharSelectSwitcher(void) {
             }
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(30)) {
             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
             if (g_Minigame.charReselectInd != 0) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DIFFICULTY;
@@ -1191,7 +1452,7 @@ void toyFieldCharSelectSwitcher(void) {
     case TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT:
         if (g_Minigame.charLoadSlot == -1) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                if (g_GameLogic.framesInGameStatus_copy > 45) {
+                if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
                     changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 }
                 if (sceneTransition[0x13] != 0) {
@@ -1526,7 +1787,7 @@ void minigameCharSelectUpdate(void) {
                     }
                 }
             }
-        } else if (g_GameLogic.framesInGameStatus_copy > 45) {
+        } else if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_CPU || g_Minigame.selectSlots[i].confirmedInd == 1) {
                     ready = g_Minigame.selectSlots[i].confirmedInd == 1 ? TRUE : FALSE;
@@ -1661,7 +1922,7 @@ void minigameCharSelectUpdate(void) {
             }
         }
     } else if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH) {
-        if (g_GameLogic.framesInGameStatus_copy > 40) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(20) + 20) {
             if (pad->newButtonInput & INPUT_BUTTON_A) {
                 g_Minigame.charSelectOpponentSlot = -1;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS;
@@ -1717,7 +1978,7 @@ void minigameCharSelectUpdate(void) {
             }
             g_Minigame.targetParticipantCount = (minigameParticipantCounts + g_Minigame.GameMode_MiniGame * 5)[(s8)g_Minigame.selectedDifficulty];
         }
-    } else if (g_GameLogic.framesInGameStatus_copy > 90) {
+    } else if (g_GameLogic.framesInGameStatus_copy > FRAMES(90)) {
         g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_START_FADE_OUT;
         g_GameLogic.framesInGameStatus_copy = 0;
     }
@@ -1804,7 +2065,7 @@ void minigameCharLoadQueueUpdate(void) {
                     continue;
                 }
                 g_Minigame.selectSlots[i].charReadyInd = FALSE;
-                if (g_Minigame.charChangeFrames[i] >= 20 || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH) {
+                if (g_Minigame.charChangeFrames[i] >= FRAMES(20) || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH) {
                     order[count].idx = i;
                     order[count].val = g_Minigame.charChangeFrames[i];
                     count++;
@@ -1986,8 +2247,15 @@ void minigames_pickOpponentsAndLoadStats(void) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd == FALSE) {
-        for (i = 0; i < minigameChallengeOpponentPools[0]; i++) {
-            pool[i] = minigameChallengeOpponentPools[i + 1];
+#if VERSION >= VERSION_EU
+        int row = 0;
+
+        if (g_Challenge.captain == CHALLENGE_CAPTAIN_BOWSER) {
+            row = MINIGAME_BOWSER_OPPONENT_POOL;
+        }
+#endif
+        for (i = 0; i < (minigameChallengeOpponentPools + EU_VALUE(row, 0) * MINIGAME_OPPONENT_POOL_STRIDE)[0]; i++) {
+            pool[i] = (minigameChallengeOpponentPools + EU_VALUE(row, 0) * MINIGAME_OPPONENT_POOL_STRIDE)[i + 1];
         }
     } else if (g_Minigame.grandPrixInd != 0) {
         for (i = 0; i < NUM_CAPTAINS; i++) {
@@ -2060,7 +2328,7 @@ void minigames_pickOpponentsAndLoadStats(void) {
             if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_HUMAN && g_Minigame.selectSlots[i].confirmedInd == 0) {
                 j = minigameNextOpponent(pool, &idx, used);
                 g_Minigame.selectSlots[i].charID = pool[j];
-                g_Minigame.charChangeFrames[i] = 20;
+                g_Minigame.charChangeFrames[i] = FRAMES(20);
                 g_Minigame.battingHandedness[i] = CHARACTER_HANDEDNESS(pool[j]);
                 idx++;
             }
@@ -2384,8 +2652,8 @@ void minigameStartSwitcher(void) {
         if (sceneTransition[0x12] == 0) {
             return;
         }
-        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
-            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_A | INPUT_BUTTON_START))) {
+        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][2] ||
+            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][1] && checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_A | INPUT_BUTTON_START))) {
 
             g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_FADE_OUT;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -2566,7 +2834,7 @@ void minigameEndSwitcher(void) {
         g_GameLogic.gameStatusStep = MINIGAME_END_STEP_RESULTS_WAIT;
         break;
     case MINIGAME_END_STEP_RESULTS_WAIT:
-        if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
+        if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[VIDEO_RATE][1]) {
             g_MatchHudState[0xB8] = 1;
         }
         if (g_Minigame.difficultyUnlockedInd == 1) {
@@ -2601,7 +2869,7 @@ void minigameEndSwitcher(void) {
         if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
                 sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
-                g_GameLogic.framesInGameStatus = 270;
+                g_GameLogic.framesInGameStatus = FRAMES(300) - FRAMES(30);
                 g_GameLogic.gameStatusStep = MINIGAME_END_STEP_RESULTS_WAIT;
             }
         }
@@ -2854,7 +3122,7 @@ void minigameResultsSwitcher(void) {
         break;
     case MINIGAME_RESULTS_STEP_WAIT_SCENE:
         if (g_Minigame.resultsScene->_18 != 0) {
-            g_GameLogic.framesInGameStatus_copy = 30;
+            g_GameLogic.framesInGameStatus_copy = FRAMES(30);
             g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SHOW;
         }
         break;
@@ -3055,7 +3323,7 @@ void postMinigame(void) {
         }
         break;
     case MINIGAME_PAUSE_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 45) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
@@ -3229,7 +3497,7 @@ void minigamePause(void) {
         }
         break;
     case MINIGAME_PAUSE_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 45) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
             } else {
@@ -3748,7 +4016,7 @@ void minigames_0x26(void) {
         }
         break;
     case MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE:
-        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(1800) || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE;
         }
@@ -3759,7 +4027,7 @@ void minigames_0x26(void) {
         }
         break;
     case MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE:
-        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(1800) || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT;
         }
         break;
@@ -3804,10 +4072,10 @@ void minigames_0x27(void) {
         break;
     case MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
+        if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[VIDEO_RATE][1]) {
             g_MatchHudState[0xB8] = 1;
         }
-        if (g_GameLogic.framesInGameStatus_copy > 300) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(300)) {
             g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS;
         }
         break;

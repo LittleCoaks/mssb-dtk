@@ -20,6 +20,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/sub.h"
+#include "main/system/video_rate.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
@@ -231,11 +232,11 @@ void ccs_loadGame(void) {
         }
         g_Minigame.ccs.specialItemCount = 0;
         g_Minigame.ccsSpecialItemFrames[0] =
-            RandomInt_Game_Range(ccs_timingConsts.specialItem0MinSeconds, ccs_timingConsts.specialItem0MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
+            RandomInt_Game_Range(ccs_timingConsts[VIDEO_RATE].specialItem0MinSeconds, ccs_timingConsts[VIDEO_RATE].specialItem0MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
         g_Minigame.ccsSpecialItemFrames[1] =
-            RandomInt_Game_Range(ccs_timingConsts.specialItem1MinSeconds, ccs_timingConsts.specialItem1MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
+            RandomInt_Game_Range(ccs_timingConsts[VIDEO_RATE].specialItem1MinSeconds, ccs_timingConsts[VIDEO_RATE].specialItem1MaxSeconds) * MINIGAME_FRAMES_PER_SECOND;
         setDefaultInMemBall();
-        g_Minigame.powerup.timer = ccs_powerupTimers[0];
+        g_Minigame.powerup.timer = ccs_powerupTimers[VIDEO_RATE][0];
         g_Minigame.powerup.activeInd = FALSE;
         g_Minigame.playerIDWithPowerup[0] = -1;
         kinoko_initPulseTextures();
@@ -257,13 +258,13 @@ void ccs_introTransition(void) {
     ccs_running_main();
     switch (g_GameLogic.gameStatusStep) {
     case CCS_INTRO_STEP_START:
-        minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
+        minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[VIDEO_RATE][0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic.gameStatusStep = CCS_INTRO_STEP_WAIT;
         break;
     case CCS_INTRO_STEP_WAIT:
-        if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
+        if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
             g_GameLogic.gameStatusStep = CCS_INTRO_STEP_DONE;
         }
         break;
@@ -358,7 +359,7 @@ void ccs_updateGameEnd(void) {
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
-            g_GameLogic.CountdownUntilFade = ccs_timingConsts.turnOverFadeFrames;
+            g_GameLogic.CountdownUntilFade = ccs_timingConsts[VIDEO_RATE].turnOverFadeFrames;
         }
         if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {
             g_GameLogic.CountdownUntilFade--;
@@ -465,7 +466,7 @@ void ccs_updateChompWait(void) {
         if (g_Minigame.ccs.chompStateTimer >= g_Minigame.ccs.chompWaitFrames) {
             g_Minigame.ccs.chompState = CCS_CHOMP_STATE_JUMP;
             g_Minigame.ccs.chompStateTimer = 0;
-            g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts.launchVelocityY;
+            g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].launchVelocityY;
             chainChomp_spawnLaunchFlash();
             callSfx(0x2E0);
         }
@@ -480,7 +481,7 @@ void ccs_updateChompJump(void) {
         return;
     }
     g_Minigame.ccs.chompPos.y += g_Minigame.ccs.chompVelocity.y;
-    if (g_Minigame.ccs.chompPos.y <= 0.0f && g_Minigame.ccs.chompVelocity.y < -ccs_gameplayConsts.gravity) {
+    if (g_Minigame.ccs.chompPos.y <= 0.0f && g_Minigame.ccs.chompVelocity.y < -ccs_gameplayConsts[VIDEO_RATE].gravity) {
         g_Minigame.ccs.chompVelocity.y = 0.0f;
         g_Minigame.ccs.chompPos.y = 0.0f;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
@@ -490,12 +491,12 @@ void ccs_updateChompJump(void) {
             rumblePlayer(i, 1);
         }
     } else if (g_Minigame.ccs.chompPos.y > 0.0f) {
-        g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts.gravity;
+        g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts[VIDEO_RATE].gravity;
     }
-    if (g_Minigame.ccs.chompStateTimer >= ccs_timingConsts.chompJumpFrames) {
+    if (g_Minigame.ccs.chompStateTimer >= ccs_timingConsts[VIDEO_RATE].chompJumpFrames) {
         g_Minigame.ccs.chompState = CCS_CHOMP_STATE_PICK_TARGETS;
         g_Minigame.ccs.chompStateTimer = 0;
-        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts.chaseHopVelocityY;
+        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].chaseHopVelocityY;
     }
 }
 
@@ -524,7 +525,7 @@ void ccs_updateChompPickTargets(void) {
             target = i;
         }
     }
-    if (target >= 0 && best * 100 / 60 <= threshold) {
+    if (target >= 0 && best * 100 / MINIGAME_FRAMES_PER_SECOND <= threshold) {
         target = -1;
     }
     if (target < 0) {
@@ -578,13 +579,13 @@ void ccs_updateChompChase(void) {
         dz = runner->position.z - g_Minigame.ccs.chompPos.z;
         dist = dolsqrtf2(dx * dx + dz * dz);
         g_Minigame.ccs.chompYaw = calculateAngleFromCoordinates(dx, dz);
-        if (dist < ccs_gameplayConsts.biteRadius) {
+        if (dist < ccs_gameplayConsts[VIDEO_RATE].biteRadius) {
             g_Minigame.ccs.chompVelocity.x = dx;
             g_Minigame.ccs.chompVelocity.z = dz;
             goto hit; // a flag or a second test of the distance changes the code
         }
-        g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts.chaseSpeed / dist);
-        g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts.chaseSpeed / dist);
+        g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts[VIDEO_RATE].chaseSpeed / dist);
+        g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts[VIDEO_RATE].chaseSpeed / dist);
     }
     runner = &g_Runners[g_Minigame.playerSlots.playerRunnerIndex[g_Minigame.ccs.chasedPlayer]];
     g_Minigame.ccs.chompPos.x += g_Minigame.ccs.chompVelocity.x;
@@ -592,12 +593,12 @@ void ccs_updateChompChase(void) {
     g_Minigame.ccs.chompPos.z += g_Minigame.ccs.chompVelocity.z;
     if (g_Minigame.ccs.chompPos.y <= 0.0f) {
         g_Minigame.ccs.chompPos.y = 0.0f;
-        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts.chaseHopVelocityY;
+        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].chaseHopVelocityY;
         spawnDust((Vec*)&g_Minigame.ccs.chompPos);
         callSfx(0x2DF);
     } else {
         f32 vy = g_Minigame.ccs.chompVelocity.y;
-        g_Minigame.ccs.chompVelocity.y = vy - ccs_gameplayConsts.gravity;
+        g_Minigame.ccs.chompVelocity.y = vy - ccs_gameplayConsts[VIDEO_RATE].gravity;
         if (vy > 0.0f && g_Minigame.ccs.chompVelocity.y <= 0.0f) {
             callSfx(0x2DE);
         }
@@ -605,7 +606,7 @@ void ccs_updateChompChase(void) {
     dz = runner->position.z - g_Minigame.ccs.chompPos.z;
     dx = runner->position.x - g_Minigame.ccs.chompPos.x;
     dist = dolsqrtf2(dx * dx + dz * dz);
-    if (!(dist < ccs_gameplayConsts.biteRadius)) {
+    if (!(dist < ccs_gameplayConsts[VIDEO_RATE].biteRadius)) {
         return;
     }
 hit:
@@ -624,7 +625,7 @@ hit:
         g_Minigame.ccs.chompState = CCS_CHOMP_STATE_RETURN;
         g_Minigame.ccs.chompStateTimer = 0;
         g_Minigame.ccs.chasedPlayer = -1;
-        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts.returnHopVelocityY;
+        g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].returnHopVelocityY;
     } else {
         g_Minigame.ccs.chaseStep = 0;
     }
@@ -640,14 +641,14 @@ void ccs_updateChompReturn(void) {
         dz = ccs_chompStartPos.z - g_Minigame.ccs.chompPos.z;
         dx = ccs_chompStartPos.x - g_Minigame.ccs.chompPos.x;
         dist = dolsqrtf2(dx * dx + dz * dz);
-        g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts.returnSpeed / dist);
-        g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts.returnSpeed / dist);
+        g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts[VIDEO_RATE].returnSpeed / dist);
+        g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts[VIDEO_RATE].returnSpeed / dist);
         g_Minigame.ccs.chompYaw = calculateAngleFromCoordinates(dx, dz);
     }
     dx = ccs_chompStartPos.x - g_Minigame.ccs.chompPos.x;
     dz = ccs_chompStartPos.z - g_Minigame.ccs.chompPos.z;
     dist = dolsqrtf2(dx * dx + dz * dz);
-    if (dist <= ccs_gameplayConsts.returnSpeed) {
+    if (dist <= ccs_gameplayConsts[VIDEO_RATE].returnSpeed) {
         g_Minigame.ccs.chompPos.x = ccs_chompStartPos.x;
         g_Minigame.ccs.chompPos.y = ccs_chompStartPos.y;
         g_Minigame.ccs.chompPos.z = ccs_chompStartPos.z;
@@ -659,11 +660,11 @@ void ccs_updateChompReturn(void) {
         g_Minigame.ccs.chompPos.z += g_Minigame.ccs.chompVelocity.z;
         if (g_Minigame.ccs.chompPos.y <= 0.0f) {
             g_Minigame.ccs.chompPos.y = 0.0f;
-            g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts.returnHopVelocityY;
+            g_Minigame.ccs.chompVelocity.y = ccs_gameplayConsts[VIDEO_RATE].returnHopVelocityY;
             spawnDust((Vec*)&g_Minigame.ccs.chompPos);
             callSfx(0x2DF);
         } else {
-            g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts.gravity;
+            g_Minigame.ccs.chompVelocity.y -= ccs_gameplayConsts[VIDEO_RATE].gravity;
         }
     }
 }
@@ -740,7 +741,7 @@ void ccs_updateItemStates(void) {
                         break;
                     }
                 }
-                g_Minigame.ccs.itemTimer[item] = RandomInt_Game_Range(ccs_timingConsts.itemRespawnMinFrames, ccs_timingConsts.itemRespawnMaxFrames);
+                g_Minigame.ccs.itemTimer[item] = RandomInt_Game_Range(ccs_timingConsts[VIDEO_RATE].itemRespawnMinFrames, ccs_timingConsts[VIDEO_RATE].itemRespawnMaxFrames);
             }
         }
     }
@@ -774,9 +775,9 @@ void ccs_spawnItem(int item) {
         gemCount = ccs_itemGemCounts[0].count;
         g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_COIN;
     } else {
-        if (g_Minigame.minigameElapsedFrames < 1800) {
+        if (g_Minigame.minigameElapsedFrames < MINIGAME_FRAMES_PER_SECOND * 30) {
             j = 0;
-        } else if (g_Minigame.minigameElapsedFrames < 3600) {
+        } else if (g_Minigame.minigameElapsedFrames < MINIGAME_FRAMES_PER_SECOND * 60) {
             j = 1;
         } else {
             j = 2;
@@ -913,8 +914,8 @@ void ccs_spawnItem(int item) {
 void chainChompSpringPoints(void) {
     int candidates[CCS_PLAYER_COUNT];
     int coin;
-    int type;
     int i;
+    int type;
     int count;
     int who;
 
@@ -925,7 +926,7 @@ void chainChompSpringPoints(void) {
             for (i = 0; i < CCS_PLAYER_COUNT; i++) {
                 candidates[i] = 0;
                 if (g_Minigame.playerSlots.runnerPlayerIndex[i] >= 0) {
-                    if (ccsBasePathGap(g_Minigame.coinBasePathPos[coin], g_Runners[i].fractionalBasesRan) <= ccs_gameplayConsts.itemPickupRange[type]) {
+                    if (ccsBasePathGap(g_Minigame.coinBasePathPos[coin], g_Runners[i].fractionalBasesRan) <= ccs_gameplayConsts[VIDEO_RATE].itemPickupRange[type]) {
                         candidates[count] = i;
                         count++;
                     }
@@ -982,8 +983,8 @@ void ccs_dropCoinsOnBite(int player) {
             angle = 0.017453292f * angle;
             dir.x = dir.x * cosf_kludge(angle) + -dir.z * sinf_kludge(angle);
             dir.z = dir.x * sinf_kludge(angle) + dir.z * cosf_kludge(angle);
-            speed = RandomF32_Game_Range(ccs_coinPhysicsConsts[2], ccs_coinPhysicsConsts[3]);
-            up = RandomF32_Game_Range(ccs_coinPhysicsConsts[0], ccs_coinPhysicsConsts[1]);
+            speed = RandomF32_Game_Range(ccs_coinPhysicsConsts[VIDEO_RATE][2], ccs_coinPhysicsConsts[VIDEO_RATE][3]);
+            up = RandomF32_Game_Range(ccs_coinPhysicsConsts[VIDEO_RATE][0], ccs_coinPhysicsConsts[VIDEO_RATE][1]);
             g_Minigame.coinVelocity[i].x = speed * dir.x;
             g_Minigame.coinVelocity[i].y = up;
             g_Minigame.coinVelocity[i].z = speed * dir.z;
@@ -1002,12 +1003,12 @@ void ccs_updateDroppedCoins(void) {
     for (i = CCS_ITEM_COIN_COUNT; i < CCS_ITEM_COIN_COUNT + CCS_DROPPED_COIN_COUNT; i++) {
         if (g_Minigame.coinState) {
             PSVECAdd((Vec*)&g_Minigame.coinPos[i], (Vec*)&g_Minigame.coinVelocity[i], (Vec*)&g_Minigame.coinPos[i]);
-            g_Minigame.coinVelocity[i].y += ccs_coinPhysicsConsts[4];
+            g_Minigame.coinVelocity[i].y += ccs_coinPhysicsConsts[VIDEO_RATE][4];
             if (g_Minigame.coinPos[i].y < 0.01) {
                 g_Minigame.coinPos[i].y = 0.01f;
-                g_Minigame.coinVelocity[i].x *= ccs_coinPhysicsConsts[5];
-                g_Minigame.coinVelocity[i].z *= ccs_coinPhysicsConsts[5];
-                g_Minigame.coinVelocity[i].y *= -ccs_coinPhysicsConsts[6];
+                g_Minigame.coinVelocity[i].x *= ccs_coinPhysicsConsts[VIDEO_RATE][5];
+                g_Minigame.coinVelocity[i].z *= ccs_coinPhysicsConsts[VIDEO_RATE][5];
+                g_Minigame.coinVelocity[i].y *= -ccs_coinPhysicsConsts[VIDEO_RATE][6];
             }
             if (++g_Minigame.coinFrameCounter[i] >= ccs_coinLifetimeFrames) {
                 g_Minigame.coinState[i] = 0;
@@ -1078,7 +1079,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             powerup->basePathPos = (f32)*spot / 10.0f;
             running_basePathPosition(&powerup->pos, powerup->basePathPos, 0.0f);
             memset(&powerup->velocity, 0, sizeof(VecXYZ));
-            powerup->timer = ccs_powerupTimers[1];
+            powerup->timer = ccs_powerupTimers[VIDEO_RATE][1];
         }
     }
 }
@@ -1095,7 +1096,7 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
     for (i = 0; i < CCS_PLAYER_COUNT; i++) {
         candidates[i] = 0;
         if (g_Minigame.playerSlots.runnerPlayerIndex[i] >= 0) {
-            if (ccsBasePathGap(powerup->basePathPos, g_Runners[i].fractionalBasesRan) <= ccs_gameplayConsts.itemPickupRange[3]) {
+            if (ccsBasePathGap(powerup->basePathPos, g_Runners[i].fractionalBasesRan) <= ccs_gameplayConsts[VIDEO_RATE].itemPickupRange[3]) {
                 candidates[count] = i;
                 count++;
             }
@@ -1104,9 +1105,9 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
     if (count != 0) {
         who = candidates[RandomInt_Game(count)];
         g_Minigame.playerIDWithPowerup[0] = who;
-        g_Minigame.powerupHoldFrames = ccs_powerupTimers[2];
+        g_Minigame.powerupHoldFrames = ccs_powerupTimers[VIDEO_RATE][2];
         powerup->activeInd = FALSE;
-        powerup->timer = ccs_powerupTimers[0];
+        powerup->timer = ccs_powerupTimers[VIDEO_RATE][0];
         callSfx(0x2F6);
         kinoko_startRibbon(who);
     } else {
@@ -1115,7 +1116,7 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
         }
         if (powerup->timer <= 0) {
             powerup->activeInd = FALSE;
-            powerup->timer = ccs_powerupTimers[0];
+            powerup->timer = ccs_powerupTimers[VIDEO_RATE][0];
         }
     }
 }
@@ -1125,12 +1126,12 @@ void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
 void ccs_startCameraShake(u8 type) {
     switch (type) {
     case CCS_CAMERA_SHAKE_CHOMP_LAND:
-        ccs_cameraShakeFrames = ccs_gameplayConsts.cameraShakeFrames[0];
-        ccs_cameraShakeMagnitude = ccs_gameplayConsts.cameraShakeMagnitude[0];
+        ccs_cameraShakeFrames = ccs_gameplayConsts[VIDEO_RATE].cameraShakeFrames[0];
+        ccs_cameraShakeMagnitude = ccs_gameplayConsts[VIDEO_RATE].cameraShakeMagnitude[0];
         break;
     case CCS_CAMERA_SHAKE_CHOMP_BITE:
-        ccs_cameraShakeFrames = ccs_gameplayConsts.cameraShakeFrames[1];
-        ccs_cameraShakeMagnitude = ccs_gameplayConsts.cameraShakeMagnitude[1];
+        ccs_cameraShakeFrames = ccs_gameplayConsts[VIDEO_RATE].cameraShakeFrames[1];
+        ccs_cameraShakeMagnitude = ccs_gameplayConsts[VIDEO_RATE].cameraShakeMagnitude[1];
         break;
     default:
         return;
@@ -1175,7 +1176,7 @@ void ccsAI_init(void) {
     do {
         ai = &players[i];
         strength = g_Minigame.playerSlots.aiStrength[i];
-        ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
+        ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[VIDEO_RATE][strength][0], ccsAI_evadeLeadRanges[VIDEO_RATE][strength][1]);
         if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
             if (ccsAI_earliestStopCycles[strength] < 8) {
                 ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], 8);
@@ -1186,7 +1187,7 @@ void ccsAI_init(void) {
             ai->stopCycle = 0x7F;
         }
         ai->targetKind = CCS_AI_TARGET_COIN;
-        ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[strength][0], ccsAI_decisionDelayRanges[strength][1]);
+        ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[VIDEO_RATE][strength][0], ccsAI_decisionDelayRanges[VIDEO_RATE][strength][1]);
     } while (++i < CCS_PLAYER_COUNT);
 }
 
@@ -1383,12 +1384,12 @@ void ccsAI_update(void) {
             }
             if (ai->bPressDelay-- <= 0) {
                 g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_B;
-                ai->bPressDelay = RandomInt_Game_Range(ccsAI_bPressDelayRanges[strength][0], ccsAI_bPressDelayRanges[strength][1]);
+                ai->bPressDelay = RandomInt_Game_Range(ccsAI_bPressDelayRanges[VIDEO_RATE][strength][0], ccsAI_bPressDelayRanges[VIDEO_RATE][strength][1]);
             }
             if (ai->decisionDelay-- > 0) {
                 break;
             }
-            ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[strength][0], ccsAI_decisionDelayRanges[strength][1]);
+            ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[VIDEO_RATE][strength][0], ccsAI_decisionDelayRanges[VIDEO_RATE][strength][1]);
             ai->targetKind = CCS_AI_TARGET_NONE;
             if (special >= 0) {
                 f32 forward;
@@ -1503,9 +1504,9 @@ void ccsAI_update(void) {
                 break;
             }
             if (ai->targetKind == CCS_AI_TARGET_SPECIAL_ITEM) {
-                ai->dodgeDelay = RandomInt_Game_Range(ccsAI_dodgeDelayRangesSpecial[strength][0], ccsAI_dodgeDelayRangesSpecial[strength][1]);
+                ai->dodgeDelay = RandomInt_Game_Range(ccsAI_dodgeDelayRangesSpecial[VIDEO_RATE][strength][0], ccsAI_dodgeDelayRangesSpecial[VIDEO_RATE][strength][1]);
             } else {
-                ai->dodgeDelay = RandomInt_Game_Range(ccsAI_dodgeDelayRanges[strength][0], ccsAI_dodgeDelayRanges[strength][1]);
+                ai->dodgeDelay = RandomInt_Game_Range(ccsAI_dodgeDelayRanges[VIDEO_RATE][strength][0], ccsAI_dodgeDelayRanges[VIDEO_RATE][strength][1]);
             }
             ai->state = CCS_AI_STATE_DODGE_DELAY;
         case CCS_AI_STATE_DODGE_DELAY:
@@ -1529,9 +1530,9 @@ void ccsAI_update(void) {
         case CCS_AI_STATE_REARM:
             if (g_Minigame.ccs.chompState == CCS_CHOMP_STATE_WAIT || g_Minigame.ccs.chompState == CCS_CHOMP_STATE_RETURN) {
                 if (ccsAI_isBehindInPoints(i) || g_Minigame.minigameFramesRemaining <= 1200) {
-                    ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRangesBehind[strength][0], ccsAI_evadeLeadRangesBehind[strength][1]);
+                    ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRangesBehind[VIDEO_RATE][strength][0], ccsAI_evadeLeadRangesBehind[VIDEO_RATE][strength][1]);
                 } else {
-                    ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
+                    ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[VIDEO_RATE][strength][0], ccsAI_evadeLeadRanges[VIDEO_RATE][strength][1]);
                 }
                 if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
                     if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / CCS_CYCLE_FRAMES + 1) {

@@ -1,4 +1,5 @@
 #include "main/model/actor_util.h"
+#include "main/system/video_rate.h"
 #include "Dolphin/OS/OSCache.h"
 #include <string.h>
 
@@ -466,7 +467,7 @@ static inline void initMorphTrackState(MorphTrackState* ctl) {
         defaultA = 0.0f;
         defaultB = 0.5f;
         ctl->time = defaultA;
-        ctl->speed = defaultB;
+        ctl->speed = EU_VALUE(ANIMATION_STEP, defaultB);
         ctl->s08 = 1;
         ctl->trackIndex = 0;
         ctl->keyIndex = 0;

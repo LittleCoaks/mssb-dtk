@@ -70,9 +70,19 @@ static inline f32 acosInline(f32 x) {
 // Files in jungleFileTypes.
 #define DK_FILE_COUNT 18
 
+#if VERSION >= VERSION_EU
+static u32 unusedJungleTextures[3];
+#else
 static u32 jungleTextures[4];
+#endif
 static ActorObjectEntry* distortionActor;
-static f32 bezierControlPoints[191];
+#if VERSION >= VERSION_EU
+static u8 ambientSoundPaused;
+static u32 klaptrapAnimBanks[2];
+#else
+static u8 lbl_3_bss_B2B4[0x2A8];
+#endif
+static f32 bezierControlPoints[DK_BEZIER_POINTS * 3];
 static u32 bezierFactors[DK_BEZIER_POINTS];
 static f32 bezierBasis[DK_BEZIER_POINTS];
 static f32 barrelFrameRate;
@@ -87,8 +97,13 @@ static u8 firstBarrelActor;
 static u8 brokenBarrelActor;
 static MorphEffect lowerSurfaceEffect;
 static MorphEffect upperSurfaceEffect;
+#if VERSION >= VERSION_EU
+static u8 lbl_3_bss_B2B4[0x2A8];
+static u32 jungleTextures[1];
+#else
 static u8 ambientSoundPaused;
 static u32 klaptrapAnimBanks[2];
+#endif
 static GXTexObj jungleIndTexObj;
 static f32 jungleIndTexMtx[2][3];
 static u8* jungleIndTexData;
@@ -111,7 +126,33 @@ static E(u8, BOOL) barrelChanceRolled;
 static E(u8, BOOL) barrelLaunchLocked;
 static u8 lbl_3_bss_AEE0;
 
+// What each file of the stadium's archive holds. The European release puts the table first in .data.
+#define JUNGLE_FILE_TYPES \
+    {                                                  \
+        STADIUM_FILE_TEXTURES,                         \
+        STADIUM_FILE_MODEL_ANIM, /* barrel */          \
+        STADIUM_FILE_MODEL_ANIM, /* breaking barrel */ \
+        STADIUM_FILE_MODEL, /* cannon */               \
+        STADIUM_FILE_MODEL_SKIN, /* klaptrap */        \
+        STADIUM_FILE_MODEL, /* upper surface */        \
+        STADIUM_FILE_MODEL, /* lower surface */        \
+        STADIUM_FILE_MODEL, /* distortion */           \
+        STADIUM_FILE_MODEL, /* background */           \
+        STADIUM_FILE_COLLISION, /* barrel */           \
+        STADIUM_FILE_COLLISION, /* cannon */           \
+        STADIUM_FILE_COLLISION, /* klaptrap */         \
+        STADIUM_FILE_MORPH, /* upper surface */        \
+        STADIUM_FILE_MORPH_TRACKS,                     \
+        STADIUM_FILE_MORPH, /* lower surface */        \
+        STADIUM_FILE_MORPH_TRACKS,                     \
+        STADIUM_FILE_ANIM, /* klaptrap roaming */      \
+        STADIUM_FILE_ANIM, /* klaptrap chasing */      \
+    }
+#if VERSION >= VERSION_EU
+static u8 jungleFileTypes[DK_FILE_COUNT] = JUNGLE_FILE_TYPES;
+#else
 static int barrelRollSfxEmitterId = -1;
+#endif
 
 static DKJungleZoneCorner klaptrapZones[3][DK_ZONE_CORNERS] = {
     {{-33.215999603271484f, 75.68699645996094f},
@@ -127,6 +168,9 @@ static DKJungleZoneCorner klaptrapZones[3][DK_ZONE_CORNERS] = {
      {34.1879997253418f, 36.8390007019043f},
      {30.415000915527344f, 33.53799819946289f}},
 };
+#if VERSION >= VERSION_EU
+static int barrelRollSfxEmitterId = -1;
+#endif
 
 static DKJungleBarrelLauncher barrelLauncherPlacements[DK_PLACEMENT_MAX + 1] = {
     {{32.5359992980957f, 4.0f, 100.625f}, -45.0f, 1, {1, 1, 0}},
@@ -168,27 +212,9 @@ static DKJungleKlaptrapData klaptrapPlacements[DK_PLACEMENT_MAX + 1] = {
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0, 0, {0, 0, 0}},
 };
 
-// File-type table passed to processStadiumFileObjects in loadDKJungle.
-static u8 jungleFileTypes[DK_FILE_COUNT] = {
-    STADIUM_FILE_TEXTURES,
-    STADIUM_FILE_MODEL_ANIM, // barrel
-    STADIUM_FILE_MODEL_ANIM, // breaking barrel
-    STADIUM_FILE_MODEL,      // cannon
-    STADIUM_FILE_MODEL_SKIN, // klaptrap
-    STADIUM_FILE_MODEL,      // upper surface
-    STADIUM_FILE_MODEL,      // lower surface
-    STADIUM_FILE_MODEL,      // distortion
-    STADIUM_FILE_MODEL,      // background
-    STADIUM_FILE_COLLISION,  // barrel
-    STADIUM_FILE_COLLISION,  // cannon
-    STADIUM_FILE_COLLISION,  // klaptrap
-    STADIUM_FILE_MORPH,      // upper surface
-    STADIUM_FILE_MORPH_TRACKS,
-    STADIUM_FILE_MORPH, // lower surface
-    STADIUM_FILE_MORPH_TRACKS,
-    STADIUM_FILE_ANIM, // klaptrap roaming
-    STADIUM_FILE_ANIM, // klaptrap chasing
-};
+#if VERSION < VERSION_EU
+static u8 jungleFileTypes[DK_FILE_COUNT] = JUNGLE_FILE_TYPES;
+#endif
 
 static f32 barrelLaunchZ = 48.0f;
 
@@ -858,7 +884,7 @@ int dkJungle_findObjectIndexById(u8 id) {
             return i - 1;
         }
     }
-    OSPanic("sta_c5.c", 0x637, "//OZ \x96\xDF\x82\xE8\x92\x6C\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1\n");
+    OSPanic("sta_c5.c", EU_VALUE(1609, 1591), "//OZ \x96\xDF\x82\xE8\x92\x6C\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1\n");
     return 0;
 }
 
@@ -1211,6 +1237,19 @@ void dkBarrelSpawnSmoke(void) {
     }
 }
 
+#define SMOKE_FRAMES 500
+#define SMOKE_GROW_FRAMES 5
+
+#if VERSION >= VERSION_EU
+static inline void scaleParticleFrames(DKJungleSmokeParticle* p) {
+    if (g_System.is50Hz) {
+        p->startDelay *= 50.0f / 60.0f;
+        p->index *= 50.0f / 60.0f;
+        p->framesLeft *= 50.0f / 60.0f;
+    }
+}
+#endif
+
 // .text:0x000F3EFC size:0x3A4 mapped:0x80732F90
 void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
@@ -1232,7 +1271,10 @@ void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
         p->color[1] = 0xFF;
         p->color[0] = 0xFF;
         p->alpha = 0;
-        p->framesLeft = 500 - p->index;
+        p->framesLeft = SMOKE_FRAMES - p->index;
+#if VERSION >= VERSION_EU
+        scaleParticleFrames(p);
+#endif
         p->spinSpeed = 0.3 + (f32)(rand() % 50) / 100.0f;
         p->angle = 0.0f;
         p->spinDir = (f32)(1 - rand() % 2 * 2);
@@ -1246,20 +1288,32 @@ void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
 BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
     int alive = 0;
+#if VERSION >= VERSION_EU
+    s32 growFrames = SMOKE_GROW_FRAMES;
+    s32 frames = SMOKE_FRAMES;
+
+    if (g_System.is50Hz) {
+        growFrames *= 50.0f / 60.0f;
+        frames *= 50.0f / 60.0f;
+    }
+#else
+#define growFrames SMOKE_GROW_FRAMES
+#define frames SMOKE_FRAMES
+#endif
 
     sortParticleGroupByDepth(emitter);
     do {
         if (p->startDelay <= 0 && p->framesLeft != 0) {
             setParticleXform(p->width, p->height, p->angle);
             drawParticleQuad(p, emitter->texture);
-            if (-p->startDelay < 5) {
-                p->width += (p->burstSize - 10.0) / 5.0;
+            if (-p->startDelay < growFrames) {
+                p->width += (p->burstSize - 10.0) / growFrames;
                 p->height = p->width;
-                p->alpha += 12.0;
+                p->alpha += 60.0 / growFrames;
             } else {
-                p->width = p->width + (p->finalSize - p->burstSize) / 495.0f;
+                p->width = p->width + (p->finalSize - p->burstSize) / (f32)(frames - growFrames);
                 p->height = p->width;
-                p->alpha = p->alpha + -60.0 / (0x1EF - p->index);
+                p->alpha = p->alpha + -60.0 / (frames - p->index - growFrames);
                 if (p->alpha >= 0x3C) {
                     p->alpha = 0;
                 }
@@ -1278,6 +1332,10 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
     } while (p != NULL);
     return alive == 0;
 }
+#if VERSION < VERSION_EU
+#undef growFrames
+#undef frames
+#endif
 
 // .text:0x000F3BB0 size:0x120 mapped:0x80732C44
 void dkBarrelReset(DKJungleBarrel* obj) {
@@ -1337,8 +1395,10 @@ u32 binomialCoefficient(u32 n, u32 k) {
 
 // .text:0x000F31E0 size:0x5DC mapped:0x80732274
 void dkBarrelLaunch(DKJungleBarrel* barrel, f32 x, f32 z) {
+    f32 frameScale = FRAME_SCALE;
+
     barrelFrameRate = 0.01f;
-    barrel->velY = 0.7f;
+    barrel->velY = SCALE_TO_FRAME(0.7f, frameScale);
     dkBarrelSetPath(barrel, x, z);
     dkBarrelSpawnSmoke();
     dkBarrelSetTransform(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->cannonYaw);
@@ -1413,16 +1473,15 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     Vec next;
     Vec vel;
     Vec heading = {0.0f, 0.0f, -1.0f};
-    f32 oneMinusT;
     f32 t;
     f32 angle;
     u32 i;
     DKJungleKlaptrap* klaptrap;
+    f32 frameScale = FRAME_SCALE;
 
-    t = 0.42f * barrelFrameRate * (f32)barrelFrame;
-    oneMinusT = 1.0f - t;
+    t = SCALE_TO_FRAME(0.42f * barrelFrameRate * (f32)barrelFrame, frameScale);
     for (i = 0; i < DK_BEZIER_POINTS; i++) {
-        bezierBasis[i] = bezierFactors[i] * pow(t, i) * pow(oneMinusT, DK_BEZIER_DEGREE - i);
+        bezierBasis[i] = bezierFactors[i] * pow(t, i) * pow(1.0f - t, DK_BEZIER_DEGREE - i);
     }
     next = barrel->pos;
     next.z = 0.0f;
@@ -1444,7 +1503,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
             updateOrRemoveEmitter(barrelRollSfxEmitterId, &next, &vel);
         }
     }
-    barrel->velY -= 0.044f;
+    barrel->velY -= SCALE_TO_FRAME(0.044f, frameScale);
     vel.y = 0.0f;
     if (PSVECMag(&vel)) {
         PSVECNormalize(&vel, &vel);
@@ -1844,11 +1903,15 @@ static inline void klaptrapOffsetPos(Vec* out, Vec* pos, f32 x, f32 y, f32 z) {
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
 void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     Vec next;
+#if VERSION >= VERSION_EU
+    Vec step;
+#endif
     InMemFielder* fielder;
     u32 i;
     f32 c;
     f32 s;
     f32 angle;
+    f32 frameScale = FRAME_SCALE;
 
     for (i = 0; i < 9; i++) {
         fielder = &g_Fielders[i];
@@ -1866,12 +1929,12 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     case DK_KLAPTRAP_TURNING:
         dkKlaptrapSpawnSplash(obj);
         if (obj->turnAngle > 0.0f) {
-            if (obj->turnAngle < 0.5) {
+            if (obj->turnAngle < SCALE_TO_FRAME(0.5, frameScale)) {
                 obj->yaw += obj->turnDir * obj->turnAngle;
                 obj->turnAngle = 0.0f;
             } else {
-                obj->yaw += 0.5 * obj->turnDir;
-                obj->turnAngle -= 0.5;
+                obj->yaw += SCALE_TO_FRAME(0.5, frameScale) * obj->turnDir;
+                obj->turnAngle -= SCALE_TO_FRAME(0.5, frameScale);
             }
             obj->timer++;
         } else {
@@ -1882,11 +1945,21 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     case DK_KLAPTRAP_WALKING:
         if (obj->timer < 20) {
             obj->timer++;
+#if VERSION >= VERSION_EU
+            angle = -obj->yaw;
+            angle = 0.017453292f * angle;
+            step.x = 0.08 * (f32)cos(angle);
+            step.y = 0.0f;
+            step.z = 0.08 * (f32)sin(angle);
+            PSVECScale(&step, frameScale, &step);
+            klaptrapOffsetPos(&next, &obj->pos, step.x, step.y, step.z);
+#else
             c = -obj->yaw;
             angle = 0.017453292f * c;
             c = cos(angle);
             s = sin(angle);
             klaptrapOffsetPos(&next, &obj->pos, 0.08 * c, 0.0f, 0.08 * s);
+#endif
             if (dkKlaptrapWouldLeaveZone(next, obj->zone) != FALSE) {
                 klaptrapTurnTowardHome(obj);
                 obj->state = DK_KLAPTRAP_TURNING;
@@ -1921,6 +1994,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     DKJungleKlaptrap* other;
     f32 angle;
     u32 i;
+    f32 frameScale = FRAME_SCALE;
 
     player = (DKJungleCarrier*)hugeAnimStruct.objects[obj->targetFielder];
     fielder = &g_Fielders[obj->targetFielder];
@@ -1935,9 +2009,9 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     diff.y = 0.0f;
     diff.z = fielder->pos.z - obj->pos.z;
     PSVECNormalize(&diff, &dir);
-    next.x = obj->pos.x + 0.12 * dir.x;
+    next.x = obj->pos.x + SCALE_TO_FRAME(0.12 * dir.x, frameScale);
     next.y = obj->pos.y;
-    next.z = obj->pos.z + 0.12 * dir.z;
+    next.z = obj->pos.z + SCALE_TO_FRAME(0.12 * dir.z, frameScale);
     if (dkKlaptrapWouldLeaveZone(next, obj->zone) == FALSE) {
         obj->pos.x = next.x;
         obj->pos.y = next.y;
@@ -2119,10 +2193,11 @@ void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj) {
     Vec down;
     Vec axis = {0.0f, -1.0f, 0.0f};
     f32 angle;
+    f32 frameScale = FRAME_SCALE;
 
-    vel.x = 0.3 * (f32)cos(obj->hitAngle);
-    vel.y = obj->velY;
-    vel.z = 0.3 * (f32)sin(obj->hitAngle);
+    vel.x = SCALE_TO_FRAME(0.3 * (f32)cos(obj->hitAngle), frameScale);
+    vel.y = SCALE_TO_FRAME(obj->velY, frameScale);
+    vel.z = SCALE_TO_FRAME(0.3 * (f32)sin(obj->hitAngle), frameScale);
     PSVECAdd(&obj->pos, &vel, &obj->pos);
     if (obj->velY < 0.0f && obj->pos.y - 1.0f < 0.0f) {
         obj->pos.x -= vel.x;
@@ -2131,12 +2206,12 @@ void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj) {
         obj->state = DK_KLAPTRAP_BLINKING_OUT;
         obj->timer = 0x4B;
     } else {
-        obj->velY -= 0.044;
+        obj->velY -= SCALE_TO_FRAME(0.044, frameScale);
     }
     C_QUATRotAxisRad(&spin, &axis, -(0.017453292f * obj->yaw));
     vel.y = -vel.y;
     down.x = -vel.x;
-    down.y = -0.5f;
+    down.y = EU_VALUE(-(0.5 * frameScale), -0.5f);
     down.z = -vel.z;
     PSVECNormalize(&vel, &vel);
     PSVECNormalize(&down, &down);
@@ -2385,7 +2460,7 @@ void dkJungle_initNoiseTexture(void) {
     GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
     jungleIndTexData = acquireIndirectTexBuffer(DK_NOISE_SIZE, DK_NOISE_SIZE, &jungleIndTexObj);
     if (jungleIndTexData == NULL) {
-        OSPanic("sta_c5.c", 4136, "error\n");
+        OSPanic("sta_c5.c", EU_VALUE(4176, 4136), "error\n");
     }
     for (y = 0; y < DK_NOISE_SIZE; y++) {
         for (x = 0; x < DK_NOISE_SIZE; x++) {

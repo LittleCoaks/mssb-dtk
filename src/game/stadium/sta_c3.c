@@ -117,9 +117,19 @@ typedef struct _YoshiPlantObj {
 #define PARK_PLANT_SLOTS 10
 // StadiumObject slots the park allocates.
 #define YOSHI_PARK_OBJECT_COUNT 20
-// Entries in the file list processed by the park's file loader (the table below has 20).
+// Entries in the file list processed by the park's file loader.
 #define YOSHI_PARK_FILE_ENTRY_COUNT 14
 
+// What each file of the stadium's archive holds. The European release puts the table first in .data.
+#define YOSHI_PARK_FILE_TYPES \
+    {                                                                                                       \
+        STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL_SKIN, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_COLLISION,    \
+        STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,      \
+        STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,      \
+    }
+#if VERSION >= VERSION_EU
+static u8 yoshiParkFileTypes[YOSHI_PARK_FILE_ENTRY_COUNT] = YOSHI_PARK_FILE_TYPES;
+#endif
 // One slot more than the placements it holds; the clearing loops write the end marker to unused rows.
 static YoshiPlantPlacement plantPlacements[PARK_PLANT_SLOTS + 1] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, PARK_OBJ_PLANT, 1, 1, 0, 0.0f, 360.0f },
@@ -134,21 +144,23 @@ static YoshiPlantPlacement plantPlacements[PARK_PLANT_SLOTS + 1] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
 };
-static u8 yoshiParkFileTypes[20] = {
-    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL_SKIN, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,
-    STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,
-    STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
-    STADIUM_FILE_OTHER,
-};
+#if VERSION < VERSION_EU
+static u8 yoshiParkFileTypes[YOSHI_PARK_FILE_ENTRY_COUNT] = YOSHI_PARK_FILE_TYPES;
+#endif
 
 // MWCC lays these out in reverse declaration order, so they are declared from the
 // highest address (plantAnimBanks, 0xAE18) down to lbl_3_bss_AE00.
-static u32 plantAnimBanks[14];
+static u32 lbl_3_bss_AE40[4];
+#if VERSION < VERSION_EU
+static u32 plantAnimBanks[10];
+#endif
 static u8 parkPlantCount;
 static u8 firstParkPlant;
 static u8 yoshiParkPropCount;
 static u8 firstYoshiParkProp;
+#if VERSION >= VERSION_EU
+static u32 plantAnimBanks[10];
+#endif
 static u8 ambientActive;
 static s32 ambientTimerA;
 static s32 ambientTimerB;

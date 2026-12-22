@@ -91,9 +91,9 @@ static UIRecordDescriptor stadiumSelectLayout[] = {
     { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 5, 6, 0.0f, 0, 1, 1 },
     { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 5, 6, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
-    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFF00, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFF00, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(303, 302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 static UIRecordDescriptor challengeDifficultyLayout[] = {
@@ -823,8 +823,8 @@ void menuBackground_updateTask(void) {
     if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
         SCENE_RECORD(scene, 0)->frame = 0;
         SCENE_RECORD(scene, 1)->frame = 40 << 16;
-        SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + US_JP(0x123, 0x11F);
-        SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + US_JP(0x123, 0x11F);
+        SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + EU_US_JP(0x124, 0x123, 0x11F);
+        SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + EU_US_JP(0x124, 0x123, 0x11F);
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         g_MatchInfo.menuBackgroundChangeRequested = 0;

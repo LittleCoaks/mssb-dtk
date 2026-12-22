@@ -126,7 +126,7 @@ game/ball/ball_visuals.c:
 	.bss        start:0x00000200 end:0x00001728
 
 game/match_setup/character_constants.c:
-	.data       start:0x000069C0 end:0x00008088
+	.data       start:0x000069C0 end:0x00008080
 
 game/batting/star_hit_sprites.c:
 	.text       start:0x0006A3EC end:0x0006AFE4
@@ -164,7 +164,7 @@ game/match_setup/roster_init.c:
 game/pitching/pitcher.c:
 	.text       start:0x0006F60C end:0x00075AE0
 	.rodata     start:0x00001200 end:0x000012D0
-	.data       start:0x00008088 end:0x000080A8
+	.data       start:0x00008080 end:0x000080A8
 	.bss        start:0x00001728 end:0x00001748
 
 game/stats/result_stats.c:
@@ -253,28 +253,25 @@ game/match_setup/pause_menu.c:
 	.data       start:0x0000F500 end:0x0000FA58
 	.bss        start:0x00034C90 end:0x00034EF4 align:4 common
 
-game/practice/batting_fielding_practice.c:
-	.text       start:0x000AFDE4 end:0x000B1CD4
+game/practice/batting_practice.c:
+	.text       start:0x000AFDE4 end:0x000B0B80
 	.rodata     start:0x00001AD0 end:0x00001B20
-	.data       start:0x0000FA58 end:0x0000FA98
+	.data       start:0x0000FA58 end:0x0000FA78
 	.bss        start:0x00034EF4 end:0x000350E4 align:4 common
 
-game/practice/guided_practice.c:
-	.text       start:0x000B1CD4 end:0x000B3BF8
+game/practice/fielding_practice.c:
+	.text       start:0x000B0B80 end:0x000B1CD4
 	.rodata     start:0x00001B20 end:0x00001B70
-	.data       start:0x0000FA98 end:0x000109F8
+	.data       start:0x0000FA78 end:0x0000FA98
 
-game/practice/player_control_transition.c:
-	.text       start:0x000B3BF8 end:0x000B3D1C
+game/practice/guided_practice.c:
+	.text       start:0x000B1CD4 end:0x000B4B80
 	.rodata     start:0x00001B70 end:0x00001BC8
-
-game/practice/practice_simulation.c:
-	.text       start:0x000B3D1C end:0x000B4B80
-	.rodata     start:0x00001BC8 end:0x00001C18
-	.data       start:0x000109F8 end:0x00010A20
+	.data       start:0x0000FA98 end:0x00010A20
 
 game/practice/practice_menu.c:
 	.text       start:0x000B4B80 end:0x000B6028
+	.rodata     start:0x00001BC8 end:0x00001C18
 	.data       start:0x00010A20 end:0x00010A80
 
 game/practice/pitching_practice.c:

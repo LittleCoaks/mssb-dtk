@@ -27,39 +27,39 @@
 #define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)
 
 UIRecordDescriptor menuHeaderUIRecords[34] = {
-    { 0, US_JP(0xEC, 0xE8), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xED, 0xEC, 0xE8), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 0xB8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 0xB8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE8, 0xE4), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xED, 0xE9), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, US_JP(0xF0, 0xEC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 2 },
-    { 0, US_JP(0xEE, 0xEA), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 3 },
+    { 0, EU_US_JP(0xE9, 0xE8, 0xE4), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xEE, 0xED, 0xE9), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, EU_US_JP(0xF1, 0xF0, 0xEC), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 2 },
+    { 0, EU_US_JP(0xEF, 0xEE, 0xEA), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 3 },
     { 0, 0xB7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 1, 1, 0.0f, 0, 1, 0 },
     { 0, 0xB7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 2, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xEA, 0xE6), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0xE6, 0xE2), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 10, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 21, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 11, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 12, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 13, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 14, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 15, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 16, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 17, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 18, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 19, 1, 0.0f, 0, 1, 0 },
-    { 1, US_JP(0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 20, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xEB, 0xEA, 0xE6), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE6, 0xE5, 0xE1), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0xE7, 0xE6, 0xE2), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 10, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 21, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 11, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 12, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 13, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 14, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 15, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 16, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 17, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 18, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 19, 1, 0.0f, 0, 1, 0 },
+    { 1, EU_US_JP(0xE5, 0xE4, 0xE0), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 20, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -288,7 +288,7 @@ void menuHeader_update(void) {
             }
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
                 REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
-                overrideUIPartTexture(node, 5, 1, US_JP(0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
+                overrideUIPartTexture(node, 5, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
                 REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
                 REC(node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
                 REC(node, 1)->frame = 0;
@@ -410,7 +410,7 @@ void initMenuHeaderScene(void) {
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
     REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
-    overrideUIPartTexture(node, 5, 1, US_JP(0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
+    overrideUIPartTexture(node, 5, 1, EU_US_JP(0xF0, 0xEF, 0xEB), menuHeaderScreens[menuNumber.screen].titleFrame);
     REC(node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
     REC(node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     menuNumber.unk27 = 1;

@@ -2,6 +2,7 @@
 #define __GAME_MINIGAME_TOY_FIELD_H_
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 // toyField_allPanelsBonusState: the all-panels bonus, awarded when every panel is lit.
 typedef enum _TOY_FIELD_ALL_PANELS_BONUS {
@@ -89,10 +90,10 @@ extern u8 mapping_minigame_Stadium[8];
 extern u8 lbl_3_data_18918[8];
 extern u8 minigameParticipantCounts[36];
 extern u8 minigameChallengeOpponentCounts[8];
-extern u8 minigameChallengeOpponentPools[44];
+extern u8 minigameChallengeOpponentPools[EU_VALUE(49, 44)];
 extern u8 minigameChallengeAIStrength[8];
 extern s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT];
-extern s16 toyField_coinLifetimeFrames[4];
-extern s16 minigameTuningConstants[10];
+extern s16 toyField_coinLifetimeFrames[VIDEO_RATES][4];
+extern s16 minigameTuningConstants[VIDEO_RATES][9];
 
 #endif // !__GAME_MINIGAME_TOY_FIELD_H_

@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT = os.path.join(ROOT, "include", "main", "file", "assets.h")
 DEFAULT_LIST = os.path.join(ROOT, "config", "GYQE01", "assets.txt")
 # Versions with their own list, which tools/carry_symbols.py writes, and their value of VERSION.
-OTHER_VERSIONS = {"GYQJ01": "VERSION_JP"}
+OTHER_VERSIONS = {"GYQJ01": "VERSION_JP", "GYQP01": "VERSION_EU"}
 
 
 def read_list(path):
@@ -164,8 +164,9 @@ def main():
     macros = {f["path"]: f["macro"] for f in files}
     for version, value in OTHER_VERSIONS.items():
         chunk, own = read_list(os.path.join(ROOT, "config", version, "assets.txt"))
+        assign_names([f for f in own if f["path"] not in macros])
         for f in own:
-            f["macro"] = macros[f["path"]]
+            f["macro"] = macros.get(f["path"]) or f["macro"]
         text += f"#if VERSION == {value}\n\n/* Files that no table names in {version} are left out. */\n{render(chunk, own)}\n#else\n\n"
     text += render(aram_chunk, files) + "\n" + "#endif\n" * (len(OTHER_VERSIONS) + 1)
     with open(args.output, "w", encoding="utf-8", newline="\n") as f:

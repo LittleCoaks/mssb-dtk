@@ -68,15 +68,21 @@
 #define PALACE_BOX_GROUP_COUNT 5
 #define PALACE_NADO_BOX_GROUP_COUNT 3
 
+#if VERSION >= VERSION_EU
+static u32 unusedPalaceTextures[11];
+#else
 static u32 palaceTextures[12];
+#endif
 static StadiumLink chompChainLinksLeft[PALACE_CHAIN_SEGMENTS + 1];
 static StadiumLink chompChainLinksRight[PALACE_CHAIN_SEGMENTS + 1];
 static StadiumLink ccsChompChainLinks[4];
 static ChainChompPhysicsParams chainChompPhysicsParams;
+#if VERSION < VERSION_EU
 static MenuScene* palaceHitMarkerScene;
 static u8 palaceHitMarkerStates[12];
 static Vec palaceHitMarkerPositions[10];
 static u8 palaceHitMarkersStopRequested;
+#endif
 static MorphEffect chompMorphs[2];
 static MorphEffect palaceDustMorphs[10];
 static MorphEffect sandStarMorphs[10];
@@ -95,6 +101,13 @@ static u8 palaceSandStarCount;
 static u8 palaceFirstSandStar;
 static u8 pad_A021;
 static u8 palaceSingleBoxObject;
+#if VERSION >= VERSION_EU
+static MenuScene* palaceHitMarkerScene;
+static u8 palaceHitMarkerStates[12];
+static Vec palaceHitMarkerPositions[10];
+static u8 palaceHitMarkersStopRequested;
+static u32 palaceTextures[1];
+#endif
 static const u8* palaceFlameColor;
 static u8 lbl_3_bss_A018;
 
@@ -123,6 +136,19 @@ typedef struct _PalaceTreePlacement {
     /*0x1C*/ f32 rotY;
 } PalaceTreePlacement; // size: 0x20
 
+// What each file of the stadium's archive holds. The European release puts the table first in .data.
+#define PALACE_FILE_TYPES \
+    {                                                                                                              \
+        STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,                    \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,   \
+        STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION,    \
+        STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS,                 \
+        STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, \
+        STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,                                         \
+    }
+#if VERSION >= VERSION_EU
+static u8 palaceFileTypes[26] = PALACE_FILE_TYPES;
+#endif
 static SND_VOICEID tornadoVoice = -1;
 static int activeStadiumEmitterID = -1;
 
@@ -201,14 +227,9 @@ PalaceChompPlacement lbl_3_data_18890 = {
     {0.0f, 0.0f, 10.0f}, 0, {1, 1, 0}, {0.0f, -90.0f, 0.0f}, {30.0f, -120.0f, 0.0f}, {0.0f, 360.0f}, 0,
 };
 
-static u8 palaceFileTypes[26] = {
-    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,
-    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION,
-    STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS,
-    STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH,
-    STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
-};
+#if VERSION < VERSION_EU
+static u8 palaceFileTypes[26] = PALACE_FILE_TYPES;
+#endif
 
 f32 chompChainLinkWeight = 0.1f;
 
@@ -229,13 +250,22 @@ typedef struct _PalaceUnusedHazardObj {
     /*0xAC*/ f32 radius;
 } PalaceUnusedHazardObj;
 
+#if VERSION < VERSION_EU // the European release has these after the chomps' positions
 static const u8 palaceFlameGlowColor[4] = {0x80, 0x20, 0x00, 0x00};
 static const u8 palaceFlameShadeColor[4] = {'F', 'F', 'F', 0};
 static const Vec palaceFlamePositions[4] = {
     {-49.05f, -42.19f, 131.5f}, {49.05f, -42.19f, 131.5f}, {73.5f, -42.19f, 108.5f}, {-73.5f, -42.19f, 108.5f}};
+#endif
 static const Vec chompRightHomePos = {60.0f, 0.0f, 40.0f};
 static const Vec chompLeftHomePos = {-60.0f, 0.0f, 40.0f};
-static const Vec chompChainAttachOffset[3] = {{-4.5f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}};
+static const Vec chompChainAttachOffset = {-4.5f, 0.0f, 0.0f};
+#if VERSION >= VERSION_EU
+static const u8 palaceFlameGlowColor[4] = {0x80, 0x20, 0x00, 0x00};
+static const u8 palaceFlameShadeColor[4] = {'F', 'F', 'F', 0};
+static const Vec palaceFlamePositions[4] = {
+    {-49.05f, -42.19f, 131.5f}, {49.05f, -42.19f, 131.5f}, {73.5f, -42.19f, 108.5f}, {-73.5f, -42.19f, 108.5f}};
+#endif
+static const Vec palaceUnusedDirections[2] = {{1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}};
 
 void palaceNado_setPosition(PalaceNadoObj* obj, f32 x, f32 y, f32 z, f32 restYaw, f32 yaw);
 
@@ -1257,12 +1287,12 @@ void chainChomp_layOutChain(PalaceChompObj* obj) {
     Control ctrl;
     Mtx m;
     Vec far;
-    Vec near = chompChainAttachOffset[0];
+    Vec near = chompChainAttachOffset;
     Vec diff;
     u32 i;
     f32 mag;
 
-    memcpy(&near, &chompChainAttachOffset[0], sizeof(Vec));
+    memcpy(&near, &chompChainAttachOffset, sizeof(Vec));
     if (chompPlacementConfig[obj->index].isRightSide == FALSE) {
         memcpy(&far, &chompLeftHomePos, sizeof(Vec));
     } else {
@@ -1362,6 +1392,7 @@ void chomp_updateAsleep(PalaceChompObj* obj) {
     u8* p;
     StadiumCharacter* a;
     u32 i;
+    f32 frameScale = FRAME_SCALE;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (obj->flags & CHOMP_FLAG_WAKE_TRIED) {
@@ -1385,7 +1416,7 @@ void chomp_updateAsleep(PalaceChompObj* obj) {
                         obj->_CC = 5;
                         obj->priorState = obj->state;
                         obj->state = PALACE_CHOMP_WAKING;
-                        obj->velo.y = 0.5f;
+                        obj->velo.y = SCALE_TO_FRAME(0.5f, frameScale);
                         selectMorphTrack(obj->effect, 0, 3);
                     }
                     break;
@@ -1409,6 +1440,7 @@ void chomp_updateAwake(PalaceChompObj* obj) {
     f32 dot;
     f32 mag;
     BOOL isZero;
+    f32 frameScale = FRAME_SCALE;
 
     memcpy(&pos, &obj->pos, sizeof(Vec));
     pos.y += 4.5;
@@ -1452,10 +1484,11 @@ void chomp_updateAwake(PalaceChompObj* obj) {
                     obj->velo.x = 0.26f * (f32)cos(0.017453292f * obj->targetYaw);
                     obj->velo.y = 0.3f;
                     obj->velo.z = 0.26f * (f32)sin(0.017453292f * obj->targetYaw);
+                    SCALE_VEC_TO_FRAME(&obj->velo, frameScale);
                     obj->attacksRemaining--;
                 } else {
                     obj->state = PALACE_CHOMP_STALKING;
-                    obj->velo.y = 0.4f;
+                    obj->velo.y = SCALE_TO_FRAME(0.4f, frameScale);
                 }
                 selectMorphTrack(obj->effect, 0, 4);
                 initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 4, &sndPos,
@@ -1469,8 +1502,10 @@ void chomp_updateAwake(PalaceChompObj* obj) {
 
 // .text:0x000D36B0 size:0x1D0 mapped:0x80712744
 void chomp_updateWaking(PalaceChompObj* obj) {
+    f32 frameScale = FRAME_SCALE;
+
     obj->pos.y = obj->pos.y + obj->velo.y;
-    obj->velo.y = obj->velo.y - 0.04f;
+    obj->velo.y = obj->velo.y - SCALE_TO_FRAME(0.04f, frameScale);
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
         if ((obj->flags & CHOMP_FLAG_4) == 0) {
@@ -1500,10 +1535,11 @@ void chomp_updateStalking(PalaceChompObj* obj) {
     f32 deg;
     f32 ang;
     f32 dot;
+    f32 frameScale = FRAME_SCALE;
 
     prevVy = obj->velo.y;
     obj->pos.y = obj->pos.y + obj->velo.y;
-    vy = obj->velo.y - 0.04f;
+    vy = obj->velo.y - SCALE_TO_FRAME(0.04f, frameScale);
     obj->velo.y = vy;
     vy = obj->velo.y;
     if (prevVy > 0.0f && vy <= 0.0f) {
@@ -1513,7 +1549,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
-        obj->velo.y = 0.4f;
+        obj->velo.y = SCALE_TO_FRAME(0.4f, frameScale);
         chompFlat.x = obj->pos.x;
         chompFlat.y = 0.0f;
         chompFlat.z = obj->pos.z;
@@ -1550,6 +1586,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
             obj->velo.x = 0.26f * (f32)cos(0.017453292f * obj->targetYaw);
             obj->velo.y = 0.0f;
             obj->velo.z = 0.26f * (f32)sin(0.017453292f * obj->targetYaw);
+            SCALE_VEC_TO_FRAME(&obj->velo, frameScale);
             obj->attacksRemaining--;
         } else if (PSVECMag(&d) > 21.250000447034836) {
             obj->state = PALACE_CHOMP_AWAKE;
@@ -1585,12 +1622,13 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
     f32 vy;
     s8 hit;
     f32 ang;
+    f32 frameScale = FRAME_SCALE;
 
     prevVy = obj->velo.y;
     obj->pos.x += obj->velo.x;
     obj->pos.y += obj->velo.y;
     obj->pos.z += obj->velo.z;
-    obj->velo.y -= 0.04f;
+    obj->velo.y -= SCALE_TO_FRAME(0.04f, frameScale);
     vy = obj->velo.y;
     if (prevVy > 0.0f && vy <= 0.0f) {
         memcpy(&snd, &obj->pos, sizeof(Vec));
@@ -1599,7 +1637,7 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
     }
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
-        obj->velo.y = 0.3f;
+        obj->velo.y = SCALE_TO_FRAME(0.3f, frameScale);
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
         initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 2, &snd, NULL, 10);
@@ -1654,6 +1692,7 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
         obj->velo.x = 0.15 * dir.x;
         obj->velo.y = 0.2f;
         obj->velo.z = 0.15 * dir.z;
+        SCALE_VEC_TO_FRAME(&obj->velo, frameScale);
         ang = -(57.29578f * (f32)acos(PSVECDotProduct(&axisX, &dir)));
         if (dir.z < 0.0f) {
             ang *= -1.0f;
@@ -1667,11 +1706,12 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
 void chomp_updateHoppingHome(PalaceChompObj* obj) {
     Vec d;
     Vec snd;
+    f32 frameScale = FRAME_SCALE;
 
     obj->pos.x = obj->pos.x + obj->velo.x;
     obj->pos.y = obj->pos.y + obj->velo.y;
     obj->pos.z = obj->pos.z + obj->velo.z;
-    obj->velo.y = obj->velo.y - 0.04f;
+    obj->velo.y = obj->velo.y - SCALE_TO_FRAME(0.04f, frameScale);
     if (obj->pos.y < 0.0f) {
         obj->pos.y = 0.0f;
         PSVECSubtract(obj->homePos, &obj->pos, &d);
@@ -1683,7 +1723,7 @@ void chomp_updateHoppingHome(PalaceChompObj* obj) {
                 obj->yaw = 180.0f;
             }
         } else {
-            obj->velo.y = 0.2f;
+            obj->velo.y = EU_VALUE(0.2 * frameScale, 0.2f);
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
@@ -1825,7 +1865,7 @@ void chainChomp_updateChain(PalaceChompObj* obj) {
     Vec v;
 
     PSMTXRotAxisRad(m, &axis, 0.017453292f * obj->yaw);
-    PSMTXMultVec(m, &chompChainAttachOffset[0], &v);
+    PSMTXMultVec(m, &chompChainAttachOffset, &v);
     PSVECAdd(&v, &obj->pos, &v);
     v.y += 4.5;
     links[PALACE_CHAIN_SEGMENTS].pos = v;
@@ -2236,8 +2276,9 @@ void palaceNado_update(StadiumObject* o) {
     Vec force2 = {0.0f, 0.0f, 0.0f};
     Quaternion q;
     f32 mag;
+    f32 frameScale = FRAME_SCALE;
 
-    obj->bobAngle += 0.03;
+    obj->bobAngle += SCALE_TO_FRAME(0.03, frameScale);
     if (obj->bobAngle >= 6.2831855f) {
         obj->bobAngle = 0.0f;
     }
@@ -2271,7 +2312,7 @@ void palaceNado_update(StadiumObject* o) {
             g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_FIELDED) {
             obj->state = PALACE_NADO_SPINNING;
             obj->spinDir = obj->spinDir = (rng(2) * -2) + 1;
-            obj->spinSpeed = TornadoPlacementConfig[obj->index].spinSpeed;
+            obj->spinSpeed = SCALE_TO_FRAME(TornadoPlacementConfig[obj->index].spinSpeed, frameScale);
         }
         break;
     case PALACE_NADO_SPINNING:
@@ -2311,7 +2352,7 @@ void palaceNado_update(StadiumObject* o) {
         palaceNado_carryBall(obj);
         break;
     case PALACE_NADO_SLOWING:
-        obj->spinSpeed -= TornadoPlacementConfig[obj->index].spinSpeed / 150.0f;
+        obj->spinSpeed -= SCALE_TO_FRAME(TornadoPlacementConfig[obj->index].spinSpeed / 150.0f, frameScale);
         obj->yaw += (f32)obj->spinDir * obj->spinSpeed;
         if (obj->spinSpeed <= 0.0f) {
             obj->state = PALACE_NADO_IDLE;
@@ -2760,6 +2801,10 @@ BOOL palaceSandStar_updateBurst(HazardParticleGroup* effect) {
 
     p = effect->particles;
     sortParticleGroupByDepth(effect);
+#if VERSION >= VERSION_EU
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+#endif
     do {
         if (p->delay <= 0 && p->life != 0) {
             if (!p->isRingPuff) {
@@ -3405,7 +3450,7 @@ void ccsChompModel_layOutChain(PalaceChompObj* obj) {
     f32 a;
     f32 dz;
 
-    v = chompChainAttachOffset[0];
+    v = chompChainAttachOffset;
     v.y = -4.5f;
     ctrl.type = 0;
     CTRLSetRotation(&ctrl, 0.0f, obj->yaw, 0.0f);
@@ -3462,7 +3507,7 @@ void ccsChompModel_updateChain(PalaceChompObj* obj) {
     Vec v;
 
     PSMTXRotAxisRad(m, &axis, 0.017453292f * obj->yaw);
-    PSMTXMultVec(m, &chompChainAttachOffset[0], &v);
+    PSMTXMultVec(m, &chompChainAttachOffset, &v);
     PSVECAdd(&v, &obj->pos, &v);
     v.y += 4.5;
     lastLink->pos = v;

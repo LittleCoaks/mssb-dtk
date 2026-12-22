@@ -652,6 +652,11 @@ void messageBox_init(void) {
         CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
     }
 #endif
+#if VERSION >= VERSION_EU
+    if (messageBox.altChoiceElement == 2) {
+        CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE4;
+    }
+#endif
     if (messageBox.cursor == 1) {
         CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
         CSS_TEXT_SCENE_RECORD(3)->playMode = 4;

@@ -97,6 +97,7 @@ enum {
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/graphics/screen_size.h"
 extern CaptainSelectCamera captainSelectCamera;
 static u8 lbl_2_bss_1230[0x368];
 static u8 *captainHandPoseFileBuffer;
@@ -295,7 +296,7 @@ void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam) {
             if (e->actor != NULL && e->applyControl != 0) {
                 f32 w = obj->pos.x / 1280.0f;
                 f32 h = obj->pos.y / 1280.0f;
-                C_MTXFrustum(proj, -0.175f + h, 0.175f + h, 0.25f + w, -0.25f + w, 1.0f, 512.0f);
+                C_MTXFrustum(proj, -FRUSTUM_HALF_HEIGHT + h, FRUSTUM_HALF_HEIGHT + h, 0.25f + w, -0.25f + w, 1.0f, 512.0f);
                 GXSetProjection(proj, GX_PERSPECTIVE);
                 drawActorObjectEntry(e, cam);
             }
@@ -810,7 +811,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[idx].control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[idx].control, 0.0f, 0.0f, 0.0f);
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
-    e->speed = 0.5f;
+    e->speed = ANIMATION_STEP;
     e->speedPending = 1;
     fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[idx].actor,
                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->partBones[4] : BONE_SLOT_NONE);
@@ -819,7 +820,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     slot->pos.x = pos->x;
     slot->pos.y = pos->y;
     slot->pos.z = pos->z;
-    slot->speed = 0.5f;
+    slot->speed = ANIMATION_STEP;
     slot->drawMode = DRAW_MODE_HIDDEN;
     captainActor(idx)->callback = captainSelectLoad_setActorLight;
     slot->actor = entry->actor;
@@ -898,8 +899,7 @@ void captainSelectLoad_setupModel(u8 idx) {
         }
     }
     slot->handItems->ready = 1;
-    slot->handItems->blocks[1].effect.ctl.speed = 0.5f;
-    slot->handItems->blocks[0].effect.ctl.speed = 0.5f;
+    slot->handItems->blocks[0].effect.ctl.speed = slot->handItems->blocks[1].effect.ctl.speed = ANIMATION_STEP;
     switch (slot->charId) {
     case CHAR_ID_DK:
         setDonkeyKongMirrorCallback(slot, entry);

@@ -141,6 +141,6 @@ typedef struct MessageBoxOwner {
 extern MessageBoxOwner cardCheck;
 
 BOOL fn_8004A328(MessageBoxOwner* owner);
-BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, u8 textBank);
+BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, u8 textBank);
 
 #endif // !__MCARD_MCARD_MESSAGE_BOX_H_

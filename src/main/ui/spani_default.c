@@ -8,6 +8,7 @@
 #include "main/ui/ui_keyframe.h"
 #include "main/ui/bezier.h"
 #include "main/graphics/File_0x80052734.h"
+#include "main/graphics/screen_size.h"
 #include "main/graphics/sprt.h"
 #include "main/text/text_draw_conditional.h"
 #include "game/UnknownHomes_Game.h"
@@ -449,7 +450,7 @@ void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
     if (slot == -1) {
         // BUG: prints the slot (always -1), not the id.
         OSReport(" SabNo = %d not to add  \n", slot);
-        OSPanic("spani_default.c", 0x49C, "gasSpani No Empty \n");
+        OSPanic("spani_default.c", EU_VALUE(0x4A1, 0x49C), "gasSpani No Empty \n");
     }
     textureContainerTags[slot] = id;
     textureContainerSlots[slot].buffer = buffer;
@@ -474,7 +475,7 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
         // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
         if (loadingContainerSlot == -1) {
             OSReport(" SabNo = %d not to add  \n", loadingContainerSlot);
-            OSPanic("spani_default.c", 0x45A, "gasSpani No Empty \n");
+            OSPanic("spani_default.c", EU_VALUE(0x45F, 0x45A), "gasSpani No Empty \n");
         }
         textureContainerTags[loadingContainerSlot] = (u8)arg1;
         textureContainerSlots[loadingContainerSlot].buffer = ARAMTransfer(arg0, 0, 0, 0);
@@ -593,7 +594,7 @@ LayoutFrameInfo* getUIPartFrame(int id, int handle, u16 index, s16 partSel) {
     s32 count;
 
     if (slot == -1) {
-        OSPanic("spani_default.c", 0x31C, "It is a number not registered. \n");
+        OSPanic("spani_default.c", EU_VALUE(0x321, 0x31C), "It is a number not registered. \n");
     }
     n = menuGraphicsStructures[handle].elementIndex;
     element = ELEMENT_TABLE(slot)->entries[n];
@@ -745,7 +746,7 @@ void setUIPartTexture(int id, int handle, u16 value, s32 partSel) {
     UIPointerTable* element;
 
     if (slot == -1) {
-        OSPanic("spani_default.c", 0x15E, "It is a number not registered. \n");
+        OSPanic("spani_default.c", EU_VALUE(0x163, 0x15E), "It is a number not registered. \n");
     }
     n = menuGraphicsStructures[handle].elementIndex;
     element = ELEMENT_TABLE(slot)->entries[n];
@@ -777,7 +778,7 @@ u16 getUIElementFrameTexture(int id, int handle, u16 index) {
     s32 count;
 
     if (slot == -1) {
-        OSPanic("spani_default.c", 0x12A, "It is a number not registered. \n");
+        OSPanic("spani_default.c", EU_VALUE(0x12F, 0x12A), "It is a number not registered. \n");
     }
     element = ELEMENT_TABLE(slot)->entries[handle];
     n = element->count;
@@ -810,7 +811,7 @@ void setUIFrustumScale(f32 scale) {
 
     if (0.0f != scale) {
         inv = 1.0f / scale;
-        C_MTXFrustum((f32(*)[4])uiWorldProjection, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        C_MTXFrustum((f32(*)[4])uiWorldProjection, -FRUSTUM_HALF_HEIGHT * inv, FRUSTUM_HALF_HEIGHT * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     }
 }
 
@@ -859,6 +860,9 @@ void initUISystem(void) {
     memset(menuGraphicsStructures, 0, sizeof(menuGraphicsStructures));
     uiSprite.drawCallback = NULL;
     uiSprite.attachCallback = NULL;
+#if VERSION >= VERSION_EU
+    setSpriteScissor(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+#endif
 }
 
 /* Copies the SPRITE_PASS_COUNT per-pass sizes from src to dst and rebalances dst so the passes

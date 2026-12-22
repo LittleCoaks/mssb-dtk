@@ -7,6 +7,8 @@
 #include "static/UnknownHomes_Static.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
+#include "game/frame_counts.h"
+#include "main/system/video_rate.h"
 
 // Row of batterAIReadPitchProb for a garlic star pitch, and for a pitch down the middle.
 #define READ_PITCH_ROW_GARLIC 5
@@ -52,14 +54,14 @@ static inline int getPitchZone(void) {
 
 // .text:0x00020AE0 size:0x50 mapped:0x8065FB74
 void resetBatterAIBoxPosition(void) {
-    g_AiLogic._10 = 30.0f;
-    g_AiLogic._14 = 40.0f;
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
-    g_AiLogic._18 = 30.0f;
-    g_AiLogic._1C = 40.0f;
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        g_AiLogic._10[i][0] = FRAMES(30);
+        g_AiLogic._10[i][1] = FRAMES(40);
+        g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
+        g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
+    }
 }
 
 // .text:0x00020AB0 size:0x30 mapped:0x8065FB44
@@ -168,9 +170,9 @@ void batterAIPlanNextPitch(void) {
             roll = RandomInt_Game(100);
             difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
             if (roll < batterAIPerfectStealProb[difficulty]) {
-                g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[2] - 1;
+                g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[VIDEO_RATE][2] - 1;
             } else {
-                g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[3] - 1;
+                g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[VIDEO_RATE][3] - 1;
             }
             pitchCount = g_Pitcher.nPitchesThisAB;
             if (pitchCount > 2) {
@@ -205,11 +207,10 @@ void batterAIPlanNextPitch(void) {
             if (g_AiLogic.batterAIBuntInd == TRUE) {
                 bunting = 1;
             }
-            frameSpan = batterAIDecisionFrameRange[bunting][1] - batterAIDecisionFrameRange[bunting][0];
-            g_AiLogic.batterAIDecisionFrame = (int)((f32)frameSpan * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIDecisionFrameRange[bunting][0];
-            g_AiLogic.batterAIPitchReadFrame = batterAIPitchReadFrameRange[0] +
-                (int)((f32)(batterAIPitchReadFrameRange[1] - batterAIPitchReadFrameRange[0]) *
-                      g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]);
+            frameSpan = batterAIDecisionFrameRange[VIDEO_RATE][bunting][1] - batterAIDecisionFrameRange[VIDEO_RATE][bunting][0];
+            g_AiLogic.batterAIDecisionFrame = (int)((f32)frameSpan * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIDecisionFrameRange[VIDEO_RATE][bunting][0];
+            chance = batterAIPitchReadFrameRange[VIDEO_RATE][1] - batterAIPitchReadFrameRange[VIDEO_RATE][0];
+            g_AiLogic.batterAIPitchReadFrame = (int)(chance * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIPitchReadFrameRange[VIDEO_RATE][0];
             g_AiLogic.batterAIStartingBoxSpot = RandomIndexFromWeights(batterAIStartingBoxSpotWeights[g_Batter.characterClass], 3);
             g_AiLogic.batterAIBoxMoveState = BATTER_AI_BOX_MOVE_PICK_SPOT;
             if (RandomInt_Game(100) < batterAIStayInPlaceProb[g_AiLogic.aIBatterDifficulty]) {
@@ -341,7 +342,7 @@ void batterAIMoveBatter(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING) {
         return;
     }
-    if (g_Pitcher.windupCountdownUntilBallReleased <= batterAIStartTrackingWindupFrames[g_AiLogic.aIBatterDifficulty]) {
+    if (g_Pitcher.windupCountdownUntilBallReleased <= batterAIStartTrackingWindupFrames[VIDEO_RATE][g_AiLogic.aIBatterDifficulty]) {
         batterTrackBallInBox();
     } else {
         batterAIChooseBoxPosition();
@@ -492,7 +493,7 @@ void batterTrackBallInBox(void) {
 // .text:0x0001F350 size:0x128 mapped:0x8065E3E4
 // Late in the windup: stand where the pitch is expected to go.
 void batterAIGuessPitchLocation(void) {
-    if (g_Pitcher.windupCountdownUntilBallReleased == batterAIStartTrackingWindupFrames[g_AiLogic.aIBatterDifficulty]) {
+    if (g_Pitcher.windupCountdownUntilBallReleased == batterAIStartTrackingWindupFrames[VIDEO_RATE][g_AiLogic.aIBatterDifficulty]) {
         if (g_AiLogic.lastPitchBallLocZone != PITCH_ZONE_NONE && RandomInt_Game(100) < batterAIGuessLastPitchZoneProb[g_Batter.characterClass]) {
             g_AiLogic.batterAI_GuessedPitchLocZone = g_AiLogic.lastPitchBallLocZone;
             if (g_AiLogic.batterAI_GuessedPitchLocZone == 0) {
@@ -561,7 +562,7 @@ BOOL batterAISwingInd(void) {
         framesLeft = contactFrame - g_Pitcher.pitchTotalTimeCounter;
         framesLeft -= g_Batter.frameFullyCharged;
         if (framesLeft <= 0 ||
-            g_Pitcher.windupCountdownUntilBallReleased < 8) {
+            g_Pitcher.windupCountdownUntilBallReleased < LAST_CHARGE_START_FRAMES) {
             g_Batter.chargeStatus = CHARGE_SWING_STAGE_CHARGEUP;
             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
         }
@@ -608,7 +609,7 @@ void batterAIFrameToSwingAndStickInput(void) {
         timing = RandomIndexFromWeights(batterAISwingTimingWeights[g_AiLogic.aIBatterDifficulty][1], 9);
         isCharged = TRUE;
     }
-    g_AiLogic.aIDesiredFrameToSwing = g_AiLogic.frameToStartSwing = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter - swingTimingFrames[isCharged][1];
+    g_AiLogic.aIDesiredFrameToSwing = g_AiLogic.frameToStartSwing = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter - swingTimingFrames[VIDEO_RATE][isCharged][1];
     g_AiLogic.frameToStartSwing = timing - 4 + g_AiLogic.aIDesiredFrameToSwing;
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) {
         if (RandomInt_Game(100) >= batterAIIgnoreBulletLoopProb[g_AiLogic.aIBatterDifficulty]) {
@@ -616,25 +617,24 @@ void batterAIFrameToSwingAndStickInput(void) {
         }
     }
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_MARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_LUIGI) {
-        framesOff = RandomInt_Game_Range(batterAIFireballPitchTimingRange[g_AiLogic.aIBatterDifficulty][0], batterAIFireballPitchTimingRange[g_AiLogic.aIBatterDifficulty][1]);
+        framesOff = RandomInt_Game_Range(batterAIFireballPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][0], batterAIFireballPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][1]);
         if (framesOff > 5) {
             framesOff = 5;
         }
         g_AiLogic.frameToStartSwing += framesOff;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH ||
                g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
-        g_AiLogic.frameToStartSwing += RandomInt_Game_Range(batterAIPrincessPitchTimingRange[g_AiLogic.aIBatterDifficulty][0], batterAIPrincessPitchTimingRange[g_AiLogic.aIBatterDifficulty][1]);
+        g_AiLogic.frameToStartSwing += RandomInt_Game_Range(batterAIPrincessPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][0], batterAIPrincessPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][1]);
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI ||
                g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
-        g_AiLogic.frameToStartSwing += RandomInt_Game_Range(batterAIEggPitchTimingRange[g_AiLogic.aIBatterDifficulty][0], batterAIEggPitchTimingRange[g_AiLogic.aIBatterDifficulty][1]);
+        g_AiLogic.frameToStartSwing += RandomInt_Game_Range(batterAIEggPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][0], batterAIEggPitchTimingRange[VIDEO_RATE][g_AiLogic.aIBatterDifficulty][1]);
     } else if (g_AiLogic.batterAISwingEarly1OrLate2 == BATTER_AI_TIMING_OK) {
         if (RandomInt_Game(100) < batterAITimingSlipProb[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
-            g_AiLogic.frameToStartSwing += batterAITimingSlipFrames[g_AiLogic.aIBatterDifficulty];
+            g_AiLogic.frameToStartSwing += batterAITimingSlipFrames[VIDEO_RATE][g_AiLogic.aIBatterDifficulty];
         }
     } else {
-        s8 (*ranges)[2] = batterAIFooledTimingRange[g_AiLogic.batterAISwingEarly1OrLate2 != BATTER_AI_TIMING_EARLY];
-
-        framesOff = RandomInt_Game_Range(ranges[g_AiLogic.aIBatterDifficulty][0], ranges[g_AiLogic.aIBatterDifficulty][1]);
+        framesOff = g_AiLogic.batterAISwingEarly1OrLate2 != BATTER_AI_TIMING_EARLY;
+        framesOff = RandomInt_Game_Range(batterAIFooledTimingRange[VIDEO_RATE][framesOff][g_AiLogic.aIBatterDifficulty][0], batterAIFooledTimingRange[VIDEO_RATE][framesOff][g_AiLogic.aIBatterDifficulty][1]);
         g_AiLogic.frameToStartSwing += framesOff;
     }
     g_AiLogic.batterAILeftRightInput = RandomIndexFromWeights(batterAILeftRightWeights[g_Batter.characterClass], 3);
@@ -777,9 +777,9 @@ void batterAIRollSteal(void) {
     roll = RandomInt_Game(100);
     difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     if (roll < batterAIPerfectStealProb[difficulty]) {
-        g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[2] - 1;
+        g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[VIDEO_RATE][2] - 1;
     } else {
-        g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[3] - 1;
+        g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[VIDEO_RATE][3] - 1;
     }
     pitches = g_Pitcher.nPitchesThisAB;
     if (pitches > 2) {

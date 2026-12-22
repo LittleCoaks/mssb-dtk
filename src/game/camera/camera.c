@@ -16,6 +16,7 @@
 #include "game/ball/collision_primitives.h"
 #include "game/math/spline.h"
 #include "main/graphics/File_0x80052734.h"
+#include "main/graphics/screen_size.h"
 
 typedef struct {
     /* 0x00 */ VecXYZ eye;
@@ -1753,7 +1754,7 @@ BOOL projectWorldToScreen(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32
         return FALSE;
     }
 
-    C_MTXFrustum(frust, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.f, 512.f);
+    C_MTXFrustum(frust, -FRUSTUM_HALF_HEIGHT * scale, FRUSTUM_HALF_HEIGHT * scale, 0.25f * scale, -0.25f * scale, 1.f, 512.f);
     proj[0] = 0.f;
     proj[1] = frust[0][0];
     proj[2] = frust[2][0];

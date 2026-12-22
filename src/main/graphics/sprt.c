@@ -323,6 +323,13 @@ void drawSpriteLayer(SpriteBufEntry* layer) {
     GXCallDisplayList(dl->begin, dl->pDisplayListData - dl->begin);
 }
 
+void setSpriteScissor(s32 x, s32 y, s32 width, s32 height) {
+    spriteScissorX = x;
+    spriteScissorY = y;
+    spriteScissorWidth = width;
+    spriteScissorHeight = height;
+}
+
 void setSpriteZPreset(int mode) {
     if (mode == SPRITE_Z_PRESET_LESS) {
         u32 prev = currentSpriteRenderState->zModeReg;

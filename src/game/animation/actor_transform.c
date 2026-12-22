@@ -16,6 +16,7 @@
 #include "game/animation/scene_fx.h"
 #include "game/animation/anim_object.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 // A drawing entry of the sActorFxCharHeightOffsets table, 0x20 bytes.
 typedef struct _ActorTransformEntry {
@@ -206,7 +207,7 @@ void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 
-    if (value == actorFxParams[ACTOR_FX_PARAM_ONE_SHOT_EVENT] / 100000.0f && actor != NULL) {
+    if (IS_ANIMATION_FRAME(value, actorFxParams[ACTOR_FX_PARAM_ONE_SHOT_EVENT] / 100000.0f) && actor != NULL) {
         node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = objIndex;
         node->frame = 0;
@@ -264,7 +265,7 @@ void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 
-    if (value == actorFxParams[ACTOR_FX_PARAM_LOOP_EVENT] / 100000.0f) {
+    if (IS_ANIMATION_FRAME(value, actorFxParams[ACTOR_FX_PARAM_LOOP_EVENT] / 100000.0f)) {
         if ((sActorFxLoopFlags[objIndex] & ACTOR_FX_LOOP_QUEUED) == 0) {
             sActorFxLoopFlags[objIndex] |= ACTOR_FX_LOOP_QUEUED;
             if (actor != NULL) {

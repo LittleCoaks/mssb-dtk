@@ -32,6 +32,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 #include "game/stadium/stadium_framework.h"
 
 extern u8 menuFxVolumes[];
@@ -812,8 +813,8 @@ UIRecordDescriptor piranhaPanicScoreboardRecords[38] = {
 };
 
 UIRecordDescriptor minigameHudGrandPrixRouletteRecords[23] = {
-    { 0, US_JP(0x126, 0x122), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(0x12E, 0x12A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0x127, 0x126, 0x122), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(0x12F, 0x12E, 0x12A), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, US_JP(0xC3, 0xC1), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 3, 0.0f, 0, 1, 0 },
     { 0, US_JP(0xC5, 0xC3), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 3, 0.0f, 0, 1, 0 },
     { 0, US_JP(0xCB, 0xC9), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 3, 3, 0.0f, 0, 1, 0 },
@@ -1561,7 +1562,7 @@ void minigameHudCharSelectUpdate(void) {
             goto remove;
         }
     } else if (scene->state == MINIGAME_CHAR_SELECT_HUD_STATE_RESUME_WAIT) {
-        if (scene->_1A >= 30) {
+        if (scene->_1A >= FRAMES(30)) {
             if (g_MatchHudState[0xDB] != 4) {
                 HUD_RECORD(scene, 0)->elementIndex = minigameHudCharSelectElement[0];
                 HUD_RECORD(scene, 0)->frame = minigameHudCharSelectFrame[0] << 16;
@@ -2778,12 +2779,12 @@ void minigameHudHelpInit(void) {
     HUD_RECORD(scene, 4)->elementIndex = minigameHudHelpGameElements[mode][1];
     HUD_RECORD(scene, 5)->elementIndex = minigameHudHelpGameElements[mode][2];
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus != GAME_STATUS_PAUSED) {
-        overrideUIPartTexture(scene, 0x20, 1, US_JP(0x116, 0x112), 0xF);
-        overrideUIPartTexture(scene, 0x21, 1, US_JP(0x116, 0x112), 0x10);
-        overrideUIPartTexture(scene, 0x22, 1, US_JP(0x116, 0x112), 0x11);
-        overrideUIPartTexture(scene, 0x23, 1, US_JP(0x116, 0x112), 0x12);
-        overrideUIPartTexture(scene, 0x24, 1, US_JP(0x116, 0x112), 0x13);
-        HUD_RECORD_AT(scene, 0x20, g_Minigame.toyField_inningOptions[0])->elementIndex = US_JP(0xF2, 0xEE);
+        overrideUIPartTexture(scene, 0x20, 1, EU_US_JP(0x117, 0x116, 0x112), 0xF);
+        overrideUIPartTexture(scene, 0x21, 1, EU_US_JP(0x117, 0x116, 0x112), 0x10);
+        overrideUIPartTexture(scene, 0x22, 1, EU_US_JP(0x117, 0x116, 0x112), 0x11);
+        overrideUIPartTexture(scene, 0x23, 1, EU_US_JP(0x117, 0x116, 0x112), 0x12);
+        overrideUIPartTexture(scene, 0x24, 1, EU_US_JP(0x117, 0x116, 0x112), 0x13);
+        HUD_RECORD_AT(scene, 0x20, g_Minigame.toyField_inningOptions[0])->elementIndex = EU_US_JP(0xF3, 0xF2, 0xEE);
     } else {
         HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -2981,14 +2982,14 @@ void minigameHudHelpUpdate(void) {
             HUD_RECORD(scene, 27)->playMode = UI_PLAY_FORWARD;
             for (i = 0; i < 5; i++) {
                 if (g_Minigame.toyField_inningOptions[0] != i) {
-                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = US_JP(0xF1, 0xED);
+                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = EU_US_JP(0xF2, 0xF1, 0xED);
                     HUD_RECORD_AT(scene, 0x20, i)->frame = 0;
                     HUD_RECORD_AT(scene, 0x20, i)->playMode = UI_PLAY_STOP;
                 } else {
                     if ((HUD_RECORD_AT(scene, 0x20, i)->frame >> 16) > 10) {
                         HUD_RECORD_AT(scene, 0x20, i)->frame = 10 << 16;
                     }
-                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = US_JP(0xF2, 0xEE);
+                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = EU_US_JP(0xF3, 0xF2, 0xEE);
                     HUD_RECORD_AT(scene, 0x20, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
@@ -2999,7 +3000,7 @@ void minigameHudHelpUpdate(void) {
             HUD_RECORD(scene, 27)->playMode = UI_PLAY_STOP;
             for (i = 0; i < 5; i++) {
                 if ((HUD_RECORD_AT(scene, 0x20, i)->frame >> 16) >= 10) {
-                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = US_JP(0xF1, 0xED);
+                    HUD_RECORD_AT(scene, 0x20, i)->elementIndex = EU_US_JP(0xF2, 0xF1, 0xED);
                 }
                 if (g_Minigame.toyField_inningOptions[0] != i) {
                     HUD_RECORD_AT(scene, 0x20, i)->frame = 0;
@@ -3497,7 +3498,7 @@ void minigameHudTimer(void) {
         }
         break;
     }
-    n = g_Minigame.minigameFramesRemaining * 100 / 60;
+    n = g_Minigame.minigameFramesRemaining * 100 / FRAMES_PER_SECOND;
     if (n > 9999) {
         n = 9999;
     }
@@ -3863,7 +3864,7 @@ void minigameHudBodHomeRunPoints(void) {
     case MINIGAME_BOD_HOME_RUN_STATE_TALLY:
         if (minigameHudSeekRecordFrame(scene, 0, 0x10)) {
             SATURATING_INCREMENT_U16(scene->_18);
-            if (scene->_18 >= minigameHudBodHomeRunPointsDelays[scene->_1A]) {
+            if (scene->_18 >= minigameHudBodHomeRunPointsDelays[VIDEO_RATE][scene->_1A]) {
                 scene->_18 = 0;
                 scene->_1A++;
             }
@@ -4638,7 +4639,7 @@ void minigameHudBarrelBatterChargeMeter(void) {
         }
         break;
     }
-    if (scene->_1E >= bB_dropConsts[2]) {
+    if (scene->_1E >= bB_dropConsts[VIDEO_RATE][2]) {
         if (g_Minigame.pauseInd == 0) {
             if (g_d_GameSettings.FrameCountWhileNotAtMainMenu % 45 == 0) {
                 callSfx(0x2FC);

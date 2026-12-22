@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/minigame/ccs_time_phase.h"
+#include "main/system/video_rate.h"
 
 typedef struct _CcsGameplayConsts {
     /* 0x00 */ f32 biteRadius;
@@ -34,8 +35,7 @@ typedef struct _CcsTimingConsts {
     /* 0x10 */ s16 specialItem1MaxSeconds;
     /* 0x12 */ s16 chompJumpFrames;
     /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-} CcsTimingConsts; // size: 0x18
+} CcsTimingConsts; // size: 0x16
 
 typedef struct _CcsSpeedMults {
     /* 0x0 */ f32 unk_0;
@@ -59,8 +59,8 @@ typedef enum _CCS_AI_TARGET_KIND {
     CCS_AI_TARGET_SPECIAL_ITEM = 4,
 } CCS_AI_TARGET_KIND;
 
-extern CcsGameplayConsts ccs_gameplayConsts;
-extern CcsTimingConsts ccs_timingConsts;
+extern CcsGameplayConsts ccs_gameplayConsts[VIDEO_RATES];
+extern CcsTimingConsts ccs_timingConsts[VIDEO_RATES];
 extern CcsSpeedMults ccs_speedMults;
 
 void ccsAI_clearControlled(void);

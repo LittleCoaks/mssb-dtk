@@ -1,0 +1,382 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+nocommon menus
+
+# progressive_mode.c: the frame rate's functions take the place of progressive mode's.
+split  main main/system/progressive_mode.c .text 0x80023C84 0x80023CCC
+symbol main framesAtVideoRate = .text:0x80023C84; // type:function size:0x38
+symbol main setVideoRate = .text:0x80023CBC; // type:function size:0x10
+
+# boot_scenes.c: a video mode for each rate.
+split  main main/frontend/boot_scenes.c .data 0x80109AF0 0x80109C88
+
+# mb_subfunc.c and main.c: what a restart by the game leaves in the reset code.
+symbol main healthWarningShown = .sbss:0x803DB750; // type:object size:0x1 data:byte
+split  main main/frontend/mb_subfunc.c .sbss 0x803DB738 0x803DB750
+split  main main/frontend/boot_scenes.c .sbss 0x803DB750 0x803DB758
+symbol main isHealthWarningShown = .text:0x80069E58; // type:function size:0x8
+symbol main setHealthWarningShown = .text:0x80069E60; // type:function size:0x14
+split  main main/system/main.c .sdata2 0x803DBE40 0x803DBE48
+split  main main/team_management/character_tables.c .data 0x800E8C60 0x800E9430
+symbol main screenHeights = .data:0x800E9404; // type:object size:0x18 data:4byte
+symbol main motorsOff = .data:0x800E941C; // type:object size:0x10 data:4byte
+symbol main motorsOffMessage = .rodata:0x800E6E8C; // type:object size:0x16 data:string
+
+# The constants of dust_window_effect.c end earlier than they seem to.
+split  main main/effects/dust_window_effect.c .sdata2 0x803DC260 0x803DC278
+split  main main/effects/dust.c .sdata2 0x803DC278 0x803DC290
+
+# menu_graphics_load.c: the 50 and 60 Hz modes.
+split  main main/frontend/menu_graphics_load.c .data 0x8010BEB0 0x8010C068
+split  main main/frontend/menu_graphics_load.c .sdata 0x803DB318 0x803DB320
+split  main main/frontend/menu_graphics_load.c .sbss 0x803DB760 0x803DB768
+split  main main/frontend/menu_graphics_load.c .sdata2 0x803DC390 0x803DC398
+symbol main matchingAnimationFrames = .data:0x8010BEB0; // type:object size:0x78 data:4byte
+symbol main animFiles50Hz = .data:0x8010BF28; // type:object size:0xA0 data:4byte
+symbol main animFiles60Hz = .data:0x8010BFC8; // type:object size:0xA0 data:4byte
+symbol main framesPerSecond = .sdata:0x803DB318; // type:object size:0x4 data:4byte
+symbol main videoRateChosen = .sbss:0x803DB760; // type:object size:0x1 data:byte
+symbol main videoIs50Hz = .sbss:0x803DB764; // type:object size:0x4 data:4byte
+symbol main animationFrameStep = .sbss:0x803DB65C; // type:object size:0x4 data:float
+symbol main isVideoRateChosen = .text:0x8006D224; // type:function size:0x8
+symbol main setVideoRateChosen = .text:0x8006D22C; // type:function size:0x14
+symbol main isAnimationFrame = .text:0x8006D240; // type:function size:0xC0
+symbol main changeVideoRate = .text:0x8006D300; // type:function size:0x248
+symbol main initVideoRate = .text:0x8006D548; // type:function size:0x248
+
+# OSRtc.c: the 60 Hz setting takes the place of progressive mode.
+nopair main OSGetProgressiveMode
+nopair main OSSetProgressiveMode
+symbol main OSGetEuRgb60Mode = .text:0x80073AC8; // type:function size:0x70
+symbol main OSSetEuRgb60Mode = .text:0x80073B38; // type:function size:0xA4
+
+# text.c: the font has 36 glyphs less.
+size   main fontWidths 0x29C
+size   main fontYOffsets 0x29C
+pair   main fontYOffsets 0x800E9EA4
+size   main altFontYOffsets 0x194
+
+# mcard_scene.c: a third text in the save file's title and comment.
+size   main sCardComment 0x60
+size   main sCardTitle 0x60
+
+# boot_scenes.c: other render modes.
+nopair main videoModeInterlaced
+nopair main videoModeProgressive
+symbol main videoMode50Hz = .data:0x80109AF0; // type:object size:0x3C
+symbol main videoMode60Hz = .data:0x80109B2C; // type:object size:0x3C
+
+pair   main spawnColoredDust 0x8004C168
+size   main spawnColoredDust 0x118
+size   main UITexture 0xA5000
+symbol main setSpriteScissor = .text:0x800B2B44; // type:function size:0x14
+symbol main getShadowLightDir = .text:0x800BF4E4; // type:function size:0x34
+symbol main PADControlAllMotors = .text:0x8007EBB8; // type:function size:0xCC
+symbol main GXGetYScaleFactor = .text:0x8008D620; // type:function size:0x238
+
+# teamselect.c: a variable takes four bytes of padding.
+size   menus lbl_2_bss_AE4 0x380
+symbol menus debugFlagRow = .bss:0x00000E64; // type:object size:0x4 scope:local data:4byte
+symbol menus lbl_2_bss_E68 = .bss:0x00000E68; // type:object size:0x3B8 scope:local
+
+# skin_test.c
+pair   debug skinTest_setupModels 0x0001CB1C
+size   debug skinTest_setupModels 0x318
+
+# game: functions that the European release changed too much to pair by their code.
+pair   game clamberJumpOffWall 0x00030C18
+size   game clamberJumpOffWall 0x1E8
+pair   game updateSprintPointers 0x000522E8
+size   game updateSprintPointers 0x4B4
+pair   game fielding_setStartingCoordinates 0x0005A264
+size   game fielding_setStartingCoordinates 0x29C
+pair   game initializeFielderConstants 0x0005A92C
+size   game initializeFielderConstants 0x174
+pair   game setRunnerSpeedConstants 0x0006ED40
+size   game setRunnerSpeedConstants 0x2F0
+pair   game setPitchingConstants 0x00076DF4
+size   game setPitchingConstants 0xBC
+pair   game running_updateActionAndVelocity 0x00083F08
+size   game running_updateActionAndVelocity 0x2D4
+pair   game toyFieldInit 0x000E262C
+size   game toyFieldInit 0x174
+pair   game dkBarrelSmokeUpdate 0x000F6B48
+size   game dkBarrelSmokeUpdate 0x2D4
+pair   game minigameCharLoadQueueUpdate 0x0010F9B8
+size   game minigameCharLoadQueueUpdate 0x408
+pair   game minigames_init 0x00112E50
+size   game minigames_init 0x1B8
+pair   game bB_awardBarrelPoints 0x00131EC0
+size   game bB_awardBarrelPoints 0xE8
+pair   game bB_liveBallUpdate 0x00134014
+size   game bB_liveBallUpdate 0x28
+pair   game bB_endGame 0x00134668
+size   game bB_endGame 0x27C
+pair   game sD_DropCoins 0x00139050
+size   game sD_DropCoins 0x198
+pair   game sD_SpawnCoins 0x0013CFF8
+size   game sD_SpawnCoins 0x38C
+
+pair   game minigameWinnerStars_spawnOne 0x0014D750
+size   game minigameWinnerStars_spawnOne 0x5C
+pair   game minigameWinnerStars_spawn 0x0014D7AC
+size   game minigameWinnerStars_spawn 0xA4
+
+# The stadium files: the table of file types comes first in .data, and some of the .bss is in another order.
+pair   game bowserCastleFileTypes 0x00018720
+size   game castleStarPadPlacements 0xDC
+split  game game/batting/charge_effects.c .data 0x00018460 0x00018720
+split  game game/stadium/sta_c1.c .data 0x00018720 0x00018AB0
+nopair game lbl_3_bss_9DA0
+pair   game palaceFileTypes 0x000194D8
+size   game lbl_3_data_18890 0x34
+split  game game/pitching/pitcher_fire_effect.c .data 0x00018FD8 0x000194D8
+split  game game/stadium/sta_c2.c .data 0x000194D8 0x00019AFC
+size   game chompMorphs 0xB8
+size   game chompChainLinksLeft 0x200
+pair   game palaceHitMarkersStopRequested 0x00009FE4
+pair   game palaceHitMarkerPositions 0x00009FE8
+pair   game palaceHitMarkerStates 0x0000A060
+pair   game palaceHitMarkerScene 0x0000A06C
+pair   game palaceTextures 0x00009FE0
+size   game palaceTextures 0x4
+pair   game yoshiParkFileTypes 0x0001A128
+split  game game/minigame/minigame_fielder_anim.c .data 0x00019FF0 0x0001A128
+split  game game/stadium/sta_c3.c .data 0x0001A128 0x0001A270
+size   game plantAnimBanks 0x28
+pair   game firstYoshiParkProp 0x0000ADFC
+pair   game yoshiParkPropCount 0x0000ADFD
+pair   game firstParkPlant 0x0000ADFE
+pair   game parkPlantCount 0x0000ADFF
+pair   game toyFieldFileTypes 0x0001A270
+size   game toyFieldFileTypes 0x2F
+split  game game/stadium/sta_c6.c .data 0x0001A270 0x0001A9C8
+pair   game lbl_3_data_19641 0x0001A89A
+pair   game jungleFileTypes 0x0001CA78
+pair   game klaptrapZones 0x0001CA8C
+split  game game/minigame/toy_field_hud.c .data 0x0001A9C8 0x0001CA78
+split  game game/stadium/sta_c5.c .data 0x0001CA78 0x0001CCE0
+pair   game jungleTextures 0x0000B114
+size   game jungleTextures 0x4
+pair   game lbl_3_bss_B2B4 0x0000B118
+pair   game lbl_3_bss_AE40 0x0000AE00
+pair   game bezierControlPoints 0x0000B4C0
+size   game bezierControlPoints 0x54
+pair   game klaptrapAnimBanks 0x0000B514
+pair   game ambientSoundPaused 0x0000B51C
+pair   game distortionActor 0x0000B520
+
+# game/stadium/sta_c1.c
+pair   game thwompFallSpeeds 0x00018730
+size   game thwompFallSpeeds 0xC
+pair   game thwompPlacements 0x0001873C
+size   game thwompPlacements 0xDC
+pair   game castleFireballSpeeds 0x00018818
+size   game castleFireballSpeeds 0xC
+pair   game castleFireballSpawners 0x00018824
+size   game castleFireballSpawners 0x108
+pair   game castleStarPadPlacements 0x0001892C
+size   game castleFlameColor 0x3
+
+# game/stadium/sta_c2.c
+pair   game tornadoVoice 0x000194F4
+size   game tornadoVoice 0x4
+pair   game activeStadiumEmitterID 0x000194F8
+size   game activeStadiumEmitterID 0x4
+pair   game chompPlacementConfig 0x000194FC
+size   game chompPlacementConfig 0x9C
+pair   game TornadoPlacementConfig 0x00019598
+size   game TornadoPlacementConfig 0x138
+pair   game palaceUnusedHazardPlacements 0x000196D0
+size   game palaceUnusedHazardPlacements 0x134
+pair   game palaceTreePlacements 0x00019804
+size   game palaceTreePlacements 0x160
+pair   game sandStarPlacementConfig 0x00019964
+size   game sandStarPlacementConfig 0xB0
+pair   game palaceDustPlacements 0x00019A14
+size   game palaceDustPlacements 0xB0
+pair   game lbl_3_data_18890 0x00019AC4
+pair   game palaceSingleBoxObject 0x0000A070
+pair   game palaceFirstSandStar 0x0000A072
+pair   game palaceSandStarCount 0x0000A073
+pair   game palaceFirstUnusedHazard 0x0000A074
+size   game palaceFirstUnusedHazard 0x1
+pair   game palaceUnusedHazardCount 0x0000A075
+size   game palaceUnusedHazardCount 0x1
+pair   game palaceFirstNadoSand 0x0000A076
+size   game palaceFirstNadoSand 0x1
+pair   game palaceNadoSandCount 0x0000A077
+size   game palaceNadoSandCount 0x1
+pair   game palaceFirstNadoRing 0x0000A078
+size   game palaceFirstNadoRing 0x1
+pair   game palaceNadoRingCount 0x0000A079
+size   game palaceNadoRingCount 0x1
+pair   game palaceFirstNado 0x0000A07A
+size   game palaceFirstNado 0x1
+pair   game palaceNadoCount 0x0000A07B
+size   game palaceNadoCount 0x1
+pair   game palaceFirstChomp 0x0000A07C
+size   game palaceFirstChomp 0x1
+pair   game palaceChompCount 0x0000A07D
+size   game palaceChompCount 0x1
+pair   game palaceNadoCarryAngle 0x0000A080
+size   game palaceNadoCarryAngle 0x4
+pair   game sandStarMorphs 0x0000A084
+size   game sandStarMorphs 0x398
+pair   game palaceDustMorphs 0x0000A41C
+size   game palaceDustMorphs 0x398
+pair   game chompMorphs 0x0000A7B4
+pair   game palaceFlameGlowColor 0x000024D4
+pair   game palaceFlameShadeColor 0x000024D8
+pair   game palaceFlamePositions 0x000024DC
+pair   game chompRightHomePos 0x000024B0
+pair   game chompLeftHomePos 0x000024BC
+pair   game chompChainAttachOffset 0x000024C8
+size   game chompChainAttachOffset 0xC
+
+# game/stadium/sta_c3.c
+pair   game plantPlacements 0x0001A138
+size   game plantPlacements 0x134
+pair   game plantAnimBanks 0x0000ADD4
+
+# game/stadium/sta_c5.c
+size   game jungleFileTypes 0x12
+pair   game barrelRollSfxEmitterId 0x0001CAEC
+size   game lbl_3_bss_B2B4 0x2A8
+pair   game upperSurfaceEffect 0x0000B3C0
+size   game upperSurfaceEffect 0x5C
+pair   game lowerSurfaceEffect 0x0000B41C
+size   game lowerSurfaceEffect 0x5C
+pair   game brokenBarrelActor 0x0000B478
+size   game brokenBarrelActor 0x1
+pair   game firstBarrelActor 0x0000B479
+size   game firstBarrelActor 0x1
+pair   game lowerSurfaceObj 0x0000B47A
+size   game lowerSurfaceObj 0x1
+pair   game firstKlaptrapObj 0x0000B47B
+size   game firstKlaptrapObj 0x1
+pair   game klaptrapCount 0x0000B47C
+size   game klaptrapCount 0x1
+pair   game firstBarrelObj 0x0000B47D
+size   game firstBarrelObj 0x1
+pair   game barrelObjCount 0x0000B47E
+size   game barrelObjCount 0x1
+pair   game firstCannonObj 0x0000B47F
+size   game firstCannonObj 0x1
+pair   game cannonCount 0x0000B480
+size   game cannonCount 0x1
+pair   game barrelFrameRate 0x0000B484
+size   game barrelFrameRate 0x4
+pair   game bezierBasis 0x0000B488
+size   game bezierBasis 0x1C
+pair   game bezierFactors 0x0000B4A4
+size   game bezierFactors 0x1C
+
+# game/stadium/sta_c6.c
+pair   game toyFieldPanelColors 0x0001A2A0
+pair   game toyFieldTypeColors 0x0001A2AC
+pair   game toyFieldLayout2P 0x0001A318
+size   game toyFieldLayout2P 0x140
+pair   game toyFieldLayout3P 0x0001A458
+size   game toyFieldLayout3P 0x140
+pair   game toyFieldLayout4P 0x0001A598
+size   game toyFieldLayout4P 0x140
+pair   game toyFieldLayoutAllHits 0x0001A6D8
+size   game toyFieldLayoutAllHits 0x140
+pair   game toyFieldWallTypes2P 0x0001A818
+pair   game toyFieldWallTypes3P 0x0001A838
+pair   game toyFieldWallTypes4P 0x0001A858
+pair   game toyFieldWallTypesAllHits 0x0001A878
+size   game lbl_3_data_19641 0x1
+
+# game/minigame/toy_field.c
+size   game minigameChallengeOpponentPools 0x31
+size   game toyField_turnEndFadeFrames 0xC
+size   game toyField_slotConsts 0x18
+size   game toyField_coinPhysicsConsts 0x28
+size   game toyField_coinLifetimeFrames 0x10
+size   game minigameTuningConstants 0x24
+
+# dtk ends these early (see config/GYQJ01/carry.txt).
+size   main Run 0x3C
+size   main InitMetroTRK 0x98
+
+# Animation files for the 50 Hz mode: path, offset, size, flags and size, lookback bits, repeat bits.
+asset  char/wario/anim_pitching_50hz.dat 0x0E679800 0x30DB0 0x4004894C 11 4
+asset  char/wario/anim_cutscene_50hz.dat 0x0E6AA800 0x38C54 0x40056342 11 4
+asset  char/yoshi/anim_fielding_50hz.dat 0x0E6E3800 0x3C474 0x40063A46 11 4
+asset  char/koopa_troopa_green/anim_batting_50hz.dat 0x0E720000 0x2E1AC 0x40047C1E 11 4
+asset  char/koopa_troopa_green/anim_running_50hz.dat 0x0E74E800 0x1EDD4 0x40030390 11 4
+asset  char/koopa_troopa_green/anim_fielding_50hz.dat 0x0E76D800 0x2FFA0 0x4004F9AE 11 4
+asset  char/paratroopa_red/anim_pitching_50hz.dat 0x0E79D800 0x1BB2C 0x4002B7A6 11 4
+asset  char/paratroopa_red/anim_batting_50hz.dat 0x0E7B9800 0x25134 0x4003ACD4 11 4
+asset  char/noki_blue/anim_batting_50hz.dat 0x0E7DF000 0x2F5F8 0x4004A042 11 4
+asset  char/petey_piranha/anim_running_50hz.dat 0x0E80E800 0x1E330 0x40034300 11 4
+symbol game isBoxShadowVisible = .text:0x000BAE34; // type:function size:0xE8
+symbol game getStadiumObjectVisibility = .text:0x000BAF1C; // type:function size:0x4B4
+
+nopair game lbl_3_data_65F0
+nopair game lbl_3_data_6604
+nopair game lbl_3_data_6634
+symbol game batterFrameCounts = .data:0x00007050; // type:object size:0x1C data:2byte
+symbol game fielderFrameCounts = .data:0x0000706C; // type:object size:0x38 data:2byte
+pair   game clamberCatchAnimFrames 0x000070A4
+pair   game slidingCatchThrowWindow 0x000070A8
+pair   game g_hitFloats 0x000065FC
+pair   game dugoutRunSpeed 0x00004ED0
+
+# Demonstration scripts of the practice mode: the 60 Hz ones, then the 50 Hz ones.
+pair   game practice_instructions_pitchingPtrs 0x00010698
+pair   game practice_instructions_pitching_level0 0x000106A8
+pair   game practice_instructions_pitching_level1 0x00010760
+pair   game practice_instructions_pitching_level2 0x000107CC
+pair   game practice_instructions_pitching_level3 0x00010808
+pair   game practice_instructions_battingPtrs 0x0001085C
+pair   game practice_instructions_batting_level0 0x0001086C
+pair   game practice_instructions_batting_level1 0x00010900
+pair   game practice_instructions_batting_level2 0x000109A0
+pair   game practice_instructions_batting_level3 0x00010A28
+pair   game practice_instructions_baserunningPtrs 0x00010A88
+pair   game practice_instructions_baserunning_level0 0x00010A98
+pair   game practice_instructions_baserunning_level1 0x00010B28
+pair   game practice_instructions_baserunning_level2 0x00010B5C
+pair   game practice_instructions_baserunning_level3 0x00010BEC
+pair   game practice_instructions_fieldingPtrs 0x00010C58
+pair   game practice_instructions_fielding_level0 0x00010C68
+pair   game practice_instructions_fielding_level1 0x00010D20
+pair   game practice_instructions_fielding_level2 0x00010D90
+pair   game practice_instructions_fielding_level3 0x00010DE0
+symbol game practice_instructions_pitchingPtrs_50hz = .data:0x00010E30; // type:object size:0x10
+symbol game practice_instructions_pitching_level0_50hz = .data:0x00010E40; // type:object size:0xBC
+symbol game practice_instructions_pitching_level1_50hz = .data:0x00010EFC; // type:object size:0x6C
+symbol game practice_instructions_pitching_level2_50hz = .data:0x00010F68; // type:object size:0x3C
+symbol game practice_instructions_pitching_level3_50hz = .data:0x00010FA4; // type:object size:0x54
+symbol game practice_instructions_battingPtrs_50hz = .data:0x00010FF8; // type:object size:0x10
+symbol game practice_instructions_batting_level0_50hz = .data:0x00011008; // type:object size:0x94
+symbol game practice_instructions_batting_level1_50hz = .data:0x0001109C; // type:object size:0x9C
+symbol game practice_instructions_batting_level2_50hz = .data:0x00011138; // type:object size:0x88
+symbol game practice_instructions_batting_level3_50hz = .data:0x000111C0; // type:object size:0x60
+symbol game practice_instructions_baserunningPtrs_50hz = .data:0x00011220; // type:object size:0x10
+symbol game practice_instructions_baserunning_level0_50hz = .data:0x00011230; // type:object size:0x90
+symbol game practice_instructions_baserunning_level1_50hz = .data:0x000112C0; // type:object size:0x34
+symbol game practice_instructions_baserunning_level2_50hz = .data:0x000112F4; // type:object size:0x90
+symbol game practice_instructions_baserunning_level3_50hz = .data:0x00011384; // type:object size:0x6C
+symbol game practice_instructions_fieldingPtrs_50hz = .data:0x000113F0; // type:object size:0x10
+symbol game practice_instructions_fielding_level0_50hz = .data:0x00011400; // type:object size:0xB8
+symbol game practice_instructions_fielding_level1_50hz = .data:0x000114B8; // type:object size:0x70
+symbol game practice_instructions_fielding_level2_50hz = .data:0x00011528; // type:object size:0x58
+symbol game practice_instructions_fielding_level3_50hz = .data:0x00011580; // type:object size:0x54
+size   game wallReboundStartFrames_ByAILevel 0xA
+pair   game throwWindUpFrames 0x00004B4C
+size   game throwWindUpFrames 0xC
+size   game bB_barrelConsts 0x30
+pair   game bB_dropConsts 0x00022A70
+size   game bB_dropConsts 0xC
+size   game bOD_bB_frameConsts 0x2C
+size   game bBAI_framesMistimedBy 0x8
+split  game game/animation/animation_dispatch.c .data 0x00007050 0x00007270
+
+# gameplay_tables.c: the table before these has a second row.
+pair   game overrunBaseDistance 0x00004EC0
+pair   game overrunBaseStageFrames 0x00004EC4
+size   game overrunBaseStageFrames 0xC

@@ -32,6 +32,7 @@
 #include "C3/geoPalette/geoPalette.h"
 #include "main/graphics/camera_projection.h"
 #include "C3/geoPalette/DisplayObject.h"
+#include "C3/control/frustum.h"
 #include "main/model/File_0x800bda94.h"
 #include "main/model/File_0x800bdd74.h"
 #include "game/stadium/sta_c0.h"
@@ -299,6 +300,13 @@ void setupStadium(int stadiumType, void* stadiumData) {
         stadiumLoadFuncs[stadiumType]((void**)stadiumData);
         stadiumObjectCollision.drawOrder = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount * sizeof(StadiumDrawOrder));
         setExtraShadowCallback(drawStadiumObjectShadows);
+#if VERSION >= VERSION_EU
+        for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
+            if (stadiumObjectCollision.objects[i].shadowEnabled) {
+                stadiumObjectCollision.objects[i].nodeDrawFlags |= STADIUM_DRAW_CASTS_SHADOW;
+            }
+        }
+#endif
         stadiumObjectCollision.rngState = rand();
         hugeAnimStruct._3088 = 1;
         stadiumCleanedUp = 0;
@@ -704,8 +712,13 @@ void prepareStadiumObjectDraw(Mtx view) {
                     billboardModelBone((StadiumModel*)obj->model, world, obj->cameraBone);
                 }
             }
+#if VERSION >= VERSION_EU
+            obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | getStadiumObjectVisibility(obj, world);
+            if (obj->shadowEnabled != 0 && (obj->nodeDrawFlags & STADIUM_DRAW_CASTS_SHADOW)) {
+#else
             obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, world);
             if (obj->shadowEnabled != 0) {
+#endif
                 Vec origin = {0.0f, 0.0f, 0.0f};
                 PSMTXMultVec(local, &origin, &origin);
                 addShadowBoundsPoint(origin);
@@ -755,6 +768,141 @@ void prepareStadiumObjectDraw(Mtx view) {
         }
     }
 }
+
+#if VERSION >= VERSION_EU
+// fn_800B3C04 for a stadium object, which also finds the objects that are off screen but whose
+// shadow is on it. Returns STADIUM_DRAW_ON_SCREEN and STADIUM_DRAW_SHADOW_VISIBLE.
+u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera) {
+    Actor* actor = obj->model->actor;
+    struct DODisplayObj* dispObj;
+    sBone* bone = (sBone*)actor->drawPriorityList.Head;
+    u8 result = 0;
+    Vec pos = {0.0f, 0.0f, 0.0f};
+    Vec box[8];
+    Mtx m;
+    Mtx view;
+    Mtx world;
+
+    if (obj->shadowEnabled) {
+        PSMTXCopy(getCameraByMode(0)->view, view);
+        CTRLBuildMatrix((Control*)obj, world);
+    }
+
+    if (actor->skinObject != NULL) {
+        ACTGetBoneMtx(actor, actor->unk84, m);
+        PSMTXMultVec(m, &pos, &pos);
+        PSMTXConcat(camera, m, m);
+        box[0].x = 1.2f * actor->skinObject->unk58;
+        box[0].y = actor->skinObject->unk60 - pos.y;
+        box[0].z = 1.2f * actor->skinObject->unk64;
+        box[1].x = 1.2f * actor->skinObject->unk54;
+        box[1].y = box[0].y;
+        box[1].z = box[0].z;
+        box[2].x = box[1].x;
+        box[2].y = box[0].y;
+        box[2].z = 1.2f * actor->skinObject->unk68;
+        box[3].x = box[0].x;
+        box[3].y = box[0].y;
+        box[3].z = box[2].z;
+        box[4].x = box[0].x;
+        box[4].y = actor->skinObject->unk5C - pos.y;
+        box[4].z = box[0].z;
+        box[5].x = box[1].x;
+        box[5].y = box[4].y;
+        box[5].z = box[0].z;
+        box[6].x = box[1].x;
+        box[6].y = box[4].y;
+        box[6].z = box[2].z;
+        box[7].x = box[0].x;
+        box[7].y = box[4].y;
+        box[7].z = box[2].z;
+        if (checkObjectVisibility(0, box, m)) {
+            if (actor->unk98 & (STADIUM_DRAW_CASTS_SHADOW | 0x20)) {
+                addShadowBoundsPoint(pos);
+            }
+            return STADIUM_DRAW_ON_SCREEN | STADIUM_DRAW_SHADOW_VISIBLE;
+        }
+        if (obj->shadowEnabled) {
+            ACTGetBoneMtx(actor, actor->unk84, m);
+            PSMTXConcat(world, m, m);
+            if (isBoxShadowVisible(0, box, m, view)) {
+                result = STADIUM_DRAW_SHADOW_VISIBLE;
+            }
+        }
+    }
+
+    for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
+        dispObj = bone->dispObj;
+        if (dispObj != NULL) {
+            box[0].x = dispObj->unk58;
+            box[0].y = dispObj->unk60;
+            box[0].z = dispObj->unk64;
+            box[1].x = dispObj->unk54;
+            box[1].y = dispObj->unk60;
+            box[1].z = dispObj->unk64;
+            box[2].x = dispObj->unk54;
+            box[2].y = dispObj->unk60;
+            box[2].z = dispObj->unk68;
+            box[3].x = dispObj->unk58;
+            box[3].y = dispObj->unk60;
+            box[3].z = dispObj->unk68;
+            box[4].x = dispObj->unk58;
+            box[4].y = dispObj->unk5C;
+            box[4].z = dispObj->unk64;
+            box[5].x = dispObj->unk54;
+            box[5].y = dispObj->unk5C;
+            box[5].z = dispObj->unk64;
+            box[6].x = dispObj->unk54;
+            box[6].y = dispObj->unk5C;
+            box[6].z = dispObj->unk68;
+            box[7].x = dispObj->unk58;
+            box[7].y = dispObj->unk5C;
+            box[7].z = dispObj->unk68;
+            PSMTXConcat(camera, dispObj->worldMatrix, m);
+            if (checkObjectVisibility(0, box, m)) {
+                if (obj->nodeDrawFlags & (STADIUM_DRAW_CASTS_SHADOW | 0x20)) {
+                    PSMTXMultVec(dispObj->worldMatrix, &pos, &pos);
+                    addShadowBoundsPoint(pos);
+                }
+                return STADIUM_DRAW_ON_SCREEN | STADIUM_DRAW_SHADOW_VISIBLE;
+            }
+            if (obj->shadowEnabled) {
+                PSMTXConcat(world, dispObj->worldMatrix, m);
+                if (isBoxShadowVisible(0, box, m, view)) {
+                    result |= STADIUM_DRAW_SHADOW_VISIBLE;
+                }
+            }
+        }
+    }
+
+    if (result && (obj->nodeDrawFlags & STADIUM_DRAW_CASTS_SHADOW)) {
+        addShadowBoundsPoint(pos);
+    }
+    return result;
+}
+
+// Whether the shadow of a bounding box is on screen. Each corner is moved along the light's direction
+// to the ground.
+u8 isBoxShadowVisible(s32 slot, Vec* box, Mtx worldMtx, Mtx view) {
+    Vec lightDir;
+    Vec ground[8];
+    u32 i;
+    f32 t;
+
+    getShadowLightDir(&lightDir, 0);
+    lightDir.x *= -1.0f;
+    lightDir.y *= -1.0f;
+    lightDir.z *= -1.0f;
+    for (i = 0; i < 8; i++) {
+        PSMTXMultVec(worldMtx, &box[i], &ground[i]);
+        t = -(ground[i].y / lightDir.y);
+        ground[i].x += t * lightDir.x;
+        ground[i].y += t * lightDir.y;
+        ground[i].z += t * lightDir.z;
+    }
+    return checkObjectVisibility(0, ground, view);
+}
+#endif
 
 // .text:0x000B8828 size:0x3E0 mapped:0x806F78BC
 void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
@@ -1002,7 +1150,12 @@ void drawStadiumObjectShadows(void) {
     }
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
-        if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0) {
+        if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0
+#if VERSION >= VERSION_EU
+            && (obj->nodeDrawFlags & (STADIUM_DRAW_CASTS_SHADOW | 0x20))
+            && (obj->nodeDrawFlags & (STADIUM_DRAW_SHADOW_VISIBLE | 0x10))
+#endif
+        ) {
             shadowedObject = (s32)obj;
             shadow = getShadowState();
             model = obj->model;

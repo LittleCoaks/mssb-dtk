@@ -43,6 +43,7 @@
 #include "main/model/actor_object.h"
 #include "C3/light/light.h"
 #include "debug/character_viewer.h"
+#include "main/graphics/screen_size.h"
 
 
 #define TEST_MENU_ENTRY_COUNT 4
@@ -600,7 +601,7 @@ typedef struct {
     f32 y;
 } GridPoint; // size: 0xC
 
-#define GRID_COLS 112
+#define GRID_COLS EU_VALUE(124, 112)
 #define GRID_ROWS 160
 /* The smallest size the wave test's cols and rows cycle to. */
 #define WAVE_TEST_MIN_GRID_SIZE 2
@@ -718,7 +719,7 @@ void spriteView_loadFile(void) {
 
         slot = getUIContainerSlot(0);
         if (slot == -1) {
-            OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
+            OSPanic("spr.c", EU_VALUE(0xF6, 0xF5), "It is a number not registered. \n");
         }
 
         item->spriteCount = LAYOUT_ELEMENTS(slot)->count;
@@ -954,7 +955,7 @@ void ropeTest_init(void) {
 
     GXSetCopyClear(*(GXColor *)&clearColor, 0xffffff);
 
-    C_MTXFrustum(gTestProjMtx, (-224.0f), 224.0f, (-320.0f),
+    C_MTXFrustum(gTestProjMtx, -(f32)(GAME_SCREEN_HEIGHT / 2), (f32)(GAME_SCREEN_HEIGHT / 2), (-320.0f),
         320.0f, 1.0f, 512.0f);
 
     C_MTXLookAt(gRopeViewMtx, &gRopeCamEye, &gRopeCamUp,
@@ -1782,7 +1783,7 @@ void testScenes_initCamera(Mtx44 m, Vec *eye, Vec *target) {
     target->y = zero;
     target->z = zero;
 
-    C_MTXFrustum(m, (-0.175f), 0.175f, 0.25f, (-0.25f),
+    C_MTXFrustum(m, -FRUSTUM_HALF_HEIGHT, FRUSTUM_HALF_HEIGHT, 0.25f, (-0.25f),
         1.0f, 512.0f);
 }
 
@@ -1911,7 +1912,7 @@ s32 waveTest_buildVisibleGrid(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 near
     base[0].y = 0.0f;
     ray[0].x = 0.0f;
     halfW0 = 640.0f * nearZ / 1280.0f / 2.0f;
-    halfH0 = 448.0f * nearZ / 1280.0f / 2.0f;
+    halfH0 = (f32)GAME_SCREEN_HEIGHT * nearZ / 1280.0f / 2.0f;
     nearZ = -nearZ;
     base[0].x = halfW0;
     ray[0].z = 0.0f;
@@ -1923,7 +1924,7 @@ s32 waveTest_buildVisibleGrid(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 near
     base[0].z = nearZ;
     ray[1].x = 0.0f;
     base[2].x = halfW1;
-    halfH1 = 448.0f * farZ / 1280.0f / 2.0f;
+    halfH1 = (f32)GAME_SCREEN_HEIGHT * farZ / 1280.0f / 2.0f;
     base[2].z = -farZ;
     ray[2].x = halfW0 - halfW1;
     ray[2].z = nearZ - base[2].z;
@@ -2842,7 +2843,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
 void texTest_setupProjection(void) {
     f32 c = 0.0f;
 
-    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, (f32)GAME_SCREEN_HEIGHT, c,
         640.0f, 0.5f, (-1.0f));
     GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
@@ -2944,7 +2945,7 @@ void texTest_init(void) {
     item->cursor = 0;
     item->layerCount = 1;
 
-    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, (f32)GAME_SCREEN_HEIGHT, c,
         640.0f, 0.5f, (-1.0f));
     GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
@@ -3283,11 +3284,11 @@ void texTest_drawFullScreen(TexTestScene *item) {
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0, 0);
 
-        GXPosition3f32(0.0f, 448.0f, 0.5f - 0.0001f * (f32)outerCount);
+        GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, 0.5f - 0.0001f * (f32)outerCount);
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0, 0x100);
 
-        GXPosition3f32(640.0f, 448.0f, 0.5f - 0.0001f * (f32)outerCount);
+        GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, 0.5f - 0.0001f * (f32)outerCount);
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0x100, 0x100);
 
@@ -4030,7 +4031,7 @@ void tileAnim_draw(void *arg0) {
         Mtx mtx;
         Mtx mtx2;
 
-        C_MTXOrtho(mtx, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+        C_MTXOrtho(mtx, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 1.0f);
         PSMTXIdentity(mtx2);
         GXSetProjection(mtx, GX_ORTHOGRAPHIC);
         GXLoadPosMtxImm(mtx2, GX_PNMTX0);

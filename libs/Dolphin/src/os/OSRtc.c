@@ -383,6 +383,21 @@ void OSSetProgressiveMode(u32 mode)
 }
 
 /**
+ * @note Size: 0x70
+ */
+u32 OSGetEuRgb60Mode()
+{
+	OSSram* sram;
+	u32 on;
+	u32 tmp; // dumbass compiler
+
+	sram = LockSram(0);
+	on = (sram->ntd & 0x40) >> 6;
+	__OSUnlockSram(FALSE);
+	return on;
+}
+
+/**
  * @note Address: 0x800F14D8
  * @note Size: 0xA4
  */

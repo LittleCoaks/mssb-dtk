@@ -15,11 +15,11 @@ typedef enum _MCARD_STATUS {
     MCARD_STATUS_WRONG_SECTOR_SIZE, // not 0x2000
     MCARD_STATUS_FILE_EXISTS,
     MCARD_STATUS_SAVE_REFUSED,      // no permission, limit, canceled or no file while saving
-    MCARD_STATUS_UNUSED_10,         // same as 9, for MCARD_JOB_UNUSED_2
+    MCARD_STATUS_UNUSED_10,         // same as 9, for MCARD_JOB_LOAD
     MCARD_STATUS_BAD_DATA,          // checksum, or a file without icon or comment
     MCARD_STATUS_FORMAT_FAILED,
     MCARD_STATUS_FORMAT_IO_ERROR,
-    MCARD_STATUS_UNUSED_14,         // no file, for MCARD_JOB_UNUSED_2
+    MCARD_STATUS_UNUSED_14,         // no file, for MCARD_JOB_LOAD
     MCARD_STATUS_BUSY,
     MCARD_STATUS_OTHER_CARD,        // the serial number differs from the one the caller gave
     MCARD_STATUS_READY,
@@ -28,7 +28,7 @@ typedef enum _MCARD_STATUS {
 /* mcardState.operation. mcardLoad does not set it. */
 typedef enum _MCARD_JOB {
     MCARD_JOB_SAVE = 1,
-    MCARD_JOB_UNUSED_2, // tested by mcardSetResult, never set
+    MCARD_JOB_LOAD, // only the European release sets it
     MCARD_JOB_CHECK_SPACE,
     MCARD_JOB_FORMAT,
     MCARD_JOB_CHECK_FILE,

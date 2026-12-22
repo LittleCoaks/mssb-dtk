@@ -195,6 +195,16 @@ void pushTitleSoundGroup(void) {
     pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
 }
 
+#if VERSION >= VERSION_EU
+void setHealthWarningShown(s32 shown) {
+    healthWarningShown = shown != 0;
+}
+
+s32 isHealthWarningShown(void) {
+    return healthWarningShown;
+}
+#endif
+
 int findCharacterID(int charID) {
     int i;
 
@@ -262,11 +272,11 @@ int findCharacterID(int charID) {
             }
         }
         if (i == SECONDARY_CHARACTER_COUNT) {
-            OSPanic("mb_subfunc.c", US_JP(149, 143), "The character doesn't exist");
+            OSPanic("mb_subfunc.c", EU_US_JP(150, 149, 143), "The character doesn't exist");
         }
     }
     /* Shift-JIS: "//OZ modorichi ga arimasen" (no return value) */
-    OSPanic("mb_subfunc.c", US_JP(153, 146), "//OZ \x96\xdf\x82\xe8\x92\x6c\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
+    OSPanic("mb_subfunc.c", EU_US_JP(154, 153, 146), "//OZ \x96\xdf\x82\xe8\x92\x6c\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
     return 0;
 }
 

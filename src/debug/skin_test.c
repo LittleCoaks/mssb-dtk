@@ -31,6 +31,8 @@
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/graphics/graphic.h"
+#include "main/graphics/screen_size.h"
+#include "main/system/video_rate.h"
 #include "C3/control/frustum.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
@@ -52,7 +54,6 @@ extern StadiumLightInput sceneLights[4];
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
-extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
 /* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
@@ -310,7 +311,7 @@ void skinTest_setupModels(void) {
         CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
-        entry->speed = 0.5f;
+        entry->speed = ANIMATION_STEP;
         entry->speedPending = TRUE;
         hugeAnimStruct.actorTables[0]->entries[i].actor->unk98 |= 4;
         if (i == 1) {
@@ -322,7 +323,7 @@ void skinTest_setupModels(void) {
         slot->pos.x = 0.0f;
         slot->pos.y = 0.0f;
         slot->pos.z = 10.0f;
-        slot->speed = 0.5f;
+        slot->speed = ANIMATION_STEP;
         slot->drawMode = (i == 0);
         hugeAnimStruct.actorTables[0]->entries[i].callback = skinTest_setActorLights;
     }
@@ -535,7 +536,7 @@ void skinTest_resetCamera(void) {
     gSkinTestCamera.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x0001B424 size:0x298
@@ -1111,11 +1112,11 @@ void skinTest_drawParticle(Particle *p) {
     quad[1].z = 0.0f;
     quad[0].z = 0.0f;
     CTRLSetRotation(&ctrl, p->rot.x, p->rot.y, p->rot.z);
-    CTRLSetTranslation(&ctrl, 0.5f * p->pos.x / 2.0f * p->pos.z, 0.35f * p->pos.y / 2.0f * p->pos.z, -1.5f);
+    CTRLSetTranslation(&ctrl, 0.5f * p->pos.x / 2.0f * p->pos.z, (2.0f * FRUSTUM_HALF_HEIGHT) * p->pos.y / 2.0f * p->pos.z, -1.5f);
     CTRLBuildMatrix(&ctrl, mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    C_MTXOrtho(proj, -0.175f * p->pos.z, 0.175f * p->pos.z, 0.25f * p->pos.z, -0.25f * p->pos.z, 1.0f, 512.0f);
+    C_MTXOrtho(proj, -FRUSTUM_HALF_HEIGHT * p->pos.z, FRUSTUM_HALF_HEIGHT * p->pos.z, 0.25f * p->pos.z, -0.25f * p->pos.z, 1.0f, 512.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_BACK);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

@@ -2,6 +2,7 @@
 #define __GAME_PRACTICE_GUIDED_PRACTICE_H_
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 // Number of practice types on the type select row (practiceMenu_types). The table has 8 slots, and the first 5 are used.
 #define PRACTICE_MENU_TYPE_COUNT 5
@@ -59,8 +60,8 @@ extern s16 practiceGoalHud_entries[4][4][4][2];
 extern s16 practiceGuidedMessage_textIds[16][2][3];
 extern u8 PracticeScreenFiles[32];
 extern u8 baserunningPractice_activeRunners[4 * BASERUNNING_PRACTICE_RUNNER_COUNT]; // [practiceLevel * BASERUNNING_PRACTICE_RUNNER_COUNT + runner], 4 levels
-extern s16 practicePitchDelayFrames[2]; // [0] free practice, [1] batting practice level 4
-extern s16 battingPractice_resultDelayFrames[];
+extern s16 practicePitchDelayFrames[VIDEO_RATES][2]; // [0] free practice, [1] batting practice level 4
+extern s16 battingPractice_resultDelayFrames[VIDEO_RATES];
 extern u8 guidedPracticeThresholds[][4];
 extern s16 hitVarsForFieldingPractice[][3];
 extern s16 hitVarsForFieldingPractice_level1[][3];
@@ -76,11 +77,17 @@ typedef enum _FIELDING_PRACTICE_FRAME_THRESHOLD {
     FIELDING_PRACTICE_THRESHOLD_DIVE_END = 5,          // DIVE level: frames after a throw before the play ends
     FIELDING_PRACTICE_THRESHOLD_DIVE_TIMEOUT = 6,      // DIVE level: frames since the ball hit the ground or was caught
 } FIELDING_PRACTICE_FRAME_THRESHOLD;
-extern s16 fieldingPractice_frameThresholds[];
+extern s16 fieldingPractice_frameThresholds[VIDEO_RATES][7];
 extern void* practice_instructions_pitchingPtrs[4];
 extern void* practice_instructions_battingPtrs[4];
 extern void* practice_instructions_fieldingPtrs[4];
 extern void* practice_instructions_baserunningPtrs[4];
+#if VERSION >= VERSION_EU
+extern void* practice_instructions_pitchingPtrs_50hz[4];
+extern void* practice_instructions_battingPtrs_50hz[4];
+extern void* practice_instructions_fieldingPtrs_50hz[4];
+extern void* practice_instructions_baserunningPtrs_50hz[4];
+#endif
 
 void practice_resetInstructionState(void);
 void practiceResetInputs(void);
@@ -97,5 +104,6 @@ int setUpPlayerTryingSkill(void);
 void playPracticeCPUInputs(void);
 void practiceStartGuidedMessage(int arg0, int arg1);
 BOOL practice_updateGuidedMessage(void);
+void transitionToPlayerControl(void);
 
 #endif // !__GAME_PRACTICE_GUIDED_PRACTICE_H_

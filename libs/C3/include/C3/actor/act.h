@@ -32,6 +32,8 @@ void callDSInsertListObject(UnkB2B4C* obj, u16 index);
 
 void maybeTransformVectorByAnimationMatrix(void* actor, u16 boneIndex, Vec* out);
 
+void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
+
 void actorBoneRelated(void* actor, void* bone, void* parentMtx);
 
 void f_BuildBoneSkinOrientationMatrix(sBone* root, MtxPtr out);

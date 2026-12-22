@@ -19,6 +19,17 @@
 #define US_JP(us, jp) jp
 #endif
 
+/* A value that differs between the European release and the earlier ones. A value that depends on the frame rate
+ * the player picked goes through main/system/video_rate.h. */
+#if VERSION >= VERSION_EU
+#define EU_VALUE(eu, us) eu
+#else
+#define EU_VALUE(eu, us) us
+#endif
+
+/* A value that differs in all three. */
+#define EU_US_JP(eu, us, jp) EU_VALUE(eu, US_JP(us, jp))
+
 // The following are constants that mods might be interested in tweaking.
 // #define GENERATOR_CACHE_HEAP_SIZE 0xA000
 // #define CHALLENGE_COURSE_COUNT    30

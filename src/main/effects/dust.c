@@ -3,6 +3,7 @@
 #include "Dolphin/stl.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/sub.h"
+#include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"
 
 /* The fixed-point time tables below are in units of 1/100000 frame. */
@@ -59,6 +60,12 @@ void spawnColoredDust(Vec* pos, u8 colorIndex) {
         memcpy(p, defaultDustParams, sizeof(ParticleBurstParams));
         p->texture = effectTexture;
         p->color = ((u8)dustColors[colorIndex][0] << 24) | ((u8)dustColors[colorIndex][1] << 16) | ((u8)dustColors[colorIndex][2] << 8);
+#if VERSION >= VERSION_EU
+        if (g_System.is50Hz) {
+            p->life = 50.0f * p->life / 60.0f;
+            p->fadeInFrames = 50.0f * p->fadeInFrames / 60.0f;
+        }
+#endif
         spawnParticleRing(pos, p);
     }
 }
@@ -85,7 +92,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
                     while (f >= periodF) {
                         f -= periodF;
                     }
-                    if (0.0f == f) {
+                    if (IS_LOOP_START(f)) {
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
@@ -113,7 +120,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
                     while (f >= periodF) {
                         f -= periodF;
                     }
-                    if (0.0f == f) {
+                    if (IS_LOOP_START(f)) {
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
@@ -134,7 +141,7 @@ void hitByPitchEffect(CharacterModel* obj, int arg1, int colorIndex, f32 frame) 
 
     if (0.0f == frame) {
         spawnActorFlareBurst(obj);
-    } else if (frame == (f32)hitByPitchFallFrames[obj->charId]) {
+    } else if (IS_ANIMATION_FRAME(frame, (f32)hitByPitchFallFrames[obj->charId])) {
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;

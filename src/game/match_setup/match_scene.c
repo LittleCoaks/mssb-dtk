@@ -519,8 +519,8 @@ void pauseMenu_ControlsMenu(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        overrideUIPartTexture(scene, i + 5, 1, US_JP(0x11A, 0x116), i);
-        overrideUIPartTexture(scene, i + 0x1D, 1, US_JP(0x11A, 0x116), i);
+        overrideUIPartTexture(scene, i + 5, 1, EU_US_JP(0x11B, 0x11A, 0x116), i);
+        overrideUIPartTexture(scene, i + 0x1D, 1, EU_US_JP(0x11B, 0x11A, 0x116), i);
     }
     for (i = 0; i < 2; i++) {
         if (i == 0) {
@@ -528,23 +528,23 @@ void pauseMenu_ControlsMenu(void) {
         } else {
             base = 0x21;
         }
-        overrideUIPartTexture(scene, base, 1, US_JP(0x116, 0x112), controlOptionLabelFrames[0]);
-        overrideUIPartTexture(scene, base, 2, US_JP(0x116, 0x112), controlOptionLabelFrames[1]);
+        overrideUIPartTexture(scene, base, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[0]);
+        overrideUIPartTexture(scene, base, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[1]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
             REC(scene, base)->frame = 0xA0000;
         }
-        overrideUIPartTexture(scene, base + 1, 1, US_JP(0x116, 0x112), controlOptionLabelFrames[2]);
-        overrideUIPartTexture(scene, base + 1, 2, US_JP(0x116, 0x112), controlOptionLabelFrames[3]);
+        overrideUIPartTexture(scene, base + 1, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[2]);
+        overrideUIPartTexture(scene, base + 1, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[3]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
             REC(scene, base + 1)->frame = 0xA0000;
         }
-        overrideUIPartTexture(scene, base + 2, 1, US_JP(0x116, 0x112), controlOptionLabelFrames[4]);
-        overrideUIPartTexture(scene, base + 2, 2, US_JP(0x116, 0x112), controlOptionLabelFrames[5]);
+        overrideUIPartTexture(scene, base + 2, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[4]);
+        overrideUIPartTexture(scene, base + 2, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[5]);
         if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
             REC(scene, base + 2)->frame = 0xA0000;
         }
-        overrideUIPartTexture(scene, base + 3, 1, US_JP(0x116, 0x112), controlOptionLabelFrames[7]);
-        overrideUIPartTexture(scene, base + 3, 2, US_JP(0x116, 0x112), controlOptionLabelFrames[6]);
+        overrideUIPartTexture(scene, base + 3, 1, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[7]);
+        overrideUIPartTexture(scene, base + 3, 2, EU_US_JP(0x117, 0x116, 0x112), controlOptionLabelFrames[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
             REC(scene, base + 3)->frame = 0xA0000;
         }
