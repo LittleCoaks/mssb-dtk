@@ -2040,7 +2040,7 @@ void faceBallHolderTowardRunners(int fielderIndex) {
             targetX = 0.3f * base_MoundCoordinates[COVER_LOCATION_THIRD].x + 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].x;
             targetZ = 0.3f * base_MoundCoordinates[COVER_LOCATION_THIRD].z + 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].z;
             break;
-        case 0x101:
+        case (RUNNER_BIT_BATTER | RUNNER_BIT_ON_SECOND):
             targetX = base_MoundCoordinates[COVER_LOCATION_MOUND].x;
             targetZ = base_MoundCoordinates[COVER_LOCATION_MOUND].z;
             break;
@@ -2216,7 +2216,7 @@ void minigame_handleFielderCollisions(void) {
     f32 innerZ;
 #endif
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
         outer = &g_Fielders[i];
         if (outer->rosterLocation < 0) {
             continue;
@@ -2369,7 +2369,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
     } else {
         if (g_Ball.fielderWBallIndex == fielderIndex) {
             s32 i;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_BASES; i++) {
                 f32 dx = base_MoundCoordinates[i].x - fielder->pos.x;
                 f32 dz = base_MoundCoordinates[i].z - fielder->pos.z;
                 f32 sqx = dx * dx;
