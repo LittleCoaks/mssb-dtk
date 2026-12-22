@@ -1203,7 +1203,7 @@ int batterSwingTrail_draw(void) {
     u8 state;
 
     // Duplicate character IDs use the first actor, even outside the nine fielding slots.
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL && actor->charId == (s8)g_Batter.charID) {
             break;
@@ -1502,7 +1502,7 @@ void sceneFx_initEffectFile(void) {
         setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
         hud = ((u8**)g_SceneEffects.hudModel)[6];
         g_SceneEffects._3B1 = 1;
-        for (i = 0; i < 13; i++) {
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
                 setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
@@ -1730,7 +1730,7 @@ void footprints_init(void) {
     setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
     hud = ((u8**)g_SceneEffects.hudModel)[6];
     g_SceneEffects._3B1 = 1;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
             setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
@@ -2546,7 +2546,7 @@ void footprints_update(void) {
     Vec pos;
     Vec vel;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             actor = ANIM_OBJ(i);
             if (actor->displayState == 0) {
@@ -2609,7 +2609,7 @@ void updateFootFlags(void) {
     Vec pos;
     FielderDash* dash;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
             actor->footFlags >>= 1;

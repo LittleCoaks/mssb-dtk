@@ -99,7 +99,7 @@ extern u8 bodyCheckAnimFrames[][4];
 extern u8 throwWindupReleaseFrames[][5];
 extern u8 wallJumpAnimLeadFrames[];
 extern f32 fielderCollisionRadius_ByWeight[];
-extern s16 characterHeightsCm[54];
+extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
@@ -113,9 +113,19 @@ extern void** getAnimObjectActor(AnimObject* obj);
 extern f32 getActorBoneAnimTime(void* actor, u16 bone);
 extern s16 countHalfUnitStepsToGround(int idx, int arg);
 extern PlayTracking g_BatterAnimState;
+// g_PitcherAnimState.state: where the pitcher is in the pitch animation sequence.
+typedef enum _PITCH_ANIM_STATE {
+    PITCH_ANIM_STATE_NONE = 0,
+    PITCH_ANIM_STATE_STANCE = 1,
+    PITCH_ANIM_STATE_WINDUP = 2,
+    PITCH_ANIM_STATE_AFTER_PITCH = 3,
+    PITCH_ANIM_STATE_STRUCK_OUT = 4,
+    PITCH_ANIM_STATE_WALKED = 5,
+} PITCH_ANIM_STATE;
+
 typedef struct PitchAnimState {
     /*0x0*/ s16 timer;
-    /*0x2*/ u8 state;
+    /*0x2*/ E(u8, PITCH_ANIM_STATE) state;
     /*0x3*/ u8 _3;
 } PitchAnimState;
 
@@ -124,6 +134,13 @@ extern s16 pitcherStaminaChangesAndPenalties[];
 // [0]: the characters are being put back in their starting poses. [1]: a game file asks for that.
 // [2..5]: each minigame player's result pose, 0 win, 1 lose, 2 draw.
 extern u8 g_PlayAnimState[6];
+
+// g_PlayAnimState[2..5]: the result pose of each minigame player (or the one player's result).
+typedef enum _PLAY_ANIM_RESULT {
+    PLAY_ANIM_RESULT_WIN = 0,
+    PLAY_ANIM_RESULT_LOSE = 1,
+    PLAY_ANIM_RESULT_DRAW = 2,
+} PLAY_ANIM_RESULT;
 extern u8 highLevelSimulationFlag[4];
 
 
@@ -183,7 +200,7 @@ u16 mirroredBodyPartPairs[0xAE] = {
 // .text:0x000674E0 size:0x2C
 void resetPlayAnimationStates(void) {
     g_PlayAnimState[0] = 0;
-    g_PitcherAnimState.state = 0;
+    g_PitcherAnimState.state = PITCH_ANIM_STATE_NONE;
     g_PlayAnimState[1] = 0;
     g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_NONE;
 }
@@ -311,7 +328,7 @@ void updateFielderAndBatterAnimState(void) {
         return;
     }
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         ANIM_POOL(i)->_274 = 0;
     }
 
@@ -324,7 +341,7 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         obj = ANIM_OBJ(i);
         if (ANIM_OBJ(i) != NULL && obj->displayState != 0) {
             time = 1.0f;
@@ -338,9 +355,9 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
-        if (ANIM_OBJ(9) != NULL && g_Stats.batterAnimFramesLeft != 0) {
-            ANIM_OBJ(9)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
-            ANIM_OBJ(9)->_70 = g_Stats.batterAnimFramesLeft - 1;
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER) != NULL && g_Stats.batterAnimFramesLeft != 0) {
+            ANIM_OBJ(ACTOR_SLOT_BATTER)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
+            ANIM_OBJ(ACTOR_SLOT_BATTER)->_70 = g_Stats.batterAnimFramesLeft - 1;
         }
     }
 
@@ -449,7 +466,7 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (hugeAnimStruct._307D == 0) {
-        batterObj = ANIM_OBJ(9);
+        batterObj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         if (g_d_GameSettings.minigamesEnabled) {
             batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
         }
@@ -517,7 +534,7 @@ void matchAnimations(void) {
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU && g_Practice.practiceMenuScreen == 6) {
             minigameIdleAnimations();
         } else {
-            for (i = 0; i < 13; i++) {
+            for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                 AnimateCharacter(i, CHARACTER_ANIM_STAND, 1, 1, 0, 0, 0, 0);
             }
         }
@@ -617,8 +634,8 @@ void minigameIdleAnimations(void) {
         flag = 0;
         obj = ANIM_OBJ(i);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            idx = 9;
-            obj = ANIM_OBJ(9);
+            idx = ACTOR_SLOT_BATTER;
+            obj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         }
         if (obj != NULL) {
             if (g_Minigame.selectSlots[i].loadedHandedness == 0 || g_Minigame.selectSlots[i].loadedHandedness == 2) {
@@ -665,11 +682,11 @@ void minigameEndOfGameAnimations(void) {
     if (trigger) {
         if (!g_d_GameSettings.minigamesEnabled) {
             if (StatsScreenScores.mvpKind == 2) {
-                g_PlayAnimState[2] = 1;
+                g_PlayAnimState[2] = PLAY_ANIM_RESULT_LOSE;
             } else if (StatsScreenScores.mvpKind == 3) {
-                g_PlayAnimState[2] = 2;
+                g_PlayAnimState[2] = PLAY_ANIM_RESULT_DRAW;
             } else {
-                g_PlayAnimState[2] = 0;
+                g_PlayAnimState[2] = PLAY_ANIM_RESULT_WIN;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
             player = g_Minigame.soloPlayerSlot;
@@ -683,25 +700,25 @@ void minigameEndOfGameAnimations(void) {
             }
             if (g_Minigame.grandPrixRanks[0][1] == 0 && g_Minigame.grandPrixRanks[1][1] == 0 && g_Minigame.grandPrixRanks[2][1] == 0 &&
                 g_Minigame.grandPrixRanks[3][1] == 0) {
-                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = 2;
+                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = PLAY_ANIM_RESULT_DRAW;
             } else if (flag) {
-                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = 0;
+                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = PLAY_ANIM_RESULT_WIN;
             } else {
-                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = 1;
+                g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = PLAY_ANIM_RESULT_LOSE;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants == 1) {
             for (k = 0; k < 4; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
                     if (g_Minigame.soloMinigameDifficulty == 3) {
                         if (g_Minigame.newRecordInd != 0) {
-                            g_PlayAnimState[2 + k] = 0;
+                            g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_WIN;
                         } else {
-                            g_PlayAnimState[2 + k] = 1;
+                            g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_LOSE;
                         }
                     } else if (g_Minigame.winLossResult == 1) {
-                        g_PlayAnimState[2 + k] = 0;
+                        g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_WIN;
                     } else {
-                        g_PlayAnimState[2 + k] = 1;
+                        g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_LOSE;
                     }
                 }
             }
@@ -709,11 +726,11 @@ void minigameEndOfGameAnimations(void) {
             for (k = 0; k < 4; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
                     if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
-                        g_PlayAnimState[2 + k] = 2;
+                        g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_DRAW;
                     } else if (g_Minigame.playerSlots.rank[k] == 1) {
-                        g_PlayAnimState[2 + k] = 0;
+                        g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_WIN;
                     } else {
-                        g_PlayAnimState[2 + k] = 1;
+                        g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_LOSE;
                     }
                 }
             }
@@ -738,9 +755,9 @@ void minigameEndOfGameAnimations(void) {
             } else {
                 flag = FALSE;
             }
-            if (g_PlayAnimState[2 + k] == 0) {
+            if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_WIN) {
                 AnimateCharacter(idx, CHARACTER_ANIM_MENU_IDLE, 1, 1, 1, 0, flag, 0);
-            } else if (g_PlayAnimState[2 + k] == 1) {
+            } else if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_LOSE) {
                 AnimateCharacter(idx, CHARACTER_ANIM_LOSE_WAIT, 1, 1, 1, 0, flag, 0);
             } else {
                 AnimateCharacter(idx, CHARACTER_ANIM_DRAW_WAIT, 1, 1, 1, 0, flag, 0);
@@ -775,11 +792,11 @@ void minigameEndOfGameAnimations(void) {
                 flag = FALSE;
                 charId = g_Minigame.playerSlots.charID[k];
             }
-            if (g_PlayAnimState[2 + k] == 0) {
+            if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_WIN) {
                 AnimateCharacter(idx, CHARACTER_ANIM_WIN, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_MENU_HAPPY, 1, 1, 0, flag, -1);
                 playCharacterSound(charId, 7);
-            } else if (g_PlayAnimState[2 + k] == 1) {
+            } else if (g_PlayAnimState[2 + k] == PLAY_ANIM_RESULT_LOSE) {
                 AnimateCharacter(idx, CHARACTER_ANIM_LOSE, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(idx, CHARACTER_ANIM_LOSE_LOOP, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
@@ -834,9 +851,9 @@ void pitcherAnimation(void) {
           (status == GAME_STATUS_PAUSED && g_PlayAnimState[0] != 0))) {
         if (g_d_GameSettings.minigamesEnabled && status == GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING) {
             AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, -1);
-            g_PitcherAnimState.state = 1;
+            g_PitcherAnimState.state = PITCH_ANIM_STATE_STANCE;
         } else {
-            g_PitcherAnimState.state = 0;
+            g_PitcherAnimState.state = PITCH_ANIM_STATE_NONE;
         }
         return;
     }
@@ -849,7 +866,7 @@ void pitcherAnimation(void) {
         return;
     }
     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-        g_PitcherAnimState.state = 0;
+        g_PitcherAnimState.state = PITCH_ANIM_STATE_NONE;
         return;
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
@@ -882,13 +899,13 @@ void pitcherAnimation(void) {
             QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, -1);
         } else {
             AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 1, 0, flag, 0);
-            g_PitcherAnimState.state = 1;
+            g_PitcherAnimState.state = PITCH_ANIM_STATE_STANCE;
         }
         return;
     }
 
     if (g_Pitcher.pitchTotalTimeCounter == 0) {
-        if (g_PitcherAnimState.state != 1) {
+        if (g_PitcherAnimState.state != PITCH_ANIM_STATE_STANCE) {
             if (!(g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING &&
                   g_Practice.instructionNumber < 0 && g_Practice.goalReachedInd != 0)) {
                 if (obj->nextAnimId != CHARACTER_ANIM_AFTER_PITCH && obj->nextAnimId != CHARACTER_ANIM_AFTER_PITCH_CURVE) {
@@ -906,7 +923,7 @@ void pitcherAnimation(void) {
                 }
             }
         }
-        g_PitcherAnimState.state = 1;
+        g_PitcherAnimState.state = PITCH_ANIM_STATE_STANCE;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             return;
         }
@@ -942,7 +959,7 @@ void pitcherAnimation(void) {
         } else {
             QueueCharacterAnimation(idx, stage + CHARACTER_ANIM_PITCH_HOLD, 1, 1, 0, flag, -1);
         }
-        g_PitcherAnimState.state = 2;
+        g_PitcherAnimState.state = PITCH_ANIM_STATE_WINDUP;
         return;
     }
 
@@ -956,22 +973,22 @@ void pitcherAnimation(void) {
             AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH_CURVE, 0, 1, 1, 0, flag, -1);
         }
         QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
-        g_PitcherAnimState.state = 3;
+        g_PitcherAnimState.state = PITCH_ANIM_STATE_AFTER_PITCH;
         g_Minigame.wallBall_finishPitcherAnimInd = 0;
         return;
     }
 
     if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT && g_Ball.postPitchResultCounter > 1 &&
-        g_PitcherAnimState.state != 3) {
+        g_PitcherAnimState.state != PITCH_ANIM_STATE_AFTER_PITCH) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && g_Minigame.soloMinigameDifficulty != 3) {
             return;
         }
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING && g_Practice.instructionNumber < 0 &&
             g_Practice.goalReachedInd != 0) {
-            if (g_PitcherAnimState.state != 4) {
+            if (g_PitcherAnimState.state != PITCH_ANIM_STATE_STRUCK_OUT) {
                 AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 2, 1, 0, flag, -1);
             }
-            g_PitcherAnimState.state = 4;
+            g_PitcherAnimState.state = PITCH_ANIM_STATE_STRUCK_OUT;
             return;
         }
         if (g_Pitcher.pitchCalledInd != 0) {
@@ -980,7 +997,7 @@ void pitcherAnimation(void) {
             if (obj->charId == 3 || obj->charId == 0xE || (u8)(obj->charId - 0x25) <= 1 ||
                 characterStaticIndexes[obj->charId].requirementRow == 0x17) {
                 AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
-                g_PitcherAnimState.state = 3;
+                g_PitcherAnimState.state = PITCH_ANIM_STATE_AFTER_PITCH;
                 return;
             }
             if (obj->animId == CHARACTER_ANIM_WINDUP || obj->animId == CHARACTER_ANIM_WINDUP_CURVE) {
@@ -994,13 +1011,13 @@ void pitcherAnimation(void) {
                 AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH_CURVE, 0, variant, 1, 0, flag, 0xC);
             }
             QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
-            g_PitcherAnimState.state = 3;
+            g_PitcherAnimState.state = PITCH_ANIM_STATE_AFTER_PITCH;
         }
     } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT) {
         u8 outcome = g_Pitcher.strikeOutOrWalk;
 
-        if ((outcome == AT_BAT_END_STRIKEOUT && g_PitcherAnimState.state != 4) ||
-            ((outcome == AT_BAT_END_WALK || outcome == AT_BAT_END_HIT_BY_PITCH) && g_PitcherAnimState.state != 5)) {
+        if ((outcome == AT_BAT_END_STRIKEOUT && g_PitcherAnimState.state != PITCH_ANIM_STATE_STRUCK_OUT) ||
+            ((outcome == AT_BAT_END_WALK || outcome == AT_BAT_END_HIT_BY_PITCH) && g_PitcherAnimState.state != PITCH_ANIM_STATE_WALKED)) {
             if (obj->framesLeft == 0 || obj->animId == CHARACTER_ANIM_PITCH_HOLD || obj->animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
                 f32 z, x;
 
@@ -1010,10 +1027,10 @@ void pitcherAnimation(void) {
                     } else {
                         AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 1, 1, 0, flag, -1);
                     }
-                    g_PitcherAnimState.state = 4;
+                    g_PitcherAnimState.state = PITCH_ANIM_STATE_STRUCK_OUT;
                 } else {
                     AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_WALKED_BATTER, 0, 1, 1, 0, flag, -1);
-                    g_PitcherAnimState.state = 5;
+                    g_PitcherAnimState.state = PITCH_ANIM_STATE_WALKED;
                 }
                 x = g_FielderAnimSlots[0].target.x;
                 z = g_FielderAnimSlots[0].target.z;

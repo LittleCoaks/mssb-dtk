@@ -26,7 +26,7 @@ u8 g_FielderAnimSlots[0x2F4];
 u8 g_ThrowAnimState[0x50];
 extern SceneChangeState sceneTransition;
 
-#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
+#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[ACTOR_SLOT_BATTER])
 
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
