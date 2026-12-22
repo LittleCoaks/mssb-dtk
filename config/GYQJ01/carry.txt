@@ -14,3 +14,7 @@ symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEF8; // type:object size:0x1 sco
 pair   game lbl_3_bss_AEF8 0xAEFC
 pair   game lbl_3_bss_AEFC 0xAF00
 pair   game lbl_3_bss_AF00 0xAF04
+
+# dtk ends these two early: one jumps to the loaded program half way, the other at the end.
+size   main Run 0x3C
+size   main InitMetroTRK 0x98

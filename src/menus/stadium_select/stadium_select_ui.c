@@ -29,6 +29,10 @@ extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
 void initMenuHeaderScene(void);
+#if VERSION <= VERSION_JP
+void fn_800A7E00(void);
+void setProgressiveModeFlag(s32 value);
+#endif
 void css_initTeamPanelsTask(void);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
@@ -251,6 +255,19 @@ void fn_2_851A8(void) {
     }
 }
 
+#if VERSION <= VERSION_JP
+// The USA release has this in the DOL, as setProgressiveMode.
+void fn_2_84D6C(BOOL enable) {
+    if (enable) {
+        OSSetProgressiveMode(TRUE);
+        fn_800A7E00();
+    } else {
+        OSSetProgressiveMode(FALSE);
+    }
+    setProgressiveModeFlag(enable);
+}
+
+#endif
 // .text:0x00085160 size:0x48 mapped:0x806C41F4
 void fn_2_85160(void) {
     if (--currentDrawingItem->state == 0) {

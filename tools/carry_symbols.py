@@ -737,7 +737,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
     where = {}
     for n in MODS:
         u, j = us[n], jp[n]
-        pairs = {a: (b.addr, b.size, c, r) for a, b, c, r, _, _ in funcs[n]}
+        pairs = {a: (b.addr, fix["size"][n].get(a.name, b.size), c, r) for a, b, c, r, _, _ in funcs[n]}
         pairs.update(data[n])
         for s in u.syms:
             # A label moves with the function it is in. Startup code and section marks keep their names.

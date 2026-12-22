@@ -699,7 +699,9 @@ s32 fn_2_74DB8(E(s32, CHAR_ID) character) {
     case CHAR_ID_TOAD_BLUE:
     case CHAR_ID_MAGIKOOPA_BLUE:
     case CHAR_ID_SHYGUY_BLUE:
+#if VERSION >= VERSION_US
     case CHAR_ID_DRYBONES_BLUE:
+#endif
     case CHAR_ID_BRO_BOOMERANG:
         return 2;
     case CHAR_ID_PIANTA_YELLOW:
@@ -719,6 +721,9 @@ s32 fn_2_74DB8(E(s32, CHAR_ID) character) {
     case CHAR_ID_TOAD_PURPLE:
         return 5;
     case CHAR_ID_SHYGUY_BLACK:
+#if VERSION <= VERSION_JP
+    case CHAR_ID_DRYBONES_BLUE:
+#endif
         return 6;
     default:
         return 0;

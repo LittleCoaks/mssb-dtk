@@ -122,13 +122,15 @@ void fn_2_39408(void) {
     case 0:
         switch (BSS_1A824C_U8(0x72B6)) {
         case 0:
+#if VERSION >= VERSION_US
             BSS_1A8234_U8(0x266E) = TRUE;
             break;
+#endif
         case 1:
-            BSS_1A8234_U8(0x266F) = TRUE;
+            BSS_1A8234_U8(US_JP(0x266F, 0x266E)) = TRUE;
             break;
         case 2:
-            BSS_1A8234_U8(0x2670) = TRUE;
+            BSS_1A8234_U8(US_JP(0x2670, 0x266F)) = TRUE;
             break;
         }
         cur->timer = 10;
@@ -167,13 +169,15 @@ void fn_2_39408(void) {
     case 3:
         switch (BSS_1A824C_U8(0x72B6)) {
         case 0:
+#if VERSION >= VERSION_US
             BSS_1A8234_U8(0x2858) = TRUE;
             break;
+#endif
         case 1:
-            BSS_1A8234_U8(0x2859) = TRUE;
+            BSS_1A8234_U8(US_JP(0x2859, 0x2858)) = TRUE;
             break;
         case 2:
-            BSS_1A8234_U8(0x285A) = TRUE;
+            BSS_1A8234_U8(US_JP(0x285A, 0x2859)) = TRUE;
             break;
         }
         cur->timer = 10;

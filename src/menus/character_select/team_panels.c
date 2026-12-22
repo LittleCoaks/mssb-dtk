@@ -348,7 +348,7 @@ void cssActions(void) {
     MenuScene *scene = STATS_SCENE;
     s32 channel;
 
-    if (STATS_U8(0x48B2)) {
+    if (STATS_U8(US_JP(0x48B2, 0x48B1))) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -475,7 +475,7 @@ void cssActions(void) {
             SCENE_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
         }
     }
-    if (STATS_U8(0x48B1)) {
+    if (STATS_U8(US_JP(0x48B1, 0x48B0))) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }

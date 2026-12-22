@@ -53,7 +53,7 @@ DrawCallbackRec gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_
 #define FLOAT_SIGN_MASK 0x80000000
 #define DL_BUFFER_SIZE 0x80000
 
-static Vec gBoxCorners[8];
+static Vec gBoxCorners[8] ATTRIBUTE_ALIGN(32);
 
 static inline void dlWriteU8(u8 v) {
     GDOverflowCheck(1);

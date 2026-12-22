@@ -9,7 +9,13 @@
 extern Text00110Ctl *menuControlVariables;
 void fn_8004CA08(s32 frames);
 void fn_8004C9FC(void);
+#if VERSION >= VERSION_US
 void setProgressiveMode(s32 flag);
+#else
+void OSSetProgressiveMode(BOOL enable);
+void fn_800A7E00(void);
+void setProgressiveModeFlag(s32 value);
+#endif
 
 char lbl_2_data_2E328[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char lbl_2_data_2E368[2][0x20] = { "FL", "PC" };
@@ -32,8 +38,10 @@ u8 lbl_2_data_2E5D0[2][13] = {
 void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
+#if VERSION >= VERSION_US
         fn_8004CA08(0x258);
-        fn_8004A34C(&cardCheck, 0, 0x4A, 0, 0);
+#endif
+        fn_8004A34C(&cardCheck, 0, US_JP(0x4A, 0x42), 0, 0);
         menuControlVariables->currentState = 2;
         break;
     case 2:
@@ -41,9 +49,23 @@ void progressiveScanScreen(void) {
         case 2:
         case 4: {
             s32 next;
+#if VERSION <= VERSION_JP
+            BOOL progressive;
+#endif
 
+#if VERSION >= VERSION_US
             fn_8004C9FC();
             setProgressiveMode(cardCheck.result == 2);
+#else
+            progressive = cardCheck.result == 2;
+            if (progressive) {
+                OSSetProgressiveMode(TRUE);
+                fn_800A7E00();
+            } else {
+                OSSetProgressiveMode(FALSE);
+            }
+            setProgressiveModeFlag(progressive);
+#endif
             next = 4;
             if (cardCheck.result == 2) {
                 next = 3;
@@ -54,18 +76,20 @@ void progressiveScanScreen(void) {
         }
         break;
     case 3:
-        fn_8004A34C(&cardCheck, 0, 0x4B, 0, 0);
+        fn_8004A34C(&cardCheck, 0, US_JP(0x4B, 0x43), 0, 0);
         menuControlVariables->currentState = 6;
         break;
     case 4:
-        fn_8004A34C(&cardCheck, 0, 0x4C, 0, 0);
+        fn_8004A34C(&cardCheck, 0, US_JP(0x4C, 0x44), 0, 0);
         menuControlVariables->currentState = 6;
         break;
     case 6:
         switch (cardCheck.result) {
         case 2:
             changeScreenVariables(MENU_SCREEN_TITLE);
+#if VERSION >= VERSION_US
             fn_8004CA08(-1);
+#endif
             break;
         }
         break;
