@@ -74,13 +74,6 @@ extern u8 sceneTransition[];
 extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
-// g_Stats.replayPending. A replay is asked for at the end of a play (REQUESTED), then queued once the play's
-// transition has started (QUEUED). camera_script.c sets it to 5, which is not named here.
-typedef enum _REPLAY_PENDING_STATE {
-    REPLAY_PENDING_REQUESTED = 1,
-    REPLAY_PENDING_QUEUED = 2,
-} REPLAY_PENDING_STATE;
-
 // Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task

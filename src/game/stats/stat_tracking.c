@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/stat_tracking.h"
 #include "game/stats/result_stats.h"
+#include "game/match_setup/match_flow.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/baserunning/play_result_tracking.h"
@@ -8,16 +9,16 @@
 #include "game/challenge/star_missions.h"
 #include "game/math/saturating_increment.h"
 
-extern s8 lineUpInfoStruct[2][9][4];
+extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
 void stats_requestReplay(void) {
-    g_Stats.replayPending = 1;
+    g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
 }
 
 // .text:0x0007BBF8 size:0x14 mapped:0x806BAC8C
 void stats_requestReplay2(void) {
-    g_Stats.replayPending = 1;
+    g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
 }
 
 // .text:0x0007BBC0 size:0x38 mapped:0x806BAC54
@@ -111,7 +112,7 @@ void initializeStats(void) {
         storedInningInfo.timesThroughLineup[team] = 1;
         storedInningInfo._48[team] = 1;
         storedInningInfo.pitchersUsed[team] = 1;
-        storedInningInfo.noHitterTracker[team] = 1;
+        storedInningInfo.noHitterTracker[team] = NO_HITTER_STATE_PERFECT;
         storedInningInfo.consecutiveStrikeouts[team] = 0;
         storedInningInfo.pitching[team].nABs = 0;
         storedInningInfo.consecutiveABsWithOuts[team] = 0;
@@ -254,7 +255,7 @@ void resetGameControlVars_duringNewInning(void) {
     storedInningInfo.consecutiveWalks = 0;
     storedInningInfo.consecutiveHBP = 0;
     storedInningInfo.consecutiveWalksOrHBP = 0;
-    for (slot = 0; slot < 9; slot++) {
+    for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
         pitchingInfo_A_H[g_GameLogic.teamFielding][slot].pitcherMark = -1;
         pitchingInfo_A_H[g_GameLogic.teamFielding][slot].lastFieldingPosition = -1;
         pitchingInfo_A_H[g_GameLogic.teamFielding][slot]._04 = -1;
@@ -301,7 +302,7 @@ void setRunnerOnBaseIndicators(void) {
 
     storedInningInfo.batterResultBase = -1;
     storedInningInfo.baserunnerTrackingState = BASERUNNER_TRACKING_NOT_STARTED;
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE) {
             storedInningInfo.runnerForcedCd[i - 1] = RUNNER_FORCE_CODE_FORCED_TO_ADVANCE;
         } else {
@@ -316,7 +317,7 @@ void setRunnerOnBaseIndicators2(void) {
 
     storedInningInfo.batterResultBase = -1;
     storedInningInfo.baserunnerTrackingState = BASERUNNER_TRACKING_NOT_STARTED;
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE) {
             storedInningInfo.runnerForcedCd[i - 1] = RUNNER_FORCE_CODE_FORCED_TO_ADVANCE;
         } else {
@@ -333,7 +334,7 @@ void fn_3_7AEE8(void) {
 // .text:0x0007AEA8 size:0x40 mapped:0x806B9F3C
 int getBattingTeamAtBatIndex(void) {
     return g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] +
-           (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * 9 - 1;
+           (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * PLAYERS_PER_TEAM - 1;
 }
 
 static inline int getLineupPlayer(int slot) {
@@ -354,7 +355,7 @@ void updatePitcherFieldingPositions(void) {
     } else {
         pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher]._04 = 0;
     }
-    for (k = 1; k < 10; k++) {
+    for (k = 1; k <= PLAYERS_PER_TEAM; k++) {
         int pos = getLineupPosition(k);
         int idx = getLineupPlayer(k);
         if (pos > 0 && pitchingInfo_A_H[g_GameLogic.teamFielding][idx].pitcherMark == 0 &&
@@ -379,7 +380,7 @@ void stats_logCurrentPitcherAndCatcher(int newPitcherInd) {
     }
 
     pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0];
-    for (i = 1; i < 10; i++) {
+    for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
         if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == 1) {
             catcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][0];
             break;
@@ -440,7 +441,7 @@ void postPitchStatUpdating(int liveBallInd) {
     for (i = 0; i < 9; i++) {
         BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[i].rosterLocation].onFieldForAPitch = 1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE && g_Runners[i].rosterID >= 0) {
             BatterStats_P1_P2[g_GameLogic.teamBatting][g_Runners[i].rosterID].onFieldForAPitch = 1;
         }
@@ -477,7 +478,7 @@ void postPitchStatUpdating(int liveBallInd) {
         }
     }
 
-    for (k = 1; k < 10; k++) {
+    for (k = 1; k <= PLAYERS_PER_TEAM; k++) {
         if (playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][0]]
                             .position == 0xA) {
@@ -513,11 +514,11 @@ void postPitchStatUpdating(int liveBallInd) {
             }
         }
     } else {
-        int scored[4];
+        int scored[NUM_BASES];
         int remaining = g_Scores.rbisWaitingToBeAddedToScore;
         int outs;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_BASES; i++) {
             scored[i] = 0;
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
                 g_Runners[i].scoredOnGRD != 0) {
@@ -534,27 +535,27 @@ void postPitchStatUpdating(int liveBallInd) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                 forced = TRUE;
             } else {
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < NUM_BASES; i++) {
                     if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_OUT_ON_FORCE) {
                         forced = TRUE;
                     }
                 }
             }
             if (forced) {
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < NUM_BASES; i++) {
                     scored[i] = 0;
                 }
             }
         }
         if (outs == 1) {
             int outsLeft = 2;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_BASES; i++) {
                 if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_OUT_ON_FORCE) {
                     outsLeft--;
                 }
             }
             if (outsLeft <= 0) {
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < NUM_BASES; i++) {
                     scored[i] = 0;
                 }
             }
@@ -564,7 +565,7 @@ void postPitchStatUpdating(int liveBallInd) {
             if (scored[i] != 0 && g_Runners[i].pitcherWhoLetRunnerOnBase >= 0) {
                 SATURATING_INCREMENT_U16(PitcherStats_P1_P2[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase].runsAllowed);
                 if (g_Runners[i].runnerDidntReachOnError != 0) {
-                    if (g_FieldingLogic.processErrorCode == 9) {
+                    if (g_FieldingLogic.processErrorCode == FIELDING_ERROR_CONFIRMED) {
                         if (i == 3 && g_FieldingLogic.errorTypeCd == 1 && g_Ball.landingSpotZoneAwayFromHome == BALL_ZONE_OF_DEEP) {
                             SATURATING_INCREMENT_U16(PitcherStats_P1_P2[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase].earnedRunsAllowed);
                         }
@@ -626,7 +627,7 @@ void updatePitcherStatsOnScoreChange(void) {
     }
     if (lead <= g_Scores.rbisWaitingToBeAddedToScore && lead > 0) {
         if (g_Scores.rbisWaitingToBeAddedToScore == 1) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_BASES; i++) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                     g_Scores.lossPitcherCandidate[fieldingTeam] = g_Runners[i].pitcherWhoLetRunnerOnBase;
                     break;
@@ -648,27 +649,27 @@ void updatePitcherStatsOnScoreChange(void) {
     if (lead >= 0) {
         g_Scores.winPitcherCandidate[fieldingTeam] = -1;
         leadState = &g_Scores.starterLeadState[fieldingTeam];
-        if (*leadState == 1) {
+        if (*leadState == STARTER_LEAD_STATE_STARTER) {
             // BUG: the team that lost the lead is fieldingTeam, but this counts the batting team's pitchers.
             if (g_Scores.pitchersUsed[battingTeam] == 1) {
-                *leadState = 0;
+                *leadState = STARTER_LEAD_STATE_NONE;
             } else {
-                *leadState = 2;
+                *leadState = STARTER_LEAD_STATE_RELIEVER;
             }
         }
     }
     if (lead <= g_Scores.rbisWaitingToBeAddedToScore && lead > 0) {
         g_Scores.winPitcherCandidate[battingTeam] = g_Scores.lastPitcher[battingTeam];
         g_Scores.pitchersUsedWhenLeadTaken[battingTeam] = g_Scores.pitchersUsed[battingTeam];
-        if (g_Scores.starterLeadState[battingTeam] == 0) {
+        if (g_Scores.starterLeadState[battingTeam] == STARTER_LEAD_STATE_NONE) {
             if (g_Scores.pitchersUsed[battingTeam] == 1) {
-                g_Scores.starterLeadState[battingTeam] = 1;
+                g_Scores.starterLeadState[battingTeam] = STARTER_LEAD_STATE_STARTER;
             } else {
-                g_Scores.starterLeadState[battingTeam] = 2;
+                g_Scores.starterLeadState[battingTeam] = STARTER_LEAD_STATE_RELIEVER;
             }
-        } else if (g_Scores.starterLeadState[battingTeam] == 1) {
+        } else if (g_Scores.starterLeadState[battingTeam] == STARTER_LEAD_STATE_STARTER) {
             if (g_Scores.pitchersUsed[battingTeam] > 1) {
-                g_Scores.starterLeadState[battingTeam] = 2;
+                g_Scores.starterLeadState[battingTeam] = STARTER_LEAD_STATE_RELIEVER;
             }
         }
     }
@@ -694,7 +695,7 @@ void checkSaveSituation(void) {
         if (lead > 3 || !(g_Scores.Inning < g_Scores.inningLimit || (g_Scores.Inning >= g_Scores.inningLimit && g_BallsStrikesOuts.outs == 0))) {
             int onBase = 0;
             s32 i;
-            for (i = 1; i < 4; i++) {
+            for (i = 1; i < NUM_BASES; i++) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     onBase++;
                 }
@@ -730,7 +731,7 @@ void midPlay_trackStats(void) {
 
     if (g_Ball.buntInd != 0) {
         runnerResultCd_bunt();
-    } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < 3) {
+    } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING) {
         if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.processErrorCode == 1) {
                 if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
@@ -739,7 +740,7 @@ void midPlay_trackStats(void) {
             }
         } else if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_OUTFIELD_CATCH_FOR_OUT) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
-                for (i = 1; i < 4; i++) {
+                for (i = 1; i < NUM_BASES; i++) {
                     if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                         storedInningInfo.playResultCode = PLAY_RESULT_CODE_SAC_FLY_SCORED;
                     }
@@ -810,7 +811,7 @@ void setInitialTotalBasesOnHit(void) {
                    g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
             base = 1;
         } else {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_BASES; i++) {
                 if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
                     runnerForced = 1;
                 }
@@ -827,13 +828,13 @@ void setInitialTotalBasesOnHit(void) {
                 }
                 if (g_Ball.fielderWithBallIndexStored2 >= 0 && g_Ball.fielderWithBallIndexStored2 <= FIELDING_POSITION_SHORTSTOP &&
                     g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT && base == 1) {
-                    for (i = 1; i < 4; i++) {
+                    for (i = 1; i < NUM_BASES; i++) {
                         if (g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
                             base = 0;
                             goto end;
                         }
                     }
-                    for (i = 1; i < 4; i++) {
+                    for (i = 1; i < NUM_BASES; i++) {
                         if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE &&
                             g_Runners[i].baseStandingOn < 0 &&
                             g_Runners[i].runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY &&
@@ -841,7 +842,7 @@ void setInitialTotalBasesOnHit(void) {
                             break;
                         }
                     }
-                    if (i < 4) {
+                    if (i < NUM_BASES) {
                         base = -1;
                     }
                 }

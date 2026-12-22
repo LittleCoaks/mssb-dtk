@@ -3,6 +3,13 @@
 
 #include "mssbTypes.h"
 
+// g_Stats.replayPending. A replay is asked for at the end of a play (REQUESTED), then queued once the play's
+// transition has started (QUEUED). camera_script.c sets it to 5, which is not named here.
+typedef enum _REPLAY_PENDING_STATE {
+    REPLAY_PENDING_REQUESTED = 1,
+    REPLAY_PENDING_QUEUED = 2,
+} REPLAY_PENDING_STATE;
+
 void demo_checkForExit(void);
 int evaluateInningCondition(int inning);
 void scoreAllActiveRunners(void);
