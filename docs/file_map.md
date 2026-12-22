@@ -844,8 +844,7 @@ modding address reference -- `SyncFromDecomp.py` never guesses a base.
 
 What else is known about the menu REL:
 
-- **Ghidra** — the `AtGameSettingsScreen` snapshot (cached in
-  `.ghidra_cache/AtGameSettingsScreen.symbols.txt`) has 1011 functions in the menu
+- **Ghidra** — the `AtGameSettingsScreen` snapshot has 1011 functions in the menu
   REL's text range `0x8063F094`–`0x806D5E30`, 77 of them with real names.
 - **The decomp** — those names are already imported into
   `config/GYQE01/menus/symbols.txt` at matching offsets (`bPressOnStadSelectScreen`

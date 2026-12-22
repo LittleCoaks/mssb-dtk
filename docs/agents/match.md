@@ -37,7 +37,7 @@ Pick what fits the problem. Run each with `--help` for usage.
 - `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
 - `tools/match_sweep.py SRC FUNCTION`: automatic respellings, most useful once types and structure are settled (`--perm` adds permutations). It logs to `<unit>.sweep.md` and skips what it already tried, so a rerun only helps after the code has changed.
 - `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
-- `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries. `ghidra_query.py name|decomp ADDR`: names and decompiler output.
+- `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries.
 
 ## Register-only differences
 
@@ -99,7 +99,7 @@ Once the types are settled, these are the usual causes:
 
 ## After a function reaches 100%
 
-Re-read it once for readability: replace every bare value that has a name (character IDs, other enums, TRUE/FALSE, sentinels, array counts, struct fields instead of raw offsets, real names for `lbl_`/`fn_` references). Do initialised `.data` tables too. List what exists first: `grep -n "typedef enum" include/mssbTypes.h include/game/*.h include/static/*.h` and `python tools/ghidra_enums.py --missing`. Keep storage widths. Rebuild and confirm it is still 100%.
+Re-read it once for readability: replace every bare value that has a name (character IDs, other enums, TRUE/FALSE, sentinels, array counts, struct fields instead of raw offsets, real names for `lbl_`/`fn_` references). Do initialised `.data` tables too. List what exists first: `grep -n "typedef enum" include/mssbTypes.h include/game/*.h include/static/*.h`. Keep storage widths. Rebuild and confirm it is still 100%.
 
 ## Data sections
 

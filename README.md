@@ -94,7 +94,7 @@ Repository layout
 | `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
-| `tools` | Build, matching and Ghidra helper scripts. |
+| `tools` | Build and matching helper scripts. |
 
 Dependencies
 ============
