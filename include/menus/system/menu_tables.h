@@ -38,7 +38,7 @@ void fn_2_54848(void);
 void fn_2_54874(void);
 void dictionary_openUI(void);
 
-// The UI record an entry controls. The file has to include File_0x80034e20.h.
+// The UI record an entry controls. The file has to include ui_records.h.
 #define ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
 
 // Puts the entry in the state its group was asked for this frame, if any.

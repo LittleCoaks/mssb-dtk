@@ -1,6 +1,6 @@
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/text/text.h"
 #include "Dolphin/mtx.h"
 #include "main/graphics/sprt.h"

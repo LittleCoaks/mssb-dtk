@@ -8,7 +8,7 @@
 #include "menus/options/options_ui.h"
 #include "menus/system/menu_camera.h"
 #include "menus/challenge/challenge_map_objects.h"
-#include "menus/challenge/text_92394.h"
+#include "menus/challenge/challenge_map_object_states.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/challenge/challenge_map_models.h"

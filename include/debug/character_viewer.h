@@ -9,10 +9,10 @@
 #include "C3/light.h"
 #include "Dolphin/OS/OSCache.h"
 #include "C3/skinning.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/model/body_physics.h"
 #include "debug/debug_model.h"
-#include "debug/rep_7920.h"
+#include "debug/hand_track.h"
 
 
 /* gCharViewPage, index of gCharViewPages. */

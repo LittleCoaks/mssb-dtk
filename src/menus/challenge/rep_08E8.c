@@ -56,15 +56,13 @@ extern u32 g_MemoryStack[];
 s32 loadPoolCharacter(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
 void removeCurrentDrawingItem(void);
-void advanceMorphTrack(void *state);
-void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
 void challenge_readEventResult(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void allocHandItemSets(s32 arg);
 void *initHandItemActorBuffers(void);
 ActorObjectEntry *getAnimObjectActor(void *obj);
-// File_0x80052734.h declares these with int, which changes updateMenuActorModels.
+// camera_projection.h declares these with int, which changes updateMenuActorModels.
 camera_803c639c_s *getDrawCamera(s32 mode);
 s32 getScissorMode(void);
 s32 fn_800B3C04(s32 view, void *root, Mtx m);

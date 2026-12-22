@@ -18,7 +18,7 @@
 #include "Dolphin/stl.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"

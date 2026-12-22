@@ -6,9 +6,9 @@
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "game/practice/guided_practice.h"
-#include "main/model/File_0x8001594c.h"
+#include "main/model/model.h"
 #include "main/graphics/shadow_map.h"
 
 extern void releaseFielderObjects(void);

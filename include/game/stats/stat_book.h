@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 /* The stat book's drawing-script node: firstHandle/handleCount span its
- * records in graphicsRelatedArray (see ui/File_0x80034e20.h); the rest is
+ * records in graphicsRelatedArray (see ui/ui_records.h); the rest is
  * the page state statBook_update animates between frames. */
 typedef struct StatBookScene {
     /* 0x00 */ u8 _00[0x14];

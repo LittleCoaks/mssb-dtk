@@ -26,7 +26,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/ball/ball_fielder_collision.h"
 #include "game/frame_counts.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "game/match_setup/ai_tables.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/stadium/stadium_framework.h"

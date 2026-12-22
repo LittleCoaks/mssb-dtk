@@ -25,10 +25,8 @@ typedef enum _CUTSCENE_SCRIPT_TOKEN {
     CUTSCENE_SCRIPT_TOKEN_END = 0xFE,
 } CUTSCENE_SCRIPT_TOKEN;
 
-// Narrower than File_0x8001b918.h: every call here truncates the frame offset to
+// Narrower than model.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
-extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
-extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
 
 // .text:0x000250FC size:0xE8
 void initVsSituations(void) {

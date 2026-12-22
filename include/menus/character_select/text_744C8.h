@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_TEXT_744C8_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel);
 s32 mainMenu_getCursorPlayMode(s32 cursor);

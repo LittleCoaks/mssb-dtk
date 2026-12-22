@@ -1,6 +1,6 @@
 #include "main/frontend/stadium_select_dol.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/frontend/File_0x80049878.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/game_settings_init.h"
 #include "main/frontend/menu_numbers.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/process_code_update.h"

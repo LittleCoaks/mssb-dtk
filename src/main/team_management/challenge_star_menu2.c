@@ -4,7 +4,7 @@
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/sub.h"
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)

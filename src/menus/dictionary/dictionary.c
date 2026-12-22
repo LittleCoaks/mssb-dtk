@@ -6,7 +6,7 @@
 #include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "main/file/dvdsys.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/spani_default.h"
 #include "main/challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
@@ -23,13 +23,12 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_window_ui.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/ui/ui_records.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x8001f228.h"
+#include "main/model/model.h"
 #include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
-#include "main/ui/File_0x800204cc.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 #include "main/file/dvd_cancel.h"
@@ -81,7 +80,6 @@ extern void changeScreenVariables(u16 screen);
 
 // Local prototypes and externs for symbols owned by other units.
 void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
-void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 DebugMenuText debugMenuText_dictionary = {

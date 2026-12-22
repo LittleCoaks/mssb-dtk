@@ -5,12 +5,12 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation/scene_fx.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 // An additive-blended glow quad drawn at the captain star-effect position
 // (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and

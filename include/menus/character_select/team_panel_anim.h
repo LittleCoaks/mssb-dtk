@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_TEAM_PANEL_ANIM_H_
 
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/character_select/text_744C8.h"

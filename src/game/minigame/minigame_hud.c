@@ -8,23 +8,20 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x800363d8.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "game/camera/camera.h"
 #include "musyx/musyx.h"
 #include "game/sound/m_sound.h"
 #include "game/math/game_math.h"
 #include "Dolphin/stl.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "game/match_setup/match_scene.h"
 #include "game/hud/hud_gauges.h"
-#include "main/frontend/File_0x8004e5b4.h"
 #include "game/batting/at_bat_results.h"
-#include "main/ui/File_0x8003649c.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/frontend/menu_header.h"
 #include "game/stadium/sta_c2.h"
@@ -235,7 +232,6 @@ extern void messageBox_init(void);
 extern u8 sceneTransition[];
 extern void initMenuHeaderScene(void);
 extern void charGrid_init(void);
-extern void charGrid_close(int arg0);
 extern UIRecordDescriptor minigameHudChallengeDifficultyRecords[];
 extern UIRecordDescriptor minigameHudDifficultyRecords[];
 extern UIRecordDescriptor minigameHudSelectInfoRecords[];

@@ -1,7 +1,7 @@
 #include "main/model/hand_items.h"
-#include "main/model/File_0x8001d180.h"
+#include "main/model/model.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "C3/actor/act.h"
 #include "game/animation/character_anims.h"
 

@@ -7,7 +7,7 @@
 #include "main/model/character_model.h"
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 
 // 0x80026134-0x800263FC: one translation unit by its own literal pool (docs/splits.md,
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).

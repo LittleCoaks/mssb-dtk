@@ -14,26 +14,22 @@
 #include "musyx/musyx.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include "main/model/actor_util.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "game/match_setup/match_flow.h"
 #include "game/fielding/fielder.h"
-#include "main/model/File_0x8001d0d0.h"
-#include "main/model/File_0x8001d110.h"
+#include "main/model/model.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
 #include "C3/control.h"
-#include "main/model/File_0x800bdc88.h"
+#include "main/model/actor_object.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_draw_table.h"
 #include "main/system/memory_stack.h"
 #include "main/effects/particle_effects.h"
 #include "game/stadium/stadium_framework.h"
@@ -58,7 +54,6 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/chain_chomp_sprint.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 
 extern UIRecordDescriptor flameSpriteRecords[];
@@ -121,7 +116,7 @@ typedef struct {
     /*0x98*/ u8 flags;
 } PMModel;
 
-/* An ActorObjectEntry (File_0x800bdd74.h) of hugeAnimStruct's model table, viewed
+/* An ActorObjectEntry (actor_object.h) of hugeAnimStruct's model table, viewed
  * with its actor typed as the mesh chain this file walks. */
 typedef struct {
     /*0x00*/ PMModel* model;
@@ -606,8 +601,8 @@ void mm_UpdatePitchingMachine(void) {
             if (state != NULL) {
                 PM_ASSETS.effects[0].ctl.active = 1;
             }
-            advanceMorphTrack((u8*)state);
-            applyMorphTrack((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
+            advanceMorphTrack(state);
+            applyMorphTrack(PM_MODEL(idx), PM_ASSETS.effects[0].file, state, -1);
         } else if (g_Pitcher.pitcherActionState < PITCHER_ACTION_STATE_WINDUP) {
             if (PM_ASSETS.effects[0].ctl.loopsLeft == FALSE) {
                 PM_ASSETS.effects[0].ctl.time = PM_ASSETS.effects[0].ctl.keyIndex = 0;

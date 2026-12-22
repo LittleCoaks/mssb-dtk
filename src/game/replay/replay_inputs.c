@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/replay/replay_inputs.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "game/hud/runner_items.h"
 #include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_replayInputs
@@ -19,7 +19,7 @@
 #include "game/sound/m_sound.h"
 #include "game/ball/ball_visuals.h"
 #include "game/stadium/stadium_framework.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 

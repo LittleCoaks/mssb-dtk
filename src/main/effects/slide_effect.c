@@ -1,10 +1,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x8004ad54.h"
+#include "main/effects/hand_foot_effects.h"
 #include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
-#include "main/model/File_0x8001b80c.h"
+#include "main/model/model.h"
 #include "main/system/system_state.h"
 
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,

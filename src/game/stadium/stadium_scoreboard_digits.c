@@ -3,7 +3,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"

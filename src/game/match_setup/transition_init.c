@@ -23,7 +23,6 @@
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern f32 charSelectFielderPositions[3];
 
-extern void fn_3_B93C8(int arg);
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C
 void graphicsFunction_nonMiniGame(void) {

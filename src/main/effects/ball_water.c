@@ -1,11 +1,10 @@
 #include "main/team_management/default_records.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "main/effects/dust.h"
 #include "Dolphin/mtx.h"
 #include "string.h"
-#include "main/effects/File_0x80064430.h"
-#include "main/model/File_0x8001b728.h"
-#include "main/graphics/File_0x800527c4.h"
+#include "main/model/model.h"
+#include "main/graphics/camera_projection.h"
 #include "game/minigame/minigame_framework.h"
 
 #include "main/model/character_model.h"
@@ -149,7 +148,7 @@ u8 updateFielderSplash(s8 index, Vec* currentPos, Vec* prevFramePos) {
             return SPLASH_NONE;
         }
     }
-    if (!isWorldPosOnScreen(&obj->pos)) {
+    if (!(u8)isWorldPosOnScreen(&obj->pos)) {
         return SPLASH_NONE;
     }
 

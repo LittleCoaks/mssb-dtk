@@ -4,7 +4,7 @@
 #include "main/effects/dust.h"
 #include "main/effects/particle_effects.h"
 #include "main/model/character_model.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "main/system/system_state.h"
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,

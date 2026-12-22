@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_TEAM_PANELS_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void captainSelect_endCursorMoveAnim(MenuScene *scene, s32 channel);
 void captainSelect_startCursorMoveAnim(MenuScene *scene, s32 channel);

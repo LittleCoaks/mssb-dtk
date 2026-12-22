@@ -15,12 +15,11 @@
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
 #include "main/text/text.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/sound/sound_setup.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
@@ -47,7 +46,6 @@ extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
 
 extern void initMenuHeaderScene(void);
 extern void charGrid_init(void);
-extern void charGrid_close(int arg0);
 extern void messageBox_init(void);
 
 // Scene states for toyFieldHud_coinsX2Update.

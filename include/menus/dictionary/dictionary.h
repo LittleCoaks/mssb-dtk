@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "menus/system/menu_work_buffer.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 extern UIRecordDescriptor dictionaryUIRecords[49];
 extern MenuEntryDef dictionaryRowLayout[43];

@@ -307,10 +307,10 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In fieldingPracticeCheckPlayEnd, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
 A u8 `captain` local read before byte stores through `(u8 *)&gameSettings` swapped three registers; reading `g_Challenge.captainCharID` in each compare matched (99.71 to 100), and MWCC still loaded it once.
 A `bit = 1 << i` local used for the test and two `|=` in an inlined mask-check helper took a register ahead of the mask (mask r8 and bit r7, target r7 and r9); all 48 declaration and initialisation orders gave the same code. Writing `1 << i` at each use gave 100 (readSaveTask, 99.38 to 100), and MWCC still computes the shift once per pass.
-seen: game/game/stadium/sta_c1, practice_modes (fieldingPracticeCheckPlayEnd), main/main/frontend/File_0x80049878, main/main/mcard/mcard_scene
+seen: game/game/stadium/sta_c1, practice_modes (fieldingPracticeCheckPlayEnd), main/main/frontend/game_settings_init, main/main/mcard/mcard_scene
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
-The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
+The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in lineup_and_z_menu.
 seen: main/main/team_management/z_menu
 
 ### Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
@@ -369,7 +369,7 @@ seen: main/Musyx/synthmacros
 
 ### Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
 allocAramHigh had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
-seen: main/main/file/File_0x800a6304
+seen: main/main/file/aram_stack
 
 ### Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
 MWCC folds `li rZ, 0; cmplwi rZ, 0; beq` to `b` and deletes the dead arm's code after register allocation, so a load the arm made into r0 is gone but still pushed the zero off r0. captainSelect_handleInputs clears two debug-menu flags and then tests them. When the dead arm tested the flag it had just cleared, the test reused the zero's compare and the zero stayed in r0 (99.93). Testing a button on the input there instead gave the target's r4 (100). The bytes cannot show which value was tested.

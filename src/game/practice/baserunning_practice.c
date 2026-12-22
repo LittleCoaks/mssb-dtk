@@ -11,7 +11,7 @@
 #include "game/match_setup/transition_init.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/pitching/pitcher_stamina.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"

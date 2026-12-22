@@ -2,7 +2,7 @@
 #define __MENUS_OPTIONS_OPTIONS_UI_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void menuCamera_setPreset(u8 value);
 void options_updateOverlayTask(void);

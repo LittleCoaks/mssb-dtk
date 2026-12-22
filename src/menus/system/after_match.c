@@ -11,7 +11,7 @@
 #include "game/challenge/challenge_state.h"
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"

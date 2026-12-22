@@ -6,11 +6,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/video_rate.h"
-#include "main/ui/File_0x800363d8.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_statBook
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"

@@ -23,7 +23,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
 #include "game/ball/ball_contact_burst.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "main/system/video_rate.h"
 
 // Slow roller: horizontal power below this (HIT_PLAY_TYPE_SLOW_ROLLER).

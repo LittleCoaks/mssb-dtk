@@ -10,12 +10,11 @@
 #include "game/baserunning/runner.h"
 #include "game/ball/ball_physics.h"
 #include "game/fielding/fielder.h"
-#include "main/model/File_0x80014d4c.h"
+#include "main/model/model.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/practice/practice_menu.h"
 #include "game/math/saturating_increment.h"
-#include "main/model/File_0x8001594c.h"
 #include "main/system/video_rate.h"
 #include "game/hud/match_hud_state.h"
 

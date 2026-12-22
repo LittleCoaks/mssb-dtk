@@ -1,5 +1,5 @@
 #include "main/graphics/texture_header.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void convertTextureHeader(void* tex) {
     TextureRecord* entry;

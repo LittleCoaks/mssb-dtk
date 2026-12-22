@@ -5,7 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/memory_stack.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
@@ -24,11 +24,7 @@ SndTestListenerParams gSndTestListenerParams;
 ViewerResetState lbl_1_common_bss_47698;
 
 extern u8 getFxReverbLevel(void);
-extern s32 popSoundGroupChecked(void);
-extern void pushSoundGroup(s32 id, void *block);
 extern s32 playMenuSound(s32 arg0);
-extern void trimAudioGroupToSamples(void **file);
-extern void relocateAudioGroupHeader(void *file);
 
 unsigned long sndRemoveListener(SND_LISTENER *li);
 unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir, SND_FVECTOR *heading,
@@ -1284,7 +1280,7 @@ void sndTestAudioLoaderTask(void) {
         task->callbackState = 0;
     case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
-            trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
+            trimAudioGroupToSamples((AudioGroupHeader**)&audioFileDescriptors.files[task->fileIndex]);
             task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }

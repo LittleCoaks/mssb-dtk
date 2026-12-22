@@ -1,74 +1,44 @@
 #define SQRT2_LINKAGE static
-#include "main/model/File_0x800127f8.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/model/model.h"
+#include "main/ui/ui_records.h"
 #include "Dolphin/os.h"
 #include "C3/actor/act.h"
 #include "C3/geoPalette/geoPalette.h"
-#include "main/file/File_0x80021ca4.h"
+#include "main/file/character_files.h"
 #include "main/model/actor_util.h"
 #include "main/file/dvd_cancel.h"
-#include "main/model/File_0x80013680.h"
-#include "main/model/File_0x80014d4c.h"
 #include "main/file/dvdsys.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/model/File_0x80014e50.h"
-#include "main/model/File_0x80014f40.h"
-#include "main/model/File_0x8001594c.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/model/File_0x80018024.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x80018270.h"
-#include "main/model/File_0x8001a6b0.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/shadow_map.h"
-#include "main/graphics/File_0x8003a538.h"
-#include "main/model/File_0x8001f4c0.h"
-#include "main/model/File_0x8001b2d0.h"
+#include "main/graphics/shadow_blob.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "main/model/File_0x8001b728.h"
-#include "main/model/File_0x8001b80c.h"
-#include "main/model/File_0x800bdd74.h"
-#include "main/model/File_0x8001b918.h"
-#include "main/model/File_0x8001c588.h"
+#include "main/model/actor_object.h"
 #include "C3/anim.h"
-#include "main/model/File_0x8001c67c.h"
 #include "C3/actor.h"
-#include "main/model/File_0x8001c920.h"
 #include <stdarg.h>
-#include "main/model/File_0x8001cbd4.h"
 #include "main/model/character_lighting.h"
-#include "main/model/File_0x8001ce74.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
 #include "C3/actor/actorAnim.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
-#include "main/model/File_0x8001d0d0.h"
+#include "main/model/actor_draw_table.h"
 #include "C3/control.h"
-#include "main/model/File_0x8001d110.h"
-#include "main/model/File_0x8001d148.h"
-#include "main/model/File_0x8001d180.h"
 #include "C3/skinning.h"
-#include "main/model/File_0x8001e460.h"
-#include "main/model/File_0x8001f228.h"
-#include "main/model/File_0x8001f5e8.h"
-#include "main/model/File_0x800bdc88.h"
 #include "main/graphics/texture_header.h"
 #include "game/minigame/minigame_models.h"
-#include "main/model/File_0x8001fc4c.h"
 #include "game/match_setup/match_loading.h"
 #include "main/model/hand_items.h"
 #include "main/model/stadium_lights.h"
-#include "main/model/actor_object.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/text/text.h"
 #include "main/graphics/graphic.h"
 
 /* Defined in other files. */
 extern void GXSetCurrentGXThread(void);
 extern void captureShadowTexture(void);
-extern void loadCharacterSelectAnimFile(int charId, int dest);
-extern int getHandMorphTarget(void* obj, int which);
 extern void fn_800B2C08(Actor* actor, u16 value);
 extern void fn_800B2D5C(void* ptr);
 extern int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
@@ -76,7 +46,6 @@ extern u8 getShadowGreyLevel(void);
 extern void hideBowserJrSpareHandPart(void* obj, void* entry);
 extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* layout);
 extern void initSpecialHandBones(void* obj, void* entry);
-extern void loadHandPoseEventSetFile(int value, void *entry);
 extern void runAnimEffect(void* obj, s16 anim, int collision, f32 time);
 extern void setDonkeyKongMirrorCallback(void* obj, void* entry);
 extern void setMagikoopaMirrorCallback(void* obj, void* entry);
@@ -469,7 +438,6 @@ typedef struct BallModelArchive {
 
 #undef handItemPartOrder
 
-void* loadCharacterModelFile(int index, s32 dest);
 
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
@@ -849,13 +817,13 @@ static inline int loadSlotAnimBank(int slot) {
         BANK_CHAR_ID(slot) = rec->charId;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
-            loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
+            loadCharacterSelectAnimFile(rec->charId, rec->eventBank);
         } else if (slot >= ACTOR_SLOT_OFFENCE_FIRST) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT], (s32)rec->eventBank, 0, 0);
         } else {
             rec->eventBank = (ANIMBank*)SLOT_ANIM_BANK(slot, SLOT_BANK_EVENT);
-            loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
+            loadCharacterSelectAnimFile(rec->charId, rec->eventBank);
         }
     } else if (MODEL_ANIM_READY) {
         ANIMGet(rec->eventBank);
@@ -2122,7 +2090,7 @@ BOOL preloadBatterModel(int index) {
             hugeAnimStruct.loadSlots[2].state = LOAD_SLOT_WAIT_FOR_DISK;
             return FALSE;
         }
-        if (loadCharacterModelFile(index, (s32)hugeAnimStruct.loadSlots[2].dest) == NULL) {
+        if (loadCharacterModelFile(index, hugeAnimStruct.loadSlots[2].dest) == NULL) {
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.loadSlots[2].dest, 0, 0);
         }
         hugeAnimStruct.loadSlots[2].state = LOAD_SLOT_TRANSFERRING;
@@ -2878,7 +2846,7 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
 #endif
                 goto finish;
             }
-            if (variant == 0 || loadCharacterModelFile(obj->charId, (s32)obj->modelData) == NULL) {
+            if (variant == 0 || loadCharacterModelFile(obj->charId, obj->modelData) == NULL) {
                 ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[fileIndex], (s32)obj->modelData, 0, 0);
             }
             *state = MODEL_LOAD_WAIT_FOR_FILE;
@@ -4294,7 +4262,7 @@ BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
     return TRUE;
 }
 
-void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMotion, int startFrame, int mirrored, int blendFrames) {
+void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMotion, int startFrame, u8 mirrored, int blendFrames) {
     CharacterModel* obj = hugeAnimStruct.objectPtrs[objIndex];
 
     obj->queuedAnimId = animId;
@@ -4314,7 +4282,7 @@ void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMot
     }
 }
 
-void AnimateCharacter(int objIndex, int animId, int loop, int start, int keepRootMotion, int startFrame, int mirrored, int blendFrames) {
+void AnimateCharacter(int objIndex, int animId, int loop, int start, int keepRootMotion, s16 startFrame, u8 mirrored, int blendFrames) {
     CharacterModel* obj = hugeAnimStruct.objectPtrs[objIndex];
 
     if (obj == NULL) {
@@ -4927,7 +4895,7 @@ static inline void applyModelEffects(CharacterModel* obj, ActorObjectEntry* entr
     HandItemSet* owner;
 
     if (obj->handPose != NULL) {
-        applyMorphTrack((StadiumModel*)entry, obj->handPose->effect.file, (u8*)&obj->handPose->effect.ctl, -1);
+        applyMorphTrack(entry, obj->handPose->effect.file, &obj->handPose->effect.ctl, -1);
     }
     owner = obj->handItems;
     if (owner != NULL && owner->blocks[0].effect.header != NULL && owner->blocks[1].effect.header != NULL &&
@@ -4936,21 +4904,21 @@ static inline void applyModelEffects(CharacterModel* obj, ActorObjectEntry* entr
 
         if (anim >= CHARACTER_ANIM_HOME_RUN_LAP && anim <= CHARACTER_ANIM_HOME_RUN_END && obj->battingStance == 0) {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
-            applyMorphTrack(modelEntry, owner->blocks[0].effect.file, (u8*)&owner->blocks[1].effect.ctl,
+            applyMorphTrack(modelEntry, owner->blocks[0].effect.file, &owner->blocks[1].effect.ctl,
                         getHandMorphTarget(obj, 0));
 
             /* The second file still comes from the original owner. */
             current = obj->handItems;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[current->blocks[1].slot].actor;
-            applyMorphTrack(modelEntry, owner->blocks[1].effect.file, (u8*)&current->blocks[0].effect.ctl,
+            applyMorphTrack(modelEntry, owner->blocks[1].effect.file, &current->blocks[0].effect.ctl,
                         getHandMorphTarget(obj, 1));
         } else {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
-            applyMorphTrack(modelEntry, owner->blocks[0].effect.file, (u8*)&owner->blocks[0].effect.ctl,
+            applyMorphTrack(modelEntry, owner->blocks[0].effect.file, &owner->blocks[0].effect.ctl,
                         getHandMorphTarget(obj, 1));
             owner = obj->handItems;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[1].slot].actor;
-            applyMorphTrack(modelEntry, owner->blocks[1].effect.file, (u8*)&owner->blocks[1].effect.ctl,
+            applyMorphTrack(modelEntry, owner->blocks[1].effect.file, &owner->blocks[1].effect.ctl,
                         getHandMorphTarget(obj, 0));
         }
     }
@@ -5063,13 +5031,13 @@ void updateModelAnimations(void) {
             updateModelControl(model);
             if (model->animFrame != 0) {
                 if (model->handPose != NULL) {
-                    advanceMorphTrack((u8*)&model->handPose->effect.ctl);
+                    advanceMorphTrack(&model->handPose->effect.ctl);
                 }
                 owner = model->handItems;
                 if (owner != NULL && owner->blocks[0].effect.header != NULL && owner->blocks[1].effect.header != NULL &&
                     owner->ready != 0) {
-                    advanceMorphTrack((u8*)&owner->blocks[0].effect.ctl);
-                    advanceMorphTrack((u8*)&model->handItems->blocks[1].effect.ctl);
+                    advanceMorphTrack(&owner->blocks[0].effect.ctl);
+                    advanceMorphTrack(&model->handItems->blocks[1].effect.ctl);
                 }
             }
         }
@@ -5111,11 +5079,11 @@ void updateModelAnimations(void) {
         if (hugeAnimStruct.starAnimRelated != 0) {
             if (PROP_EFFECTS[5].visible != 0) {
                 advanceMorphTrack(PROP_MORPH_MEMBER(0, ctl));
-                applyMorphTrack((StadiumModel*)&hugeAnimStruct.actorTables[1]->entries[5], PROP_MORPH(0)->file, PROP_MORPH_MEMBER(0, ctl), -1);
+                applyMorphTrack(&hugeAnimStruct.actorTables[1]->entries[5], PROP_MORPH(0)->file, PROP_MORPH_MEMBER(0, ctl), -1);
             }
             if (PROP_EFFECTS[6].visible != 0) {
                 advanceMorphTrack(PROP_MORPH_MEMBER(1, ctl));
-                applyMorphTrack((StadiumModel*)&hugeAnimStruct.actorTables[1]->entries[6], PROP_MORPH(1)->file, PROP_MORPH_MEMBER(1, ctl), -1);
+                applyMorphTrack(&hugeAnimStruct.actorTables[1]->entries[6], PROP_MORPH(1)->file, PROP_MORPH_MEMBER(1, ctl), -1);
             }
             for (i = 0; i < 25; i++) {
                 item = &PROP_EFFECTS[i];

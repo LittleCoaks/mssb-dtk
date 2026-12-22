@@ -11,7 +11,7 @@ A run covers one of:
 - **one source file**: its functions, its data and the file's own name;
 - **one subsystem or module**, as a batch (see "Batch runs").
 
-Placeholders are `fn_80008E00`, `fn_3_1CE90`, `lbl_800E6600`, `lbl_3_data_1594`, `jumptable_...` and hybrids like `fn_8001C67C_animation`. Files are `File_0x*.c`, `rep_*.c` and `text_*.c`.
+Placeholders are `fn_80008E00`, `fn_3_1CE90`, `lbl_800E6600`, `lbl_3_data_1594`, `jumptable_...` and hybrids like `fn_8001C67C_animation`. Files are `rep_*.c` and `text_*.c`.
 
 ## Before you start
 

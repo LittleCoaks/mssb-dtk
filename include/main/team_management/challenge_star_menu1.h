@@ -2,7 +2,7 @@
 #define __TEAM_MANAGEMENT_CHALLENGE_STAR_MENU1_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void checkStarsMenu_exitCharView(MenuScene* scene);
 

@@ -2,7 +2,7 @@
 #define __MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_OVERLAY_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 void captainSelect_endOverlayExitAnim(MenuScene *scene);
 void captainSelect_startOverlayExitAnim(MenuScene *scene);

@@ -2,11 +2,11 @@
 #include "game/animation/scene_effects.h"
 #include "game/animation/firework_point.h"
 #include "game/pitching/pitcher_fire_effect.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "game/batting/star_swing_bowser.h"
 #include "game/batting/star_swing_wario_waluigi.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/file/dvdsys.h"
 #include "game/stadium/sta_c4.h"
 #include "main/effects/particle_effects.h"
@@ -17,7 +17,6 @@
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/system/memory_stack.h"
-#include "main/ui/File_0x800363d8.h"
 #include "game/math/spline.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sceneEffects
 #include "header_rep_data.h"
@@ -25,9 +24,8 @@
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_loading.h"
 #include "main/model/actor_util.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/ui/ui_records.h"
+#include "main/model/actor_object.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "game/animation/actor_transform.h"
@@ -40,7 +38,6 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/sprt.h"
-#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtxext.h"
 #include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
@@ -1150,7 +1147,6 @@ static s32 screenParticleParams[6] = {
 extern u8 drawBufferIndex;
 extern void setShadowBlobTexScale(int a, f32 x, f32 y);
 extern void drawActorObjectTable(void* model, int arg);
-extern void updateActorObjectTable(void* model, int arg);
 extern void setAnimEventOneShotHook(void* fn);
 extern void setAnimEventLoopHook(void* fn);
 extern void castleFlame_spawnAll(void);
@@ -1172,7 +1168,6 @@ extern void registerUIContainer(void* a, void* b, int c);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void ANIMGet(void* anim);
-extern void UpdateTexturePalettePointers(void* geo, void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void projectPointsToScreen(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
 extern void insertionSort(void* cmp, void* base, void* scratch, int size, int count);
@@ -2177,7 +2172,7 @@ void stadiumStar_setTransforms(int tick) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    updateActorObjectTable(hugeAnimStruct.actorTables[4], tick);
+    updateActorObjectTable(hugeAnimStruct.actorTables[4], (MtxPtr)tick); // callers pass a frame count, not a matrix
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870

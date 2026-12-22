@@ -1,7 +1,7 @@
 #include "main/effects/dust.h"
 #include "main/model/character_model.h"
 #include "Dolphin/stl.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/model/model.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"

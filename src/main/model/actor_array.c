@@ -1,6 +1,6 @@
 #include "main/model/actor_array.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "HugeAnimStruct.h"
 
 

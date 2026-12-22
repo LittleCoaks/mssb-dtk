@@ -9,7 +9,7 @@
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control.h"
 #include "C3/actor.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/model/actor_util.h"
 
 // StadiumModel is an ActorObjectEntry, and StadiumModelNode is an Actor or one of its sBones. The
@@ -219,8 +219,6 @@ void fn_800B3F20(StadiumModelNode* root);
 void fn_800B313C(StadiumModelNode* root);
 void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
 void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
-void advanceMorphTrack(u8* state);
-void applyMorphTrack(StadiumModel* model, void* handle, u8* state, int arg);
 void castleLightning_stop(void);
 void scoreboardDigits_stop(void);
 void clearCameraShakeCallback(void);
@@ -254,7 +252,7 @@ void callStadiumObjectHitFunc(int stadiumId, int objIdx, int collisionType, void
 TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx);
 void updateGameStatusFlag(void);
 void fn_3_B93C4(void);
-void fn_3_B93C8(void);
+void fn_3_B93C8(int arg);
 void updateStadiumObjects(void);
 void resetAllFielderSplashes(void);
 void fn_3_B950C(void);

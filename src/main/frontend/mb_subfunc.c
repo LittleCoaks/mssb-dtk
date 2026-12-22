@@ -5,16 +5,15 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/menu_music.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/text/text.h"
 #include "main/file/assets.h"
-#include "main/sound/File_0x80021308.h"
 #include "main/sound/jukebox.h"
 #include "main/team_management/team_management.h"
-#include "main/frontend/File_0x8004e5b4.h"
+#include "main/frontend/character_select.h"
 
 // Chemistry is 0-100. High-chemistry teammates start at CHEM_HIGH_MIN, and CHEM_PERFECT is left out of the list.
 #define CHEM_HIGH_MIN 90

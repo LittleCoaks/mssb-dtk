@@ -23,7 +23,7 @@ typedef struct CamSpringParams {
     /* 0x14 */ f32 targetRest;
 } CamSpringParams;
 
-/* The camera block of the menu scenes (menuCamera). The trophy room code (rep_0DE0.h) lays out
+/* The camera block of the menu scenes (menuCamera). The trophy room code (records_trophy_scene.h) lays out
  * the same block without a field of view. */
 typedef struct MenuCamera {
     /* 0x00 */ Mtx view;

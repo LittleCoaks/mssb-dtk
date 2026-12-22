@@ -122,7 +122,7 @@ seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_s
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (tileAnim_setup 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (initGameSettingsScreenState 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
-seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/main/frontend/File_0x80049878, and 4 more
+seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/main/frontend/game_settings_init, and 4 more
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
@@ -134,7 +134,7 @@ seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, 
 
 ### Flag bits tested one at a time (extrwi, rlwinm, rlwimi) → declare the byte as bitfields, or add byte and nibble views
 `u8 isVisible : 1;` as the first member moved drawStadiumObjectShadows from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
-seen: debug/debug/rep_7920, main/main/ui/ui_keyframe, main/main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
+seen: debug/debug/hand_track, main/main/ui/ui_keyframe, main/main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows
 `n %= 1000` matched where `n -= n / 1000 * 1000` scored 56.7. `rand() % 2 * -2 + 1` moved fn_3_16C878 from 98.04% to 98.71%. `x ^ 1` gives xori and `1 - x` gives subfic. `a += k` dropped a redundant extsh that `a = a + k` kept. `!(a < b)` took fn_3_AABF8 from 89.71% to 100%.

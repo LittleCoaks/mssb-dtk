@@ -17,15 +17,13 @@
 #include "game/fielding/fielder.h"
 #include "game/sound/m_sound.h"
 #include "main/text/text.h"
-#include "main/model/File_0x80014d4c.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/model/model.h"
+#include "main/sound/sound_setup.h"
 #include "main/effects/particle_effects.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/frontend/File_0x8004cc18.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
+#include "main/frontend/character_select.h"
 #include "main/system/scene_task_list.h"
-#include "main/frontend/File_0x8004e5b4.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/frontend/menu_header.h"
@@ -51,7 +49,6 @@ extern u8 characterVariantIconFrames[][5];
 
 extern void releaseAnimObject(int index);
 extern void messageBox_init(void);
-extern void charGrid_close(int arg0);
 extern void charGrid_init(void);
 extern void initMenuHeaderScene(void);
 

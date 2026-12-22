@@ -6,7 +6,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/star_mission_data.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/challenge/challenge_progress.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "menus/character_select/character_select_overlay.h"

@@ -6,7 +6,7 @@
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -15,9 +15,9 @@
 #include "Dolphin/mtx.h"
 #include "game/camera/camera.h"
 #include "game/ball/foul_detection.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80062a94.h"
-#include "main/sound/File_0x800a8cbc.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/jukebox.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
@@ -65,14 +65,10 @@ bool32 sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 
 bool32 sndSeqGetValid(s32 unk);
 
 extern u8 streamVolumes[];
-extern u8 jukeboxWork[][0x50];
-extern u8* jukeboxGetCurrent(void);
 extern u32 jukeboxGetState(void);
 extern u32 jukeboxGetMode(void);
 extern void jukeboxSetMode(u32 mode);
 extern void jukeboxClearQueue(u32 mode);
-extern BOOL jukeboxTryCmd(u32 mode);
-extern void jukeboxRemoveTrack(void);
 extern u16 jukeboxGetVolume(void);
 extern void jukeboxSetVolume(u8 arg1, u8 arg2);
 
@@ -510,8 +506,7 @@ void sound_stopAllForExit(void) {
     u32* slot;
 
     jukeboxCmd(3);
-    jukeboxGetCurrent();
-    jukeboxRemoveTrack();
+    jukeboxRemoveTrack(jukeboxGetCurrent());
     FADE_OUT_MUSIC(0);
 
     slot = (u32*)&sound_crowd_EffectsStruct;
@@ -2089,7 +2084,7 @@ void processStreamCommandQueue(void) {
     switch ((s8)bytes[cmdIdx = tail * 3 + 0x17]) {
     case STREAM_COMMAND_SET_VOLUME_AND_START:
         jukeboxSetVolume(vol, vol);
-        if (jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
+        if (&jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
             bytes[cmdIdx] = STREAM_COMMAND_PLAY;
         } else {
             jukeboxClearQueue(0);
@@ -2098,7 +2093,7 @@ void processStreamCommandQueue(void) {
         return;
     case STREAM_COMMAND_LOAD:
         jukeboxSetMode(2);
-        jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], (JukeboxTrack*)jukeboxWork[(s8)streamId], 0, 0, 1);
+        jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], &jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
     case STREAM_COMMAND_PLAY:

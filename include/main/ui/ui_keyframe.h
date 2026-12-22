@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "main/ui/bezier.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 typedef struct Vec2s {
     /* 0x0 */ s16 x;
@@ -151,5 +151,8 @@ void uiPathPointAt(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to);
 void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p1, UIAnimRecord* p2, UIAnimRecord* p3, u32 mode, f32 t);
 u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z);
 u32 blendUIAnimKeyframes(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t);
+
+struct UILayout;
+void relocateUILayout(struct UILayout* layout);
 
 #endif // !__UI_UI_KEYFRAME_H_

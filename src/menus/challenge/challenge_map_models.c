@@ -10,7 +10,7 @@
 #include "main/model/actor_array.h"
 #include "C3/anim.h"
 #include "C3/actor/act.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "Dolphin/OS/OSCache.h"
 #include "C3/skinning.h"
 #include "game/match_setup/match_loading.h"
@@ -24,7 +24,6 @@
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 
 // The mode argument of mapModels_setupActors: which characters go on the actors.

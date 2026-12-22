@@ -3,7 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/team_management/team_management_screens.h"
 #include "main/frontend/mb_subfunc.h"
 

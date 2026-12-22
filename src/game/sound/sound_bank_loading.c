@@ -3,10 +3,9 @@
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x8003649c.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "main/system/memory_stack.h"
 #include "main/frontend/mb_subfunc.h"
 
@@ -28,9 +27,6 @@ typedef enum _TWO_CHARACTER_LOAD_STEP {
 extern u8 characterSoundGroupIds[NUM_BASE_CHARACTERS];
 extern u8 stadiumSoundGroupIds[8];
 
-void popSoundGroupChecked(void);
-void startAudioFileLoaderTask(u8 id, int (*callback)(void));
-void pushSoundGroup(int id, void *block);
 void pushMenuSoundGroup(void);
 
 // .text:0x000910AC size:0x48

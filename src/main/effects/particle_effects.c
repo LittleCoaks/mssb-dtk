@@ -1,6 +1,6 @@
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x80064344.h"
+#include "main/effects/ball_water.h"
 #include "main/graphics/screen_size.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"

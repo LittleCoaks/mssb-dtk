@@ -7,7 +7,7 @@
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"

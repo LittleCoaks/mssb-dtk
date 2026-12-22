@@ -27,7 +27,6 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 
 extern s16 bODPowerThresholdsForVertAngles[5];

@@ -4,17 +4,15 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "main/ui/ui_draw.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/memory_stack.h"
-#include "main/ui/File_0x80035ca4.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
+#include "main/ui/ui_records.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
-#include "main/ui/File_0x80035838.h"
 
 /* currentDrawingItem->state in viewer2D_texViewer */
 enum TEX_VIEWER_STATE {
@@ -90,7 +88,6 @@ extern void unregisterTransientUIContainers(void);
 extern void relocateTextBank(void *arg0);
 extern void clearUIRecordFlags(s32 arg0);
 extern void clampUIRecordFrame(s32 arg0, s32 arg1);
-extern LayoutFrameInfo *getUIPartFrame(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void setUIPartTexture(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 getUIElementFrameTexture(u8 arg0, s32 arg1, s32 arg2);
 

@@ -159,7 +159,7 @@ The same engine as the Challenge dialogue: a `ScreenText` block pointed at a ban
 
 ### Texture text
 
-Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `overrideUIPartTexture`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
+Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/ui_records.h`). A record's frame, or a part texture set with `overrideUIPartTexture`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
 
 - **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `overrideUIPartTexture(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
 - **Main menu buttons.** Each label is a 156x21 texture (ProjectRio-Modding `docs/menu_scenes.md`).

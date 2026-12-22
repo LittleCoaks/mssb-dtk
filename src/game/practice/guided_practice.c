@@ -5,9 +5,9 @@
 #include "game/match_setup/match_end.h"
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/frontend/File_0x8004cc18.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/character_select.h"
+#include "main/ui/spani_default.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_guidedPractice
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
@@ -25,20 +25,18 @@
 #include "game/match_setup/roster_init.h"
 #include "stl/stdlib.h"
 #include "Dolphin/stl.h"
-#include "main/model/File_0x80014f40.h"
+#include "main/model/model.h"
 #include "main/system/scene_task_list.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/sound/menu_music.h"
 #include "main/text/text.h"
 #include "game/practice/pitching_practice.h"
-#include "main/model/File_0x8001594c.h"
 #include "game/animation/defence_animation.h"
 #include "game/sound/sound_bank_loading.h"
 #include "game/fielding/fielder.h"
-#include "main/graphics/File_0x80052f98.h"
+#include "main/graphics/camera_projection.h"
 #include "game/stadium/stadium_draw.h"
 #include "game/practice/baserunning_practice.h"
 #include "game/practice/free_fielding_practice.h"
-#include "main/model/File_0x80014d4c.h"
 #include "main/file/dvdsys.h"
 #include "game/match_setup/match_main.h"
 #include "game/math/saturating_increment.h"
@@ -1747,14 +1745,13 @@ u8 CommonUIFiles_practicePause[992] = {
     ASSET_BYTES(ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL),
 };
 
-// CharStaticIndex rows as bytes: indexing the struct compiles to different code.
-extern u8 characterStaticIndexes[];
 extern u8 lineUpInfoStruct[2][9][4];
 extern void releaseAnimObject(int character);
 extern void relocateTextBank(void* arg);
 
-#define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]
-#define CHAR_STATIC_ROW(charID) characterStaticIndexes[(charID) * 6 + 2]
+// Indexing the struct array directly compiles to different code.
+#define CHAR_STATIC_TRACKER_IDX(charID) (&characterStaticIndexes[0].trackerIdx)[(charID) * sizeof(CharStaticIndex)]
+#define CHAR_STATIC_ROW(charID) (&characterStaticIndexes[0].requirementRow)[(charID) * sizeof(CharStaticIndex)]
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 
 void practiceSimulation(void) {

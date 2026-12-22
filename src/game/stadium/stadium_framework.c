@@ -16,12 +16,12 @@
 #include "main/system/scene_task_list.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x8001e460.h"
+#include "main/model/model.h"
 #include "main/model/stadium_lights.h"
 #include "main/effects/particle_effects.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
-#include "main/graphics/File_0x8003a538.h"
+#include "main/model/actor_draw_table.h"
+#include "main/graphics/shadow_blob.h"
 #include "main/graphics/shadow_map.h"
 #include "C3/skinning/SKNAsm.h"
 #include "main/graphics/texture_header.h"
@@ -33,8 +33,7 @@
 #include "main/graphics/camera_projection.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "C3/control/frustum.h"
-#include "main/model/File_0x800bda94.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "game/stadium/sta_c0.h"
 #include "game/stadium/sta_c4.h"
 #include "game/stadium/sta_c1.h"
@@ -42,7 +41,7 @@
 #include "game/stadium/sta_c5.h"
 #include "game/stadium/sta_c6.h"
 #include "game/stadium/sta_c2.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
@@ -593,7 +592,7 @@ void updateStadiumObjects(void) {
 }
 
 // .text:0x000B93C8 size:0x4 mapped:0x806F845C
-void fn_3_B93C8(void) {
+void fn_3_B93C8(int arg) {
     return;
 }
 
@@ -724,8 +723,8 @@ void prepareStadiumObjectDraw(Mtx view) {
                 addShadowBoundsPoint(origin);
             }
             if (obj->effect != NULL && HAZARDS_ANIMATE && obj->nodeDrawFlags != 0) {
-                advanceMorphTrack((u8*)&obj->effect->ctl);
-                applyMorphTrack((StadiumModel*)obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
+                advanceMorphTrack(&obj->effect->ctl);
+                applyMorphTrack(obj->model, obj->effect->file, &obj->effect->ctl, -1);
             }
         }
     }

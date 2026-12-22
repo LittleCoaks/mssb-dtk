@@ -228,6 +228,8 @@ typedef struct ActMorphSet {
 
 void relocateMorphFile(void* file);
 void selectMorphTrack(void* effect, int arg1, int arg2);
+s32 advanceMorphTrack(void* p);
+void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot);
 void bindMorphFile(void* file, void* effect);
 void fn_80026130(void);
 

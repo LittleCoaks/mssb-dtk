@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_shop.h"
+#include "main/sound/jukebox.h"
 #include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"

@@ -13,14 +13,12 @@
 #include "stl/math.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bda94.h"
+#include "main/model/actor_object.h"
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 #include "game/animation/scene_fx.h"
 #include "main/model/character_model.h"
-#include "main/model/actor_object.h"
 
 // Per-camera-slot drawing entry; _04 is the draw callback that receives the entry.
 typedef struct _PerfectPitchEntry {
@@ -224,8 +222,8 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
         (*state)->time = 0.0f;
         (*state)->keyIndex = 0;
         (*state)->speed = trail->frame;
-        advanceMorphTrack((u8*)*state);
-        applyMorphTrack((StadiumModel*)model, *handle, (u8*)*state, -1);
+        advanceMorphTrack(*state);
+        applyMorphTrack(model, *handle, *state, -1);
         state--;
         handle--;
     } while (i-- != 0);

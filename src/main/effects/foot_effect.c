@@ -2,15 +2,15 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "main/effects/dust.h"
-#include "main/effects/File_0x8004ad54.h"
+#include "main/effects/hand_foot_effects.h"
 #include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
 #include "game/animation/character_anims.h"
 #include "main/frontend/mb_subfunc.h"
-#include "main/model/File_0x8001b80c.h"
+#include "main/model/model.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/model/hand_items.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "main/system/system_state.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,

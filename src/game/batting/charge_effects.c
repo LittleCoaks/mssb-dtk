@@ -19,9 +19,7 @@
 #include "stl/math.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
 
@@ -395,8 +393,8 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
         states[i]->time = 0.0f;
         states[i]->keyIndex = 0;
         states[i]->speed = entry->frame;
-        advanceMorphTrack((u8*)states[i]);
-        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)states[i], -1);
+        advanceMorphTrack(states[i]);
+        applyMorphTrack(model, handles[i], states[i], -1);
     } while (i-- != 0);
     model->actor->unk99 = 1;
     setActorAnimFrame(model->actor, entry->frame);

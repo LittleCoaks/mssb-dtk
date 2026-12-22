@@ -8,7 +8,7 @@
 // minigame units) all reach them by symbol, so this is a data-only TU.
 #include "game/match_setup/character_constants.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/video_rate.h"
 
 u8 fielderHiddenAtBat[0x10] = {

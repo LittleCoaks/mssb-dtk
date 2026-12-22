@@ -2,7 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/character_model.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "game/animation/character_anims.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,

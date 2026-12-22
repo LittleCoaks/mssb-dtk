@@ -10,16 +10,14 @@
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/system/memory_stack.h"
-#include "main/model/File_0x8001fc4c.h"
+#include "main/model/model.h"
 #include "C3/actor/act.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "main/system/sub.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "C3/geoPalette/geoPalette.h"
-#include "main/model/File_0x800bdc88.h"
-#include "main/model/File_0x800bda94.h"
 #include "C3/actor/actorAnim.h"
-#include "main/graphics/File_0x80052968.h"
+#include "main/graphics/camera_projection.h"
 #include "main/graphics/look_at.h"
 #include "main/graphics/screen_capture.h"
 #include "C3/skinning.h"
@@ -37,16 +35,15 @@
 #include "C3/actor.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/system_state.h"
 #include "main/graphics/graphic.h"
 #include "C3/control/frustum.h"
 #include "main/effects/particle_effects.h"
 #include "main/model/actor_array.h"
 #include "main/model/objinit.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "main/model/hand_items.h"
-#include "main/model/actor_object.h"
 #include "main/effects/dust.h"
 #include "main/graphics/screen_size.h"
 #include "main/model/actor_util.h"
@@ -71,8 +68,6 @@ extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern void spawnBouncingParticles(s32 count, u32 color, Vec *start, Vec *direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
 extern int fn_800B3C04(int a, void *model, Mtx m);
-extern s32 advanceMorphTrack(void *state);
-extern void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
 extern void startTrackedBody(void *a, void *b, s32 c);
 extern void setParticleViewMtx(Mtx m);
 extern void LITAlloc(void **light);

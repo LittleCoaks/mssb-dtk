@@ -38,17 +38,14 @@
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/frontend/File_0x8004e5b4.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/character_select.h"
+#include "main/ui/spani_default.h"
 #include "main/effects/particle_effects.h"
-#include "main/graphics/File_0x8003a538.h"
-#include "main/graphics/File_0x80052f98.h"
-#include "main/frontend/File_0x800506e8.h"
-#include "main/sound/File_0x80062a50.h"
-#include "main/sound/File_0x80062a94.h"
-#include "main/sound/File_0x800628d4.h"
+#include "main/graphics/shadow_blob.h"
+#include "main/graphics/camera_projection.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/menu_sound.h"
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "game/camera/camera_script.h"
@@ -58,9 +55,6 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"
-#include "main/frontend/File_0x80050138.h"
-#include "main/frontend/File_0x80050760.h"
-#include "main/frontend/File_0x80050fe8.h"
 #include "game/match_setup/loading_state.h"
 #include "game/sound/sound_bank_loading.h"
 #include "game/minigame/toy_field.h"
@@ -111,7 +105,6 @@ extern struct {
 } messageBox;
 extern void messageBox_forceClosed(void);
 extern void messageBox_close(void);
-extern void messageBox_open(int, int, int, int, int);
 extern void messageBox_init(void);
 extern s16 challenge_baseCoinsAwarded[];
 extern u8 sceneTransition[0x1C];

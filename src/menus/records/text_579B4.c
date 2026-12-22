@@ -1,6 +1,6 @@
 #include "menus/records/text_579B4.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"

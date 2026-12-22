@@ -2,7 +2,7 @@
 #define __GAME_BALL_BALL_VISUALS_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "Dolphin/vec.h"
 #include "HugeAnimStruct.h"
 

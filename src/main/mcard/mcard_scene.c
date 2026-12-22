@@ -3,7 +3,7 @@
 #include "main/mcard/mcard_message_box.h"
 #include "main/system/scene_task_list.h"
 #include "main/mcard/mcard.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/mcard/save.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/ar.h"
@@ -12,7 +12,7 @@
 #include "string.h"
 #include "main/text/text.h"
 #include "main/system/system_state.h"
-#include "main/file/File_0x800a6304.h"
+#include "main/file/aram_stack.h"
 #include "menus/options/options_screen.h"
 
 /* Frames a result message stays up before the task goes on (setMemoryCardTimer). */

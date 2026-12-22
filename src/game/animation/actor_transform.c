@@ -9,9 +9,8 @@
 #include "stl/mem.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "main/model/File_0x800bda94.h"
+#include "main/model/actor_object.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/scene_fx.h"
 #include "game/animation/anim_object.h"
@@ -122,7 +121,6 @@ static u16 actorFxLoopBodyPart = 9;
 
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void applyActorControl(void* arg);
 
 // .text:0x00169150 size:0x2C
 void actorFx_queueFrameReset(void) {
@@ -249,13 +247,13 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     slot->time = 0.0f;
     slot->keyIndex = 0;
     slot->speed = entry->frame;
-    advanceMorphTrack((u8*)slot);
-    applyMorphTrack((StadiumModel*)model, handle, (u8*)slot, -1);
+    advanceMorphTrack(slot);
+    applyMorphTrack(model, handle, slot, -1);
     model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    applyActorControl(model);
+    applyActorControl((ActorObjectEntry*)model);
     model->root->drawFlags = 0xFF;
     drawActorObjectEntry(model, mtx);
 }
@@ -351,15 +349,15 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
         slots[i]->time = 0.0f;
         slots[i]->keyIndex = 0;
         slots[i]->speed = entry->frame;
-        advanceMorphTrack((u8*)slots[i]);
-        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
+        advanceMorphTrack(slots[i]);
+        applyMorphTrack(model, handles[i], slots[i], -1);
     }
 
     model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame + 15);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    applyActorControl(model);
+    applyActorControl((ActorObjectEntry*)model);
 
     for (i = 0; i < model->root->count; i++) {
         switch (i) {

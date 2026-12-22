@@ -14,17 +14,16 @@
 #include "game/animation/scene_effects.h"
 #include "game/hud/runner_items.h"
 #include "game/stats/stat_tracking.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "Dolphin/rand.h"
 #include "Dolphin/stl.h"
 #include "Dolphin/mtxext.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "C3/actor/act.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/scene_task_list.h"
 #include "game/hud/match_hud_state.h"
-#include "main/graphics/camera_projection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -2387,7 +2386,6 @@ static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
 void attachPropToBone36(int, int);
 void setLightsForStadium(int);
-extern u8 LoadModel(void*);
 
 #define CAM_POINT_CAPACITY 1000
 // Value of an unused overlay point (x, y and z).
@@ -4826,7 +4824,7 @@ void loadFielderModelsTask(void) {
             } else {
                 task->state = FIELDER_MODEL_LOAD_DONE;
             }
-        } else if (actor == NULL || LoadModel(actor) != 0) {
+        } else if (actor == NULL || (u8)LoadModel(actor) != 0) {
             if (task->slot < PLAYERS_PER_TEAM) {
                 task->slot = task->slot + 1;
                 task->state = FIELDER_MODEL_LOAD_START;

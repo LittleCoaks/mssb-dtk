@@ -1,5 +1,4 @@
-#include "main/graphics/File_0x8003a538.h"
-#include "main/graphics/File_0x8003a688.h"
+#include "main/graphics/shadow_blob.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include "string.h"

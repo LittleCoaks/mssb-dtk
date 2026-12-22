@@ -1,8 +1,8 @@
 // 0x80040FE0-0x8004207C: the functions after mcard/mcard_scene, with the .sbss
 // word that only tickMemoryCardTimer/setMemoryCardTimer use (docs/splits.md, round 4).
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/challenge/unlocks.h"
-#include "main/team_management/File_0x80047ce0.h"
+#include "main/team_management/team_management.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/mb_subfunc.h"
 #include "game/UnknownHomes_Game.h"
@@ -10,7 +10,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "main/system/system_state.h"
-#include "main/sound/File_0x80021308.h"
 #include "main/mcard/mcard.h"
 
 #define ROSTER_SLOT_EMPTY 0x36

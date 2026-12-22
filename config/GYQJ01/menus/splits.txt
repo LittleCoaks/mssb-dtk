@@ -113,7 +113,7 @@ menus/challenge/challenge_board.c:
 	.rodata     start:0x00000788 end:0x000007F0
 	.data       start:0x00004CA8 end:0x00011E90
 
-menus/challenge/text_33E70.c:
+menus/challenge/challenge_popups.c:
 	.text       start:0x00033AE4 end:0x00035B34
 	.data       start:0x00011E90 end:0x00011FC0
 
@@ -135,7 +135,7 @@ menus/challenge/challenge_player_growth.c:
 	.text       start:0x000395E4 end:0x0003B9AC
 	.data       start:0x00012228 end:0x000122D0
 
-menus/challenge/rep_0840.c:
+menus/challenge/challenge_map_warp.c:
 	.text       start:0x0003B9AC end:0x0003BC60
 	.rodata     start:0x00000840 end:0x00000898
 	.data       start:0x000122D0 end:0x000122F0
@@ -221,7 +221,7 @@ menus/character_select/text_744C8.c:
 	.data       start:0x0002B080 end:0x0002D930
 	.bss        start:0x0000A840 end:0x0000ABC8
 
-menus/character_select/text_76874.c:
+menus/character_select/lineup_and_z_menu.c:
 	.text       start:0x000763E8 end:0x00078A6C
 
 menus/character_select/text_78F78.c:
@@ -253,7 +253,7 @@ menus/data_only/rep_0D40.c:
 menus/data_only/rep_0D90.c:
 	.rodata     start:0x00000D90 end:0x00000DE0
 
-menus/records/rep_0DE0.c:
+menus/records/records_trophy_scene.c:
 	.text       start:0x0008525C end:0x0008744C
 	.rodata     start:0x00000DE0 end:0x00000F10
 	.data       start:0x0002E618 end:0x0002EA08
@@ -282,7 +282,7 @@ menus/challenge/challenge_map_objects.c:
 	.data       start:0x00030800 end:0x00030928
 	.bss        start:0x0000B648 end:0x0000B64C
 
-menus/challenge/text_92394.c:
+menus/challenge/challenge_map_object_states.c:
 	.text       start:0x00091FB4 end:0x000923E8
 
 menus/system/menu_camera.c:

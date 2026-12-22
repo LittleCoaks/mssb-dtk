@@ -1,30 +1,18 @@
-#include "main/frontend/File_0x8004ca6c.h"
+#include "main/frontend/character_select.h"
 #include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
-#include "main/frontend/File_0x8004cc18.h"
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
-#include "main/frontend/File_0x8004d57c.h"
-#include "main/frontend/File_0x8004e5b4.h"
-#include "main/frontend/File_0x8004d93c.h"
-#include "main/frontend/File_0x8004e504.h"
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "main/frontend/File_0x8004e62c.h"
-#include "main/frontend/File_0x8004ee84.h"
-#include "main/frontend/File_0x80050138.h"
-#include "main/frontend/File_0x800506e8.h"
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
-#include "main/frontend/File_0x80050760.h"
-#include "main/frontend/File_0x80050fe8.h"
 #include "main/system/sub.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x80034cec.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/system_state.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 
 // 0x8004C9FC-0x80052188: the character-select (CSS) translation unit, one unit by
 // its .data/.sdata order (docs/splits.md, 2026-11-21): the former
@@ -477,7 +465,7 @@ void messageBox_close(void) {
     }
 }
 
-void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 textIndex) {
+void messageBox_open(int layout, int hasBackground, int cursor, int textBank, int textIndex) {
     int i;
 
     if (messageBox.isOpen != 0) {
@@ -835,7 +823,7 @@ BOOL challengeCaptainGrid_close(BOOL immediately) {
     return FALSE;
 }
 
-void challengeCaptainGrid_initValues(u8 port, BOOL allowRandom, u8 page) {
+void challengeCaptainGrid_initValues(int port, BOOL allowRandom, int page) {
     s32 i;
 
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
@@ -1718,7 +1706,7 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
     }
 }
 
-void charGrid_setSlotTeam(int team, int charID, BOOL add) {
+void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add) {
     int i;
     int id = characterStaticIndexes[charID].trackerIdx;
 

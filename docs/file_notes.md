@@ -137,7 +137,6 @@ length. github.com/Tilka/hvqm4 lists the function names of the debug SDK build (
 
 ## src/game/animation/animation_init.c
 
-- AnimateCharacter and QueueCharacterAnimation are declared locally with the `s16` frame offset and `u8` handedness flag, as animation_dispatch.c does. include/main/model/File_0x8001b918.h and the definitions in src/main/model/model.c still take `int` for both.
 - Enum-shaped values with no enum: the animation IDs 0x69..0x74 that ignore the fielder's throwing hand in fn_3_24ADC, and the script bytes 0xFD (random extra delay) and 0xFE (end of list) in fn_3_24F24.
 
 ## src/game/animation/scene_effects.c
@@ -435,7 +434,7 @@ At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incom
 - 0x80062F38-0x80063028 (magikoopaMirrorBoneCallback, setMagikoopaMirrorCallback) joined by the default rule. They fit here: setMagikoopaMirrorCallback installs magikoopaMirrorBoneCallback as `Actor.unk94` and callers (challenge/challenge_map_models.c, model.c, character_viewer.c) call it beside setShyGuyMirrorBones, which sets `sBone.unk137` on the same actor. No evidence against the split.
 - Callers declare setShyGuyMirrorBones / setMagikoopaMirrorCallback as `void` (challenge/challenge_map_models.c, model.c) or `u32` (character_viewer.c); both return int 0 and take `(void*, Actor**)`.
 
-## src/main/file/File_0x800a6304.c
+## src/main/file/aram_stack.c
 
 - `aramStack` is an arena with two stacks of address and size pairs: `values1` grows up from 0x00804000, `values2` grows down from 0x01000000, and `tempValue` is the space left between them. The fields and functions still have placeholder names.
 - `-common on` is the original's setting for this struct: it lies in the common `.bss` region (docs/common_bss.md, splits.txt) and `movie.c` reads it too.
@@ -529,9 +528,9 @@ dead ends:
 - LoadState.cancel at +0x714 has three views. flags[0] reads the unsigned loader state and flags[1] reads completion. Other callers read bytes[1] as signed. A halfword store sets both bytes. The original declaration is unknown.
 - State 1 retries a read after a decode error. State 2 tracks a pending transfer. State 4 refills the stream. State 3 releases the pending block. Its trigger is unknown. These are loader states, separate from DVDGetDriveStatus().
 
-## src/main/frontend/File_0x80049878.c
+## src/main/frontend/game_settings_init.c
 
-- lbl_803C5EF8 has no repo declaration; declared `extern u8 lbl_803C5EF8[0xC];` in include/main/frontend/File_0x80049878.h. Only the first 8 bytes are written (zeroed).
+- lbl_803C5EF8 has no repo declaration; declared `extern u8 lbl_803C5EF8[0xC];` in include/main/frontend/game_settings_init.h. Only the first 8 bytes are written (zeroed).
 - gameSettings (GameSettingsScreenState) has no named fields at 0x36, 0x3B..0x64, 0x65..0x6C; reached through the `GS` byte view, 0x3E as s8 (shared layout question with frontend/start_game, frontend/control_options_screen, frontend/game_settings_input).
 - `inningSetting._pad_6[0]` is written 0; the byte needs a real field name.
 - Enum-shaped literals with no enum: `g_Challenge.currentNode == 0x2A`, `g_d_GameSettings._06 == 2`, gameSettings.step values 1 and 3.
@@ -746,7 +745,7 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 - fn_800BD478 (gap function, placed here by default rule) is a per-actor twin of ProcessActorBonesForShadows in libs/C3/src/actor/act.c (same pad16 & 0x18 test, same geoFileID 0xFFFF sentinel, same updateMemoryLocation(.., getShadowState()->unk08) call) but takes an ActorObjectEntry, which fits this unit; placement still unproven.
 - ActorBone.pad16 & 0x18 is a shadow flag mask with no enum (also used in act.c).
 - sta_c6.c declares `fn_800BD478(void* actor, void* file)`; the real signature is (ActorObjectEntry*, ActorLayoutFile*). No header prototype yet.
-- File_0x800bd478.h does not declare fn_800BD670: its prototype needs the other units' externs unified (void* against ActorObjectTable*).
+- actor_draw_table.h does not declare fn_800BD670: its prototype needs the other units' externs unified (void* against ActorObjectTable*).
 
 ## src/main/model/actor_fade.c
 
@@ -1008,13 +1007,12 @@ The eight functions match with either setting.
 
 ## src/main/ui/ui_keyframe.c
 
-- UIKeyframe (0x50 bytes) and LayoutFrameInfo (File_0x800363d8.h) are the same record: getUIPartRecord copies one out. They could be merged; LayoutFrameInfo has only the fields its callers read.
+- UIKeyframe (0x50 bytes) and LayoutFrameInfo (ui_draw.h) are the same record: getUIPartRecord copies one out. They could be merged; LayoutFrameInfo has only the fields its callers read.
 - Field names come from this unit's arithmetic and from the draw functions in ui/ui_draw.c. Still unnamed: the flagNN bits, UIKeyframe `_1A` (a disc's extra z) and the disc `unk1C`. fn_8000A3EC tests `from->u.disc.unk1C != to->u.disc.radius` before it blends the two radii; fn_8000AF1C compares the radii.
 - UIKeyframe.mode, UIKeyframe.renderMode and UIAnimRecord.drawOp are enum-shaped; no enum exists, so the tested values are macros.
 - `sinCos` in fn_8000AF1C has a 0x10-byte slot, and fn_8000E764 writes two floats. Why it is four long is not known.
 - fn_8000B9C8 (gap function placed by default) relocates a UILayout (ui/ui_draw.h) and is called only from spani_default.c (registerUIContainer, loadUIContainer). It shares nothing with the interpolation functions here; the UILayout handlers in ui/ui_draw.c, which starts right after it, are a closer fit.
 - The word at UILayout+0xC is relocated only when unk6 is 0. drawUIAnimElement passes it to fn_8000AF1C as the colour table. UILayout has no field there yet.
-- File_0x80035838.h declares `void fn_8000B9C8(void *arg0)`; the definition takes `UILayout *`.
 
 ## src/menus/captain_select/captain_model_load.c
 
@@ -1066,7 +1064,7 @@ The eight functions match with either setting.
 
 - The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
 
-## src/menus/challenge/rep_0840.c
+## src/menus/challenge/challenge_map_warp.c
 
 - The step byte at node+0x28 and the timer at node+0x14 have no field in DrawingSceneStruct; they are read through the SCENE_STEP/SCENE_TIMER macros.
 - Values with no enum: ChallengeState targetNode/currentNode values 0x12, 0x30, 0x32; mapObject_setState arguments 0x19/0x1A; mapActor_setState arguments 0x13, 0x14, 4.
@@ -1076,11 +1074,11 @@ The eight functions match with either setting.
 
 - The target reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
-## src/menus/challenge/text_33E70.c
+## src/menus/challenge/challenge_popups.c
 
 - TextHandleRec.state values 0x25, 0x26, 3, 6, 7 look like a handle-state enum shared across the menus text handlers; no enum exists, so they stay literals.
 
-## src/menus/challenge/text_92394.c
+## src/menus/challenge/challenge_map_object_states.c
 
 - `lbl_2_bss_1A8248[0x44F2]` is a mode byte compared against 1, 2, 3 in `mapObjects_updateTask`; enum-shaped, no enum or struct field found for it.
 

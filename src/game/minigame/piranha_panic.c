@@ -24,7 +24,7 @@
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
 #include "stl/math.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_framework.h"
@@ -43,7 +43,6 @@ extern f32 fielderHitRadius_ByWeight[];
 extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
 extern void DOClearTevSetupCallback(void);
-extern void DOSetTevSetupCallback(void* callback);
 extern void spawnFlareBurstAtPos(Vec* pos);
 
 
@@ -1640,7 +1639,7 @@ void pP_UpdatePulseTexture(void) {
 }
 
 // .text:0x00141C8C size:0x2A4 mapped:0x80780D20
-void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void pP_PulseTevCallback(struct DODisplayObj* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* nStages, u8* nCoords, Mtx view) {
     Mtx texMtx;
     Mtx postMtx;
     Mtx trans;

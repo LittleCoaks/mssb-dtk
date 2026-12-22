@@ -8,10 +8,8 @@
 #include "Dolphin/GX/GXFifo.h"
 #include "main/system/sub.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
-#include "main/graphics/File_0x80052694.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>

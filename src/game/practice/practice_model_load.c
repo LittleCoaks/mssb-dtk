@@ -6,7 +6,7 @@
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/actor_util.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "Dolphin/stl.h"
 #include "game/match_setup/match_loading.h"
 #include "HugeAnimStruct.h"

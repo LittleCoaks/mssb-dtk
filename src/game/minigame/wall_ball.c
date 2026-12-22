@@ -27,7 +27,7 @@
 #include "game/stadium/sta_c4.h"
 #include "musyx/musyx.h"
 #include "main/effects/particle_effects.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/hand_foot_effects.h"
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_framework.h"

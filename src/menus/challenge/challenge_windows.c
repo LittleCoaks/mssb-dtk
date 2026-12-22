@@ -2,7 +2,7 @@
 #include "menus/challenge/challenge_windows.h"
 #include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_character_progress.h"

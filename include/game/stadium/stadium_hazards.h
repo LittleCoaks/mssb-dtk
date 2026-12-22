@@ -17,7 +17,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "main/graphics/screen_capture.h"
-#include "main/system/system_state.h"
 #include "game/sound/m_sound.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);

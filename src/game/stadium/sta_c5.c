@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c5.h"
-#include "main/graphics/File_0x8003a688.h"
+#include "main/graphics/shadow_blob.h"
 #include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c5
 #include "header_rep_data.h"
@@ -15,7 +15,6 @@
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtxext.h"
 #include "main/graphics/camera_projection.h"
-#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/stl.h"
 #include "C3/control.h"
 #include "Dolphin/os.h"
@@ -25,7 +24,7 @@
 #include "main/model/actor_util.h"
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
-#include "main/ui/File_0x80034cec.h"
+#include "main/ui/spani_default.h"
 #include "game/stadium/stadium_star.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
@@ -33,19 +32,18 @@
 #include "game/sound/m_sound.h"
 #include "main/system/memory_stack.h"
 #include "main/model/actor_object.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/sub.h"
 #include "main/graphics/screen_capture.h"
-#include "main/effects/File_0x80064430.h"
-#include "main/graphics/File_0x800527c4.h"
-#include "main/model/File_0x8001b728.h"
+#include "main/effects/ball_water.h"
+#include "main/model/model.h"
 #include "C3/actor/act.h"
 #include "Dolphin/OS/OSCache.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
 #include "C3/light/light.h"
-#include "main/model/File_0x800bd478.h"
+#include "main/model/actor_draw_table.h"
 #include "HugeAnimStruct.h"
 
 /* MSL declares fabs as an inline function. The macro in stl/math.h expands to the intrinsic. */
@@ -2039,7 +2037,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
         }
         obj->timer = 0;
         obj->state = DK_KLAPTRAP_ATTACHED;
-        if (isWorldPosOnScreen((Vec*)&fielder->pos)) {
+        if ((u8)isWorldPosOnScreen((Vec*)&fielder->pos)) {
             playStadiumHazardSound(10);
         }
         g_Fielders[obj->targetFielder].attachedKlaptrapCount++;
@@ -2339,7 +2337,7 @@ void dkKlaptrapSetAnimBank(StadiumObject* obj, u8 idx) {
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0
 void dkKlaptrapSpawnSplash(DKJungleKlaptrap* obj) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && isWorldPosOnScreen(&obj->pos)) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && (u8)isWorldPosOnScreen(&obj->pos)) {
         switch (obj->state) {
         case DK_KLAPTRAP_TURNING:
             if (obj->timer % klaptrapSplashInterval_Turning == 0) {

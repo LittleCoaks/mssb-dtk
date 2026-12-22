@@ -22,7 +22,7 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c1.h"
 #include "main/effects/dust.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/effects/particle_effects.h"
 #include "main/system/sub.h"
 #include "static/UnknownHomes_Static.h"
@@ -39,7 +39,6 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
-#include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the

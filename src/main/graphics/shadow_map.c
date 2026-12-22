@@ -1,7 +1,7 @@
 #include "main/graphics/shadow_map.h"
 #include "main/graphics/screen_size.h"
 #include "main/graphics/graphic_state.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "main/system/memory_stack.h"

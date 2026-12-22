@@ -1,7 +1,7 @@
 #include "menus/challenge/challenge_window_ui.h"
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_tables.h"
 #include "menus/system/menu_work_buffer.h"

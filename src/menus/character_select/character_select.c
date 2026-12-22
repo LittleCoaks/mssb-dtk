@@ -3,6 +3,7 @@
 #include "menus/system/menu_sounds.h"
 #include "menus/character_select/position_labels.h"
 #include "game/match_setup/match_loading.h"
+#include "main/sound/sound_setup.h"
 #include "main/challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
@@ -13,9 +14,8 @@
 #include "game/challenge/challenge_state.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
-#include "main/ui/File_0x800203e0.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
@@ -23,22 +23,17 @@
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
 #include "main/frontend/mb_subfunc.h"
-#include "main/frontend/File_0x8004e5b4.h"
+#include "main/frontend/character_select.h"
 #include "main/team_management/orderchange.h"
-#include "main/frontend/File_0x8004ca6c.h"
-#include "main/frontend/File_0x80050760.h"
-#include "main/sound/File_0x80062a50.h"
-#include "main/sound/File_0x800628d4.h"
-#include "main/frontend/File_0x80050138.h"
+#include "main/sound/menu_music.h"
+#include "main/sound/menu_sound.h"
 #include "main/system/memory_stack.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_tables.h"
 
 extern MenuCursors menuCursors;
 
-void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
 
 void messageBox_init(void);
@@ -47,8 +42,6 @@ void randomizeMatchSetup(s32 arg0, s32 arg1, s32 arg2);
 void cursorSndFx(s32 id);
 s32 randomRange(s32 min, s32 max);
 void moveCursorVertical(s32 *cursor, u8 port, s32 count);
-void startAudioFileLoaderTask(s32 arg0, void (*func)(void));
-void pushMenuSoundGroup(void);
 
 void startTeamPanelTasks(void);
 void startMenuMusic(void);
@@ -76,8 +69,6 @@ void fn_80021AC0(s32 arg0, s32 arg1);
 void clearModelState(void);
 void stopMenuMusic(void);
 void css_startOverlayTask(void);
-void popAllButCommonSoundGroup(void);
-void unregisterUIContainer(s32 id);
 
 // Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
 #define CSS_CONFIRM_WAIT_FRAMES 30

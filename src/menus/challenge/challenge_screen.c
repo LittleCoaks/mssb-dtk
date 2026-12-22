@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
+#include "main/sound/jukebox.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/challenge/unlocks.h"
@@ -11,7 +12,7 @@
 #include "Dolphin/pad.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_message.h"
 #include "menus/challenge/challenge_script.h"
@@ -67,9 +68,6 @@ void challenge_unloadEndingTask(void);
 void challenge_openingTask(void);
 void pushChallengeSoundGroup(void);
 void challenge_boardMain(void);
-void startAudioFileLoaderTask(s32 id, void (*func)(void));
-void playStream(s32 id);
-void changeScene(s32 a, s32 b);
 void mapModels_drawObjects(void);
 void fn_2_8ACB0(s32 idx, s32 val);
 

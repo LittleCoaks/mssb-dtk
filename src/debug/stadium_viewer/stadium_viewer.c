@@ -20,7 +20,7 @@
 #include "main/graphics/texture_header.h"
 #include "C3/control/frustum.h"
 #include "main/graphics/look_at.h"
-#include "main/graphics/File_0x80052968.h"
+#include "main/graphics/camera_projection.h"
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
 #include "main/graphics/screen_size.h"

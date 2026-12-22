@@ -3,7 +3,7 @@
 #include "Dolphin/stl.h"
 #include "main/graphics/sprt.h"
 #include "main/ui/ui_keyframe.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/spani_default.h"
 #include <math.h>
 
 /* The sprite being drawn. */

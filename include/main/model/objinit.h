@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
-#include "main/model/File_0x800bdd74.h"
+#include "main/model/actor_object.h"
 
 u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* bones, u8* cursor);
 

@@ -11,8 +11,8 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
-#include "main/graphics/File_0x80052968.h"
-#include "main/model/File_0x8001b918.h"
+#include "main/graphics/camera_projection.h"
+#include "main/model/model.h"
 #include "dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"

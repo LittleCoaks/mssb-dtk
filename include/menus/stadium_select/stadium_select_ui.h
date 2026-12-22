@@ -2,7 +2,7 @@
 #define __MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 
 /* The stadium select scene node: a MenuScene with its own counter. */
 typedef struct StadiumScene {

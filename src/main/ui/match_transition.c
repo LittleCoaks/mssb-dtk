@@ -1,5 +1,5 @@
 #include "main/ui/match_transition.h"
-#include "main/ui/File_0x800204cc.h"
+#include "main/ui/scene_transition.h"
 #include "main/system/memory_stack.h"
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"

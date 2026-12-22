@@ -5,7 +5,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "static/UnknownHomes_Static.h"
 
 /* Helpers shared by the captain, character and stadium select scene animations. */

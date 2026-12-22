@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "main/system/scene_task_list.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "menus/challenge/challenge_map_actors.h"
 
 void mapActor_walkSlow(MapActor *actor);

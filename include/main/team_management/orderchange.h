@@ -2,7 +2,7 @@
 #define __TEAM_MANAGEMENT_ORDERCHANGE_H_
 
 #include "mssbTypes.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "menus/system/menu_sounds.h"
 
 /* Sound effects of the team management menus. The menu sounds are MENU_SFX_*. */

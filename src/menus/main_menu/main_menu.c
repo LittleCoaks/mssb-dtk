@@ -8,8 +8,8 @@
 #include "menus/system/menu_screen.h"
 #include "menus/system/yd_step.h"
 #include "main/system/scene_task_list.h"
-#include "main/sound/File_0x80021410.h"
-#include "main/sound/File_0x80062a94.h"
+#include "main/sound/sound_setup.h"
+#include "main/sound/menu_music.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
 #include "menus/system/menu_utils.h"
@@ -19,8 +19,8 @@ extern MenuCursors menuCursors;
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "main/ui/File_0x800204cc.h"
-#include "main/ui/File_0x80035838.h"
+#include "main/ui/scene_transition.h"
+#include "main/ui/spani_default.h"
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
@@ -29,7 +29,6 @@ extern MenuCursors menuCursors;
 #include "main/mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
-#include "main/system/system_state.h"
 
 // mainMenuStep[0]: loads what the menus need, then stays at RUN.
 enum {

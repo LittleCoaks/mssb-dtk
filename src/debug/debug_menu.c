@@ -22,7 +22,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "Dolphin/mtx.h"
 #include "C3/anim.h"
 #include "main/file/dvd_cancel.h"
-#include "main/sound/File_0x800a8cbc.h"
+#include "main/sound/jukebox.h"
 #include "main/file/dvdsys.h"
 #include "main/model/actor_util.h"
 #include "C3/actor/actorAnim.h"
@@ -30,7 +30,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/skinning.h"
 #include "main/graphics/texture_header.h"
-#include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_records.h"
 #include "game/match_setup/match_loading.h"
 #include "debug/debug_menu.h"
 #include "main/file/assets.h"
@@ -133,9 +133,7 @@ extern MatchFileDescriptor CharacterFiles[];
 
 extern u8 drawBufferIndex;
 extern void registerBaseSceneTasks(void);
-extern BOOL jukeboxTryCmd(u32 mode);
 extern u32 jukeboxGetState(void);
-extern void jukeboxRemoveTrack(void *stream);
 
 MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
@@ -640,7 +638,7 @@ void debugMenu_preloadCharacterFiles(void) {
         break;
     case PRELOAD_CLOSE:
         if (jukeboxGetState() == 0) {
-            jukeboxRemoveTrack(gCharacterPreloadNode);
+            jukeboxRemoveTrack((JukeboxTrack *)gCharacterPreloadNode);
             currentDrawingItem->state++;
         }
         break;

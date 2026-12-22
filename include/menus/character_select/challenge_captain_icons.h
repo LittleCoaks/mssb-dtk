@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 #include "main/text/text.h"
-#include "main/ui/File_0x80034e20.h"
-#include "main/ui/File_0x800363d8.h"
+#include "main/ui/ui_records.h"
+#include "main/ui/spani_default.h"
 #include "menus/character_select/scene_anim.h"
 
 extern u8 captainStarIconFrames[];

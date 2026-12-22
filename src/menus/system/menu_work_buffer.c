@@ -1,5 +1,5 @@
 #include "menus/system/menu_work_buffer.h"
-#include "menus/records/rep_0DE0.h"
+#include "menus/records/records_trophy_scene.h"
 #include "game/challenge/challenge_state.h"
 #include "static/menu_control.h"
 

@@ -15,7 +15,7 @@
 #include "Dolphin/rand.h"
 #include "game/ball/collision_primitives.h"
 #include "game/math/spline.h"
-#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
 #include "main/graphics/screen_size.h"
 
 typedef struct {

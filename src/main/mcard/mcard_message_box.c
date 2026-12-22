@@ -1,14 +1,13 @@
 #include "main/mcard/mcard_message_box.h"
 #include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
-#include "main/frontend/File_0x8004ca6c.h"
-#include "main/frontend/File_0x8004cc18.h"
+#include "main/frontend/character_select.h"
 #include "menus/system/menu_boot.h"
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/system_state.h"
-#include "main/sound/File_0x80021410.h"
+#include "main/sound/sound_setup.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).

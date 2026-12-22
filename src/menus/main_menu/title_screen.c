@@ -14,7 +14,6 @@
 #include "main/mcard/mcard_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
-#include "main/system/system_state.h"
 
 enum {
     TITLE_STATE_LOAD = 0,
