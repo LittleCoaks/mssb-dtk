@@ -138,20 +138,10 @@ static inline BOOL stadiumStepIsSet(u8 step) {
     return step == 1 ? TRUE : FALSE;
 }
 
-static inline UIRecord *stadiumRec(StadiumScene *scene, s32 index) {
-    return (UIRecord *)graphicsRelatedArray[scene->firstHandle + index].object;
-}
 
-static inline UIRecord *stadiumSlotRec(StadiumScene *scene, s32 slot) {
-    return (UIRecord *)graphicsRelatedArray[3 + scene->firstHandle + slot].object;
-}
-
-static inline UIRecord *stadiumCursorRec(StadiumScene *scene, s32 base, s32 cursor) {
-    return (UIRecord *)graphicsRelatedArray[base + scene->firstHandle + cursor].object;
-}
-
-#define STADIUM_REC(scene, index) stadiumRec(scene, index)
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
+/* Static_Stats_Tables + 0x4748: the scene node of the shared menu background. */
+#define MENU_BACKGROUND_SCENE (*(DrawingSceneStruct **)&Static_Stats_Tables._4744[4])
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
 
@@ -389,16 +379,16 @@ void stadiumSelect_updateEnterAnim(StadiumScene *scene) {
     s32 cursor;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-        stadiumRec(scene, 0)->frame = 0;
-        stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 0)->frame = 0;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         cursor = menuCursors.stadium;
-        stadiumRec(scene, 4)->frame = 0;
-        stadiumRec(scene, 4)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 4)->frame = 0;
+        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         for (i = 6; i < 12; i++) {
-            stadiumRec(scene, i)->rgba = (stadiumRec(scene, i)->rgba & ~0xFF) | 0xFF;
+            SCENE_RECORD(scene, i)->rgba = (SCENE_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
         }
-        stadiumCursorRec(scene, 6, cursor)->frame = 1 << 16;
-        stadiumCursorRec(scene, 6, cursor)->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, cursor, 6)->frame = 1 << 16;
+        CHANNEL_RECORD(scene, cursor, 6)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
@@ -569,14 +559,14 @@ void stadiumSelect_updateReturnAnim(StadiumScene *scene) {
     s32 count;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-        stadiumRec(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        stadiumRec(scene, 1)->frame = 0;
-        stadiumRec(scene, 1)->playMode = UI_PLAY_STOP;
-        stadiumRec(scene, 2)->playMode = UI_PLAY_FORWARD;
-        stadiumRec(scene, 5)->playMode = UI_PLAY_FORWARD;
-        stadiumRec(scene, 3)->playMode = UI_PLAY_FORWARD;
-        stadiumRec(scene, 4)->frame = 40 << 16;
-        stadiumRec(scene, 4)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 1)->frame = 0;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
+        SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 5)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 4)->frame = 40 << 16;
+        SCENE_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
@@ -668,10 +658,10 @@ void challengeDifficulty_updateScene(void) {
     switch (lbl_803CBBC4[0]) {
     case CHALLENGE_DIFFICULTY_ENTER:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
-            STADIUM_REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            STADIUM_REC(scene, 1)->playMode = UI_PLAY_FORWARD;
-            STADIUM_REC(scene, 2)->playMode = UI_PLAY_FORWARD;
-            stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
         }
@@ -683,28 +673,28 @@ void challengeDifficulty_updateScene(void) {
         }
         break;
     case CHALLENGE_DIFFICULTY_IDLE:
-        if ((stadiumSlotRec(scene, cursor)->frame >> 16) >= 0x37) {
-            stadiumSlotRec(scene, cursor)->frame = 5 << 16;
-            stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
+        if ((CHANNEL_RECORD(scene, cursor, 3)->frame >> 16) >= 0x37) {
+            CHANNEL_RECORD(scene, cursor, 3)->frame = 5 << 16;
+            CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
         }
-        if ((STADIUM_REC(scene, 0)->frame >> 16) >= 0x23) {
-            STADIUM_REC(scene, 0)->frame = 35 << 16;
-            STADIUM_REC(scene, 0)->playMode = UI_PLAY_STOP;
+        if ((SCENE_RECORD(scene, 0)->frame >> 16) >= 0x23) {
+            SCENE_RECORD(scene, 0)->frame = 35 << 16;
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
         }
         break;
     case CHALLENGE_DIFFICULTY_CURSOR_MOVE:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
-            stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
             if (cssWork.challengeMaxDifficulty >= cursor) {
-                STADIUM_REC(scene, 12)->frame = cursor << 16;
+                SCENE_RECORD(scene, 12)->frame = cursor << 16;
                 if (superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] != 0) {
-                    STADIUM_REC(scene, 11)->frame = (cursor + 4) << 16;
+                    SCENE_RECORD(scene, 11)->frame = (cursor + 4) << 16;
                 } else {
-                    STADIUM_REC(scene, 11)->frame = cursor << 16;
+                    SCENE_RECORD(scene, 11)->frame = cursor << 16;
                 }
             } else {
-                STADIUM_REC(scene, 12)->frame = 8 << 16;
-                STADIUM_REC(scene, 11)->frame = 8 << 16;
+                SCENE_RECORD(scene, 12)->frame = 8 << 16;
+                SCENE_RECORD(scene, 11)->frame = 8 << 16;
             }
             if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED + cursor] != 0) {
                 load_Icon(scene, 9, 1, 0x27, cursor);
@@ -712,8 +702,8 @@ void challengeDifficulty_updateScene(void) {
                 load_Icon(scene, 9, 1, 0x27, 4);
             }
             if (arg != -1) {
-                stadiumSlotRec(scene, arg)->frame = 0;
-                stadiumSlotRec(scene, arg)->playMode = UI_PLAY_STOP;
+                CHANNEL_RECORD(scene, arg, 3)->frame = 0;
+                CHANNEL_RECORD(scene, arg, 3)->playMode = UI_PLAY_STOP;
             }
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
@@ -727,15 +717,15 @@ void challengeDifficulty_updateScene(void) {
         break;
     case CHALLENGE_DIFFICULTY_CLOSE:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
-            STADIUM_REC(scene, 0)->frame = 35 << 16;
-            STADIUM_REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            STADIUM_REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            stadiumSlotRec(scene, cursor)->frame = 55 << 16;
-            stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
-            STADIUM_REC(scene, 7)->playMode = UI_PLAY_BACKWARD;
-            STADIUM_REC(scene, 8)->playMode = UI_PLAY_BACKWARD;
-            STADIUM_REC(scene, 10)->playMode = UI_PLAY_BACKWARD;
-            STADIUM_REC(scene, 9)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 0)->frame = 35 << 16;
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            CHANNEL_RECORD(scene, cursor, 3)->frame = 55 << 16;
+            CHANNEL_RECORD(scene, cursor, 3)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 7)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 8)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 10)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 9)->playMode = UI_PLAY_BACKWARD;
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
         }
@@ -748,10 +738,10 @@ void challengeDifficulty_updateScene(void) {
         break;
     case CHALLENGE_DIFFICULTY_SLIDE_OUT:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
-            STADIUM_REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_BACKWARD;
             for (i = 3; i < 7; i++) {
-                STADIUM_REC(scene, i)->frame = 0;
-                STADIUM_REC(scene, i)->playMode = UI_PLAY_STOP;
+                SCENE_RECORD(scene, i)->frame = 0;
+                SCENE_RECORD(scene, i)->playMode = UI_PLAY_STOP;
             }
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
@@ -783,7 +773,7 @@ void css_startScreenTasks(void) {
 
 // .text:0x00082DE8 size:0x70 mapped:0x806C1E7C
 void menuBackground_initTask(void) {
-    *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748) = currentDrawingItem;
+    MENU_BACKGROUND_SCENE = currentDrawingItem;
     Static_Stats_Tables._48AF[0] = 0;
     g_MatchInfo.unk37 = 0;
     g_MatchInfo.unk38 = 0;
@@ -793,7 +783,7 @@ void menuBackground_initTask(void) {
 
 // .text:0x00082CF0 size:0xF8 mapped:0x806C1D84
 void menuBackground_updateTask(void) {
-    DrawingSceneStruct *node = *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748);
+    DrawingSceneStruct *node = MENU_BACKGROUND_SCENE;
     StadiumScene *scene = (StadiumScene *)node;
 
     if (g_MatchInfo.unk36 != 0) {
