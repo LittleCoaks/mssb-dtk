@@ -9,9 +9,11 @@
 #include "Dolphin/GX/GXPixel.h"
 #include <math.h>
 #include "main/system/scene_task_list.h"
+#include "main/graphics/screen_capture.h"
+#include "main/model/character_lighting.h"
 
-static u8 particleGroups[0x600];
-static u8 particleNodes[0x78000];
+static ParticleGroup particleGroups[16];
+static ParticleNode particleNodes[0x1400];
 static Vec particleQuad[4];
 static Mtx particleView __attribute__((aligned(32)));
 static Mtx particleInverse;
@@ -42,19 +44,33 @@ BOOL updateAndDrawFirework(u8* group);
 BOOL updateAndDrawSparkParticles(u8* group);
 extern u8 inputParams[];
 extern u8 sceneLights[];
-extern u8 screenBlurState[0x20];
-void unpackLightParams(void* input, void* output);
+extern UIBlurState screenBlurState;
 void SetFogNone(void);
 u32 getCurrentDrawView(void);
 void* getDrawCamera(int mode);
 BOOL updateAndDrawBouncingParticles(u8* group);
 
-u8 activeParticleGroups[8];
+/* Head of the list of active groups: only the links of a ParticleGroup. */
+struct {
+    ParticleGroup* prev;
+    ParticleGroup* next;
+} activeParticleGroups;
 void* particleGroupFreeList;
 u32 lbl_803CBC7C;
 E(u8, BOOL) particleResetPending;
-void* particleNodeFreeList;
-u8* fireworkLightTask;
+ParticleNode* particleNodeFreeList;
+// The scene task that lights the field after a firework. Its first 16 bytes are the task's own.
+typedef struct FireworkLightTask {
+    /* 0x00 */ u8 _00[0x14];
+    /* 0x14 */ LightParams light;
+    /* 0x1E */ u8 color[4]; // alpha: the overlay's alpha at the start
+    /* 0x22 */ u8 blurRepeat;
+    /* 0x23 */ u8 framesLeft;
+    /* 0x24 */ u8 frames;
+    /* 0x25 */ u8 _25; // set to 1; no reader found
+} FireworkLightTask;
+
+FireworkLightTask* fireworkLightTask;
 
 s32 bounceDelayMask = 63;
 f32 bounceSpread = 0.05f;
@@ -493,23 +509,23 @@ typedef struct ParticleBox {
 } ParticleBox;
 
 typedef struct ParticleSortEntry {
-    u8* node;
+    ParticleNode* node;
     f32 z;
 } ParticleSortEntry;
 
 static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
     u32 n;
-    u8* buf;
-    u8* cursor;
-    u8* node;
+    ParticleSortEntry* buf;
+    ParticleSortEntry* cursor;
+    ParticleNode* node;
     s32 i;
-    u8* p;
+    ParticleSortEntry* p;
     Vec tmp;
 
     i = 0;
     n = count;
     if ((s32)n != 0) {
-        buf = _OSAllocFromHeap(0x20, (int)count * 16);
+        buf = _OSAllocFromHeap(0x20, (int)count * (2 * sizeof(ParticleSortEntry)));
         node = head;
         cursor = buf;
         while (node != NULL) {
@@ -517,22 +533,22 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
                 OSReport("zsort particle err.\n");
                 break;
             }
-            *(u8**)cursor = node;
-            PSMTXMultVec(m, (Vec*)(node + 0x4), &tmp);
-            *(f32*)(cursor + 0x4) = tmp.z;
-            cursor += 0x8;
+            cursor->node = node;
+            PSMTXMultVec(m, &node->pos, &tmp);
+            cursor->z = tmp.z;
+            cursor++;
             i++;
-            node = *(u8**)node;
+            node = node->next;
         }
-        mergeSort(buf, buf + count * 8, count, 8, compareParticleZ);
-        head = *(void**)buf;
+        mergeSort(buf, buf + count, count, sizeof(ParticleSortEntry), compareParticleZ);
+        head = buf->node;
 
         p = buf;
         while (--n != 0) {
-            *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
-            p += 0x8;
+            p->node->next = p[1].node;
+            p++;
         }
-        *(void**)(*(u8**)p) = NULL;
+        p->node->next = NULL;
         freeMemoryBlock(buf);
     }
     return head;
@@ -540,22 +556,9 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
 
 void setParticleQuadSize(f32 x, f32 y);
 
-static inline void drawQuadVerts(u8* node, Vec* quad) {
-    s32 k;
-
-    for (k = 0; k < 4; k++) {
-        u16* uv;
-
-        GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
-        GXColor1u32(*(u32*)(node + 0x40));
-        uv = &particleQuadTexCoords[(node[0x4E] + k) * 2];
-        GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-    }
-}
-
 static inline ParticleGroup* findGroupAfter(ParticleGroup* g, u8 id) {
     if (g == NULL) {
-        g = (ParticleGroup*)activeParticleGroups;
+        g = (ParticleGroup*)&activeParticleGroups;
     }
     while ((g = g->next) != NULL) {
         if (g->type == id) {
@@ -641,16 +644,12 @@ static inline void initSkidMarkNode(ParticleGroup* g, Vec* pos, s32 id, SkidMark
     node->texIndex = params->texIndex;
 }
 
-typedef struct NodeBlob {
-    u8 b[0x60];
-} NodeBlob;
-
 static inline void initNodePool(void) {
     s32 i;
 
     memset(particleNodes, 0, sizeof(particleNodes));
     for (i = 0; i < 0x13FF; i++) {
-        *(u8**)(particleNodes + i * 0x60) = particleNodes + (i + 1) * 0x60;
+        (particleNodes + i)->next = particleNodes + (i + 1);
     }
 }
 
@@ -659,7 +658,7 @@ static inline void initGroupPool(void) {
 
     memset(particleGroups, 0, sizeof(particleGroups));
     for (i = 0; i < 0xF; i++) {
-        *(u8**)(particleGroups + i * 0x60 + 0x4) = particleGroups + (i + 1) * 0x60;
+        (particleGroups + i)->next = particleGroups + (i + 1);
     }
     particleGroupFreeList = particleGroups;
 }
@@ -733,7 +732,7 @@ BOOL updateAndDrawRadialParticles(u8* group);
 void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingParticleParams* params);
 void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params);
 BOOL updateAndDrawRotatingParticles(u8* group);
-void spawnFirework(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag);
+void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* ids, u32* colors, ParticleBurstParams* sparkParams, s32 flash);
 void updateFireworkLight(void);
 BOOL updateAndDrawFirework(u8* group);
 void setParticleGroupAlpha(u8 id, f32 value);
@@ -748,12 +747,12 @@ void initParticleSystem(void) {
 
     memset(particleNodes, 0, sizeof(particleNodes));
     for (i = 0; i < 0x13FF; i++) {
-        *(u8**)(particleNodes + i * 0x60) = particleNodes + (i + 1) * 0x60;
+        (particleNodes + i)->next = particleNodes + (i + 1);
     }
     particleNodeFreeList = particleNodes;
     particleResetPending = FALSE;
-    *(void**)activeParticleGroups = NULL;
-    *(void**)(activeParticleGroups + 0x4) = NULL;
+    activeParticleGroups.prev = NULL;
+    activeParticleGroups.next = NULL;
     initGroupPool();
     initCosTable();
     lbl_803CBC7C = 0;
@@ -767,7 +766,7 @@ void updateAndDrawParticles(void) {
 
     if (particleResetPending != FALSE) {
         particleResetPending = FALSE;
-        g = ((ParticleGroup*)activeParticleGroups)->next;
+        g = activeParticleGroups.next;
         while (g != NULL) {
             found = g;
             g = g->next;
@@ -785,11 +784,11 @@ void updateAndDrawParticles(void) {
                 particleGroupFreeList = found;
             }
         }
-        ((ParticleGroup*)activeParticleGroups)->next = NULL;
+        activeParticleGroups.next = NULL;
         return;
     }
 
-    if (((ParticleGroup*)activeParticleGroups)->next == NULL) {
+    if (activeParticleGroups.next == NULL) {
         return;
     }
 
@@ -819,7 +818,7 @@ void updateAndDrawParticles(void) {
     GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
 
-    g = ((ParticleGroup*)activeParticleGroups)->next;
+    g = activeParticleGroups.next;
     while (g != NULL) {
         if (g->update != NULL) {
             result = g->update((u8*)g);
@@ -849,8 +848,8 @@ void resetParticleSystem(void) {
     initNodePool();
     particleNodeFreeList = particleNodes;
     particleResetPending = FALSE;
-    *(void**)activeParticleGroups = NULL;
-    *(void**)(activeParticleGroups + 0x4) = NULL;
+    activeParticleGroups.prev = NULL;
+    activeParticleGroups.next = NULL;
     initGroupPool();
     initCosTable();
     lbl_803CBC7C = 0;
@@ -965,7 +964,7 @@ void* allocParticleEffect(void* update, int priority, int kind, int count, int r
     if (g == NULL) {
         return NULL;
     }
-    prev = (ParticleGroup*)activeParticleGroups;
+    prev = (ParticleGroup*)&activeParticleGroups;
     particleGroupFreeList = ((ParticleGroup*)particleGroupFreeList)->next;
     g->update = update;
     g->priority = priority;
@@ -1011,7 +1010,7 @@ void freeParticleEffect(void* effect) {
 }
 
 BOOL particleGroupTypeExists(u8 id) {
-    ParticleGroup* g = ((ParticleGroup*)activeParticleGroups)->next;
+    ParticleGroup* g = activeParticleGroups.next;
 
     while (g != NULL) {
         if (g->type == id) {
@@ -1023,7 +1022,7 @@ BOOL particleGroupTypeExists(u8 id) {
 }
 
 void freeParticleGroupsOfType(u8 arg0) {
-    ParticleGroup* node = ((ParticleGroup*)activeParticleGroups)->next;
+    ParticleGroup* node = activeParticleGroups.next;
     ParticleGroup* found;
 
     while (node != NULL) {
@@ -1075,13 +1074,13 @@ ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll) {
 }
 
 void freeParticleList(void* particles) {
-    u8* tail = (u8*)particles;
+    ParticleNode* tail = particles;
 
-    while (tail != NULL && *(u8**)tail != NULL) {
-        tail = *(u8**)tail;
+    while (tail != NULL && tail->next != NULL) {
+        tail = tail->next;
     }
     if (tail != NULL) {
-        *(void**)tail = particleNodeFreeList;
+        tail->next = particleNodeFreeList;
         particleNodeFreeList = particles;
     }
 }
@@ -1100,7 +1099,7 @@ void sortParticleGroupByDepth(ParticleGroup* group) {
             f32 bestZ;
             ParticleNode* nodeNext;
             ParticleNode* bestNext;
-            NodeBlob saved;
+            ParticleNode saved;
 
             PSMTXMultVec(particleView, &node->pos, &tmp);
             bestZ = tmp.z;
@@ -1117,9 +1116,9 @@ void sortParticleGroupByDepth(ParticleGroup* group) {
             if (best != NULL) {
                 nodeNext = node->next;
                 bestNext = best->next;
-                saved = *(NodeBlob*)node;
-                *(NodeBlob*)node = *(NodeBlob*)best;
-                *(NodeBlob*)best = saved;
+                saved = *node;
+                *node = *best;
+                *best = saved;
                 node->next = nodeNext;
                 best->next = bestNext;
             }
@@ -1596,7 +1595,7 @@ static inline BurstParticle* sortBurstParticles(BurstParticle* head, int count) 
                 OSReport("zsort particle err.\n");
                 break;
             }
-            cursor->node = (u8*)node;
+            cursor->node = (ParticleNode*)node;
             PSMTXMultVec(particleView, &node->pos, &tmp);
             cursor->z = tmp.z;
             cursor++;
@@ -2717,7 +2716,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
     WaterSplashEmitter* splash;
     ParticleNode* tail;
 
-    if (((u8*)&g_d_GameSettings)[0x55] != 0) {
+    if (g_d_GameSettings._55 != 0) {
         return;
     }
     found = findGroupAfter(NULL, 0xE);
@@ -2853,38 +2852,38 @@ static f32 particleRadiansPerDegree(void) {
 BOOL updateAndDrawWaterSplash(u8* group) {
     u32 count;
     s32 alive = 0;
-    u8* node;
-    u8** link;
-    u8* tail;
-    u8* removedTail;
-    u8* removedHead;
+    WaterSplashEmitter* splash = (WaterSplashEmitter*)group;
+    ParticleNode* node;
+    ParticleNode** link;
+    ParticleNode* removedTail;
+    ParticleNode* removedHead;
 
-    count = *(u16*)(group + 0x14) & 0xFFF;
+    count = ((ParticleGroup*)group)->count;
     if (count != 0) {
-        node = sortParticleList(*(u8**)(group + 0xC), *(u16*)(group + 0x14) & 0xFFF);
-        *(u8**)(group + 0xC) = node;
+        node = sortParticleList(splash->ripples, ((ParticleGroup*)group)->count);
+        splash->ripples = (WaterRippleNode*)node;
         removedHead = removedTail = NULL;
-        link = (u8**)(group + 0xC);
+        link = (ParticleNode**)&splash->ripples;
         do {
-            if (*(s16*)(node + 0x4A) != 0) {
-                if (*(s16*)(node + 0x48) <= 0) {
-                    if (updateAndDrawWaterRipple(group, node)) {
-                        *link = *(u8**)node;
+            if (node->life != 0) {
+                if (node->delay <= 0) {
+                    if (updateAndDrawWaterRipple(group, (u8*)node)) {
+                        *link = node->next;
                         if (removedTail != NULL) {
-                            *(u8**)removedTail = node;
+                            removedTail->next = node;
                         } else {
                             removedHead = node;
                         }
                         removedTail = node;
-                        *(u8**)node = NULL;
+                        node->next = NULL;
                         ((ParticleGroup*)group)->count -= 1;
                     } else {
-                        link = (u8**)node;
+                        link = &node->next;
                         alive++;
                     }
                 } else {
-                    *(s16*)(node + 0x48) -= 1;
-                    link = (u8**)node;
+                    node->delay -= 1;
+                    link = &node->next;
                     alive++;
                 }
             }
@@ -2893,40 +2892,40 @@ BOOL updateAndDrawWaterSplash(u8* group) {
         if (removedHead != NULL) {
             node = removedHead;
             do {
-                node[0x4C] = 0;
-                *(s16*)(node + 0x48) = 0;
-                node = *(u8**)node;
+                node->kind = 0;
+                node->delay = 0;
+                node = node->next;
             } while (node != NULL);
             freeParticleList(removedHead);
         }
     }
 
-    count = *(u16*)(group + 0x1C);
+    count = splash->sprayCount;
     if (count != 0) {
-        node = sortParticleList(*(u8**)(group + 0x18), *(u16*)(group + 0x1C));
-        *(u8**)(group + 0x18) = node;
-        link = (u8**)(group + 0x18);
+        node = sortParticleList(splash->spray, splash->sprayCount);
+        splash->spray = (SprayNode*)node;
+        link = (ParticleNode**)&splash->spray;
         removedHead = removedTail = NULL;
         do {
-            if (*(s16*)(node + 0x4A) != 0) {
-                if (*(s16*)(node + 0x48) <= 0) {
-                    if (updateAndDrawSplashSpray(group, node)) {
-                        *link = *(u8**)node;
+            if (node->life != 0) {
+                if (node->delay <= 0) {
+                    if (updateAndDrawSplashSpray(group, (u8*)node)) {
+                        *link = node->next;
                         if (removedTail != NULL) {
-                            *(u8**)removedTail = node;
+                            removedTail->next = node;
                         } else {
                             removedHead = node;
                         }
                         removedTail = node;
-                        *(u8**)node = NULL;
-                        *(u16*)(group + 0x1C) -= 1;
+                        node->next = NULL;
+                        splash->sprayCount -= 1;
                     } else {
-                        link = (u8**)node;
+                        link = &node->next;
                         alive++;
                     }
                 } else {
-                    *(s16*)(node + 0x48) -= 1;
-                    link = (u8**)node;
+                    node->delay -= 1;
+                    link = &node->next;
                     alive++;
                 }
             }
@@ -2935,9 +2934,9 @@ BOOL updateAndDrawWaterSplash(u8* group) {
         if (removedHead != NULL) {
             node = removedHead;
             do {
-                node[0x4C] = 0;
-                *(s16*)(node + 0x48) = 0;
-                node = *(u8**)node;
+                node->kind = 0;
+                node->delay = 0;
+                node = node->next;
             } while (node != NULL);
             freeParticleList(removedHead);
         }
@@ -3436,39 +3435,40 @@ static inline void pushRibbon(RibbonParticle* p, Vec* pos) {
     }
 }
 
-void spawnFirework(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag) {
+void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pattern, u32* colors, ParticleBurstParams* sparkParams, s32 flash) {
     ParticleGroup* g;
-    FireworkPoint* rec;
-    s32* c = (s32*)desc;
-    u8* node;
-    u8* cur;
-    u8* item;
+    FireworkPoint* point;
+    RibbonEmitter* emitter;
+    RibbonParticle* node;
+    RibbonLink* cur;
+    FireworkLightTask* light;
     Mtx rot;
     Vec referenceAxis = {0.0f, 0.0f, -1.0f};
     Vec side;
     Vec axis;
     Vec dir;
-    Vec fromCopy;
+    Vec start;
     Quaternion quat;
-    f32 speed;
-    f32 spread;
-    f32 height;
-    f32 ratio;
-    s32 n;
-    s32 v;
+    f32 size;
+    f32 drag;
+    f32 gravity;
+    f32 startSpeed;
+    s32 nodesPerParticle;
+    s32 channel;
     s32 i;
-    s32 cnt;
+    s32 trailLength;
 
-    n = (c[0x24 / 4] + 2) / 7 + 1;
-    if (n < 1) {
-        n = 1;
+    nodesPerParticle = (params->trailLength + 2) / 7 + 1;
+    if (nodesPerParticle < 1) {
+        nodesPerParticle = 1;
     }
-    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)ids)->b.count * n, TRUE, 4);
+    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->b.count * nodesPerParticle, TRUE, 4);
     if (g != NULL) {
+        emitter = (RibbonEmitter*)g;
         PSVECSubtract(to, from, &dir);
-        speed = (f32)c[2] / 100000.0f;
-        spread = (f32)c[5] / 100000.0f;
-        height = (f32)c[6] / 100000.0f;
+        size = (f32)params->size / 100000.0f;
+        drag = (f32)params->drag / 100000.0f;
+        gravity = (f32)params->gravity / 100000.0f;
         PSVECNormalize(&dir, &dir);
         memcpy(&side, &dir, sizeof(Vec));
         side.y = 0.0f;
@@ -3490,143 +3490,143 @@ void spawnFirework(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors
             PSMTXRotRad(rot, 'x', 1.5707964f);
         }
 
-        node = (u8*)g->nodes;
+        node = (RibbonParticle*)g->nodes;
         axis.x = 0.0f;
         axis.y = -1.0f;
-        ratio = (f32)c[3] / 100000.0f / ((f32)c[4] / 100000.0f);
+        startSpeed = (f32)params->radius / 100000.0f / ((f32)params->radiusDivisor / 100000.0f);
         axis.z = 0.0f;
-        rec = ids + 1;
-        if (flag != 0) {
+        point = pattern + 1;
+        if (flash != 0) {
             if (fireworkLightTask != NULL) {
-                item = fireworkLightTask;
+                light = fireworkLightTask;
             } else {
-                item = (u8*)insertSceneTask(updateFireworkLight, 5);
-                fireworkLightTask = item;
-                *(u16*)(item + 0x14) = 0xC8;
-                *(u16*)(item + 0x16) = 0x868;
-                *(u16*)(item + 0x18) = 0x592;
-                item[0x25] = 1;
+                light = (FireworkLightTask*)insertSceneTask(updateFireworkLight, 5);
+                fireworkLightTask = light;
+                light->light.height = 0xC8;
+                light->light.pitch = 0x868;
+                light->light.yaw = 0x592;
+                light->_25 = 1;
             }
             if (colors != NULL) {
-                *(u32*)(item + 0x1E) = colors[rec->color.raw];
+                *(u32*)light->color = colors[point->color.raw];
             } else {
-                *(u32*)(item + 0x1E) = NIBBLES_TO_BYTES(rec->color.raw);
+                *(u32*)light->color = NIBBLES_TO_BYTES(point->color.raw);
             }
-            v = item[0x1E] + c[0x44 / 4];
-            if (v > 0xFF) {
-                v = 0xFF;
+            channel = light->color[0] + params->flashColorAdd;
+            if (channel > 0xFF) {
+                channel = 0xFF;
             }
-            item[0x1E] = v;
-            v = item[0x1F] + c[0x44 / 4];
-            if (v > 0xFF) {
-                v = 0xFF;
+            light->color[0] = channel;
+            channel = light->color[1] + params->flashColorAdd;
+            if (channel > 0xFF) {
+                channel = 0xFF;
             }
-            item[0x1F] = v;
-            v = item[0x20] + c[0x44 / 4];
-            if (v > 0xFF) {
-                v = 0xFF;
+            light->color[1] = channel;
+            channel = light->color[2] + params->flashColorAdd;
+            if (channel > 0xFF) {
+                channel = 0xFF;
             }
-            item[0x20] = v;
-            item[0x21] = c[0x3C / 4];
-            item[0x23] = item[0x24] = c[0x40 / 4];
-            item[0x22] = 1;
+            light->color[2] = channel;
+            light->color[3] = params->flashAlpha;
+            light->framesLeft = light->frames = params->flashFrames;
+            light->blurRepeat = 1;
             setShadowMapSuppressed(1);
         }
-        *(u8*)((u8*)g + 0x54) = c[0x28 / 4];
-        g->texture = c[0];
-        *(u8**)((u8*)g + 0x48) = desc2;
-        *(u8*)((u8*)g + 0x4C) = *(u8*)((u8*)g + 0x4D) = c[0x30 / 4];
-        *(u8*)((u8*)g + 0x4E) = c[0x2C / 4];
-        *(u8*)((u8*)g + 0x4F) = 0;
-        *(u8*)((u8*)g + 0x55) = c[0x34 / 4];
-        *(u8*)((u8*)g + 0x56) = c[0x38 / 4];
-        spread = -spread;
+        emitter->widthPercent = params->trailWidthPercent;
+        g->texture = params->texture;
+        emitter->sparkParams = sparkParams;
+        emitter->spawnInterval = emitter->spawnTimer = params->spawnInterval;
+        emitter->batchCount = params->batchCount;
+        emitter->batch = 0;
+        emitter->baseColor = params->sparkBaseColor;
+        emitter->colorScale = params->sparkColorScale;
+        drag = -drag;
         while (node != NULL) {
-            side.x = ((f32)rec->x.raw - (f32)(s32)((ids->x.raw >> 1) & 0x7FFF)) / (f32)ids->x.raw;
-            side.y = ((f32)rec->y.raw - (f32)(s32)((ids->y.raw >> 1) & 0x7FFF)) / (f32)ids->y.raw;
-            if (((FireworkHeader*)ids)->b.hasZ) {
-                side.z = ((f32)rec->z.raw - (f32)(s32)((ids->z.raw >> 1) & 0x7FFF)) / (f32)ids->z.raw;
+            side.x = ((f32)point->x.raw - (f32)(s32)((pattern->x.raw >> 1) & 0x7FFF)) / (f32)pattern->x.raw;
+            side.y = ((f32)point->y.raw - (f32)(s32)((pattern->y.raw >> 1) & 0x7FFF)) / (f32)pattern->y.raw;
+            if (((FireworkHeader*)pattern)->b.hasZ) {
+                side.z = ((f32)point->z.raw - (f32)(s32)((pattern->z.raw >> 1) & 0x7FFF)) / (f32)pattern->z.raw;
             } else {
                 side.z = 0.0f;
             }
             PSMTXMultVec(rot, &side, &side);
-            *(f32*)(node + 0x40) = -side.x * ratio;
-            *(f32*)(node + 0x44) = -side.y * ratio;
-            *(f32*)(node + 0x48) = -side.z * ratio;
-            fromCopy.x = from->x;
-            fromCopy.y = from->y;
-            fromCopy.z = from->z;
-            *(f32*)(node + 0x38) = spread;
-            *(f32*)(node + 0x4C) = height;
-            *(s16*)(node + 0x52) = (s16)(100.0f * speed);
+            node->vel.x = -side.x * startSpeed;
+            node->vel.y = -side.y * startSpeed;
+            node->vel.z = -side.z * startSpeed;
+            start.x = from->x;
+            start.y = from->y;
+            start.z = from->z;
+            node->velocityScale = drag;
+            node->accelY = gravity;
+            node->size = (s16)(100.0f * size);
             if (colors != NULL) {
-                *(u32*)(node + 0x3C) = colors[rec->color.raw];
+                node->rgba = colors[point->color.raw];
             } else {
-                *(u32*)(node + 0x3C) = NIBBLES_TO_BYTES(rec->color.raw);
+                node->rgba = NIBBLES_TO_BYTES(point->color.raw);
             }
-            node[0x3F] = c[0x1C / 4];
-            node[0x56] = c[0x20 / 4];
-            *(u16*)(node + 0x50) = (c[0x1C / 4] + c[0x20 / 4] - 1) / c[0x20 / 4];
-            cnt = c[0x24 / 4];
-            memset(node + 8, 0, 0x30);
-            node[0x5A] = cnt;
-            node[0x58] = 0;
-            node[0x5B] = 0;
-            cur = node;
-            node[0x57] = (cnt + 2) / 7;
-            node[0x59] = 0;
-            i = node[0x57];
+            node->color[3] = params->startAlpha;
+            node->fadeStep = params->fadeStep;
+            node->life = (params->startAlpha + params->fadeStep - 1) / params->fadeStep;
+            trailLength = params->trailLength;
+            memset(node->pts, 0, sizeof(node->pts));
+            node->len = trailLength;
+            node->head = 0;
+            node->filled = 0;
+            cur = (RibbonLink*)node;
+            node->links = (trailLength + 2) / 7;
+            node->linkHead = 0;
+            i = node->links;
             while (i-- != 0) {
-                *(u8**)(*(u8**)cur + 4) = cur;
-                cur = *(u8**)cur;
-                memset(cur + 8, 0, 0x54);
+                cur->next->prev = cur;
+                cur = cur->next;
+                memset(cur->pts, 0, sizeof(cur->pts));
             }
-            *(u8**)(node + 4) = cur;
-            pushRibbon((RibbonParticle*)node, &fromCopy);
-            *(u16*)(node + 0x54) = c[1];
-            node = **(u8***)(node + 4);
-            rec++;
+            node->tail = cur;
+            pushRibbon(node, &start);
+            node->texIndex = params->texIndex;
+            node = (RibbonParticle*)node->tail->next;
+            point++;
         }
-        *(s32*)((u8*)g + 0x50) = 2;
-        ((f32*)((u8*)g + 0x18))[0] = -92.5f;
-        ((f32*)((u8*)g + 0x18))[1] = -36.0f;
-        ((f32*)((u8*)g + 0x18))[2] = 53.0f;
-        ((f32*)((u8*)g + 0x18))[3] = -47.5f;
-        ((f32*)((u8*)g + 0x18))[4] = 0.0f;
-        ((f32*)((u8*)g + 0x18))[5] = 118.0f;
-        ((f32*)((u8*)g + 0x18))[6] = 29.0f;
-        ((f32*)((u8*)g + 0x18))[7] = -36.0f;
-        ((f32*)((u8*)g + 0x18))[8] = 66.0f;
-        ((f32*)((u8*)g + 0x18))[9] = 83.0f;
-        ((f32*)((u8*)g + 0x18))[10] = 0.0f;
-        ((f32*)((u8*)g + 0x18))[11] = 122.0f;
+        emitter->boxCount = 2;
+        emitter->bounds[0] = -92.5f;
+        emitter->bounds[1] = -36.0f;
+        emitter->bounds[2] = 53.0f;
+        emitter->bounds[3] = -47.5f;
+        emitter->bounds[4] = 0.0f;
+        emitter->bounds[5] = 118.0f;
+        emitter->bounds[6] = 29.0f;
+        emitter->bounds[7] = -36.0f;
+        emitter->bounds[8] = 66.0f;
+        emitter->bounds[9] = 83.0f;
+        emitter->bounds[10] = 0.0f;
+        emitter->bounds[11] = 122.0f;
     }
 }
 
 void updateFireworkLight(void) {
-    u8* item = (u8*)currentDrawingItem;
-    u8* out;
+    FireworkLightTask* light = (FireworkLightTask*)currentDrawingItem;
+    UIBlurState* blur;
 
-    if (--item[0x23] == 0) {
+    if (--light->framesLeft == 0) {
         fireworkLightTask = NULL;
-        unpackLightParams(&inputParams[((u8*)&g_d_GameSettings)[0x54] * 0x2C], sceneLights);
+        unpackLightParams(&inputParams[g_d_GameSettings._54 * 0x2C], sceneLights);
         removeCurrentDrawingItem();
     } else {
-        item[0x1A] = item[0x1E];
-        item[0x1B] = item[0x1F];
-        item[0x1C] = item[0x20];
-        unpackLightParams(item + 0x14, sceneLights);
+        light->light.r = light->color[0];
+        light->light.g = light->color[1];
+        light->light.b = light->color[2];
+        unpackLightParams(&light->light, sceneLights);
 
-        out = screenBlurState;
-        out[0x1D] = 9;
-        *(f32*)out = 1.0f;
-        *(u16*)(out + 0x14) = 0x1C0;
-        out[0x19] = item[0x22];
-        out[0x18] = 1;
-        out[0x1A] = item[0x1E];
-        out[0x1B] = item[0x1F];
-        out[0x1C] = item[0x20];
-        out[0x17] = (item[0x21] * item[0x23]) / item[0x24];
+        blur = &screenBlurState;
+        blur->flags = UI_BLUR_TINT | UI_BLUR_CAPTURE_ONCE;
+        blur->scale = 1.0f;
+        blur->textureHeight = 0x1C0;
+        blur->repeat = light->blurRepeat;
+        blur->textMode = 1;
+        blur->red = light->color[0];
+        blur->green = light->color[1];
+        blur->blue = light->color[2];
+        blur->alpha = (light->color[3] * light->framesLeft) / light->frames;
     }
 }
 
@@ -4033,7 +4033,7 @@ static inline ParticleNode* sortParticleNodes(ParticleNode* node, s32* remaining
                 OSReport("zsort particle err.\n");
                 break;
             }
-            cursor->node = (u8*)node;
+            cursor->node = (ParticleNode*)node;
             PSMTXMultVec(particleView, &node->pos, &tmp);
             cursor->z = tmp.z;
             cursor++;
@@ -4041,14 +4041,14 @@ static inline ParticleNode* sortParticleNodes(ParticleNode* node, s32* remaining
             node = node->next;
         }
         mergeSort(buf, buf + *remaining, *remaining, sizeof(ParticleSortEntry), compareParticleZ);
-        node = (ParticleNode*)buf->node;
+        node = buf->node;
 
         pos = buf;
         while (--(*remaining) != 0) {
-            ((ParticleNode*)pos->node)->next = (ParticleNode*)pos[1].node;
+            pos->node->next = pos[1].node;
             pos++;
         }
-        ((ParticleNode*)pos->node)->next = NULL;
+        pos->node->next = NULL;
         freeMemoryBlock(buf);
     }
 

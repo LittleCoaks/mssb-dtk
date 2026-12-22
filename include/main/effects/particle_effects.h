@@ -27,7 +27,8 @@ typedef struct ParticleNode {
     /*0x4E*/ u8 _4E[2];
     /*0x50*/ f32 sizeStep;
     /*0x54*/ s32 alphaStep;
-} ParticleNode;
+    /*0x58*/ u8 _58[8];
+} ParticleNode; // size: 0x60; effects lay their own node struct over this
 
 typedef struct ParticleGroup {
     /*0x00*/ struct ParticleGroup* prev;
@@ -44,7 +45,7 @@ typedef struct ParticleGroup {
     /*0x19*/ u8 _19[3];
     /*0x1C*/ f32 alphaScale; // charge particles
     /*0x20*/ u8 _20[0x40];
-} ParticleGroup;
+} ParticleGroup; // size: 0x60
 
 typedef struct ParticleSpawnParams {
     /*0x00*/ u32 texture;
