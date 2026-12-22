@@ -74,9 +74,9 @@ u8 pickOffProb[4][4] = {
 
 s16 lbl_3_data_1934[4] = {60, 75, 90, 0};
 
-u8 batterAIConstants[8] = {3, 2, 1, 0, 0, 0, 0, 0};
+u8 batterAIInvertLevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};
 
-u8 lbl_3_data_1944[3][4][6] = {
+u8 batterAIStarStratProb[3][4][6] = {
     {
         {0, 0, 0, 0, 0, 0},
         {0, 70, 85, 75, 65, 75},
@@ -97,7 +97,7 @@ u8 lbl_3_data_1944[3][4][6] = {
     },
 };
 
-u8 lbl_3_data_198C[4][5][2] = {
+u8 batterAIStarStratSwingProb[4][5][2] = {
     {
         {0, 0},
         {0, 0},
@@ -128,18 +128,18 @@ u8 lbl_3_data_198C[4][5][2] = {
     },
 };
 
-u8 lbl_3_data_19B4[4][4] = {
+u8 batterAIChargeSwingProb[4][4] = {
     {50, 50, 50, 50},
     {80, 80, 80, 80},
     {30, 30, 30, 30},
     {10, 10, 10, 10},
 };
 
-u8 lbl_3_data_19C4[8] = {90, 70, 50, 30, 10, 0, 0, 0};
+u8 batterAIChargeTimingConsts[8] = {90, 70, 50, 30, 10, 0, 0, 0};
 
-f32 lbl_3_data_19CC[4] = {-0.55f, -0.15f, 0.15f, 0.55f};
+f32 batterAIPitchXZoneBounds[4] = {-0.55f, -0.15f, 0.15f, 0.55f};
 
-f32 lbl_3_data_19DC[5][2] = {
+f32 batterAIBoxXRangeByZone[5][2] = {
     {-0.45f, -0.4f},
     {-0.25f, -0.2f},
     {-0.05f, 0.05f},
@@ -147,31 +147,31 @@ f32 lbl_3_data_19DC[5][2] = {
     {0.4f, 0.45f},
 };
 
-f32 lbl_3_data_1A04[2] = {0.4f, 0.15f};
+f32 batterAIBoxFidgetConsts[2] = {0.4f, 0.15f};
 
-f32 lbl_3_data_1A0C[2] = {0.03f, 0.02f};
+f32 batterAIBoxMoveConsts[2] = {0.03f, 0.02f};
 
-u8 lbl_3_data_1A14[4][3] = {
+u8 batterAIStartingBoxSpotWeights[4][3] = {
     {0, 100, 0},
     {80, 20, 0},
     {33, 33, 33},
     {33, 34, 33},
 };
 
-u8 lbl_3_data_1A20[4] = {80, 50, 30, 10};
+u8 batterAIStayInPlaceProb[4] = {80, 50, 30, 10};
 
-u8 lbl_3_data_1A24[4] = {80, 50, 60, 70};
+u8 batterAIGuessLastPitchZoneProb[4] = {80, 50, 60, 70};
 
-u8 lbl_3_data_1A28[4][5] = {
+u8 batterAIGuessPitchZoneWeights[4][5] = {
     {0, 30, 40, 30, 0},
     {0, 60, 30, 10, 0},
     {0, 25, 50, 25, 0},
     {0, 33, 34, 33, 0},
 };
 
-u8 lbl_3_data_1A3C[4] = {30, 18, 9, 6};
+u8 batterAIStartTrackingWindupFrames[4] = {30, 18, 9, 6};
 
-u8 lbl_3_data_1A40[6][4] = {
+u8 batterAIReadPitchProb[6][4] = {
     {60, 70, 75, 80},
     {55, 65, 70, 75},
     {50, 60, 65, 70},
@@ -180,7 +180,7 @@ u8 lbl_3_data_1A40[6][4] = {
     {55, 65, 75, 80},
 };
 
-u8 lbl_3_data_1A58[3][4][4] = {
+u8 batterAIMisreadPitchProb[3][4][4] = {
     {
         {75, 55, 45, 30},
         {95, 75, 45, 40},
@@ -201,25 +201,25 @@ u8 lbl_3_data_1A58[3][4][4] = {
     },
 };
 
-f32 lbl_3_data_1A88[4][2] = {
+f32 batterAIMisreadOffsetRange[4][2] = {
     {0.33f, 0.41f},
     {0.23f, 0.28f},
     {0.16f, 0.21f},
     {0.11f, 0.15f},
 };
 
-f32 lbl_3_data_1AA8 = 0.3f;
+f32 batterAIPrincessPitchMaxOffset = 0.3f;
 
-u8 lbl_3_data_1AAC[4] = {40, 30, 20, 5};
+u8 batterAIGuessLastPitchTypeProb[4] = {40, 30, 20, 5};
 
-u8 lbl_3_data_1AB0[4][3] = {
+u8 batterAIGuessPitchTypeWeights[4][3] = {
     {40, 40, 20},
     {30, 50, 20},
     {50, 30, 20},
     {50, 30, 20},
 };
 
-u8 lbl_3_data_1ABC[2][4][4] = {
+u8 batterAIWrongGuessRecoverProb[2][4][4] = {
     {
         {25, 40, 65, 70},
         {15, 35, 55, 60},
@@ -234,14 +234,14 @@ u8 lbl_3_data_1ABC[2][4][4] = {
     },
 };
 
-u8 lbl_3_data_1ADC[4][4] = {
+u8 batterAIConsiderSwingProb[4][4] = {
     {80, 75, 70, 70},
     {80, 85, 90, 95},
     {80, 60, 40, 30},
     {75, 80, 85, 90},
 };
 
-u8 lbl_3_data_1AEC[6][4][4] = {
+u8 batterAISwingProbByZone[6][4][4] = {
     {
         {65, 70, 75, 80},
         {75, 80, 85, 90},
@@ -280,9 +280,9 @@ u8 lbl_3_data_1AEC[6][4][4] = {
     },
 };
 
-u8 lbl_3_data_1B4C[4] = {10, 10, 0, 0};
+u8 batterAISwingProbBonus[4] = {10, 10, 0, 0};
 
-u8 lbl_3_data_1B50[4][2][9] = {
+u8 batterAISwingTimingWeights[4][2][9] = {
     {
         {
             0, 0, 25, 25, 10, 10, 10, 20,
@@ -325,16 +325,16 @@ u8 lbl_3_data_1B50[4][2][9] = {
     },
 };
 
-u8 lbl_3_data_1B98[4][4] = {
+u8 batterAITimingSlipProb[4][4] = {
     {70, 55, 40, 20},
     {70, 60, 40, 25},
     {70, 60, 40, 25},
     {60, 50, 30, 20},
 };
 
-u8 lbl_3_data_1BA8[4] = {253, 254, 1, 1};
+u8 batterAITimingSlipFrames[4] = {253, 254, 1, 1};
 
-s8 lbl_3_data_1BAC[2][4][2] = {
+s8 batterAIFooledTimingRange[2][4][2] = {
     {
         {-9, -7},
         {-8, -6},
@@ -349,44 +349,44 @@ s8 lbl_3_data_1BAC[2][4][2] = {
     },
 };
 
-s8 lbl_3_data_1BBC[4][2] = {
+s8 batterAIPrincessPitchTimingRange[4][2] = {
     {-15, 10},
     {-13, 9},
     {-10, 8},
     {-8, 7},
 };
 
-s8 lbl_3_data_1BC4[4][2] = {
+s8 batterAIFireballPitchTimingRange[4][2] = {
     {-1, 15},
     {0, 12},
     {1, 9},
     {3, 6},
 };
 
-s8 lbl_3_data_1BCC[4][2] = {
+s8 batterAIEggPitchTimingRange[4][2] = {
     {-15, 10},
     {-13, 9},
     {-10, 8},
     {-5, 5},
 };
 
-u8 lbl_3_data_1BD4[4] = {75, 60, 40, 30};
+u8 batterAIIgnoreBulletLoopProb[4] = {75, 60, 40, 30};
 
-u8 lbl_3_data_1BD8[4][3] = {
+u8 batterAILeftRightWeights[4][3] = {
     {25, 50, 25},
     {70, 25, 5},
     {33, 34, 33},
     {10, 20, 70},
 };
 
-u8 lbl_3_data_1BE4[4][3] = {
+u8 batterAIUpDownWeights[4][3] = {
     {25, 50, 25},
     {60, 20, 20},
     {30, 40, 30},
     {15, 15, 70},
 };
 
-u8 lbl_3_data_1BF0[2][4][3] = {
+u8 batterAIUpDownWeightsRunnerOnThird[2][4][3] = {
     {
         {0, 0, 0},
         {70, 10, 20},
@@ -401,14 +401,14 @@ u8 lbl_3_data_1BF0[2][4][3] = {
     },
 };
 
-u8 lbl_3_data_1C08[2][2] = {
+u8 batterAIDecisionFrameRange[2][2] = {
     {8, 17},
     {8, 13},
 };
 
-u8 lbl_3_data_1C0C[4] = {10, 16, 0, 0};
+u8 batterAIPitchReadFrameRange[4] = {10, 16, 0, 0};
 
-u8 lbl_3_data_1C10[8][4] = {
+u8 batterAIBuntProb[8][4] = {
     {0, 10, 15, 20},
     {0, 0, 0, 0},
     {10, 20, 20, 25},
@@ -445,7 +445,7 @@ s16 runnerAIThrowFramesAdjust[4] = {-20, 0, 20, 0};
 
 u8 batterAIPerfectStealProb[8] = {50, 40, 20, 0, 0, 0, 0, 0};
 
-u8 lbl_3_data_1C98[2][5][3][4] = {
+u8 batterAIStealProb[2][5][3][4] = {
     {
         {
             {10, 0, 20, 10},

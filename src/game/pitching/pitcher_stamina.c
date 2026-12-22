@@ -80,7 +80,7 @@ void updateHighUrgencySituationTracker(void) {
 
 // .text:0x0001DD48 size:0x20 mapped:0x8065CDDC
 void trackLastPitchInfo(void) {
-    trackLastPitchInfo2();
+    batterAITrackLastPitch();
 }
 
 // .text:0x0001DC30 size:0x118 mapped:0x8065CCC4

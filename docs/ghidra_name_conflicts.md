@@ -20,10 +20,10 @@ are true same-offset disagreements rather than layout drift.
 | struct | offset | repo | ghidra |
 |---|---|---|---|
 | `AIStruct` | 0x005C | `batterAI_GuessedPitchLocZone` | `batterAI,GuessedPitchLocZone?` |
-| `AIStruct` | 0x0060 | `batterAIInd8_FrameBtwn10And16` | `batterAIInd8,FrameBtwn10And16` |
+| `AIStruct` | 0x0060 | `batterAIPitchReadFrame` | `batterAIInd8,FrameBtwn10And16` |
 | `AIStruct` | 0x0061 | `batterAILeftRightInput` | `batterLeftRightInput/AI?` |
 | `AIStruct` | 0x0062 | `batterAIUpDownInput` | `batterUpDownInput/AI?` |
-| `AIStruct` | 0x0065 | `aISwingDecisionRelated_noSwingOverride` | `aISwingDecisionRelated,noSwingOverride?` |
+| `AIStruct` | 0x0065 | `batterAIPulledBackBuntInd` | `aISwingDecisionRelated,noSwingOverride?` |
 | `GameControlsStruct` | 0x0000 | `homeTeamInd[2]` | `firstBattingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0004 | `teamBatting` | `battingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0008 | `teamFielding` | `fieldingTeam(P1/P2)` |

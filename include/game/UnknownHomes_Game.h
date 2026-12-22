@@ -2100,11 +2100,42 @@ extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
 
 #include "game/match_setup/star_power_costs.h"
 
+// g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch: what the CPU batter will do with this
+// pitch if it offers at it. The first three match BAT_CONTACT_TYPE.
+typedef enum _BATTER_AI_SWING {
+    /* 0 */ BATTER_AI_SWING_SLAP,
+    /* 1 */ BATTER_AI_SWING_CHARGE,
+    /* 2 */ BATTER_AI_SWING_STAR,
+    /* 3 */ BATTER_AI_SWING_TAKE,
+} BATTER_AI_SWING;
+
+// g_AiLogic.batterAIBoxMoveState
+typedef enum _BATTER_AI_BOX_MOVE {
+    /* 0 */ BATTER_AI_BOX_MOVE_PICK_SPOT,
+    /* 1 */ BATTER_AI_BOX_MOVE_MOVING,
+    /* 2 */ BATTER_AI_BOX_MOVE_ARRIVED,
+    /* 3 */ BATTER_AI_BOX_MOVE_STAY,
+} BATTER_AI_BOX_MOVE;
+
+// g_AiLogic.aIBatterTrackingCode: how well the CPU batter follows this pitch in the box.
+typedef enum _BATTER_AI_TRACKING {
+    /* 0 */ BATTER_AI_TRACKING_NONE,
+    /* 1 */ BATTER_AI_TRACKING_MISREAD, // follows it with an offset
+    /* 2 */ BATTER_AI_TRACKING_READ,
+} BATTER_AI_TRACKING;
+
+// g_AiLogic.batterAISwingEarly1OrLate2: fooled by a pitch type it did not guess.
+typedef enum _BATTER_AI_TIMING {
+    /* 0 */ BATTER_AI_TIMING_OK,
+    /* 1 */ BATTER_AI_TIMING_EARLY,
+    /* 2 */ BATTER_AI_TIMING_LATE,
+} BATTER_AI_TIMING;
+
 typedef struct {
     /* 0x00 */ f32 aIDifficultyMultiplierArray[2];
     /* 0x08 */ f32 batterAIBoxPosXVelo;
     /* 0x0C */ f32 batterAIBoxPosZVelo;
-    /* 0x10 */ f32 _10;
+    /* 0x10 */ f32 _10; // _10 to _1C are set to 30 and 40 at the start of a game and never read
     /* 0x14 */ f32 _14;
     /* 0x18 */ f32 _18;
     /* 0x1C */ f32 _1C;
@@ -2135,35 +2166,35 @@ typedef struct {
     /* 0x53 */ u8 always0_AIPickoffRelated;
     /* 0x54 */ u8 pitcherAIPitchDownTheMiddleInd;
     /* 0x55 */ u8 aIBatterDifficulty;
-    /* 0x56 */ u8 batterAIPotentialSwingTypeForCurrentPitch;
-    /* 0x57 */ u8 batterAIBuntPossibility;
+    /* 0x56 */ E(u8, BATTER_AI_SWING) batterAIPotentialSwingTypeForCurrentPitch;
+    /* 0x57 */ u8 batterAIBuntRollPending; // set for a new batter, cleared once the bunt roll is made
     /* 0x58 */ u8 batterAIBuntInd;
     /* 0x59 */ u8 _59;
-    /* 0x5A */ u8 batterAIInd9PrincessStarHit;
+    /* 0x5A */ u8 batterAIStartingBoxSpot; // where to stand before the pitch: 0 inside, 1 middle, 2 outside
     /* 0x5B */ u8 batterAISwingInd;
     /* 0x5C */ u8 batterAI_GuessedPitchLocZone; // unsure
-    /* 0x5D */ u8 batterAIZPosition;            // unsure
+    /* 0x5D */ u8 batterAIDecisionFrame; // decide whether to offer at the pitch when it is this many frames from the batter
     /* 0x5E */ u8 batterAIPitchGuessed;
-    /* 0x5F */ u8 batterAISwingEarly1OrLate2;
-    /* 0x60 */ u8 batterAIInd8_FrameBtwn10And16;
+    /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
+    /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
     /* 0x61 */ u8 batterAILeftRightInput; // unsure
     /* 0x62 */ u8 batterAIUpDownInput;    // unsure
     /* 0x63 */ u8 frameToStartSwing;
-    /* 0x64 */ u8 someNotAISwingInd;                      // unsure
-    /* 0x65 */ u8 aISwingDecisionRelated_noSwingOverride; // unsure
-    /* 0x66 */ s8 batterAIABStrat;
-    /* 0x67 */ u8 _67;
-    /* 0x68 */ u8 aIBatterTrackingCode;
+    /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
+    /* 0x65 */ u8 batterAIPulledBackBuntInd; // decided not to bunt this pitch; also stops a swing at it
+    /* 0x66 */ s8 batterAIABStrat; // -1 not chosen yet, 0 normal, 1 look to use a star swing
+    /* 0x67 */ u8 nStarSwingsThisAB;
+    /* 0x68 */ E(u8, BATTER_AI_TRACKING) aIBatterTrackingCode;
     /* 0x69 */ u8 aIDesiredFrameToSwing;
-    /* 0x6A */ u8 batterAIInd10_relatedToBoxPosPrePitch;
-    /* 0x6B */ u8 _6B;
+    /* 0x6A */ E(u8, BATTER_AI_BOX_MOVE) batterAIBoxMoveState;
+    /* 0x6B */ u8 batterAIBoxWaitFrames; // a Speed batter stands still this long before shifting in the box again
     /* 0x6C */ u8 lastPitchFramesUntilPitchGetsToBatter;
     /* 0x6D */ u8 lastPitchType;
     /* 0x6E */ u8 lastPitchBallLocZone;
     /* 0x6F */ u8 lastPitchMoundZone;
-    /* 0x70 */ u8 batterAIInd2;
-    /* 0x71 */ u8 starRelated[2]; // star related
-    /* 0x73 */ u8 _73;
+    /* 0x70 */ u8 batterAIUseLastPitchTimingInd; // start a charge swing on the timing of the last pitch
+    /* 0x71 */ u8 aiUsedStarSwingInd[2]; // per team, cleared every half inning
+    /* 0x73 */ u8 batterAIGarlicPitchGuess; // 1 stands in for the real ball, 0 for the decoy
     /* 0x74 */ u8 _74;
     /* 0x75 */ u8 batterAIStealIndicator;
     /* 0x76 */ u8 batterAIStealingStartFrame;

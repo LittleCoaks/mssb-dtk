@@ -826,8 +826,8 @@ void starSwingSpendStars(void) {
             }
 
             if (g_Batter.aiControlledInd) {
-                g_AiLogic._67++;
-                g_AiLogic.starRelated[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
+                g_AiLogic.nStarSwingsThisAB++;
+                g_AiLogic.aiUsedStarSwingInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
                 g_AiLogic.batterAIABStrat = -1;
             }
 
