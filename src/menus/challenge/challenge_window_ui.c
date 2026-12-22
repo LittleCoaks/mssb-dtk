@@ -2,28 +2,19 @@
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x80034e20.h"
+#include "menus/challenge/challenge_work.h"
 
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 extern ChallengeState *challengeState;
 extern s16 messageAccentOpenFrames[];
 extern s16 messageAccentCloseFrames[];
 
-#define WORK_BASE() (menuWork + 0x190000)
-
-static inline s16 workS16(s32 off) {
-    return *(s16 *)(WORK_BASE() + off);
-}
-
-static inline s16 workTableS16(s32 off, s32 index) {
-    return ((s16 *)(WORK_BASE() + off))[index];
-}
-
-static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
-    return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+static inline TextGraphicsObject *nodeOf(TextScene *scene, MenuEntry *entry) {
+    return graphicsRelatedArray[scene->firstHandle + entry->handle].object;
 }
 
 static inline void nodeShow(TextGraphicsObject *node) {
@@ -52,438 +43,438 @@ void fn_2_3745C(void) {
 }
 
 // .text:0x00037430 size:0x2C mapped:0x806764C4
-void fn_2_37430(TextScene *scene, TextHandleRec *rec) {
-    nodeHide(nodeOf(scene, rec));
+void fn_2_37430(TextScene *scene, MenuEntry *entry) {
+    nodeHide(nodeOf(scene, entry));
 }
 
 // .text:0x0003735C size:0xD4 mapped:0x806763F0
-void fn_2_3735C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_3735C(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        entry->state = MENU_ENTRY_SHOWN;
         break;
     case 1:
-    case 5:
+    case MENU_ENTRY_HIDE:
     case 8:
     case 0x24:
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x000372AC size:0xB0 mapped:0x80676340
-void fn_2_372AC(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_372AC(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x000370F8 size:0x1B4 mapped:0x8067618C
-void fn_2_370F8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_370F8(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036F44 size:0x1B4 mapped:0x80675FD8
-void fn_2_36F44(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036D04 size:0x240 mapped:0x80675D98
-void fn_2_36D04(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        nodeSetFrame(nodeOf(scene, rec), 0x000F0000);
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 3;
+    case MENU_ENTRY_SHOW:
+        nodeSetFrame(nodeOf(scene, entry), 0x000F0000);
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWING;
         break;
-    case 3:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= messageAccentOpenFrames[rec->unk10]) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 0x25;
+    case MENU_ENTRY_SHOWING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageAccentOpenFrames[entry->index]) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_SHOWN;
         }
         break;
-    case 5:
-        nodeSetFrame(nodeOf(scene, rec), (u32)messageAccentOpenFrames[rec->unk10] << 16);
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetFrame(nodeOf(scene, entry), (u32)messageAccentOpenFrames[entry->index] << 16);
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= messageAccentCloseFrames[rec->unk10]) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageAccentCloseFrames[entry->index]) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036B30 size:0x1D4 mapped:0x80675BC4
-void fn_2_36B30(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateNextPageArrow(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 0x25:
-        if (workTableS16(0x7298, rec->unkA) != 0) {
-            nodeShow(nodeOf(scene, rec));
+    case MENU_ENTRY_SHOWN:
+        if (menuWork->nextPageArrowShown[entry->row] != 0) {
+            nodeShow(nodeOf(scene, entry));
         } else {
-            nodeHide(nodeOf(scene, rec));
+            nodeHide(nodeOf(scene, entry));
         }
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDING:
+        nodeHide(nodeOf(scene, entry));
         break;
     }
 }
 
 // .text:0x0003697C size:0x1B4 mapped:0x80675A10
-void fn_2_3697C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036750 size:0x22C mapped:0x806757E4
-void fn_2_36750(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        if (rec->unkA == 0) {
-            if (workS16(0x72AA) != 0xA) {
-                load_Icon(scene, rec->handle, 1, 0x54, workS16(0x72AA));
+    case MENU_ENTRY_SHOW:
+        if (entry->row == 0) {
+            if (menuWork->portrait != 0xA) {
+                load_Icon(scene, entry->handle, 1, 0x54, menuWork->portrait);
             }
         } else {
-            load_Icon(scene, rec->handle, 1, 0x54, challengeState->captain);
+            load_Icon(scene, entry->handle, 1, 0x54, challengeState->captain);
         }
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 3;
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWING;
         break;
-    case 3:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x15) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 0x25;
-        }
-        break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
-        break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_SHOWING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x15) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_SHOWN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 0x25:
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
+        }
+        break;
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
+        break;
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036590 size:0x1C0 mapped:0x80675624
-void fn_2_36590(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateChoiceCursor(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        fn_80036134(scene, 0x12, menuWork->choice, entry->handle);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 0x25:
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
+    case MENU_ENTRY_SHOWN:
+        fn_80036134(scene, 0x12, menuWork->choice, entry->handle);
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDING:
+        nodeHide(nodeOf(scene, entry));
         break;
     }
 }
 
 // .text:0x000363C8 size:0x1C8 mapped:0x8067545C
-void fn_2_363C8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        fn_80036134(scene, 0x293, menuWork->choice + 1, entry->handle);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 0x25:
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
+    case MENU_ENTRY_SHOWN:
+        fn_80036134(scene, 0x293, menuWork->choice + 1, entry->handle);
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDING:
+        nodeHide(nodeOf(scene, entry));
         break;
     }
 }
 
 // .text:0x00036204 size:0x1C4 mapped:0x80675298
-void fn_2_36204(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        if (workTableS16(0x72AC, rec->unkA) == 3) {
-            nodeShow(nodeOf(scene, rec));
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+    case MENU_ENTRY_SHOW:
+        if (menuWork->accentKind[entry->row] == 3) {
+            nodeShow(nodeOf(scene, entry));
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         }
-        rec->state = 0x25;
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        if (workTableS16(0x72AC, rec->unkA) == 3) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
+    case MENU_ENTRY_HIDE:
+        if (menuWork->accentKind[entry->row] == 3) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
         }
-        rec->state = 6;
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDING:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00036074 size:0x190 mapped:0x80675108
-void fn_2_36074(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        nodeSetFrame(nodeOf(scene, rec), 0);
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeSetFrame(nodeOf(scene, entry), 0);
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDING:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }
 
 // .text:0x00035EC0 size:0x1B4 mapped:0x80674F54
-void fn_2_35EC0(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
+void challenge_updatePausePanel(TextScene *scene, MenuEntry *entry) {
+    s16 requested = fn_2_53BC8(entry);
+    if (requested != -1) {
+        entry->state = requested;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case MENU_ENTRY_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = MENU_ENTRY_IDLE;
         break;
     case 1:
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case MENU_ENTRY_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = MENU_ENTRY_SHOWN;
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+    case MENU_ENTRY_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = MENU_ENTRY_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-            rec->state = 7;
+    case MENU_ENTRY_HIDING:
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            entry->state = MENU_ENTRY_HIDDEN;
         }
         break;
-    case 7:
-        nodeHide(nodeOf(scene, rec));
+    case MENU_ENTRY_HIDDEN:
+        nodeHide(nodeOf(scene, entry));
         break;
-    case 0x25:
+    case MENU_ENTRY_SHOWN:
         break;
     }
 }

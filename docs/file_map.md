@@ -616,7 +616,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_results.c` | `text_4B1AC.c` | med | `StatsScreenScores`, `challenge_leftoverTeammatesJoinBowserJr` |
 | `challenge/challenge_message.c` | `text_4D960.c` | med | message-script interpreter `menuMessage_*` and text/file loaders |
 | `challenge/challenge_map_actors.c` | `rep_0B08.c` | inferred | map actor behaviour state machines (`Rep0B08Slot`) |
-| `challenge/challenge_save_select_ui.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the map-screen task `fn_2_89F70` |
+| `challenge/challenge_save_select_ui.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the scene task `saveSelect_initFileMenuScene` |
 | `challenge/challenge_map_models.c` | `rep_0F60.c` | med | `ChallengeMapCharacterFiles`, `challengeMapModelsFileDescriptor`, `cupModels` |
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
 | `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |

@@ -15,59 +15,27 @@
 #include "menus/challenge/challenge_star_missions.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "menus/challenge/challenge_save_select.h"
-#include "menus/system/menu_work.h"
+#include "menus/challenge/challenge_work.h"
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
 
 // Local prototypes and externs for symbols owned by other units.
-void fn_2_399C0(void);
+void challenge_showPostGameGrowthTask(void);
 void challengeMap_warpTask(void);
 void fn_2_72054(s32 index, u8 state);
 void playMenuSound(s32 arg);
 void relocateTextBank(void *bank);
 void challengeMap_clearActorShownFlags(void);
-void fn_2_1BF50(void);
-void fn_2_1BFD0(void);
+void challenge_unloadEndingFiles(void);
+void challenge_unloadScreenFiles(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void *memcpy(void *dest, const void *src, u32 n);
 
-typedef struct ChallengeScriptWork {
-    /* 0x000000 */ u8 _000000[0x197684];
-    /* 0x197684 */ s32 *script;
-    /* 0x197688 */ s32 savedOpcode;
-    /* 0x19768C */ s32 delay;
-    /* 0x197690 */ s32 _197690;
-    /* 0x197694 */ BOOL finished;
-    /* 0x197698 */ u8 _197698[0x1976E4 - 0x197698];
-    /* 0x1976E4 */ s16 _1976E4;
-    /* 0x1976E6 */ u8 _1976E6[0x197740 - 0x1976E6];
-    /* 0x197740 */ E(s16, BOOL) counterDone;
-    /* 0x197742 */ u8 _197742[0x19774C - 0x197742];
-    /* 0x19774C */ s16 _19774C;
-    /* 0x19774E */ s16 _19774E;
-    /* 0x197750 */ u8 _197750[0x19783D - 0x197750];
-    /* 0x19783D */ u8 _19783D;
-    /* 0x19783E */ E(u8, BOOL) confirmed;
-    /* 0x19783F */ E(u8, BOOL) skip;
-    /* 0x197840 */ u8 _197840[0x197844 - 0x197840];
-    /* 0x197844 */ u8 _197844;
-    /* 0x197845 */ u8 _197845[0x197857 - 0x197845];
-    /* 0x197857 */ s8 _197857;
-    /* 0x197858 */ u8 _197858;
-    /* 0x197859 */ u8 _197859;
-    /* 0x19785A */ u8 _19785A[0x197863 - 0x19785A];
-    /* 0x197863 */ s8 activePort;
-    /* 0x197864 */ u8 _197864[0x1978C7 - 0x197864];
-    /* 0x1978C7 */ s8 previousFlags[20];
-    /* 0x1978DB */ s8 newEntries[20];
-    /* 0x1978EF */ s8 newEntryCount;
-} ChallengeScriptWork;
-
-extern ChallengeScriptWork *menuWork;
+extern ChallengeWork *menuWork;
 extern ChallengeState *challengeState;
-extern u8 *largeMenuTable;
-extern u8 *smallMenuTable;
+extern LargeMenuTable *largeMenuTable;
+extern SmallMenuTable *smallMenuTable;
 extern u8 lbl_803C6CF8[];
 extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
@@ -163,13 +131,13 @@ s32 challengeScript5[18] = {
     CS_WAIT_3F188,
     CS_START_3E38C,
     CS_WAIT_3E38C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -184,13 +152,13 @@ s32 challengeScript6[18] = {
     CS_WAIT_3F188,
     CS_START_3E058,
     CS_WAIT_3E058,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -201,13 +169,13 @@ s32 challengeScript7[14] = {
     CS_WAIT_MESSAGE,
     CS_START_3F004,
     CS_WAIT_3F004,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -218,13 +186,13 @@ s32 challengeScript8[14] = {
     CS_WAIT_MESSAGE,
     CS_START_3EEF0,
     CS_WAIT_3EEF0,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -236,13 +204,13 @@ s32 challengeScript9[17] = {
     CS_19,
     CS_20,
     CS_WAIT_COUNTER,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -255,13 +223,13 @@ s32 challengeScript10[16] = {
     CS_WAIT_MESSAGE,
     CS_19,
     CS_20,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -274,13 +242,13 @@ s32 challengeScript11[16] = {
     CS_WAIT_MESSAGE,
     CS_19,
     CS_20,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -291,15 +259,15 @@ s32 challengeScript12[14] = {
     CS_BEGIN,
     CS_START_3EA44,
     CS_WAIT_3EA44,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3FA14,
     CS_WAIT_3FA14,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -308,15 +276,15 @@ s32 challengeScript13[14] = {
     CS_BEGIN,
     CS_START_3E7EC,
     CS_WAIT_3E7EC,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -325,13 +293,13 @@ s32 challengeScript14[12] = {
     CS_BEGIN,
     CS_START_3E918,
     CS_WAIT_3E918,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -340,15 +308,15 @@ s32 challengeScript15[14] = {
     CS_BEGIN,
     CS_START_3F188,
     CS_WAIT_3F188,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3FA14,
     CS_WAIT_3FA14,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -357,15 +325,15 @@ s32 challengeScript16[14] = {
     CS_BEGIN,
     CS_START_3F004,
     CS_WAIT_3F004,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -374,15 +342,15 @@ s32 challengeScript17[14] = {
     CS_BEGIN,
     CS_START_3EEF0,
     CS_WAIT_3EEF0,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -606,8 +574,8 @@ s32 challengeScript48[5] = {
 
 s32 challengeScript49[4] = {
     CS_BEGIN,
-    CS_START_3CD34,
-    CS_WAIT_3CD34,
+    CS_START_SHOP,
+    CS_WAIT_SHOP,
     CS_END,
 };
 
@@ -639,8 +607,8 @@ s32 challengeScript53[4] = {
 
 s32 challengeScript54[4] = {
     CS_BEGIN,
-    CS_START_3BC24,
-    CS_WAIT_3BC24,
+    CS_START_SECRET_MAP,
+    CS_WAIT_SECRET_MAP,
     CS_END,
 };
 
@@ -664,118 +632,100 @@ s32 *challengeScriptTable[55] = {
 s32 *challengeScriptAltTable[] = {challengeScript1};
 s32 challengeScriptBuffer[0x1000];
 
-void fn_2_38538(void);
-void fn_2_38A40(void);
+void menuMessage_closeWindowsTask(void);
+void menuMessage_openWindowsTask(void);
 void mapActor_setResult(s32 index, u8 value);
 s32 mapActor_takeResult(s32 index);
 extern u8 *lbl_2_bss_1A823C;
 
-// Work area behind menuWork (the 0x190000 window).
-#define WORK_BASE() ((u8 *)menuWork + 0x190000)
-#define UI_1A8234() (largeMenuTable + 0x160000)
-#define UI_1A8230() (smallMenuTable + 0x30000)
-
-// Per-frame scene scratch: the linked parent is notified through its state;
-// this node owns the signed timer, child completion flag and phase byte.
-typedef struct MenuDrawItem {
-    /* 0x00 */ u8 unk00[0x0C];
-    /* 0x0C */ DrawingSceneStruct *node;
-    /* 0x10 */ E(s16, BOOL) childDone;
-    /* 0x12 */ u16 priority;
-    /* 0x14 */ s16 timer;
-    /* 0x16 */ s16 frame;
-    /* 0x18 */ u8 unk18[0x28 - 0x18];
-    /* 0x28 */ s8 state;
-} MenuDrawItem;
-
-#define SCRIPT() (menuWork->script)
+#define SCRIPT() (menuWork->eventPc)
 
 static inline void advanceScript(s32 words) {
     SCRIPT() += words;
 }
 
-static inline void startScriptChild(MenuDrawItem *item, void (*callback)(void)) {
-    MenuDrawItem *child = (MenuDrawItem *)insertSceneTask(callback, 2);
-    child->state = 0;
-    item->childDone = FALSE;
+static inline void startScriptChild(ChallengeTask *item, void (*callback)(void)) {
+    ChallengeTask *child = (ChallengeTask *)insertSceneTask(callback, 2);
+    child->phase = 0;
+    item->childResult = FALSE;
 }
 
-static inline void waitForScriptChild(MenuDrawItem *item) {
-    if (item->childDone == TRUE) {
+static inline void waitForScriptChild(ChallengeTask *item) {
+    if (item->childResult == TRUE) {
         advanceScript(1);
     }
 }
 
-static inline void startScriptDialogue(MenuDrawItem *item, s16 line, s32 words) {
+static inline void startScriptDialogue(ChallengeTask *item, s16 line, s32 words) {
     menuMessage_start(line);
-    item->childDone = FALSE;
+    item->childResult = FALSE;
     advanceScript(words);
 }
 
 // .text:0x00042638 size:0xD0 mapped:0x806816CC
-void fn_2_42638(void) {
+void challenge_backupOwnedItems(void) {
     s32 i;
 
-    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
-        menuWork->previousFlags[i] = challengeState->itemOwned[i];
+    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousItemOwned); i++) {
+        menuWork->previousItemOwned[i] = challengeState->itemOwned[i];
     }
 }
 
 // .text:0x00042490 size:0x1A8 mapped:0x80681524
-void fn_2_42490(void) {
+void challenge_listNewStarItems(void) {
     s32 i;
     s32 count;
 
-    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
-        menuWork->newEntries[i] = 0;
+    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousItemOwned); i++) {
+        menuWork->newStarItems[i] = 0;
     }
     count = 0;
-    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
-        if (menuWork->previousFlags[i] == FALSE &&
+    for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousItemOwned); i++) {
+        if (menuWork->previousItemOwned[i] == FALSE &&
             challengeState->itemOwned[i] == TRUE && challengeShopItemIsStarItem[i] == TRUE) {
-            menuWork->newEntries[count++] = i;
+            menuWork->newStarItems[count++] = i;
         }
     }
-    menuWork->newEntryCount = count;
+    menuWork->newStarItemCount = count;
 }
 
 // .text:0x00042474 size:0x1C mapped:0x80681508
 void fn_2_42474(void) {
-    menuWork->_1976E4 = 0x78;
+    menuWork->eventTimer = 0x78;
 }
 
 // .text:0x00042388 size:0xEC mapped:0x8068141C
 void challengeScript_runTask(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
-        menuWork->_1976E4 = 0x78;
-        item->state = 1;
+        menuWork->eventTimer = 0x78;
+        item->phase = 1;
         break;
     case 1:
         if (challengeScript_step() != FALSE) {
-            item->state = 2;
+            item->phase = 2;
         }
         break;
     case 2:
-        item->node->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 
-    if (menuWork->skip == TRUE) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+    if (menuWork->skipEvent == TRUE) {
+        ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
     }
 }
 
 // .text:0x000422FC size:0x8C mapped:0x80681390
 void challengeScript_load(s32 index) {
-    menuWork->finished = FALSE;
-    menuWork->delay = 0;
+    menuWork->eventFinished = FALSE;
+    menuWork->eventDelay = 0;
     menuWork->_197690 = 0;
     memcpy(challengeScriptBuffer, challengeScriptTable[index], sizeof(challengeScriptBuffer));
     SCRIPT() = challengeScriptBuffer;
@@ -783,8 +733,8 @@ void challengeScript_load(s32 index) {
 
 // .text:0x00042270 size:0x8C mapped:0x80681304
 void challengeScript_loadAlt(s32 index) {
-    menuWork->finished = FALSE;
-    menuWork->delay = 0;
+    menuWork->eventFinished = FALSE;
+    menuWork->eventDelay = 0;
     menuWork->_197690 = 0;
     memcpy(challengeScriptBuffer, challengeScriptAltTable[index], sizeof(challengeScriptBuffer));
     SCRIPT() = challengeScriptBuffer;
@@ -792,25 +742,25 @@ void challengeScript_loadAlt(s32 index) {
 
 // .text:0x00040CB8 size:0x15B8 mapped:0x8067FD4C
 s32 challengeScript_step(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
-    MenuDrawItem *child;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
+    ChallengeTask *child;
     s32 line;
 
-    if (menuWork->delay != 0) {
-        menuWork->delay--;
+    if (menuWork->eventDelay != 0) {
+        menuWork->eventDelay--;
         return FALSE;
     }
     for (;;) {
         switch (*SCRIPT()) {
         case CS_OP_BEGIN:
-            menuWork->finished = FALSE;
+            menuWork->eventFinished = FALSE;
             advanceScript(1);
             continue;
         case CS_OP_END:
-            menuWork->finished = TRUE;
+            menuWork->eventFinished = TRUE;
             return TRUE;
         case CS_OP_WAIT:
-            menuWork->delay = SCRIPT()[1];
+            menuWork->eventDelay = SCRIPT()[1];
             advanceScript(2);
             break;
         case CS_OP_MESSAGE:
@@ -881,7 +831,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_07:
             menuWork->_19783D = 1;
-            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
                 fn_2_72054(0, 0xC);
                 challengeState->targetNode = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {
@@ -925,7 +875,7 @@ s32 challengeScript_step(void) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
                 menuWork->counterDone = TRUE;
-                item->childDone = TRUE;
+                item->childResult = TRUE;
             }
             advanceScript(1);
             continue;
@@ -937,7 +887,7 @@ s32 challengeScript_step(void) {
                 startScriptChild(item, mapEvent_countCoinsDown);
             } else {
                 menuWork->counterDone = TRUE;
-                item->childDone = TRUE;
+                item->childResult = TRUE;
             }
             advanceScript(1);
             continue;
@@ -990,38 +940,38 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_OPEN_WINDOWS:
-            startScriptChild(item, fn_2_38A40);
-            menuWork->savedOpcode = *SCRIPT();
+            startScriptChild(item, menuMessage_openWindowsTask);
+            menuWork->eventSavedOpcode = *SCRIPT();
             *SCRIPT() = CS_OP_WAIT_OPEN_WINDOWS;
             continue;
         case CS_OP_WAIT_OPEN_WINDOWS:
-            if (item->childDone == TRUE) {
-                *SCRIPT() = menuWork->savedOpcode;
+            if (item->childResult == TRUE) {
+                *SCRIPT() = menuWork->eventSavedOpcode;
                 advanceScript(1);
             }
             break;
         case CS_OP_CLOSE_WINDOWS:
             menuWork->_197844 = 2;
-            UI_1A8234()[0x2871] = 1;
-            UI_1A8234()[0x2872] = 1;
-            startScriptChild(item, fn_2_38538);
-            menuWork->savedOpcode = *SCRIPT();
+            HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
+            HIDE_GROUP(MAP_GROUP_WINDOW_1_TEXT) = 1;
+            startScriptChild(item, menuMessage_closeWindowsTask);
+            menuWork->eventSavedOpcode = *SCRIPT();
             *SCRIPT() = CS_OP_WAIT_CLOSE_WINDOWS;
             continue;
         case CS_OP_WAIT_CLOSE_WINDOWS:
-            if (item->childDone == TRUE) {
-                *SCRIPT() = menuWork->savedOpcode;
+            if (item->childResult == TRUE) {
+                *SCRIPT() = menuWork->eventSavedOpcode;
                 advanceScript(1);
             }
             break;
         case CS_OP_START_3F29C:
             startScriptChild(item, mapEvent_breakBarrier);
-            menuWork->savedOpcode = *SCRIPT();
+            menuWork->eventSavedOpcode = *SCRIPT();
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3F29C:
-            if (item->childDone == TRUE) {
-                *SCRIPT() = menuWork->savedOpcode;
+            if (item->childResult == TRUE) {
+                *SCRIPT() = menuWork->eventSavedOpcode;
                 advanceScript(1);
             }
             break;
@@ -1096,50 +1046,50 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_SHOW_TEXT_4:
-            menuWork->_19774C = SCRIPT()[1];
-            UI_1A8234()[0x264E] = 1;
+            menuWork->captionText = SCRIPT()[1];
+            SHOW_GROUP(OPENING_GROUP_TEXT_0) = 1;
             advanceScript(2);
             continue;
         case CS_OP_SHOW_TEXT_5:
-            menuWork->_19774C = SCRIPT()[1];
-            UI_1A8234()[0x264F] = 1;
+            menuWork->captionText = SCRIPT()[1];
+            SHOW_GROUP(OPENING_GROUP_TEXT_1) = 1;
             advanceScript(2);
             continue;
         case CS_OP_HIDE_TEXT_4:
-            UI_1A8234()[0x2838] = 1;
+            HIDE_GROUP(OPENING_GROUP_TEXT_0) = 1;
             advanceScript(1);
             continue;
         case CS_OP_HIDE_TEXT_5:
-            UI_1A8234()[0x2839] = 1;
+            HIDE_GROUP(OPENING_GROUP_TEXT_1) = 1;
             advanceScript(1);
             continue;
         case CS_OP_PLAY_ANIM:
-            menuWork->_197859 = 0;
-            menuWork->_197857 = SCRIPT()[1];
-            UI_1A8234()[0x264B] = 1;
-            item->childDone = FALSE;
+            menuWork->groupAnimDone = 0;
+            menuWork->groupAnim = SCRIPT()[1];
+            SHOW_GROUP(OPENING_GROUP_ANIM) = 1;
+            item->childResult = FALSE;
             advanceScript(2);
             continue;
         case CS_OP_WAIT_ANIM:
-            if (menuWork->_197859 == 1) {
+            if (menuWork->groupAnimDone == 1) {
                 advanceScript(1);
             }
             break;
         case CS_OP_WAIT_ANIM_FRAME:
-            if (menuWork->_19774E == SCRIPT()[1]) {
+            if (menuWork->groupAnimFrame == SCRIPT()[1]) {
                 advanceScript(2);
             }
             break;
         case CS_OP_SHOW_GROUP_3:
-            UI_1A8234()[0x264D] = 1;
-            item->childDone = FALSE;
+            SHOW_GROUP(3) = 1;
+            item->childResult = FALSE;
             advanceScript(1);
             continue;
-        case CS_OP_START_3BA40:
-            startScriptChild(item, fn_2_3BA40);
+        case CS_OP_START_COIN_RESULTS:
+            startScriptChild(item, challenge_showCoinResultsTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BA40:
+        case CS_OP_WAIT_COIN_RESULTS:
             waitForScriptChild(item);
             break;
         case CS_OP_74:
@@ -1159,69 +1109,69 @@ s32 challengeScript_step(void) {
             fn_2_72054(0, 3);
             advanceScript(1);
             continue;
-        case CS_OP_START_3C3EC:
-            startScriptChild(item, fn_2_3C3EC);
+        case CS_OP_START_MEET_OPPONENT:
+            startScriptChild(item, challenge_meetMinigameOpponentTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C3EC:
+        case CS_OP_WAIT_MEET_OPPONENT:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3C168:
-            startScriptChild(item, fn_2_3C168);
+        case CS_OP_START_PAN_TO_NEXT_AREA:
+            startScriptChild(item, challenge_panToNextAreaTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C168:
+        case CS_OP_WAIT_PAN_TO_NEXT_AREA:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3C03C:
-            startScriptChild(item, fn_2_3C03C);
+        case CS_OP_START_PAN_TO_PLAYER:
+            startScriptChild(item, challenge_panToPlayerTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C03C:
+        case CS_OP_WAIT_PAN_TO_PLAYER:
             waitForScriptChild(item);
             break;
         case CS_OP_MESSAGE_84:
             startScriptDialogue(item,  (challengeState->captain + 0x23A), 1);
             continue;
         case CS_OP_START_3E38C:
-            child = (MenuDrawItem *)insertSceneTask(mapEvent_openFinalAreaCutscene, 2);
-            child->state = 0;
-            child->frame = 0;
-            item->childDone = FALSE;
+            child = (ChallengeTask *)insertSceneTask(mapEvent_openFinalAreaCutscene, 2);
+            child->phase = 0;
+            child->arg = 0;
+            item->childResult = FALSE;
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3E38C:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3E058:
-            child = (MenuDrawItem *)insertSceneTask(mapEvent_finalAreaCutsceneAsBowser, 2);
-            child->state = 0;
-            child->frame = 0;
-            item->childDone = FALSE;
+            child = (ChallengeTask *)insertSceneTask(mapEvent_finalAreaCutsceneAsBowser, 2);
+            child->phase = 0;
+            child->arg = 0;
+            item->childResult = FALSE;
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3E058:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3D5C4:
-            startScriptChild(item, fn_2_3D5C4);
+        case CS_OP_START_NEW_SUPERSTARS:
+            startScriptChild(item, challenge_showNewSuperstarsTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3D5C4:
+        case CS_OP_WAIT_NEW_SUPERSTARS:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3DF28:
-            startScriptChild(item, fn_2_3DF28);
+        case CS_OP_START_BUTTON_PAUSE:
+            startScriptChild(item, challenge_waitForAOrBTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3DF28:
+        case CS_OP_WAIT_BUTTON_PAUSE:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3CD34:
-            startScriptChild(item, fn_2_3CD34);
+        case CS_OP_START_SHOP:
+            startScriptChild(item, challengeShop_task);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3CD34:
+        case CS_OP_WAIT_SHOP:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3BD88:
@@ -1238,31 +1188,31 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_3BD88_2:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3BC24:
-            startScriptChild(item, fn_2_3BC24);
+        case CS_OP_START_SECRET_MAP:
+            startScriptChild(item, challenge_openSecretMapTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BC24:
+        case CS_OP_WAIT_SECRET_MAP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_399C0:
-            startScriptChild(item, fn_2_399C0);
+        case CS_OP_START_POST_GAME_GROWTH:
+            startScriptChild(item, challenge_showPostGameGrowthTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_399C0:
+        case CS_OP_WAIT_POST_GAME_GROWTH:
             waitForScriptChild(item);
             break;
-        case CS_OP_106:
-            fn_2_43404();
-            fn_2_42708();
-            fn_2_432EC();
+        case CS_OP_CHECK_COIN_MISSIONS:
+            challenge_checkCoinMissions();
+            challenge_showMinigameAndCoinMissions();
+            challenge_showMissionsByStarCount();
             advanceScript(1);
             continue;
-        case CS_OP_START_37F04:
-            startScriptChild(item, fn_2_37F04);
+        case CS_OP_START_USE_UP_ITEM:
+            startScriptChild(item, challenge_useUpShopItemTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_37F04:
+        case CS_OP_WAIT_USE_UP_ITEM:
             waitForScriptChild(item);
             break;
         }
@@ -1271,148 +1221,148 @@ s32 challengeScript_step(void) {
 }
 
 // .text:0x00040B90 size:0x128 mapped:0x8067FC24
-void fn_2_40B90(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+void challenge_unloadScreenTask(void) {
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
-        *(u8 *)(WORK_BASE() + 0x78F3) = 0;
-        item->state = 1;
+        menuWork->_1978F3 = 0;
+        item->phase = 1;
         break;
     case 1:
         hugeAnimStruct._307A = 0;
         challengeMap_clearActorShownFlags();
-        *(u8 *)(UI_1A8234() + 0x2992) = 1;
-        *(u8 *)(UI_1A8230() + 0x2A86) = 1;
-        item->state = 2;
+        largeMenuTable->closeRequested = 1;
+        smallMenuTable->closeRequested = 1;
+        item->phase = 2;
         break;
     case 2:
-        item->state = 3;
+        item->phase = 3;
         break;
     case 3:
-        fn_2_1BFD0();
-        item->state = 4;
+        challenge_unloadScreenFiles();
+        item->phase = 4;
         break;
     case 4:
         menuNumber[0x26] = 1;
-        item->state = 5;
+        item->phase = 5;
         break;
     case 5:
-        item->node->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 }
 
 // .text:0x00040A9C size:0xF4 mapped:0x8067FB30
-void fn_2_40A9C(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+void challenge_unloadEndingTask(void) {
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
-        *(u8 *)(WORK_BASE() + 0x78F3) = 0;
-        item->state = 1;
+        menuWork->_1978F3 = 0;
+        item->phase = 1;
         break;
     case 1:
         hugeAnimStruct._307A = 0;
         challengeMap_clearActorShownFlags();
-        *(u8 *)(UI_1A8234() + 0x2992) = 1;
-        *(u8 *)(UI_1A8230() + 0x2A86) = 1;
-        item->state = 2;
+        largeMenuTable->closeRequested = 1;
+        smallMenuTable->closeRequested = 1;
+        item->phase = 2;
         break;
     case 2:
-        fn_2_1BF50();
-        item->state = 3;
+        challenge_unloadEndingFiles();
+        item->phase = 3;
         break;
     case 3:
-        item->node->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 }
 
 // .text:0x000409CC size:0xD0 mapped:0x8067FA60
 void challenge_loadDialogueTextTask(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] =
             (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
-        item->state = 1;
+        item->phase = 1;
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
-            item->state = 2;
+            item->phase = 2;
         }
         break;
     case 2:
-        item->node->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 }
 
 // .text:0x000408BC size:0x110 mapped:0x8067F950
 void fn_2_408BC(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
         item->timer = 0x3C;
-        *(u8 *)(WORK_BASE() + 0x782C) = 1;
+        menuWork->_19782C = 1;
         fn_2_72054(1, 0xD);
         playMenuSound(9);
-        item->state = 1;
+        item->phase = 1;
         break;
     case 1:
         if (item->timer-- == 0) {
-            item->state = 2;
+            item->phase = 2;
         }
         break;
     case 2:
-        item->node->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 
-    if (menuWork->skip == TRUE) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+    if (menuWork->skipEvent == TRUE) {
+        ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
     }
 }
 
 // .text:0x0004078C size:0x130 mapped:0x8067F820
-void fn_2_4078C(void) {
-    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+void challenge_waitForATask(void) {
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (item->state) {
+    switch (item->phase) {
     case 0:
-        menuWork->confirmed = FALSE;
-        item->state = 1;
+        menuWork->aPressed = FALSE;
+        item->phase = 1;
         break;
     case 1:
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            item->state = 2;
+            item->phase = 2;
         }
         break;
     case 2:
-        menuWork->confirmed = TRUE;
-        currentDrawingItem->currentDrawingItem->state = 1;
+        menuWork->aPressed = TRUE;
+        ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
         break;
     }
 
-    if (menuWork->skip == TRUE) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+    if (menuWork->skipEvent == TRUE) {
+        ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->phase = 0;
     }
 }

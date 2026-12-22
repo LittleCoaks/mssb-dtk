@@ -5,13 +5,13 @@
 #include "menus/system/menu_work_buffer.h"
 
 // Scene node used by the handle state machines: records are
-// graphicsRelatedArray[firstHandle + rec->handle].object.
+// graphicsRelatedArray[firstHandle + entry->handle].object.
 typedef struct TextScene {
     /* 0x00 */ u8 unk0[0x14];
     /* 0x14 */ u16 firstHandle;
 } TextScene;
 
-// Per-record state machine block passed as the second argument.
+// MenuEntry as text_33E70.c sees it.
 typedef struct TextHandleRec {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ s16 state;
@@ -35,20 +35,20 @@ typedef enum MenuEntryState {
     MENU_ENTRY_IDLE = 0x26
 } MenuEntryState;
 
-void fn_2_35EC0(TextScene *scene, TextHandleRec *rec);
-void fn_2_36074(TextScene *scene, TextHandleRec *rec);
-void fn_2_36204(TextScene *scene, TextHandleRec *rec);
-void fn_2_363C8(TextScene *scene, TextHandleRec *rec);
-void fn_2_36590(TextScene *scene, TextHandleRec *rec);
-void fn_2_36750(TextScene *scene, TextHandleRec *rec);
-void fn_2_3697C(TextScene *scene, TextHandleRec *rec);
-void fn_2_36B30(TextScene *scene, TextHandleRec *rec);
-void fn_2_36D04(TextScene *scene, TextHandleRec *rec);
-void fn_2_36F44(TextScene *scene, TextHandleRec *rec);
-void fn_2_370F8(TextScene *scene, TextHandleRec *rec);
-void fn_2_372AC(TextScene *scene, TextHandleRec *rec);
-void fn_2_3735C(TextScene *scene, TextHandleRec *rec);
-void fn_2_37430(TextScene *scene, TextHandleRec *rec);
+void challenge_updatePausePanel(TextScene *scene, MenuEntry *entry);
+void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateChoiceCursor(TextScene *scene, MenuEntry *entry);
+void menuMessage_updatePortrait(TextScene *scene, MenuEntry *entry);
+void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateNextPageArrow(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry);
+void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry);
+void fn_2_370F8(TextScene *scene, MenuEntry *entry);
+void fn_2_372AC(TextScene *scene, MenuEntry *entry);
+void fn_2_3735C(TextScene *scene, MenuEntry *entry);
+void fn_2_37430(TextScene *scene, MenuEntry *entry);
 void fn_2_3745C(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WINDOW_UI_H_

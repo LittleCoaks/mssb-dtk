@@ -2733,7 +2733,7 @@ number of participants and the player slot. Both units remain `NonMatching`.
 | `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Leave the four alignment bytes at `0x71C` unassigned. The file lists start at `0xD14`. The ten position pointers at `0xE3C` refer to `rep_0318.c`. The eight bytes at `0x3A0` place `cssHandedness` at `0x3A8` and the two nine-slot rows of `cssRosterCharIDs` at `0x3E4`. A single byte shifts the arrays four bytes early. |
 | `challenge_shop.c` and `challenge_map_events.c` | `.text` boundary `0x3E058`, `.data` boundary `0x12430` | The phase switch in `mapEvent_finalAreaCutsceneAsBowser` uses the first of two consecutive `0x3C`-byte jump tables. The second starts at `0x1246C`. Both functions and tables now share the second unit. |
 | `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | `fn_2_42270` copies the script selected through `0x12CE8` to a `0x4000`-byte buffer. The script runner's jump table at `0x12CEC` ends at `0x12EA4`. Four padding bytes precede the next unit. |
-| `challenge_star_missions.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | `fn_2_42708` checks Star Missions. Its switch uses the table at `0x13378`. Two vectors precede the descriptors at `0x12EC0`. |
+| `challenge_star_missions.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | `challenge_showMinigameAndCoinMissions` checks Star Missions. Its switch uses the table at `0x13378`. Two vectors precede the descriptors at `0x12EC0`. |
 | `rep_08E8.c` | `.bss 0x55B8-0x55E8` | The two angles precede the number formatter's state. The 16 halfwords of `numberGlyphs` at `0x55C8` end at the next script buffer. |
 | `challenge_save_select.c` | `.data 0x1F8A4-0x1F8F0` | The `0x48`-byte jump table ends at `0x1F8EC`. The last four bytes align the dictionary data. |
 | `menu_tables.c` and `dictionary.c` | `.text` boundary `0x549B4`, dictionary `.data 0x1F8F0-0x20BEC` | `fn_2_54BB0` schedules `fn_2_549B4`. Keep this callback and its table at `0x20884` with the dictionary's debug labels and other tables. `menu_tables.c` has no `.data`. |
@@ -2923,29 +2923,29 @@ for the rest (the game.rel method).
 
 The `.text` boundary between `menus/challenge/challenge_message.c` (`Matching`) and
 `menus/challenge/challenge_save_select.c` moved from `0x512C0` to `0x5163C`. `.data` and `.bss`
-are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `challenge/challenge_message`.
+are unchanged. `menuMessage_countGlyphs` through `fn_2_515DC` now link in `challenge/challenge_message`.
 
 Evidence:
 
 - `fn_2_5135C` stores to three `u32[2]` arrays at `.bss 0x55E8`, `+8` and
   `+0x10`. It reaches them from the `0x55E8` section base, the same base that
-  `fn_2_4EB9C` and `fn_2_50D40` use for `challenge/challenge_message`'s `.bss`. MWCC shares a
+  `fn_2_4EB9C` and `menuMessage_appendNumberBuffer` use for `challenge/challenge_message`'s `.bss`. MWCC shares a
   section base only inside one TU, so these are file statics of `challenge/challenge_message`.
   Declared there as `static` arrays, the function matches (it was 55.78% before).
-- `fn_2_512C0` through `fn_2_515DC` read only `challenge/challenge_message`'s data (`.data
+- `menuMessage_countGlyphs` through `fn_2_515DC` read only `challenge/challenge_message`'s data (`.data
   0x1F3A0`, `0x1F3B0`, `0x1F3E0`, `0x1F3E8` and the script state's glyph
-  counters and text bank). From `fn_2_51890` on, the code reads
+  counters and text bank). From `saveSelect_initFileMenu` on, the code reads
   `challenge_save_select`'s data (`.bss 0x9E08`, `.data` from `0x1F4D8`).
-- `fn_2_5163C` reads no data from either unit. It links in either unit (both
+- `saveSelect_loadSavedTeam` reads no data from either unit. It links in either unit (both
   `0x51890` and `0x5163C` gave `4 files OK` with every score unchanged). It went
-  to `challenge_save_select` because its only caller, `fn_2_51C58`, is there. Like the rest
+  to `challenge_save_select` because its only caller, `saveSelect_chooseFileOption`, is there. Like the rest
   of that unit, it handles the Challenge save (it restores the saved lineup
   from `g_Challenge`).
 
 `symbols.txt` changes, both required for the Matching link:
 
 - `fn_2_51358`, `fn_2_5146C` and `fn_2_51568` were removed. They were the
-  unreachable trailing `blr` of `fn_2_512C0`, `fn_2_513E8` and `fn_2_51470`
+  unreachable trailing `blr` of `menuMessage_countGlyphs`, `fn_2_513E8` and `menuMessage_getStringWidth`
   (each is a `for (;;)` loop that exits only by `return`). Those three
   functions grow by 4 bytes to `0x9C`, `0x88` and `0xFC`. Nothing references
   the removed symbols.
@@ -2955,8 +2955,8 @@ Evidence:
   old global.
 
 Result: `4 files OK`. `challenge/challenge_message` stays at 100% for every section. `challenge_save_select`
-`.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `fn_2_512C0`
-(97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
+`.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `menuMessage_countGlyphs`
+(97.37%), `fn_2_513E8` (96.97%) and `menuMessage_getStringWidth` (98.39%) all reached 100%. No
 function dropped. The three removed stubs were already at 100%, and their
 bytes now belong to the functions above them.
 
@@ -3326,7 +3326,7 @@ give the evidence per fold.
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
 | game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |
-| menus `lbl_2_bss_33FB4C` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `lbl_2_bss_9E08` is read here) |
+| menus `lbl_2_bss_33FB4C` + `33FBCC` | `menu_tables.c` | `0x80 = 0x5C + 0x24`; `challenge_save_select.c` can't take the flag (its `saveSelectState` is read here) |
 | menus `lbl_2_bss_33FBF8` | `challenge/challenge_save_select_ui.c` | `0x4A4 = 0x400 + 0xA4` (`lbl_2_bss_34009C`); no reader, so the 0x400 size is inferred |
 | debug `0x472B0-0x472B4` | `bat_sim.c` (ordinary `.bss`) | `gBatSimCamera` is a `DbgCam`, `0xDC` bytes |
 | debug `gStadiumView`, `gViewer2D` | `stadium_viewer/stadium_viewer.c`, `viewer_2d.c` | lone commons; main and only reader |
@@ -3410,7 +3410,7 @@ docs/common_bss.md:
   elsewhere (or DOL globals, if the original REL link could see them; this
   build's cannot). Which globals they are is unknown, and a `0x2314`-byte
   object would be a guess. Every ordinary `.bss` object below `0xB644` is
-  read only by its own unit (the one exception, `lbl_2_bss_9E08`, is read
+  read only by its own unit (the one exception, `saveSelectState`, is read
   by `challenge_save_select` and `menu_tables`, likely one TU). That fits a REL built
   with `-common on` throughout: globals went to common and ordinary `.bss`
   holds only statics. On that reading `lbl_2_bss_B644` cannot be the

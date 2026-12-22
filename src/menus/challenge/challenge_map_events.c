@@ -57,7 +57,7 @@ static inline void breakBarrier(void) {
     mapObject_setState(MAP_OBJECT_BARRIER, MAP_OBJECT_STATE_HIDE);
     mapObject_placeOnMap(MAP_OBJECT_BROKEN_BARRIER);
     mapObject_setState(MAP_OBJECT_BROKEN_BARRIER, MAP_OBJECT_STATE_BARRIER_BREAK);
-    fn_2_46C2C(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
+    challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
     challengeState->_4416[0x441A - 0x4416] = 0;
     MAP_NODES[41].isBlocked = 0; // opens the way behind the barrier
     playMenuSound(5);
@@ -434,7 +434,7 @@ void mapEvent_breakBarrier(void) {
         break;
     case 2:
         if (task->timer == 70) {
-            fn_2_46C2C(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
+            challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
         }
         if (task->timer-- == 0) {
             task->phase = 3;
@@ -753,7 +753,7 @@ void mapEvent_openFinalAreaCutscene(void) {
 
     switch (task->phase) {
     case 0:
-        fn_2_1C490();
+        challenge_hideMapHud();
         task->timer = 30;
         if (challengeState->stage >= 4 && challengeState->_4446[0] == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
             challengeState->_4446[0] = 1;
@@ -802,7 +802,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         break;
     case 8:
         if (task->timer == 70) {
-            fn_2_46C2C(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
+            challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
         }
         if (task->timer-- == 0) {
             task->phase = 9;
@@ -835,7 +835,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        challenge_showMapHud();
         finishTask(task);
         break;
     }
@@ -861,7 +861,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
 
     switch (task->phase) {
     case 0:
-        fn_2_1C490();
+        challenge_hideMapHud();
         task->timer = 30;
         if (challengeState->stage >= 5 && challengeState->_4446[1] == 0 &&
             challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -925,7 +925,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        challenge_showMapHud();
         finishTask(task);
         break;
     }

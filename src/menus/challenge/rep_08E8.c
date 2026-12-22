@@ -50,7 +50,7 @@ extern u8 lbl_2_data_13228[];
 extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
-extern u32 *lbl_2_data_13374;
+extern u32 *challengeParticleBurst;
 extern u8 *hugeAnimStructPtr;
 extern u8 lbl_800EFBA4[];
 extern Vec lbl_2_data_13304;
@@ -71,7 +71,7 @@ void CTRLSetScale(void *ctrl, f32 x, f32 y, f32 z);
 void fn_80024DB0(void *state);
 void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
 void mapModels_updateActorAnims(void);
-void fn_2_4B2D0(void);
+void challenge_readEventResult(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void fn_80014204(s32 arg);
@@ -128,7 +128,7 @@ void challenge_applyOpponentMinigameResult(void) {
     GameInitVariables *gs = &g_d_GameSettings;
     s32 delta;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
         WORK_S16(WORK_COINS_MINIGAME_WIN) =
             challengeMinigameWinCoins[challengeState->minigameOpponent][gs->_3A];
@@ -164,7 +164,7 @@ void challenge_applyOpponentMinigameResult(void) {
 void challenge_applyToyFieldResult(void) {
     GameInitVariables *gs = &g_d_GameSettings;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
         addCoins(gs->challengeMinigame_baseCoinsEarned);
         WORK_S16(WORK_COINS_TOY_FIELD_WIN) = gs->challengeMinigame_baseCoinsEarned;
@@ -193,7 +193,7 @@ void challenge_applyCaptainMatchResult(void) {
     s32 score[2];
     int i;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     score[1] = StatsScreenScores.scores[0].total;
     score[0] = StatsScreenScores.scores[1].total;
     if (score[1] < 0) {
@@ -1563,6 +1563,6 @@ void challengeMap_spawnActorBurst(void *self) {
     mapActor_getNearbyHost(0);
     mapActor_getPos(self, &v);
     PSVECScale(&v, 2.0f, &v);
-    *lbl_2_data_13374 = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    *challengeParticleBurst = lbl_803CBD0C;
+    fn_80031CA4(&v, challengeParticleBurst);
 }

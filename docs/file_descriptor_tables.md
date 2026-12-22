@@ -99,7 +99,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `recordsCharacterToCharID` | `lbl_800E869C` | code, high | index table, u8[32] in the DOL: records character -> `CHAR_ID`, the same values as `recordsCharacterToCharID_menus`. Used by ball_water.c (`grandPrixBest`), challenge_board.c, challenge_map_models.c and records_screen.c. Named although its data sits in the auto-generated unit `auto_08_800E8300_data` (not 100% in a unit): the owner chose to name it anyway. |
 | `CharacterCaptainSelectModelFiles` | `lbl_2_data_241C` | code, high | [CHAR_ID], 54 records: each character's Captain Select model (`prop/captain_select/`). Indexed by `stats.CharID` and the load task's `charIDs`. |
 | `CharacterCaptainSelectModelFiles_text42BE8` | split from `lbl_2_data_12EC0` | code, medium | [CHAR_ID], 54 records: a partial copy of `CharacterCaptainSelectModelFiles` (slots 24-26, 29-47, 52-53 are Mario's model; the four Dry Bones slots are the gray one). rep_08E8.c reads it with a stride of 19, past its end. The two pointers after it are now `lbl_2_data_13220` / `lbl_2_data_13224`. |
-| `challengeMapTexturesFileDescriptorChallengeScript` | `lbl_2_data_1323C` | code, high | single descriptor: challenge map textures, read by the challenge script (fn_2_4EB64 in challenge_message.c) |
+| `challengeMapTexturesFileDescriptorChallengeScript` | `lbl_2_data_1323C` | code, high | single descriptor: challenge map textures, read by the challenge script (loadChallengeMapTextures in challenge_message.c) |
 | `MenuCommonTexFiles_teamSelect` | `lbl_2_data_18B4` | content, high | the 16 slots of `MenuCommonTexFiles_*`; unreferenced |
 | `MenuCommonTexFiles_stadiumSelect` | `lbl_2_data_1314` | content, high | the 16 slots; unreferenced |
 | `MenuCommonTexFiles_stadiumSelectUI` | `lbl_2_data_2E1EC` | content, high | the 16 slots; unreferenced |
@@ -112,7 +112,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `TeamLogoFiles_mainMenu` | `lbl_2_data_474` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
 | `HelpAndOptionsTextFiles_characterSelect` | `lbl_2_data_D24` | code, high | slots 1 and 2 after `MenuCommonTexFiles_text0323C`, read together |
 | `TeamLogoFiles_characterSelect` | `lbl_2_data_D44` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
-| `ChallengeMapSceneFiles` | split from `lbl_2_data_2ECE4` | code, medium | UI record list (ends with type 3), not a descriptor table; trailing pair: 0 = challenge map textures, 1 = sky panoramas |
+| `ChallengeMapSceneFiles` | split from `saveSelectFileRecords` | code, medium | UI record list (ends with type 3), not a descriptor table; trailing pair: 0 = challenge map textures, 1 = sky panoramas |
 
 ## debug.rel
 

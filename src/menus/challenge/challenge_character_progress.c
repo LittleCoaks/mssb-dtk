@@ -2,41 +2,24 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/challenge/challenge_progress.h"
 #include "main/effects/dust.h"
-
-typedef struct ChallengeMapCaptain {
-    u8 _0[3];
-    /*0x03*/ E(u8, CHALLENGE_CAPTAIN) captain;
-    u8 _4[6];
-} ChallengeMapCaptain;
-
-typedef enum MissionVisibilityMode {
-    MISSION_VISIBILITY_ALWAYS = 0,
-    MISSION_VISIBILITY_STARS = 1,
-    MISSION_VISIBILITY_CAPTAIN = 19,
-} MissionVisibilityMode;
-
-typedef struct NewStarMenu {
-    u8 _000000[0x197866];
-    /*0x197866*/ s8 count;
-    /*0x197867*/ s8 selected;
-    /*0x197868*/ E(s8, CHAR_ID) characters[NUM_CHOOSABLE_CHARACTERS];
-} NewStarMenu;
+#include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_tables.h"
 
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
-extern NewStarMenu *menuWork;
+extern ChallengeWork *menuWork;
 extern u8 challengeCaptainCharIDs[6];
-extern ParticleBurstParams *lbl_2_data_13374;
+extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);
 
 // .text:0x00046C2C size:0x5C mapped:0x80685CC0
-void fn_2_46C2C(s32 unused, Vec *pos) {
+void challenge_spawnParticleBurst(s32 unused, Vec *pos) {
     Vec v;
     v.x = pos->x;
     v.y = pos->y;
     v.z = pos->z;
-    lbl_2_data_13374->texture = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    challengeParticleBurst->texture = lbl_803CBD0C;
+    fn_80031CA4(&v, challengeParticleBurst);
 }
 
 // .text:0x00046C24 size:0x8 mapped:0x80685CB8
@@ -45,7 +28,7 @@ BOOL fn_2_46C24(void) {
 }
 
 // .text:0x00046ADC size:0x148 mapped:0x80685B70
-void fn_2_46ADC(void) {
+void challenge_initCharacterTrackers(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -73,7 +56,7 @@ void fn_2_46ADC(void) {
 }
 
 // .text:0x000468DC size:0x200 mapped:0x80685970
-void fn_2_468DC(void) {
+void challenge_linkScoutFlagTables(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
@@ -85,7 +68,7 @@ void fn_2_468DC(void) {
 }
 
 // .text:0x000467FC size:0xE0 mapped:0x80685890
-void fn_2_467FC(void) {
+void challenge_resetRecruits(void) {
     ChallengeTrackingStruct *c;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -100,7 +83,7 @@ void fn_2_467FC(void) {
 }
 
 // .text:0x000466AC size:0x150 mapped:0x80685740
-void fn_2_466AC(void) {
+void challenge_initShownMissions(void) {
     int i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -114,17 +97,17 @@ void fn_2_466AC(void) {
             s32 minScoutRow = rule->minScoutRow;
             starMissionTrackingPair *pair = &c->inGameMissionTracker[k];
 
-            if (mode == MISSION_VISIBILITY_ALWAYS) {
+            if (mode == STAR_MISSION_SHOW_ALWAYS) {
                 pair->shownOnPauseMenu = TRUE;
             }
-            if (mode == MISSION_VISIBILITY_STARS) {
+            if (mode == STAR_MISSION_SHOW_STAR_COUNT) {
                 if (countStarMissionsCompleted(i) >= minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 } else {
                     pair->shownOnPauseMenu = FALSE;
                 }
             }
-            if (mode == MISSION_VISIBILITY_CAPTAIN) {
+            if (mode == STAR_MISSION_SHOW_CAPTAIN) {
                 if (challengeState->captain == minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 }
@@ -143,7 +126,7 @@ void challenge_setRecruited(s32 charID) {
 }
 
 // .text:0x00046418 size:0x274 mapped:0x806854AC
-void fn_2_46418(void) {
+void challenge_restoreCarryOver(void) {
     s32 i;
     memcpy(challengeState, &challengeState->carriedCharacters,
            sizeof(challengeState->characters));
@@ -157,7 +140,7 @@ void fn_2_46418(void) {
 }
 
 // .text:0x000460F8 size:0x320 mapped:0x8068518C
-void fn_2_460F8(void) {
+void challenge_saveCarryOver(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -193,7 +176,7 @@ void fn_2_460EC(void) {
 }
 
 // .text:0x00045FDC size:0x110 mapped:0x80685070
-void fn_2_45FDC(void) {
+void challenge_backupScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
@@ -202,7 +185,7 @@ void fn_2_45FDC(void) {
 }
 
 // .text:0x00045E48 size:0x194 mapped:0x80684EDC
-void fn_2_45E48(void) {
+void challenge_backupStarMissions(void) {
     s32 k;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -215,7 +198,7 @@ void fn_2_45E48(void) {
 }
 
 // .text:0x00045D38 size:0x110 mapped:0x80684DCC
-void fn_2_45D38(void) {
+void challenge_restoreScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
@@ -224,7 +207,7 @@ void fn_2_45D38(void) {
 }
 
 // .text:0x00045BA4 size:0x194 mapped:0x80684C38
-void fn_2_45BA4(void) {
+void challenge_restoreStarMissions(void) {
     s32 k;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -237,7 +220,7 @@ void fn_2_45BA4(void) {
 }
 
 // .text:0x00045A84 size:0x120 mapped:0x80684B18
-BOOL fn_2_45A84(void) {
+BOOL challenge_findNewlyEarnedStars(void) {
     s32 i;
     s32 k;
     BOOL found = FALSE;
@@ -255,7 +238,7 @@ BOOL fn_2_45A84(void) {
 }
 
 // .text:0x00045978 size:0x10C mapped:0x80684A0C
-void fn_2_45978(void) {
+void challenge_finishEvent(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -272,16 +255,16 @@ void fn_2_45978(void) {
 }
 
 // .text:0x00045938 size:0x40 mapped:0x806849CC
-BOOL challenge_isMapCaptainUnrecruited(s32 charIdx) {
+BOOL challenge_isMapCaptainUnrecruited(s32 node) {
     ChallengeState *state = challengeState;
-    ChallengeMapCaptain *map = (ChallengeMapCaptain *)&state->_40EE[2];
-    u8 captain = map[charIdx].captain;
+    ChallengeMapNode *map = (ChallengeMapNode *)state->_40EE;
+    u8 captain = map[node].captain;
     ChallengeTrackingStruct *c = &state->characters[challengeCaptainCharIDs[captain]];
     return (s8)c->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
 }
 
 // .text:0x00045810 size:0x128 mapped:0x806848A4
-void fn_2_45810(void) {
+void challenge_clearSuperstars(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         challengeState->charIsSuperstar[i] = FALSE;
@@ -307,10 +290,10 @@ static inline s32 countCharacterMissions(s32 charID) {
 }
 
 // .text:0x000454E8 size:0x328 mapped:0x8068457C
-void fn_2_454E8(void) {
+void challenge_updateSuperstars(void) {
     s32 i;
     s32 n;
-    fn_2_45810();
+    challenge_clearSuperstars();
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
@@ -327,22 +310,22 @@ void fn_2_454E8(void) {
 }
 
 // .text:0x00045354 size:0x194 mapped:0x806843E8
-void fn_2_45354(void) {
+void challenge_listNewSuperstars(void) {
     s32 i;
-    menuWork->count = 0;
+    menuWork->newSuperstarCount = 0;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        menuWork->characters[i] = CHAR_ID_NONE;
+        menuWork->newSuperstars[i] = CHAR_ID_NONE;
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if ((s8)challengeState->newSuperstar[i] == TRUE) {
-            menuWork->characters[menuWork->count] = i;
-            menuWork->count++;
+            menuWork->newSuperstars[menuWork->newSuperstarCount] = i;
+            menuWork->newSuperstarCount++;
         }
     }
 }
 
 // .text:0x00045204 size:0x150 mapped:0x80684298
-void fn_2_45204(void) {
+void challenge_findNewSuperstars(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         s32 earned = countStarMissionsCompleted(i);
@@ -354,12 +337,12 @@ void fn_2_45204(void) {
 }
 
 // .text:0x000450E4 size:0x120 mapped:0x80684178
-void fn_2_450E4(void) {
+void challenge_applyNewSuperstars(void) {
     s32 charID;
     s32 i;
     s32 n;
-    for (i = 0; i < menuWork->count; i++) {
-        charID = menuWork->characters[i];
+    for (i = 0; i < menuWork->newSuperstarCount; i++) {
+        charID = menuWork->newSuperstars[i];
         challengeState->charIsSuperstar[charID] = TRUE;
         for (n = 0; n < NUM_CHOOSABLE_CHARACTERS; n++) {
             s32 base = characterStaticIndexes[n].trackerIdx;
@@ -371,7 +354,7 @@ void fn_2_450E4(void) {
 }
 
 // .text:0x00044F64 size:0x180 mapped:0x80683FF8
-void fn_2_44F64(void) {
+void challenge_unlockSuperstars(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         superstarFlagsPtr[i] |= challengeState->charIsSuperstar[i];
