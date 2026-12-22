@@ -1955,7 +1955,9 @@ void drawDiamondMiniMap_ongoing(void) {
                 REC_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
             }
             phase = (scene->phase - 1) % 45;
+            // In the records below, % NUM_BASES maps home plate (4) to 0, the first base record.
             if (phase == 0) {
+
                 for (i = 0; i < 4; i++) {
                     int state = scene->slots[i] % TOY_MINIMAP_SLOT_REACHED;
 
@@ -1964,7 +1966,7 @@ void drawDiamondMiniMap_ongoing(void) {
                     } else if (state < (&g_Minigame.toyField_runnerBase0)[i]) {
                         scene->slots[i]++;
                         REC(scene, scene->slots[i] % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
-                    } else if (state > 0 && state < NUM_BASES && state == (&g_Minigame.toyField_runnerBase0)[i]) {
+                    } else if (state > 0 && state < BASE_HOME_SCORING && state == (&g_Minigame.toyField_runnerBase0)[i]) {
                         REC(scene, state % NUM_BASES + 1)->flags |= UI_FLAG_VISIBLE;
                         if (scene->slots[i] < TOY_MINIMAP_SLOT_REACHED) {
                             scene->slots[i] += TOY_MINIMAP_SLOT_REACHED;
@@ -1975,6 +1977,7 @@ void drawDiamondMiniMap_ongoing(void) {
             for (i = 0; i < 4; i++) {
                 u16 slot = scene->slots[i];
                 bit = slot % TOY_MINIMAP_SLOT_REACHED % NUM_BASES + 1;
+
 
                 if (slot <= (&g_Minigame.toyField_runnerBase0)[i]) {
                     if (bit == 1) {
