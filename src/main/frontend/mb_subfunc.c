@@ -25,8 +25,6 @@
 #define CHEM_STARS_3_MIN 35
 #define CHEM_STARS_2_MIN 15
 
-// characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9].
-#define CHAR_STATS_PER_ROW 9
 // Each character class has five lineup choices, best first.
 #define LINEUP_CHOICES_PER_CLASS 5
 // The four character classes in CHARACTER_CLASS.
