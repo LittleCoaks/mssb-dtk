@@ -20,6 +20,11 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/team_management.h"
 
+/* Row of gameSetUpStep.stepFlags that the team management screens use (game_set_up_step.h). */
+#define TEAM_MANAGEMENT_STEP_ROW 9
+/* Scout flag records per character (the UI records are flag + player * 5). */
+#define SCOUT_FLAGS_PER_CHARACTER 5
+
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
 
 static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
@@ -309,7 +314,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 inMemRoster[port][selection].stats.BattingStance = stance % 2;
                 inMemRoster[port][selection].stats.FieldingArm = stance / 2;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, selection + port * PLAYERS_PER_TEAM)->frame = stance << 16;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
             g_TeamManagement.stanceChangeRequested[port] = FALSE;
         }
@@ -321,7 +326,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 transferStatsToInMemRoster((u8)port);
                 playMenuInputSound(INPUT_TRIGGER_L);
             } else {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(TM_SOUND_DENIED, menuFxVolumes[3], 0x3F, 0);
             }
             if (g_TeamManagement.teamManagement_cursorPos[port] != 0 &&
                 g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -561,18 +566,18 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
             tracking = &g_Challenge.characters[inMemRoster[1][player].stats.CharID];
             requiredFlags = (s8)tracking->scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
             remainingFlags = teamManagementRemainingScoutFlags(requiredFlags, tracking);
-            for (flag = 0; flag < 5; flag++) {
+            for (flag = 0; flag < SCOUT_FLAGS_PER_CHARACTER; flag++) {
                 if (flag < requiredFlags && remainingFlags > flag) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * 5)->frame = 0;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->frame = 0;
                 } else if (flag < requiredFlags) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * 5)->playMode = UI_PLAY_FORWARD;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                     if (g_d_GameSettings._06 == 2) {
                         sndFXStartEx(0x1B1, 0x7F, 0x3F, 0);
                     } else {
                         sndFXStartEx(0x1E6, 0x7F, 0x3F, 0);
                     }
                 } else if (flag >= requiredFlags) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * 5)->flags &= ~UI_FLAG_VISIBLE;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->flags &= ~UI_FLAG_VISIBLE;
                 }
             }
             TEAM_MANAGEMENT_RECORD_C(scene, 0xAB, player)->flags &= ~UI_FLAG_VISIBLE;
@@ -606,7 +611,7 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
 }
 
 void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         s8 selection = g_TeamManagement.teamManagement_cursorPos[port];
 
         if (selection != 0) {
@@ -647,7 +652,7 @@ void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
         }
 
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -687,12 +692,12 @@ void teamManagementGraphics_challengeInfo(MenuScene* scene) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x88, player + team * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x64, player + team * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                 requiredFlags = (s8)g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
-                for (flag = 0; flag < 5; flag++) {
+                for (flag = 0; flag < SCOUT_FLAGS_PER_CHARACTER; flag++) {
                     if (flag < requiredFlags) {
-                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->frame = 0;
-                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->playMode = UI_PLAY_STOP;
+                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->frame = 0;
+                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_STOP;
                     } else if (flag >= requiredFlags) {
-                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->flags &= ~UI_FLAG_VISIBLE;
+                        TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->flags &= ~UI_FLAG_VISIBLE;
                     }
                 }
             }
@@ -787,7 +792,7 @@ void teamManagementGraphics_battingOrderInfo(MenuScene* scene) {
 }
 
 void teamManagement_startExit(MenuScene* scene, s32 port) {
-    if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         return;
     }
 
@@ -826,7 +831,7 @@ void teamManagement_startExit(MenuScene* scene, s32 port) {
     TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->frame = 0x00140000;
     TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->playMode = UI_PLAY_FORWARD;
     makeCursorUnmovable(port);
-    gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
 }
 
 void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection) {
@@ -900,7 +905,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     u8 isSuperstar;
     s32 arm;
 
-    if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         return;
     }
     swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
@@ -1055,7 +1060,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     }
     g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;
-    gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
 }
 
 void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
@@ -1067,7 +1072,7 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
     s8 swapPosition;
     s32 i;
 
-    if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         return;
     }
     selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
@@ -1177,7 +1182,7 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
         }
     }
     makeCursorUnmovable(port);
-    gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
 }
 
 void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
@@ -1186,12 +1191,12 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
 
     if (currentSelection != previousSelection) {
         teamManagement_animateCursorMove(scene, port);
-        if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+        if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     } else if (g_TeamManagement.charSelectedToBeSwapped[port] != 0) {
-        if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+        if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
             u8 selection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
             s8 position = lineUpInfoStruct[port][g_TeamManagement.charSelectedToBeSwappedSlot[port]].fieldingPosition;
 
@@ -1212,7 +1217,7 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_FORWARD;
             }
             gameSetUpStep.currentCharacterSelectProcess[port] = 0;
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     } else if (g_TeamManagement.charSelectedToBeSwapped[port] == 0) {
         teamManagement_animateSwap(scene, port);
@@ -1222,7 +1227,7 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
 void teamManagement_startEnterRoster(MenuScene* scene, s32 port) {
     s32 i;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         s8 selection = g_TeamManagement.teamManagement_cursorPos[port];
 
         if (selection != 0) {
@@ -1260,7 +1265,7 @@ void teamManagement_startEnterRoster(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->frame = 0x000A0000;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -1271,7 +1276,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
     s8 swapPosition;
     s32 i;
 
-    if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         return;
     }
 
@@ -1361,11 +1366,11 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
     }
 
     makeCursorUnmovable(port);
-    gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
 }
 
 void teamManagement_startReturnEntry(MenuScene* scene, s32 port) {
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, port)->elementIndex = 0x49;
         TEAM_MANAGEMENT_RECORD(scene, port)->frame = 0x00320000;
         TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_BACKWARD;
@@ -1396,14 +1401,14 @@ void teamManagement_startReturnEntry(MenuScene* scene, s32 port) {
         }
 
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
 }
 
 void teamManagement_finishLoad(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
-    u8* steps = &gameSetUpStep.stepFlags[9][0];
+    u8* steps = &gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0];
 
     if (!isAnimStepPlaying(steps[port])) {
         return;
@@ -1444,8 +1449,8 @@ void teamManagement_finishLoad(MenuScene* scene, s32 port) {
         g_TeamManagement.entryAnimDone[0] = FALSE;
         makeCursorMovable(0);
         makeCursorMovable(1);
-        gameSetUpStep.stepFlags[9][0] = SET_UP_STEP_DONE;
-        gameSetUpStep.stepFlags[9][1] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][1] = SET_UP_STEP_DONE;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS);
         }
@@ -1456,7 +1461,7 @@ void teamManagement_finishLoad(MenuScene* scene, s32 port) {
 }
 
 void teamManagement_startLoad(MenuScene* scene, s32 port) {
-    if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (!isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         return;
     }
 
@@ -1516,7 +1521,7 @@ void teamManagement_startLoad(MenuScene* scene, s32 port) {
     }
 
     makeCursorUnmovable(port);
-    gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
 }
 
 static inline void teamManagementLoad(MenuScene* scene, s32 port) {
@@ -1528,7 +1533,7 @@ static inline void teamManagementLoadAlt(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, 0)->frame = 0;
         TEAM_MANAGEMENT_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         if (g_TeamManagement.teamMenuType[port] != TEAM_MENU_TYPE_BATTER_SWAP) {
@@ -1539,9 +1544,9 @@ static inline void teamManagementLoadAlt(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD(scene, 0xE)->frame = 0;
         TEAM_MANAGEMENT_RECORD(scene, 0xE)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone(scene, 0, 0x14, &completeCount, &requiredCount);
@@ -1550,7 +1555,7 @@ static inline void teamManagementLoadAlt(MenuScene* scene, s32 port) {
         }
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1559,7 +1564,7 @@ static inline void teamManagementStep39(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone(scene, port + 0x14, 0xA, &completeCount, &requiredCount);
@@ -1580,12 +1585,12 @@ static inline void teamManagementStep39(MenuScene* scene, s32 port) {
                     g_TeamManagement.entryAnimDone[0] = FALSE;
                     makeCursorMovable(0);
                     makeCursorMovable(1);
-                    gameSetUpStep.stepFlags[9][0] = SET_UP_STEP_DONE;
-                    gameSetUpStep.stepFlags[9][1] = SET_UP_STEP_DONE;
+                    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0] = SET_UP_STEP_DONE;
+                    gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][1] = SET_UP_STEP_DONE;
                 }
             } else {
                 makeCursorMovable(port);
-                gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
             }
         }
     }
@@ -1595,7 +1600,7 @@ static inline void teamManagementReturnToCss(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
                 TEAM_MANAGEMENT_RECORD(scene, port)->frame = 0x001E0000;
@@ -1609,9 +1614,9 @@ static inline void teamManagementReturnToCss(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -1625,7 +1630,7 @@ static inline void teamManagementReturnToCss(MenuScene* scene, s32 port) {
         }
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1635,7 +1640,7 @@ static inline void teamManagementChangeRosterView(MenuScene* scene, s32 port) {
     s32 requiredCount;
 
     teamManagement_startRosterViewChange(scene, port);
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         switch (g_TeamManagement.rosterView[port]) {
@@ -1652,24 +1657,24 @@ static inline void teamManagementChangeRosterView(MenuScene* scene, s32 port) {
         }
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void teamManagementCursorEnterRoster(MenuScene* scene, s32 port) {
     teamManagement_startEnterRoster(scene, port);
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         makeCursorMovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
     }
 }
 
 static inline void teamManagementCursorEnterRosterAlt(MenuScene* scene, s32 port) {
     teamManagement_startEnterRosterInGame(scene, port);
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         makeCursorMovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
     }
 }
 
@@ -1678,7 +1683,7 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
     s8 position;
     s32 player;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         if ((s8)g_TeamManagement.teamManagement_cursorPos[port] == 0) {
             previousSelection = g_TeamManagement.teamManagement_prevCursorPos[port] - 1;
             position = lineUpInfoStruct[port][previousSelection].fieldingPosition;
@@ -1704,11 +1709,11 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->frame = 0;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         makeCursorMovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
     }
 }
 
@@ -1717,7 +1722,7 @@ static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) 
     s8 position;
     s32 player;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         switch (g_TeamManagement.rosterView[port]) {
         case ROSTER_VIEW_BATTING_ORDER:
             previousSelection = g_TeamManagement.teamManagement_prevCursorPos[port] - 1;
@@ -1743,11 +1748,11 @@ static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) 
         TEAM_MANAGEMENT_RECORD(scene, 0xE)->frame = 0;
         TEAM_MANAGEMENT_RECORD(scene, 0xE)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         makeCursorMovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
     }
 }
 
@@ -1755,7 +1760,7 @@ static inline void teamManagement1PToCpuTeam(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, 0)->frame = 0x00140000;
         TEAM_MANAGEMENT_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         TEAM_MANAGEMENT_RECORD(scene, 1)->frame = 0x001E0000;
@@ -1769,9 +1774,9 @@ static inline void teamManagement1PToCpuTeam(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD(scene, 0x13)->frame = 0x00140000;
         TEAM_MANAGEMENT_RECORD(scene, 0x13)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone(scene, 0, 0x1E, &completeCount, &requiredCount);
@@ -1780,7 +1785,7 @@ static inline void teamManagement1PToCpuTeam(MenuScene* scene, s32 port) {
         countElementDone(scene, 0x13, 0xA, &completeCount, &requiredCount);
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1789,7 +1794,7 @@ static inline void teamManagement1PToOwnTeam(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, 0)->frame = 0x001E0000;
         TEAM_MANAGEMENT_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         TEAM_MANAGEMENT_RECORD(scene, 1)->frame = 0x00140000;
@@ -1803,9 +1808,9 @@ static inline void teamManagement1PToOwnTeam(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD(scene, 0x13)->frame = 0x000A0000;
         TEAM_MANAGEMENT_RECORD(scene, 0x13)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone(scene, 0, 0x14, &completeCount, &requiredCount);
@@ -1814,7 +1819,7 @@ static inline void teamManagement1PToOwnTeam(MenuScene* scene, s32 port) {
         countElementDone(scene, 0x13, 0x14, &completeCount, &requiredCount);
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1823,7 +1828,7 @@ static inline void teamManagementWaitForOtherTeam(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, port)->frame = 0x00140000;
         TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_FORWARD;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->frame = 0x000A0000;
@@ -1831,9 +1836,9 @@ static inline void teamManagementWaitForOtherTeam(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->frame = 0x000A0000;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone_80042D68(scene, port, 0x1E, &completeCount, &requiredCount);
@@ -1841,7 +1846,7 @@ static inline void teamManagementWaitForOtherTeam(MenuScene* scene, s32 port) {
         if (completeCount == requiredCount) {
             g_TeamManagement.waitingForOtherTeam[port] = FALSE;
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1850,7 +1855,7 @@ static inline void teamManagementCancelConfirm(MenuScene* scene, s32 port) {
     s32 completeCount;
     s32 requiredCount;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         TEAM_MANAGEMENT_RECORD(scene, port)->frame = 0x001E0000;
         TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_BACKWARD;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x18, port)->frame = 0;
@@ -1858,16 +1863,16 @@ static inline void teamManagementCancelConfirm(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->frame = 0x00140000;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x12, port)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         countElementDone(scene, port, 0x14, &completeCount, &requiredCount);
         countElementDone(scene, port + 0x12, 0xA, &completeCount, &requiredCount);
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1877,7 +1882,7 @@ static inline void teamManagementExit(MenuScene* scene, s32 port) {
     s32 requiredCount;
 
     teamManagement_startExit(scene, port);
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         completeCount = 0;
         requiredCount = 0;
         if (g_d_GameSettings._06 != 2) {
@@ -1902,7 +1907,7 @@ static inline void teamManagementExit(MenuScene* scene, s32 port) {
         }
         if (completeCount == requiredCount) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -1913,7 +1918,7 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
     s8 position;
     s8 swapPosition;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
         previousSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
         if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
@@ -1940,11 +1945,11 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
         }
         g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][port])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port])) {
         makeCursorMovable(port);
-        gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][port] = SET_UP_STEP_DONE;
     }
 }
 
@@ -1956,11 +1961,11 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
 
     playedFlag = FALSE;
 
-    if (isAnimStepStart(gameSetUpStep.stepFlags[9][0])) {
+    if (isAnimStepStart(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0])) {
         for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             flags = *(s8*)&g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
             for (flag = 0; flag < flags; flag++) {
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->playMode = UI_PLAY_FORWARD;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                 playedFlag = TRUE;
             }
         }
@@ -1972,11 +1977,11 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
             }
         }
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[9][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
-    if (isAnimStepPlaying(gameSetUpStep.stepFlags[9][0])) {
+    if (isAnimStepPlaying(gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0])) {
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[9][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[TEAM_MANAGEMENT_STEP_ROW][0] = SET_UP_STEP_DONE;
     }
 }
 
