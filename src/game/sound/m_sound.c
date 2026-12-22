@@ -2015,7 +2015,7 @@ void setStadiumSoundReverb(int stadiumID) {
 
     if (stadiumID == -1) {
         for (i = 0; i < 12; i++) {
-            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = toyFieldCharSoundReverb[i];
         }
         return;
     }
@@ -2024,7 +2024,7 @@ void setStadiumSoundReverb(int stadiumID) {
             toyFieldHazardSoundMix[i * 2 + 1] = toyFieldHazardSoundReverb[i];
         }
         for (i = 0; i < 12; i++) {
-            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = toyFieldCharSoundReverb[i];
         }
         for (k = 0; k < 102; k++) {
             soundEffectMixes[k].reverb = toyFieldSoundEffectReverb[k];
@@ -2035,7 +2035,7 @@ void setStadiumSoundReverb(int stadiumID) {
         toyFieldHazardSoundMix[i * 2 + 1] = 0;
     }
     for (i = 0; i < 12; i++) {
-        charSoundMix[0x180 + i] = 0;
+        charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = 0;
     }
     for (k = 0; k < 102; k++) {
         soundEffectMixes[k].reverb = 0;
