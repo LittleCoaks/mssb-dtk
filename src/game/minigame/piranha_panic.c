@@ -1477,7 +1477,7 @@ int pP_AIFramesUntilHit(s8 slot) {
 // .text:0x00142284 size:0x2EC mapped:0x80781318
 // Actions drawn from pP_aiActionWeights when an AI player is choosing (PP_AI_STATE_CHOOSE)
 typedef enum _PP_AI_ACTION {
-    PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED = 0, // throws if the target is past a threshold that grows with hits, else crouches
+    PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED = 0, // throws if the target is past a threshold that grows with hits, else crouches. The scale input range is 0 to pP_frameConsts[19], which is 0, so the threshold is always the end value
     PP_AI_ACTION_THROW_OR_CROUCH_FIXED = 1, // throws if the target is past a fixed threshold, else crouches
     PP_AI_ACTION_CROUCH = 2,
     PP_AI_ACTION_FORCED_THROW = 3, // pP_AIThrow with force set

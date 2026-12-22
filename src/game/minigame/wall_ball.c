@@ -305,7 +305,7 @@ void wallBallRoundIntro(void) {
     case WALL_BALL_INTRO_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
-             checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
+             checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_FADE_OUT;
         }
@@ -921,9 +921,9 @@ void wallBallCalc_WallsBroken(void) {
     if (g_Ball.pitchHangtimeCounter != 1) return;
 
     g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[3];
-    if (g_Pitcher.ChargePitchType == 3) {
+    if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
         g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[2];
-    } else if (g_Pitcher.ChargePitchType >= 2) {
+    } else if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
         g_Minigame.wallBallPitchPower = (s16)LinearInterpolateToNewRange(
             g_Pitcher.pitchChargeUp, 0.0f, 1.0f, (f32)wallBall_pitchPowerAndCoinTable[0], (f32)wallBall_pitchPowerAndCoinTable[1]);
     }

@@ -529,7 +529,7 @@ void toyFieldHud_updateMenus(void) {
         SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_FADE_IN && g_GameLogic.framesInGameStatus_copy == 0) {
             if (g_MatchHudState[0xDC] == 0) {
                 insertSceneTask(charGrid_init, 2);
                 g_MatchHudState[0xDC] = 1;
@@ -538,7 +538,7 @@ void toyFieldHud_updateMenus(void) {
                 insertSceneTask(minigameHudCharSelectInit, 2);
             }
         }
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_2) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_PICK) {
             if (g_MatchHudState[0xDC] == 0 && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DIFFICULTY && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM) {
                 insertSceneTask(charGrid_init, 2);
                 g_MatchHudState[0xDC] = 1;
@@ -547,19 +547,19 @@ void toyFieldHud_updateMenus(void) {
                 insertSceneTask(minigameHudExtraOpponentInit, 2);
             }
         }
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_7) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_START) {
             charGrid_close(1);
             g_MatchHudState[0xDC] = 0;
         }
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_3 && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT && g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(messageBox_init, 2);
         }
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU) {
             charGrid_close(1);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
-        if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_2 && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_PICK && g_GameLogic.framesInGameStatus_copy == 1) {
             insertSceneTask(minigameHudHelpInit, 2);
             SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[0xD9] == 0) {
@@ -946,13 +946,13 @@ void toyFieldHud_slotMachine(void) {
                     }
                     switch (g_Minigame.toyField_reelHudStage[i]) {
                         case TOY_FIELD_REEL_HUD_STAGE_SPINNING:
-                            if (g_Minigame.toyField_reelState[i] >= 1) {
+                            if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_SLOWING) {
                                 OFFSCREEN_RECORD_AT(scene, 1, i)->elementIndex = 0x1F;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_SLOWING;
                             }
                             break;
                         case TOY_FIELD_REEL_HUD_STAGE_SLOWING:
-                            if (g_Minigame.toyField_reelState[i] >= 2 &&
+                            if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_STOPPING &&
                                 g_Minigame.toyField_reelTarget[i] == toyField_reelSymbols[i][(g_Minigame.toyField_reelPos[i] + 1) % TOY_FIELD_REEL_SYMBOL_COUNT]) {
                                 OFFSCREEN_RECORD_AT(scene, 1, i)->elementIndex = 0x20;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_STOPPING;
@@ -1494,11 +1494,11 @@ void toyFieldHud_pointsChange(void) {
                             OFFSCREEN_RECORD_AT(scene, 1, i)->frame = 0;
                         }
                     } else if (points >= 100) {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != 0 ? 0 : 3) + 2) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 2) << 16;
                     } else if (points >= 10) {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != 0 ? 0 : 3) + 1) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 1) << 16;
                     } else {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = (g_Batter.batterHand != 0 ? 0 : 3) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = (g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) << 16;
                     }
                     overrideUIPartTexture(scene, 5 + i * 4, 1, icon, 0xB);
                     overrideUIPartTexture(scene, 6 + i * 4, 1, icon, points % 1000 / 100);

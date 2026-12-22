@@ -23,6 +23,7 @@
 #include "game/minigame/toy_field_hud.h"
 #include "game/minigame/minigame_hud.h"
 #include "game/minigame/minigame_framework.h"
+#include "game/stats/result_stats.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/star_dash.h"
@@ -503,7 +504,7 @@ void minigameUpdateResultsScene(void) {
         } else if (g_d_GameSettings.minigamesEnabled == 0) {
             values[0] = 9;
             count = 1;
-            if (StatsScreenScores.mvpKind >= 2) {
+            if (StatsScreenScores.mvpKind >= MVP_KIND_LOST) {
                 canShow = FALSE;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants > 1) {
@@ -515,7 +516,7 @@ void minigameUpdateResultsScene(void) {
                     count++;
                 }
             }
-            StatsScreenScores.mvpKind = 0;
+            StatsScreenScores.mvpKind = MVP_KIND_NONE;
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             if (g_Minigame.newRecordRank == 1 || g_Minigame.newRecordInd != 0) {
                 count = 1;
@@ -524,7 +525,7 @@ void minigameUpdateResultsScene(void) {
         } else {
             values[0] = g_Minigame.playerSlots.characterIndex[0];
             if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
-                StatsScreenScores.mvpKind = 0;
+                StatsScreenScores.mvpKind = MVP_KIND_NONE;
                 count = 1;
             }
         }
@@ -547,7 +548,7 @@ void minigameUpdateResultsScene(void) {
 
     if (tWon == FALSE) {
         if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == minigameResultsFrames[0] &&
-             StatsScreenScores.mvpKind <= 1) ||
+             StatsScreenScores.mvpKind <= MVP_KIND_WON) ||
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == minigameResultsFrames[0])) {
             BOOL ok = TRUE;
 

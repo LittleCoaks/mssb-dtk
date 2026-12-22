@@ -434,7 +434,7 @@ void bOD_RoundIntro(void) {
     case BOD_INTRO_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
-             checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
+             checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic.gameStatusStep = BOD_INTRO_STEP_FADE_OUT;
         }

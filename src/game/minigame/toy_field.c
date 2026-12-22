@@ -644,7 +644,7 @@ void toyFieldGameStartMovie(void) {
     case TOY_FIELD_MOVIE_STEP_INTRO_CAMERA:
         if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
-                if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
+                if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT;
                 }
             }
@@ -874,7 +874,7 @@ void toyField_prepareNextPitch(void) {
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
     g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
-    g_Runners[0].batterStayInBattersBoxReason = 1;
+    g_Runners[0].batterStayInBattersBoxReason = BATTER_STAY_REASON_NOT_IN_PLAY;
     g_Runners[0].position.x = g_Batter.batterPos.x;
     g_Runners[0].position.y = 0.0f;
     g_Runners[0].position.z = g_Batter.batterPos.z;
@@ -1243,7 +1243,7 @@ void toyFieldInningTransition(void) {
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2]) {
             done = TRUE;
         } else if (g_GameLogic.framesInGameStatus_copy >= minigameTuningConstants[1]) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 done = TRUE;
             }
         }
@@ -1284,7 +1284,7 @@ void toyField_endOfGame(void) {
             g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
             g_GameLogic.framesInGameStatus_copy = 0;
         } else if (g_GameLogic.framesInGameStatus > 300) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
@@ -1307,7 +1307,7 @@ void toyField_endOfGame(void) {
     case TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
+            g_GameLogic.gameStatusStep = 10; // nothing handles step 10 in this function, as in the original
         }
         break;
     case TOY_FIELD_END_STEP_EXIT:
@@ -1378,20 +1378,20 @@ void toyFieldPause(void) {
         pauseControl.stateFrames = 0;
         break;
     case TOY_FIELD_PAUSE_STATE_RESUME:
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_RESUME_WAIT:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             SetGameStatus(GAME_STATUS_AT_BAT);
         }
         break;
     case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY:
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             pauseControl.helpTopic = 2;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
             SetGameStatus(GAME_STATUS_HOW_TO_PLAY_SCREEN);
@@ -1402,11 +1402,11 @@ void toyFieldPause(void) {
         break;
     case TOY_FIELD_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(pauseControl.input[1])) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
@@ -1416,7 +1416,7 @@ void toyFieldPause(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings._13 = 1;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
@@ -1502,7 +1502,7 @@ void toyFieldPostMenu(void) {
     case TOY_FIELD_PAUSE_STATE_POST_EXIT: {
         BOOL start;
         hugeAnimStruct._307A = 0;
-        pauseControl.optionListExit = 2;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         start = FALSE;
         if (pauseControl.cursor == 0) {
             SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -1525,13 +1525,13 @@ void toyFieldPostMenu(void) {
     }
     case POST_TOY_FIELD_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
@@ -1541,7 +1541,7 @@ void toyFieldPostMenu(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
@@ -1551,7 +1551,7 @@ void toyFieldPostMenu(void) {
 
 // .text:0x000DC5A4 size:0x144 mapped:0x8071B638
 void toyFieldPostMenuInput(void) {
-    int pressed = checkForButtonPressToSkip(1, INPUT_BUTTON_A);
+    int pressed = checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A);
     if (pressed) {
         pauseControl.port = pressed - 1;
         if (pauseControl.cursor == 2) {
@@ -1561,14 +1561,14 @@ void toyFieldPostMenuInput(void) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_FADE;
         }
         sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-    } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_UP)) {
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
-    } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_DOWN)) {
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
@@ -1609,7 +1609,7 @@ void processToyFieldBallState(void) {
                 return;
             }
         } else if (!(g_Ball.ballVelocity < 0.003f || g_Ball.groundRuleDoubleInd != 0 ||
-                     g_Ball.ballStoppingCode1ReallySlow2Stopped == 2)) {
+                     g_Ball.ballStoppingCode1ReallySlow2Stopped == BALL_STOPPING_CODE_STOPPED)) {
             return;
         }
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
