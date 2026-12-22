@@ -26,6 +26,7 @@ enum {
     MENU_SFX_CONFIRM = 0x1B8,
     MENU_SFX_CANCEL = 0x1B9,
     MENU_SFX_LOCKED = 0x1BA, // a choice that is still locked
+    MENU_SFX_Z_MENU = 0x1BF, // the Z menu opens (also in character select)
 };
 
 #endif // !__MENUS_SYSTEM_MENU_UTILS_H_
