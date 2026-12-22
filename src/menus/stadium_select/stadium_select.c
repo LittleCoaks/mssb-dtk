@@ -126,7 +126,7 @@ void stadiumSelect_setControllerFlags(void) {
 // .text:0x000120D0 size:0x9C mapped:0x80651164
 void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables._48AD = 1;
-    Static_Stats_Tables._4744[0x4755 - 0x4744] = 3;
+    Static_Stats_Tables._4744[0x11] = 3;
     gameSetUpStep.screen = 0;
     gameSetUpStep.portCaptainSlot[1] = 0;
     gameSetUpStep.portCaptainSlot[0] = 0;

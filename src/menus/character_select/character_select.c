@@ -1970,8 +1970,8 @@ s32 css_pickOtherPresetLineup(s8 port) {
     s32 lineup;
     s32 i;
     s32 j;
-    u8 other = cssWork._2F[port ^ 1];
-    s8 team = cssWork._2F[port];
+    u8 other = cssWork.portTeam[port ^ 1];
+    s8 team = cssWork.portTeam[port];
 
     switch (cssWork.presetLineup[team]) {
     case 1:
@@ -2477,7 +2477,7 @@ void css_hideCaptainModels(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         memset(&capSelectState, 0, sizeof(capSelectState));
     }
-    Static_Stats_Tables._4744[0x4755 - 0x4744] = 1;
+    Static_Stats_Tables._4744[0x11] = 1;
     capSelectState.modelSlotCount = 4;
     captainSelect_setModelVisible(0, 0);
     captainSelect_setModelVisible(1, 0);

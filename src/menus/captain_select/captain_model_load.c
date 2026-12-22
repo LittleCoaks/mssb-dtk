@@ -535,7 +535,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
             switch (idx) {
             case 0:
             case 1:
-                task->charIDs[idx] = inMemRoster[idx][menuCursors._28[2 + idx] - (idx * 11 + 2)].stats.CharID;
+                task->charIDs[idx] = inMemRoster[idx][menuCursors.rosterCursor[idx] - (idx * 11 + 2)].stats.CharID;
                 break;
             case 2:
             case 3:

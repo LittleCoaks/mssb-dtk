@@ -9,12 +9,14 @@ typedef struct MenuCursors {
     /* 0x08 */ s32 options[2];     // options screen; only cleared
     /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
     /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
-    /* 0x28 */ s32 _28[7];
+    /* 0x28 */ s32 _28[2];
+    /* 0x30 */ s32 rosterCursor[2]; // per team: team * 11 + 2 + roster slot. Only read, by the model loader in its character select mode; no writer found
+    /* 0x38 */ s32 _38[3];
     /* 0x44 */ s32 stadium;        // stadium select; the difficulty on the challenge difficulty screen
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 cpuDifficulty;  // character select, 0-3
     /* 0x50 */ s32 challengeSaveFile; // challenge save select: file 0-2
-    /* 0x54 */ s32 _54;
+    /* 0x54 */ s32 challengeFileAction; // challenge save select: row 0-5 of the selected file's menu
 } MenuCursors; // size: 0x58
 
 /* The two team-select work areas in the menus REL bss:
@@ -108,7 +110,7 @@ typedef struct CssWork {
     /* 0x2C */ u8 challengeMusicRestarted;
     /* 0x2D */ u8 challengeMusicStep;
     /* 0x2E */ u8 returnToCaptainSelect;
-    /* 0x2F */ u8 _2F[2];               // only read (css_pickOtherPresetLineup), as an index into presetLineup
+    /* 0x2F */ u8 portTeam[2];          // per port: index into presetLineup and inMemRoster. Never set, so 0
     /* 0x31 */ u8 _31[2];
     /* 0x33 */ u8 cpuDifficultyStep;    // 0 open, 1 input, 2 finish
     /* 0x34 */ u8 cpuDifficultyMenuOpened;
