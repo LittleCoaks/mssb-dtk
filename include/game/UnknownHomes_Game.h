@@ -1524,7 +1524,7 @@ typedef struct _MiniGameStruct {
     /*0x1923*/ u8 minigameRelatedIndex;
     /*0x1924*/ u8 runnerNum;
     /*0x1925*/ u8 _1925; // bases drawn on the diamond map, never read
-    /*0x1926*/ u8 toyFieldStateInd_collisionRelated;
+    /*0x1926*/ u8 toyField_firstPanelHitCode;
     /*0x1927*/ u8 toyField_reelState[3]; // slot machine reels: 0 spinning, 1 slowing, 2 stopping, 3 stopped
     /*0x192A*/ u8 toyField_reelPos[3]; // symbol index 0..6 shown on each reel
     /*0x192D*/ E(u8, TOY_FIELD_SLOT_EVENT) toyField_slotEvent; // event awarded by the slot machine
@@ -1567,7 +1567,7 @@ typedef struct _MiniGameStruct {
     /*0x19BE*/ u8 toyField_roleRecord[4][2]; // per player: [0] last role, [1] turns in a row in it
     /*0x19C6*/ u8 toyField_turnPlayer;
     /*0x19C7*/ u8 toyField_newBatterInd; // the batter's actor has to be loaded
-    /*0x19C8*/ u8 maybeTFCollisionResultState;
+    /*0x19C8*/ u8 toyField_bouncePanelResult;
     /*0x19C9*/ E(u8, TOY_FIELD_RESULT) toyFieldBallStateResult;
     /*0x19CA*/ u8 toyField_next_CoinsX2_TurnNumber;
     /*0x19CB*/ u8 toyField_pointMultiplier;
@@ -1607,7 +1607,7 @@ typedef struct _MiniGameStruct {
     /*0x1A23*/ u8 toyField_settingsRow;
     /*0x1A24*/ u8 toyField_inningOptions[2]; // [0] = innings option, inningLimit = [0] * 2 + 1
     /*0x1A26*/ s16 pointsReqToWin_challenge;
-    /*0x1A28*/ s16 someGraphicFrameCountdown;
+    /*0x1A28*/ s16 hudEventDelayFrames;
     /*0x1A2A*/ E(u8, MINI_GAME_ID) GameMode_MiniGame;
     /*0x1A2B*/ E(u8, MINIGAME_DIFFICULTY) soloMinigameDifficulty;
     /*0x1A2C*/ s8 loadedStadiumID;
@@ -1626,20 +1626,20 @@ typedef struct _MiniGameStruct {
     /*0x1A3F*/ u8 grandPrixWonInd;
     /*0x1A40*/ u8 minigameInactiveInd;
     /*0x1A41*/ u8 hudEventType;
-    /*0x1A42*/ u8 bODRelated;
+    /*0x1A42*/ u8 hudEventBannerActiveInd;
     /*0x1A43*/ u8 newRecordRank;
     /*0x1A44*/ u8 difficultyUnlockedInd;
     /*0x1A45*/ u8 grandPrixUnlockedInd;
     /*0x1A46*/ u8 grandPrixNewBestInd[2]; // [0]: a grand prix best record was beaten
-    /*0x1A48*/ f32 wallBallSomeXPos;
-    /*0x1A4C*/ f32 wallBallSomeZPos;
+    /*0x1A48*/ f32 wallBall_lastPitcherX;
+    /*0x1A4C*/ f32 wallBall_lastPitcherZ;
     /*0x1A50*/ VecXZ wallBallWaitingLocations[4];
     /*0x1A70*/ s16 wallBallPitcherRotationCounter;
     /*0x1A72*/ s16 postBallStoppedCounter;
     /*0x1A74*/ s16 wallBallPitchPower;
     /*0x1A76*/ s16 wallBallPitchPowerRemaining;
     /*0x1A78*/ s16 _1A78; // only ever set to 0
-    /*0x1A7A*/ s16 wallBall_UnknownAlways0;
+    /*0x1A7A*/ s16 wallBall_noteBlockExtraPoints;
     /*0x1A7C*/ u8 wallBall_noteBlockRows[2]; // [0] this turn, [1] last turn
     /*0x1A7E*/ u8 wallBallRotatePitchersInd;
     /*0x1A7F*/ E(u8, WALL_BALL_GAME_STATE) wallBallGameState;

@@ -2901,7 +2901,7 @@ void minigameHudEventBannerInit(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     addGraphicsElementToScene(node, minigameHudEventBannerRecords);
-    g_Minigame.bODRelated = 0;
+    g_Minigame.hudEventBannerActiveInd = 0;
     ((MinigameHudScene*)node)->_18 = 0;
     ((MinigameHudScene*)node)->_1A = 0;
     ((MinigameHudScene*)node)->state = 0;
@@ -2920,8 +2920,8 @@ void minigameHudEventBannerUpdate(void) {
         }
         if (scene->state == 0) {
             if (g_Minigame.hudEventType != 0) {
-                g_Minigame.someGraphicFrameCountdown--;
-                if (g_Minigame.someGraphicFrameCountdown <= 0) {
+                g_Minigame.hudEventDelayFrames--;
+                if (g_Minigame.hudEventDelayFrames <= 0) {
                     HUD_RECORD(scene, 0)->elementIndex = minigameHudEventBannerElements[g_Minigame.hudEventType];
                     HUD_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
                     HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -2932,7 +2932,7 @@ void minigameHudEventBannerUpdate(void) {
                     }
                     scene->state = g_Minigame.hudEventType;
                     scene->_18 = 0;
-                    g_Minigame.bODRelated = 1;
+                    g_Minigame.hudEventBannerActiveInd = 1;
                     g_Minigame.hudEventType = 0;
                 }
             }
@@ -2942,7 +2942,7 @@ void minigameHudEventBannerUpdate(void) {
                     fn_800362F0((DrawingSceneStruct*)scene, 0);
                 }
                 HUD_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-                g_Minigame.bODRelated = 0;
+                g_Minigame.hudEventBannerActiveInd = 0;
                 g_Minigame.hudEventType = 0;
                 scene->state = 0;
             }

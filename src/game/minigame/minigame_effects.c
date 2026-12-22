@@ -1605,7 +1605,7 @@ void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
 }
 
 // .text:0x1500C8 size:0x58
-void wallBall_updateSomePointers(void) {
+void wallBall_clearNoteBlockBurst(void) {
     MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 
@@ -1622,7 +1622,7 @@ void wallBall_updateSomePointers(void) {
 }
 
 // .text:0x150070 size:0x58
-void wallBall_updateSomePointers2(void) {
+void wallBall_clearNoteBlockBurst2(void) {
     MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 

@@ -189,7 +189,7 @@ void wallBallInitializeValues(void) {
         g_Minigame.wallBall_hitNoteBlock = 0;
         g_Minigame.wallBall_hitBowserWall = 0;
         g_Minigame.wallBall_bowserWallIndex = -1;
-        g_Minigame.wallBall_UnknownAlways0 = 0;
+        g_Minigame.wallBall_noteBlockExtraPoints = 0;
         g_Minigame.wallBall_finishPitcherAnimInd = 0;
 
         for (i = 0; i < WALL_BALL_MAX_COINS; i++) {
@@ -365,7 +365,7 @@ void wallBallAtBat(void) {
 
     if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS) {
         wallBallCalculateNewWalls();
-        wallBall_updateSomePointers();
+        wallBall_clearNoteBlockBurst();
     } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS) {
         wallBallDropInNewWalls();
     } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH) {
@@ -409,9 +409,9 @@ void wallBallCalculatePointsAndEndTurn(void) {
             }
 
             if (g_Minigame.wallBall_hitNoteBlock == 1) {
-                delta = g_Minigame.wallBall_UnknownAlways0 + wallBall_pitchPowerAndCoinTable[10] * multiplier;
+                delta = g_Minigame.wallBall_noteBlockExtraPoints + wallBall_pitchPowerAndCoinTable[10] * multiplier;
                 g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += delta;
-                g_Minigame.wallBall_UnknownAlways0 = 0;
+                g_Minigame.wallBall_noteBlockExtraPoints = 0;
             } else {
                 delta = g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] * multiplier;
                 g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += delta;
@@ -440,8 +440,8 @@ void wallBallCalculatePointsAndEndTurn(void) {
             starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_WALL_BALL_NOTE_BLOCKS, delta, g_Minigame.wallBall_hitNoteBlock);
         }
 
-        g_Minigame.wallBallSomeXPos = g_Pitcher.pitcherCoord.x;
-        g_Minigame.wallBallSomeZPos = g_Pitcher.pitcherCoord.z;
+        g_Minigame.wallBall_lastPitcherX = g_Pitcher.pitcherCoord.x;
+        g_Minigame.wallBall_lastPitcherZ = g_Pitcher.pitcherCoord.z;
         g_Minigame.turnNumberWithinRound++;
 
         if (g_Minigame.turnNumberWithinRound >= g_Minigame.miniGameNumberOfParticipants) {
@@ -469,7 +469,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
             }
         }
 
-        wallBall_updateSomePointers();
+        wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
             sndFXStartEx(0x1be, lbl_800EFBA4[7], 0x3f, 0);
@@ -525,8 +525,8 @@ void wallBallRotatePitchers(int force) {
             int prior = (g_Minigame.turnNumberWithinRound + 3) % 4;
             s8 slot = g_Minigame.playerSlots.playOrder[prior];
             s8 fielderIndex = g_Minigame.minigameFielderIndex[slot];
-            g_Fielders[fielderIndex].pos.x = g_Minigame.wallBallSomeXPos;
-            g_Fielders[fielderIndex].pos.z = g_Minigame.wallBallSomeZPos;
+            g_Fielders[fielderIndex].pos.x = g_Minigame.wallBall_lastPitcherX;
+            g_Fielders[fielderIndex].pos.z = g_Minigame.wallBall_lastPitcherZ;
         }
 
         base = &g_Minigame;
@@ -597,7 +597,7 @@ void wallBallRotatePitchers(int force) {
 void wallBallUpdateWalls(void) {
     if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS) {
         wallBallCalculateNewWalls();
-        wallBall_updateSomePointers();
+        wallBall_clearNoteBlockBurst();
     } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS) {
         wallBallDropInNewWalls();
     } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH) {

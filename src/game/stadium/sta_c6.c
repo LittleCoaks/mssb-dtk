@@ -903,7 +903,7 @@ void fn_3_E6D90(StadiumObject* object) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         if (g_Ball.AtBat_ContactResult != 0) {
             if (lbl_3_data_1963F == obj->slot &&
-                g_Minigame.maybeTFCollisionResultState == lbl_3_data_1972C[obj->state]) {
+                g_Minigame.toyField_bouncePanelResult == lbl_3_data_1972C[obj->state]) {
                 memcpy(obj->color, obj->hitColor, 4);
                 obj->bodyColor = toyFieldColors[8][2];
                 if (!obj->showMarker) {

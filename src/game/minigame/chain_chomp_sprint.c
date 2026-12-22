@@ -105,7 +105,7 @@ static inline f32 ccsBasePathGap(f32 a, f32 b) {
 void chainChompSprintSwitcher(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_LOAD_GAME:
-        chainChompSprintRelated();
+        ccs_loadGame();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
         ccs_introTransition();
@@ -114,7 +114,7 @@ void chainChompSprintSwitcher(void) {
         ccs_startGame();
         break;
     case GAME_STATUS_LIVE_BALL:
-        chainChompSpringMainFun();
+        ccs_liveBall();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
         chainChompSprintEndGame();
@@ -127,7 +127,7 @@ void ccs_EmptyHook(void) {
 }
 
 // .text:0x001414AC size:0x580 mapped:0x80780540
-void chainChompSprintRelated(void) {
+void ccs_loadGame(void) {
     int order[CCS_PLAYER_COUNT];
     int runnerIdx;
     s32 i;
@@ -315,7 +315,7 @@ void chainChompSprintEndGame(void) {
 }
 
 // .text:0x00140CE0 size:0x410 mapped:0x8077FD74
-void chainChompSpringMainFun(void) {
+void ccs_liveBall(void) {
     if (checkForPauses()) {
         return;
     }

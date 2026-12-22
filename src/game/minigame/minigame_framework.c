@@ -909,9 +909,9 @@ BOOL minigames_isStadiumLoading(void) {
     return FALSE;
 }
 
-void minigameQueueHudEvent(u8 arg0, s16 arg1) {
-    g_Minigame.hudEventType = arg0;
-    g_Minigame.someGraphicFrameCountdown = arg1;
+void minigameQueueHudEvent(u8 eventType, s16 delayFrames) {
+    g_Minigame.hudEventType = eventType;
+    g_Minigame.hudEventDelayFrames = delayFrames;
 }
 
 void toyFieldStadiumLoad(void) {

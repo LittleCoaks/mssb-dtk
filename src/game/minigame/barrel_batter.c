@@ -698,7 +698,7 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
                 g_Minigame.barrelBatterChargeMeter += g_Minigame.barrelBatter_barrelsHit - 1;
             }
 
-            unused_BarrelBatterRelated();
+            bB_awardBarrelPoints();
         }
     }
 
@@ -928,7 +928,7 @@ void bB_chooseBombBarrel_dropNewBarrels(void) {
 }
 
 // .text:0x0012E83C size:0xC0 mapped:0x8076D8D0
-void unused_BarrelBatterRelated(void) {
+void bB_awardBarrelPoints(void) {
     int points;
 
     if (g_Minigame.barrelBatter_barrelsHit <= 1) {

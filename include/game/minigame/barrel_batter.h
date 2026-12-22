@@ -16,7 +16,7 @@ int bB_AI_compareCandidates(const void *a, const void *b);
 void bB_scoreEachBarrelChoice(s8 *barrelsCleared, s16 *scores, u8 chainBonusInd);
 u8 bB_countConnectedBarrels(BB_SimBarrel *barrels, s8 barrelIndex, u8 colour);
 void bB_clearAIInputs(void);
-void unused_BarrelBatterRelated(void);
+void bB_awardBarrelPoints(void);
 void bB_chooseBombBarrel_dropNewBarrels(void);
 void bB_collapseBlownUpBarrels(void);
 E(u8, BOOL) bB_noBarrelsBeingReplaced(void);

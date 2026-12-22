@@ -641,7 +641,7 @@ void bOD_LiveBallOutcome(void) {
             }
         }
 
-        if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.bODRelated == 0) {
+        if (g_Minigame.bODControllerInputAllowedInd != 0 && g_Minigame.hudEventBannerActiveInd == 0) {
             g_GameLogic.CountdownUntilFade--;
 
             if (g_Minigame.pointsTargetReachedInd != 0 &&
