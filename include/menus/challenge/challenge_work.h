@@ -55,6 +55,14 @@ typedef enum ChallengeGrowthKind {
     CHALLENGE_GROWTH_NONE = 2 // the player quit the event
 } ChallengeGrowthKind;
 
+// menuWork->bubbleKind[window]: the shape of a message window's bubble.
+typedef enum MessageBubbleKind {
+    MESSAGE_BUBBLE_ROUND = 0,
+    MESSAGE_BUBBLE_CLOUD = 1,
+    MESSAGE_BUBBLE_SPIKY = 2,
+    MESSAGE_BUBBLE_SPIKY_BURST = 3, // spiky, with burst marks drawn around it
+} MessageBubbleKind;
+
 #define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
 #define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
 #define CHALLENGE_MAX_COINS 999 // the coin counter shows three digits
