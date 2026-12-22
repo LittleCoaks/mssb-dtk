@@ -18,6 +18,13 @@
 #include "main/system/memory_stack.h"
 #include "HVQM4/hvqm4dec.h"
 
+/* MovieRing.busy while an ARAM request is in flight. 3 is set when the request is refused. */
+typedef enum _MOVIE_RING_BUSY {
+    MOVIE_RING_IDLE = 0,
+    MOVIE_RING_WRITING = 1, // aramWriteMovieData posted a write
+    MOVIE_RING_READING = 2, // aramReadMovieData posted a read
+} MOVIE_RING_BUSY;
+
 typedef struct MovieRing {
     /* 0x00 */ u32 start;
     /* 0x04 */ u32 end;
