@@ -10,6 +10,7 @@ Instructions for any AI agent (or person) working in this repo: a matching decom
 | Give a symbol or source file a real name | [docs/agents/label-symbols.md](docs/agents/label-symbols.md), [docs/naming.md](docs/naming.md) |
 | Look up a mismatch symptom | [docs/matching/README.md](docs/matching/README.md) |
 | Find what a source file is for | [docs/file_map.md](docs/file_map.md) |
+| See what is still unknown about a file | [docs/file_notes.md](docs/file_notes.md) |
 | Change `splits.txt` or `symbols.txt` | [docs/splits.md](docs/splits.md), [docs/symbols.md](docs/symbols.md) |
 | Pick what to work on next | [docs/roadmap.md](docs/roadmap.md) |
 | Touch on-screen text, text IDs or the Challenge scripts | [docs/text.md](docs/text.md) |
@@ -33,4 +34,4 @@ You need your own copy of the game in `orig/GYQE01` (see [docs/getting_started.m
 
 ## Checkpoints
 
-Each file being matched has a checkpoint, `docs/match_grind/<objdiff unit name with / as _>.md` (unit `game/game/batting/charge_effects` → `game_game_batting_charge_effects.md`). It lists only what is left: unmatched functions, their dead ends and the next lead. Commit it with the source changes it describes. When a file reaches 100%, lessons that help other files move to `docs/matching/`, and the checkpoint is cut to its header and `Status: complete`. `<unit>.sweep.md` and `sweep_wins.json` belong to `tools/match_sweep.py`. Scratch files go in the gitignored `build/.match_grind/`.
+A file with functions below 100% has a checkpoint, `docs/match_grind/<objdiff unit name with / as _>.md` (unit `game/game/batting/charge_effects` → `game_game_batting_charge_effects.md`). It lists only what is left: unmatched functions, their dead ends and the next lead. Commit it with the source changes it describes. When the file reaches 100%, delete the checkpoint: lessons that help other files move to `docs/matching/`, and open questions about the file move to `docs/file_notes.md`. Scratch files go in the gitignored `build/.match_grind/`.

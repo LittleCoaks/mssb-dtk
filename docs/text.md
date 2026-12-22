@@ -23,7 +23,7 @@ A mode loads a bank file with `ARAMTransfer`, `relocateTextBank` turns its strin
 
 Bank 0's first strings are engine tables, not text: string 1 holds the digit glyphs (`screenTextArray.digitGlyphs`), string 5 the first glyph cell the metrics cover, and string 7 the glyph remap table that `initTextRendering` copies into `glyphRemapTable`.
 
-The files are named after what loads them. They were named `text_strings_<count>` before, after their string count; `docs/asset_renames_2026-12.tsv` maps the old names.
+The files are named after what loads them.
 
 ## Text IDs
 

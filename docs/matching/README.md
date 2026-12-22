@@ -1,6 +1,6 @@
 # Matching lessons
 
-Cross-file lessons from matching this decomp with MWCC. Each topic file starts with an index of one-line `symptom → lever` headings; grep for the symptom you see before trying a new fix. Per-file history (what was tried on which function) lives in that file's checkpoint in `docs/match_grind/`, not here.
+Cross-file lessons from matching this decomp with MWCC. Each topic file starts with an index of one-line `symptom → lever` headings; grep for the symptom you see before trying a new fix. Per-file history (what was tried on which function) lives in that file's checkpoint in `docs/match_grind/` until it matches, not here.
 
 ## Topics
 

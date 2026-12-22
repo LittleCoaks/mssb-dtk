@@ -78,6 +78,6 @@ The repository has Visual Studio Code settings in `.vscode`.
 | `libs` | The libraries Nintendo and Metrowerks supplied, linked into `main.dol`, one folder per library with its own `src/` and `include/`: the Dolphin SDK (`Dolphin`), the C library and runtime (`PowerPC_EABI_Support`), the debugger stub (`TRK_MINNOW_DOLPHIN`), the MusyX sound engine (`Musyx`), the character pipeline (`C3`) and the HVQM4 movie decoder (`HVQM4`). |
 | `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
-| `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
+| `docs` | Guides to matching, naming, versions and the `config` files, and what is known about each source file. |
 | `objects.py` | The list of source files, with the compiler and flags each is built with. |
 | `tools` | Build and matching helper scripts. |

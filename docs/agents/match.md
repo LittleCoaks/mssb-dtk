@@ -35,7 +35,7 @@ Pick what fits the problem. Run each with `--help` for usage.
 - `tools/match_types.py UNIT`: variables and functions declared with different types in different files, and reads through casts and literal offsets. Without a unit it ranks every unfinished file.
 - `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
 - `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
-- `tools/match_sweep.py SRC FUNCTION`: automatic respellings, most useful once types and structure are settled (`--perm` adds permutations). It logs to `<unit>.sweep.md` and skips what it already tried, so a rerun only helps after the code has changed.
+- `tools/match_sweep.py SRC FUNCTION`: automatic respellings, most useful once types and structure are settled (`--perm` adds permutations). It logs to `build/.match_grind/sweep/<unit>.md` and skips what it already tried, so a rerun only helps after the code has changed.
 - `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
 - `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries.
 
@@ -135,7 +135,7 @@ No narrative, dates, session history, or intermediate scores; omit empty lines. 
 
 Its `next:` line names the best untried idea, or says `needs a fresh reader` when you have none. Put scratch files (backups, diff JSON, scripts) in the gitignored `build/.match_grind/`.
 
-When every function is 100%: check that the functions are defined in the right order for the link (a wrong order leaves `extabindex` at 0%; DOL and REL units differ, see `docs/matching/flip-to-matching.md`), move any lesson that would help another file into `docs/matching/<topic>.md` (format in `docs/matching/README.md`), cut the checkpoint to its header line plus `Status: complete` and any real open question, and flip the unit to Matching per `docs/matching/flip-to-matching.md`.
+When every function is 100%: check that the functions are defined in the right order for the link (a wrong order leaves `extabindex` at 0%; DOL and REL units differ, see `docs/matching/flip-to-matching.md`), move any lesson that would help another file into `docs/matching/<topic>.md` (format in `docs/matching/README.md`), move its open questions to `docs/file_notes.md`, delete the checkpoint, and flip the unit to Matching per `docs/matching/flip-to-matching.md`.
 
 ## Names and files
 

@@ -62,7 +62,7 @@ For a subsystem or module, don't rename as you go.
    - the file's entry in `config/GYQE01/**/splits.txt`;
    - its header in `include/` if it has one, and every `#include` of it;
    - its row in `docs/file_map.md`, keeping the old name in the "was" column;
-   - its checkpoint `docs/match_grind/<unit>.md` and `<unit>.sweep.md` (`git mv`), and its keys in `docs/match_grind/sweep_wins.json`;
+   - its checkpoint `docs/match_grind/<unit>.md`, if it has one, and its heading in `docs/file_notes.md`;
    - any mention in `docs/`.
    Then run `python configure.py`. A unit with a claim on the Rio board gets a new claim id; tell whoever started the run.
 4. **Verify:** rebuild (`ninja all_source progress build/GYQE01/report.json && ninja`), check that the sha1 check prints `4 files OK`, then run

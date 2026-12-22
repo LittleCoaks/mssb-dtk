@@ -103,7 +103,7 @@ Code that matches but that a person is unlikely to have written:
 | `#pragma dont_inline` | 28 uses in 18 files | 40 in 23 | |
 | Several views of one global through macros and casts | not counted | | `extern` lines in `.c` files for things a header declares |
 | Unused functions that only set the order of variables | not counted | | `-inline deferred` may remove the need (see [splits.md](splits.md)) |
-| Inline `asm` | `movie.c` and `disk_read.c` | | approved, with the evidence in their checkpoints |
+| Inline `asm` | `movie.c` and `disk_read.c` | | approved, with the evidence in [file_notes.md](file_notes.md) |
 
 `// BUG:` comments (110) mark what look like mistakes in the original game. They come from reading the code, and the code has to keep them to match.
 

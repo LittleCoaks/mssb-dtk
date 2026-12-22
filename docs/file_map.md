@@ -432,7 +432,7 @@ The former ~69 KB unclaimed block (`.text:0x1254`-`0x12238`) that held most of
 the menu REL's well-known named functions -- `mainMenuScreen`, `optionsScreen`
 callers, `teamSelectScreenMain`, `selectStadiumScreen`, `stadiumRandomizer`, and
 the whole `css*` family -- was chunked into three stub units so it could be
-scored (2026-09). `tools/augment_splits.py`'s rodata-correlation heuristic
+scored (2026-09). A rodata-correlation heuristic
 could not split it (no rodata references at all), so the chunks were
 address-window cuts at named-function family boundaries, **not** recovered
 TU boundaries, named by `.text` offset rather than a `repHeaderData` slot to
@@ -823,9 +823,7 @@ DOL function, `0x80026130`, is likewise reduced to a bare `blr` stub.
 Both are called from real, live call sites inside `debug.rel` (three for
 `fn_80048BEC`, two for `0x80026130`) — the REL is functional, it is only
 the DOL-side developer-only renderers it depends on that were removed
-from the shipped game. See `docs/match_grind/debug_debug_bat_sim.md`
-for the full finding, exact call-site offsets, and the renderer's
-struct-argument layout.
+from the shipped game.
 
 Debug menu entry 3 (`particle_editor.c`) is a particle/effect parameter editor
 (fire/smoke/fireball/tail presets across 4 tunable-field tables), not a
