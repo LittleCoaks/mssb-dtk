@@ -1753,7 +1753,7 @@ s8 chomp_findTargetFielder(PalaceChompObj* obj) {
     }
     for (i = 0; i < 9; i++) {
         f = &g_Fielders[sel[i]];
-        if (f != NULL && f->knockoutStatus == 0) {
+        if (f != NULL && f->knockoutStatus == KNOCKOUT_STATUS_NONE) {
             PSVECSubtract(&obj->pos, (Vec*)&f->pos, &d);
             if (PSVECMag(&d) <= 4.5) {
                 return sel[i];
@@ -3498,6 +3498,7 @@ void ccsChompModel_setAnimForState(PalaceChompObj* obj) {
         selectMorphTrack(obj->effect, 0, 3);
         break;
     case CCS_CHOMP_STATE_PICK_TARGETS:
+    // CCS_CHOMP_STATE_RETURN takes the default track too.
     default:
         selectMorphTrack(obj->effect, 0, 1);
         break;

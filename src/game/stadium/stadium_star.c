@@ -15,7 +15,6 @@
 
 #define STADIUM_STAR_FRAMES 80
 #define STADIUM_STAR_MAX_STARS 5
-#define SFX_STAR_AWARDED 0x19D
 
 // .text:0x000CB7E8 size:0xC0 mapped:0x8070A87C
 void stadiumStar_award(f32 x, f32 y, f32 z) {
@@ -29,7 +28,7 @@ void stadiumStar_award(f32 x, f32 y, f32 z) {
     g_SceneEffects.starMarker.active = TRUE;
     g_SceneEffects.flags |= SCENE_FX_STADIUM_STAR;
     insertSceneTask(stadiumStar_update, (u16)(currentDrawingItem->priority + 1));
-    playSoundEffect(SFX_STAR_AWARDED);
+    playSoundEffect(SFX_STAR_EARNED);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < STADIUM_STAR_MAX_STARS) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
     }

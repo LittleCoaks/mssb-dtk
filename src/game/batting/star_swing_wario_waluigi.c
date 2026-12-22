@@ -108,7 +108,7 @@ void garlicStarSwing_update(void) {
         return;
     }
     if (node->stage == GARLIC_NODE_STAGE_BEFORE_LIVE_BALL) {
-        // GARLIC_NODE_STAGE_BEFORE_LIVE_BALL and GARLIC_NODE_STAGE_LIVE_BALL are GARLIC_TRAIL_BEFORE_LIVE_BALL and GARLIC_TRAIL_LIVE_BALL.
+        // The trail here is picked from framesInLiveBallScene, not from the node stage. The node stages are a separate enum.
         effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
     } else if (node->stage == GARLIC_NODE_STAGE_LIVE_BALL) {
         node->stage = GARLIC_NODE_STAGE_SPLIT;

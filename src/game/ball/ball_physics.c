@@ -153,7 +153,7 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
     g_Ball.ballInitialHitDoneInd = 0;
     g_Ball.fieldedTerritory = FIELDED_TERRITORY_UNSET;
-    g_Ball.ballStoppingCode1ReallySlow2Stopped = 0;
+    g_Ball.ballStoppingCode1ReallySlow2Stopped = BALL_STOPPING_CODE_MOVING;
     g_Ball.framesSinceHit = -1;
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = -1;
@@ -751,7 +751,7 @@ void adjustVeloByAirResistance(void) {
 // .text:0x0000D9EC size:0x1E4 mapped:0x8064CA80
 void updateBallGroundSpeedAndStopState(void) {
     g_Ball.ballVelocity = VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.velocity);
-    g_Ball.ballStoppingCode1ReallySlow2Stopped = 0;
+    g_Ball.ballStoppingCode1ReallySlow2Stopped = BALL_STOPPING_CODE_MOVING;
     if (g_Ball.ballVelocity != 0.0f) {
         g_Ball.ballVelocityPercent.x = g_Ball.physicsSubstruct.velocity.x / g_Ball.ballVelocity;
         g_Ball.ballVelocityPercent.z = g_Ball.physicsSubstruct.velocity.z / g_Ball.ballVelocity;
@@ -760,12 +760,12 @@ void updateBallGroundSpeedAndStopState(void) {
     if (g_Ball.ballVelocity <= 0.1f && g_Ball.ballPosition.y <= 0.08f
         && g_Ball.physicsSubstruct.velocity.y < 0.01f && g_Ball.physicsSubstruct.velocity.y > -0.01f) {
         if (g_Ball.ballVelocity < 0.005f) {
-            g_Ball.ballStoppingCode1ReallySlow2Stopped = 2;
+            g_Ball.ballStoppingCode1ReallySlow2Stopped = BALL_STOPPING_CODE_STOPPED;
             g_Ball.physicsSubstruct.velocity.x = 0.0f;
             g_Ball.physicsSubstruct.velocity.z = 0.0f;
             g_Ball.ballVelocity = 0.0f;
         } else {
-            g_Ball.ballStoppingCode1ReallySlow2Stopped = 1;
+            g_Ball.ballStoppingCode1ReallySlow2Stopped = BALL_STOPPING_CODE_REALLY_SLOW;
         }
     }
 }
@@ -1225,7 +1225,7 @@ void classifyHit(void) {
             if (g_Ball.Hit_VerticalAngle >= 0x118) {
                 g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_HOME_RUN;
                 if (145.0f - angleOffset < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
-                    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_LONG;
+                    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_LONG_HOME_RUN;
                 }
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
                 running->predictedHomeRunInd = 1;
@@ -2642,7 +2642,7 @@ void ballCollisionLogic(void) {
                     foulBall();
                 } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
                     foulBall();
-                } else if (g_Ball.AtBat_ContactResult > 0) {
+                } else if (g_Ball.AtBat_ContactResult > BALL_RESULT_TYPE_IN_AIR) {
                     deadBallGroundRuleDouble();
                 } else if (g_Ball.numberOfThrowsDuringPlay == 0) {
                     if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {

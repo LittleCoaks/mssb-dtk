@@ -2059,7 +2059,7 @@ void camera_markBallHeld(int recordInd) {
 
 // .text:0x00015220 size:0x5C mapped:0x806542B4
 void camera_markBodyCheck(int recordInd) {
-    if (g_FieldingLogic.bodyCheckResultThisPlay != 0) {
+    if (g_FieldingLogic.bodyCheckResultThisPlay != BODY_CHECK_RESULT_NONE) {
         if (recordInd == 0) {
             g_pCamera->scripts[0].bodyCheckInd = 1;
         } else if (g_pCamera->scripts[0].bodyCheckFrame == 0) {

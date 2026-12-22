@@ -101,8 +101,8 @@ typedef enum _BALL_STOPPING_CODE {
 typedef enum _HUD_POPUP_CODE {
     HUD_POPUP_CODE_NONE,                     // 0: no popup pending
     HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
-    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, from the trajectory table
-    HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY, // 3: hit contact after the stick cancelled a forced high fly
+    HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, marker element 1 (from the trajectory table)
+    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2 (trajectory table value 2, or the stick cancelled a forced high fly)
     HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
 } HUD_POPUP_CODE;
 
@@ -254,7 +254,7 @@ typedef enum _WALL_CLEARANCE_LEVEL {
 // g_Ball.homeRunClassification: how deep the predicted landing spot is, set when the hit is in the home run direction.
 typedef enum _HOME_RUN_CLASSIFICATION {
     HOME_RUN_CLASSIFICATION_NONE,       // 0: not a home run candidate
-    HOME_RUN_CLASSIFICATION_LONG,       // 1: a long home run (replay reason, trajectory situation 4)
+    HOME_RUN_CLASSIFICATION_LONG_HOME_RUN,       // 1: a long home run (replay reason; trajectory situations 1 to 4 in ball_trajectory.c)
     HOME_RUN_CLASSIFICATION_HOME_RUN,   // 2: a home run
     HOME_RUN_CLASSIFICATION_DEEP_FLY,   // 3: a deep fly ball, short of the home run distance
 } HOME_RUN_CLASSIFICATION;
@@ -444,7 +444,7 @@ typedef enum _BULLET_PITCH_STAGE {
 typedef enum _WARIO_WALUIGI_PITCH_STAGE {
     WARIO_WALUIGI_PITCH_STAGE_NONE,              // 0: no swerve yet, or reset for the next pitch
     WARIO_WALUIGI_PITCH_STAGE_SWERVING,          // 1: swerving; the ball model is drawn offset by the swerve
-    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: past the second distance, close to the plate
+    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: z is below entry 2 of the offset table; not drawn offset
 } WARIO_WALUIGI_PITCH_STAGE;
 
 // g_Pitcher.pickOffLoc: the base (BASE_FIRST to BASE_THIRD) of a pickoff throw, or one of these.
@@ -845,7 +845,7 @@ typedef struct _PracticeStruct {
     /*0x1A9*/ u8 _1A9;
     /*0x1AA*/ u8 skipHandoverFadeInd; // give control at once, without the wait and fade
     /*0x1AB*/ u8 baserunningActiveRunners[4]; // g_Runners[0..3] enabled in baserunning practice
-    /*0x1AF*/ u8 returnToPracticeMenuState;
+    /*0x1AF*/ E(u8, RETURN_TO_MENU_MUSIC_STATE) returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
     /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
@@ -853,7 +853,7 @@ typedef struct _PracticeStruct {
     /*0x1C3*/ u8 skipPracticeFrameInd; // the script is paused or waiting for A
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
-    /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
+    /*0x1C6*/ E(u8, SCRIPTED_SWING_MODE) scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
     /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
     /*0x1C9*/ u8 attemptJudgedInd; // this play already counted toward goalProgress
@@ -1515,6 +1515,7 @@ typedef enum _MINI_GAME_ID {
     MINI_GAME_ID_MARIO_GRAND_PRIX = 7
 } MINI_GAME_ID;
 
+// The barrel batter pitch values. The Bob-omb Derby roulette uses these values too.
 typedef enum _BARREL_BATTER_PITCH_NUM {
     BARREL_BATTER_PITCH_NUM_MUSHROOM,
     BARREL_BATTER_PITCH_NUM_FLOWER,
@@ -1579,6 +1580,14 @@ typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS = 1,
     WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH = 2
 } WALL_BALL_GAME_STATE;
+
+// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c and animation_dispatch.c.
+typedef enum _END_SEQUENCE_PHASE {
+    END_SEQUENCE_PHASE_IDLE = 0,
+    END_SEQUENCE_PHASE_SWITCHER_START = 1,   // minigameEndSwitcher starts
+    END_SEQUENCE_PHASE_RESULTS_STEP_1 = 2,   // results, step 1
+    END_SEQUENCE_PHASE_ANIMATIONS = 3,       // the end animations are playing (animation_dispatch.c)
+} END_SEQUENCE_PHASE;
 
 typedef struct _MiniGameStruct {
     /*0x000*/ PPSpawner pP_spawners[3];
@@ -1704,7 +1713,7 @@ typedef struct _MiniGameStruct {
     /*0x19A6*/ u8 toyField_allHitsTurns; // turns left of the event that replaces every panel by a hit
     /*0x19A7*/ u8 _19A7; // set from minigameStartSwitcher, never read
     /*0x19A8*/ u8 challenge_minigame_haven_tWonYetIndicator;
-    /*0x19A9*/ u8 endSequencePhase;
+    /*0x19A9*/ E(u8, END_SEQUENCE_PHASE) endSequencePhase;
     /*0x19AA*/ u8 newRecordInd;
     /*0x19AB*/ u8 charSoundGroupsLoadedInd;
     /*0x19AC*/ f32 lastKnownBallPosX;
@@ -1968,7 +1977,7 @@ extern struct SoundCrowdEffects {
     /* 0x20 */ s16 currentTrack;
     /* 0x22 */ s16 prevTrack;
     /* 0x24 */ s16 musicFadeFrames;
-    /* 0x26 */ u8 crowdReactionStage;
+    /* 0x26 */ E(u8, CROWD_REACTION_STAGE) crowdReactionStage;
     /* 0x27 */ u8 musicStopDelay;
     /* 0x28 */ u8 musicStoppingInd;
     /* 0x29 */ u8 _29;
@@ -1990,8 +1999,8 @@ extern InputStruct g_Controls[];
 typedef struct {
     /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
-    /* 0x7 */ u8 currentEvent;
-    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
+    /* 0x7 */ E(u8, HUD_BANNER) currentEvent;
+    /* 0x8 */ E(u8, HUD_POPUP_CODE) hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2 or 3 hit contact, 4 big play
 } HudEventQueue;
 
 extern HudEventQueue g_HudEventQueue;
@@ -2079,7 +2088,7 @@ typedef struct {
     /* 0x5E */ u8 batterAIPitchGuessed;
     /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
     /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
-    /* 0x61 */ u8 batterAILeftRightInput;
+    /* 0x61 */ E(u8, AI_SIDEWAYS_INPUT) batterAILeftRightInput;
     /* 0x62 */ u8 batterAIUpDownInput;
     /* 0x63 */ u8 frameToStartSwing;
     /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
@@ -2165,7 +2174,7 @@ typedef struct {
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
     /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
-    /* 0x0039 */ u8 replayPending;
+    /* 0x0039 */ E(u8, REPLAY_PENDING_STATE) replayPending;
     /* 0x003A */ u8 always0_loopReplayInd; // nonzero would restart the replay when it ends
     /* 0x003B */ u8 unused_playEndHandledInd;
     /* 0x003C */ u8 replayReason;
@@ -2394,7 +2403,7 @@ typedef struct _GameScoresControlsStruct {
     /*0x0A8*/ u8 stealSuccesses[TEAMS_PER_GAME];
     /*0x0AA*/ u8 inningLimit;
     /*0x0AB*/ u8 maxNumberOfExtraInnings;
-    u8 inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
+    E(u8, INNING_PHASE) inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
     /*0x0AD*/ u8 halfInning;
     /*0x0AE*/ u8 lastLeadChangeInning;
     /*0x0AF*/ s8 startingPitcher[TEAMS_PER_GAME];

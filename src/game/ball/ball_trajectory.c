@@ -16,7 +16,7 @@ extern const f32 tagUpFromThirdMinBasesRan;
 void categorizeBallTrajectory(void) {
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         if (g_Ball.homeRunInd == TRUE) {
-            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
+            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG_HOME_RUN) {
                 storedInningInfo.situation = 4;
                 return;
             }
@@ -29,7 +29,7 @@ void categorizeBallTrajectory(void) {
         }
 
         if (g_Ball.ballAngleFromHome < ANGLE4K(90) - stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID]) {
-            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
+            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG_HOME_RUN) {
                 storedInningInfo.situation = 3;
                 return;
             }
@@ -41,7 +41,7 @@ void categorizeBallTrajectory(void) {
             return;
         }
         if (g_Ball.ballAngleFromHome > stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID] + ANGLE4K(90)) {
-            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
+            if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG_HOME_RUN) {
                 storedInningInfo.situation = 1;
                 return;
             }
@@ -52,7 +52,7 @@ void categorizeBallTrajectory(void) {
             storedInningInfo.situation = 9;
             return;
         }
-        if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
+        if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG_HOME_RUN) {
             storedInningInfo.situation = 2;
             return;
         }

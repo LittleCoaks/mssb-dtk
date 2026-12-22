@@ -1504,7 +1504,7 @@ s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
         } else {
             range = 4.6666665f;
         }
-        if (range < fabsInline(offset.y - barrel->pos.y) || fielder == NULL || fielder->knockoutStatus != 0) {
+        if (range < fabsInline(offset.y - barrel->pos.y) || fielder == NULL || fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
             continue;
         }
         PSVECSubtract((Vec*)&fielder->pos, &barrel->pos, &dir);

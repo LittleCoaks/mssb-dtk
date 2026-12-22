@@ -139,7 +139,7 @@ void actorFx_resetFrameFlags(void) {
         u8* flags = &sActorFxLoopFlags[8];
         i = 8;
         do {
-            *flags &= 0xFD;
+            *flags &= 0xFD; // clears ACTOR_FX_LOOP_EVENT_THIS_FRAME
             flags--;
         } while (i-- != 0);
         removeCurrentDrawingItem();

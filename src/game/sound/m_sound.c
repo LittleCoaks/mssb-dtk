@@ -10,6 +10,7 @@
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/stadium/stadium_framework.h"
 #include "game/camera/camera_script.h"
 #include "Dolphin/mtx.h"
 #include "game/camera/camera.h"
@@ -27,7 +28,6 @@ extern void processStreamCommandQueue(void);
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
 // Pan values for sndFXStartEx: 0 is left, 127 is right.
-#define SOUND_PAN_CENTER 0x3F
 #define SOUND_PAN_RIGHT 0x7F
 // Crowd and ball sound effects, named by the voice fields they start.
 #define SFX_CROWD_BUILD_UP 0x155
@@ -682,14 +682,6 @@ void adjustBallSoundEffectBasedOnHeight(void) {
     }
 }
 
-// sound_crowd_EffectsStruct.crowdReactionStage. The stage only goes up, except that stopCrowdReactionSounds resets it.
-typedef enum _CROWD_REACTION_STAGE {
-    CROWD_REACTION_QUIET = 0,
-    CROWD_REACTION_BUILD_UP = 1,
-    CROWD_REACTION_CHEER = 2,        // also set when a runner is out during play
-    CROWD_REACTION_HOME_RUN_OR_FOUL = 9, // a home run, or a foul ball that stays foul
-} CROWD_REACTION_STAGE;
-
 // .text:0x0008FC0C size:0x74 mapped:0x806CECA0
 void stopCrowdReactionSounds(void) {
     sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_QUIET;
@@ -980,6 +972,7 @@ void soundControl(void) {
         }
         if (g_Practice.pauseMenuActive != 0) {
             pauseState = pauseControl.state;
+            // States 6 to 9: the practice menu and lesson menu, with their fades (no music).
             if (pauseState == PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE || (u8)(pauseState - PRACTICE_PAUSE_STATE_PRACTICE_MENU) <= 1 ||
                 pauseState == PRACTICE_PAUSE_STATE_LESSON_MENU) {
                 track = MUSIC_TRACK_NONE;

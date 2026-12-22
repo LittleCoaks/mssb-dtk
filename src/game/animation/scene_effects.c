@@ -1873,7 +1873,7 @@ void contactWord_update(void) {
             } else if ((UI_REC(7)->frame >> 16) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
-                if (g_SceneEffects.starEffectCaptain != 0) {
+                if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
                     UI_REC(8)->x = 320.0f;
                     UI_REC(8)->y = 224.0f - pos.y;
                     UI_REC(8)->z = 0.0f;
@@ -1905,7 +1905,7 @@ void contactWord_update(void) {
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
-        } else if (g_SceneEffects.starEffectCaptain != 0) {
+        } else if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
@@ -2649,14 +2649,14 @@ void updateFootFlags(void) {
     if (g_d_GameSettings.minigamesEnabled != 0) {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-            if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != 0 && i == dash[i].dashingFielderIndex) {
+            if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != DASH_STATE_NONE && i == dash[i].dashingFielderIndex) {
                 ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     } else {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (ANIM_OBJ(i) != NULL && dash->sprintingState != 0 && i == dash->dashingFielderIndex) {
+            if (ANIM_OBJ(i) != NULL && dash->sprintingState != DASH_STATE_NONE && i == dash->dashingFielderIndex) {
                 ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }

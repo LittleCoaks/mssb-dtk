@@ -218,7 +218,7 @@ void setDefaultInMemBatter(void) {
     g_Batter.framesBuntHeld = 0;
     g_Batter.isBunting = false;
     g_Batter.buntStatus = BUNT_STATUS_NONE;
-    g_Batter.missedBuntStatus = 0;
+    g_Batter.missedBuntStatus = MISSED_BUNT_STATUS_NONE;
     g_Batter.contactMadeInd = 0;
     g_Batter.hitByPitch = 0;
     g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_NONE;
@@ -339,13 +339,6 @@ void updateBallHittableZoneStatus(void) {
         }
     }
 }
-
-// g_Practice.scriptedSwingMode, set by the practice script: the swing the script forces.
-typedef enum _SCRIPTED_SWING_MODE {
-    SCRIPTED_SWING_MODE_TAP = 1,     // a plain swing on the swing frame
-    SCRIPTED_SWING_MODE_CHARGED = 2, // hold the button until the swing frame, then release
-    SCRIPTED_SWING_MODE_STAR = 3,    // a star swing on the swing frame
-} SCRIPTED_SWING_MODE;
 
 // .text:0x00013D94 size:0x528 mapped:0x80652e28
 void batterHumanControlled(void) {
@@ -891,7 +884,7 @@ void calculateIfHitBall(void) {
     if (g_Batter.isBunting) {
         batterZ = g_Batter.boxPosition.z;
     }
-    else if (!hittableFrameInd[g_Batter.hitGeneralType != 0][g_Batter.framesSinceStartOfSwing]) {
+    else if (!hittableFrameInd[g_Batter.hitGeneralType != BAT_CONTACT_TYPE_SLAP][g_Batter.framesSinceStartOfSwing]) {
         return;
     } else {
         batterZ = g_Batter.boxPosition.z;
@@ -1428,7 +1421,7 @@ void calculateVerticalAngle(void) {
             if (hudPopup == 1) {
                 g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT;
             } else if (hudPopup == 2) {
-                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT_ALT;
             }
 
             if (trajOverrideCode == TRAJ_OVERRIDE_NONE) {
