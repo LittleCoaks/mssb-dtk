@@ -35,6 +35,9 @@ typedef enum ChallengeResultKind {
     CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW = 11
 } ChallengeResultKind;
 #define CHALLENGE_RESULT_KIND_COUNT 12
+#define ENDING_TEAM_SLOT_COUNT 5 // endingFlyers and endingLargeCharacters each hold this many
+#define CHARACTER_SIZE_CLASS_LARGEST 4 // ScoutFlagTable.sizeClass: 0 smallest to 4 largest
+#define MINIGAME_OPPONENT_BIT(opponent) (1 << (opponent)) // one bit per minigame opponent
 
 // MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
 typedef enum ChallengeSceneMode {

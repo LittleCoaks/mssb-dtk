@@ -173,7 +173,7 @@ void challenge_buildEndingTeamLists(void) {
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < ENDING_TEAM_SLOT_COUNT; i++) {
         menuWork->endingFlyers[i] = CHAR_ID_NONE;
         menuWork->endingLargeCharacters[i] = CHAR_ID_NONE;
     }
@@ -201,10 +201,10 @@ void challenge_buildEndingTeamLists(void) {
             }
         }
     }
-    // The largest characters (sizeClass 4) move to endingLargeCharacters.
+    // The largest characters (CHARACTER_SIZE_CLASS_LARGEST) move to endingLargeCharacters.
     m = 0;
     for (i = 0; i < k; i++) {
-        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass == 4) {
+        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass == CHARACTER_SIZE_CLASS_LARGEST) {
             menuWork->endingLargeCharacters[m] = menuWork->endingRecruits[i];
             m++;
             menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
@@ -248,7 +248,7 @@ void challenge_buildEndingTeamLists(void) {
         }
     }
     // Petey always takes slot 2 of endingLargeCharacters.
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < ENDING_TEAM_SLOT_COUNT; i++) {
         if (menuWork->endingLargeCharacters[i] == CHAR_ID_PETEY) {
             s16 tmp = menuWork->endingLargeCharacters[2];
             menuWork->endingLargeCharacters[2] = menuWork->endingLargeCharacters[i];
@@ -813,91 +813,91 @@ void challenge_showMinigameAndCoinMissions(void) {
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_0:
-                            if ((challengeState->minigameOpponentsBeatenBits & 1) && challengeState->difficulty >= minStars) {
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(0)) && challengeState->difficulty >= minStars) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_1:
-                            if ((challengeState->minigameOpponentsBeatenBits & 2) && challengeState->difficulty >= minStars) {
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(1)) && challengeState->difficulty >= minStars) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_2:
-                            if ((challengeState->minigameOpponentsBeatenBits & 4) && challengeState->difficulty >= minStars) {
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(2)) && challengeState->difficulty >= minStars) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_3:
-                            if ((challengeState->minigameOpponentsBeatenBits & 8) && challengeState->difficulty >= minStars) {
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(3)) && challengeState->difficulty >= minStars) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_4:
-                            if ((challengeState->minigameOpponentsBeatenBits & 0x10) && challengeState->difficulty >= minStars) {
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(4)) && challengeState->difficulty >= minStars) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_0_WITH_CAPTAIN:
-                            if ((challengeState->minigameOpponentsBeatenBits & 1) && challengeState->captain == minStars &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(0)) && challengeState->captain == minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_1_WITH_CAPTAIN:
-                            if ((challengeState->minigameOpponentsBeatenBits & 2) && challengeState->captain == minStars &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(1)) && challengeState->captain == minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_2_WITH_CAPTAIN:
-                            if ((challengeState->minigameOpponentsBeatenBits & 4) && challengeState->captain == minStars &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(2)) && challengeState->captain == minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_3_WITH_CAPTAIN:
-                            if ((challengeState->minigameOpponentsBeatenBits & 8) && challengeState->captain == minStars &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(3)) && challengeState->captain == minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_4_WITH_CAPTAIN:
-                            if ((challengeState->minigameOpponentsBeatenBits & 0x10) && challengeState->captain == minStars &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(4)) && challengeState->captain == minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_0_RECRUITED:
                             recruited = challenge_isCharRecruited(charID);
-                            if ((challengeState->minigameOpponentsBeatenBits & 1) && recruited == TRUE &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(0)) && recruited == TRUE &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_1_RECRUITED:
                             recruited = challenge_isCharRecruited(charID);
-                            if ((challengeState->minigameOpponentsBeatenBits & 2) && recruited == TRUE &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(1)) && recruited == TRUE &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_2_RECRUITED:
                             recruited = challenge_isCharRecruited(charID);
-                            if ((challengeState->minigameOpponentsBeatenBits & 4) && recruited == TRUE &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(2)) && recruited == TRUE &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_3_RECRUITED:
                             recruited = challenge_isCharRecruited(charID);
-                            if ((challengeState->minigameOpponentsBeatenBits & 8) && recruited == TRUE &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(3)) && recruited == TRUE &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         case STAR_MISSION_SHOW_MINIGAME_4_RECRUITED:
                             recruited = challenge_isCharRecruited(charID);
-                            if ((challengeState->minigameOpponentsBeatenBits & 0x10) && recruited == TRUE &&
+                            if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(4)) && recruited == TRUE &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
