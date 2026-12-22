@@ -7,10 +7,6 @@
 #include "main/model/File_0x8001b80c.h"
 #include "main/system/system_state.h"
 
-/* The two feet: bone ids for getAnimRelatedCoordinates (PART_LEFT_FOOT and PART_RIGHT_FOOT in character_viewer.h). */
-#define FOOT_BONE_LEFT 0x1E
-#define FOOT_BONE_RIGHT 0x22
-
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured footstep dust of one actor.
 

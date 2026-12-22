@@ -16,10 +16,6 @@
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
 // and File_0x8004ad54.c plus takeDryBonesHitByPitch ... resetEffectState.
 
-/* Foot bones, as in slide_effect.c. */
-#define FOOT_BONE_LEFT 0x1E
-#define FOOT_BONE_RIGHT 0x22
-
 /* Entry of animEffectTypes that plays nothing. */
 #define ANIM_EFFECT_NONE 0xB
 

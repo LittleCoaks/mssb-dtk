@@ -31,6 +31,10 @@ typedef struct HandItemSet {
 
 #define ANIM_BANK_KIND_COUNT 6
 
+/* The two feet: bone ids for getAnimRelatedCoordinates (PART_LEFT_FOOT and PART_RIGHT_FOOT in character_viewer.h). */
+#define FOOT_BONE_LEFT 0x1E
+#define FOOT_BONE_RIGHT 0x22
+
 /* CharacterModel.nextStart: when the animation in the next... fields starts. */
 enum {
     ANIM_START_NONE = 0,
