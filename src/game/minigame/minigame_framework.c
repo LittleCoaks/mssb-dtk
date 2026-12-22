@@ -811,7 +811,7 @@ void minigames_0x1B(void) {
         g_GameLogic.gameStatusStep++;
         break;
     }
-    hugeAnimStruct._307A = 0;
+    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
     SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
 }
 
@@ -1126,8 +1126,9 @@ void toyFieldCharSelectSwitcher(void) {
         }
         hugeAnimStruct._307E = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
-        hugeAnimStruct._307A = 5;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF_CENTER;
         g_Minigame.charSelectOpponentSlot = -1;
+
         g_GameLogic.framesInGameStatus_copy = 0;
         g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
         g_Minigame._19E2 = 0;
@@ -1196,7 +1197,7 @@ void toyFieldCharSelectSwitcher(void) {
                 SetGameStatus(GAME_STATUS_MINIGAME_SELECT);
             }
         }
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         break;
     case TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU:
         unregisterMatchHudObjects();
@@ -1225,7 +1226,7 @@ void toyFieldCharSelectSwitcher(void) {
     case TOY_FIELD_CHAR_SELECT_STEP_START:
         resetAnimTracks();
         minigames_fillRoster();
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_NONE;
         if (g_Minigame.grandPrixInd != 0) {
             minigameStartGrandPrix();
@@ -3033,7 +3034,7 @@ void postMinigame(void) {
         g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
         minigameWinnerSpotlight_stop();
         minigameWinnerStars_stop();
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
@@ -3201,7 +3202,7 @@ void minigamePause(void) {
         }
         break;
     case MINIGAME_PAUSE_STATE_EXIT:
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         g_Minigame.minigameInactiveInd = TRUE;
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Minigame.pauseInd = FALSE;
@@ -3254,7 +3255,7 @@ void minigamePause(void) {
     case MINIGAME_PAUSE_STATE_RETRY:
         g_Minigame.retryInd = TRUE;
         mm_UnloadModels();
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         stopAllEffects();
         g_Minigame.minigameInactiveInd = TRUE;
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;

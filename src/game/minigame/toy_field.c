@@ -608,7 +608,8 @@ void toyFieldGameStartMovie(void) {
         }
         hugeAnimStruct._307E = 1;
         HUGE_ANIM_FLAG(0x2D8E) = 0;
-        hugeAnimStruct._307A = 3;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OBJECTS;
+
         if (g_Minigame.challengeModeInd != 0) {
             g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_WAIT_CHAR_LOAD;
         } else {
@@ -1504,7 +1505,8 @@ void toyFieldPostMenu(void) {
         break;
     case TOY_FIELD_PAUSE_STATE_POST_EXIT: {
         BOOL start;
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
+
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         start = FALSE;
         if (pauseControl.cursor == 0) {

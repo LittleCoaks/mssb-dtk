@@ -96,7 +96,8 @@ void graphicsFunction_minigames(void) {
         return;
     }
 
-    if (hugeAnimStruct._307A == 0) {
+    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_OFF) {
+
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;

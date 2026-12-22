@@ -199,7 +199,7 @@ void practice_mainMenu_stateHandling(void) {
             stopMenuMusic();
             messageBox_forceClosed();
             switchSecondaryGameMode(SECONDARY_GAME_MODE_RETURN_TO_MENU);
-            hugeAnimStruct._307A = FALSE;
+            hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
         }
         break;
     default:
@@ -410,8 +410,9 @@ void practiceMenu_characterSelectStateHandling(void) {
             g_Minigame.battingHandedness[i] = player->stats.BattingStance + player->stats.FieldingArm * 2;
         }
         HUGE_ANIM_FLAG(0x2D77) = FALSE;
-        hugeAnimStruct._307A = 5;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF_CENTER;
         g_Minigame.charLoadSlot = -1;
+
         g_GameLogic.framesInGameStatus_copy = 0;
         g_Practice.characterLoadStarted = FALSE;
         g_Practice.practiceState++;
