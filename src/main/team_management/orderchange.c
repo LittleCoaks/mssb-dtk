@@ -14,9 +14,6 @@
 /* The top of a stat bar in the team management stat views. */
 #define STAT_BAR_MAX 10
 
-/* Characters per captain group, as in z_menu.c. */
-#define CHARS_PER_CAPTAIN_GROUP 9
-
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
@@ -100,8 +97,8 @@ void transferStatsToInMemRoster(u8 team) {
         }
     } else {
         charID = inMemRoster[team][slot].stats.CharID;
-        row = charID / CHARS_PER_CAPTAIN_GROUP;
-        col = charID % CHARS_PER_CAPTAIN_GROUP;
+        row = charID / CHAR_STATS_PER_ROW;
+        col = charID % CHAR_STATS_PER_ROW;
         copyCharacterStats(&inMemRoster[team][slot], &Static_Stats_Tables.characterStats[row][col]);
     }
 }

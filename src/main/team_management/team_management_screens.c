@@ -24,8 +24,6 @@
 #define TEAM_MANAGEMENT_STEP_ROW 9
 /* Scout flag records per character (the UI records are flag + player * 5). */
 #define SCOUT_FLAGS_PER_CHARACTER 5
-/* Characters per captain group, as in z_menu.c. */
-#define CHARS_PER_CAPTAIN_GROUP 9
 
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
 
@@ -189,8 +187,8 @@ void starMissionMenu_open(MenuScene* scene) {
         g_TeamManagement.playerIndexNoVariants = characterStaticIndexes[g_TeamManagement.starMenuCharID].trackerIdx;
         rank = g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].variantClassification;
         requirementRow = characterStaticIndexes[g_TeamManagement.starMenuCharID].requirementRow;
-        characterClass = Static_Stats_Tables.characterStats[g_TeamManagement.starMenuCharID / CHARS_PER_CAPTAIN_GROUP]
-                                                          [g_TeamManagement.starMenuCharID % CHARS_PER_CAPTAIN_GROUP].stats.CharacterClass;
+        characterClass = Static_Stats_Tables.characterStats[g_TeamManagement.starMenuCharID / CHAR_STATS_PER_ROW]
+                                                          [g_TeamManagement.starMenuCharID % CHAR_STATS_PER_ROW].stats.CharacterClass;
         switch (rank) {
         case CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN:
             rank = 3;
