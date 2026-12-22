@@ -3,10 +3,10 @@
 
 #include "mssbTypes.h"
 
-typedef struct Unk8Rec {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s32 unk4;
-} Unk8Rec;
+typedef struct SortRecord {
+    /* 0x0 */ u32 value; // moved with the key, never read by the sort
+    /* 0x4 */ s32 key;
+} SortRecord;
 
 void fn_2_1254(void);
 u32 readValueBySize(u8 *p, int off, int type);
@@ -14,7 +14,7 @@ void addSaturateS16(s16 *p, int v);
 void addSaturateU8(u8 *p, int v);
 void addSaturateU16(u16 *p, int v);
 void addSaturateS32(u32 *p, u16 v);
-void insertionSortByKey(Unk8Rec *arr, int n, int desc);
+void insertionSortByKey(SortRecord *arr, int n, BOOL descending);
 int glyphStringEquals(u16 *a, u16 *b);
 int glyphStringWidth(u16 *s);
 int randomRange(int a, int b);

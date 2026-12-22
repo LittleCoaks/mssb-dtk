@@ -82,7 +82,7 @@ int glyphStringEquals(u16 *a, u16 *b) {
 }
 
 // .text:0x00001354 size:0x108 mapped:0x806403E8
-void insertionSortByKey(Unk8Rec *arr, int n, int desc) {
+void insertionSortByKey(SortRecord *arr, int n, BOOL descending) {
     u32 i;
     u32 j;
 
@@ -90,11 +90,11 @@ void insertionSortByKey(Unk8Rec *arr, int n, int desc) {
         return;
     }
 
-    if (desc == 0) {
+    if (descending == FALSE) {
         for (i = 0; i < n; i++) {
             j = i;
-            while (j >= 1 && arr[j - 1].unk4 > arr[j].unk4) {
-                Unk8Rec tmp = arr[j - 1];
+            while (j >= 1 && arr[j - 1].key > arr[j].key) {
+                SortRecord tmp = arr[j - 1];
                 arr[j - 1] = arr[j];
                 arr[j] = tmp;
                 j--;
@@ -103,8 +103,8 @@ void insertionSortByKey(Unk8Rec *arr, int n, int desc) {
     } else {
         for (i = 0; i < n; i++) {
             j = i;
-            while (j >= 1 && arr[j - 1].unk4 < arr[j].unk4) {
-                Unk8Rec tmp = arr[j - 1];
+            while (j >= 1 && arr[j - 1].key < arr[j].key) {
+                SortRecord tmp = arr[j - 1];
                 arr[j - 1] = arr[j];
                 arr[j] = tmp;
                 j--;

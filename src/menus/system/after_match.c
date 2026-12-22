@@ -4,7 +4,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_file_select
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
-#include "menus/system/menu_work.h"
+#include "menus/system/menu_work_buffer.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -38,7 +38,7 @@ enum {
 
 static int afterMatchStep;
 extern MenuControl *menuControlPtr;
-extern u8 *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern u8 *challengeState;
 extern u8 lbl_8037169C[0x1C];
 
@@ -46,8 +46,6 @@ void clearModelState(void);
 void changeScreenVariables(u16 screen);
 void fn_2_4AB1C(void);
 int fn_2_46D00(void);
-
-#define WB(off) (menuWork[(off)])
 
 DebugMenuText afterMatchDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
@@ -71,7 +69,7 @@ BOOL challenge_applyResultAndCheckCleared(void) {
 
     if (menuControlPtr->sceneMode == 3) {
         fn_2_4AB1C();
-        if ((s8)WB(0x197843) == 0) {
+        if (menuWork->challengeResult == 0) {
             if (challengeState[0x441C] == 5) {
                 if (fn_2_46D00() != 0) {
                     found = TRUE;
@@ -90,7 +88,7 @@ void afterMatch_drawTask(void) {
 
     switch (task->step) {
     case FILE_TASK_STEP_START:
-        WB(0x19783E) = 0;
+        menuWork->confirmed = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         task->step = FILE_TASK_STEP_WAIT_SCENE;
         break;
@@ -100,7 +98,7 @@ void afterMatch_drawTask(void) {
         }
         break;
     case FILE_TASK_STEP_WAIT_A:
-        if (g_PadInput[(s8)WB(0x190000 + MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
+        if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             task->step = FILE_TASK_STEP_WAIT_EXIT;
         }
@@ -116,7 +114,7 @@ void afterMatch_drawTask(void) {
         task->step = FILE_TASK_STEP_START;
         break;
     }
-    if (WB(0x19783F) == 1) {
+    if (menuWork->skip == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         task->step = FILE_TASK_STEP_START;

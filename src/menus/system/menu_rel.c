@@ -35,7 +35,7 @@ DrawCallbackNode menuRelDrawCallback = {0, menuRel_setDrawZCompare};
 // .text:0x00000088 size:0x88
 void _prolog(void) {
     menuControlVariables = &g_MenuControl;
-    g_MenuControl.currentScene = MENU_SCREEN_NONE;
+    g_MenuControl.currentScreen = MENU_SCREEN_NONE;
     addDrawCallback(0, &menuRelDrawCallback);
     insertSceneTask(menuRel_init, 0x8000);
     resetCursorFramesTillMovable();

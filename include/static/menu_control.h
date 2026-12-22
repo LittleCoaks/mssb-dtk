@@ -7,14 +7,19 @@
 // REL addresses it as its own symbol (base +0, fields +0x30/+0x32) and keeps
 // a pointer to it in menuControlPtr.
 typedef struct _MenuControl {
-    /*0x00*/ s16 rel;           // MENU_REL_STEP (menus/menu_boot.h); Rio reads 0 boot, 4 menu, 5 match
-    /*0x02*/ u16 currentScene;  // the menu screenCode (5 main menu, 6 options, ...)
-    /*0x04*/ u16 _4;
-    /*0x06*/ u16 previousScene;
-    u8 _pad_8[0x28];
+    /*0x00*/ u16 rel;           // MENU_REL_STEP (menus/menu_boot.h); Rio reads 0 boot, 4 menu, 5 match
+    /*0x02*/ u16 currentScreen; // MENU_SCREEN
+    /*0x04*/ u16 currentState;  // step of the current screen
+    /*0x06*/ u16 previousScreen;
+    /*0x08*/ u16 previousState;
+    /*0x0A*/ u8 _0A[0x0C - 0x0A];
+    /*0x0C*/ u16 latchedTriggers[2]; // buttons pressed since the port was last read
+    /*0x10*/ u8 latchedPortsRead;    // bit per port; its latch is cleared at the end of the frame
+    /*0x11*/ u8 _11[0x30 - 0x11];
     /*0x30*/ s16 sceneMode;
     /*0x32*/ s16 sceneState;
-    u8 _pad_34[0x4];
+    /*0x34*/ u8 _34; // set while Challenge runs; no reader found
+    /*0x35*/ u8 _35[0x38 - 0x35];
 } MenuControl; // size: 0x38
 
 extern MenuControl g_MenuControl;

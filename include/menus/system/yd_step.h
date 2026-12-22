@@ -3,14 +3,9 @@
 
 #include "mssbTypes.h"
 #include "main/system/scene_task_list.h"
+#include "static/menu_control.h"
 
-typedef struct menuControlStruct {
-    /* 0x00 */ u16 unk_00;
-    /* 0x02 */ u16 currentScreen;
-    /* 0x04 */ u16 currentState;
-    /* 0x06 */ u16 previousScreen;
-    /* 0x08 */ u16 previousState;
-} menuControlStruct; // size 0xA
+typedef MenuControl menuControlStruct;
 
 int loadMenuAudioGroup(void);
 void endStepWithState(s16 state);

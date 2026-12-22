@@ -14,6 +14,20 @@ typedef struct CamPreset {
     /* 0x20 */ f32 fov;
 } CamPreset;
 
+/* The camera block of the menu scenes (menuCamera). The trophy room code (rep_0DE0.h) lays out
+ * the same block without a field of view. */
+typedef struct MenuCamera {
+    /* 0x00 */ Mtx view;
+    /* 0x30 */ u16 pitch;
+    /* 0x32 */ u16 yaw;
+    /* 0x34 */ f32 strafeSpeed;  // free look: sideways speed
+    /* 0x38 */ f32 forwardSpeed; // free look: forward speed
+    /* 0x3C */ f32 fov;
+    /* 0x40 */ Vec target;
+    /* 0x4C */ Vec eye;
+    /* 0x58 */ s32 _58; // cleared on snap, never read
+} MenuCamera;
+
 extern CamPreset menuCameraPresets[20];
 extern f32 menuCameraSpringParams[3][6];
 
@@ -43,16 +57,16 @@ extern f32 menuCameraSpringParams[3][6];
 #define MENU_CAM_MODE_PRESET          0
 #define MENU_CAM_MODE_DEBUG_FREE_LOOK 1
 
-void menuCamera_springTarget(void *arg0, Vec *arg1);
-void menuCamera_springTarget2D(void *arg0, Vec *arg1);
-void menuCamera_springEye(void *arg0, Vec *arg1);
-void menuCamera_updateDebugFreeLook(Mtx arg0);
-void menuCamera_updatePreset(Mtx arg0);
-void menuCamera_update(Mtx arg0);
-void menuCamera_snapToPreset(Mtx arg0);
-void menuCamera_setEyeFollowsSlot(u8 arg0);
-void menuCamera_setFollowSlot(s16 arg0);
-void menuCamera_setSpringPreset(s32 arg0);
-void menuCamera_resetSpring(s32 arg0);
+void menuCamera_springTarget(void *view, Vec *position);
+void menuCamera_springTarget2D(void *view, Vec *position);
+void menuCamera_springEye(void *view, Vec *position);
+void menuCamera_updateDebugFreeLook(Mtx view);
+void menuCamera_updatePreset(Mtx view);
+void menuCamera_update(Mtx view);
+void menuCamera_snapToPreset(Mtx view);
+void menuCamera_setEyeFollowsSlot(u8 follow);
+void menuCamera_setFollowSlot(s16 slot);
+void menuCamera_setSpringPreset(s32 preset);
+void menuCamera_resetSpring(s32 preset);
 
 #endif // !__MENUS_SYSTEM_MENU_CAMERA_H_

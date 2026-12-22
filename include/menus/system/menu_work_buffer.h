@@ -25,19 +25,19 @@ enum {
 
 // Entry states. A request puts an entry in the state of the same name.
 enum {
-    MENU_ENTRY_NO_REQUEST = -1,
-    MENU_ENTRY_INIT = 0,
-    MENU_ENTRY_SHOW = 2,
-    MENU_ENTRY_SHOWING = 3,
-    MENU_ENTRY_HIDE = 5,
-    MENU_ENTRY_HIDING = 6,
-    MENU_ENTRY_HIDDEN = 7,
-    MENU_ENTRY_RELOAD = 0x08,
-    MENU_ENTRY_REFRESH = 0x11,
-    MENU_ENTRY_PAGE_LEFT = 0x1E,
-    MENU_ENTRY_PAGE_RIGHT = 0x21,
-    MENU_ENTRY_SHOWN = 0x25,
-    MENU_ENTRY_IDLE = 0x26
+    ENTRY_STATE_NONE = -1,
+    ENTRY_STATE_INIT = 0,
+    ENTRY_STATE_SHOW = 2,
+    ENTRY_STATE_SHOWING = 3,
+    ENTRY_STATE_HIDE = 5,
+    ENTRY_STATE_HIDING = 6,
+    ENTRY_STATE_HIDDEN = 7,
+    ENTRY_STATE_RELOAD = 0x08,
+    ENTRY_STATE_REFRESH = 0x11,
+    ENTRY_STATE_PAGE_LEFT = 0x1E,
+    ENTRY_STATE_PAGE_RIGHT = 0x21,
+    ENTRY_STATE_SHOWN = 0x25,
+    ENTRY_STATE_IDLE = 0x26
 };
 
 struct TextScene;
@@ -277,7 +277,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19785F */ u8 _pad19785F[0x197862 - 0x19785F];
     /* 0x197862 */ E(s8, BOOL) showSampleRecords;
     /* 0x197863 */ s8 activePort; // controller port driving the menus
-    /* 0x197864 */ u8 _pad197864[0x197866 - 0x197864];
+    /* 0x197864 */ u8 _197864[2];
     /* 0x197866 */ s8 newStarCount;
     /* 0x197867 */ s8 newStarSelected;
     /* 0x197868 */ s8 newStarCharacters[54];

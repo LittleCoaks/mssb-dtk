@@ -577,7 +577,7 @@ void fn_2_52260(void) {
 void fn_2_52198(void) {
     s32 screen;
 
-    if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
