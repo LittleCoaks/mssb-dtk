@@ -207,7 +207,7 @@ void makeThrowVariables(int fielderIndex) {
     g_Ball.fielderAboutToGetBall_hasBall = -1;
     g_Ball.thrownBallHasHitGround = 0;
     g_Ball.throwingFielder = fielderIndex;
-    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = g_Ball.timeSinceBallPickedUp;
+    g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = g_Ball.timeSinceBallPickedUp;
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.ballZoneFromHomeAtStartOfThrow = g_Ball.ballZoneAwayFromHome;
     g_Ball.throwStartingLocation.x = g_Ball.ballPosition.x;
@@ -1036,7 +1036,7 @@ void knockBallLoose(int fielderIndex, int knockOutCause) {
         g_Ball.ballIsLooseInd_unused = 0;
         g_Ball.fielderAboutToGetBall_hasBall = -1;
         g_Ball.thrownBallHasHitGround = 0;
-        g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = g_Ball.timeSinceBallPickedUp;
+        g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = g_Ball.timeSinceBallPickedUp;
         g_Ball.timeSinceBallPickedUp = -1;
         g_Ball.ballIsRollingIndicator = 0;
         g_Ball.groundRuleDoubleInd = 0;

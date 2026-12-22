@@ -1094,8 +1094,8 @@ void practice_resetInstructionState(void) {
     g_Practice.cpu_inputDuration[0] = 0;
     g_Practice.cpu_inputDuration[1] = 0;
     g_Practice.frames_sincePracticeCompleted = 0;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = BATTING_HAND_RIGHT;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = BATTING_HAND_RIGHT;
     g_GameLogic.pitcherAIInd[0] = g_GameLogic.pitcherAIInd[1] = FALSE;
     g_GameLogic.batterAIInd[0] = g_GameLogic.batterAIInd[1] = FALSE;
     g_GameLogic.teamAIInd[0] = g_GameLogic.teamAIInd[1] = FALSE;
@@ -1223,7 +1223,7 @@ void playPracticeCPUInputs(void) {
         if (g_Practice.instructionComplete_readyToAdvance == 1) {
             lbl_80366158[0x28] = 1;
         }
-        g_Practice.readyToMoveToNextInstruction = 1;
+        g_Practice.skipPracticeFrameInd = 1;
         return;
     }
 
@@ -1231,7 +1231,7 @@ void playPracticeCPUInputs(void) {
         g_Practice.scriptPauseFrames--;
         if (g_Practice.scriptPauseFrames != 0) {
             lbl_80366158[0x28] = 1;
-            g_Practice.readyToMoveToNextInstruction = 1;
+            g_Practice.skipPracticeFrameInd = 1;
             return;
         }
     }

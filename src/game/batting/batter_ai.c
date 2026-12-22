@@ -25,7 +25,7 @@ static inline int getPitchZone(void) {
     int zone;
 
     for (zone = 0; zone < PITCH_ZONE_COUNT - 1; zone++) {
-        if (g_Pitcher.pitchXPosition < batterAIPitchXZoneBounds[zone]) {
+        if (g_Pitcher.pitchXAtBatterNoCurve < batterAIPitchXZoneBounds[zone]) {
             break;
         }
     }
@@ -414,7 +414,7 @@ void batterTrackBallInBox(void) {
             g_AiLogic.batterAITrackBallPoorlyOffset = RandomF32_Game_Range(-batterAIPrincessPitchMaxOffset, batterAIPrincessPitchMaxOffset);
             g_AiLogic.aIBatterTrackingCode = BATTER_AI_TRACKING_READ;
             return;
-        } else if (g_Pitcher.pitchXPosition2 >= batterAIPitchXZoneBounds[1] && g_Pitcher.pitchXPosition2 < batterAIPitchXZoneBounds[2]) {
+        } else if (g_Pitcher.pitchXAtBatterWithCurve >= batterAIPitchXZoneBounds[1] && g_Pitcher.pitchXAtBatterWithCurve < batterAIPitchXZoneBounds[2]) {
             downMiddle = 1;
             prob = batterAIReadPitchProb[4][g_AiLogic.aIBatterDifficulty];
         } else {
@@ -454,7 +454,7 @@ void batterTrackBallInBox(void) {
         if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
             g_AiLogic.batterAIDesiredXPosInBox = g_AiLogic.batterAITrackBallPoorlyOffset;
         } else {
-            pitchX = g_Pitcher.pitchXPosition;
+            pitchX = g_Pitcher.pitchXAtBatterNoCurve;
             if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
                 if (g_Pitcher.warioWaluStarPitchRightLeft == 0) {
                     pitchX += lbl_3_data_5EB8[0];

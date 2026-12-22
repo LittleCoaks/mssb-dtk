@@ -409,7 +409,7 @@ void initNewInning(void) {
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_BallsStrikesOuts.pitcherChargedWithWalk = -1;
-    g_BallsStrikesOuts.stateRelated = 0;
+    g_BallsStrikesOuts.unused_21 = 0;
     g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;
     g_GameLogic.humanMvpInd = 0;
 }
@@ -450,7 +450,7 @@ void matchTransitionPrepareNextAB(void) {
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         g_BallsStrikesOuts.pitcherChargedWithWalk = -1;
-        g_BallsStrikesOuts.stateRelated = 0;
+        g_BallsStrikesOuts.unused_21 = 0;
         g_GameLogic.playersResetPending = 1;
         g_GameLogic.playersJustReset = 1;
         g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;

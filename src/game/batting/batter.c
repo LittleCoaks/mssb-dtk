@@ -267,7 +267,7 @@ void setDefaultInMemBatter(void) {
     g_Batter.batPosition.y = g_Batter.boxPosition.y;
     g_Batter.batPosition.z = g_Batter.boxPosition.z;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        g_Batter.aiControlledInd = g_Practice.practiceBatterHandedness;
+        g_Batter.aiControlledInd = g_Practice.batterAIInd;
     } else if (g_d_GameSettings.minigamesEnabled) {
         g_Batter.aiControlledInd = g_Minigame.playerSlots.aiControlledInd[g_Minigame.rosterID];
     } else {

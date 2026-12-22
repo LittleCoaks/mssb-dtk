@@ -519,7 +519,7 @@ void running_setDefaultRunners(void) {
         }
     }
     g_Runners[0].forcedToAdvanceInd = TRUE;
-    g_Runners[0].unused_AIRelated = 1;
+    g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
     g_Runners[0].runnerDidntReachOnError = 1;
     g_Runners[0].pitcherWhoLetRunnerOnBase =
@@ -568,7 +568,7 @@ void running_initLiveBallWithoutContact(void) {
 
     running_cancelLeadoffs();
     for (i = 1; i < 4; i++, runner++) {
-        runner->unused_AIRelated = 0;
+        runner->unused_batterRunnerInd = 0;
         runner->tagUpStatus = TAG_UP_TYPE_NONE;
         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
@@ -593,9 +593,9 @@ void running_initRunnersOnContact(void) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
         }
         if (i == 0) {
-            g_Runners[i].unused_AIRelated = 1;
+            g_Runners[i].unused_batterRunnerInd = 1;
         } else {
-            g_Runners[i].unused_AIRelated = 0;
+            g_Runners[i].unused_batterRunnerInd = 0;
             if (g_BallsStrikesOuts.storedOuts < 2) {
                 g_Runners[i].tagUpStatus = TAG_UP_TYPE_PENDING;
             } else {
@@ -745,8 +745,8 @@ void running_checkForOuts(void) {
             if (contact == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == 2) {
                 running_recordOut(0);
                 g_Runners[0].outType = OUT_TYPE_CAUGHT;
-                if (g_Ball.fielderWhoGotLastOut < 0) {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.fielderWBallIndex;
+                if (g_Ball.fielderWhoGotFirstOut < 0) {
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWBallIndex;
                 }
             }
 
@@ -758,9 +758,9 @@ void running_checkForOuts(void) {
                     runner->outType = OUT_TYPE_TAG;
                     g_FieldingLogic.runnerBeingTargettedForOut = -1;
                     g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
-                    if (g_Ball.fielderWhoGotLastOut < 0) {
+                    if (g_Ball.fielderWhoGotFirstOut < 0) {
                         fielder = g_Ball.fielderWithBallIndexStored2;
-                        g_Ball.fielderWhoGotLastOut = fielder;
+                        g_Ball.fielderWhoGotFirstOut = fielder;
                         if (fielder >= FIELDING_POSITION_LEFT_FIELD && runner->baseOfFailedBodyCheck == 0 && g_Ball.numberOfThrowsDuringPlay == 2 &&
                             g_Ball.timeSinceBallPickedUp < specialFielderActionConstants.bigPlayMaxHoldFrames) {
                             g_HudEventQueue.hudPopupCode = 4;
@@ -795,8 +795,8 @@ void running_checkForOuts(void) {
                     }
                     runner->outType = OUT_TYPE_TAG;
                     g_FieldingLogic.runnerBeingTargettedForOut = -1;
-                    if (g_Ball.fielderWhoGotLastOut < 0) {
-                        g_Ball.fielderWhoGotLastOut = g_Ball.fielderWithBallIndexStored2;
+                    if (g_Ball.fielderWhoGotFirstOut < 0) {
+                        g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWithBallIndexStored2;
                     }
                     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                         if (g_Ball.throwingFielder >= 0 && g_FieldingLogic.lastThrowWasLaser != 0) {
@@ -832,18 +832,18 @@ void running_checkForOuts(void) {
 void running_beginFrame_checkForceOut(void) {
     if (g_Ball.baseBallAndFielderAreOn >= 0 && g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_IN_AIR &&
         g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_CAUGHT &&
-        g_Fielders[g_Ball.fielderWBallIndex].always0_forcePlayRelated == 0) {
+        g_Fielders[g_Ball.fielderWBallIndex].always0_blocksForceOut == 0) {
         int index = (g_Ball.baseBallAndFielderAreOn + 3) & 3;
 
         if (g_Runners[index].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
             running_recordOut(index);
             g_Runners[index].forceOutCd = FORCE_OUT_TYPE_OUT_ON_FORCE;
             g_Runners[index].outType = OUT_TYPE_FORCE;
-            if (g_Ball.fielderWhoGotLastOut < 0) {
+            if (g_Ball.fielderWhoGotFirstOut < 0) {
                 if (g_Ball.throwingFielder < 0) {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.fielderWBallIndex;
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWBallIndex;
                 } else {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.throwingFielder;
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.throwingFielder;
                     if (g_FieldingLogic.lastThrowWasLaser != 0 && !g_d_GameSettings.exhibitionMatchInd) {
                         if (scoutState.humanTeam == g_GameLogic.teamFielding) {
                             starMissionsQuantityBased(STAR_MISSION_EVENT_LASER_THROW_OUT, g_Fielders[g_Ball.throwingFielder].rosterLocation);

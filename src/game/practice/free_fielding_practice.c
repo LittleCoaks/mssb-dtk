@@ -157,12 +157,12 @@ void fieldingPractice_resetMem(void) {
     g_GameLogic.autoFielding[1] = 0;
     g_GameLogic.batterAIInd[1] = 0;
     g_GameLogic.autoRunningInd[1] = 0;
-    g_Practice.aIEnabled = 0;
-    g_Practice.practiceBatterHandedness = 0;
+    g_Practice.pitcherAIInd = 0;
+    g_Practice.batterAIInd = 0;
     g_Practice.freePracticeInd_writeOnly = 0;
     g_Practice.freeFieldingInd_writeOnly = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        g_Practice.aIEnabled = 1;
+        g_Practice.pitcherAIInd = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] = 1;
         g_Practice.freePracticeInd_writeOnly = 1;
         g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
@@ -170,7 +170,7 @@ void fieldingPractice_resetMem(void) {
         g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
         g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] = 1;
     } else {
-        g_Practice.practiceBatterHandedness = 1;
+        g_Practice.batterAIInd = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] = 1;
         g_Practice.freeFieldingInd_writeOnly = 1;
         g_GameLogic.batterAIInd[g_GameLogic.battingTeamIsHome] = 1;

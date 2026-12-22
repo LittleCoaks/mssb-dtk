@@ -645,7 +645,7 @@ void setDefaultInMemFielder(void) {
         fielder->unused = 0.0f;
         fielder->framesSinceStartedMoving = 0;
         fielder->_01F2 = 0;
-        fielder->always0_forcePlayRelated = 0;
+        fielder->always0_blocksForceOut = 0;
         fielder->runningVsLookingAngleCode = 0;
         fielder->_01F4 = 0;
         fielder->baseCurrentlyOn = -1;
@@ -1161,7 +1161,7 @@ void liveBallUpdateFieldingValues(void) {
     int i;
 
     if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
-        g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow == 20) {
+        g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames == 20) {
         fielderAI_sendClosestToBall(1);
     }
 
@@ -1283,7 +1283,7 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
     fielder->lastFrameVelocityUpToBase = fielder->currentVelocity;
     fielder->velocityXPrev = fielder->velocityX;
     fielder->velocityZPrev = fielder->velocityZ;
-    fielder->unused_jumpActiveOrRunningCatchRelated = 0;
+    fielder->unused_movedThisFrame = 0;
     fielder->posXLastFrame = fielder->pos.x;
     fielder->posZLastFrame = fielder->pos.z;
 
@@ -2521,7 +2521,7 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
 
         fielder->IntendedLocation.x = fielder->pos.x;
         fielder->IntendedLocation.z = fielder->pos.z;
-        fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+        fielder->unused_movedThisFrame = 1;
         return 2;
     }
 
@@ -2537,7 +2537,7 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
             fielder->pos.z += fielder->wallActionVelo.z;
             fielder->IntendedLocation.x = fielder->pos.x;
             fielder->IntendedLocation.z = fielder->pos.z;
-            fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+            fielder->unused_movedThisFrame = 1;
         } else if (fielder->wallJumpStatus == 4) {
             fielder->currentVelocity = 0.0f;
             fielder->wallActionCountDown--;
@@ -2829,7 +2829,7 @@ afterSwitch:
     if (fielder->currentVelocity == 0.0f && !fielder->_01E4) {
         fielder->standingStillInd = TRUE;
     }
-    fielder->unused_jumpActiveOrRunningCatchRelated = TRUE;
+    fielder->unused_movedThisFrame = TRUE;
 }
 
 static inline f32 fielderDistSqToPoint(InMemFielder* fielder, f32 x, f32 z) {
@@ -3991,7 +3991,7 @@ void aISetFielderWithBallIndex(void) {
         return;
     }
 
-    frames = g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow;
+    frames = g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames;
     if (frames > 0 && frames < 25) {
         return;
     }
@@ -4088,7 +4088,7 @@ void aISetFielderWithBallIndex(void) {
 
     if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.looseThrowState = 0;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     }
 }
@@ -4144,12 +4144,12 @@ void checkForAndHandleLooseBalls(void) {
     if (g_Ball.framesSinceThrowStarted > 5 &&
         (3.0f + throwDist < distBallToThrowStart ||
          (throwDist < distBallToThrowStart && angleDiff < 0x20))) {
-        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 1;
+        g_Ball.looseThrowState = 1;
         if (g_GameLogic.walkOffWinInd == 0) {
             g_FieldingLogic.canEndPlayOnLooseBallInd = 1;
         }
     } else {
-        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 2;
+        g_Ball.looseThrowState = 2;
         g_FieldingLogic.ballWontBeControlledByFielderAnytimeSoonInd = 1;
     }
 
@@ -6463,7 +6463,7 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
     targetZ = g_Ball.physicsSubstruct.futureCoordsAndDist[framesToWait].pos.z;
 
     if (g_Ball.warioWaluGarlicIsActive) {
-        if (g_AiLogic.warioStarRelated[0]) {
+        if (g_AiLogic.fielderAIGarlicHitGuess[0]) {
             targetX = g_Ball.peachDaisyStarHitFielderLoc.x;
             targetZ = g_Ball.peachDaisyStarHitFielderLoc.z;
         } else {
@@ -6575,7 +6575,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
     f32 x;
     f32 z;
 
-    if (g_Ball.ballBounceState == 3) {
+    if (g_Ball.wallBounceFrames == 3) {
         setIntendedLocToInterceptBall(fielderIndex);
     }
 
@@ -6644,7 +6644,7 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
                     0.5f * (g_Ball.physicsSubstruct.futureCoordsAndDist[fielder->framesRemainingToGetToLandingSpot].pos.z / dist);
 
                 if (g_Ball.warioWaluGarlicIsActive) {
-                    if (g_AiLogic.warioStarRelated[0]) {
+                    if (g_AiLogic.fielderAIGarlicHitGuess[0]) {
                         x = g_Ball.peachDaisyStarHitFielderLoc.x;
                         z = g_Ball.peachDaisyStarHitFielderLoc.z;
                     } else {
@@ -8098,7 +8098,7 @@ void autoMovement12_stopBetweenInstructions(int fielderIndex) {
         fielder->IntendedLocation.z = fielder->pos.z;
 
         reassignUnlessBallHitToOwnCorner(fielderIndex);
-        fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+        fielder->unused_movedThisFrame = 1;
     }
 }
 
@@ -8615,7 +8615,7 @@ void humanSetFielderWithBallIndex(void) {
 
     if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.looseThrowState = 0;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     }
 }
@@ -9074,7 +9074,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
 end:
     fielder->IntendedLocation.x = fielder->pos.x;
     fielder->IntendedLocation.z = fielder->pos.z;
-    fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+    fielder->unused_movedThisFrame = 1;
 }
 
 // .text:0x0003A234 size:0x350 mapped:0x806792C8
@@ -11795,7 +11795,7 @@ void stealSetFielders(void) {
     g_Ball.fielderAboutToGetBall_hasBall = 0;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+    g_Ball.looseThrowState = 0;
 
     code = g_FieldingLogic.liveBallReason;
     if (code == PICKOFF_STEAL_CODE_PICKOFF || code == PICKOFF_STEAL_CODE_STEAL) {
@@ -11907,7 +11907,7 @@ void wildPitchSetFielders(void) {
     g_Ball.fielderAboutToGetBall_hasBall = FIELDING_POSITION_NONE;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+    g_Ball.looseThrowState = 0;
 }
 
 // .text:0x00031678 size:0x3C4 mapped:0x8067070C
@@ -12235,7 +12235,7 @@ int walljump_calculateJumpedOffWallPositionAndVelocity(int fielderIndex) {
         fielder->pos.z += fielder->wallActionVelo.z;
         fielder->IntendedLocation.x = fielder->pos.x;
         fielder->IntendedLocation.z = fielder->pos.z;
-        fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+        fielder->unused_movedThisFrame = 1;
     } else if (fielder->wallJumpStatus == 4) {
         fielder->currentVelocity = 0.0f;
         fielder->wallActionCountDown -= 1;
@@ -12614,7 +12614,7 @@ void jumpSetPosAndVelo(int fielderIndex) {
 
     fielder->IntendedLocation.x = fielder->pos.x;
     fielder->IntendedLocation.z = fielder->pos.z;
-    fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+    fielder->unused_movedThisFrame = 1;
 
     if (fielder->jumpCountDown <= 0) {
         fielder->isJump = 0;
@@ -13371,7 +13371,7 @@ void checkForCatchBallAction(int fielderIndex) {
     }
 
     {
-        s16 framesAfterThrow = g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow;
+        s16 framesAfterThrow = g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames;
         if (framesAfterThrow != 0 &&
             (framesAfterThrow < 30 || (fielder->fielderReadiness == 0 && framesAfterThrow < 20))) {
             return;
@@ -15067,7 +15067,7 @@ void updateVariablesPostCatch(int fielderIndex) {
         g_Ball.fielderAboutToGetBall_hasBall = fielderIndex;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.looseThrowState = 0;
         g_Ball.timeSinceBallPickedUp = 0;
         g_Ball.looseBall_5FrameCountdown = 0;
         g_Ball.ballPickedUpCaught.x = fielder->pos.x;
@@ -15450,7 +15450,7 @@ void runningCatch_updatePositionAndVelocity(int fielderIndex) {
 
     fielder->IntendedLocation.x = fielder->pos.x;
     fielder->IntendedLocation.z = fielder->pos.z;
-    fielder->unused_jumpActiveOrRunningCatchRelated = 1;
+    fielder->unused_movedThisFrame = 1;
 }
 
 // .text:0x000258D8 size:0x190 mapped:0x8066496C

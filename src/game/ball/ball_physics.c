@@ -170,7 +170,7 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.ballStoppingCode1ReallySlow2Stopped = 0;
     g_Ball.framesSinceHit = -1;
     g_Ball.timeSinceBallPickedUp = -1;
-    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = -1;
+    g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = -1;
     g_Ball.framesSinceBallHitGroundOrWasCaught = -1;
     g_Ball.Hit_HorizontalPower = 0x6E;
     g_Ball.Hit_VerticalAngle = 0x18D;
@@ -273,14 +273,14 @@ void setDefaultInMemBall(void) {
     g_Ball.hitWallInd = 0;
     g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_NONE;
     g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_NONE;
-    g_Ball.fielderWhoGotLastOut = FIELDING_POSITION_NONE;
+    g_Ball.fielderWhoGotFirstOut = FIELDING_POSITION_NONE;
     g_Ball.throwingFielder = FIELDING_POSITION_NONE;
     g_Ball.buntInd = 0;
     g_Ball.foulBuntStrikeoutInd = 0;
     g_Ball.timeSinceBallPickedUp = -1;
-    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = -1;
+    g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = -1;
     g_Ball.groundRuleDoubleInd = 0;
-    g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow = 0;
+    g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames = 0;
     g_Ball.numberOfThrowsDuringPlay = 0;
     g_Ball.framesOnGroundUntilPickedUp = 0;
     g_Ball.numFieldersWhoHandledBallDuringPlay = 0;
@@ -295,7 +295,7 @@ void setDefaultInMemBall(void) {
     g_Ball.wallHitCount = 0;
     g_Ball.landingSpotZoneAwayFromHome = BALL_ZONE_IF_GRASS;
     g_Ball.ballZoneAwayFromHome = BALL_ZONE_IF_GRASS;
-    g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+    g_Ball.looseThrowState = 0;
     g_Ball.hitHeightAt33m = -1.0f;
     g_Ball.looseBall_5FrameCountdown = 0;
     g_Ball.ballIsRollingIndicator = 0;
@@ -358,9 +358,9 @@ void setLiveBallVariablesAfterContact(void) {
     g_Ball.hitWallInd = 0;
     g_Ball.wallHitCount = 0;
     g_Ball.timeSinceBallPickedUp = -1;
-    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = -1;
+    g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = -1;
     g_Ball.groundRuleDoubleInd = 0;
-    g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow = 0;
+    g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames = 0;
     g_Ball.numberOfThrowsDuringPlay = 0;
     g_Ball.ballZoneWhenCaught = -1;
 
@@ -566,12 +566,12 @@ void calculateImplicationsOfTheHitTrajectory(void) {
         g_Ball.groundRuleDoubleInd = 1;
     }
 
-    if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow != 0) {
-        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow);
-        if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow >= 0x78 ||
+    if (g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames != 0) {
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames);
+        if (g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames >= 0x78 ||
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED ||
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
-            g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow = 0;
+            g_Ball.matchFramesAndBallAngle.always0_pickupDelayFrames = 0;
         }
     }
 
@@ -1535,8 +1535,8 @@ void liveBallHitPhysics(int mode) {
             SATURATING_INCREMENT(g_Ball.framesSinceLastBounce);
         }
 
-        if (g_Ball.ballBounceState != 0) {
-            g_Ball.ballBounceState--;
+        if (g_Ball.wallBounceFrames != 0) {
+            g_Ball.wallBounceFrames--;
         }
 
         if (g_Ball.ballState == BALL_STATE_THROWN) {
@@ -1795,7 +1795,7 @@ void warioWaluStarHit(void) {
             g_Ball.warioStarHitCoords[0].z = g_Ball.ballPosition.z;
 
             if (g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit == 3) {
-                g_AiLogic.warioStarRelated[0] = RandomInt_Game(2);
+                g_AiLogic.fielderAIGarlicHitGuess[0] = RandomInt_Game(2);
                 g_FieldingLogic.knockoutFinished = 1;
             }
 
@@ -2735,7 +2735,7 @@ void ballCollisionLogic(void) {
         if (g_Ball.ballIsRollingIndicator != 0 && g_Ball.physicsSubstruct.velocity.y < 0.0f) {
             g_Ball.physicsSubstruct.velocity.y *= -1.0f;
         }
-        g_Ball.ballBounceState = 3;
+        g_Ball.wallBounceFrames = 3;
         g_Ball.hitWallInd = 1;
         if (g_Ball.framesOnGroundUntilPickedUp < 0xFE) {
             g_Ball.framesOnGroundUntilPickedUp++;

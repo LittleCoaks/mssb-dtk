@@ -86,8 +86,8 @@ void fieldingPracticeSetup(void) {
         animRelated[0x9A] = 0;
         animRelated[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
-        g_Practice.aIEnabled = TRUE;
-        g_Practice.practiceBatterHandedness = 1;
+        g_Practice.pitcherAIInd = TRUE;
+        g_Practice.batterAIInd = 1;
         g_Practice.characterLoadStarted = FALSE;
         fn_80011BE4(9);
         updatePracticeTransitionState(PRACTICE_STATE_1);
@@ -139,7 +139,7 @@ void fieldingPracticeRunFrame(void) {
     }
     if (g_Practice.instructionNumber >= 0) {
         practice_giveAndDemonstrateInstructions();
-        if (g_Practice.readyToMoveToNextInstruction != 0) {
+        if (g_Practice.skipPracticeFrameInd != 0) {
             return;
         }
         if (g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
@@ -528,7 +528,7 @@ void battingPracticeRunFrame(void) {
     }
     if (g_Practice.instructionNumber >= 0) {
         practice_giveAndDemonstrateInstructions();
-        if (g_Practice.readyToMoveToNextInstruction != 0) {
+        if (g_Practice.skipPracticeFrameInd != 0) {
             return;
         }
         if (g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {

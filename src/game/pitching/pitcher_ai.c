@@ -27,7 +27,7 @@ void resetPitcherPreAB(void) {
     g_AiLogic.nStarPitchesThrownThisAB = 0;
     g_AiLogic.aIMoundLocationX = 0.0f;
     g_AiLogic.aIMoundLocationIndex = 2;
-    g_AiLogic.always0_AIPickoffRelated = 0;
+    g_AiLogic.always0_fixedPickoffChanceInd = 0;
 }
 
 // .text:0x00021768 size:0x238 mapped:0x806607FC
@@ -61,7 +61,7 @@ void pitcherAINewBatter(void) {
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd == 0) {
         g_AiLogic.aIPitcherPickOffInd = 0;
         if (g_RunningLogic.runnersAtStartOfPlayMask != 1 && g_RunningLogic.runnersAtStartOfPlayMask != 0x1111) {
-            if (g_AiLogic.always0_AIPickoffRelated != 0) {
+            if (g_AiLogic.always0_fixedPickoffChanceInd != 0) {
                 prob = 5;
             } else {
                 prob = pickOffProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
@@ -261,7 +261,7 @@ int aiPitchCurveDirection(f32 curve) {
     if (0.0f == curve) {
         return 0;
     }
-    diff = g_AiLogic.aiPitchCurveEndingX - g_Pitcher.pitchXPosition2;
+    diff = g_AiLogic.aiPitchCurveEndingX - g_Pitcher.pitchXAtBatterWithCurve;
     if (g_AiLogic.pitchAIDelayCurveStart != 0) {
         remaining = g_Pitcher.frameWhenUnhittable - frame;
         if (remaining <= 0) {
@@ -302,7 +302,7 @@ void pitcherAIDecidePickoff(void) {
         if (g_RunningLogic.runnersAtStartOfPlayMask == 1 || g_RunningLogic.runnersAtStartOfPlayMask == 0x1111) {
             return;
         }
-        if (g_AiLogic.always0_AIPickoffRelated != 0) {
+        if (g_AiLogic.always0_fixedPickoffChanceInd != 0) {
             prob = 5;
         } else {
             prob = pickOffProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];

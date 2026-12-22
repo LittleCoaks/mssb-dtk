@@ -869,7 +869,7 @@ void initializeToyFieldSomething(void) {
     initializeStgh2();
     setDefaultPlayTrackingVariables2();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
-    g_Runners[0].unused_AIRelated = 1;
+    g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
     g_Runners[0].batterStayInBattersBoxReason = 1;
     g_Runners[0].position.x = g_Batter.batterPos.x;
@@ -1559,7 +1559,7 @@ void toyFieldPostMenuInput(void) {
 
 // .text:0x000DC380 size:0x224 mapped:0x8071B414
 void processToyFieldBallState(void) {
-    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.ballBounceState != 3) {
+    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.wallBounceFrames != 3) {
         s32 code = g_Ball.collisionCode;
         if (code >= 0x80) {
             code -= 0x80;

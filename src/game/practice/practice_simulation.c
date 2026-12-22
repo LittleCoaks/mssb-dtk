@@ -49,7 +49,7 @@ extern void relocateTextBank(void* arg);
 
 // .text:0x000B482C size:0x1A8
 void practiceSimulation(void) {
-    g_Practice.readyToMoveToNextInstruction = FALSE;
+    g_Practice.skipPracticeFrameInd = FALSE;
     if (g_Practice.pauseMenuActive != 0) {
         practice_updatePauseMenu();
         adjustBallSoundEffectBasedOnHeight();
@@ -113,8 +113,8 @@ static inline void practiceResetForMenu(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
@@ -250,8 +250,8 @@ void practice_initMenuState(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;

@@ -184,13 +184,13 @@ typedef struct {
 } BallPathState;
 
 typedef struct _matchShorts {
-    /*0x00*/ s16 framesAfterReceivingThrow; // unsure
+    /*0x00*/ s16 always0_pickupDelayFrames; // unsure
     /*0x02*/ s16 ballAndFielderOnBaseFrames;
     /*0x04*/ s16 ballOverWallFrames;
     /*0x06*/ Orientationf ballSpinAngle;
     /*0x0C*/ s16 _0C;
     /*0x0E*/ s16 framesSinceFoulCalled;
-    /*0x10*/ s16 framesSinceLastThrow; // unsure
+    /*0x10*/ s16 unused_framesHeldBeforeThrow; // unsure
     /*0x12*/ s16 framesOnGround;
     /*0x14*/ s16 bananaHitStartFrame;
     /*0x16*/ s16 bananaHitEndFrame;
@@ -270,10 +270,10 @@ typedef struct _InMemBallType {
     /*0x1B86*/ s16 baseBallAndFielderAreOn;
     /*0x1B88*/ s16 unused_always_neg1; // -1
     /*0x1B8A*/ s16 fielderBeingThrownTo;
-    /*0x1B8C*/ s16 ballBounceState; // unsure
+    /*0x1B8C*/ s16 wallBounceFrames; // unsure
     /*0x1B8E*/ s16 fielderWithBallIndexStored;
     /*0x1B90*/ s16 fielderWithBallIndexStored2;
-    /*0x1B92*/ s16 fielderWhoGotLastOut; // unsure
+    /*0x1B92*/ s16 fielderWhoGotFirstOut; // unsure
     /*0x1B94*/ s16 throwingFielder;      // unsure, Maybe Cut off Related
     /*0x1B96*/ s16 wallHitCount; // times the ball hit a wall; 2 or more is a ground rule double
     /*0x1B98*/ s16 unused_frameHitGetsAboveY_1_3; // unused_frameHitGetsAboveY=1.3
@@ -316,7 +316,7 @@ typedef struct _InMemBallType {
     /*0x1BDE*/ u8 ballStoppingCode1ReallySlow2Stopped;
     /*0x1BDF*/ u8 unused_fieldersHoldStillCode; // 1-4 would keep every fielder still
     /*0x1BE0*/ u8 throwTimeEstimatesCompleteInd;
-    /*0x1BE1*/ u8 looseBall_codeForHowLongUntilSomeoneWillGetIt; // unsure
+    /*0x1BE1*/ u8 looseThrowState; // unsure
     /*0x1BE2*/ u8 ballZoneFromHomeAtStartOfThrow;
     /*0x1BE3*/ u8 looseBall_5FrameCountdown;
     /*0x1BE4*/ u8 ballIsRollingIndicator;
@@ -406,8 +406,8 @@ typedef struct _InMemPitcherType {
     /*0x0CC*/ f32 horizontalOffsetParabolaMidpoint;
     /*0x0D0*/ f32 horizontalGlobalParabolicVelo;
     /*0x0D4*/ f32 pitchX_parabolicAdjustment;
-    /*0x0D8*/ f32 pitchXPosition;  // unsure
-    /*0x0DC*/ f32 pitchXPosition2; // unsure
+    /*0x0D8*/ f32 pitchXAtBatterNoCurve;  // unsure
+    /*0x0DC*/ f32 pitchXAtBatterWithCurve; // unsure
     /*0x0E0*/ f32 pitchChargeUp;
     /*0x0E4*/ f32 pitchChargeUpAnimationProportion; // unsure
     /*0x0E8*/ VecXYZ starPitchPositionAdjustment;
@@ -753,8 +753,8 @@ typedef struct _PracticeStruct {
     /*0x19E*/ u8 pauseMenuLoading; // unsure
     /*0x19F*/ u8 pauseMenuActive;
     /*0x1A0*/ u8 _1A0;
-    /*0x1A1*/ u8 aIEnabled;
-    /*0x1A2*/ u8 practiceBatterHandedness; // unsure
+    /*0x1A1*/ u8 pitcherAIInd;
+    /*0x1A2*/ u8 batterAIInd; // unsure
     /*0x1A3*/ u8 freePracticeInd_writeOnly;
     /*0x1A4*/ u8 freeFieldingInd_writeOnly;
     /*0x1A5*/ u8 _1A5;
@@ -769,7 +769,7 @@ typedef struct _PracticeStruct {
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
     /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
     /*0x1C2*/ s8 instructionNumber;
-    /*0x1C3*/ u8 readyToMoveToNextInstruction; // unsure
+    /*0x1C3*/ u8 skipPracticeFrameInd; // unsure
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
@@ -2209,7 +2209,7 @@ typedef struct {
     /* 0x50 */ u8 aIMoundLocationIndex;
     /* 0x51 */ u8 aIPitchDesiredEndingLocIndex;
     /* 0x52 */ u8 aIPitcherPickOffInd;
-    /* 0x53 */ u8 always0_AIPickoffRelated;
+    /* 0x53 */ u8 always0_fixedPickoffChanceInd;
     /* 0x54 */ u8 pitcherAIPitchDownTheMiddleInd;
     /* 0x55 */ u8 aIBatterDifficulty;
     /* 0x56 */ E(u8, BATTER_AI_SWING) batterAIPotentialSwingTypeForCurrentPitch;
@@ -2246,7 +2246,7 @@ typedef struct {
     /* 0x76 */ u8 batterAIStealingStartFrame;
     /* 0x77 */ u8 aiMashCooldownFrames; // aiMashConsts[difficulty].cooldownFrames between press rolls
     /* 0x78 */ u8 AIControlFlag;
-    /* 0x79 */ u8 warioStarRelated[3];
+    /* 0x79 */ u8 fielderAIGarlicHitGuess[3];
     /* Toy Field CPU fielder wander (toyFieldCpuWanderInput), per minigame slot. */
     /* 0x7C */ VecXZ toyFieldCpuWanderTarget[4]; // spot pushed away from home (mode 0)
     /* 0x9C */ s16 toyFieldCpuWanderFrames[4];   // frames in the current phase
@@ -2400,7 +2400,7 @@ typedef struct {
     /* 0x18 */ s16 runnerIndexForEachOutThisPitch[3];
     /* 0x1E */ s16 pitcherChargedWithWalk; // -1 = the current pitcher (never set to another)
     /* 0x20 */ u8 GameControls_StrikeBallBitVector;
-    /* 0x21 */ u8 stateRelated;
+    /* 0x21 */ u8 unused_21;
 } inMemBallsStrikesOuts; // size: 0x24
 
 typedef struct {
