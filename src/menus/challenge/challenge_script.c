@@ -37,6 +37,12 @@ void *memcpy(void *dest, const void *src, u32 n);
 
 extern u8 challengeDialogueTextFileDescriptor[];
 
+typedef enum ChallengeScriptTaskPhase {
+    SCRIPT_TASK_SETUP = 0,
+    SCRIPT_TASK_RUN = 1,
+    SCRIPT_TASK_FINISH = 2,
+} ChallengeScriptTaskPhase;
+
 s32 challengeScript0[44] = {
     CS_BEGIN,
     CS_PLAY_ANIM(1),
@@ -693,26 +699,26 @@ void challengeScript_runTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case SCRIPT_TASK_SETUP:
         menuWork->eventTimer = 0x78;
-        item->phase = 1;
+        item->phase = SCRIPT_TASK_RUN;
         break;
-    case 1:
+    case SCRIPT_TASK_RUN:
         if (challengeScript_step() != FALSE) {
-            item->phase = 2;
+            item->phase = SCRIPT_TASK_FINISH;
         }
         break;
-    case 2:
+    case SCRIPT_TASK_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = SCRIPT_TASK_SETUP;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = SCRIPT_TASK_SETUP;
     }
 }
 
