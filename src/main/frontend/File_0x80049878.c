@@ -10,14 +10,10 @@ u8 lbl_803C5EF8[0xC];
 void initGameSettingsScreenState(void) {
     int i;
 
-    lbl_803C5EF8[0] = 0;
-    lbl_803C5EF8[4] = 0;
-    lbl_803C5EF8[1] = 0;
-    lbl_803C5EF8[5] = 0;
-    lbl_803C5EF8[2] = 0;
-    lbl_803C5EF8[6] = 0;
-    lbl_803C5EF8[3] = 0;
-    lbl_803C5EF8[7] = 0;
+    for (i = 0; i < 4; i++) {
+        lbl_803C5EF8[i] = 0;
+        lbl_803C5EF8[i + 4] = 0;
+    }
     gameSettings.unk2E = 0;
 
     if (Static_Stats_Tables.gameSettingsInitialized == FALSE) {
@@ -31,38 +27,16 @@ void initGameSettingsScreenState(void) {
         gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] = 1;
         gameSettings.prevValue[GAME_SETTING_INNINGS] = 2;
         gameSettings.prevValue[GAME_SETTING_MERCY] = 0;
-        gameSettings.control[0][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.control[0][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.control[0][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.control[0][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.prevControl[0][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.prevControl[0][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.prevControl[0][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.prevControl[0][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.control[1][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.control[1][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.control[1][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.control[1][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.prevControl[1][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.prevControl[1][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.prevControl[1][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.prevControl[1][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.control[2][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.control[2][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.control[2][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.control[2][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.prevControl[2][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.prevControl[2][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.prevControl[2][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.prevControl[2][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.control[3][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.control[3][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.control[3][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.control[3][CONTROL_OPTION_DROP_SPOT] = 1;
-        gameSettings.prevControl[3][CONTROL_OPTION_EASY_BATTING] = 0;
-        gameSettings.prevControl[3][CONTROL_OPTION_AUTO_FIELDING] = 0;
-        gameSettings.prevControl[3][CONTROL_OPTION_AUTO_RUNNING] = 0;
-        gameSettings.prevControl[3][CONTROL_OPTION_DROP_SPOT] = 1;
+        for (i = 0; i < 4; i++) {
+            gameSettings.control[i][CONTROL_OPTION_EASY_BATTING] = FALSE;
+            gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING] = FALSE;
+            gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING] = FALSE;
+            gameSettings.control[i][CONTROL_OPTION_DROP_SPOT] = TRUE;
+            gameSettings.prevControl[i][CONTROL_OPTION_EASY_BATTING] = FALSE;
+            gameSettings.prevControl[i][CONTROL_OPTION_AUTO_FIELDING] = FALSE;
+            gameSettings.prevControl[i][CONTROL_OPTION_AUTO_RUNNING] = FALSE;
+            gameSettings.prevControl[i][CONTROL_OPTION_DROP_SPOT] = TRUE;
+        }
         Static_Stats_Tables.gameSettingsInitialized = TRUE;
     } else {
         for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
@@ -130,14 +104,10 @@ void initGameSettingsScreenState(void) {
 
     if (g_d_GameSettings._06 == 2) {
         gameSettings.page = 1;
-        gameSettings.prevCursor[0] = 0;
-        gameSettings.cursor[0] = 0;
-        gameSettings.prevCursor[1] = 0;
-        gameSettings.cursor[1] = 0;
-        gameSettings.prevCursor[2] = 0;
-        gameSettings.cursor[2] = 0;
-        gameSettings.prevCursor[3] = 0;
-        gameSettings.cursor[3] = 0;
+        for (i = 0; i < 4; i++) {
+            gameSettings.prevCursor[i] = 0;
+            gameSettings.cursor[i] = 0;
+        }
         gameSettings.step = 3;
     } else {
         gameSettings.prevCursor[0] = 0;
