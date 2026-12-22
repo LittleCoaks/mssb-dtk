@@ -9,6 +9,11 @@
 // gameSetUpStep.stepFlags row of the team panel animations, one column per team (channel).
 #define CSS_TEAM_PANEL_STEP_ROW 2
 
+// gameSetUpStep.stepFlags row of the CPU difficulty menu animation (character_select_overlay.c).
+#define CSS_CPU_DIFFICULTY_STEP_ROW 5
+// Choices on the CPU difficulty menu.
+#define CSS_CPU_DIFFICULTY_COUNT 4
+
 typedef struct MenuCursors {
 #if VERSION >= VERSION_US
     /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)

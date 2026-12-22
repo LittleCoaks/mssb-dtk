@@ -85,7 +85,6 @@ void unregisterUIContainer(s32 id);
 // Variant table: variantPairs[VARIANT_GROUP_COUNT][VARIANT_GROUP_SIZE] (mb_subfunc.h). Entry 0 is the base character.
 #define VARIANT_GROUP_COUNT 9
 #define VARIANT_GROUP_SIZE 5
-#define CSS_CPU_DIFFICULTY_COUNT 4
 
 // menuControlVariables->currentState on the character select screen.
 enum {
