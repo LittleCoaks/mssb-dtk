@@ -5,3 +5,82 @@ Sections:
 	.rodata     type:rodata align:8
 	.data       type:data align:32
 	.bss        type:bss align:32
+
+debug/debug_menu.c:
+	.text       start:0x00000000 end:0x0000196C
+	.rodata     start:0x00000000 end:0x000000B0
+	.data       start:0x00000000 end:0x000001F0
+	.bss        start:0x00000000 end:0x00000060
+
+debug/stadium_viewer/collision_draw.c:
+	.text       start:0x0000196C end:0x00004DD8
+	.rodata     start:0x000000B0 end:0x00000138
+	.data       start:0x00000200 end:0x000002A8 align:32
+	.bss        start:0x00000060 end:0x000000C0
+
+debug/stadium_viewer/stadium_viewer.c:
+	.text       start:0x00004DD8 end:0x000086DC
+	.rodata     start:0x00000138 end:0x00000248
+	.data       start:0x000002A8 end:0x00000AB0
+	.bss        start:0x000000C0 end:0x00002FA8
+	.bss        start:0x0004CCB4 end:0x0004D074 align:4 common
+
+debug/viewer_2d.c:
+	.text       start:0x000086DC end:0x00009F58
+	.rodata     start:0x00000248 end:0x000002A0
+	.data       start:0x00000AB0 end:0x00000FC0
+	.bss        start:0x00002FA8 end:0x00002FD8
+	.bss        start:0x0004D074 end:0x0004D098 align:4 common
+
+debug/sound_test.c:
+	.text       start:0x00009F58 end:0x0000C394
+	.rodata     start:0x000002A0 end:0x00000608
+	.data       start:0x00000FC0 end:0x00001DC0
+	.bss        start:0x00002FD8 end:0x00003070
+	.bss        start:0x0004D098 end:0x00051630 align:4 common
+
+debug/character_viewer.c:
+	.text       start:0x0000C394 end:0x00018104
+	.rodata     start:0x00000608 end:0x00007490
+	.data       start:0x00001DC0 end:0x0000F888
+	.bss        start:0x00003070 end:0x000069F0
+
+debug/skin_test.c:
+	.text       start:0x00018104 end:0x0001D834
+	.rodata     start:0x00007490 end:0x00007720
+	.data       start:0x0000F888 end:0x0000FB98
+	.bss        start:0x000069F0 end:0x00006BD8
+
+debug/test_scenes.c:
+	.text       start:0x0001D834 end:0x00026E20
+	.rodata     start:0x00007720 end:0x00007910
+	.data       start:0x0000FB98 end:0x000108E0
+	.bss        start:0x00006BD8 end:0x0004CA50
+
+debug/rep_7920.c:
+	.text       start:0x00026E20 end:0x00026FCC
+	.rodata     start:0x00007910 end:0x00007968
+	.data       start:0x000108E0 end:0x000108E8
+	.bss        start:0x0004CA50 end:0x0004CA58
+	.bss        start:0x00051630 end:0x00052120 align:4 common
+
+debug/debug_camera.c:
+	.text       start:0x00026FCC end:0x000278CC
+	.rodata     start:0x00007968 end:0x00007A10
+
+debug/particle_editor.c:
+	.text       start:0x000278CC end:0x00028660
+	.rodata     start:0x00007A10 end:0x00007B88
+	.data       start:0x000108E8 end:0x000112D8
+
+debug/movie_player.c:
+	.text       start:0x00028660 end:0x000288F8
+	.rodata     start:0x00007B88 end:0x00007BD8
+	.data       start:0x000112D8 end:0x00011300
+	.bss        start:0x0004CA58 end:0x0004CA68
+
+debug/bat_sim.c:
+	.text       start:0x000288F8 end:0x0002A01C
+	.rodata     start:0x00007BD8 end:0x00007E1C
+	.data       start:0x00011300 end:0x00011934
+	.bss        start:0x0004CA68 end:0x0004CCB4

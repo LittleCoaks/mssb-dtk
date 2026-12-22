@@ -1,0 +1,95 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+nocommon main
+nocommon game
+nocommon menus
+
+# progressive_mode.c: the frame rate's functions take the place of progressive mode's.
+split  main main/system/progressive_mode.c .text 0x80023C84 0x80023CCC
+symbol main framesAtVideoRate = .text:0x80023C84; // type:function size:0x38
+symbol main setVideoRate = .text:0x80023CBC; // type:function size:0x10
+
+# mb_subfunc.c and main.c: what a restart by the game leaves in the reset code.
+symbol main healthWarningShown = .sbss:0x803DB750; // type:object size:0x1 data:byte
+symbol main isHealthWarningShown = .text:0x80069E58; // type:function size:0x8
+symbol main setHealthWarningShown = .text:0x80069E60; // type:function size:0x14
+split  main main/system/main.c .sdata2 0x803DBE40 0x803DBE48
+split  main main/system/main.c .data 0x800E9404 0x800E9430
+symbol main screenHeights = .data:0x800E9404; // type:object size:0x18 data:4byte
+symbol main motorsOff = .data:0x800E941C; // type:object size:0x10 scope:local data:4byte
+symbol main motorsOffMessage = .rodata:0x800E6E8C; // type:object size:0x16 data:string
+
+# menu_graphics_load.c: the 50 and 60 Hz modes.
+split  main main/frontend/menu_graphics_load.c .data 0x8010BEB0 0x8010C068
+split  main main/frontend/menu_graphics_load.c .sdata 0x803DB318 0x803DB320
+split  main main/frontend/menu_graphics_load.c .sbss 0x803DB760 0x803DB768
+split  main main/frontend/menu_graphics_load.c .sdata2 0x803DC390 0x803DC398
+symbol main matchingAnimationFrames = .data:0x8010BEB0; // type:object size:0x78 data:4byte
+symbol main animFiles50Hz = .data:0x8010BF28; // type:object size:0xA0 data:4byte
+symbol main animFiles60Hz = .data:0x8010BFC8; // type:object size:0xA0 data:4byte
+symbol main framesPerSecond = .sdata:0x803DB318; // type:object size:0x4 data:4byte
+symbol main videoRateChosen = .sbss:0x803DB760; // type:object size:0x1 data:byte
+symbol main videoIs50Hz = .sbss:0x803DB764; // type:object size:0x4 data:4byte
+symbol main animationFrameStep = .sbss:0x803DB65C; // type:object size:0x4 data:float
+symbol main isVideoRateChosen = .text:0x8006D224; // type:function size:0x8
+symbol main setVideoRateChosen = .text:0x8006D22C; // type:function size:0x14
+symbol main isAnimationFrame = .text:0x8006D240; // type:function size:0xC0
+symbol main changeVideoRate = .text:0x8006D300; // type:function size:0x248
+symbol main initVideoRate = .text:0x8006D548; // type:function size:0x248
+
+# OSRtc.c: the 60 Hz setting takes the place of progressive mode.
+nopair main OSGetProgressiveMode
+nopair main OSSetProgressiveMode
+symbol main OSGetEuRgb60Mode = .text:0x80073AC8; // type:function size:0x70
+symbol main OSSetEuRgb60Mode = .text:0x80073B38; // type:function size:0xA4
+
+# text.c: the font has 36 glyphs less.
+size   main fontWidths 0x29C
+size   main fontYOffsets 0x29C
+pair   main fontYOffsets 0x800E9EA4
+size   main altFontYOffsets 0x194
+
+# mcard_scene.c: a third text in the save file's title and comment.
+size   main sCardComment 0x60
+size   main sCardTitle 0x60
+
+# boot_scenes.c: other render modes.
+nopair main videoModeInterlaced
+nopair main videoModeProgressive
+symbol main videoMode50Hz = .data:0x80109AF0; // type:object size:0x3C
+symbol main videoMode60Hz = .data:0x80109B2C; // type:object size:0x3C
+
+pair   main spawnColoredDust 0x8004C168
+size   main spawnColoredDust 0x118
+size   main UITexture 0xA5000
+symbol main setSpriteScissor = .text:0x800B2B44; // type:function size:0x14
+symbol main getShadowLightDir = .text:0x800BF4E4; // type:function size:0x34
+symbol main PADControlAllMotors = .text:0x8007EBB8; // type:function size:0xCC
+symbol main GXGetYScaleFactor = .text:0x8008D620; // type:function size:0x238
+
+# debug_unlocks.c: its own .bss, cut from teamselect.c's.
+size   menus lbl_2_bss_AE4 0x380
+symbol menus debugFlagRow = .bss:0x00000E64; // type:object size:0x4 scope:local data:4byte
+symbol menus lbl_2_bss_E68 = .bss:0x00000E68; // type:object size:0x3B8 scope:local
+split  menus menus/captain_select/teamselect.c .bss 0x00000AE0 0x00000E64
+split  menus menus/captain_select/debug_unlocks.c .bss 0x00000E64 0x00001220
+
+# skin_test.c
+pair   debug skinTest_setupModels 0x0001CB1C
+size   debug skinTest_setupModels 0x318
+
+# dtk ends these early (see config/GYQJ01/carry.txt).
+size   main Run 0x3C
+size   main InitMetroTRK 0x98
+
+# Animation files for the 50 Hz mode: path, offset, size, flags and size, lookback bits, repeat bits.
+asset  char/wario/anim_pitching_50hz.dat 0x0E679800 0x30DB0 0x4004894C 11 4
+asset  char/wario/anim_cutscene_50hz.dat 0x0E6AA800 0x38C54 0x40056342 11 4
+asset  char/yoshi/anim_fielding_50hz.dat 0x0E6E3800 0x3C474 0x40063A46 11 4
+asset  char/koopa_troopa_green/anim_batting_50hz.dat 0x0E720000 0x2E1AC 0x40047C1E 11 4
+asset  char/koopa_troopa_green/anim_running_50hz.dat 0x0E74E800 0x1EDD4 0x40030390 11 4
+asset  char/koopa_troopa_green/anim_fielding_50hz.dat 0x0E76D800 0x2FFA0 0x4004F9AE 11 4
+asset  char/paratroopa_red/anim_pitching_50hz.dat 0x0E79D800 0x1BB2C 0x4002B7A6 11 4
+asset  char/paratroopa_red/anim_batting_50hz.dat 0x0E7B9800 0x25134 0x4003ACD4 11 4
+asset  char/noki_blue/anim_batting_50hz.dat 0x0E7DF000 0x2F5F8 0x4004A042 11 4
+asset  char/petey_piranha/anim_running_50hz.dat 0x0E80E800 0x1E330 0x40034300 11 4

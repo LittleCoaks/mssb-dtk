@@ -15,6 +15,7 @@ config/<VERSION>/carry.txt, which has one fix per line ('#' starts a comment):
     nocommon MODULE                  leave the common .bss in one ordinary object, until every file that
                                      has some is linked from source (docs/common_bss.md)
     symbol MODULE NAME = ...         a line for symbols.txt, for a symbol only this version has
+    asset PATH OFFSET DISC_SIZE FLAGS_SIZE LOOKBACK REPEAT    a line for assets.txt, for a file only this version has
     extract SYMBOL HEADER            an extract entry for config.yml (a raw header), for data in the DOL that USA has in its source
 
 How it pairs, in order: functions with the same code (addresses, load and store offsets and other values
@@ -519,6 +520,8 @@ def read_fixes(path):
             fix["nocommon"][w[1]] = True
         elif w[0] == "nopair":
             ban[w[1]].add(w[2])
+        elif w[0] == "asset":
+            extra["asset"].append(" ".join(w[1:]))
         elif w[0] == "symbol":
             extra[w[1]].append(l.split(None, 2)[2])
         elif w[0] == "extract":
@@ -704,7 +707,7 @@ def config(version, conf, us, where, nocommon, extra, extract):
     return "\n".join(out) + "\n"
 
 
-def assets(version, us, jp, where):
+def assets(version, us, jp, where, own):
     """The records of ZZZZ.dat's files (docs/file_descriptor_tables.md) in this version, read from the tables that
     hold them. gen_assets_h.py turns the list into macros. A file that no table names is left out."""
     base = [l.split() for l in (ROOT / "config" / BASE / "assets.txt").read_text(encoding="utf-8").splitlines() if l and l[0] != "#"]
@@ -738,6 +741,7 @@ def assets(version, us, jp, where):
             print(f"assets: {path} has {len(c)} different records; took the most common")
         w0, rept, look, flags, off, disc = struct.unpack(">HBBIII", c.most_common(1)[0][0])
         out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept}")
+    out += own
     print(f"assets    {len(found)} of {len(order)} files")
     return "\n".join(out) + "\n"
 
@@ -810,7 +814,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
         if dup:
             sys.exit(f"{n}: names used twice: {dup[:10]}")
     (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"], extra, fix["extract"]), encoding="utf-8", newline="\n")
-    (work / "new/assets.txt").write_text(assets(version, us, jp, where), encoding="utf-8", newline="\n")
+    (work / "new/assets.txt").write_text(assets(version, us, jp, where, extra["asset"]), encoding="utf-8", newline="\n")
     (work / "pairs.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8", newline="\n")
     for a in args.addr:
         n, a = a.split(":")
