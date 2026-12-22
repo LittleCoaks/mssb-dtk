@@ -769,7 +769,7 @@ typedef struct _PracticeStruct {
     /*0x1A7*/ u8 _1A7;
     /*0x1A8*/ u8 _1A8;
     /*0x1A9*/ u8 _1A9;
-    /*0x1AA*/ u8 transitioningIndicator; // the player skipped ahead from the pause menu
+    /*0x1AA*/ u8 skipHandoverFadeInd; // give control at once, without the wait and fade
     /*0x1AB*/ u8 baserunningActiveRunners[4]; // g_Runners[0..3] enabled in baserunning practice
     /*0x1AF*/ u8 returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
@@ -782,7 +782,7 @@ typedef struct _PracticeStruct {
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
     /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
-    /*0x1C9*/ u8 attemptCountedInd; // this play already counted toward goalProgress
+    /*0x1C9*/ u8 attemptJudgedInd; // this play already counted toward goalProgress
     /*0x1CA*/ u8 goalProgress; // successful attempts
     /*0x1CB*/ u8 fieldingSprintMaxed;
     /*0x1CC*/ u8 currentMessageDoneTyping;
@@ -793,7 +793,7 @@ typedef struct _PracticeStruct {
     /*0x1D1*/ u8 diagramElement; // script opcode 0x42; index into practiceInstruction_diagramElements
     /*0x1D2*/ u8 diagramPanelShown; // script opcodes 0x48 (hide) / 0x49 (show)
     /*0x1D3*/ u8 diagramFrame; // script opcode 0x43
-    /*0x1D4*/ u8 loadingGuidedPractice; // a guided message is on screen
+    /*0x1D4*/ u8 guidedMessageActive;
     /*0x1D5*/ u8 guidedMessageSceneStarted;
     /*0x1D6*/ u8 guidedMessageSet; // practice type * 4 + level
     /*0x1D7*/ u8 guidedMessageVariant; // 0 shown before the attempt, 1 shown on completion
@@ -817,7 +817,7 @@ typedef struct _PracticeStruct {
     /*0x1E9*/ u8 _1E9;
     /*0x1EA*/ u8 _1EA;
     /*0x1EB*/ u8 _1EB;
-    /*0x1EC*/ u8 _1EC; // the pitcher never starts his windup in baserunning practice while this is 0; only ever cleared
+    /*0x1EC*/ u8 always0_pitcherMayWindUpInd; // while 0 the pitcher never starts his windup in baserunning practice
     /*0x1ED*/ u8 _1ED;
     /*0x1EE*/ u8 baserunningPracticeBuntInd;
     /*0x1EF*/ u8 rosterID;
@@ -967,6 +967,13 @@ typedef struct _LogoInfoStruct {
     int captain;  // unsure
 } LogoInfoStruct; // size: 0xC
 
+typedef enum _STAR_CHANCE_STATE {
+    STAR_CHANCE_STATE_NONE,
+    STAR_CHANCE_STATE_ACTIVE,
+    STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM, // an out was made
+    STAR_CHANCE_STATE_WON_BY_BATTING_TEAM
+} STAR_CHANCE_STATE;
+
 typedef struct _GameControlsStruct {
     /*0x000*/ int homeTeamInd;
     /*0x004*/ int teamBatting;
@@ -1009,7 +1016,7 @@ typedef struct _GameControlsStruct {
     /*0x126*/ u8 homeRunWordAnimationCompletedInd;
     /*0x127*/ u8 EventTriggers_EndOfGame;
     /*0x128*/ u8 exitingToMenu;
-    /*0x129*/ u8 EventTriggers_GameHasStarted;
+    /*0x129*/ u8 gameStartBannerShownInd;
     /*0x12A*/ u8 playBatterWalkupAnimation;
     /*0x12B*/ u8 playersResetPending; // the next pitch puts everyone back on their starting spots (the screen faded out)
     /*0x12C*/ u8 playersJustReset;    // playersResetPending was set when this pitch was prepared
@@ -1035,7 +1042,7 @@ typedef struct _GameControlsStruct {
     /*0x146*/ u8 batterAIInd[2];
     /*0x148*/ u8 autoRunningInd[2];
     /*0x14A*/ u8 TeamStars[2];
-    /*0x14C*/ u8 IsStarChance;
+    /*0x14C*/ E(u8, STAR_CHANCE_STATE) starChanceState;
     /*0x14D*/ u8 stadiumStarObtained;
     /*0x14E*/ u8 PauseSimulationFrameCount;
     /*0x14F*/ u8 freeFieldingPracticeInd;
@@ -1900,7 +1907,7 @@ extern struct SoundCrowdEffects {
     /* 0x30 */ u8 coinSoundCooldown;
     /* 0x31 */ u8 _31;
     /* 0x32 */ u8 scoutMissionMusicState;
-    /* 0x33 */ u8 resumeStadiumMusic;
+    /* 0x33 */ u8 stadiumMusicResumeFrames;
     /* 0x34 */ u8 pitchSoundPlayed;
 } sound_crowd_EffectsStruct; // size: 0x38
 
@@ -2080,16 +2087,16 @@ typedef struct {
     /* 0x002E */ s16 runsScoredThisPlay;
     /* 0x0030 */ s16 fieldingTeamScore;
     /* 0x0032 */ s16 prevAtBatResult; // AT_BAT_RESULT
-    /* 0x0034 */ s16 _0034;
+    /* 0x0034 */ s16 batterAnimFramesLeft;
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
     /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
     /* 0x0039 */ u8 replayPending;
-    /* 0x003A */ u8 _003A;
-    /* 0x003B */ u8 _003B;
+    /* 0x003A */ u8 always0_loopReplayInd; // nonzero would restart the replay when it ends
+    /* 0x003B */ u8 unused_playEndHandledInd;
     /* 0x003C */ u8 replayReason;
     /* 0x003D */ u8 replayArg;
-    /* 0x003E */ u8 _003E;
+    /* 0x003E */ u8 replayScenesEnabled; // set to 1 when a play starts and never cleared
     /* 0x003F */ u8 replayPort[2];
     /* 0x0041 */ u8 _0041[0x4634 - 0x41];   // not yet labelled
 } g_Stats_s; // size: 0x4634
@@ -2271,16 +2278,16 @@ typedef struct _StoredInningInfo {
     /* 0x7E */ u8 firstRunHalfInningBottomInd;
     /* 0x7F */ u8 inningOfLastTie;
     /* 0x80 */ u8 lastTieHalfInningBottomInd;
-    /* 0x81 */ u8 comebackCounter;
+    /* 0x81 */ u8 timesTied;
     /* 0x82 */ u8 inningOfComeback;
     /* 0x83 */ u8 lastComebackHalfInningBottomInd;
-    /* 0x84 */ u8 comebackCounter2;
-    /* 0x85 */ u8 inningOfLeadTakenBack;
-    /* 0x86 */ u8 halfInningOfLeadTakenBack;
-    /* 0x87 */ u8 leadsTakenBack;
+    /* 0x84 */ u8 comebackCount; // times a team went from behind or level to ahead within its half inning
+    /* 0x85 */ u8 inningOfTieBroken;
+    /* 0x86 */ u8 halfInningOfTieBroken;
+    /* 0x87 */ u8 tiesBroken; // times a team broke a tie that stood when its half inning began
     /* 0x88 */ u8 inningOfGoAheadRun;
     /* 0x89 */ u8 halfInningOfGoAheadRun;
-    /* 0x8A */ u8 goAheadRunOccurrences;
+    /* 0x8A */ u8 walkOffInning; // inning in which the home team won with its last at bat, 0 when it did not
     /* 0x8B */ u8 _8B;
 } StoredInningInfo; // size: 0x8C
 

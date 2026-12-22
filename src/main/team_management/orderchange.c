@@ -23,7 +23,7 @@ extern s16 starMenuSizes[];
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 
 // Returns the roster slot plus 1, which is how teamManagement_cursorPos counts.
-s8 getRosterSlotAtPosition(u8 team, int position) {
+s8 teamManagement_getCursorPosForPosition(u8 team, int position) {
     int i;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -429,31 +429,31 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
             switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
             case FIELDING_POSITION_PITCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_CATCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_FIRST_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SECOND_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SECOND_BASE);
                 break;
             case FIELDING_POSITION_SECOND_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SHORTSTOP);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
                 break;
             case FIELDING_POSITION_CENTER_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_LEFT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
                 break;
             case FIELDING_POSITION_RIGHT_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_THIRD_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
                 break;
             case FIELDING_POSITION_SHORTSTOP:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_LEFT_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_RIGHT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
                 break;
             }
             if (g_TeamManagement.teamManagement_prevCursorPos[team] != g_TeamManagement.teamManagement_cursorPos[team]) {
@@ -484,31 +484,31 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
         g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
         switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
         case FIELDING_POSITION_PITCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_CATCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_THIRD_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SHORTSTOP);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
             break;
         case FIELDING_POSITION_SHORTSTOP:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SECOND_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SECOND_BASE);
             break;
         case FIELDING_POSITION_LEFT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
             break;
         case FIELDING_POSITION_CENTER_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_RIGHT_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
             break;
         case FIELDING_POSITION_RIGHT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_LEFT_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
             break;
         case FIELDING_POSITION_FIRST_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
             break;
         case FIELDING_POSITION_SECOND_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         }
         if (g_TeamManagement.teamManagement_prevCursorPos[team] != g_TeamManagement.teamManagement_cursorPos[team]) {
@@ -542,31 +542,31 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             }
         } else if (g_TeamManagement.teamManagement_prevCursorPos[team] == 0) {
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
         } else {
             switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
             case FIELDING_POSITION_PITCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SHORTSTOP);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
                 break;
             case FIELDING_POSITION_CATCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_PITCHER);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
                 break;
             case FIELDING_POSITION_FIRST_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_RIGHT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
                 break;
             case FIELDING_POSITION_SECOND_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_THIRD_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_LEFT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
                 break;
             case FIELDING_POSITION_SHORTSTOP:
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_LEFT_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -575,7 +575,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 break;
             case FIELDING_POSITION_RIGHT_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -584,7 +584,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 break;
             case FIELDING_POSITION_CENTER_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CATCHER);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -614,37 +614,37 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
         }
     } else if (g_TeamManagement.teamManagement_prevCursorPos[team] == 0) {
-        g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+        g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
     } else {
         switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
         case FIELDING_POSITION_PITCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_FIRST_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_THIRD_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_SECOND_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_PITCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
             break;
         case FIELDING_POSITION_SHORTSTOP:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_PITCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
             break;
         case FIELDING_POSITION_CENTER_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_SHORTSTOP);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
             break;
         case FIELDING_POSITION_LEFT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_THIRD_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
             break;
         case FIELDING_POSITION_RIGHT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_CATCHER:
             if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                g_TeamManagement.teamManagement_cursorPos[team] = getRosterSlotAtPosition(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             } else {
                 g_TeamManagement.teamManagement_cursorPos[team] = 0;

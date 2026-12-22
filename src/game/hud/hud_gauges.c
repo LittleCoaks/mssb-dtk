@@ -17,7 +17,7 @@
 #include "game/match_setup/pause_menu.h"
 
 extern UIRecordDescriptor chargeGaugeHudRecords[];
-extern UIRecordDescriptor minigameGaugeHudRecords[];
+extern UIRecordDescriptor pitchChargeGaugeHudRecords[];
 extern UIRecordDescriptor onBaseChemLinksRecords[];
 extern UIRecordDescriptor ballStrikeOutHudRecords[];
 extern UIRecordDescriptor scoreInningHudRecords[];
@@ -421,7 +421,7 @@ void draw_initStarGuageHud(void) {
         overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
-    if (g_GameLogic.IsStarChance != 0) {
+    if (g_GameLogic.starChanceState != 0) {
         HUD_RECORD(scene, 21)->flags &= ~UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -489,7 +489,7 @@ void draw_ongoingStarGuageHud(void) {
         goto remove;
     }
 
-    if (g_GameLogic.IsStarChance == 0 || pauseControl.isPaused != 0) {
+    if (g_GameLogic.starChanceState == 0 || pauseControl.isPaused != 0) {
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] == 0) {
             goto remove;
         }
@@ -650,21 +650,21 @@ void onBaseChemLinkHud_update(void) {
 }
 
 // .text:0x00099BDC size:0xAC mapped:0x806D8C70
-void minigameGaugeHud_init(void) {
+void pitchChargeGaugeHud_init(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    addGraphicsElementToScene(node, minigameGaugeHudRecords);
+    addGraphicsElementToScene(node, pitchChargeGaugeHudRecords);
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 3 << 16;
     } else {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 2 << 16;
     }
     ((HudGaugeScene*)node)->burstShown = 0;
-    currentDrawingItem->func = minigameGaugeHud_update;
+    currentDrawingItem->func = pitchChargeGaugeHud_update;
 }
 
 // .text:0x00099818 size:0x3C4 mapped:0x806D88AC
-void minigameGaugeHud_update(void) {
+void pitchChargeGaugeHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
     UIRecord* rec;
     int frame = 0;

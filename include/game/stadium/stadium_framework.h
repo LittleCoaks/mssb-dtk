@@ -250,7 +250,7 @@ void cleanupStadium(void);
 void setStadiumCleanupFunc(void (*func)(void));
 void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId);
 void allocStadiumBoneAnimPipes(ActorObjectEntry* model);
-void waitForStadiumProps(void);
+void setupStadiumWhenPropsLoaded(void);
 BOOL loadStadiumObjects(int stadiumId);
 void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices);
 void setupStadium(int stadiumType, void* stadiumData);

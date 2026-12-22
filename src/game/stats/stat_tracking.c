@@ -9,7 +9,6 @@
 #include "game/math/saturating_increment.h"
 
 extern s8 lineUpInfoStruct[2][9][4];
-extern s16 pitcherStaminaChangesAndPenalties[];
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
 void stats_requestReplay(void) {

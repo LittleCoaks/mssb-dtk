@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-s8 getRosterSlotAtPosition(u8 team, int position);
+s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
 int randRangeInclusive(int a, int b);
 void playMenuInputSound(u16 input);

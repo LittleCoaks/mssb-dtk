@@ -59,7 +59,7 @@ static ChainChompPhysicsParams chainChompPhysicsParams;
 static MenuScene* palaceHitMarkerScene;
 static u8 palaceHitMarkerStates[12];
 static Vec palaceHitMarkerPositions[10];
-static u8 palaceHitMarkersStopped;
+static u8 palaceHitMarkersStopRequested;
 static MorphEffect chompMorphs[2];
 static MorphEffect palaceDustMorphs[10];
 static MorphEffect sandStarMorphs[10];
@@ -2871,10 +2871,10 @@ void palaceHitMarker_update(void) {
         }
         }
     }
-    if (palaceHitMarkersStopped != 0) {
+    if (palaceHitMarkersStopRequested != 0) {
         removeCurrentDrawingItem();
         removeGraphicsElementFromScene((DrawingSceneStruct*)palaceHitMarkerScene);
-        palaceHitMarkersStopped = 0;
+        palaceHitMarkersStopRequested = 0;
     }
 }
 
@@ -3061,7 +3061,7 @@ E(u8, BOOL) palaceFlame_isOnScreen(Vec pos, f32 width, f32 height) {
 
 // .text:0x000CD958 size:0x10 mapped:0x8070C9EC
 void palaceHitMarker_stop(void) {
-    palaceHitMarkersStopped = 1;
+    palaceHitMarkersStopRequested = 1;
 }
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8

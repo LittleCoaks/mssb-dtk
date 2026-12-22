@@ -29,19 +29,19 @@ void runScored(void) {
     } else if (fieldingScore == battingScore) {
         storedInningInfo.inningOfLastTie = g_Scores.Inning;
         storedInningInfo.lastTieHalfInningBottomInd = g_Scores.halfInning;
-        storedInningInfo.comebackCounter++;
+        storedInningInfo.timesTied++;
     } else if (fieldingScore > battingScore) {
         if (prevScore == battingScore) {
             if (storedInningInfo.inningOfLastTie != 0 && storedInningInfo.lastTieHalfInningBottomInd == g_Scores.halfInning) {
                 storedInningInfo.inningOfComeback = g_Scores.Inning;
                 storedInningInfo.lastComebackHalfInningBottomInd = g_Scores.halfInning;
-                storedInningInfo.comebackCounter2++;
+                storedInningInfo.comebackCount++;
                 storedInningInfo.inningOfGoAheadRun = g_Scores.Inning;
                 storedInningInfo.halfInningOfGoAheadRun = g_Scores.halfInning;
             } else {
-                storedInningInfo.inningOfLeadTakenBack = g_Scores.Inning;
-                storedInningInfo.halfInningOfLeadTakenBack = g_Scores.halfInning;
-                storedInningInfo.leadsTakenBack++;
+                storedInningInfo.inningOfTieBroken = g_Scores.Inning;
+                storedInningInfo.halfInningOfTieBroken = g_Scores.halfInning;
+                storedInningInfo.tiesBroken++;
                 storedInningInfo.inningOfGoAheadRun = g_Scores.Inning;
                 storedInningInfo.halfInningOfGoAheadRun = g_Scores.halfInning;
             }
@@ -50,7 +50,7 @@ void runScored(void) {
         } else if (prevScore < battingScore) {
             storedInningInfo.inningOfComeback = g_Scores.Inning;
             storedInningInfo.lastComebackHalfInningBottomInd = g_Scores.halfInning;
-            storedInningInfo.comebackCounter2++;
+            storedInningInfo.comebackCount++;
             storedInningInfo.inningOfGoAheadRun = g_Scores.Inning;
             storedInningInfo.halfInningOfGoAheadRun = g_Scores.halfInning;
             StatsScreenScores.goAheadRunPitcher = g_Pitcher.rosterID;
@@ -58,7 +58,7 @@ void runScored(void) {
         }
     }
     if (fieldingScore > battingScore && g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
-        storedInningInfo.goAheadRunOccurrences = g_Scores.Inning;
+        storedInningInfo.walkOffInning = g_Scores.Inning;
         StatsScreenScores.walkOffBatter = g_Batter.rosterID;
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
             StatsScreenScores.walkOffRunner = g_Batter.rosterID;
