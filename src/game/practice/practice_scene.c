@@ -35,8 +35,6 @@
 
 extern MenuNumber menuNumber;
 extern MenuScreenInfo menuHeaderScreens[];
-extern s16 practiceGoalHud_entries[4][4][4][2];
-extern s16 practiceGuidedMessage_textIds[16][2][3];
 extern UIRecordDescriptor practiceGoalHud_uiRecords[];
 extern UIRecordDescriptor practiceCompleteBanner_uiRecords[];
 extern UIRecordDescriptor practiceGuidedMessage_uiRecords[];
@@ -48,7 +46,6 @@ extern s16 practiceMenu_subMenuTextIds[][4];
 extern u16 practiceInstruction_diagramElements[];
 extern u16 practiceMenu_typeIconFrames[];
 extern u16 practiceMenu_typeTitleElements[];
-extern u8 practiceMenu_types[];
 extern u8 charSelect_handednessIconFrames[];
 extern u8 characterVariantIconFrames[][5];
 

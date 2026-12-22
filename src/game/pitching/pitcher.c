@@ -52,7 +52,6 @@ extern f32 bOD_bB_maxMovement[4];
 extern u8 highLevelSimulationFlag[4];
 extern s16 pitcherWindupFrames[];
 extern s16 g_BatterAnimState[8];
-extern int runnerStealing_TransitionToLiveViewIndicator(void);
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int popupCode, int unused);
 
@@ -688,7 +687,7 @@ void pitch_updateAfterPassingBatter(void) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.goalReachedInd == 0) {
             if (g_Pitcher.currentStateFrameCounter > 0x4B) {
                 g_GameLogic.playBatterWalkupAnimation = 0;
-                SetGameStatus(0);
+                SetGameStatus(GAME_STATUS_DEFAULT);
             }
         }
         lastPlayStats();

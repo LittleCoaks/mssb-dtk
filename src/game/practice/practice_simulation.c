@@ -36,7 +36,6 @@
 #include "main/system/system_state.h"
 #include "main/file/dvd_cancel.h"
 
-extern u8 PracticeScreenFiles[];
 // CharStaticIndex rows as bytes: indexing the struct compiles to different code.
 extern u8 characterStaticIndexes[];
 extern u8 lineUpInfoStruct[2][9][4];

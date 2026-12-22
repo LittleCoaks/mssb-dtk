@@ -38,6 +38,11 @@ typedef struct _PracticeSubMenu {
 
 extern PracticeSubMenu practice_subMenus[5]; // by practice type
 extern u8 practiceLineupCharIDs[28]; // [0..8] and [18..26] team 1, [9..17] team 0
+extern u8 practiceMenu_types[8]; // PRACTICE_TYPE of each entry on the type screen
+extern u8 practiceMenu_baserunningPreviewChars[4];
+extern s16 practiceGoalHud_entries[4][4][4][2];
+extern s16 practiceGuidedMessage_textIds[16][2][3];
+extern u8 PracticeScreenFiles[32];
 extern u8 baserunningPractice_activeRunners[16]; // [practiceLevel * 4 + runner]
 extern s16 practicePitchDelayFrames[2]; // [0] free practice, [1] batting practice level 4
 extern s16 battingPractice_resultDelayFrames[];

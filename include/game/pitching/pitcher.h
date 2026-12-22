@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 
 BOOL startLiveBallIfRunnerLeavesEarly(void);
+BOOL runnerStealing_TransitionToLiveViewIndicator(void);
 BOOL waitingForPitch_checkForPickoffs(void);
 void pitch_moveDeflectedBall(void);
 void pitch_updateAfterHitByPitch(void);

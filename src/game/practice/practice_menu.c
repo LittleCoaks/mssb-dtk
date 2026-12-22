@@ -34,8 +34,6 @@
 
 extern u8 menuFxVolumes[];
 extern SceneChangeState sceneTransition;
-extern u8 practiceMenu_types[];
-extern u8 practiceMenu_baserunningPreviewChars[];
 extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])

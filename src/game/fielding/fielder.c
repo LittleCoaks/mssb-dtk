@@ -472,12 +472,12 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
             g_Ball.pitchHangtimeCounter > 0 &&
             g_Pitcher.framesUntilUnhittable < 15) {
             u8 batterHand = g_Batter.batterHand;
-            if (batterHand == 0 && fielderIndex == FIELDING_POSITION_SECOND_BASE) {
+            if (batterHand == BATTING_HAND_RIGHT && fielderIndex == FIELDING_POSITION_SECOND_BASE) {
                 *outX = base_MoundCoordinates[COVER_LOCATION_SECOND].x;
                 *outZ = base_MoundCoordinates[COVER_LOCATION_SECOND].z;
                 return;
             }
-            if (batterHand != 0 && fielderIndex == FIELDING_POSITION_SHORTSTOP) {
+            if (batterHand != BATTING_HAND_RIGHT && fielderIndex == FIELDING_POSITION_SHORTSTOP) {
                 *outX = base_MoundCoordinates[COVER_LOCATION_SECOND].x;
                 *outZ = base_MoundCoordinates[COVER_LOCATION_SECOND].z;
                 return;
@@ -489,7 +489,7 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
         if (g_Pitcher.pitchTotalTimeCounter > 30) {
             if (fielderIndex == FIELDING_POSITION_FIRST_BASE || fielderIndex == FIELDING_POSITION_THIRD_BASE) {
                 u8 buntStatus = g_Batter.buntStatus;
-                if (buntStatus >= 1 && buntStatus <= 3) {
+                if (buntStatus >= BUNT_STATUS_STARTING && buntStatus <= BUNT_STATUS_STRIKE) {
                     useBunt = 1;
                 }
             }
@@ -12021,7 +12021,7 @@ void fielding_prePitchAutomovement(void) {
             if (farFromLocation) {
                 if (g_Pitcher.pitchTotalTimeCounter <= 0) {
                     fielder->currentVelocity = 0.1f;
-                } else if (g_Batter.buntStatus >= 1 && g_Batter.buntStatus <= 3 &&
+                } else if (g_Batter.buntStatus >= BUNT_STATUS_STARTING && g_Batter.buntStatus <= BUNT_STATUS_STRIKE &&
                            (i == 2 || i == 4)) {
                     fielder->currentVelocity += fielder->runningAccelerationFactor;
                     if (fielder->currentVelocity > fielder->joggingSpeed) {
