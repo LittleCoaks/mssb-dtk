@@ -283,6 +283,7 @@ void particleEdit_topMenu(void) {
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor = (item->cursor + 1) % 2;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+        /* cursor is 0 or 1, so mode can become 2. The table below has two entries, so mode 2 reads past it. Kept as it is. */
         item->mode = item->cursor + 1;
         item->cursor = 0;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
