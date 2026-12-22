@@ -356,7 +356,7 @@ The same split shows on a `u8` parameter passed to several callees: its zero-ext
 seen: main/C3/actor/act, menus/menus/challenge/challenge_map_models
 
 ### Saved-register pair swapped in both copies of an inlined helper, instructions identical → an `s32` copy of the `int` parameter for a late use
-loadMinigameCharacter inlines one effect loader twice (index 0 and index `slot`) and had r29/r30 swapped in both copies. The tracer's search found one exact edit: one more neighbour for a temporary in the first copy. The matched twin loadSingleCharacter has that neighbour: a fourth parameter used only by its last call. `s32 objIndex;`, assigned `objIndex = slot;` after the first early return and passed to that last call, is a separate value that lives through both copies, shares slot's register and leaves no instruction: 99.58 to 100. An `int` copy folds into the parameter and changes nothing; assigned as the first statement, it swaps the entry `mr` copies (99.93).
+loadPoolCharacter inlines one effect loader twice (index 0 and index `slot`) and had r29/r30 swapped in both copies. The tracer's search found one exact edit: one more neighbour for a temporary in the first copy. The matched twin loadSingleCharacter has that neighbour: a fourth parameter used only by its last call. `s32 objIndex;`, assigned `objIndex = slot;` after the first early return and passed to that last call, is a separate value that lives through both copies, shares slot's register and leaves no instruction: 99.58 to 100. An `int` copy folds into the parameter and changes nothing; assigned as the first statement, it swaps the entry `mr` copies (99.93).
 seen: main/main/model/model
 
 ### Long sum adds its first term last → put the constant or pointer first in the sum

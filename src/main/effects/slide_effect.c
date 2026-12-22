@@ -24,8 +24,8 @@ extern struct {
     u8 _28;
 } g_System;
 
-extern f32 particleSin(s32 angle);
 extern f32 particleCos(s32 angle);
+extern f32 particleSin(s32 angle);
 extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
@@ -45,8 +45,8 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         return;
     }
 
-    dir.x = particleCos(SLIDE_ANGLE(obj));
-    dir.z = particleSin(SLIDE_ANGLE(obj));
+    dir.x = particleSin(SLIDE_ANGLE(obj));
+    dir.z = particleCos(SLIDE_ANGLE(obj));
     dir.y = 0.0f;
     isRunning = obj->footFlags & 1;
 

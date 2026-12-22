@@ -25,8 +25,8 @@ static u32 particleColors[18];
 static f32 particleWidths[18];
 
 extern u8 g_System[];
-f32 particleSin(s32 angle);
 f32 particleCos(s32 angle);
+f32 particleSin(s32 angle);
 void* sortParticleList(void* head, s32 count);
 void spawnParticleBurst(Vec* pos, Vec* dir, void* params, s32 id);
 void makeBillboardRotation(void* a, void* b);
@@ -614,7 +614,7 @@ static inline f32 easeCos(f32 t) {
     }
     n = easeCosIterations;
     while (n--) {
-        fr = (1.0f - particleSin((s32)(1024.0f * fr))) / 2.0f;
+        fr = (1.0f - particleCos((s32)(1024.0f * fr))) / 2.0f;
     }
     return whole + fr;
 }
@@ -691,8 +691,8 @@ void freeParticleGroupsOfType(u8 arg0);
 ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll);
 void freeParticleList(void* particles);
 void sortParticleGroupByDepth(ParticleGroup* group);
-f32 particleCos(s32 angle);
 f32 particleSin(s32 angle);
+f32 particleCos(s32 angle);
 void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth);
 void spawnBouncingParticles(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
 BOOL updateAndDrawBouncingParticles(u8* group);
@@ -1127,7 +1127,7 @@ void sortParticleGroupByDepth(ParticleGroup* group) {
     }
 }
 
-f32 particleCos(s32 angle) {
+f32 particleSin(s32 angle) {
     s32 idx = angle + 0x600;
 
     if (idx < 0) {
@@ -1140,7 +1140,7 @@ f32 particleCos(s32 angle) {
     return particleCosine[idx];
 }
 
-f32 particleSin(s32 angle) {
+f32 particleCos(s32 angle) {
     s32 idx;
 
     if (angle < 0) {
@@ -1173,14 +1173,14 @@ void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevatio
     elevation = (maxElevation != minElevation)
                     ? elevation + rand() % (s32)(2048.0f * ((maxElevation - minElevation) / 360.0f) + 0.5f)
                     : elevation;
-    out->x = particleCos(elevation - 0x600);
-    out->y = particleCos(elevation);
+    out->x = particleSin(elevation - 0x600);
+    out->y = particleSin(elevation);
 
     azimuth = (s32)(2048.0f * (minAzimuth / 360.0f) + 0.5f);
     if (maxAzimuth != minAzimuth) {
         azimuth += rand() % (s32)(2048.0f * ((maxAzimuth - minAzimuth) / 360.0f) + 0.5f);
     }
-    out->z = out->x * particleCos(azimuth);
+    out->z = out->x * particleSin(azimuth);
     if ((s32)azimuth < 0) {
         azimuth = -azimuth;
     }
@@ -1337,7 +1337,7 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
             }
             velocity.x = speed * cosPitch * particleCosine[index];
             velocity.y = -speed * sinPitch;
-            velocity.z = speed * cosPitch * particleCos(yaw);
+            velocity.z = speed * cosPitch * particleSin(yaw);
             velocity.y += 0.16344418f;
             PSMTXMultVec(rotation, &velocity, &velocity);
             p->vel.x = velocity.x;
@@ -1538,7 +1538,7 @@ void initParticleRing(ParticleGroup* g, Vec* pos, ParticleBurstParams* params) {
             index = 0x800 - index;
         }
         sine = particleCosine[index];
-        cosine = particleSin(angle);
+        cosine = particleCos(angle);
         node->pos.x = pos->x;
         node->pos.y = pos->y;
         node->pos.z = pos->z;
@@ -2303,7 +2303,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
                     i = 0x800 - i;
                 }
                 w = size * particleCosine[i];
-                h = size * particleCos(a);
+                h = size * particleSin(a);
                 p->w = w;
                 p->h = h;
                 p->texCoords = (rand() & 1) ? 0x1B : 0xE4;
@@ -2493,8 +2493,8 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
             val = spinLo + spinRange * (f32)rand() / 32767.0f;
             angle = (s32)(0.5f + 2048.0f * val / 360.0f);
             radius = 1.4142135f * ((radLo + radRange * (f32)rand() / 32767.0f) / 2.0f);
-            width = radius * particleCos(angle - 0x600);
-            sn = particleCos(angle);
+            width = radius * particleSin(angle - 0x600);
+            sn = particleSin(angle);
             node->cornerX = width;
             node->cornerY = radius * sn;
             node->rgba = -1;
@@ -3374,8 +3374,8 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             PSMTXMultVec(particleView, &node->pos, &pos);
             hc = node->size / 2.0f;
             angle = 2048.0f * node->angle;
-            hs = hc * particleSin((s32)angle);
-            hc = hc * particleCos((s32)angle);
+            hs = hc * particleCos((s32)angle);
+            hc = hc * particleSin((s32)angle);
 
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);

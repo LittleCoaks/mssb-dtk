@@ -2480,7 +2480,7 @@ int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex) {
     return FALSE;
 }
 
-int loadMinigameCharacter(int charId, int slot) {
+int loadPoolCharacter(int charId, int slot) {
     s32 objIndex;
 
     if (hugeAnimStruct.loadState == 6) {
