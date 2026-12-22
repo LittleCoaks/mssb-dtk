@@ -11,7 +11,7 @@ extern u8 aILevel[4];
 extern const u8 throwSpeedArray[];
 extern u8 batterRunDelayFrames;
 extern s16 defaultPitcherStats[6];
-extern s8 lineUpInfoStruct[2][9][4];
+extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern f32 shopItemStatBoosts[12];
 extern f32 fielderJoggingSpeeds[2][22];
 extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
@@ -33,11 +33,11 @@ void initRosterForMatch(void) {
     int team;
     int i;
 
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         int t = team ^ g_GameLogic.homeTeamInd;
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (lineUpInfoStruct[team][i][1] == 9) {
                 g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
             } else {
