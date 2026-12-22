@@ -89,7 +89,7 @@ extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 extern ChargeAnimActor* fn_80011570(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
@@ -207,7 +207,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
     int row;
     u8 alpha;
 
-    if (lbl_80366158._28 != 0) {
+    if (g_System._28 != 0) {
         return;
     }
     actor = ANIM_OBJ(actorIndex);
@@ -367,7 +367,7 @@ void chargeGlow_update(void) {
         chargeGlowEntries[node->slot][drawBufferIndex].pos.x = actor->pos.x;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.y = actor->pos.y;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.z = actor->pos.z;
-        if (lbl_80366158._28 == 0) {
+        if (g_System._28 == 0) {
             node->frame++;
         }
     } else {

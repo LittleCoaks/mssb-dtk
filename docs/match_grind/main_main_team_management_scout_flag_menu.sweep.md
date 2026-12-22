@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_80057CAC (2026-12-10): 92.31% -> 93.68%
+## scoutFlagMenu_update (2026-12-10): 92.31% -> 93.68%
 baseline: 92.31% [SIZE_DIFF]
   [sweep c09a00bb] decl: swap declarations `MenuScene* scene = (Men...` / `s32 i;` -> 92.31% (same)
   [sweep c8d1829f] decl: swap declarations `s32 i;` / `s32 j;` -> 92.31% (same)
@@ -60,7 +60,7 @@ baseline: 92.31% [SIZE_DIFF]
   [sweep 1934bc0c] compound: L20: done += ... -> = done + ... -> 93.68% (same)
   [sweep 9de8bf8f] compound: L55: done += ... -> = done + ... -> 93.68% (same)
 
-## fn_80057CAC (2026-12-10): no improvement
+## scoutFlagMenu_update (2026-12-10): no improvement
 baseline: 96.41% [SIZE_DIFF]
   [sweep 2e95bd8f] decl: swap declarations `MenuScene* scene = (Men...` / `s32 i;` -> 96.41% (same)
   [sweep 2324f528] decl: swap declarations `s32 i;` / `s32 j;` -> 96.41% (same)

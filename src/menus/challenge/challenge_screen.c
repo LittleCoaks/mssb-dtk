@@ -30,7 +30,7 @@ extern u8 *lbl_2_bss_1A823C;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
@@ -50,10 +50,10 @@ void *memset(void *dst, s32 c, u32 n);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void convertTextureHeader(void *tex);
 void setEffectTexture(void *p);
-void playMenuStream(u8 index);
+void stopMenuStream(u8 index);
 void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
-BOOL maybeLoadsGameSoundFiles(void);
+BOOL popAllButCommonSoundGroup(void);
 int countStarMissionsCompleted(int charID);
 void fn_8006C488(void);
 void fn_2_20328(void);
@@ -69,7 +69,7 @@ void challenge_playMovie3Task(void);
 void fn_2_37D98(void);
 void fn_2_40A9C(void);
 void fn_2_379D0(void);
-void fn_800627F8(void);
+void pushChallengeSoundGroup(void);
 void challenge_boardMain(void);
 void startAudioFileLoaderTask(s32 id, void (*func)(void));
 void playStream(s32 id);
@@ -523,7 +523,7 @@ void challenge_initWork(void) {
 
 // .text:0x0001BFD0 size:0x104 mapped:0x8065B064
 void fn_2_1BFD0(void) {
-    playMenuStream(0xA);
+    stopMenuStream(0xA);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
@@ -532,7 +532,7 @@ void fn_2_1BFD0(void) {
         restoreMenuHeapMarks();
     }
     resetGameStadiumStateOnExit();
-    maybeLoadsGameSoundFiles();
+    popAllButCommonSoundGroup();
     freeMemoryBlock(audioFileDescriptors.files[0x26]);
     if ((s8)CHALLENGE_BYTES[0x44F4] != 0) {
         fn_2_4E8BC();
@@ -551,7 +551,7 @@ void fn_2_1BFD0(void) {
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void fn_2_1BF50(void) {
-    playMenuStream(0xD);
+    stopMenuStream(0xD);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
@@ -691,7 +691,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 14:
-        startAudioFileLoaderTask(0x26, fn_800627F8);
+        startAudioFileLoaderTask(0x26, pushChallengeSoundGroup);
         node->state = 0;
         SCENE_STATE = 15;
         break;
@@ -969,7 +969,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = 1;
         break;
     case 1:
-        if ((s32)lbl_803C6CF8[0x715] == 1) {
+        if ((s32)g_DiskLoader[0x715] == 1) {
             DRAW_STATE(node) = 2;
         }
         break;

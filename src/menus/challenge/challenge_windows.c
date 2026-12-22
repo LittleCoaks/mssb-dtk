@@ -39,10 +39,10 @@ extern u8 *largeMenuTable;
 extern ChallengeClearRecords *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern SceneChangeState lbl_8037169C;
-BOOL fn_8006862C(u32 frames, u32 target);
+BOOL fadeOutStream(u32 frames, u32 target);
 extern u8 *menuWork;
 s32 playMenuSound(int sfx);
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
@@ -145,14 +145,14 @@ void fn_2_39408(void) {
         input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76DE) == 1) {
             BSS_1A824C_S16(0x76DE) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if ((input & INPUT_BUTTON_RIGHT) && BSS_1A824C_S16(0x76DE) == 0) {
             BSS_1A824C_S16(0x76DE) = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             cur->state = 3;
         } else if (input & INPUT_BUTTON_B) {
             if (BSS_1A824C_S16(0x76DE) == 0) {
@@ -161,7 +161,7 @@ void fn_2_39408(void) {
                 cur->sub = 1;
                 cur->state = 3;
             }
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 3:
@@ -765,7 +765,7 @@ void fn_2_37D98(void) {
         break;
     }
     case 2:
-        if ((u8)fn_8006862C(0x1A4, 0) == 0) {
+        if ((u8)fadeOutStream(0x1A4, 0) == 0) {
             cur->state = 3;
         }
         break;

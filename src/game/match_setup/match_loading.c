@@ -33,7 +33,7 @@ extern struct {
 
 extern u8 animRelated[0x124];
 extern u8 lbl_8037169C[0x1C];
-extern s8 lbl_803C6CF8[0x708];
+extern s8 g_DiskLoader[0x708];
 extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
@@ -250,7 +250,7 @@ void fn_3_5A28C(void) {
         g_SimulationControl.step++;
         break;
     case 18:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             sound_relocateSoundTables();
             g_SimulationControl.step++;
         }
@@ -290,7 +290,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 4:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             sound_relocateSoundTables();
             g_SimulationControl.step++;
         }
@@ -326,7 +326,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 11:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             camScript_allocMotionBuffers();
             g_SimulationControl.step++;
         }
@@ -336,7 +336,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 13:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_SimulationControl.step++;
         }
@@ -427,7 +427,7 @@ void fn_3_59C2C(void) {
         g_SimulationControl.step++;
         break;
     case 10:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             sound_relocateSoundTables();
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.step++;
@@ -462,7 +462,7 @@ void fn_3_59C2C(void) {
         g_SimulationControl.step++;
         break;
     case 16:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             camScript_allocMotionBuffers();
             g_SimulationControl.step++;
         }

@@ -153,8 +153,8 @@ extern struct {
     /*0x00*/ u8 _00[0x28];
     /*0x28*/ E(u8, BOOL) isSimulationPaused;
     /*0x29*/ u8 _29[0x30 - 0x29];
-} lbl_80366158;
-#define HAZARDS_ANIMATE (lbl_80366158.isSimulationPaused == 0)
+} g_System;
+#define HAZARDS_ANIMATE (g_System.isSimulationPaused == 0)
 
 // Plays one of the current stadium's hazard sounds at its volume and reverb from the sound tables.
 static inline SND_VOICEID playStadiumHazardSound(s32 sound) {

@@ -9,22 +9,22 @@
 #include "main/mcard/save.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
+#include "main/system/system_state.h"
 
 #define ROSTER_SLOT_EMPTY 0x36
 
-extern u8 lbl_803616CC[0x454];
-extern u8 lbl_80366158[0x30];
-extern u32 lbl_803CBC48;
-extern u32 lbl_803CBC4C;
-extern u32 lbl_803CBC50;
+extern u8 g_MinigameRecords[0x454];
+extern u32 saveFileBlocks;
+extern u32 saveBannerSize;
+extern u32 saveIconSize;
 extern s16 variantPairs[9][5];
-extern s8 lbl_80108FF8[10][5];
+extern s8 recruitVariantGroups[10][5];
 
 u16 mcardCrc16(u8* data, s32 length);
 int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize);
 void restoreSoundOutputMode(u8 mode);
 
-u16 lbl_803CBCC0;
+u16 memoryCardTimer;
 
 // Common .bss owned by this TU (0x803C50E8). It is the first common after
 // shadow_blob.c's and its slot is its own size, so it is the only common of
@@ -102,9 +102,9 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     if (mode & 5) {
         restoreSoundOutputMode(save->options.soundMode);
         audioFileDescriptors.enableMusic = save->options.enableMusic;
-        lbl_80366158[0x1F] = save->options.rumble;
+        g_System.rumbleOn = save->options.rumble;
         memcpy(superstarUnlocked, save->options.superstarUnlocked, sizeof(save->options.superstarUnlocked));
-        memcpy(lbl_803616CC, save->options._148, sizeof(save->options._148));
+        memcpy(g_MinigameRecords, save->options._148, sizeof(save->options._148));
         g_d_GameSettings._12 = save->options.settings12;
         memcpy(g_d_GameSettings._14, save->options.settings14, sizeof(g_d_GameSettings._14));
         memcpy(g_d_GameSettings.characterUnlocked, save->options.characterUnlocked,
@@ -174,22 +174,22 @@ BOOL validateChallengeSave(void) {
 
 // Icon and banner sizes of the save file, and the card blocks it needs.
 void calcSaveFileSize(void) {
-    lbl_803CBC50 = 0x2380;
-    lbl_803CBC4C = 0xE60;
-    lbl_803CBC48 = mcardCalcBlocks(1, 0x2380, 0x10000);
+    saveIconSize = 0x2380;
+    saveBannerSize = 0xE60;
+    saveFileBlocks = mcardCalcBlocks(1, 0x2380, 0x10000);
 }
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.
 BOOL tickMemoryCardTimer(void) {
-    if (lbl_803CBCC0 != 0) {
-        lbl_803CBCC0--;
+    if (memoryCardTimer != 0) {
+        memoryCardTimer--;
         return TRUE;
     }
     return FALSE;
 }
 
 void setMemoryCardTimer(u16 frames) {
-    lbl_803CBCC0 = frames;
+    memoryCardTimer = frames;
 }
 
 static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
@@ -251,7 +251,7 @@ static inline BOOL rosterHasEmptySlot(void) {
 // variants of characters already on it, then with characters marked
 // CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM, then with recruited characters, then with
 // further variants. Finally copies the roster's stats into inMemRoster[1].
-void fn_800415A8(void) {
+void fillChallengeOpponentRoster(void) {
     s32 i;
     s32 j;
     s32 k;
@@ -275,7 +275,7 @@ void fn_800415A8(void) {
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             for (col = 1; col < 5; col++) {
-                charID = fn_80067AC8(cursorPositions.roster.rosterCharID[1][i], col);
+                charID = getCharacterVariant(cursorPositions.roster.rosterCharID[1][i], col);
                 if (charID == -1) {
                     break;
                 }
@@ -301,7 +301,7 @@ void fn_800415A8(void) {
             col = 1;
             for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
-                    charID = fn_80067AC8(i, col);
+                    charID = getCharacterVariant(i, col);
                     for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                         if (charID == cursorPositions.roster.rosterCharID[1][j]) {
                             col++;
@@ -309,7 +309,7 @@ void fn_800415A8(void) {
                                 col = 1;
                                 goto next_char;
                             }
-                            charID = fn_80067AC8(i, col);
+                            charID = getCharacterVariant(i, col);
                         }
                     }
                     if (charID != -1) {
@@ -346,10 +346,10 @@ void fn_800415A8(void) {
                 if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
                     !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
                     for (tableIdx = 0; tableIdx < 10; tableIdx++) {
-                        if (i == lbl_80108FF8[tableIdx][0]) {
+                        if (i == recruitVariantGroups[tableIdx][0]) {
                             if (tableIdx < 7) {
-                                if (!Static_Stats_Tables.charOnCharacterGridSelected[lbl_80108FF8[tableIdx][0]]) {
-                                    charID = fn_80067AC8(i, 0);
+                                if (!Static_Stats_Tables.charOnCharacterGridSelected[recruitVariantGroups[tableIdx][0]]) {
+                                    charID = getCharacterVariant(i, 0);
                                 } else {
                                     charID = -1;
                                 }
@@ -384,7 +384,7 @@ void fn_800415A8(void) {
             count = 0;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 for (col = 1; col < 5; col++) {
-                    charID = fn_80067AC8(cursorPositions.roster.rosterCharID[1][i], col);
+                    charID = getCharacterVariant(cursorPositions.roster.rosterCharID[1][i], col);
                     if (charID == -1) {
                         break;
                     }

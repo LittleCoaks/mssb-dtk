@@ -95,8 +95,8 @@ extern CARDStat mcardStat;
 extern u8 mcardWorkArea[CARD_WORKAREA_SIZE];
 static void* mcardSaveImage;
 static s32 mcardXferStart;
-static void* lbl_803CC164;
-static u32 lbl_803CC160;
+static void* mcardDataBuffer;
+static u32 mcardRequestFlags;
 static McardCallbackFn mcardCallback;
 static u32 mcardCallbackArg;
 
@@ -740,7 +740,7 @@ void mcardLoad(McardRequest* req, u64 serialNo) {
     mcardSerialNo[req->chan] = serialNo;
     mcardCallback = req->callback;
     mcardCallbackArg = req->callbackArg;
-    lbl_803CC160 = req->flags;
+    mcardRequestFlags = req->flags;
     currentDrawingItem->state = 0;
 }
 
@@ -865,7 +865,7 @@ void mcardLoadTask(void) {
     }
 }
 
-void memoryCardRelatedFunction(McardRequest* req, u64 serialNo) {
+void mcardSave(McardRequest* req, u64 serialNo) {
     McardSaveTask* task;
     u8 attr;
 
@@ -886,7 +886,7 @@ void memoryCardRelatedFunction(McardRequest* req, u64 serialNo) {
     mcardSerialNo[task->chan] = serialNo;
     mcardCallback = req->callback;
     mcardCallbackArg = req->callbackArg;
-    lbl_803CC160 = req->flags;
+    mcardRequestFlags = req->flags;
     currentDrawingItem->state = 0;
 }
 
@@ -1326,7 +1326,7 @@ void mcardReadTask(void) {
         }
         break;
     case 3:
-        if (!(lbl_803CC160 & 1)) {
+        if (!(mcardRequestFlags & 1)) {
             buffer = parent->buffer;
             if (*(u16*)(buffer + 0x40) != mcardChecksum(parent->size - 0x44, buffer + 0x44)) {
                 mcardState.status = 0xB;
@@ -1357,10 +1357,10 @@ void mcardWriteTask(void) {
     case 0:
         buffer = parent->buffer;
         memcpy(buffer, mcardComment, sizeof(mcardComment));
-        if (!(lbl_803CC160 & 1)) {
+        if (!(mcardRequestFlags & 1)) {
             *(u16*)(buffer + 0x40) = mcardChecksum(parent->size - 0x44, (u8*)parent->buffer + 0x44);
         }
-        memcpy(lbl_803CC164, parent->buffer, parent->size);
+        memcpy(mcardDataBuffer, parent->buffer, parent->size);
         if (stat->commentAddr + parent->size > stat->length) {
             OSPanic("mcard.c", 0x3A4, "MemoryCard SizeOver Error!!");
         }
@@ -1520,7 +1520,7 @@ void mcardWriteTask(void) {
     }
 }
 
-void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
+void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks) {
     u16 speed;
     TEXPalettePtr pal;
@@ -1628,7 +1628,7 @@ void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void
     if (openingBnr != NULL) {
         freeMemoryBlock(openingBnr);
     }
-    lbl_803CC164 = dst;
+    mcardDataBuffer = dst;
     mcardStat.commentAddr = dst - (u8*)mcardSaveImage;
 }
 

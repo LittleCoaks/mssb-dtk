@@ -37,7 +37,7 @@
 
 extern s16 lbl_3_data_5F3C[];
 extern f32 fieldingStartingCoords_regular[];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 us80893314[8];
 
@@ -181,7 +181,7 @@ void wallBallInitializeValues(void) {
 
 // .text:0x00115BDC size:0x48
 void wallBallTransitionToBatting(void) {
-    sndFXStartEx(0x1bd, lbl_800EFBA4[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -444,7 +444,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
-            sndFXStartEx(0x1be, lbl_800EFBA4[7], 0x3f, 0);
+            sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
             g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;
@@ -623,7 +623,7 @@ void wallBallCalculateNewWalls(void) {
         else desired = 4;
     }
 
-    fn_800246D4((int (*)(const void*, const void*))wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
+    insertionSort((int (*)(const void*, const void*))wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
     {
         unsigned int rank = 0;
         do {

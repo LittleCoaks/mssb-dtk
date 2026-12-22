@@ -29,7 +29,7 @@ extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 ar
 extern void dbgCam_control(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
 extern void dbgCam_updateMatrices(void *arg0);
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 
 typedef struct MenuItem {
     /*0x00*/ s32 kind;
@@ -181,7 +181,7 @@ void batSim_init(void) {
 
 // .text:0x00029A48 size:0x54
 void batSim_exit(void) {
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     setStickDeadZone(0x10, 0x1e);
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();

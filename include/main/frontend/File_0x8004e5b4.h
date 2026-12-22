@@ -8,6 +8,25 @@
 
 /* charSelectStruct (0x803C6028) as the team add/remove helpers see it. The
  * menus REL still addresses the rest of the object as a raw byte array. */
+typedef enum _GRID_KIND {
+    GRID_CHARACTERS = 0,
+    GRID_CAPTAINS = 1,
+    GRID_CHALLENGE_CAPTAINS = 2,
+} GRID_KIND;
+
+typedef enum _GRID_FLAG {
+    GRID_FLAG_HIDE_LOCKED = 0,
+    GRID_FLAG_READY = 1,       // the open animation has finished
+} GRID_FLAG;
+
+typedef enum _GRID_CLOSE {
+    GRID_CLOSE_NONE = 0,
+    GRID_CLOSE_ANIMATE = 1,
+    GRID_CLOSE_DONE = 2,
+    GRID_CLOSE_NOW = 3,    // remove the scene without an animation
+    GRID_CLOSE_CROSS = 4,  // close while the other grid opens
+} GRID_CLOSE;
+
 typedef struct CharSelectState {
     /* 0x00 */ u8 unk0[0x18];
     /* 0x18 */ s16 cursorPos[4];                    // per-port grid slot, -1 = none
@@ -17,19 +36,19 @@ typedef struct CharSelectState {
     /* 0x70 */ u8 _70[4];
     /* 0x74 */ u8 markerVariant[4];
     /* 0x78 */ u8 cursorTimer[4];
-    /* 0x7C */ u8 _7C[3];
+    /* 0x7C */ u8 gridClose[3];                    // GRID_CLOSE, one per GRID_KIND
     /* 0x7F */ s8 randomTimer[4];
     /* 0x83 */ u8 variantIndex[9];
     /* 0x8C */ u8 captainPage;
     /* 0x8D */ u8 activePort;
-    /* 0x8E */ u8 _8E;
-    /* 0x8F */ u8 _8F;
-    /* 0x90 */ u8 _90;
-    /* 0x91 */ u8 _91[3];
+    /* 0x8E */ u8 captainGridActive;               // 1 shown, 2 done
+    /* 0x8F */ u8 charGridFromCaptains;            // the character grid opens as the captain grid leaves
+    /* 0x90 */ u8 captainGridFromCharacters;       // the captain grid opens as the character grid leaves
+    /* 0x91 */ u8 gridFlags[3];                    // indexed by GRID_FLAG
 } CharSelectState; // size 0x94
 
 extern CharSelectState charSelectStruct;
 
-void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
+void captainGrid_setSlotTeam(int team, int charID, BOOL add);
 
 #endif // !__FRONTEND_FILE_0X8004E5B4_H_

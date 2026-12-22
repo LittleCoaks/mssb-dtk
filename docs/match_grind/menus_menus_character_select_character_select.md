@@ -17,4 +17,4 @@ Status: complete
 ## Saved fielding positions
 
 - Use the signed position at cursorPositions +0x14 for teamReady1 and fn_2_3624. Each team has nine one-byte slots. Both functions copy the character ID, batting order and fielding position to the saved Challenge lineup. The stores also update the in-memory roster and lineUpInfoStruct.
-- Preserve the unsigned views. Changing the two fields globally changes unknownSettingTeamValues in the DOL and cssUnready in the menus REL.
+- Preserve the unsigned views. Changing the two fields globally changes setupChallengeTeams in the DOL and cssUnready in the menus REL.

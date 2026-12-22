@@ -254,7 +254,7 @@ void initializeGame(void) {
     initializeSounds();
     initializeAnimations();
     initializeSoundEmitters();
-    initializeUnknown();
+    resetMenuMusic();
 }
 
 // .text:0x0005FE88 size:0x88 mapped:0x8069EF1C
@@ -284,7 +284,7 @@ void exhibitionGameTransitionCalculations(void) {
             if (g_PadInput[0].trg & INPUT_BUTTON_START) {
                 g_SimulationControl.demoExitInd = 1;
             }
-        } else if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+        } else if ((int)((u8*)&g_DiskLoader)[0x715] == 1) {
             u32 state = g_GameLogic.gameStatusStep;
 
             if (state == 1) {
@@ -1594,7 +1594,7 @@ void fn_3_5C418(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0 && skippable != 0) {
-            if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+            if ((int)((u8*)&g_DiskLoader)[0x715] == 1) {
                 animRelated[0x96] = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;
             } else if (g_SimulationControl.demoExitLoadCancelled == 0) {

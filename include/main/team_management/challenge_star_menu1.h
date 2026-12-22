@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-void someChallengeStarFunction(MenuScene* scene);
+void checkStarsMenu_exitCharView(MenuScene* scene);
 
 #endif // !__TEAM_MANAGEMENT_CHALLENGE_STAR_MENU1_H_

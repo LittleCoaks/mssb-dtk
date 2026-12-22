@@ -19,7 +19,7 @@ extern s16 lbl_800FBD14[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
 ParticleBurstParams lbl_800FC398 = {
@@ -47,7 +47,7 @@ void fn_8004BEB0(u8* obj, f32 frame) {
     EffectOffset* entry;
     void* texture;
 
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
     character = ((s8*)obj)[0x252];

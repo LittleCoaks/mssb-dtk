@@ -39,7 +39,7 @@ extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[2][9][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_3_data_F918[];
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
@@ -83,7 +83,7 @@ static inline void pauseMenu_applyTeamControlOptions(int i) {
 
 // Plays the pause menu's sound effect `sfx` with the table's per-entry volume byte.
 static inline void pauseMenu_playSound(int sfx, int tableIndex) {
-    sndFXStartEx(sfx, lbl_800EFBA4[tableIndex], 0x3F, 0);
+    sndFXStartEx(sfx, menuFxVolumes[tableIndex], 0x3F, 0);
 }
 
 // Injects `value` as the pause menu's simulated button input and restarts the input delay.
@@ -489,7 +489,7 @@ void fn_3_AEC50(void) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
             fn_80035B50(0x13);
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     }
@@ -711,7 +711,7 @@ void fn_3_AE334(void) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
             fn_80035B50(0x13);
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     }

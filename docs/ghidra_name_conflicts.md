@@ -69,7 +69,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x800219b4` | function | `f_initSound` | `initSound` |
 | `0x80022dac` | function | `f_InitBone` | `InitBone` |
 | `0x800232e0` | function | `f_InitActorWithLayout` | `InitActorWithLayout` |
-| `0x80024840` | function | `challengeStarRelatedInd` | `endOfGame/Campaign_starRelated?` |
+| `0x80024840` | function | `isStarMissionComplete` | `endOfGame/Campaign_starRelated?` |
 | `0x80034220` | function | `minigamesSetSomePointers` | `initMinigamePointers` |
 | `0x8003452c` | function | `minigamesGXStuff` | `configureMinigameGX` |
 | `0x800348c8` | function | `minigamesSetSomePointers2` | `setupMinigamePointerStruct` |
@@ -78,12 +78,12 @@ are true same-offset disagreements rather than layout drift.
 | `0x8004338c` | function | `starMenuCursor` | `viewStarMenuOverTeamManagementScreen_unused` |
 | `0x80043880` | function | `swapPosMenu_left_rightPress` | `swapPosMenu_left/rightPress` |
 | `0x80044c98` | function | `swapPosMenu_up_downPress` | `swapPosMenu_up/downPress` |
-| `0x80047fe4` | function | `pauseMenuSelection` | `teamManagementMenuControl` |
+| `0x80047fe4` | function | `updateTeamManagementProcess` | `teamManagementMenuControl` |
 | `0x8004abd8` | function | `Set_803cb848` | `setTransitionVariable` |
 | `0x80057c08` | function | `starMenu` | `starMissionMenu` |
-| `0x80059b38` | function | `starMissionRelated1` | `starMissionRelated` |
-| `0x80064a04` | function | `unsure_FillRosterPositions` | `challengeSetCPURoster2` |
-| `0x80065dec` | function | `characterSelectScreen` | `setInitialBattingOrder` |
+| `0x80059b38` | function | `starMissionMenu_open` | `starMissionRelated` |
+| `0x80064a04` | function | `assignFieldingPositions` | `challengeSetCPURoster2` |
+| `0x80065dec` | function | `assignBattingOrder` | `setInitialBattingOrder` |
 | `0x8006c7c4` | function | `starMissionRelated2` | `starMissionRelated_assignPlayersToBJTeamAfterBeatingBowser?` |
 | `0x8006cac8` | function | `starMissionMenu` | `intermediateStatBuffForCompletedMissions` |
 | `0x8006d260` | function | `OSGetConsoleType` | `GetConsoleType` |

@@ -23,7 +23,7 @@ extern Text00110Ctl *menuControlVariables;
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
 
 static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+    return !!stopUIRecordAtFrame(scene, handle, frame);
 }
 
 static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
@@ -34,7 +34,7 @@ static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < count; i++) {
         expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * 5, 30) != 0;
     }
     return ready == expected;
 }

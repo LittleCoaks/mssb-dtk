@@ -45,7 +45,7 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_tables.h"
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
@@ -1376,7 +1376,7 @@ void toyFieldPause(void) {
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = 1;
-            fn_8004CC18();
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;
@@ -1387,22 +1387,22 @@ void toyFieldPause(void) {
 void toyFieldPauseMenuInput(void) {
     if (pauseControl._004[1] & INPUT_BUTTON_START) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (pauseControl._004[1] & INPUT_BUTTON_A) {
         if (pauseControl.cursor == 0) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 1) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_HELP_PAGES;
             pauseControl._1D4 = MINIGAME_PAUSE_HELP_STAGE_INIT;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 2) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 3) {
             exitMenu_resetFrame();
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT_PROMPT;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         }
     } else if (pauseControl._004[1] & INPUT_BUTTON_B) {
         if (pauseControl.cursor != 0) {
@@ -1410,20 +1410,20 @@ void toyFieldPauseMenuInput(void) {
         } else {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
     } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor > 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 3;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 4) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -1500,7 +1500,7 @@ void toyFieldPostMenu(void) {
         }
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;
@@ -1518,20 +1518,20 @@ void toyFieldPostMenuInput(void) {
         } else {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_FADE;
         }
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 

@@ -2,16 +2,16 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_utils
 #include "header_rep_data.h"
 
-extern u32 lbl_803CB750;
+extern u32 menuRandomSeed;
 
 // .text:0x00001554 size:0x24 mapped:0x806405E8
 u32 menuRandomNext(void) {
-    return (lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1);
+    return (menuRandomSeed = menuRandomSeed * 0x5D588B65 + 1);
 }
 
 static inline s32 nextMenuRandom(void) {
-    lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
-    return lbl_803CB750 >> 16;
+    menuRandomSeed = menuRandomSeed * 0x5D588B65 + 1;
+    return menuRandomSeed >> 16;
 }
 
 // .text:0x000014F8 size:0x5C mapped:0x8064058C

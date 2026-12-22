@@ -58,7 +58,7 @@ void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
         ys[i] = p.y;
         zs[i] = p.z;
         i++;
-    } while (fn_80023D98(list, &p));
+    } while (vecRingPrev(list, &p));
 
     spline2D_build(xs, ys, timings[0], curveA[0], curveB[0], n);
     spline2D_build(xs, zs, timings[1], curveA[1], curveB[1], n);

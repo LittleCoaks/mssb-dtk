@@ -40,7 +40,7 @@ typedef struct {
 extern void fn_80011578(void);
 extern void fn_800115C8(u8 player);
 
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u16 lbl_3_data_81FC[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
@@ -316,7 +316,7 @@ void ccs_updateGameEnd(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
             fn_80011578();
@@ -1235,7 +1235,7 @@ f32 ccsAI_getDistPastClosestRunner(f32 target, s8 runnerIdx, u8* direction) {
             dists[count++] = forward < backward ? forward : backward;
         }
     } while (++i < 4);
-    fn_800246D4((int (*)(const void*, const void*))ccsAI_compareDistF32, dists, dists, 4, count);
+    insertionSort((int (*)(const void*, const void*))ccsAI_compareDistF32, dists, dists, 4, count);
     return dist - dists[0];
 }
 
@@ -1368,7 +1368,7 @@ void ccsAI_update(void) {
                     targets[k].pos = itemPos[k];
                     targets[k].dist = ccsAI_getShortestDist((f32)targets[k].pos / 10.0f, i, &targets[k].direction);
                 } while (++k < count);
-                fn_800246D4((int (*)(const void*, const void*))ccsAI_compareTargetDist, targets, targets, sizeof(CCSAITarget), count);
+                insertionSort((int (*)(const void*, const void*))ccsAI_compareTargetDist, targets, targets, sizeof(CCSAITarget), count);
                 k = 0;
                 do {
                     if (ccsAI_getDistPastClosestRunner((f32)targets[k].pos / 10.0f, i, &direction) <= ccsAI_targetDistThresholds[strength]) {

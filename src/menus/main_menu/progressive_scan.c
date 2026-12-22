@@ -7,8 +7,8 @@
 #include "menus/system/yd_step.h"
 
 extern Text00110Ctl *menuControlVariables;
-void fn_8004CA08(s32 frames);
-void fn_8004C9FC(void);
+void messageBox_setAutoConfirm(s32 frames);
+void messageBox_resetAutoConfirm(void);
 void setProgressiveMode(s32 flag);
 
 char lbl_2_data_2E328[2][0x20] = { "BAT FIRST", "BAT LAST" };
@@ -32,8 +32,8 @@ u8 lbl_2_data_2E5D0[2][13] = {
 void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
-        fn_8004CA08(0x258);
-        fn_8004A34C(&cardCheck, 0, 0x4A, 0, 0);
+        messageBox_setAutoConfirm(0x258);
+        mcardShowMessage(&cardCheck, 0, 0x4A, 0, 0);
         menuControlVariables->currentState = 2;
         break;
     case 2:
@@ -42,7 +42,7 @@ void progressiveScanScreen(void) {
         case 4: {
             s32 next;
 
-            fn_8004C9FC();
+            messageBox_resetAutoConfirm();
             setProgressiveMode(cardCheck.result == 2);
             next = 4;
             if (cardCheck.result == 2) {
@@ -54,18 +54,18 @@ void progressiveScanScreen(void) {
         }
         break;
     case 3:
-        fn_8004A34C(&cardCheck, 0, 0x4B, 0, 0);
+        mcardShowMessage(&cardCheck, 0, 0x4B, 0, 0);
         menuControlVariables->currentState = 6;
         break;
     case 4:
-        fn_8004A34C(&cardCheck, 0, 0x4C, 0, 0);
+        mcardShowMessage(&cardCheck, 0, 0x4C, 0, 0);
         menuControlVariables->currentState = 6;
         break;
     case 6:
         switch (cardCheck.result) {
         case 2:
             changeScreenVariables(MENU_SCREEN_TITLE);
-            fn_8004CA08(-1);
+            messageBox_setAutoConfirm(-1);
             break;
         }
         break;

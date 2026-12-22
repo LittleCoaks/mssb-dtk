@@ -46,7 +46,7 @@ extern FireSharedBlock g_SceneEffects;
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 // Four sets of three emitter slots.
 static FireEmitterSlot fireEmitterSlots[4][3] = {
@@ -256,7 +256,7 @@ void fireStarSwing_spawnTrail(int mode) {
             fireEmitterSlots[state][1].effectId = 7;
         }
         fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
-        if (lbl_80366158._28 == 0) {
+        if (g_System._28 == 0) {
             for (i = 1; i < 3; i++) {
                 fn_80030D88(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
             }
@@ -295,7 +295,7 @@ void animatePitchersHandOnFire(void) {
         }
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &handFireOffset, &pos);
-        if (lbl_80366158._28 == 0) {
+        if (g_System._28 == 0) {
             fn_80030D88(&pos, &handFireDirection, &fireEmitterSlots[3][1], 5);
             fn_80030D88(&pos, &handFireDirection, &fireEmitterSlots[3][2], 5);
             fn_80030470(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[3][0], 5);

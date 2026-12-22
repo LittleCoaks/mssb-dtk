@@ -162,7 +162,7 @@ A value computed into a local, or in a separate statement before the call, adds 
 seen: menus/menus/character_select/text_744C8, game/game/fielding/fielder, Unknown/File_0x800a8cbc.c, main/Unknown/File_0x8003a688 and 6 more
 
 ### Call's other arguments in the wrong order or registers, one argument is a `x == 0` flag → pass `x ? FALSE : TRUE`
-Both forms compile to the same `cntlzw; extrwi`, but they change how MWCC orders and colours the call's other arguments. In mcard_scene's fn_8004053C, `mcardCheckFile(node->chan, ..., lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A == 0)` put the serial table's `lis` before the filename's and the table base in r6. `node->mode1A ? FALSE : TRUE` gave the target's order and r0 base (98.95 to 100). About 40 respellings of the other arguments and their locals changed nothing.
+Both forms compile to the same `cntlzw; extrwi`, but they change how MWCC orders and colours the call's other arguments. In mcard_scene's checkCardTask, `mcardCheckFile(node->chan, ..., saveFileName, cardSerials[node->chan], node->mode1A == 0)` put the serial table's `lis` before the filename's and the table base in r6. `node->mode1A ? FALSE : TRUE` gave the target's order and r0 base (98.95 to 100). About 40 respellings of the other arguments and their locals changed nothing.
 seen: main/main/mcard/mcard_scene
 
 ### Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
@@ -230,7 +230,7 @@ seen: game/game/fielding/fielder, menus/menus/stadium_select/stadium_select, men
 
 ### Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
-In `fn_800415A8`, initialise the column counter at its declaration. MWCC removes that initial store because the loop starts at column 1. It still assigns the last two counters to r29 and r28 in retail order.
+In `fillChallengeOpponentRoster`, initialise the column counter at its declaration. MWCC removes that initial store because the loop starts at column 1. It still assigns the last two counters to r29 and r28 in retail order.
 seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/main/frontend/stat_rating, main/main/mcard/save_data and 3 more
 
 ### Second zero is its own `li` where the target copies the first (`li; mr`) → count with a local that was already used
@@ -306,7 +306,7 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In fieldingPracticeCheckPlayEnd, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
 A u8 `captain` local read before byte stores through `(u8 *)&gameSettings` swapped three registers; reading `g_Challenge.captainCharID` in each compare matched (99.71 to 100), and MWCC still loaded it once.
-A `bit = 1 << i` local used for the test and two `|=` in an inlined mask-check helper took a register ahead of the mask (mask r8 and bit r7, target r7 and r9); all 48 declaration and initialisation orders gave the same code. Writing `1 << i` at each use gave 100 (fn_80040C14, 99.38 to 100), and MWCC still computes the shift once per pass.
+A `bit = 1 << i` local used for the test and two `|=` in an inlined mask-check helper took a register ahead of the mask (mask r8 and bit r7, target r7 and r9); all 48 declaration and initialisation orders gave the same code. Writing `1 << i` at each use gave 100 (readSaveTask, 99.38 to 100), and MWCC still computes the shift once per pass.
 seen: game/game/stadium/sta_c1, practice_modes (fieldingPracticeCheckPlayEnd), main/main/frontend/File_0x80049878, main/main/mcard/mcard_scene
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
@@ -318,7 +318,7 @@ gameSettingsLeftRightPressed has `clrlwi r9, r4, 24` for every array index and a
 seen: main/main/frontend/game_settings_values
 
 ### Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
-fn_8006CF6C passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
+scoutFlagHelp_open passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
 seen: main/main/frontend/menu_graphics_load
 
 ### Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
@@ -368,7 +368,7 @@ seen: main/C3/actor/act
 seen: main/Musyx/synthmacros
 
 ### Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
-fn_800A6354 had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
+allocAramHigh had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
 seen: main/main/file/File_0x800a6304
 
 ### Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
@@ -380,11 +380,11 @@ fn_8000D8A4 closes its ring with six stores like `arrA[block->discSegments].y = 
 seen: main/main/ui/ui_draw
 
 ### Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
-fn_800559EC loops over two ports and reads `gameSetUpStep` at `+0x5d` and `+0x31` through one walk pointer. The target gives the walk r31, then the scene r30 and the port r29, with the hoisted global bases below them. Every order of the function-scope declarations left the walk at the bottom (99.19). Keeping `DrawingSceneStruct *item = currentDrawingItem;` outside the loop and declaring `MenuScene *scene = (MenuScene *)item;` at the top of the loop body, with the case bodies as `static inline` step helpers, matched it (100). A decomp-permuter run found it as two copies of the scene pointer made inside the loop.
+gameSetup_update loops over two ports and reads `gameSetUpStep` at `+0x5d` and `+0x31` through one walk pointer. The target gives the walk r31, then the scene r30 and the port r29, with the hoisted global bases below them. Every order of the function-scope declarations left the walk at the bottom (99.19). Keeping `DrawingSceneStruct *item = currentDrawingItem;` outside the loop and declaring `MenuScene *scene = (MenuScene *)item;` at the top of the loop body, with the case bodies as `static inline` step helpers, matched it (100). A decomp-permuter run found it as two copies of the scene pointer made inside the loop.
 seen: main/main/frontend/game_setup_screen
 
 ### Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
-newMenuRelated passes `i + 2` to two `load_Icon` calls in a row. Ours computed it once into a saved register; the target has `addi r7, r15, 2` before each call. Operand order, `2 + i` and splitting the loop did not change it. Writing one of them `i + 2U` (or `(u32)(i + 2)`) keeps MWCC from merging them (99.23 to 100). Both unsigned merges them again. Look for a cleaner source that gives the two expressions different types before using this.
+gameSetup_init passes `i + 2` to two `load_Icon` calls in a row. Ours computed it once into a saved register; the target has `addi r7, r15, 2` before each call. Operand order, `2 + i` and splitting the loop did not change it. Writing one of them `i + 2U` (or `(u32)(i + 2)`) keeps MWCC from merging them (99.23 to 100). Both unsigned merges them again. Look for a cleaner source that gives the two expressions different types before using this.
 seen: main/main/frontend/game_setup_screen
 
 ### Saved-register rotation from a long-lived cached local → read the global directly in one branch
@@ -449,7 +449,7 @@ seen: main/main/model/model
 
 ## A byte load and a later word temporary
 
-In `fn_8005CCE4`, the stance and the game mode have separate lifetimes.
+In `teamManagement_animateSwap`, the stance and the game mode have separate lifetimes.
 One word local holds each in turn. Keep the fielding arm in a separate
 word and cast it to `u8` at the multiply. This gives the combined mask
 and shift. For the superstar icons, pass the selected base and the player
@@ -518,7 +518,7 @@ For a call, the code generator sets the argument registers in order, so `f(quad,
 seen: main/main/ui/ui_draw
 
 ### A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
-Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In fn_800AD6BC `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
+Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In movie_getWorkSize `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
 seen: main/main/movie/movie
 
 ### One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct

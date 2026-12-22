@@ -234,7 +234,7 @@ static void model_commonOrder(void) {
     destAnimStructs[0] = 0;
 }
 
-extern u8 lbl_803716B8[0x578];
+extern u8 g_FileLoader[0x578];
 
 /* initShortsHandleCompressedDiskReads addresses its tables as offsets from the
  * start of this unit's .data, which begins at lbl_800EE800, so the objects ahead
@@ -358,7 +358,7 @@ typedef struct {
     /* 0x1E8 */ u8 unk1E8;
     /* 0x1E9 */ u8 _1E9[0x578 - 0x1E9];
 } lbl_803716B8_view_800127f8;
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_800127f8*)&g_FileLoader)
 
 typedef u8 lbl_803CB7C4_view_800127f8[];
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
@@ -399,7 +399,7 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 #define MODEL_ARAM_FILE(rec, offset) ((u8*)lbl_803CB790 + ((s8)(rec)[0x252] * 0x13 + (offset)) * 16)
 #define MODEL_RECORD_BUFFER(rec, offset) (((u32*)HA(offset))[(s8)(rec)[0x255] * 5])
 #define MODEL_LOAD_STATE (*HA(0x2D8D))
-#define MODEL_ANIM_READY ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1)
+#define MODEL_ANIM_READY ((s8)((u8*)&g_DiskLoader)[0x715] == 1)
 #define MODEL_STATE_VIEW(p) ((u8*)(p))
 #define REC_FIELD(rec, off) (*(u32*)((u8*)(rec) + (off)) & 0x0FFFFFFF)
 #define TRACK_MAX(maxVar, rec, off)         \
@@ -439,7 +439,7 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
     } while (0)
 
 #undef lbl_803CB7C4
-#undef lbl_803716B8
+#undef g_FileLoader
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 extern u8 lbl_803CBBFB;
 extern u8 lbl_803CBBFC;
@@ -481,13 +481,13 @@ typedef struct {
     /*0x1E9*/ u8 _1E9[0x578 - 0x1E9];
 } lbl_803716B8_view_80014e50;
 
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_80014e50*)&g_FileLoader)
 typedef CompressedFileEntry* lbl_803CB790_view_80014e50;
 
 #define lbl_803CB790 (*(lbl_803CB790_view_80014e50*)&lbl_803CB790)
-void* fn_8002204C(int index, s32 dest);
+void* loadCharacterModelFile(int index, s32 dest);
 
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef lbl_803CB790
 #undef hugeAnimStruct
 typedef struct {
@@ -507,7 +507,7 @@ extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern s16 lbl_800EEB18[];
 typedef u8 lbl_803C6CF8_view_8001594c[0x708];
 
-#define lbl_803C6CF8 (*(lbl_803C6CF8_view_8001594c*)&lbl_803C6CF8)
+#define g_DiskLoader (*(lbl_803C6CF8_view_8001594c*)&g_DiskLoader)
 extern u8 lbl_803CB7C2;
 extern u8 lbl_803CBC34[8];
 extern u8 lbl_803CBC2C;
@@ -538,7 +538,7 @@ static inline u8 loadPracticeEffect(u8 *obj, u8 typeId, u8 idxByte)
             loadHandPoseEventSetFile(file, *(void **)(lbl_80118220 + n * 0x64));
             lbl_803CBBFA = 1;
         }
-        if ((s8)lbl_803C6CF8[0x715] == 1) {
+        if ((s8)g_DiskLoader[0x715] == 1) {
             u8 *entry = lbl_80118220 + n * 0x64;
 
             entry[0x60] = typeId;
@@ -570,7 +570,7 @@ static inline u8 stepPracticeArms(void)
     return ret;
 }
 
-#undef lbl_803C6CF8
+#undef g_DiskLoader
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
 /* Node of the challenge map drawing script (the object currentDrawingItem points at). */
 typedef struct ChallengeMapNode {
@@ -1148,7 +1148,7 @@ static inline u32 maxListedFileSize(void) {
     }
     return maxSize;
 }
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 extern void applyOrClearCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 extern void fn_8004B208(void* obj, s16 anim, int collision, f32 time);
 void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
@@ -1176,7 +1176,7 @@ static inline BOOL loadRecordAnimBank(void) {
             ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x11) * 16, *(s32*)(rec + 0x24), 0, 0);
         }
         *HA(0x2D8D) = 1;
-    } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    } else if ((s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         if (*HA(0x2D7C) == 0) {
             ANIMGet(*(void**)(rec + 0x18));
         } else {
@@ -1210,7 +1210,7 @@ static inline u32 maxFileSizeOfSix(u32 maxSize, s32 idx) {
     return maxSize;
 }
 extern u8 lbl_800EEA58[];
-extern void fn_80021BBC(int charId, int dest);
+extern void loadCharacterSelectAnimFile(int charId, int dest);
 static inline int loadSlotAnimBank(int slot) {
     u8* rec = HA_SLOTS.pool[slot];
 
@@ -1219,15 +1219,15 @@ static inline int loadSlotAnimBank(int slot) {
         HA_SLOTS.flags[0x2D7F - 0x2D6A + slot] = rec[0x252];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             *(u32*)(rec + 0x24) = HA_U32(0x2CAC);
-            fn_80021BBC(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
+            loadCharacterSelectAnimFile(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
         } else if (slot >= 9) {
             *(u32*)(rec + 0x24) = HA_U32(0x2CAC);
             ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x10) * 16, *(s32*)(rec + 0x24), 0, 0);
         } else {
             *(u32*)(rec + 0x24) = ((u32*)HA(0x2CFC))[slot * 5];
-            fn_80021BBC(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
+            loadCharacterSelectAnimFile(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
         }
-    } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    } else if ((s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         ANIMGet(*(void**)(rec + 0x24));
         return 1;
     }
@@ -1241,7 +1241,7 @@ static inline int loadExtraSlotAnimBank(int slot) {
         HA_SLOTS.flags[0x2D7F - 0x2D6A + slot] = rec[0x252];
         *(u32*)(rec + 0x24) = HA_U32(0x2CBC);
         ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x11) * 16, *(s32*)(rec + 0x24), 0, 0);
-    } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    } else if ((s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         ANIMGet(*(void**)(rec + 0x24));
         return 1;
     }
@@ -1340,7 +1340,7 @@ static inline u8 finishHandItemLoad(u32 tex) {
     Actor** partSlot;
     u8 ret;
 
-    if (lbl_803716B8[0x1E8] == 0) {
+    if (g_FileLoader[0x1E8] == 0) {
         block = (ModelSlotBlock*)lbl_803CBC1C;
         lbl_803CBC0C = 0;
         for (i = 0; i < 4; i++) {
@@ -1378,7 +1378,7 @@ static inline u8 loadAlternatingHandItems(ModelOwner* owner) {
 
     tex = lbl_803CBC08;
     isFlagClear = (owner->flag == 0);
-    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         kind = 1 - isFlagClear;
         if (isFlagClear != owner->flag) {
             kind = 3 - isFlagClear;
@@ -1400,7 +1400,7 @@ static inline u8 loadSecondHandItem(ModelOwner* owner, s32 itemKind) {
     u32 tex;
 
     tex = lbl_803CBC08;
-    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         target = &owner->blocks[1];
         lbl_803CBC1C = (u8*)target;
         lbl_803CBC0C = 1;
@@ -1414,7 +1414,7 @@ static inline u8 loadFirstHandItem(ModelOwner* owner, s32 itemKind) {
     u32 tex;
 
     tex = lbl_803CBC08;
-    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         target = &owner->blocks[0];
         lbl_803CBC1C = (u8*)target;
         lbl_803CBC0C = 1;
@@ -2058,7 +2058,7 @@ void fn_800126EC(ModelSlotBlock* block, void* texPalette, u8* partIndex) {
 }
 
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_800127f8*)&g_FileLoader)
 #define NO_BONE          0xFFFF
 
 static inline void linkHandItemNode(s32 playerIdx) {
@@ -2135,7 +2135,7 @@ BOOL LoadModel(void* objPtr) {
         return FALSE;
     }
 
-    if (lbl_803CBC14 == 0 && (s8)lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (lbl_803CBC14 == 0 && (s8)g_DiskLoader.loadStatus.bytes[1] == 1) {
         ModelOwner* owner = obj->owner;
 
         if (owner->flag != 0) {
@@ -2152,7 +2152,7 @@ BOOL LoadModel(void* objPtr) {
         lbl_803CBC14 = 1;
     }
 
-    if (lbl_803716B8.unk1E8 == 0) {
+    if (g_FileLoader.unk1E8 == 0) {
         block = lbl_803CBC10;
         texPalette = obj->owner->texPalette;
         for (i = 0; i < 4; i++) {
@@ -2186,7 +2186,7 @@ BOOL LoadModel(void* objPtr) {
 }
 
 #undef lbl_803CB7C4
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef NO_BONE
 
 BOOL loadCharacterHandItemSets(void* objPtr) {
@@ -2277,7 +2277,7 @@ static inline u8 loadEvenHandItem(s32 lowPart, u8 selSet) {
     tex = lbl_803CBC00;
     sub = (ModelOwner*)lbl_803CBC20;
     match = (u8)(lowPart == selSet);
-    if (lbl_803CBC0C == 0 && ((s8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (lbl_803CBC0C == 0 && ((s8*)&g_DiskLoader)[0x715] == 1) {
         if (lowPart && sub->flag != 1) {
             kind = 2;
         } else if ((int)match != 0) {
@@ -2301,7 +2301,7 @@ static inline u8 loadOddHandItem(s32 lowPart, u8 selSet) {
     tex = lbl_803CBC00;
     sub = (ModelOwner*)lbl_803CBC20;
     match = (u8)(lowPart == selSet);
-    if (lbl_803CBC0C == 0 && ((s8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (lbl_803CBC0C == 0 && ((s8*)&g_DiskLoader)[0x715] == 1) {
         if (lowPart && sub->flag != 0) {
             kind = 3;
         } else if ((int)match != 0) {
@@ -2610,13 +2610,13 @@ BOOL loadSomethingFromDiskAtBeginningOfAB1(int index) {
         } else {
             file = index * 0x13 + 2;
         }
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             hugeAnimStruct.modelLoadState = 1;
             return FALSE;
         }
         ARAMTransfer(&lbl_803CB790[file], hugeAnimStruct.modelDest, 0, 0);
         hugeAnimStruct.modelLoadState = 2;
-    } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         hugeAnimStruct.modelIndex = index;
         hugeAnimStruct.modelLoadState = 0;
         return TRUE;
@@ -2626,7 +2626,7 @@ BOOL loadSomethingFromDiskAtBeginningOfAB1(int index) {
 
 #undef lbl_803CB790
 #undef hugeAnimStruct
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_80014e50*)&g_FileLoader)
 #define lbl_803CB790 (*(lbl_803CB790_view_80014e50*)&lbl_803CB790)
 #define hugeAnimStruct (*(hugeAnimStruct_view_80014e50*)&hugeAnimStruct)
 
@@ -2637,15 +2637,15 @@ BOOL loadSomethingFromDiskAtBeginningOfAB2(int index) {
     if (hugeAnimStruct.fileLoadState <= 1) {
         int file = index * 0x13;
 
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             hugeAnimStruct.fileLoadState = 1;
             return FALSE;
         }
-        if (fn_8002204C(index, hugeAnimStruct.fileDest) == NULL) {
+        if (loadCharacterModelFile(index, hugeAnimStruct.fileDest) == NULL) {
             ARAMTransfer(&lbl_803CB790[file], hugeAnimStruct.fileDest, 0, 0);
         }
         hugeAnimStruct.fileLoadState = 2;
-    } else if (lbl_803716B8.unk1E8 == 0 && lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (g_FileLoader.unk1E8 == 0 && g_DiskLoader.loadStatus.bytes[1] == 1) {
         hugeAnimStruct.fileIndex = index;
         hugeAnimStruct.fileLoadState = 0;
         return TRUE;
@@ -2653,7 +2653,7 @@ BOOL loadSomethingFromDiskAtBeginningOfAB2(int index) {
     return FALSE;
 }
 
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef lbl_803CB790
 #undef hugeAnimStruct
 #define lbl_803CB790 (*(lbl_803CB790_view_80014f40*)&lbl_803CB790)
@@ -2666,13 +2666,13 @@ BOOL loadBatterModelFromDisk(int index) {
     if (hugeAnimStruct.batterModelLoadState <= 1) {
         int file = index * 0x13 + 1;
 
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             hugeAnimStruct.batterModelLoadState = 1;
             return FALSE;
         }
         ARAMTransfer(&lbl_803CB790[file], hugeAnimStruct.batterModelDest, 0, 0);
         hugeAnimStruct.batterModelLoadState = 2;
-    } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         hugeAnimStruct.batterModelIndex = index;
         hugeAnimStruct.batterModelLoadState = 0;
         return TRUE;
@@ -3399,14 +3399,14 @@ BOOL fn_8001758C(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team, u8 player,
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
                 goto finish;
             }
-            if (variant == 0 || fn_8002204C(obj->charId, (s32)obj->modelData) == NULL) {
+            if (variant == 0 || loadCharacterModelFile(obj->charId, (s32)obj->modelData) == NULL) {
                 ARAMTransfer(&((MatchFileDescriptor*)lbl_803CB790)[fileIndex], (s32)obj->modelData, 0, 0);
             }
             *state = 1;
         }
         break;
     case 1:
-        if (lbl_803716B8[0x1E8] == 0 && MODEL_ANIM_READY) {
+        if (g_FileLoader[0x1E8] == 0 && MODEL_ANIM_READY) {
         finish:
             fn_80017814((u8*)obj, obj->actorSlot, objIndex, fn_8001FDD4);
             return TRUE;
@@ -3872,7 +3872,7 @@ void fn_800188C0(void) {
         ((u8*)item)[0x14]++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ((u8*)item)[0x14]++;
         }
         break;
@@ -4284,7 +4284,7 @@ void fn_80019C00(void) {
         (*itemState)++;
         break;
     case 4:
-        if ((s8)lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if ((s8)g_DiskLoader.loadStatus.bytes[1] == 1) {
             *itemState = *itemState + 1;
         }
         break;
@@ -5086,7 +5086,7 @@ void advanceCharacterAnimations(u32* changedMask) {
         if (obj[0x25D] == 0) {
             continue;
         }
-        if (OBJ_S16(obj, 0x6A) < 600 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
+        if (OBJ_S16(obj, 0x6A) < 600 && g_System[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
             obj[0x26F] == 0) {
             OBJ_S16(obj, 0x6A)++;
         }
@@ -5182,7 +5182,7 @@ void fn_8001C528(void) {
 BOOL loadFielderActors(int charID) {
     do {
         if (highLevelSimulationFlag[3] == 0) {
-            if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+            if (g_DiskLoader.loadStatus.bytes[1] != 1) {
                 break;
             }
             highLevelSimulationFlag[3] = 1;
@@ -5190,7 +5190,7 @@ BOOL loadFielderActors(int charID) {
         if (highLevelSimulationFlag[3] == 1) {
             ARAMTransfer(&lbl_803CB790[charID * 0x13 + 6], (s32)hugeAnimStruct.fielderAnimBank, 0, 0);
             highLevelSimulationFlag[3] = 2;
-        } else if (highLevelSimulationFlag[3] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
+        } else if (highLevelSimulationFlag[3] == 2 && g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet(hugeAnimStruct.fielderAnimBank);
             if (hugeAnimStruct.fielderActorData->animBank == NULL) {
                 hugeAnimStruct.fielderActorData->animBank = hugeAnimStruct.fielderAnimBank;
@@ -5208,7 +5208,7 @@ BOOL loadFielderActors(int charID) {
 
 int loadAndAnimateCharacter(int charSlot, int objSlot) {
     if (highLevelSimulationFlag[2] == 0) {
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             return 0;
         }
         {
@@ -5255,7 +5255,7 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
             ARAMTransfer((void*)(lbl_803CB790 + (idx << 4)), (s32)hugeAnimStruct.animBanks[0], 0, 0);
         }
         highLevelSimulationFlag[2] = 2;
-    } else if (highLevelSimulationFlag[2] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (highLevelSimulationFlag[2] == 2 && g_DiskLoader.loadStatus.bytes[1] == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
             ANIMGet((ANIMBank*)hugeAnimStruct._2CEC[3]);
             {
@@ -5290,7 +5290,7 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
 
 BOOL loadCharacterAnimation(int charID) {
     if (highLevelSimulationFlag[1] == 0) {
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             goto fail;
         }
         highLevelSimulationFlag[1] = 1;
@@ -5305,7 +5305,7 @@ BOOL loadCharacterAnimation(int charID) {
         }
         ARAMTransfer(&lbl_803CB790[file], (s32)hugeAnimStruct.characterAnimBank, 0, 0);
         highLevelSimulationFlag[1] = 2;
-    } else if (highLevelSimulationFlag[1] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (highLevelSimulationFlag[1] == 2 && g_DiskLoader.loadStatus.bytes[1] == 1) {
         ANIMGet(hugeAnimStruct.characterAnimBank);
         if (hugeAnimStruct.objects->animBank == NULL) {
             hugeAnimStruct.objects->animBank = hugeAnimStruct.characterAnimBank;
@@ -5581,7 +5581,7 @@ void updateModelAnimations(void) {
     u8* item;
 
     if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
-        if (lbl_80366158[0x28] != 0) {
+        if (g_System[0x28] != 0) {
             highLevelSimulationFlag[0] = 1;
         }
         advanceCharacterAnimations(&changedMask);

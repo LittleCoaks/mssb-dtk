@@ -70,12 +70,12 @@ seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
 The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (castleFireball_updateExplosion 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
 `neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
-`lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (fn_80053810 99.47 to 100).
+`lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (menuHeader_update 99.47 to 100).
 seen: main/main/frontend/menu_header, game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/main/frontend/game_setup_screen, main/main/team_management/team_management_screens, main/main/team_management/check_stars_menu, and 11 more
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
-`lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
-`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (startGameRelated).
+`lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fillChallengeOpponentRoster went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
+`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (exitGameSettings).
 seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/character_viewer, debug/debug/test_scenes, game/game/baserunning/runner, main/main/frontend/start_game, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
@@ -121,7 +121,7 @@ With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled lo
 seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/main/frontend/process_code_update, and 5 more
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
-Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (possiblyTransferDataBetweenDifferentRels 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
+Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (initGameSettingsScreenState 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
 seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/main/frontend/File_0x80049878, and 4 more
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
@@ -174,7 +174,7 @@ seen: game/game/stats/stat_lookups, main/main/effects/ball_water, main/main/mode
 seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captain_select/teamselect, twelve-small pass, and 2 more
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
-Without volatile, lbl_803CC144 was loaded once and fn_800A8518 stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
+Without volatile, jukeboxStateBeforeSkip was loaded once and jukeboxTryCmd stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
 seen: main/main/sound/jukebox, twelve-small pass, practice_loadingRelated, debug REL, and 1 more
 
 ### Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
@@ -194,7 +194,7 @@ Deleting a cached local and reading the field after the store took calculateHitV
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
-A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
+A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
 seen: game/game/minigame/barrel_batter, main/main/system/main, main/main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL

@@ -3,7 +3,7 @@ Status: complete
 
 ## Link evidence
 The split assigns the 12 bytes at 0x803C7898–0x803C78A4 to common `.bss`.
-Define `memoryUsedOrStorage` as a `MemoryStack` in this unit.
+Define `g_MemoryStack` as a `MemoryStack` in this unit.
 Without `-common on`, the linker puts it at 0x802F93A0 and all four checksums fail.
 With the flag, it links at 0x803C7898 and all four checksums pass.
 The eight functions match with either setting.

@@ -54,7 +54,7 @@ Each TU reads its own copy of the debug-menu table. A function that reads a fiel
 seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
 
 ### Functions mid-unit look like their own file → test the string base and the data order before splitting
-MWCC reaches a unit's string literals from the start of its own `.rodata` (`...rodata.0` plus an offset), even strings the function never reads: dvdsys.o's ARAMTransfer loads offset 0 and adds 0x2C, 0x38 and 0x68. So a later function whose base register holds an earlier function's string shares its unit. In movie.c, MovStreamThread's base is 0x800E7B50, YUV2RGB's error string, and the `.data` runs fn_800AE5B8's table, the converters' table, then fn_800ADD70's and fn_800AD070's, so a three-way split would make each outer part define the other's tables. The converters stayed in movie.c; their odd code came from an asm statement (diagnostics.md).
+MWCC reaches a unit's string literals from the start of its own `.rodata` (`...rodata.0` plus an offset), even strings the function never reads: dvdsys.o's ARAMTransfer loads offset 0 and adds 0x2C, 0x38 and 0x68. So a later function whose base register holds an earlier function's string shares its unit. In movie.c, MovStreamThread's base is 0x800E7B50, YUV2RGB's error string, and the `.data` runs movie_audioDMACallback's table, the converters' table, then movie_draw's and movie_update's, so a three-way split would make each outer part define the other's tables. The converters stayed in movie.c; their odd code came from an asm statement (diagnostics.md).
 seen: main/main/movie/movie
 
 ### Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries

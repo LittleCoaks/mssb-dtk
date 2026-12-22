@@ -48,12 +48,12 @@ extern struct {
     u16 label;
     u8 _A[6];
 } menuHeaderScreens[];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
 u8 lbl_2_bss_A169;
 u8 lbl_2_bss_A168;
-extern u8 lbl_803616CC[];
+extern u8 g_MinigameRecords[];
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
@@ -64,14 +64,14 @@ extern s16 lbl_2_data_296B8[];
 s16 fn_2_53BC8(void *arg0);
 SND_VOICEID playMenuSound(int index);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-u8 fn_8006C100(s16 value);
+u8 getGrandPrixRank(s16 value);
 void resetGameStadiumStateOnExit(void);
 void fn_80035B50(s32 arg0);
 void freeMemoryBlock(void *block);
 void relocateTextBank(void *block);
 s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_8006C268(s16 *stats);
+s32 sumGrandPrixPoints(s16 *stats);
 void initMenuHeaderScene(void);
 void largeMenuTable_addEntries(void *arg0, int count);
 void addSceneElements(DrawingSceneStruct *item, void *data);
@@ -103,7 +103,7 @@ void menuTables_reset(void);
 void fn_2_904A8(void);
 void fn_2_9257C(void);
 void fn_2_8E6A4(void);
-void fn_8006C2B4(void *dst, void *src);
+void calcGrandPrixPoints(void *dst, void *src);
 
 #define REC_TIMER(rec) (*(s16 *)(rec)->unk6)
 #define REC_OBJECT(scene, rec) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (rec)->handle].object)
@@ -1702,7 +1702,7 @@ void fn_2_623AC(TextScene *scene, TextHandleRec *rec) {
             rec->state = 0x25;
         } else {
             if (menuWork->selectedGroup == 6) {
-                nodeSetFrame(nodeOf(scene, rec), fn_8006C100(selectedScore(rec)) << 16);
+                nodeSetFrame(nodeOf(scene, rec), getGrandPrixRank(selectedScore(rec)) << 16);
                 nodeShow(nodeOf(scene, rec));
             } else {
                 nodeHide(nodeOf(scene, rec));
@@ -2371,8 +2371,8 @@ void fn_2_607DC(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        s16 value = fn_8006C268(menuWork->summary);
-        nodeSetFrame(nodeOf(scene, rec), fn_8006C100(value) << 16);
+        s16 value = sumGrandPrixPoints(menuWork->summary);
+        nodeSetFrame(nodeOf(scene, rec), getGrandPrixRank(value) << 16);
         nodeShow(nodeOf(scene, rec));
         rec->state = 0x25;
         break;
@@ -2402,7 +2402,7 @@ void fn_2_6051C(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        drawBlanked4(scene, rec, (s16)fn_8006C268(menuWork->summary), 0x74);
+        drawBlanked4(scene, rec, (s16)sumGrandPrixPoints(menuWork->summary), 0x74);
         showRecord(scene, rec);
         break;
     }
@@ -2741,7 +2741,7 @@ void records_loadTextTask(void) {
         ITEM_STATE(item) = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ITEM_STATE(item) = 2;
         }
@@ -2847,7 +2847,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->cursorColumn < 0) {
             menuWork->cursorColumn = 5;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_RIGHT) {
         menuWork->cursorColumn++;
         if (menuWork->cursorColumn == 5 &&
@@ -2856,7 +2856,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->cursorColumn > 5) {
             menuWork->cursorColumn = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
     pad = RECORD_PAD.rep;
     if (pad & INPUT_BUTTON_UP) {
@@ -2867,7 +2867,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->cursorRow < 0) {
             menuWork->cursorRow = 5;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_DOWN) {
         menuWork->cursorRow++;
         if (menuWork->cursorRow == 5 &&
@@ -2876,7 +2876,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->cursorRow > 5) {
             menuWork->cursorRow = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
     menuWork->selectedCharacter =
         lbl_2_data_296B8[menuWork->cursorColumn + menuWork->cursorRow * 6];
@@ -2894,7 +2894,7 @@ static inline void copySelectedRecord(void) {
     menuWork->character._14 = lbl_2_bss_1A8240->characters[index]._14;
     menuWork->character._12 = lbl_2_bss_1A8240->characters[index]._12;
 
-    fn_8006C2B4(menuWork->summary, &menuWork->character);
+    calcGrandPrixPoints(menuWork->summary, &menuWork->character);
     memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
     memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
 
@@ -2940,7 +2940,7 @@ void recordsScreen(void) {
     menuWork = (RecordsWork *)&menuWorkBuffer;
     challengeState = (u8 *)&g_Challenge;
     superstarFlagsPtr = (void *)superstarUnlocked;
-    lbl_2_bss_1A8240 = (SavedRecords *)lbl_803616CC;
+    lbl_2_bss_1A8240 = (SavedRecords *)g_MinigameRecords;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;
@@ -3078,19 +3078,19 @@ void fn_2_5DC5C(void) {
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             cursor = menuWork->_1976FE;
             menuWork->_1976FE = (cursor + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             cursor = menuWork->_1976FE;
             menuWork->_1976FE = (cursor + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
             WCH(0x32) = 4;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 6;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     }
@@ -3264,17 +3264,17 @@ void fn_2_5D26C(void) {
             WCH(0x32) = 10;
             WA(0x162908) = 1;
             WA(0x162837) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
             menuWork->_197730 = 6;
             WCH(0x32) = 10;
             WA(0x16294E) = 1;
             WA(0x162837) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 12;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3306,10 +3306,10 @@ void fn_2_5D26C(void) {
     case 14:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3318,10 +3318,10 @@ void fn_2_5D26C(void) {
             } else {
                 WCH(0x32) = 15;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 20;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3449,17 +3449,17 @@ void fn_2_5CB5C(void) {
             WCH(0x32) = 5;
             WA(0x16283F) = 1;
             WA(0x162908) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
             WA(0x16283F) = 1;
             menuWork->_197730 = 0;
             WCH(0x32) = 5;
             WA(0x16294E) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 7;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3493,10 +3493,10 @@ void fn_2_5CB5C(void) {
     case 9:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3505,10 +3505,10 @@ void fn_2_5CB5C(void) {
             } else {
                 WCH(0x32) = 10;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 15;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3596,7 +3596,7 @@ void fn_2_5C5B8(void) {
         if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3615,10 +3615,10 @@ void fn_2_5C5B8(void) {
     case 7:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3627,10 +3627,10 @@ void fn_2_5C5B8(void) {
             } else {
                 WCH(0x32) = 8;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 13;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3727,27 +3727,27 @@ void fn_2_5B7DC(void) {
             WCH(0x32) = 3;
             WA(0x162908) = TRUE;
             WA(0x162839) = TRUE;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
             menuWork->_197730 = 3;
             WCH(0x32) = 3;
             WA(0x16294E) = TRUE;
             WA(0x162839) = TRUE;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_A) {
             if ((s32)lbl_2_bss_1A8240->characters[menuWork->selectedCharacter]._13 > 0) {
                 WAH(0x162600) = 10;
                 WA(0x162656) = TRUE;
                 copySelectedRecord();
                 WCH(0x32) = 13;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
             } else {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 3:
@@ -3772,10 +3772,10 @@ void fn_2_5B7DC(void) {
         pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
@@ -3784,10 +3784,10 @@ void fn_2_5B7DC(void) {
             } else {
                 WCH(0x32) = 8;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             WCH(0x32) = 17;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 8:
@@ -3838,12 +3838,12 @@ void fn_2_5B7DC(void) {
             WAH(0x162600) = 4;
             WA(0x162840) = TRUE;
             WCH(0x32) = 15;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             WAH(0x162600) = 4;
             WA(0x162840) = TRUE;
             WCH(0x32) = 15;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 15:
@@ -3897,28 +3897,28 @@ void fn_2_5AFB0(void) {
                 (-1 + menuWork->_19772E + menuWork->selectedGroup) % menuWork->_19772E;
             WA(0x1627AF) = 1;
             WA(0x1627B0) = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             WCH(0x32) = 3;
         } else if (RECORD_PAD.rep & INPUT_BUTTON_RIGHT) {
             menuWork->selectedGroup = (menuWork->selectedGroup + 1) % menuWork->_19772E;
             WA(0x1627AF) = 1;
             WA(0x1627B0) = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             WCH(0x32) = 3;
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_L) {
             menuWork->_197730 = 4;
             WCH(0x32) = 5;
             WA(0x162908) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_R) {
             menuWork->_197730 = 4;
             WCH(0x32) = 5;
             WA(0x16294E) = 1;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 7;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -3956,10 +3956,10 @@ void fn_2_5AFB0(void) {
     case 9:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3968,10 +3968,10 @@ void fn_2_5AFB0(void) {
             } else {
                 WCH(0x32) = 10;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 15;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -4117,15 +4117,15 @@ void fn_2_5A224(void) {
         if (pad & INPUT_BUTTON_A) {
             if (status->flags[recordsCharacterToCharID[menuWork->selectedCharacter]] != 0) {
                 WAH(0x162600) = 0x10;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
                 WCH(0x32) = 13;
             } else {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
             menuWork->_1976FE = 0;
             WCH(0x32) = 5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 5:
@@ -4140,10 +4140,10 @@ void fn_2_5A224(void) {
         pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
             menuWork->_1976FE = (menuWork->_1976FE + 3) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
             menuWork->_1976FE = (menuWork->_1976FE + 1) % 4;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
@@ -4152,10 +4152,10 @@ void fn_2_5A224(void) {
             } else {
                 WCH(0x32) = 8;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             WCH(0x32) = 22;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 8:
@@ -4228,13 +4228,13 @@ void fn_2_5A224(void) {
             WA(0x16283E) = 1;
             fn_2_72054(0, 0x12);
             WCH(0x32) = 19;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             WAH(0x162600) = 0x14;
             WA(0x16283E) = 1;
             fn_2_72054(0, 0x12);
             WCH(0x32) = 19;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case 19:

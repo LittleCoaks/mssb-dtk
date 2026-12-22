@@ -92,13 +92,13 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern void fn_80011604(s8 index, u32 value);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation g_System[0x28]
 #define RIBBON_STATE ribbonState
 
 typedef struct _RibbonDrawEntry {

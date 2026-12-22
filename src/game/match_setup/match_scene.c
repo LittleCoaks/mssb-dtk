@@ -54,7 +54,7 @@ extern u16 lbl_3_data_E0D0[8];
 
 extern void toyFieldHud_turnCounterInit(void);
 extern void initMenuHeaderScene(void);
-extern void fn_8004D0F0(void);
+extern void messageBox_init(void);
 extern void messageBox_open(int, int, int, int, int);
 extern void createTeamManagementScreen_inGame(int, s8, u8);
 extern void unregisterObjectByID(int id);
@@ -366,7 +366,7 @@ void pauseOptionList_update(void) {
         } else {
             messageBox_open(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
         }
-        insertSceneTask(fn_8004D0F0, 2);
+        insertSceneTask(messageBox_init, 2);
     }
     return;
 remove:

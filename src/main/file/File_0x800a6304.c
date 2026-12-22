@@ -1,64 +1,70 @@
 #include "main/file/File_0x800a6304.h"
 
-lbl_803C6780_struct lbl_803C6780;
+#define ARAM_START 0x00804000
+#define ARAM_END   0x01000000
 
-void fn_800A6304(void)
+/* A two-ended allocator for audio RAM: blocks are pushed from the low end or
+ * the high end and freed in the reverse order. Entry 0 of each side marks the
+ * end of the range. */
+AramStack aramStack;
+
+void freeAramHigh(void)
 {
-    if (lbl_803C6780.count2 != 0)
+    if (aramStack.highCount != 0)
     {
-        lbl_803C6780.tempValue += lbl_803C6780.values2[lbl_803C6780.count2]._04;
-        lbl_803C6780.values2[lbl_803C6780.count2--]._04 = lbl_803C6780.values2[lbl_803C6780.count2]._00 = 0;
+        aramStack.freeBytes += aramStack.high[aramStack.highCount].size;
+        aramStack.high[aramStack.highCount--].size = aramStack.high[aramStack.highCount].addr = 0;
     }
 }
 
-u32 fn_800A6354(u32 param_1)
+u32 allocAramHigh(u32 size)
 {
-    u32 new_val;
+    u32 addr;
     u32 base;
 
-    param_1 = ALIGN_NEXT(param_1, 32);
-    base = lbl_803C6780.values2[lbl_803C6780.count2]._00;
-    lbl_803C6780.count2++;
+    size = ALIGN_NEXT(size, 32);
+    base = aramStack.high[aramStack.highCount].addr;
+    aramStack.highCount++;
 
-    new_val = lbl_803C6780.values2[lbl_803C6780.count2]._00 = base - param_1;
-    lbl_803C6780.values2[lbl_803C6780.count2]._04 = param_1;
+    addr = aramStack.high[aramStack.highCount].addr = base - size;
+    aramStack.high[aramStack.highCount].size = size;
 
-    lbl_803C6780.tempValue = new_val - (lbl_803C6780.values1[lbl_803C6780.count1]._00 + lbl_803C6780.values1[lbl_803C6780.count1]._04);
+    aramStack.freeBytes = addr - (aramStack.low[aramStack.lowCount].addr + aramStack.low[aramStack.lowCount].size);
 
-    return lbl_803C6780.values2[lbl_803C6780.count2]._00;
+    return aramStack.high[aramStack.highCount].addr;
 }
 
-void fn_800A63C8(void)
+void freeAramLow(void)
 {
-    if (lbl_803C6780.count1 != 0)
+    if (aramStack.lowCount != 0)
     {
-        lbl_803C6780.tempValue += lbl_803C6780.values1[lbl_803C6780.count1]._04;
+        aramStack.freeBytes += aramStack.low[aramStack.lowCount].size;
 
-        lbl_803C6780.values1[lbl_803C6780.count1--]._04 = lbl_803C6780.values1[lbl_803C6780.count1]._00 = 0;
+        aramStack.low[aramStack.lowCount--].size = aramStack.low[aramStack.lowCount].addr = 0;
     }
 }
 
-u32 fn_800A6418(u32 param_1)
+u32 allocAramLow(u32 size)
 {
-    u32 new_val;
+    u32 addr;
     u32 base;
 
-    param_1 = ALIGN_NEXT(param_1, 32);
-    base = lbl_803C6780.values1[lbl_803C6780.count1]._00;
-    new_val = base + lbl_803C6780.values1[lbl_803C6780.count1++]._04;
+    size = ALIGN_NEXT(size, 32);
+    base = aramStack.low[aramStack.lowCount].addr;
+    addr = base + aramStack.low[aramStack.lowCount++].size;
 
-    lbl_803C6780.values1[lbl_803C6780.count1]._00 = new_val;
-    lbl_803C6780.values1[lbl_803C6780.count1]._04 = param_1;
+    aramStack.low[aramStack.lowCount].addr = addr;
+    aramStack.low[aramStack.lowCount].size = size;
 
-    lbl_803C6780.tempValue = lbl_803C6780.values2[lbl_803C6780.count2]._00 - (new_val + param_1);
+    aramStack.freeBytes = aramStack.high[aramStack.highCount].addr - (addr + size);
 
-    return lbl_803C6780.values1[lbl_803C6780.count1]._00;
+    return aramStack.low[aramStack.lowCount].addr;
 }
 
-void fn_800A648C()
+void initAramStack()
 {
-    memset(&lbl_803C6780, 0, sizeof(lbl_803C6780));
-    lbl_803C6780.values1[0]._00 = 0x00804000;
-    lbl_803C6780.values2[0]._00 = 0x01000000;
-    lbl_803C6780.tempValue = 0x7fc000;
+    memset(&aramStack, 0, sizeof(aramStack));
+    aramStack.low[0].addr = ARAM_START;
+    aramStack.high[0].addr = ARAM_END;
+    aramStack.freeBytes = ARAM_END - ARAM_START;
 }

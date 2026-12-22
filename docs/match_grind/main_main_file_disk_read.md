@@ -3,7 +3,7 @@
 Status: complete. DecompressDiskData matches with 7 inline `asm` instructions, approved by the project owner on 2026-12-21.
 
 The unit builds with `-common on` because the split owns gDataDecompressorValues as common `.bss` (docs/common_bss.md);
-`lbl_802E9F80`, the thread stack, is `static`.
+`decompressThreadStack`, the thread stack, is `static`.
 
 ## DecompressDiskData
 
@@ -53,6 +53,6 @@ dead ends:
 - Literals with no named constant: priority 0x1f, the detached flag, segment size 0x20000, align 32, and the 0x8000 read-window size.
 - The header is also included by dvdsys.c, file/dvd_cancel_callback1.c, file/dvd_init.c and sound/sound_setup.c (scores now: .text 71.40, 100, 99.65, 100).
 - `volatile` on DataWriteBottom/DataWriteTop (and ReadOffset, segmentCount) in DataVars: only this file touches the write pointers, so it is unproven whether another thread polls them; removing it costs DecompressDiskData about 1 point.
-- fn_800A6870, fn_800A6890 and fn_800A68D4 (gap functions placed by default) touch only the loader state lbl_803C6CF8 (0x6D0, 0x6D8, 0x6F0, 0x714, 0x630 semaphore, thread2), never gDataDecompressorValues. The same state is used by dvdsys.c, which starts right after at 0x800A6900, and the two ARQ callbacks are passed only by fn_800A77A0 (file/dvd_init.c). They may be the head of dvdsys.c rather than the tail of this file.
+- fn_800A6870, aramWriteChunkCallback and fn_800A68D4 (gap functions placed by default) touch only the loader state g_DiskLoader (0x6D0, 0x6D8, 0x6F0, 0x714, 0x630 semaphore, thread2), never gDataDecompressorValues. The same state is used by dvdsys.c, which starts right after at 0x800A6900, and the two ARQ callbacks are passed only by diskChunkThread (file/dvd_init.c). They may be the head of dvdsys.c rather than the tail of this file.
 - The byte at loader state 0x714 is a load-state value (0..4 here and in dvdsys.c); enum-shaped, no enum exists. 0x6D0/0x6D4/0x6D8 look like a retry reload count, a countdown and its enable flag; left as LS() offsets like dvdsys.c.
 - system/main.c declares `void fn_800A6870(s32, s32)`; the real one is `s32 fn_800A6870(u8 enable, s32 count)` and returns the previous count.

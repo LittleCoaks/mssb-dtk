@@ -333,7 +333,7 @@ void fn_800BEC30(u8 count) {
     };
     u32 texSize;
     u32 aligned;
-    MemoryStack* stack = &memoryUsedOrStorage;
+    MemoryStack* stack = &g_MemoryStack;
     u8* lo = stack->lo;
     u8* hi = stack->hi;
     u8* tlutTable;

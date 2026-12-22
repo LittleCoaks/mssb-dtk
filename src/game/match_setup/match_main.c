@@ -50,7 +50,7 @@
 #include "game/stadium/stadium_draw.h"
 #include "HugeAnimStruct.h"
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern SimulationControl g_SimulationControl;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
@@ -77,8 +77,8 @@ extern void graphicsFunction_minigames(void);
 // .text:0x0005B0C4 size:0x15C mapped:0x8069A158
 void gameSimulationFunction(void) {
     g_d_GameSettings.FrameCountWhileNotAtMainMenu++;
-    lbl_80366158[0x28] = 0;
-    lbl_80366158[0x28] = 0;
+    g_System[0x28] = 0;
+    g_System[0x28] = 0;
     camScript_updateSimulationHold();
     if (g_SimulationControl.holdInd != 0) {
         if (g_SimulationControl.holdFrames == 0) {
@@ -92,12 +92,12 @@ void gameSimulationFunction(void) {
     if (g_GameLogic.PauseSimulationFrameCount != 0) {
         g_GameLogic.PauseSimulationFrameCount--;
         if (g_GameLogic.PauseSimulationFrameCount != 0) {
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
         } else {
-            lbl_80366158[0x28] = 0;
+            g_System[0x28] = 0;
         }
     }
-    if (lbl_80366158[0x28] == 0) {
+    if (g_System[0x28] == 0) {
         FrameCountOfEntireGame.frameCount++;
         simulate1FrameOfTheGame();
     }
@@ -224,8 +224,8 @@ void simulate1FrameOfTheGame(void) {
     if (hugeAnimStruct._3088 != 0) {
         updateStadiumObjects();
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && lbl_80366158[0x2A] == 0) {
-        lbl_80366158[0x2A] = 1;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && g_System[0x2A] == 0) {
+        g_System[0x2A] = 1;
     }
 }
 
@@ -235,7 +235,7 @@ void gameInitRelated(void) {
     u32 mode;
     int i;
 
-    lbl_80366158[0x28] = 0;
+    g_System[0x28] = 0;
     FrameCountOfEntireGame.frameCount = 0;
     FrameCountOfEntireGame._04 = 0;
     g_SimulationControl.randomCounter = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
@@ -380,9 +380,9 @@ void exitToMenuControl(void) {
         break;
     case 0x1E:
         if (g_GameLogic.exitingToMenu != 0) {
-            lbl_80366158[0x1C] = 2;
+            g_System[0x1C] = 2;
         } else {
-            lbl_80366158[0x1C] = 1;
+            g_System[0x1C] = 1;
         }
         g_d_GameSettings.minigamesEnabled = 0;
         break;

@@ -406,7 +406,7 @@ void maybeProcessUIUpdates(void) {
 }
 
 void resetScreenTextBlocks(void);
-extern Unk803C5F74 lbl_803C5F74;
+extern MessageBoxState messageBox;
 
 void fn_800356B8(void) {
     int i;
@@ -421,7 +421,7 @@ void fn_800356B8(void) {
         graphicsRelatedArray[i].unk4 = 0;
     }
     resetScreenTextBlocks();
-    lbl_803C5F74.unk00 = 0;
+    messageBox.isOpen = 0;
 }
 
 static inline s8 findEmptyTextureContainerSlot(void) {
@@ -477,7 +477,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
         diskReadState += 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             TextureContainerSlot *cur = textureContainerSlots;
             u8 *buf;
             void **layout;

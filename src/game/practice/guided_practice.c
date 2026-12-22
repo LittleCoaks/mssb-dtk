@@ -19,8 +19,8 @@
 #include "game/practice/player_control_transition.h"
 
 extern u8 lbl_8037169C[0x1C];
-extern u8 lbl_80366158[0x30];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 g_System[0x30];
+extern u8 menuFxVolumes[0x10];
 extern void fn_80011A60(void);
 extern void QueueTextToDisplay(int code, int arg1);
 extern void fn_80011BE4(int arg0);
@@ -582,7 +582,7 @@ void practiceResetPauseMenuState(void) {
 }
 
 void practice_updateCompletionMenu(void) {
-    lbl_80366158[0x28] = 1;
+    g_System[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl._00A);
@@ -662,7 +662,7 @@ void practice_updateCompletionMenu(void) {
         switch (menuResult) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -684,7 +684,7 @@ void practice_updateCompletionMenu(void) {
         } else if (lbl_8037169C[0x13] != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     default:
@@ -718,20 +718,20 @@ void practiceMenuLogic(void) {
                 pauseControl.state = 0xC;
                 break;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         }
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = practiceCompletionMenu_actions[menu].count - 1;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -753,7 +753,7 @@ BOOL practice_checkForPause(void) {
         return FALSE;
     }
     if (g_Practice.pauseMenuLoading != 0) {
-        lbl_80366158[0x28] = 1;
+        g_System[0x28] = 1;
         g_Practice.frames_sinceTimeCalled++;
         if (g_Practice.frames_sinceTimeCalled >= 0x3C) {
             practiceOpenPauseMenu();
@@ -764,7 +764,7 @@ BOOL practice_checkForPause(void) {
         return FALSE;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        lbl_80366158[0x28] = 1;
+        g_System[0x28] = 1;
         QueueTextToDisplay(0xE, 0);
         g_Practice.pauseMenuLoading = 1;
         g_Practice.frames_sinceTimeCalled = 0;
@@ -779,7 +779,7 @@ void practiceOpenPauseMenu(void) {
 }
 
 void practice_updatePauseMenu(void) {
-    lbl_80366158[0x28] = 1;
+    g_System[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl._00A);
@@ -881,7 +881,7 @@ void practice_updatePauseMenu(void) {
         case 1:
             pauseControl.state = 0xD;
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
@@ -902,7 +902,7 @@ void practice_updatePauseMenu(void) {
         } else if (lbl_8037169C[0x13] != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     default:
@@ -920,10 +920,10 @@ void practicePauseMenuControl(void) {
         menuLength = 4;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         pauseControl.state = 4;
     } else if (input->newButtonInput & INPUT_BUTTON_A) {
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         if (pauseControl._1D0 == 6) {
             switch (pauseControl.cursor) {
             case 0:
@@ -991,19 +991,19 @@ void practicePauseMenuControl(void) {
         } else {
             pauseControl.state = 4;
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= menuLength) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = menuLength - 1;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -1039,14 +1039,14 @@ void practicePause_updateInfoPages(void) {
         if (animRelated[0xC3] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 pauseControl._1D3 = 6;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             } else if ((input->repeatButtonInput & INPUT_BUTTON_LEFT) && pauseControl._221 != 0) {
                 pauseControl._221--;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
                 if (pauseControl._221 < pauseControl._222 - 1) {
                     pauseControl._221++;
-                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
                 }
             }
         }
@@ -1149,7 +1149,7 @@ int setUpPlayerTryingSkill(void) {
     u16 framesInTransition;
 
     if (g_Practice.transitioningIndicator == 0) {
-        lbl_80366158[0x28] = 1;
+        g_System[0x28] = 1;
         switch (g_Practice.practiceState) {
         case PRACTICE_STATE_0:
             g_Practice.framesInCurrTransitionState = 0;
@@ -1220,7 +1220,7 @@ void playPracticeCPUInputs(void) {
             g_Practice.instructionNumber++;
         }
         if (g_Practice.instructionComplete_readyToAdvance == 1) {
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
         }
         g_Practice.readyToMoveToNextInstruction = 1;
         return;
@@ -1229,7 +1229,7 @@ void playPracticeCPUInputs(void) {
     if (g_Practice.scriptPauseFrames != 0) {
         g_Practice.scriptPauseFrames--;
         if (g_Practice.scriptPauseFrames != 0) {
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
             g_Practice.readyToMoveToNextInstruction = 1;
             return;
         }
@@ -1360,7 +1360,7 @@ void playPracticeCPUInputs(void) {
             break;
         case 0x7F00:
             g_Practice.allInstructionsComplete = 1;
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
             return;
         default:
             break;

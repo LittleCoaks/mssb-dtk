@@ -31,8 +31,8 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
@@ -40,7 +40,7 @@ s8 pP_pulseStep = -1;
 extern s16 barrelCollisionHitboxes[];
 extern f32 fielderHitboxesForGarlicKnockout[];
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u16 lbl_3_data_81FC[0x30];
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
@@ -289,7 +289,7 @@ void pP_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
         }
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {

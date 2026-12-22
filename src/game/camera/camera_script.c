@@ -67,7 +67,7 @@ typedef struct CamTaskNode {
 
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern SceneChangeState lbl_8037169C;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
@@ -2521,7 +2521,7 @@ static inline void camSetView(void) {
 
 // .text:0x00106E50 size:0x60
 BOOL camScript_loadMotionFile(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         g_Camera.scripts[0].motionTable = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }
@@ -3925,10 +3925,10 @@ void camScript_updateView(void) {
 BOOL camScript_updateSimulationHold(void) {
     if (CTX->activeInd == 1) {
         if (CTX->holdSimulationFrames != 0) {
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
             return FALSE;
         }
-        lbl_80366158[0x28] = 0;
+        g_System[0x28] = 0;
         return TRUE;
     }
     return TRUE;

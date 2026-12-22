@@ -30,7 +30,7 @@ static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 
 DebugMenuText lbl_2_data_2FFF8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -107,9 +107,9 @@ char lbl_2_data_306EC[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
-void fn_8004A0FC(void);
+void resetGameSettingsToDefaults(void);
 void requestMenuSoundGroupLoad(void *item);
-TitlePrompt *fn_8006C0D0(void);
+TitlePrompt *startBootScenes(void);
 void startMemoryCardCheck(void);
 void setSoundOutputMode(s32 mode);
 void changeScene(u8 request, u16 duration);
@@ -122,7 +122,7 @@ void titleScreen(void) {
         if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
-        lbl_2_bss_B2C0 = fn_8006C0D0();
+        lbl_2_bss_B2C0 = startBootScenes();
         work->state = 1;
         break;
     case 1:
@@ -156,7 +156,7 @@ void title_checkMemoryCard(void) {
     switch (work->cardStep) {
     case 0:
         if (cardCheck[0] == 0) {
-            lbl_80366158[0x1F] = TRUE;
+            g_System[0x1F] = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
             break;
@@ -188,9 +188,9 @@ void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
     loadDemoMatch(9, FALSE, TRUE);
-    fn_8004A0FC();
-    gameSettings.unk33[0x3E - 0x33] = 0;
-    fn_8004A0FC();
+    resetGameSettingsToDefaults();
+    gameSettings.value[GAME_SETTING_INNINGS] = 0;
+    resetGameSettingsToDefaults();
     inningSetting.inningCount = 3;
     g_d_GameSettings.GameModeSelected = GAME_TYPE_DEMO;
 }

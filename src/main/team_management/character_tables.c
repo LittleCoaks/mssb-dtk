@@ -42,7 +42,7 @@ f32 ballScaleFactors[13][3] = {
     { 1.5f, 2.5f, 1.5f },
 };
 
-u8 lbl_800E854C[12] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
+u8 captainCharIDs[12] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
 
 CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
     { 0, CHAR_ID_MARIO, 0, 1, 1, 0 },
@@ -112,7 +112,7 @@ E(u8, CHAR_ID) recordsCharacterToCharID[32] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
-s8 lbl_800E86BC[17][3] = {
+s8 loadingScreenWeights[17][3] = {
     { -1, 100, 0 }, { -1, 50, 10 }, { -1, 50, 10 }, { -1, 50, 10 },
     { -1, 30, 5 }, { 4, 30, 5 }, { 5, 30, 5 }, { 5, 30, 5 },
     { 5, 30, 5 }, { 2, 30, 5 }, { 2, 30, 5 }, { 2, 30, 5 },
@@ -141,46 +141,46 @@ MenuControl g_MenuControl = {
     0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
 };
 
-__declspec(section ".rodata") const char lbl_800E63A0[] = "snd/my_snd_h/mario_01_h.adp";
-__declspec(section ".rodata") const char lbl_800E63BC[] = "snd/my_snd_h/koopa_h.adp";
-__declspec(section ".rodata") const char lbl_800E63D8[] = "snd/my_snd_h/wario_h.adp";
-__declspec(section ".rodata") const char lbl_800E63F4[] = "snd/my_snd_h/yoshi_h.adp";
-__declspec(section ".rodata") const char lbl_800E6410[] = "snd/my_snd_h/peach_h.adp";
-__declspec(section ".rodata") const char lbl_800E642C[] = "snd/my_snd_h/donkey_h.adp";
-__declspec(section ".rodata") const char lbl_800E6448[] = "snd/my_snd_h/replay_h.adp";
-__declspec(section ".rodata") const char lbl_800E6464[] = "snd/my_snd_h/result_h.adp";
-__declspec(section ".rodata") const char lbl_800E6480[] = "snd/my_snd_h/cha_victry_h.adp";
-__declspec(section ".rodata") const char lbl_800E64A0[] = "snd/my_snd_h/toy_h.adp";
-__declspec(section ".rodata") const char lbl_800E64B8[] = "snd/my_snd_h/cha_map_h.adp";
-__declspec(section ".rodata") const char lbl_800E64D4[] = "snd/my_snd_h/cha_demo_h.adp";
-__declspec(section ".rodata") const char lbl_800E64F0[] = "snd/my_snd_h/cha_end_jin_h.adp";
-__declspec(section ".rodata") const char lbl_800E6510[] = "snd/my_snd_h/cha_s_roll_h.adp";
-__declspec(section ".rodata") const char lbl_800E6530[] = "snd/my_snd_h/home_in_h.adp";
+__declspec(section ".rodata") const char marioStreamPath[] = "snd/my_snd_h/mario_01_h.adp";
+__declspec(section ".rodata") const char koopaStreamPath[] = "snd/my_snd_h/koopa_h.adp";
+__declspec(section ".rodata") const char warioStreamPath[] = "snd/my_snd_h/wario_h.adp";
+__declspec(section ".rodata") const char yoshiStreamPath[] = "snd/my_snd_h/yoshi_h.adp";
+__declspec(section ".rodata") const char peachStreamPath[] = "snd/my_snd_h/peach_h.adp";
+__declspec(section ".rodata") const char donkeyStreamPath[] = "snd/my_snd_h/donkey_h.adp";
+__declspec(section ".rodata") const char replayStreamPath[] = "snd/my_snd_h/replay_h.adp";
+__declspec(section ".rodata") const char resultStreamPath[] = "snd/my_snd_h/result_h.adp";
+__declspec(section ".rodata") const char challengeVictoryStreamPath[] = "snd/my_snd_h/cha_victry_h.adp";
+__declspec(section ".rodata") const char toyStreamPath[] = "snd/my_snd_h/toy_h.adp";
+__declspec(section ".rodata") const char challengeMapStreamPath[] = "snd/my_snd_h/cha_map_h.adp";
+__declspec(section ".rodata") const char challengeDemoStreamPath[] = "snd/my_snd_h/cha_demo_h.adp";
+__declspec(section ".rodata") const char challengeEndStreamPath[] = "snd/my_snd_h/cha_end_jin_h.adp";
+__declspec(section ".rodata") const char challengeStaffRollStreamPath[] = "snd/my_snd_h/cha_s_roll_h.adp";
+__declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
 
 StreamDescriptor streamDescriptors[15] = {
-    { lbl_800E63A0, 0x1070000, 0, 0x1070000 },
-    { lbl_800E63BC, 0x1040000, 0, 0x1040000 },
-    { lbl_800E63D8, 0x1020000, 0, 0x1020000 },
-    { lbl_800E63F4, 0x1070000, 0, 0x1070000 },
-    { lbl_800E6410, 0x1088000, 0, 0x1088000 },
-    { lbl_800E642C, 0x1040000, 0, 0x1040000 },
-    { lbl_800E6448, 0xA18000, 0, 0xA18000 },
-    { lbl_800E6464, 0xA18000, 0, 0xA18000 },
-    { lbl_800E6480, 0xAC0000, 0, 0xAC0000 },
-    { lbl_800E64A0, 0x1010000, 0, 0x1010000 },
-    { lbl_800E64B8, 0x9A8000, 0, 0x9A8000 },
-    { lbl_800E64D4, 0x198000, 0, 0x198000 },
-    { lbl_800E64F0, 0x38000, 0, 0x38000 },
-    { lbl_800E6510, 0xC40000, 0, 0xC40000 },
-    { lbl_800E6530, 0x40000, 0, 0x40000 },
+    { marioStreamPath, 0x1070000, 0, 0x1070000 },
+    { koopaStreamPath, 0x1040000, 0, 0x1040000 },
+    { warioStreamPath, 0x1020000, 0, 0x1020000 },
+    { yoshiStreamPath, 0x1070000, 0, 0x1070000 },
+    { peachStreamPath, 0x1088000, 0, 0x1088000 },
+    { donkeyStreamPath, 0x1040000, 0, 0x1040000 },
+    { replayStreamPath, 0xA18000, 0, 0xA18000 },
+    { resultStreamPath, 0xA18000, 0, 0xA18000 },
+    { challengeVictoryStreamPath, 0xAC0000, 0, 0xAC0000 },
+    { toyStreamPath, 0x1010000, 0, 0x1010000 },
+    { challengeMapStreamPath, 0x9A8000, 0, 0x9A8000 },
+    { challengeDemoStreamPath, 0x198000, 0, 0x198000 },
+    { challengeEndStreamPath, 0x38000, 0, 0x38000 },
+    { challengeStaffRollStreamPath, 0xC40000, 0, 0xC40000 },
+    { homeInStreamPath, 0x40000, 0, 0x40000 },
 };
 
-u8 lbl_800E88A4[] = {
+u8 streamVolumes[] = {
     127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64, 127, 64,
     127, 64, 127, 64, 127, 64,   0,  0, 127, 64, 127, 64, 127, 64,   0,  0,
 };
 
-DefaultResultEntry lbl_800E88C4[6][5] = {
+DefaultResultEntry defaultMinigameScores[6][5] = {
     {
         { 3000, 280, CHAR_ID_BOWSER },
         { 2500, 270, CHAR_ID_DK },
@@ -225,7 +225,7 @@ DefaultResultEntry lbl_800E88C4[6][5] = {
     },
 };
 
-DefaultResultEntry lbl_800E8A2C[5] = {
+DefaultResultEntry defaultToyFieldScores[5] = {
     { 350, 0, CHAR_ID_MARIO },
     { 300, 0, CHAR_ID_LUIGI },
     { 250, 0, CHAR_ID_DK },
@@ -233,7 +233,7 @@ DefaultResultEntry lbl_800E8A2C[5] = {
     { 100, 0, CHAR_ID_PEACH },
 };
 
-DefaultResultEntry lbl_800E8A68[5] = {
+DefaultResultEntry defaultGrandPrixScores[5] = {
     { 5500, 0, CHAR_ID_MARIO },
     { 5000, 0, CHAR_ID_DK },
     { 4500, 0, CHAR_ID_YOSHI },
@@ -243,9 +243,9 @@ DefaultResultEntry lbl_800E8A68[5] = {
 
 /* .sdata. Like the tables above, these are globals that other files and the
  * RELs read. */
-f32 lbl_803CB740[2] = { 0.4f, 1.0f }; // ball scale in Toy Field, by scene
+f32 toyFieldBallScales[2] = { 0.4f, 1.0f }; // ball scale in Toy Field, by scene
 /* requirementRow of each unlockable character: Monty Mole, Toadette, Petey
  * Piranha, Baby Luigi, Dixie Kong and Hammer Bro, in the order of
  * GameInitVariables.characterUnlocked. */
 u8 unlockableCharacter_noDupeNoGapCharID[6] = { 18, 15, 27, 8, 28, 23 };
-u32 lbl_803CB750 = 1; // random number state
+u32 menuRandomSeed = 1; // random number state

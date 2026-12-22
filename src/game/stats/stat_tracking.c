@@ -40,7 +40,7 @@ StatisticsBatter* getCurrentBatterStats(void) {
 void initializeStats(void) {
     s32 team;
     s32 i;
-    StatsTableEntryA* entry;
+    PlayerAppearance* entry;
     int found;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
@@ -157,24 +157,24 @@ void initializeStats(void) {
     StatsScreenScores.goAheadRbiBatter = -1;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
-        for (i = 0; i < (int)ARRAY_COUNT(lbl_803532A8[team]); i++) {
-            lbl_803532A8[team][i].a = 0;
-            lbl_803532A8[team][i].b = 0;
-            lbl_803532A8[team][i].e = -1;
-            lbl_803532A8[team][i].f = 0;
-            lbl_803532A8[team][i].c = 0;
-            lbl_803532A8[team][i].d = 0;
+        for (i = 0; i < (int)ARRAY_COUNT(plateAppearanceLog[team]); i++) {
+            plateAppearanceLog[team][i].inning = 0;
+            plateAppearanceLog[team][i].battingOrder = 0;
+            plateAppearanceLog[team][i].rosterID = -1;
+            plateAppearanceLog[team][i].result = 0;
+            plateAppearanceLog[team][i].fielder = 0;
+            plateAppearanceLog[team][i].rbis = 0;
         }
     }
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            lbl_80353260[team][i].c = 0;
-            lbl_80353260[team][i].d = 0;
-            lbl_80353260[team][i].e = 0xA;
-            lbl_80353260[team][i].f = 0;
-            lbl_80353260[team][i].a = 9;
-            lbl_80353260[team][i].b = 0;
+            playerAppearances[team][i].firstInning = 0;
+            playerAppearances[team][i].lastInning = 0;
+            playerAppearances[team][i].position = 0xA;
+            playerAppearances[team][i].f = 0;
+            playerAppearances[team][i].a = 9;
+            playerAppearances[team][i].lineupSlot = 0;
         }
     }
 
@@ -199,27 +199,27 @@ void initializeStats(void) {
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         found = 0;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            entry = &lbl_80353260[team ^ g_GameLogic.homeTeamInd]
+            entry = &playerAppearances[team ^ g_GameLogic.homeTeamInd]
                                  [g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]];
-            entry->c = 1;
-            entry->d = 1;
-            entry->e = g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1];
+            entry->firstInning = 1;
+            entry->lastInning = 1;
+            entry->position = g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1];
             entry->f = 1;
             entry->a = team;
-            entry->b = i + 1;
+            entry->lineupSlot = i + 1;
             if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == 9) {
                 found = 1;
             }
         }
         if (found) {
-            entry = &lbl_80353260[team ^ g_GameLogic.homeTeamInd]
+            entry = &playerAppearances[team ^ g_GameLogic.homeTeamInd]
                                  [g_GameLogic.battingOrderAndPositionMapping[team][0][0]];
-            entry->c = 1;
-            entry->d = 1;
-            entry->e = 0;
+            entry->firstInning = 1;
+            entry->lastInning = 1;
+            entry->position = 0;
             entry->f = 1;
             entry->a = 9;
-            entry->b = 0xA;
+            entry->lineupSlot = 0xA;
         }
     }
     storedInningInfo.nBattersThisInning2Stored = 0;
@@ -234,7 +234,7 @@ void resetGameControlVars_duringNewInning(void) {
     for (team = 0; team < 2; team++) {
         for (slot = 0; slot < 9; slot++) {
             if (lineUpInfoStruct[team][slot][3] == 1) {
-                lbl_80353260[team][slot].d = g_Scores.Inning;
+                playerAppearances[team][slot].lastInning = g_Scores.Inning;
             }
         }
     }
@@ -479,12 +479,12 @@ void postPitchStatUpdating(int liveBallInd) {
     }
 
     for (k = 1; k < 10; k++) {
-        if (lbl_80353260[g_GameLogic.teamFielding]
+        if (playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][0]]
-                            .e == 0xA) {
-            lbl_80353260[g_GameLogic.teamFielding]
+                            .position == 0xA) {
+            playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][0]]
-                            .e = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][1];
+                            .position = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][1];
         }
     }
 

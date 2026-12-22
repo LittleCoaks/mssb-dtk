@@ -42,7 +42,7 @@ The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the targ
 seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested
-In `processScoreChanges` the target reloads `g_BallsStrikesOuts.outs` for `outs + runnersOut >= 3`. Operand order, `+=` and casts did not change it, and inverting the `if` lost points (95.9). The target also reloads `g_TeamManagement` fields after stores to it. The untested hypothesis is that it treats those stores as aliasing everything. Deleting the final `charSel[port] = 0xFF` store moved `fn_8005CCE4` from 91.95 to 93.93, so that store drives the CSE.
+In `processScoreChanges` the target reloads `g_BallsStrikesOuts.outs` for `outs + runnersOut >= 3`. Operand order, `+=` and casts did not change it, and inverting the `if` lost points (95.9). The target also reloads `g_TeamManagement` fields after stores to it. The untested hypothesis is that it treats those stores as aliasing everything. Deleting the final `charSel[port] = 0xFF` store moved `teamManagement_animateSwap` from 91.95 to 93.93, so that store drives the CSE.
 seen: game/game/match_setup/match_flow, main/main/team_management/team_management_screens, game/game/practice/practice_model_load, menus/menus/challenge/challenge_board and 3 more
 
 ### Constant offset folded into a load, or kept as a separate add → no lever yet

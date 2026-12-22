@@ -7147,7 +7147,7 @@ u32 lbl_2_data_1F3E0[2] = {
 u32 lbl_2_data_1F3E8[2] = {
     0x23, 0x115,
 };
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 
 void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
@@ -7161,9 +7161,9 @@ extern u8 menuFontFileDescriptor[];
 extern u8 ChallengeTexFiles[];
 extern u8 stadiumPreviewsFileDescriptor[];
 extern u8 menuBarsFileDescriptor[];
-extern u32 memoryUsedOrStorage[];
+extern u32 g_MemoryStack[];
 
-void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void setMemoryStackRange(s32 lo, s32 hi);
 void fn_80035B50(s32 id);
 s32 diskReadRelated(void *arg0, s32 arg1);
@@ -7666,13 +7666,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
                 SCRIPT->choice = (SCRIPT->choice + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
                 SCRIPT->choice = (SCRIPT->choice + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
                 if (SCRIPT->choice == 0) {
@@ -7680,7 +7680,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
                 SCRIPT->_196FCA[1] = 0;
@@ -7694,13 +7694,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
                 SCRIPT->choice = (SCRIPT->choice + 2) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
                 SCRIPT->choice = (SCRIPT->choice + 1) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
                 if (SCRIPT->choice == 0 || SCRIPT->choice == 1) {
@@ -7708,7 +7708,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
                 SCRIPT->_196FCA[1] = 0;
@@ -8116,8 +8116,8 @@ void removeSceneElements(void *node) {
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
 void saveMenuHeapMarks(void) {
-    SCRIPT->memoryLow = memoryUsedOrStorage[1];
-    SCRIPT->memoryHigh = memoryUsedOrStorage[2];
+    SCRIPT->memoryLow = g_MemoryStack[1];
+    SCRIPT->memoryHigh = g_MemoryStack[2];
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
@@ -8127,7 +8127,7 @@ void restoreMenuHeapMarks(void) {
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
 void fn_2_4E7A4(void) {
-    fn_8003BF54(0, 0, 0, 1, 1, 4, 1, 3, 0);
+    startMemoryCardTask(0, 0, 0, 1, 1, 4, 1, 3, 0);
 }
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254

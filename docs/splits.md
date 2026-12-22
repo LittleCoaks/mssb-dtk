@@ -373,7 +373,7 @@ Evidence:
   units in text order could not produce. Everything from the first Challenge
   function to `challenge_getStarRank` is therefore one unit.
 - **Neighbours.** The `.data` run begins where the title-screen unit's data
-  ends (`lbl_80109410`, `0x80109420`; its code `0x80069AD4-0x8006C488`, which
+  ends (`minigameScoreCaps`, `0x80109420`; its code `0x80069AD4-0x8006C488`, which
   also owns `.sdata 0x803CB8D8-0x803CB8F0` and `.sbss 0x803CBD30-0x803CBD40`)
   and ends at the 4-byte pad after `challengeInnings` (`0x8010B60C`), where
   `Dolphin/os/OS.c` starts. `.sdata` begins at `challengeCaptainCharIDs`
@@ -383,9 +383,9 @@ Evidence:
   `g_Challenge` (they count characters whose recruitment byte
   is 1) and sit between two members of the unit, so they belong to it.
 
-Left out on purpose: `fn_8006CEBC`/`fn_8006CF6C` (`0x8006CEBC-0x8006D024`,
-menu-graphics load/unload pair; `fn_8006CF6C` is installed by `SetMenuNumber`
-and reads `lbl_801075A8` from the menu `.data` block, so it is menu glue, not
+Left out on purpose: `scoutFlagHelp_update`/`scoutFlagHelp_open` (`0x8006CEBC-0x8006D024`,
+menu-graphics load/unload pair; `scoutFlagHelp_open` is installed by `SetMenuNumber`
+and reads `scoutFlagHelpUIRecords` from the menu `.data` block, so it is menu glue, not
 Challenge logic), and `fn_8006C488` (empty function, no evidence either way).
 
 The unit is `NonMatching` for now: `challenge_hasRecruitedEnoughNonBowserCharacters` (87%) and `challenge_countRecruitedCharacters`
@@ -420,27 +420,27 @@ is unchanged.
   and read the small `.data` tables `0x80108D30-0x80108DB8`; they are
   field-terrain effects with no Challenge links. Left as they are.
 - **Challenge menu functions** (`0x80056AE4-0x80059B38`: `drawStarProgressionMenu`,
-  `someChallengeStarFunction`/`2`, `challengeCheckStarsMenuLoading`, `starMenu`,
-  `scoutFlagMenu`, `zMenuLoadGraphics`, `starMissionRelated1`) do **not** form a
+  `checkStarsMenu_exitCharView`/`2`, `challengeCheckStarsMenuLoading`, `starMenu`,
+  `scoutFlagMenu`, `zMenuLoadStarMovesPageInGame`, `starMissionMenu_open`) do **not** form a
   Challenge-only unit; they are part of a much larger menu unit, and no split was made.
-  Why: (1) `jumptable_80108AA8` (`fn_80059458`) and `jumptable_80108ADC`
+  Why: (1) `jumptable_80108AA8` (`zMenu_setAbilityIcons`) and `jumptable_80108ADC`
   (`teamManagementGraphics_steadyState`, `0x80060184`) are adjacent and the
   second starts on a 4-aligned address, so everything from `0x80059458` through
-  `0x80060184` (including `starMissionRelated1`, `battingOrderProcessInputs` and
+  `0x80060184` (including `starMissionMenu_open`, `battingOrderProcessInputs` and
   the `teamManagementGraphics_*` functions) is one unit; (2) the tables read by
-  `scoutFlagMenu` (`lbl_80107688`) and `starMenu` (`lbl_80108048`) lie *after*
+  `scoutFlagMenu` (`scoutFlagMenuUIRecords`) and `starMenu` (`starMissionMenuUIRecords`) lie *after*
   the ones read by `teamManagementGraphics_initialLoad` (`0x801000A8`,
   `0x801041C8`) although their code lies before it, which units in text order
   could not produce, so `0x80057C08-0x8006236C` is one unit; (3)
-  `menuHeaderScreens` is read by `fn_800531D0`, `fn_80053810`, `fn_80053FE8`,
-  `fn_80055374`, `controlOptionsScreen`, `gameSettingsControllerInputs`,
-  `startGameRelated`, `updateMenuNumbers` and `SetMenuNumber`, which stretches
+  `menuHeaderScreens` is read by `menuHeader_updateTicker`, `menuHeader_update`, `fn_80053FE8`,
+  `gameSetup_startControlsOpen`, `controlOptionsScreen`, `gameSettingsControllerInputs`,
+  `exitGameSettings`, `updateMenuNumbers` and `SetMenuNumber`, which stretches
   the same unit back to the options screens at `0x800531D0`. The star and
   scout screens are therefore one slice of a shared menu unit that also holds
   non-Challenge screens, and its start and end are not pinned down.
-  `fn_8006CEBC`/`fn_8006CF6C` (`0x8006CEBC-0x8006D024`) are menu glue of the
-  same family (`SetMenuNumber` installs `fn_8006CF6C`, which loads
-  `lbl_801075A8` from this menu data block), which is why they stay out of
+  `scoutFlagHelp_update`/`scoutFlagHelp_open` (`0x8006CEBC-0x8006D024`) are menu glue of the
+  same family (`SetMenuNumber` installs `scoutFlagHelp_open`, which loads
+  `scoutFlagHelpUIRecords` from this menu data block), which is why they stay out of
   `challenge_progress.c`.
 
 ## Main DOL: the charPipeline (C3) translation units (2026-10-12)
@@ -607,12 +607,12 @@ four `Matching` units were absorbed. `SKNAsm.c` is six stubs.
 
 ### The game's sound wrapper: `sound/sound.c` (`0x800B07FC-0x800B0A14`)
 
-`File_0x800b07fc` (`soundQuit`), `File_0x800b0834` (`initSound`, was a stub), the unowned `fn_800B0934`
+`File_0x800b07fc` (`soundQuit`), `File_0x800b0834` (`initSound`, was a stub), the unowned `SndFreeNop`
 (an empty function) and `File_0x800b0938` (`SndFree`, `SndAlloc`) are one unit; the binary names it:
 `initSound` passes `"sound.c"` (`.sdata2 0x803CCF28`) to `OSPanic`.
 
 - `.sdata2 0x803CCF18-0x803CCF30`: `soundQuit` and `initSound` each copy a two-pointer `SND_HOOKS`
-  aggregate out of the pool (`{SndAlloc, fn_800B0934}` at `0x803CCF20`, `{SndAlloc, SndFree}` at
+  aggregate out of the pool (`{SndAlloc, SndFreeNop}` at `0x803CCF20`, `{SndAlloc, SndFree}` at
   `0x803CCF18`) and the file name string follows. The pool holds initSound's table *first* although
   `soundQuit` comes first in `.text`; building the unit with `-inline deferred` and defining the
   functions in reverse address order (helpers first, which is also what lets `initSound` use `SndAlloc`
@@ -625,7 +625,7 @@ four `Matching` units were absorbed. `SKNAsm.c` is six stubs.
 - Boundaries: `makeLookAtMatrix` (`0x800B0724`) is a separate unit, since its `.sdata2` (`0x803CCF08-0x803CCF14`)
   ends with a 4-byte hole before this unit's 8-aligned pool, and the draw-list unit starts at
   `removeCurrentDrawingItem` (`0x800B0A14`), the first user of `.sbss 0x803CC1B0`.
-- The heap descriptors (`lbl_802FE8A0`, 0x18 bytes) cannot be claimed in `.bss`: the unowned `.bss`
+- The heap descriptors (`musyxHeaps`, 0x18 bytes) cannot be claimed in `.bss`: the unowned `.bss`
   between `SIBios` and `File_0x800a6304` is a single auto object, and splitting it for one unit makes
   dtk's link-order resolution cyclic (every unit between has its `.bss` elsewhere). The symbol stays
   `extern` in the unit.
@@ -633,7 +633,7 @@ four `Matching` units were absorbed. `SKNAsm.c` is six stubs.
 The unit links as `Matching`. `initSound` was written from the asm (100% on the first structural
 attempt after the register order of the parameter reuse): the default config is the `config == NULL`
 fallback, `sndInit` takes the config fields in order, and the failure path is `OSPanic("sound.c", 278, ...)`.
-`fn_800B0934` is the empty free hook that `soundQuit` installs. Two `Matching` units became one; linked
+`SndFreeNop` is the empty free hook that `soundQuit` installs. Two `Matching` units became one; linked
 DOL units 265 -> 264.
 
 ### The sprite renderer: `graphics/sprt.c` (`0x800B0D28-0x800B2AC8`)
@@ -721,13 +721,13 @@ signature).
 ### Summary of the charPipeline pass (2026-10-12)
 
 Main-DOL linked (`Matching`) units 280 -> 257, no function score fell (15 functions that were stubs
-or had no C are now 100%: `initSound`, `fn_800B0934`, `LITXForm` and the small `act.c` and `sprt.c` gap
+or had no C are now 100%: `initSound`, `SndFreeNop`, `LITXForm` and the small `act.c` and `sprt.c` gap
 functions; `checkObjectVisibility` rose from 0.5% to 0.7% with its real prototype). Old unit -> new unit:
 
 | new unit | status | replaces |
 |---|---|---|
 | `C3/texPalette/texPalette.c`, `C3/structures/List.c`, `dolphinString.c`, `Tree.c` | all `Matching` | `File_0x80091450` |
-| `sound/sound.c` | `Matching` | `File_0x800b07fc`, `0834`, `0938`, `fn_800B0934` |
+| `sound/sound.c` | `Matching` | `File_0x800b07fc`, `0834`, `0938`, `SndFreeNop` |
 | `graphics/sprt.c` | `Matching` | `File_0x800b0d68`, `12a4`, `1314`, `1350`, `1500`, `2160` + 15 gap functions |
 | `C3/actor/act.c` | `Matching` | `File_0x800b2ac8`, `2b4c`, `2b74`, `2c44`, `2cbc`, `34b4`, `37a4`, `4048`, `4084`, `43a0`, `472c`, `4908` (first part) + gaps |
 | `C3/actor/actorAnim.c` | `Matching` | `File_0x800b4908` (second part) |
@@ -908,7 +908,7 @@ score changed. Linked DOL units 260 -> 260.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x800A6900-0x800A750C` | `File_0x800a6900` (`manageFileReadingProcess`), gaps `fn_800A6C80`, `fn_800A6D10`, `fn_800A6E24`, `fn_800A6F94`, `File_0x800a70dc` (`ARAMTransfer`) |
+| `.text` | `0x800A6900-0x800A750C` | `File_0x800a6900` (`manageFileReadingProcess`), gaps `cancelDiskStream`, `consumeDiskStream`, `startDiskStream`, `diskStreamReadCallback`, `File_0x800a70dc` (`ARAMTransfer`) |
 | `extab` / `extabindex` | `0x80006618-0x80006648` / `0x80008484-0x800084CC` | the two units' entries plus the gap functions' |
 | `.rodata` | `0x800E7730-0x800E77C8` | unowned (`lbl_800E7730`, 0x98 bytes) |
 
@@ -919,10 +919,10 @@ Evidence:
   ARAM address messages. Both `manageFileReadingProcess` and `ARAMTransfer`
   read the pool, so one unit owns it.
 - **Shared `.bss`:** both functions and all four gap functions between them use
-  `lbl_803C6CF8` (0x708 bytes; unowned like the other big `.bss` objects).
+  `g_DiskLoader` (0x708 bytes; unowned like the other big `.bss` objects).
 
 Not included (suggestive only): `file/convert_path`, `7568`, `75ec` and `7670`
-(`Matching`) also touch `lbl_803C6CF8`, but share no pool with the core, so
+(`Matching`) also touch `g_DiskLoader`, but share no pool with the core, so
 they stay separate units, as does the one-function gap `fn_800A750C`. The merge
 costs no `Matching` unit. Compile flag `-cpp_exceptions on` was taken from the
 former units' extab (both have entries; both were stubs). Linked DOL units
@@ -937,29 +937,29 @@ The widest range the evidence supports; `makeLookAtMatrix` (`graphics/look_at`,
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x800AD070-0x800B0724` | `File_0x800adf60` (`YUV2RGB`), `File_0x800ae298` (`YUV2RGB_`), `File_0x800aeb18` (`MovStreamThread`), `File_0x800aed34` (`MovDecodeThread`) and 32 unowned functions (`fn_800AD070` ... `fn_800B05E4`) |
+| `.text` | `0x800AD070-0x800B0724` | `File_0x800adf60` (`YUV2RGB`), `File_0x800ae298` (`YUV2RGB_`), `File_0x800aeb18` (`MovStreamThread`), `File_0x800aed34` (`MovDecodeThread`) and 32 unowned functions (`movie_update` ... `fn_800B05E4`) |
 | `extab` / `extabindex` | `0x80006808-0x800068E8` / `0x8000876C-0x800088BC` | entries of the functions that have one (28 of 36) |
 | `.rodata` | `0x800E7B50-0x800E7CB0` | unowned: the two `"YUV->RGB Conv ... Addr"` strings and the 0x118-byte `lbl_800E7B98` |
-| `.data` | `0x801101C0-0x801112F0` | unowned: `lbl_801101C0` (0x100), `lbl_801102C0` (0x1000), `lbl_801112C0`, `lbl_801112E0` |
-| `.sdata` | `0x803CBAD8-0x803CBB10` | unowned: nine small tables (`yuv2rgbConverters`, `lbl_803CBAD8`...`lbl_803CBB00`) |
-| `.sbss` | `0x803CC170-0x803CC1B0` | unowned: the movie state (`lbl_803CC170`...`lbl_803CC1AC`) |
+| `.data` | `0x801101C0-0x801112F0` | unowned: `movieVolumeCurve` (0x100), `yuvToRgbTable` (0x1000), `movieQuadDisplayList`, `movieDrawCallbacks` |
+| `.sdata` | `0x803CBAD8-0x803CBB10` | unowned: nine small tables (`yuv2rgbConverters`, `movieTexFormats`...`movieQuadVerts`) |
+| `.sbss` | `0x803CC170-0x803CC1B0` | unowned: the movie state (`currentMovie`...`movieStreamFileSize`) |
 | `.sdata2` | `0x803CCEE8-0x803CCF08` | unowned: the YUV constants and the `"movie.c"` string |
 
 Evidence:
 
 - **The binary names the unit.** `"movie.c"` (`.sdata2 0x803CCF00`) is read by
-  `fn_800AE8B8`, `MovStreamThread` and `MovDecodeThread`, i.e. by gap and `Unknown` code
+  `movie_controlThread`, `MovStreamThread` and `MovDecodeThread`, i.e. by gap and `Unknown` code
   alike.
 - **One error-string pool.** The two YUV strings at `0x800E7B50`/`0x800E7B74`
   are shared by `YUV2RGB`, `YUV2RGB_` and `MovStreamThread`; `lbl_800E7B98` is
-  read by `fn_800AE8B8` and `MovDecodeThread`. The three objects end exactly at
+  read by `movie_controlThread` and `MovDecodeThread`. The three objects end exactly at
   `sound.c`'s `.rodata` (`0x800E7CB0`) and start where `mcard.c`'s ends (`0x800E7B50`).
-- **`.data` in reverse code order**: `lbl_801112E0` (`fn_800AD070`), `lbl_801112C0`
-  (`fn_800ADD70`), `lbl_801102C0` (`YUV2RGB_`), `lbl_801101C0` (`fn_800AE5B8`),
+- **`.data` in reverse code order**: `movieDrawCallbacks` (`movie_update`), `movieQuadDisplayList`
+  (`movie_draw`), `yuvToRgbTable` (`YUV2RGB_`), `movieVolumeCurve` (`movie_audioDMACallback`),
   contiguous from `mcard.c`'s last jump table to `sound.c`'s `.data` (`0x801112F0`).
 - **`.sbss 0x803CC170-0x803CC1B0`** is the shared movie state:
-  `lbl_803CC170` is read by `fn_800AD070`, `fn_800AD780`, `fn_800AD830`,
-  `MovDecodeThread`..., `lbl_803CC1AC` by `fn_800ADB04`, `fn_800AF9B4` and the last
+  `currentMovie` is read by `movie_update`, `movie_isStopped`, `movie_stop`,
+  `MovDecodeThread`..., `movieStreamFileSize` by `movie_open`, `movie_read` and the last
   gap functions up to `fn_800B05E4`. It starts where `mcard.c`'s ends and the
   draw-list unit (`system/scene_task_list`, `0x803CC1B0`) takes over.
 - **`.sdata` / `.sdata2` pools** are contiguous between the neighbours:
@@ -973,27 +973,27 @@ former units were stubs). Linked DOL units 260 -> 260.
 
 The team-management / batting-order / fielding-alignment screens. The name is a
 proposal (from `battingOrderProcessInputs`, `teamManagementGraphics_*` and
-`challengeTeamManagementRelated`); the binary carries no file name.
+`teamManagementGraphics_challengeInfo`); the binary carries no file name.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x80059458-0x80061B9C` | `File_0x80059b38` (`starMissionRelated1`), `5a350` (`battingOrderProcessInputs`), `5af68` / `5bf40` (`teamManagementGraphics_fieldingAlignmentScreen` / `Info`), `5b298` / `5c2b0` (`..._battingOrderScreen` / `Info`), `5bb5c` (`challengeTeamManagementRelated`), `60184` (`teamManagementGraphics_steadyState`) and 13 unowned functions (`fn_80059458`, `fn_800596D4`, `fn_8005B760`, `fn_8005C5C4` ... `fn_8005FCA0`) |
+| `.text` | `0x80059458-0x80061B9C` | `File_0x80059b38` (`starMissionMenu_open`), `5a350` (`battingOrderProcessInputs`), `5af68` / `5bf40` (`teamManagementGraphics_fieldingAlignmentScreen` / `Info`), `5b298` / `5c2b0` (`..._battingOrderScreen` / `Info`), `5bb5c` (`teamManagementGraphics_challengeInfo`), `60184` (`teamManagementGraphics_steadyState`) and 13 unowned functions (`zMenu_setAbilityIcons`, `starMissionMenu_moveCursor`, `teamManagement_startEnterRosterInGame`, `teamManagement_startExit` ... `teamManagement_startLoad`) |
 | `extab` / `extabindex` | `0x800062D8-0x80006380` / `0x80007FA4-0x800080A0` | all 21 functions have an entry |
 | `.data` | `0x80108AA8-0x80108B18` | unowned: `jumptable_80108AA8` (0x34) and `jumptable_80108ADC` (0x3C) |
 
 Evidence:
 
 - **Two jump tables, one unit.** `jumptable_80108AA8` (0x34 bytes) is read by the
-  unowned `fn_80059458`; the very next object, `jumptable_80108ADC`, starts at the
+  unowned `zMenu_setAbilityIcons`; the very next object, `jumptable_80108ADC`, starts at the
   non-8-aligned `0x80108ADC` and is read by `teamManagementGraphics_steadyState`
   (`File_0x80060184`). Objects only start 4-aligned inside a unit, never at a
   unit's first `.data` byte (MWCC 8-aligns every unit's `.data`), so both
   functions lie in one unit and so does everything between them: the seven
   `Unknown/` units `59b38`-`5c2b0` and the gap functions around them. The
-  table run ends where `lbl_80108B18` (`playPlayerSelectedSound`, `Matching`
+  table run ends where `menuVoiceVolumes` (`playPlayerSelectedSound`, `Matching`
   `File_0x800628d4`) begins.
-- **Not in the unit:** the `.text` before `fn_80059458` (`fn_80058644`,
-  `fn_80058B20`, `fn_80058E0C`) and `team_management/star_menu` (`Matching`) have no
+- **Not in the unit:** the `.text` before `zMenu_setAbilityIcons` (`zMenuLoadMainPageInGame`,
+  `zMenuLoadStarMovesPage`, `zMenuLoadMainPage`) and `team_management/star_menu` (`Matching`) have no
   evidence tying them in, and `team_management/team_management_load` (`0x80061B9C`, next) starts the
   following unit.
 
@@ -1238,38 +1238,38 @@ string plus the `.data`, `.bss` and `.sbss` layout.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`sceneDrawingLogic`) and the unowned `fn_8003AE64`, `fn_8003AE70`, `fn_8003AECC`, `fn_8003B5B0`, `fn_8003BB90`, `fn_8003BF54`, `fn_8003E8D8`, `startMemoryCardCheck`, `fn_8003F2B8`, `fn_8004053C`, `fn_80040C14` |
-| `extab` / `extabindex` | `0x80005F60-0x80005FB0` / `0x80007A70-0x80007AE8` | the entries from `fn_8003AECC` to `fn_80040C14` |
+| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`memoryCardTask`) and the unowned `saveBackupTransferDone`, `fn_8003AE70`, `unused_loadSaveTask`, `writeSaveTask`, `fn_8003BB90`, `startMemoryCardTask`, `unused_loadSaveSlotTask`, `startMemoryCardCheck`, `memoryCardCheckTask`, `checkCardTask`, `readSaveTask` |
+| `extab` / `extabindex` | `0x80005F60-0x80005FB0` / `0x80007A70-0x80007AE8` | the entries from `unused_loadSaveTask` to `readSaveTask` |
 | `.rodata` | `0x800E6910-0x800E6920` | unowned (`"MarioBaseball"`) |
 | `.data` | `0x800F7B00-0x800FB3F8` | unowned: `lbl_800F7B00` (0x32A0) and 25 jump tables |
-| `.bss` | `0x802D4AC0-0x802E4B00` | unowned (`lbl_802D4AC0`, `lbl_802D4AE0`, `lbl_802D4B00`) |
-| `.sdata` | `0x803CB830-0x803CB838` | unowned (`sceneDrawingLogic`) |
-| `.sbss` | `0x803CBCB8-0x803CBCC0` | unowned (`fn_8003AE64` + `sceneDrawingLogic`, `sceneDrawingLogic`) |
+| `.bss` | `0x802D4AC0-0x802E4B00` | unowned (`saveBackupRequest`, `cardSerials`, `lbl_802D4B00`) |
+| `.sdata` | `0x803CB830-0x803CB838` | unowned (`memoryCardTask`) |
+| `.sbss` | `0x803CBCB8-0x803CBCC0` | unowned (`saveBackupTransferDone` + `memoryCardTask`, `memoryCardTask`) |
 
 - **One string literal.** `"MarioBaseball"` (`.rodata 0x800E6910`, the card file
-  name) is read by `fn_8003B5B0`, `sceneDrawingLogic`, `fn_8003F2B8`,
-  `fn_8004053C` and `fn_80040C14`. It sits between `spani_default.c`'s strings
+  name) is read by `writeSaveTask`, `memoryCardTask`, `memoryCardCheckTask`,
+  `checkCardTask` and `readSaveTask`. It sits between `spani_default.c`'s strings
   and `orderchange.c`'s `"orderchange.c"` (`0x800E6920`).
-- **One `.data` run.** `lbl_800F7B00` (read by `fn_8003B5B0` and
-  `sceneDrawingLogic`) is followed directly by the jump tables of `fn_8003AECC`,
-  `fn_8003B5B0`, `fn_8003BB90`, `sceneDrawingLogic`, `fn_8003E8D8`,
-  `fn_8003F2B8`, `fn_8004053C` and `fn_80040C14`, in that order, up to
+- **One `.data` run.** `lbl_800F7B00` (read by `writeSaveTask` and
+  `memoryCardTask`) is followed directly by the jump tables of `unused_loadSaveTask`,
+  `writeSaveTask`, `fn_8003BB90`, `memoryCardTask`, `unused_loadSaveSlotTask`,
+  `memoryCardCheckTask`, `checkCardTask` and `readSaveTask`, in that order, up to
   `orderchange.c`'s first table at `0x800FB3F8`. Several start 4-aligned
-  (`0x800FAF14` after `fn_8003BB90`'s, `0x800FB164` after `fn_8003E8D8`'s). The
+  (`0x800FAF14` after `fn_8003BB90`'s, `0x800FB164` after `unused_loadSaveSlotTask`'s). The
   object comes first and the tables follow in function order, as in the other
   units (an earlier TU's tables cannot come after a later TU's object), so
-  `fn_8003AECC` is in the unit.
-- **`.bss` and `.sbss` place the head.** `.bss` runs `lbl_802D4AC0`
-  (`sceneDrawingLogic`), `lbl_802D4AE0` (`fn_8003AECC` and nine others) and
+  `unused_loadSaveTask` is in the unit.
+- **`.bss` and `.sbss` place the head.** `.bss` runs `saveBackupRequest`
+  (`memoryCardTask`), `cardSerials` (`unused_loadSaveTask` and nine others) and
   `lbl_802D4B00` (`fn_8003AE70` and six others), directly after
   `File_0x8003a688`'s `lbl_802D3D80`. In `.sbss`, `File_0x8003a688`'s
   `fn_8003AC90` shares `lbl_803CBCB4` with `fn_8003AE54`/`fn_8003AE5C`, and the
-  next object, `lbl_803CBCB8`, is shared by `fn_8003AE64` and
-  `sceneDrawingLogic`. So the unit starts at `fn_8003AE64`; `fn_8003AE54` and
+  next object, `saveBackupBusy`, is shared by `saveBackupTransferDone` and
+  `memoryCardTask`. So the unit starts at `saveBackupTransferDone`; `fn_8003AE54` and
   `fn_8003AE5C` stay unowned (they belong with `File_0x8003a688`, which this pass
   does not change).
-- **Not included:** `0x80040FE0-0x8004207C` (`fn_80040FE0` ... `fn_800415A8`)
-  has no object of its own in these runs; `lbl_803CBCC0` (`fn_8004157C`,
+- **Not included:** `0x80040FE0-0x8004207C` (`fn_80040FE0` ... `fillChallengeOpponentRoster`)
+  has no object of its own in these runs; `memoryCardTimer` (`fn_8004157C`,
   `fn_800415A0`) directly follows the unit's `.sbss`, which fits either side.
 
 The file is renamed `File_0x8003c00c` -> `mcard/mcard_scene` (`.c` and `.h`).
@@ -1310,13 +1310,13 @@ Three `Matching` units are absorbed (all nine functions keep their scores).
 |---|---|---|---|
 | `model/actor_fade.c` | `0x800521B0-0x80052634` (`fn_800521B0`, `fn_8005240C`) | `extab 0x800061E0-0x800061F0`, `extabindex 0x80007E30-0x80007E48`, `.data 0x800FEB08-0x800FEB30`, `.sdata2 0x803CC860-0x803CC870` | both read `255.0f` and the magic double at `0x803CC860/0x803CC868` and the `.data` object `lbl_800FEB08` |
 | `model/bone_matrix.c` | `0x80063028-0x80063718` (`fn_80063028`, `fn_800633AC`) | `extab 0x80006418-0x80006428`, `extabindex 0x80008184-0x8000819C`, `.sdata2 0x803CC8D8-0x803CC8F0` | both read the whole pool (`1, -1, pi, 0, pi/180`); `fn_80062C60`'s `0.5f` (`0x803CC8D0`) is before it and `fn_800639BC`'s `0.0f` (`0x803CC8F0`) after it |
-| `frontend/boot_scenes.c` | `0x80069B68-0x8006C0D0` (`fn_80069B68` ... `fn_8006C088`, 16 functions) | `extab 0x80006510-0x80006580`, `extabindex 0x800082F8-0x800083A0`, `.data 0x80109250-0x801093E8`, `.sdata 0x803CB8D8-0x803CB8E0`, `.sbss 0x803CBD34-0x803CBD38`, `.sdata2 0x803CC8F8-0x803CC938` | one pool with no repeats (`0, 608, 448, -1, 1, 255, umagic, 220, -23, -100, 100, 640, -0.5, 30`) read from `fn_80069BDC` to `fn_8006BB60`; `.data lbl_80109250` is read by `fn_80069BDC`...`fn_8006A824`, `fn_8006BE00` and `fn_8006C088`, and the run continues with `BootSequenceFiles` (`fn_8006AF9C`), `titleScreenTexturesFileDescriptor` and `lbl_80109378` (`fn_80069B68`), `lbl_801092F8` (`fn_8006B668`) and ends with `fn_8006B78C`'s jump table |
-| `frontend/stat_rating.c` | `0x8006C100-0x8006C398` (`fn_8006C100`, `fn_8006C13C`, `fn_8006C268`, `fn_8006C2B4`) | `extab 0x80006588-0x80006598`, `extabindex 0x800083AC-0x800083C4`, `.data 0x801093E8-0x80109420`, `.sdata 0x803CB8E0-0x803CB8F0`, `.sdata2 0x803CC938-0x803CC940` | `fn_8006C13C`/`fn_8006C2B4` share the magic double `0x803CC938`, `.data lbl_801093E8`/`lbl_80109410` and both `.sdata` objects; `fn_8006C100`'s `lbl_80109400` sits between their two `.data` objects. The run starts 8-aligned after the previous unit's jump table, and ends at `challenge_progress.c` (`0x80109420`) |
+| `frontend/boot_scenes.c` | `0x80069B68-0x8006C0D0` (`fn_80069B68` ... `fn_8006C088`, 16 functions) | `extab 0x80006510-0x80006580`, `extabindex 0x800082F8-0x800083A0`, `.data 0x80109250-0x801093E8`, `.sdata 0x803CB8D8-0x803CB8E0`, `.sbss 0x803CBD34-0x803CBD38`, `.sdata2 0x803CC8F8-0x803CC938` | one pool with no repeats (`0, 608, 448, -1, 1, 255, umagic, 220, -23, -100, 100, 640, -0.5, 30`) read from `bootScenes_drawHealthWarning` to `bootScenes_updateHealthWarning`; `.data videoModeInterlaced` is read by `bootScenes_drawHealthWarning`...`bootScenes_drawRedLogo`, `bootScenes_load` and `fn_8006C088`, and the run continues with `BootSequenceFiles` (`fn_8006AF9C`), `titleScreenTexturesFileDescriptor` and `demoOverlayUIRecords` (`fn_80069B68`), `titleScreenUIRecords` (`bootScenes_updateTitleScreen`) and ends with `bootScenes_updateLogos`'s jump table |
+| `frontend/stat_rating.c` | `0x8006C100-0x8006C398` (`getGrandPrixRank`, `calcGrandPrixTotal`, `sumGrandPrixPoints`, `calcGrandPrixPoints`) | `extab 0x80006588-0x80006598`, `extabindex 0x800083AC-0x800083C4`, `.data 0x801093E8-0x80109420`, `.sdata 0x803CB8E0-0x803CB8F0`, `.sdata2 0x803CC938-0x803CC940` | `calcGrandPrixTotal`/`calcGrandPrixPoints` share the magic double `0x803CC938`, `.data minigameScoreFactors`/`minigameScoreCaps` and both `.sdata` objects; `getGrandPrixRank`'s `grandPrixRankThresholds` sits between their two `.data` objects. The run starts 8-aligned after the previous unit's jump table, and ends at `challenge_progress.c` (`0x80109420`) |
 
 Left out at the edges: `endDemo` (`frontend/end_demo`, `Matching`) shares `.sbss
-lbl_803CBD30` with `fn_80069B68`, which fits both "same TU" and "global of the
-next TU", so it and the unowned `fn_80069AD4`/`fn_80069B08` stay as they are;
-`fn_8006C0D0` (between the two new units, no data), `fn_80052634` and
+demoOverlayScene` with `fn_80069B68`, which fits both "same TU" and "global of the
+next TU", so it and the unowned `demoOverlay_removeWhenEnded`/`demoOverlay_showWhenRunning` stay as they are;
+`startBootScenes` (between the two new units, no data), `fn_80052634` and
 `fn_8006C398` are unowned.
 
 ### `model/model.c` (`0x80011468-0x8001FE00`)
@@ -1435,7 +1435,7 @@ labels (`lbl_80003800`, `lbl_80004400`, `lbl_80004800`, at table offsets
 `.text 0x800DFDD4-0x800E6330` (33 functions, `auto_03_800DFDD4_text`) is the
 last code in the DOL, after `Musyx/chorus_fx.c`. It calls nothing outside
 itself and is called only from `movie/movie.c` (`MovStreamThread`,
-`fn_800AD500`, `fn_800AF1A8`, `fn_800AF5FC`, ...), whose strings check an
+`movie_setWorkBuffer`, `movie_decodePacket`, `movie_decodeFrame`, ...), whose strings check an
 `"HVQM4 1.3"` header, so it is Hudson's HVQM4 decoder. One unit:
 
 - **Section order.** Its data is the tail of every data section, starting
@@ -1536,7 +1536,7 @@ contradictory `0x8004AC00` region), `Musyx/hardware.c`'s `.sdata2`
 
 | unit | sections | was | evidence |
 |---|---|---|---|
-| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `fn_800627F8`, `fn_8006282C`, `fn_8006285C`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `lbl_80108B18` (`playPlayerSelectedSound`), `lbl_80108B3C` (`fn_80062890`), `lbl_80108B84` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
+| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `pushChallengeSoundGroup`, `onMenuSoundGroupLoaded`, `pushMenuSoundGroup`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `menuVoiceVolumes` (`playPlayerSelectedSound`), `menuSoundVolumes` (`fn_80062890`), `menuSoundGroupRequest` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
 | `effects/terrain_effects.c` (`NonMatching`) | `.text 0x80062BE4-0x80062F38`, `extab 0x800063E8-0x80006410`, `extabindex 0x8000813C-0x80008178`, `.data 0x80108B90-0x80108D30`, `.sdata2 0x803CC8D0-0x803CC8D8` | `fn_80062BE4`, `fn_80062C24`, `fn_80062C60`, `fn_80062D94`, `fn_80062E6C`, `fn_80062ED4` | the rest of that `.data` run, up to the 4-byte hole at `0x80108D2C`, is read only by this code: `lbl_80108B90` (`fn_80062BE4`, `fn_80062C60`, `fn_80062D94`), `lbl_80108BE0` (`fn_80062C60`, `fn_80062D94`), `lbl_80108BF0` (`fn_80062E6C`) and `fn_80062ED4`'s jump table last; `fn_80062C60`'s `0.5f` is the 8-byte pool between `graphics/camera_projection`'s and `model/bone_matrix`'s. `fn_80062F38`/`fn_80063010` (no data) stay unowned: they may open `model/bone_matrix`'s TU |
 | `effects/ball_water.c` (`NonMatching`) | `.text 0x800639BC-0x80064534`, `extab 0x80006448-0x80006460`, `extabindex 0x800081CC-0x800081F0`, `.data 0x80108D30-0x80108DB8`, `.sdata 0x803CB898-0x803CB8D0`, `.sdata2 0x803CC8F0-0x803CC8F8` | `fn_800639BC` + `File_0x80064344` (`handleBallRollInWater`) + `File_0x80064430` (`spawnDustPuff`, `Matching`) | the pool `0x803CC8F0` (`0.0f`, `fn_800639BC`), `0x803CC8F4` (`3.0f`, `handleBallRollInWater`) is followed by `frontend/boot_scenes`'s at `0x803CC8F8`; `0x803CC8F4` cannot start a TU, so both readers share one; `.data lbl_80108D48` is read by `handleBallRollInWater` and `spawnDustPuff`, after `fn_800639BC`'s `lbl_80108D30` and before `mb_subfunc.c`'s `0x80108DB8`; the `.sdata` run `0x803CB898-0x803CB8D0` is read only by `fn_800639BC` and ends at `mb_subfunc.c`'s |
 
@@ -1546,10 +1546,10 @@ only the `.bss` object `lbl_802E4BC0` with `fn_800639BC`, so they stay out;
 
 ### `frontend/boot_scenes.c`'s `.sbss` starts at `0x803CBD30`
 
-The 2026-11-20 unit started its `.sbss` at `0x803CBD34` (`lbl_803CBD34`,
-`fn_8006C088`), which no TU can. `lbl_803CBD30` (read by `fn_80069B68` and by
-`endDemo`) is the unit's first `.sbss` word. `endDemo`, `fn_80069AD4` and
-`fn_80069B08` still stay out: `endDemo` may read the word as an `extern`.
+The 2026-11-20 unit started its `.sbss` at `0x803CBD34` (`currentVideoMode`,
+`fn_8006C088`), which no TU can. `demoOverlayScene` (read by `fn_80069B68` and by
+`endDemo`) is the unit's first `.sbss` word. `endDemo`, `demoOverlay_removeWhenEnded` and
+`demoOverlay_showWhenRunning` still stay out: `endDemo` may read the word as an `extern`.
 
 `mb_subfunc.c`'s `.sbss` (`0x803CBD18-0x803CBD30`) and `.bss`
 (`0x802E4CE8-0x802E5200`) are read only by its code too, but it is
@@ -1592,14 +1592,14 @@ Source: the two files in address order; `File_0x80008fd0.c`'s
 
 ### `sound/jukebox.c`: the jukebox (`0x800A8518-0x800A94C4`)
 
-`LoadFile` (`File_0x800a8cbc`, `Matching`) and the 18 unowned functions around
-it (`fn_800A8518`, `jukeboxCmd`, ..., `jukeboxStop`, ..., `fn_800A94A8`) all
+`jukeboxQueueTrack` (`File_0x800a8cbc`, `Matching`) and the 18 unowned functions around
+it (`jukeboxTryCmd`, `jukeboxCmd`, ..., `jukeboxInit`, ..., `jukeboxErrorStatusCallback`) all
 work the DVD-stream queue in `.sbss 0x803CC128-0x803CC158`, which sits exactly
 between `SISamplingRate.c`'s `.sbss` and `mcard.c`'s and is read by nothing
-else: `jukeboxQueueHead`, `lbl_803CC14C` and `lbl_803CC154` by `LoadFile`,
-`fn_800A8AB8`, `fn_800A8B78`, `fn_800A8E30`, `jukeboxStop`, `fn_800A90E4`,
+else: `jukeboxQueueHead`, `jukeboxQueueTail` and `lbl_803CC154` by `jukeboxQueueTrack`,
+`jukeboxClearQueue`, `jukeboxRemoveTrack`, `jukeboxQueueTrackUnchecked`, `jukeboxInit`, `jukeboxClearQueueCallback`,
 ...; the bytes `0x803CC134`/`0x803CC135` (which cannot start a TU) by
-`fn_800A8864`, `fn_800A8878`, `fn_800A88D8`, `jukeboxStop` and `fn_800A9424`.
+`fn_800A8864`, `fn_800A8878`, `jukeboxSetTransport`, `jukeboxInit` and `jukeboxPreparedCallback`.
 The unit takes `extab 0x800066C8-0x80006750`, `extabindex
 0x8000858C-0x80008658` and that `.sbss`. Left out: `fn_800A84C4` (reads only
 `lbl_803C7420`, like `graphic.c` and `fn_800A7BAC`), and the PAD functions
@@ -1616,28 +1616,28 @@ The `.data` run `0x800FCA60-0x800FEB08` and the `.sdata` run
 
 | `.data` object | reader |
 |---|---|
-| `0x800FCA60` (0x1400) | `fn_8004D0F0`, `fn_8004E2EC`, `captainSelect_processCursorMovement_getCharID`, `fn_8004F964`, `charGrid_moveCursor`, `fn_80051D00` |
-| `0x800FDE60`, `0x800FDE84` (`characterIconsOnCSS`) | `fn_8005138C`; `fn_8004FD64` ... `fn_8005138C` |
-| `0x800FE5C8`, `0x800FE5D4` (`mapCaptainCursorPositionToCharID`), `0x800FE924` | `fn_8004F10C`; `storeCursorLocOrCharIDs`, `add_or_RemoveCharToATeam`, `fn_8004EEF4`; `fn_8004DB90` |
-| `0x800FE930` (`challengeCaptainCharIDArray`), `0x800FE93C` (`variantCharIDs`), `0x800FEAAC` | `fn_8004D460` ... `fn_8004D990`; `challengeCaptainSelect_returnsCharID`; `messageBox_draw` |
+| `0x800FCA60` (0x1400) | `messageBox_init`, `challengeCaptainGrid_init`, `captainSelect_processCursorMovement_getCharID`, `captainGrid_init`, `charGrid_moveCursor`, `charGrid_init` |
+| `0x800FDE60`, `0x800FDE84` (`characterIconsOnCSS`) | `charGrid_update`; `fn_8004FD64` ... `charGrid_update` |
+| `0x800FE5C8`, `0x800FE5D4` (`mapCaptainCursorPositionToCharID`), `0x800FE924` | `captainGrid_update`; `captainGrid_setCursors`, `captainGrid_setSlotTeam`, `captainGrid_initValues`; `challengeCaptainGrid_update` |
+| `0x800FE930` (`challengeCaptainCharIDArray`), `0x800FE93C` (`variantCharIDs`), `0x800FEAAC` | `challengeCaptainGrid_setCursor` ... `challengeCaptainGrid_initValues`; `challengeCaptainSelect_returnsCharID`; `messageBox_draw` |
 
-`.sdata`: `0x803CB870` (`fn_8004E2EC`) before `0x803CB874`/`0x803CB878`
-(`fn_8004C9FC`, `fn_8004CA08`, `exitMenu`).
+`.sdata`: `0x803CB870` (`challengeCaptainGrid_init`) before `0x803CB874`/`0x803CB878`
+(`messageBox_resetAutoConfirm`, `messageBox_setAutoConfirm`, `messageBox_handleInput`).
 
 Within each row the later objects start at `4 mod 8` (`0x800FDE84`,
 `0x800FE5D4`, `0x800FE924`, `0x800FE93C`, `0x800FEAAC`, `0x803CB874`), so
 each row is one TU's data, and the rows run backwards against `.text`
-(`fn_8005138C` > `fn_8004F10C` > `fn_8004DB90` > `messageBox_draw`;
-`fn_8004E2EC` > `fn_8004C9FC`). Separate TUs would put them in ascending
-order, so `fn_8004C9FC` ... `fn_8005138C` is one TU. Its ends:
+(`charGrid_update` > `captainGrid_update` > `challengeCaptainGrid_update` > `messageBox_draw`;
+`challengeCaptainGrid_init` > `messageBox_resetAutoConfirm`). Separate TUs would put them in ascending
+order, so `messageBox_resetAutoConfirm` ... `charGrid_update` is one TU. Its ends:
 `fn_8004C5F8`'s jump table (`0x800FCA28`) and a 4-byte hole come right before
 `0x800FCA60`, so the previous TU ends at `0x8004C9FC`; `model/actor_fade`'s
-`.data` follows at `0x800FEB08`. `fn_80051D00` (reads `0x800FCA60`) is the
-last reader; `fn_80052188` (reads only `charSelectStruct`) stays unowned.
+`.data` follows at `0x800FEB08`. `charGrid_init` (reads `0x800FCA60`) is the
+last reader; `resetCharGridTransitions` (reads only `charSelectStruct`) stays unowned.
 
 | section | range |
 |---|---|
-| `.text` | `0x8004C9FC-0x80052188`: `File_0x8004ca6c` (`exitMenu`), `8004cc18`, `8004d57c`, `8004d93c`, `8004e504`, `8004e5b4`, `8004e62c`, `8004ee84`, `80050138`, `800506e8`, `80050760`, `80050fe8` and 18 unowned functions (`fn_8004C9FC`, `fn_8004CA08`, `fn_8004CA14`, `fn_8004CA48`, `messageBox_draw`, `fn_8004D0F0`, `fn_8004D460`, `fn_8004D4F0`, `fn_8004DB90`, `fn_8004E2EC`, `fn_8004F10C`, `fn_8004F964`, `fn_8004FD64`, `fn_8004FDA0`, `fn_8004FDE8`, `fn_80050F78`, `fn_8005138C`, `fn_80051D00`) |
+| `.text` | `0x8004C9FC-0x80052188`: `File_0x8004ca6c` (`messageBox_handleInput`), `8004cc18`, `8004d57c`, `8004d93c`, `8004e504`, `8004e5b4`, `8004e62c`, `8004ee84`, `80050138`, `800506e8`, `80050760`, `80050fe8` and 18 unowned functions (`messageBox_resetAutoConfirm`, `messageBox_setAutoConfirm`, `messageBox_setText`, `messageBox_setSubstrings`, `messageBox_draw`, `messageBox_init`, `challengeCaptainGrid_setCursor`, `challengeCaptainGrid_setSlotTeam`, `challengeCaptainGrid_update`, `challengeCaptainGrid_init`, `captainGrid_update`, `captainGrid_init`, `fn_8004FD64`, `fn_8004FDA0`, `charGrid_separateCursors`, `charGrid_close`, `charGrid_update`, `charGrid_init`) |
 | `extab` / `extabindex` | `0x80006150-0x800061E0` / `0x80007D58-0x80007E30` |
 | `.data` / `.sdata` | `0x800FCA60-0x800FEB08` / `0x803CB870-0x803CB880` |
 
@@ -1703,19 +1703,19 @@ is that function's TU's, so an object of a *later* function that sits
   (`sndMasterVolume` wrappers, no data) are left between the two units.
 
 **`sound/sound_setup.c`** (`0x800211F0-0x80021AA0`, `NonMatching`):
-`File_0x80021308` (`soundOrMusicRelated`), `File_0x80021410`
-(`maybeLoadsGameSoundFiles`) and `File_0x800219b4` (`f_initSound`), all
-`Matching`, plus `fn_800211F0`, `fn_80021204`, `fn_80021228`,
+`File_0x80021308` (`initSoundHooksAndEffects`), `File_0x80021410`
+(`popAllButCommonSoundGroup`) and `File_0x800219b4` (`f_initSound`), all
+`Matching`, plus `getFxReverbLevel`, `fn_80021204`, `fn_80021228`,
 `fn_8002128C`, `fn_800213F4`, `fn_800213F8`, `fn_8002149C` ...
 `fn_80021980` (13 functions).
 
 - `.data`: `audioFileTable` (`0x800EF508`: `fn_800215F8`,
   `audioFileLoaderTask`), `audioFileDescriptors` (`0x800EF808`), then
-  `lbl_800EFBA4` and `f_initSound`'s `0x800EFBB4`, both at `4 mod 8` (so in
-  `audioFileDescriptors`' TU), then `fn_800211F0`'s `0x800EFBC0`: the first
+  `menuFxVolumes` and `f_initSound`'s `0x800EFBB4`, both at `4 mod 8` (so in
+  `audioFileDescriptors`' TU), then `getFxReverbLevel`'s `0x800EFBC0`: the first
   function's object after the last one's.
 - `.sdata 0x803CB7D8` and the first `.sbss` word after `model.c`'s,
-  `0x803CBC40`, are read by `soundOrMusicRelated` (the latter also by
+  `0x803CBC40`, are read by `initSoundHooksAndEffects` (the latter also by
   `fn_800213F8`); its pool `0x803CC548-0x803CC560` was already its own.
 - Takes `extab 0x80005A38-0x80005AA8`, `extabindex 0x800072B4-0x8000735C`,
   `.data 0x800EF508-0x800EFBE8`, `.sdata 0x803CB7D8-0x803CB7E0`, `.sbss
@@ -1729,7 +1729,7 @@ Five `Matching` units are absorbed; every function keeps its score.
 `.bss 0x801181A0-0x8023DD80` (before the SDK's) holds one run of objects per
 TU in `.text` order, each read only by its TU's code: `0x801181A0` (`main`),
 `0x80118220` (`model.c` only), `0x80118740`/`0x80158740`/`0x8015C740`
-(`soundOrMusicRelated`, `f_initSound`), `0x8017E320` (`fn_800227E4`),
+(`initSoundHooksAndEffects`, `f_initSound`), `0x8017E320` (`fn_800227E4`),
 `0x8017EB40`/`0x8017EBB0` (`objinit.c`'s `fn_800238E0` and
 `characterAndBallDisplayRelated`; also `fn_80023AA4`, `initActorArray`),
 `0x8017EC00` ... `0x801F8040` (only `particle_effects.c`), and from
@@ -1746,14 +1746,14 @@ TU in `.text` order, each read only by its TU's code: `0x801181A0` (`main`),
 **`file/character_files.c`** (`0x80021AC8-0x80022DAC`, `NonMatching`): the
 character / stadium file loader between the sound unit and `objinit.c`:
 `File_0x80021ca4` (`loadCharacterHandItem`), `File_0x80022634`
-(`maybe_somethingAnimRelated`, `Matching`) and `fn_80021AC8`, `fn_80021ADC`,
-`fn_80021BBC`, `fn_8002204C`, `fn_8002244C`, `fn_8002254C`, `fn_80022620`,
-`fn_800227A0`, `fn_800227E4`, `fn_800229CC`, `fn_80022A24`, `fn_80022B14`,
+(`updateCharacterFileLoad`, `Matching`) and `fn_80021AC8`, `fn_80021ADC`,
+`loadCharacterSelectAnimFile`, `loadCharacterModelFile`, `queueHandItemSecondPart`, `queueModelVariantPart`, `fn_80022620`,
+`fn_800227A0`, `fn_800227E4`, `fn_800229CC`, `fn_80022A24`, `waitForStadiumFile`,
 `fn_80022B68`, `fn_80022CB4`, `fn_80022D58`. All read the `.bss` queue
-`lbl_803716B8`. Its `.data` follows the sound unit's: `StadiumFiles`
-(`loadCharacterHandItem`, `fn_8002204C`, `fn_80022A24`),
+`g_FileLoader`. Its `.data` follows the sound unit's: `StadiumFiles`
+(`loadCharacterHandItem`, `loadCharacterModelFile`, `fn_80022A24`),
 `AramCharacterFiles` (`fn_80021ADC` ... `fn_800227E4`), `fn_800227E4`'s
-`0x800F1D68`, then `CharacterFiles` (`fn_80021BBC`), `CharacterHandFiles`,
+`0x800F1D68`, then `CharacterFiles` (`loadCharacterSelectAnimFile`), `CharacterHandFiles`,
 `HandPoseEventSetFiles` (`fn_80021ADC`) and the hand-item tables up to
 `inputParams` (`0x800F7478`, read by `model.c` and defined later): the last
 function's object before the first ones' tables. `.sdata 0x803CB7E0`
@@ -1761,7 +1761,7 @@ function's object before the first ones' tables. `.sdata 0x803CB7E0`
 0x80005AB0-0x80005B08`, `extabindex 0x80007368-0x800073EC`, `.data
 0x800EFBE8-0x800F7478`, `.bss 0x8017E320-0x8017EB40`, `.sdata
 0x803CB7E0-0x803CB7E8`. `fn_80021AA0`, `fn_80021AC0`, `fn_80021AC4` (no data)
-stay unowned. `File_0x80022634.c` declared `lbl_803716B8` as an anonymous
+stay unowned. `File_0x80022634.c` declared `g_FileLoader` as an anonymous
 ARAM-queue struct against `File_0x80021ca4.c`'s `HandItemQueue`; its stretch
 now uses the typedef `AramQueue_80022634` through a `#define` view, as in
 `model.c`. One `Matching` unit is absorbed.
@@ -1775,7 +1775,7 @@ Not merged: `fn_80023AA4` and `model/actor_array` (`initActorArray`) share
 The second `.bss` block (`0x802E4B00-0x802E5200`, after `mcard/mcard_scene`'s
 and before the SDK's) starts with `orderchange.c`'s pair at `0x802E4B00`
 and `0x802E4B14`. The next objects start at `0x802E4B28`
-(`fn_80048C28`, `fn_80048E00`), `0x802E4BB0` (`newMenuRelated`),
+(`fn_80048C28`, `fn_80048E00`), `0x802E4BB0` (`gameSetup_init`),
 `0x802E4BC0` (`fn_800638CC`, `maybeUpdateFielderTerrainStatus`,
 `fn_800639BC`), `0x802E4CE8` (`mb_subfunc.c`). The `0x8023DD80` block
 confirms the 2026-11-21 split of `0x80039AA8-0x8003AE64`: `UITexture` (read
@@ -1786,11 +1786,11 @@ only by `GetUITexture` ... `fn_8003A2EC`) then `lbl_802D3D80` (only
 | unit | sections | was | evidence |
 |---|---|---|---|
 | `team_management/orderchange.c` (`Matching`) | `.bss 0x802E4B00-0x802E4B28` | from `team_management/team_management.c` | The Star Player and chemistry buffers share this unit. See the 2026-12-12 link tests below. |
-| `team_management/team_management.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `team_management/team_management` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`pauseMenuSelection`) + `fn_800471F4` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`pauseMenuSelection`) and the words `0x803CBCCC`/`0x803CBCD0` (`fn_800471F4`) are packed in one 8-byte slot, `pauseMenuSelection`'s before `fn_800471F4`'s. `pauseMenuSelection`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
+| `team_management/team_management.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `team_management/team_management` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`updateTeamManagementProcess`) + `teamManagement_swapCharacters` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`updateTeamManagementProcess`) and the words `0x803CBCCC`/`0x803CBCD0` (`teamManagement_swapCharacters`) are packed in one 8-byte slot, `updateTeamManagementProcess`'s before `teamManagement_swapCharacters`'s. `updateTeamManagementProcess`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
 | `graphics/gx_perf_overlay.c` | `.text 0x80048C14-0x80048EB8`, `extab 0x80006050-0x80006068`, `extabindex 0x80007BD8-0x80007BFC`, `.data 0x800FB4C8-0x800FB5B0`, `.bss 0x802E4B28-0x802E4BB0`, `.sdata 0x803CB838-0x803CB848`, `.sbss 0x803CBCE8-0x803CBCF0` | `fn_80048C14`, `fn_80048C1C`, `fn_80048C28`, `fn_80048D4C`, `fn_80048E00`, `fn_80048EA8` | every object is read only by these six and shared among them (`.sbss 0x803CBCE8`: four of them; `.sdata 0x803CB838`/`0x803CB83C`; `.bss 0x802E4B28`; `.data 0x800FB4C8`/`0x800FB554`), each run starting where the previous unit's ends; `fn_80048820`/`fn_80048BEC` (no data) stay unowned |
-| `frontend/game_setup_screen.c` (`NonMatching`) | `.text 0x800542C4-0x800569C8`, `extab 0x80006240-0x80006278`, `extabindex 0x80007EC0-0x80007F14`, `.data 0x800FF540-0x801000A8`, `.bss 0x802E4BB0-0x802E4BC0` | `File_0x80056120` (`newMenuRelated`) + `fn_800542C4`, `fn_80054910`, `fn_80054B00`, `fn_80055374`, `fn_80055798`, `fn_800559EC` | `newMenuRelated`'s `.data lbl_800FF540` comes before `fn_800559EC`'s jump table, the last object before the 4-byte hole; `fn_800559EC` is called only by `newMenuRelated`, `fn_80054910`/`fn_80054B00`/`fn_80055374`/`fn_80055798` only by `fn_800559EC`, `fn_800542C4` only by `fn_80054B00` |
+| `frontend/game_setup_screen.c` (`NonMatching`) | `.text 0x800542C4-0x800569C8`, `extab 0x80006240-0x80006278`, `extabindex 0x80007EC0-0x80007F14`, `.data 0x800FF540-0x801000A8`, `.bss 0x802E4BB0-0x802E4BC0` | `File_0x80056120` (`gameSetup_init`) + `gameSetup_animateRowValue`, `gameSetup_finishChange`, `gameSetup_startChange`, `gameSetup_startControlsOpen`, `gameSetup_startOpen`, `gameSetup_update` | `gameSetup_init`'s `.data gameSetupUIRecords` comes before `gameSetup_update`'s jump table, the last object before the 4-byte hole; `gameSetup_update` is called only by `gameSetup_init`, `gameSetup_finishChange`/`gameSetup_startChange`/`gameSetup_startControlsOpen`/`gameSetup_startOpen` only by `gameSetup_update`, `gameSetup_animateRowValue` only by `gameSetup_startChange` |
 
-`fn_800531D0`/`fn_80053810`/`fn_80053FE8` (a call chain ending in
+`menuHeader_updateTicker`/`menuHeader_update`/`fn_80053FE8` (a call chain ending in
 `updateMenuNumbers`, `.data 0x800FEB30`) stay unowned: they may open this
 unit or close `graphics/camera_projection`'s. `team_management/create_team_management_ingame`/`team_management/create_team_management_pregame` (the
 `createTeamManagementScreen_*` pair, `Matching`, no data) stay separate.
@@ -1798,7 +1798,7 @@ unit or close `graphics/camera_projection`'s. `team_management/create_team_manag
 Source of `team_management/team_management.c`: the three files in address order with
 `TEAM_MANAGEMENT_LOCAL_VIEW` defined first. `team_management/team_management.c` and
 `File_0x80047fe4.c` each declared a small view of `g_TeamManagement`; a
-`#define` cast to the second view cost `pauseMenuSelection` 1.1 points, so the
+`#define` cast to the second view cost `updateTeamManagementProcess` 1.1 points, so the
 two views are merged into one declaration that names the fields of both (same
 size and offsets). `File_0x80047ce0.c`'s stretch, which used the full
 `TeamManagementState_s`, reads it through a `#define` view; its
@@ -1873,10 +1873,10 @@ Resolved the same day by marking the common region (next section): `synth.c`,
 | `system/rel_loader.c` | `.data 0x800E8F08-0x800E8F60`, `.rodata 0x800E6588-0x800E65D0` | `handleLoadingProcess`'s jump table, and the two `.rodata` objects only it reads, between `system/loader_files`'s and the next unit's |
 | `ui/bezier.c` | `.sdata2 0x803CC400-0x803CC420` | the pool of `interpolatePointsUnknown`/`BezierInterpolate`, noted on 2026-11-20 but not claimed |
 | `file/dvd_init.c` | `.data 0x8010F420-0x8010F460` | read only by `initializeDVDSystem`, right after `SISamplingRate.c`'s |
-| `frontend/start_game.c` | `.rodata 0x800E6950-0x800E6970` | `startGameRelated`'s `"Goto Game ..."` string, between `orderchange.c`'s and `frontend/process_code_update`'s |
+| `frontend/start_game.c` | `.rodata 0x800E6950-0x800E6970` | `exitGameSettings`'s `"Goto Game ..."` string, between `orderchange.c`'s and `frontend/process_code_update`'s |
 
 Not claimed: `.data 0x801000A8-0x80108AA8` (`teamManagementGraphics_initialLoad`,
-`fn_8006CF6C`, `scoutFlagMenu`, `starMenu`) holds objects whose readers come
+`scoutFlagHelp_open`, `scoutFlagMenu`, `starMenu`) holds objects whose readers come
 in the order `0x80061B9C`, `0x8006CF6C`, `0x80058050`, `0x80057C08`, so they
 are globals of one or more TUs before `team_management_screens.c`'s jump
 tables, not their readers' statics.
@@ -1885,9 +1885,9 @@ tables, not their readers' statics.
 
 - `fn_80011000` ... `fn_80011358` (`0x80011000-0x80011468`): no data of their
   own; `screenTextArray` and `hugeAnimStruct` only.
-- `0x80040FE0-0x8004207C` (save/roster code): `.sbss lbl_803CBCC0` follows
+- `0x80040FE0-0x8004207C` (save/roster code): `.sbss memoryCardTimer` follows
   `mcard/mcard_scene`'s, but nothing ties it to either neighbour.
-- `fn_800531D0`/`fn_80053810`/`fn_80053FE8` and `.data 0x800FEB30-0x800FF540`:
+- `menuHeader_updateTicker`/`menuHeader_update`/`fn_80053FE8` and `.data 0x800FEB30-0x800FF540`:
   either the head of `frontend/game_setup_screen` or the tail of `graphics/camera_projection`;
   `fn_80053FE8` is called only by `updateMenuNumbers`.
 - `fn_80023AA4` and `model/actor_array` (`initActorArray`) share `objinit.c`'s
@@ -1898,11 +1898,11 @@ tables, not their readers' statics.
 - `Dolphin/os/OS.c`'s `.sbss` should start at `0x803CBD40`: `BI2DebugFlag`
   (`0x803CBD44`) cannot start a TU.
 - The PAD functions `fn_800A94C4` ... `fn_800A97EC`, `fn_800A84C4`,
-  `fn_800A77A0` ... `fn_800A7BAC` (with `.data 0x8010F460-0x80110080` and
+  `diskChunkThread` ... `fn_800A7BAC` (with `.data 0x8010F460-0x80110080` and
   pool `0x803CCEC8`), `fn_8001FE00` (own pool `0x803CC530`), and
   `.data 0x801000A8-0x80108AA8` (globals, see above).
-- `fn_8000B9C8`, `fn_80036C88`, `fn_800C07BC`, `fn_80057CAC`,
-  `fn_80058644` ... `fn_80058E0C`, `fn_8004A328` ... `fn_8004A9E0`: globals
+- `fn_8000B9C8`, `fn_80036C88`, `fn_800C07BC`, `scoutFlagMenu_update`,
+  `zMenuLoadMainPageInGame` ... `zMenuLoadMainPage`, `fn_8004A328` ... `mcardMessageBox_buttonTask`: globals
   only, no evidence either way.
 
 ## 2026-12-04 round 3
@@ -1920,7 +1920,7 @@ every function of the previous report present with the same or a higher
 score".
 
 The base-register scan finds nothing new for the gaps: the only gap function
-with a multi-object base is `fn_800A6890`/`fn_800A77A0` on `lbl_803C6CF8`,
+with a multi-object base is `aramWriteChunkCallback`/`diskChunkThread` on `g_DiskLoader`,
 which `dvdsys.c`, `movie.c` and four other units reach the same way, so it is
 one large struct, not one TU's objects.
 
@@ -1929,7 +1929,7 @@ one large struct, not one TU's objects.
 | unit | sections | evidence |
 |---|---|---|
 | `ui/transition_portrait_draw.c` | `.text 0x8001FE00-0x80020048` (`fn_8001FE00`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `ui/match_transition` and `ui/scene_transition` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `calledWhenStartingMatch` (`ui/match_transition`, after it) is in the same TU is open: the two share only the `.bss` word `lbl_8037169C`. |
-| `mcard/mcard_message_box.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `fn_8004A34C`, `fn_8004A5B8`, `fn_8004A7D0`, `fn_8004A9E0`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `fn_8004A34C` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `gameSettingsRelated` of `frontend/game_settings_related`) and `effects/hand_foot_effects`'s `.data` (`0x800FB798`). `fn_8004A34C` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `fn_8004A5B8`, `fn_8004A7D0` and `fn_8004A9E0` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `fn_8003F2B8`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
+| `mcard/mcard_message_box.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `mcardShowMessage`, `mcardMessageBox_okTask`, `mcardMessageBox_yesNoTask`, `mcardMessageBox_buttonTask`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `mcardShowMessage` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `updateGameSettingsScreen` of `frontend/game_settings_related`) and `effects/hand_foot_effects`'s `.data` (`0x800FB798`). `mcardShowMessage` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `mcardMessageBox_okTask`, `mcardMessageBox_yesNoTask` and `mcardMessageBox_buttonTask` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `memoryCardCheckTask`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
 | `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data lbl_8010F460` (0xC00) and `lbl_80110060`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `lbl_802ED140`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
 | `system/controller.c` | `.text 0x800A9520-0x800A983C` (`fn_800A9520`, `fn_800A97D0`, `fn_800A97EC`), `extab 0x80006758-0x80006760`, `extabindex 0x80008664-0x80008670`, `.data 0x80110080-0x80110090` | `.data lbl_80110080` (0x10, 8-aligned) sits between `graphics/debug_font`'s `.data` and `mcard.c`'s jump tables. Its readers are these three (`PADRead`/`PADClamp`/rumble code) and `PrepFilesToBeLoaded`, whose own `.data` slot is at `0x800E8EE8`, far earlier; `graphic.c`, the jukebox and `initInputDevices` (the units between the two `.data` neighbours) do not read it. |
 
@@ -1940,9 +1940,9 @@ Not included, with the reason:
   nothing but the API it calls picks one. `initInputDevices`
   (`system/controller_init`, `PADInit`, `Matching`) may also belong to the PAD unit and
   is left alone.
-- `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4` and `fn_800A7BAC` have no data of
-  their own. `fn_800A77A0` is the second DVD thread that `initializeDVDSystem`
-  and `manageFileReadingProcess` start; `fn_800A7AD4` (`blr`) fills
+- `diskChunkThread`, `diskReadCallback`, `ignoreDriveStatus` and `fn_800A7BAC` have no data of
+  their own. `diskChunkThread` is the second DVD thread that `initializeDVDSystem`
+  and `manageFileReadingProcess` start; `ignoreDriveStatus` (`blr`) fills
   `file/dvd_init`'s handler table `lbl_8010F420`. A pointer to a function is
   no proof of a shared TU, so both stay unowned.
 - `effects/dust_window_effect`'s `.data` should start at `0x800FC398`, not `0x800FC488`:
@@ -1997,7 +1997,7 @@ At this point 77 main-DOL functions (23,696 bytes) remained in `auto_*`
 units. None of the main-DOL ones reads an
 anonymous literal, a `.rodata` object or a `.data`/`.sdata` object of its
 own; what they touch is common `.bss` (`hugeAnimStruct`, `g_TeamManagement`,
-`cardCheck`, `lbl_803C6CF8`, ...) or named globals, which say nothing about
+`cardCheck`, `g_DiskLoader`, ...) or named globals, which say nothing about
 TU membership. One more test came up empty: with `-inline auto` (not
 deferred), MWCC inlines a small leaf into later callers in its own TU, and
 no established game unit `bl`s an earlier leaf of 0x40 bytes or less (the
@@ -2005,18 +2005,18 @@ hits are `Dolphin/gd/GDTexture`, built with another compiler, and asm units), bu
 no gap function is such a leaf with a later caller next to it. Per range:
 
 - `fn_80011000` ... `fn_80011358`, `fn_80023D4C` ... `fn_80023F0C`,
-  `fn_80048820`/`fn_80048BEC`, `fn_80049D3C`, `fn_8004A0FC`, `fn_80052188`,
-  `fn_80052634`, `fn_80057CAC`, `fn_80058644` ... `fn_80058E0C`,
+  `fn_80048820`/`fn_80048BEC`, `gameSettings_noOp`, `resetGameSettingsToDefaults`, `resetCharGridTransitions`,
+  `fn_80052634`, `scoutFlagMenu_update`, `zMenuLoadMainPageInGame` ... `zMenuLoadMainPage`,
   `fn_80062948`, `fn_80062F38`/`fn_80063010`, `fn_80064534`,
-  `fn_8006C0D0`, `fn_8006C398`, `fn_8006C488`, `fn_8006CEBC`/`fn_8006CF6C`,
+  `startBootScenes`, `fn_8006C398`, `fn_8006C488`, `scoutFlagHelp_update`/`scoutFlagHelp_open`,
   `fn_800BD478`, `fn_800C07BC`, `fn_8000B9C8`, `fn_80036C88`,
   `fn_80020218`/`fn_8002024C`, `fn_80021188`/`fn_800211BC`,
   `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`: no data of their own; callers
   only. `fn_80064534` reads four unowned `.data` objects
-  (`lbl_800E869C`, `lbl_800E88C4`, `lbl_800E8A2C`, `lbl_800E8A68`), but they
+  (`lbl_800E869C`, `defaultMinigameScores`, `defaultToyFieldScores`, `defaultGrandPrixScores`), but they
   sit in the first `.data` block, before `system/loader_files`'s, so they belong
   to a TU linked before `0x800096DC` and are `extern` here.
-- `0x80040FE0-0x8004207C`: `.sbss lbl_803CBCC0`, read only by the
+- `0x80040FE0-0x8004207C`: `.sbss memoryCardTimer`, read only by the
   counter getter/setter `fn_8004157C`/`fn_800415A0`, is theirs and comes right
   after `mcard/mcard_scene`'s `.sbss`, but that fits both "tail of
   `mcard/mcard_scene`" and "a TU of its own". `fn_8004153C` writes the three
@@ -2033,20 +2033,20 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `fn_800637DC`/`fn_800638B4`) share a template, not data.
 - `fn_8004B6EC`, `fn_8004B7B4`, `updateSpecialBatAttach`,
   `initSpecialHandBones`: see batch 1 (`specialBatAttachSlots`).
-- `fn_800531D0`, `fn_80053810`, `fn_80053FE8`: `lbl_800FEB30` (read only by
+- `menuHeader_updateTicker`, `menuHeader_update`, `fn_80053FE8`: `menuHeaderUIRecords` (read only by
   `fn_80053FE8`) and `menuHeaderScreens` (shared with the menus REL and four other
   units) are both addressed by their own symbols, so the base-register rule
   does not apply; head of `frontend/game_setup_screen` or tail of `graphics/camera_projection`, as on
   2026-11-21.
-- `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: `frontend/boot_scenes`'s own `.data`
-  object `lbl_801093B8` (reached off that unit's `lbl_80109250` base by
-  `fn_8006BE00`) holds a pointer to `fn_80069A68`, and `fn_80069B68` calls
-  `fn_80069B08`, which calls `fn_80069AD4`. Taking them would also take
+- `pushTitleSoundGroup`, `demoOverlay_removeWhenEnded`, `demoOverlay_showWhenRunning`: `frontend/boot_scenes`'s own `.data`
+  object `titleSoundGroupRequest` (reached off that unit's `videoModeInterlaced` base by
+  `bootScenes_load`) holds a pointer to `pushTitleSoundGroup`, and `fn_80069B68` calls
+  `demoOverlay_showWhenRunning`, which calls `demoOverlay_removeWhenEnded`. Taking them would also take
   `endDemo` (`frontend/end_demo`, `Matching`) between them, and a function
   pointer or a call proves no shared TU, so they stay out.
-- `fn_800A6870`, `fn_800A6890`, `fn_800A68D4`, `fn_800A750C`,
-  `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4`, `fn_800A7BAC`, `fn_800A84C4`,
-  `fn_800A94C4`: only the shared `lbl_803C6CF8`/`lbl_803C7420` structs and
+- `fn_800A6870`, `aramWriteChunkCallback`, `fn_800A68D4`, `fn_800A750C`,
+  `diskChunkThread`, `diskReadCallback`, `ignoreDriveStatus`, `fn_800A7BAC`, `fn_800A84C4`,
+  `fn_800A94C4`: only the shared `g_DiskLoader`/`lbl_803C7420` structs and
   `AtBat_ButtonInput1`; see batch 1.
 - `fn_80023AA4`: it and `initActorArray` each fill one of `objinit.c`'s two
   `.bss` pools (`0x8017EB40`, `0x8017EBB0`) that `objinit.c`'s
@@ -2075,8 +2075,8 @@ Each check is: build `ok`, `4 files OK`, and every function of
 
 | unit | sections | evidence |
 |---|---|---|
-| `mcard/save_data.c` | `.text 0x80040FE0-0x8004207C` (`fn_80040FE0`, `fn_80041074`, `fn_80041150`, `fn_80041348`, `fn_8004153C`, `fn_8004157C`, `fn_800415A0`, `fn_800415A8`), `extab 0x80005FB0-0x80005FD8`, `extabindex 0x80007AE8-0x80007B24`, `.sbss 0x803CBCC0-0x803CBCC8` | `.sbss lbl_803CBCC0` (8 bytes, 8-aligned) is read only by the getter/setter pair `fn_8004157C`/`fn_800415A0`. It sits between `mcard/mcard_scene`'s `.sbss` (ends `0x803CBCC0`) and `team_management/team_management`'s (starts `0x803CBCC8`). No unit between those two in `.text` owns `.sbss`, so the order fits. |
-| `frontend/menu_header.c` | `.text 0x800531D0-0x800542C4` (`fn_800531D0`, `fn_80053810`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data lbl_800FEB30` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `model/actor_fade`'s `.data` (ends `0x800FEB30`) and the shared `menuHeaderScreens`, which comes before `frontend/game_setup_screen`'s `.data` (`0x800FF540`). `menuHeaderScreens` is not claimed. Its readers are the three gap functions, `fn_80055374` (`frontend/game_setup_screen`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `startGameRelated`, so it is a global of one of them. |
+| `mcard/save_data.c` | `.text 0x80040FE0-0x8004207C` (`fn_80040FE0`, `fn_80041074`, `fn_80041150`, `fn_80041348`, `fn_8004153C`, `fn_8004157C`, `fn_800415A0`, `fillChallengeOpponentRoster`), `extab 0x80005FB0-0x80005FD8`, `extabindex 0x80007AE8-0x80007B24`, `.sbss 0x803CBCC0-0x803CBCC8` | `.sbss memoryCardTimer` (8 bytes, 8-aligned) is read only by the getter/setter pair `fn_8004157C`/`fn_800415A0`. It sits between `mcard/mcard_scene`'s `.sbss` (ends `0x803CBCC0`) and `team_management/team_management`'s (starts `0x803CBCC8`). No unit between those two in `.text` owns `.sbss`, so the order fits. |
+| `frontend/menu_header.c` | `.text 0x800531D0-0x800542C4` (`menuHeader_updateTicker`, `menuHeader_update`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data menuHeaderUIRecords` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `model/actor_fade`'s `.data` (ends `0x800FEB30`) and the shared `menuHeaderScreens`, which comes before `frontend/game_setup_screen`'s `.data` (`0x800FF540`). `menuHeaderScreens` is not claimed. Its readers are the three gap functions, `gameSetup_startControlsOpen` (`frontend/game_setup_screen`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `exitGameSettings`, so it is a global of one of them. |
 | `model/bone_callbacks.c` | `.text 0x80063718-0x80063958` (`fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`, `fn_800638CC`), `extab 0x80006428-0x80006440`, `extabindex 0x8000819C-0x800081C0`, `.sdata 0x803CB890-0x803CB898` | `.sdata lbl_803CB890` (8 bytes, 8-aligned) is read only by `fn_80063718`. It sits after `sound/menu_music`'s unclaimed `.sdata` (`menuMusicStartVolume` and the 7 bytes after it, `0x803CB888`) and before `effects/ball_water`'s (`0x803CB898`). `effects/fielder_terrain` is `Matching` and has no data, so the object is not its. |
 
 What these units do not settle: in each case the data proves only that the
@@ -2123,14 +2123,14 @@ score.
   `graphics/debug_font`'s `.bss` (`lbl_802ECFC0`) and the other objects of the
   second per-file `.bss` block (`0x802E9F80-0x80328DA0`), which is one
   `auto_*` object today.
-- **`fn_80069A68`.** `frontend/boot_scenes`'s `.data` `lbl_801093B8` is
-  `{0x2F, fn_80069A68, 0}`, a script entry with a callback (`fn_8006BE00`
-  reaches it at `lbl_80109250+0x168`). A function pointer is no proof of a
+- **`pushTitleSoundGroup`.** `frontend/boot_scenes`'s `.data` `titleSoundGroupRequest` is
+  `{0x2F, pushTitleSoundGroup, 0}`, a script entry with a callback (`bootScenes_load`
+  reaches it at `videoModeInterlaced+0x168`). A function pointer is no proof of a
   shared TU. Even with that proof, `endDemo` (`frontend/end_demo`,
   `Matching`) lies between the two. `frontend/boot_scenes`'s `.sbss`
-  `lbl_803CBD30` is also read by `endDemo`. That fits either "`endDemo` is in
-  this TU" or "`lbl_803CBD30` is a global". Neither can be acted on while
-  `endDemo` is a separate `Matching` unit. `fn_80069AD4`/`fn_80069B08` (called
+  `demoOverlayScene` is also read by `endDemo`. That fits either "`endDemo` is in
+  this TU" or "`demoOverlayScene` is a global". Neither can be acted on while
+  `endDemo` is a separate `Matching` unit. `demoOverlay_removeWhenEnded`/`demoOverlay_showWhenRunning` (called
   only from `fn_80069B68`) have callers only.
 - **`specialBatAttachSlots` (`0x800FC388`).** It is alone in its slot now:
   `effects/foot_effect`'s `.data` ends with its two jump tables, and
@@ -2146,14 +2146,14 @@ score.
   evidence, so nothing was merged.
 - **`.data 0x801000A8-0x80108AA8`** (five unowned objects before
   `team_management_screens.c`'s jump tables). Their readers are
-  `teamManagementGraphics_initialLoad` (`team_management/team_management_load`), `fn_8006CF6C`,
+  `teamManagementGraphics_initialLoad` (`team_management/team_management_load`), `scoutFlagHelp_open`,
   `scoutFlagMenu` (`team_management/scout_flag_menu`) and `starMenu` (`team_management/star_menu`,
   `Matching`), and the objects are laid out in that order, not in `.text`
   order. So they cannot each be their reader's. They are one TU's data (that
   TU is somewhere in `0x80057C08-0x80061B9C`), read as `extern` elsewhere.
-  `fn_8006CF6C` comes after `challenge_progress.c`, whose `.data` starts at
-  `0x80109420`, so `lbl_801075A8` is not its. Nothing here places
-  `fn_80057CAC` or `0x80058644-0x80059458`.
+  `scoutFlagHelp_open` comes after `challenge_progress.c`, whose `.data` starts at
+  `0x80109420`, so `scoutFlagHelpUIRecords` is not its. Nothing here places
+  `scoutFlagMenu_update` or `0x80058644-0x80059458`.
 - **`lbl_802D4B00`** (the 64 KB `.bss` buffer in `mcard/mcard_scene`'s
   first-block slot) is read by `fn_80041150` as well as by seven
   `mcard/mcard_scene` functions. That fits "`mcard/save_data` is the tail of
@@ -2164,8 +2164,8 @@ score.
   (`effects/fielder_terrain`, `Matching`, no data) and `fn_800639BC`
   (`effects/ball_water`). It belongs to `model/bone_callbacks` or `effects/ball_water`,
   and nothing picks one.
-- The `lbl_803C6CF8` base: since the data round, `fn_800A77A0` reaches
-  `lbl_803C6CF8`, `currentReadPtr` and `lbl_803C7408` through one base. But
+- The `g_DiskLoader` base: since the data round, `diskChunkThread` reaches
+  `g_DiskLoader`, `currentReadPtr` and `lbl_803C7408` through one base. But
   `dvdsys.c` (five functions), `movie.c` and four more units do the same.
   These are common `.bss`, so it is one struct, as in round 3.
 
@@ -2187,10 +2187,10 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 - `fn_8000B9C8`; `fn_80011000` ... `fn_80011358`; `fn_80020218`/`fn_8002024C`;
   `fn_80021188`/`fn_800211BC`; `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`;
   `fn_80023D4C` ... `fn_80023F0C`; `fn_80036C88`; `fn_80048820`/`fn_80048BEC`;
-  `fn_80049D3C`; `fn_8004A0FC`; `fn_80052188`; `fn_80052634`;
-  `fn_80057CAC`; `fn_80058644` ... `fn_80058E0C`; `fn_80062948`;
-  `fn_80062F38`/`fn_80063010`; `fn_8006C0D0`; `fn_8006C398`; `fn_8006C488`;
-  `fn_8006CEBC`/`fn_8006CF6C`; `fn_800BD478`; `fn_800C07BC`: callers and
+  `gameSettings_noOp`; `resetGameSettingsToDefaults`; `resetCharGridTransitions`; `fn_80052634`;
+  `scoutFlagMenu_update`; `zMenuLoadMainPageInGame` ... `zMenuLoadMainPage`; `fn_80062948`;
+  `fn_80062F38`/`fn_80063010`; `startBootScenes`; `fn_8006C398`; `fn_8006C488`;
+  `scoutFlagHelp_update`/`scoutFlagHelp_open`; `fn_800BD478`; `fn_800C07BC`: callers and
   common `.bss` only (unchanged from round 3).
 - `fn_80023AA4`: writes `objinit.c`'s first-block `.bss` pool `lbl_8017EB40`,
   as in round 3. A strong hint that it is `objinit.c`'s tail, but the pool is
@@ -2201,9 +2201,9 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
   before `system/loader_files`'s. That block is one TU of initialised globals
   (`g_d_GameSettings`, `inningSetting`, `streamDescriptors`,
   `relFileTable`, ...), whose readers come from all over `.text`.
-- `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: see above.
+- `pushTitleSoundGroup`, `demoOverlay_removeWhenEnded`, `demoOverlay_showWhenRunning`: see above.
 - `fn_800A6870` ... `fn_800A7BAC`, `fn_800A84C4`, `fn_800A94C4`: only the
-  common `lbl_803C6CF8`/`lbl_803C7420`/`AtBat_ButtonInput1`.
+  common `g_DiskLoader`/`lbl_803C7420`/`AtBat_ButtonInput1`.
 - The menu functions at `0x13BA4-0x14574` use the shared `capSelectState`
   (`.bss`) and main-DOL globals. They now belong to `debug_unlocks.c`.
 
@@ -2226,7 +2226,7 @@ Rules, in order:
      relocation), so they look like the tail of `text_init.c`. They stay in
      `model.c` until they match, because `text_init.c` is `Matching`.
    - `fn_80023AA4` goes to `objinit.c`, whose `.bss` pool it writes.
-   - `fn_8006CEBC`/`fn_8006CF6C` stay out of `challenge_progress.c` (menu
+   - `scoutFlagHelp_update`/`scoutFlagHelp_open` stay out of `challenge_progress.c` (menu
      glue, see above). The next unit is the Dolphin SDK, so the pair gets its
      own unit, `frontend/menu_graphics_load.c`.
 2. Default: no evidence, so the function goes to the unit **before** it.
@@ -2244,26 +2244,26 @@ Rules, in order:
 | `fn_80020218`, `fn_8002024C` | `ui/match_transition` | 2 |
 | `fn_80021AA0`, `fn_80021AC0`, `fn_80021AC4` | `file/character_files` (head) | 3 |
 | `fn_80023AA4` | `objinit` | 1 |
-| `fn_80023D4C`, `fn_80023D98`, `fn_80023DFC`, `fn_80023E48`, `fn_80023EEC`, `fn_80023F0C` | `sub` (head) | 3 |
+| `fn_80023D4C`, `vecRingPrev`, `fn_80023DFC`, `vecRingPush`, `fn_80023EEC`, `fn_80023F0C` | `sub` (head) | 3 |
 | `fn_80036C88` | `spani_default` | 2 |
-| `fn_80049D3C` | `frontend/game_settings_values` (head) | 3 |
-| `fn_8004A0FC` | `frontend/game_settings_values` | 2 |
+| `gameSettings_noOp` | `frontend/game_settings_values` (head) | 3 |
+| `resetGameSettingsToDefaults` | `frontend/game_settings_values` | 2 |
 | `fn_8004B6EC`, `fn_8004B7B4` | `model/hand_items` (head) | 1, moved after drafting |
 | `updateSpecialBatAttach`, `initSpecialHandBones` | `model/hand_items` | 2 |
-| `fn_80052188` | `frontend/character_select` | 2 |
+| `resetCharGridTransitions` | `frontend/character_select` | 2 |
 | `fn_80052634` | `graphics/camera_projection` (head) | 3 |
-| `fn_80057CAC` | `team_management/scout_flag_menu` (head) | 3 |
-| `fn_80058644`, `fn_80058B20`, `fn_80058E0C` | `team_management/z_menu` | 2 |
+| `scoutFlagMenu_update` | `team_management/scout_flag_menu` (head) | 3 |
+| `zMenuLoadMainPageInGame`, `zMenuLoadStarMovesPage`, `zMenuLoadMainPage` | `team_management/z_menu` | 2 |
 | `fn_80062F38`, `fn_80063010` | `effects/terrain_effects` | 2 |
 | `fn_80064534` | `effects/ball_water` | 2 |
-| `fn_800A6870`, `fn_800A6890`, `fn_800A68D4` | `file/disk_read` | 2 |
+| `fn_800A6870`, `aramWriteChunkCallback`, `fn_800A68D4` | `file/disk_read` | 2 |
 | `fn_800A750C` | `dvdsys` | 2 |
-| `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4` | `file/dvd_init` | 2 |
+| `diskChunkThread`, `diskReadCallback`, `ignoreDriveStatus` | `file/dvd_init` | 2 |
 | `fn_800A7BAC` | `graphics/debug_font` | 2 |
 | `graphicPreRetraceCallback` | `graphic` | 2 |
 | `fn_800A94C4` | `system/controller` (head) | 3 |
 | `fn_800BD478` | `model/actor_draw_table` (head) | 3 |
-| `fn_8006CEBC`, `fn_8006CF6C` | new `frontend/menu_graphics_load` | 1 |
+| `scoutFlagHelp_update`, `scoutFlagHelp_open` | new `frontend/menu_graphics_load` | 1 |
 
 Each unit's `extab`/`extabindex` ranges were extended over the moved
 functions' entries; all were contiguous.
@@ -2284,10 +2284,10 @@ every unit stays `Matching`:
 | `fn_80021188`, `fn_800211BC` | `ui/scene_transition` | none |
 | `fn_80048820`, `fn_80048BEC` | `team_management/create_team_management_pregame` | none (debug-menu input handler and draw pass) |
 | `fn_80062948` | `sound/menu_sound` | weak, for the next unit: it requests the voice-2 stop that `sound/menu_music` consumes |
-| `fn_80069A68` | `mb_subfunc` | none |
-| `fn_80069AD4`, `fn_80069B08` | `frontend/end_demo` | `fn_80069AD4` waits for the value `endDemo` (this unit) sets; `fn_80069B08` is referenced only from `frontend/boot_scenes` (weak, for the next unit) |
-| `fn_8006C0D0` | `frontend/boot_scenes` | strong: it starts `fn_8006BE00`, defined in this unit |
-| `fn_8006C398` | `frontend/stat_rating` | fills the record layout this unit's `fn_8006C2B4`/`fn_8006C13C` read |
+| `pushTitleSoundGroup` | `mb_subfunc` | none |
+| `demoOverlay_removeWhenEnded`, `demoOverlay_showWhenRunning` | `frontend/end_demo` | `demoOverlay_removeWhenEnded` waits for the value `endDemo` (this unit) sets; `demoOverlay_showWhenRunning` is referenced only from `frontend/boot_scenes` (weak, for the next unit) |
+| `startBootScenes` | `frontend/boot_scenes` | strong: it starts `bootScenes_load`, defined in this unit |
+| `fn_8006C398` | `frontend/stat_rating` | fills the record layout this unit's `calcGrandPrixPoints`/`calcGrandPrixTotal` read |
 | `fn_8006C488` | `effects/frame_effect_hooks` | none (empty function) |
 
 `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort) was placed
@@ -2456,7 +2456,7 @@ the link order, so the cycle is gone.
 the first common symbol in each object to the size of all of that object's
 common symbols, and moves the rest after it (docs/common_bss.md). A first test
 with `common_start` alone put the tail out of place by `0x3DF8`, because
-`lbl_803C6CF8` was the first of 16 commons in one auto object. So each object in
+`g_DiskLoader` was the first of 16 commons in one auto object. So each object in
 the region has to hold exactly one original TU's commons, with the first
 symbol at its true size. The original layout shows the same bug:
 
@@ -2481,12 +2481,12 @@ from `0x803C6780` is split by TU:
 |---|---|---|---|
 | `0x803C6780-0x803C6990` | `file/File_0x800a6304.c` | `data` | existing claim |
 | `0x803C6990-0x803C6CF8` | `file/disk_read.c` | `gDataDecompressorValues`, now `align:8` | existing claim; the 4 bytes before it are alignment |
-| `0x803C6CF8-0x803C7420` | auto | `lbl_803C6CF8` (`LoadState`), now 0x728 | `LoadState` has fields up to 0x722, and `movie.c` reads `lbl_803C6CF8[0x722]`. `currentReadPtr` (+0x708) and `lbl_803C7408` (+0x710) were dtk labels for fields of it and are removed. The owner is `dvdsys.c` or `file/dvd_cancel.c`, so it stays auto. |
+| `0x803C6CF8-0x803C7420` | auto | `g_DiskLoader` (`LoadState`), now 0x728 | `LoadState` has fields up to 0x722, and `movie.c` reads `g_DiskLoader[0x722]`. `currentReadPtr` (+0x708) and `lbl_803C7408` (+0x710) were dtk labels for fields of it and are removed. The owner is `dvdsys.c` or `file/dvd_cancel.c`, so it stays auto. |
 | `0x803C7420-0x803C77B8` | `graphic.c` | `g_Graphic` | `GraphicState`, 0x398 |
 | `0x803C77B8-0x803C7838` | `system/controller.c` | `g_PadInput` | the only reader between `graphic.c` and `mcard.c` |
 | `0x803C7838-0x803C7898` | auto | `mcardState` | `mcard.c` is `Matching` and declares it `extern` |
-| `0x803C7898-0x803C78A4` | `system/memory_stack.c` | `memoryUsedOrStorage` | the reader between `mcard.c` and `movie.c` |
-| `0x803C78A4-0x803C7A24` | `movie.c` | `lbl_803C78A4`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
+| `0x803C7898-0x803C78A4` | `system/memory_stack.c` | `g_MemoryStack` | the reader between `mcard.c` and `movie.c` |
+| `0x803C78A4-0x803C7A24` | `movie.c` | `movieTexObj`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
 | `0x803C7A24-0x803C8A24` | `system/scene_task_list.c` | `DSS_Head1` | declared in its header |
 | `0x803C8A24-0x803CB1FC` | `sprt.c` | `lbl_803C8A24` | the only reader |
 | `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
@@ -2574,10 +2574,10 @@ The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
 - `lbl_803CD150` (the 4096.0f in streamHandle) is trimmed from 0x8 to 0x4. The
   rest was end-of-section padding.
 
-## 2026-12-11: `lbl_803C6780` is a global
+## 2026-12-11: `aramStack` is a global
 
 `.bss 0x803C6780` was the local symbol `data`. `movie.c` reads it as well, so
-it is now the global `lbl_803C6780`, defined in `file/File_0x800a6304.c` and
+it is now the global `aramStack`, defined in `file/File_0x800a6304.c` and
 declared in its header. The unit builds with `-common on`, since its range is
 in the common `.bss` region, and is `Matching`. The splits are unchanged.
 
@@ -2613,7 +2613,7 @@ start at the beginning of each section.
 
 - `team_management/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. Each buffer
   has two rows of nine bytes. `transferStatsToInMemRoster` copies the Star
-  Player flags to `0x802E4B00`. `fn_800471F4` in `team_management/team_management.c`
+  Player flags to `0x802E4B00`. `teamManagement_swapCharacters` in `team_management/team_management.c`
   uses that buffer and the chemistry buffer at `0x802E4B14` during a swap.
   Defining both in the swap unit reversed their addresses. Moving only the
   first added four bytes of padding. Keeping both in `orderchange.c`
@@ -2690,8 +2690,8 @@ externs. It no longer owns `.data 0x800E8EE8-0x800E8F08`.
 | `.sbss` | `0x803CC170-0x803CC1A8` | `0x803CC1A8-0x803CC1B0` |
 | Common `.bss` | `0x803C78A4-0x803C78C4` | None |
 
-`fn_800AF9B4` calls the stream helpers. Across the boundary, `fn_800AFC10`
-and `fn_800AFD4C` inline the buffer refill. The stream flag and length
+`movie_read` calls the stream helpers. Across the boundary, `fn_800AFC10`
+and `preloadMovieAram` inline the buffer refill. The stream flag and length
 start at `0x803CC1A8` and `0x803CC1AC`. The 12 streaming functions and
 their exception tables link from C. `movie.c` remains `NonMatching`.
 
@@ -3022,7 +3022,7 @@ mismatch scores 0 matched bytes. `mcard.c`'s `.bss` was 99.87% when
 the size of the repo's `CARDStat`. Several symbols that dtk sized to the next
 symbol had to be split or trimmed to the object's real size:
 
-- `movie.c`: `lbl_802FB220` (`0x650`) is two `OSThread`s; `lbl_802FB870`
+- `movie.c`: `movieDecodeThreadObj` (`0x650`) is two `OSThread`s; `lbl_802FB870`
   (`0x3030`) is a message queue and two stacks.
 - `sprt.c`: `lbl_802FE918` and `lbl_802FF978` each hold a second array.
 - `file/dvd_init.c`: `lbl_802EAF80` (`0x2040`) is two `0x1000` stacks and
@@ -3043,9 +3043,9 @@ stripped function that used `readThreadStack` (see `docs/match_grind/main_main_f
 ### Left open
 
 - `.data 0x801000A8-0x80108AA8` (`35,328` bytes): five `UIRecordDescriptor`
-  tables. `lbl_801000A8` and `lbl_801041C8` are read by
-  `team_management/team_management_load.c`, `lbl_801075A8` by `frontend/menu_graphics_load.c`, `lbl_80107688`
-  by `team_management/scout_flag_menu.c` and `lbl_80108048` by `team_management/star_menu.c`. They hold
+  tables. `teamManagementUIRecords` and `teamManagementInGameUIRecords` are read by
+  `team_management/team_management_load.c`, `scoutFlagHelpUIRecords` by `frontend/menu_graphics_load.c`, `scoutFlagMenuUIRecords`
+  by `team_management/scout_flag_menu.c` and `starMissionMenuUIRecords` by `team_management/star_menu.c`. They hold
   no relocations, and their order follows no single unit's `.text` order.
   `team_management_screens.c`, whose `.data` starts at `0x80108AA8`, is the
   likeliest owner, but nothing proves it. Every break between tables is
@@ -3073,7 +3073,7 @@ The Challenge, Records and Dictionary screens share the allocation.
 | `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
 | `fn_2_1A4C8` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
 | The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
-| `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `fn_800AED24()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |
+| `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `movie_lastDecodeOk()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |
 | `challengeModeScreen` and `challenge_boardMain` | Both increment the word at `+0x1976C0`. |
 
 The 2026-12-17 common BSS analysis still applies. The data-only unit gives
@@ -3283,7 +3283,7 @@ splits entry has a `.bss ... common` line. The commits on
 | DOL `lbl_803C5090` | `graphics/screen_capture.c` | only reader in its slot |
 | DOL `lbl_803C50B0` + `lbl_803C50DC` | `graphics/shadow_blob.c` | `GXTexObj` takes `0x2C = 0x20 + 0xC`; only reader |
 | DOL `lbl_803C5EF8` | `frontend/File_0x80049878.c` | only reader |
-| DOL `lbl_803C5F74` + `charSelectStruct` | `frontend/character_select.c` | `0xB4 = 0x20 + 0x94`; only unit reading both |
+| DOL `messageBox` + `charSelectStruct` | `frontend/character_select.c` | `0xB4 = 0x20 + 0x94`; only unit reading both |
 | DOL `lbl_803C60BC` + `cameras` | `graphics/camera_projection.c` | `0x2E0 = 0x40 + 0x2A0`; only reader |
 | DOL `framesUntilCursorMovable` + `gameSetUpStep` | `frontend/cursor_lock.c` | `0x74 = 0x10 + 0x64` |
 | DOL `menuMusic` | `frontend/menu_music.c` | only reader |
@@ -3311,7 +3311,7 @@ Lessons from this pass:
   dead-strips the leaf. With the REL compiler (`match_main.c`) the commons
   came out in reverse declaration order.
 - The inflated first common's real size is the slot minus the later
-  commons. Some types had been padded to the slot (`Unk803C5F74`,
+  commons. Some types had been padded to the slot (`MessageBoxState`,
   `ViewerResetState`); the real struct is smaller.
 
 ### Third pass (round 5)
@@ -3333,7 +3333,7 @@ give the evidence per fold.
 | debug `0x47698-0x4BC30` (five commons) | `sound_test.c` | `0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8`; replaces `viewer_state.c` |
 | DOL `cardCheck` | `mcard/save_data.c` | lone common; reader in the slot (`mcard_scene.c` can't take the flag, see below) |
 | DOL `gameSettings` | `frontend/game_settings_values.c` | lone common; first and main reader after `File_0x80049878.c` |
-| DOL `lbl_803C6CF8` | `file/dvdsys.c` | lone `LoadState` (`0x724`, then 4 bytes aligning `g_Graphic`); only reader in the slot |
+| DOL `g_DiskLoader` | `file/dvdsys.c` | lone `LoadState` (`0x724`, then 4 bytes aligning `g_Graphic`); only reader in the slot |
 | DOL `mcardState` | `mcard/mcard.c` | lone common; only reader in the slot |
 | DOL `.rodata 0x800E81A8`, `.sdata2 0x803CD268` | `Musyx/snd_service.c` (no flag) | only reader; the sqrt constants are one 12-byte array, read as `(lbl_800E81A8+8)@l` |
 
@@ -3607,7 +3607,7 @@ every case here.
 | `.bss 0x802E4BC0-0x802E4CE8` | `effects/ball_water.c` | a file static, see below |
 | `.sdata 0x803CB740-0x803CB754` | `team_management/character_tables.c` | it owns the first `.data` and the first `.rodata`, so the first `.sdata` is its too |
 | `.sdata 0x803CB754-0x803CB760` | padding before `text.c` | `text.c` hands `lbl_803CB780` to `GXSetArray`, like the two arrays it already aligns to 32 |
-| `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `lbl_801112C0` to `GXCallDisplayList`, which needs 32-byte alignment |
+| `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `movieQuadDisplayList` to `GXCallDisplayList`, which needs 32-byte alignment |
 | `.sbss 0x803CBC48-0x803CBC58` | `file/character_files.c` | `sound_setup.c`'s `.sbss` ends at `0x803CBC44`, so a new TU starts at `0x803CBC48`; the same check rules out `objinit.c`. `character_files.c` is the only other file with code in the slot |
 | `.sbss 0x803CBCD8-0x803CBCE8` | `team_management/team_management.c` | tie-break only: read by menus alone, so it goes to the unit whose objects come before it. `create_team_management_ingame.c` and `_pregame.c` would link the same |
 | `.sbss 0x803CC1E8-0x803CC1F0` | `C3/control/control.c` | tie-break: the only file that reads it. `act.c` stores it, as `geoPalette.c` stores `DisplayObject.c`'s `lbl_803CC20C`. Both files compile the same with the definition |
@@ -3617,7 +3617,7 @@ ordinary `.bss`. That removed the data-only `text/text_pools.c` and
 `model/animation_pools.c`. objdiff doesn't count commons, so their `18408`
 bytes leave both the matched and the total data.
 
-**`lbl_803C5144`.** Its slot is `0xD60 = 0x140 + 0x3C + 0xB40 + 0x48 + 0x5C`:
+**`swapCharacterStats`.** Its slot is `0xD60 = 0x140 + 0x3C + 0xB40 + 0x48 + 0x5C`:
 itself, `g_MatchInfo`, and tentative definitions of `inMemRoster`,
 `lineUpInfoStruct` and `cardCheck`, which other files own. In the demos
 `cardCheck` is `0x54` and the slot is `0xD58`. The fourth pass's idea that the
@@ -3634,7 +3634,7 @@ ordinary `.bss` holds file statics. The four are one-TU evidence:
 | `lbl_802E4BC0` | `fn_800638CC`, `fielder_terrain.c`, `ball_water.c`: merged into `ball_water.c` |
 | `lbl_8017EBB0` | `model/objinit.c`, `model/actor_array.c` |
 | `g_SaveImage` | `mcard/mcard_scene.c`, `mcard/save_data.c` |
-| `lbl_802E4B00`, `lbl_802E4B14` | `team_management/orderchange.c`, `team_management/team_management.c` |
+| `swapCharIsStarred`, `swapHighChemTeammates` | `team_management/orderchange.c`, `team_management/team_management.c` |
 
 `model/bone_callbacks.c` now ends at `0x800638CC`. Its `.sdata` word is
 followed by 4 bytes of alignment, not by `ball_water.c`'s next float, so a TU

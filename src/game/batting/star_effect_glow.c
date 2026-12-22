@@ -67,7 +67,7 @@ void starEffectGlow_queue(void) {
 
     entry = &sEntries[count][slot];
     entry->counter = activeCount;
-    fn_80024390(returnFloatFromModeIndex(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
+    getProjectionVector(returnFloatFromModeIndex(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
     PSMTXTrans(entry->transform, g_SceneEffects.starEffectPos.x,
                g_SceneEffects.starEffectPos.y,
                g_SceneEffects.starEffectPos.z);

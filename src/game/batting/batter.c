@@ -40,7 +40,7 @@ static int lbl_3_bss_30;   /* never referenced */
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 // The batter's slot in hugeAnimStruct.objects outside the minigames
 #define BATTER_ACTOR_INDEX 9
@@ -723,7 +723,7 @@ void ifSwing(void) {
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
-                    lbl_80366158._28 = TRUE;
+                    g_System._28 = TRUE;
                 }
 
                 starSwingSpendStars();

@@ -46,8 +46,8 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 
 extern f32 fielderHitboxesForGarlicKnockout[];
 
@@ -55,7 +55,7 @@ extern VecXZ base_MoundCoordinates[5];
 extern void fn_800115C8(s8 player);
 extern void fn_80011578(void);
 extern void fn_80011604(s8 index, u32 value);
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u16 lbl_3_data_81FC[0x30];
 extern u8 lbl_3_data_88DC[2];
 
@@ -395,7 +395,7 @@ void sD_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
         }
         return;
     }
@@ -2130,7 +2130,7 @@ SDCoinEntry* sD_AIRankCoins(u32 player, u32 quadrant, u32 count, SDCoinEntry* co
                 }
             }
         } while (++i < count);
-        fn_800246D4(sD_CompareCoinEntries, coins, coins, sizeof(SDCoinEntry), count);
+        insertionSort(sD_CompareCoinEntries, coins, coins, sizeof(SDCoinEntry), count);
         return coins;
     }
     return NULL;
@@ -2295,7 +2295,7 @@ void sD_AIPickTargetPlayer(u32 target, f32* outX, f32* outZ, u32* outQuadrant) {
     } while (++i < 4);
     if (count != 0) {
         u32 k;
-        fn_800246D4(sD_CompareTargetDist, entries, entries, 8, count);
+        insertionSort(sD_CompareTargetDist, entries, entries, 8, count);
         k = 0;
         do {
             if (entries[k].distSq <= 4.0f && entries[k].points > 0) {
@@ -2305,7 +2305,7 @@ void sD_AIPickTargetPlayer(u32 target, f32* outX, f32* outZ, u32* outQuadrant) {
                 return;
             }
         } while (++k < count);
-        fn_800246D4(sD_CompareTargetPoints, entries, entries, 8, count);
+        insertionSort(sD_CompareTargetPoints, entries, entries, 8, count);
         if (entries[0].points > 0) {
             *outX = g_Fielders[g_Minigame.playerSlots.fielderIndex[entries[0].player]].pos.x;
             *outZ = g_Fielders[g_Minigame.playerSlots.fielderIndex[entries[0].player]].pos.z;

@@ -169,8 +169,8 @@ static inline void pmSetupQuadCamera(int sub) {
     fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 
 extern void fn_80062C24(VecXYZ* pos);
 
@@ -259,7 +259,7 @@ int mm_LoadCommonArchiveStep(void) {
         animRelated[0xD8]++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             animRelated[0xD8]++;
         }
         break;

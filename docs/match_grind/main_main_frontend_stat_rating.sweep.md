@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8006C13C (2026-11-30): no improvement
+## calcGrandPrixTotal (2026-11-30): no improvement
 baseline: 99.40% [REG:gv]
   [sweep c868b0d0] decl: swap declarations `s16 stats[8];` / `s16 level;` -> 99.40% (same)
   [sweep bddf0ef8] decl: swap declarations `s16 level;` / `s16 count;` -> 99.40% (same)

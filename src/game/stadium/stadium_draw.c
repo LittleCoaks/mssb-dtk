@@ -40,7 +40,7 @@ static struct {
     u8 _04[20];
 } crowdTextureSwapFunc;
 UNK_StadiumCollision g_StadiumDetails;
-extern void* getSceneMode(void); // returns u8 in main/system/main.c, which gives different code here
+extern void* isDiscErrorActive(void); // returns u8 in main/system/main.c, which gives different code here
 extern void GEOFreePaletteTextures(DODisplayDataPtr palette);
 static const GXColor fogBlack = {0, 0, 0, 0};
 extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
@@ -1192,7 +1192,7 @@ void drawStadiumLayout(void* object) {
 }
 
 void setStadiumCopyClear(void) {
-    if (getSceneMode() == 0) {
+    if (isDiscErrorActive() == 0) {
         GXColor clearColor = STADIUM_DRAW_STATE->settings.clearColor;
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }

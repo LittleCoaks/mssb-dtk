@@ -28,9 +28,9 @@
 #include "game/math/saturating_increment.h"
 #include "main/frontend/File_0x8004cc18.h"
 
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_8037169C[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
 extern struct {
@@ -43,7 +43,7 @@ extern struct {
 } animRelated;
 extern u8 practiceMenu_baserunningPreviewChars[];
 extern u8 charSelectStruct[];
-extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
+extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
 extern int getCursorCharacter(int team);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
@@ -180,12 +180,12 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_7: {
-        int result = exitMenu_main(g_Controls[lbl_80366158[0x27]].newButtonInput);
+        int result = exitMenu_main(g_Controls[g_System[0x27]].newButtonInput);
 
         switch (result) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
@@ -209,7 +209,7 @@ void practice_mainMenu_stateHandling(void) {
             }
         } else if (lbl_8037169C[0x13] != 0) {
             stopMenuMusic();
-            fn_8004CC18();
+            messageBox_forceClosed();
             switchSecondaryGameMode(0x11);
             hugeAnimStruct._307A = FALSE;
         }
@@ -232,11 +232,11 @@ void practice_mainMenu_handleInput(void) {
     if (animRelated.changingType == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             exitMenu_resetFrame();
             updatePracticeTransitionState(PRACTICE_STATE_7);
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
             if (g_Practice.practiceTypeCursor != PRACTICE_TYPE_PITCHING) {
                 g_Practice.practiceTypeCursor--;
@@ -244,13 +244,13 @@ void practice_mainMenu_handleInput(void) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_FREEPLAY;
             }
             animRelated.direction = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if (++g_Practice.practiceTypeCursor >= 5) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
             animRelated.direction = 2;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     g_Practice.selectedPracticeType = practiceMenu_typeIconOrder[g_Practice.practiceTypeCursor];
@@ -369,24 +369,24 @@ void practice_subMenu_handleInput(void) {
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
         g_Practice.practiceLevel = practice_subMenu_length[g_Practice.selectedPracticeType][g_Practice.subMenuCursor + 1];
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         updatePracticeTransitionState(PRACTICE_STATE_3);
     } else if (input->newButtonInput & INPUT_BUTTON_B) {
         updatePracticeTransitionState(PRACTICE_STATE_5);
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
     } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         g_Practice.subMenuCursor++;
         if (g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -410,8 +410,8 @@ void practiceMenu_characterSelectStateHandling(void) {
             slots[i] = FALSE;
         }
         slots[g_Practice.playerPort] = TRUE;
-        css_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
-        cssLoadingRelated_1(0, 0, 0, 0, 0, 0);
+        charGrid_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
+        charGrid_setCursors(0, 0, 0, 0, 0, 0);
         for (i = 0; i < 4; i++) {
             CharacterStats* player;
 
@@ -511,7 +511,7 @@ void practiceMenu_updateCharacterSelect(void) {
                 g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness &&
                 g_Minigame.selectSlots[i].charReadyInd != 0 && g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
                 g_Minigame.selectSlots[i].confirmedInd = TRUE;
-                addOrRemoveCharacterToTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
+                charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
                 playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_Practice.practiceState = PRACTICE_STATE_3;
@@ -519,7 +519,7 @@ void practiceMenu_updateCharacterSelect(void) {
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_Practice.practiceState = PRACTICE_STATE_5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             break;
         } else {
             int prevChar = g_Minigame.selectSlots[i].charID;
@@ -544,7 +544,7 @@ void practiceMenu_updateCharacterSelect(void) {
             if (g_Minigame.battingHandedness[i] > 3) {
                 g_Minigame.battingHandedness[i] = 0;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
 }

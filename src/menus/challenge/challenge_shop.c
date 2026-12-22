@@ -43,7 +43,7 @@ extern u8 *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
 extern s16 lbl_2_data_1056C[][6];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);
 void menuCamera_setFollowSlot(s32 arg);
@@ -364,7 +364,7 @@ void fn_2_3D5C4(void) {
             } else {
                 FLAGS[0x285E] = 1;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 0xC;
             item->phase = 5;
         }
@@ -427,23 +427,23 @@ void fn_2_3CD34(void) {
 
                 if (menuWork->slots[slot] == SHOP_SLOT_LOCKED) {
                     menuMessage_setScript(0x267, 0);
-                    sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                    sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 } else if (menuWork->slots[slot] == SHOP_SLOT_PURCHASED) {
                     menuMessage_setScript(0x269, 0);
-                    sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                    sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 } else if (menuWork->slots[slot] == SHOP_SLOT_AVAILABLE &&
                            challengeShopItemPrices[slot][challengeState[0x4415]] >
                                *(s16 *)(challengeState + 0x43BC)) {
                     menuMessage_setScript(0x268, 0);
-                    sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                    sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 } else if ((s8)challengeState[0x444B] == slot && lbl_2_data_373C[slot] == 1) {
                     menuMessage_setScript(0x269, 0);
-                    sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                    sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 } else {
                     item->phase = 7;
                 }
             } else if (buttons & INPUT_BUTTON_B) {
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
                 FLAGS[0x285F] = 1;
                 item->phase = 9;
             }
@@ -660,12 +660,12 @@ void fn_2_3C53C(void) {
         if (buttons & INPUT_BUTTON_A) {
             FLAGS[0x2870] = 1;
             item->timer = 0xA;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->phase = 5;
         } else if (buttons & INPUT_BUTTON_B) {
             FLAGS[0x2870] = 1;
             item->timer = 0xA;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             item->phase = 5;
         }
         break;

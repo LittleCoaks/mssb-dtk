@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void pauseMenuSelection(void);
+void updateTeamManagementProcess(void);
 
 #endif // !__TEAM_MANAGEMENT_FILE_0X80047FE4_H_

@@ -31,9 +31,9 @@ extern u8 menuNumber[0x28];
 extern u8 lbl_3_data_84B8[];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_8037169C[];
-extern s16 lbl_80109410[];
+extern s16 minigameScoreCaps[];
 extern struct {
     u8 _0[8];
     u16 label;
@@ -51,9 +51,9 @@ extern UIRecordDescriptor lbl_3_data_8FCC[];
 extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
 
 extern void initMenuHeaderScene(void);
-extern void fn_80051D00(void);
-extern void fn_80050F78(int arg0);
-extern void fn_8004D0F0(void);
+extern void charGrid_init(void);
+extern void charGrid_close(int arg0);
+extern void messageBox_init(void);
 
 #define SET_MENU(id)               \
     menuNumber[0] = (id);          \
@@ -463,7 +463,7 @@ void toyFieldHud_updateMenus(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
             if (animRelated[0xDC] == 0) {
-                insertSceneTask(fn_80051D00, 2);
+                insertSceneTask(charGrid_init, 2);
                 animRelated[0xDC] = 1;
             }
             if (animRelated[0xDA] != 1) {
@@ -472,7 +472,7 @@ void toyFieldHud_updateMenus(void) {
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_2) {
             if (animRelated[0xDC] == 0 && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DIFFICULTY && g_Minigame.charSelectState != MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM) {
-                insertSceneTask(fn_80051D00, 2);
+                insertSceneTask(charGrid_init, 2);
                 animRelated[0xDC] = 1;
             }
             if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT && g_GameLogic.framesInGameStatus_copy == 1) {
@@ -480,15 +480,15 @@ void toyFieldHud_updateMenus(void) {
             }
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_7) {
-            fn_80050F78(1);
+            charGrid_close(1);
             animRelated[0xDC] = 0;
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_3 && g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
-            insertSceneTask(fn_8004D0F0, 2);
+            insertSceneTask(messageBox_init, 2);
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5) {
-            fn_80050F78(1);
+            charGrid_close(1);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_2 && g_GameLogic.framesInGameStatus_copy == 1) {
@@ -1188,7 +1188,7 @@ void minigameHud_atBatScores(void) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
-        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
     }
 }
 
@@ -1356,7 +1356,7 @@ void toyField_updateScoreHud(void) {
         }
     } while (++i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.toyField_coinsRemaining == 0) {
-        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
     }
 }
 
@@ -1514,8 +1514,8 @@ void minigameHud_finalScores(void) {
                         } while (++j < g_Minigame.miniGameNumberOfParticipants);
                     }
                     points = g_Minigame.miniGameCurrentPoints[i];
-                    if (points > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
-                        points = lbl_80109410[g_Minigame.GameMode_MiniGame];
+                    if (points > minigameScoreCaps[g_Minigame.GameMode_MiniGame]) {
+                        points = minigameScoreCaps[g_Minigame.GameMode_MiniGame];
                     }
                     load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 10000 / 1000);
                     load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 1000 / 100);
@@ -1838,7 +1838,7 @@ void minigame_pointsTally(void) {
                         scene->state = 4;
                     }
                 }
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             break;
         case 5:
@@ -1922,6 +1922,6 @@ void minigame_pointsTally(void) {
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }
     if (tick != FALSE) {
-        sndFXStartEx(0x1C1, lbl_800EFBA4[0xA], 0x3F, 0);
+        sndFXStartEx(0x1C1, menuFxVolumes[0xA], 0x3F, 0);
     }
 }

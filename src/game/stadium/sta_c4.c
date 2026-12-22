@@ -378,8 +378,8 @@ void peachGarden_drawFountainPool(void* view) {
 
     camera = getCameraByMode(0);
     mtx = ((GardenCameraSlot*)view)->mtx;
-    fn_800245EC(camera, mtx, poolRimPoints, ringUV, 21, 1);
-    fn_800245EC(getCameraByMode(0), mtx, points, pointUV, 400, 1);
+    projectPointsToScreen(camera, mtx, poolRimPoints, ringUV, 21, 1);
+    projectPointsToScreen(getCameraByMode(0), mtx, points, pointUV, 400, 1);
 
     minY = minX = 16777215.0f;
     maxY = maxX = -minX;

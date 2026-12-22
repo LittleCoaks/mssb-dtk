@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void sceneDrawingLogic(void);
+void memoryCardTask(void);
 
 #endif // !__MCARD_MCARD_SCENE_H_

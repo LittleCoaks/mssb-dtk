@@ -862,7 +862,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 1:
-        if ((u8)fn_8006862C(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(120, 0) == FALSE) {
             challengeState->_44F2 = 4;
             setMapSceneCamera(12);
             node->timer = 60;
@@ -925,7 +925,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 11:
-        if ((u8)fn_80068514(120, 127) == FALSE) {
+        if ((u8)fadeInStream(120, 127) == FALSE) {
             node->phase = 12;
         }
         break;
@@ -978,7 +978,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 1:
-        if ((u8)fn_8006862C(120, 0) == FALSE) {
+        if ((u8)fadeOutStream(120, 0) == FALSE) {
             challengeState->_44F2 = 4;
             setMapSceneCamera(12);
             node->timer = 60;
@@ -1010,7 +1010,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 7:
-        if ((u8)fn_80068514(120, 127) == FALSE) {
+        if ((u8)fadeInStream(120, 127) == FALSE) {
             node->phase = 12;
         }
         break;

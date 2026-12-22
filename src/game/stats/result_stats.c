@@ -56,32 +56,32 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
           (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * PLAYERS_PER_TEAM - 1;
     if (idx >= (int)ARRAY_COUNT(abResultList[0])) {
         for (i = 0; i < (int)ARRAY_COUNT(abResultList[0]) - 1; i++) {
-            lbl_803532A8[g_GameLogic.teamBatting][i].a = lbl_803532A8[g_GameLogic.teamBatting][i + 1].a;
-            lbl_803532A8[g_GameLogic.teamBatting][i].b = lbl_803532A8[g_GameLogic.teamBatting][i + 1].b;
-            lbl_803532A8[g_GameLogic.teamBatting][i].e = lbl_803532A8[g_GameLogic.teamBatting][i + 1].e;
-            lbl_803532A8[g_GameLogic.teamBatting][i].f = lbl_803532A8[g_GameLogic.teamBatting][i + 1].f;
-            lbl_803532A8[g_GameLogic.teamBatting][i].c = lbl_803532A8[g_GameLogic.teamBatting][i + 1].c;
-            lbl_803532A8[g_GameLogic.teamBatting][i].d = lbl_803532A8[g_GameLogic.teamBatting][i + 1].d;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].inning = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].inning;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].battingOrder = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].battingOrder;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].rosterID = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].rosterID;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].result = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].result;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].fielder = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].fielder;
+            plateAppearanceLog[g_GameLogic.teamBatting][i].rbis = plateAppearanceLog[g_GameLogic.teamBatting][i + 1].rbis;
             abResultList[g_GameLogic.teamBatting][i] = abResultList[g_GameLogic.teamBatting][i + 1];
         }
         idx = (int)ARRAY_COUNT(abResultList[0]) - 1;
     }
-    lbl_803532A8[g_GameLogic.teamBatting][idx].a = (u8)g_Scores.Inning;
-    lbl_803532A8[g_GameLogic.teamBatting][idx].b =
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].inning = (u8)g_Scores.Inning;
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].battingOrder =
         g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
-    lbl_803532A8[g_GameLogic.teamBatting][idx].e = rosterID;
-    lbl_803532A8[g_GameLogic.teamBatting][idx].f = result;
-    lbl_803532A8[g_GameLogic.teamBatting][idx].c = (u8)fielder;
-    lbl_803532A8[g_GameLogic.teamBatting][idx].d = rbis;
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].rosterID = rosterID;
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].result = result;
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].fielder = (u8)fielder;
+    plateAppearanceLog[g_GameLogic.teamBatting][idx].rbis = rbis;
     abResultList[g_GameLogic.teamBatting][idx] = storedInningInfo.abResultFinal;
     if (result == AT_BAT_RESULT_HOME_RUN) {
         int angle = calculateAngleFromCoordinates(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (angle < 0x380) {
-            lbl_803532A8[g_GameLogic.teamBatting][idx].c = FIELDING_POSITION_RIGHT_FIELD;
+            plateAppearanceLog[g_GameLogic.teamBatting][idx].fielder = FIELDING_POSITION_RIGHT_FIELD;
         } else if (angle < 0x480) {
-            lbl_803532A8[g_GameLogic.teamBatting][idx].c = FIELDING_POSITION_CENTER_FIELD;
+            plateAppearanceLog[g_GameLogic.teamBatting][idx].fielder = FIELDING_POSITION_CENTER_FIELD;
         } else {
-            lbl_803532A8[g_GameLogic.teamBatting][idx].c = FIELDING_POSITION_LEFT_FIELD;
+            plateAppearanceLog[g_GameLogic.teamBatting][idx].fielder = FIELDING_POSITION_LEFT_FIELD;
         }
     }
 

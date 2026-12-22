@@ -31,7 +31,7 @@ BOOL vecRingPeekTail(VecRing* ring, Vec* out) {
     return FALSE;
 }
 
-BOOL fn_80023D98(VecRing* ring, Vec* out) {
+BOOL vecRingPrev(VecRing* ring, Vec* out) {
     if (ring->cursor == ring->tail) {
         return FALSE;
     }
@@ -49,7 +49,7 @@ BOOL vecRingPeekHead(VecRing* ring, Vec* out) {
     return FALSE;
 }
 
-void fn_80023E48(VecRing* ring, Vec* point) {
+void vecRingPush(VecRing* ring, Vec* point) {
     ring->head = (ring->head + ring->advance) % ring->capacity;
     if (ring->tail == ring->head) {
         ring->tail = (ring->tail + ring->advance) % ring->capacity;
@@ -172,7 +172,7 @@ void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals) {
     GXSetTevOp(GX_TEVSTAGE0, mode);
 }
 
-void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type) {
+void getProjectionVector(Mtx44 mtx, f32* projection, GXProjectionType type) {
     int col = type == GX_PERSPECTIVE ? 2 : 3;
 
     projection[0] = type;
@@ -238,7 +238,7 @@ void SetDisplayStateTexture(TextureBody* tex, int texMap, int tlutName) {
     GXLoadTexObj(&texObj, texMap);
 }
 
-void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY) {
+void projectPointsToScreen(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY) {
     Mtx44 m;
     Vec out;
 
@@ -254,7 +254,7 @@ void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int co
     }
 }
 
-void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count) {
+void insertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count) {
     int mid;
     int hi;
     int lo;
@@ -312,7 +312,7 @@ int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel) {
     return bytesPerPixel * (fineY * 4 + (rowBase + x * 16) + fineX);
 }
 
-BOOL challengeStarRelatedInd(int charID, int mission) {
+BOOL isStarMissionComplete(int charID, int mission) {
     u8 row = characterStaticIndexes[charID].requirementRow;
     s8 status = g_Challenge.characters[charID].inGameMissionTracker[mission].starMissionStatus;
     s16 flags;

@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8004D4F0 (2026-12-03): no improvement
+## challengeCaptainGrid_setSlotTeam (2026-12-03): no improvement
 baseline: 99.43% [REG:gv]
   [sweep 6e7730b7] type: L1: `int i;` int -> s32 -> 99.43% (same)
   [sweep 27176930] type: L1: `int i;` int -> u32 -> 99.43% (same)
@@ -17,7 +17,7 @@ baseline: 99.43% [REG:gv]
   [sweep ecae24a7] deinit: L2: `id` initialiser -> assignment after the declarations -> 99.43% (same)
   [sweep 7e0e885a] invert: L7: invert if (add) / else -> 89.14% (worse)
 
-## cssLoadingRelated_1 (2026-12-03): no improvement
+## charGrid_setCursors (2026-12-03): no improvement
 baseline: 99.32% [REORDER/OPCODE]
   [sweep 0d8a90a6] type: L1: `int requests[4];` int -> s32 -> 99.32% (same)
   [sweep cf1d6646] type: L1: `int requests[4];` int -> u32 -> 96.28% (worse)
@@ -72,7 +72,7 @@ baseline: 99.32% [REORDER/OPCODE]
   [sweep dcdf8a1c] loop: L102: for (j = 0; j < CHAR_SELECT...; ...) -> do/while -> 85.08% (worse)
   [sweep a8268d7d] invert: L17: invert if (valuesAreCharIDs == FALSE) / else -> 98.19% (worse)
 
-## fn_8004D460 (2026-12-03): no improvement
+## challengeCaptainGrid_setCursor (2026-12-03): no improvement
 baseline: 96.61% [REORDER/OPCODE]
   [sweep 5264059b] perm: order values,i,slot,charID -> 96.06% (worse)
   [sweep 10ca614e] perm: order values,charID,i,slot -> 96.61% (same)
@@ -139,7 +139,7 @@ baseline: 83.14% [SIZE_DIFF]
   [sweep 5f1487ca] type: L10: `s32 rnd;` s32 -> u32 -> 83.02% (worse)
   [sweep da3d6424] type: L11: `s32 n;` s32 -> int -> 83.14% (same)
   [sweep f6585880] type: L11: `s32 n;` s32 -> u32 -> 83.14% (same)
-  [sweep f897f6ce] decl: swap declarations `u8 *data = lbl_800FCA60;` / `s32 slotClaim[12];` -> 83.14% (same)
+  [sweep f897f6ce] decl: swap declarations `u8 *data = charGridUIRecords;` / `s32 slotClaim[12];` -> 83.14% (same)
   [sweep 30150c75] decl: swap declarations `s32 slotClaim[12];` / `s32 freeSlots;` -> 83.14% (same)
   [sweep a941daae] decl: swap declarations `s32 freeSlots;` / `s32 i;` -> 83.14% (same)
   [sweep a984a518] decl: swap declarations `s32 i;` / `s32 k;` -> 83.14% (same)
@@ -151,7 +151,7 @@ baseline: 83.14% [SIZE_DIFF]
   [sweep 0bee331e] decl: swap declarations `s32 rnd;` / `s32 n;` -> 83.14% (same)
   [sweep a6a47a06] decl: swap declarations `s32 n;` / `u8 *row;` -> 83.14% (same)
   [sweep 6d73a81b] decl: reverse all declarations -> 83.14% (same)
-  [sweep 4fc33f13] decl: move `u8 *data = lbl_800FCA60;` last -> 83.14% (same)
+  [sweep 4fc33f13] decl: move `u8 *data = charGridUIRecords;` last -> 83.14% (same)
   [sweep 415f4e53] decl: move `s32 slotClaim[12];` last -> 83.14% (same)
   [sweep b1d39840] decl: move `s32 freeSlots;` first -> 83.14% (same)
   [sweep d2c71b10] decl: move `s32 freeSlots;` last -> 83.14% (same)
@@ -214,7 +214,7 @@ baseline: 83.14% [SIZE_DIFF]
   [sweep 9715fb8e] type: L10: `s32 rnd;` s32 -> u32 -> 83.52% (worse)
   [sweep 2b7e4bd4] type: L11: `s32 n;` s32 -> int -> 83.63% (same)
   [sweep 3065662d] type: L11: `s32 n;` s32 -> u32 -> 83.63% (same)
-  [sweep ad2ab164] decl: swap declarations `u8 *data = lbl_800FCA60;` / `s32 slotClaim[12];` -> 83.63% (same)
+  [sweep ad2ab164] decl: swap declarations `u8 *data = charGridUIRecords;` / `s32 slotClaim[12];` -> 83.63% (same)
   [sweep b0df72cd] decl: swap declarations `s32 slotClaim[12];` / `s32 freeSlots;` -> 83.63% (same)
   [sweep 6f6130f4] decl: swap declarations `s32 freeSlots;` / `s32 i;` -> 83.63% (same)
   [sweep f3f13379] decl: swap declarations `s32 i;` / `s32 k;` -> 83.63% (same)
@@ -226,7 +226,7 @@ baseline: 83.14% [SIZE_DIFF]
   [sweep 82859e63] decl: swap declarations `s32 rnd;` / `s32 n;` -> 83.63% (same)
   [sweep 835b6697] decl: swap declarations `s32 n;` / `u8 *row;` -> 83.63% (same)
   [sweep 3fef1149] decl: reverse all declarations -> 83.63% (same)
-  [sweep 49dcbbe8] decl: move `u8 *data = lbl_800FCA60;` last -> 83.63% (same)
+  [sweep 49dcbbe8] decl: move `u8 *data = charGridUIRecords;` last -> 83.63% (same)
   [sweep 46941db7] decl: move `s32 slotClaim[12];` last -> 83.63% (same)
   [sweep 08be331b] decl: move `s32 freeSlots;` first -> 83.63% (same)
   [sweep 4c19c690] decl: move `s32 freeSlots;` last -> 83.63% (same)
@@ -270,7 +270,7 @@ baseline: 83.14% [SIZE_DIFF]
   [sweep b9f5b40b] invert: L124: invert if (!(CHAR_SELECT_BYTE(0x83 + i...) / else -> 83.14% (worse)
   kept after round 2: type: L9: `s32 other;` s32 -> u32 -> 84.11%
 
-## fn_8004E2EC (2026-12-03): 90.30% -> 90.78%
+## challengeCaptainGrid_init (2026-12-03): 90.30% -> 90.78%
 baseline: 90.30% [SIZE_DIFF]
   [sweep 3bee50cd] type: L4: `s32 mode = CHAR_SELECT_BYTE...` s32 -> int -> 90.30% (same)
   [sweep 6be38b9e] type: L4: `s32 mode = CHAR_SELECT_BYTE...` s32 -> u32 -> 88.05% (worse)
@@ -411,34 +411,34 @@ baseline: 97.03% [SIZE_DIFF]
   [sweep 3c5e88d2] compound: L71: flags |= ... -> = flags | ... -> 97.03% (same)
   [sweep c44dac55] compound: L78: flags |= ... -> = flags | ... -> 97.03% (same)
   [sweep 96999579] compound: L83: flags |= ... -> = flags | ... -> 97.03% (same)
-  [sweep 8aae1713] invert: L26: invert if (lbl_803C5F74.unk01 == 7 || ...) / else -> 88.06% (worse)
+  [sweep 8aae1713] invert: L26: invert if (messageBox.unk01 == 7 || ...) / else -> 88.06% (worse)
   [sweep f263ecc5] invert: L50: invert if (frame <= 5) / else -> 97.01% (worse)
-  [sweep 68f7c387] invert: L67: invert if (lbl_803C5F74.unk01 == 7 || ...) / else -> 89.25% (worse)
-  [sweep a9fe6392] invert: L75: invert if (lbl_803C5F74.unk02 == 0) / else -> 96.17% (worse)
-  [sweep f396facd] invert: L94: invert if (lbl_803C5F74.unk1D != 0) / else -> 89.53% (worse)
+  [sweep 68f7c387] invert: L67: invert if (messageBox.unk01 == 7 || ...) / else -> 89.25% (worse)
+  [sweep a9fe6392] invert: L75: invert if (messageBox.unk02 == 0) / else -> 96.17% (worse)
+  [sweep f396facd] invert: L94: invert if (messageBox.unk1D != 0) / else -> 89.53% (worse)
   [sweep cf35a213] deinit: L1: `item` initialiser -> assignment after the declarations -> 97.03% (same)
 
-## fn_8004D0F0 (2026-12-03): no improvement
+## messageBox_init (2026-12-03): no improvement
 baseline: 97.20% [REORDER/OPCODE]
-  [sweep edb820e2] decl: swap declarations `u8 *data = lbl_800FCA60;` / `DrawingSceneStruct *ite...` -> 97.20% (same)
-  [sweep dd549713] invert: L38: invert if (lbl_803C5F74.unk01 != 9) / else -> 87.49% (worse)
-  [sweep 87df6337] invert: L46: invert if (lbl_803C5F74.unk01 != 10) / else -> 92.60% (worse)
+  [sweep edb820e2] decl: swap declarations `u8 *data = charGridUIRecords;` / `DrawingSceneStruct *ite...` -> 97.20% (same)
+  [sweep dd549713] invert: L38: invert if (messageBox.unk01 != 9) / else -> 87.49% (worse)
+  [sweep 87df6337] invert: L46: invert if (messageBox.unk01 != 10) / else -> 92.60% (worse)
   [sweep bc985e3d] deinit: L1: `data` initialiser -> assignment after the declarations -> - (build failed)
   [sweep c24d5f2a] deinit: L2: `item` initialiser -> assignment after the declarations -> - (build failed)
 
-## fn_8004F964 (2026-12-03): 93.88% -> 94.46%
+## captainGrid_init (2026-12-03): 93.88% -> 94.46%
 baseline: 93.88% [SIZE_DIFF]
   [sweep 1ebaa299] type: L5: `s32 i;` s32 -> int -> 93.88% (same)
   [sweep 6cf125a5] type: L5: `s32 i;` s32 -> u32 -> 93.45% (worse)
   [sweep 77fd00de] type: L6: `s32 j;` s32 -> int -> 93.88% (same)
   [sweep 9a93d0cc] type: L6: `s32 j;` s32 -> u32 -> 93.88% (same)
-  [sweep 33c5acf3] decl: swap declarations `u8 *data = lbl_800FCA60;` / `DrawingSceneStruct *ite...` -> 93.88% (same)
+  [sweep 33c5acf3] decl: swap declarations `u8 *data = charGridUIRecords;` / `DrawingSceneStruct *ite...` -> 93.88% (same)
   [sweep 18b725a6] decl: swap declarations `DrawingSceneStruct *ite...` / `u8 *icons;` -> 93.88% (same)
   [sweep 9b1d1bbd] decl: swap declarations `u8 *icons;` / `u8 *anchors;` -> 93.88% (same)
   [sweep 10d41c5d] decl: swap declarations `u8 *anchors;` / `s32 i;` -> 93.88% (same)
   [sweep f815264c] decl: swap declarations `s32 i;` / `s32 j;` -> 93.88% (same)
   [sweep fdab0603] decl: reverse all declarations -> 94.46% (better)
-  [sweep b4110b7c] decl: move `u8 *data = lbl_800FCA60;` last -> 93.88% (same)
+  [sweep b4110b7c] decl: move `u8 *data = charGridUIRecords;` last -> 93.88% (same)
   [sweep 8dc1127b] decl: move `DrawingSceneStruct *ite...` last -> 94.46% (better)
   [sweep 10b70956] decl: move `u8 *icons;` first -> 93.88% (same)
   [sweep 15132eb6] decl: move `u8 *icons;` last -> 93.88% (same)
@@ -459,7 +459,7 @@ baseline: 93.88% [SIZE_DIFF]
   [sweep 2c02b4c9] deinit: L2: `item` initialiser -> assignment after the declarations -> 93.88% (same)
   kept after round 1: decl: reverse all declarations -> 94.46%
 
-## fn_80051D00 (2026-12-03): no improvement
+## charGrid_init (2026-12-03): no improvement
 baseline: 93.29% [SIZE_DIFF]
   [sweep cd526d2f] type: L5: `s32 i;` s32 -> int -> 93.29% (same)
   [sweep 0cf2aa8c] type: L5: `s32 i;` s32 -> u32 -> 92.71% (worse)
@@ -467,14 +467,14 @@ baseline: 93.29% [SIZE_DIFF]
   [sweep 4b4382f1] type: L6: `s32 j;` s32 -> u32 -> 93.29% (same)
   [sweep f3069385] type: L7: `s32 icon;` s32 -> int -> 93.29% (same)
   [sweep 6f0f307b] type: L7: `s32 icon;` s32 -> u32 -> 92.91% (worse)
-  [sweep 44ddf87c] decl: swap declarations `u8 *data = lbl_800FCA60;` / `DrawingSceneStruct *ite...` -> 93.29% (same)
+  [sweep 44ddf87c] decl: swap declarations `u8 *data = charGridUIRecords;` / `DrawingSceneStruct *ite...` -> 93.29% (same)
   [sweep c7602b28] decl: swap declarations `DrawingSceneStruct *ite...` / `u8 *icons;` -> 93.29% (same)
   [sweep 3517754f] decl: swap declarations `u8 *icons;` / `u8 *anchors;` -> 93.29% (same)
   [sweep 9a414c3c] decl: swap declarations `u8 *anchors;` / `s32 i;` -> 93.29% (same)
   [sweep 5193372b] decl: swap declarations `s32 i;` / `s32 j;` -> 93.29% (same)
   [sweep a9e465a0] decl: swap declarations `s32 j;` / `s32 icon;` -> 93.29% (same)
   [sweep 16258ea5] decl: reverse all declarations -> 93.29% (same)
-  [sweep 08d2514c] decl: move `u8 *data = lbl_800FCA60;` last -> 93.29% (same)
+  [sweep 08d2514c] decl: move `u8 *data = charGridUIRecords;` last -> 93.29% (same)
   [sweep e6c2e173] decl: move `DrawingSceneStruct *ite...` last -> 93.29% (same)
   [sweep a3a9e687] decl: move `u8 *icons;` first -> 93.29% (same)
   [sweep cf29d2f5] decl: move `u8 *icons;` last -> 93.29% (same)
@@ -515,7 +515,7 @@ baseline: 85.16% [SIZE_DIFF]
   [sweep 0706d6af] type: L10: `s32 k;` s32 -> u32 -> 84.98% (worse)
   [sweep 3de80b0b] type: L11: `s32 pick;` s32 -> int -> 85.16% (same)
   [sweep 8d1918e2] type: L11: `s32 pick;` s32 -> u32 -> 84.53% (worse)
-  [sweep 62028e43] decl: swap declarations `u8 *data = lbl_800FCA60;` / `s32 slotState[CHAR_SELE...` -> 85.16% (same)
+  [sweep 62028e43] decl: swap declarations `u8 *data = charGridUIRecords;` / `s32 slotState[CHAR_SELE...` -> 85.16% (same)
   [sweep 6ea26c84] decl: swap declarations `s32 slotState[CHAR_SELE...` / `s32 unclaimed;` -> 85.16% (same)
   [sweep ed81850c] decl: swap declarations `s32 unclaimed;` / `s32 i;` -> 85.16% (same)
   [sweep 89a56073] decl: swap declarations `s32 i;` / `s32 j;` -> 85.16% (same)
@@ -528,7 +528,7 @@ baseline: 85.16% [SIZE_DIFF]
   [sweep 2ed4aa28] decl: swap declarations `s32 pick;` / `u8 *navRow;` -> 85.16% (same)
   [sweep 6469e45c] decl: swap declarations `u8 *navRow;` / `u8 *charRow;` -> 85.16% (same)
   [sweep 7c3c8737] decl: reverse all declarations -> 85.25% (better)
-  [sweep 39f1d4d2] decl: move `u8 *data = lbl_800FCA60;` last -> 85.23% (better)
+  [sweep 39f1d4d2] decl: move `u8 *data = charGridUIRecords;` last -> 85.23% (better)
   [sweep 572afc1b] decl: move `s32 slotState[CHAR_SELE...` last -> 85.16% (same)
   [sweep fe9a3347] decl: move `s32 unclaimed;` first -> 85.23% (better)
   [sweep ee99e8b5] decl: move `s32 unclaimed;` last -> 85.16% (same)
@@ -572,7 +572,7 @@ baseline: 85.16% [SIZE_DIFF]
   [sweep c6d50f5b] deinit: L1: `data` initialiser -> assignment after the declarations -> 85.16% (same)
   kept after round 1: type: L9: `s32 base;` s32 -> int -> 86.29%
 
-## fn_8004DB90 (2026-12-03): 87.46% -> 87.77%
+## challengeCaptainGrid_update (2026-12-03): 87.46% -> 87.77%
 baseline: 87.46% [SIZE_DIFF]
   [sweep 4ab743b1] type: L2: `s32 i;` s32 -> int -> 87.44% (worse)
   [sweep aacaab9b] type: L2: `s32 i;` s32 -> u32 -> 86.24% (worse)
@@ -612,7 +612,7 @@ baseline: 87.46% [SIZE_DIFF]
   [sweep 9f7b6ac7] invert: L113: invert if ((CSS_CAPTAIN_RECORD(23)->fr...) / else -> 85.59% (worse)
   kept after round 1: type: L4: `s32 frame;` s32 -> u32 -> 87.77%
 
-## fn_8004F10C (2026-12-03): 87.42% -> 87.43%
+## captainGrid_update (2026-12-03): 87.42% -> 87.43%
 baseline: 87.42% [SIZE_DIFF]
   [sweep cbb88b6b] type: L2: `s32 i;` s32 -> int -> 86.81% (worse)
   [sweep 3e8f0997] type: L2: `s32 i;` s32 -> u32 -> 85.68% (worse)
@@ -653,7 +653,7 @@ baseline: 87.42% [SIZE_DIFF]
   [sweep 84afeb48] invert: L145: invert if ((CSS_CAPTAIN_RECORD(47 + i)...) / else -> 87.06% (worse)
   kept after round 1: invert: L117: invert if ((CSS_CAPTAIN_RECORD(r23)->f...) / else -> 87.43%
 
-## fn_8005138C (2026-12-03): 88.35% -> 88.37%
+## charGrid_update (2026-12-03): 88.35% -> 88.37%
 baseline: 88.35% [SIZE_DIFF]
   [sweep 1bb5f849] type: L2: `s32 i;` s32 -> int -> 87.73% (worse)
   [sweep d32ff20c] type: L2: `s32 i;` s32 -> u32 -> 86.96% (worse)
@@ -690,7 +690,7 @@ baseline: 88.35% [SIZE_DIFF]
   [sweep d47908b4] loop: L154: for (i = 0; i < 4; ...) -> do/while -> 85.45% (worse)
   kept after round 1: type: L4: `s32 frame;` s32 -> u32 -> 88.37%
 
-## fn_8004F964 (2026-12-03): 94.46% -> 94.48%
+## captainGrid_init (2026-12-03): 94.46% -> 94.48%
 baseline: 94.46% [SIZE_DIFF]
   [sweep 7022881d] type: L1: `s32 j;` s32 -> int -> 94.46% (same)
   [sweep 13a3df55] type: L1: `s32 j;` s32 -> u32 -> 94.46% (same)
@@ -814,7 +814,7 @@ baseline: 94.46% [SIZE_DIFF]
   [sweep e9bdfe84] perm: order i,item,data,j,anchors,icons -> 93.88% (worse)
   kept after round 1: perm: order anchors,i,icons,item,j,data -> 94.48%
 
-## fn_8004E2EC (2026-12-04): no improvement
+## challengeCaptainGrid_init (2026-12-04): no improvement
 baseline: 93.32% [REORDER/OPCODE]
   [sweep 865bb205] perm: order mode,icons,anchors,item,i -> 92.87% (worse)
   [sweep f6ec57f9] perm: order mode,icons,i,anchors,item -> 93.32% (same)
@@ -937,7 +937,7 @@ baseline: 93.32% [REORDER/OPCODE]
   [sweep aec5e70e] perm: order item,i,anchors,icons,mode -> 92.87% (worse)
   [sweep 7eb61bba] type: L1: `s32 mode = CHAR_SELECT_BYTE...` s32 -> int -> 93.32% (same)
 
-## fn_8004E2EC (2026-12-04): 96.42% -> 97.43%
+## challengeCaptainGrid_init (2026-12-04): 96.42% -> 97.43%
 baseline: 96.42% [REORDER/OPCODE]
   [sweep ba9ad914] perm: order mode,item,i -> 96.79% (better)
   [sweep 6b5a3718] perm: order i,mode,item -> 96.60% (better)
@@ -1178,7 +1178,7 @@ baseline: 87.05% [SIZE_DIFF]
   [sweep f18d5bd4] loop: L133: for (i = 0; i < 9; ...) -> do/while -> 84.39% (worse)
   [sweep 4e67b856] compound: L104: other *= ... -> = other * ... -> 87.88% (same)
 
-## fn_8004F964 (2026-12-09): no improvement
+## captainGrid_init (2026-12-09): no improvement
 baseline: 97.59% [SIZE_DIFF]
   [sweep a89d088e] decl: swap declarations `u8 *anchors;` / `s32 i;` -> 97.47% (worse)
   [sweep fa94cc53] decl: swap declarations `s32 i;` / `u8 *icons;` -> 97.59% (same)

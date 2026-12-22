@@ -111,7 +111,7 @@ struct {
 extern u8 lbl_3_data_F430[][2];
 
 void fn_800362F0(void* scene);
-void fn_8004D0F0(void);
+void messageBox_init(void);
 void manageScoreboardGraphic(void);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
@@ -141,7 +141,7 @@ void animateMVP_GameEnd(void) {
             }
         } else if (g_GameLogic.gameStatusStep == 5) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
-                insertSceneTask(fn_8004D0F0, 2);
+                insertSceneTask(messageBox_init, 2);
             }
         }
     }

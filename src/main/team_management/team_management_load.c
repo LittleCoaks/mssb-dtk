@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/team_management_load.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/ui/File_0x80034e20.h"
@@ -9,20 +8,9 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 
-// Only the team-management state this unit touches; see
-// TEAM_MANAGEMENT_LOCAL_VIEW for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF3B];
-    /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 _CF3C[0xCF45 - 0xCF3C];
-    /* 0xCF45 */ E(u8, BOOL) removeSceneRequested;
-    /* 0xCF46 */ u8 _CF46[0xCFA2 - 0xCF46];
-    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];
-} g_TeamManagement;
-
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern UIRecordDescriptor lbl_801000A8[];
-extern UIRecordDescriptor lbl_801041C8[];
+extern UIRecordDescriptor teamManagementUIRecords[];
+extern UIRecordDescriptor teamManagementInGameUIRecords[];
 
 // The scene's records are graphicsRelatedArray[firstHandle + k].
 #define RECORD(k) ((UIRecord*)graphicsRelatedArray[((MenuScene*)scene)->firstHandle + (k)].object)
@@ -109,7 +97,7 @@ void teamManagementGraphics_initialLoad(void) {
     playerWho = g_TeamManagement.playerWhoPaused;
 
     if (g_d_GameSettings._06 != 2) {
-        addGraphicsElementToScene(scene, lbl_801000A8);
+        addGraphicsElementToScene(scene, teamManagementUIRecords);
         frame = Static_Stats_Tables.playerNumberByPort[0];
         RECORD(16)->frame = frame << 16;
 
@@ -130,7 +118,7 @@ void teamManagementGraphics_initialLoad(void) {
             teamManagementGraphics_fieldingAlignmentInfo((MenuScene*)scene);
         } else {
             RECORD(0x1D2)->flags &= ~UI_FLAG_VISIBLE;
-            challengeTeamManagementRelated((MenuScene*)scene);
+            teamManagementGraphics_challengeInfo((MenuScene*)scene);
 
             challengeFieldingAlignmentInfo(scene);
         }
@@ -139,7 +127,7 @@ void teamManagementGraphics_initialLoad(void) {
             RECORD(23)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        addGraphicsElementToScene(scene, lbl_801041C8);
+        addGraphicsElementToScene(scene, teamManagementInGameUIRecords);
 
         if (isSecondTeamPanel(playerWho)) {
             RECORD(6)->flags &= ~UI_FLAG_VISIBLE;

@@ -366,7 +366,7 @@ void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 BOOL loadStadiumObjects(int stadiumId) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         switch (stadiumId) {
         case STADIUM_ID_MARIO_STADIUM:
             hugeAnimStruct.stadiumObjectLoading = ARAMTransfer(StadiumPropFiles[STADIUM_ID_MARIO_STADIUM], 0, 0, 0);
@@ -401,7 +401,7 @@ BOOL loadStadiumObjects(int stadiumId) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void waitForStadiumProps(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         stadiumObjectCollision.objectsLoaded = 0;
         setupStadium(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();

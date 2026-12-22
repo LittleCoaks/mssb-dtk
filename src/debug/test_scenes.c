@@ -45,7 +45,7 @@ extern s32 fn_80035DD4(s32 arg0);
 extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void dbgCam_init(void *arg0);
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
 extern void fn_80035A00(void);
@@ -405,7 +405,7 @@ void spriteView_selectFile(void) {
         *((u8 *)item + 0x1e) = 0;
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(g_System + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
@@ -2021,7 +2021,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
 void chainTest_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     *((u8 *)item + 0x25) = 0;
 
     fn_1_22DF4(currentDrawingItem);
@@ -2402,14 +2402,14 @@ void chainTest_loadModel(void) {
 
     switch (currentDrawingItem->state) {
     case 0:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         *(void **)((u8 *)item + 0x14) = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
         currentDrawingItem->state += 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         item->state = 1;
@@ -2681,7 +2681,7 @@ void fn_1_2040C(void) {
     setGXPerfOverlayEnabled(3);
     fn_80048E00(0, 0x20);
     fn_80048E00(1, 0);
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     currentDrawingItem->func = fn_1_2004C;
 }
 
@@ -2740,7 +2740,7 @@ void fn_1_2004C(void) {
     case 1: {
         u8 *hdr;
 
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
 
@@ -3646,7 +3646,7 @@ void fn_1_1DCE4(void) {
 void fn_1_1DA54(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
         return;
     }
 
@@ -3690,7 +3690,7 @@ void fn_1_1DA54(void) {
                 size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 3) / 4) * 4);
                 break;
             default:
-                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(*(void **)(g_System + 0x8));
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3701,7 +3701,7 @@ void fn_1_1DA54(void) {
                 size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 7) / 8) * 8);
                 break;
             default:
-                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(*(void **)(g_System + 0x8));
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3724,7 +3724,7 @@ void fn_1_1D944(void) {
     u16 mod;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(g_System + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         return;

@@ -33,7 +33,7 @@
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
@@ -46,7 +46,7 @@ extern ChallengeState *challengeState;
 extern u8 *menuWork;
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
@@ -952,7 +952,7 @@ void fn_2_55A40(void) {
     *(u8 *)(WORK_BASE() + 0x72BC) = 1;
     restoreMenuHeapMarks();
     resetGameStadiumStateOnExit();
-    maybeLoadsGameSoundFiles();
+    popAllButCommonSoundGroup();
     freeMemoryBlock(audioFileDescriptors.files[4]);
     fn_80035B50(10);
     if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
@@ -1110,19 +1110,19 @@ void dictionaryScreen(void) {
         if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_LEFT) {
             WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_RIGHT) {
             WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         buttons = g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].trg;
         if (buttons & PAD_BUTTON_A) {
             menuControlVariables->currentState = 6;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (buttons & PAD_BUTTON_B) {
             menuControlVariables->currentState = 8;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
 
@@ -1179,7 +1179,7 @@ void dictionaryScreen(void) {
             WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
         } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_RIGHT) {
@@ -1190,7 +1190,7 @@ void dictionaryScreen(void) {
             WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
         } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_UP || g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_DOWN) {
@@ -1205,11 +1205,11 @@ void dictionaryScreen(void) {
             buttons = g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].trg;
             if ((buttons & PAD_BUTTON_A) && (n = lbl_2_data_1FD84[WBH(0x1976FA) + WBH(0x1976FE)]) >= 2) {
                 WB(0x197822) = ((s8)WB(0x197822) + 1) % n;
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 WA(0x1627AE) = 1;
             } else if (buttons & PAD_BUTTON_B) {
                 menuControlVariables->currentState = 0xD;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
         }
         break;
@@ -1258,7 +1258,7 @@ void dictionaryScreen(void) {
         WB(0x1972BC) = 1;
         restoreMenuHeapMarks();
         resetGameStadiumStateOnExit();
-        maybeLoadsGameSoundFiles();
+        popAllButCommonSoundGroup();
         freeMemoryBlock(audioFileDescriptors.files[4]);
         fn_80035B50(10);
         if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
@@ -1306,7 +1306,7 @@ void dictionary_loadTask(void) {
         item->phase = 1;
         break;
     case 1:
-        if ((s8)lbl_803C6CF8[0x715] == TRUE) {
+        if ((s8)g_DiskLoader[0x715] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = 2;
         }

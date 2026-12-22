@@ -62,7 +62,7 @@ extern struct {
     u8 fieldingPosition;
     u8 _3;
 } lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_80354768[];
 extern struct {
     u8 _0[8];
@@ -80,11 +80,11 @@ extern void fn_2_82DE8(void);
 extern void fn_2_8ABFC(void);
 extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
-extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void applyLoadedSaveData(s32, s32);
 extern void fn_80035B50(int arg0);
-extern void set803c5f77(void);
-extern s32 exitMenu(u16 input);
+extern void messageBox_close(void);
+extern s32 messageBox_handleInput(u16 input);
 extern void teamLogoDetermination(s32 team);
 extern void *memcpy(void *dst, const void *src, u32 n);
 extern void *memset(void *dst, s32 val, u32 n);
@@ -140,7 +140,7 @@ static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) 
 }
 
 static inline void fn_2_52690_startSave(s32 slot, s32 mode) {
-    fn_8003BF54(0, 0, 0, 0, 1, 1, 2, slot, mode);
+    startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, slot, mode);
     currentDrawingItem->state = 0;
     lbl_2_bss_9E08 = 9;
 }
@@ -154,7 +154,7 @@ static inline void fn_2_52690_finish(void) {
     B33_U16(0) = 0;
     *(s32 *)(menuCursors + 0x50) = 0;
     lbl_2_bss_9E08 = 0;
-    cardCheck.unk52 = 0;
+    cardCheck.menuContext = 0;
     removeCurrentDrawingItem();
 }
 
@@ -173,12 +173,12 @@ void fn_2_52690(void) {
         break;
     case 1:
         fn_2_52198();
-        g_MatchInfo.unk36 = 1;
-        g_MatchInfo.unk37 = g_MatchInfo.unk38;
-        g_MatchInfo.unk38 = 0;
+        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+        g_MatchInfo.menuBackground = 0;
         B33(0x17) = 0x49;
         if (FILE_MODE == 1) {
-            if (cardCheck.unk47 != 0) {
+            if (cardCheck.cardDeclined != 0) {
                 lbl_2_bss_9E08 = 0xF;
                 break;
             }
@@ -192,14 +192,14 @@ void fn_2_52690(void) {
         v = g_MenuControl.sceneMode;
         if (v == 8 || v == 9) {
             if (v == 9) {
-                cardCheck.unk52 = 3;
+                cardCheck.menuContext = 3;
             } else {
-                cardCheck.unk52 = 1;
+                cardCheck.menuContext = 1;
             }
             fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
         } else {
-            fn_8004A34C(&cardCheck, 0, 0x34, 0, 0);
-            cardCheck.unk52 = 2;
+            mcardShowMessage(&cardCheck, 0, 0x34, 0, 0);
+            cardCheck.menuContext = 2;
             lbl_2_bss_9E08 = 3;
         }
         break;
@@ -217,7 +217,7 @@ void fn_2_52690(void) {
         case 3:
         case 4:
             if (g_MenuControl.sceneMode == 10) {
-                fn_8004A34C(&cardCheck, 0, 0x35, 0, 0);
+                mcardShowMessage(&cardCheck, 0, 0x35, 0, 0);
                 lbl_2_bss_9E08 = 4;
             } else {
                 B33(0x17) = 0x4A;
@@ -252,23 +252,23 @@ void fn_2_52690(void) {
         lbl_2_bss_9E08 = 8;
         break;
     case 8:
-        switch (exitMenu(Static_Stats_Tables.controllerInputs[0].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
         case 0:
             break;
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
         case 3:
             if (B33_S8(0xF) != -1) {
-                fn_8003BF54(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 2);
+                startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 2);
             } else {
-                fn_8003BF54(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 0);
+                startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 0);
             }
             currentDrawingItem->state = 0;
             lbl_2_bss_9E08 = 9;
             break;
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
         case 4:
             B33(0x17) = 0x4E;
@@ -306,24 +306,24 @@ void fn_2_52690(void) {
                 } else {
                     v = g_MenuControl.sceneMode;
                     if (v == 9) {
-                        fn_8004A34C(&cardCheck, 0, 0x24, 0, 0);
+                        mcardShowMessage(&cardCheck, 0, 0x24, 0, 0);
                     } else if (v == 10) {
                         B33(0x17) = 0x4A;
                         lbl_2_bss_9E08 = 0xF;
                         break;
                     } else {
-                        fn_8004A34C(&cardCheck, 0, 0x1C, 0, 0);
+                        mcardShowMessage(&cardCheck, 0, 0x1C, 0, 0);
                     }
                     lbl_2_bss_9E08 = 0x11;
                 }
                 break;
             default:
-                if (cardCheck.unk52 == 2) {
+                if (cardCheck.menuContext == 2) {
                     lbl_2_bss_9E08 = 2;
-                } else if (cardCheck.unk52 == 4) {
+                } else if (cardCheck.menuContext == 4) {
                     B33(0xE) = 1;
                     lbl_2_bss_9E08 = 5;
-                } else if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
+                } else if (cardCheck.menuContext == 1 || cardCheck.menuContext == 3) {
                     B33(0x17) = 0x4B;
                     B33(0x16) = 100;
                     lbl_2_bss_9E08 = 0xF;
@@ -394,7 +394,7 @@ void fn_2_52690(void) {
                 fn_80035B50(9);
                 fn_80035B50(6);
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
-                maybeLoadsGameSoundFiles();
+                popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
                 break;
@@ -516,7 +516,7 @@ void fn_2_52260(void) {
             }
         }
         B33(0x17) = 0x4C;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_DOWN) {
         if (++idx == 3) {
             idx = 0;
@@ -527,7 +527,7 @@ void fn_2_52260(void) {
             }
         }
         B33(0x17) = 0x4C;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_A) {
         u8 mode = FILE_MODE;
 
@@ -537,22 +537,22 @@ void fn_2_52260(void) {
             B33_U16(2) = 0;
             *(s32 *)(menuCursors + 0x54) = 0;
             lbl_2_bss_9E08 = 6;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (mode == 1 || B33_S8(0xF) != -1) {
             if (B33_S8(0xF) != -1) {
                 if (lbl_80354768[idx + 0xCF5E] != 0) {
-                    fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
-                    sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                    mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
+                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
                 } else {
-                    fn_8003BF54(0, 0, 0, 0, 1, 1, 2, (u8)idx, 2);
-                    sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                    startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, (u8)idx, 2);
+                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                     currentDrawingItem->state = 0;
                     lbl_2_bss_9E08 = 9;
                 }
             } else {
-                fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 lbl_2_bss_9E08 = 7;
             }
         }
@@ -562,11 +562,11 @@ void fn_2_52260(void) {
             B33_S8(0xF) = -1;
             lbl_2_bss_9E08 = 6;
             B33(0x17) = 0x4E;
-            cardCheck.unk52 = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            cardCheck.menuContext = 0;
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         } else {
             B33(0x17) = 0x4A;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             B33_S8(0xF) = -1;
             lbl_2_bss_9E08 = 0xE;
         }
@@ -662,9 +662,9 @@ void fn_2_51C58(void) {
             break;
         case 2:
             if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-                fn_8004A34C(&cardCheck, 0, 0x38, 0, 0);
+                mcardShowMessage(&cardCheck, 0, 0x38, 0, 0);
             } else {
-                fn_8004A34C(&cardCheck, 0, 0x37, 0, 0);
+                mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
             }
             superstarUnlocked[0xF6] = idx;
             B33(6) = 0;
@@ -674,7 +674,7 @@ void fn_2_51C58(void) {
             B33(0xF) = SELECTED_FILE;
             B33(0x15) = 3;
             memcpy(&g_Challenge, lbl_80354768 + B33_S8(0xF) * 0x4508, 0x4508);
-            cardCheck.unk52 = 5;
+            cardCheck.menuContext = 5;
             if (++*(s32 *)(menuCursors + 0x50) == 3) {
                 *(s32 *)(menuCursors + 0x50) = 0;
             }
@@ -692,9 +692,9 @@ void fn_2_51C58(void) {
             B33_U16(2) = 3;
             break;
         }
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_B) {
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         B33_U16(2) = 3;
     } else if (buf[2] & PAD_BUTTON_UP) {
         *(s32 *)(lbl_2_bss_33FBCC + 0x1C) = state;
@@ -704,7 +704,7 @@ void fn_2_51C58(void) {
             }
         } while (B33(state + 7) == 0);
         B33(0x22) = 0x53;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[2] & PAD_BUTTON_DOWN) {
         *(s32 *)(lbl_2_bss_33FBCC + 0x1C) = state;
         do {
@@ -713,7 +713,7 @@ void fn_2_51C58(void) {
             }
         } while (B33(state + 7) == 0);
         B33(0x22) = 0x53;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
     *(s32 *)(menuCursors + 0x54) = state;
 }
@@ -722,9 +722,9 @@ void fn_2_51A1C(void) {
     switch (B33_U16(0x12)) {
     case 0:
         if (B33(0x14) == 0) {
-            fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
+            mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
         } else {
-            fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
+            mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
         }
         B33_U16(0x12) = 1;
         break;
@@ -732,17 +732,17 @@ void fn_2_51A1C(void) {
         B33_U16(0x12) = 2;
         break;
     case 2:
-        switch (exitMenu(Static_Stats_Tables.controllerInputs[0].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
         case 0:
             break;
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
         case 3:
             if (++B33(0x14) == 2) {
                 fn_2_460EC(SELECTED_FILE);
-                fn_8003BF54(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
-                cardCheck.unk52 = 4;
+                startMemoryCardTask(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
+                cardCheck.menuContext = 4;
                 currentDrawingItem->state = 0;
                 B33(0x14) = 0;
                 B33_U16(0x12) = 3;
@@ -751,7 +751,7 @@ void fn_2_51A1C(void) {
             }
             break;
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
         case 4:
             B33(0x22) = 0x52;

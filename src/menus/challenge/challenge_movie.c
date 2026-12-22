@@ -22,25 +22,25 @@ void fn_2_245C8(void);
 void challengeScript_load(s32 arg);
 void challengeScript_runTask(void);
 void changeScene(u8 request, u16 duration);
-BOOL fn_80068514(u32 frames, u32 target);
-BOOL fn_8006862C(u32 frames, u32 target);
+BOOL fadeInStream(u32 frames, u32 target);
+BOOL fadeOutStream(u32 frames, u32 target);
 void playStream(u8 streamId);
 void jukeboxCmd(u32 cmd);
 void *_OSAllocFromHeap(s32 heap, u32 size);
 void *memset(void *dst, s32 c, u32 n);
 void setActiveDecoder(void *p);
-BOOL fn_800ADB04(void *src, void *dec, u8 a, u8 b);
-BOOL fn_800ADAFC(void);
-u32 fn_800AD6BC(void *dec);
-void fn_800AD500(void *dec, void *base);
-void fn_800AD95C(void *dec, u8 flag);
-void fn_800AD070(void);
-s32 fn_800AED24(void);
-BOOL fn_800AD780(void *dec);
-void fn_800AD9F4(void *dec);
-void fn_800ADBFC(void);
-void fn_800AD830(void *dec);
-void fn_800ADC40(void *buf, u32 size);
+BOOL movie_open(void *src, void *dec, u8 a, u8 b);
+BOOL movie_isOpen(void);
+u32 movie_getWorkSize(void *dec);
+void movie_setWorkBuffer(void *dec, void *base);
+void movie_play(void *dec, u8 flag);
+void movie_update(void);
+s32 movie_lastDecodeOk(void);
+BOOL movie_isStopped(void *dec);
+void movie_close(void *dec);
+void movie_quit(void);
+void movie_stop(void *dec);
+void movie_init(void *buf, u32 size);
 
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
@@ -233,7 +233,7 @@ void fn_2_379D0(void) {
         }
         break;
     case 5: {
-        BOOL result = fn_80068514(0x78, 0x7F);
+        BOOL result = fadeInStream(0x78, 0x7F);
 
         if (ITEM_S16(item, 0x10) == 1) {
             WORK_BASE()[0x783F] = FALSE;
@@ -254,7 +254,7 @@ void fn_2_379D0(void) {
         break;
     }
     case 6:
-        if ((u8)fn_8006862C(0x78, 0) == 0) {
+        if ((u8)fadeOutStream(0x78, 0) == 0) {
             ITEM_STATE(item) = 7;
         }
         break;
@@ -294,33 +294,33 @@ void challenge_playMovie2Task(void) {
         memset(work->decoder, 0, 0x1C0);
         work->bufSize = 0x400000;
         work->buf = _OSAllocFromHeap(0x20, 0x400000);
-        fn_800ADC40(work->buf, work->bufSize);
+        movie_init(work->buf, work->bufSize);
         ITEM_STATE(item)++;
         break;
     case 1:
-        if (fn_800ADB04(&movie2FileDescriptor, work->decoder, 1, 0)) {
+        if (movie_open(&movie2FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             ITEM_STATE(item)++;
         }
         break;
     case 2:
-        if (fn_800ADAFC()) {
-            u32 size = fn_800AD6BC(work->decoder);
+        if (movie_isOpen()) {
+            u32 size = movie_getWorkSize(work->decoder);
             work->unkC = _OSAllocFromHeap(0x20, size);
-            fn_800AD500(work->decoder, work->unkC);
-            fn_800AD95C(work->decoder, 1);
+            movie_setWorkBuffer(work->decoder, work->unkC);
+            movie_play(work->decoder, 1);
             ITEM_STATE(item)++;
         }
         break;
     case 3: {
         if (moviePressedButtons() & PAD_BUTTON_START) {
             work->skipped = TRUE;
-            fn_800AD830(work->decoder);
+            movie_stop(work->decoder);
             ITEM_STATE(item)++;
         } else {
             MENU_WORK->movieTicks += 1;
-            fn_800AD070();
-            if (fn_800AED24() == 1) {
+            movie_update();
+            if (movie_lastDecodeOk() == 1) {
                 MENU_WORK->movieFrame += 1;
                 if (MENU_WORK->movieFrame == CURRENT_MOVIE_CUE.startFrame && MENU_WORK->movieCueActive == FALSE &&
                     CURRENT_MOVIE_CUE.startFrame != -1) {
@@ -334,17 +334,17 @@ void challenge_playMovie2Task(void) {
                     MENU_WORK->movieCueActive = FALSE;
                 }
             }
-            if (fn_800AD780(work->decoder)) {
+            if (movie_isStopped(work->decoder)) {
                 ITEM_STATE(item)++;
             }
         }
         break;
     }
     case 4:
-        if (fn_800AD780(work->decoder)) {
+        if (movie_isStopped(work->decoder)) {
             setActiveDecoder(0);
-            fn_800AD9F4(work->decoder);
-            fn_800ADBFC();
+            movie_close(work->decoder);
+            movie_quit();
             ITEM_STATE(item)++;
         }
         break;
@@ -369,35 +369,35 @@ void challenge_playMovie3Task(void) {
         memset(work->decoder, 0, 0x1C0);
         work->bufSize = 0x400000;
         work->buf = _OSAllocFromHeap(0x20, 0x400000);
-        fn_800ADC40(work->buf, work->bufSize);
+        movie_init(work->buf, work->bufSize);
         ITEM_STATE(item)++;
         break;
     case 1:
-        if (fn_800ADB04(&movie3FileDescriptor, work->decoder, 1, 0)) {
+        if (movie_open(&movie3FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             ITEM_STATE(item)++;
         }
         break;
     case 2:
-        if (fn_800ADAFC()) {
-            u32 size = fn_800AD6BC(work->decoder);
+        if (movie_isOpen()) {
+            u32 size = movie_getWorkSize(work->decoder);
             work->unkC = _OSAllocFromHeap(0x20, size);
-            fn_800AD500(work->decoder, work->unkC);
-            fn_800AD95C(work->decoder, 1);
+            movie_setWorkBuffer(work->decoder, work->unkC);
+            movie_play(work->decoder, 1);
             ITEM_STATE(item)++;
         }
         break;
     case 3:
-        fn_800AD070();
-        if (fn_800AD780(work->decoder)) {
+        movie_update();
+        if (movie_isStopped(work->decoder)) {
             ITEM_STATE(item)++;
         }
         break;
     case 4:
-        if (fn_800AD780(work->decoder)) {
+        if (movie_isStopped(work->decoder)) {
             setActiveDecoder(0);
-            fn_800AD9F4(work->decoder);
-            fn_800ADBFC();
+            movie_close(work->decoder);
+            movie_quit();
             ITEM_STATE(item)++;
         }
         break;

@@ -83,7 +83,7 @@ extern s16 lbl_800FBC3C[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 extern void fn_8002955C(Vec* pos, Vec* dir, u8* cfg);
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
@@ -97,7 +97,7 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     ImpactAuxParams* aux;
     s32 ch;
 
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
 

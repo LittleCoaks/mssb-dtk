@@ -21,24 +21,24 @@
 static u8 lbl_2_bss_20[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
-extern u32 lbl_803CB750[4];
+extern u32 menuRandomSeed[4];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern int menuCursors[0x16];
 extern u8 *menuControlVariables;
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern u8 lineUpInfoStruct[0x48];
 extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
 extern E(s16, CHAR_ID) lbl_2_data_E88[18];
-extern u8 lbl_803CBCE0[0x8];
+extern u8 startupCardCheckDone[0x8];
 extern u8 cardCheck[0x5C];
 extern u8 audioFileDescriptors[0x39C];
 extern u8 menuMusic[0x10];
 extern u8 *currentDrawingItem;
 
 void clearModelState(void);
-void initializeUnknown(void);
+void resetMenuMusic(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
 void fn_2_12988(void);
@@ -52,19 +52,19 @@ void fn_80021AC8(void);
 void css_startScreenTasks(void);
 void stopMenuMusic(void);
 void fn_80035B50(int arg0);
-void maybeLoadsGameSoundFiles(void);
+void popAllButCommonSoundGroup(void);
 void changeScreenVariables(u16 screen);
 
-void fn_800670A0(u8 arg0);
+void calcStartingChemStars(u8 arg0);
 
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 
-void fn_800684A4(void);
+void pickRandomDemoCaptains(void);
 void setDemoMatchSettings(void);
 void copyInfoToInMemRoster(void);
 void teamLogoDetermination(int team);
-void unsure_FillRosterPositions(u8 team);
-void characterSelectScreen(u8 team);
+void assignFieldingPositions(u8 team);
+void assignBattingOrder(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
@@ -139,7 +139,7 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
 
     switch (mode) {
     case 9:
-        fn_800684A4();
+        pickRandomDemoCaptains();
         if (!rebuild) {
             break;
         }
@@ -153,15 +153,15 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
         }
         markLockedCharactersTaken();
 
-        DraftRandomTeamDemo(0);
-        DraftRandomTeamDemo(1);
+        draftRandomDemoTeam(0);
+        draftRandomDemoTeam(1);
         copyInfoToInMemRoster();
         teamLogoDetermination(0);
         teamLogoDetermination(1);
-        unsure_FillRosterPositions(0);
-        unsure_FillRosterPositions(1);
-        characterSelectScreen(0);
-        characterSelectScreen(1);
+        assignFieldingPositions(0);
+        assignFieldingPositions(1);
+        assignBattingOrder(0);
+        assignBattingOrder(1);
         setCaptainLocInRoster();
 
         if (!rebuild) {
@@ -233,7 +233,7 @@ void setDemoRosterFromCaptain(void) {
                 lineUpInfoStruct[t * 0x24 + i * 4 + 2] = i;
         }
 
-        fn_800670A0(t);
+        calcStartingChemStars(t);
     }
 }
 
@@ -265,13 +265,13 @@ void mainMenuScreen(void) {
             break;
         }
 
-        initializeUnknown();
+        resetMenuMusic();
         fn_2_1D28();
         Static_Stats_Tables._4700[0] = 0;
         Static_Stats_Tables._4700[1] = 0;
         Static_Stats_Tables._4700[2] = 0;
         Static_Stats_Tables._4700[3] = 0;
-        Static_Stats_Tables.unk4704 = 0;
+        Static_Stats_Tables.gameSettingsInitialized = 0;
         Static_Stats_Tables._4705[0] = 0;
         Static_Stats_Tables._4705[1] = 0;
         Static_Stats_Tables._4705[2] = 0;
@@ -334,7 +334,7 @@ void mainMenuScreen(void) {
 
     case 9:
         if (((u8 *)&Static_Stats_Tables)[0x48B4] != 0) {
-            if (lbl_803CBCE0[0] == 0) {
+            if (startupCardCheckDone[0] == 0) {
                 startMemoryCardCheck();
             }
             lbl_2_bss_20[0]++;
@@ -344,10 +344,10 @@ void mainMenuScreen(void) {
         break;
 
     case 10:
-        if (lbl_803CBCE0[0] == 0) {
+        if (startupCardCheckDone[0] == 0) {
             k = *(s16 *)(currentDrawingItem + 0x10);
             if (k == 1 || k == 0xB) {
-                lbl_803CBCE0[0] = 1;
+                startupCardCheckDone[0] = 1;
                 superstarUnlocked[0xDE] = 1;
                 superstarUnlocked[0xDF] = 1;
                 superstarUnlocked[0xE0] = 1;
@@ -458,16 +458,16 @@ void mainMenuRelated(void) {
 
             *(u16 *)(menuControlVariables + 4) = 5;
             updateCharacterSelectProcessCode(0, 0x58);
-            lbl_80366158[0x27] = 0;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            g_System[0x27] = 0;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             break;
         }
 
         if (input.newInput & INPUT_BUTTON_B) {
-            lbl_80366158[0x29] = 2;
+            g_System[0x29] = 2;
             Static_Stats_Tables.sceneAlive = 0;
             *(u16 *)(menuControlVariables + 4) = 6;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             break;
         }
 
@@ -485,7 +485,7 @@ void mainMenuRelated(void) {
             }
 
             updateCharacterSelectProcessCode(0, 0x56);
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         break;
 
@@ -534,7 +534,7 @@ void mainMenuRelated(void) {
 
     case 6:
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
-        lbl_803CBCE0[0] = 0;
+        startupCardCheckDone[0] = 0;
         stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
@@ -549,7 +549,7 @@ void mainMenuRelated(void) {
         Static_Stats_Tables.sceneAlive = 0;
         changeScreenVariables(MENU_SCREEN_TITLE);
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
-        lbl_803CBCE0[0] = 0;
+        startupCardCheckDone[0] = 0;
         break;
 
     case 3:
@@ -573,7 +573,7 @@ void mainMenuRelated(void) {
             fn_80035B50(9);
             fn_80035B50(6);
             setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
             changeScreenVariables(MENU_SCREEN_EXIT);
         }
@@ -599,7 +599,7 @@ void mainMenuRelated(void) {
         fn_80035B50(9);
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-        maybeLoadsGameSoundFiles();
+        popAllButCommonSoundGroup();
         freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
         changeScreenVariables(MENU_SCREEN_DICTIONARY);
         lbl_2_bss_20[0] = 0;
@@ -685,23 +685,23 @@ void fn_2_1D28(void) {
     Static_Stats_Tables._4744[0x12] = 0;
     Static_Stats_Tables._4744[0x10] = 0;
     Static_Stats_Tables._4744[0x11] = 3;
-    Static_Stats_Tables.unk48B3 = 0;
+    Static_Stats_Tables.menuMusicStopped = 0;
 }
 
 // .text:0x00001C34 size:0xF4 mapped:0x80640CC8
 void cursorSndFx(u16 button) {
     switch (button) {
     case INPUT_BUTTON_A:
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         break;
     case INPUT_BUTTON_B:
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         break;
     case INPUT_BUTTON_LEFT:
     case INPUT_BUTTON_RIGHT:
     case INPUT_BUTTON_DOWN:
     case INPUT_BUTTON_UP:
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         break;
     case INPUT_TRIGGER_R:
     case INPUT_TRIGGER_L:
@@ -792,16 +792,16 @@ void fn_2_1800(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        g_System[0x27] = 0;
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        g_System[0x29] = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         return;
     }
 
@@ -819,7 +819,7 @@ void fn_2_1800(void) {
         }
 
         updateCharacterSelectProcessCode(0, 0x56);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -873,16 +873,16 @@ void mainMenu_handleInput(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        g_System[0x27] = 0;
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        g_System[0x29] = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         return;
     }
 
@@ -900,6 +900,6 @@ void mainMenu_handleInput(void) {
         }
 
         updateCharacterSelectProcessCode(0, 0x56);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }

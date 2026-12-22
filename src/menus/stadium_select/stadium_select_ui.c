@@ -24,14 +24,14 @@ extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor lbl_2_data_2B4DC[];
 extern int menuCursors[0x16];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
 void initMenuHeaderScene(void);
 void css_initTeamPanelsTask(void);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
-BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
+BOOL stopUIRecordAtFrame(void *scene, int handle, int frame);
 
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 lbl_2_bss_ABC0;
@@ -170,7 +170,7 @@ BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5) {
     BOOL result = FALSE;
 
     if ((unkR5 & 3) != 0) {
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         if (menuCursors[0] == 1) {
             updateCharacterSelectProcessCode(0, 1);
         } else {
@@ -178,11 +178,11 @@ BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5) {
         }
         menuCursors[0] ^= 1;
     } else if ((buttons & 0x100) != 0) {
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         updateCharacterSelectProcessCode(0, 3);
         result = TRUE;
     } else if ((buttons & 0x200) != 0) {
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         if (menuCursors[0] == 1) {
             updateCharacterSelectProcessCode(0, 3);
             result = TRUE;
@@ -369,8 +369,8 @@ void fn_2_845A8(void) {
                     SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
                 }
             }
-            maybeCheckAndResetGrapicsElement(scene, 0, 10);
-            maybeCheckAndResetGrapicsElement(scene, 1, 0);
+            stopUIRecordAtFrame(scene, 0, 10);
+            stopUIRecordAtFrame(scene, 1, 0);
             STADIUM_TIMER(scene)++;
             if ((s32)STADIUM_TIMER(scene) > 300) {
                 STADIUM_TIMER(scene) = 0;
@@ -404,8 +404,8 @@ void fn_2_84388(TextScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
-    if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 0x14) != 0) == 2) {
+    count = stopUIRecordAtFrame(scene, 0, 0xA) != 0;
+    if (count + (stopUIRecordAtFrame(scene, 4, 0x14) != 0) == 2) {
         lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
@@ -432,11 +432,11 @@ void fn_2_84194(TextScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
+    count = stopUIRecordAtFrame(scene, 0, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 1, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 2, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 3, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 5, 0) != 0;
     if (count == 5) {
         lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
@@ -512,10 +512,10 @@ void stadiumRandomRelated(TextScene *scene, s32 current) {
         ready = 0;
         expected = 0;
         if (*(s8 *)&lbl_803CBCD8[1] == 0) {
-            ready = maybeCheckAndResetGrapicsElement(scene, 0, 10) != 0;
-            ready += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
+            ready = stopUIRecordAtFrame(scene, 0, 10) != 0;
+            ready += stopUIRecordAtFrame(scene, 1, 0) != 0;
             expected += 3;
-            ready += maybeCheckAndResetGrapicsElement(scene, current + 6, 4) != 0;
+            ready += stopUIRecordAtFrame(scene, current + 6, 4) != 0;
         }
         if (ready == expected) {
             lbl_2_data_2E2ED = lbl_2_data_2E2EC;
@@ -551,10 +551,10 @@ void fn_2_83974(TextScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0x14) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
+    count = stopUIRecordAtFrame(scene, 0, 0x14) != 0;
+    count += stopUIRecordAtFrame(scene, 2, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 5, 0) != 0;
+    count += stopUIRecordAtFrame(scene, 3, 0) != 0;
     if (count == 4) {
         lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
@@ -582,8 +582,8 @@ void fn_2_837D8(TextScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
-    if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 0x14) != 0) == 2) {
+    count = stopUIRecordAtFrame(scene, 0, 0xA) != 0;
+    if (count + (stopUIRecordAtFrame(scene, 4, 0x14) != 0) == 2) {
         s32 cursor = menuCursors[0x11];
 
         if (superstarUnlocked[0xF5] == 0 && cursor != 0) {
@@ -737,7 +737,7 @@ void fn_2_82EC0(void) {
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
         }
-        if (stadiumStepIsSet(lbl_803CBBC4[3]) && (count = maybeCheckAndResetGrapicsElement(scene, cursor + 3, 0x46) != 0) == 1) {
+        if (stadiumStepIsSet(lbl_803CBBC4[3]) && (count = stopUIRecordAtFrame(scene, cursor + 3, 0x46) != 0) == 1) {
             lbl_803CBBC4[0] = 0;
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
@@ -754,7 +754,7 @@ void fn_2_82EC0(void) {
             lbl_803CBBC4[2] = 1;
             lbl_803CBBC4[3] = 1;
         }
-        if (stadiumStepIsSet(lbl_803CBBC4[3]) && (count = maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0) == 1) {
+        if (stadiumStepIsSet(lbl_803CBBC4[3]) && (count = stopUIRecordAtFrame(scene, 2, 0) != 0) == 1) {
             lbl_803CBBC4[0] = 0;
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
@@ -783,8 +783,8 @@ void css_startScreenTasks(void) {
 void fn_2_82DE8(void) {
     *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748) = currentDrawingItem;
     ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
-    g_MatchInfo.unk37 = 0;
-    g_MatchInfo.unk38 = 0;
+    g_MatchInfo.prevMenuBackground = 0;
+    g_MatchInfo.menuBackground = 0;
     addGraphicsElementToScene(currentDrawingItem, lbl_2_data_2B4DC);
     currentDrawingItem->func = fn_2_82CF0;
 }
@@ -794,14 +794,14 @@ void fn_2_82CF0(void) {
     DrawingSceneStruct *node = *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748);
     TextScene *scene = (TextScene *)node;
 
-    if (g_MatchInfo.unk36 != 0) {
+    if (g_MatchInfo.menuBackgroundChanged != 0) {
         *(u32 *)((u8 *)graphicsRelatedArray[scene->firstHandle].object + 0x5C) = 0;
         *(u32 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 1].object + 0x5C) = 0x280000;
-        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 2].object + 0x64) = g_MatchInfo.unk38 + 0x123;
-        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 3].object + 0x64) = g_MatchInfo.unk37 + 0x123;
+        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 2].object + 0x64) = g_MatchInfo.menuBackground + 0x123;
+        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 3].object + 0x64) = g_MatchInfo.prevMenuBackground + 0x123;
         ((u8 *)graphicsRelatedArray[scene->firstHandle].object)[0x68] = 1;
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 1].object)[0x68] = 4;
-        g_MatchInfo.unk36 = 0;
+        g_MatchInfo.menuBackgroundChanged = 0;
     }
     if (((u8 *)&Static_Stats_Tables)[0x48AF] != 0) {
         ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;

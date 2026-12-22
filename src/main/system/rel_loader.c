@@ -20,51 +20,33 @@
 #include "main/graphics/shadow_map.h"
 #include "main/file/dvdsys.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
-typedef struct {
-    /* 0x00 */ u32 unk00;
-    /* 0x04 */ u32 unk04;
-    /* 0x08 */ u32 unk08;
-    /* 0x0C */ u32 flags;
-    /* 0x10 */ u8 _10[0x1C - 0x10];
-    /* 0x1C */ u8 unk1C;
-    /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
-    /* 0x1E */ u8 _1E[0x25 - 0x1E];
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ u8 unk26;
-    /* 0x27 */ u8 _27[0x29 - 0x27];
-    /* 0x29 */ u8 unk29;
-} LoaderScratch;
-
-extern LoaderScratch lbl_80366158;
 extern s32 s32DataId;
 extern s32 s32ProgId;
 
-// The loader node's view of the DrawingSceneStruct it runs on.
-typedef struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ s16 loaderFinished;
-    /* 0x12 */ u8 _12[0x14 - 0x12];
-    /* 0x14 */ OSModuleHeader* module;
-    /* 0x18 */ u16 loaderState;
-    /* 0x1A */ u8 _1A[0x1C - 0x1A];
-    /* 0x1C */ u32 moduleSize;
-} LoaderNode;
-
 void registerBaseSceneTasks(void);
 void initFontTextureBanks(void);
-void relocateTextBank(void* arg0);
+void relocateTextBank(void* bank);
 void initSceneTransition(void);
 void pushCommonSoundGroup(void);
-void startAudioFileLoaderTask(s32 arg0, void (*arg1)(void));
+void startAudioFileLoaderTask(u8 fileIndex, void* pushGroups);
 void resetFileLoadQueue(void);
 void initAramCharacterFileCache(void);
-void setProgressiveMode(u32 arg0);
-void setProgressiveModeFlag(s32 arg0);
-s32 fn_800A8518(s32 arg0);
-void jukeboxGetCurrent(void);
-void fn_800A8B78(void);
+void setProgressiveMode(u32 on);
+void setProgressiveModeFlag(s32 on);
+s32 jukeboxTryCmd(s32 cmd);
+struct JukeboxTrack* jukeboxGetCurrent(void);
+s32 jukeboxRemoveTrack(struct JukeboxTrack* track);
 
+/* OSGetResetCode sets the top bit when the game itself reset the console. */
+#define OS_RESET_CODE_FROM_GAME 0x80000000
+
+#define REL_FILE_MENU 0
+#define REL_FILE_GAME 1
+#define FILE_SIZE_MASK 0x0FFFFFFF // the top bits hold the compression type
+
+/* The RELs, in aaaa.dat. The third, debug.rel, is never loaded here. */
 static MatchFileDescriptor relFileTable[3] = {
     { 0x0000040B, 0x401027E4, 0x00000800, 0x0005A818 },
     { 0x0000040B, 0x402220F8, 0x0005B800, 0x000F4450 },
@@ -142,75 +124,75 @@ static MatchFileDescriptor loaderFileTable[62] = {
     { ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL },
 };
 
-FileEntry aaaaDatFileDescriptor = {(char*)lbl_800E6550};
-FileEntry zzzzDatFileDescriptor = {(char*)lbl_800E655C};
+FileEntry aaaaDatFileDescriptor = {(char*)aaaaDatPath};
+FileEntry zzzzDatFileDescriptor = {(char*)zzzzDatPath};
 
 void handleLoadingProcess(void) {
     BOOL result;
-    LoaderNode* node;
+    RelLoaderNode* node;
     OSModuleHeader* module;
     MatchFileDescriptor* entry;
 
-    lbl_80366158.unk26 = 0;
-    node = (LoaderNode*)currentDrawingItem;
-    lbl_80366158.unk25 = 0;
+    g_System.unk26 = 0;
+    node = (RelLoaderNode*)currentDrawingItem;
+    g_System.unk25 = 0;
 
     switch (node->loaderState) {
-    case 0:
+    case REL_LOADER_START:
         g_d_GameSettings._06 = 0;
-        setMemoryStackRange((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
-        soundOrMusicRelated();
-        lbl_803C6CF8.entryNum = s32DataId;
+        setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
+        initSoundHooksAndEffects();
+        g_DiskLoader.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
-        node->loaderState = 1;
+        node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
-    case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    case REL_LOADER_BUTTON_ICONS:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
-            node->loaderState = 2;
+            node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
-    case 2:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    case REL_LOADER_TEXT_BANK:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             initFontTextureBanks();
             screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
-            node->loaderState = 3;
+            node->loaderState = REL_LOADER_INIT_TEXT;
         }
         break;
-    case 3:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    case REL_LOADER_INIT_TEXT:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
-            node->loaderState = 4;
+            node->loaderState = REL_LOADER_WAIT_TEXT;
         }
         break;
-    case 4:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            node->loaderState = 5;
+    case REL_LOADER_WAIT_TEXT:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            node->loaderState = REL_LOADER_PORTRAITS;
         }
         break;
-    case 5:
+    case REL_LOADER_PORTRAITS:
         result = diskReadRelated(&loaderFileTable[37], 0);
         if (result) {
             setDrawingListHeadFunctions(initSceneTransition);
-            node->loaderState = 6;
+            node->loaderState = REL_LOADER_GLYPHS;
         }
         break;
-    case 6:
+    case REL_LOADER_GLYPHS:
         result = diskReadRelated(&loaderFileTable[15], 1);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
-            node->loaderFinished = 0;
-            node->loaderState = 7;
+            node->childResult = 0;
+            node->loaderState = REL_LOADER_RESIDENT_DONE;
         }
         break;
-    case 7:
-        if (node->loaderFinished == 0) {
+    case REL_LOADER_RESIDENT_DONE:
+        if (node->childResult == 0) {
             break;
         }
-        lbl_80366158.unk00 = (u32)memoryUsedOrStorage.lo;
-        if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
-            setProgressiveMode((lbl_80366158.flags >> 1) & 1);
+        g_System.heapLo = (u32)g_MemoryStack.lo;
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
+            setProgressiveMode((g_System.resetCode >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
             setProgressiveModeFlag(0);
@@ -223,117 +205,116 @@ void handleLoadingProcess(void) {
             }
         }
         if (result) {
-            lbl_80366158.unk1D = MENU_ENTRY_PROGRESSIVE_SCAN;
+            g_System.menuEntry = MENU_ENTRY_PROGRESSIVE_SCAN;
         } else {
-            lbl_80366158.unk1D = MENU_ENTRY_BOOT;
+            g_System.menuEntry = MENU_ENTRY_BOOT;
         }
-        if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
-            lbl_80366158.unk29 = 1;
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
+            g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
-            lbl_80366158.unk29 = 0;
+            g_System.bootEntry = BOOT_ENTRY_COLD;
         }
-        setMemoryStackHi((void*)lbl_80366158.unk04);
+        setMemoryStackHi((void*)g_System.heapHi);
         resetFileLoadQueue();
         initAramCharacterFileCache();
         registerBaseSceneTasks();
         /* fall through */
-    case 8:
+    case REL_LOADER_LOAD_MENU:
         g_d_GameSettings._06 = 1;
-        setMemoryStackLo((void*)lbl_80366158.unk00);
-        lbl_803C6CF8.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[0], 0, 0, 0);
-        node->moduleSize = relFileTable[0]._4 & 0x0FFFFFFF;
+        setMemoryStackLo((void*)g_System.heapLo);
+        g_DiskLoader.entryNum = s32ProgId;
+        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, 0, 0);
+        node->moduleSize = relFileTable[REL_FILE_MENU]._4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
-        node->loaderState = 9;
+        node->loaderState = REL_LOADER_LINK_MENU;
         break;
-    case 9:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    case REL_LOADER_LINK_MENU:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
-            lbl_803C6CF8.entryNum = s32DataId;
+            g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            lbl_80366158.unk08 = (u32)memoryUsedOrStorage.lo;
+            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
-            node->loaderFinished = 0;
+            node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
-            node->loaderState = 10;
+            node->loaderState = REL_LOADER_RUN_MENU;
         }
         break;
-    case 10:
-        if (node->loaderFinished != 0) {
-            maybeLoadsGameSoundFiles();
+    case REL_LOADER_RUN_MENU:
+        if (node->childResult != 0) {
+            popAllButCommonSoundGroup();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);
-            switch (node->loaderFinished) {
+            switch (node->childResult) {
             case 1:
-                node->loaderState = 11;
+                node->loaderState = REL_LOADER_LOAD_GAME;
                 break;
             }
         }
         break;
-    case 11:
+    case REL_LOADER_LOAD_GAME:
         g_d_GameSettings._06 = 2;
-        setMemoryStackLo((void*)lbl_80366158.unk00);
-        lbl_803C6CF8.entryNum = s32ProgId;
-        entry = &relFileTable[1];
+        setMemoryStackLo((void*)g_System.heapLo);
+        g_DiskLoader.entryNum = s32ProgId;
+        entry = &relFileTable[REL_FILE_GAME];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
-        node->moduleSize = entry->_4 & 0x0FFFFFFF;
+        node->moduleSize = entry->_4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
-        node->loaderState = 12;
-        lbl_80366158.unk1C = 0;
+        node->loaderState = REL_LOADER_LINK_GAME;
+        g_System.matchExitCode = 0;
         break;
-    case 12:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    case REL_LOADER_LINK_GAME:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
-            lbl_803C6CF8.entryNum = s32DataId;
+            g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            lbl_80366158.unk08 = (u32)memoryUsedOrStorage.lo;
+            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
-            node->loaderFinished = 0;
+            node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
-            node->loaderState = 13;
+            node->loaderState = REL_LOADER_GAME_ENDING;
         }
         break;
-    case 13:
-        if (lbl_80366158.unk1C != 0) {
+    case REL_LOADER_GAME_ENDING:
+        if (g_System.matchExitCode != 0) {
             DrawShadows(0);
             sndSilence();
         }
-        node->loaderState = 14;
+        node->loaderState = REL_LOADER_RUN_GAME;
         /* fall through */
-    case 14:
-        if (lbl_80366158.unk1C != 0 && fn_800A8518(3)) {
-            jukeboxGetCurrent();
-            fn_800A8B78();
-            maybeLoadsGameSoundFiles();
+    case REL_LOADER_RUN_GAME:
+        if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
+            jukeboxRemoveTrack(jukeboxGetCurrent());
+            popAllButCommonSoundGroup();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);
-            node->loaderState = 8;
+            node->loaderState = REL_LOADER_LOAD_MENU;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_DEMO;
-                lbl_80366158.unk29 = 2;
+                g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
+                g_System.bootEntry = BOOT_ENTRY_TITLE;
             } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 0) {
-                    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                    g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
-            } else if (lbl_80366158.unk1C == 1) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
+            } else if (g_System.matchExitCode == 1) {
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
             } else {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
             }
         }
         break;
