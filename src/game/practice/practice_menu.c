@@ -37,6 +37,8 @@ extern SceneChangeState sceneTransition;
 extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
+// Number of practice types on the type select row (practiceMenu_types).
+#define PRACTICE_MENU_TYPE_COUNT 5
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
 
 // .text:0x000B5D78 size:0x104
@@ -233,7 +235,7 @@ void practice_mainMenu_handleInput(void) {
             g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 1;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
-            if (++g_Practice.practiceTypeCursor >= 5) {
+            if (++g_Practice.practiceTypeCursor >= PRACTICE_MENU_TYPE_COUNT) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
             g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 2;
