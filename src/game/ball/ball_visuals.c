@@ -185,7 +185,7 @@ void spawnContactWordSprite(void) {
     int type;
 
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) == 0) {
-        if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
+        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didNonCaptainStarSwingConnect != 0) {
             type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = CONTACT_WORD_BUNT;
@@ -500,7 +500,7 @@ void ballVisuals_updateLandingMarker(void) {
     if (g_FieldingLogic.liveBallReason) {
         return;
     }
-    if (g_Ball.AtBat_ContactResult != 0) {
+    if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
         return;
     }
     if (g_Ball.maxYOfHit < 2.0f) {
@@ -659,7 +659,7 @@ void ballSpinSetting(void) {
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-                if (g_Ball.AtBat_ContactResult == 0) {
+                if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
                     BALL_SPIN.yaw += (s16)(400.0f * g_Ball.ballVelocity);
                 } else {
                     BALL_SPIN.yaw -= (s16)(400.0f * g_Ball.ballVelocity);
@@ -693,7 +693,7 @@ void ballSpinSetting(void) {
             } else {
                 BALL_SPIN.roll = 0;
                 BALL_SPIN.pitch = ANGLE4K(180) - g_Ball.ballTravelAngle;
-                if (g_Ball.AtBat_ContactResult == 0) {
+                if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
                     BALL_SPIN.yaw += (s16)(400.0f * g_Ball.ballVelocity);
                 } else if (g_Ball.ballState == BALL_STATE_THROWN && !g_Ball.thrownBallHasHitGround) {
                     BALL_SPIN.yaw += (s16)(800.0f * g_Ball.ballVelocity);
@@ -750,7 +750,7 @@ void displayBallTrail(void) {
             setupBallTrailEffect(10, 45);
         } else if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
             setupBallTrailEffect(2, 45);
-        } else if (g_Pitcher.ChargePitchType != 0) {
+        } else if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
             setupBallTrailEffect(1, 45);
         } else {
             setupBallTrailEffect(1, 45);
@@ -813,7 +813,7 @@ void displayBallTrail(void) {
                 setupBallTrailEffect(9, 90);
             } else if (g_FieldingLogic.laserThrowInFlight) {
                 setupBallTrailEffect(2, 90);
-            } else if (g_FieldingLogic.smashThrowInd || g_FieldingLogic.throwSpeedType == 1) {
+            } else if (g_FieldingLogic.smashThrowInd || g_FieldingLogic.throwSpeedType == THROW_SPEED_TYPE_BOOST_2) {
                 setupBallTrailEffect(1, 90);
             }
         }

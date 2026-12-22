@@ -84,7 +84,7 @@ void pitcherCharge_update(int actorIndex, int frame, f32 charge) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (g_SceneEffects.starEffectCaptain != 0 && frame == STAR_PITCH_EFFECT_START_FRAME) {
+        if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE && frame == STAR_PITCH_EFFECT_START_FRAME) {
             actor = hugeAnimStruct.objects[actorIndex];
             g_SceneEffects.starPitchEffectPos.x = actor->pos.x;
             g_SceneEffects.starPitchEffectPos.y = -actor->pos.y;

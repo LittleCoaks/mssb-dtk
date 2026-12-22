@@ -906,7 +906,7 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
     for (i = 0; i < 7; i++) {
         InMemFielder* fielder = &g_Fielders[fielders[i]];
 
-        if (fielder->knockoutStatus != 0) {
+        if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
             continue;
         }
         fielderPos.x = fielder->pos.x;

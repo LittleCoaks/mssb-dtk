@@ -71,7 +71,7 @@ void updateAtBatEffects(void) {
     animateStarHits_Pitches();
     dryBonesHitByPitch_update();
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
-        if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
+        if (g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.didNonCaptainStarSwingConnect != 0) {
             type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = CONTACT_WORD_BUNT;
@@ -163,7 +163,7 @@ void updatePitcherChargeEffect(void) {
     if (timer < 0) {
         return;
     }
-    if (g_Pitcher.TypeOfPitch != 0 || g_Pitcher.ChargePitchType != 0) {
+    if (g_Pitcher.TypeOfPitch != PITCH_TYPE_CURVE || g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
         if (phase == PITCHER_CHARGE_PHASE_NOT_STARTED) {
             pitcherCharge_start(actor, g_Pitcher.starPitchType);
             g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;

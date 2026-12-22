@@ -362,7 +362,7 @@ void setAtBatResult(void) {
 // .text:0x0009D600 size:0xA4 mapped:0x806DC694
 void setStrikeoutOrWalkAtBatResult(void) {
     if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
-        if (g_Batter.missedBuntStatus != 0) {
+        if (g_Batter.missedBuntStatus != MISSED_BUNT_STATUS_NONE) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_STRIKEOUT_MISSED_BUNT;
         } else if (g_Batter.missSwingOrBunt != DID_SWING_TYPE_NONE) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_STRIKEOUT_SWINGING;

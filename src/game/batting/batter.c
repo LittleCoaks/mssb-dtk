@@ -884,7 +884,7 @@ void calculateIfHitBall(void) {
     if (g_Batter.isBunting) {
         batterZ = g_Batter.boxPosition.z;
     }
-    else if (!hittableFrameInd[g_Batter.hitGeneralType != 0][g_Batter.framesSinceStartOfSwing]) {
+    else if (!hittableFrameInd[g_Batter.hitGeneralType != BAT_CONTACT_TYPE_SLAP][g_Batter.framesSinceStartOfSwing]) {
         return;
     } else {
         batterZ = g_Batter.boxPosition.z;

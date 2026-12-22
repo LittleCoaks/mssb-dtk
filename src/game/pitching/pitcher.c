@@ -518,7 +518,7 @@ void pitchingWindUpFunction(void) {
             g_GameLogic.TeamStars[g_GameLogic.teamFielding] != 0 &&
             getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) >= pitcherStaminaChangesAndPenalties[4] &&
             (inningSetting.starSkillsSetting != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE)) {
-            if (g_Pitcher.captainStarPitch == 0) {
+            if (g_Pitcher.captainStarPitch == CAPTAIN_STAR_TYPE_NONE) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.regularStarCost &&
                     g_Pitcher.nonCaptainStarPitch != 0) {
                     setNonCaptainStarPitchTypeCode();
@@ -961,7 +961,7 @@ void pitchBeingReleased(void) {
     g_Pitcher.pitchRelease.z = g_Pitcher.ballCurrentPosition.z = ballCoords.z;
     if (g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
         g_Pitcher.TypeOfPitch = PITCH_TYPE_CURVE;
-    } else if (g_Pitcher.starPitchType != 0) {
+    } else if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
         g_Pitcher.specialPitchTypeCode = g_Pitcher.starPitchType + 3;
         g_Pitcher.TypeOfPitch = pitchTypeByCaptainStarPitch[g_Pitcher.specialPitchTypeCode - 4];
     } else if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CHANGE_UP) {
@@ -1002,7 +1002,7 @@ void pitchBeingReleased(void) {
     pitchInAirFunction();
     incrementPitchCount();
     if (g_Pitcher.AIInd == 0 && (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT || g_Pitcher.nonCaptainStarPitchTriggeredType != 0 ||
-                                 g_Pitcher.starPitchType != 0)) {
+                                 g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE)) {
         if (g_d_GameSettings.minigamesEnabled) {
             rumblePlayer(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {

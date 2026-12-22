@@ -721,7 +721,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->thwomp.checkForSlam = FALSE;
         } else if (g_Ball.physicsSubstruct.velocity.z < 0.0f) {
             thwomp->thwomp.checkForSlam = FALSE;
-        } else if (g_Ball.deadBallReason != 0) {
+        } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
             thwomp->thwomp.checkForSlam = FALSE;
         } else {
             f32 crossX = g_Ball.physicsSubstruct.velocity.x / g_Ball.physicsSubstruct.velocity.z *

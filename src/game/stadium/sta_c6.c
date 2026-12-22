@@ -882,7 +882,7 @@ void toyField_drawPanel(StadiumObject* object) {
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (g_Ball.AtBat_ContactResult != 0) {
+        if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
             if (confirmedPanel == obj->slot &&
                 g_Minigame.toyField_bouncePanelResult == panelResults[obj->type]) {
                 memcpy(obj->color, obj->hitColor, 4);
