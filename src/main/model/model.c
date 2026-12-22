@@ -63,6 +63,35 @@
 #include "main/graphics/File_0x80052734.h"
 #include "main/text/text.h"
 
+/* Defined in other files. */
+extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
+extern void GXSetCurrentGXThread(void);
+extern void captureShadowTexture(void);
+extern void fn_80021BBC(int charId, int dest);
+extern int fn_80024C6C(void* obj, int which);
+extern void fn_800B2C08(Actor* actor, u16 value);
+extern void fn_800B2D5C(void* ptr);
+extern int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
+extern u8 getShadowGreyLevel(void);
+extern void hideBowserJrSpareHandPart(void* obj, void* entry);
+extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* layout);
+extern void initSpecialHandBones(void* obj, void* entry);
+extern void loadHandPoseEventSetFile(int value, void *entry);
+extern void runAnimEffect(void* obj, s16 anim, int collision, f32 time);
+extern void setDonkeyKongMirrorCallback(void* obj, void* entry);
+extern void setMagikoopaMirrorCallback(void* obj, void* entry);
+extern void setParagoombaMirrorCallback(void* obj, void* entry);
+extern void setParatroopaMirrorCallback(void* obj, void* entry);
+extern void setParticleViewMtx(MtxPtr camera);
+extern void setShyGuyMirrorBones(void* obj, void* entry);
+extern void startActorFadeTask(void* obj, void* entry);
+extern void updateBooFade(void* obj, void* entry);
+extern void updateBowserJrHandParts(void* obj, void* entry);
+extern void updateSpecialBatAttach(void* obj, void* entry);
+
+void drawActorEntryInView(ActorObjectEntry* entry, int group, MtxPtr camera);
+BOOL requestCharacterModel(int team, int player, int mode, int objIndex, int variant, CHAR_ID charId);
+
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
@@ -125,7 +154,6 @@ s32 practiceLoadIndex;
 
 #include "main/model/character_model.h"
 
-
 typedef struct HandItemSet {
     /* 0x00 */ HandPart blocks[2];
     /* 0xC8 */ void* texPalette;
@@ -152,7 +180,6 @@ typedef struct ModelLoadTask {
     /* 0x1E */ u8 _1E[0x40 - 0x1E];
 } ModelLoadTask;
 
-
 #define HUGE_ANIM_RECORD_T HandItemSet
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
@@ -160,7 +187,6 @@ typedef struct ModelLoadTask {
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
-int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 /* Commons. The linker counts all three in the first one's slot:
  * 0x44 + 0x204C + 0x3154 = 0x51E4. */
@@ -284,37 +310,41 @@ u8 toyFieldShadowGrey = 0xFF;
 u8 handPoseRangePending = 1;
 u8 handItemPartOrder[4] = { 0, 1, 2, 3 };
 
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x1E8];
-    /* 0x1E8 */ u8 unk1E8;
-    /* 0x1E9 */ u8 _1E9[0x578 - 0x1E9];
-} lbl_803716B8_view_800127f8;
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
-
 typedef u8 handItemPartOrder_view_800127f8[];
 #define handItemPartOrder (*(handItemPartOrder_view_800127f8*)&handItemPartOrder)
-extern u8 handAttachBoneIDs[8];
 
-extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* layout);
 
-#define FIELD_U8(p, off) (*(u8*)((u8*)(p) + (off)))
-#define FIELD_S8(p, off) (*(s8*)((u8*)(p) + (off)))
-#define FIELD_U16(p, off) (*(u16*)((u8*)(p) + (off)))
 #define FIELD_U32(p, off) (*(u32*)((u8*)(p) + (off)))
-#define FIELD_PTR(p, off) (*(u8**)((u8*)(p) + (off)))
+#define NO_BONE 0xFFFF // partBones value of a bone the model does not have
 #define RECORD_COUNT 13
-#define OBJECT_TABLE_OFFSET 0x2C50
 #define CHAR_RECORD_COUNT 54
 #define HAND_FILES_PER_CHARACTER 6
 #define CHARACTER_FILE_COUNT 19
+/* The files each character has in characterFiles, CHARACTER_FILE_COUNT apart. */
+enum {
+    CHAR_FILE_MODEL = 0x0,
+    CHAR_FILE_SECONDARY_MODEL = 0x1,
+    CHAR_FILE_BATTING = 0x2,
+    CHAR_FILE_RUNNING = 0x3,
+    CHAR_FILE_FIELDING = 0x4,
+    CHAR_FILE_PITCHING = 0x5,
+    CHAR_FILE_CATCHER = 0x6,
+    CHAR_FILE_MINIGAME_BATTING = 0x9,
+    CHAR_FILE_PRACTICE_BATTING = 0xA,
+    CHAR_FILE_PRACTICE_RUNNING = 0xB,
+    CHAR_FILE_MINIGAME_RUNNING = 0xC,
+    CHAR_FILE_MINIGAME_FIELDING = 0xD,
+    CHAR_FILE_TOY_FIELD_RUNNING = 0xE,
+    CHAR_FILE_TOY_FIELD_EVENT = 0xF,
+    CHAR_FILE_EVENT = 0x10,
+    CHAR_FILE_END_OF_GAME = 0x11,
+    CHAR_FILE_MINIGAME_PITCHING = 0x12,
+};
 #define FIRST_RUNNER_SLOT 9
 #define TOY_FIELD_PLAYER_COUNT 4
-#define STADIUM_POOL_OBJECT_SIZE 0x27C
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
 #define HA(off)       (((u8*)&hugeAnimStruct) + (off))
-#define HA_OBJ(index) (*(u8**)(HA((index) * 4) + 0x2C50))
 #define MODEL_RECORD_BASE 0xC04
 #define MODEL_RECORD_SIZE 0x27C
 #define MODEL_RECORD(index) (HA(MODEL_RECORD_BASE + (index) * MODEL_RECORD_SIZE))
@@ -325,20 +355,14 @@ extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* lay
 #define HA_SLOTS (*(hugeAnimStruct_view_8001a3fc*)&hugeAnimStruct)
 #define MODEL_BONE_FLAGGED(actor, bone) \
     (*(u8*)(((u8**)*(u8**)((u8*)(actor) + 0x18))[bone] + 0x136))
-#define CHAR_RECORD_FIELD(i, off) (*(u32*)((u8*)characterFiles + (i) * 0x130 + (off)) & 0x0FFFFFFF)
+/* Size of one of the files of character `i`. */
+#define CHAR_FILE_SIZE(i, kind) (*(u32*)((u8*)characterFiles + (i) * (CHARACTER_FILE_COUNT * 16) + (kind) * 16 + 4) & 0x0FFFFFFF)
 #define ROUND_UP_32(v) (((v) + 0x1F) & ~0x1F)
-#define OBJ_S16(o, off) (*(s16*)((u8*)(o) + (off)))
-#define OBJ_U8(o, off)  (*(u8*)((u8*)(o) + (off)))
-#define OBJ_F32(o, off) (*(f32*)((u8*)(o) + (off)))
-#define OFFSET_TABLE ((u32*)HA_U32(0x2C84))
-#define MODEL_ARAM_FILE(rec, offset) ((u8*)characterFiles + ((s8)(rec)[0x252] * 0x13 + (offset)) * 16)
-#define MODEL_RECORD_BUFFER(rec, offset) (((u32*)HA(offset))[(s8)(rec)[0x255] * 5])
-#define MODEL_ANIM_READY ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1)
-#define MODEL_STATE_VIEW(p) ((u8*)(p))
-#define REC_FIELD(rec, off) (*(u32*)((u8*)(rec) + (off)) & 0x0FFFFFFF)
-#define TRACK_MAX(maxVar, rec, off)         \
+#define MODEL_ANIM_READY ((s8)lbl_803C6CF8.cancel.bytes[1] == 1)
+#define FILE_ENTRY_SIZE(files, kind) (*(u32*)((u8*)(files) + (kind) * 16 + 4) & 0x0FFFFFFF)
+#define TRACK_MAX(maxVar, files, kind)      \
     do {                                    \
-        u32 v_ = REC_FIELD(rec, off);       \
+        u32 v_ = FILE_ENTRY_SIZE(files, kind); \
         if ((maxVar) < v_) {                \
             (maxVar) = v_;                  \
         }                                   \
@@ -373,60 +397,12 @@ extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* lay
     } while (0)
 
 #undef handItemPartOrder
-#undef lbl_803716B8
-extern void initHandItemActorEntry(void* entries, s32 slot, s32 slot2, void* layout);
-extern u8 handItemLoadActive;
-extern u8 oddHandItemLoaded;
-extern u8 evenHandItemLoaded;
-extern u32 handItemTexPalette;
-extern u8 handItemReadStarted;
-extern u8* handItemLoadBlock;
-extern u8* handItemLoadOwner;
-extern u8 handAttachBoneIDs[8];
-typedef struct CompressedFileEntry {
-    /*0x00*/ u8 _00[0x10];
-} CompressedFileEntry;
 
-typedef CompressedFileEntry* characterFiles_view_80014d4c;
-
-
-typedef struct {
-    /*0x000*/ u8 _000[0x1E8];
-    /*0x1E8*/ u8 unk1E8;
-    /*0x1E9*/ u8 _1E9[0x578 - 0x1E9];
-} lbl_803716B8_view_80014e50;
-
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
-typedef CompressedFileEntry* characterFiles_view_80014e50;
-
-#define characterFiles (*(characterFiles_view_80014e50*)&characterFiles)
 void* fn_8002204C(int index, s32 dest);
 
-#undef lbl_803716B8
-#undef characterFiles
-
-typedef CompressedFileEntry* characterFiles_view_80014f40;
-
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern s16 handPoseFileByCharacter[];
-typedef u8 lbl_803C6CF8_view_8001594c[0x708];
 
-#define lbl_803C6CF8 (*(lbl_803C6CF8_view_8001594c*)&lbl_803C6CF8)
-extern u8 handPoseRangePending;
-extern u8 handPoseGroupWanted[8];
-extern u8 firstHandPoseIndex;
-extern u8 handPoseLoadCount;
-extern u8 handPoseSearchDone;
-extern u8 handPoseReadStarted;
-extern s32 practiceLoadIndex;
-extern s32 freeHandPoseBlock;
-int loadLineupFieldingBanks(int team);
-int loadLineupEndOfGameBanks(int team);
-BOOL requestCharacterModel(int team, int player, int mode, int objIndex, int variant, CHAR_ID charId);
-void loadHandPoseEventSetFile(int value, void *entry);
-BOOL loadHandItems(void *object);
-void bindMorphFile(void *file, void *effect);
-static inline u8 loadPracticeEffect(u8 *obj, u8 typeId, u8 idxByte)
+static inline u8 loadPracticeEffect(CharacterModel* obj, u8 typeId, u8 idxByte)
 {
     s32 n = freeHandPoseBlock;
     s16 file;
@@ -434,22 +410,22 @@ static inline u8 loadPracticeEffect(u8 *obj, u8 typeId, u8 idxByte)
 
     handPoses[n].effect.enabled = FALSE;
     file = handPoseFileByCharacter[typeId];
-    if (file == -1 || *(u32 *)(*(u8 **)(obj + 0x08) + 0x10) == 0) {
-        *(u8 **)(obj + 0x2C) = NULL;
+    if (file == -1 || ((void**)obj->modelData)[4] == NULL) {
+        obj->handPose = NULL;
         ret = TRUE;
     } else {
         if (handPoseReadStarted == 0) {
             loadHandPoseEventSetFile(file, handPoses[n].loaded);
             handPoseReadStarted = 1;
         }
-        if ((s8)lbl_803C6CF8[0x715] == 1) {
-            u8 *entry = (u8*)&handPoses[n];
+        if (MODEL_ANIM_READY) {
+            HandPart* entry = &handPoses[n];
 
-            entry[0x60] = typeId;
-            entry[0x61] = idxByte;
-            *(u32 *)(entry + 4) = *(u32 *)entry;
-            bindMorphFile(*(void **)(*(u8 **)(obj + 0x08) + 0x10), entry + 4);
-            *(u8 **)(obj + 0x2C) = entry;
+            entry->slot = typeId;
+            entry->objIndex = idxByte;
+            entry->effect.header = (MorphFileHeader*)entry->loaded;
+            bindMorphFile(((void**)obj->modelData)[4], &entry->effect);
+            obj->handPose = entry;
             handPoseReadStarted = 0;
             ret = TRUE;
         } else {
@@ -474,8 +450,6 @@ static inline u8 stepPracticeArms(void)
     return ret;
 }
 
-#undef lbl_803C6CF8
-extern void *_OSAllocFromHeap(s32 alignment, s32 size);
 /* Node of the challenge map drawing script (the object currentDrawingItem points at). */
 typedef struct ChallengeMapNode {
     /* 0x00 */ u8 _00[0x0C];
@@ -488,18 +462,15 @@ typedef struct ChallengeMapNode {
     /* 0x18 */ u8 _18;
 } ChallengeMapNode;
 
-typedef Vec sceneLights_view_8001a6b0;
-
-#define sceneLights (*(sceneLights_view_8001a6b0*)&sceneLights)
 static inline void enableStadiumShadows(void) {
     Vec dir;
     f32 len;
     s32 i;
     u32 base;
 
-    dir.x = -sceneLights.x;
-    dir.y = -sceneLights.y;
-    dir.z = -sceneLights.z;
+    dir.x = -sceneLights.lights[0].pos.x;
+    dir.y = -sceneLights.lights[0].pos.y;
+    dir.z = -sceneLights.lights[0].pos.z;
     len = dolsqrtf2((dir.x * dir.x) + (dir.y * dir.y) + (dir.z * dir.z));
     hugeAnimStruct._3087 = 1;
     dir.x /= len;
@@ -517,12 +488,7 @@ static inline void enableStadiumShadows(void) {
     }
 }
 
-#undef sceneLights
-
 extern void ACTTransformByBoneMtx(void* actor, u16 bone, Vec* vec);
-
-#define NO_BONE 0xFFFF
-
 
 static inline int getPartBone(CharacterModel* obj, int part) {
     if (obj != NULL) {
@@ -531,46 +497,14 @@ static inline int getPartBone(CharacterModel* obj, int part) {
     return NO_BONE;
 }
 
-#undef NO_BONE
-
-typedef CompressedFileEntry* characterFiles_view_8001c588;
-
-typedef u32 characterFiles_view_8001c67c;
-
-#define characterFiles (*(characterFiles_view_8001c67c*)&characterFiles)
-
-#undef characterFiles
-
-typedef CompressedFileEntry* characterFiles_view_8001c920;
-
-#define characterFiles (*(characterFiles_view_8001c920*)&characterFiles)
-typedef u8 highLevelSimulationFlag_view_8001c920[2];
-
-#undef characterFiles
-typedef struct {
-    /* 0x00 */ u8 data[0xA];
-} LightInput;
 /* Per-stadium light settings; the mini-game variants follow the six stadiums. */
-typedef struct {
-    /* 0x00 */ LightInput lights[4];
-    /* 0x28 */ u8 _28[4];
-} StadiumLightInput_8001cbd4; // size: 0x2C
-typedef struct {
-    /* 0x00 */ Vec dir;
-    /* 0x0C */ u8 _0C[4];
-} LightState; // size: 0x10
-typedef StadiumLightInput_8001cbd4 inputParams_view_8001cbd4[];
 
-#define inputParams (*(inputParams_view_8001cbd4*)&inputParams)
-typedef LightState sceneLights_view_8001cbd4[4];
-
-#define sceneLights (*(sceneLights_view_8001cbd4*)&sceneLights)
-static inline void setLightDirection(LightState* light) {
+static inline void setLightDirection(StadiumLightInput* light) {
     Vec dir;
 
-    dir.x = light->dir.x;
-    dir.y = light->dir.y;
-    dir.z = light->dir.z;
+    dir.x = light->pos.x;
+    dir.y = light->pos.y;
+    dir.z = light->pos.z;
     PSVECNormalize(&dir, &dir);
     setShadowLightDir(0, dir);
 }
@@ -578,12 +512,9 @@ static inline void loadStadiumLights(u8 stadium) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        unpackLightParams(&inputParams[stadium].lights[i], &sceneLights[i]);
+        unpackLightParams(&inputParams[stadium].lights[i], &sceneLights.lights[i]);
     }
 }
-
-#undef inputParams
-#undef sceneLights
 
 static inline void applyStadiumLightParams(void) {
     StadiumLightParams* params;
@@ -643,20 +574,13 @@ static inline void setupStadiumLighting(void) {
         LITInitColor(hugeAnimStruct.lights[i], &color);
     }
 }
-extern void initMatchModelsTask(void);
-extern void initMinigameModelsTask(void);
 
-
-#define NO_BONE 0xFFFF
 typedef struct HandModelEntry {
     /* 0x00 */ u8 _00[0x34];
     /* 0x34 */ Actor* actor;
     /* 0x38 */ u8 _38[0x90 - 0x38];
 } HandModelEntry;
-extern u8 handAttachBoneIDs[8];
-typedef s16 handItemFileBase_view_8001d180[NUM_CHOOSABLE_CHARACTERS];
 
-#define handItemFileBase (*(handItemFileBase_view_8001d180*)&handItemFileBase)
 static inline s32 getHandBone(s32 playerIdx, s32 slot) {
     CharacterModel* obj = ((CharacterModel*)hugeAnimStruct.objects[playerIdx]);
     if (obj != NULL) {
@@ -724,16 +648,10 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
     }
 }
 
-#undef NO_BONE
-#undef handItemFileBase
 extern u8 drawBufferIndex;
-extern void (*stadiumDrawHooks[2])(Mtx view, int flag, u32 pass);
 
-void DrawShadows(u8 enable);
 
 /* Small accessors over the animation/model state block, addressed by raw offset. */
-extern u32 drawingActorObject;
-BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team, u8 player, u8 mode, u8 objIndex, u8 variant);
 static inline void clearObjectField5C(s8 index) {
     CharacterModel* obj;
 
@@ -746,9 +664,6 @@ static inline void clearObjectField5C(s8 index) {
     }
     obj->tevCallback = 0;
 }
-extern void updateBowserJrHandParts(void* obj, void* entry);
-extern void updateSpecialBatAttach(void* obj, void* entry);
-extern void updateBooFade(void* obj, void* entry);
 static inline s32 getOffsetBone(CharacterModel* obj, int part) {
     if (obj != NULL) {
         return obj->partBones[part];
@@ -767,7 +682,6 @@ static inline Vec setActorBoneRange(u16 slot, u16 start, u16 end) {
     return offset;
 }
 
-extern BOOL loadMinigameAnimBanks(void* record);
 /* The per-slot arrays of hugeAnimStruct: the 0x27C-byte animation objects, the
  * pointer to each, and the byte flags from +0x2D6A. */
 typedef struct hugeAnimStruct_view_8001a3fc {
@@ -781,24 +695,8 @@ typedef struct hugeAnimStruct_view_8001a3fc {
     /* 0x2D6A */ s8 flags[0x2D90 - 0x2D6A];
 } hugeAnimStruct_view_8001a3fc;
 extern void ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
-extern void fn_800B2C08(Actor* actor, u16 value);
-extern void fn_800B2B54(UnkB2B4C* obj, u16 index, u8 value);
-extern void setDonkeyKongMirrorCallback(void* obj, void* entry);
-extern void setMagikoopaMirrorCallback(void* obj, void* entry);
-extern void hideBowserJrSpareHandPart(void* obj, void* entry);
-extern void setParatroopaMirrorCallback(void* obj, void* entry);
-extern void setParagoombaMirrorCallback(void* obj, void* entry);
-extern void startActorFadeTask(void* obj, void* entry);
-extern void setShyGuyMirrorBones(void* obj, void* entry);
-extern void initSpecialHandBones(void* obj, void* entry);
-extern void (*afterShadowMapCallback)(void);
-extern void captureShadowTexture(void);
 extern void characterModelLoadTask(void);
-extern void* handPoseFiles;
-extern void* handPoseMemory;
-extern void allocMatchHandItems(BOOL allCharacters);
 extern void* initHandItemActorBuffers(void);
-extern void allocMatchAnimBanks(int mode);
 static inline void clearBankFlags(void) {
     s32 i;
 
@@ -831,9 +729,6 @@ static inline u32 maxListedFileSize(void) {
     return maxSize;
 }
 extern u8 lbl_80366158[];
-extern void applyOrClearCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
-extern void runAnimEffect(void* obj, s16 anim, int collision, f32 time);
-void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 /* For the object in slot 0x2D88: starts the ARAM transfer of its record's
  * animation bank into the first free bank slot, then on later calls polls
  * for the transfer and returns TRUE once the bank is in place. */
@@ -852,10 +747,10 @@ static inline BOOL loadRecordAnimBank(void) {
         HUGE_ANIM_FLAG(0x2D7F + k) = rec->charId;
         if (HUGE_ANIM_FLAG(0x2D7C) == 0) {
             rec->fielderBank = hugeAnimStruct.animBanks[k + 5];
-            ARAMTransfer((u8*)characterFiles + (rec->charId * 0x13 + 4) * 16, (s32)rec->fielderBank, 0, 0);
+            ARAMTransfer((u8*)characterFiles + (rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_FIELDING) * 16, (s32)rec->fielderBank, 0, 0);
         } else {
             rec->eventBank = hugeAnimStruct.animBanks[k + 5];
-            ARAMTransfer((u8*)characterFiles + (rec->charId * 0x13 + 0x11) * 16, (s32)rec->eventBank, 0, 0);
+            ARAMTransfer((u8*)characterFiles + (rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_END_OF_GAME) * 16, (s32)rec->eventBank, 0, 0);
         }
         hugeAnimStruct.bankLoadStep = 1;
     } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
@@ -868,9 +763,6 @@ static inline BOOL loadRecordAnimBank(void) {
     }
     return FALSE;
 }
-extern void initBallModels(void);
-extern void* characterHandFiles;
-extern void* handItemMemory;
 /* One 16-byte entry of the file table at characterHandFiles; the low 28 bits of
  * `size` are the file size. */
 typedef struct FileTableEntry {
@@ -891,8 +783,6 @@ static inline u32 maxFileSizeOfSix(u32 maxSize, s32 idx) {
     }
     return maxSize;
 }
-extern u8 ballModelFileSets[];
-extern void fn_80021BBC(int charId, int dest);
 static inline int loadSlotAnimBank(int slot) {
     CharacterModel* rec = &hugeAnimStruct.poolObjects[slot];
 
@@ -904,7 +794,7 @@ static inline int loadSlotAnimBank(int slot) {
             fn_80021BBC(rec->charId, (s32)rec->eventBank);
         } else if (slot >= 9) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
-            ARAMTransfer((u8*)characterFiles + (rec->charId * 0x13 + 0x10) * 16, (s32)rec->eventBank, 0, 0);
+            ARAMTransfer((u8*)characterFiles + (rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT) * 16, (s32)rec->eventBank, 0, 0);
         } else {
             rec->eventBank = (ANIMBank*)hugeAnimStruct._2CEC[slot * 5 + 4];
             fn_80021BBC(rec->charId, (s32)rec->eventBank);
@@ -922,7 +812,7 @@ static inline int loadExtraSlotAnimBank(int slot) {
         hugeAnimStruct.bankLoadStep = 1;
         HUGE_ANIM_FLAG(0x2D7F + slot) = rec->charId;
         rec->eventBank = hugeAnimStruct.animBanks[4];
-        ARAMTransfer((u8*)characterFiles + (rec->charId * 0x13 + 0x11) * 16, (s32)rec->eventBank, 0, 0);
+        ARAMTransfer((u8*)characterFiles + (rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_END_OF_GAME) * 16, (s32)rec->eventBank, 0, 0);
     } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
         ANIMGet(rec->eventBank);
         return 1;
@@ -935,14 +825,7 @@ static inline s32 getAnimBone(CharacterModel* obj, int which) {
     }
     return 0xFFFF;
 }
-BOOL selectHandItems(void* objPtr, s32 kind, s32 seq);
 /* The slot's buffer for one animation file: five words per model slot from hugeAnimStruct+0x2CEC. */
-extern BOOL loadCharacterHandItemSets(void* record);
-extern u8 handPoseSearchDone;
-extern f32 shadowFadeHeight;
-extern u8 toyFieldShadowAlpha;
-extern u8 toyFieldShadowGrey;
-extern u8 getShadowGreyLevel(void);
 void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim, int arg5);
 static inline void swapMirrorPair(MirrorBoneOwner* owner, u16 first, u16 second) {
     u16 b;
@@ -971,11 +854,6 @@ static inline void swapMirrorPairsNonEmpty(MirrorBoneOwner* owner, u16 (*pairs)[
         p++;
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
-void advanceCharacterAnimations(u32* changedMask);
-extern int fn_80024C6C(void* obj, int which);
-extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
-extern void GXSetCurrentGXThread(void);
-extern void setParticleViewMtx(MtxPtr camera);
 static inline void copyBankDesc(HandPart* dst, HandPart* src) {
     dst->loaded = src->loaded;
     dst->slot = src->slot;
@@ -992,8 +870,6 @@ static inline void saveBankDesc(HandPart* bankCopy, HandPart* src) {
     copyBankDesc(&bankCopy[src->slot % 6], src);
 }
 
-extern u8 handItemSetStep;
-extern u32 handItemSetTexPalette;
 static inline u8 finishHandItemLoad(u32 tex) {
     HandPart* block;
     s32 i;
@@ -1040,7 +916,7 @@ static inline u8 loadAlternatingHandItems(HandItemSet* owner) {
 
     tex = handItemSetTexPalette;
     isFlagClear = (owner->fieldingArm == 0);
-    if (handItemReadStarted == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (handItemReadStarted == 0 && MODEL_ANIM_READY) {
         kind = 1 - isFlagClear;
         if (isFlagClear != owner->fieldingArm) {
             kind = 3 - isFlagClear;
@@ -1062,7 +938,7 @@ static inline u8 loadSecondHandItem(HandItemSet* owner, s32 itemKind) {
     u32 tex;
 
     tex = handItemSetTexPalette;
-    if (handItemReadStarted == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (handItemReadStarted == 0 && MODEL_ANIM_READY) {
         target = &owner->blocks[1];
         handItemLoadBlock = (u8*)target;
         handItemReadStarted = 1;
@@ -1076,7 +952,7 @@ static inline u8 loadFirstHandItem(HandItemSet* owner, s32 itemKind) {
     u32 tex;
 
     tex = handItemSetTexPalette;
-    if (handItemReadStarted == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (handItemReadStarted == 0 && MODEL_ANIM_READY) {
         target = &owner->blocks[0];
         handItemLoadBlock = (u8*)target;
         handItemReadStarted = 1;
@@ -1085,10 +961,7 @@ static inline u8 loadFirstHandItem(HandItemSet* owner, s32 itemKind) {
     return finishHandItemLoad(tex);
 }
 
-extern void setupCharacterModel(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
 extern void characterDrawCallback(u8* obj);
-void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
-void fn_800B2D5C(void* ptr);
 typedef struct MtxCopy {
     Mtx m;
 } MtxCopy;
@@ -1113,107 +986,12 @@ static inline void applyActorControls(ActorObjectTable* table) {
 }
 
 /* Forward declarations: functions are defined below in address order. */
-void updateSpecialCharacterParts(void);
-u32 getDrawingActorObject(void);
-void clearAllActorTevCallbacks(void);
-void clearActorTevCallback(s8 index);
-void setActorTevCallback(s8 index, u32 value);
-void applyYScale14Over15(void* a, void* b);
-void billboardModelBone(StadiumModel* a, Mtx m, u16 index);
-void makeBillboardMtx(Mtx a, Mtx m, Mtx out);
 f32 (*makeBillboardRotation(Mtx a, Mtx out))[4];
-void releaseFielderObjects(void);
-void releaseRunnerObjects(void);
-void releaseObjectParts(int index);
-void releaseAnimObject(int index);
-BOOL selectHandItems(void* objPtr, s32 kind, s32 seq);
-void setupHandItemModel(HandPart* block, void* texPalette, u8* partIndex);
-BOOL LoadModel(void* objPtr);
-BOOL loadCharacterHandItemSets(void* objPtr);
-BOOL loadHandItems(void* actorPtr);
-void allocHandItemSets(s32 count);
-void allocMatchHandItems(BOOL allCharacters);
-void bindObjectHandPose(int index, void* file, void* data);
-int loadLineupEndOfGameBanks(int team);
-BOOL preloadBatterAnimBank(int index);
-BOOL preloadBatterModel(int index);
-BOOL preloadBatterSecondaryModel(int index);
-int loadRunnerActor(int team, int idx, int slot);
-int loadLineupFieldingBanks(int team);
-BOOL practice_loadAllGraphics(int team);
-int loadSingleCharacter(int charId, int slot, int handedness, int lineupIndex);
-int loadMinigameCharacter(int charId, int slot);
-BOOL loadMinigameAnimBanks(void* record);
-BOOL loadAllMinigameAnimBanks(void);
-BOOL requestCharacterModel(int team, int player, int mode, int objIndex, int variant, CHAR_ID charId);
-BOOL loadRunnerAnimBank(int slot);
-BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team, u8 player, u8 mode, u8 objIndex, u8 variant);
-void characterModelLoadTask(void);
 void setupCharacterModel(u8* rec, s32 slot, s32 mode, void (*callback)(u8*));
-void setupToyFieldSecondaryModel(u8* obj);
-void fn_80017DBC(CharacterModel* obj, int slot);
-void setupAnimationModelMemory(void);
-void allocMatchModelMemory(int mode);
-void loadBallModelsTask(void);
-void freeAnimBankMemory(void);
-void allocToyFieldAnimBanks(void);
-void freeMinigameAnimBanks(void);
-void allocMinigameAnimBanks(void);
-void allocMatchAnimBanks(int mode);
-void initMatchModelsTask(void);
-void startMatchModelInit(void);
-void initMinigameModelsTask(void);
-void startMinigameModelInit(void);
-void initMatchModelMemory(int mode);
-void lineupModelLoadTask(void);
-void startLineupModelLoad(void);
-void drawActorShadow(StadiumModel* model, Mtx camera);
-void drawShadowMap(void);
-void clearExtraShadowCallback(void);
-void setExtraShadowCallback(void (*func)(void));
-void restoreAnimationStructures(void);
-void copyAnimationStructures(void);
-void setCharacterMirrored(int index, int attach);
-s32 countHalfUnitStepsToGround(int index, int mode);
-void applyRootBoneOffset(int index, BOOL apply);
-void setCharacterRootMotion(int index, BOOL alt);
-BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
-BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out);
-void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6);
-void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6, int a7);
 void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
 void applyCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
-void advanceCharacterAnimations(u32* changedMask);
-void resetCharacterAnimStates(void);
-BOOL loadFielderActors(int charID);
-int loadAndAnimateCharacter(int charSlot, int objSlot);
-BOOL loadCharacterAnimation(int charID);
-void setLightsForStadium(u8 stadium);
-void setCustomLights(u8 (*lights)[10], int count);
-void initStadiumLighting(void);
-void initLightsFromStadiumParams(void);
-void setupStadiumAndPropLights(void);
-void setCharacterCastsShadow(int index, int enable);
-void applyUniformScaleToObject(f32 scale, int model);
-void applyNonUniformScaleToObject(f32 x, f32 y, f32 z, int model);
-void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model);
-void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach);
-void updateModelAnimations(void);
 void updateCharacterActors(ActorObjectTable* table);
 void renderActorInView(Actor* actor, int group, MtxPtr camera, u8 numLights, ...);
-void drawActorEntryInView(ActorObjectEntry* entry, int group, MtxPtr camera);
-void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera);
-void setStadiumDrawHook(void (*func)(Mtx view, int flag, u32 pass));
-void clearStadiumDrawHooks(void);
-void drawActorsOffCenter(void);
-void drawScene3D(void);
-void applyCharacterActorControls(void);
-void resetGameStadiumStateOnExit(void);
-void resetAnimObjects(void);
-void initToyFieldProps(void);
-void initBallModels(void);
-void initMirrorBoneMap(MirrorBoneOwner* owner);
-void characterDrawCallback(u8* obj);
 
 /* Runs the entry's callback, then draws its actor with the stored light arguments.
  * drawActorShadow is defined before drawActorEntryInView but has this body inlined, so it lives here. */
@@ -1500,34 +1278,34 @@ f32 (*makeBillboardRotation(Mtx a, Mtx out))[4] {
     PSMTXInverse(out, out);
     return out;
 }
-
 void releaseFielderObjects(void) {
+    HandPart* pose;
+    HandItemSet* items;
     s32 idx;
     s32 i;
-    s8* part;
 
     for (idx = 0; idx < 9; idx++) {
-        if (HA_SLOTS.objects[idx] != NULL && *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x2C) != NULL &&
-            ((s8*)HA_SLOTS.objects[idx])[0x254] == idx) {
-            part = *(s8**)((u8*)HA_SLOTS.objects[idx] + 0x2C);
-            part[0x61] = -1;
-            part[0x5C] = -2;
-            *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x2C) = NULL;
+        if (hugeAnimStruct.objectPtrs[idx] != NULL && hugeAnimStruct.objectPtrs[idx]->handPose != NULL &&
+            hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
+            pose = hugeAnimStruct.objectPtrs[idx]->handPose;
+            pose->objIndex = -1;
+            pose->effect.cur = -2;
+            hugeAnimStruct.objectPtrs[idx]->handPose = NULL;
         }
-        if (HA_SLOTS.objects[idx] != NULL && *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x30) != NULL &&
-            ((s8*)HA_SLOTS.objects[idx])[0x254] == idx) {
-            part = *(s8**)((u8*)HA_SLOTS.objects[idx] + 0x30);
-            part[0xD1] = part[0xD0];
-            part[0xD0] = -1;
-            part[0x5C] = -2;
-            part[0xC0] = -2;
-            *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x30) = NULL;
+        if (hugeAnimStruct.objectPtrs[idx] != NULL && hugeAnimStruct.objectPtrs[idx]->handItems != NULL &&
+            hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
+            items = hugeAnimStruct.objectPtrs[idx]->handItems;
+            items->lastObjIndex = items->objIndex;
+            items->objIndex = -1;
+            items->blocks[0].effect.cur = -2;
+            items->blocks[1].effect.cur = -2;
+            hugeAnimStruct.objectPtrs[idx]->handItems = NULL;
         }
-        ((u8*)HA_SLOTS.objects[idx])[0x25C] = 0;
-        HA_SLOTS.objects[idx] = NULL;
+        hugeAnimStruct.objectPtrs[idx]->active = 0;
+        hugeAnimStruct.objectPtrs[idx] = NULL;
         for (i = 0; i < 13; i++) {
-            if (HA_SLOTS.flags[i] == idx) {
-                HA_SLOTS.flags[i] = -1;
+            if (hugeAnimStruct.slotOwner[i] == idx) {
+                hugeAnimStruct.slotOwner[i] = -1;
             }
         }
     }
@@ -1720,8 +1498,6 @@ void setupHandItemModel(HandPart* block, void* texPalette, u8* partIndex) {
 }
 
 #define handItemPartOrder (*(handItemPartOrder_view_800127f8*)&handItemPartOrder)
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
-#define NO_BONE          0xFFFF
 
 static inline void linkHandItemNode(s32 playerIdx) {
     s32 count;
@@ -1797,7 +1573,7 @@ BOOL LoadModel(void* objPtr) {
         return FALSE;
     }
 
-    if (loadModelStarted == 0 && (s8)lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (loadModelStarted == 0 && MODEL_ANIM_READY) {
         HandItemSet* owner = obj->handItems;
 
         if (owner->fieldingArm != 0) {
@@ -1814,7 +1590,7 @@ BOOL LoadModel(void* objPtr) {
         loadModelStarted = 1;
     }
 
-    if (lbl_803716B8.unk1E8 == 0) {
+    if (lbl_803716B8[0x1E8] == 0) {
         block = loadModelBlock;
         texPalette = obj->handItems->texPalette;
         for (i = 0; i < 4; i++) {
@@ -1848,8 +1624,6 @@ BOOL LoadModel(void* objPtr) {
 }
 
 #undef handItemPartOrder
-#undef lbl_803716B8
-#undef NO_BONE
 
 BOOL loadCharacterHandItemSets(void* objPtr) {
     CharacterModel* obj = objPtr;
@@ -1927,8 +1701,6 @@ BOOL loadCharacterHandItemSets(void* objPtr) {
     }
     return FALSE;
 }
-
-#define NO_BONE 0xFFFF
 
 static inline u8 loadEvenHandItem(s32 lowPart, u8 selSet) {
     s32 kind;
@@ -2114,8 +1886,6 @@ BOOL loadHandItems(void* actorPtr) {
     return FALSE;
 }
 
-#undef NO_BONE
-
 void allocHandItemSets(s32 count) {
     s32 maxSize = 0;
     s32 size;
@@ -2254,8 +2024,6 @@ int loadLineupEndOfGameBanks(int team) {
     return FALSE;
 }
 
-#define characterFiles (*(characterFiles_view_80014d4c*)&characterFiles)
-
 BOOL preloadBatterAnimBank(int index) {
     if (index < 0) {
         return TRUE;
@@ -2267,15 +2035,15 @@ BOOL preloadBatterAnimBank(int index) {
         int file;
 
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            file = index * 0x13 + 10;
+            file = index * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_BATTING;
         } else {
-            file = index * 0x13 + 2;
+            file = index * CHARACTER_FILE_COUNT + CHAR_FILE_BATTING;
         }
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             hugeAnimStruct.loadSlots[1].state = 1;
             return FALSE;
         }
-        ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[1].dest, 0, 0);
+        ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.loadSlots[1].dest, 0, 0);
         hugeAnimStruct.loadSlots[1].state = 2;
     } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         hugeAnimStruct.loadSlots[1].index = index;
@@ -2285,26 +2053,22 @@ BOOL preloadBatterAnimBank(int index) {
     return FALSE;
 }
 
-#undef characterFiles
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
-#define characterFiles (*(characterFiles_view_80014e50*)&characterFiles)
-
 BOOL preloadBatterModel(int index) {
     if (index < 0) {
         return TRUE;
     }
     if (hugeAnimStruct.loadSlots[2].state <= 1) {
-        int file = index * 0x13;
+        int file = index * CHARACTER_FILE_COUNT + CHAR_FILE_MODEL;
 
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             hugeAnimStruct.loadSlots[2].state = 1;
             return FALSE;
         }
         if (fn_8002204C(index, (s32)hugeAnimStruct.loadSlots[2].dest) == NULL) {
-            ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[2].dest, 0, 0);
+            ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.loadSlots[2].dest, 0, 0);
         }
         hugeAnimStruct.loadSlots[2].state = 2;
-    } else if (lbl_803716B8.unk1E8 == 0 && lbl_803C6CF8.cancel.bytes[1] == 1) {
+    } else if (lbl_803716B8[0x1E8] == 0 && lbl_803C6CF8.cancel.bytes[1] == 1) {
         hugeAnimStruct.loadSlots[2].index = index;
         hugeAnimStruct.loadSlots[2].state = 0;
         return TRUE;
@@ -2312,22 +2076,18 @@ BOOL preloadBatterModel(int index) {
     return FALSE;
 }
 
-#undef lbl_803716B8
-#undef characterFiles
-#define characterFiles (*(characterFiles_view_80014f40*)&characterFiles)
-
 BOOL preloadBatterSecondaryModel(int index) {
     if (index < 0) {
         return TRUE;
     }
     if (hugeAnimStruct.loadSlots[0].state <= 1) {
-        int file = index * 0x13 + 1;
+        int file = index * CHARACTER_FILE_COUNT + CHAR_FILE_SECONDARY_MODEL;
 
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             hugeAnimStruct.loadSlots[0].state = 1;
             return FALSE;
         }
-        ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[0].dest, 0, 0);
+        ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.loadSlots[0].dest, 0, 0);
         hugeAnimStruct.loadSlots[0].state = 2;
     } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         hugeAnimStruct.loadSlots[0].index = index;
@@ -2336,8 +2096,6 @@ BOOL preloadBatterSecondaryModel(int index) {
     }
     return FALSE;
 }
-
-#undef characterFiles
 
 static inline u8 findOrLoadPracticeEffect(CharacterModel* obj, u8 typeId, u8 slot) {
     u8 found;
@@ -2363,7 +2121,7 @@ static inline u8 findOrLoadPracticeEffect(CharacterModel* obj, u8 typeId, u8 slo
         }
         freeHandPoseBlock = i;
     }
-    if (loadPracticeEffect((u8*)obj, typeId, slot)) {
+    if (loadPracticeEffect(obj, typeId, slot)) {
         handPoseSearchDone = 0;
         found = TRUE;
     } else {
@@ -2796,9 +2554,9 @@ BOOL loadMinigameAnimBanks(void* record) {
     if (hugeAnimStruct.bankLoadStep == 1) {
         rec->fielderBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 0];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            fileIndex = rec->charId * 0x13 + 0xD;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_FIELDING;
         } else {
-            fileIndex = rec->charId * 0x13 + 4;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_FIELDING;
         }
         ARAMTransfer((u8*)characterFiles + fileIndex * 16, (s32)rec->fielderBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 2;
@@ -2810,11 +2568,11 @@ BOOL loadMinigameAnimBanks(void* record) {
     } else if (hugeAnimStruct.bankLoadStep == 3) {
         rec->runnerBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 1];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            fileIndex = rec->charId * 0x13 + 0xB;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_RUNNING;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fileIndex = rec->charId * 0x13 + 0xE;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_TOY_FIELD_RUNNING;
         } else {
-            fileIndex = rec->charId * 0x13 + 0xC;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_RUNNING;
         }
         ARAMTransfer((u8*)characterFiles + fileIndex * 16, (s32)rec->runnerBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 4;
@@ -2826,9 +2584,9 @@ BOOL loadMinigameAnimBanks(void* record) {
     } else if (hugeAnimStruct.bankLoadStep == 5) {
         rec->pitchingBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 2];
         if (g_d_GameSettings.minigamesEnabled != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            fileIndex = rec->charId * 0x13 + 0x12;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_PITCHING;
         } else {
-            fileIndex = rec->charId * 0x13 + 5;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_PITCHING;
         }
         ARAMTransfer((u8*)characterFiles + fileIndex * 16, (s32)rec->pitchingBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 6;
@@ -2841,11 +2599,11 @@ BOOL loadMinigameAnimBanks(void* record) {
     } else if (hugeAnimStruct.bankLoadStep == 7) {
         rec->battingBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 3];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            fileIndex = rec->charId * 0x13 + 9;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_BATTING;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            fileIndex = rec->charId * 0x13 + 0xA;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_BATTING;
         } else {
-            fileIndex = rec->charId * 0x13 + 2;
+            fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_BATTING;
         }
         ARAMTransfer((u8*)characterFiles + fileIndex * 16, (s32)rec->battingBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 8;
@@ -2856,7 +2614,7 @@ BOOL loadMinigameAnimBanks(void* record) {
         }
     } else if (hugeAnimStruct.bankLoadStep == 9) {
         rec->eventBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 4];
-        ARAMTransfer((u8*)characterFiles + (rec->charId * 0x13 + 0x10) * 16, (s32)rec->eventBank, 0, 0);
+        ARAMTransfer((u8*)characterFiles + (rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT) * 16, (s32)rec->eventBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 10;
     } else if (hugeAnimStruct.bankLoadStep == 10) {
         if (MODEL_ANIM_READY) {
@@ -3011,9 +2769,9 @@ BOOL loadRunnerAnimBank(int slot) {
         hugeAnimStruct.runnerCharId[i] = obj->charId;
         obj->runnerBank = hugeAnimStruct.runnerBanks[i];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            fileIndex = obj->charId * CHARACTER_FILE_COUNT + 11;
+            fileIndex = obj->charId * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_RUNNING;
         } else {
-            fileIndex = obj->charId * CHARACTER_FILE_COUNT + 3;
+            fileIndex = obj->charId * CHARACTER_FILE_COUNT + CHAR_FILE_RUNNING;
         }
         ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[fileIndex], (s32)obj->runnerBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 1;
@@ -3374,11 +3132,11 @@ void setupAnimationModelMemory(void) {
     secondarySize = 0;
     for (i = 0; i < CHAR_RECORD_COUNT; i++) {
         entry = i * CHARACTER_FILE_COUNT;
-        size = *(u32*)((u8*)characterFiles + entry * 16 + 4) & 0x0FFFFFFF;
+        size = FILE_ENTRY_SIZE(characterFiles, entry);
         if (modelSize < size) {
             modelSize = size;
         }
-        size = *(u32*)((u8*)characterFiles + (entry + 1) * 16 + 4) & 0x0FFFFFFF;
+        size = FILE_ENTRY_SIZE(characterFiles, entry + 1);
         if (secondarySize < size) {
             secondarySize = size;
         }
@@ -3429,7 +3187,7 @@ void allocMatchModelMemory(int mode) {
         }
 
         for (k = 0; k < CHAR_RECORD_COUNT; k++) {
-            size = *(u32*)((u8*)characterFiles + (k * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+            size = FILE_ENTRY_SIZE(characterFiles, k * CHARACTER_FILE_COUNT);
             if (modelSize < size) {
                 modelSize = size;
             }
@@ -3452,7 +3210,7 @@ void allocMatchModelMemory(int mode) {
         if (mode == 0) {
             for (i = 0; i < TEAMS_PER_GAME; i++) {
                 for (k = 0; k < PLAYERS_PER_TEAM; k++) {
-                    size = *(u32*)((u8*)characterFiles + (inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+                    size = FILE_ENTRY_SIZE(characterFiles, inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT);
                     if (modelSize < size) {
                         modelSize = size;
                     }
@@ -3460,8 +3218,8 @@ void allocMatchModelMemory(int mode) {
             }
             for (i = 0; i < TEAMS_PER_GAME; i++) {
                 for (k = 0; k < PLAYERS_PER_TEAM; k++) {
-                    entry = inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT + 1;
-                    size = *(u32*)((u8*)characterFiles + entry * 16 + 4) & 0x0FFFFFFF;
+                    entry = inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT + CHAR_FILE_SECONDARY_MODEL;
+                    size = FILE_ENTRY_SIZE(characterFiles, entry);
                     if (secondarySize < size) {
                         secondarySize = size;
                     }
@@ -3469,14 +3227,14 @@ void allocMatchModelMemory(int mode) {
             }
         } else {
             for (i = 0; i < CHAR_RECORD_COUNT; i++) {
-                size = *(u32*)((u8*)characterFiles + (i * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+                size = FILE_ENTRY_SIZE(characterFiles, i * CHARACTER_FILE_COUNT);
                 if (modelSize < size) {
                     modelSize = size;
                 }
             }
             for (i = 0; i < CHAR_RECORD_COUNT; i++) {
-                entry = i * CHARACTER_FILE_COUNT + 1;
-                size = *(u32*)((u8*)characterFiles + entry * 16 + 4) & 0x0FFFFFFF;
+                entry = i * CHARACTER_FILE_COUNT + CHAR_FILE_SECONDARY_MODEL;
+                size = FILE_ENTRY_SIZE(characterFiles, entry);
                 if (secondarySize < size) {
                     secondarySize = size;
                 }
@@ -3551,7 +3309,7 @@ void allocToyFieldAnimBanks(void) {
     u32 cursor;
 
     for (i = 0; i < 54; i++) {
-        u32 v = *(u32*)((u8*)characterFiles + i * 0x130 + 0xF4) & 0x0FFFFFFF;
+        u32 v = CHAR_FILE_SIZE(i, CHAR_FILE_TOY_FIELD_EVENT);
 
         if (maxSize < v) {
             maxSize = v;
@@ -3599,43 +3357,43 @@ void allocMinigameAnimBanks(void) {
 
     for (i = 0; i < 54; i++) {
         if (mode == GAME_TYPE_MINIGAMES) {
-            v = CHAR_RECORD_FIELD(i, 0xD4);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_MINIGAME_FIELDING);
             if (maxA < v) {
                 maxA = v;
             }
         } else {
-            v = CHAR_RECORD_FIELD(i, 0x44);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_FIELDING);
             if (maxA < v) {
                 maxA = v;
             }
         }
         if (mode == GAME_TYPE_TOY_FIELD) {
-            v = CHAR_RECORD_FIELD(i, 0xE4);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_TOY_FIELD_RUNNING);
             if (maxB < v) {
                 maxB = v;
             }
         } else {
-            v = CHAR_RECORD_FIELD(i, 0xC4);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_MINIGAME_RUNNING);
             if (maxB < v) {
                 maxB = v;
             }
         }
-        v = CHAR_RECORD_FIELD(i, 0x124);
+        v = CHAR_FILE_SIZE(i, CHAR_FILE_MINIGAME_PITCHING);
         if (maxC < v) {
             maxC = v;
         }
         if (mode == GAME_TYPE_MINIGAMES) {
-            v = CHAR_RECORD_FIELD(i, 0x94);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_MINIGAME_BATTING);
             if (maxD < v) {
                 maxD = v;
             }
         } else {
-            v = CHAR_RECORD_FIELD(i, 0x24);
+            v = CHAR_FILE_SIZE(i, CHAR_FILE_BATTING);
             if (maxD < v) {
                 maxD = v;
             }
         }
-        v = CHAR_RECORD_FIELD(i, 0x104);
+        v = CHAR_FILE_SIZE(i, CHAR_FILE_EVENT);
         if (maxE < v) {
             maxE = v;
         }
@@ -3694,35 +3452,35 @@ void allocMatchAnimBanks(int mode) {
     if (mode == 2) {
         for (k = 0; k < CHAR_RECORD_COUNT; k++) {
             files = (u8*)characterFiles + k * CHARACTER_FILE_COUNT * 16;
-            TRACK_MAX(bankSize, files, 0xA4);
-            TRACK_MAX(runnerSize, files, 0xB4);
-            TRACK_MAX(bank14Size, files, 0x124);
-            TRACK_MAX(specialSize, files, 0x44);
+            TRACK_MAX(bankSize, files, CHAR_FILE_PRACTICE_BATTING);
+            TRACK_MAX(runnerSize, files, CHAR_FILE_PRACTICE_RUNNING);
+            TRACK_MAX(bank14Size, files, CHAR_FILE_MINIGAME_PITCHING);
+            TRACK_MAX(specialSize, files, CHAR_FILE_FIELDING);
         }
         for (i = 1; i < PLAYERS_PER_TEAM; i++) {
             files = (u8*)characterFiles + inMemRoster[0][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
-            TRACK_MAX(playerSize, files, 0x44);
-            TRACK_MAX(bank15Size, files, 0x64);
+            TRACK_MAX(playerSize, files, CHAR_FILE_FIELDING);
+            TRACK_MAX(bank15Size, files, CHAR_FILE_CATCHER);
         }
     } else if (mode == 0) {
         for (k = 0; k < TEAMS_PER_GAME; k++) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 files = (u8*)characterFiles + inMemRoster[k][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
-                TRACK_MAX(bankSize, files, 0x24);
-                TRACK_MAX(runnerSize, files, 0x34);
-                TRACK_MAX(playerSize, files, 0x44);
-                TRACK_MAX(bank14Size, files, 0x54);
-                TRACK_MAX(bank15Size, files, 0x64);
+                TRACK_MAX(bankSize, files, CHAR_FILE_BATTING);
+                TRACK_MAX(runnerSize, files, CHAR_FILE_RUNNING);
+                TRACK_MAX(playerSize, files, CHAR_FILE_FIELDING);
+                TRACK_MAX(bank14Size, files, CHAR_FILE_PITCHING);
+                TRACK_MAX(bank15Size, files, CHAR_FILE_CATCHER);
             }
         }
     } else {
         for (k = 0; k < CHAR_RECORD_COUNT; k++) {
             files = (u8*)characterFiles + k * CHARACTER_FILE_COUNT * 16;
-            TRACK_MAX(bankSize, files, 0x24);
-            TRACK_MAX(runnerSize, files, 0x34);
-            TRACK_MAX(playerSize, files, 0x44);
-            TRACK_MAX(bank14Size, files, 0x54);
-            TRACK_MAX(bank15Size, files, 0x64);
+            TRACK_MAX(bankSize, files, CHAR_FILE_BATTING);
+            TRACK_MAX(runnerSize, files, CHAR_FILE_RUNNING);
+            TRACK_MAX(playerSize, files, CHAR_FILE_FIELDING);
+            TRACK_MAX(bank14Size, files, CHAR_FILE_PITCHING);
+            TRACK_MAX(bank15Size, files, CHAR_FILE_CATCHER);
         }
     }
 
@@ -3834,7 +3592,6 @@ void initMatchModelsTask(void) {
     }
 }
 
-
 void startMatchModelInit(void) {
     StadiumLightInput* light = sceneLights.lights;
     DrawingSceneStruct* task;
@@ -3863,7 +3620,6 @@ void startMatchModelInit(void) {
         }
     }
 }
-
 
 static inline void resetActorSlot(s32 slot) {
     hugeAnimStruct.poolObjects[slot].actorSlot = slot;
@@ -3938,7 +3694,7 @@ void initMinigameModelsTask(void) {
         (*itemState)++;
         break;
     case 4:
-        if ((s8)lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (MODEL_ANIM_READY) {
             *itemState = *itemState + 1;
         }
         break;
@@ -3964,7 +3720,6 @@ void initMinigameModelsTask(void) {
         break;
     }
 }
-
 
 void startMinigameModelInit(void) {
     StadiumLightInput* light = sceneLights.lights;
@@ -3994,7 +3749,6 @@ void startMinigameModelInit(void) {
         }
     }
 }
-
 
 static inline void initHandPool(void) {
     s32 i;
@@ -4040,8 +3794,6 @@ void initMatchModelMemory(int mode) {
     }
     clearBankFlags();
 }
-
-#define sceneLights (*(sceneLights_view_8001a6b0*)&sceneLights)
 
 void lineupModelLoadTask(void) {
     ChallengeMapNode *node = (ChallengeMapNode *)currentDrawingItem;
@@ -4102,8 +3854,6 @@ void lineupModelLoadTask(void) {
         break;
     }
 }
-
-#undef sceneLights
 
 void startLineupModelLoad(void) {
     DrawingSceneStruct* item = insertSceneTask(lineupModelLoadTask, 0);
@@ -4279,11 +4029,9 @@ void restoreAnimationStructures(void) {
     }
 }
 
-
 void copyAnimationStructures(void) {
     memcpy(destAnimStructs, hugeAnimStruct.pool, sizeof(destAnimStructs));
 }
-
 
 static inline void setActorAttachment(CharacterModel* obj, int attach) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
@@ -4391,7 +4139,6 @@ void setCharacterRootMotion(int index, BOOL alt) {
     }
 }
 
-
 BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     CharacterModel* obj;
     int bone;
@@ -4422,8 +4169,6 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     return TRUE;
 }
 
-#define NO_BONE 0xFFFF
-
 BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
     CharacterModel* obj = ((CharacterModel*)hugeAnimStruct.objects[objIndex]);
     int bone;
@@ -4448,10 +4193,6 @@ BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
     out->z += obj->pos.z;
     return TRUE;
 }
-
-#undef NO_BONE
-
-
 
 void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6) {
     CharacterModel* obj = hugeAnimStruct.objectPtrs[objIndex];
@@ -4502,13 +4243,11 @@ void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, 
     }
 }
 
-#define NO_BONE 0xFFFF
 static inline s32 getAnimBoneAt(s32 index, int which) {
     return hugeAnimStruct.objects[index] != NULL
                ? ((CharacterModel*)hugeAnimStruct.objects[index])->partBones[which]
                : NO_BONE;
 }
-#undef NO_BONE
 
 void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = 0.0f;
@@ -4821,8 +4560,6 @@ void resetCharacterAnimStates(void) {
     }
 }
 
-#define characterFiles (*(characterFiles_view_8001c588*)&characterFiles)
-
 BOOL loadFielderActors(int charID) {
     do {
         if (highLevelSimulationFlag[3] == 0) {
@@ -4832,7 +4569,7 @@ BOOL loadFielderActors(int charID) {
             highLevelSimulationFlag[3] = 1;
         }
         if (highLevelSimulationFlag[3] == 1) {
-            ARAMTransfer(&characterFiles[charID * 0x13 + 6], (s32)hugeAnimStruct.animBanks[15], 0, 0);
+            ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[charID * CHARACTER_FILE_COUNT + CHAR_FILE_CATCHER], (s32)hugeAnimStruct.animBanks[15], 0, 0);
             highLevelSimulationFlag[3] = 2;
         } else if (highLevelSimulationFlag[3] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
             ANIMGet(hugeAnimStruct.animBanks[15]);
@@ -4845,9 +4582,6 @@ BOOL loadFielderActors(int charID) {
     highLevelSimulationFlag[0] = 0;
     return FALSE;
 }
-
-#undef characterFiles
-#define characterFiles (*(characterFiles_view_8001c67c*)&characterFiles)
 
 int loadAndAnimateCharacter(int charSlot, int objSlot) {
     if (highLevelSimulationFlag[2] == 0) {
@@ -4880,22 +4614,22 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
         if (g_d_GameSettings.minigamesEnabled) {
             s32 idx;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-                idx = charSlot * 0x13 + 9;
+                idx = charSlot * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_BATTING;
             } else {
-                idx = charSlot * 0x13 + 2;
+                idx = charSlot * CHARACTER_FILE_COUNT + CHAR_FILE_BATTING;
             }
-            ARAMTransfer((void*)(characterFiles + (idx << 4)), hugeAnimStruct._2CEC[3], 0, 0);
+            ARAMTransfer((void*)((u32)characterFiles + (idx << 4)), hugeAnimStruct._2CEC[3], 0, 0);
         } else if (charSlot == hugeAnimStruct.loadSlots[1].index) {
             memcpy(hugeAnimStruct.animBanks[0], hugeAnimStruct.loadSlots[1].dest, hugeAnimStruct.loadSlots[1]._4);
             goto attach;
         } else {
             s32 idx;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                idx = charSlot * 0x13 + 10;
+                idx = charSlot * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_BATTING;
             } else {
-                idx = charSlot * 0x13 + 2;
+                idx = charSlot * CHARACTER_FILE_COUNT + CHAR_FILE_BATTING;
             }
-            ARAMTransfer((void*)(characterFiles + (idx << 4)), (s32)hugeAnimStruct.animBanks[0], 0, 0);
+            ARAMTransfer((void*)((u32)characterFiles + (idx << 4)), (s32)hugeAnimStruct.animBanks[0], 0, 0);
         }
         highLevelSimulationFlag[2] = 2;
     } else if (highLevelSimulationFlag[2] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
@@ -4925,10 +4659,6 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
     return 0;
 }
 
-#undef characterFiles
-#define characterFiles (*(characterFiles_view_8001c920*)&characterFiles)
-#define highLevelSimulationFlag (*(highLevelSimulationFlag_view_8001c920*)&highLevelSimulationFlag)
-
 BOOL loadCharacterAnimation(int charID) {
     if (highLevelSimulationFlag[1] == 0) {
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
@@ -4940,11 +4670,11 @@ BOOL loadCharacterAnimation(int charID) {
         int file;
 
         if (g_d_GameSettings.minigamesEnabled || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            file = charID * 0x13 + 0x12;
+            file = charID * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_PITCHING;
         } else {
-            file = charID * 0x13 + 5;
+            file = charID * CHARACTER_FILE_COUNT + CHAR_FILE_PITCHING;
         }
-        ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.animBanks[14], 0, 0);
+        ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.animBanks[14], 0, 0);
         highLevelSimulationFlag[1] = 2;
     } else if (highLevelSimulationFlag[1] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
         ANIMGet(hugeAnimStruct.animBanks[14]);
@@ -4958,24 +4688,19 @@ fail:
     return FALSE;
 }
 
-#undef characterFiles
-#undef highLevelSimulationFlag
-#define inputParams (*(inputParams_view_8001cbd4*)&inputParams)
-#define sceneLights (*(sceneLights_view_8001cbd4*)&sceneLights)
-
 void setLightsForStadium(u8 stadium) {
     g_d_GameSettings._54 = stadium;
     loadStadiumLights(stadium);
-    setLightDirection(&sceneLights[0]);
+    setLightDirection(&sceneLights.lights[0]);
 }
 
 void setCustomLights(u8 (*lights)[10], int count) {
     int i;
 
     for (i = 0; i < count; i++) {
-        unpackLightParams(lights[i], &sceneLights[i]);
+        unpackLightParams(lights[i], &sceneLights.lights[i]);
     }
-    setLightDirection(&sceneLights[0]);
+    setLightDirection(&sceneLights.lights[0]);
 }
 
 void initStadiumLighting(void) {
@@ -4988,11 +4713,8 @@ void initStadiumLighting(void) {
     }
     g_d_GameSettings._54 = stadium;
     loadStadiumLights(stadium);
-    setLightDirection(&sceneLights[0]);
+    setLightDirection(&sceneLights.lights[0]);
 }
-
-#undef inputParams
-#undef sceneLights
 
 void initLightsFromStadiumParams(void) {
     StadiumLightInput* light = sceneLights.lights;
@@ -5014,7 +4736,6 @@ void setupStadiumAndPropLights(void) {
     }
 }
 
-
 void setCharacterCastsShadow(int index, int enable) {
     CharacterModel* obj = hugeAnimStruct.objects[index];
     Actor* actor;
@@ -5030,23 +4751,17 @@ void setCharacterCastsShadow(int index, int enable) {
     }
 }
 
-
 void applyUniformScaleToObject(f32 scale, int model) {
     CTRLSetScale(&hugeAnimStruct.actorTables[2]->entries[model].control, scale, scale, scale);
 }
-
 
 void applyNonUniformScaleToObject(f32 x, f32 y, f32 z, int model) {
     CTRLSetScale(&hugeAnimStruct.actorTables[2]->entries[model].control, x, y, z);
 }
 
-
 void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model) {
     CTRLSetScale(&hugeAnimStruct.actorTables[1]->entries[model].control, x, y, z);
 }
-
-#define NO_BONE 0xFFFF
-#define handItemFileBase (*(handItemFileBase_view_8001d180*)&handItemFileBase)
 
 void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach) {
     HandItemSet* owner;
@@ -5087,9 +4802,6 @@ void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach) {
         }
     } while (i-- != 0);
 }
-
-#undef NO_BONE
-#undef handItemFileBase
 
 static inline void applyModelEffects(CharacterModel* obj, ActorObjectEntry* entry) {
     HandItemSet* current;
@@ -5600,7 +5312,6 @@ void applyCharacterActorControls(void) {
     }
 }
 
-
 void resetGameStadiumStateOnExit(void) {
     s32 i;
     s32 j;
@@ -5647,7 +5358,6 @@ void resetGameStadiumStateOnExit(void) {
     DrawShadows(0);
 }
 
-
 void resetAnimObjects(void) {
     int i;
 
@@ -5691,7 +5401,6 @@ void resetAnimObjects(void) {
     }
     hugeAnimStruct.actorCount = 0;
 }
-
 
 void initToyFieldProps(void) {
     enum { MODEL_COUNT = 1, EFFECT_COUNT = 30 };
@@ -5743,7 +5452,6 @@ void initToyFieldProps(void) {
         ((PMEffect*)hugeAnimStruct.actorEntries)[i].update = NULL;
     }
 }
-
 
 static inline void setEntrySequence(ActorObjectEntry* entry, void* anim, int seq, f32 blend) {
     entry->anim = anim;
