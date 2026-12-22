@@ -171,8 +171,13 @@ void bOD_UpdateFieldObjects(void) {
 }
 
 // .text:0x00112610 size:0x2D8 mapped:0x807516A4
+// g_GameLogic.gameStatusStep in bOD_LoadGame
+typedef enum _BOD_LOAD_STEP {
+    BOD_LOAD_STEP_SETUP = 0,
+} BOD_LOAD_STEP;
+
 void bOD_LoadGame(void) {
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == BOD_LOAD_STEP_SETUP) {
         int i;
 
         clearHudPopupQueue();
@@ -273,9 +278,15 @@ void bOD_StartRound(void) {
 }
 
 // .text:0x00112450 size:0x108 mapped:0x807514E4
+// g_GameLogic.gameStatusStep in bOD_PrepareNextBatter (the default case is the first pitch, not a step)
+typedef enum _BOD_BATTER_STEP {
+    BOD_BATTER_STEP_SETUP = 0, // picks the roster slot and resets the batter and pitcher
+    BOD_BATTER_STEP_LOAD_BATTER = 1,
+} BOD_BATTER_STEP;
+
 void bOD_PrepareNextBatter(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BOD_BATTER_STEP_SETUP:
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
         g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
@@ -289,7 +300,7 @@ void bOD_PrepareNextBatter(void) {
         highLevelSimulationFlag[2] = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BOD_BATTER_STEP_LOAD_BATTER:
         if (loadBatterActor() != 0) {
             g_PlayAnimState[1] = 1;
             g_GameLogic.gameStatusStep++;
@@ -406,28 +417,36 @@ void bOD_Postgame(void) {
 }
 
 // .text:0x00111F80 size:0xF0 mapped:0x80751014
+// g_GameLogic.gameStatusStep in bOD_RoundIntro (the intro before the first batter)
+typedef enum _BOD_INTRO_STEP {
+    BOD_INTRO_STEP_FADE_IN = 0,
+    BOD_INTRO_STEP_WAIT_SKIP = 1, // waits for the intro timer, or a press of START or A
+    BOD_INTRO_STEP_FADE_OUT = 2,
+    BOD_INTRO_STEP_PREPARE_NEXT_PLAY = 3,
+} BOD_INTRO_STEP;
+
 void bOD_RoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BOD_INTRO_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = BOD_INTRO_STEP_WAIT_SKIP;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BOD_INTRO_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = BOD_INTRO_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case BOD_INTRO_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = BOD_INTRO_STEP_PREPARE_NEXT_PLAY;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case BOD_INTRO_STEP_PREPARE_NEXT_PLAY:
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
