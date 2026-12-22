@@ -5875,7 +5875,7 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
         break;
     }
 
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < NUM_BASES; i++) {
         if (*outZ > base_MoundCoordinates[i].z - 5.0f && *outZ < base_MoundCoordinates[i].z + 5.0f &&
             *outX > base_MoundCoordinates[i].x - 5.0f && *outX < base_MoundCoordinates[i].x + 5.0f) {
             found = TRUE;
