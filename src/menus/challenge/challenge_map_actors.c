@@ -1738,7 +1738,7 @@ void mapActor_updateMovement(s32 idx) {
         actor->speed = 0.12f;
         break;
     case MAP_ACTOR_MOVE_WALK:
-        if (idx == 0) {
+        if (idx == MAP_ACTOR_PLAYER) {
             kind = MAP->captain;
             actor->speed = challengeCaptainWalkSpeeds[kind];
         } else {
@@ -1889,13 +1889,13 @@ void mapActor_accelerate(s32 idx) {
         s16 a1 = radToSAng(actor->heading);
         s16 a2 = radToSAng(actor->startHeading);
         s16 d = wrapAngleS16((s16)(a1 - a2));
-        if (d < 0x200) {
+        if (d < ANGLE4K(45)) {
             actor->turnKind = 0;
-        } else if (d < 0x600) {
+        } else if (d < ANGLE4K(135)) {
             actor->turnKind = 3;
-        } else if (d < 0xA00) {
+        } else if (d < ANGLE4K(225)) {
             actor->turnKind = 1;
-        } else if (d < 0xE00) {
+        } else if (d < ANGLE4K(315)) {
             actor->turnKind = 2;
         } else {
             actor->turnKind = 0;
@@ -2104,7 +2104,7 @@ u8 mapActor_isTouching(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2124,7 +2124,7 @@ u8 mapActor_isNear(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain] + challengeCaptainExtraRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2275,9 +2275,9 @@ s32 mapActor_findNearbyHost(s32 idx) {
 // .text:0x000683EC size:0xE4 mapped:0x806A7480
 void mapActor_debugPlaceBowserJrAtPlayer(void) {
     ChallengeState *map = MAP;
-    map->mapActors[1].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
-    map->mapActors[1].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
-    map->mapActors[1].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
     mapActor_placeAtNode(MAP_ACTOR_BOWSER_JR, MAP->mapActors[MAP_ACTOR_PLAYER].currentNode);
     MAP->mapActors[MAP_ACTOR_BOWSER_JR].currentNode = MAP->mapActors[MAP_ACTOR_PLAYER].currentNode;
     setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_WANDER);
