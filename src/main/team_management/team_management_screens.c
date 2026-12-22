@@ -1322,9 +1322,6 @@ void fn_8005F068(MenuScene* scene, s32 port) {
     s8 swapSelection;
     s8 swapPosition;
     s32 i;
-#if VERSION <= VERSION_JP
-    s32 j;
-#endif
 
     if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
         return;
@@ -1376,9 +1373,6 @@ void fn_8005F068(MenuScene* scene, s32 port) {
     case ROSTER_VIEW_DEFENSIVE_ALIGNMENT: {
             if (g_TeamManagement.prevRosterView[port] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
                 for (i = 0; i < 9; i++) {
-#if VERSION <= VERSION_JP
-                    j = 0;
-#endif
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, i + port * 9)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, i + port * 9)->playMode = UI_PLAY_STOP;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, i + port * 9)->frame = 0;
@@ -1400,8 +1394,8 @@ void fn_8005F068(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, selectedPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, selectedPosition + port * 9)->flags |= UI_FLAG_VISIBLE;
 #if VERSION <= VERSION_JP
-                    for (; j < 9; j++) {
-                        TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, j + port * 9)->flags &= ~UI_FLAG_VISIBLE;
+                    for (i = 0; i < 9; i++) {
+                        TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, i + port * 9)->flags &= ~UI_FLAG_VISIBLE;
                     }
 #endif
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->flags |= UI_FLAG_VISIBLE;
