@@ -92,7 +92,8 @@ void mcardSave(McardRequest* req, u64 serialNo);
 void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);
 u16 mcardCrc16(u8* data, s32 length);
-/* The banner formats mcardCalcBlocks sizes. These are this file's own values, not CARD_STAT_BANNER_*. */
+/* The banner formats mcardCalcBlocks sizes. The values are the game's own, not the SDK's CARD_STAT_BANNER_*:
+ * the SDK has CARD_STAT_BANNER_C8 = 1 (8-bit colour-indexed) and CARD_STAT_BANNER_RGB5A3 = 2. Here 1 is RGB and 2 is CI. */
 typedef enum _MCARD_BANNER {
     MCARD_BANNER_NONE, // no banner
     MCARD_BANNER_RGB,  // CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT pixels at 2 bytes each

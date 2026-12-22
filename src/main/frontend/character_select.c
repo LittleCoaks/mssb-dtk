@@ -489,7 +489,7 @@ void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 t
 #if VERSION >= VERSION_US
     messageBox.altChoiceElement = 0;
 #endif
-    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
+    for (i = 0; i < 4; i++) {
         messageBox.values[i] = 0;
         messageBox.substrings[i] = -1;
     }
