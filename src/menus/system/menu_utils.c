@@ -1,4 +1,5 @@
 #include "menus/system/menu_utils.h"
+#include "main/text/text.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_utils
 #include "header_rep_data.h"
 
@@ -44,18 +45,18 @@ int glyphStringWidth(u16 *s) {
 
     while (1) {
         c = *s++;
-        if (c & 0x4000) {
-            switch (c & 0x3FFF) {
-            case 0:
+        if (c & TEXT_CONTROL_FLAG) {
+            switch (c & TEXT_CONTROL_MASK) {
+            case TEXT_CODE_END:
                 goto done; // a return here adds a branch
-            case 2:
+            case TEXT_CODE_HALF_SPACE:
                 width += 0xB;
                 break;
-            case 3:
+            case TEXT_CODE_SPACE:
                 width += 0x16;
                 break;
             }
-        } else if (c & 0x8000) {
+        } else if (c & TEXT_GLYPH_DIRECT_FLAG) {
             width += 0x16;
         } else {
             width += 0xB;
@@ -77,7 +78,7 @@ int glyphStringEquals(u16 *a, u16 *b) {
         if (ca != cb) {
             return 0;
         }
-    } while (ca != 0x4000);
+    } while (ca != (TEXT_CONTROL_FLAG | TEXT_CODE_END));
 
     return 1;
 }
