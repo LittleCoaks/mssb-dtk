@@ -3,6 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/math/game_math.h"
 #include "game/batting/batter_ai.h"
+#include "game/match_setup/inning_phase.h"
 
 typedef struct {
     s16 rosterID;
@@ -45,21 +46,22 @@ void updateHighUrgencySituationTracker(void) {
     int fieldingScore;
     g_AiLogic.unused_highUrgencySituationTracker = 1;
     runners = 0;
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_THIRD) {
         runners = 1;
     }
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x100) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_SECOND) {
         runners++;
     }
     inning = g_Scores.inningPhase;
-    if (inning >= 4 && g_Scores.halfInning != 0 && runners != 0) {
+    // >= INNING_PHASE_FINAL includes extra innings.
+    if (inning >= INNING_PHASE_FINAL && g_Scores.halfInning != 0 && runners != 0) {
         if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
             g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
-    if (inning >= 3 && runners != 0) {
+    if (inning >= INNING_PHASE_LATE && runners != 0) {
         battingScore = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
         fieldingScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
         if (battingScore < fieldingScore && battingScore + runners >= fieldingScore) {

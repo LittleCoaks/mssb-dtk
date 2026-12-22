@@ -324,13 +324,13 @@ void drawSpriteLayer(SpriteBufEntry* layer) {
 }
 
 void setSpriteZPreset(int mode) {
-    if (mode == 2) {
+    if (mode == SPRITE_Z_PRESET_LESS) {
         u32 prev = currentSpriteRenderState->zModeReg;
 
         if (setSpriteZMode(GX_TRUE, GX_LESS, GX_TRUE)) {
             currentSpriteRenderState->savedZModeReg = prev;
         }
-    } else if (mode != 0) {
+    } else if (mode != SPRITE_Z_PRESET_NO_TEST) {
         setSpriteZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     } else {
         setSpriteZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
@@ -491,17 +491,26 @@ static inline s32 updateSpriteBlend(void) {
     return 0;
 }
 
+/* SpriteRenderState.alphaMode: the alpha test is either the normal GREATER test or off.
+ * SPRITE_ALPHA_TEST_ON (0): GDSetAlphaCompare(GX_GREATER, ...) and the render state's own z mode.
+ * SPRITE_ALPHA_TEST_OFF (2): GDSetAlphaCompare(GX_ALWAYS, ...) and Z_MODE_TEST_OFF. Any value but ON counts as off,
+ * so the value 2 is kept as it is. */
+enum {
+    SPRITE_ALPHA_TEST_ON = 0,
+    SPRITE_ALPHA_TEST_OFF = 2,
+};
+
 static inline s32 updateSpriteAlphaCompare(void) {
-    s32 mode = 0;
+    s32 mode = SPRITE_ALPHA_TEST_ON;
 
     if (currentSpriteRenderState->disableAlphaTest != 0) {
-        mode = 2;
+        mode = SPRITE_ALPHA_TEST_OFF;
     }
     if (previousSpriteState->alphaMode == mode) {
         return 0;
     }
     previousSpriteState->alphaMode = mode;
-    if (mode != 0) {
+    if (mode != SPRITE_ALPHA_TEST_ON) {
         if (previousSpriteState->zModeReg != Z_MODE_TEST_OFF) {
             previousSpriteState->zModeReg = Z_MODE_TEST_OFF;
             spriteReserve(5);

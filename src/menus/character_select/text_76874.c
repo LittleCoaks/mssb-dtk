@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/character_select/text_76874.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "menus/character_select/text_744C8.h"
 #include "main/ui/File_0x80034e20.h"
@@ -41,7 +42,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
             }
         }
     }
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         CHANNEL_RECORD(scene, channel, 0xA)->frame = 15 << 16;
         CHANNEL_RECORD(scene, channel, 0xA)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 0x1E)->playMode = UI_PLAY_BACKWARD;
@@ -62,9 +63,9 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
             }
         }
         makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
-    if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
         s32 ready;
         s32 expected = 1;
 
@@ -80,7 +81,7 @@ void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
         if (ready == expected) {
             cssWork.swapSourceSlot[channel] = FIELDING_POSITION_NONE;
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             if (cssWork.readyAfterLineupEdit[channel]) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
@@ -115,7 +116,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 previousSlot = i;
             }
         }
-        if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
             if (previous != FIELDING_POSITION_NONE) {
                 ROSTER_RECORD(scene, 0x46, previous, channel)->frame = 0;
                 ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_FORWARD;
@@ -129,9 +130,9 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_FORWARD;
             }
             makeCursorUnmovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
             ready = 0;
             expected = 0;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS &&
@@ -143,7 +144,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             if (ready == expected) {
                 cssWork.swapSourceSelected[channel] = 1;
                 makeCursorMovable(channel);
-                gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             }
         }
     } else {
@@ -157,7 +158,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 currentSlot = i;
             }
         }
-        if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
             if (previous != FIELDING_POSITION_NONE) {
                 if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
                     ROSTER_RECORD(scene, 0x58, previous, channel)->frame = cursorPositions.roster.rosterCharID[channel][previousSlot]
@@ -188,9 +189,9 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
             }
             css_showCharacterStats(scene, channel);
             makeCursorUnmovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
             ready = 0;
             expected = 0;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS &&
@@ -203,7 +204,7 @@ void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
                 cssWork.swapSourceSelected[channel] = 0;
                 cssWork.swapSourceSlot[channel] = FIELDING_POSITION_NONE;
                 makeCursorMovable(channel);
-                gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             }
         }
     }
@@ -227,7 +228,7 @@ void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
             previousSlot = i;
         }
     }
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+    if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
         if (previous != cssWork.lineupCursor[channel]) {
             ROSTER_RECORD(scene, 0x46, previous, channel)->playMode = UI_PLAY_BACKWARD;
             if (cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][previousSlot] != NUM_CHOOSABLE_CHARACTERS) {
@@ -240,9 +241,9 @@ void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_STOP;
         }
         makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
-    if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] == SET_UP_STEP_PLAYING) {
         ready = 0;
         expected = 0;
         if (cssWork.swapSourceSlot[channel] != cssWork.lineupCursor[channel] && cursorPositions.roster.rosterCharID[channel][previousSlot] != CHAR_ID_NONE &&
@@ -255,15 +256,15 @@ void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
             cssWork.swapSourceSelected[channel] = 0;
             cssWork.swapSourceSlot[channel] = FIELDING_POSITION_NONE;
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         }
     }
 }
 
 // .text:0x00078034 size:0x28 mapped:0x806B70C8
 void css_startStepWithoutAnim(int unused, int channel) {
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+    if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
+        gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -275,7 +276,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
     s32 ready;
     s32 i;
 
-    if (gameSetUpStep.screen == 2 && cssWork.zMenuOpen[channel] == 0) {
+    if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT && cssWork.zMenuOpen[channel] == 0) {
         if (cssWork.onCharacterGrid[channel] == 0) {
             if (cssWork.lineupCursorPrev[channel] != cssWork.lineupCursor[channel]) {
                 css_showCharacterStats(scene, channel);
@@ -289,12 +290,12 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
     {
         if (gameSetUpStep.preventCursorMovement[channel]) {
             makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
         } else {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) {
                 gameSetUpStep.currentCharacterSelectProcess[channel] = 0;
             }
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         }
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (Static_Stats_Tables.captainSelectedID[channel] == cursorPositions.roster.rosterCharID[channel][i]) {
@@ -331,7 +332,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
         }
         cssWork.rosterClearAnimating[channel] = 1;
     }
-    if (gameSetUpStep.screen == 2 && cssWork.zMenuOpen[channel] == 0 && cssWork.variantChanged[channel] != 0) {
+    if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT && cssWork.zMenuOpen[channel] == 0 && cssWork.variantChanged[channel] != 0) {
         s32 position = cssWork.lineupCursor[channel];
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -431,10 +432,10 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
             cssWork.zMenuCharID[channel] = character;
         }
         characterFrame = character << 16;
-        abilities = Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.FieldingStats;
-        pushPull = Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.HitTrajectoryPushPull;
-        highLow = Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.HitTrajectoryHighLow;
-        stance = Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.BattingStance;
+        abilities = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.FieldingStats;
+        pushPull = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.HitTrajectoryPushPull;
+        highLow = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.HitTrajectoryHighLow;
+        stance = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.BattingStance;
         CHANNEL_RECORD(scene, channel, 0xB4)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0xCA)->frame = characterFrame;
         CHANNEL_RECORD(scene, channel, 0xCC)->frame = fn_80064918(character) << 16;
@@ -557,10 +558,10 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
             }
         }
         cssWork.zMenuCharID[channel] = character;
-        starType = Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.CaptainStarHitPitch;
+        starType = Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.CaptainStarHitPitch;
         if (starType == CAPTAIN_STAR_TYPE_NONE) {
-            swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
-            pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
+            swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarSwing);
+            pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarPitch);
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             swing = (starType - 1) & 0xFF;
             pitch = swing;
@@ -569,14 +570,14 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
             starIndex = translateStarPitchHitIndex(star);
 #if VERSION >= VERSION_US
             if ((s8)starIndex != -1 && ((s8 *)&g_Challenge)[0x15F1 + (s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
-                swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
-                pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
+                swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarSwing);
+                pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarPitch);
             } else if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT) {
 #else
             if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0) {
 #endif
-                swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
-                pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
+                swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarSwing);
+                pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / CHAR_STATS_PER_ROW)][(s8)(character % CHAR_STATS_PER_ROW)].stats.NonCaptainStarPitch);
             } else {
                 swing = star & 0xFF;
                 pitch = (starType - 1) & 0xFF;

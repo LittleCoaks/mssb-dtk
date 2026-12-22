@@ -4,6 +4,19 @@
 #include "game/challenge/challenge_state.h"
 
 #define SAVE_CHALLENGE_SLOTS 3
+/* A slot index that means every Challenge slot, not one (applyLoadedSaveData, storeSaveSlots). */
+#define SAVE_SLOT_ALL SAVE_CHALLENGE_SLOTS
+#define SAVE_CHALLENGE_DIFFICULTIES 4 // rows of the flagsRequired table, and the difficulty values a valid slot can hold
+#define SAVE_MAX_COINS 1000           // the save check rejects coins above this
+/* blockMask bits of the card tasks and mode of applyLoadedSaveData. Value 2 is the Challenge slot block. */
+#define SAVE_BLOCK_OPTIONS 1 // the options block (bit 0 of checkSaveDataCrc)
+#define SAVE_BLOCK_CHALLENGE 2
+#define SAVE_BLOCK_ALL 7
+/* checkSaveDataCrc bits: options (bit 0) and the three Challenge slots (bits 1-3). */
+#define SAVE_BLOCK_MASK_ALL 0xF
+#define SAVE_ICON_BYTES 0x2380   // the save file icon data
+#define SAVE_BANNER_BYTES 0xE60  // the save file banner data: colour-indexed (96 x 32 pixels, 0x200-byte palette)
+#define SAVE_IMAGE_BYTES 0x10000 // the size of the save image
 
 // Block header written in front of each checksummed block of the save image.
 typedef struct SaveBlockHeader {
@@ -13,7 +26,7 @@ typedef struct SaveBlockHeader {
 
 // Options and unlock block of the save image.
 typedef struct SaveOptions {
-    /* 0x000 */ u8 _000[0x36];
+    /* 0x000 */ u8 _000[NUM_CHOOSABLE_CHARACTERS]; // one byte per character tracker (characterStaticIndexes trackerIdx)
     /* 0x036 */ u8 _036[0x10];
     /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0x049 */ u8 _049[3];
@@ -41,13 +54,13 @@ typedef struct SaveImage {
     /* 0x044 */ SaveBlockHeader header;
     /* 0x048 */ SaveOptions options;
     /* 0x5F8 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xD51C */ u8 padding[0x10000 - 0xD51C];
+    /* 0xD51C */ u8 padding[SAVE_IMAGE_BYTES - 0xD51C];
 } SaveImage; // size: 0x10000
 
 // In-memory copy of the save's Challenge slots and option tables.
 typedef struct SaveMirror {
     /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xCF18 */ u8 _CF18[0x36];
+    /* 0xCF18 */ u8 _CF18[NUM_CHOOSABLE_CHARACTERS]; // same tracker bytes as SaveOptions._000
     /* 0xCF4E */ u8 _CF4E[0x10];
     /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0xCF61 */ u8 _CF61[3];

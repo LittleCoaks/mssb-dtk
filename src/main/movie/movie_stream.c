@@ -2,6 +2,7 @@
 #include "main/file/File_0x800a6304.h"
 
 #define ALIGN32(x) (((x) + 31) & ~31)
+#define MOVIE_ARAM_COPY_CHUNK 0x4000 // bytes moved from the disc stream to ARAM per preloadMovieAram call
 
 u8 movieAramWriteCount = 0;
 u32 movieStreamFileSize = 0;
@@ -17,7 +18,7 @@ MovieBuffer movieRamBuffer;
 static void movieStream_commonOrder(void) {
     movieAramReadRequests[0].owner = 0;
     movieAramWriteRequests[0].owner = 0;
-    movieAramRing.busy = 0;
+    movieAramRing.busy = MOVIE_RING_IDLE;
     movieRamBuffer.streamSize = 0;
 }
 
@@ -27,11 +28,11 @@ void freeMovieStreamAram(void) {
 
 static inline BOOL fillMovieBuffer(MovieBuffer* buf, u32 aligned, u32 first, u32 second, u8* wrap) {
     aramReadMovieData((u8*)buf->write, first);
-    while (movieAramRing.busy != 0) {
+    while (movieAramRing.busy != MOVIE_RING_IDLE) {
     }
     if (second != 0) {
         aramReadMovieData(wrap, second);
-        while (movieAramRing.busy != 0) {
+        while (movieAramRing.busy != MOVIE_RING_IDLE) {
         }
     }
     if (buf->write + aligned < buf->end) {
@@ -94,11 +95,11 @@ static inline BOOL sendMovieChunks(u32 size, u32 first, u32 second, u8* src, u8*
         aramWriteMovieData(src, size);
     } else {
         aramWriteMovieData(src, first);
-        while (movieAramRing.busy != 0) {
+        while (movieAramRing.busy != MOVIE_RING_IDLE) {
         }
         aramWriteMovieData(wrap, second);
     }
-    while (movieAramRing.busy != 0) {
+    while (movieAramRing.busy != MOVIE_RING_IDLE) {
     }
     if (size != 0) {
         consumeDiskStream(size);
@@ -138,8 +139,8 @@ BOOL preloadMovieAram(void) {
     if (ring->ready != 0) {
         return TRUE;
     }
-    if (ring->size > ring->totalWritten + 0x4000) {
-        size = 0x4000;
+    if (ring->size > ring->totalWritten + MOVIE_ARAM_COPY_CHUNK) {
+        size = MOVIE_ARAM_COPY_CHUNK;
     } else {
         size = ring->size - ring->totalWritten;
     }
@@ -148,7 +149,7 @@ BOOL preloadMovieAram(void) {
         refillMovieBuffer(movieRamBuffer.size);
         (void)movieAramRing.totalWritten;
         cancelDiskStream();
-        while (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        while (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
         }
         ring->ready = 1;
         return TRUE;
@@ -230,19 +231,19 @@ void aramReadMovieData(u8* dest, u32 size) {
         }
         if ((ring->writePos > ring->readPos && end > ring->writePos) ||
             (ring->writePos < ring->readPos && end > ring->writePos && second != 0)) {
-            ring->busy = 3;
+            ring->busy = MOVIE_RING_REFUSED;
             return;
         }
         ring->readStep = size;
-        ring->busy = 2;
+        ring->busy = MOVIE_RING_READING;
         DCInvalidateRange(dest, first);
         ARQPostRequest(&movieAramReadRequests[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
                        advanceMovieAramRead);
         DCInvalidateRange(dest, first);
         if (second != 0) {
-            while (ring->busy != 0) {
+            while (ring->busy != MOVIE_RING_IDLE) {
             }
-            ring->busy = 2;
+            ring->busy = MOVIE_RING_READING;
             DCInvalidateRange(dest + first, second);
             ARQPostRequest(&movieAramReadRequests[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
                            second, advanceMovieAramRead);
@@ -260,7 +261,7 @@ void advanceMovieAramRead(u32 request) {
     }
     movieAramRing.filled -= ring->readStep;
     movieAramRing.totalRead += ring->readStep;
-    movieAramRing.busy = 0;
+    movieAramRing.busy = MOVIE_RING_IDLE;
 }
 
 void aramWriteMovieData(u8* src, u32 size) {
@@ -283,7 +284,7 @@ void aramWriteMovieData(u8* src, u32 size) {
     }
     if ((ring->writePos > ring->readPos && end > ring->readPos && second != 0) ||
         (ring->writePos < ring->readPos && end > ring->readPos)) {
-        ring->busy = 3;
+        ring->busy = MOVIE_RING_REFUSED;
         return;
     }
     if (movieAramRing.filled > movieAramRing.size) {
@@ -292,14 +293,14 @@ void aramWriteMovieData(u8* src, u32 size) {
     }
     ring->writeStep = size;
     movieAramWriteCount++;
-    ring->busy = 1;
+    ring->busy = MOVIE_RING_WRITING;
     DCFlushRangeNoSync(src, first);
     ARQPostRequest(&movieAramWriteRequests[0], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src, ring->writePos, first,
                    advanceMovieAramWrite);
     if (second != 0) {
-        while (ring->busy != 0) {
+        while (ring->busy != MOVIE_RING_IDLE) {
         }
-        ring->busy = 1;
+        ring->busy = MOVIE_RING_WRITING;
         DCFlushRangeNoSync(src + first, second);
         ARQPostRequest(&movieAramWriteRequests[1], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src + first, ring->start,
                        second, advanceMovieAramWrite);
@@ -315,7 +316,7 @@ void advanceMovieAramWrite(u32 request) {
     }
     movieAramRing.totalWritten += ring->writeStep;
     movieAramRing.filled += ring->writeStep;
-    movieAramRing.busy = 0;
+    movieAramRing.busy = MOVIE_RING_IDLE;
 }
 
 void initMovieStream(s32 aramSize, u32 size) {

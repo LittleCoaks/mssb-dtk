@@ -57,7 +57,7 @@ void challengeBoard_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOW:
         entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_RELOAD:
     case 0x24:
@@ -90,7 +90,7 @@ void menuMessage_updateScreenDim(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         nodeShow(nodeOf(scene, entry));
@@ -123,7 +123,7 @@ void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         nodeShow(nodeOf(scene, entry));
@@ -224,7 +224,7 @@ void menuMessage_updatePortraitFrame(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         nodeShow(nodeOf(scene, entry));
@@ -355,17 +355,17 @@ void menuMessage_updateBubbleBurstMarks(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
-        if (menuWork->bubbleKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == MESSAGE_BUBBLE_SPIKY_BURST) {
             nodeShow(nodeOf(scene, entry));
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        if (menuWork->bubbleKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == MESSAGE_BUBBLE_SPIKY_BURST) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
         }
         entry->state = ENTRY_STATE_HIDING;
@@ -386,7 +386,7 @@ void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         nodeSetFrame(nodeOf(scene, entry), 0);
@@ -414,7 +414,7 @@ void challengePauseMenu_updateRoot(TextScene *scene, MenuEntry *entry) {
         nodeHide(nodeOf(scene, entry));
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         nodeShow(nodeOf(scene, entry));

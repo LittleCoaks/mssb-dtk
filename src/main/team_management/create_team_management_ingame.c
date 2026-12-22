@@ -8,7 +8,7 @@ void createTeamManagementScreen_inGame(u32 priority, s8 team, u8 player) {
     g_TeamManagement.teamManagementProcessID = 0;
     g_TeamManagement.teamThatPaused = team;
     g_TeamManagement.onMainPauseMenu = 0;
-    if (g_d_GameSettings._06 != 2) {
+    if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         g_TeamManagement.playerWhoPaused = 0;
     } else {
         g_TeamManagement.playerWhoPaused = player;

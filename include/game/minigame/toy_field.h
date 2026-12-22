@@ -3,6 +3,48 @@
 
 #include "mssbTypes.h"
 
+// toyField_allPanelsBonusState: the all-panels bonus, awarded when every panel is lit.
+typedef enum _TOY_FIELD_ALL_PANELS_BONUS {
+    TOY_FIELD_ALL_PANELS_NONE = 0,
+    TOY_FIELD_ALL_PANELS_START = 1,
+    TOY_FIELD_ALL_PANELS_COUNTING = 2,
+    TOY_FIELD_ALL_PANELS_DONE = 3,
+} TOY_FIELD_ALL_PANELS_BONUS;
+
+// toyField_runsAwardState: the runs points for a hit, shown as a banner.
+typedef enum _TOY_FIELD_RUNS_AWARD {
+    TOY_FIELD_RUNS_AWARD_NONE = 0,
+    TOY_FIELD_RUNS_AWARD_START = 1,
+    TOY_FIELD_RUNS_AWARD_AWARDED = 2,
+    TOY_FIELD_RUNS_AWARD_BANNER_DONE = 3,
+} TOY_FIELD_RUNS_AWARD;
+
+// toyField_slotStage. Value 1 is used by the slot code but its meaning is not known, so it has no name here.
+typedef enum _TOY_FIELD_SLOT_STAGE {
+    TOY_FIELD_SLOT_SPINNING = 0,
+    TOY_FIELD_SLOT_APPLY_EVENT = 2,
+    TOY_FIELD_SLOT_EVENT_APPLIED = 3,
+} TOY_FIELD_SLOT_STAGE;
+
+// Reel stages in g_Minigame.toyField_reelHudStage, toyFieldHud_slotMachine.
+typedef enum _TOY_FIELD_REEL_HUD_STAGE {
+    TOY_FIELD_REEL_HUD_STAGE_SPINNING,
+    TOY_FIELD_REEL_HUD_STAGE_SLOWING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPED,
+} TOY_FIELD_REEL_HUD_STAGE;
+
+// Symbols on each slot machine reel. A reel's position wraps after the last one.
+#define TOY_FIELD_REEL_SYMBOL_COUNT 7
+
+// toyField_reelState[i] for each slot machine reel. STOPPED is set in toy_field_hud.c when the reel lands.
+typedef enum _TOY_FIELD_REEL_STATE {
+    TOY_FIELD_REEL_SPINNING = 0,
+    TOY_FIELD_REEL_SLOWING = 1,
+    TOY_FIELD_REEL_STOPPING = 2,
+    TOY_FIELD_REEL_STOPPED = 3,
+} TOY_FIELD_REEL_STATE;
+
 void toyField_updateAllPanelsBonus(void);
 void toyField_applySlotEvent(void);
 void toyFieldPickEventTargets(void);
@@ -49,7 +91,7 @@ extern u8 minigameParticipantCounts[36];
 extern u8 minigameChallengeOpponentCounts[8];
 extern u8 minigameChallengeOpponentPools[44];
 extern u8 minigameChallengeAIStrength[8];
-extern s16 toyField_reelSymbols[3][7];
+extern s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT];
 extern s16 toyField_coinLifetimeFrames[4];
 extern s16 minigameTuningConstants[10];
 

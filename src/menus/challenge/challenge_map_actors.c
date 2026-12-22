@@ -18,6 +18,13 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
 
+// menuWork->talkFacing: which way a host faces while it talks to the player.
+typedef enum TalkFacing {
+    TALK_FACING_HOST_TOWARD = 0, // the host faces the player
+    TALK_FACING_OTHER = 1, // the partner is not a patrolling host
+    TALK_FACING_HOST_AWAY = 2, // the host faces away
+} TalkFacing;
+
 // Degrees to radians.
 #define DEGREES(angle) (3.1415927f * (angle) / 180.0f)
 #define IS_HOST(actor) ((actor) >= MAP_ACTOR_HOST_FIRST && (actor) <= MAP_ACTOR_HOST_LAST)
@@ -165,6 +172,7 @@ static inline void playFootsteps(MapActor *actor) {
 
 // Sets work buffer 0x1978F1: 0 when a patrolling host faces the player, 2 when it faces away,
 // 1 for everyone else.
+// The caller's steps 0 and 1 are its own steps (START and WALK, or START and UPDATE).
 static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     MapActor *other = ACTOR((s8)actor->talkPartner);
     MapActor *self = ACTOR(idx);
@@ -172,12 +180,12 @@ static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     f32 diff = wrapAngleRad(other->heading) - heading;
     if (other->state == MAP_ACTOR_STATE_PATROL && (actor->step == 0 || actor->step == 1)) {
         if ((f32)fabs(diff) < DEGREES(90.0f)) {
-            menuWork->talkFacing = 0;
+            menuWork->talkFacing = TALK_FACING_HOST_TOWARD;
         } else {
-            menuWork->talkFacing = 2;
+            menuWork->talkFacing = TALK_FACING_HOST_AWAY;
         }
     } else {
-        menuWork->talkFacing = 1;
+        menuWork->talkFacing = TALK_FACING_OTHER;
     }
 }
 
@@ -206,6 +214,111 @@ static inline f32 getTurnStep(f32 angle) {
     return step;
 }
 
+// Steps of each state. actor->step indexes the state's step table (mapActor*Steps), so a value means one thing only inside its state.
+typedef enum MapActorWalkSlowStep {
+    WALK_SLOW_STEP_START,
+    WALK_SLOW_STEP_WALK,
+    WALK_SLOW_STEP_STOP,
+} MapActorWalkSlowStep;
+
+typedef enum MapActorWalkToNodeStep {
+    WALK_TO_NODE_STEP_START,
+    WALK_TO_NODE_STEP_WALK,
+    WALK_TO_NODE_STEP_STOP,
+} MapActorWalkToNodeStep;
+
+typedef enum MapActorStandStep {
+    STAND_STEP_START,
+    STAND_STEP_IDLE,
+} MapActorStandStep;
+
+typedef enum MapActorStandCheckContactStep {
+    STAND_CHECK_CONTACT_STEP_START,
+    STAND_CHECK_CONTACT_STEP_UPDATE,
+} MapActorStandCheckContactStep;
+
+typedef enum MapActorWaitForPlayerStep {
+    WAIT_FOR_PLAYER_STEP_START,
+    WAIT_FOR_PLAYER_STEP_WAIT,
+    WAIT_FOR_PLAYER_STEP_TURN_TO_PLAYER,
+    WAIT_FOR_PLAYER_STEP_UNTIL_PLAYER_LEAVES,
+} MapActorWaitForPlayerStep;
+
+typedef enum MapActorWanderStep {
+    WANDER_STEP_PICK_NODE,
+    WANDER_STEP_WALK,
+    WANDER_STEP_PAUSE,
+    WANDER_STEP_FACE_PLAYER,
+    WANDER_STEP_DONE,
+} MapActorWanderStep;
+
+typedef enum MapActorPatrolStep {
+    PATROL_STEP_PICK_NODE,
+    PATROL_STEP_WALK,
+    PATROL_STEP_PAUSE,
+    PATROL_STEP_TURN_TO_PLAYER,
+    PATROL_STEP_WAIT_TALK_END,
+} MapActorPatrolStep;
+
+typedef enum MapActorStandFacingFrontStep {
+    STAND_FACING_FRONT_STEP_START,
+    STAND_FACING_FRONT_STEP_IDLE,
+} MapActorStandFacingFrontStep;
+
+// Win, lose and tie have the same three steps.
+typedef enum MapActorResultPoseStep {
+    RESULT_POSE_STEP_START,
+    RESULT_POSE_STEP_WAIT_ANIM,
+    RESULT_POSE_STEP_LOOP,
+} MapActorResultPoseStep;
+
+typedef enum MapActorWalkBackStep {
+    WALK_BACK_STEP_START,
+    WALK_BACK_STEP_WALK,
+    WALK_BACK_STEP_STOP,
+} MapActorWalkBackStep;
+
+typedef enum MapActorAppearByPlayerStep {
+    APPEAR_BY_PLAYER_STEP_START,
+    APPEAR_BY_PLAYER_STEP_IDLE,
+    APPEAR_BY_PLAYER_STEP_IDLE2,
+} MapActorAppearByPlayerStep;
+
+typedef enum MapActorRunAwayStep {
+    RUN_AWAY_STEP_START,
+    RUN_AWAY_STEP_FIRST_LEG,
+    RUN_AWAY_STEP_LAST_LEG,
+    RUN_AWAY_STEP_END,
+} MapActorRunAwayStep;
+
+typedef enum MapActorGreetPlayerStep {
+    GREET_PLAYER_STEP_START,
+    GREET_PLAYER_STEP_WAIT_FOR_PLAYER,
+    GREET_PLAYER_STEP_TURN_TO_PLAYER,
+    GREET_PLAYER_STEP_UNTIL_PLAYER_LEAVES,
+} MapActorGreetPlayerStep;
+
+// Fade in and fade in on the menu have the same three steps.
+typedef enum MapActorFadeInStep {
+    FADE_IN_STEP_START,
+    FADE_IN_STEP_UPDATE,
+    FADE_IN_STEP_DONE,
+} MapActorFadeInStep;
+
+typedef enum MapActorFadeOutStep {
+    FADE_OUT_STEP_START,
+    FADE_OUT_STEP_UPDATE,
+    FADE_OUT_STEP_HIDDEN,
+    FADE_OUT_STEP_RESET_LIGHTING,
+} MapActorFadeOutStep;
+
+// Jump into and jump out of a warp have the same three steps.
+typedef enum MapActorJumpWarpStep {
+    JUMP_WARP_STEP_START,
+    JUMP_WARP_STEP_MOVE,
+    JUMP_WARP_STEP_LAND,
+} MapActorJumpWarpStep;
+
 static inline void meetPlayer(MapActor *actor, s32 idx, s16 nextStep) {
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
     actor->result = MAP_ACTOR_RESULT_MET;
@@ -219,7 +332,7 @@ static inline void startPatrolPause(MapActor *actor, s32 idx) {
     actor->moveMode = MAP_ACTOR_MOVE_STOP_NOW;
     actor->targetDistance = 0.0f;
     actor->speed = 0.0f;
-    actor->step = 2;
+    actor->step = PATROL_STEP_PAUSE;
 }
 
 // Turns 3 degrees per frame towards the player, then moves on to nextStep.
@@ -253,7 +366,7 @@ void mapActor_walkSlow_start(MapActor *actor) {
     mapActor_setTarget(idx, actor->nodePos.x, actor->nodePos.z);
     actor->moveMode = MAP_ACTOR_MOVE_SPEED_012;
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
-    actor->step = 1;
+    actor->step = WALK_SLOW_STEP_WALK;
 }
 
 // .text:0x00071B80 size:0xEC mapped:0x806B0C14
@@ -263,7 +376,7 @@ void mapActor_walkSlow_walk(MapActor *actor) {
     if (actor->targetDistance <= 0.0f) {
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        actor->step = 2;
+        actor->step = WALK_SLOW_STEP_STOP;
     }
 }
 
@@ -297,7 +410,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
             actor->touchedActor = i;
             break;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (IS_HOST(actor->touchedActor)) {
         mapActor_angleToActor(idx, actor->touchedActor);
@@ -324,8 +437,8 @@ void mapActor_walkToNode_start(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
-        actor->step = 1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->step = WALK_TO_NODE_STEP_WALK;
     }
     if (actor->isTalking == 1) {
         updateTalkFacing(actor, idx);
@@ -360,7 +473,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
             actor->touchedActor = i;
             break;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (IS_HOST(actor->touchedActor)) {
         mapActor_angleToActor(idx, actor->touchedActor);
@@ -378,7 +491,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
             stopAtNearestNode(actor, idx);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (flag == FALSE) {
         mapActor_updateMovement(idx);
@@ -394,7 +507,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
         } else {
             MAP->mapActors[MAP_ACTOR_PLAYER].currentNode = MAP->mapActors[MAP_ACTOR_PLAYER].previousNode;
         }
-        actor->step = 2;
+        actor->step = WALK_TO_NODE_STEP_STOP;
         return;
     }
     if (actor->isTalking == 1) {
@@ -420,7 +533,7 @@ void mapActor_walkToNode_stop(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->isTalking == 1) {
         updateTalkFacing(actor, idx);
@@ -437,10 +550,11 @@ void mapActor_stand(MapActor *actor) {
 void mapActor_stand_start(MapActor *actor) {
     MAP->mapActors[actor->index].isVisible = TRUE;
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_STAND);
-    actor->step = 1;
+    actor->step = STAND_STEP_IDLE;
 }
 
 // .text:0x000704A0 size:0xC mapped:0x806AF534
+// Step 2 is past the end of mapActorStandSteps. The original does this too.
 void mapActor_stand_idle(MapActor *actor) {
     actor->step = 2;
 }
@@ -477,9 +591,9 @@ void mapActor_standCheckContact_start(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
-    actor->step = 1;
+    actor->step = STAND_CHECK_CONTACT_STEP_UPDATE;
 }
 
 // .text:0x0006FE6C size:0x2A4 mapped:0x806AEF00
@@ -502,7 +616,7 @@ void mapActor_standCheckContact_update(MapActor *actor) {
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
 }
 
@@ -521,22 +635,22 @@ void mapActor_waitForPlayer_start(MapActor *actor) {
     if (IS_HOST(idx)) {
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 2);
+            meetPlayer(actor, idx, WAIT_FOR_PLAYER_STEP_TURN_TO_PLAYER);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR) {
-            meetPlayer(actor, idx, 2);
+            meetPlayer(actor, idx, WAIT_FOR_PLAYER_STEP_TURN_TO_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
-    actor->step = 1;
+    actor->step = WAIT_FOR_PLAYER_STEP_WAIT;
 }
 
 // .text:0x0006F88C size:0x280 mapped:0x806AE920
@@ -547,31 +661,31 @@ void mapActor_waitForPlayer_wait(MapActor *actor) {
         s32 isTalking = mapActor_isTalking(MAP_ACTOR_PLAYER);
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (isTalking == 1 && host == idx) {
-            meetPlayer(actor, idx, 2);
+            meetPlayer(actor, idx, WAIT_FOR_PLAYER_STEP_TURN_TO_PLAYER);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR) {
-            meetPlayer(actor, idx, 2);
+            meetPlayer(actor, idx, WAIT_FOR_PLAYER_STEP_TURN_TO_PLAYER);
         } else if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
 }
 
 // .text:0x0006F78C size:0x100 mapped:0x806AE820
 void mapActor_waitForPlayer_turnToPlayer(MapActor *actor) {
-    turnToPlayer(actor, 3);
+    turnToPlayer(actor, WAIT_FOR_PLAYER_STEP_UNTIL_PLAYER_LEAVES);
 }
 
 // .text:0x0006F72C size:0x60 mapped:0x806AE7C0
 void mapActor_waitForPlayer_untilPlayerLeaves(MapActor *actor) {
     f32 dist = (f32)fabs(PSVECDistance(&ACTOR(MAP_ACTOR_PLAYER)->pos, &actor->pos));
     if (dist > 1.6f) {
-        actor->step = 1;
+        actor->step = WAIT_FOR_PLAYER_STEP_WAIT;
     }
 }
 
@@ -596,7 +710,7 @@ void mapActor_wander_pickNode(MapActor *actor) {
     for (j = 0; j < 4; j++) {
         id = challengeMapNodeLinks[MAP->mapActors[idx].currentNode][j];
         if (id != -1 && MAP->mapNodes[id].isBlocked == 0 &&
-            MAP->mapNodes[id].eventKind != 7 && MAP->mapNodes[id].eventKind != 8) {
+            MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_7 && MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_8) {
             candidates[count] = id;
             count++;
         }
@@ -611,24 +725,24 @@ void mapActor_wander_pickNode(MapActor *actor) {
     if (IS_HOST(idx)) {
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
             return;
         }
-        actor->touchedActor = -1;
-        actor->step = 1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->step = WANDER_STEP_WALK;
     } else {
-        actor->touchedActor = -1;
-        actor->step = 1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->step = WANDER_STEP_WALK;
     }
 }
 
@@ -640,22 +754,22 @@ void mapActor_wander_walk(MapActor *actor) {
     if (IS_HOST(idx)) {
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         } else {
-            actor->touchedActor = -1;
+            actor->touchedActor = MAP_ACTOR_NONE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->targetDistance <= 0.0f) {
         actor->previousNode = actor->currentNode;
@@ -663,9 +777,9 @@ void mapActor_wander_walk(MapActor *actor) {
         if (rand() % 100 < 10) {
             mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
             actor->timerFrames = rand() % 180 + 60;
-            actor->step = 2;
+            actor->step = WANDER_STEP_PAUSE;
         } else {
-            actor->step = 0;
+            actor->step = WANDER_STEP_PICK_NODE;
         }
     }
 }
@@ -679,27 +793,27 @@ void mapActor_wander_pause(MapActor *actor) {
         s32 isTalking = mapActor_isTalking(MAP_ACTOR_PLAYER);
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (isTalking == 1 && host == idx) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, WANDER_STEP_FACE_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
         } else {
-            actor->touchedActor = -1;
+            actor->touchedActor = MAP_ACTOR_NONE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     cd = actor->timerFrames;
     actor->timerFrames = cd - 1;
     if (cd == 0) {
-        actor->step = 0;
+        actor->step = WANDER_STEP_PICK_NODE;
     }
 }
 
@@ -725,7 +839,7 @@ void mapActor_wander_facePlayer(MapActor *actor) {
 
 // .text:0x0006E880 size:0xC mapped:0x806AD914
 void mapActor_wander_done(MapActor *actor) {
-    actor->step = 4;
+    actor->step = WANDER_STEP_DONE;
 }
 
 // .text:0x0006E848 size:0x38 mapped:0x806AD8DC
@@ -765,13 +879,13 @@ void mapActor_patrol_pickNode(MapActor *actor) {
     if (IS_HOST(idx)) {
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 4);
+            meetPlayer(actor, idx, PATROL_STEP_WAIT_TALK_END);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, PATROL_STEP_TURN_TO_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
@@ -786,17 +900,17 @@ void mapActor_patrol_pickNode(MapActor *actor) {
                     actor->targetDistance = 0.0f;
                     actor->speed = 0.0f;
                     actor->patrolStep = 0;
-                    actor->step = 2;
+                    actor->step = PATROL_STEP_PAUSE;
                     return;
                 }
             }
             actor->touchedActor = MAP_ACTOR_PLAYER;
             actor->patrolStep = -1;
-            actor->step = 0;
+            actor->step = PATROL_STEP_PICK_NODE;
         }
     } else {
-        actor->touchedActor = -1;
-        actor->step = 1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->step = PATROL_STEP_WALK;
     }
 }
 
@@ -808,22 +922,22 @@ void mapActor_patrol_walk(MapActor *actor) {
     if (IS_HOST(idx)) {
         s32 host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 4);
+            meetPlayer(actor, idx, PATROL_STEP_WAIT_TALK_END);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR) {
-            meetPlayer(actor, idx, 3);
+            meetPlayer(actor, idx, PATROL_STEP_TURN_TO_PLAYER);
             return;
         }
         if (IS_HOST(idx)) {
             actor->touchedActor = MAP_ACTOR_PLAYER;
             actor->patrolStep = -1;
-            actor->step = 0;
+            actor->step = PATROL_STEP_PICK_NODE;
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     if (actor->targetDistance <= 0.0f) {
         actor->previousNode = actor->currentNode;
@@ -846,13 +960,13 @@ void mapActor_patrol_pause(MapActor *actor) {
         }
         host = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
         if (mapActor_isTalking(MAP_ACTOR_PLAYER) == 1 && host == idx) {
-            meetPlayer(actor, idx, 4);
+            meetPlayer(actor, idx, PATROL_STEP_WAIT_TALK_END);
             return;
         }
     }
     if (mapActor_isTouching(idx, other)) {
         if (idx == MAP_ACTOR_BOWSER_JR) {
-            meetPlayer(actor, idx, 4);
+            meetPlayer(actor, idx, PATROL_STEP_WAIT_TALK_END);
             return;
         }
         if (IS_HOST(idx)) {
@@ -863,23 +977,23 @@ void mapActor_patrol_pause(MapActor *actor) {
             } else {
                 actor->touchedActor = MAP_ACTOR_PLAYER;
                 actor->patrolStep = -1;
-                actor->step = 0;
+                actor->step = PATROL_STEP_PICK_NODE;
             }
         }
     } else {
-        actor->touchedActor = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
     }
     timer = actor->timerFrames;
     actor->timerFrames = timer - 1;
     if (timer == 0) {
-        actor->step = 0;
+        actor->step = PATROL_STEP_PICK_NODE;
     }
 }
 
 // .text:0x0006D968 size:0x1C8 mapped:0x806AC9FC
 void mapActor_patrol_turnToPlayer(MapActor *actor) {
     s32 idx = actor->index;
-    turnToPlayer(actor, 4);
+    turnToPlayer(actor, PATROL_STEP_WAIT_TALK_END);
     if (MAP->mapActors[MAP_ACTOR_PLAYER].isTalking == 0) {
         startPatrolPause(actor, idx);
     }
@@ -904,12 +1018,12 @@ void mapActor_standFacingFront_start(MapActor *actor) {
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_STAND);
     actor->heading = 0.0f;
     actor->facing = 0.0f;
-    actor->step = 1;
+    actor->step = STAND_FACING_FRONT_STEP_IDLE;
 }
 
 // .text:0x0006D748 size:0xC mapped:0x806AC7DC
 void mapActor_standFacingFront_idle(MapActor *actor) {
-    actor->step = 1;
+    actor->step = STAND_FACING_FRONT_STEP_IDLE;
 }
 
 // .text:0x0006D710 size:0x38 mapped:0x806AC7A4
@@ -923,13 +1037,13 @@ void mapActor_win_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainWinVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
-        playMenuSound(challengeCaptainWinVoices[6]);
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
+        playMenuSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_WIN);
-    actor->step = 1;
+    actor->step = RESULT_POSE_STEP_WAIT_ANIM;
 }
 
 // .text:0x0006D4F8 size:0xDC mapped:0x806AC58C
@@ -937,7 +1051,7 @@ void mapActor_win_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_WIN_LOOP);
         actor->timerFrames = 0x1E;
-        actor->step = 2;
+        actor->step = RESULT_POSE_STEP_LOOP;
     }
 }
 
@@ -957,13 +1071,13 @@ void mapActor_lose_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainLossVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
-        playMenuSound(challengeCaptainLossVoices[6]);
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
+        playMenuSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_LOSE);
-    actor->step = 1;
+    actor->step = RESULT_POSE_STEP_WAIT_ANIM;
 }
 
 // .text:0x0006D298 size:0xDC mapped:0x806AC32C
@@ -971,7 +1085,7 @@ void mapActor_lose_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_LOSE_LOOP);
         actor->timerFrames = 0x1E;
-        actor->step = 2;
+        actor->step = RESULT_POSE_STEP_LOOP;
     }
 }
 
@@ -991,7 +1105,7 @@ void mapActor_tie_start(MapActor *actor) {
     actor->facing = 0.0f;
     actor->heading = 0.0f;
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_TIE);
-    actor->step = 1;
+    actor->step = RESULT_POSE_STEP_WAIT_ANIM;
 }
 
 // .text:0x0006D088 size:0xDC mapped:0x806AC11C
@@ -999,7 +1113,7 @@ void mapActor_tie_waitAnim(MapActor *actor) {
     if (mapModels_isActorAnimAtStart(actor->modelIndex)) {
         mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_TIE_LOOP);
         actor->timerFrames = 0x1E;
-        actor->step = 2;
+        actor->step = RESULT_POSE_STEP_LOOP;
     }
 }
 
@@ -1022,7 +1136,7 @@ void mapActor_walkBack_start(MapActor *actor) {
     actor->moveMode = MAP_ACTOR_MOVE_WALK;
     mapActor_updateMovement(idx);
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
-    actor->step = 1;
+    actor->step = WALK_BACK_STEP_WALK;
 }
 
 // .text:0x0006CCB8 size:0x11C mapped:0x806ABD4C
@@ -1038,7 +1152,7 @@ void mapActor_walkBack_walk(MapActor *actor) {
             }
         }
         MAP->mapActors[MAP_ACTOR_PLAYER].currentNode = MAP->mapActors[MAP_ACTOR_PLAYER].targetNode;
-        actor->step = 2;
+        actor->step = WALK_BACK_STEP_STOP;
     }
 }
 
@@ -1084,17 +1198,17 @@ void mapActor_appearByPlayer_start(MapActor *actor) {
                    -(map->mapActors[MAP_ACTOR_PLAYER].pos.z - actor->pos.z));
     actor->heading = r;
     challengeMap_spawnActorBurst(actor->index, 0);
-    actor->step = 1;
+    actor->step = APPEAR_BY_PLAYER_STEP_IDLE;
 }
 
 // .text:0x0006C97C size:0xC mapped:0x806ABA10
 void mapActor_appearByPlayer_idle(MapActor *actor) {
-    actor->step = 2;
+    actor->step = APPEAR_BY_PLAYER_STEP_IDLE2;
 }
 
 // .text:0x0006C970 size:0xC mapped:0x806ABA04
 void mapActor_appearByPlayer_idle2(MapActor *actor) {
-    actor->step = 2;
+    actor->step = APPEAR_BY_PLAYER_STEP_IDLE2;
 }
 
 // .text:0x0006C938 size:0x38 mapped:0x806AB9CC
@@ -1114,7 +1228,7 @@ void mapActor_runAway_start(MapActor *actor) {
         flag = 1;
     } else if (actor->pos.x > challengeMapNodePositions[40].x &&
                actor->pos.z > challengeMapNodePositions[40].z) {
-        memcpy(&actor->nodePos, &challengeMapNodePositions[42], sizeof(Vec));
+        memcpy(&actor->nodePos, &challengeMapNodePositions[CHALLENGE_MAP_NODE_BOWSER_CAPTAIN], sizeof(Vec));
         flag = 0;
     } else {
         memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
@@ -1131,9 +1245,9 @@ void mapActor_runAway_start(MapActor *actor) {
         fn_2_8F73C(MAP_OBJECT_COINS, 1);
     }
     if (flag == 1) {
-        actor->step = 1;
+        actor->step = RUN_AWAY_STEP_FIRST_LEG;
     } else {
-        actor->step = 2;
+        actor->step = RUN_AWAY_STEP_LAST_LEG;
     }
 }
 
@@ -1145,12 +1259,12 @@ void mapActor_runAway_firstLeg(MapActor *actor) {
         if (MAP->barrierStands == 1) {
             actor->moveMode = MAP_ACTOR_MOVE_STOP;
             actor->result = MAP_ACTOR_RESULT_ARRIVED;
-            actor->step = 3;
+            actor->step = RUN_AWAY_STEP_END;
         } else {
-            memcpy(&actor->nodePos, &challengeMapNodePositions[42], sizeof(Vec));
+            memcpy(&actor->nodePos, &challengeMapNodePositions[CHALLENGE_MAP_NODE_BOWSER_CAPTAIN], sizeof(Vec));
             mapActor_setTarget(idx, 0.2f + actor->nodePos.x, 0.5f + actor->nodePos.z);
             mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
-            actor->step = 2;
+            actor->step = RUN_AWAY_STEP_LAST_LEG;
         }
     }
 }
@@ -1161,7 +1275,7 @@ void mapActor_runAway_lastLeg(MapActor *actor) {
     if (actor->targetDistance <= 0.0f) {
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        actor->step = 3;
+        actor->step = RUN_AWAY_STEP_END;
     }
 }
 
@@ -1182,27 +1296,27 @@ void mapActor_greetPlayer_start(MapActor *actor) {
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_STAND);
     actor->facing = actor->heading;
     challengeMap_spawnActorBurst(MAP->opponentCaptain, 0);
-    actor->step = 1;
+    actor->step = GREET_PLAYER_STEP_WAIT_FOR_PLAYER;
 }
 
 // .text:0x0006C120 size:0x70 mapped:0x806AB1B4
 void mapActor_greetPlayer_waitForPlayer(MapActor *actor) {
     f32 dist = (f32)fabs(PSVECDistance(&ACTOR(MAP_ACTOR_PLAYER)->pos, &actor->pos));
     if (dist < 1.6f && dist != 0.0f) {
-        actor->step = 2;
+        actor->step = GREET_PLAYER_STEP_TURN_TO_PLAYER;
     }
 }
 
 // .text:0x0006C020 size:0x100 mapped:0x806AB0B4
 void mapActor_greetPlayer_turnToPlayer(MapActor *actor) {
-    turnToPlayer(actor, 3);
+    turnToPlayer(actor, GREET_PLAYER_STEP_UNTIL_PLAYER_LEAVES);
 }
 
 // .text:0x0006BFC0 size:0x60 mapped:0x806AB054
 void mapActor_greetPlayer_untilPlayerLeaves(MapActor *actor) {
     f32 dist = (f32)fabs(PSVECDistance(&ACTOR(MAP_ACTOR_PLAYER)->pos, &actor->pos));
     if (dist > 1.6f) {
-        actor->step = 1;
+        actor->step = GREET_PLAYER_STEP_WAIT_FOR_PLAYER;
     }
 }
 
@@ -1217,7 +1331,7 @@ void mapActor_fadeIn_start(MapActor *actor) {
     mapActor_setAnim(actor->index, MAP_ACTOR_ANIM_STAND);
     MAP->mapActors[actor->index].alpha = 0xFF;
     actor->opacity = 0.0f;
-    actor->step = 1;
+    actor->step = FADE_IN_STEP_UPDATE;
 }
 
 // .text:0x0006BDE0 size:0xA0 mapped:0x806AAE74
@@ -1230,13 +1344,13 @@ void mapActor_fadeIn_update(MapActor *actor) {
         MAP->mapActors[actor->index].alpha = v;
     } else {
         MAP->mapActors[actor->index].alpha = 0xFF;
-        actor->step = 2;
+        actor->step = FADE_IN_STEP_DONE;
     }
 }
 
 // .text:0x0006BDD4 size:0xC mapped:0x806AAE68
 void mapActor_fadeIn_done(MapActor *actor) {
-    actor->step = 2;
+    actor->step = FADE_IN_STEP_DONE;
 }
 
 // .text:0x0006BD9C size:0x38 mapped:0x806AAE30
@@ -1252,7 +1366,7 @@ void mapActor_fadeInOnMenu_start(MapActor *actor) {
     actor->facing = 0.0f;
     mapActor_setAlpha(actor->index, 0xFF);
     actor->opacity = 0.0f;
-    actor->step = 1;
+    actor->step = FADE_IN_STEP_UPDATE;
 }
 
 // .text:0x0006BC0C size:0xA0 mapped:0x806AACA0
@@ -1265,13 +1379,13 @@ void mapActor_fadeInOnMenu_update(MapActor *actor) {
         MAP->mapActors[actor->index].alpha = v;
     } else {
         MAP->mapActors[actor->index].alpha = 0xFF;
-        actor->step = 2;
+        actor->step = FADE_IN_STEP_DONE;
     }
 }
 
 // .text:0x0006BC00 size:0xC mapped:0x806AAC94
 void mapActor_fadeInOnMenu_done(MapActor *actor) {
-    actor->step = 2;
+    actor->step = FADE_IN_STEP_DONE;
 }
 
 // .text:0x0006BBC8 size:0x38 mapped:0x806AAC5C
@@ -1284,7 +1398,7 @@ void mapActor_fadeOut_start(MapActor *actor) {
     MAP->mapActors[actor->index].isVisible = TRUE;
     MAP->mapActors[actor->index].alpha = 0xFF;
     actor->opacity = 1.0f;
-    actor->step = 1;
+    actor->step = FADE_OUT_STEP_UPDATE;
 }
 
 // .text:0x0006BAD8 size:0xA4 mapped:0x806AAB6C
@@ -1297,7 +1411,7 @@ void mapActor_fadeOut_update(MapActor *actor) {
     } else {
         MAP->mapActors[actor->index].alpha = 0;
         MAP->mapActors[actor->index].isVisible = FALSE;
-        actor->step = 2;
+        actor->step = FADE_OUT_STEP_HIDDEN;
     }
 }
 
@@ -1305,7 +1419,7 @@ void mapActor_fadeOut_update(MapActor *actor) {
 void mapActor_fadeOut_hidden(MapActor *actor) {
     s32 idx = actor->index;
     MAP->mapActors[idx].alpha = 0xFF;
-    actor->step = 3;
+    actor->step = FADE_OUT_STEP_RESET_LIGHTING;
 }
 
 // .text:0x0006BA50 size:0x5C mapped:0x806AAAE4
@@ -1313,7 +1427,7 @@ void mapActor_fadeOut_resetLighting(MapActor *actor) {
     GXColor color = inputParams[0].ambient;
     color.a = 0xFF;
     adjustLightingParams(0, color);
-    actor->step = 2;
+    actor->step = FADE_OUT_STEP_HIDDEN;
 }
 
 // .text:0x0006BA18 size:0x38 mapped:0x806AAAAC
@@ -1341,7 +1455,7 @@ void mapActor_jumpIntoWarp_start(MapActor *actor) {
     }
     mapActor_setTarget(idx, actor->nodePos.x, actor->nodePos.z);
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_JUMP);
-    actor->step = 1;
+    actor->step = JUMP_WARP_STEP_MOVE;
 }
 
 // .text:0x0006B620 size:0x124 mapped:0x806AA6B4
@@ -1352,7 +1466,7 @@ void mapActor_jumpIntoWarp_move(MapActor *actor) {
     if (actor->targetDistance <= 0.0f) {
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        actor->step = 2;
+        actor->step = JUMP_WARP_STEP_LAND;
     }
 }
 
@@ -1385,7 +1499,7 @@ void mapActor_jumpOutOfWarp_start(MapActor *actor) {
     }
     mapActor_setTarget(idx, actor->nodePos.x, actor->nodePos.z);
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_JUMP);
-    actor->step = 1;
+    actor->step = JUMP_WARP_STEP_MOVE;
 }
 
 // .text:0x0006B120 size:0x118 mapped:0x806AA1B4
@@ -1395,7 +1509,7 @@ void mapActor_jumpOutOfWarp_move(MapActor *actor) {
     mapActor_updateJump(idx, 0.0f);
     if (actor->targetDistance <= 0.0f) {
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
-        actor->step = 2;
+        actor->step = JUMP_WARP_STEP_LAND;
     }
 }
 
@@ -1466,8 +1580,8 @@ void mapActors_init(void) {
         actor->moveMode = MAP_ACTOR_MOVE_WALK;
         actor->_AC = 0;
         actor->alpha = 0xFF;
-        actor->touchedActor = -1;
-        actor->nearbyHost = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
 }
 
@@ -1499,8 +1613,8 @@ void mapActors_reset(void) {
         actor->_C1 = 0;
         actor->_AC = 0;
         actor->alpha = 0xFF;
-        actor->touchedActor = -1;
-        actor->nearbyHost = -1;
+        actor->touchedActor = MAP_ACTOR_NONE;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
 }
 
@@ -1731,7 +1845,7 @@ void mapActor_updateMovement(s32 idx) {
         actor->speed = 0.12f;
         break;
     case MAP_ACTOR_MOVE_WALK:
-        if (idx == 0) {
+        if (idx == MAP_ACTOR_PLAYER) {
             kind = MAP->captain;
             actor->speed = challengeCaptainWalkSpeeds[kind];
         } else {
@@ -1882,13 +1996,13 @@ void mapActor_accelerate(s32 idx) {
         s16 a1 = radToSAng(actor->heading);
         s16 a2 = radToSAng(actor->startHeading);
         s16 d = wrapAngleS16((s16)(a1 - a2));
-        if (d < 0x200) {
+        if (d < ANGLE4K(45)) {
             actor->turnKind = 0;
-        } else if (d < 0x600) {
+        } else if (d < ANGLE4K(135)) {
             actor->turnKind = 3;
-        } else if (d < 0xA00) {
+        } else if (d < ANGLE4K(225)) {
             actor->turnKind = 1;
-        } else if (d < 0xE00) {
+        } else if (d < ANGLE4K(315)) {
             actor->turnKind = 2;
         } else {
             actor->turnKind = 0;
@@ -2097,7 +2211,7 @@ u8 mapActor_isTouching(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2117,7 +2231,7 @@ u8 mapActor_isNear(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain] + challengeCaptainExtraRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2254,13 +2368,13 @@ void mapActor_setTalkPartner(s32 idx, s32 partner) {
 s32 mapActor_findNearbyHost(s32 idx) {
     MapActor *actor = ACTOR(idx);
     s32 i;
-    actor->nearbyHost = -1;
+    actor->nearbyHost = MAP_ACTOR_NONE;
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         if (mapActor_isNear(idx, i) && IS_HOST(i)) {
             actor->nearbyHost = i;
             break;
         }
-        actor->nearbyHost = -1;
+        actor->nearbyHost = MAP_ACTOR_NONE;
     }
     return actor->nearbyHost;
 }
@@ -2268,9 +2382,9 @@ s32 mapActor_findNearbyHost(s32 idx) {
 // .text:0x000683EC size:0xE4 mapped:0x806A7480
 void mapActor_debugPlaceBowserJrAtPlayer(void) {
     ChallengeState *map = MAP;
-    map->mapActors[1].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
-    map->mapActors[1].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
-    map->mapActors[1].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
     mapActor_placeAtNode(MAP_ACTOR_BOWSER_JR, MAP->mapActors[MAP_ACTOR_PLAYER].currentNode);
     MAP->mapActors[MAP_ACTOR_BOWSER_JR].currentNode = MAP->mapActors[MAP_ACTOR_PLAYER].currentNode;
     setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_WANDER);

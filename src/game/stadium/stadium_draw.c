@@ -359,6 +359,14 @@ static StadiumViewCallback viewProjectionTasks[4][2] = {
 
 void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 
+// Codes with STADIUM_ATLAS_SKIP_FLAG set in a menu text string: a move, not a glyph.
+typedef enum _STADIUM_TEXT_CODE {
+    STADIUM_TEXT_CODE_END = 0,
+    STADIUM_TEXT_CODE_NEWLINE = 1, // back to the start column, one cell down
+    STADIUM_TEXT_CODE_HALF_CELL = 2, // advance half a cell
+    STADIUM_TEXT_CODE_CELL = 3 // advance one cell
+} STADIUM_TEXT_CODE;
+
 #define STADIUM_ATLAS_SKIP_FLAG 0x4000
 #define STADIUM_ATLAS_PAGED_FLAG 0x8000
 #define STADIUM_ATLAS_COLUMNS 46
@@ -366,6 +374,8 @@ void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 #define STADIUM_ATLAS_HALF_CELL_SIZE 11
 #define STADIUM_ATLAS_CELLS_PER_PAGE (STADIUM_ATLAS_COLUMNS * STADIUM_ATLAS_COLUMNS)
 #define STADIUM_ATLAS_HALF_COLUMNS (STADIUM_ATLAS_COLUMNS * 2)
+#define STADIUM_SCORE_DIGIT_WIDTH 16
+#define STADIUM_SCORE_DIGIT_HEIGHT 18
 
 void loadStadiumFile_unused(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
@@ -731,11 +741,11 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
         }
     }
     if (count > digitSlots) {
-        width = digitSlots * 16 / count;
+        width = digitSlots * STADIUM_SCORE_DIGIT_WIDTH / count;
     } else {
-        width = 16;
+        width = STADIUM_SCORE_DIGIT_WIDTH;
     }
-    x = x + digitSlots * 16 - width;
+    x = x + digitSlots * STADIUM_SCORE_DIGIT_WIDTH - width;
     remaining = value;
     if (outline) {
         GXClearVtxDesc();
@@ -751,9 +761,9 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
         GXSetLineWidth(18, GX_TO_ZERO);
         GXBegin(GX_LINES, GX_VTXFMT0, 4);
         GXPosition3f32(x, y, -0.5f);
-        GXPosition3f32(x + width, y + 18, -0.5f);
+        GXPosition3f32(x + width, y + STADIUM_SCORE_DIGIT_HEIGHT, -0.5f);
         GXPosition3f32(x + width, y, -0.5f);
-        GXPosition3f32(x, y + 18, -0.5f);
+        GXPosition3f32(x, y + STADIUM_SCORE_DIGIT_HEIGHT, -0.5f);
         GXEnd();
         GXSetLineWidth(6, GX_TO_ZERO);
         x -= width;
@@ -762,7 +772,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
     for (i = 0; i < count; i++) {
         digit = remaining % 10;
         decodeStadiumAtlasGlyph(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
-        drawStadiumGlyph(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
+        drawStadiumGlyph(texture, x, y, x + width, y + STADIUM_SCORE_DIGIT_HEIGHT, column, row, cellWidth, cellHeight, foreground, background, 0);
         x -= width;
         remaining /= 10;
     }
@@ -1076,15 +1086,15 @@ void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground
         code = *text++;
         if (code & STADIUM_ATLAS_SKIP_FLAG) {
             switch (code & 0x3FFF) {
-            case 0:
+            case STADIUM_TEXT_CODE_END:
                 return;
-            case 2:
+            case STADIUM_TEXT_CODE_HALF_CELL:
                 x += STADIUM_ATLAS_HALF_CELL_SIZE;
                 break;
-            case 3:
+            case STADIUM_TEXT_CODE_CELL:
                 x += STADIUM_ATLAS_CELL_SIZE;
                 break;
-            case 1:
+            case STADIUM_TEXT_CODE_NEWLINE:
                 x = initialX;
                 y += STADIUM_ATLAS_CELL_SIZE;
                 break;

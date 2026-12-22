@@ -3,6 +3,12 @@
 
 #include "mssbTypes.h"
 
+// Shared scene states (scene->state) for HUD scenes with a setup step and then an update step.
+typedef enum _MINIGAME_HUD_STATE {
+    MINIGAME_HUD_STATE_SETUP,
+    MINIGAME_HUD_STATE_UPDATE,
+} MINIGAME_HUD_STATE;
+
 /* Drawing-script node scratch shared by the minigame HUD scenes. */
 typedef struct MinigameHudScene {
     /*0x00*/ u8 _00[0x14];

@@ -120,13 +120,21 @@ static f32 spriteFxScales[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
 extern void getParticleViewMtx(Mtx out);
 
+// Phase of the sprite effect. The draw function moves START to PLAYING, then PLAYING to DONE after 16 frames.
+// keyframedSpriteEffect_stop sets DONE. The draw function returns TRUE when DONE.
+typedef enum _SPRITE_FX_PHASE {
+    SPRITE_FX_PHASE_START,   // the first draw sets the time to 0
+    SPRITE_FX_PHASE_PLAYING, // the time counts up by 1 each draw
+    SPRITE_FX_PHASE_DONE,
+} SPRITE_FX_PHASE;
+
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
-static u8 spriteFxPhase;
+static E(u8, SPRITE_FX_PHASE) spriteFxPhase;
 static SpriteFxState spriteFxState;
 #define HUD_PHASE(state) (((u8*)(state))[0x14])
 
 void keyframedSpriteEffect_stop(void) {
-    spriteFxPhase = 2;
+    spriteFxPhase = SPRITE_FX_PHASE_DONE;
 }
 
 f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t) {
@@ -177,13 +185,13 @@ BOOL keyframedSpriteEffect_draw(void) {
     int idx;
 
     switch (HUD_PHASE(state)) {
-    case 0:
-        HUD_PHASE(state) = 1;
+    case SPRITE_FX_PHASE_START:
+        HUD_PHASE(state) = SPRITE_FX_PHASE_PLAYING;
         state->time = 0.0f;
-    case 1:
+    case SPRITE_FX_PHASE_PLAYING:
         state->time += 1.0f;
         if (state->time >= 16.0f) {
-            HUD_PHASE(state) = 2;
+            HUD_PHASE(state) = SPRITE_FX_PHASE_DONE;
         }
         break;
     }
@@ -205,5 +213,5 @@ BOOL keyframedSpriteEffect_draw(void) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     }
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    return HUD_PHASE(state) == 2;
+    return HUD_PHASE(state) == SPRITE_FX_PHASE_DONE;
 }

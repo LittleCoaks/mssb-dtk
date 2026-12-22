@@ -4,6 +4,14 @@
 #include "mssbTypes.h"
 #include "main/system/scene_task_list.h"
 
+// Texture state of one ball, strike or out light, passed to setUIPartTextureFromElement.
+typedef enum _BALL_STRIKE_OUT_LIGHT {
+    BALL_STRIKE_OUT_LIGHT_STRIKE_ON,
+    BALL_STRIKE_OUT_LIGHT_BALL_ON,
+    BALL_STRIKE_OUT_LIGHT_OUT_ON,
+    BALL_STRIKE_OUT_LIGHT_OFF
+} BALL_STRIKE_OUT_LIGHT;
+
 void chargeGaugeHud_update(void);
 void chargeGaugeHud_init(void);
 void pitchChargeGaugeHud_update(void);

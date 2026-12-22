@@ -34,6 +34,23 @@
 #include "main/frontend/menu_header.h"
 #include "main/file/dvd_cancel.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_utils.h"
+
+// Frames the largeMenuTable timer waits for a show or hide to finish.
+#define DICTIONARY_WAIT_FRAMES 0x10
+// String indexes in TEXT_BANK_RECORDS (not bank ids) for the intro title and the intro text, each + entry row.
+#define DICTIONARY_TEXT_INTRO_TITLE_BASE 0x213
+#define DICTIONARY_TEXT_INTRO_BASE 0x215
+
+// Groups of dictionaryRowLayout, as largeMenuTable->flags indexes them. Group 1 has no entries here.
+enum {
+    DICTIONARY_GROUP_FRAME = 0,           // the window, the bottom panel and the category tabs
+    DICTIONARY_GROUP_INTRO = 2,           // the book, and the intro text and title of the category page
+    DICTIONARY_GROUP_LIST = 3,            // the entry list: its rows, title, buttons and description
+    DICTIONARY_GROUP_CATEGORY_CURSOR = 4, // the cursor on the category page
+    DICTIONARY_GROUP_LIST_CURSOR = 5,     // the cursor on the entry list
+    DICTIONARY_GROUP_PAGE_COUNTER = 6,    // the page counter of an entry
+};
 
 void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
@@ -340,7 +357,7 @@ void dictionary_updateListCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     }
 }
@@ -428,11 +445,11 @@ void dictionary_updateIntroText(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
-                                                       0x215, 0);
+                                                       DICTIONARY_TEXT_INTRO_BASE, 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + 0x215);
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + DICTIONARY_TEXT_INTRO_BASE);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWING;
         break;
@@ -462,7 +479,7 @@ void dictionary_updateIntroText(TextScene *scene, MenuEntry *entry) {
         break;
     }
 
-    screenTextArray.blocks[entry->textChannel].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = TEXT_JUSTIFY_CENTER;
     ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
@@ -474,11 +491,11 @@ void dictionary_updateIntroTitle(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_RECORDS,
-                                                       0x213, 0);
+                                                       DICTIONARY_TEXT_INTRO_TITLE_BASE, 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + 0x213);
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_RECORDS, entry->row + DICTIONARY_TEXT_INTRO_TITLE_BASE);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWING;
         break;
@@ -508,7 +525,7 @@ void dictionary_updateIntroTitle(TextScene *scene, MenuEntry *entry) {
         break;
     }
 
-    screenTextArray.blocks[entry->textChannel].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = TEXT_JUSTIFY_CENTER;
     ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
@@ -559,7 +576,7 @@ void dictionary_updateEntryTitle(TextScene *scene, MenuEntry *entry) {
         break;
     }
 
-    screenTextArray.blocks[entry->textChannel].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = TEXT_JUSTIFY_CENTER;
     ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
@@ -617,7 +634,7 @@ void dictionary_updateListRow(TextScene *scene, MenuEntry *entry) {
         ret = getUIPartColor(scene, 0x26, 0, 0);
     }
     ENTRY_RECORD(scene, entry)->rgba = (ret & ~0xFF) | (ENTRY_RECORD(scene, entry)->rgba & 0xFF);
-    screenTextArray.blocks[entry->textChannel].justify = 0;
+    screenTextArray.blocks[entry->textChannel].justify = TEXT_JUSTIFY_LEFT;
     ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
@@ -669,8 +686,8 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
 
     }
 
-    screenTextArray.blocks[entry->textChannel].justify = 0;
-    screenTextArray.blocks[entry->textChannel].verticalAlign = 1;
+    screenTextArray.blocks[entry->textChannel].justify = TEXT_JUSTIFY_LEFT;
+    screenTextArray.blocks[entry->textChannel].verticalAlign = TEXT_ALIGN_MIDDLE;
     ENTRY_RECORD(scene, entry)->rgba = (ENTRY_RECORD(scene, entry)->rgba & ~0xFF) | entry->alpha;
 }
 
@@ -908,12 +925,12 @@ s32 dictionary_getSelectedCategory(void) {
 }
 
 static inline void finishDictionaryFrame(void) {
-    if (hugeAnimStruct._307A == 2) {
-        if (challengeState->screenMode != 4) {
+    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
         updateMenuSceneCamera();
-        if (challengeState->screenMode != 4) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             updateMenuSceneActors();
         }
     }
@@ -967,7 +984,7 @@ void dictionaryScreen(void) {
 
     case DICTIONARY_STEP_START:
         insertSceneTask(menuMusicTask, 2);
-        changeScene(SCENE_TRANSITION_FADE_IN, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         mapActors_reset();
         insertSceneTask(mapActors_updateTask, 2);
         origin.x = origin.y = origin.z = 0.0f;
@@ -991,11 +1008,11 @@ void dictionaryScreen(void) {
             entry->handle = dictionaryRowLayout[i].handle;
             entry->index = dictionaryRowLayout[i].index;
         }
-        largeMenuTable->flags[MENU_REQUEST_INIT][0] = 1;
+        largeMenuTable->flags[MENU_REQUEST_INIT][DICTIONARY_GROUP_FRAME] = 1;
         largeMenuTable->flags[MENU_REQUEST_INIT][1] = 1;
-        largeMenuTable->flags[MENU_REQUEST_INIT][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_INIT][3] = 1;
-        largeMenuTable->flags[MENU_REQUEST_INIT][6] = 1;
+        largeMenuTable->flags[MENU_REQUEST_INIT][DICTIONARY_GROUP_INTRO] = 1;
+        largeMenuTable->flags[MENU_REQUEST_INIT][DICTIONARY_GROUP_LIST] = 1;
+        largeMenuTable->flags[MENU_REQUEST_INIT][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
         menuWork->prevDictionaryCategory = 0;
         menuWork->dictionaryCategory = 0;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_FADE_IN;
@@ -1003,17 +1020,17 @@ void dictionaryScreen(void) {
 
     case DICTIONARY_STEP_WAIT_FADE_IN:
         if (sceneTransition.done != 0) {
-            largeMenuTable->flags[MENU_REQUEST_SHOW][0] = 1;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_FRAME] = 1;
             largeMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
-            largeMenuTable->flags[MENU_REQUEST_SHOW][2] = 1;
-            largeMenuTable->timer = 0x10;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_INTRO] = 1;
+            largeMenuTable->timer = DICTIONARY_WAIT_FRAMES;
             menuControlVariables->currentState = DICTIONARY_STEP_WAIT_CATEGORIES;
         }
         break;
 
     case DICTIONARY_STEP_WAIT_CATEGORIES:
         if (largeMenuTable->timer-- == 0) {
-            largeMenuTable->flags[MENU_REQUEST_SHOW][4] = 1;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_CATEGORY_CURSOR] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_SELECT_CATEGORY;
         }
         break;
@@ -1022,27 +1039,27 @@ void dictionaryScreen(void) {
         if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_LEFT) {
             menuWork->prevDictionaryCategory = menuWork->dictionaryCategory;
             menuWork->dictionaryCategory = (menuWork->dictionaryCategory + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_RIGHT) {
             menuWork->prevDictionaryCategory = menuWork->dictionaryCategory;
             menuWork->dictionaryCategory = (menuWork->dictionaryCategory + 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         buttons = g_PadInput[menuWork->activePort].trg;
         if (buttons & PAD_BUTTON_A) {
             menuControlVariables->currentState = DICTIONARY_STEP_CONFIRM_CATEGORY;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & PAD_BUTTON_B) {
             menuControlVariables->currentState = DICTIONARY_STEP_CANCEL;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
     case DICTIONARY_STEP_CONFIRM_CATEGORY:
         largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_INTRO] = 1;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_CATEGORIES_HIDDEN;
-        largeMenuTable->timer = 0x10;
+        largeMenuTable->timer = DICTIONARY_WAIT_FRAMES;
         break;
 
     case DICTIONARY_STEP_WAIT_CATEGORIES_HIDDEN:
@@ -1053,10 +1070,10 @@ void dictionaryScreen(void) {
 
     case DICTIONARY_STEP_CANCEL:
         largeMenuTable->timer = 0x14;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][0] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_FRAME] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_INTRO] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_CATEGORY_CURSOR] = 1;
         menuNumber.closeRequest = 1;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_HIDDEN;
         break;
@@ -1069,15 +1086,15 @@ void dictionaryScreen(void) {
         menuWork->listCursorRow = 0;
         menuWork->dictionaryPage = 0;
         largeMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][3] = 1;
-        largeMenuTable->flags[MENU_REQUEST_SHOW][6] = 1;
-        largeMenuTable->timer = 0x10;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_LIST] = 1;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
+        largeMenuTable->timer = DICTIONARY_WAIT_FRAMES;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_LIST;
         break;
 
     case DICTIONARY_STEP_WAIT_LIST:
         if (largeMenuTable->timer-- == 0) {
-            largeMenuTable->flags[MENU_REQUEST_SHOW][5] = 1;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_LIST_CURSOR] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_SELECT_ENTRY;
         }
         break;
@@ -1091,8 +1108,8 @@ void dictionaryScreen(void) {
             menuWork->listFirstEntry = dictionaryCategoryFirstEntries[menuWork->dictionaryCategory];
             menuWork->listCursorRow = 0;
             menuWork->dictionaryPage = 0;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
-            largeMenuTable->flags[MENU_REQUEST_RELOAD][6] = 1;
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+            largeMenuTable->flags[MENU_REQUEST_RELOAD][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_ENTRY_CHANGED;
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_RIGHT) {
             menuWork->prevDictionaryCategory = menuWork->dictionaryCategory;
@@ -1102,8 +1119,8 @@ void dictionaryScreen(void) {
             menuWork->listFirstEntry = dictionaryCategoryFirstEntries[menuWork->dictionaryCategory];
             menuWork->listCursorRow = 0;
             menuWork->dictionaryPage = 0;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
-            largeMenuTable->flags[MENU_REQUEST_RELOAD][6] = 1;
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+            largeMenuTable->flags[MENU_REQUEST_RELOAD][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_ENTRY_CHANGED;
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_UP || g_PadInput[menuWork->activePort].rep == PAD_BUTTON_DOWN) {
             menuWork->prevListFirstEntry = menuWork->listFirstEntry;
@@ -1111,36 +1128,36 @@ void dictionaryScreen(void) {
             menuList_moveCursor(&menuWork->listCursorRow, &menuWork->listFirstEntry, menuWork->listEntryCount, 5, 9);
             menuWork->dictionaryCategory = dictionary_getSelectedCategory();
             menuWork->dictionaryPage = 0;
-            largeMenuTable->flags[MENU_REQUEST_RELOAD][6] = 1;
+            largeMenuTable->flags[MENU_REQUEST_RELOAD][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_ENTRY_CHANGED;
         } else {
             buttons = g_PadInput[menuWork->activePort].trg;
             if ((buttons & PAD_BUTTON_A) && (pageCount = dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry]) >= 2) {
                 menuWork->dictionaryPage = ((s8)menuWork->dictionaryPage + 1) % pageCount;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-                largeMenuTable->flags[MENU_REQUEST_REFRESH][6] = 1;
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             } else if (buttons & PAD_BUTTON_B) {
                 menuControlVariables->currentState = DICTIONARY_STEP_CLOSE_LIST;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
         }
         break;
 
     case DICTIONARY_STEP_CLOSE_LIST:
         largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][5] = 1;
-        largeMenuTable->flags[MENU_REQUEST_HIDE][6] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_LIST] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_LIST_CURSOR] = 1;
+        largeMenuTable->flags[MENU_REQUEST_HIDE][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
         mapActor_setState(0, 0x12);
-        largeMenuTable->timer = 0x10;
+        largeMenuTable->timer = DICTIONARY_WAIT_FRAMES;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_LIST_HIDDEN;
         break;
 
     case DICTIONARY_STEP_WAIT_LIST_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
             largeMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
-            largeMenuTable->flags[MENU_REQUEST_SHOW][2] = 1;
-            largeMenuTable->timer = 0x10;
+            largeMenuTable->flags[MENU_REQUEST_SHOW][DICTIONARY_GROUP_INTRO] = 1;
+            largeMenuTable->timer = DICTIONARY_WAIT_FRAMES;
             menuControlVariables->currentState = DICTIONARY_STEP_WAIT_CATEGORIES;
         }
         break;
@@ -1152,14 +1169,14 @@ void dictionaryScreen(void) {
     case DICTIONARY_STEP_WAIT_HIDDEN:
         if (largeMenuTable->timer-- == 0) {
             stopMenuVoice2();
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = DICTIONARY_STEP_WAIT_FADE_OUT;
         }
         break;
 
     case DICTIONARY_STEP_WAIT_FADE_OUT:
         if (sceneTransition.covered != 0) {
-            hugeAnimStruct._307A = 0;
+            hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = TRUE;
             menuControlVariables->currentState = DICTIONARY_STEP_EXIT;
@@ -1228,7 +1245,7 @@ void dictionary_loadTask(void) {
         item->phase = DICTIONARY_LOAD_WAIT_TEXT;
         break;
     case DICTIONARY_LOAD_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = DICTIONARY_LOAD_LOAD_TEXTURES;
         }

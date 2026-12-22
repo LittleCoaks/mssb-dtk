@@ -164,7 +164,7 @@ void menuHeader_updateTicker(DrawingSceneStruct *node) {
     s32 width;
 
     if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {
-        if (menuNumber.tickerState == 0) {
+        if (menuNumber.tickerState == TICKER_STATE_OPENING) {
             for (i = 0; i < menuNumber.tickerCount; i++) {
                 REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
             }
@@ -188,16 +188,16 @@ void menuHeader_updateTicker(DrawingSceneStruct *node) {
                     }
                 }
                 if ((REC(node, REC_TICKER_OPEN)->frame >> 16) > 15 && menuNumber.tickerOpening != 0) {
-                    menuNumber.tickerState = 1;
+                    menuNumber.tickerState = TICKER_STATE_WAITING;
                     menuNumber.tickerOpening = 0;
                 }
             }
-        } else if (menuNumber.tickerState == 1) {
+        } else if (menuNumber.tickerState == TICKER_STATE_WAITING) {
             if ((REC(node, REC_TICKER_OPEN)->frame >> 16) == 0x73) {
-                menuNumber.tickerState = 2;
+                menuNumber.tickerState = TICKER_STATE_SCROLLING;
                 REC(node, REC_TICKER_SCROLL)->playMode = UI_PLAY_FORWARD;
             }
-        } else if (menuNumber.tickerState == 2) {
+        } else if (menuNumber.tickerState == TICKER_STATE_SCROLLING) {
             calculateTextBlockWidth(menuNumber.textBlocks[menuNumber.tickerCurrent]);
             width = calculateTextBlockWidth(menuNumber.textBlocks[menuNumber.tickerCurrent]);
             if ((REC_AT(node, REC_TICKER_SCROLL, menuNumber.tickerCurrent)->frame >> 16) > width) {
@@ -226,7 +226,7 @@ void menuHeader_updateTicker(DrawingSceneStruct *node) {
         REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
         REC(node, REC_TICKER_OPEN)->frame = 0;
         REC(node, REC_TICKER_OPEN)->playMode = UI_PLAY_STOP;
-        menuNumber.tickerState = 0;
+        menuNumber.tickerState = TICKER_STATE_OPENING;
     }
 }
 
@@ -261,7 +261,7 @@ void menuHeader_update(void) {
         menuNumber.removeNow = 0;
     } else {
         switch (menuNumber.unk6) {
-        case 0:
+        case MENU_HEADER_ANIM_IDLE:
             if (menuNumber.unk4 == 0) {
                 menuNumber.unk4 = 1;
                 REC(node, 0)->frame = 0;
@@ -329,12 +329,12 @@ void menuHeader_update(void) {
                         REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
                 }
-                menuNumber.tickerState = 0;
+                menuNumber.tickerState = TICKER_STATE_OPENING;
                 menuNumber.tickerOpening = 0;
             }
             menuHeader_updateTicker(node);
             break;
-        case 1:
+        case MENU_HEADER_ANIM_HIDE:
             if (menuNumber.unk7 == 0) {
                 REC(node, 0)->playMode = UI_PLAY_BACKWARD;
                 REC(node, 3)->flags &= ~UI_FLAG_VISIBLE;
@@ -344,11 +344,11 @@ void menuHeader_update(void) {
                 done += stopAtStart(REC(node, 0)) != FALSE;
                 if (done == 1) {
                     menuNumber.unk7 = 0;
-                    menuNumber.unk6 = 0;
+                    menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
                 }
             }
             break;
-        case 2:
+        case MENU_HEADER_ANIM_SHOW:
             if (menuNumber.unk7 == 0) {
                 REC(node, 0)->playMode = UI_PLAY_FORWARD;
                 REC(node, 3)->flags |= UI_FLAG_VISIBLE;
@@ -358,7 +358,7 @@ void menuHeader_update(void) {
                 done += stopAtFrame(REC(node, 0), 20) != FALSE;
                 if (done == 1) {
                     menuNumber.unk7 = 0;
-                    menuNumber.unk6 = 0;
+                    menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
                 }
             }
             break;
@@ -372,7 +372,7 @@ void menuHeader_update(void) {
 #if VERSION >= VERSION_US
     menuNumber.prevScreen = 0;
     menuNumber.screen = 0;
-    menuNumber.tickerState = 0;
+    menuNumber.tickerState = TICKER_STATE_OPENING;
     menuNumber.unk21 = 0;
     menuNumber.unk22 = 0;
     menuNumber.unk3 = 0;
@@ -380,7 +380,7 @@ void menuHeader_update(void) {
     menuNumber.unk3 = 0;
     menuNumber.unk22 = 0;
     menuNumber.unk21 = 0;
-    menuNumber.tickerState = 0;
+    menuNumber.tickerState = TICKER_STATE_OPENING;
 #endif
     for (i = 0; i < TICKER_MAX; i++) {
         text_freeBlock(menuNumber.textBlocks[i]);

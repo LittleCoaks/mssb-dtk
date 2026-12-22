@@ -2,6 +2,7 @@
 #include "menus/system/menu_screen.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
+#include "menus/system/menu_utils.h"
 
 extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
@@ -95,7 +96,7 @@ void optionsScreen(void) {
         optionsWork.screen = OPTIONS_SCREEN_SETUP;
 #endif
     case OPTIONS_SCREEN_SETUP:
-        changeScene(SCENE_TRANSITION_FADE_IN, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         menuCursors.options[0] = 0;
         menuCursors.options[1] = 0;
         options_openUI();
@@ -171,7 +172,7 @@ void options_handleInput(u8 port) {
             optionsWork.editing = TRUE;
         }
         updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
-        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     } else if (input.newInput & INPUT_BUTTON_B) {
         if (optionsWork.editing != FALSE) {
             optionsWork.editing = FALSE;
@@ -182,7 +183,7 @@ void options_handleInput(u8 port) {
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
 #if VERSION >= VERSION_US
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
 #endif
             return;
         } else {
@@ -193,7 +194,7 @@ void options_handleInput(u8 port) {
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
             }
         }
-        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     } else if (input.processedInput & INPUT_BUTTON_UP) {
         if (optionsWork.editing == FALSE) {
             optionsWork.prevCursor = optionsWork.cursor;
@@ -204,7 +205,7 @@ void options_handleInput(u8 port) {
                 optionsWork.cursor--;
             }
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
         if (optionsWork.editing == FALSE) {
@@ -216,7 +217,7 @@ void options_handleInput(u8 port) {
                 optionsWork.cursor = optionsWork.cursor + 1;
             }
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_LEFT) {
         if (optionsWork.editing != FALSE) {
@@ -245,7 +246,7 @@ void options_handleInput(u8 port) {
             if (changed) {
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_RIGHT) {
         if (optionsWork.editing != FALSE) {
@@ -267,8 +268,9 @@ void options_handleInput(u8 port) {
                 u8 old = optionsWork.soundMode;
                 optionsWork.prevSoundMode = old;
                 optionsWork.soundMode = optionsWork.soundMode + 1;
-                if (optionsWork.soundMode == 3) {
-                    optionsWork.soundMode = 2;
+                // Past the end of the list, the mode stays on the last one (SURROUND) and does not wrap.
+                if (optionsWork.soundMode == OPTIONS_SOUND_MODE_COUNT) {
+                    optionsWork.soundMode = OPTIONS_SOUND_MODE_SURROUND;
                 }
                 if (old != optionsWork.soundMode) {
                     changed = TRUE;
@@ -287,7 +289,7 @@ void options_handleInput(u8 port) {
             if (changed) {
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -315,12 +317,12 @@ void options_applySetting(void) {
     case OPTIONS_ITEM_SOUND_MODE:
         if (optionsWork.soundMode != audioFileDescriptors.soundMode) {
             stopMenuMusic();
-            if (optionsWork.soundMode == 1) {
-                audioFileDescriptors.soundMode = 1;
-            } else if (optionsWork.soundMode == 0) {
-                audioFileDescriptors.soundMode = 0;
+            if (optionsWork.soundMode == OPTIONS_SOUND_MODE_STEREO) {
+                audioFileDescriptors.soundMode = OPTIONS_SOUND_MODE_STEREO;
+            } else if (optionsWork.soundMode == OPTIONS_SOUND_MODE_MONO) {
+                audioFileDescriptors.soundMode = OPTIONS_SOUND_MODE_MONO;
             } else {
-                audioFileDescriptors.soundMode = 2;
+                audioFileDescriptors.soundMode = OPTIONS_SOUND_MODE_SURROUND;
             }
             setSoundOutputMode(audioFileDescriptors.soundMode);
             insertSceneTask(startMenuMusic, 0x1000);

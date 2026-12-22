@@ -2,6 +2,7 @@
 #include "Dolphin/mtx.h"
 #include "C3/control.h"
 #include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "main/model/character_model.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/system_state.h"
@@ -9,6 +10,8 @@
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the flames and smoke on a burning character, during a per-character
 // range of animation frames.
+
+/* Offsets are in units of 1/100000. */
 
 typedef struct EffectOffset {
     s32 x;
@@ -32,7 +35,7 @@ ParticleBurstParams onFireSmokeParams = {
 ParticleBurstParams* onFireParams[3] = { &onFireFireParams, &onFireSubFireParams, &onFireSmokeParams };
 
 __declspec(section ".data") struct {
-    EffectOffset offset[54];
+    EffectOffset offset[NUM_CHOOSABLE_CHARACTERS];
     s32 _pad;
 } onFireOffsets = { 0 };
 
@@ -52,10 +55,10 @@ void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     if (frame < (f32)onFireStartFrames[character] || frame > (f32)onFireEndFrames[character]) {
         return;
     }
-    offset.x = (f32)onFireOffsets.offset[character].x / 100000.0f;
+    offset.x = (f32)onFireOffsets.offset[character].x / FIXED_POINT_SCALE;
     entry = &onFireOffsets.offset[obj->charId];
-    offset.y = (f32)entry->y / 100000.0f;
-    offset.z = (f32)entry->z / 100000.0f;
+    offset.y = (f32)entry->y / FIXED_POINT_SCALE;
+    offset.z = (f32)entry->z / FIXED_POINT_SCALE;
     getAnimationCollisionOffset(obj->objIndex, 4, &offset);
     ctrl.type = 0;
     CTRLSetRotation(&ctrl, obj->rotation.x, obj->rotation.y, obj->rotation.z);
@@ -68,7 +71,7 @@ void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     onFireParams[2]->texture = texture;
     onFireParams[1]->texture = texture;
     onFireParams[0]->texture = texture;
-    spawnParticleBurst(&offset, &dir, onFireParams[0], 5);
-    spawnParticleBurst(&offset, &dir, onFireParams[1], 5);
-    spawnParticleBurst(&offset, &dir, onFireParams[2], 5);
+    spawnParticleBurst(&offset, &dir, onFireParams[0], PARTICLE_GROUP_TYPE_BURST);
+    spawnParticleBurst(&offset, &dir, onFireParams[1], PARTICLE_GROUP_TYPE_BURST);
+    spawnParticleBurst(&offset, &dir, onFireParams[2], PARTICLE_GROUP_TYPE_BURST);
 }

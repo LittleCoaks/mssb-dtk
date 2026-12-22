@@ -22,18 +22,40 @@ extern MatchFileDescriptor StadiumFiles[];
 extern u8 g_SceneEffects[0x480];
 extern void cancelStadiumFileLoad(void);
 
+// Steps for manageLoadingState (node->state). Step 6 calls fn_3_BD7D8 and is left as a number.
+typedef enum _STADIUM_LOAD_STATE {
+    STADIUM_LOAD_STATE_READ_FILE = 0,
+    STADIUM_LOAD_STATE_WAIT_FOR_FILE = 1,
+    STADIUM_LOAD_STATE_LOAD_OBJECTS = 2,
+    STADIUM_LOAD_STATE_WAIT_FOR_OBJECTS = 3,
+    STADIUM_LOAD_STATE_REQUEST_SCENE_EFFECTS = 4,
+    STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS = 5,
+    STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION = 7,
+    STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION = 8,
+    STADIUM_LOAD_STATE_DONE = 9, // the default case removes the task
+} STADIUM_LOAD_STATE;
+
+// Steps for manageStadiumLoading (node->state). Its step 4 is the finish, reached after the objects load or when they fail.
+typedef enum _STADIUM_TASK_STATE {
+    STADIUM_TASK_STATE_READ_FILE = 0,
+    STADIUM_TASK_STATE_WAIT_FOR_FILE = 1,
+    STADIUM_TASK_STATE_LOAD_OBJECTS = 2,
+    STADIUM_TASK_STATE_WAIT_FOR_OBJECTS = 3,
+    STADIUM_TASK_STATE_FINISH = 4, // the default case removes the task
+} STADIUM_TASK_STATE;
+
 void manageLoadingState(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     switch (node->state) {
-    case 0: {
+    case STADIUM_LOAD_STATE_READ_FILE: {
         void* file;
         if (g_FileLoader.spare != NULL) {
-            if (g_DiskLoader.loadStatus.bytes[1] != TRUE) {
+            if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 break;
             }
             file = ARAMTransfer(
-                &StadiumFiles[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator],
+                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
                 0, 3, (s32)g_FileLoader.spare);
             *(void**)&node->unk_14 = file;
             hugeAnimStruct.stadiumFileHeader = file;
@@ -41,59 +63,59 @@ void manageLoadingState(void) {
                      g_d_GameSettings.miniGameStadiumIndicator, g_FileLoader.spare, *(void**)&node->unk_14);
         } else {
             file = ARAMTransfer(
-                &StadiumFiles[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator],
+                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
                 0, 0, 0);
             *(void**)&node->unk_14 = file;
             hugeAnimStruct.stadiumFileHeader = file;
         }
-        node->state = 1;
+        node->state = STADIUM_LOAD_STATE_WAIT_FOR_FILE;
         break;
     }
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+    case STADIUM_LOAD_STATE_WAIT_FOR_FILE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initStadiumFile(*(void**)&node->unk_14);
-            node->state = 2;
+            node->state = STADIUM_LOAD_STATE_LOAD_OBJECTS;
             cancelStadiumFileLoad();
         }
         break;
-    case 2:
+    case STADIUM_LOAD_STATE_LOAD_OBJECTS:
         switch (loadStadiumObjects(g_d_GameSettings.StadiumID)) {
         case 1:
-            node->state = 3;
+            node->state = STADIUM_LOAD_STATE_WAIT_FOR_OBJECTS;
             break;
         case -1:
-            node->state = 4;
+            node->state = STADIUM_LOAD_STATE_REQUEST_SCENE_EFFECTS;
             break;
         }
         break;
-    case 3:
+    case STADIUM_LOAD_STATE_WAIT_FOR_OBJECTS:
         if (stadiumObjectCollision.objectsLoading == 0) {
-            node->state = 4;
+            node->state = STADIUM_LOAD_STATE_REQUEST_SCENE_EFFECTS;
         }
         break;
-    case 4:
+    case STADIUM_LOAD_STATE_REQUEST_SCENE_EFFECTS:
         if (sceneFx_requestEffectFile()) {
-            node->state = 5;
+            node->state = STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS;
         }
         break;
-    case 5:
+    case STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS:
         if (g_SceneEffects[0x3B0] == 0) {
             node->state = 6;
         }
         break;
     case 6:
         fn_3_BD7D8();
-        node->state = 7;
+        node->state = STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION;
         break;
-    case 7:
+    case STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION:
         if (camScript_loadMotionFile()) {
-            node->state = 8;
+            node->state = STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION;
         }
         break;
-    case 8:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+    case STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             camScript_allocMotionBuffers();
-            node->state = 9;
+            node->state = STADIUM_LOAD_STATE_DONE;
         }
         break;
     default:
@@ -108,30 +130,31 @@ void manageStadiumLoading(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     switch (node->state) {
-    case 0:
+    case STADIUM_TASK_STATE_READ_FILE:
         initStadiumLighting();
         hugeAnimStruct.stadiumFileHeader = ARAMTransfer(
-            &StadiumFiles[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator],
+            &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
             0, 0, 0);
         node->state++;
         break;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+    case STADIUM_TASK_STATE_WAIT_FOR_FILE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initStadiumFile(hugeAnimStruct.stadiumFileHeader);
             node->state++;
         }
         break;
-    case 2:
+    case STADIUM_TASK_STATE_LOAD_OBJECTS:
         switch (loadStadiumObjects(g_d_GameSettings.StadiumID)) {
         case 1:
-            node->state = 3;
+            node->state = STADIUM_TASK_STATE_WAIT_FOR_OBJECTS;
             break;
         case -1:
-            node->state = 4;
+            node->state = STADIUM_TASK_STATE_FINISH;
             break;
         }
         break;
-    case 3:
+    case STADIUM_TASK_STATE_WAIT_FOR_OBJECTS:
+
         if (stadiumObjectCollision.objectsLoading == 0) {
             node->state++;
         }

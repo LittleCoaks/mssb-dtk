@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
+#define FIXED_POINT_SCALE 100000.0f // the particle tables hold their values times this
+
 /* One particle burst, as spawnParticleRing, spawnParticleBurst and
  * spawnAlignedParticleBurst read it. Sizes, speeds, factors and angles (in
  * degrees) are multiplied by 100000. */

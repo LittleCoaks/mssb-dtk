@@ -65,7 +65,7 @@ void progressiveScanScreen(void) {
             messageBox_resetAutoConfirm();
             setProgressiveMode(cardCheck.result == MCARD_ANSWER_YES);
 #else
-            progressive = cardCheck.result == 2;
+            progressive = cardCheck.result == MCARD_ANSWER_YES;
             if (progressive) {
                 OSSetProgressiveMode(TRUE);
                 setNtsc480iMode();

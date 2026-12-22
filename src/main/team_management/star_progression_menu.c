@@ -26,7 +26,7 @@ void drawStarProgressionMenu(MenuScene* scene) {
     requirementRow = characterStaticIndexes[charID].requirementRow;
 
     variantClass = g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].variantClassification;
-    charClass = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass;
+    charClass = Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass;
 
     starClass = variantClass;
     switch (variantClass) {

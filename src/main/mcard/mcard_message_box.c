@@ -1,4 +1,5 @@
 #include "main/mcard/mcard_message_box.h"
+#include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
@@ -11,6 +12,12 @@
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
+
+/* Frames a box waits before it opens or closes: a short wait, and a longer one after a forced close. */
+#define MCARD_BOX_SHORT_DELAY 15
+#define MCARD_BOX_LONG_DELAY 100
+/* The style of a waiting message, a box with no buttons that stays until it is closed. */
+#define MESSAGE_BOX_STYLE_WAITING US_JP(10, 9)
 
 /* Which task runs the box. */
 typedef enum _MESSAGE_BOX_TYPE {
@@ -237,10 +244,10 @@ MessageBoxEntry mcardMessageBoxEntries[70] = {
 #endif
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
-    if (owner->boxState != 0) {
+    if (owner->boxState != MCARD_BOX_STATE_FREE) {
         return FALSE;
     }
-    owner->boxState = 2;
+    owner->boxState = MCARD_BOX_STATE_CLAIMED;
     return TRUE;
 }
 
@@ -250,8 +257,8 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
     owner->msgId = msgId;
     owner->cardSlot = cardSlot;
     owner->callerCursor = cursor;
-    owner->boxState = 1;
-    if (mcardMessageBoxEntries[msgId].style == US_JP(10, 9)) {
+    owner->boxState = MCARD_BOX_STATE_OPEN;
+    if (mcardMessageBoxEntries[msgId].style == MESSAGE_BOX_STYLE_WAITING) {
 #if VERSION <= VERSION_JP
         g_System.resetAllowed = 0;
 #endif
@@ -373,7 +380,7 @@ void mcardMessageBox_okTask(void) {
         }
         break;
     case OK_BOX_UNUSED_4:
-        task->timer = 15;
+        task->timer = MCARD_BOX_SHORT_DELAY;
         task->step++;
         break;
     case OK_BOX_FINISH:
@@ -441,7 +448,7 @@ void mcardMessageBox_yesNoTask(void) {
         task->step = YES_NO_BOX_START_DELAY;
         break;
     case YES_NO_BOX_START_DELAY:
-        task->timer = 100;
+        task->timer = MCARD_BOX_LONG_DELAY;
         task->step++;
         break;
     case YES_NO_BOX_FINISH:
@@ -462,7 +469,7 @@ void mcardMessageBox_buttonTask(void) {
     menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case BUTTON_BOX_RESET:
-        task->timer = 15;
+        task->timer = MCARD_BOX_SHORT_DELAY;
         task->step++;
         break;
     case BUTTON_BOX_OPEN:
@@ -485,17 +492,17 @@ void mcardMessageBox_buttonTask(void) {
         break;
     case BUTTON_BOX_WAIT_INPUT:
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_A_BUTTON;
         } else if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_NO;
         }
         break;
     case BUTTON_BOX_START_CLOSE_DELAY:
-        task->timer = 15;
+        task->timer = MCARD_BOX_SHORT_DELAY;
         task->step++;
         break;
     case BUTTON_BOX_FINISH:

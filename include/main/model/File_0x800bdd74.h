@@ -5,6 +5,10 @@
 #include "Dolphin/mtx.h"
 #include "C3/actor.h"
 
+/* ActorObjectEntry.loopAnim bits. */
+#define LOOP_ANIM_LOOP 1  /* the animation loops */
+#define LOOP_ANIM_APPLY 2 /* updateBoneParam is due, with the loop bit as its argument */
+
 typedef struct ActorObjectEntry ActorObjectEntry;
 struct ActorObjectEntry {
     /* 0x00 */ Actor* actor;
@@ -17,7 +21,7 @@ struct ActorObjectEntry {
     /* 0x58 */ u8 animPending;       // the four pending flags are consumed by updateActorObjectTable
     /* 0x59 */ u8 framePending;
     /* 0x5A */ u8 speedPending;
-    /* 0x5B */ u8 loopAnim;         // bit 1: pending, bit 0: loop the animation
+    /* 0x5B */ u8 loopAnim;         // LOOP_ANIM_APPLY: pending, LOOP_ANIM_LOOP: loop the animation
     /* 0x5C */ f32 frame;            // setActorAnimFrame
     /* 0x60 */ f32 blendTime;        // ACTSetAnimation's time
     /* 0x64 */ u16 rootMotionStartBone; // when the two differ, the movement between them is

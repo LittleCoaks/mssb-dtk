@@ -5,6 +5,7 @@
 #include "main/frontend/File_0x8004cc18.h"
 #include "main/text/text.h"
 #include "main/ui/ui_draw.h"
+#include "main/ui/ui_keyframe.h"
 #include "main/ui/bezier.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/graphics/sprt.h"
@@ -24,6 +25,15 @@ typedef struct UIPart {
 
 #define ELEMENT_TABLE(slot) ((UIPointerTable*)((UILayout*)textureContainerSlots[slot].layout)->elementTable)
 
+/* The sprite system takes one size per pass. rebalanceUIPassSizes keeps the passes at SPRITE_PASS_BUDGET
+ * in total, and falls back to SPRITE_PASS_FALLBACK_SIZE per pass. */
+#define SPRITE_PASS_COUNT 0x17
+#define SPRITE_BUFFER_SIZE 0x45000
+// Half the sprite buffer, the total the passes may take.
+#define SPRITE_PASS_BUDGET (SPRITE_BUFFER_SIZE / 2)
+// The budget split evenly over the passes.
+#define SPRITE_PASS_FALLBACK_SIZE (SPRITE_PASS_BUDGET / SPRITE_PASS_COUNT)
+
 static inline void* getTableEntry(UIPointerTable* table, int i) {
     void* entry = &table->entries[i];
 
@@ -33,28 +43,30 @@ static inline void* getTableEntry(UIPointerTable* table, int i) {
 
 extern Mtx44 uiWorldProjection;
 extern Mtx44 uiProjection;
-extern u8 spriteBufferMemory[0x45000];
+extern u8 spriteBufferMemory[SPRITE_BUFFER_SIZE];
 
-/* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
+// The width the UI is laid out in.
+#define UI_DESIGN_WIDTH 1280.0f
+/* 2D projection matrices: identity, then x/y/z scaled by n / UI_DESIGN_WIDTH and z offset by -n, for n = 511, 2 and 256.5. */
 static Mtx uiProjIdentity = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
 };
 static Mtx uiProj511 = {
-    { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f },
+    { 511.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 511.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 511.0f / UI_DESIGN_WIDTH, -511.0f },
 };
 static Mtx uiProj2 = {
-    { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f },
+    { 2.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 2.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 2.0f / UI_DESIGN_WIDTH, -2.0f },
 };
 static Mtx uiProj256 = {
-    { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f },
+    { 256.5f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 256.5f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 256.5f / UI_DESIGN_WIDTH, -256.5f },
 };
 
 s32 loadingContainerTag = -1;
@@ -65,6 +77,13 @@ u32 uiDrawLoopStart;
 void* loadingContainerFile;
 u8 loadingContainerSlot;
 u8 uiContainerLoadStep;
+// uiContainerLoadStep: loadUIContainer runs the three steps one per call, then starts over.
+enum {
+    UI_CONTAINER_LOAD_START = 0,   // find a slot, start the ARAM transfer
+    UI_CONTAINER_LOAD_WAIT_FILE = 1, // wait for the disk load, then convert and relocate the layout
+    UI_CONTAINER_LOAD_DONE = 2,      // the next call clears this and starts over
+};
+
 
 int attachUIChildren(UISprite* sprite, Mtx mtx) {
     UIRecord* child;
@@ -167,7 +186,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
 
             rec = &menuGraphicsStructures[i];
             rec->flags = 1;
-            if (desc->type == 1) {
+            if (desc->type == UI_DESC_TEXT) {
                 rec->flags |= UI_FLAG_TEXT;
             }
 
@@ -443,14 +462,14 @@ void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
 s32 loadUIContainer(void *arg0, s32 arg1) {
     u8 loaded = 0;
 
-    if (uiContainerLoadStep == 2) {
-        uiContainerLoadStep = 0;
+    if (uiContainerLoadStep == UI_CONTAINER_LOAD_DONE) {
+        uiContainerLoadStep = UI_CONTAINER_LOAD_START;
         loadingContainerFile = NULL;
         loadingContainerTag = -1;
     }
 
     switch (uiContainerLoadStep) {
-    case 0:
+    case UI_CONTAINER_LOAD_START:
         loadingContainerSlot = findEmptyTextureContainerSlot();
         // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
         if (loadingContainerSlot == -1) {
@@ -463,8 +482,8 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
         loadingContainerTag = (u8)arg1;
         uiContainerLoadStep += 1;
         break;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    case UI_CONTAINER_LOAD_WAIT_FILE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             TextureContainerSlot *cur = textureContainerSlots;
             u8 *buf;
             void **layout;
@@ -741,7 +760,7 @@ void setUIPartTexture(int id, int handle, u16 value, s32 partSel) {
         do {
             count--;
             frame--;
-            if (frame->mode != 0 && n == partSel) {
+            if (frame->mode != UI_KEYFRAME_NONE && n == partSel) {
                 frame->textureIndex = value;
             }
         } while (count != 0);
@@ -783,7 +802,7 @@ u16 getUIElementFrameTexture(int id, int handle, u16 index) {
 /* .bss of this unit; defined here so MWCC emits them in address order. */
 Mtx44 uiWorldProjection;
 Mtx44 uiProjection;
-u8 spriteBufferMemory[0x45000];
+u8 spriteBufferMemory[SPRITE_BUFFER_SIZE];
 s16 textureContainerTags[TEXTURE_TAG_COUNT];
 
 void setUIFrustumScale(f32 scale) {
@@ -801,11 +820,11 @@ void setSpriteLayerMode(s32 a, s32 b);
 extern f32 uiDesignDistance;
 
 void initUISystem(void) {
-    s32 arr[0x17];
+    s32 arr[SPRITE_PASS_COUNT];
     s32 i;
 
     C_MTXFrustum((f32(*)[4])uiProjection, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
-    for (i = 0; i < 0x17; i++) {
+    for (i = 0; i < SPRITE_PASS_COUNT; i++) {
         switch (i) {
         case 12:
             arr[i] = 9;
@@ -826,9 +845,9 @@ void initUISystem(void) {
             break;
         }
     }
-    initSpriteSystem(spriteBufferMemory, 0x45000, uiProjection, 0, 0x17, arr, 0);
+    initSpriteSystem(spriteBufferMemory, SPRITE_BUFFER_SIZE, uiProjection, 0, SPRITE_PASS_COUNT, arr, 0);
     setSpriteTexCoordShift(10);
-    for (i = 0xD; i < 0x17; i++) {
+    for (i = 0xD; i < SPRITE_PASS_COUNT; i++) {
         setSpriteLayerMode(i, 2);
     }
     for (i = 0; i < UI_RECORD_COUNT; i++) {
@@ -842,9 +861,9 @@ void initUISystem(void) {
     uiSprite.attachCallback = NULL;
 }
 
-/* Copies the 0x17 per-pass sizes from src to dst and rebalances dst so the passes
- * total 0x22800. Over budget: shrinks the smallest non-zero passes first, falling
- * back to 0x1800 per pass, and returns TRUE. Under budget: spreads the spare space
+/* Copies the SPRITE_PASS_COUNT per-pass sizes from src to dst and rebalances dst so the passes
+ * total SPRITE_PASS_BUDGET. Over budget: shrinks the smallest non-zero passes first, falling
+ * back to SPRITE_PASS_FALLBACK_SIZE per pass, and returns TRUE. Under budget: spreads the spare space
  * in multiples of 32, with the remainder going to pass 0. */
 BOOL rebalanceUIPassSizes(s32* src, s32* dst) {
     s32 i;
@@ -855,17 +874,17 @@ BOOL rebalanceUIPassSizes(s32* src, s32* dst) {
     s32 minIdx;
     s32 take;
 
-    memcpy(dst, src, 0x17 * sizeof(s32));
+    memcpy(dst, src, SPRITE_PASS_COUNT * sizeof(s32));
     sum = 0;
-    for (i = 0; i < 0x17; i++) {
+    for (i = 0; i < SPRITE_PASS_COUNT; i++) {
         sum += src[i];
     }
-    diff = 0x22800 - sum;
+    diff = SPRITE_PASS_BUDGET - sum;
     if (diff < 0) {
         over = -diff;
         do {
             minVal = 0x7FFFFFFF;
-            for (i = 0; i < 0x17; i++) {
+            for (i = 0; i < SPRITE_PASS_COUNT; i++) {
                 if (dst[i] != 0 && minVal >= dst[i]) {
                     minIdx = i;
                     minVal = dst[i];
@@ -882,18 +901,18 @@ BOOL rebalanceUIPassSizes(s32* src, s32* dst) {
             }
         } while (take != 0);
         if (over != 0) {
-            for (i = 0; i < 0x17; i++) {
-                dst[i] = 0x1800;
+            for (i = 0; i < SPRITE_PASS_COUNT; i++) {
+                dst[i] = SPRITE_PASS_FALLBACK_SIZE;
             }
         }
         return TRUE;
     }
     if (diff != 0) {
-        sum = diff / 0x17 / 32 * 32;
-        for (i = 0; i < 0x17; i++) {
+        sum = diff / SPRITE_PASS_COUNT / 32 * 32;
+        for (i = 0; i < SPRITE_PASS_COUNT; i++) {
             dst[i] += sum;
         }
-        diff -= sum * 0x17;
+        diff -= sum * SPRITE_PASS_COUNT;
         dst[0] += diff;
     }
     return FALSE;

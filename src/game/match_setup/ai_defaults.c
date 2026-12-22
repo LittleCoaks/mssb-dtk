@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_aiDefaults
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/inning_phase.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/pitching/pitcher_ai.h"
@@ -17,22 +18,23 @@ static inline void setHighUrgencySituationTracker(void) {
 
     g_AiLogic.unused_highUrgencySituationTracker = 1;
 
+    // runnersAtStartOfPlayMask is the runners on base when the play started (RUNNER_BIT_ON_* bits).
     runners = 0;
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_THIRD) {
         runners = 1;
     }
-    if (g_RunningLogic.runnersAtStartOfPlayMask & 0x100) {
+    if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_SECOND) {
         runners++;
     }
 
-    if (g_Scores.inningPhase >= 4 && g_Scores.halfInning != 0 && runners != 0) {
+    if (g_Scores.inningPhase >= INNING_PHASE_FINAL && g_Scores.halfInning != 0 && runners != 0) {
         if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
             g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
-    if (g_Scores.inningPhase >= 3 && runners != 0) {
+    if (g_Scores.inningPhase >= INNING_PHASE_LATE && runners != 0) {
         scoreA = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
         scoreB = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
         if (scoreA < scoreB && scoreA + runners >= scoreB) {
@@ -61,7 +63,7 @@ void setDefaultAIValues(void) {
     batterAIPlanNextPitch();
 
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             u8* fl = (u8*)&g_FieldingLogic + i * 6;
             fl[0x78] = 0;
             fl[0x77] = 0;

@@ -61,12 +61,12 @@ int pushMenuSoundGroup(void) {
 }
 
 SND_VOICEID playMenuSound(int index) {
-    return sndFXStartEx(menuSoundIDs[index], menuSoundVolumes[index], 0x3F, SND_STUDIO_DEFAULT);
+    return sndFXStartEx(menuSoundIDs[index], menuSoundVolumes[index], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
 }
 
 static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
-    SND_VOICEID voice = sndFXStartEx(id, *vol, 0x3F, SND_STUDIO_DEFAULT);
-    sndFXCtrl(voice, 0x5B, 0);
+    SND_VOICEID voice = sndFXStartEx(id, *vol, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+    sndFXCtrl(voice, SND_MIDICTRL_REVERB, 0);
     return voice;
 }
 

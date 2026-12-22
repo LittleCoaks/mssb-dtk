@@ -115,8 +115,13 @@ typedef struct _YoshiPlantObj {
 #define PLANT_BONE_MTX(actor, bone) ((actor)->boneArray[bone]->forwardMtx)
 
 #define PARK_PLANT_SLOTS 10
+// StadiumObject slots the park allocates.
+#define YOSHI_PARK_OBJECT_COUNT 20
+// Entries in the file list processed by the park's file loader (the table below has 20).
+#define YOSHI_PARK_FILE_ENTRY_COUNT 14
 
-static YoshiPlantPlacement plantPlacements[11] = {
+// One slot more than the placements it holds; the clearing loops write the end marker to unused rows.
+static YoshiPlantPlacement plantPlacements[PARK_PLANT_SLOTS + 1] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, PARK_OBJ_PLANT, 1, 1, 0, 0.0f, 360.0f },
     { { -35.0f, 0.0f, 35.0f }, 0.0f, PARK_OBJ_PLANT, 1, 2, 0, 315.0f, 180.0f },
     { { 35.0f, 0.0f, 35.0f }, 0.0f, PARK_OBJ_PLANT, 1, 3, 0, 225.0f, 180.0f },
@@ -180,8 +185,8 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = yoshiPark_updateAmbientSounds;
     ambientActive = FALSE;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0x38);
-    processStadiumFileObjects(yoshiParkFileTypes, 0xE, (u8*)files, ids);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, YOSHI_PARK_FILE_ENTRY_COUNT * sizeof(u32));
+    processStadiumFileObjects(yoshiParkFileTypes, YOSHI_PARK_FILE_ENTRY_COUNT, (u8*)files, ids);
 
     plantCount = 0;
     for (i = 0; i < PARK_PLANT_SLOTS; i++) {
@@ -218,11 +223,11 @@ void loadYoshiPark(void** files) {
                     stadiumObjectCollision.lights[3]);
     }
 
-    stadiumObjectCollision.objectCount = 20;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 20 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objects, 0, 20 * sizeof(StadiumObject));
-    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, 20 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.savedObjects, 0, 20 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectCount = YOSHI_PARK_OBJECT_COUNT;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, YOSHI_PARK_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, YOSHI_PARK_OBJECT_COUNT * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, YOSHI_PARK_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, YOSHI_PARK_OBJECT_COUNT * sizeof(StadiumObject));
     settings = &g_d_GameSettings;
     o = stadiumObjectCollision.objects;
     entry = o;
@@ -240,7 +245,7 @@ void loadYoshiPark(void** files) {
                 done = TRUE;
             }
             if (done) {
-                for (; i < 11; i++) {
+                for (; i < PARK_PLANT_SLOTS + 1; i++) {
                     plantPlacements[i].type = PARK_OBJ_END;
                 }
                 break;
@@ -879,7 +884,11 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
     Vec fielderPos;
     Vec delta;
     Vec dir;
-    u8 fielders[7] = { 2, 3, 4, 5, 6, 7, 8 };
+    u8 fielders[7] = {
+        FIELDING_POSITION_FIRST_BASE, FIELDING_POSITION_SECOND_BASE, FIELDING_POSITION_THIRD_BASE,
+        FIELDING_POSITION_SHORTSTOP, FIELDING_POSITION_LEFT_FIELD, FIELDING_POSITION_CENTER_FIELD,
+        FIELDING_POSITION_RIGHT_FIELD
+    };
     Vec mouth = { 0.0f, 0.0f, 0.0f };
     Vec down = { 0.0f, -1.0f, 0.0f };
     f32 reach;
@@ -897,7 +906,7 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
     for (i = 0; i < 7; i++) {
         InMemFielder* fielder = &g_Fielders[fielders[i]];
 
-        if (fielder->knockoutStatus != 0) {
+        if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
             continue;
         }
         fielderPos.x = fielder->pos.x;

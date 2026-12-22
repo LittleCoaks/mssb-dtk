@@ -23,8 +23,10 @@
 #include "game/minigame/toy_field_hud.h"
 #include "game/minigame/minigame_hud.h"
 #include "game/minigame/minigame_framework.h"
+#include "game/stats/result_stats.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/minigame/star_dash.h"
 #include "game/animation/anim_object.h"
 
 // One 0x28-byte record of the model table at hugeAnimStruct+0x2D94.
@@ -86,7 +88,7 @@ void graphicsFunction_minigames(void) {
     int i;
 
     hugeAnimStruct._3087 = TRUE;
-    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == MINIGAME_START_STEP_INTRO_BEGIN) {
         mm_LoadModels();
     }
 
@@ -94,8 +96,9 @@ void graphicsFunction_minigames(void) {
         return;
     }
 
-    if (hugeAnimStruct._307A == 0) {
-        for (i = 0; i < 4; i++) {
+    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_OFF) {
+
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -149,7 +152,7 @@ void updateMinigameFielderAnimations(void) {
         status != GAME_STATUS_PAUSED && status != GAME_STATUS_HOW_TO_PLAY_SCREEN &&
         status != GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING &&
         !(g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY)) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -159,13 +162,13 @@ void updateMinigameFielderAnimations(void) {
         return;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             ANIM_OBJ(i)->displayState = 0;
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         s8 ctrlByte = g_Minigame.playerSlots.characterIndex[i];
         AnimSlot *animSlot;
         AnimObject *obj;
@@ -243,7 +246,7 @@ void updateMinigameFielderAnimations(void) {
                 obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == 3 &&
+                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == SD_STUN_RECOVERING &&
                     (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
                     obj->displayState = 2;
                 }
@@ -319,8 +322,8 @@ void minigame_applySelectedHandedness(int mode) {
     AnimObject *obj;
     int i;
 
-    for (i = 0; i < 4; i++) {
-        if (mode == 3) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
+        if (mode == MINIGAME_APPLY_HANDEDNESS_MODE) {
             obj = ANIM_OBJ(i);
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -341,7 +344,7 @@ void minigame_applySelectedHandedness(int mode) {
 void hideMinigameFielders(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             ANIM_OBJ(i)->displayState = 0;
         }
@@ -356,7 +359,7 @@ void charSelectPlaceFielders(void) {
 
     hugeAnimStruct._2D68 = -1;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         AnimObject *obj = ANIM_OBJ(i);
         s8 loadedChar;
         s8 charReady;
@@ -422,17 +425,17 @@ void minigameUpdateResultsScene(void) {
     int participants;
 
     if (g_d_GameSettings.minigamesEnabled != 0) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_START) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic.gameStatusStep < TRANSITION_CALCULATION_TYPE_4 || (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_4 && g_GameLogic.framesInGameStatus_copy == 0)) {
+        if (g_GameLogic.gameStatusStep < MINIGAME_END_STEP_AFTER_SAVE || (g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE && g_GameLogic.framesInGameStatus_copy == 0)) {
             showWinners = TRUE;
         }
     }
 
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME || showWinners) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -449,7 +452,7 @@ void minigameUpdateResultsScene(void) {
                 tWon = TRUE;
             }
         } else {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.rank[i] != 1) {
                     tWon = FALSE;
                     break;
@@ -464,7 +467,7 @@ void minigameUpdateResultsScene(void) {
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == 1)) {
             showWinners = TRUE;
         }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_4 &&
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE &&
                g_GameLogic.framesInGameStatus_copy == 1) {
         showWinners = TRUE;
     }
@@ -474,7 +477,7 @@ void minigameUpdateResultsScene(void) {
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 || g_Minigame.grandPrixFinalInd != 0) {
             best = -1;
 
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.grandPrixTotals[i] > best) {
                     best = g_Minigame.grandPrixTotals[i];
                 }
@@ -482,7 +485,7 @@ void minigameUpdateResultsScene(void) {
             if (g_Minigame.grandPrixFinalHumanCount == 1) {
                 s8 me = g_Minigame.soloPlayerSlot;
 
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         values[0] = me;
                         count = 1;
@@ -502,7 +505,8 @@ void minigameUpdateResultsScene(void) {
         } else if (g_d_GameSettings.minigamesEnabled == 0) {
             values[0] = 9;
             count = 1;
-            if (StatsScreenScores.mvpKind >= 2) {
+            // MVP_KIND_LOST or later: this includes a tie (MVP_KIND_TIE).
+            if (StatsScreenScores.mvpKind >= MVP_KIND_LOST) {
                 canShow = FALSE;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants > 1) {
@@ -514,7 +518,7 @@ void minigameUpdateResultsScene(void) {
                     count++;
                 }
             }
-            StatsScreenScores.mvpKind = 0;
+            StatsScreenScores.mvpKind = MVP_KIND_NONE;
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             if (g_Minigame.newRecordRank == 1 || g_Minigame.newRecordInd != 0) {
                 count = 1;
@@ -523,7 +527,7 @@ void minigameUpdateResultsScene(void) {
         } else {
             values[0] = g_Minigame.playerSlots.characterIndex[0];
             if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
-                StatsScreenScores.mvpKind = 0;
+                StatsScreenScores.mvpKind = MVP_KIND_NONE;
                 count = 1;
             }
         }
@@ -545,8 +549,10 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (tWon == FALSE) {
+        // MVP_KIND_WON or earlier: this includes MVP_KIND_NONE, so there is no MVP.
         if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == minigameResultsFrames[0] &&
-             StatsScreenScores.mvpKind <= 1) ||
+             StatsScreenScores.mvpKind <= MVP_KIND_WON) ||
+
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == minigameResultsFrames[0])) {
             BOOL ok = TRUE;
 
@@ -554,7 +560,7 @@ void minigameUpdateResultsScene(void) {
                 s8 me = g_Minigame.soloPlayerSlot;
 
                 ok = FALSE;
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         ok = TRUE;
                         break;
@@ -590,7 +596,7 @@ void minigameUpdateResultsScene(void) {
 
     k = 0;
     participants = g_Minigame.miniGameNumberOfParticipants;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         obj = ANIM_OBJ(i);
 
         if (obj == NULL) {

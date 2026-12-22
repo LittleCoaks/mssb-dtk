@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
+
 // What soundControl plays, by the moment that asks for it. Up to 0x12 they index crowdSequenceTable.
 typedef enum MUSIC_TRACK {
     MUSIC_TRACK_NONE = -1,
@@ -67,6 +68,8 @@ u32 playSoundEffect(int soundNumber);
 // Played when any fielding ability activates (laser, quick throw, sliding,
 // tongue, suction, magical and super catches).
 #define SFX_FIELDING_ABILITY 0x1A8
+// Played when a star is earned or awarded (pitcher.c and stadium_star.c).
+#define SFX_STAR_EARNED 0x19D
 void sound_resetVolume(void);
 void fadeOutMusicOverFrames(long frames);
 void sound_fadeOutMusic(void);
@@ -74,5 +77,17 @@ void sound_stopAllForExit(void);
 BOOL sound_playCrowdSequence(int index);
 void sound_playSequence(int index);
 void sound_relocateSoundTables(void);
+
+// sound_crowd_EffectsStruct.crowdReactionStage. The stage only goes up, except that stopCrowdReactionSounds resets it.
+// Nothing sets 3 to 8. The tests are "less than" (m_sound.c), so 9 only has to be above CHEER (2) for a home run or a
+// foul to replace any earlier stage. Why 9 and not 3 is not shown by the code.
+
+typedef enum _CROWD_REACTION_STAGE {
+    CROWD_REACTION_QUIET = 0,
+    CROWD_REACTION_BUILD_UP = 1,
+    CROWD_REACTION_CHEER = 2,        // also set when a runner is out during play
+    CROWD_REACTION_HOME_RUN_OR_FOUL = 9, // a home run, or a foul ball that stays foul
+} CROWD_REACTION_STAGE;
+
 
 #endif // !__GAME_SOUND_M_SOUND_H_

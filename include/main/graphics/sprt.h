@@ -33,6 +33,13 @@ void DrawSprite(u32 flags, void* vtx, s32 count, void* texObj, u32 width, u32 he
 
 void setTextRenderingMode(s32 mode);
 BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable);
+/* setSpriteZPreset modes. The LESS mode also saves the depth state it replaces. */
+enum {
+    SPRITE_Z_PRESET_NO_TEST = 0,
+    SPRITE_Z_PRESET_LEQUAL = 1,
+    SPRITE_Z_PRESET_LESS = 2,
+};
+
 void setSpriteZPreset(int mode);
 
 #endif // !__GRAPHICS_SPRT_H_

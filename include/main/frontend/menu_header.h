@@ -71,6 +71,20 @@ typedef enum MenuHeaderScreen {
 #define TICKER_MAX 10
 #define NO_TICKER US_JP(0xFFFF, 0xFF)
 
+// MenuNumber.unk6: the header animation. Idle, then play record 0 back (hide) or forward (show). Nothing found sets HIDE or SHOW.
+typedef enum _MENU_HEADER_ANIM {
+    MENU_HEADER_ANIM_IDLE = 0,
+    MENU_HEADER_ANIM_HIDE = 1,
+    MENU_HEADER_ANIM_SHOW = 2,
+} MENU_HEADER_ANIM;
+
+// MenuNumber.tickerState: the ticker box opens, waits, then scrolls its strings.
+typedef enum _TICKER_STATE {
+    TICKER_STATE_OPENING = 0,
+    TICKER_STATE_WAITING = 1,
+    TICKER_STATE_SCROLLING = 2,
+} TICKER_STATE;
+
 // The menu header's state; byte 0 is the current menu screen.
 typedef struct MenuNumber {
     /* 0x00 */ u8 screen;            // MenuHeaderScreen, index into menuHeaderScreens
@@ -79,7 +93,7 @@ typedef struct MenuNumber {
     /* 0x03 */ u8 unk3;
     /* 0x04 */ u8 unk4;              // set once record 0's open animation has been restarted
     /* 0x05 */ u8 closeRequest;      // set by other screens: play the header's close animation
-    /* 0x06 */ u8 unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
+    /* 0x06 */ E(u8, MENU_HEADER_ANIM) unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
     /* 0x07 */ u8 unk7;              // set once the unk6 animation has started
     /* 0x08 */ u8 label;
     /* 0x09 */ u8 prevLabel;
@@ -87,7 +101,7 @@ typedef struct MenuNumber {
     /* 0x14 */ u8 tickerCount;
     /* 0x15 */ u8 tickerCurrent;
     /* 0x16 */ u8 tickerSlots[TICKER_MAX];   // ticker strings still scrolling out, TICKER_SLOT_FREE = none
-    /* 0x20 */ u8 tickerState;       // 0 opening, 1 waiting, 2 scrolling
+    /* 0x20 */ E(u8, TICKER_STATE) tickerState;       // 0 opening, 1 waiting, 2 scrolling
     /* 0x21 */ u8 unk21;
     /* 0x22 */ u8 unk22;
     /* 0x23 */ u8 tickerOpening;     // the ticker's open animation is playing

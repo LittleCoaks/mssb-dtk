@@ -66,11 +66,26 @@
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
+#include "menus/system/menu_sounds.h"
+
+// minigameParticipantCounts has this many entries per game: 4 solo difficulty rows, then the multiplayer row.
+#define MINIGAME_PARTICIPANT_ROWS 5
+// minigameChallengeOpponentPools has this many entries per game: the opponent count, then the pool.
+#define MINIGAME_OPPONENT_POOL_STRIDE 7
+// Frames a screen ignores input after it opens. Used by character select, the results screen and the end-of-game screen.
+#define MINIGAME_INPUT_DELAY_FRAMES 30
+// Frames the results wait takes before the unlock screens or the exit check.
+#define MINIGAME_RESULTS_WAIT_FRAMES 300
 
 // battingHandedness: left-handed fielding adds 2, left-handed batting adds 1
 #define CHARACTER_HANDEDNESS(charID)                                         \
     (((CharacterStats*)&Static_Stats_Tables)[charID].stats.FieldingArm * 2 + \
      ((CharacterStats*)&Static_Stats_Tables)[charID].stats.BattingStance)
+
+// A challenge or exhibition opponent pool holds this many CHAR_IDs per row.
+#define MINIGAME_OPPONENT_POOL_SIZE 6
+// Highest hit power a bob-omb result entry keeps in its count field.
+#define BOD_RECORD_HIT_POWER_CAP 999
 
 // Common .bss owned by this TU (0x355D4-0x37400): the only common between
 // scene_effects.c's and star_missions.c's, and its slot is its own size.
@@ -752,14 +767,15 @@ void minigames_init(void) {
     g_Minigame.starDashStarHolderSigned = -1;
     g_Minigame.minigameInactiveInd = TRUE;
     g_Minigame.challenge_minigame_haven_tWonYetIndicator = TRUE;
-    g_Minigame.endSequencePhase = 0;
+    g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
+
     g_Minigame.grandPrixFinalHumanCount = 0;
     g_Minigame.charReselectInd = 0;
     g_Minigame.retryInd = FALSE;
     g_Minigame.nextDifficultyInd = 0;
     g_Minigame.grandPrixNewBestInd[0] = FALSE;
     g_Minigame.menuMusicStartedInd = FALSE;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_EMPTY;
         g_Minigame.selectSlots[i].charID = CHAR_ID_NONE;
         g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
@@ -786,21 +802,31 @@ void minigames_init(void) {
     }
 }
 
+// g_GameLogic.gameStatusStep in minigames_0x1B (the step after GAME_STATUS_0x1B)
+typedef enum _MINIGAME_PREP_STEP {
+    MINIGAME_PREP_STEP_RESET_HUD = 0,
+} MINIGAME_PREP_STEP;
+
 void minigames_0x1B(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_PREP_STEP_RESET_HUD:
         g_MatchHudState[0xD8] = 0;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         g_GameLogic.gameStatusStep++;
         break;
     }
-    hugeAnimStruct._307A = 0;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
 }
 
+// g_GameLogic.gameStatusStep in minigames_0x25
+typedef enum _MINIGAME_CHALLENGE_PREP_STEP {
+    MINIGAME_CHALLENGE_PREP_STEP_SETUP_ROSTER = 0,
+} MINIGAME_CHALLENGE_PREP_STEP;
+
 void minigames_0x25(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_CHALLENGE_PREP_STEP_SETUP_ROSTER:
         minigames_setupChallengeRoster();
         g_MatchHudState[0xD8] = 0;
         g_GameLogic.gameStatusStep++;
@@ -811,7 +837,7 @@ void minigames_0x25(void) {
 }
 
 void minigames_setupChallengeRoster(void) {
-    int pool[6];
+    int pool[MINIGAME_OPPONENT_POOL_SIZE];
     int i;
     int opponentCount;
     int slot;
@@ -821,7 +847,7 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.GameMode_MiniGame = g_d_GameSettings._33;
     g_Minigame.selectSlotState[g_d_GameSettings._35] = 0;
     opponentCount = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_d_GameSettings._35 == i) {
             g_Minigame.selectSlots[i].charID = (s8)g_d_GameSettings._36;
             g_Minigame.selectSlots[i].confirmedInd = TRUE;
@@ -839,8 +865,8 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.humanPlayerCount = 1;
     g_Minigame.multiPlayerInd = TRUE;
     g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
-    for (k = 0; k < 6; k++) {
-        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * 7)[k + 1];
+    for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
+        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE)[k + 1];
     }
     for (i = 0, slot = 0; i < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; i++) {
         for (;;) {
@@ -849,8 +875,8 @@ void minigames_setupChallengeRoster(void) {
             }
             slot++;
         }
-        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7] - i);
-        for (k = 0; k < 6; k++) {
+        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * MINIGAME_OPPONENT_POOL_STRIDE] - i);
+        for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
             if (pool[k] == (u8)CHAR_ID_NONE) {
                 continue;
             }
@@ -903,26 +929,34 @@ void minigameQueueHudEvent(u8 eventType, s16 delayFrames) {
     g_Minigame.hudEventDelayFrames = delayFrames;
 }
 
+// g_GameLogic.gameStatusStep in toyFieldStadiumLoad
+typedef enum _TOY_FIELD_LOAD_STEP {
+    TOY_FIELD_LOAD_STEP_RESET = 0,
+    TOY_FIELD_LOAD_STEP_SOUND_BANK = 1,
+    TOY_FIELD_LOAD_STEP_UI = 2,
+    TOY_FIELD_LOAD_STEP_MINIGAME_UI = 3, // only for minigames, not the toy field alone
+} TOY_FIELD_LOAD_STEP;
+
 void toyFieldStadiumLoad(void) {
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case TOY_FIELD_LOAD_STEP_RESET:
         setStadiumSoundReverb(-1);
         minigameCharSelectReset();
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         g_GameLogic.gameStatusStep++;
         // fallthrough
-    case TRANSITION_CALCULATION_TYPE_1:
+    case TOY_FIELD_LOAD_STEP_SOUND_BANK:
         if (soundBank_loadMenuGroupStep()) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case TOY_FIELD_LOAD_STEP_UI:
         if (loadUIContainer(CommonUIFiles_minigame[29], 9)) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case TOY_FIELD_LOAD_STEP_MINIGAME_UI:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             if (loadUIContainer(CommonUIFiles_minigame[13], 0x11)) {
                 g_GameLogic.gameStatusStep++;
@@ -944,28 +978,28 @@ void minigameSelectSwitcher(void) {
     u8 mode;
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_SELECT_STEP_FADE_IN_START:
         changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
         g_GameLogic.gameStatusStep++;
         g_GameLogic.framesInGameStatus_copy = 0;
         hugeAnimStruct._307E = 0;
         g_Minigame.selectedDifficulty = 0;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_SELECT_STEP_WAIT_FADE_IN:
         if (g_GameLogic.framesInGameStatus_copy > 20) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_SELECT_STEP_MENU:
         minigameSelectMenuUpdate();
         g_GameLogic.framesInGameStatus_copy = 0;
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_SELECT_STEP_WAIT_CONFIRM:
         if (g_MatchHudState[0xBB] == 0) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_SELECT_STEP_CONFIRM:
         mode = g_Minigame.GameMode_MiniGame;
         if (mode >= MINI_GAME_ID_BOBOMB_DERBY && mode <= MINI_GAME_ID_STAR_DASH) {
             if (g_Minigame.challengeModeInd != 0) {
@@ -976,18 +1010,18 @@ void minigameSelectSwitcher(void) {
         }
         SetGameStatus(GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT);
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_SELECT_STEP_EXIT_PROMPT:
         switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep++;
             break;
-        case 2:
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+        case EXIT_MENU_RESULT_CANCEL:
+            g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_MENU;
             break;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_SELECT_STEP_FADE_OUT:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
@@ -997,7 +1031,7 @@ void minigameSelectSwitcher(void) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_SELECT_STEP_LEAVE:
         messageBox_forceClosed();
         g_GameLogic.framesOfExitingToMenu = 1;
         break;
@@ -1012,26 +1046,26 @@ void minigameSelectMenuUpdate(void) {
             u8 id = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
 
             if (id == MINI_GAME_ID_STAR_DASH && g_d_GameSettings._12 < 1) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (id == MINI_GAME_ID_MARIO_GRAND_PRIX && g_d_GameSettings._12 < 2) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_WAIT_CONFIRM;
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             exitMenu_resetFrame();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_EXIT_PROMPT;
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
             if ((s8)g_Minigame.selectMenuCursor != 0) {
                 g_Minigame.selectMenuCursor--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if ((s8)g_Minigame.selectMenuCursor < 6) {
                 g_Minigame.selectMenuCursor++;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -1048,15 +1082,15 @@ void toyFieldCharSelectSwitcher(void) {
     int i;
     int j;
 
-    if (g_GameLogic.gameStatusStep <= TRANSITION_CALCULATION_TYPE_2) {
-        for (i = 0; i < 4; i++) {
+    if (g_GameLogic.gameStatusStep <= TOY_FIELD_CHAR_SELECT_STEP_PICK) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.selectSlots[i].charReadyPrevInd = g_Minigame.selectSlots[i].charReadyInd;
             g_Minigame.selectSlots[i].charReadyInd = TRUE;
         }
     }
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
-        for (i = 0; i < 4; i++) {
+    case TOY_FIELD_CHAR_SELECT_STEP_SETUP:
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_CPU) {
                 g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_EMPTY;
             }
@@ -1065,7 +1099,7 @@ void toyFieldCharSelectSwitcher(void) {
         }
         if (g_Minigame.challengeModeInd != 0) {
             charGrid_initValues(1, 1, 1, 1, 1, 0);
-            for (i = 0; i < 54; i++) {
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s8)g_Challenge.characters[i].recruitmentStatus != CHALLENGE_RECRUITMENT_CD_RECRUITED) {
                     markCharacterUnavailable(i);
                 }
@@ -1073,15 +1107,15 @@ void toyFieldCharSelectSwitcher(void) {
             g_Minigame.selectSlots[scoutState.humanTeam].charID = g_d_GameSettings._36;
         } else {
             charGrid_initValues(1, 1, 1, 1, 1, 1);
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.selectSlotState[i] < MINIGAME_SLOT_STATE_HUMAN) {
                     g_Minigame.selectSlots[i].charID = CHAR_ID_NONE;
                 }
             }
         }
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT - 1; i++) {
             if (g_Minigame.selectSlots[i].charID >= 0) {
-                for (j = i + 1; j < 4; j++) {
+                for (j = i + 1; j < MINIGAME_PLAYER_COUNT; j++) {
                     if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[j].charID) {
                         g_Minigame.selectSlots[j].charID = MINIGAME_CHAR_TAKEN;
                     }
@@ -1090,14 +1124,15 @@ void toyFieldCharSelectSwitcher(void) {
         }
         charGrid_setCursors(1, g_Minigame.selectSlots[0].charID, g_Minigame.selectSlots[1].charID,
                             g_Minigame.selectSlots[2].charID, g_Minigame.selectSlots[3].charID, 1);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.selectSlots[i].confirmedInd = FALSE;
             g_Minigame.charChangeFrames[i] = 20;
         }
         hugeAnimStruct._307E = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
-        hugeAnimStruct._307A = 5;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF_CENTER;
         g_Minigame.charSelectOpponentSlot = -1;
+
         g_GameLogic.framesInGameStatus_copy = 0;
         g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
         g_Minigame._19E2 = 0;
@@ -1108,9 +1143,9 @@ void toyFieldCharSelectSwitcher(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case TOY_FIELD_CHAR_SELECT_STEP_FADE_IN:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_HUMAN) {
                     g_Minigame.selectSlots[i].charID = charGrid_moveCursor(i, 0, 0, 0, 0);
                     g_Minigame.selectSlots[i].onBottomControlInd = 0;
@@ -1132,55 +1167,55 @@ void toyFieldCharSelectSwitcher(void) {
             g_GameLogic.framesInGameStatus_copy = 0;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case TOY_FIELD_CHAR_SELECT_STEP_PICK:
         minigameCharSelectUpdate();
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             if (g_GameLogic.framesInGameStatus_copy > 20) {
                 switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-                case 1:
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+                case EXIT_MENU_RESULT_QUIT:
+                    g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT;
                     g_GameLogic.framesInGameStatus_copy = 0;
                     break;
-                case 2:
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                case EXIT_MENU_RESULT_CANCEL:
+                    g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_PICK;
                     break;
                 }
             }
             return;
         }
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+        g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT;
         g_GameLogic.framesInGameStatus_copy = 0;
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT:
         if (g_Minigame.charLoadSlot == -1) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 if (g_GameLogic.framesInGameStatus_copy > 45) {
                     changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 }
                 if (sceneTransition[0x13] != 0) {
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+                    g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU;
                 }
             } else if (g_GameLogic.framesInGameStatus_copy >= 15) {
                 SetGameStatus(GAME_STATUS_MINIGAME_SELECT);
             }
         }
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU:
         unregisterMatchHudObjects();
         messageBox_forceClosed();
         g_GameLogic.framesOfExitingToMenu = 1;
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case TOY_FIELD_CHAR_SELECT_STEP_START_FADE_OUT:
         if (g_Minigame.charLoadQueue[0] < 0) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.selectSlots[i].charReadyInd == 0 && g_Minigame.selectSlots[i].confirmedInd != 0) {
                     break;
                 }
             }
-            if (i >= 4) {
+            if (i >= MINIGAME_PLAYER_COUNT) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_Minigame.grandPrixInd == 0) {
                     menuMusic.fade = 6;
@@ -1189,13 +1224,13 @@ void toyFieldCharSelectSwitcher(void) {
             }
         }
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+            g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_START;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case TOY_FIELD_CHAR_SELECT_STEP_START:
         resetAnimTracks();
         minigames_fillRoster();
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_NONE;
         if (g_Minigame.grandPrixInd != 0) {
             minigameStartGrandPrix();
@@ -1204,19 +1239,19 @@ void toyFieldCharSelectSwitcher(void) {
         }
         break;
     }
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_3 || g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_4) {
-        for (i = 0; i < 4; i++) {
+    if (g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT || g_GameLogic.gameStatusStep == TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.selectSlots[i].charReadyInd = FALSE;
         }
     }
-    if (g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_2) {
+    if (g_GameLogic.gameStatusStep >= TOY_FIELD_CHAR_SELECT_STEP_PICK) {
         minigameCharLoadQueueUpdate();
     }
 }
 
 void minigameCharSelectUpdate(void) {
-    s8 sel[4];
-    u8 used[12];
+    s8 sel[MINIGAME_PLAYER_COUNT];
+    u8 used[NUM_CAPTAINS];
     int port;
     int maxLevel;
     InputStruct* pad;
@@ -1234,11 +1269,11 @@ void minigameCharSelectUpdate(void) {
     pad = &g_Controls[port];
     maxLevel = (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame];
     if (g_Minigame.challengeModeInd != 0) {
-        maxLevel = 2;
+        maxLevel = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD;
     }
     if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS) {
         changed = FALSE;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             CHAR_SELECT_BYTE(0x74 + i) = 0;
             sel[i] = -1;
             if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_HUMAN) {
@@ -1246,7 +1281,7 @@ void minigameCharSelectUpdate(void) {
                     CHAR_SELECT_UBYTE(0x92) != 0) {
                     g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_EMPTY;
                     g_Minigame.joinedPlayerCount--;
-                    sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (i == port) {
                 g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_HUMAN;
@@ -1262,7 +1297,7 @@ void minigameCharSelectUpdate(void) {
         if (changed) {
             charGrid_setCursors(0, sel[0], sel[1], sel[2], sel[3], 0);
         }
-        for (i = 0, ready = 0; i < 4; i++) {
+        for (i = 0, ready = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_HUMAN) {
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
                 if (sel[i] == MINIGAME_CHAR_TAKEN) {
@@ -1274,7 +1309,7 @@ void minigameCharSelectUpdate(void) {
                         g_Minigame.playerSlots.superstarBoostInd[i] = 0;
                     }
                     if (i != port) {
-                        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 } else if (g_Minigame.selectSlots[i].confirmedInd != 0) {
                     if (g_Controls[i].newButtonInput & INPUT_BUTTON_B) {
@@ -1284,8 +1319,8 @@ void minigameCharSelectUpdate(void) {
                         g_Minigame.selectSlots[i].confirmedInd = FALSE;
                         charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, FALSE);
                         charGrid_moveCursor(i, 0, 0, 0, 0);
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
-                        for (j = 0; j < 4; j++) {
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                             if (i != j && g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN) {
                                 pick = charGrid_separateCursors(i, j);
                                 if (pick >= -1) {
@@ -1298,9 +1333,9 @@ void minigameCharSelectUpdate(void) {
                     }
                 } else {
                     if ((g_Controls[i].newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
-                        g_GameLogic.framesInGameStatus_copy > 30) {
+                        g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
                         if (g_Minigame.selectSlots[i].onBottomControlInd != 0) {
-                            sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
+                            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                             goto moveCursor0;
                         }
                         if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
@@ -1320,8 +1355,8 @@ void minigameCharSelectUpdate(void) {
                             goto afterMove0;
                         }
                         g_GameLogic.framesInGameStatus_copy = 0;
-                        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                        g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT;
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                         return;
                     }
                 moveCursor0: // A on a bottom control also moves the cursor; copying the block changes the code
@@ -1352,7 +1387,7 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.battingHandedness[i] > 3) {
                         g_Minigame.battingHandedness[i] = 0;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 if (g_Minigame.challengeModeInd != 0) {
                     if (g_Challenge.charIsSuperstar[g_Minigame.selectSlots[i].charID] != 0) {
@@ -1363,9 +1398,9 @@ void minigameCharSelectUpdate(void) {
                 } else if (superstarUnlocked[g_Minigame.selectSlots[i].charID] != 0 && (g_Controls[i].newButtonInput & INPUT_BUTTON_Y)) {
                     g_Minigame.playerSlots.superstarBoostInd[i] ^= 1;
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
-                        sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(0x1BF, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 }
             }
@@ -1375,32 +1410,32 @@ void minigameCharSelectUpdate(void) {
             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
             g_Minigame.targetParticipantCount = g_Minigame.joinedPlayerCount;
             if (g_Minigame.grandPrixInd != 0) {
-                if (g_Minigame.joinedPlayerCount == 4) {
+                if (g_Minigame.joinedPlayerCount == MINIGAME_PLAYER_COUNT) {
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
                 } else {
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM;
                 }
-                g_Minigame.targetParticipantCount = 4;
+                g_Minigame.targetParticipantCount = MINIGAME_PLAYER_COUNT;
             } else if (g_Minigame.joinedPlayerCount == 1 && g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DIFFICULTY;
-            } else if (g_Minigame.joinedPlayerCount == 4) {
+            } else if (g_Minigame.joinedPlayerCount == MINIGAME_PLAYER_COUNT) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd != FALSE) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
-                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
-            } else if (g_Minigame.joinedPlayerCount >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
+                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER];
+            } else if (g_Minigame.joinedPlayerCount >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER]) {
                 u8 joined;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT;
                 joined = g_Minigame.joinedPlayerCount;
-                if (joined >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
+                if (joined >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER]) {
                     g_Minigame.minExtraOpponents = 0;
                 } else {
-                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] - joined;
+                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER] - joined;
                 }
-                g_Minigame.maxExtraOpponents = 4 - g_Minigame.joinedPlayerCount;
+                g_Minigame.maxExtraOpponents = MINIGAME_PLAYER_COUNT - g_Minigame.joinedPlayerCount;
                 g_Minigame.extraOpponentCursor = g_Minigame.minExtraOpponents;
             } else {
-                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
+                g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * MINIGAME_PARTICIPANT_ROWS + MINIGAME_TABLE_ROW_MULTIPLAYER];
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
             }
         }
@@ -1412,26 +1447,26 @@ void minigameCharSelectUpdate(void) {
             } else {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
             }
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (pad->newButtonInput & INPUT_BUTTON_B) {
             g_Minigame.selectSlots[port].confirmedInd = FALSE;
             charGrid_setSlotTeam(port, g_Minigame.selectSlots[port].charID, FALSE);
             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (pad->repeatButtonInput & INPUT_BUTTON_UP) {
             if ((s8)g_Minigame.extraOpponentCursor > g_Minigame.minExtraOpponents) {
                 g_Minigame.extraOpponentCursor--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (pad->repeatButtonInput & INPUT_BUTTON_DOWN) {
             if ((s8)g_Minigame.extraOpponentCursor < g_Minigame.maxExtraOpponents) {
                 g_Minigame.extraOpponentCursor++;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     } else if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM) {
         remaining = g_Minigame.targetParticipantCount - g_Minigame.joinedPlayerCount;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (remaining == 0) {
                 break;
             }
@@ -1456,14 +1491,14 @@ void minigameCharSelectUpdate(void) {
             if (g_Minigame.charSelectOpponentSlot >= 0) {
                 g_Minigame.charSelectOpponentSlot = -1;
             } else {
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < NUM_CAPTAINS; j++) {
                     used[j] = 0;
                 }
-                remaining = 12;
-                for (i = 0; i < 4; i++) {
+                remaining = NUM_CAPTAINS;
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     sel[i] = -1;
                     if (g_Minigame.selectSlots[i].confirmedInd != 0) {
-                        for (k = 0; k < 12; k++) {
+                        for (k = 0; k < NUM_CAPTAINS; k++) {
                             if (g_Minigame.selectSlots[i].charID == captainCharIDs[k]) {
                                 used[k] = 1;
                                 remaining--;
@@ -1471,10 +1506,10 @@ void minigameCharSelectUpdate(void) {
                         }
                     }
                 }
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_CPU && g_Minigame.selectSlots[i].confirmedInd == 0) {
                         pick = RandomInt_Sim(remaining);
-                        for (k = 0; k < 12; k++) {
+                        for (k = 0; k < NUM_CAPTAINS; k++) {
                             if (used[k] == 0) {
                                 if (pick == 0) {
                                     sel[i] = captainCharIDs[k];
@@ -1492,7 +1527,7 @@ void minigameCharSelectUpdate(void) {
                 }
             }
         } else if (g_GameLogic.framesInGameStatus_copy > 45) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_CPU || g_Minigame.selectSlots[i].confirmedInd == 1) {
                     ready = g_Minigame.selectSlots[i].confirmedInd == 1 ? TRUE : FALSE;
                     continue;
@@ -1536,27 +1571,27 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.battingHandedness[i] > 3) {
                         g_Minigame.battingHandedness[i] = 0;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 if (superstarUnlocked[g_Minigame.selectSlots[i].charID] != 0 && (pad->newButtonInput & INPUT_BUTTON_Y)) {
                     g_Minigame.playerSlots.superstarBoostInd[i] ^= 1;
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
-                        sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(0x1BF, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 }
                 break;
             }
-            if (i >= 4) {
+            if (i >= MINIGAME_PLAYER_COUNT) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
             } else {
-                for (j = 0; j < 4; j++) {
+                for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                     if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN && (g_Controls[j].newButtonInput & INPUT_BUTTON_B)) {
                         CHAR_SELECT_BYTE(0x7F + i) = -1;
                         if (j == port) {
-                            for (k = 3; k >= 0; k--) {
+                            for (k = MINIGAME_PLAYER_COUNT - 1; k >= 0; k--) {
                                 if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                                     if (g_Minigame.selectSlots[k].confirmedInd == 0) {
                                         if (g_Minigame.selectSlots[k].loadedCharID != CHAR_ID_NONE || g_Minigame.selectSlots[k].pendingCharID != CHAR_ID_NONE) {
@@ -1573,7 +1608,7 @@ void minigameCharSelectUpdate(void) {
                                 }
                             }
                             if (k < 0) {
-                                for (k = 3; k >= 0; k--) {
+                                for (k = MINIGAME_PLAYER_COUNT - 1; k >= 0; k--) {
                                     if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                                         if (g_Minigame.selectSlots[k].charID >= 0) {
                                             if (g_Minigame.selectSlots[k].loadedCharID == CHAR_ID_NONE) {
@@ -1602,7 +1637,7 @@ void minigameCharSelectUpdate(void) {
                             charGrid_setSlotTeam(j, g_Minigame.selectSlots[j].charID, FALSE);
                             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
                             g_Minigame.selectSlots[j].confirmedInd = FALSE;
-                            for (k = 0; k < 4; k++) {
+                            for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                                 if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                                     if (g_Minigame.selectSlots[k].charID >= 0) {
                                         if (g_Minigame.selectSlots[k].confirmedInd == 1) {
@@ -1619,7 +1654,7 @@ void minigameCharSelectUpdate(void) {
                                 }
                             }
                         }
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                         return;
                     }
                 }
@@ -1631,70 +1666,70 @@ void minigameCharSelectUpdate(void) {
                 g_Minigame.charSelectOpponentSlot = -1;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->newButtonInput & INPUT_BUTTON_B) {
                 charGrid_setSlotTeam(g_Minigame.charSelectOpponentSlot,
                                            g_Minigame.selectSlots[g_Minigame.charSelectOpponentSlot].charID, FALSE);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_Minigame.selectSlots[g_Minigame.charSelectOpponentSlot].confirmedInd = FALSE;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->repeatButtonInput & INPUT_BUTTON_UP) {
                 if (g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot] != 0) {
                     g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot]--;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (pad->repeatButtonInput & INPUT_BUTTON_DOWN) {
                 if (g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot] < 3) {
                     g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot]++;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }
     } else if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_DIFFICULTY) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN && g_Minigame.selectSlots[i].confirmedInd != 0) {
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
             }
         }
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (pad->newButtonInput & INPUT_BUTTON_A) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM;
                 g_Minigame.soloMinigameDifficulty = g_Minigame.selectedDifficulty;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->newButtonInput & INPUT_BUTTON_B) {
                 g_Minigame.selectSlots[port].confirmedInd = FALSE;
                 charGrid_setSlotTeam(port, g_Minigame.selectSlots[port].charID, FALSE);
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->repeatButtonInput & INPUT_BUTTON_LEFT) {
                 if ((s8)g_Minigame.selectedDifficulty > 0) {
                     g_Minigame.selectedDifficulty--;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (pad->repeatButtonInput & INPUT_BUTTON_RIGHT) {
                 if ((s8)g_Minigame.selectedDifficulty < maxLevel) {
                     g_Minigame.selectedDifficulty++;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
             g_Minigame.targetParticipantCount = (minigameParticipantCounts + g_Minigame.GameMode_MiniGame * 5)[(s8)g_Minigame.selectedDifficulty];
         }
     } else if (g_GameLogic.framesInGameStatus_copy > 90) {
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+        g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_START_FADE_OUT;
         g_GameLogic.framesInGameStatus_copy = 0;
     }
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
         if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT || (u8)(g_Minigame.charSelectState - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS) <= MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_DIFFICULTY) {
-            if (g_GameLogic.framesInGameStatus_copy >= 30) {
+            if (g_GameLogic.framesInGameStatus_copy >= MINIGAME_INPUT_DELAY_FRAMES) {
 #if VERSION >= VERSION_US
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     sel[i] = -1;
                 }
 #endif
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     sel[i] = -1;
                     if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_HUMAN && (g_Controls[i].newButtonInput & INPUT_BUTTON_A)) {
                         if (g_Minigame.selectSlots[i].charID >= 0) {
@@ -1715,8 +1750,8 @@ void minigameCharSelectUpdate(void) {
                         break;
                     }
                 }
-                if (i < 4) {
-                    for (k = 0; k < 4; k++) {
+                if (i < MINIGAME_PLAYER_COUNT) {
+                    for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                         if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                             if (g_Minigame.selectSlots[k].charID >= 0) {
                                 if (g_Minigame.selectSlots[k].confirmedInd == 1) {
@@ -1734,7 +1769,7 @@ void minigameCharSelectUpdate(void) {
                     }
                     charGrid_setCursors(0, sel[0], sel[1], sel[2], sel[3], 0);
                     g_Minigame.joinedPlayerCount++;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
                 }
             }
@@ -1746,7 +1781,7 @@ void minigameCharLoadQueueUpdate(void) {
     struct {
         int idx;
         int val;
-    } order[4];
+    } order[MINIGAME_PLAYER_COUNT];
     int slot;
     int sel;
     int j;
@@ -1757,7 +1792,7 @@ void minigameCharLoadQueueUpdate(void) {
     int count;
     int offset;
 
-    n = 4;
+    n = MINIGAME_PLAYER_COUNT;
     for (;;) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             n = 1;
@@ -1826,7 +1861,7 @@ void minigameCharLoadQueueUpdate(void) {
                 g_Minigame.charLoadQueue[0] = -1;
                 g_Minigame.charLoadPending[slot] = FALSE;
                 g_Minigame.charLoadStartedInd = FALSE;
-                minigame_applySelectedHandedness(3);
+                minigame_applySelectedHandedness(MINIGAME_APPLY_HANDEDNESS_MODE);
                 continue;
             }
             if (g_Minigame.selectSlots[slot].pendingCharID < 0) {
@@ -1837,7 +1872,7 @@ void minigameCharLoadQueueUpdate(void) {
         }
         break;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.charLoadPending[i] != 0 && g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID) {
             g_Minigame.charLoadPending[i] = FALSE;
         }
@@ -1848,7 +1883,7 @@ void minigameCharSelectReset(void) {
     int i;
 
     setLightsForStadium(0);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         releaseAnimObject(i);
         g_Minigame.selectSlots[i].confirmedInd = FALSE;
         g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
@@ -1858,7 +1893,7 @@ void minigameCharSelectReset(void) {
 void minigames_fillRoster(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.playerSlots.characterIndex[i] = -1;
         g_Minigame.playerSlots.aiControlledInd[i] = FALSE;
         g_Minigame.playerSlots.charID[i] = CHAR_ID_NONE;
@@ -1866,7 +1901,7 @@ void minigames_fillRoster(void) {
     g_Minigame.miniGameNumberOfParticipants = 0;
     g_Minigame.humanPlayerCount = 0;
     minigames_pickOpponentsAndLoadStats();
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
             g_Minigame.playerSlots.characterIndex[g_Minigame.miniGameNumberOfParticipants] = i;
             g_Minigame.playerSlots.aiControlledInd[g_Minigame.miniGameNumberOfParticipants] = g_Minigame.selectSlotState[i];
@@ -1900,11 +1935,14 @@ void minigames_loadCharStats(int slot, int charID) {
     }
 }
 
+// Returned by minigameFindDuplicate when no used[] entry matches.
+#define MINIGAME_DUPLICATE_NONE MINIGAME_PLAYER_COUNT
+
 static inline int minigameFindDuplicate(int* entry, int* used) {
     int k;
     int candidate;
 
-    for (k = 0; k < 4; k++) {
+    for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
         candidate = *entry;
         if (candidate == used[k] && candidate >= 0) {
             break;
@@ -1920,9 +1958,9 @@ static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
 
     j = *cursor;
     cur = pool + j;
-    while (j < 6) {
+    while (j < MINIGAME_OPPONENT_POOL_SIZE) {
         k = minigameFindDuplicate(cur, used);
-        if (k >= 4) {
+        if (k >= MINIGAME_DUPLICATE_NONE) {
             break;
         }
         (*cursor)++;
@@ -1933,13 +1971,13 @@ static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
 }
 
 void minigames_pickOpponentsAndLoadStats(void) {
-    int pool[12];
-    int used[4];
+    int pool[NUM_CAPTAINS];
+    int used[MINIGAME_PLAYER_COUNT];
     s32 i;
     int count;
     int idx;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.playerSlots.aiControlledInd[i] == 0 && g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
             used[i] = g_Minigame.selectSlots[i].charID;
         } else {
@@ -1952,17 +1990,17 @@ void minigames_pickOpponentsAndLoadStats(void) {
             pool[i] = minigameChallengeOpponentPools[i + 1];
         }
     } else if (g_Minigame.grandPrixInd != 0) {
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < NUM_CAPTAINS; i++) {
             pool[i] = captainCharIDs[i];
         }
-        shuffleIntArray(pool, 12, FALSE);
+        shuffleIntArray(pool, NUM_CAPTAINS, FALSE);
     } else {
         u8 mode = g_Minigame.GameMode_MiniGame;
 
         if ((mode == MINI_GAME_ID_BOBOMB_DERBY || mode == MINI_GAME_ID_BARREL_BATTER) && g_Minigame.soloPlayerSlot >= 0) {
             return;
         }
-        count = 6;
+        count = MINIGAME_OPPONENT_POOL_SIZE;
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             if (mode == MINI_GAME_ID_WALLBALL) {
                 idx = g_Minigame.soloMinigameDifficulty;
@@ -1976,8 +2014,8 @@ void minigames_pickOpponentsAndLoadStats(void) {
                 idx = 0;
             }
             count = 0;
-            for (i = 0; i < 6; i++) {
-                pool[i] = challenge_minigames_opponentCharIDs[idx * 6 + i];
+            for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
+                pool[i] = challenge_minigames_opponentCharIDs[idx * MINIGAME_OPPONENT_POOL_SIZE + i];
                 if (pool[i] != 0xFF) {
                     count++;
                 }
@@ -1999,13 +2037,13 @@ void minigames_pickOpponentsAndLoadStats(void) {
                 idx = 0;
             }
             if (idx < 0) {
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
                     pool[i] = -1;
                 }
             } else {
-                u8* row = minigame_exhibitionOpponentCharIDs + idx * 6;
+                u8* row = minigame_exhibitionOpponentCharIDs + idx * MINIGAME_OPPONENT_POOL_SIZE;
 
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
                     pool[i] = row[i];
                 }
             }
@@ -2018,7 +2056,7 @@ void minigames_pickOpponentsAndLoadStats(void) {
 
         i = 0;
         idx = 0;
-        for (; i < 4; i++) {
+        for (; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_HUMAN && g_Minigame.selectSlots[i].confirmedInd == 0) {
                 j = minigameNextOpponent(pool, &idx, used);
                 g_Minigame.selectSlots[i].charID = pool[j];
@@ -2034,7 +2072,7 @@ void minigameReadySwitcher(void) {
     int i;
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_READY_STEP_SETUP:
         hugeAnimStruct._307E = 0;
         if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound <= 1) && g_Minigame.retryInd == 0) {
             stopMenuMusic();
@@ -2065,7 +2103,7 @@ void minigameReadySwitcher(void) {
             g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
         }
         if (g_Minigame.humanPlayerCount == 1) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.aiControlledInd[i] == 0) {
                     g_Minigame.soloPlayerSlot = i;
                     break;
@@ -2081,59 +2119,59 @@ void minigameReadySwitcher(void) {
         g_GameLogic.gameStatusStep++;
         if (g_Minigame.retryInd != 0 && g_Minigame.grandPrixInd == 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_LOAD_SOUND;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_READY_STEP_LOAD_UI:
         if (loadUIContainer(CommonUIFiles_minigame[g_Minigame.GameMode_MiniGame + 6], 0x11)) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_READY_STEP_LOAD_SOUND:
         if (g_Minigame.retryInd != 0 && g_Minigame.grandPrixInd == 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_HELP_RESULT;
         } else if (soundBank_loadMinigameStep()) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_READY_STEP_LOAD_STADIUM_SOUND:
         g_d_GameSettings.StadiumID = mapping_minigame_Stadium[g_Minigame.GameMode_MiniGame];
         if (soundBank_loadStadiumStep()) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_READY_STEP_ALLOC_ANIM_BANKS:
         allocMinigameAnimBanks();
         g_GameLogic.gameStatusStep++;
         // fallthrough
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_READY_STEP_STADIUM_SETUP:
         minigameStadiumSetup();
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_READY_STEP_WAIT_STADIUM:
         if (!minigames_isStadiumLoading()) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_READY_STEP_LOAD_STADIUM_UI:
         if (loadStadiumUIFile()) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_8:
+    case MINIGAME_READY_STEP_HELP_RESULT:
         if (g_Minigame.helpMenuResult != MINIGAME_HELP_RESULT_NONE) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             if (g_Minigame.helpMenuResult == MINIGAME_HELP_RESULT_BACK) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
+                g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_BACK_FADE_OUT;
             } else {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_9;
+                g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_START_GAME;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_9:
+    case MINIGAME_READY_STEP_START_GAME:
         if (sceneTransition[0x13] != 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_Scores.inningLimit = g_Minigame.toyField_inningOptions[0] * 2 + 1;
@@ -2145,17 +2183,17 @@ void minigameReadySwitcher(void) {
             footprints_init();
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_10:
+    case MINIGAME_READY_STEP_BACK_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_11;
+            g_GameLogic.gameStatusStep = MINIGAME_READY_STEP_BACK_TO_CHAR_SELECT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_11:
+    case MINIGAME_READY_STEP_BACK_TO_CHAR_SELECT:
         g_Minigame.retryInd = FALSE;
         minigameBackToCharSelect();
         break;
     }
-    if (g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_2 && g_Minigame.helpMenuResult == MINIGAME_HELP_RESULT_NONE) {
+    if (g_GameLogic.gameStatusStep >= MINIGAME_READY_STEP_LOAD_SOUND && g_Minigame.helpMenuResult == MINIGAME_HELP_RESULT_NONE) {
         minigameHelpMenuUpdate();
     }
 }
@@ -2197,77 +2235,77 @@ void minigameHelpMenuUpdate(void) {
         return;
     }
     if (g_Minigame.helpPage == 0) {
-        if (checkForButtonPressToSkip(1, INPUT_BUTTON_B)) {
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
             if (g_Minigame.grandPrixInd == 0 || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
                 g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_BACK;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
             return;
         }
-        if (g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_8 || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A)) {
+        if (g_GameLogic.gameStatusStep >= MINIGAME_READY_STEP_HELP_RESULT || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A)) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.toyField_settingsRow != 0) {
                         return;
                     }
                     g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 } else {
                     g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 return;
             }
         }
-        if (checkForButtonPressToSkip(2, INPUT_TRIGGER_R)) {
+        if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_TRIGGER_R)) {
             g_Minigame.helpPage = 1;
             g_Minigame.helpPageDirLeft = FALSE;
             g_Minigame.helpPageDelay = 30;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd != FALSE) {
-            if (checkForButtonPressToSkip(2, INPUT_BUTTON_UP) && g_Minigame.toyField_settingsRow == 1) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_UP) && g_Minigame.toyField_settingsRow == 1) {
                 g_Minigame.toyField_settingsRow = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
-            } else if (checkForButtonPressToSkip(2, INPUT_BUTTON_DOWN) && g_Minigame.toyField_settingsRow == 0) {
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_DOWN) && g_Minigame.toyField_settingsRow == 0) {
                 g_Minigame.toyField_settingsRow = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (g_Minigame.toyField_settingsRow == 1) {
-                if (checkForButtonPressToSkip(2, INPUT_BUTTON_LEFT)) {
+                if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_LEFT)) {
                     if (g_Minigame.toyField_inningOptions[0] == 0) {
                         g_Minigame.toyField_inningOptions[0] = 4;
                     } else {
                         g_Minigame.toyField_inningOptions[0]--;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
-                } else if (checkForButtonPressToSkip(2, INPUT_BUTTON_RIGHT)) {
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_RIGHT)) {
                     if (g_Minigame.toyField_inningOptions[0] == 4) {
                         g_Minigame.toyField_inningOptions[0] = 0;
                     } else {
                         g_Minigame.toyField_inningOptions[0]++;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }
     } else {
-        if (g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_8 || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
-            if (checkForButtonPressToSkip(0, INPUT_BUTTON_A)) {
+        if (g_GameLogic.gameStatusStep >= MINIGAME_READY_STEP_HELP_RESULT || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_HELD, INPUT_BUTTON_A)) {
                 g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 return;
             }
         }
-        if (checkForButtonPressToSkip(2, INPUT_BUTTON_B | INPUT_TRIGGER_R)) {
+        if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_B | INPUT_TRIGGER_R)) {
             g_Minigame.helpPage = 0;
             g_Minigame.helpPageDirLeft = FALSE;
             g_Minigame.helpPageDelay = 30;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             return;
         }
         if (g_Minigame.helpPageCount > 1) {
-            if (checkForButtonPressToSkip(2, INPUT_BUTTON_RIGHT)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_RIGHT)) {
                 if (g_Minigame.helpPage == g_Minigame.helpPageCount) {
                     g_Minigame.helpPage = 1;
                 } else {
@@ -2275,8 +2313,8 @@ void minigameHelpMenuUpdate(void) {
                 }
                 g_Minigame.helpPageDirLeft = FALSE;
                 g_Minigame.helpPageDelay = 20;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
-            } else if (checkForButtonPressToSkip(2, INPUT_BUTTON_LEFT)) {
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_LEFT)) {
                 if (g_Minigame.helpPage == 1) {
                     g_Minigame.helpPage = g_Minigame.helpPageCount;
                 } else {
@@ -2284,7 +2322,7 @@ void minigameHelpMenuUpdate(void) {
                 }
                 g_Minigame.helpPageDirLeft = TRUE;
                 g_Minigame.helpPageDelay = 20;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -2309,62 +2347,63 @@ void minigameStartSwitcher(void) {
     int i;
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_START_STEP_SCENE_START:
         changeSceneWithPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.minigameInactiveInd = 0;
         g_Minigame._19A7 = lbl_3_data_21270[g_Minigame.GameMode_MiniGame];
         g_Minigame.grandPrixFinalInd = FALSE;
         hugeAnimStruct._307E = 1;
         HUGE_ANIM_FLAG(0x2D8E) = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = MINIGAME_START_STEP_WAIT_CHAR_LOAD;
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             g_d_GameSettings._36 = g_Minigame.playerSlots.charID[g_Minigame.soloPlayerSlot];
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_START_STEP_WAIT_CHAR_LOAD:
         minigameCharLoadQueueUpdate();
         if (g_Minigame.charLoadQueue[0] < 0) {
             minigame_applySelectedHandedness(lbl_3_data_18918[g_Minigame.GameMode_MiniGame]);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_START_STEP_WAIT_ANIM_BANKS;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_START_STEP_WAIT_ANIM_BANKS:
         if (loadAllMinigameAnimBanks()) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = MINIGAME_START_STEP_WAIT_PLAYER_SOUND;
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_START_STEP_WAIT_PLAYER_SOUND:
         if (soundBank_loadMinigamePlayersStep()) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+            g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_BEGIN;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+    case MINIGAME_START_STEP_INTRO_BEGIN:
+        g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_WAIT;
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_START_STEP_INTRO_WAIT:
         if (sceneTransition[0x12] == 0) {
             return;
         }
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
-            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(2, 0x1100))) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_A | INPUT_BUTTON_START))) {
+
+            g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_FADE_OUT;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             setShadowMapSuppressed(0);
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_START_STEP_INTRO_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = MINIGAME_START_STEP_GAME_START;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_8:
-        hugeAnimStruct._307A = 1;
+    case MINIGAME_START_STEP_GAME_START:
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
         g_Minigame.retryInd = FALSE;
         g_Minigame.nextDifficultyInd = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 g_Minigame.playerSlots.playOrder[i] = i;
             }
@@ -2387,7 +2426,7 @@ void minigameStartSwitcher(void) {
         }
         break;
     }
-    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BOBOMB_DERBY && g_GameLogic.gameStatusStep >= TRANSITION_CALCULATION_TYPE_3) {
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BOBOMB_DERBY && g_GameLogic.gameStatusStep >= MINIGAME_START_STEP_WAIT_PLAYER_SOUND) {
         bOD_AmbientFireworks();
     }
 }
@@ -2398,14 +2437,14 @@ void minigames_0x23(void) {
 }
 
 void minigames_shufflePlayOrder(void) {
-    int order[4];
+    int order[MINIGAME_PLAYER_COUNT];
     int i;
 
     order[0] = -1;
     order[1] = -1;
     order[2] = -1;
     order[3] = -1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
             order[i] = i;
         }
@@ -2432,7 +2471,7 @@ static inline void awardMinigameCoins(void) {
         g_d_GameSettings.challengeMinigame_baseCoinsEarned += challenge_baseCoinsAwarded[7];
     } else if (g_Minigame.playerSlots.rank[g_d_GameSettings._35] == 1) {
         // the result of this loop is not used
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.rank[i] > 1) {
                 break;
             }
@@ -2460,9 +2499,9 @@ void minigameEndSwitcher(void) {
     int i;
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_END_STEP_START:
         g_MatchHudState[0xB8] = 0;
-        g_Minigame.endSequencePhase = 1;
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_SWITCHER_START;
         g_Minigame.newRecordInd = FALSE;
         g_Minigame.difficultyUnlockedInd = 0;
         g_Minigame.grandPrixUnlockedInd = 0;
@@ -2516,57 +2555,58 @@ void minigameEndSwitcher(void) {
         endGame_resetSaveStage();
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SHOW_RESULTS_START;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
-        g_Minigame.endSequencePhase = 2;
+    case MINIGAME_END_STEP_SHOW_RESULTS_START:
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_RESULTS_START;
         g_GameLogic.framesInGameStatus_copy = 0;
         if (g_Minigame.winLossResult == MINIGAME_RESULT_NONE) {
             stopCrowdReactionSounds();
         }
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+        g_GameLogic.gameStatusStep = MINIGAME_END_STEP_RESULTS_WAIT;
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_END_STEP_RESULTS_WAIT:
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
             g_MatchHudState[0xB8] = 1;
         }
         if (g_Minigame.difficultyUnlockedInd == 1) {
-            if (g_GameLogic.framesInGameStatus > 300) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+            if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_DIFFICULTY_UNLOCKED;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
         } else if (g_Minigame.grandPrixUnlockedInd != 0) {
-            if (g_GameLogic.framesInGameStatus > 300) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+            if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
-        } else if (g_GameLogic.framesInGameStatus > 300) {
+        } else if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
+
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_GameLogic.framesInGameStatus > 420) {
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                    g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
                 }
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY &&
                        g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
-                       checkForButtonPressToSkip(0, INPUT_TRIGGER_Z) && checkForButtonPressToSkip(0, INPUT_BUTTON_Y) &&
-                       checkForButtonPressToSkip(0, INPUT_BUTTON_B)) {
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+                       checkForButtonPressToSkip(SKIP_INPUT_HELD, INPUT_TRIGGER_Z) && checkForButtonPressToSkip(SKIP_INPUT_HELD, INPUT_BUTTON_Y) &&
+                       checkForButtonPressToSkip(SKIP_INPUT_HELD, INPUT_BUTTON_B)) {
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
-            } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_HIDDEN_SCREEN;
+            } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_B)) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+    case MINIGAME_END_STEP_HIDDEN_SCREEN:
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus = 270;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_RESULTS_WAIT;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_END_STEP_DIFFICULTY_UNLOCKED:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             int slot = g_Minigame.GameMode_MiniGame - MINI_GAME_ID_BOBOMB_DERBY;
             u8 level = g_d_GameSettings._14[slot];
@@ -2576,52 +2616,52 @@ void minigameEndSwitcher(void) {
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
             callSfx(0x301);
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 messageBox_close();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
             } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && messageBox.state == 4) {
                 if (g_Minigame.grandPrixUnlockedInd != 0) {
                     g_GameLogic.framesInGameStatus_copy = 0;
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+                    g_GameLogic.gameStatusStep = MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED;
                 } else {
-                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                    g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
                 }
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(US_JP(9, 8), 0, 4, TEXT_BANK_MENUS, TEXT_MENUS_GRAND_PRIX_UNLOCKED);
             insertSceneTask(messageBox_init, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 messageBox_close();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
             } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && messageBox.state == 4) {
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_END_STEP_SAVE:
         if (g_Minigame.difficultyUnlockedInd != 0 || g_Minigame.grandPrixUnlockedInd != 0) {
             if (endGame_memoryCardSaveStep(1)) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_AFTER_SAVE;
             }
         } else {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+            g_GameLogic.gameStatusStep = MINIGAME_END_STEP_AFTER_SAVE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_END_STEP_AFTER_SAVE:
         if (g_Minigame.challengeModeInd != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_9;
+            g_GameLogic.gameStatusStep = MINIGAME_END_STEP_CHALLENGE_PORTRAIT;
         } else {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = MINIGAME_END_STEP_NEXT_SCREEN;
         }
         stopCrowdReactionSounds();
         break;
-    case TRANSITION_CALCULATION_TYPE_8:
+    case MINIGAME_END_STEP_NEXT_SCREEN:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             pauseControl.state = MINIGAME_PAUSE_STATE_INIT;
             if (g_Minigame.soloPlayerSlot >= 0) {
@@ -2642,13 +2682,13 @@ void minigameEndSwitcher(void) {
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_9:
+    case MINIGAME_END_STEP_CHALLENGE_PORTRAIT:
         changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
+            g_GameLogic.gameStatusStep = MINIGAME_END_STEP_CHALLENGE_EXIT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_10:
+    case MINIGAME_END_STEP_CHALLENGE_EXIT:
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             if (g_Minigame.winLossResult != MINIGAME_RESULT_NONE) {
                 g_d_GameSettings._38 = 1;
@@ -2703,8 +2743,8 @@ void minigameBuildResultEntry(MinigameResultEntry* out) {
             switch (g_Minigame.GameMode_MiniGame) {
             case MINI_GAME_ID_BOBOMB_DERBY:
                 out->count = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame.soloPlayerSlot];
-                if (out->count > 999) {
-                    out->count = 999;
+                if (out->count > BOD_RECORD_HIT_POWER_CAP) {
+                    out->count = BOD_RECORD_HIT_POWER_CAP;
                 }
                 break;
             default:
@@ -2719,7 +2759,7 @@ MinigameResultEntry* minigameGetScoreTable(void) {
     if (g_Minigame.grandPrixInd != 0) {
         return &g_MinigameRecords.scores[7][0];
     }
-    if (g_Minigame.GameMode_MiniGame != 0) {
+    if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
         return &g_MinigameRecords.scores[g_Minigame.GameMode_MiniGame - 1][5];
     }
     return &g_MinigameRecords.scores[0][0];
@@ -2770,7 +2810,7 @@ void minigameUpdateHighScores(void) {
     g_Minigame.newRecordRow = rank;
     if (rank < MINIGAME_SCORE_ROW_COUNT) {
         table = minigameGetScoreTable();
-        for (i = 4; i > rank; i--) {
+        for (i = MINIGAME_SCORE_ROW_COUNT - 1; i > rank; i--) {
             memcpy(&table[i], &table[i - 1], sizeof(MinigameResultEntry));
         }
         memcpy(&table[rank], &entry, sizeof(MinigameResultEntry));
@@ -2798,84 +2838,84 @@ void minigameResultsSwitcher(void) {
     InputStruct* input = &g_Controls[g_System.titlePort];
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_RESULTS_STEP_START:
         endGame_resetSaveStage();
         g_GameLogic.framesInGameStatus_copy = 0;
         if (g_Minigame.humanPlayerCount == 1) {
             minigameUpdateHighScores();
             if (g_Minigame.grandPrixInd != 0) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_WAIT_SCENE;
             } else {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT;
             }
         } else {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_RESULTS_STEP_WAIT_SCENE:
         if (g_Minigame.resultsScene->_18 != 0) {
             g_GameLogic.framesInGameStatus_copy = 30;
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SHOW;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
-        if (g_GameLogic.framesInGameStatus_copy >= 30) {
+    case MINIGAME_RESULTS_STEP_SHOW:
+        if (g_GameLogic.framesInGameStatus_copy >= MINIGAME_INPUT_DELAY_FRAMES) {
             if ((input->buttonInput & INPUT_TRIGGER_Z) && (input->buttonInput & INPUT_BUTTON_Y) &&
                 (input->buttonInput & INPUT_BUTTON_B)) {
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_HIDDEN_SCREEN;
             } else if (input->newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_Minigame.resultsScene->_1A = 1;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_CLOSE_SCENE;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+    case MINIGAME_RESULTS_STEP_HIDDEN_SCREEN:
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SHOW;
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_RESULTS_STEP_CLOSE_SCENE:
         if (g_Minigame.resultsScene == NULL) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT:
         if (g_GameLogic.framesInGameStatus_copy > 20) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_PRESS_TO_CONTINUE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_RESULTS_STEP_PRESS_TO_CONTINUE:
         if (input->newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SAVE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_RESULTS_STEP_SAVE:
         if (g_Minigame.difficultyUnlockedInd != 0 || g_Minigame.grandPrixUnlockedInd != 0 || g_Minigame.newRecordRank != 0 || g_Minigame.grandPrixNewBestInd[0] != 0) {
             if (endGame_memoryCardSaveStep(1)) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_PREPARE_POST_MENU;
                 g_Minigame.grandPrixNewBestInd[0] = FALSE;
             }
         } else {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_PREPARE_POST_MENU;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_8:
+    case MINIGAME_RESULTS_STEP_PREPARE_POST_MENU:
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_9;
+        g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_WAIT_BEFORE_POST_MENU;
         break;
-    case TRANSITION_CALCULATION_TYPE_9:
+    case MINIGAME_RESULTS_STEP_WAIT_BEFORE_POST_MENU:
         if (g_GameLogic.framesInGameStatus_copy > 20) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
+            g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_POST_MENU;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_10:
+    case MINIGAME_RESULTS_STEP_POST_MENU:
         pauseControl.screen = 0;
         pauseControl.state = MINIGAME_PAUSE_STATE_INIT;
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
@@ -2983,7 +3023,7 @@ void postMinigame(void) {
         if (g_Minigame.nextDifficultyInd != 0) {
             minigames_pickOpponentsAndLoadStats();
             g_Minigame.miniGameNumberOfParticipants = (minigameParticipantCounts + g_Minigame.GameMode_MiniGame * 5)[g_Minigame.soloMinigameDifficulty];
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.aiControlledInd[i] != 0) {
                     if (g_Minigame.miniGameNumberOfParticipants == 1) {
                         g_Minigame.playerSlots.characterIndex[i] = -1;
@@ -2997,19 +3037,19 @@ void postMinigame(void) {
             }
         }
         g_Minigame.minigameInactiveInd = TRUE;
-        g_Minigame.endSequencePhase = 0;
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
         minigameWinnerSpotlight_stop();
         minigameWinnerStars_stop();
-        hugeAnimStruct._307A = 0;
-        pauseControl.optionListExit = 2;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
@@ -3020,7 +3060,7 @@ void postMinigame(void) {
         }
         if (sceneTransition[0x13] != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             mm_UnloadModels();
@@ -3049,7 +3089,7 @@ void postMinigameMenuUpdate(void) {
     } else if (type == MINIGAME_MENU_POST_NO_DIFFICULTY) {
         count = 4;
     }
-    pressed = checkForButtonPressToSkip(1, INPUT_BUTTON_A);
+    pressed = checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A);
     if (pressed != 0) {
         if (g_Minigame.grandPrixInd != 0) {
             if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
@@ -3078,24 +3118,24 @@ void postMinigameMenuUpdate(void) {
             }
         }
         pauseControl.port = pressed - 1;
-        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         if (pauseControl.state == MINIGAME_PAUSE_STATE_QUIT_PROMPT) {
             exitMenu_resetFrame();
         }
-    } else if (checkForButtonPressToSkip(2, INPUT_BUTTON_UP)) {
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor == 0) {
             pauseControl.cursor = count - 1;
         } else {
             pauseControl.cursor--;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (checkForButtonPressToSkip(2, INPUT_BUTTON_DOWN)) {
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_DOWN)) {
         if (pauseControl.cursor < count - 1) {
             pauseControl.cursor++;
         } else {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -3105,7 +3145,7 @@ BOOL checkForPauses(void) {
     if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         return FALSE;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.playerSlots.characterIndex[i] >= 0 && g_Minigame.playerSlots.aiControlledInd[i] == FALSE &&
             (g_Controls[g_Minigame.playerSlots.characterIndex[i]].newButtonInput & INPUT_BUTTON_START)) {
             goto found; // the pause setup inside the loop changes the code
@@ -3153,11 +3193,11 @@ void minigamePause(void) {
         pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_INIT;
         break;
     case MINIGAME_PAUSE_STATE_RESUME:
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.state = MINIGAME_PAUSE_STATE_RESUME_WAIT;
         break;
     case MINIGAME_PAUSE_STATE_RESUME_WAIT:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             g_Minigame.pauseInd = FALSE;
         }
         break;
@@ -3168,9 +3208,9 @@ void minigamePause(void) {
         }
         break;
     case MINIGAME_PAUSE_STATE_EXIT:
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         g_Minigame.minigameInactiveInd = TRUE;
-        pauseControl.optionListExit = 2;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Minigame.pauseInd = FALSE;
         stopAllEffects();
         mm_UnloadModels();
@@ -3179,11 +3219,11 @@ void minigamePause(void) {
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
@@ -3198,7 +3238,7 @@ void minigamePause(void) {
         }
         if (sceneTransition[0x13] != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Minigame.pauseInd = FALSE;
             g_d_GameSettings._13 = 1;
             mm_UnloadModels();
@@ -3221,36 +3261,43 @@ void minigamePause(void) {
     case MINIGAME_PAUSE_STATE_RETRY:
         g_Minigame.retryInd = TRUE;
         mm_UnloadModels();
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         stopAllEffects();
         g_Minigame.minigameInactiveInd = TRUE;
-        pauseControl.optionListExit = 2;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Minigame.pauseInd = FALSE;
         SetGameStatus(GAME_STATUS_LOAD_GAME);
         break;
     }
 }
 
+// Which pause menu layout minigamePauseMenuUpdate uses, from the match type
+typedef enum _MINIGAME_PAUSE_MENU_LAYOUT {
+    MINIGAME_PAUSE_MENU_LAYOUT_EXHIBITION = 0, // 6 entries
+    MINIGAME_PAUSE_MENU_LAYOUT_GRAND_PRIX = 1, // 5 entries
+    MINIGAME_PAUSE_MENU_LAYOUT_CHALLENGE = 2, // 4 entries
+} MINIGAME_PAUSE_MENU_LAYOUT;
+
 void minigamePauseMenuUpdate(void) {
     int type;
     int count;
     InputStruct* input;
 
-    type = 0;
+    type = MINIGAME_PAUSE_MENU_LAYOUT_EXHIBITION;
     input = &g_Controls[pauseControl.port];
     count = 6;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-        type = 2;
+        type = MINIGAME_PAUSE_MENU_LAYOUT_CHALLENGE;
         count = 4;
     } else if (g_Minigame.grandPrixInd != 0) {
-        type = 1;
+        type = MINIGAME_PAUSE_MENU_LAYOUT_GRAND_PRIX;
         count = 5;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         pauseControl.state = MINIGAME_PAUSE_STATE_RESUME;
     } else if (input->newButtonInput & INPUT_BUTTON_A) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         switch ((minigamePauseMenuActions + type * 6)[pauseControl.cursor]) {
         case MINIGAME_PAUSE_ACTION_RESUME:
             pauseControl.state = MINIGAME_PAUSE_STATE_RESUME;
@@ -3273,7 +3320,7 @@ void minigamePauseMenuUpdate(void) {
             break;
         }
     } else if (input->newButtonInput & INPUT_BUTTON_B) {
-        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         if (pauseControl.cursor != 0) {
             pauseControl.cursor = 0;
         } else {
@@ -3285,13 +3332,13 @@ void minigamePauseMenuUpdate(void) {
         } else {
             pauseControl.cursor--;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= count) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -3303,12 +3350,12 @@ void minigamePauseHelpUpdate(void) {
         if (pauseControl.state == MINIGAME_PAUSE_STATE_HELP_PAGES || g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             minigameOptionSetup(1);
         }
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.stateFrames = 0;
         pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_MENU_CLOSING;
         break;
     case MINIGAME_PAUSE_HELP_STAGE_MENU_CLOSING:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_SPAWN;
         }
         break;
@@ -3323,7 +3370,7 @@ void minigamePauseHelpUpdate(void) {
     case MINIGAME_PAUSE_HELP_STAGE_OPEN:
         if (g_MatchHudState[0xC4] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 pauseControl.stateFrames = 0;
                 pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_CLOSING;
             } else if (pauseControl.state == MINIGAME_PAUSE_STATE_HELP_PAGES ||
@@ -3336,7 +3383,7 @@ void minigamePauseHelpUpdate(void) {
                     }
                     g_Minigame.helpPageDirLeft = FALSE;
                     g_Minigame.helpPageDelay = 20;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
                     if (g_Minigame.helpPage == 1) {
                         g_Minigame.helpPage = g_Minigame.helpPageCount;
@@ -3345,7 +3392,7 @@ void minigamePauseHelpUpdate(void) {
                     }
                     g_Minigame.helpPageDirLeft = TRUE;
                     g_Minigame.helpPageDelay = 20;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }
@@ -3360,28 +3407,28 @@ void minigamePauseHelpUpdate(void) {
 }
 
 u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.isAIControlled[player];
     }
     return 0;
 }
 
 u32 minigame_getCcsAIControlledInd(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.ccs_aiControlledInd[player];
     }
     return 0;
 }
 
 u32 AI_getPort(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.portOfAIBeingProcessed[player];
     }
     return 0;
 }
 
 u32 minigame_getAIDrivenInputInd(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.aiDrivenInputInd[player];
     }
     return 0;
@@ -3398,7 +3445,7 @@ int minigame_compareDisplayedPoints(const void* a, const void* b) {
 }
 
 int minigame_getLeadingPlayer(void) {
-    u8 order[4];
+    u8 order[MINIGAME_PLAYER_COUNT];
     u32 i;
 
     i = 0;
@@ -3463,8 +3510,8 @@ int minigame_compareGrandPrixPrevTotals(const void* a, const void* b) {
 }
 
 void minigame_rankPlayers(u8 (*order)[2], int mode) {
-    u8 sorted[4];
-    s16 points[4];
+    u8 sorted[MINIGAME_PLAYER_COUNT];
+    s16 points[MINIGAME_PLAYER_COUNT];
     u32 i;
     u32 j;
 
@@ -3474,7 +3521,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     switch (mode) {
-    case 0:
+    case MINIGAME_RANK_BY_POINTS:
     default:
         insertionSort(minigame_comparePoints, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
@@ -3483,7 +3530,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         break;
-    case 1:
+    case MINIGAME_RANK_BY_GRAND_PRIX_TOTAL:
         insertionSort(minigame_compareGrandPrixTotals, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
         do {
@@ -3491,7 +3538,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         break;
-    case 2:
+    case MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL:
         insertionSort(minigame_compareGrandPrixPrevTotals, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
         do {
@@ -3536,78 +3583,98 @@ void minigameStartGrandPrix(void) {
     do {
         g_Minigame.grandPrixOrder[k] = k + 1;
         k++;
-    } while (k < 6);
-    shuffleU8Array(g_Minigame.grandPrixOrder, 6, FALSE);
+    } while (k < GRAND_PRIX_ROUND_COUNT);
+    shuffleU8Array(g_Minigame.grandPrixOrder, GRAND_PRIX_ROUND_COUNT, FALSE);
     SetGameStatus(GAME_STATUS_0x28);
 }
 
+// g_GameLogic.gameStatusStep in minigames_0x28 (the grand prix help screen before a round)
+typedef enum _MINIGAME_GRAND_PRIX_INTRO_STEP {
+    MINIGAME_GRAND_PRIX_INTRO_STEP_HELP_START = 0,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_FADE_IN = 1,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_HELP_MENU = 2,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_FADE_OUT = 3,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_START_ROUND = 4,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_FADE_OUT = 5,
+    MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_TO_CHAR_SELECT = 6,
+} MINIGAME_GRAND_PRIX_INTRO_STEP;
+
 void minigames_0x28(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_HELP_START:
         g_GameLogic.gameStatusStep++;
         g_Minigame.helpPage = 0;
         if (g_Minigame.menuMusicStartedInd == 0) {
             insertSceneTask(startMenuMusic, 1);
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_HELP_MENU:
         minigameHelpMenuUpdate();
         if (g_Minigame.helpMenuResult == MINIGAME_HELP_RESULT_BACK) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_FADE_OUT;
         } else if (g_Minigame.helpMenuResult != MINIGAME_HELP_RESULT_NONE) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (sceneTransition[0x13] != 0) {
             g_GameLogic.gameStatusStep++;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_START_ROUND:
         stopMenuMusic();
         g_Minigame.menuMusicStartedInd = FALSE;
         SetGameStatus(GAME_STATUS_0x29);
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_TO_CHAR_SELECT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_GRAND_PRIX_INTRO_STEP_BACK_TO_CHAR_SELECT:
         SetGameStatus(GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT);
         break;
     }
 }
 
+// g_GameLogic.gameStatusStep in minigameGrandPrixNextRound (between grand prix rounds)
+typedef enum _MINIGAME_GRAND_PRIX_ROUND_STEP {
+    MINIGAME_GRAND_PRIX_ROUND_STEP_PICK_GAME = 0, // takes the next game from grandPrixOrder
+    MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_RESULTS = 1, // waits for the results scene to be dismissed
+    MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_FADE_OUT = 2,
+    MINIGAME_GRAND_PRIX_ROUND_STEP_AFTER_FADE = 3,
+    MINIGAME_GRAND_PRIX_ROUND_STEP_READY = 4,
+} MINIGAME_GRAND_PRIX_ROUND_STEP;
+
 void minigameGrandPrixNextRound(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_GRAND_PRIX_ROUND_STEP_PICK_GAME:
         g_Minigame.GameMode_MiniGame = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound++];
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_RESULTS;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_RESULTS:
         if (g_Minigame.resultsScene->_1A != 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case MINIGAME_GRAND_PRIX_ROUND_STEP_WAIT_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_AFTER_FADE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+    case MINIGAME_GRAND_PRIX_ROUND_STEP_AFTER_FADE:
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_ROUND_STEP_READY;
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
+    case MINIGAME_GRAND_PRIX_ROUND_STEP_READY:
         SetGameStatus(GAME_STATUS_MINIGAME_READY);
         break;
     }
@@ -3615,20 +3682,20 @@ void minigameGrandPrixNextRound(void) {
 
 void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
     initGrandPrixScoreInput(input);
-    if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < 4) {
+    if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < MINIGAME_PLAYER_COUNT) {
         u32 i;
-        u8 order[4][2];
+        u8 order[MINIGAME_PLAYER_COUNT][2];
 
         i = 0;
         do {
             input->vals[i] = g_Minigame.grandPrixPoints[i];
             i++;
-        } while (i < 6);
+        } while (i < GRAND_PRIX_ROUND_COUNT);
         i = 0;
         do {
             input->bytes[i] = g_Minigame.grandPrixOrder[i];
             i++;
-        } while (i < 6);
+        } while (i < GRAND_PRIX_ROUND_COUNT);
         minigame_rankPlayers(order, MINIGAME_RANK_BY_GRAND_PRIX_TOTAL);
         i = 0;
         do {
@@ -3643,13 +3710,13 @@ void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
 }
 
 void minigames_0x26(void) {
-    u8 order[4][2];
+    u8 order[MINIGAME_PLAYER_COUNT][2];
     u32 i;
     u32 j;
     u32 p;
 
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_ADD_POINTS:
         i = 0;
         do {
             g_Minigame.grandPrixPrevTotals[i] = g_Minigame.grandPrixTotals[i];
@@ -3658,57 +3725,57 @@ void minigames_0x26(void) {
         minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
         i = 0;
         do {
-            g_Minigame.grandPrixTotals[order[i][0]] += minigameGrandPrixRankPoints[order[i][1]] * (g_Minigame.grandPrixRound >= 6 ? 2 : 1);
+            g_Minigame.grandPrixTotals[order[i][0]] += minigameGrandPrixRankPoints[order[i][1]] * (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT ? 2 : 1);
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         minigame_rankPlayers(g_Minigame.grandPrixRanks, MINIGAME_RANK_BY_GRAND_PRIX_TOTAL);
         if (g_Minigame.humanPlayerCount == 1) {
             g_Minigame.grandPrixPoints[g_Minigame.GameMode_MiniGame - 1] = g_Minigame.miniGameCurrentPoints[g_Minigame.soloPlayerSlot];
         }
-        for (p = 0; p < 4; p++) {
-            for (j = 0; j < 4; j++) {
+        for (p = 0; p < MINIGAME_PLAYER_COUNT; p++) {
+            for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                 if (p == g_Minigame.grandPrixRanks[j][0]) {
                     g_Minigame.playerSlots.rank[p] = g_Minigame.grandPrixRanks[j][1] + 1;
                 }
             }
         }
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_FIRST_PAGE;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_FIRST_PAGE:
         if (g_GameLogic.framesInGameStatus_copy > 120) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
-        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE:
+        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE:
         if (g_GameLogic.framesInGameStatus_copy > 120) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_4:
-        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_5;
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE:
+        if (g_GameLogic.framesInGameStatus_copy > 1800 || checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_5:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT:
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_BEFORE_NEXT;
         if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_BEFORE_NEXT:
         if (g_GameLogic.framesInGameStatus_copy > 60) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_TALLY_STEP_NEXT_SCREEN;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_GRAND_PRIX_TALLY_STEP_NEXT_SCREEN:
         if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
@@ -3725,7 +3792,7 @@ void minigames_0x26(void) {
 
 void minigames_0x27(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_SETUP:
         g_Minigame.grandPrixFinalHumanCount = g_Minigame.humanPlayerCount;
         g_Minigame.grandPrixFinalInd = TRUE;
         g_MatchHudState[0xB8] = 0;
@@ -3733,31 +3800,31 @@ void minigames_0x27(void) {
             minigameGrandPrixCheckWin();
         }
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
             g_MatchHudState[0xB8] = 1;
         }
         if (g_GameLogic.framesInGameStatus_copy > 300) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
-        if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS:
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_ADVANCE;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_6:
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_ADVANCE:
+        g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_BEFORE_END;
         break;
-    case TRANSITION_CALCULATION_TYPE_7:
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_BEFORE_END:
         if (g_GameLogic.framesInGameStatus_copy > 60) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
+            g_GameLogic.gameStatusStep = MINIGAME_GRAND_PRIX_FINAL_STEP_END;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_8:
+    case MINIGAME_GRAND_PRIX_FINAL_STEP_END:
         pauseControl.screen = 0;
         pauseControl.state = MINIGAME_PAUSE_STATE_INIT;
         if (g_Minigame.joinedPlayerCount == 1) {

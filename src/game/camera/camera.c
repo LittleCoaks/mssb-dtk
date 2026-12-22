@@ -2,6 +2,10 @@
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_camera
+// Angle limits of the replay shot sectors, in SANG units (4096 to a turn). An angle below the low
+// limit, or above SANG_ANG_270, is the left sector; above the high limit it is the right sector.
+#define REPLAY_SHOT_SECTOR_LOW_ANG 0x240
+#define REPLAY_SHOT_SECTOR_HIGH_ANG 0x5c0
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
@@ -403,7 +407,7 @@ void camera_init(void) {
     camera_resetForAtBat();
     camera_resetLiveBall();
     g_Camera.practiceViewActive = 0;
-    g_Camera.practiceViewRequest = 0;
+    g_Camera.practiceViewRequest = PRACTICE_VIEW_REQUEST_NONE;
     camScript_initScripts();
     camScript_initMotions();
 }
@@ -648,31 +652,31 @@ void matchCamera_setPastAndCurrentTarget(void) {
     }
 
     if ((g_pCamera->ballPosFrozenInd != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.framesInLiveBallScene >= 10) {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }
         VEC_COPY(&g_pCamera->ballPosHistory[0], &g_pCamera->frozenBallPos);
     } else if (g_Ball.hitNoteBlockInd != 0) {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }
     } else if (g_Ball.catchAnimationTotalFrames != 0 || g_Ball.fielderActionOccuring) {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }
         VEC_COPY(&g_pCamera->ballPosHistory[0], &g_Ball.fielderActionCatchCoords);
     } else if (g_Ball.warioWaluGarlicIsActive != 0) {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_Ball.warioStarHitCoords[i + 2]);
         }
         VEC_COPY(&g_pCamera->ballPosHistory[0], &g_Ball.warioStarHitCoords[0]);
         g_pCamera->targetBlendFrames = 30;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Ball.fielderWBallIndex >= 0) {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }
     } else {
-        for (i = 9; i > 0; i--) {
+        for (i = BALL_POS_HISTORY_COUNT - 1; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_Ball.pastCoordinates[i - 1]);
         }
         VEC_COPY(&g_pCamera->ballPosHistory[0], &g_Ball.ballPosition);
@@ -689,10 +693,10 @@ void camera_match_setMovement(void) {
     average.y = 0.0f;
     average.z = 0.0f;
     VEC_COPY(&g_pCamera->livePrevTarget, &g_pCamera->liveTarget);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < BALL_POS_HISTORY_COUNT; i++) {
         VEC_ADD(&average, &average, &g_pCamera->ballPosHistory[i]);
     }
-    VEC_SCALE(&average, &average, (1.f / 10));
+    VEC_SCALE(&average, &average, (1.f / BALL_POS_HISTORY_COUNT));
     VEC_SUB(&ballMove, &g_pCamera->ballPosHistory[0], &g_pCamera->ballPosHistory[1]);
     speed = VEC_LENGTH_XZ(&ballMove);
     if ((g_Ball.ballState == BALL_STATE_HIT && speed > 0.f) || (g_GameLogic.framesInLiveBallScene <= 0 && speed > 0.f)) {
@@ -1103,10 +1107,10 @@ void camera_getViewPathAngles(int axis, f32* out) {
 
         out[0] = total;
         for (i = 1; i < g_pCamera->pathViewCount; i++) {
-            if (angles[i] - angles[i - 1] > 0x800) {
-                total -= 0x1000 - (angles[i] - angles[i - 1]);
-            } else if (angles[i] - angles[i - 1] < -0x800) {
-                total += 0x1000 + (angles[i] - angles[i - 1]);
+            if (angles[i] - angles[i - 1] > ANGLE4K(180)) {
+                total -= ANGLE4K(360) - (angles[i] - angles[i - 1]);
+            } else if (angles[i] - angles[i - 1] < -ANGLE4K(180)) {
+                total += ANGLE4K(360) + (angles[i] - angles[i - 1]);
             } else {
                 total += (angles[i] - angles[i - 1]);
             }
@@ -1253,13 +1257,13 @@ void camera_replay_pickShot(void) {
             }
         } else {
             s16 ang = calculateAngleFromCoordinates(x, z);
-            if (ang < 0x240 || ang > 0xc00) {
+            if (ang < REPLAY_SHOT_SECTOR_LOW_ANG || ang > SANG_ANG_270) {
                 if (RandomInt_Sim(3) != 0) {
                     area = REPLAY_SHOT_AREA_LEFT;
                 } else {
                     area = REPLAY_SHOT_AREA_HOME;
                 }
-            } else if (ang > 0x5c0) {
+            } else if (ang > REPLAY_SHOT_SECTOR_HIGH_ANG) {
                 if (RandomInt_Sim(3) != 0) {
                     area = REPLAY_SHOT_AREA_RIGHT;
                 } else {
@@ -1310,12 +1314,12 @@ void camera_replay_pickShot(void) {
                 goto pick;
             } else {
                 s16 ang = calculateAngleFromCoordinates(x, z);
-                if (ang < 0x240 || ang > 0xc00) {
+                if (ang < REPLAY_SHOT_SECTOR_LOW_ANG || ang > SANG_ANG_270) {
                     if (liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_LEFT || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_HOME || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_RIGHT_OUTFIELD) {
                         return;
                     }
                     goto pick;
-                } else if (ang > 0x5c0) {
+                } else if (ang > REPLAY_SHOT_SECTOR_HIGH_ANG) {
                     if (liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_RIGHT || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_HOME || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_LEFT_OUTFIELD) {
                         return;
                     }
@@ -1567,15 +1571,15 @@ void camera_setDefaultView(void) {
 
 // .text:0x00017760 size:0xA4 mapped:0x806567F4
 void camera_updatePracticeView(void) {
-    if (g_Camera.practiceViewRequest == 1) {
-        g_Camera.practiceViewRequest = 0;
+    if (g_Camera.practiceViewRequest == PRACTICE_VIEW_REQUEST_GO_TO) {
+        g_Camera.practiceViewRequest = PRACTICE_VIEW_REQUEST_NONE;
         g_Camera.practiceBlendLength = practiceViewBlendFrames;
         g_Camera.practiceViewActive = 1;
         g_Camera.practiceViewState = PRACTICE_VIEW_BLEND_IN;
         g_Camera.practiceViewFrames = 0;
         g_Camera.practiceBlendFrame = 0;
-    } else if (g_Camera.practiceViewRequest == 2) {
-        g_Camera.practiceViewRequest = 0;
+    } else if (g_Camera.practiceViewRequest == PRACTICE_VIEW_REQUEST_GO_BACK) {
+        g_Camera.practiceViewRequest = PRACTICE_VIEW_REQUEST_NONE;
         g_Camera.practiceBlendLength = practiceViewBlendFrames;
         g_Camera.practiceViewState = PRACTICE_VIEW_BLEND_OUT;
         g_Camera.practiceBlendFrame = 0;
@@ -2055,7 +2059,7 @@ void camera_markBallHeld(int recordInd) {
 
 // .text:0x00015220 size:0x5C mapped:0x806542B4
 void camera_markBodyCheck(int recordInd) {
-    if (g_FieldingLogic.bodyCheckResultThisPlay != 0) {
+    if (g_FieldingLogic.bodyCheckResultThisPlay != BODY_CHECK_RESULT_NONE) {
         if (recordInd == 0) {
             g_pCamera->scripts[0].bodyCheckInd = 1;
         } else if (g_pCamera->scripts[0].bodyCheckFrame == 0) {
@@ -2089,7 +2093,7 @@ void camera_markRunnerAdvance(int recordInd) {
 void camera_markRunnersOnThird(void) {
     int i;
     for (i = 0; i < ARRAY_SIZE(g_Runners); i++) {
-        if (g_Runners[i].baseStandingOn == 3) {
+        if (g_Runners[i].baseStandingOn == BASE_THIRD) {
             g_pCamera->scripts[0].runnerOnThirdFrames[i] = g_Stats.playFrameCounter;
         }
     }

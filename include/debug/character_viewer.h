@@ -45,29 +45,26 @@ enum MOTION_CATEGORY {
     MOTION_CATEGORY_FIELDER,
     MOTION_CATEGORY_PITCHER,
     MOTION_CATEGORY_CATCHER,
-    MOTION_CATEGORY_DIR,
+    MOTION_CATEGORY_EVENT,
     MOTION_CATEGORY_OTHER,
     MOTION_CATEGORY_COUNT,
 };
 
 /* The files of one character in CharacterMotionFiles_debug: two models, then motion banks. The first
- * seven banks are in the order of MOTION_CATEGORY. */
-#define CHARACTER_FILE_COUNT 19
+ * seven banks are in the order of MOTION_CATEGORY. CHARACTER_FILE_COUNT is in character_model.h. */
 #define CHARACTER_FILE_MOTIONS 2
-
-/* Some of the part ids that CharacterModel.partBones is indexed by. */
-enum PART {
-    PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
-    PART_RIGHT_HAND = 0x19,
-    PART_LEFT_FOOT = 0x1E,
-    PART_RIGHT_FOOT = 0x22,
-};
 
 /* Text colours of a menu row, 4 bits each of red, green, blue and alpha. */
 enum ROW_COLOR {
     ROW_COLOR_EDIT = 0xF00F,
     ROW_COLOR_SELECTED = 0xFF0F,
     ROW_COLOR_NORMAL = 0xFFFF,
+};
+
+/* CharViewCamera.orbit: the free camera's style, fly or orbit. */
+enum CHAR_VIEW_CAMERA_STYLE {
+    CHAR_VIEW_CAMERA_FLY,
+    CHAR_VIEW_CAMERA_ORBIT,
 };
 
 /* MotionSetStep.endFrame: use the motion's own length. */
@@ -191,7 +188,7 @@ typedef struct CharViewCamera {
     /*0xF8*/ f32 forward; // the distance to the target while orbiting
     /*0xFC*/ Vec target;
     /*0x108*/ Vec eye;
-    /*0x114*/ u32 orbit;
+    /*0x114*/ E(u32, CHAR_VIEW_CAMERA_STYLE) orbit;
     /*0x118*/ u8 useCameraLight;
     /*0x119*/ u8 _119[3];
 } CharViewCamera; // size 0x11C

@@ -44,8 +44,8 @@ void animateOffence(void) {
         return;
     }
 
-    for (i = 0; i < 4; i++) {
-        runnerObj = ANIM_OBJ(i + 9);
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+        runnerObj = ANIM_OBJ(i + ACTOR_SLOT_BATTER);
         if (runnerObj == NULL) {
             continue;
         }
@@ -53,7 +53,7 @@ void animateOffence(void) {
         if (i == 0) {
             runnerObj->firstRunner = TRUE;
         }
-        if (g_Runners[i].runningToDugoutStage == 3) {
+        if (g_Runners[i].runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_ARRIVED) {
             runnerObj->displayState = FALSE;
             continue;
         }
@@ -74,7 +74,7 @@ void animateOffence(void) {
         }
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_NONE || g_Runners[i].rosterID < 0) {
             runnerObj->displayState = FALSE;
-        } else if (g_Runners[i].runningToDugoutStage == 3) {
+        } else if (g_Runners[i].runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_ARRIVED) {
             runnerObj->displayState = FALSE;
         } else {
             runnerObj->displayState = TRUE;
@@ -106,9 +106,9 @@ void fn_3_6C4CC(void) {
 void hideAllRunnerModels(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
-        if (ANIM_OBJ(i + 9) != NULL) {
-            ANIM_OBJ(i + 9)->displayState = FALSE;
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+        if (ANIM_OBJ(i + ACTOR_SLOT_BATTER) != NULL) {
+            ANIM_OBJ(i + ACTOR_SLOT_BATTER)->displayState = FALSE;
         }
     }
     hideBallModels17To20();

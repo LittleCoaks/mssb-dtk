@@ -127,12 +127,20 @@ static inline void practiceResetForMenu(void) {
     }
 }
 
+// gameStatusStep while loadPracticeScreen runs.
+typedef enum _LOAD_PRACTICE_SCREEN_STEP {
+    LOAD_PRACTICE_SCREEN_STEP_SET_PLAYERS,      // set the player ports, teams and captains
+    LOAD_PRACTICE_SCREEN_STEP_START_TEXT_LOAD,  // start the practice text bank transfer
+    LOAD_PRACTICE_SCREEN_STEP_WAIT_TEXT_LOAD,   // wait for the text bank, then relocate it
+    LOAD_PRACTICE_SCREEN_STEP_WAIT_SOUND_LOAD,  // wait for the character sound bank
+} LOAD_PRACTICE_SCREEN_STEP;
+
 // .text:0x000B43E8 size:0x444
 void loadPracticeScreen(void) {
     u8 team;
 
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case LOAD_PRACTICE_SCREEN_STEP_SET_PLAYERS:
         practice_loadCharacterData();
         team = g_System.titlePort;
         g_Practice.playerPort = team;
@@ -148,11 +156,11 @@ void loadPracticeScreen(void) {
         g_GameLogic.Team_CaptainRosterLoc[1] = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case 1:
+    case LOAD_PRACTICE_SCREEN_STEP_START_TEXT_LOAD:
         screenTextArray.textBanks[TEXT_BANK_PRACTICE] = (TextBank*)ARAMTransfer(PracticeScreenFiles, 0, 1, 0);
         g_GameLogic.gameStatusStep++;
         break;
-    case 2:
+    case LOAD_PRACTICE_SCREEN_STEP_WAIT_TEXT_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
@@ -160,7 +168,7 @@ void loadPracticeScreen(void) {
             setTextSkipPorts(g_Practice.playerPortByte, -1, -1, -1);
         }
         break;
-    case 3:
+    case LOAD_PRACTICE_SCREEN_STEP_WAIT_SOUND_LOAD:
         if (soundBank_loadCharacterStep(0)) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_GameLogic.gameStatusStep++;
@@ -173,7 +181,7 @@ void loadPracticeScreen(void) {
         HUGE_ANIM_FLAG(0x2D7C) = FALSE;
         loadLineupCharacters(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
-        g_Practice.returnToPracticeMenuState = 1;
+        g_Practice.returnToPracticeMenuState = RETURN_TO_MENU_MUSIC_STATE_FADE_START;
         g_Practice.loadedVoiceCharID1 = CHAR_ID_NONE;
         g_Practice.loadedVoiceCharID2 = CHAR_ID_NONE;
         g_Practice.progressNeedsSave = FALSE;
@@ -366,7 +374,7 @@ void practice_exitToMenu(void) {
 
 void practiceSetupRunnerStatus(void) {
     int i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         if (g_Practice.baserunningActiveRunners[i] != 0) {
             if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
@@ -385,7 +393,7 @@ void practice_finishLoading(void) {
     g_Practice.instructionNumber = -1;
     g_Practice.skipHandoverFadeInd = FALSE;
     hugeAnimStruct._307E = TRUE;
-    hugeAnimStruct._307A = TRUE;
+    hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_SCENE;
     fn_3_6AEC0();
     sound_initMatchSound();
     resetInMemFielders();

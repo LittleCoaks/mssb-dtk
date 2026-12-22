@@ -34,6 +34,11 @@ typedef enum ChallengeResultKind {
     CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS = 10,
     CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW = 11
 } ChallengeResultKind;
+#define CHALLENGE_RESULT_KIND_COUNT 12
+#define ENDING_TEAM_SLOT_COUNT 5 // endingFlyers and endingLargeCharacters each hold this many
+#define CHALLENGE_BOWSER_JR_COUNTER_MAX 5 // bowserJrCounter runs from 0 to 5
+#define CHARACTER_SIZE_CLASS_LARGEST 4 // ScoutFlagTable.sizeClass: 0 smallest to 4 largest
+#define MINIGAME_OPPONENT_BIT(opponent) (1 << (opponent)) // one bit per minigame opponent
 
 // MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
 typedef enum ChallengeSceneMode {
@@ -55,8 +60,20 @@ typedef enum ChallengeGrowthKind {
     CHALLENGE_GROWTH_NONE = 2 // the player quit the event
 } ChallengeGrowthKind;
 
+// menuWork->bubbleKind[window]: the shape of a message window's bubble.
+typedef enum MessageBubbleKind {
+    MESSAGE_BUBBLE_ROUND = 0,
+    MESSAGE_BUBBLE_CLOUD = 1,
+    MESSAGE_BUBBLE_SPIKY = 2,
+    MESSAGE_BUBBLE_SPIKY_BURST = 3, // spiky, with burst marks drawn around it
+} MessageBubbleKind;
+
 #define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
 #define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
+#define CHALLENGE_MAX_COINS 999 // coins are capped at 999; the coin counter shows three digits
+#define CHALLENGE_HARDEST_DIFFICULTY 3 // the top of the four difficulties, 0 to 3
+// One bit per minigame opponent, set when that opponent is beaten (five opponents).
+#define CHALLENGE_ALL_MINIGAME_OPPONENTS 0x1F
 
 // Menu groups of the Challenge map screen. GYQJ01 has one yes/no group fewer, so the numbers after it are one lower.
 typedef enum ChallengeMapGroup {
@@ -114,6 +131,29 @@ typedef enum ChallengeOpeningGroup {
 } ChallengeOpeningGroup;
 
 // A scene task as the Challenge tasks use it: DrawingSceneStruct with its spare words named.
+typedef enum ChallengeTimedPhase {
+    TIMED_PHASE_START = 0,
+    TIMED_PHASE_WAIT = 1,
+    TIMED_PHASE_FINISH = 2,
+} ChallengeTimedPhase;
+
+typedef enum ChallengePromptPhase {
+    PROMPT_PHASE_SETUP = 0,
+    PROMPT_PHASE_OPEN_WAIT = 1,
+    PROMPT_PHASE_INPUT = 2,
+    PROMPT_PHASE_CLOSE = 3,
+    PROMPT_PHASE_FINISH = 4,
+} ChallengePromptPhase;
+
+// Phases of a notice that waits for a button press to close, not a question with an answer.
+typedef enum ChallengeDialogPhase {
+    DIALOG_PHASE_SETUP = 0,
+    DIALOG_PHASE_OPEN_WAIT = 1,
+    DIALOG_PHASE_INPUT = 2,
+    DIALOG_PHASE_CLOSE = 3,
+    DIALOG_PHASE_FINISH = 4,
+} ChallengeDialogPhase;
+
 typedef struct ChallengeTask {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct ChallengeTask *prev;

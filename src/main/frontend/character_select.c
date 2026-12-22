@@ -1,4 +1,5 @@
 #include "main/frontend/File_0x8004ca6c.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "musyx/musyx.h"
@@ -32,7 +33,7 @@
 
 MessageBoxState messageBox;
 CharSelectState charSelectStruct;
-extern u8 captainCharIDs[12];
+extern u8 captainCharIDs[NUM_CAPTAINS];
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 UIRecordDescriptor charGridUIRecords[160] = {
@@ -208,7 +209,7 @@ u8 characterIconsOnCSS[CHAR_SELECT_GRID_SLOTS] = {
     0x10, 0x28, 0x0C, 0x14, 0x21, 0x30, 0x12, 0x29, 0x18, 0x15, 0x26, 0x1B,
 };
 s16 lbl_800FDEA8[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-u8 charGridNearestColumns[12][12] = {
+u8 charGridNearestColumns[CHAR_SELECT_GRID_COLUMNS][CHAR_SELECT_GRID_COLUMNS] = {
     { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
     { 1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
     { 2, 1, 3, 0, 4, 5, 6, 7, 8, 9, 10, 11 },
@@ -276,13 +277,13 @@ UIRecordDescriptor captainGridUIRecords[52] = {
     { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 6, 2, 9, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
-u8 captainGridAnchors[12] = {
+u8 captainGridAnchors[NUM_CAPTAINS] = {
     11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
 };
-u8 mapCaptainCursorPositionToCharID[12] = {
+u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS] = {
     0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
 };
-u8 captainGridNearestColumns[6][6] = {
+u8 captainGridNearestColumns[CAPTAINS_PER_PAGE][CAPTAINS_PER_PAGE] = {
     { 0, 1, 2, 3, 4, 5 },
     { 1, 0, 2, 3, 4, 5 },
     { 2, 1, 3, 0, 4, 5 },
@@ -317,15 +318,15 @@ UIRecordDescriptor challengeCaptainGridUIRecords[25] = {
     { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 9, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
-u8 challengeCaptainGridAnchors[12] = {
+u8 challengeCaptainGridAnchors[NUM_CAPTAINS] = {
     4, 3, 2, 1, 0, 0,
     5, 4, 3, 2, 1, 0,
 };
-u8 challengeCaptainCharIDArray[12] = {
+u8 challengeCaptainCharIDArray[NUM_CAPTAINS] = {
     0x00, 0x04, 0x0A, 0x06, 0x02, 0x36,
     0x00, 0x04, 0x0A, 0x06, 0x02, 0x09,
 };
-u8 variantCharIDs[9][5] = {
+u8 variantCharIDs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] = {
     { CHAR_ID_KOOPA_GREEN, CHAR_ID_KOOPA_RED, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE },
     { CHAR_ID_SHYGUY_RED, CHAR_ID_SHYGUY_BLUE, CHAR_ID_SHYGUY_YELLOW, CHAR_ID_SHYGUY_GREEN, CHAR_ID_SHYGUY_BLACK },
     { CHAR_ID_PARATROOPA_RED, CHAR_ID_PARATROOPA_GREEN, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE, (u8)CHAR_ID_NONE },
@@ -411,13 +412,13 @@ void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3) {
 }
 
 int messageBox_handleInput(u16 input) {
-    if (messageBox.state == 4) {
+    if (messageBox.state == MESSAGE_BOX_STATE_CLOSED) {
         if (messageBox.cursor == 0) {
             return MESSAGE_BOX_INPUT_CLOSED_FIRST;
         }
         return MESSAGE_BOX_INPUT_CLOSED_SECOND;
     }
-    if (messageBox.state == 2) {
+    if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
 #if VERSION >= VERSION_US
         int quiet;
 
@@ -433,7 +434,7 @@ int messageBox_handleInput(u16 input) {
         }
         if (input & INPUT_BUTTON_A) {
             if (!quiet) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
             if (messageBox.cursor == 0) {
                 return MESSAGE_BOX_INPUT_PICK_FIRST;
@@ -442,12 +443,12 @@ int messageBox_handleInput(u16 input) {
         }
 #else
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             return messageBox.cursor == 0 ? 1 : 2;
         }
 #endif
         if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
             } else {
@@ -455,11 +456,11 @@ int messageBox_handleInput(u16 input) {
             }
         } else if ((input & INPUT_BUTTON_LEFT) && messageBox.cursor == 1) {
             messageBox.cursor = 0;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (input & INPUT_BUTTON_RIGHT) {
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -467,12 +468,12 @@ int messageBox_handleInput(u16 input) {
 }
 
 void messageBox_forceClosed(void) {
-    messageBox.state = 4;
+    messageBox.state = MESSAGE_BOX_STATE_CLOSED;
 }
 
 void messageBox_close(void) {
-    if (messageBox.state != 4) {
-        messageBox.state = 3;
+    if (messageBox.state != MESSAGE_BOX_STATE_CLOSED) {
+        messageBox.state = MESSAGE_BOX_STATE_CLOSING;
     }
 }
 
@@ -484,7 +485,7 @@ void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 t
     }
     messageBox.layout = layout;
     messageBox.cursor = cursor;
-    messageBox.state = 0;
+    messageBox.state = MESSAGE_BOX_STATE_SETUP;
     messageBox.hasBackground = hasBackground;
 #if VERSION >= VERSION_US
     messageBox.altChoiceElement = 0;
@@ -512,8 +513,8 @@ void messageBox_draw(void) {
     int flags;
     s32 frame;
 
-    if (messageBox.state == 0) {
-        messageBox.state = 1;
+    if (messageBox.state == MESSAGE_BOX_STATE_SETUP) {
+        messageBox.state = MESSAGE_BOX_STATE_OPENING;
         if (messageBox.textBank >= 0) {
             u16 block;
 
@@ -531,7 +532,7 @@ void messageBox_draw(void) {
                                          messageBox.substrings[2], messageBox.substrings[3]);
             }
         }
-    } else if (messageBox.state == 1) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_OPENING) {
         flags = 0;
         if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
@@ -551,9 +552,9 @@ void messageBox_draw(void) {
             }
         }
         if (flags == 1) {
-            messageBox.state = 2;
+            messageBox.state = MESSAGE_BOX_STATE_WAIT_INPUT;
         }
-    } else if (messageBox.state == 2) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_WAIT_INPUT) {
         if (messageBox.layout != 7 && US_JP(messageBox.layout != 8, TRUE) && messageBox.layout != US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (messageBox.cursor == 0) {
@@ -568,7 +569,7 @@ void messageBox_draw(void) {
                 CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
             }
         }
-    } else if (messageBox.state == 3) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_CLOSING) {
         if (messageBox.hasBackground != 0) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
@@ -598,7 +599,7 @@ void messageBox_draw(void) {
         if (flags == 1) {
             goto remove;
         }
-    } else if (messageBox.state == 4) {
+    } else if (messageBox.state == MESSAGE_BOX_STATE_CLOSED) {
         goto remove;
     }
 
@@ -615,7 +616,7 @@ remove:
         text_freeBlock(messageBox.textChannel);
         detachSceneText(item);
     }
-    messageBox.state = 4;
+    messageBox.state = MESSAGE_BOX_STATE_CLOSED;
     messageBox.isOpen = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
@@ -675,10 +676,10 @@ void messageBox_init(void) {
     }
 
     if (messageBox.waitingStyle != 0) {
-        sndFXStartEx(0x1C2, menuFxVolumes[11], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1C2, menuFxVolumes[11], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
-        sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 
     ((u16 *)((u8 *)item + 0x18))[0] = 0;
@@ -701,7 +702,7 @@ void challengeCaptainGrid_setCursor(s32 isCharID, s32 value) {
                 charSelectStruct.cursorPos[i] = values[i];
             } else {
                 charID = characterStaticIndexes[values[i]].trackerIdx;
-                ids = challengeCaptainCharIDArray + charSelectStruct.captainPage * 6;
+                ids = challengeCaptainCharIDArray + charSelectStruct.captainPage * CAPTAINS_PER_PAGE;
                 for (slot = 0; slot < CHAR_SELECT_GRID_SLOTS; slot++) {
                     if (charID == *ids) {
                         charSelectStruct.cursorPos[i] = slot;
@@ -719,7 +720,7 @@ void challengeCaptainGrid_setSlotTeam(int team, int charID, BOOL add) {
     u8* ids;
     int id = characterStaticIndexes[charID].trackerIdx;
 
-    ids = challengeCaptainCharIDArray + charSelectStruct.captainPage * 6;
+    ids = challengeCaptainCharIDArray + charSelectStruct.captainPage * CAPTAINS_PER_PAGE;
     for (i = 0; i < CHAR_SELECT_GRID_SLOTS; ids++, i++) {
         if (id == *ids) {
             if (add) {
@@ -743,7 +744,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
 
     n = 5;
     if (charSelectStruct.captainPage != 0) {
-        n = 6;
+        n = CAPTAINS_PER_PAGE;
     }
 
     charSelectStruct.cursorTimer[0] = 3;
@@ -755,7 +756,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
         charSelectStruct.randomTimer[0]--;
         if (charSelectStruct.randomTimer[0] & 1) {
             rem = rand() % n;
-            for (i = 0; i < 12; i++) {
+            for (i = 0; i < NUM_CAPTAINS; i++) {
                 if (slots[i] < 0) {
                     if (rem == 0) {
                         charSelectStruct.cursorPos[0] = i;
@@ -775,7 +776,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 CHALLENGE_CURSOR++;
             }
         } while (slots[CHALLENGE_CURSOR] >= 0);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (processedInput & INPUT_BUTTON_LEFT) {
         do {
             if (CHALLENGE_CURSOR == 0) {
@@ -784,26 +785,26 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 CHALLENGE_CURSOR--;
             }
         } while (slots[CHALLENGE_CURSOR] >= 0);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 
-    charSelectStruct.selectedCharID[0] = (challengeCaptainCharIDArray + charSelectStruct.captainPage * 6)[charSelectStruct.cursorPos[0]];
+    charSelectStruct.selectedCharID[0] = (challengeCaptainCharIDArray + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[0]];
 
     if (newInput & INPUT_TRIGGER_L) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
             if (charSelectStruct.selectedCharID[0] == variantCharIDs[i][0]) {
                 charSelectStruct.variantIndex[i]++;
-                if (charSelectStruct.variantIndex[i] >= 5) {
+                if (charSelectStruct.variantIndex[i] >= CSS_VARIANTS_PER_GROUP) {
                     charSelectStruct.variantIndex[i] = 0;
-                } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == 0xFF) {
+                } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         if (charSelectStruct.selectedCharID[0] == variantCharIDs[i][0]) {
             charSelectStruct.selectedCharID[0] = variantCharIDs[i][charSelectStruct.variantIndex[i]];
         }
@@ -832,7 +833,7 @@ BOOL challengeCaptainGrid_close(BOOL immediately) {
 void challengeCaptainGrid_initValues(u8 port, BOOL allowRandom, u8 page) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         charSelectStruct.cursorTimer[i] = 0;
         charSelectStruct.cursorPos[i] = -1;
         if (allowRandom != 0) {
@@ -842,7 +843,7 @@ void challengeCaptainGrid_initValues(u8 port, BOOL allowRandom, u8 page) {
         }
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         charSelectStruct.variantIndex[i] = 0;
     }
 
@@ -850,10 +851,10 @@ void challengeCaptainGrid_initValues(u8 port, BOOL allowRandom, u8 page) {
     charSelectStruct.activePort = port;
     charSelectStruct.captainPage = page;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorPos[i] >= 0) {
             charSelectStruct.selectedCharID[i] =
-                (challengeCaptainCharIDArray + charSelectStruct.captainPage * 6)[charSelectStruct.cursorPos[i]];
+                (challengeCaptainCharIDArray + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[i]];
         }
     }
 
@@ -861,6 +862,13 @@ void challengeCaptainGrid_initValues(u8 port, BOOL allowRandom, u8 page) {
         charSelectStruct.slotTeam[i] = -1;
     }
 }
+
+typedef enum _CSS_GRID_PHASE {
+    CSS_GRID_PHASE_OPENING,   // the open animation plays
+    CSS_GRID_PHASE_OPEN,      // open, waiting for a close request
+    CSS_GRID_PHASE_CLOSING,   // the close animation plays, then the scene is removed
+    CSS_GRID_PHASE_CROSS_OUT, // closing while the other grid opens
+} CSS_GRID_PHASE;
 
 #define CSS_CAPTAIN_SCENE_PHASE (*(u16 *)((u8 *)item + 0x1C))
 #define CSS_CAPTAIN_RECORD(n)   CSS_TEXT_SCENE_RECORD(n)
@@ -879,12 +887,12 @@ void challengeCaptainGrid_update(void) {
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
     frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
 
-    if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+    if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         if (frame == 30) {
-            CSS_CAPTAIN_RECORD(2)->playMode = 0;
-            CSS_CAPTAIN_SCENE_PHASE = 1;
+            CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPEN;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 1) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
         charSelectStruct.gridFlags[GRID_FLAG_READY] = 1;
         if (charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] == GRID_CLOSE_NOW) {
             goto remove;
@@ -892,28 +900,28 @@ void challengeCaptainGrid_update(void) {
         if (charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] == GRID_CLOSE_ANIMATE) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 2;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CLOSING;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 2) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CLOSING) {
         if (frame <= 5) {
             goto remove;
         }
     }
 
-    if (CSS_CAPTAIN_SCENE_PHASE != 3) {
+    if (CSS_CAPTAIN_SCENE_PHASE != CSS_GRID_PHASE_CROSS_OUT) {
         for (i = 0; i < 6; i++) {
             s32 r11;
             s32 r3;
             s32 r17;
-            if (charSelectStruct.captainPage == 0 && i == 5) {
+            if (charSelectStruct.captainPage == 0 && i == CAPTAINS_PER_PAGE - 1) {
                 break;
             }
             r11 = i + 11;
             r3 = i + 3;
             r17 = i + 17;
-            if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+            if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
                 if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) >= 5) {
-                    CSS_CAPTAIN_RECORD(r11)->playMode = 0;
+                    CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
@@ -924,7 +932,7 @@ void challengeCaptainGrid_update(void) {
                 if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) <= 12) {
                     CSS_CAPTAIN_RECORD(r17)->frame = 12 << 16;
                     CSS_CAPTAIN_RECORD(r17)->playMode = UI_PLAY_FORWARD;
-                    for (k = 0; k < 4; k++) {
+                    for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && charSelectStruct.cursorPos[k] == i) {
                             CSS_SCENE_RECORD_AT(k, 23)->frame = 0;
                         }
@@ -937,7 +945,7 @@ void challengeCaptainGrid_update(void) {
                 } else {
                     CSS_CAPTAIN_RECORD(r17)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                for (k = 0; k < 4; k++) {
+                for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 &&
                         charSelectStruct.cursorPos[charSelectStruct.activePort] == i) {
                         if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) < 15) {
@@ -945,12 +953,12 @@ void challengeCaptainGrid_update(void) {
                         } else if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) > 15) {
                             CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_BACKWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r11)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                         }
                         if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) < 10) {
                             CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_STOP;
                         }
                         CSS_CAPTAIN_RECORD(r3)->rgba = 0xFFFFFF00 | (CSS_CAPTAIN_RECORD(r3)->rgba & 0xFF);
                         break;
@@ -960,30 +968,30 @@ void challengeCaptainGrid_update(void) {
                     if ((CSS_CAPTAIN_RECORD(r11)->frame >> 16) > 5) {
                         CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r11)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_STOP;
                     }
                     if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) != 0) {
                         CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_STOP;
                     }
                 }
             }
         }
     }
 
-    if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && CSS_CAPTAIN_SCENE_PHASE == 1) {
+    if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
         table = challengeCaptainGridAnchors;
         CSS_CAPTAIN_RECORD(10)->flags |= UI_FLAG_VISIBLE;
         CSS_CAPTAIN_RECORD(9)->flags |= UI_FLAG_VISIBLE;
         CSS_CAPTAIN_RECORD(23)->flags |= UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(10)->anchorSub = (table + charSelectStruct.captainPage * 6)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
-        CSS_CAPTAIN_RECORD(9)->anchorSub = (table + charSelectStruct.captainPage * 6)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
-        CSS_CAPTAIN_RECORD(23)->anchorSub = (table + charSelectStruct.captainPage * 6)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
+        CSS_CAPTAIN_RECORD(10)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
+        CSS_CAPTAIN_RECORD(9)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
+        CSS_CAPTAIN_RECORD(23)->anchorSub = (table + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[charSelectStruct.activePort]];
         if ((CSS_CAPTAIN_RECORD(23)->frame >> 16) < 12) {
             CSS_CAPTAIN_RECORD(23)->playMode = UI_PLAY_FORWARD;
         } else {
-            CSS_CAPTAIN_RECORD(23)->playMode = 0;
+            CSS_CAPTAIN_RECORD(23)->playMode = UI_PLAY_STOP;
             CSS_CAPTAIN_RECORD(23)->frame = 12 << 16;
         }
     } else {
@@ -993,7 +1001,7 @@ void challengeCaptainGrid_update(void) {
         CSS_CAPTAIN_RECORD(23)->frame = 0;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorTimer[i] != 0) {
             charSelectStruct.cursorTimer[i]--;
         }
@@ -1017,12 +1025,12 @@ void challengeCaptainGrid_init(void) {
         if (i == 5 && mode == 0) {
             continue;
         }
-        overrideUIPartTexture(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
-        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
+        overrideUIPartTexture(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * CAPTAINS_PER_PAGE)[i]);
+        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
         CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
         overrideUIPartTexture(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
-        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (challengeCaptainGridAnchors + mode * CAPTAINS_PER_PAGE)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = charSelectStruct.activePort << 16;
     overrideUIPartTexture(item, 23, 1, 0x1A, charSelectStruct.activePort);
@@ -1033,7 +1041,7 @@ void challengeCaptainGrid_init(void) {
     }
     charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] = GRID_CLOSE_NONE;
     charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    CSS_CAPTAIN_SCENE_PHASE = 0;
+    CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPENING;
     currentDrawingItem->func = challengeCaptainGrid_update;
 }
 
@@ -1047,7 +1055,7 @@ void captainGrid_setCursors(BOOL isCharID, int port0, int port1, int port2, int 
     values[1] = port1;
     values[2] = port2;
     values[3] = port3;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorPos[i] >= 0 && values[i] >= 0) {
             if (!isCharID) {
                 charSelectStruct.cursorPos[i] = values[i];
@@ -1081,7 +1089,7 @@ void captainGrid_setSlotTeam(int team, int charID, BOOL add) {
 }
 
 int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pressed, u16 repeat) {
-    s32 taken[12];
+    s32 taken[NUM_CAPTAINS];
     s32 count;
     s32 i;
     s32 k;
@@ -1090,13 +1098,13 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
     s32 col;
 
     charSelectStruct.cursorTimer[player] = 3;
-    for (i = 0, count = 12; i < 12; i++) {
+    for (i = 0, count = NUM_CAPTAINS; i < NUM_CAPTAINS; i++) {
         taken[i] = -1;
         if (charSelectStruct.slotTeam[i] >= 0) {
             count--;
             taken[i] = 0;
         } else {
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                 if (k != player && charSelectStruct.cursorPos[k] == i && charSelectStruct.cursorTimer[k] != 0) {
                     count--;
                     taken[i] = k + 1;
@@ -1109,7 +1117,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
         charSelectStruct.randomTimer[player]--;
         if (charSelectStruct.randomTimer[player] & 1) {
             r = rand() % count;
-            for (i = 0; i < 12; i++) {
+            for (i = 0; i < NUM_CAPTAINS; i++) {
                 if (taken[i] < 0) {
                     if (r == 0) {
                         charSelectStruct.cursorPos[player] = i;
@@ -1122,11 +1130,11 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
     } else if ((pressed & INPUT_TRIGGER_R) && charSelectStruct.randomTimer[player] == -1) {
         charSelectStruct.randomTimer[player] = 30;
     } else if (repeat & INPUT_BUTTON_RIGHT) {
-        col = charSelectStruct.cursorPos[player] % 6;
-        row = charSelectStruct.cursorPos[player] / 6 * 6;
-        for (i = 0; i < 6; i++) {
+        col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
+        row = charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE * CAPTAINS_PER_PAGE;
+        for (i = 0; i < CAPTAINS_PER_PAGE; i++) {
             col++;
-            if (col >= 6) {
+            if (col >= CAPTAINS_PER_PAGE) {
                 col = 0;
             }
             if (taken[col + row] < 0) {
@@ -1134,64 +1142,66 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
             }
         }
         charSelectStruct.cursorPos[player] = col + row;
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (repeat & INPUT_BUTTON_LEFT) {
-        col = charSelectStruct.cursorPos[player] % 6;
-        row = charSelectStruct.cursorPos[player] / 6 * 6;
-        for (i = 0; i < 6; i++) {
+        col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
+        row = charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE * CAPTAINS_PER_PAGE;
+        for (i = 0; i < CAPTAINS_PER_PAGE; i++) {
             col--;
             if (col < 0) {
-                col = 5;
+                col = CAPTAINS_PER_PAGE - 1;
             }
             if (taken[col + row] < 0) {
                 break;
             }
         }
         charSelectStruct.cursorPos[player] = col + row;
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (repeat & INPUT_BUTTON_DOWN) {
-        row = (charSelectStruct.cursorPos[player] / 6 + 1) % 2;
-        col = charSelectStruct.cursorPos[player] % 6;
+        row = (charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE + 1) % CAPTAIN_GRID_ROWS;
+        col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
+        // BUG: k < 12 runs past the six-wide row of captainGridNearestColumns into the next row (original code).
         for (k = 0; k < 12; k++) {
-            if (taken[row * 6 + captainGridNearestColumns[col][k]] < 0) {
+            if (taken[row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = row * 6 + captainGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
-        row = charSelectStruct.cursorPos[player] / 6;
-        col = charSelectStruct.cursorPos[player] % 6;
+        row = charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE;
+        col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
         if (--row < 0) {
-            row = 1;
+            row = CAPTAIN_GRID_ROWS - 1;
         }
+        // BUG: k < 12 runs past the six-wide row of captainGridNearestColumns into the next row (original code).
         for (k = 0; k < 12; k++) {
-            if (taken[row * 6 + captainGridNearestColumns[col][k]] < 0) {
+            if (taken[row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = row * 6 + captainGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
     }
     charSelectStruct.selectedCharID[player] = mapCaptainCursorPositionToCharID[charSelectStruct.cursorPos[player]];
     if (pressed & INPUT_TRIGGER_L) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
             if (charSelectStruct.selectedCharID[player] == variantCharIDs[i][0]) {
                 charSelectStruct.variantIndex[i]++;
-                if (charSelectStruct.variantIndex[i] >= 5) {
+                if (charSelectStruct.variantIndex[i] >= CSS_VARIANTS_PER_GROUP) {
                     charSelectStruct.variantIndex[i] = 0;
                 } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         if (charSelectStruct.selectedCharID[player] == variantCharIDs[i][0]) {
             charSelectStruct.selectedCharID[player] = variantCharIDs[i][charSelectStruct.variantIndex[i]];
         }
@@ -1222,7 +1232,7 @@ BOOL captainGrid_close(s32 arg) {
 void captainGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32 allowRandom) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         charSelectStruct.cursorTimer[i] = 0;
         charSelectStruct.cursorPos[i] = -1;
         if (allowRandom) {
@@ -1232,7 +1242,7 @@ void captainGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, 
         }
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         charSelectStruct.variantIndex[i] = 0;
     }
 
@@ -1249,7 +1259,7 @@ void captainGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, 
         charSelectStruct.cursorPos[3] = 1;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorPos[i] >= 0) {
             charSelectStruct.selectedCharID[i] = mapCaptainCursorPositionToCharID[charSelectStruct.cursorPos[i]];
         }
@@ -1272,7 +1282,7 @@ void captainGrid_update(void) {
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
     frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
 
-    if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+    if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         done = 0;
         if (frame == 15) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
@@ -1283,10 +1293,10 @@ void captainGrid_update(void) {
             done++;
         }
         if (done == 2) {
-            CSS_CAPTAIN_SCENE_PHASE = 1;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPEN;
             charSelectStruct.captainGridFromCharacters = 0;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 1) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
         charSelectStruct.gridFlags[GRID_FLAG_READY] = 1;
         if (charSelectStruct.gridClose[GRID_CAPTAINS] == GRID_CLOSE_NOW) {
             goto remove;
@@ -1294,17 +1304,17 @@ void captainGrid_update(void) {
         if (charSelectStruct.gridClose[GRID_CAPTAINS] == GRID_CLOSE_ANIMATE) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 2;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CLOSING;
         } else if (charSelectStruct.gridClose[GRID_CAPTAINS] == GRID_CLOSE_CROSS) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_FORWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 3;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CROSS_OUT;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 2) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CLOSING) {
         if (frame <= 5) {
             goto remove;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 3) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CROSS_OUT) {
         charSelectStruct.gridClose[GRID_CAPTAINS] = GRID_CLOSE_DONE;
         if (charSelectStruct.captainGridActive == 2) {
             goto remove;
@@ -1323,12 +1333,12 @@ void captainGrid_update(void) {
         }
     }
 
-    if (CSS_CAPTAIN_SCENE_PHASE != 3) {
-        for (i = 0; i < 12; i++) {
+    if (CSS_CAPTAIN_SCENE_PHASE != CSS_GRID_PHASE_CROSS_OUT) {
+        for (i = 0; i < NUM_CAPTAINS; i++) {
             s32 rec23 = i + 23;
             s32 rec3 = i + 3;
             s32 rec35 = i + 35;
-            if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+            if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
                 if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) >= 5) {
                     CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                 }
@@ -1339,7 +1349,7 @@ void captainGrid_update(void) {
                 if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) <= 12) {
                     CSS_CAPTAIN_RECORD(rec35)->frame = 12 << 16;
                     CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_FORWARD;
-                    for (k = 0; k < 4; k++) {
+                    for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
                             CSS_SCENE_RECORD_AT(k, 47)->frame = 0;
                         }
@@ -1356,7 +1366,7 @@ void captainGrid_update(void) {
                 } else {
                     CSS_CAPTAIN_RECORD(rec35)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                for (k = 0; k < 4; k++) {
+                for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
                         if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) < 15) {
                             CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_FORWARD;
@@ -1390,8 +1400,8 @@ void captainGrid_update(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE == 1) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
+        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
             if (charSelectStruct.markerVariant[i] != 0) {
                 overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
             } else {
@@ -1417,7 +1427,7 @@ void captainGrid_update(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorTimer[i] != 0) {
             charSelectStruct.cursorTimer[i]--;
         }
@@ -1450,14 +1460,14 @@ void captainGrid_init(void) {
         CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
     }
 
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < NUM_CAPTAINS; i++) {
         overrideUIPartTexture(item, 23 + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
         CSS_SCENE_RECORD_AT(23, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.captainGridFromCharacters != 0) {
-            for (j = 0; j < 12; j++) {
+            for (j = 0; j < NUM_CAPTAINS; j++) {
                 if (captainCharIDs[j] == mapCaptainCursorPositionToCharID[i]) {
                     CSS_SCENE_RECORD_AT(23, i)->frame = 5 << 16;
-                    CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
+                    CSS_SCENE_RECORD_AT(23, i)->playMode = UI_PLAY_STOP;
                     break;
                 }
             }
@@ -1467,12 +1477,12 @@ void captainGrid_init(void) {
         CSS_SCENE_RECORD_AT(3, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
             CSS_SCENE_RECORD_AT(23, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(23, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(35, i)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(35, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(35, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(35, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
                 overrideUIPartTexture(item, 35 + i, 1, 0x1A, team + 4);
@@ -1482,7 +1492,7 @@ void captainGrid_init(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         CSS_SCENE_RECORD_AT(19, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
@@ -1493,7 +1503,7 @@ void captainGrid_init(void) {
 
     charSelectStruct.gridClose[GRID_CAPTAINS] = GRID_CLOSE_NONE;
     charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    CSS_CAPTAIN_SCENE_PHASE = 0;
+    CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPENING;
     charSelectStruct.captainGridActive = 1;
     currentDrawingItem->func = captainGrid_update;
 }
@@ -1601,7 +1611,7 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
     requests[2] = cursor2;
     requests[3] = cursor3;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorPos[i] >= 0 && requests[i] >= 0) {
             if (valuesAreCharIDs == FALSE) {
                 charSelectStruct.cursorPos[i] = requests[i];
@@ -1641,7 +1651,7 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
             }
         }
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (requests[i] == -3) {
                 r = rand() % count;
                 for (j = 0; j < CHAR_SELECT_GRID_SLOTS; j++) {
@@ -1685,7 +1695,7 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
             }
         }
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (requests[i] == -2) {
                 r = rand() % count;
                 for (j = 0; j < CHAR_SELECT_GRID_SLOTS; j++) {
@@ -1769,59 +1779,59 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
     } else if ((pressed & INPUT_TRIGGER_R) && charSelectStruct.randomTimer[player] == -1) {
         charSelectStruct.randomTimer[player] = 30;
     } else if (repeat & INPUT_BUTTON_RIGHT) {
-        col = charSelectStruct.cursorPos[player] % 12;
-        j = charSelectStruct.cursorPos[player] / 12 * 12;
-        for (i = 0; i < 12; i++) {
+        col = charSelectStruct.cursorPos[player] % CHAR_SELECT_GRID_COLUMNS;
+        j = charSelectStruct.cursorPos[player] / CHAR_SELECT_GRID_COLUMNS * CHAR_SELECT_GRID_COLUMNS;
+        for (i = 0; i < CHAR_SELECT_GRID_COLUMNS; i++) {
             col++;
-            if (col >= 12) {
+            if (col >= CHAR_SELECT_GRID_COLUMNS) {
                 col = 0;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 break;
             }
         }
         charSelectStruct.cursorPos[player] = col + j;
     } else if (repeat & INPUT_BUTTON_LEFT) {
-        col = charSelectStruct.cursorPos[player] % 12;
-        j = charSelectStruct.cursorPos[player] / 12 * 12;
-        for (i = 0; i < 12; i++) {
+        col = charSelectStruct.cursorPos[player] % CHAR_SELECT_GRID_COLUMNS;
+        j = charSelectStruct.cursorPos[player] / CHAR_SELECT_GRID_COLUMNS * CHAR_SELECT_GRID_COLUMNS;
+        for (i = 0; i < CHAR_SELECT_GRID_COLUMNS; i++) {
             col--;
             if (col < 0) {
-                col = 11;
+                col = CHAR_SELECT_GRID_COLUMNS - 1;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 break;
             }
         }
         charSelectStruct.cursorPos[player] = col + j;
     } else if (repeat & INPUT_BUTTON_DOWN) {
-        j = (charSelectStruct.cursorPos[player] / 12 + 1) % 3;
-        col = charSelectStruct.cursorPos[player] % 12;
-        for (k = 0; k < 12; k++) {
-            if (taken[j * 12 + charGridNearestColumns[col][k]] < 0) {
+        j = (charSelectStruct.cursorPos[player] / CHAR_SELECT_GRID_COLUMNS + 1) % CHAR_SELECT_GRID_ROWS;
+        col = charSelectStruct.cursorPos[player] % CHAR_SELECT_GRID_COLUMNS;
+        for (k = 0; k < CHAR_SELECT_GRID_COLUMNS; k++) {
+            if (taken[j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
-        if (k < 12) {
-            charSelectStruct.cursorPos[player] = j * 12 + charGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        if (k < CHAR_SELECT_GRID_COLUMNS) {
+            charSelectStruct.cursorPos[player] = j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k];
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
-        j = charSelectStruct.cursorPos[player] / 12;
-        col = charSelectStruct.cursorPos[player] % 12;
+        j = charSelectStruct.cursorPos[player] / CHAR_SELECT_GRID_COLUMNS;
+        col = charSelectStruct.cursorPos[player] % CHAR_SELECT_GRID_COLUMNS;
         if (--j < 0) {
-            j = 2;
+            j = CHAR_SELECT_GRID_ROWS - 1;
         }
-        for (k = 0; k < 12; k++) {
-            if (taken[j * 12 + charGridNearestColumns[col][k]] < 0) {
+        for (k = 0; k < CHAR_SELECT_GRID_COLUMNS; k++) {
+            if (taken[j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
-        if (k < 12) {
-            charSelectStruct.cursorPos[player] = j * 12 + charGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        if (k < CHAR_SELECT_GRID_COLUMNS) {
+            charSelectStruct.cursorPos[player] = j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k];
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
     }
     slot = charSelectStruct.cursorPos[player];
@@ -1833,19 +1843,19 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
     }
     charSelectStruct.selectedCharID[player] = characterIconsOnCSS[slot];
     if (pressed & INPUT_TRIGGER_L) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
             if (charSelectStruct.selectedCharID[player] == variantCharIDs[i][0]) {
                 charSelectStruct.variantIndex[i]++;
-                if (charSelectStruct.variantIndex[i] >= 5) {
+                if (charSelectStruct.variantIndex[i] >= CSS_VARIANTS_PER_GROUP) {
                     charSelectStruct.variantIndex[i] = 0;
                 } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         if (charSelectStruct.selectedCharID[player] == variantCharIDs[i][0]) {
             charSelectStruct.selectedCharID[player] = variantCharIDs[i][charSelectStruct.variantIndex[i]];
         }
@@ -1878,19 +1888,19 @@ void charGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32
 
     charSelectStruct.gridFlags[GRID_FLAG_HIDE_LOCKED] = hideLocked;
 
-    for (i = 0; i < 0x24; i++) {
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         charSelectStruct.slotUnavailable[i] = 0;
     }
 
     if (hideLocked != 0) {
-        for (i = 0; i < 0x24; i++) {
+        for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
             if (characterIconsOnCSS[i] != 0xFF && !isCharacterUnlocked(characterIconsOnCSS[i])) {
                 charSelectStruct.slotUnavailable[i] = 1;
             }
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         charSelectStruct.cursorTimer[i] = 0;
         charSelectStruct.cursorPos[i] = -1;
         charSelectStruct.markerVariant[i] = 0;
@@ -1901,7 +1911,7 @@ void charGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32
         }
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
         charSelectStruct.variantIndex[i] = 0;
     }
 
@@ -1930,13 +1940,13 @@ void charGrid_initValues(s32 cursor0, s32 cursor1, s32 cursor2, s32 cursor3, s32
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorPos[i] >= 0) {
             charSelectStruct.selectedCharID[i] = characterIconsOnCSS[charSelectStruct.cursorPos[i]];
         }
     }
 
-    for (i = 0; i < 0x24; i++) {
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         charSelectStruct.slotTeam[i] = -1;
     }
 }
@@ -1952,12 +1962,12 @@ void charGrid_update(void) {
     *(u8 *)&charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
     frame = CSS_CAPTAIN_RECORD(2)->frame >> 16;
 
-    if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+    if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
         if (frame >= 20) {
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
-            CSS_CAPTAIN_SCENE_PHASE = 1;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPEN;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 1) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPEN) {
         charSelectStruct.gridFlags[GRID_FLAG_READY] = 1;
         if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_NOW) {
             goto remove;
@@ -1967,18 +1977,18 @@ void charGrid_update(void) {
             CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 2;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CLOSING;
         } else if (charSelectStruct.gridClose[GRID_CHARACTERS] == GRID_CLOSE_CROSS) {
             CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
             CSS_CAPTAIN_RECORD(2)->frame = 20 << 16;
             CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
-            CSS_CAPTAIN_SCENE_PHASE = 3;
+            CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_CROSS_OUT;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 2) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CLOSING) {
         if (frame <= 0) {
             goto remove;
         }
-    } else if (CSS_CAPTAIN_SCENE_PHASE == 3) {
+    } else if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_CROSS_OUT) {
         if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
             CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
         }
@@ -1990,7 +2000,7 @@ void charGrid_update(void) {
         }
     }
 
-    if (CSS_CAPTAIN_SCENE_PHASE != 3) {
+    if (CSS_CAPTAIN_SCENE_PHASE != CSS_GRID_PHASE_CROSS_OUT) {
         for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
             s32 rec47 = i + 47;
             s32 rec3 = i + 3;
@@ -1998,7 +2008,7 @@ void charGrid_update(void) {
             if (characterIconsOnCSS[i] == 0xFF) {
                 continue;
             }
-            if (CSS_CAPTAIN_SCENE_PHASE == 0) {
+            if (CSS_CAPTAIN_SCENE_PHASE == CSS_GRID_PHASE_OPENING) {
                 if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) >= 5) {
                     CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                 }
@@ -2009,7 +2019,7 @@ void charGrid_update(void) {
                 if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) <= 12) {
                     CSS_CAPTAIN_RECORD(rec119)->frame = 12 << 16;
                     CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_FORWARD;
-                    for (k = 0; k < 4; k++) {
+                    for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                         if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
                             CSS_SCENE_RECORD_AT(k, 155)->frame = 0;
                         }
@@ -2026,7 +2036,7 @@ void charGrid_update(void) {
                 } else {
                     CSS_CAPTAIN_RECORD(rec119)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                for (k = 0; k < 4; k++) {
+                for (k = 0; k < PAD_MAX_CONTROLLERS; k++) {
                     if (charSelectStruct.cursorTimer[k] != 0 && charSelectStruct.cursorPos[k] == i) {
                         if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) < 15) {
                             CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_FORWARD;
@@ -2044,7 +2054,7 @@ void charGrid_update(void) {
                         break;
                     }
                 }
-                if (k >= 4) {
+                if (k >= PAD_MAX_CONTROLLERS) {
                     if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 5) {
                         CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                     } else {
@@ -2066,8 +2076,8 @@ void charGrid_update(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE <= 1) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
+        if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE <= CSS_GRID_PHASE_OPEN) {
             if (charSelectStruct.markerVariant[i] != 0) {
                 overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
             } else {
@@ -2093,7 +2103,7 @@ void charGrid_update(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (charSelectStruct.cursorTimer[i] != 0) {
             charSelectStruct.cursorTimer[i]--;
         }
@@ -2136,10 +2146,10 @@ void charGrid_init(void) {
             overrideUIPartTexture(item, 47 + i, 1, 0x19, icon);
             CSS_SCENE_RECORD_AT(47, i)->anchorSub = charGridAnchors[i];
             if (charSelectStruct.charGridFromCaptains == 1) {
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < NUM_CAPTAINS; j++) {
                     if (captainCharIDs[j] == icon) {
                         CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
-                        CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+                        CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
                         break;
                     }
                 }
@@ -2158,12 +2168,12 @@ void charGrid_init(void) {
         CSS_SCENE_RECORD_AT(119, i)->anchorSub = charGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
             CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(47, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = UI_PLAY_STOP;
             CSS_SCENE_RECORD_AT(119, i)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(119, i)->frame = 25 << 16;
-            CSS_SCENE_RECORD_AT(119, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(119, i)->playMode = UI_PLAY_STOP;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
                 overrideUIPartTexture(item, 119 + i, 1, 0x1A, team + 4);
@@ -2173,7 +2183,7 @@ void charGrid_init(void) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         CSS_SCENE_RECORD_AT(43, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
             overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
@@ -2184,7 +2194,7 @@ void charGrid_init(void) {
 
     charSelectStruct.gridClose[GRID_CHARACTERS] = GRID_CLOSE_NONE;
     charSelectStruct.gridFlags[GRID_FLAG_READY] = 0;
-    CSS_CAPTAIN_SCENE_PHASE = 0;
+    CSS_CAPTAIN_SCENE_PHASE = CSS_GRID_PHASE_OPENING;
     currentDrawingItem->func = charGrid_update;
 }
 

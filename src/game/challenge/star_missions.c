@@ -11,6 +11,8 @@
 #include "HugeAnimStruct.h"
 #include "game/ball/ball_visuals.h"
 #include "game/hud/match_hud_state.h"
+#include "game/stats/result_stats.h"
+#include "menus/challenge/challenge_tables.h"
 
 ScoutState scoutState;
 
@@ -38,7 +40,7 @@ static inline void fillRosterCharIDs(s16* ids) {
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
 void practice_updatePropModels(void) {
-    if (g_GameLogic.secondaryGameMode == 0xA || g_GameLogic.secondaryGameMode == 0x12) {
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN) {
         if (hugeAnimStruct.actorCount != 0) {
             BallModel* entry;
             int i;
@@ -129,7 +131,7 @@ BOOL decideScoutFlagMission(void) {
                 goto chosen;
             }
         }
-        if ((g_RunningLogic.runnersOnFieldMask & 0x1000) && g_BallsStrikesOuts.outs <= 1) {
+        if ((g_RunningLogic.runnersOnFieldMask & RUNNER_BIT_ON_THIRD) && g_BallsStrikesOuts.outs <= 1) {
             if (g_Batter.characterClass == CHARACTER_CLASS_BALANCED || g_Batter.characterClass == CHARACTER_CLASS_POWER) {
                 if (shouldScoutMissionBeEnabled(SCOUT_MISSION_SAC_FLY)) {
                     scout->scoutMissionID = SCOUT_MISSION_SAC_FLY;
@@ -143,7 +145,7 @@ BOOL decideScoutFlagMission(void) {
                 goto chosen;
             }
         }
-        if (g_RunningLogic.runnersOnFieldMask == 0x11 &&
+        if (g_RunningLogic.runnersOnFieldMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST) &&
             inMemRoster[g_GameLogic.teamBatting][runners[1].rosterID].stats.CharacterClass == CHARACTER_CLASS_SPEED) {
             if (shouldScoutMissionBeEnabled(SCOUT_MISSION_STEAL_SECOND_BASE)) {
                 scout->scoutMissionID = SCOUT_MISSION_STEAL_SECOND_BASE;
@@ -165,7 +167,7 @@ BOOL decideScoutFlagMission(void) {
             if (shouldScoutMissionBeEnabled(SCOUT_MISSION_HOLD_SCORELESS_INNING)) {
                 scout->scoutMissionID = SCOUT_MISSION_HOLD_SCORELESS_INNING;
             }
-        } else if ((g_RunningLogic.runnersOnFieldMask & 0x10) && g_BallsStrikesOuts.outs <= 1) {
+        } else if ((g_RunningLogic.runnersOnFieldMask & RUNNER_BIT_ON_FIRST) && g_BallsStrikesOuts.outs <= 1) {
             if (shouldScoutMissionBeEnabled(SCOUT_MISSION_TURN_DOUBLE_PLAY)) {
                 scout->scoutMissionID = SCOUT_MISSION_TURN_DOUBLE_PLAY;
             }
@@ -215,8 +217,8 @@ chosen:
         cs->scoutTargetTrackerIdx = idx;
         cs->scoutMissionPending = 1;
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
-        g_GameLogic.starChanceState = 0;
-        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
+        g_GameLogic.starChanceState = STAR_CHANCE_STATE_NONE;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_CLOSED;
         resetScoutChanceTier();
         return TRUE;
     }
@@ -300,7 +302,7 @@ void scoutFlag_checkMissionSuccess(void) {
         break;
     case SCOUT_MISSION_RETIRE_FLAGGED_BATTER:
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -321,7 +323,7 @@ void scoutFlag_checkMissionSuccess(void) {
         break;
     case SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER:
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -358,7 +360,7 @@ void scoutFlag_checkMissionSuccess(void) {
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
-        } else if (g_BallsStrikesOuts.outs >= 3 ||
+        } else if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING ||
                    (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                     g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE)) {
             scout->scoutFlag = 0;
@@ -374,7 +376,7 @@ void scoutFlag_checkMissionSuccess(void) {
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores.battingTeamScoreAtStartOfPlay == g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
-        } else if (g_BallsStrikesOuts.outs >= 3 || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
+        } else if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
             scout->scoutFlag = 0;
         } else {
             scout->scoutFlag = 1;
@@ -390,7 +392,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutFlag = 0;
         } else if ((g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                     g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) ||
-                   g_BallsStrikesOuts.outs >= 3) {
+                   g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else {
@@ -415,7 +417,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else {
                 scout->scoutFlag = 1;
@@ -428,13 +430,14 @@ void scoutFlag_checkMissionSuccess(void) {
         if (inning->nBattersThisInning2 == 3) {
             if ((g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                  g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) ||
-                g_BallsStrikesOuts.outs >= 3) {
+                g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
                 scout->scoutFlag = 0;
                 break;
             }
         }
         threw = 0;
+        // runnersAtStartOfPlayMask is the runners on base when the play started (RUNNER_BIT_ON_* bits).
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
             if (g_RunningLogic.runnersAtStartOfPlayMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)) {
                 threw = 1;
@@ -468,7 +471,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -492,7 +495,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -527,7 +530,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (fl != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -543,7 +546,7 @@ void scoutFlag_checkMissionSuccess(void) {
     case SCOUT_MISSION_WIN_BOWSER_JR_GAME:
         if (g_GameLogic.EventTriggers_EndOfGame != 0) {
             if ((g_GameLogic.homeTeamInd ^ (g_Scores.winnerCd == g_d_GameSettings.humanTeamNumber)) != 0 &&
-                g_Scores.winnerCd != 2) {
+                g_Scores.winnerCd != WINNER_CD_TIE) {
                 scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             } else {
                 scout->scoutResult = SCOUT_RESULT_FAILED;
@@ -632,7 +635,7 @@ void awardScoutFlagsSequential(void) {
                     amount--;
                 }
             }
-            k = (k + 1) % 9;
+            k = (k + 1) % PLAYERS_PER_TEAM;
             if (!anyScoutFlagIncomplete()) {
                 break;
             }
@@ -719,7 +722,7 @@ void assignScoutFlagRewardRandom(void) {
     amount = missions[scout->scoutMissionID].reward[0];
     fillRosterCharIDs(ids);
     snapshotScoutFlagProgress();
-    k = rand() % 9;
+    k = rand() % PLAYERS_PER_TEAM;
     enabled = anyScoutFlagIncomplete();
     if (amount > 0 && enabled) {
         while (amount > 0) {
@@ -736,7 +739,7 @@ void assignScoutFlagRewardRandom(void) {
                     pair->cur++;
                 }
             }
-            k = (k + 1) % 9;
+            k = (k + 1) % PLAYERS_PER_TEAM;
             if (!anyScoutPairIncomplete()) {
                 break;
             }
@@ -889,7 +892,7 @@ void starMissionsWholeGame(void) {
                 if (MISSION_STATUS(tracker, p) >= 0) {
                     type = req[p].type;
                     if (type == STAR_MISSION_TYPE_NO_HITTER) {
-                        if (storedInningInfo.noHitterTracker[slot] == 1) {
+                        if (storedInningInfo.noHitterTracker[slot] == NO_HITTER_STATE_PERFECT) {
                             MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     } else if (type == STAR_MISSION_TYPE_SHUTOUT || type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
@@ -992,7 +995,7 @@ void starMissionsWholeGame(void) {
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
                 if ((req[i].flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) && Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER &&
-                    g_Challenge.currentNode != 0x2A) {
+                    g_Challenge.currentNode != CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
                     MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
@@ -1033,7 +1036,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.starChanceState == 2) {
+                    if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM) {
                         MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
@@ -1107,7 +1110,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.starChanceState == 3 || g_GameLogic.stadiumStarObtained != 0) {
+                    if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_WON_BY_BATTING_TEAM || g_GameLogic.stadiumStarObtained != 0) {
                         MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
@@ -1217,7 +1220,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_CHARGE_HITS:
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN &&
                                     g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE && g_Batter.chargeUp >= 1.0f &&
-                                    g_Batter.nonCaptainStarSwingActivated == 0) {
+                                    g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
                                     MISSION_STATUS(tracker, i)++;
                                     if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
@@ -1227,7 +1230,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_HOME_RUN_WITH_DIDDY_AND_DIXIE_ON_BASE:
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
                                     count = 0;
-                                    for (j = 1; j < 4; j++) {
+                                    for (j = 1; j < NUM_BASES; j++) {
                                         if (g_Runners[j].runnerStatus != RUNNER_STATUS_NONE &&
                                             (g_Runners[j].charID == CHAR_ID_DIDDY ||
                                              g_Runners[j].charID == CHAR_ID_DIXIE)) {
@@ -1292,7 +1295,7 @@ void challenge_postPitchStarMissionTracking(void) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_PITCH_AND_STAR_SWING) {
-                    if (g_Pitcher.starPitchType != 0) {
+                    if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
                         MISSION_STATUS(tracker, i) |= 1;
                         if (MISSION_STATUS(tracker, i) == 0x11) {
                             MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
@@ -1303,7 +1306,7 @@ void challenge_postPitchStarMissionTracking(void) {
                         if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_STAR_PITCHES:
-                                if (g_Pitcher.starPitchType != 0) {
+                                if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
                                     MISSION_STATUS(tracker, i)++;
                                     if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
@@ -1311,7 +1314,7 @@ void challenge_postPitchStarMissionTracking(void) {
                                 }
                                 break;
                             case STAR_MISSION_TYPE_CHARGE_PITCHES:
-                                if (g_Pitcher.ChargePitchType == 3) {
+                                if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
                                     MISSION_STATUS(tracker, i)++;
                                     if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
@@ -1341,7 +1344,7 @@ void challenge_postPitchStarMissionTracking(void) {
                     }
                 }
                 if (req[i].type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.starChanceState == 3 || g_GameLogic.stadiumStarObtained != 0) {
+                    if (g_GameLogic.starChanceState == STAR_CHANCE_STATE_WON_BY_BATTING_TEAM || g_GameLogic.stadiumStarObtained != 0) {
                         MISSION_STATUS(tracker, i)++;
                         if (MISSION_STATUS(tracker, i) >= req[i].target) {
                             MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
@@ -1574,7 +1577,7 @@ void starMissionsMinigamesTotalPoints(void) {
         case STAR_MISSION_TYPE_MINIGAME_BEAT_CHARACTER:
             ahead = 0;
             matches = 0;
-            for (player = 0; player < 4; player++) {
+            for (player = 0; player < MINIGAME_PLAYER_COUNT; player++) {
                 if (g_Minigame.playerSlots.characterIndex[player] >= 0 && player != slot) {
                     if (characterStaticIndexes[g_Minigame.playerSlots.charID[player]].requirementRow == r->target) {
                         matches++;
@@ -1623,7 +1626,7 @@ void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) miss
         ChallengeTrackingStruct* ct = &g_Challenge.characters[trackerIdx];             \
         StarMissionRequirement* req = starMissionRequirementsTable[requirementRow];          \
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {                                                           \
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {                        \
+            if (ct->inGameMissionTracker[i].starMissionStatus >= STAR_MISSION_TRACKING_NOT_COMPLETED) {                        \
                 switch (req[i].type) {                                                       \
                 case TYPE:
 #define SPECIAL_LOOP_END                                                                     \

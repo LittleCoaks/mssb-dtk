@@ -98,6 +98,7 @@ Code that matches but that a person is unlikely to have written:
 | What | How much | Before the first pass | Where to start |
 |---|---|---|---|
 | Raw offsets into memory (`((u8*)obj + 0x2F)`) in place of struct fields | 84 lines | 1,290 | read the comment beside it first: some were tried and are needed to match |
+| Plain numbers for states, kinds and counts | about 440 numbered `case` labels | about 1,450 | see the Numbers section of [naming.md](naming.md). Most of what is left has no clear meaning in the code |
 | `goto` | 306 lines in 37 files | 447 in 40 | `fielder.c` has 73. Many were tried and are needed to match |
 | `#pragma dont_inline` | 28 uses in 18 files | 40 in 23 | |
 | Several views of one global through macros and casts | not counted | | `extern` lines in `.c` files for things a header declares |

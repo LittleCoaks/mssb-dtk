@@ -539,16 +539,16 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
 
                     if (frames[0].mode != UI_KEYFRAME_ELEMENT) {
                         switch (frames[0].renderMode) {
-                        case 0:
+                        case UI_RENDER_ALPHA:
                             setTextRenderingMode(SPRITE_BLEND_ALPHA);
                             if (frames[0].mode != UI_KEYFRAME_ELEMENT && frames[0].clearFirst) {
                                 clearSpriteLayerZ();
                             }
                             break;
-                        case 1:
+                        case UI_RENDER_DST_ALPHA:
                             setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                             break;
-                        case 2:
+                        case UI_RENDER_SUBTRACT:
                             setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                             break;
                         }
@@ -619,7 +619,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                         }
                         break;
                     }
-                    case 4:
+                    case UI_KEYFRAME_SPRITE:
                     case 5:
                     case 6:
                     case 7:
@@ -632,7 +632,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                             DrawSprite_TexObj(&uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
-                    case 3:
+                    case UI_KEYFRAME_ELEMENT:
                         drawIt = frameVal - (curTime << 16);
                         drawUIKeyframeElement(&drawIt, layout, frames[0].textureIndex, m1, flagBits, block.colors[0].rgba,
                                            &childPayload, textures);
@@ -898,14 +898,14 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     if (rec->onPath) {
                         if ((rec - 1)->onPath && idx != 0) {
                             if ((rec + 1)->onPath) {
-                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec, rec + 1, rec + 2, 1, t);
+                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec, rec + 1, rec + 2, BEZIER_SEGMENT_MIDDLE, t);
                             } else {
-                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec - 1, rec, rec + 1, 2, t);
+                                interpolatePointsBezier_Vec2s(pathPos, rec - 1, rec - 1, rec, rec + 1, BEZIER_SEGMENT_LAST, t);
                             }
                         } else if (idx == 0) {
-                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 1, rec + 2, 0, t);
+                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 1, rec + 2, BEZIER_SEGMENT_FIRST, t);
                         } else {
-                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 2, rec + 2, 0, t);
+                            interpolatePointsBezier_Vec2s(pathPos, rec, rec + 1, rec + 2, rec + 2, BEZIER_SEGMENT_FIRST, t);
                         }
                     }
 
@@ -915,13 +915,13 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     modulateColors(&block, tint);
 
                     switch (rec->renderMode) {
-                    case 0:
+                    case UI_RENDER_ALPHA:
                         setTextRenderingMode(SPRITE_BLEND_ALPHA);
                         break;
-                    case 1:
+                    case UI_RENDER_DST_ALPHA:
                         setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                         break;
-                    case 2:
+                    case UI_RENDER_SUBTRACT:
                         setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                         break;
                     }

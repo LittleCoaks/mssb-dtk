@@ -13,5 +13,5 @@ void initActorArray(int count) {
         actorBuffers[i] = actorBuffers[i - 1] + ACTOR_BUFFER_SIZE;
     } while (++i < count);
     actorSize = ACTOR_BUFFER_SIZE;
-    hugeAnimStruct.actorTables[0] = ActorObjectInitTable(13);
+    hugeAnimStruct.actorTables[0] = ActorObjectInitTable(HUGE_ANIM_OBJECT_COUNT);
 }

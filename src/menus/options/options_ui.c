@@ -1,6 +1,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/options/options_ui.h"
 #include "menus/options/options_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x800363d8.h"
@@ -120,7 +121,7 @@ enum {
 };
 
 static inline BOOL stepStateIs(u8 state) {
-    return (gameSetUpStep.stepFlags[13][0] == state) ? TRUE : FALSE;
+    return (gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] == state) ? TRUE : FALSE;
 }
 
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
@@ -244,7 +245,7 @@ void options_startOpenAnim(MenuScene *scene) {
                 }
                 break;
             case OPTIONS_ITEM_SOUND_MODE:
-                for (j = 0; j < 3; j++) {
+                for (j = 0; j < OPTIONS_SOUND_MODE_COUNT; j++) {
                     GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->frame = 0;
                     if (optionsWork.music != 0) {
                         if (optionsWork.soundMode == j) {
@@ -286,7 +287,7 @@ void options_startOpenAnim(MenuScene *scene) {
             GROUP_RECORD(scene, 21, i)->playMode = UI_PLAY_STOP;
         }
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -308,12 +309,12 @@ void options_updateOpenAnim(MenuScene *scene) {
             }
         }
         if (done == count) {
-            changeScene(SCENE_TRANSITION_FADE_IN, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
             for (i = 6; i < 9; i++) {
                 SET_OPAQUE(SCENE_RECORD(scene, i));
             }
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -326,7 +327,7 @@ void options_startCloseAnim(MenuScene *scene) {
         SCENE_RECORD(scene, 3)->playMode = UI_PLAY_BACKWARD;
         SCENE_RECORD(scene, 4)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -341,12 +342,12 @@ void options_updateCloseAnim(MenuScene *scene) {
         count++;
         done += stopUIRecordAtFrame(scene, 0, 0) != 0;
         if ((SCENE_RECORD(scene, 0)->frame >> 16) == 3) {
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         }
         if (done == count) {
             optionsWork.closeMenu = TRUE;
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -385,7 +386,7 @@ void options_startCursorMoveAnim(MenuScene *scene) {
         overrideUIPartTexture(scene, 4, 1, 3, optionsWork.cursor);
         SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -393,7 +394,7 @@ void options_startCursorMoveAnim(MenuScene *scene) {
 void options_finishCursorMoveAnim(void) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -426,7 +427,7 @@ void options_startValueChangeAnim(MenuScene *scene) {
             SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES)->elementIndex = OPTIONS_ELEMENT_VALUE;
             SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES + 1)->elementIndex = OPTIONS_ELEMENT_VALUE;
             SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES + 2)->elementIndex = OPTIONS_ELEMENT_VALUE;
-            for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+            for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                 if (optionsWork.music != 0) {
                     if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
@@ -466,7 +467,7 @@ void options_startValueChangeAnim(MenuScene *scene) {
             break;
         }
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -474,7 +475,7 @@ void options_startValueChangeAnim(MenuScene *scene) {
 void options_finishValueChangeAnim(void) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -503,7 +504,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                 }
                 break;
             case OPTIONS_ITEM_SOUND_MODE:
-                for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                     GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                     if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
@@ -554,7 +555,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
                     SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
                     SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
-                    for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                    for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                         GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                         if (optionsWork.soundMode == i) {
                             GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
@@ -575,7 +576,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
                     SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
                     SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
-                    for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                    for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                         if (optionsWork.soundMode == i) {
                             GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
                         } else {
@@ -590,7 +591,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                 }
                 break;
             case OPTIONS_ITEM_SOUND_MODE:
-                for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                for (i = 0; i < OPTIONS_SOUND_MODE_COUNT; i++) {
                     GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                     if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
@@ -633,7 +634,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             GROUP_RECORD(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -657,7 +658,7 @@ void options_updateEditToggleAnim(MenuScene *scene) {
                 SCENE_RECORD(scene, 22)->elementIndex = 0x10;
             }
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[OPTIONS_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
     }
 }

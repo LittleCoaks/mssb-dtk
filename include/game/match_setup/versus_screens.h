@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 
 #define VS_SITUATION_COUNT 33
+// Row 0x1C of vsSituations, a captain against a captain (captainMatchup 1). Exhibition games pick it from the table; the Challenge scout star mission reuses it.
+#define VS_SITUATION_CAPTAIN_MATCHUP 0x1C
 
 // One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
 // records once chosen.

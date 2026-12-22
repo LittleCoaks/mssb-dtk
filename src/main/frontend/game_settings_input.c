@@ -1,4 +1,5 @@
 #include "main/frontend/game_settings_input.h"
+#include "menus/system/menu_sounds.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/game_settings_values.h"
 #include "main/frontend/process_code_update.h"
@@ -49,10 +50,10 @@ void gameSettingsControllerInputs(u8 port) {
         gameSettings.prevCursor[0] = gameSettings.cursor[0];
         cursor = gameSettings.cursor[0];
         mode = gameSettings.page;
-        if (mode == 0) {
-            limit = 5;
+        if (mode == GAME_SETTINGS_PAGE_SETTINGS) {
+            limit = GAME_SETTING_COUNT;
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            limit = 4;
+            limit = CONTROL_OPTION_COUNT;
         } else {
             limit = 2;
         }
@@ -60,10 +61,10 @@ void gameSettingsControllerInputs(u8 port) {
         if (inputs.processedInput & INPUT_BUTTON_UP) {
             cursor--;
             if (cursor < 0) {
-                if (mode == 0) {
-                    cursor = 4;
+                if (mode == GAME_SETTINGS_PAGE_SETTINGS) {
+                    cursor = GAME_SETTING_MERCY;
                 } else {
-                    cursor = 3;
+                    cursor = CONTROL_OPTION_DROP_SPOT;
                 }
             }
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_CHANGE);
@@ -82,12 +83,12 @@ void gameSettingsControllerInputs(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, 0);
     } else if (inputs.newInput & INPUT_TRIGGER_R) {
-        if (g_d_GameSettings._06 == 2) {
+        if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             return;
         }
 
         gameSettings.page = GAME_SETTINGS_PAGE_CONTROLS;
-        gameSettings.step = 3;
+        gameSettings.step = GAME_SETTINGS_STEP_CONTROLS_INPUT;
         gameSettings.prevCursor[0] = gameSettings.cursor[0];
         gameSettings.cursor[0] = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -101,7 +102,7 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if (gameSettings.cursor[0] != 0) {
             return;
@@ -109,16 +110,16 @@ void gameSettingsControllerInputs(u8 port) {
 
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_START_MATCH);
-            gameSettings.exitStep = 0;
+            gameSettings.exitStep = GAME_SETTINGS_EXIT_BEGIN;
         } else {
             Static_Stats_Tables._48AF[1] = 1;
             gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
             popAllButCommonSoundGroup();
-            gameSettings.exitStep = 1;
+            gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }
         changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-        gameSettings.step = 5;
+        gameSettings.step = GAME_SETTINGS_STEP_EXIT;
         gameSettings.startMatch = 1;
         playMenuInputSound(0x100);
     } else if (inputs.newInput & INPUT_BUTTON_B) {
@@ -129,9 +130,9 @@ void gameSettingsControllerInputs(u8 port) {
         } else {
             lbl_803CBCF0 = 0;
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_EXIT);
-            gameSettings.step = 5;
+            gameSettings.step = GAME_SETTINGS_STEP_EXIT;
             gameSettings.startMatch = 0;
-            gameSettings.exitStep = 1;
+            gameSettings.exitStep = GAME_SETTINGS_EXIT_APPLY;
         }
         playMenuInputSound(0x200);
     }

@@ -23,7 +23,7 @@ void exitGameSettings(void) {
     int i;
 
     switch (gameSettings.exitStep) {
-    case 0:
+    case GAME_SETTINGS_EXIT_BEGIN:
         gameSetupScreenState.removeRequested = TRUE;
         Static_Stats_Tables._48AF[0] = 1;
         menuNumber.removeNow = 1;
@@ -31,7 +31,7 @@ void exitGameSettings(void) {
         popAllButCommonSoundGroup();
         gameSettings.exitStep++;
         break;
-    case 1:
+    case GAME_SETTINGS_EXIT_APPLY:
         if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
             if (gameSetUpStep.currentCharacterSelectProcess[0] == GAME_SETTINGS_PROCESS_START_MATCH && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
                 makeCursorMovable(1);
@@ -57,7 +57,7 @@ void exitGameSettings(void) {
         inningSetting.starSkillsSetting = gameSettings.value[GAME_SETTING_STAR_SKILLS];
         inningSetting.inningCount = gameSettings.value[GAME_SETTING_INNINGS] * 2 + 1;
         if (gameSettings.value[GAME_SETTING_MERCY]) {
-            inningSetting.runsNeededForMercy = 10;
+            inningSetting.runsNeededForMercy = MERCY_RUNS_NEEDED;
         } else {
             inningSetting.runsNeededForMercy = 0;
         }
@@ -103,8 +103,8 @@ void exitGameSettings(void) {
             }
         }
 
-        gameSettings.exitStep = 0;
-        gameSettings.step = 0;
+        gameSettings.exitStep = GAME_SETTINGS_EXIT_BEGIN;
+        gameSettings.step = GAME_SETTINGS_STEP_STADIUM_SELECT;
         removeCurrentDrawingItem();
         break;
     }

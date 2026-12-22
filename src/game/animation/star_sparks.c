@@ -24,6 +24,9 @@ static ParticleSpawnParams starSparkTemplate = {
     { 0.0f, 0.0f, 0.0f }, { 0xFF, 0xFF, 0xFF }, 0,
 };
 // Bone node ids picked at random for the star-spark collision offset (23 entries + pad byte).
+#define STAR_SPARK_BODY_PART_COUNT 23
+// Default bone node for a star spark: used when the picked body part has no collision offset, and as the fixed anchor of the ring. It is also starSparkBodyParts[0].
+#define STAR_SPARK_DEFAULT_BONE_NODE 4
 static u8 starSparkBodyParts[0x18] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17,
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
@@ -57,14 +60,14 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     AnimObject *obj;
     Vec offset;
 
-    node = (s8)starSparkBodyParts[(u32)rand() % 23];
+    node = (s8)starSparkBodyParts[(u32)rand() % STAR_SPARK_BODY_PART_COUNT];
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
     spark.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
-        getAnimationCollisionOffset(obj->objIndex, 4, &offset);
+        getAnimationCollisionOffset(obj->objIndex, STAR_SPARK_DEFAULT_BONE_NODE, &offset);
     }
     memcpy(&spark.pos, &offset, sizeof(offset));
     spark.color[0] = (u8)(rand() % 256);
@@ -82,34 +85,34 @@ void starSparks_startForFieldingAbility(void *anim, s8 kind) {
         return;
     }
     switch (kind) {
-    case 1:
+    case FIELDING_ABILITY_WALL_JUMP:
         item = insertSceneTask(starSparks_updateWallJump, 0xFFFA);
         break;
-    case 2:
+    case FIELDING_ABILITY_WALL_CLAMBER:
         item = insertSceneTask(starSparks_updateWallClamber, 0xFFFA);
         break;
-    case 4:
+    case FIELDING_ABILITY_LASER:
         item = insertSceneTask(starSparks_updateLaserThrow, 0xFFFA);
         break;
-    case 3:
+    case FIELDING_ABILITY_SLIDING_CATCH:
         item = insertSceneTask(starSparks_updateSlidingCatch, 0xFFFA);
         break;
-    case 10:
+    case FIELDING_ABILITY_SUPER_CATCH:
         item = insertSceneTask(starSparks_updateSuperCatch, 0xFFFA);
         break;
-    case 8:
+    case FIELDING_ABILITY_TONGUE_CATCH:
         item = insertSceneTask(starSparks_updateTongueCatch, 0xFFFA);
         break;
-    case 6:
+    case FIELDING_ABILITY_SUPER_JUMP:
         item = insertSceneTask(starSparks_updateSuperJump, 0xFFFA);
         break;
-    case 12:
+    case FIELDING_ABILITY_BODY_CHECK:
         item = insertSceneTask(starSparks_spawnBodyCheckRing, 0xFFFA);
         break;
-    case 11:
+    case FIELDING_ABILITY_BALL_DASH:
         item = insertSceneTask(starSparks_updateBallDash, 0xFFFA);
         break;
-    case 7:
+    case FIELDING_ABILITY_MAGICAL_CATCH:
         item = insertSceneTask(starSparks_updateMagicalCatch, 0xFFFA);
         break;
     }
@@ -305,7 +308,7 @@ void starSparks_spawnBodyCheckRing(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        getAnimationCollisionOffset(item->obj->objIndex, 4, &offset);
+        getAnimationCollisionOffset(item->obj->objIndex, STAR_SPARK_DEFAULT_BONE_NODE, &offset);
         PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
@@ -344,7 +347,7 @@ void starSparks_updateSuperJump(void) {
     } else {
         animId = item->obj->animId;
         if (animId == CHARACTER_ANIM_JUMP || animId == CHARACTER_ANIM_CLAMBER) {
-            node = starSparkBodyParts[(u32)rand() % 23];
+            node = starSparkBodyParts[(u32)rand() % STAR_SPARK_BODY_PART_COUNT];
             starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
@@ -365,7 +368,7 @@ void starSparks_updateBallDash(void) {
     } else {
         animId = item->obj->animId;
         if (animId == CHARACTER_ANIM_RUN_WITH_BALL || (g_Ball.ballState == BALL_STATE_HELD && (animId == CHARACTER_ANIM_RUN || animId == CHARACTER_ANIM_MOVE_SLOWLY))) {
-            node = starSparkBodyParts[(u32)rand() % 23];
+            node = starSparkBodyParts[(u32)rand() % STAR_SPARK_BODY_PART_COUNT];
             starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
@@ -404,7 +407,7 @@ void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
     p.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
-        getAnimationCollisionOffset(obj->objIndex, 4, &offset);
+        getAnimationCollisionOffset(obj->objIndex, STAR_SPARK_DEFAULT_BONE_NODE, &offset);
     }
     memcpy(&p.pos, &offset, sizeof(Vec));
     p.color[0] = rand() % 256;

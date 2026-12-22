@@ -168,7 +168,7 @@ void titleScreen(void) {
         break;
     case TITLE_STATE_START_DEMO:
         title_setupDemoMatch();
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         changeScreenVariables(MENU_SCREEN_EXIT);
         break;
     }

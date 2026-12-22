@@ -6,7 +6,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/system/menu_work_buffer.h"
 
-extern u8 challengeCaptainCharIDs[6];
+extern u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT];
 extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);
 
@@ -110,7 +110,7 @@ void challenge_initShownMissions(void) {
                     pair->shownOnPauseMenu = TRUE;
                 }
             }
-            if (requirementType != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
+            if (requirementType != STAR_MISSION_TYPE_NONE && STAR_MISSION_IS_COMPLETED(pair->starMissionStatus)) {
                 pair->shownOnPauseMenu = TRUE;
             }
         }
@@ -224,8 +224,8 @@ BOOL challenge_findNewlyEarnedStars(void) {
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
-            if (c->saveFileMissionTracker[k].starMissionStatus >= 0 &&
-                c->inGameMissionTracker[k].starMissionStatus < 0) {
+            if (!STAR_MISSION_IS_COMPLETED(c->saveFileMissionTracker[k].starMissionStatus) &&
+                STAR_MISSION_IS_COMPLETED(c->inGameMissionTracker[k].starMissionStatus)) {
                 found = TRUE;
                 challengeState->starEarned[i] = TRUE;
             }

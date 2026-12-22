@@ -82,6 +82,14 @@ static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -250000, -250000, -250000, -250000,
 };
 
+// Indexes into actorFxParams that the anim event hooks read. Each value is in 1/100000 units.
+typedef enum _ACTOR_FX_PARAM {
+    ACTOR_FX_PARAM_ONE_SHOT_EVENT = 14, // the anim event value that starts a one-shot effect
+    ACTOR_FX_PARAM_ONE_SHOT_SCALE = 15,
+    ACTOR_FX_PARAM_LOOP_EVENT = 16,     // the anim event value that starts a looping effect
+    ACTOR_FX_PARAM_LOOP_SCALE = 17,
+} ACTOR_FX_PARAM;
+
 static s32 actorFxParams[18] = {
     0, 50000, 0,
     0, 50000, 0,
@@ -99,6 +107,11 @@ static ActorTransformEntry sActorFxDrawEntries[9][2] = {
 
 // Per-slot "already queued this frame" flags, cleared once per frame by actorFx_resetFrameFlags.
 static E(u8, BOOL) sActorFxDrawnThisFrame[9] = { FALSE };
+// Bits in sActorFxLoopFlags, one byte per actor slot.
+typedef enum _ACTOR_FX_LOOP_FLAG {
+    ACTOR_FX_LOOP_QUEUED = 0x01,          // a looping effect is queued or drawing for this slot
+    ACTOR_FX_LOOP_EVENT_THIS_FRAME = 0x02, // the loop anim event fired this frame; actorFx_resetFrameFlags clears it
+} ACTOR_FX_LOOP_FLAG;
 static u8 sActorFxLoopFlags[10] = { 0 };
 static u16 chemistryFxBodyPart = 9;
 static u16 actorFxOneShotBodyPart = 9;
@@ -126,7 +139,7 @@ void actorFx_resetFrameFlags(void) {
         u8* flags = &sActorFxLoopFlags[8];
         i = 8;
         do {
-            *flags &= 0xFD;
+            *flags &= 0xFD; // clears ACTOR_FX_LOOP_EVENT_THIS_FRAME
             flags--;
         } while (i-- != 0);
         removeCurrentDrawingItem();
@@ -193,11 +206,11 @@ void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 
-    if (value == actorFxParams[14] / 100000.0f && actor != NULL) {
+    if (value == actorFxParams[ACTOR_FX_PARAM_ONE_SHOT_EVENT] / 100000.0f && actor != NULL) {
         node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = objIndex;
         node->frame = 0;
-        node->scale = actorFxParams[15] / 100000.0f;
+        node->scale = actorFxParams[ACTOR_FX_PARAM_ONE_SHOT_SCALE] / 100000.0f;
         getAnimRelatedCoordinates(objIndex, actorFxOneShotBodyPart, &node->pos);
         node->offsetIndex = 2;
         node->modelIndex = 4;
@@ -251,14 +264,14 @@ void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 
-    if (value == actorFxParams[16] / 100000.0f) {
-        if ((sActorFxLoopFlags[objIndex] & 1) == 0) {
-            sActorFxLoopFlags[objIndex] |= 1;
+    if (value == actorFxParams[ACTOR_FX_PARAM_LOOP_EVENT] / 100000.0f) {
+        if ((sActorFxLoopFlags[objIndex] & ACTOR_FX_LOOP_QUEUED) == 0) {
+            sActorFxLoopFlags[objIndex] |= ACTOR_FX_LOOP_QUEUED;
             if (actor != NULL) {
                 node = (ActorTransformNode*)insertSceneTask(actorFx_updateLoop, (u16)(currentDrawingItem->priority + 1));
                 node->slot = objIndex;
                 node->frame = 0;
-                node->scale = actorFxParams[17] / 100000.0f;
+                node->scale = actorFxParams[ACTOR_FX_PARAM_LOOP_SCALE] / 100000.0f;
                 node->arg = arg;
                 node->offsetIndex = 3;
                 node->modelIndex = 5;
@@ -267,7 +280,7 @@ void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg) {
             }
         }
     }
-    sActorFxLoopFlags[objIndex] |= 2;
+    sActorFxLoopFlags[objIndex] |= ACTOR_FX_LOOP_EVENT_THIS_FRAME;
 }
 
 // .text:0x00168704 size:0x228 mapped:0x807A7798
@@ -280,11 +293,11 @@ void actorFx_updateLoop(void) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         if (g_System.animationsFrozen != 0) {
-            sActorFxLoopFlags[node->slot] &= ~1;
+            sActorFxLoopFlags[node->slot] &= ~ACTOR_FX_LOOP_QUEUED;
         }
         removeCurrentDrawingItem();
-    } else if ((sActorFxLoopFlags[node->slot] & 2) == 0) {
-        sActorFxLoopFlags[node->slot] &= ~1;
+    } else if ((sActorFxLoopFlags[node->slot] & ACTOR_FX_LOOP_EVENT_THIS_FRAME) == 0) {
+        sActorFxLoopFlags[node->slot] &= ~ACTOR_FX_LOOP_QUEUED;
         removeCurrentDrawingItem();
     } else {
         sActorFxDrawnThisFrame[node->slot] = TRUE;

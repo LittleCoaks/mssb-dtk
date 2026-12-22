@@ -38,6 +38,10 @@ typedef struct _ToyTevSetting {
 } ToyTevSetting;
 
 #define TOY_DISPLAY_TEV 3 // DisplayStateList id of a TEV setup entry
+// Row of toyFieldTypeColors for the panel body. Columns: 0 miss, 1 base, 2 hit.
+#define TOY_BODY_COLOR_ROW 8
+// toyFieldFileTypes index of the collision file for panel type 0. Type t uses t + this.
+#define TOY_FILE_COLLISION_FIRST 31
 
 // Kinds of Toy Field object (ToyFieldObj.type).
 typedef enum _TOY_TYPE {
@@ -105,7 +109,8 @@ typedef struct _ToyFieldObj {
 } ToyFieldObj;
 
 #define TOY_ANIM_TABLE (hugeAnimStruct.actorTables[3])
-#define TOY_PROP_COUNT 7 // also the number of wall panels
+#define TOY_PROP_COUNT 7
+#define TOY_PANEL_COUNT 7 // wall panels, in the same order as the wall panel types
 
 #define TOY_MODELS (TOY_ANIM_TABLE->entries)
 
@@ -264,7 +269,7 @@ static u8 toyFieldFileTypes[47] = {
 static s8 confirmedPanel = -1;
 static s8 touchedPanel = -1;
 static u8 lbl_3_data_19641 = 0xFF;
-static Vec wallPanelPositions[7] = {
+static Vec wallPanelPositions[TOY_PANEL_COUNT] = {
     {48.443f, 0.1f, 66.104f},
     {35.956f, 0.1f, 80.987f},
     {19.132f, 0.1f, 90.701f},
@@ -273,9 +278,9 @@ static Vec wallPanelPositions[7] = {
     {-35.956f, 0.1f, 80.987f},
     {-48.443f, 0.1f, 66.104f},
 };
-static f32 wallPanelAngles[7] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
-static u8 wallPanelHit[7] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-static Vec propPositions[7] = {
+static f32 wallPanelAngles[TOY_PANEL_COUNT] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
+static u8 wallPanelHit[TOY_PANEL_COUNT] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static Vec propPositions[TOY_PROP_COUNT] = {
     {-54.758f, 0.0f, 69.75f},
     {-40.643f, 0.0f, 86.573f},
     {-21.625f, 0.0f, 97.552f},
@@ -284,8 +289,14 @@ static Vec propPositions[7] = {
     {40.643f, 0.0f, 86.573f},
     {54.758f, 0.0f, 69.75f},
 };
-static f32 propAngles[7] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
-static u32 panelResults[16] = {10, 9, 11, 2, 3, 4, 5, 6, 10, 9, 11, 2, 3, 4, 5, 6};
+static f32 propAngles[TOY_PROP_COUNT] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
+// The result a batted ball needs to hit each panel type (types 0-7 ground, 8-15 wall).
+static u32 panelResults[16] = {
+    TOY_FIELD_RESULT_COIN_PANEL_2, TOY_FIELD_RESULT_COIN_PANEL_1, TOY_FIELD_RESULT_SLOT_MACHINE, TOY_FIELD_RESULT_CAUGHT,
+    TOY_FIELD_RESULT_SINGLE,       TOY_FIELD_RESULT_GROUND_RULE_DOUBLE, TOY_FIELD_RESULT_TRIPLE, TOY_FIELD_RESULT_HOMERUN,
+    TOY_FIELD_RESULT_COIN_PANEL_2, TOY_FIELD_RESULT_COIN_PANEL_1, TOY_FIELD_RESULT_SLOT_MACHINE, TOY_FIELD_RESULT_CAUGHT,
+    TOY_FIELD_RESULT_SINGLE,       TOY_FIELD_RESULT_GROUND_RULE_DOUBLE, TOY_FIELD_RESULT_TRIPLE, TOY_FIELD_RESULT_HOMERUN,
+};
 static u8 panelMarkersEnabled = 1;
 
 // .bss, declared in reverse address order (MWCC lays statics out backwards). Unnamed
@@ -440,7 +451,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->type = toyPlacements[i].type;
         entry->extraModel = &TOY_MODELS[TOY_ACTOR_GROUND_EXTRA];
         obj->model = &TOY_MODELS[entry->type];
-        obj->triangles = files[ids[entry->type + 31]];
+        obj->triangles = files[ids[entry->type + TOY_FILE_COLLISION_FIRST]];
         obj->isVisible = 1;
         obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
@@ -448,7 +459,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->missColor = toyFieldTypeColors[entry->type][0];
         entry->baseColor = toyFieldTypeColors[entry->type][1];
         entry->hitColor = toyFieldTypeColors[entry->type][2];
-        entry->bodyColor = toyFieldTypeColors[8][1];
+        entry->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][1];
         toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
@@ -463,7 +474,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     done = FALSE;
     firstWallPanelObj = count;
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelTypes[i].type == TOY_TYPE_END) {
             done = TRUE;
         }
@@ -478,10 +489,10 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->slot = count;
         entry->type = wallPanelTypes[i].type;
         entry->wallIndex = i;
-        entry->prop = TOY_PROP_COUNT - 1 - i;
+        entry->prop = TOY_PANEL_COUNT - 1 - i;
         entry->extraModel = &TOY_MODELS[TOY_ACTOR_WALL_EXTRA];
         obj->model = &TOY_MODELS[entry->type];
-        obj->triangles = files[ids[entry->type + 31]];
+        obj->triangles = files[ids[entry->type + TOY_FILE_COLLISION_FIRST]];
         obj->isVisible = 1;
         obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
@@ -489,7 +500,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->missColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][0];
         entry->baseColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][1];
         entry->hitColor = toyFieldTypeColors[entry->type - TOY_TYPE_WALL][2];
-        entry->bodyColor = toyFieldTypeColors[8][1];
+        entry->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][1];
         toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
@@ -871,16 +882,16 @@ void toyField_drawPanel(StadiumObject* object) {
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (g_Ball.AtBat_ContactResult != 0) {
+        if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
             if (confirmedPanel == obj->slot &&
                 g_Minigame.toyField_bouncePanelResult == panelResults[obj->type]) {
                 memcpy(obj->color, obj->hitColor, 4);
-                obj->bodyColor = toyFieldTypeColors[8][2];
+                obj->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][2];
                 if (!obj->showMarker) {
                     playStadiumHazardSound(0x14);
                 }
                 obj->showMarker = TRUE;
-                if (g_Minigame.toyField_ballResult != 0 &&
+                if (g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE &&
                     g_Minigame.toyField_ballResult == panelResults[obj->type] &&
                     obj->type >= TOY_TYPE_WALL) {
                     if (!wallPanelHit[obj->prop]) {
@@ -890,7 +901,7 @@ void toyField_drawPanel(StadiumObject* object) {
                 }
             } else {
                 memcpy(obj->color, obj->missColor, 4);
-                obj->bodyColor = toyFieldTypeColors[8][0];
+                obj->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][0];
                 obj->showMarker = FALSE;
             }
         }
@@ -899,7 +910,7 @@ void toyField_drawPanel(StadiumObject* object) {
     }
     if (hitAll) {
         memcpy(obj->color, obj->hitColor, 4);
-        obj->bodyColor = toyFieldTypeColors[8][2];
+        obj->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][2];
         obj->showMarker = TRUE;
     }
     toyField_writePanelColors(obj);
@@ -920,7 +931,7 @@ void toyField_drawPanel_unused(StadiumObject* object) {
         toyField_writePanelColors(obj);
         drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != 0 &&
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE &&
         g_Minigame.toyField_ballResult == panelResults[obj->type] && confirmedPanel == obj->slot &&
         obj->type >= TOY_TYPE_WALL) {
         wallPanelHit[obj->prop] = 1;
@@ -980,7 +991,7 @@ void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
     Actor* actor = obj->model->actor;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelHit[i]) {
             actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
         } else {
@@ -994,7 +1005,7 @@ void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
     Actor* actor = obj->model->actor;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
     }
 }
@@ -1045,7 +1056,7 @@ void toyField_setPanelTevMode(ToyFieldObj* obj) {
 // .text:0x000E6528 size:0x50 mapped:0x807255BC
 void toyField_resetPanelColor(ToyFieldObj* obj) {
     memcpy(obj->color, obj->baseColor, 4);
-    obj->bodyColor = toyFieldTypeColors[8][1];
+    obj->bodyColor = toyFieldTypeColors[TOY_BODY_COLOR_ROW][1];
     obj->showMarker = FALSE;
 }
 
@@ -1310,12 +1321,12 @@ void toyField_loopAnim20To340(StadiumObject* obj) {
 BOOL toyField_areAllPanelsHit(void) {
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (!wallPanelHit[i]) {
             break;
         }
     }
-    if (i >= TOY_PROP_COUNT) {
+    if (i >= TOY_PANEL_COUNT) {
         return TRUE;
     }
     return FALSE;
@@ -1328,7 +1339,7 @@ int toyField_getOnlyHitPanel(void) {
     int panel;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelHit[i]) {
             panel = i;
             count++;

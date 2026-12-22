@@ -155,6 +155,9 @@ typedef struct _StadiumCrowdTextureSwap {
     /*0x20*/ u8 rowCount;
 } StadiumCrowdTextureSwap;
 
+// Scene lights per stadium: the lights stadium setup fills and the ones each object is lit by.
+#define STADIUM_LIGHT_COUNT 4
+
 typedef struct _StadiumObjectCollision {
     /*0x00*/ StadiumObject* objects;
     /*0x04*/ StadiumObject* savedObjects;
@@ -164,7 +167,7 @@ typedef struct _StadiumObjectCollision {
     /*0x14*/ StadiumDrawOrder* drawOrder;
     /*0x18*/ void (*preUpdateFunc)(void);
     /*0x1C*/ void (*updateFunc)(void);
-    /*0x20*/ StadiumLightBlock* lights[4];
+    /*0x20*/ StadiumLightBlock* lights[STADIUM_LIGHT_COUNT];
     /*0x30*/ s32 objectCount;
     /*0x34*/ void* fileEntryIndices;
     /*0x38*/ void* stadiumData;
@@ -187,6 +190,9 @@ typedef struct _StadiumObjectCollision {
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
 extern u16 stadiumHazardSoundIDBases[16];
+// Bytes per stadium in stadiumHazardSoundMix: 15 {volume, reverb} pairs.
+#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
+
 extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
 extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
 extern u8 drawBufferIndex;
@@ -196,7 +202,7 @@ extern u8 crowdFrameTiles[];
 extern u8 crowdAltFrameTiles[];
 extern StadiumCrowdSeat gardenCrowdSeats[32];
 extern StadiumCrowdSeat gardenCrowdAltSeats[16];
-extern void (*stadiumLoadFuncs[7])(void**);
+extern void (*stadiumLoadFuncs[NUM_STADIUMS])(void**);
 
 void setCrowdTextureSwapFunc(int arg);
 void clearExtraShadowCallback(void);

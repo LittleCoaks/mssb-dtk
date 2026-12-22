@@ -20,7 +20,7 @@ void SetMenuNumber(void) {
     u8 found = FALSE;
     u8 code;
 
-    if (g_d_GameSettings._06 != 2) {
+    if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             menu = MENU_HEADER_CHALLENGE_BATTING_ORDER;
         } else {

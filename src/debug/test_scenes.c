@@ -45,6 +45,10 @@
 #include "debug/character_viewer.h"
 
 
+#define TEST_MENU_ENTRY_COUNT 4
+/* The chain test has this many actor links; their table and the loops over it use the same count. */
+#define CHAIN_ACTOR_COUNT 20
+
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern s32 selectSpriteRenderState(s32 arg0);
@@ -234,6 +238,9 @@ enum TEX_TEST_MODE {
 };
 
 #define TEX_TEST_MAX_LAYERS 4
+/* The test has this many textures, and this many quads at most. */
+#define TEX_TEST_TEXTURE_COUNT 8
+#define TEX_TEST_MAX_QUADS 0x1000
 /* Set in gTexTestTextures entries whose texture has a palette. The rest is the texture object index. */
 #define TEX_TEST_HAS_TLUT 0x80000000
 
@@ -270,10 +277,22 @@ enum BODY_SIM_FORCE_ROW {
     BODY_SIM_FORCE_ROW_COUNT,
 };
 
+enum BODY_SIM_SPIN_ROW {
+    BODY_SIM_SPIN_ROW_X,
+    BODY_SIM_SPIN_ROW_Y,
+    BODY_SIM_SPIN_ROW_Z,
+    BODY_SIM_SPIN_ROW_COUNT,
+};
+
 enum {
     BODY_SIM_MENU = 1,
     BODY_SIM_DRAW_ROD = 2,
     BODY_SIM_APPLY_FORCE = 4
+};
+
+/* BodySimScene.mode. Only the force mode has table entries; the code wraps the mode at 8. */
+enum BODY_SIM_MODE {
+    BODY_SIM_MODE_FORCE,
 };
 
 typedef struct BodySimScene {
@@ -283,7 +302,7 @@ typedef struct BodySimScene {
     /* 0x1C */ f32 radius;
     /* 0x20 */ f32 mass;
     /* 0x24 */ f32 drag;
-    /* 0x28 */ s32 mode; // index of gBodySimEditFuncs
+    /* 0x28 */ s32 mode; // BODY_SIM_MODE, index of gBodySimEditFuncs
     /* 0x2C */ u32 flags; // BODY_SIM_*
 } BodySimScene;
 
@@ -487,7 +506,7 @@ static Vec gRopeCamUp = {0.0f, -1.0f, 0.0f};
 static Vec gRopeCamEye = {0.0f, 0.0f, -5.0f};
 static Vec gRopeCamTarget = {0.0f, 0.0f, 0.0f};
 static f32 gRopeVectorScale = 50.0f;
-static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
+static void (*gTestMenuEntries[TEST_MENU_ENTRY_COUNT])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
 static f32 lbl_1_data_104B8 = 0.3f;
 static f32 gWaveCellSize = 0.031496063f;
 static f32 gWaveSpeed = 1.0f;
@@ -583,6 +602,8 @@ typedef struct {
 
 #define GRID_COLS 112
 #define GRID_ROWS 160
+/* The smallest size the wave test's cols and rows cycle to. */
+#define WAVE_TEST_MIN_GRID_SIZE 2
 
 /* The height field wraps around at its edges. */
 #define WAVE_ROWS 32
@@ -597,9 +618,9 @@ static RopeParams gChainRope;
 static f32 lbl_1_bss_6FB4;
 static Vec gChainEndPos;
 static void *gChainLight;
-static GXTexObj gTexTestTexObjs[8];
-static GXTlutObj gTexTestTlutObjs[8];
-static u32 gTexTestTextures[8];
+static GXTexObj gTexTestTexObjs[TEX_TEST_TEXTURE_COUNT];
+static GXTlutObj gTexTestTlutObjs[TEX_TEST_TEXTURE_COUNT];
+static u32 gTexTestTextures[TEX_TEST_TEXTURE_COUNT];
 static DbgCam gBodySimCamera;
 static RigidBody gBodySimRod;
 static BodySimForce gBodySimForce;
@@ -607,11 +628,17 @@ static ActorObjectTable *gChainActors;
 static s32 gSpriteViewTextureIndex;
 static s32 gSpriteViewShowTexture;
 
+/* SpriteViewScene.loadState, used by spriteView_loadFile. */
+enum SPRITE_VIEW_LOAD_STATE {
+    SPRITE_VIEW_LOAD_CONTAINER,
+    SPRITE_VIEW_LOAD_SPRITE,
+};
+
 // .text:0x00026AF8 size:0x84
 void spriteView_init(void) {
     SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
-    item->loadState = 0;
+    item->loadState = SPRITE_VIEW_LOAD_CONTAINER;
     item->fileIndex = 0;
     item->spriteIndex = 0;
     item->fileCount = 0;
@@ -655,11 +682,11 @@ void spriteView_selectFile(void) {
         }
         item->fileIndex -= 1;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        item->loadState = 0;
+        item->loadState = SPRITE_VIEW_LOAD_CONTAINER;
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = ropeTest_init;
@@ -674,7 +701,7 @@ void spriteView_loadFile(void) {
     SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
     switch (item->loadState) {
-    case 0: {
+    case SPRITE_VIEW_LOAD_CONTAINER: {
         u8 idx = item->fileIndex;
         u32 *entry = gSpriteViewFiles.files[idx];
 
@@ -683,7 +710,7 @@ void spriteView_loadFile(void) {
         }
         break;
     }
-    case 1: {
+    case SPRITE_VIEW_LOAD_SPRITE: {
         s32 slot;
 
         item->sprite = insertSceneTask(spriteView_spriteTask, 1);
@@ -858,7 +885,7 @@ void spriteView_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(item->sprite);
-        item->sprite->state = 1;
+        item->sprite->state = SCENE_STATE_DONE;
         currentDrawingItem->func = spriteView_selectFile;
         unregisterTransientUIContainers();
     }
@@ -1215,7 +1242,7 @@ void ropeTest_update(void) {
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
 
-            currentDrawingItem->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
     }
@@ -1463,18 +1490,18 @@ void testMenu_select(void) {
 
     if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 4;
+            item->cursor = TEST_MENU_ENTRY_COUNT;
         }
         item->cursor -= 1;
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 4) {
+        if (item->cursor == TEST_MENU_ENTRY_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         item->func = gTestMenuEntries[item->cursor];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->parent->state = 1;
+        item->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }
@@ -1493,13 +1520,13 @@ void waveTest_init(void) {
     item->cols = 0x40;
     item->visibleCols = 0x40;
     item->rows = 0x40;
-    item->paused = 0;
+    item->paused = FALSE;
     item->farZ = 500.0f;
     item->nearZ = 32.0f;
     item->frame = 0;
     item->splashHeight = 0.15f;
     item->_20 = 0.08f;
-    item->waveOn = 1;
+    item->waveOn = TRUE;
 
     {
         f32 c1 = 3.1415925f;
@@ -1563,13 +1590,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->cols == 2) {
-                        item->cols = 0x70;
+                    if (item->cols == WAVE_TEST_MIN_GRID_SIZE) {
+                        item->cols = GRID_COLS;
                     }
                     item->cols -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->cols == 0x70) {
-                        item->cols = 2;
+                    if (item->cols == GRID_COLS) {
+                        item->cols = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->cols += 1;
                 }
@@ -1579,13 +1606,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->rows == 2) {
-                        item->rows = 0xa0;
+                    if (item->rows == WAVE_TEST_MIN_GRID_SIZE) {
+                        item->rows = GRID_ROWS;
                     }
                     item->rows -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->rows == 0xa0) {
-                        item->rows = 2;
+                    if (item->rows == GRID_ROWS) {
+                        item->rows = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->rows += 1;
                 }
@@ -2062,9 +2089,9 @@ void chainTest_setDefaults(ChainTestScene *scene) {
     scene->cursor = 0;
     scene->substeps = 10;
     scene->nodeCount = 10;
-    scene->drawShadow = 1;
-    scene->endFixed = 0;
-    scene->drawLines = 0;
+    scene->drawShadow = TRUE;
+    scene->endFixed = FALSE;
+    scene->drawLines = FALSE;
 
     ropeSetDefaults(&gChainRope);
 
@@ -2266,19 +2293,25 @@ void chainTest_init(void) {
     currentDrawingItem->func = chainTest_waitLoad;
 }
 
+/* ChainTestScene.cursor while chainTest_waitLoad runs: the load starts, then the scene waits for it. */
+enum CHAIN_TEST_WAIT_STEP {
+    CHAIN_TEST_START_LOAD,
+    CHAIN_TEST_WAIT_LOAD,
+};
+
 // .text:0x000225B8 size:0x8C
 void chainTest_waitLoad(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     ChainTestScene *newItem;
 
     switch (item->cursor) {
-    case 0:
+    case CHAIN_TEST_START_LOAD:
         newItem = (ChainTestScene *)insertSceneTask(chainTest_loadTask, 1);
         newItem->cursor = 0;
         newItem->state = 0;
         item->cursor += 1;
         break;
-    case 1:
+    case CHAIN_TEST_WAIT_LOAD:
         if (item->state != 0) {
             item->func = chainTest_update;
         }
@@ -2290,7 +2323,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
@@ -2367,7 +2400,7 @@ void chainTest_editUpdate(void) {
         currentDrawingItem->func = chainTest_update;
     }
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2445,7 +2478,7 @@ void chainTest_update(void) {
 
     charView_freeCamera(TEST_CAMERA);
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2512,7 +2545,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
     s32 i;
     RopeNode *entry;
 
-    if (scene->drawShadow != 0) {
+    if (scene->drawShadow != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2531,7 +2564,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
         }
     }
 
-    if (scene->drawLines != 0) {
+    if (scene->drawLines != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2631,23 +2664,29 @@ void chainTest_drawGrid(void) {
     }
 }
 
+/* States of chainTest_loadModel. */
+enum CHAIN_MODEL_LOAD_STATE {
+    CHAIN_MODEL_LOAD_START,
+    CHAIN_MODEL_LOAD_WAIT_DISK,
+};
+
 // .text:0x00020F8C size:0xB4
 void chainTest_loadModel(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem->currentDrawingItem;
 
     switch (currentDrawingItem->state) {
-    case 0:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+    case CHAIN_MODEL_LOAD_START:
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
-        item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
+        item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state += 1;
         break;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+    case CHAIN_MODEL_LOAD_WAIT_DISK:
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
-        item->state = 1;
+        item->state = SCENE_STATE_DONE;
         break;
     }
 }
@@ -2678,13 +2717,13 @@ void chainTest_setupModel(ChainTestScene *scene) {
     layout = (u8 *)file + layoutOffset;
     geo = (u8 *)file + geoOffset;
 
-    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
+    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(CHAIN_ACTOR_COUNT, layoutOffset, file);
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
     haveActLayoutPointToGeoHeader(layout, geo);
 
-    for (j = 0; j < 20; j++) {
+    for (j = 0; j < CHAIN_ACTOR_COUNT; j++) {
         initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
         fn_800B2C08(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
@@ -2699,24 +2738,30 @@ void chainTest_startLoad(void) {
     item->state = 0;
 }
 
+/* States of chainTest_loadTask, held in its cursor. */
+enum CHAIN_LOAD_STATE {
+    CHAIN_LOAD_START_MODEL,
+    CHAIN_LOAD_WAIT_MODEL,
+};
+
 // .text:0x00020BD8 size:0x1F0
 void chainTest_loadTask(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     u8 state = item->cursor;
 
     switch (state) {
-    case 0: {
+    case CHAIN_LOAD_START_MODEL: {
         ChainTestScene *newItem = (ChainTestScene *)insertSceneTask(chainTest_loadModel, 1);
 
         newItem->state = 0;
         item->cursor += 1;
         break;
     }
-    case 1: {
+    case CHAIN_LOAD_WAIT_MODEL: {
         if (item->state != 0) {
             chainTest_setupModel(item);
 
-            item->parent->state = 1;
+            item->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;
@@ -2729,7 +2774,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
@@ -2930,7 +2975,7 @@ void texTest_update(void) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 
@@ -2951,6 +2996,12 @@ void texTest_update(void) {
     readGXPerfMetrics();
 }
 
+/* TexTestScene.cursor while texTest_load runs */
+enum TEX_TEST_LOAD_STATE {
+    TEX_TEST_LOAD_START_FILE,
+    TEX_TEST_LOAD_WAIT_FILE,
+};
+
 // .text:0x0002004C size:0x258
 void texTest_load(void) {
     u32 i;
@@ -2958,15 +3009,15 @@ void texTest_load(void) {
     u32 indices[9] = {5, 6, 7, 8, 9, 0xd, 0x60, 0x61, 0x55};
 
     switch (item->cursor) {
-    case 0: {
-        item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, 0, 0);
+    case TEX_TEST_LOAD_START_FILE: {
+        item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
         item->cursor += 1;
         break;
     }
-    case 1: {
+    case TEX_TEST_LOAD_WAIT_FILE: {
         StadiumFile *file;
 
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
 
@@ -2974,7 +3025,7 @@ void texTest_load(void) {
         item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
         convertTextureHeader(item->textures);
 
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < TEX_TEST_TEXTURE_COUNT; i++) {
             gTexTestTextures[i] = i;
 
             if (texTest_initTexObj((TextureBody *)&item->textures->records[indices[i]], &gTexTestTexObjs[i],
@@ -3004,14 +3055,14 @@ void texTest_editTiles(TexTestScene *item) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (item->mode == 0) {
+                    if (item->mode == TEX_TEST_TILES) {
                         item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
                     if (item->mode == TEX_TEST_MODE_COUNT) {
-                        item->mode = 0;
+                        item->mode = TEX_TEST_TILES;
                     }
                 }
             }
@@ -3058,8 +3109,8 @@ void texTest_editTiles(TexTestScene *item) {
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->quadCount += step;
-                    if (item->quadCount > 0x1000) {
-                        item->quadCount = 0x1000;
+                    if (item->quadCount > TEX_TEST_MAX_QUADS) {
+                        item->quadCount = TEX_TEST_MAX_QUADS;
                     }
                 }
             }
@@ -3122,7 +3173,7 @@ void texTest_drawTiles(TexTestScene *item) {
         s32 i;
 
         for (i = 0; i < item->layerCount; i++) {
-            entries[i] = gTexTestTextures[(xIdx + yIdx) % 8];
+            entries[i] = gTexTestTextures[(xIdx + yIdx) % TEX_TEST_TEXTURE_COUNT];
         }
 
         GXSetNumTevStages(item->layerCount);
@@ -3259,14 +3310,14 @@ void texTest_editFullScreen(TexTestScene *item) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (item->mode == 0) {
+                    if (item->mode == TEX_TEST_TILES) {
                         item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
                     if (item->mode == TEX_TEST_MODE_COUNT) {
-                        item->mode = 0;
+                        item->mode = TEX_TEST_TILES;
                     }
                 }
             }
@@ -3341,7 +3392,7 @@ void testMenu_initBodySim(void) {
 
     currentDrawingItem->func = testMenu_updateBodySim;
     BODY_SIM_SCENE->flags = 0;
-    BODY_SIM_SCENE->mode = 0;
+    BODY_SIM_SCENE->mode = BODY_SIM_MODE_FORCE;
     BODY_SIM_SCENE->length = 2.0f;
     BODY_SIM_SCENE->center = 0.2f;
     BODY_SIM_SCENE->radius = 0.2f;
@@ -3411,7 +3462,7 @@ void testMenu_updateBodySim(void) {
     item = BODY_SIM_SCENE;
 
     switch (item->mode) {
-    case 0:
+    case BODY_SIM_MODE_FORCE:
         if (item->flags & BODY_SIM_APPLY_FORCE) {
             item->flags ^= BODY_SIM_APPLY_FORCE;
 
@@ -3627,7 +3678,7 @@ void bodySim_drawRod(RigidBody *rod) {
     GX_WRITE_U8(0xff);
     GX_WRITE_U8(0xff);
 
-    if (BODY_SIM_SCENE->mode == 0) {
+    if (BODY_SIM_SCENE->mode == BODY_SIM_MODE_FORCE) {
         PSVECSubtract(&rod->endA, &rod->endB, &v1);
         PSVECScale(&v1, gBodySimForce.point, &v1);
         PSVECAdd(&rod->endB, &v1, &v1);
@@ -3683,31 +3734,31 @@ static inline void stepValue(f32 *p, u16 hold, BOOL negative, f32 min, f32 max) 
 
 // .text:0x0001E290 size:0x340
 s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
-    if ((s16)row < 0 || (s16)row >= 3) {
+    if ((s16)row < 0 || (s16)row >= BODY_SIM_SPIN_ROW_COUNT) {
         return row;
     }
 
     if (rep & INPUT_BUTTON_LEFT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
@@ -3859,7 +3910,7 @@ f32 stepClampedValue(u16 hold, BOOL negative, f32 value, f32 fineStep, f32 step,
 void tileAnim_load(void) {
     TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    item->file = ARAMTransfer(TileAnimStadiumFiles_debug, 0, 0, 0);
+    item->file = ARAMTransfer(TileAnimStadiumFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
     currentDrawingItem->func = tileAnim_setup;
 }
 
@@ -3867,7 +3918,7 @@ void tileAnim_load(void) {
 void tileAnim_setup(void) {
     TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
         return;
     }
 
@@ -3911,7 +3962,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3922,7 +3973,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3944,7 +3995,7 @@ void tileAnim_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         return;
     }
@@ -3969,7 +4020,7 @@ void tileAnim_update(void) {
 void tileAnim_draw(void *arg0) {
     TileAnimDrawNode *node = arg0;
 
-    if (node->copyTiles != 0) {
+    if (node->copyTiles != FALSE) {
         tileAnim_copyTiles(node->src, node->dst, node->map, 32, 64);
     }
 

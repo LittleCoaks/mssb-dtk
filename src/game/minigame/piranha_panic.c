@@ -97,6 +97,11 @@ void pP_EmptyHook(void) {
 }
 
 // .text:0x00146A90 size:0x730 mapped:0x80785B24
+// g_GameLogic.gameStatusStep in pP_LoadGame
+typedef enum _PP_LOAD_STEP {
+    PP_LOAD_STEP_SETUP = 0,
+} PP_LOAD_STEP;
+
 void pP_LoadGame(void) {
     InMemFielder* fielder;
     s32 i;
@@ -104,7 +109,7 @@ void pP_LoadGame(void) {
     s32 p;
     s32 k;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == PP_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
@@ -129,7 +134,7 @@ void pP_LoadGame(void) {
         g_Minigame.minigameElapsedFrames = 0;
         if (g_Minigame.multiPlayerInd == 0) {
             u8 value;
-            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * 60;
+            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * MINIGAME_FRAMES_PER_SECOND;
             value = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             g_Minigame.playerSlots.aiStrength[0] = value;
             g_Minigame.playerSlots.aiStrength[1] = value;
@@ -137,13 +142,13 @@ void pP_LoadGame(void) {
             g_Minigame.playerSlots.aiStrength[3] = value;
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                u8 value = minigameAIStrengthTable[7][0];
+                u8 value = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 g_Minigame.playerSlots.aiStrength[0] = value;
                 g_Minigame.playerSlots.aiStrength[1] = value;
                 g_Minigame.playerSlots.aiStrength[2] = value;
                 g_Minigame.playerSlots.aiStrength[3] = value;
             }
-            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[4] * 60;
+            g_Minigame.minigameFramesRemaining = pP_timeLimitSeconds[MINIGAME_TABLE_ROW_MULTIPLAYER] * MINIGAME_FRAMES_PER_SECOND;
         }
         pPRelated();
         setDefaultInMemFielder();
@@ -214,9 +219,9 @@ void pP_LoadGame(void) {
         g_Minigame.pP_bigPiranhaActiveInd = 0;
         g_Minigame.pP_bigPiranhasSpawned = 0;
         if (g_Minigame.multiPlayerInd == 0) {
-            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][0], pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][1]) * 60;
+            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][0], pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][1]) * MINIGAME_FRAMES_PER_SECOND;
         } else {
-            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[4][0], pP_bigPiranhaTimes[4][1]) * 60;
+            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][0], pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][1]) * MINIGAME_FRAMES_PER_SECOND;
         }
         resetParticleSystem();
         updateAndDrawParticles();
@@ -233,20 +238,27 @@ void pP_LoadGame(void) {
 }
 
 // .text:0x001469CC size:0xC4 mapped:0x80785A60
+// g_GameLogic.gameStatusStep in pP_RoundIntro (the intro before the first pitch)
+typedef enum _PP_INTRO_STEP {
+    PP_INTRO_STEP_START = 0, // queues the start HUD event and fades in
+    PP_INTRO_STEP_WAIT = 1,
+    PP_INTRO_STEP_DONE = 2, // starts the game
+} PP_INTRO_STEP;
+
 void pP_RoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-        case TRANSITION_CALCULATION_TYPE_0:
+        case PP_INTRO_STEP_START:
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+            g_GameLogic.gameStatusStep = PP_INTRO_STEP_WAIT;
             break;
-        case TRANSITION_CALCULATION_TYPE_1:
+        case PP_INTRO_STEP_WAIT:
             if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = PP_INTRO_STEP_DONE;
             }
             break;
-        case TRANSITION_CALCULATION_TYPE_2:
+        case PP_INTRO_STEP_DONE:
             SetGameStatus(GAME_STATUS_DEFAULT);
             break;
     }
@@ -269,7 +281,7 @@ void piranhaPanicLiveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0) {
         g_Minigame.minigameFramesRemaining--;
-        if (g_Minigame.minigameFramesRemaining < 600 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
+        if (g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
             callSfx(minigameSoundIDs[0x28]);
         }
     }
@@ -288,7 +300,7 @@ void pP_UpdateTimeUp(void) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
         }
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
@@ -340,9 +352,9 @@ void pP_UpdateBalls(void) {
     pP_RefillHeldBalls();
     for (i = 0; i < PP_BALL_COUNT; i++) {
         u8 state = g_Minigame.pP_ballState[i];
-        if (state == 5 || state == 6) {
+        if (state == PP_BALL_STATE_FLYING || state == PP_BALL_STATE_LOBBED) {
             pP_UpdateThrownBall(i);
-        } else if (state == 2) {
+        } else if (state == PP_BALL_STATE_HELD) {
             pP_SetHeldBallPos(i);
         }
     }
@@ -658,30 +670,30 @@ void pP_UpdatePlayers(void) {
                 if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                     continue;
                 }
-                g_Minigame.pP_throwDirection[i] = 3;
+                g_Minigame.pP_throwDirection[i] = PP_THROW_DIRECTION_PLAYER;
             } else if (pressed & INPUT_BUTTON_A) {
                 if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                     continue;
                 }
-                if (input->controlStickAngle >= 0xE00 || (input->buttonInput & INPUT_BUTTON_RIGHT)) {
-                    g_Minigame.pP_throwDirection[i] = 0;
-                } else if (input->controlStickAngle >= 0xA00) {
+                if (input->controlStickAngle >= ANGLE4K(315) || (input->buttonInput & INPUT_BUTTON_RIGHT)) {
+                    g_Minigame.pP_throwDirection[i] = PP_THROW_DIRECTION_RIGHT;
+                } else if (input->controlStickAngle >= ANGLE4K(225)) {
                     continue;
-                } else if (input->controlStickAngle >= 0x600 || (input->buttonInput & INPUT_BUTTON_LEFT)) {
-                    g_Minigame.pP_throwDirection[i] = 2;
-                } else if (input->controlStickAngle >= 0x200 || (input->buttonInput & INPUT_BUTTON_UP)) {
-                    g_Minigame.pP_throwDirection[i] = 1;
+                } else if (input->controlStickAngle >= ANGLE4K(135) || (input->buttonInput & INPUT_BUTTON_LEFT)) {
+                    g_Minigame.pP_throwDirection[i] = PP_THROW_DIRECTION_LEFT;
+                } else if (input->controlStickAngle >= ANGLE4K(45) || (input->buttonInput & INPUT_BUTTON_UP)) {
+                    g_Minigame.pP_throwDirection[i] = PP_THROW_DIRECTION_UP;
                 } else if (input->controlStickAngle < 0 && (input->buttonInput & INPUT_BUTTON_RIGHT) == 0) {
                     continue;
                 } else {
-                    g_Minigame.pP_throwDirection[i] = 0;
+                    g_Minigame.pP_throwDirection[i] = PP_THROW_DIRECTION_RIGHT;
                 }
             } else {
                 goto check_down; // moving the block here changes the code
             }
 
             target = g_Minigame.pP_heldBalls[i][0];
-            if (g_Minigame.pP_ballKind[target] != PP_BALL_KIND_BOMB || g_Minigame.pP_throwDirection[i] != 3) {
+            if (g_Minigame.pP_ballKind[target] != PP_BALL_KIND_BOMB || g_Minigame.pP_throwDirection[i] != PP_THROW_DIRECTION_PLAYER) {
                 g_Minigame.pP_ballTarget[target] = g_Minigame.pP_throwDirection[i];
                 fielder->throwTarget.x = pP_spawnerPositions.points[g_Minigame.pP_ballTarget[target]][1].x;
                 fielder->throwTarget.y = pP_spawnerPositions.points[g_Minigame.pP_ballTarget[target]][1].y;
@@ -719,7 +731,7 @@ void pP_UpdatePlayers(void) {
             g_Minigame.pP_throwBall[i] = g_Minigame.pP_heldBalls[i][0];
             g_Minigame.pP_ballState[target] = PP_BALL_STATE_THROW_AT_PIRANHA;
             g_Minigame.pP_swingFrames[i] = 0;
-            if (g_Minigame.pP_throwDirection[i] == 3) {
+            if (g_Minigame.pP_throwDirection[i] == PP_THROW_DIRECTION_PLAYER) {
                 g_Minigame.pP_ballState[target] = PP_BALL_STATE_THROW_AT_PLAYER;
             }
             fielder->desiredMovementDirection = game_atan2(fielder->throwTarget.x - fielder->pos.x, fielder->throwTarget.z - fielder->pos.z);
@@ -889,7 +901,7 @@ void pP_ScheduleBigPiranha(void) {
         if (sp->mode != PP_SPAWNER_MODE_ACTIVE) {
             return;
         }
-        if (sp->framesSinceAppeared < pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 - 1] * 60) {
+        if (sp->framesSinceAppeared < pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 - 1] * MINIGAME_FRAMES_PER_SECOND) {
             return;
         }
         sp->mode = PP_SPAWNER_MODE_RETRACTING;
@@ -901,11 +913,11 @@ void pP_ScheduleBigPiranha(void) {
         return;
     }
     if (g_Minigame.multiPlayerInd == 0) {
-        low = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3] * 60;
-        high = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * 60;
+        low = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3] * MINIGAME_FRAMES_PER_SECOND;
+        high = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * MINIGAME_FRAMES_PER_SECOND;
     } else {
-        low = pP_bigPiranhaTimes[4][g_Minigame.pP_bigPiranhasSpawned * 3] * 60;
-        high = pP_bigPiranhaTimes[4][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * 60;
+        low = pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][g_Minigame.pP_bigPiranhasSpawned * 3] * MINIGAME_FRAMES_PER_SECOND;
+        high = pP_bigPiranhaTimes[MINIGAME_TABLE_ROW_MULTIPLAYER][g_Minigame.pP_bigPiranhasSpawned * 3 + 1] * MINIGAME_FRAMES_PER_SECOND;
     }
     if (g_Minigame.minigameElapsedFrames < low || g_Minigame.minigameElapsedFrames > high) {
         g_Minigame.pP_bigPiranhaPendingState = 0;
@@ -947,7 +959,7 @@ void pP_ScheduleBigPiranha(void) {
 
 // .text:0x0014402C size:0x210 mapped:0x807830C0
 void pP_UpdateHiddenPiranha(int idx) {
-    int free[4];
+    int free[PP_BALL_COLOUR_COUNT];
     int* freeEnd;
     int freeCount;
     int k;
@@ -959,7 +971,7 @@ void pP_UpdateHiddenPiranha(int idx) {
             g_Minigame.pP_spawners[idx].modeTimer--;
             if (g_Minigame.pP_spawners[idx].modeTimer == 0) {
                 freeEnd = free;
-                for (k = 0, freeCount = 0; k < 4; k++) {
+                for (k = 0, freeCount = 0; k < PP_BALL_COLOUR_COUNT; k++) {
                     if (g_Minigame.pP_holeUsedInd[k] == 0) {
                         *freeEnd++ = k;
                         freeCount++;
@@ -1303,7 +1315,7 @@ void pP_InitAI(void) {
         u8 aiStrength;
         ai = &players[i];
         aiStrength = g_Minigame.playerSlots.aiStrength[i];
-        ai->selection = 1;
+        ai->selection = 1; // spawner index (the plant up, index 1), not a throw direction
         ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[aiStrength][0], pP_aiActionDelayRanges[aiStrength][1]);
     } while (++i < PP_PLAYER_COUNT);
 }
@@ -1363,7 +1375,7 @@ u8 pP_AIThrow(s8 slot, u8 force) {
         if (!hit) {
             if (g_Minigame.pP_spawners[selection].mode == PP_SPAWNER_MODE_ACTIVE) {
                 u8 kind = g_Minigame.pP_spawners[selection].kind;
-                if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == 4) {
+                if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == PP_PIRANHA_KIND_ANY_BALL) {
                     hit = TRUE;
                 }
             }
@@ -1373,7 +1385,7 @@ u8 pP_AIThrow(s8 slot, u8 force) {
             do {
                 if (g_Minigame.pP_spawners[i].mode == PP_SPAWNER_MODE_ACTIVE) {
                     u8 kind = g_Minigame.pP_spawners[i].kind;
-                    if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == 4) {
+                    if (targetKind == kind || targetKind == PP_BALL_KIND_BOMB || kind == PP_PIRANHA_KIND_ANY_BALL) {
                         selection = i;
                         hit = TRUE;
                         break;
@@ -1385,15 +1397,15 @@ u8 pP_AIThrow(s8 slot, u8 force) {
     }
     if (hit) {
         switch (selection) {
-            case 0:
+            case PP_THROW_DIRECTION_RIGHT:
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A | INPUT_BUTTON_RIGHT;
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A | INPUT_BUTTON_RIGHT;
                 break;
-            case 1:
+            case PP_THROW_DIRECTION_UP:
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A | INPUT_BUTTON_UP;
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A | INPUT_BUTTON_UP;
                 break;
-            case 2:
+            case PP_THROW_DIRECTION_LEFT:
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A | INPUT_BUTTON_LEFT;
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A | INPUT_BUTTON_LEFT;
                 break;
@@ -1463,6 +1475,14 @@ int pP_AIFramesUntilHit(s8 slot) {
 }
 
 // .text:0x00142284 size:0x2EC mapped:0x80781318
+// Actions drawn from pP_aiActionWeights when an AI player is choosing (PP_AI_STATE_CHOOSE)
+typedef enum _PP_AI_ACTION {
+    PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED = 0, // throws if the target is past a threshold that grows with hits, else crouches. The scale input range is 0 to pP_frameConsts[19], which is 0, so the threshold is always the end value
+    PP_AI_ACTION_THROW_OR_CROUCH_FIXED = 1, // throws if the target is past a fixed threshold, else crouches
+    PP_AI_ACTION_CROUCH = 2,
+    PP_AI_ACTION_FORCED_THROW = 3, // pP_AIThrow with force set
+} PP_AI_ACTION;
+
 void pP_UpdateAI(void) {
     int target[PP_PLAYER_COUNT];
     PPAI* ai = g_Minigame.pP_ai;
@@ -1478,69 +1498,69 @@ void pP_UpdateAI(void) {
                 memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
                 aiStrength = g_Minigame.playerSlots.aiStrength[i];
                 switch (ai[i].state) {
-                    case 0:
+                    case PP_AI_STATE_CHOOSE:
                         if (target[i] >= 0) {
                             switch (RandomIndexFromWeights(pP_aiActionWeights[aiStrength], 4)) {
-                                case 0:
+                                case PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED:
                                     if (target[i] > LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]) + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
-                                            ai[i].state = 1;
+                                            ai[i].state = PP_AI_STATE_THROW;
                                         }
                                     } else {
                                         g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_DOWN;
                                         g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
-                                        ai[i].state = 2;
+                                        ai[i].state = PP_AI_STATE_START_CROUCH;
                                     }
                                     break;
-                                case 1:
+                                case PP_AI_ACTION_THROW_OR_CROUCH_FIXED:
                                     if (target[i] > pP_frameConsts[2] + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
-                                            ai[i].state = 1;
+                                            ai[i].state = PP_AI_STATE_THROW;
                                         }
                                     } else {
                                         g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_DOWN;
                                         g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
-                                        ai[i].state = 2;
+                                        ai[i].state = PP_AI_STATE_START_CROUCH;
                                     }
                                     break;
-                                case 2:
+                                case PP_AI_ACTION_CROUCH:
                                     g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_DOWN;
                                     g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
-                                    ai[i].state = 2;
+                                    ai[i].state = PP_AI_STATE_START_CROUCH;
                                     break;
-                                case 3:
+                                case PP_AI_ACTION_FORCED_THROW:
                                     if (pP_AIThrow(i, TRUE)) {
-                                        ai[i].state = 1;
+                                        ai[i].state = PP_AI_STATE_THROW;
                                     }
                                     break;
                             }
                         } else {
                             if (pP_AIThrow(i, FALSE)) {
-                                ai[i].state = 1;
+                                ai[i].state = PP_AI_STATE_THROW;
                             }
                         }
                         break;
-                    case 1:
+                    case PP_AI_STATE_THROW:
                         if (g_Minigame.pP_throwDirection[i] < 0) {
-                            ai[i].state = 0;
+                            ai[i].state = PP_AI_STATE_CHOOSE;
                         }
                         break;
-                    case 2:
+                    case PP_AI_STATE_START_CROUCH:
                         g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
                         if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_CROUCHING) {
-                            ai[i].state = 3;
+                            ai[i].state = PP_AI_STATE_CROUCH_HOLD;
                         }
                         break;
-                    case 3:
+                    case PP_AI_STATE_CROUCH_HOLD:
                         if (target[i] >= 0) {
                             g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
                         } else {
-                            ai[i].state = 4;
+                            ai[i].state = PP_AI_STATE_STAND_UP;
                         }
                         break;
-                    case 4:
+                    case PP_AI_STATE_STAND_UP:
                         if (g_Minigame.pP_playerState[i] != PP_CROUCH_STATE_STANDING_UP) {
-                            ai[i].state = 0;
+                            ai[i].state = PP_AI_STATE_CHOOSE;
                         }
                         break;
                 }

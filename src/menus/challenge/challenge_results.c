@@ -69,9 +69,10 @@ void challenge_prepareMinigame(void) {
 
     menuWork->eventResult = CHALLENGE_RESULT_NONE;
 
-    pick = mapActor_getNearbyHost(0);
+    pick = mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
+    // Here opponentCaptain holds a map host actor (MAP_ACTOR_HOST_FIRST to MAP_ACTOR_HOST_LAST), not a captain.
     challengeState->opponentCaptain = pick;
-    challengeState->minigameOpponent = pick - 2;
+    challengeState->minigameOpponent = pick - MAP_ACTOR_HOST_FIRST;
 
     saveScoutFlags();
     saveMissionProgress();
@@ -235,7 +236,7 @@ void challenge_activateShopItems(void) {
             settings->challengeShopItemActive[item] = TRUE;
         }
     }
-    if (challengeState->currentShopItem != -1) {
+    if (challengeState->currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
         settings->challengeShopItemActive[challengeState->currentShopItem] = TRUE;
     }
 }
@@ -260,7 +261,7 @@ void challenge_buildRecruitMask(void) {
 
     for (team = 0; team < 6; team++) {
         if (rosterUsed[team]) {
-            for (slot = 0; slot < 9; slot++) {
+            for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
                 recruits[Static_Stats_Tables.challengeRosters[team].charID[slot]] = 1;
             }
         }
@@ -308,8 +309,8 @@ void challenge_updateBowserUnlocked(void) {
     s32 captain;
     s32 difficulty;
 
-    for (captain = 0; captain < 5; captain++) {
-        for (difficulty = 0; difficulty < 3; difficulty++) {
+    for (captain = 0; captain < CHALLENGE_CAPTAIN_BOWSER; captain++) {
+        for (difficulty = 0; difficulty < CHALLENGE_HARDEST_DIFFICULTY; difficulty++) {
             if (superstarFlagsPtr->challengeCleared[captain][difficulty] == 0) {
                 allSet = FALSE;
             }
@@ -331,15 +332,15 @@ void challenge_readEventResult(void) {
     winner = StatsScreenScores.winnerSlot;
     challengeState->bowserJrCounter = settings->bJMatchRelated;
     if (homeAway == 0 && winner == 0) {
-        result = 0;
+        result = CHALLENGE_RESULT_WIN;
     } else if (homeAway == 1 && winner == 0) {
-        result = 0;
+        result = CHALLENGE_RESULT_WIN;
     } else if (homeAway == 0 && winner == 1) {
-        result = 1;
+        result = CHALLENGE_RESULT_LOSS;
     } else if (homeAway == 1 && winner == 1) {
-        result = 1;
+        result = CHALLENGE_RESULT_LOSS;
     } else {
-        result = 2;
+        result = CHALLENGE_RESULT_DRAW;
     }
     kind = menuControlPtr->sceneMode;
     if (kind == CHALLENGE_SCENE_MATCH) {
@@ -350,11 +351,11 @@ void challenge_readEventResult(void) {
             restoreScoutFlags();
             restoreMissionProgress();
         } else {
-            if (result == 0) {
+            if (result == CHALLENGE_RESULT_WIN) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
-            } else if (result == 1) {
+            } else if (result == CHALLENGE_RESULT_LOSS) {
                 menuWork->eventResult = CHALLENGE_RESULT_LOSS;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_LOSS;
                 menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
@@ -405,15 +406,15 @@ void challenge_readEventResult(void) {
             restoreMissionProgress();
             menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else {
-            if (result == 0) {
+            if (result == CHALLENGE_RESULT_WIN) {
                 menuWork->eventResult = CHALLENGE_RESULT_WIN;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_WIN;
                 menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
-            } else if (result == 1) {
+            } else if (result == CHALLENGE_RESULT_LOSS) {
                 menuWork->eventResult = CHALLENGE_RESULT_LOSS;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_LOSS;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
-            } else if (result == 2) {
+            } else if (result == CHALLENGE_RESULT_DRAW) {
                 menuWork->eventResult = CHALLENGE_RESULT_DRAW;
                 menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_DRAW;
                 menuWork->growthKind = CHALLENGE_GROWTH_STARS;
@@ -449,8 +450,8 @@ void challenge_readEventResult(void) {
 static inline void adjustChallengeCoins(s32 delta) {
     challengeState->previousCoins = challengeState->coins;
     challengeState->coins += delta;
-    if (challengeState->coins > 999) {
-        challengeState->coins = 999;
+    if (challengeState->coins > CHALLENGE_MAX_COINS) {
+        challengeState->coins = CHALLENGE_MAX_COINS;
     }
     if (challengeState->coins < 0) {
         challengeState->coins = 0;

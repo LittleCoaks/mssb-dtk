@@ -7,6 +7,22 @@
 
 struct ANIMBank;
 
+/* A bone id that a model does not have. CharacterModel.partBones holds this. */
+#define NO_BONE 0xFFFF
+
+/* The files of one character in CharacterFiles, and its hand models in CharacterHandFiles. */
+#define CHARACTER_FILE_COUNT 19
+#define HAND_FILES_PER_CHARACTER 6
+
+/* Some of the part ids that CharacterModel.partBones is indexed by. The left and
+ * right names come from the debug character viewer (src/debug/character_viewer.c). */
+enum PART {
+    PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
+    PART_RIGHT_HAND = 0x19,
+    PART_LEFT_FOOT = 0x1E,
+    PART_RIGHT_FOOT = 0x22,
+};
+
 /* A file loaded for one hand: a hand item model or a hand pose. */
 typedef struct HandPart {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
@@ -32,12 +48,20 @@ typedef struct HandItemSet {
 #define ANIM_BANK_KIND_COUNT 6
 
 /* CharacterModel.nextStart: when the animation in the next... fields starts. */
-enum {
+typedef enum ANIM_START {
     ANIM_START_NONE = 0,
     ANIM_START_NOW = 1,
     ANIM_START_AFTER_CURRENT = 2, // when the playing animation wraps to frame 0
     ANIM_START_RESTART = 3,       // AnimateCharacter argument: NOW, even if it is already playing
-};
+} ANIM_START;
+
+/* CharacterModel.drawMode: how the object is drawn. */
+typedef enum DRAW_MODE {
+    DRAW_MODE_HIDDEN = 0,
+    DRAW_MODE_NORMAL = 1,
+    DRAW_MODE_NOT_DRAWN = 2,  // set by dust effects
+    DRAW_MODE_SHADOW_FADE = 3, // the shadow fades with the height
+} DRAW_MODE;
 
 /* One character on the field: its model, animation banks and animation state.
  * hugeAnimStruct.pool holds 13 of these and hugeAnimStruct.objects points at
@@ -91,8 +115,8 @@ typedef struct CharacterModel {
     /* 0x25A */ u8 fieldingArm;
     /* 0x25B */ u8 battingStance;
     /* 0x25C */ u8 active;
-    /* 0x25D */ u8 drawMode; // 0 hidden, 1 normal, 2 not drawn, 3 shadow fades with height
-    /* 0x25E */ u8 nextStart; // ANIM_START_*
+    /* 0x25D */ E(u8, DRAW_MODE) drawMode;
+    /* 0x25E */ E(u8, ANIM_START) nextStart;
     /* 0x25F */ u8 loop;
     /* 0x260 */ u8 nextLoop;
     /* 0x261 */ u8 queuedLoop;
@@ -131,5 +155,13 @@ typedef struct ActorFadeTask {
     /* 0x18 */ CharacterModel* obj;
     /* 0x1C */ E(s8, CHAR_ID) charId; // the task ends when obj has another character
 } ActorFadeTask;
+
+/* The mode argument of initMatchModelMemory: the roster of a match, or the practice set-up. */
+enum MODEL_MEMORY_MODE {
+    MODEL_MEMORY_MATCH = 0,    /* the roster of the match */
+    MODEL_MEMORY_PRACTICE = 2, /* practice: the batter and fielders of the practice set-up */
+};
+
+void initMatchModelMemory(int mode);
 
 #endif // !__MODEL_CHARACTER_MODEL_H_

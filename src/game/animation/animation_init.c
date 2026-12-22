@@ -19,6 +19,12 @@ extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry animSetupScriptEntries[];
 extern u8 *animSetupScripts[];
 
+// Bytes that mark a script in animSetupScripts. A script is a list of setup indexes, ended by END.
+typedef enum _CUTSCENE_SCRIPT_TOKEN {
+    CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL = 0xFD, // the byte after it gets RandomInt_Sim(2) added
+    CUTSCENE_SCRIPT_TOKEN_END = 0xFE,
+} CUTSCENE_SCRIPT_TOKEN;
+
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
 extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
@@ -56,7 +62,7 @@ void animSetup_startScript(int scriptIndex) {
     g_pCutsceneState->skipAllowedInd = 1;
 
     g_pCutsceneState->endFrame = *cursor * 10;
-    if (*++cursor == 0xFD) {
+    if (*++cursor == CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL) {
         extraRoll = 2;
         cursor++;
     }
@@ -66,7 +72,7 @@ void animSetup_startScript(int scriptIndex) {
     }
     for (;;) {
         u8 index = *cursor;
-        if (index == 0xFE) {
+        if (index == CUTSCENE_SCRIPT_TOKEN_END) {
             break;
         }
         cursor++;
@@ -122,7 +128,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
     entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
     g_pCutsceneState->setupEntry[slot] = setupIndex;
-    if (slot <= 8) {
+    if (slot <= PLAYERS_PER_TEAM - 1) {
         obj = ANIM_OBJ(slot);
         if (entry->keepPosition == 0) {
             memcpy(&g_Fielders[slot], entry, 0xC);
@@ -144,22 +150,22 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         }
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
-    } else if (slot <= 12) {
+    } else if (slot <= HUGE_ANIM_OBJECT_COUNT - 1) {
         obj = ANIM_OBJ(slot);
-        if (slot == 10) {
+        if (slot == ACTOR_SLOT_FIRST_RUNNER) {
             if (obj == NULL) {
                 return;
             }
-        } else if (slot == 11) {
+        } else if (slot == ACTOR_SLOT_FIRST_RUNNER + 1) {
             if (obj == NULL) {
                 return;
             }
-        } else if (slot == 12) {
+        } else if (slot == ACTOR_SLOT_FIRST_RUNNER + 2) {
             if (obj == NULL) {
                 return;
             }
         }
-        runner = &g_Runners[slot - 9];
+        runner = &g_Runners[slot - ACTOR_SLOT_BATTER];
         if (entry->keepPosition == 0) {
             memcpy(runner, entry, 0xC);
             if (obj != NULL) {
@@ -175,7 +181,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         }
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
-        if (slot == 9) {
+        if (slot == ACTOR_SLOT_BATTER) {
             if (g_pCutsceneState->kind == CUTSCENE_KIND_STAR_CHANCE_VS || g_pCutsceneState->kind == CUTSCENE_KIND_1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
@@ -207,7 +213,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
     entry = &animSetupFielderEntries[setupIndex];
     slot = entry->slot;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (slot == g_Fielders[i].rosterLocSkippingCap) {
             g_pCutsceneState->setupEntry[i] = setupIndex;
             if (entry->keepPosition == 0) {

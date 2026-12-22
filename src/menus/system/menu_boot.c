@@ -143,7 +143,7 @@ void menuRel_init(void) {
 void menuInput_updatePortInputs(void) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         if (gameSetUpStep.preventCursorMovement[i] == 1 || Static_Stats_Tables.playerNumberByPort[i] == -1) {
             Static_Stats_Tables.controllerInputs[i].currentHeldInput = 0;
             Static_Stats_Tables.controllerInputs[i].newInput = 0;
@@ -180,7 +180,7 @@ void menuRel_bootStep(void) {
         BOOT_STEP(node) = BOOT_STEP_WAIT_ROSTERS;
         break;
     case BOOT_STEP_WAIT_ROSTERS:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             node->func = menuRel_mainStep;
             stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
         }

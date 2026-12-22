@@ -71,7 +71,7 @@ void moviePlayer_select(void) {
         scene->step = MOVIE_STEP_ALLOC;
         currentDrawingItem->func = moviePlayer_play;
     } else if (input & INPUT_BUTTON_B) {
-        scene->parent->state = 1;
+        scene->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }
@@ -92,7 +92,7 @@ void moviePlayer_play(void) {
         scene->step++;
         break;
     case MOVIE_STEP_OPEN:
-        movie_open((AssetLoadInstructions *)movie1FileDescriptorDebug[scene->index], st->decoder, 1, 0);
+        movie_open((AssetLoadInstructions *)movie1FileDescriptorDebug[scene->index], st->decoder, MOVIE_FORMAT_RGBA8, 0);
         scene->step++;
     case MOVIE_STEP_START:
         if (movie_isOpen() != 0) {

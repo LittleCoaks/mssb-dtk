@@ -5,15 +5,18 @@
 #include "game/UnknownHomes_Game.h"
 #include "main/system/sub.h"
 
+// Buffers in this file hold up to this many spline points.
+#define SPLINE_MAX_POINTS 17
+
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
 void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
     int i;
-    f32 timings[2][17];
-    f32 curveA[2][17];
-    f32 curveB[2][17];
-    f32 xs[17];
-    f32 ys[17];
-    f32 zs[17];
+    f32 timings[2][SPLINE_MAX_POINTS];
+    f32 curveA[2][SPLINE_MAX_POINTS];
+    f32 curveB[2][SPLINE_MAX_POINTS];
+    f32 xs[SPLINE_MAX_POINTS];
+    f32 ys[SPLINE_MAX_POINTS];
+    f32 zs[SPLINE_MAX_POINTS];
     VecXZ tmp;
 
     for (i = 0; i < count; i++) {
@@ -37,12 +40,12 @@ void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
 void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
     int i;
     int n;
-    f32 timings[2][17];
-    f32 curveA[2][17];
-    f32 curveB[2][17];
-    f32 xs[17];
-    f32 ys[17];
-    f32 zs[17];
+    f32 timings[2][SPLINE_MAX_POINTS];
+    f32 curveA[2][SPLINE_MAX_POINTS];
+    f32 curveB[2][SPLINE_MAX_POINTS];
+    f32 xs[SPLINE_MAX_POINTS];
+    f32 ys[SPLINE_MAX_POINTS];
+    f32 zs[SPLINE_MAX_POINTS];
     Vec p;
     VecXZ tmp;
 
@@ -75,12 +78,12 @@ void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
 // .text:0x000028E4 size:0x488 mapped:0x80641978
 void spline3D_evaluate(Vec* out, Vec* points, int count, f32 t) {
     int i;
-    f32 xs[17];
-    f32 ys[17];
-    f32 zs[17];
-    f32 timings[17];
-    f32 curveA[17];
-    f32 curveB[17];
+    f32 xs[SPLINE_MAX_POINTS];
+    f32 ys[SPLINE_MAX_POINTS];
+    f32 zs[SPLINE_MAX_POINTS];
+    f32 timings[SPLINE_MAX_POINTS];
+    f32 curveA[SPLINE_MAX_POINTS];
+    f32 curveB[SPLINE_MAX_POINTS];
     VecXZ tmp;
 
     for (i = 0; i < count; i++) {
@@ -100,11 +103,11 @@ void spline3D_evaluate(Vec* out, Vec* points, int count, f32 t) {
 // .text:0x000025E0 size:0x304 mapped:0x80641674
 void spline2D_evaluatePoints(f32 frame, VecXZ* outPos, VecXZ* points, int count) {
     int i;
-    f32 valuesX[17];
-    f32 valuesZ[17];
-    f32 timings[17];
-    f32 curveX[17];
-    f32 curveZ[17];
+    f32 valuesX[SPLINE_MAX_POINTS];
+    f32 valuesZ[SPLINE_MAX_POINTS];
+    f32 timings[SPLINE_MAX_POINTS];
+    f32 curveX[SPLINE_MAX_POINTS];
+    f32 curveZ[SPLINE_MAX_POINTS];
     for (i = 0; i < count; i++) {
         valuesX[i] = points[i].x;
         valuesZ[i] = points[i].z;
@@ -141,8 +144,8 @@ void spline2D_evaluate(f32 distance, VecXZ* out, const f32* valuesX, const f32* 
 // .text:0x0000155C size:0x454 mapped:0x806405F0
 void spline_computeSecondDerivatives(f32* timings, f32* values, f32* curve, int count) {
     int i;
-    float intervals[17];
-    float slopesThenDiagonal[17];
+    float intervals[SPLINE_MAX_POINTS];
+    float slopesThenDiagonal[SPLINE_MAX_POINTS];
     curve[0] = 0.f;
     curve[count - 1] = 0.f;
     {

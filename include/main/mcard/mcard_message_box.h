@@ -8,7 +8,7 @@ typedef enum _MCARD_ANSWER {
     MCARD_ANSWER_NONE,      // still open, or closed by closeRequested
     MCARD_ANSWER_A_BUTTON,  // the box without choices
     MCARD_ANSWER_YES,       // also the answer of an OK box
-    MCARD_ANSWER_UNUSED_3,  // handled like NO, never stored
+    MCARD_ANSWER_UNUSED_3,  // mcard_scene.c treats it like NO, challenge_save_select.c groups it with YES; nothing stores it
     MCARD_ANSWER_NO,
 } MCARD_ANSWER;
 
@@ -97,6 +97,13 @@ typedef enum _MCARD_CONTEXT {
     MCARD_CONTEXT_COPY,
 } MCARD_CONTEXT;
 
+/* MessageBoxOwner.boxState. fn_8004A328 claims a free owner, so no box can open on it until a message is shown. */
+typedef enum _MCARD_BOX_STATE {
+    MCARD_BOX_STATE_FREE,
+    MCARD_BOX_STATE_OPEN,    // set by mcardShowMessage; no code path sets the owner back to FREE
+    MCARD_BOX_STATE_CLAIMED,
+} MCARD_BOX_STATE;
+
 /* The object a message box is opened for (cardCheck, or a menu's own copy);
  * only the fields this unit touches are named. */
 typedef struct MessageBoxOwner {
@@ -106,7 +113,7 @@ typedef struct MessageBoxOwner {
     /* 0x05 */ u8 _05[4];
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u8 _0A[0x3E - 0x0A];
-    /* 0x3E */ u8 boxState;        // 1 while a box is open; fn_8004A328 sets 2 when it is 0
+    /* 0x3E */ E(u8, MCARD_BOX_STATE) boxState;
     /* 0x3F */ E(u8, MCARD_MESSAGE) msgId;
     /* 0x40 */ u8 cardSlot;
     /* 0x41 */ u8 callerCursor;

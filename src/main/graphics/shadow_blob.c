@@ -5,6 +5,7 @@
 #include "string.h"
 #include "main/graphics/screen_capture.h"
 #include "main/graphics/shadow_map.h"
+#include "main/graphics/graphic.h"
 #include "C3/geoPalette/geoPalette.h"
 
 // 0x8003A37C-0x8003AE64: one translation unit by its .sbss/.sdata/.data order
@@ -57,8 +58,8 @@ void appendShadowCaptureStage(Mtx texMtx, int* tevStage, int* texCoord, int* tex
 // Copies the frame into the shadow texture and registers appendShadowCaptureStage as the shadow overlay.
 void captureShadowTexture(void) {
     if (GetDrawShadows()) {
-        GXSetTexCopySrc(0, 0, 640, 448);
-        GXSetTexCopyDst(640, 448, GX_TF_RGB565, GX_FALSE);
+        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+        GXSetTexCopyDst(GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT, GX_TF_RGB565, GX_FALSE);
         GXCopyTex(GetUITexture(), GX_TRUE);
         GXPixModeSync();
         resetShadowBounds();
@@ -111,12 +112,12 @@ void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT) {
 
 void setShadowBlobTexture(int slot, TextureBody* texture, f32 scaleS, f32 scaleT) {
     if (texture->tlut != NULL) {
-        g_ShadowBlobTable.texKind[slot] = 2;
+        g_ShadowBlobTable.texKind[slot] = TEX_KIND_COLOR_INDEXED;
         GXInitTexObjCI(&g_ShadowBlobTable.texObj[slot], texture->pixels, texture->width, texture->height,
                        texture->gxFormat, texture->wrapS, texture->wrapT, GX_FALSE, slot);
         GXInitTlutObj(&g_ShadowBlobTable.tlutObj[slot], texture->tlut, texture->tlutFormat, texture->tlutEntries);
     } else {
-        g_ShadowBlobTable.texKind[slot] = 1;
+        g_ShadowBlobTable.texKind[slot] = TEX_KIND_DIRECT;
         GXInitTexObj(&g_ShadowBlobTable.texObj[slot], texture->pixels, texture->width, texture->height,
                      texture->gxFormat, texture->wrapS, texture->wrapT, GX_FALSE);
     }
@@ -188,14 +189,14 @@ void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag
     state = dispObj->displayData->displayStateList;
     for (j = 0; j < dispObj->displayData->numStateEntries; j++) {
         switch (state->id) {
-        case 1: {
+        case DISPLAY_STATE_KIND_TEXTURE: {
             TEXPalettePtr pal = dispObj->textureData[(state->setting >> 13) & 7].texturePalette;
             u16 index = *(u16*)((u8*)pal + (state->setting & 0x1FFF) * 0x20 + 0x20);
             SetDisplayStateTexture((TextureBody*)((u8*)pal + index * 0x20 + 4), (state->setting >> 13) & 7,
                                    (state->setting >> 13) & 7);
             break;
         }
-        case 2:
+        case DISPLAY_STATE_KIND_VTX_DESC:
             GXClearVtxDesc();
             i = 0;
             type = state->setting & 3;
@@ -221,12 +222,12 @@ void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag
             vcd[i].mAttr = GX_VA_NULL;
             GXSetVtxDescv(vcd);
             break;
-        case 3:
+        case DISPLAY_STATE_KIND_CALLBACK:
             if (flatDrawStateCallback != NULL) {
                 flatDrawStateCallback();
             }
             break;
-        case 4:
+        case DISPLAY_STATE_KIND_SKIN_MTX:
             break;
         }
         if (state->primitiveList != NULL) {

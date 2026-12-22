@@ -57,7 +57,7 @@ enum STADIUM_TOOL {
     STADIUM_TOOL_COLLISION,
     STADIUM_TOOL_FOG,
     STADIUM_TOOL_SELECT_ACTOR_2, // same function as the first
-    STADIUM_TOOL_4,              // toggles StadiumView._234, which nothing reads
+    STADIUM_TOOL_UNUSED_TOGGLE,  // toggles StadiumView._234, which nothing reads
     STADIUM_TOOL_PERF_COUNTERS,
     STADIUM_TOOL_ENV_MAP, // on/off
     STADIUM_TOOL_NORMALS, // on/off

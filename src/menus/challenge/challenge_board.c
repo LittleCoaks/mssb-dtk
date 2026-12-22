@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "header_rep_data.h"
@@ -16,6 +17,7 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/challenge/text_33E70.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_shop.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
@@ -35,6 +37,19 @@ typedef struct MenuUITask {
     /* 0x1C */ u16 state;
     /* 0x1E */ u16 smallState;
 } MenuUITask;
+
+// Entry states that only this file uses. They continue the shared ENTRY_STATE_* values.
+typedef enum BoardEntryState {
+    BOARD_ENTRY_STATE_REFRESHING = 0x12,   // after REFRESH, plays until the refresh animation ends; some entries pass through it in one frame
+    BOARD_ENTRY_STATE_DECREASING = 0x15,   // after DECREASE, plays the count-down animation; some entries pass through it in one frame
+    BOARD_ENTRY_STATE_DECREASE_END = 0x16, // after the count-down, the entry is hidden
+} BoardEntryState;
+
+// MenuUITask.state and smallState: the UI layout is added on the first frame, then the task runs.
+typedef enum MenuUITaskState {
+    MENU_UI_TASK_NOT_LOADED = 0,
+    MENU_UI_TASK_LOADED = 1,
+} MenuUITaskState;
 
 /* The cast keeps the compiler from adding the array offset separately. */
 #define MISSION_TRACKER(idx) \
@@ -1417,7 +1432,7 @@ s16 messageBubbleCloseFrames[16] = {
 };
 
 // [line][ChallengeResultKind]: frame of the label beside each coin amount; 12 is the empty label.
-s16 coinResultLineLabels[3][12] = {
+s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT] = {
     { 0, 1, 5, 9, 11, 5, 0, 1, 5, 10, 11, 5 },
     { 2, 4, 12, 10, 12, 12, 12, 12, 12, 12, 12, 12 },
     { 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 },
@@ -2258,7 +2273,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
             magnitude = abs16(menuWork->resultCoinTotal);
             break;
         }
-        if (magnitude == 0x2710) {
+        if (magnitude == COIN_LINE_HIDDEN) {
             overrideUIPartTexture(scene, entry->handle, 1, 0x2C, 0x17);
         } else {
             switch (entry->row) {
@@ -2360,9 +2375,9 @@ void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2397,9 +2412,9 @@ void yesNoPrompt_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2508,8 +2523,8 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, 0x2E0, 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         switch (menuWork->yesNoStyle) {
@@ -2571,9 +2586,9 @@ void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2608,9 +2623,9 @@ void bowserUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2634,8 +2649,8 @@ void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E));
@@ -2669,9 +2684,9 @@ void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2706,9 +2721,9 @@ void bowserCastleUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2732,8 +2747,8 @@ void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F));
@@ -2767,9 +2782,9 @@ void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2804,9 +2819,9 @@ void characterUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2836,8 +2851,8 @@ void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310));
@@ -2871,9 +2886,9 @@ void characterUnlockPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2903,9 +2918,9 @@ void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
@@ -2936,9 +2951,9 @@ void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2973,9 +2988,9 @@ void newSuperstarPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3007,8 +3022,8 @@ void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x316, 0x31A), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newSuperstarSelected;
@@ -3045,9 +3060,9 @@ void newSuperstarPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3077,9 +3092,9 @@ void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x83, menuWork->newSuperstars[menuWork->newSuperstarSelected]);
@@ -3110,9 +3125,9 @@ void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3147,14 +3162,14 @@ void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3181,9 +3196,9 @@ void challengeShop_updatePanel(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3218,9 +3233,9 @@ void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3257,9 +3272,9 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3267,7 +3282,7 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         s16 idx = menuWork->shopSelected;
         s8 flag = menuWork->shopSlots[entry->row + idx];
         int frame = 0x14;
-        if (flag != 2) {
+        if (flag != SHOP_SLOT_LOCKED) {
             frame = idx;
         }
         ENTRY_RECORD(scene, entry)->frame = frame << 16;
@@ -3295,14 +3310,14 @@ void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3329,9 +3344,9 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3402,14 +3417,14 @@ void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         index = entry->row + menuWork->shopScroll;
-        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != SHOP_SLOT_LOCKED ? index : 20);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_REFRESH:
         index = entry->row + menuWork->shopScroll;
-        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != SHOP_SLOT_LOCKED ? index : 20);
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
@@ -3434,9 +3449,9 @@ void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3478,9 +3493,9 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3504,10 +3519,10 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
     }
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         if (menuWork->shopCursorRow != entry->row) {
             obj = ENTRY_RECORD(scene, entry);
@@ -3539,9 +3554,9 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3585,7 +3600,7 @@ void challengeShop_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3593,7 +3608,7 @@ void challengeShop_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3620,14 +3635,14 @@ void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3654,7 +3669,7 @@ void challengeHud_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3662,7 +3677,7 @@ void challengeHud_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3689,9 +3704,9 @@ void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3726,9 +3741,9 @@ void challengeHud_updateLineupRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3769,9 +3784,9 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         E(s16, CHAR_ID) nonCaptains[PLAYERS_PER_TEAM];
@@ -3816,8 +3831,8 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case 19:
     case 22:
@@ -3843,23 +3858,23 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
         } else {
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x12:
+    case BOARD_ENTRY_STATE_REFRESHING:
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_DECREASE:
         if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
-            entry->state = 0x15;
+            entry->state = BOARD_ENTRY_STATE_DECREASING;
         } else {
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x15:
+    case BOARD_ENTRY_STATE_DECREASING:
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_PAGE_LEFT:
@@ -3894,8 +3909,8 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case 10:
     case 23:
     case ENTRY_STATE_SHOWN:
@@ -3942,19 +3957,19 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_DECREASE:
         ENTRY_RECORD(scene, entry)->frame = 0x160000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x15;
+        entry->state = BOARD_ENTRY_STATE_DECREASING;
         break;
-    case 0x15: {
+    case BOARD_ENTRY_STATE_DECREASING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x2D) {
             obj->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
-            entry->state = 0x16;
+            entry->state = BOARD_ENTRY_STATE_DECREASE_END;
         }
         break;
     }
-    case 0x16:
+    case BOARD_ENTRY_STATE_DECREASE_END:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -3984,14 +3999,14 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case 10:
     case 23:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
-        if (challengeState->currentShopItem == -1) {
+        if (challengeState->currentShopItem == CHALLENGE_SHOP_ITEM_NONE) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = ENTRY_STATE_SHOWING;
@@ -4011,7 +4026,7 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         break;
     }
     case ENTRY_STATE_RELOAD:
-        if (challengeState->previousShopItem == -1) {
+        if (challengeState->previousShopItem == CHALLENGE_SHOP_ITEM_NONE) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0xF0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4032,17 +4047,17 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
     }
     case ENTRY_STATE_DECREASE:
         entry->timer = 0x1E;
-        entry->state = 0x15;
+        entry->state = BOARD_ENTRY_STATE_DECREASING;
         break;
-    case 0x15:
+    case BOARD_ENTRY_STATE_DECREASING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 0x16;
+            entry->state = BOARD_ENTRY_STATE_DECREASE_END;
         }
         break;
-    case 0x16: {
+    case BOARD_ENTRY_STATE_DECREASE_END: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0xE) {
@@ -4078,7 +4093,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4090,9 +4105,9 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(US_JP(48, 47)) = 1;
             }
-            entry->state = 4;
+            entry->state = ENTRY_STATE_SHOWING_END;
         }
-    case 4: {
+    case ENTRY_STATE_SHOWING_END: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x104) {
             obj->playMode = UI_PLAY_STOP;
@@ -4117,9 +4132,9 @@ void challenge_updateCastleLightningBolt(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4143,9 +4158,9 @@ void challengeHud_updateBacking(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4180,9 +4195,9 @@ void growthRoster_updateBackdrop(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4204,9 +4219,9 @@ void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4241,9 +4256,9 @@ void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4271,9 +4286,9 @@ void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index);
@@ -4307,9 +4322,9 @@ void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
@@ -4349,9 +4364,9 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
@@ -4390,9 +4405,9 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (menuWork->gridCharacter == entry->index) {
@@ -4433,9 +4448,9 @@ void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4458,9 +4473,9 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDING:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
@@ -4572,9 +4587,9 @@ void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4609,9 +4624,9 @@ void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
@@ -4645,9 +4660,9 @@ void itemHistory_updatePictureRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4679,9 +4694,9 @@ void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 v = entry->row;
@@ -4717,9 +4732,9 @@ void itemHistory_updateItemName(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
@@ -4753,9 +4768,9 @@ void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4790,9 +4805,9 @@ void starMissionPage_updatePanel(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4821,13 +4836,13 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
-        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16;
+        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
@@ -4854,9 +4869,9 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -4872,8 +4887,8 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
             tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
             a = menuWork->starIndex;
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
-            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < 0 && a != b)) {
-                if (statusA < 0) {
+            if (!(STAR_MISSION_IS_COMPLETED(statusA) && STAR_MISSION_IS_COMPLETED(tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus) && a != b)) {
+                if (STAR_MISSION_IS_COMPLETED(statusA)) {
                     ENTRY_RECORD(scene, entry)->frame = 0;
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                     ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -4909,9 +4924,9 @@ void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4939,16 +4954,16 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW: {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 1);
             } else {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
@@ -4987,9 +5002,9 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -4998,7 +5013,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 if (menuWork->starIndex == row) {
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                     ENTRY_RECORD(scene, entry)->frame = 0;
@@ -5038,15 +5053,15 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus)) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -5080,9 +5095,9 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -5124,9 +5139,9 @@ void starMissionPage_updatePictureRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5160,9 +5175,9 @@ void starMissionPage_updatePictureZoomRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5196,9 +5211,9 @@ void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) 
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->gridCharacter;
@@ -5230,9 +5245,9 @@ void starMissionPage_updateRankNumber(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
@@ -5265,8 +5280,8 @@ void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_MENUS, US_JP(8, 6), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridCharacter] + US_JP(8, 6));
@@ -5364,8 +5379,8 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 0;
@@ -5405,7 +5420,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
-            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
+            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
@@ -5418,7 +5433,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
-            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
+            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
@@ -5470,9 +5485,9 @@ void matchResultRoster_updateBackdrop(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5494,9 +5509,9 @@ void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5531,9 +5546,9 @@ void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5606,9 +5621,9 @@ void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_RELOADING:
     case 10:
@@ -5685,9 +5700,9 @@ void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_RELOADING:
     case 10:
@@ -5704,9 +5719,9 @@ void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
         break;
     case ENTRY_STATE_SHOW:
@@ -5778,9 +5793,9 @@ void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5809,9 +5824,9 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
         break;
     case ENTRY_STATE_SHOW:
@@ -5875,9 +5890,9 @@ void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5912,9 +5927,9 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -5935,11 +5950,11 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
                 obj->frame = 0xA0000;
             }
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
         }
         break;
     }
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         if (menuWork->gridCharacter != entry->index) {
             obj = ENTRY_RECORD(scene, entry);
@@ -5978,9 +5993,9 @@ void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
@@ -6004,9 +6019,9 @@ void matchResultHeader_updateSinglePageFrame(TextScene *scene, MenuEntry *entry)
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
@@ -6029,9 +6044,9 @@ void matchResultHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -6059,9 +6074,9 @@ void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6096,9 +6111,9 @@ void itemUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6130,8 +6145,8 @@ void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x35c, 0x360), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
@@ -6168,9 +6183,9 @@ void itemUnlockPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6200,9 +6215,9 @@ void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
@@ -6242,9 +6257,9 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
         menuWork->textHandles[0] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6278,9 +6293,9 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
         menuWork->textHandles[1] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6308,9 +6323,9 @@ void challengeHud_updateCallLakituPrompt(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6352,8 +6367,8 @@ void teamPicture_updateStadiumRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6398,7 +6413,7 @@ void teamPicture_updateStadium(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6419,8 +6434,8 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6446,9 +6461,9 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x12C0000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj;
         obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x15E) {
@@ -6502,7 +6517,7 @@ void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_SHOWN:
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     }
 }
@@ -6515,8 +6530,8 @@ void teamPicture_updateCongratulations(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -6542,9 +6557,9 @@ void teamPicture_updateCongratulations(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_REFRESH:
         ENTRY_RECORD(scene, entry)->frame = 0x780000;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12: {
+    case BOARD_ENTRY_STATE_REFRESHING: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x82) {
             obj->playMode = UI_PLAY_STOP;
@@ -6569,9 +6584,9 @@ void teamPicture_updatePhotoPaper(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6591,9 +6606,9 @@ void teamPicture_updateGrass(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6626,20 +6641,20 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_REFRESH:
         flag = 0;
-        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             flag = 1;
         }
         if (flag != 0) {
             ENTRY_RECORD(scene, entry)->elementIndex = 7;
             entry->timer = 0x8C;
-            entry->state = 0x12;
+            entry->state = BOARD_ENTRY_STATE_REFRESHING;
             break;
         }
         ENTRY_RECORD(scene, entry)->elementIndex = 8;
         entry->timer = 0x8C;
-        entry->state = 0x12;
+        entry->state = BOARD_ENTRY_STATE_REFRESHING;
         break;
-    case 0x12:
+    case BOARD_ENTRY_STATE_REFRESHING:
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = 0;
@@ -6654,7 +6669,7 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
         flag = 0;
-        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             flag = 1;
         }
         if (flag != 0) {
@@ -6689,9 +6704,9 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingRecruits[entry->row];
@@ -6718,9 +6733,9 @@ void teamPicture_updateLargeCharacter(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingLargeCharacters[entry->row];
@@ -6747,9 +6762,9 @@ void teamPicture_updateFlyer(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingFlyers[entry->row];
@@ -6776,9 +6791,9 @@ void teamPicture_updateCaptain(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6822,10 +6837,10 @@ void challengeEndingOverlay_updateCaptainArtwork(TextScene *scene, MenuEntry *en
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 4;
+            entry->state = ENTRY_STATE_SHOWING_END;
         }
         break;
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
             ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -6866,9 +6881,9 @@ void challengeCredits_updateStaffRoll(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6906,9 +6921,9 @@ void challengeMovie_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         entry->state = ENTRY_STATE_SHOWN;
@@ -6930,8 +6945,8 @@ void challengeMovie_updateScene(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
@@ -6971,9 +6986,9 @@ void challengeMovie_updateFadeOut(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -7004,8 +7019,8 @@ void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
@@ -7038,8 +7053,8 @@ void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
@@ -7068,9 +7083,9 @@ void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
@@ -7123,7 +7138,7 @@ void challengeBoard_setup(void) {
     } else if (mode != CHALLENGE_SCENE_BOWSERJR) {
 #if VERSION >= VERSION_US
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-            (sel = challengeState->currentNode) == 0xB && mode == CHALLENGE_SCENE_MATCH) {
+            (sel = challengeState->currentNode) == CHALLENGE_MAP_NODE_PEACH_CAPTAIN && mode == CHALLENGE_SCENE_MATCH) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
@@ -7183,20 +7198,20 @@ void challengeBoard_setup(void) {
                 }
             } else {
                 mapActor_setState(i + MAP_ACTOR_HOST_FIRST, MAP_ACTOR_STATE_PATROL);
-                mapActor_setPatrolStep(i + 2, 0);
+                mapActor_setPatrolStep(i + MAP_ACTOR_HOST_FIRST, 0);
             }
         } else {
             mapActor_setState(i + MAP_ACTOR_HOST_FIRST, MAP_ACTOR_STATE_HIDDEN);
         }
     }
     for (i = 0; i < 6; i++) {
-        mapActor_placeAtNode(i + 7, 0);
+        mapActor_placeAtNode(i + MAP_ACTOR_CAMERA_TARGET_FIRST, 0);
     }
     mapObjects_reset();
     insertSceneTask(mapObjects_updateTask, 2);
     mapObject_placeOnMap(MAP_OBJECT_GROUND);
     mapObject_setState(MAP_OBJECT_GROUND, MAP_OBJECT_STATE_SHOW);
-    for (j = 0; j < 6; j++) {
+    for (j = 0; j < CHALLENGE_CAPTAIN_COUNT; j++) {
         mapObject_placeOnMap(j + 1);
         if (challengeState->areaOpen[j] == 1) {
             mapObject_setState(j + 1, MAP_OBJECT_STATE_LOOP_ANIM);
@@ -7210,13 +7225,13 @@ void challengeBoard_setup(void) {
         mapObject_placeOnMap(MAP_OBJECT_BARRIER);
         mapObject_setState(MAP_OBJECT_BARRIER, MAP_OBJECT_STATE_LOOP_ANIM);
     }
-    for (j = 0; j < 6; j++) {
-        mapObject_placeOnMap(j + 10);
-        mapObject_placeOnMap(j + 0x10);
-        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == 2 ||
-             challengeState->mapNodes[challenge_getStartNode(j)].state == 3) &&
+    for (j = 0; j < CHALLENGE_CAPTAIN_COUNT; j++) {
+        mapObject_placeOnMap(j + MAP_OBJECT_MARKER_FIRST);
+        mapObject_placeOnMap(j + MAP_OBJECT_MARKER_EXTRA_FIRST);
+        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
+             challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_DONE) &&
             challengeState->captain != j) {
-            mapObject_setState(j + 10, MAP_OBJECT_STATE_LOOP_ANIM);
+            mapObject_setState(j + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_LOOP_ANIM);
         }
     }
     mapObject_placeOnMap(MAP_OBJECT_22);
@@ -7245,7 +7260,7 @@ void challengeBoard_setup(void) {
     case CHALLENGE_SCENE_NEW:
         challengeState->inProgress = 1;
         break;
-    case 1:
+    case CHALLENGE_SCENE_CONTINUE:
     case 2:
         break;
     }
@@ -7257,7 +7272,7 @@ BOOL challenge_hasOpenMinigameAgainst(s32 opponent) {
     s32 i;
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         ChallengeMapNode *node = &challenge->mapNodes[i];
-        if (node->state == 0 && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
+        if (node->state == CHALLENGE_NODE_STATE_OPEN && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
             challenge->minigameOpponentMet[opponent] == 1) {
             return TRUE;
         }
@@ -7273,22 +7288,22 @@ void fn_2_24724(void) {
 // .text:0x000246E0 size:0x44 mapped:0x80663774
 void challengeBoard_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeBoard_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeBoardMenuEntries, US_JP(0x293, 0x28F));
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
 void challengeEnding_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEnding_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeEndingMenuEntries, 0x13A);
 }
 
 // .text:0x00024650 size:0x4C mapped:0x806636E4
 void challengeEndingOverlay_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEndingOverlay_uiTask, 2);
-    item->state = 0;
-    item->smallState = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
+    item->smallState = MENU_UI_TASK_NOT_LOADED;
     smallMenuTable_addEntries(challengeEndingOverlayMenuEntries, 2);
 }
 
@@ -7296,14 +7311,14 @@ void challengeEndingOverlay_startUI(void) {
 // .text:0x0002460C size:0x44 mapped:0x806636A0
 void challengeCredits_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeCredits_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeCreditsMenuEntries, 2);
 }
 
 // .text:0x000245C8 size:0x44 mapped:0x8066365C
 void challengeMovie_startUI(void) {
     MenuUITask *item = (MenuUITask *)insertSceneTask(challengeMovie_uiTask, 2);
-    item->state = 0;
+    item->state = MENU_UI_TASK_NOT_LOADED;
     largeMenuTable_addEntries(challengeMovieMenuEntries, 8);
 }
 
@@ -7311,12 +7326,12 @@ void challengeMovie_startUI(void) {
 void challengeBoard_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeBoardUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
-    case 1:
+    case MENU_UI_TASK_LOADED:
         if ((s32)menuWork->mapHudShown == 1) {
             SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
             HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
@@ -7334,7 +7349,7 @@ void challengeBoard_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7343,11 +7358,11 @@ void challengeBoard_uiTask(void) {
 void challengeEnding_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeEndingUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7359,7 +7374,7 @@ void challengeEnding_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7368,11 +7383,11 @@ void challengeEnding_uiTask(void) {
 void challengeEndingOverlay_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->smallState) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeEndingOverlayUILayout);
-        item->smallState = 1;
+        item->smallState = MENU_UI_TASK_LOADED;
         item->_1A = 0;
         break;
     }
@@ -7382,7 +7397,7 @@ void challengeEndingOverlay_uiTask(void) {
         smallMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->smallState = 0;
+        item->smallState = MENU_UI_TASK_NOT_LOADED;
         smallMenuTable->closeRequested = 0;
     }
 }
@@ -7391,11 +7406,11 @@ void challengeEndingOverlay_uiTask(void) {
 void challengeCredits_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeCreditsUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7406,7 +7421,7 @@ void challengeCredits_uiTask(void) {
         largeMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7415,11 +7430,11 @@ void challengeCredits_uiTask(void) {
 void challengeMovie_uiTask(void) {
     MenuUITask *item = (MenuUITask *)currentDrawingItem;
     switch (item->state) {
-    case 1:
+    case MENU_UI_TASK_LOADED:
         break;
-    case 0:
+    case MENU_UI_TASK_NOT_LOADED:
         addSceneElements(item, challengeMovieUILayout);
-        item->state = 1;
+        item->state = MENU_UI_TASK_LOADED;
         item->_18 = 0;
         break;
     }
@@ -7431,7 +7446,7 @@ void challengeMovie_uiTask(void) {
         detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item->state = 0;
+        item->state = MENU_UI_TASK_NOT_LOADED;
         largeMenuTable->closeRequested = 0;
     }
 }
@@ -7563,6 +7578,18 @@ enum {
     BOARD_WAIT_DEBUG_MENU = 131,
 };
 
+// boardMenuCursor on the pause menu. The save option is skipped when the memory card was declined.
+typedef enum BoardMenuOption {
+    BOARD_MENU_CLOSE = 0,
+    BOARD_MENU_GROWTH = 1,
+    BOARD_MENU_SAVE = 2,
+    BOARD_MENU_QUIT = 3,
+    BOARD_MENU_COUNT = 4,
+} BoardMenuOption;
+
+// Each Bowser Jr. record count (meetings, wins, losses, draws) stops at this value.
+#define BOWSER_JR_RECORD_MAX 3
+
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
 #define SCENE_STATE (menuControlPtr->sceneState)
 // Starts a task and waits for it: childResult becomes 1 when the task ends.
@@ -7652,10 +7679,10 @@ void challenge_boardMain(void) {
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         switch (SCENE_MODE) {
         case CHALLENGE_SCENE_NEW:
-        case 1:
+        case CHALLENGE_SCENE_CONTINUE:
         case 2:
         case 7:
-        case 8:
+        case CHALLENGE_SCENE_SAVE:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case CHALLENGE_SCENE_MATCH:
@@ -7711,7 +7738,7 @@ void challenge_boardMain(void) {
                     SCENE_STATE = BOARD_IDLE;
                 }
                 break;
-            case 1:
+            case CHALLENGE_SCENE_CONTINUE:
                 SCENE_STATE = BOARD_IDLE;
                 break;
             case 2:
@@ -7747,7 +7774,7 @@ void challenge_boardMain(void) {
             case 7:
                 SCENE_STATE = BOARD_IDLE;
                 break;
-            case 8:
+            case CHALLENGE_SCENE_SAVE:
                 SCENE_STATE = BOARD_IDLE;
                 break;
             }
@@ -7800,7 +7827,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
-        if (mapActor_getTouchedActor(0) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
@@ -7815,7 +7842,7 @@ void challenge_boardMain(void) {
             challengeState->targetNode = sel;
             challenge_hideMapHud();
             SCENE_STATE = BOARD_WARP;
-        } else if (sel != -1 && challengeState->mapNodes[sel].state != 1 && challengeState->mapNodes[sel].isBlocked == 0 &&
+        } else if (sel != -1 && challengeState->mapNodes[sel].state != CHALLENGE_NODE_STATE_LOCKED && challengeState->mapNodes[sel].isBlocked == 0 &&
                    challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_7 && challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_8) {
             challengeState->targetNode = sel;
             challengeState->walkDirection = input;
@@ -7834,7 +7861,7 @@ void challenge_boardMain(void) {
             challengeState->walkDirection = -1;
         }
         if (PAD.trg & INPUT_BUTTON_A) {
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
                 challengeState->finalBowserMatch = 0;
@@ -7842,7 +7869,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain == challengeState->captain &&
                 challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->stage >= 5) {
                 challengeState->finalBowserMatch = 1;
@@ -7850,27 +7877,27 @@ void challenge_boardMain(void) {
                 SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
                 CURRENT_NODE.captain != challengeState->captain) {
                 challengeState->finalBowserMatch = 0;
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_TOY_FIELD;
                 break;
             }
-            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
+            if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
                 SCENE_STATE = BOARD_SHOP;
                 challengeState->eventActive = 1;
                 break;
             }
         }
-        level = mapActor_findNearbyHost(0);
-        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+        level = mapActor_findNearbyHost(MAP_ACTOR_PLAYER);
+        if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
             challengeState->eventActive = 1;
@@ -7880,12 +7907,12 @@ void challenge_boardMain(void) {
         {
             u16 pad = PAD.trg;
             if (pad & INPUT_BUTTON_START) {
-                challengeState->screenMode = 3;
+                challengeState->screenMode = CHALLENGE_SCREEN_MODE_MENU_OPEN;
                 menuWork->boardMenuCursor = 0;
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
                 SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
@@ -7903,15 +7930,15 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:
-        if (mapActor_getTouchedActor(0) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             mapActor_setResult(MAP_ACTOR_PLAYER, 0);
             challenge_showMapHud();
             menuWork->waitTimer = 10;
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
-        level = mapActor_findNearbyHost(0);
-        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+        level = mapActor_findNearbyHost(MAP_ACTOR_PLAYER);
+        if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
             challengeState->eventActive = 1;
@@ -8071,7 +8098,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_MINIGAME_HOST:
     minigameHost: {
-        int k = mapActor_getNearbyHost(0) - 2;
+        int k = mapActor_getNearbyHost(MAP_ACTOR_PLAYER) - MAP_ACTOR_HOST_FIRST;
         switch (k) {
         case 0:
             challengeScript_load(challengeState->minigameLinesLeft[k] + 20);
@@ -8252,21 +8279,21 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_BOWSERJR_RESULT:
         if (item->childResult == 1) {
-            if (challengeState->bowserJrMeetings < 3) {
+            if (challengeState->bowserJrMeetings < BOWSER_JR_RECORD_MAX) {
                 challengeState->bowserJrMeetings++;
             }
             if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-                if (challengeState->bowserJrWins < 3) {
+                if (challengeState->bowserJrWins < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrWins++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_WIN;
             } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-                if (challengeState->bowserJrLosses < 3) {
+                if (challengeState->bowserJrLosses < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrLosses++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_LOSS;
             } else {
-                if (challengeState->bowserJrDraws < 3) {
+                if (challengeState->bowserJrDraws < BOWSER_JR_RECORD_MAX) {
                     challengeState->bowserJrDraws++;
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_DRAW;
@@ -8355,7 +8382,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_CALL_LAKITU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8400,14 +8427,14 @@ void challenge_boardMain(void) {
         if (v == 1 && menuWork->choice == 0) {
             SCENE_STATE = BOARD_SHOP_LIST;
         } else if (v == 1 && menuWork->choice == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
     case 98:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8418,7 +8445,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_SHOP_LIST:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8428,8 +8455,8 @@ void challenge_boardMain(void) {
         challenge_showMissionsByStarCountSkipShown();
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         settings->challengeShopItemActive[challengeState->currentShopItem] = FALSE;
-        challengeState->previousShopItem = -1;
-        challengeState->currentShopItem = -1;
+        challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+        challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->childResult = 1;
         SCENE_STATE = BOARD_WAIT_ENDING_FADE_IN;
@@ -8485,7 +8512,7 @@ void challenge_boardMain(void) {
         }
         break;
     case BOARD_HARDEST_CLEAR_NOTICE:
-        if (superstarFlagsPtr->clearedDifficulty[3] == 0 && challengeState->difficulty == 3) {
+        if (superstarFlagsPtr->clearedDifficulty[CHALLENGE_HARDEST_DIFFICULTY] == 0 && challengeState->difficulty == CHALLENGE_HARDEST_DIFFICULTY) {
             superstarFlagsPtr->bowserUnlocked = 1;
             START_CHILD(challenge_showHardestClearNoticeTask)
             SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
@@ -8558,26 +8585,26 @@ void challenge_boardMain(void) {
     case BOARD_PAUSE: {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
-            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
-            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
-                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
-            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
-            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == 2) {
-                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
+            if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         {
             u16 pressed = PAD.trg;
             if (pressed & INPUT_BUTTON_A) {
                 SCENE_STATE = BOARD_PAUSE_PICKED;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
                 SCENE_STATE = BOARD_PAUSE_CLOSE;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
         }
         break;
@@ -8587,16 +8614,16 @@ void challenge_boardMain(void) {
         break;
     case BOARD_PAUSE_CHOICE:
         switch (menuWork->boardMenuCursor) {
-        case 0:
+        case BOARD_MENU_CLOSE:
             SCENE_STATE = BOARD_PAUSE_CLOSE;
             break;
-        case 1:
+        case BOARD_MENU_GROWTH:
             SCENE_STATE = BOARD_GROWTH;
             break;
-        case 2:
+        case BOARD_MENU_SAVE:
             SCENE_STATE = BOARD_SAVE;
             break;
-        case 3:
+        case BOARD_MENU_QUIT:
             if (card->cardDeclined == 1) {
                 SCENE_STATE = BOARD_QUIT_NO_CARD;
             } else {
@@ -8612,7 +8639,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8639,7 +8666,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_SAVE_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8668,7 +8695,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8699,7 +8726,7 @@ void challenge_boardMain(void) {
         } else if (v == 2) {
             SCENE_STATE = BOARD_QUIT_ASK_NO_SAVE;
         } else if (v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8717,7 +8744,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8739,7 +8766,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_GROWTH:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8794,7 +8821,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_DEBUG_MENU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8810,23 +8837,23 @@ void challenge_boardMain(void) {
 int challenge_captainFromCharID(u32 x) {
     int result = 0;
     switch (x) {
-        case 0:
-            result = 0;
+        case CHAR_ID_MARIO:
+            result = CHALLENGE_CAPTAIN_MARIO;
             break;
-        case 4:
-            result = 1;
+        case CHAR_ID_PEACH:
+            result = CHALLENGE_CAPTAIN_PEACH;
             break;
-        case 10:
-            result = 2;
+        case CHAR_ID_WARIO:
+            result = CHALLENGE_CAPTAIN_WARIO;
             break;
-        case 2:
-            result = 3;
+        case CHAR_ID_DK:
+            result = CHALLENGE_CAPTAIN_DK;
             break;
-        case 6:
-            result = 4;
+        case CHAR_ID_YOSHI:
+            result = CHALLENGE_CAPTAIN_YOSHI;
             break;
-        case 9:
-            result = 5;
+        case CHAR_ID_BOWSER:
+            result = CHALLENGE_CAPTAIN_BOWSER;
             break;
     }
     return result;
@@ -8876,8 +8903,8 @@ void challenge_initNewGame(void) {
     challengeState->finalBowserMatchPlayed = 0;
     challengeState->isEndingScene = 0;
     challengeState->secretMapUsed = 0;
-    challengeState->previousShopItem = -1;
-    challengeState->currentShopItem = -1;
+    challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+    challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
     for (i = 0; i < 20; i++) {
         challengeState->itemOwned[i] = 0;
     }
@@ -8962,8 +8989,8 @@ void challenge_initNewGameKeepItems(void) {
     challengeState->finalBowserMatchPlayed = 0;
     challengeState->isEndingScene = 0;
     challengeState->secretMapUsed = 0;
-    challengeState->previousShopItem = -1;
-    challengeState->currentShopItem = -1;
+    challengeState->previousShopItem = CHALLENGE_SHOP_ITEM_NONE;
+    challengeState->currentShopItem = CHALLENGE_SHOP_ITEM_NONE;
     for (i = 0; i < 20; i++) {
         challengeState->itemOwned[i] = challengeState->carriedItems[i];
     }
@@ -9008,19 +9035,19 @@ void challenge_initNewGameKeepItems(void) {
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
-    if (challenge->screenMode == 2) {
-        hugeAnimStruct._307A = 0;
+    if (challenge->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU) {
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
     } else if (menuWork->mapModelsLoaded != 0) {
-        hugeAnimStruct._307A = 4;
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_CHARACTERS_OVERLAY;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
-        if (challenge->screenMode != 4) {
+    if (hugeAnimStruct.drawMode == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
+        if (challenge->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
         mapObjects_updateModels();
         mapModels_drawObjects();
         updateMenuSceneCamera();
-        if (challengeState->screenMode != 4) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             updateMenuSceneActors();
         }
     }
@@ -9068,7 +9095,7 @@ BOOL challengeMap_rollRandomEncounter(void) {
         if (challengeState->stage == 0) {
             return FALSE;
         }
-        if (challengeState->bowserJrMeetings < 3) {
+        if (challengeState->bowserJrMeetings < BOWSER_JR_RECORD_MAX) {
             challengeState->bowserJrMeetings++;
         }
         return TRUE;
@@ -9170,15 +9197,15 @@ void fn_2_1FF0C(void) {
 #define OPEN_AREA(areaCaptain, opponentBit)                                                   \
     for (k = 0; k < CHALLENGE_MAP_NODE_COUNT; k++) {                                          \
         if ((s32)challengeState->mapNodes[k].area == (s32)(areaCaptain)) {                                          \
-            if (challengeState->mapNodes[k].state == 1 || challengeState->mapNodes[k].state == 0) {                                       \
+            if (challengeState->mapNodes[k].state == CHALLENGE_NODE_STATE_LOCKED || challengeState->mapNodes[k].state == CHALLENGE_NODE_STATE_OPEN) {                                       \
                 if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {                    \
                     if (challengeState->mapNodes[k].eventKind == CHALLENGE_NODE_MINIGAME) {                         \
-                        challengeState->mapNodes[k].state = 3;                                                      \
+                        challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_DONE;                                                      \
                     } else {                                                                  \
-                        challengeState->mapNodes[k].state = 0;                                                      \
+                        challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_OPEN;                                                      \
                     }                                                                         \
                 } else {                                                                      \
-                    challengeState->mapNodes[k].state = 0;                                                          \
+                    challengeState->mapNodes[k].state = CHALLENGE_NODE_STATE_OPEN;                                                          \
                 }                                                                             \
             }                                                                                 \
         }                                                                                     \
@@ -9189,6 +9216,47 @@ void fn_2_1FF0C(void) {
         challengeState->minigameOpponentsBeatenBits |= (opponentBit);                         \
     }
 
+// Rows of the top debug menu (challengeDebugMenu_task phase 1), in on-screen order.
+typedef enum DebugMenuRow {
+    DEBUG_ROW_CLOSE = 0,
+    DEBUG_ROW_COINS = 1,
+    DEBUG_ROW_SCREEN_MODE = 2,
+    DEBUG_ROW_ADD_COINS = 3,
+    DEBUG_ROW_SUBTRACT_COINS = 4,
+    DEBUG_ROW_MARK_AREAS = 5,
+    DEBUG_ROW_OPEN_AREAS = 6,
+    DEBUG_ROW_FREE_CAMERA = 7,
+    DEBUG_ROW_CAMERA_PRESET = 8,
+    DEBUG_ROW_MAP_OBJECT = 9,
+    DEBUG_ROW_FADE_SETTINGS = 10,
+    DEBUG_ROW_BREAK_BARRIER = 11,
+    DEBUG_ROW_DIFFICULTY = 12,
+    DEBUG_ROW_BOWSER_JR = 13,
+    DEBUG_ROW_PARTICLE = 14,
+    DEBUG_ROW_SCOUT_FLAGS = 15,
+    DEBUG_ROW_STAR_MISSIONS = 16,
+    DEBUG_ROW_ALL_ITEMS = 17,
+    DEBUG_ROW_MINIGAME_LINES = 18,
+    DEBUG_ROW_COUNT = 19,
+} DebugMenuRow;
+
+// item->phase of challengeDebugMenu_task. Phase 8 has no code that sets or runs it.
+typedef enum DebugMenuPhase {
+    DEBUG_PHASE_INIT = 0,
+    DEBUG_PHASE_MENU = 1,
+    DEBUG_PHASE_MARK_AREAS = 2,
+    DEBUG_PHASE_OPEN_AREAS = 3,
+    DEBUG_PHASE_FREE_CAMERA = 4,
+    DEBUG_PHASE_CAMERA_PRESET = 5,
+    DEBUG_PHASE_MAP_OBJECT = 6,
+    DEBUG_PHASE_FADE_SETTINGS = 7,
+    DEBUG_PHASE_START_SCOUT_FLAGS = 9,
+    DEBUG_PHASE_WAIT_SCOUT_FLAGS = 10,
+    DEBUG_PHASE_START_STAR_MISSIONS = 11,
+    DEBUG_PHASE_WAIT_STAR_MISSIONS = 12,
+    DEBUG_PHASE_CLOSE = 13,
+} DebugMenuPhase;
+
 // .text:0x0001D440 size:0x2ACC mapped:0x8065C4D4
 void challengeDebugMenu_task(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
@@ -9196,23 +9264,23 @@ void challengeDebugMenu_task(void) {
     s32 j;
     int k;
     switch (item->phase) {
-    case 0:
+    case DEBUG_PHASE_INIT:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        item->phase = 1;
+        item->phase = DEBUG_PHASE_MENU;
         break;
-    case 1:
-        MENU_NAV(debugMenuCursor, 0x13)
-        for (i = 0; i < 0x13; i++) {
+    case DEBUG_PHASE_MENU:
+        MENU_NAV(debugMenuCursor, DEBUG_ROW_COUNT)
+        for (i = 0; i < DEBUG_ROW_COUNT; i++) {
             switch (i) {
-            case 0:
+            case DEBUG_ROW_CLOSE:
                 if (menuWork->debugMenuCursor == i) {
                     if ((PAD.trg & INPUT_BUTTON_A) || PAD.substickY > 0x32) {
-                        item->phase = 13;
+                        item->phase = DEBUG_PHASE_CLOSE;
                     }
                 }
                 break;
-            case 1:
+            case DEBUG_ROW_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
@@ -9221,11 +9289,11 @@ void challengeDebugMenu_task(void) {
                             challenge_addCoins(-1);
                         } else {
                             playMenuSound(0x37);
-                            challengeState->coins = 999;
+                            challengeState->coins = CHALLENGE_MAX_COINS;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (challengeState->coins < 999) {
+                        if (challengeState->coins < CHALLENGE_MAX_COINS) {
                             playMenuSound(0x37);
                             challenge_addCoins(1);
                         } else {
@@ -9238,28 +9306,28 @@ void challengeDebugMenu_task(void) {
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
                         playMenuSound(0x37);
-                        challengeState->coins = 999;
+                        challengeState->coins = CHALLENGE_MAX_COINS;
                     }
                 }
                 break;
-            case 2:
+            case DEBUG_ROW_SCREEN_MODE:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->screenMode ^= 1;
                     }
                 }
                 break;
-            case 3:
+            case DEBUG_ROW_ADD_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
                         if (menuWork->debugCoinsToAdd > 0) {
                             menuWork->debugCoinsToAdd--;
                         } else {
-                            menuWork->debugCoinsToAdd = 999;
+                            menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (menuWork->debugCoinsToAdd < 999) {
+                        if (menuWork->debugCoinsToAdd < CHALLENGE_MAX_COINS) {
                             menuWork->debugCoinsToAdd = menuWork->debugCoinsToAdd + 1;
                         } else {
                             menuWork->debugCoinsToAdd = 0;
@@ -9267,7 +9335,7 @@ void challengeDebugMenu_task(void) {
                     } else if (held & INPUT_TRIGGER_L) {
                         menuWork->debugCoinsToAdd = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        menuWork->debugCoinsToAdd = 999;
+                        menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
                         if (menuWork->coinCounterRunning == 0) {
@@ -9281,7 +9349,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 4:
+            case DEBUG_ROW_SUBTRACT_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     // BUG: LEFT edits and RIGHT tests the amount to add, not the amount to take.
@@ -9289,10 +9357,10 @@ void challengeDebugMenu_task(void) {
                         if (menuWork->debugCoinsToAdd > 0) {
                             menuWork->debugCoinsToAdd--;
                         } else {
-                            menuWork->debugCoinsToAdd = 999;
+                            menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (menuWork->debugCoinsToAdd < 999) {
+                        if (menuWork->debugCoinsToAdd < CHALLENGE_MAX_COINS) {
                             menuWork->debugCoinsToSubtract = menuWork->debugCoinsToSubtract + 1;
                         } else {
                             menuWork->debugCoinsToSubtract = 0;
@@ -9300,7 +9368,7 @@ void challengeDebugMenu_task(void) {
                     } else if (held & INPUT_TRIGGER_L) {
                         menuWork->debugCoinsToSubtract = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        menuWork->debugCoinsToSubtract = 999;
+                        menuWork->debugCoinsToSubtract = CHALLENGE_MAX_COINS;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
                         if (menuWork->coinCounterRunning == 0) {
@@ -9315,57 +9383,57 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 5:
+            case DEBUG_ROW_MARK_AREAS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 2;
+                        item->phase = DEBUG_PHASE_MARK_AREAS;
                     }
                 }
                 break;
-            case 6:
+            case DEBUG_ROW_OPEN_AREAS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 3;
+                        item->phase = DEBUG_PHASE_OPEN_AREAS;
                     }
                 }
                 break;
-            case 7:
+            case DEBUG_ROW_FREE_CAMERA:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 1;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_PLAYER;
                         menuWork->debugCameraToggle = 0;
-                        item->phase = 4;
+                        item->phase = DEBUG_PHASE_FREE_CAMERA;
                     }
                 }
                 break;
-            case 8:
+            case DEBUG_ROW_CAMERA_PRESET:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
-                        menuWork->cameraMode = 1;
-                        item->phase = 5;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
+                        menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
+                        item->phase = DEBUG_PHASE_CAMERA_PRESET;
                     }
                 }
                 break;
-            case 9:
+            case DEBUG_ROW_MAP_OBJECT:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 2;
-                        item->phase = 6;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_OBJECT;
+                        item->phase = DEBUG_PHASE_MAP_OBJECT;
                     }
                 }
                 break;
-            case 10:
+            case DEBUG_ROW_FADE_SETTINGS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 7;
+                        item->phase = DEBUG_PHASE_FADE_SETTINGS;
                     }
                 }
                 break;
-            case 11:
+            case DEBUG_ROW_BREAK_BARRIER:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->barrierBreakPending = 1;
@@ -9378,17 +9446,17 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 12:
+            case DEBUG_ROW_DIFFICULTY:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
-                        challengeState->difficulty = (challengeState->difficulty + 3) % 4;
+                        challengeState->difficulty = (challengeState->difficulty + CHALLENGE_DIFFICULTY_COUNT - 1) % CHALLENGE_DIFFICULTY_COUNT;
                     } else if (pad & INPUT_BUTTON_RIGHT) {
-                        challengeState->difficulty = (challengeState->difficulty + 1) % 4;
+                        challengeState->difficulty = (challengeState->difficulty + 1) % CHALLENGE_DIFFICULTY_COUNT;
                     }
                 }
                 break;
-            case 13:
+            case DEBUG_ROW_BOWSER_JR:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -9400,7 +9468,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 14:
+            case DEBUG_ROW_PARTICLE:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_Y) {
@@ -9417,21 +9485,21 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 15:
+            case DEBUG_ROW_SCOUT_FLAGS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 9;
+                        item->phase = DEBUG_PHASE_START_SCOUT_FLAGS;
                     }
                 }
                 break;
-            case 16:
+            case DEBUG_ROW_STAR_MISSIONS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 11;
+                        item->phase = DEBUG_PHASE_START_STAR_MISSIONS;
                     }
                 }
                 break;
-            case 17:
+            case DEBUG_ROW_ALL_ITEMS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         for (j = 0; j < 0x14; j++) {
@@ -9440,7 +9508,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 18:
+            case DEBUG_ROW_MINIGAME_LINES:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
@@ -9457,10 +9525,10 @@ void challengeDebugMenu_task(void) {
             }
         }
         if ((PAD.trg & INPUT_BUTTON_B) || PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 2:
+    case DEBUG_PHASE_MARK_AREAS:
         MENU_NAV(debugSubMenuCursor, 7)
         for (i = 0; i < 7; i++) {
             switch (i) {
@@ -9468,7 +9536,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
                         menuWork->debugSubMenuCursor = 0;
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9518,12 +9586,12 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 3:
+    case DEBUG_PHASE_OPEN_AREAS:
         MENU_NAV(debugSubMenuCursor, 6)
         for (i = 0; i < 6; i++) {
             switch (i) {
@@ -9531,7 +9599,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
                         menuWork->debugSubMenuCursor = 0;
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9581,12 +9649,12 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 4:
+    case DEBUG_PHASE_FREE_CAMERA:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9597,11 +9665,11 @@ void challengeDebugMenu_task(void) {
                     }
                     if (PAD.trg & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->debugCameraToggle = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                     if (PAD.trg & INPUT_BUTTON_A) {
                         Vec unused;
@@ -9616,7 +9684,7 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 5:
+    case DEBUG_PHASE_CAMERA_PRESET:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9631,10 +9699,10 @@ void challengeDebugMenu_task(void) {
                     pad = PAD.trg;
                     if (pad & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
-                        menuWork->cameraMode = 0;
-                        item->phase = 1;
+                        menuWork->cameraMode = MENU_CAM_MODE_PRESET;
+                        item->phase = DEBUG_PHASE_MENU;
                     } else if (pad & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
                     }
@@ -9643,7 +9711,7 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 6:
+    case DEBUG_PHASE_MAP_OBJECT:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9653,10 +9721,10 @@ void challengeDebugMenu_task(void) {
                     u16 pressed = pad->trg;
                     if (pressed & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     } else if ((pressed & INPUT_TRIGGER_L) && (pad->hold & INPUT_BUTTON_A)) {
                         menuWork->debugMapObject = (menuWork->debugMapObject + 0x1C) % 0x1D;
                     } else if ((pressed & INPUT_TRIGGER_R) && (pad->hold & INPUT_BUTTON_A)) {
@@ -9671,14 +9739,14 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 7:
+    case DEBUG_PHASE_FADE_SETTINGS:
         MENU_NAV(debugSubMenuCursor, 12)
         for (i = 0; i < 12; i++) {
             switch (i) {
             case 0:
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9741,41 +9809,41 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
     case 8:
         break;
-    case 9: {
+    case DEBUG_PHASE_START_SCOUT_FLAGS: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editScoutFlagsTask, 2);
         child->phase = 0;
         item->childResult = 0;
-        item->phase = 10;
+        item->phase = DEBUG_PHASE_WAIT_SCOUT_FLAGS;
         break;
     }
-    case 10:
+    case DEBUG_PHASE_WAIT_SCOUT_FLAGS:
         if (item->childResult == 1) {
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         }
         break;
-    case 11: {
+    case DEBUG_PHASE_START_STAR_MISSIONS: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editStarMissionsTask, 2);
         child->phase = 0;
         item->childResult = 0;
-        item->phase = 12;
+        item->phase = DEBUG_PHASE_WAIT_STAR_MISSIONS;
         break;
     }
-    case 12:
+    case DEBUG_PHASE_WAIT_STAR_MISSIONS:
         if (item->childResult == 1) {
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         }
         break;
-    case 13:
+    case DEBUG_PHASE_CLOSE:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = DEBUG_PHASE_INIT;
         break;
     }
 }

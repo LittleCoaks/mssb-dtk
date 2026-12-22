@@ -35,8 +35,8 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     pw = g_TeamManagement.playerWhoPaused;
     slot = g_TeamManagement.teamManagement_cursorPos[pw] - 1;
     charID = inMemRoster[pw][slot].stats.CharID;
-    group = charID / 9;
-    member = charID % 9;
+    group = charID / CHAR_STATS_PER_ROW;
+    member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
@@ -111,12 +111,12 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     MENU_RECORD(scene, 287)->frame = 0;
     MENU_RECORD(scene, 288)->frame = 0;
     switch (pushPull) {
-    case 0:
+    case TRAJ_PUSH_PULL_NEUTRAL:
         MENU_RECORD(scene, 283)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_PUSH_PULL_PULL:
         if (stance == BATTING_HAND_RIGHT) {
             MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
             MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
@@ -127,7 +127,7 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
             MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
         }
         break;
-    case 2:
+    case TRAJ_PUSH_PULL_PUSH:
         if (stance == BATTING_HAND_RIGHT) {
             MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
             MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
@@ -140,17 +140,17 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
         break;
     }
     switch (highLow) {
-    case 0:
+    case TRAJ_HIGH_LOW_LEVEL:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_HIGH_LOW_HIGH:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
-    case 2:
+    case TRAJ_HIGH_LOW_LOW:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_FORWARD;
@@ -189,8 +189,8 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_BACKWARD;
     slot = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     charID = inMemRoster[port][slot].stats.CharID;
-    group = charID / 9;
-    member = charID % 9;
+    group = charID / CHAR_STATS_PER_ROW;
+    member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
@@ -261,12 +261,12 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1A8)->frame = 0;
     portRecord(scene, port, 0x1AA)->frame = 0;
     switch (pushPull) {
-    case 0:
+    case TRAJ_PUSH_PULL_NEUTRAL:
         portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_PUSH_PULL_PULL:
         if (stance == BATTING_HAND_RIGHT) {
             portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
             portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_FORWARD;
@@ -277,7 +277,7 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
             portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_FORWARD;
         }
         break;
-    case 2:
+    case TRAJ_PUSH_PULL_PUSH:
         if (stance == BATTING_HAND_RIGHT) {
             portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
             portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
@@ -290,17 +290,17 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
         break;
     }
     switch (highLow) {
-    case 0:
+    case TRAJ_HIGH_LOW_LEVEL:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_HIGH_LOW_HIGH:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
         break;
-    case 2:
+    case TRAJ_HIGH_LOW_LOW:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_FORWARD;

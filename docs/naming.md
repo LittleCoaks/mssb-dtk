@@ -29,6 +29,18 @@ These rules describe what the repo already does. Where existing names break them
 - **Enums: `UPPER_SNAKE_CASE` constants with a shared prefix** (`HIT_TYPE_STAR_PITCH`). Replace raw numbers with a constant only where the meaning of every value used is known. Leave an unknown value as `HIT_TYPE_07`. Check that the enum's size doesn't change the code.
 - **Locals and parameters** get plain names when a function is cleaned up. Leave decompiler names (`temp_r3`, `var_f1`) only where the meaning is unknown.
 
+## Numbers
+
+A number that stands for something gets a name: a state, a kind, a count, a limit, an id, a sound, a flag bit or a row in a table. Before adding a name, look for one in `include/mssbTypes.h` and in the header of the system it belongs to.
+
+- **One name per meaning, in one place.** `NUM_CHOOSABLE_CHARACTERS` (54, with colour variants) and `NUM_BASE_CHARACTERS` (32) are the only places those counts are written. Put a name that several files use in a header.
+- **The same number can mean different things.** 9 is the players on a team, the innings in a game and the length of a `characterStats` row. Use the name for what the number means there. The build can't catch a wrong name, because the code comes out the same.
+- **Name what the value means,** not the number (`STATE_4`).
+- **States and kinds are enums.** Where one variable counts through different steps in different functions, give each function its own enum. Type the struct field with `E(size, ENUM)` when all its users share one.
+- **Keep the comparison as it is.** `> COUNT - 1` and `>= COUNT` can compile differently. `ARRAY_COUNT` is unsigned, which can also change the code.
+- **Leave plain** 0 and 1 as zero, one, true or false, sizes and offsets that a type already explains, tuning values used once in a clear place, and any value whose meaning isn't known.
+- **A value that differs between versions** goes through `US_JP` or `#if VERSION`, so a name for one version never covers another version's value.
+
 ## Source files
 
 - **`snake_case.c`**, named for what the file does: `stadium_select.c`, `team_management_screens.c`, `captain_model_load.c`.

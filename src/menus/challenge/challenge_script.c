@@ -37,6 +37,12 @@ void *memcpy(void *dest, const void *src, u32 n);
 
 extern u8 challengeDialogueTextFileDescriptor[];
 
+typedef enum ChallengeScriptTaskPhase {
+    SCRIPT_TASK_SETUP = 0,
+    SCRIPT_TASK_RUN = 1,
+    SCRIPT_TASK_FINISH = 2,
+} ChallengeScriptTaskPhase;
+
 s32 challengeScript0[44] = {
     CS_BEGIN,
     CS_PLAY_ANIM(1),
@@ -693,26 +699,26 @@ void challengeScript_runTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case SCRIPT_TASK_SETUP:
         menuWork->eventTimer = 0x78;
-        item->phase = 1;
+        item->phase = SCRIPT_TASK_RUN;
         break;
-    case 1:
+    case SCRIPT_TASK_RUN:
         if (challengeScript_step() != FALSE) {
-            item->phase = 2;
+            item->phase = SCRIPT_TASK_FINISH;
         }
         break;
-    case 2:
+    case SCRIPT_TASK_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = SCRIPT_TASK_SETUP;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = SCRIPT_TASK_SETUP;
     }
 }
 
@@ -764,13 +770,13 @@ s32 challengeScript_step(void) {
             if (challengeState->finalBowserMatch == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
                 if (!(challengeState->captainsMetBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * 6 + 75;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 75;
                 } else if (!(challengeState->captainsBeatenBits & (1 << opponent))) {
-                    line = opponent + challengeState->captain * 6 + 147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 147;
                 } else if (challengeState->captainLastResult[opponent] == 0) {
-                    line = opponent + challengeState->captain * 6 + 3;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 3;
                 } else {
-                    line = opponent + challengeState->captain * 6 + 147;
+                    line = opponent + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 147;
                 }
             } else if (challengeState->finalBowserMatchPlayed == 0) {
                 line = 556;
@@ -781,15 +787,15 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_28:
             if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 292;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 292;
             } else {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 328;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 328;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_72:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 400;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 400;
             } else {
                 line = 562;
             }
@@ -797,7 +803,7 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_29:
             if (challengeState->finalBowserMatch == 0) {
-                line = challengeState->opponentCaptain + challengeState->captain * 6 + 364;
+                line = challengeState->opponentCaptain + challengeState->captain * CHALLENGE_CAPTAIN_COUNT + 364;
             } else {
                 line = 561;
             }
@@ -805,20 +811,20 @@ s32 challengeScript_step(void) {
             continue;
         case CS_OP_MESSAGE_30:
             if (challengeState->bowserJrLastResult == 0) {
-                line = challengeState->captain + challengeState->bowserJrWins * 6 + 436;
+                line = challengeState->captain + challengeState->bowserJrWins * CHALLENGE_CAPTAIN_COUNT +436;
             } else {
-                line = challengeState->captain + challengeState->bowserJrLosses * 6 + 460;
+                line = challengeState->captain + challengeState->bowserJrLosses * CHALLENGE_CAPTAIN_COUNT +460;
             }
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_31:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrWins * 6 + 484), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrWins * CHALLENGE_CAPTAIN_COUNT +484), 1);
             continue;
         case CS_OP_MESSAGE_32:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrLosses * 6 + 508), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrLosses * CHALLENGE_CAPTAIN_COUNT +508), 1);
             continue;
         case CS_OP_MESSAGE_73:
-            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrDraws * 6 + 532), 1);
+            startScriptDialogue(item, (challengeState->captain + challengeState->bowserJrDraws * CHALLENGE_CAPTAIN_COUNT +532), 1);
             continue;
         case CS_OP_WAIT_MESSAGE:
             waitForScriptChild(item);
@@ -865,7 +871,7 @@ s32 challengeScript_step(void) {
             advanceScript(1);
             break;
         case CS_OP_START_COUNT_COINS_UP:
-            if (challengeState->previousCoins < 999) {
+            if (challengeState->previousCoins < CHALLENGE_MAX_COINS) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
                 menuWork->coinCounterDone = TRUE;
@@ -1214,37 +1220,71 @@ s32 challengeScript_step(void) {
     }
 }
 
+typedef enum UnloadScreenPhase {
+    UNLOAD_SCREEN_PHASE_START = 0,
+    UNLOAD_SCREEN_PHASE_CLOSE_MENUS = 1,
+    UNLOAD_SCREEN_PHASE_CLOSE_DELAY = 2,
+    UNLOAD_SCREEN_PHASE_UNLOAD_FILES = 3,
+    UNLOAD_SCREEN_PHASE_REMOVE_NUMBER = 4,
+    UNLOAD_SCREEN_PHASE_FINISH = 5,
+} UnloadScreenPhase;
+
+typedef enum UnloadEndingPhase {
+    UNLOAD_ENDING_PHASE_START = 0,
+    UNLOAD_ENDING_PHASE_CLOSE_MENUS = 1,
+    UNLOAD_ENDING_PHASE_UNLOAD_FILES = 2,
+    UNLOAD_ENDING_PHASE_FINISH = 3,
+} UnloadEndingPhase;
+
+typedef enum LoadDialogueTextPhase {
+    LOAD_DIALOGUE_TEXT_PHASE_START = 0,
+    LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD = 1,
+    LOAD_DIALOGUE_TEXT_PHASE_FINISH = 2,
+} LoadDialogueTextPhase;
+
+typedef enum BowserJrAppearPhase {
+    BOWSER_JR_APPEAR_PHASE_START = 0,
+    BOWSER_JR_APPEAR_PHASE_WAIT = 1,
+    BOWSER_JR_APPEAR_PHASE_FINISH = 2,
+} BowserJrAppearPhase;
+
+typedef enum WaitForAPhase {
+    WAIT_FOR_A_PHASE_START = 0,
+    WAIT_FOR_A_PHASE_WAIT_PRESS = 1,
+    WAIT_FOR_A_PHASE_FINISH = 2,
+} WaitForAPhase;
+
 // .text:0x00040B90 size:0x128 mapped:0x8067FC24
 void challenge_unloadScreenTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case UNLOAD_SCREEN_PHASE_START:
         menuWork->mapModelsLoaded = 0;
-        item->phase = 1;
+        item->phase = UNLOAD_SCREEN_PHASE_CLOSE_MENUS;
         break;
-    case 1:
-        hugeAnimStruct._307A = 0;
+    case UNLOAD_SCREEN_PHASE_CLOSE_MENUS:
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         challengeMap_clearActorShownFlags();
         largeMenuTable->closeRequested = 1;
         smallMenuTable->closeRequested = 1;
-        item->phase = 2;
+        item->phase = UNLOAD_SCREEN_PHASE_CLOSE_DELAY;
         break;
-    case 2:
-        item->phase = 3;
+    case UNLOAD_SCREEN_PHASE_CLOSE_DELAY:
+        item->phase = UNLOAD_SCREEN_PHASE_UNLOAD_FILES;
         break;
-    case 3:
+    case UNLOAD_SCREEN_PHASE_UNLOAD_FILES:
         challenge_unloadScreenFiles();
-        item->phase = 4;
+        item->phase = UNLOAD_SCREEN_PHASE_REMOVE_NUMBER;
         break;
-    case 4:
+    case UNLOAD_SCREEN_PHASE_REMOVE_NUMBER:
         menuNumber.removeNow = 1;
-        item->phase = 5;
+        item->phase = UNLOAD_SCREEN_PHASE_FINISH;
         break;
-    case 5:
+    case UNLOAD_SCREEN_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = UNLOAD_SCREEN_PHASE_START;
         break;
     }
 }
@@ -1254,25 +1294,25 @@ void challenge_unloadEndingTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case UNLOAD_ENDING_PHASE_START:
         menuWork->mapModelsLoaded = 0;
-        item->phase = 1;
+        item->phase = UNLOAD_ENDING_PHASE_CLOSE_MENUS;
         break;
-    case 1:
-        hugeAnimStruct._307A = 0;
+    case UNLOAD_ENDING_PHASE_CLOSE_MENUS:
+        hugeAnimStruct.drawMode = HUGE_ANIM_DRAW_OFF;
         challengeMap_clearActorShownFlags();
         largeMenuTable->closeRequested = 1;
         smallMenuTable->closeRequested = 1;
-        item->phase = 2;
+        item->phase = UNLOAD_ENDING_PHASE_UNLOAD_FILES;
         break;
-    case 2:
+    case UNLOAD_ENDING_PHASE_UNLOAD_FILES:
         challenge_unloadEndingFiles();
-        item->phase = 3;
+        item->phase = UNLOAD_ENDING_PHASE_FINISH;
         break;
-    case 3:
+    case UNLOAD_ENDING_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = UNLOAD_ENDING_PHASE_START;
         break;
     }
 }
@@ -1282,21 +1322,21 @@ void challenge_loadDialogueTextTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case LOAD_DIALOGUE_TEXT_PHASE_START:
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] =
             (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
-        item->phase = 1;
+        item->phase = LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD;
         break;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+    case LOAD_DIALOGUE_TEXT_PHASE_WAIT_LOAD:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
-            item->phase = 2;
+            item->phase = LOAD_DIALOGUE_TEXT_PHASE_FINISH;
         }
         break;
-    case 2:
+    case LOAD_DIALOGUE_TEXT_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = LOAD_DIALOGUE_TEXT_PHASE_START;
         break;
     }
 }
@@ -1307,29 +1347,29 @@ void mapEvent_bowserJrAppear(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case BOWSER_JR_APPEAR_PHASE_START:
         item->timer = 0x3C;
         menuWork->_19782C = 1;
         mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_APPEAR_BY_PLAYER);
         playMenuSound(9);
-        item->phase = 1;
+        item->phase = BOWSER_JR_APPEAR_PHASE_WAIT;
         break;
-    case 1:
+    case BOWSER_JR_APPEAR_PHASE_WAIT:
         if (item->timer-- == 0) {
-            item->phase = 2;
+            item->phase = BOWSER_JR_APPEAR_PHASE_FINISH;
         }
         break;
-    case 2:
+    case BOWSER_JR_APPEAR_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = BOWSER_JR_APPEAR_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = BOWSER_JR_APPEAR_PHASE_START;
     }
 }
 
@@ -1338,26 +1378,26 @@ void challenge_waitForATask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case WAIT_FOR_A_PHASE_START:
         menuWork->aPressed = FALSE;
-        item->phase = 1;
+        item->phase = WAIT_FOR_A_PHASE_WAIT_PRESS;
         break;
-    case 1:
+    case WAIT_FOR_A_PHASE_WAIT_PRESS:
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            item->phase = 2;
+            item->phase = WAIT_FOR_A_PHASE_FINISH;
         }
         break;
-    case 2:
+    case WAIT_FOR_A_PHASE_FINISH:
         menuWork->aPressed = TRUE;
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = WAIT_FOR_A_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = WAIT_FOR_A_PHASE_START;
     }
 }

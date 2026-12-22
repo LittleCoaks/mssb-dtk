@@ -1,4 +1,5 @@
 #include "main/frontend/control_options_screen.h"
+#include "menus/system/menu_sounds.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/game_settings_screen.h"
@@ -23,9 +24,9 @@ static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {
     gameSettings.prevCursor[idx] = gameSettings.cursor[idx];
 
     if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
-        limit = 5;
+        limit = GAME_SETTING_COUNT;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-        limit = 4;
+        limit = CONTROL_OPTION_COUNT;
     } else {
         limit = 2;
     }
@@ -34,9 +35,9 @@ static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {
         value--;
         if (value < 0) {
             if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
-                value = 4;
+                value = GAME_SETTING_MERCY;
             } else {
-                value = 3;
+                value = CONTROL_OPTION_DROP_SPOT;
             }
         }
         updateCharacterSelectProcessCode(idx, GAME_SETTINGS_PROCESS_CHANGE);
@@ -87,9 +88,9 @@ void controlOptionsScreen(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, (u8)idx);
     } else if ((inputs.newInput & INPUT_TRIGGER_L) || (inputs.newInput & INPUT_BUTTON_B)) {
-        if (g_d_GameSettings._06 != 2 && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
             gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
-            gameSettings.step = 2;
+            gameSettings.step = GAME_SETTINGS_STEP_SETTINGS_INPUT;
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 menuNumber.screen = MENU_HEADER_CHALLENGE_GAME_SETTINGS;
@@ -105,7 +106,7 @@ void controlOptionsScreen(u8 port) {
             if (inputs.newInput & INPUT_BUTTON_B) {
                 playMenuInputSound(0x200);
             } else {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
     }

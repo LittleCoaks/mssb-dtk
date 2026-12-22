@@ -7,12 +7,12 @@
 #include "game/math/game_math.h"
 #include "game/match_setup/pause_menu.h"
 
-extern s8 lineUpInfoStruct[2][9][4];
+extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void initializeAIConstants(void) {
-    g_AiLogic.aiLevelScaled[0] = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * 0xFF / 4;
-    g_AiLogic.aiLevelScaled[1] = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * 0xFF / 4;
+    g_AiLogic.aiLevelScaled[0] = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * U8_MAX / 4;
+    g_AiLogic.aiLevelScaled[1] = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * U8_MAX / 4;
     resetBatterAIBoxPosition();
     pauseControl.cpuPitcherChangePending[0] = 0;
     pauseControl.cpuPitcherChangePending[1] = 0;
@@ -39,8 +39,8 @@ void copyLineupsForPauseMenu(void) {
         pauseControl.battingOrderCopy[g_GameLogic.battingTeamIsHome][i * 2 + 1] =
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][i][1];
     }
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             pauseControl.lineupCopy[team][i] = lineUpInfoStruct[team][i][3];
         }
     }

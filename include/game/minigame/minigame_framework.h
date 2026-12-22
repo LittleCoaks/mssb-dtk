@@ -25,7 +25,13 @@ typedef enum _MINIGAME_MENU_TYPE {
     TOY_FIELD_MENU_POST = 18
 } MINIGAME_MENU_TYPE;
 
+// Rounds in a grand prix. grandPrixRound counts the rounds started, so grandPrixRound >= this
+// means the last round is being played.
 #define GRAND_PRIX_ROUND_COUNT 6
+// The game runs at 60 frames per second.
+#define MINIGAME_FRAMES_PER_SECOND 60
+// Row 4 of the per-difficulty tables (time limits, inning limits, big plant times). Multiplayer games use it.
+#define MINIGAME_TABLE_ROW_MULTIPLAYER 4
 #define MINIGAME_SCORE_ROW_COUNT 5
 #define MINIGAME_CHAR_TAKEN (-3) // selectSlots[].charID: another slot has this character, pick again
 
@@ -79,6 +85,34 @@ typedef enum _MINIGAME_RANK_BY {
     MINIGAME_RANK_BY_GRAND_PRIX_TOTAL = 1,
     MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL = 2
 } MINIGAME_RANK_BY;
+
+// g_GameLogic.gameStatusStep in minigameStartSwitcher (the intro before the first pitch)
+typedef enum _MINIGAME_START_STEP {
+    MINIGAME_START_STEP_SCENE_START = 0,
+    MINIGAME_START_STEP_WAIT_CHAR_LOAD = 1,
+    MINIGAME_START_STEP_WAIT_ANIM_BANKS = 2,
+    MINIGAME_START_STEP_WAIT_PLAYER_SOUND = 3,
+    // 4 is never set
+    MINIGAME_START_STEP_INTRO_BEGIN = 5,
+    MINIGAME_START_STEP_INTRO_WAIT = 6,
+    MINIGAME_START_STEP_INTRO_FADE_OUT = 7,
+    MINIGAME_START_STEP_GAME_START = 8,
+} MINIGAME_START_STEP;
+
+// g_GameLogic.gameStatusStep in minigameEndSwitcher (after the last inning or a grand prix round)
+typedef enum _MINIGAME_END_STEP {
+    MINIGAME_END_STEP_START = 0, // fades in; awards coins when not an exhibition, else checks for a new record and unlocks
+    MINIGAME_END_STEP_SHOW_RESULTS_START = 1,
+    MINIGAME_END_STEP_RESULTS_WAIT = 2,
+    MINIGAME_END_STEP_SAVE = 3,
+    MINIGAME_END_STEP_AFTER_SAVE = 4,
+    MINIGAME_END_STEP_DIFFICULTY_UNLOCKED = 5,
+    MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED = 6,
+    MINIGAME_END_STEP_HIDDEN_SCREEN = 7, // entered with Z, Y and B held; after 30 frames, a new B press goes back to RESULTS_WAIT
+    MINIGAME_END_STEP_NEXT_SCREEN = 8, // picks the next game status
+    MINIGAME_END_STEP_CHALLENGE_PORTRAIT = 9,
+    MINIGAME_END_STEP_CHALLENGE_EXIT = 10,
+} MINIGAME_END_STEP;
 
 typedef struct _MinigameResultsScene {
     u8 _00[0x18];
@@ -168,5 +202,83 @@ void minigames_0x27(void);
 void minigameGrandPrixCheckWin(void);
 void minigameAwardCoins(void);
 void minigame_playItemSpawnSfx(void);
+
+// g_GameLogic.gameStatusStep in minigameSelectSwitcher
+typedef enum _MINIGAME_SELECT_STEP {
+    MINIGAME_SELECT_STEP_FADE_IN_START = 0,
+    MINIGAME_SELECT_STEP_WAIT_FADE_IN = 1,
+    MINIGAME_SELECT_STEP_MENU = 2,
+    MINIGAME_SELECT_STEP_WAIT_CONFIRM = 3, // a game was picked; wait for its menu to close
+    MINIGAME_SELECT_STEP_CONFIRM = 4,
+    MINIGAME_SELECT_STEP_EXIT_PROMPT = 5, // B was pressed; exitMenu_main asks whether to leave
+    MINIGAME_SELECT_STEP_FADE_OUT = 6,
+    MINIGAME_SELECT_STEP_LEAVE = 7,
+} MINIGAME_SELECT_STEP;
+
+// g_GameLogic.gameStatusStep in toyFieldCharSelectSwitcher
+typedef enum _TOY_FIELD_CHAR_SELECT_STEP {
+    TOY_FIELD_CHAR_SELECT_STEP_SETUP = 0,
+    TOY_FIELD_CHAR_SELECT_STEP_FADE_IN = 1,
+    TOY_FIELD_CHAR_SELECT_STEP_PICK = 2, // minigameCharSelectUpdate runs here
+    TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT = 3, // toy field only
+    TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT = 4,
+    TOY_FIELD_CHAR_SELECT_STEP_EXIT_TO_MENU = 5, // toy field only
+    TOY_FIELD_CHAR_SELECT_STEP_START_FADE_OUT = 6,
+    TOY_FIELD_CHAR_SELECT_STEP_START = 7,
+} TOY_FIELD_CHAR_SELECT_STEP;
+
+// g_GameLogic.gameStatusStep in minigameReadySwitcher (before a minigame starts)
+typedef enum _MINIGAME_READY_STEP {
+    MINIGAME_READY_STEP_SETUP = 0,
+    MINIGAME_READY_STEP_LOAD_UI = 1,
+    MINIGAME_READY_STEP_LOAD_SOUND = 2, // a retry goes back to this step, then to HELP_RESULT
+    MINIGAME_READY_STEP_LOAD_STADIUM_SOUND = 3,
+    MINIGAME_READY_STEP_ALLOC_ANIM_BANKS = 4, // falls through to STADIUM_SETUP
+    MINIGAME_READY_STEP_STADIUM_SETUP = 5,
+    MINIGAME_READY_STEP_WAIT_STADIUM = 6,
+    MINIGAME_READY_STEP_LOAD_STADIUM_UI = 7,
+    MINIGAME_READY_STEP_HELP_RESULT = 8, // the help menu is open; waits for a START or BACK result
+    MINIGAME_READY_STEP_START_GAME = 9, // fade out done; starts the game
+    MINIGAME_READY_STEP_BACK_FADE_OUT = 10,
+    MINIGAME_READY_STEP_BACK_TO_CHAR_SELECT = 11,
+} MINIGAME_READY_STEP;
+
+// g_GameLogic.gameStatusStep in minigameResultsSwitcher (the results screen and the post-game menu)
+
+typedef enum _MINIGAME_RESULTS_STEP {
+    MINIGAME_RESULTS_STEP_START = 0,
+    MINIGAME_RESULTS_STEP_WAIT_SCENE = 1, // grand prix only; waits until the results scene's _18 is set
+    MINIGAME_RESULTS_STEP_SHOW = 2,
+    MINIGAME_RESULTS_STEP_HIDDEN_SCREEN = 3, // entered with Z, Y and B held; after 30 frames, a new B press goes back to SHOW
+    MINIGAME_RESULTS_STEP_CLOSE_SCENE = 4,
+    MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT = 5,
+    MINIGAME_RESULTS_STEP_PRESS_TO_CONTINUE = 6,
+    MINIGAME_RESULTS_STEP_SAVE = 7,
+    MINIGAME_RESULTS_STEP_PREPARE_POST_MENU = 8,
+    MINIGAME_RESULTS_STEP_WAIT_BEFORE_POST_MENU = 9,
+    MINIGAME_RESULTS_STEP_POST_MENU = 10,
+} MINIGAME_RESULTS_STEP;
+
+// g_GameLogic.gameStatusStep in minigames_0x26 (points after a grand prix round)
+typedef enum _MINIGAME_GRAND_PRIX_TALLY_STEP {
+    MINIGAME_GRAND_PRIX_TALLY_STEP_ADD_POINTS = 0, // adds the round's points to the totals and ranks the players
+    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_FIRST_PAGE = 1, // step 1 frame 0 inserts minigame_pointsTally (HUD); waits 120 frames
+    MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE = 2, // up to 1800 frames, or a press of A or START
+    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE = 3, // waits 120 frames
+    MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE = 4, // up to 1800 frames, or a press of A or START
+    MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT = 5, // the fade starts only when grandPrixRound reaches GRAND_PRIX_ROUND_COUNT
+    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_BEFORE_NEXT = 6,
+    MINIGAME_GRAND_PRIX_TALLY_STEP_NEXT_SCREEN = 7, // the final results after the last round, else the post-game menu
+} MINIGAME_GRAND_PRIX_TALLY_STEP;
+
+// g_GameLogic.gameStatusStep in minigames_0x27 (the grand prix final results)
+typedef enum _MINIGAME_GRAND_PRIX_FINAL_STEP {
+    MINIGAME_GRAND_PRIX_FINAL_STEP_SETUP = 0,
+    MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN = 1, // leaves after 300 frames
+    MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS = 2, // leaves only on a press of A or START
+    MINIGAME_GRAND_PRIX_FINAL_STEP_ADVANCE = 6,
+    MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_BEFORE_END = 7,
+    MINIGAME_GRAND_PRIX_FINAL_STEP_END = 8,
+} MINIGAME_GRAND_PRIX_FINAL_STEP;
 
 #endif // !__GAME_MINIGAME_MINIGAME_FRAMEWORK_H_

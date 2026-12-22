@@ -397,7 +397,7 @@ void dictionary_debugMenuTask(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (ACTIVE_BUTTONS & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         dictionaryDebugDrawEnabled[0] = 1;
                         item->phase = DICTIONARY_DEBUG_PHASE_CAMERA;
@@ -421,7 +421,7 @@ void dictionary_debugMenuTask(void) {
 
                     if (buttons & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         item->phase = DICTIONARY_DEBUG_PHASE_MENU;
@@ -467,8 +467,8 @@ void challengeSaveSelectScreen(void) {
                 saveSelectWork.loadState = SAVE_SELECT_START;
             }
             if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING && cardCheck.cardDeclined != 0) {
-                changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
-                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_IN, MENU_SCENE_DURATION);
+                changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
                 freeUIContainer(8);
                 g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
                 g_MenuControl.sceneState = 0;
@@ -487,7 +487,7 @@ void challengeSaveSelectScreen(void) {
         break;
     case SAVE_SELECT_START:
         insertSceneTask(saveSelect_update, 0x2000);
-        Static_Stats_Tables._472B = g_d_GameSettings._06;
+        Static_Stats_Tables._472B = g_d_GameSettings.activeRel;
         saveSelectWork.loadState++;
         break;
     case SAVE_SELECT_RUN:

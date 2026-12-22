@@ -9,6 +9,7 @@
 #define STAR_MISSIONS_PER_CHARACTER 10
 
 typedef enum _CHALLENGE_CAPTAIN {
+    CHALLENGE_CAPTAIN_NONE = -1, // no captain; menuWork->nextArea holds this when no next area is set
     CHALLENGE_CAPTAIN_MARIO,
     CHALLENGE_CAPTAIN_PEACH,
     CHALLENGE_CAPTAIN_WARIO,
@@ -33,6 +34,9 @@ typedef enum _STAR_MISSION_TRACKING {
     STAR_MISSION_TRACKING_NOT_COMPLETED = 0,
     STAR_MISSION_TRACKING_TRACK1_COMPLETION = 1,
 } STAR_MISSION_TRACKING;
+
+// Completed values are negative (COMPLETED_SAVED and COMPLETED_CONDITIONALLY).
+#define STAR_MISSION_IS_COMPLETED(status) ((status) < 0)
 
 typedef enum _CHALLENGE_RECRUITMENT_CD {
     CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED,
@@ -84,6 +88,25 @@ typedef struct _SavedChallengeSlot {
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
 
+// ChallengeState.screenMode: what the map screen is showing. The map actors stop in FROZEN, GROWTH_MENU and
+// MENU_OPEN (mapActors_updateTask). The map objects update their models in every mode except MENU_OPEN
+// (challengeBoard_draw), and their task returns early in FROZEN, GROWTH_MENU and MENU_OPEN.
+typedef enum ChallengeScreenMode {
+    CHALLENGE_SCREEN_MODE_NORMAL = 0,         // the map
+    CHALLENGE_SCREEN_MODE_FROZEN = 1,         // debug toggle: the map is drawn, the actors stop
+    CHALLENGE_SCREEN_MODE_GROWTH_MENU = 2,    // full-screen growth menu, the map is not drawn
+    CHALLENGE_SCREEN_MODE_MENU_OPEN = 3,      // a window or the pause menu is over the map
+    CHALLENGE_SCREEN_MODE_NO_ACTORS = 4,      // the map actors are left out of the frame
+} ChallengeScreenMode;
+
+// ChallengeMapNode.state: where a map node stands.
+typedef enum ChallengeNodeState {
+    CHALLENGE_NODE_STATE_OPEN = 0,
+    CHALLENGE_NODE_STATE_LOCKED = 1,   // its area is not open yet; mapEvent_openNextArea sets OPEN
+    CHALLENGE_NODE_STATE_BEATEN = 2,   // beaten here; set while the marker shows (raiseCaptainMarker) or during the wait (markCaptainNode)
+    CHALLENGE_NODE_STATE_DONE = 3,     // set when the wait after beating the captain ends, and for Bowser's node; BEATEN and DONE both show the marker
+} ChallengeNodeState;
+
 // ChallengeMapNode.eventKind: what happens when the player stops there.
 typedef enum _CHALLENGE_NODE_KIND {
     CHALLENGE_NODE_CAPTAIN = 0,
@@ -101,7 +124,7 @@ typedef enum _CHALLENGE_NODE_KIND {
 struct _ChallengeMapNode {
     /* 0x0 */ s16 index;
     /* 0x2 */ E(u8, CHALLENGE_CAPTAIN) area;    // captain whose area the node is in
-    /* 0x3 */ u8 state;
+    /* 0x3 */ E(u8, ChallengeNodeState) state;
     /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
     /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
     /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
@@ -197,7 +220,7 @@ typedef struct _ChallengeState {
     /*0x4448*/ s8 walkDirection; // challengeMapNodeLinks column
     /*0x4449*/ u8 _4449;
     /*0x444A*/ E(u8, BOOL) itemEquipped; // set by buying an item that can be equipped, cleared by the next match
-    /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // -1 if none
+    /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // CHALLENGE_SHOP_ITEM_NONE if none
     /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
     /*0x444D*/ E(u8, BOOL) recruitedChar[54];
     /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match
@@ -205,7 +228,7 @@ typedef struct _ChallengeState {
     /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
     /*0x44F0*/ s8 finalBowserMatchPlayed;
     /*0x44F1*/ u8 scoutMissionPending; // set when a scout mission starts, cleared when it hands over to a star mission
-    /*0x44F2*/ u8 screenMode; // in the map screen 2 draws nothing and 4 leaves the actors out
+    /*0x44F2*/ E(u8, ChallengeScreenMode) screenMode; // see ChallengeScreenMode
     /*0x44F3*/ E(u8, BOOL) eventActive; // the map's actors only touch the player while it is clear
     /*0x44F4*/ E(s8, BOOL) isEndingScene;
     /*0x44F5*/ u8 _44F5;

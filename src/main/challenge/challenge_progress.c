@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "main/challenge/challenge_progress.h"
+#include "menus/challenge/challenge_tables.h"
 #include "main/system/sub.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -880,7 +881,7 @@ static inline int countStarMissions(int charID) {
         return 0;
     }
     count = 0;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
         if (isStarMissionComplete(charID, i)) {
             count++;
         }
@@ -898,9 +899,9 @@ void challengeDrawStarsOnMissionMenu(void) {
     int scoutRow;
 
     scoutRow = g_Challenge.difficulty;
-    for (c = 0; c < 54; c++) {
+    for (c = 0; c < NUM_CHOOSABLE_CHARACTERS; c++) {
         if (characterStaticIndexes[c].hasOwnStarMissions == 1 && (int)g_Challenge.characters[c].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-            for (m = 0; m < 10; m++) {
+            for (m = 0; m < STAR_MISSIONS_PER_CHARACTER; m++) {
                 rule = &starMissionDisplayRules[characterStaticIndexes[c].requirementRow][m];
                 mode = rule->mode;
                 minStars = rule->minStars;
@@ -950,7 +951,7 @@ BOOL challenge_isCharRecruited(int charID) {
     return (s8)t->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED;
 }
 
-u8 challengeCaptainCharIDs[6] = {
+u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER,
 };
 
@@ -1054,8 +1055,8 @@ f32 intermediateStatBuffForCompletedMissions(int charID) {
         count = 0;
     } else {
         count = 0;
-        for (i = 0; i < 10; i++) {
-            if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
+            if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
                 count++;
             }
         }
@@ -1079,7 +1080,7 @@ int determineIfMissionDescriptionIsShown(int charID) {
     } else {
         count = 0;
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
                 count++;
             }
         }
@@ -1099,7 +1100,7 @@ int countStarMissionsCompleted(int charID) {
     t = &cs->characters[charID];
     count = 0;
     for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-        if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+        if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
             count++;
         }
     }

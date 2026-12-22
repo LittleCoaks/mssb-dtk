@@ -74,6 +74,20 @@ typedef enum FileMenuOption {
     NUM_FILE_OPTIONS = 6
 } FileMenuOption;
 
+// SaveSelectWork.deleteState: steps of saveSelect_updateDelete.
+typedef enum SaveSelectDeleteState {
+    SAVE_DELETE_SHOW_MESSAGE = 0,
+    SAVE_DELETE_WAIT_MESSAGE = 1,
+    SAVE_DELETE_HANDLE_INPUT = 2,
+    SAVE_DELETE_WAIT_CARD = 3, // memory card delete task running
+} SaveSelectDeleteState;
+
+// The save select's mode, stored in Static_Stats_Tables._4744[0x12].
+typedef enum SaveSelectMode {
+    SAVE_SELECT_MODE_START = 0, // new game or continue, from the start screen
+    SAVE_SELECT_MODE_SAVE = 1   // save or quit from inside Challenge mode
+} SaveSelectMode;
+
 // SaveSelectWork.exitKind
 typedef enum SaveSelectExit {
     SAVE_SELECT_EXIT_NEW_GAME = 0,
@@ -93,7 +107,7 @@ typedef struct SaveSelectWork {
     /*0x0F*/ s8 copySource;      // file being copied, or the one being deleted; -1 none
     /*0x10*/ s8 endedCopySource; // copySource of the copy that just ended, for its animation
     /*0x11*/ u8 _11;
-    /*0x12*/ u16 deleteState;
+    /*0x12*/ E(u16, SaveSelectDeleteState) deleteState;
     /*0x14*/ u8 deleteConfirmCount; // deleting takes two confirmations
     /*0x15*/ E(u8, FileMenuOption) selectedOption;
     /*0x16*/ s8 closeDelay; // frames left before the scene closes after a save

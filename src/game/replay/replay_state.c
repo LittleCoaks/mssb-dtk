@@ -2,6 +2,7 @@
 #include "game/replay/replay_state.h"
 #include "game/animation/anim_object.h"
 #include "game/replay/replay_inputs.h"
+#include "game/match_setup/scene_skip.h"
 #include "game/stats/stat_tracking.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,6 +13,7 @@
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_main.h"
+#include "game/match_setup/match_flow.h"
 
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
@@ -26,7 +28,7 @@ u8 g_FielderAnimSlots[0x2F4];
 u8 g_ThrowAnimState[0x50];
 extern SceneChangeState sceneTransition;
 
-#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
+#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[ACTOR_SLOT_BATTER])
 
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
@@ -47,34 +49,34 @@ void replay_update(void) {
         }
         if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->always0_loopReplayInd != 0) {
             stats->always0_loopReplayInd = 2;
-            stats->replayPending = 0xFF;
+            stats->replayPending = 0xFF; // set only while replay_start runs; nothing tests it
             replay_start(0);
-            stats->replayPending = 3;
+            stats->replayPending = REPLAY_PENDING_PLAYING;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             return;
         }
-        if (stats->replayPending == 4) {
+        if (stats->replayPending == REPLAY_PENDING_SKIP_FADE_OUT) {
             if (sceneTransition.covered != FALSE) {
-                stats->replayPending = 0;
+                stats->replayPending = REPLAY_PENDING_NONE;
                 replaceGameStructs_postReplay(1);
             }
-        } else if (stats->replayPending == 5) {
-            stats->playFrameCounter = stats->recordedFrames - 7;
-            stats->replayPending = 0;
+        } else if (stats->replayPending == REPLAY_PENDING_END_FADE_OUT) {
+            stats->playFrameCounter = stats->recordedFrames - REPLAY_FADE_OUT_LEAD_FRAMES;
+            stats->replayPending = REPLAY_PENDING_NONE;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
-            if (g_Stats.playFrameCounter < 0x5A) {
+            if (g_Stats.playFrameCounter < REPLAY_SKIP_FIRST_FRAME) {
                 skip = FALSE;
-            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 0x3C) {
+            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {
                 skip = FALSE;
-            } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
+            } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
                 skip = TRUE;
             } else {
                 skip = FALSE;
             }
             if (skip && settings->GameModeSelected != GAME_TYPE_DEMO) {
-                stats->replayPending = 4;
+                stats->replayPending = REPLAY_PENDING_SKIP_FADE_OUT;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
@@ -89,10 +91,10 @@ void replay_update(void) {
     } else if (stats->atBatPitchThrown != 0) {
         recordReplayInputs();
         fn_3_7C190();
-    } else if (stats->replayPending == 2) {
+    } else if (stats->replayPending == REPLAY_PENDING_QUEUED) {
         replay_start(0);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        stats->replayPending = 3;
+        stats->replayPending = REPLAY_PENDING_PLAYING;
         camera_requestReplay();
     } else if (stats->snapshotState == 1) {
         initializeReplayState();
@@ -170,7 +172,8 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
-    g_Stats.replayPending = 0;
+    g_Stats.replayPending = REPLAY_PENDING_NONE;
+
     g_Stats.unused_playEndHandledInd = 0;
     g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;

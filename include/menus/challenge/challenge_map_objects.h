@@ -16,6 +16,7 @@ typedef enum {
     MAP_OBJECT_BROKEN_BARRIER = 9,
     MAP_OBJECT_MARKER_FIRST = 10, // one per CHALLENGE_CAPTAIN, shown once that captain is beaten
     MAP_OBJECT_MARKER_LAST = 15,
+    MAP_OBJECT_MARKER_EXTRA_FIRST = 16, // one per CHALLENGE_CAPTAIN, placed with its marker (MAP_OBJECT_MARKER_FIRST + n); model slot 11, no marker anim
     MAP_OBJECT_22 = 22,
     MAP_OBJECT_24 = 24, // removed once Bowser's area opens
     MAP_OBJECT_WARP_A = 25,

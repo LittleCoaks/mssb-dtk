@@ -45,8 +45,6 @@ extern SimulationControl g_SimulationControl;
 
 #define WALL_BALL_MAX_COINS 100
 
-#define WALL_BALL_WALL_COUNT 7
-
 // .text:0x001160BC size:0x5E0
 void wallBallSituationSwitcher(void) {
     switch (g_GameLogic.gameStatus) {
@@ -85,17 +83,22 @@ void wallBallEmptyHook(void) {
 }
 
 // .text:0x00115C24 size:0x494
+// g_GameLogic.gameStatusStep in wallBallInitializeValues
+typedef enum _WALL_BALL_LOAD_STEP {
+    WALL_BALL_LOAD_STEP_SETUP = 0,
+} WALL_BALL_LOAD_STEP;
+
 void wallBallInitializeValues(void) {
     int fielderIndex;
     s32 i;
     int slot;
     u8 strength;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == WALL_BALL_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
             g_Minigame.minigamePoints_current_Latest[i][0] = 0;
@@ -118,20 +121,20 @@ void wallBallInitializeValues(void) {
         if (g_Minigame.multiPlayerInd == 0) {
             g_Scores.inningLimit = wallBall_inningLimits[g_Minigame.soloMinigameDifficulty];
             strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] = strength;
             }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
                 strength = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     g_Minigame.playerSlots.aiStrength[i] = strength;
                 }
             }
-            g_Scores.inningLimit = wallBall_inningLimits[4];
+            g_Scores.inningLimit = wallBall_inningLimits[MINIGAME_TABLE_ROW_MULTIPLAYER];
         }
 
-        for (i = 0, slot = 0; i < 4; i++) {
+        for (i = 0, slot = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 g_Minigame.playerSlots.participantSlot[slot] = i;
                 fielderIndex = slot + FIELDING_POSITION_FIRST_BASE;
@@ -181,7 +184,7 @@ void wallBallInitializeValues(void) {
 
 // .text:0x00115BDC size:0x48
 void wallBallTransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -283,28 +286,36 @@ void wallBallPostgame(void) {
 }
 
 // .text:0x00115738 size:0xF0
+// g_GameLogic.gameStatusStep in wallBallRoundIntro (the intro before the first pitch)
+typedef enum _WALL_BALL_INTRO_STEP {
+    WALL_BALL_INTRO_STEP_FADE_IN = 0,
+    WALL_BALL_INTRO_STEP_WAIT_SKIP = 1, // waits for the intro timer, or a press of START or A
+    WALL_BALL_INTRO_STEP_FADE_OUT = 2,
+    WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY = 3,
+} WALL_BALL_INTRO_STEP;
+
 void wallBallRoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case WALL_BALL_INTRO_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_WAIT_SKIP;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case WALL_BALL_INTRO_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
-             checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
+             checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case WALL_BALL_INTRO_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case WALL_BALL_INTRO_STEP_PREPARE_NEXT_PLAY:
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
@@ -398,7 +409,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
                 half = g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] / 2;
 
                 g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] -= half;
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (i != (s8)g_Minigame.minigamePlayerSelectedOrder) {
                         g_Minigame.miniGameCurrentPoints[i] += half / 3;
                     }
@@ -444,7 +455,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
         wallBall_clearNoteBlockBurst();
 
         if (g_Scores.Inning > g_Scores.inningLimit) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
+            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
         } else {
             g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;
@@ -502,7 +513,7 @@ void wallBallRotatePitchers(int force) {
         }
 
         base = &g_Minigame;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             s8 character = g_Minigame.playerSlots.characterIndex[i];
             int relative;
             if (character < 0) continue;
@@ -528,7 +539,7 @@ void wallBallRotatePitchers(int force) {
     }
     if (g_Minigame.wallBallPitcherRotationCounter >= wallBall_frameConsts[1]) {
         g_Minigame.wallBallRotatePitchersInd = FALSE;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 g_Fielders[fielderIndex].currentVelocity = 0.0f;
@@ -540,7 +551,7 @@ void wallBallRotatePitchers(int force) {
     {
         f32 frames = (f32)(wallBall_frameConsts[1] - g_Minigame.wallBallPitcherRotationCounter);
         f32 factor = 1.0f / frames;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 InMemFielder* fielder = &g_Fielders[fielderIndex];
@@ -908,9 +919,9 @@ void wallBallCalc_WallsBroken(void) {
     if (g_Ball.pitchHangtimeCounter != 1) return;
 
     g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[3];
-    if (g_Pitcher.ChargePitchType == 3) {
+    if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
         g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[2];
-    } else if (g_Pitcher.ChargePitchType >= 2) {
+    } else if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
         g_Minigame.wallBallPitchPower = (s16)LinearInterpolateToNewRange(
             g_Pitcher.pitchChargeUp, 0.0f, 1.0f, (f32)wallBall_pitchPowerAndCoinTable[0], (f32)wallBall_pitchPowerAndCoinTable[1]);
     }

@@ -10,6 +10,7 @@
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/stadium/stadium_framework.h"
 #include "game/camera/camera_script.h"
 #include "Dolphin/mtx.h"
 #include "game/camera/camera.h"
@@ -26,6 +27,12 @@ extern void processStreamCommandQueue(void);
 
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
+// Pan values for sndFXStartEx: 0 is left, 127 is right.
+#define SOUND_PAN_RIGHT 0x7F
+// Crowd and ball sound effects, named by the voice fields they start.
+#define SFX_CROWD_BUILD_UP 0x155
+#define SFX_CROWD_CHEER 0x156
+#define SFX_BALL_IN_AIR 0x17F
 
 // Composite listener/emitter object used by the stadium 3D sound code:
 // a listener, an array of emitters, an active-flag byte per emitter, and
@@ -79,6 +86,7 @@ typedef struct SoundEffectMix {
 extern CutsceneState cutsceneStateStorage;
 bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
+#define SOUND_EFFECT_MIX_COUNT 102
 
 typedef struct SeqPlayEntry {
     u16 sgid;
@@ -109,6 +117,32 @@ typedef enum STREAM_COMMAND {
     STREAM_COMMAND_PAUSE = 3,
     STREAM_COMMAND_STOP = 4
 } STREAM_COMMAND;
+
+// sound_crowd_EffectsStruct.musicFadeState. The field is declared in UnknownHomes_Game.h as u8.
+// Pause menu and match_flow, among others, set MUSIC_FADE_OUT and MUSIC_FADE_IN; the fade-in ends at MUSIC_FADE_NONE.
+typedef enum MUSIC_FADE_STATE {
+    MUSIC_FADE_NONE = 0,
+    MUSIC_FADE_OUT = 1,
+    MUSIC_FADE_IN = 2
+} MUSIC_FADE_STATE;
+
+// sound_crowd_EffectsStruct.scoutMissionMusicState: which scout mission track has started.
+// SCOUT_MUSIC_STAR_CHANCE_VS is set on a star chance, not at an at-bat.
+typedef enum SCOUT_MUSIC_STATE {
+    SCOUT_MUSIC_NONE = 0,
+    SCOUT_MUSIC_STAR_CHANCE_VS = 1,
+    SCOUT_MUSIC_AT_BAT = 2
+} SCOUT_MUSIC_STATE;
+
+// The stream tags queueSceneMusic picks, named by the path of streamDescriptors[] in
+// src/main/team_management/character_tables.c. Tags 0 to 5 are the stadium streams (StadiumID).
+typedef enum STREAM_ID {
+    STREAM_ID_REPLAY = 6,            // replay_h.adp
+    STREAM_ID_RESULT = 7,            // result_h.adp, for two game statuses
+    STREAM_ID_CHALLENGE_VICTORY = 8, // cha_victry_h.adp, the championship status
+    STREAM_ID_TOY_FIELD = 9,         // toy_h.adp
+    STREAM_ID_HOME_IN = 0xE          // home_in_h.adp, the home run ending
+} STREAM_ID;
 
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
 // file's callback as a 14-entry circular queue of 3-byte stream commands.
@@ -167,12 +201,12 @@ typedef struct StadiumEmitterDef {
 } StadiumEmitterDef; // size 0x3C
 
 // .data tables of this unit, in address order.
-u8 characterSoundGroupIds[32] = {
+u8 characterSoundGroupIds[NUM_BASE_CHARACTERS] = {
     27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12,
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
 
-u16 characterSoundIDBases[54] = {
+u16 characterSoundIDBases[NUM_CHOOSABLE_CHARACTERS] = {
     324, 311, 298, 285, 272, 259, 246, 233, 220,
     207, 194, 181, 168, 155, 142, 129, 116, 103,
     513, 64, 90, 487, 487, 487, 500, 500, 500,
@@ -188,7 +222,9 @@ u16 stadiumHazardSoundIDBases[16] = {
     585, 593, 600, 15, 23, 15, 63, 0,
 };
 
-u16 minigameSoundIDs[58] = {
+// Minigame sound ids, then a 0 that ends the list.
+#define MINIGAME_SOUND_ID_COUNT 57
+u16 minigameSoundIDs[MINIGAME_SOUND_ID_COUNT + 1] = {
     726, 727, 728, 729, 737, 738, 739, 740,
     741, 742, 733, 734, 735, 736, 730, 731,
     732, 743, 744, 745, 746, 747, 748, 749,
@@ -221,7 +257,7 @@ u8 sequenceMix[44] = {
     105, 40, 0, 0, 85, 40, 0, 0,
 };
 
-SoundEffectMix soundEffectMixes[102] = {
+SoundEffectMix soundEffectMixes[SOUND_EFFECT_MIX_COUNT] = {
     {127, 0}, {127, 0}, {127, 0}, {70, 0}, {75, 0}, {85, 0}, {90, 0}, {90, 0},
     {100, 0}, {127, 0}, {100, 0}, {120, 0}, {100, 0}, {127, 0}, {100, 0}, {100, 0},
     {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0}, {100, 0},
@@ -388,14 +424,14 @@ unsigned long sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir,
 static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int screenX;
     int screenY;
-    int pan = 0x3f;
+    int pan = SOUND_PAN_CENTER;
 
     if (audioFileDescriptors.soundMode == 1) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {
-            pan = 0x7f;
+            pan = SOUND_PAN_RIGHT;
         } else {
             pan = 127.0f * ((f32)screenX / 640.0f);
         }
@@ -408,12 +444,12 @@ static inline void playStadiumHazardSound(int sfx, int slot) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
-                                         : stadiumHazardSoundMix[stadiumID * 0x1E + slot],
-                                     0x3F, 0);
+                                         : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + slot],
+                                     SOUND_PAN_CENTER, 0);
     sndFXCtrl(voice, SND_MIDICTRL_REVERB,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[slot + 1]
-                  : stadiumHazardSoundMix[stadiumID * 0x1E + slot + 1]);
+                  : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + slot + 1]);
 }
 
 // The reverb bytes for a character's sound codes live 0x180 bytes after
@@ -512,7 +548,7 @@ void sound_resetVolume(void) {
 SND_VOICEID playSoundEffect(int soundNumber) {
     SND_VOICEID vid;
 
-    vid = sndFXStartEx(soundNumber, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].volume, 0x3f, 0);
+    vid = sndFXStartEx(soundNumber, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].volume, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, soundEffectMixes[soundNumber - SOUND_EFFECT_MIX_FIRST_ID].reverb);
     return vid;
 }
@@ -524,7 +560,7 @@ SND_VOICEID playCharacterSound(int charID, int soundCode) {
     u32 vol = charSoundMix[soundCode];
     u8 reverb = charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode];
 
-    vid = sndFXStartEx(fid, vol, 0x3f, 0);
+    vid = sndFXStartEx(fid, vol, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
     return vid;
 }
@@ -541,7 +577,7 @@ SND_VOICEID playCharacterSoundScaled(int charID, int soundCode) {
     int vol = applyCharSoundScale(charSoundMix[soundCode]);
     int reverb = applyCharSoundScale(charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode]);
 
-    vid = sndFXStartEx(fid, vol, 0x3f, 0);
+    vid = sndFXStartEx(fid, vol, SOUND_PAN_CENTER, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
     return vid;
 }
@@ -554,17 +590,17 @@ SND_VOICEID callSfx(int soundId) {
         OSPanic("m_sound.c", 0x402, "no mini game");
     }
 
-    for (i = 0; i < 57; i++) {
+    for (i = 0; i < MINIGAME_SOUND_ID_COUNT; i++) {
         if (soundId == minigameSoundIDs[i]) {
             break;
         }
     }
 
-    if (i == 57) {
+    if (i == MINIGAME_SOUND_ID_COUNT) {
         OSPanic("m_sound.c", 0x40D, "no entry mini_se_no");
     }
 
-    return sndFXStartEx((u16)soundId, minigameSoundVolumes[i], 0x3f, 0);
+    return sndFXStartEx((u16)soundId, minigameSoundVolumes[i], SOUND_PAN_CENTER, 0);
 }
 
 // .text:0x0008FF5C size:0x108 mapped:0x806CEFF0
@@ -572,14 +608,14 @@ SND_VOICEID playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z) {
     SND_VOICEID vid;
     int screenX;
     int screenY;
-    int pan = 0x3f;
+    int pan = SOUND_PAN_CENTER;
 
     if (audioFileDescriptors.soundMode == 1) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {
-            pan = 0x7f;
+            pan = SOUND_PAN_RIGHT;
         } else {
             pan = 127.0f * ((f32)screenX / 640.0f);
         }
@@ -623,7 +659,7 @@ void adjustBallSoundEffectBasedOnHeight(void) {
         g_Ball.wallHitCount != 0 || g_Ball.ballCughtByPlantInd != 0 || g_Ball.deadBallReason != DEAD_BALL_REASON_NONE ||
         (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED || (u16)(g_Ball.AtBat_ContactResult - BALL_RESULT_TYPE_FIELDED) <= 1))) {
         if (sound_crowd_EffectsStruct.ballInAirVoice == -1) {
-            vid = playSoundEffect(0x17F);
+            vid = playSoundEffect(SFX_BALL_IN_AIR);
             sound_crowd_EffectsStruct.ballInAirVoice = vid;
             sndFXCtrl(vid, SND_MIDICTRL_VOLUME, (u8)ballInAirSoundParams[4]);
         }
@@ -646,7 +682,7 @@ void adjustBallSoundEffectBasedOnHeight(void) {
 
 // .text:0x0008FC0C size:0x74 mapped:0x806CECA0
 void stopCrowdReactionSounds(void) {
-    sound_crowd_EffectsStruct.crowdReactionStage = 0;
+    sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_QUIET;
 
     if (sound_crowd_EffectsStruct.crowdBuildUpVoice != -1) {
         sndFXKeyOff(sound_crowd_EffectsStruct.crowdBuildUpVoice);
@@ -679,7 +715,7 @@ void updateCrowdSounds(void) {
     if (crowdStadium) {
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
             for (i = 1; i < 4; i++) {
-                if (sound_crowd_EffectsStruct.crowdReactionStage <= 1 &&
+                if (sound_crowd_EffectsStruct.crowdReactionStage <= CROWD_REACTION_BUILD_UP &&
                     g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
                     stopVoices = TRUE;
                     goto checkStop;
@@ -692,15 +728,15 @@ void updateCrowdSounds(void) {
         }
 
         if ((g_Ball.ballInitialHitDoneInd != 0 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED &&
-             g_Ball.ballZoneAwayFromHome >= 3 && sound_crowd_EffectsStruct.crowdReactionStage < 2) ||
+             g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && sound_crowd_EffectsStruct.crowdReactionStage < CROWD_REACTION_CHEER) ||
             (g_Runners[0].runnerStatus == RUNNER_STATUS_ON_FIELD &&
              g_Runners[0].currentBase != 0 && g_Runners[0].forceOutCd == 0 &&
              (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED ||
               g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED) &&
              g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts)) {
-            sound_crowd_EffectsStruct.crowdReactionStage = 2;
+            sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_CHEER;
             if (sound_crowd_EffectsStruct.crowdCheerVoice == -1) {
-                sound_crowd_EffectsStruct.crowdCheerVoice = sndFXStartEx(0x156, 0, 0x3f, 0);
+                sound_crowd_EffectsStruct.crowdCheerVoice = sndFXStartEx(SFX_CROWD_CHEER, 0, SOUND_PAN_CENTER, 0);
                 if (g_Stats.replayInd == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
                     playSoundEffect(0x196);
                 }
@@ -717,7 +753,7 @@ void updateCrowdSounds(void) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                     g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                     if (sound_crowd_EffectsStruct.crowdBuildUpVoice == -1) {
-                        sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(0x155);
+                        sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(SFX_CROWD_BUILD_UP);
                     }
                     break;
                 }
@@ -726,77 +762,77 @@ void updateCrowdSounds(void) {
     } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
         for (i = 1; i < 4; i++) {
             lastState = sound_crowd_EffectsStruct.crowdReactionStage;
-            if (lastState == 0 &&
+            if (lastState == CROWD_REACTION_QUIET &&
                 ((g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                   g_Runners[i].baseStandingOn > i) ||
                  g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY)) {
-                sound_crowd_EffectsStruct.crowdReactionStage = 1;
+                sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_BUILD_UP;
                 if (sound_crowd_EffectsStruct.crowdBuildUpVoice == -1) {
-                    sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(0x155);
+                    sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(SFX_CROWD_BUILD_UP);
                 }
-            } else if (lastState <= 1 &&
+            } else if (lastState <= CROWD_REACTION_BUILD_UP &&
                        g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
-                sound_crowd_EffectsStruct.crowdReactionStage = 2;
+                sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_CHEER;
                 playSoundEffect(0x158);
                 stopVoices = TRUE;
                 break;
             }
         }
     } else if (g_Ball.framesSinceHit > 0) {
-        if (g_Ball.framesSinceHit > 20 && sound_crowd_EffectsStruct.crowdReactionStage == 0) {
-            sound_crowd_EffectsStruct.crowdReactionStage = 1;
+        if (g_Ball.framesSinceHit > 20 && sound_crowd_EffectsStruct.crowdReactionStage == CROWD_REACTION_QUIET) {
+            sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_BUILD_UP;
             if (g_Batter.isBunting != 0) {
                 if (g_RunningLogic.runnersAtStartOfPlayMask == 1 || (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000)) {
                     if (sound_crowd_EffectsStruct.crowdBuildUpVoice == -1) {
-                        sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(0x155);
+                        sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(SFX_CROWD_BUILD_UP);
                     }
                 }
             } else if (g_Ball.Hit_HorizontalPower > 0x96 &&
                        (g_Ball.Hit_VerticalAngle > 0xF80 || g_Ball.Hit_VerticalAngle < 0x200) &&
                        g_Ball.Hit_HorizontalAngle > 0x80 && g_Ball.Hit_HorizontalAngle < 0x780) {
                 if (sound_crowd_EffectsStruct.crowdBuildUpVoice == -1) {
-                    sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(0x155);
+                    sound_crowd_EffectsStruct.crowdBuildUpVoice = playSoundEffect(SFX_CROWD_BUILD_UP);
                 }
             }
         }
 
         if ((g_Ball.ballInitialHitDoneInd != 0 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED &&
-             g_Ball.ballZoneAwayFromHome >= 3 && sound_crowd_EffectsStruct.crowdReactionStage < 2) ||
+             g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID && sound_crowd_EffectsStruct.crowdReactionStage < CROWD_REACTION_CHEER) ||
             (g_Runners[0].runnerStatus == RUNNER_STATUS_ON_FIELD &&
              g_Runners[0].currentBase != 0 && g_Runners[0].forceOutCd == 0 &&
              (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED ||
               g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED) &&
              g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts)) {
-            sound_crowd_EffectsStruct.crowdReactionStage = 2;
+            sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_CHEER;
             if (sound_crowd_EffectsStruct.crowdCheerVoice == -1) {
-                sound_crowd_EffectsStruct.crowdCheerVoice = playSoundEffect(0x156);
+                sound_crowd_EffectsStruct.crowdCheerVoice = playSoundEffect(SFX_CROWD_CHEER);
                 if (g_Stats.replayInd == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
                     playSoundEffect(0x196);
                 }
             }
         }
 
-        if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && sound_crowd_EffectsStruct.crowdReactionStage < 9) {
-            sound_crowd_EffectsStruct.crowdReactionStage = 9;
+        if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && sound_crowd_EffectsStruct.crowdReactionStage < CROWD_REACTION_HOME_RUN_OR_FOUL) {
+            sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_HOME_RUN_OR_FOUL;
             if (sound_crowd_EffectsStruct.crowdCheerVoice == -1) {
-                sound_crowd_EffectsStruct.crowdCheerVoice = playSoundEffect(0x156);
+                sound_crowd_EffectsStruct.crowdCheerVoice = playSoundEffect(SFX_CROWD_CHEER);
             }
         }
 
-        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && sound_crowd_EffectsStruct.crowdReactionStage < 9) {
+        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && sound_crowd_EffectsStruct.crowdReactionStage < CROWD_REACTION_HOME_RUN_OR_FOUL) {
             if (g_Ball.deadBallReason == DEAD_BALL_REASON_FOUL_BALL) {
                 if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames == 30) {
-                    sound_crowd_EffectsStruct.crowdReactionStage = 9;
+                    sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_HOME_RUN_OR_FOUL;
                     stopVoices = TRUE;
                     if (foul_isBallWithin3mFair(g_Ball.deadballLastLoc.x, g_Ball.deadballLastLoc.z)) {
                         playSoundEffect(0x158);
                     }
                 }
             } else if (g_Ball.framesSinceBallHitGroundOrWasCaught == 30) {
-                sound_crowd_EffectsStruct.crowdReactionStage = 9;
+                sound_crowd_EffectsStruct.crowdReactionStage = CROWD_REACTION_HOME_RUN_OR_FOUL;
                 stopVoices = TRUE;
                 if (foul_isBallWithin3mFair(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z)) {
-                    if (g_Ball.ballZoneAwayFromHome == 4 ||
+                    if (g_Ball.ballZoneAwayFromHome == BALL_ZONE_OF_DEEP ||
                         (g_Ball.Hit_HorizontalPower > 0x96 &&
                          (g_Ball.Hit_VerticalAngle > 0xFC0 || g_Ball.Hit_VerticalAngle < 0x200))) {
                         playSoundEffect(0x157);
@@ -815,12 +851,12 @@ void updateCrowdSounds(void) {
                 playHit = TRUE;
             }
             if (result == DETAILED_RESULT_FLY_OUT) {
-                if (g_Ball.ballZoneAwayFromHome <= 1 || foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
+                if (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT || foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
                     playHit = TRUE;
                 }
             }
             if (storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT) {
-                if (g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.Hit_HorizontalPower > 0xB4) {
+                if (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.Hit_HorizontalPower > 0xB4) {
                     playHit = TRUE;
                 }
             }
@@ -860,7 +896,7 @@ void sound_initMatchSound(void) {
     sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct.prevTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct._29 = 0;
-    sound_crowd_EffectsStruct.musicFadeState = 0;
+    sound_crowd_EffectsStruct.musicFadeState = MUSIC_FADE_NONE;
     streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
 }
 
@@ -934,8 +970,9 @@ void soundControl(void) {
         }
         if (g_Practice.pauseMenuActive != 0) {
             pauseState = pauseControl.state;
+            // States 6 to 9: the practice menu and the character select, with their fades (no music).
             if (pauseState == PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE || (u8)(pauseState - PRACTICE_PAUSE_STATE_PRACTICE_MENU) <= 1 ||
-                pauseState == PRACTICE_PAUSE_STATE_LESSON_MENU) {
+                pauseState == PRACTICE_PAUSE_STATE_CHARACTER_SELECT) {
                 track = MUSIC_TRACK_NONE;
                 goto pick;
             }
@@ -947,7 +984,7 @@ void soundControl(void) {
                 goto pick;
             }
         }
-        if (g_Practice.selectedPracticeType == 4) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             if (g_GameLogic.gameStatus != GAME_STATUS_GAME_START_MOVIE) {
                 goto common;
             }
@@ -1059,7 +1096,7 @@ void soundControl(void) {
                 } else {
                     track = MUSIC_TRACK_MINIGAME_WON;
                 }
-            } else if (g_Minigame.soloMinigameDifficulty == 3 && g_Minigame.grandPrixInd == 0) {
+            } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE && g_Minigame.grandPrixInd == 0) {
                 if (g_GameLogic.framesInGameStatus == 0) {
                     return;
                 }
@@ -1129,12 +1166,12 @@ void soundControl(void) {
         if (status == GAME_STATUS_MINIGAME_POST_MENU || status == GAME_STATUS_PAUSED ||
             status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_allPanelsBonusState != 0) {
             if (sound_crowd_EffectsStruct.prevTrack != MUSIC_TRACK_NONE) {
-                jukeboxSetVolume(streamVolumes[0x13], streamVolumes[0x13]);
+                jukeboxSetVolume(streamVolumes[STREAM_ID_TOY_FIELD * 2 + 1], streamVolumes[STREAM_ID_TOY_FIELD * 2 + 1]);
             }
             sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
             return;
         }
-        jukeboxSetVolume(streamVolumes[0x12], streamVolumes[0x12]);
+        jukeboxSetVolume(streamVolumes[STREAM_ID_TOY_FIELD * 2], streamVolumes[STREAM_ID_TOY_FIELD * 2]);
         if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B) {
             return;
         }
@@ -1163,7 +1200,7 @@ notMinigame:
     if (status == GAME_STATUS_TRANSITION) {
         track = MUSIC_TRACK_NONE;
         hold = TRUE;
-        if (g_BallsStrikesOuts.outs != 3 && g_Stats.replayPending == 0) {
+        if (g_BallsStrikesOuts.outs != OUTS_PER_HALF_INNING && g_Stats.replayPending == REPLAY_PENDING_NONE) {
             if (g_Pitcher.walkedInRunInd != 0) {
                 playSoundEffect(0x198);
             } else if (g_GameLogic.EventTriggers_EndOfGame == 0) {
@@ -1188,7 +1225,7 @@ common:
     replay = g_Stats.replayInd;
     if (replay != 0) {
         track = MUSIC_TRACK_REPLAY;
-        if (g_Stats.replayPending == 4) {
+        if (g_Stats.replayPending == REPLAY_PENDING_SKIP_FADE_OUT) {
             track = MUSIC_TRACK_NONE;
             hold = TRUE;
         }
@@ -1217,20 +1254,20 @@ common:
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE) {
         if (status == GAME_STATUS_STAR_CHANCE_VS) {
             if (g_GameLogic.pausesThisAtBat[g_GameLogic.teamFielding] == 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 1;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_STAR_CHANCE_VS;
                 track = MUSIC_TRACK_SCOUT_MISSION_VS;
                 goto pick;
             }
         }
-        if (sound_crowd_EffectsStruct.scoutMissionMusicState == 0) {
+        if (sound_crowd_EffectsStruct.scoutMissionMusicState == SCOUT_MUSIC_NONE) {
             if (status == GAME_STATUS_AT_BAT && g_GameLogic.pausesThisAtBat[g_GameLogic.teamFielding] == 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 2;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_AT_BAT;
                 track = MUSIC_TRACK_SCOUT_MISSION_AT_BAT;
                 goto pick;
             }
-        } else if (sound_crowd_EffectsStruct.scoutMissionMusicState == 2) {
+        } else if (sound_crowd_EffectsStruct.scoutMissionMusicState == SCOUT_MUSIC_AT_BAT) {
             if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] != 0) {
-                sound_crowd_EffectsStruct.scoutMissionMusicState = 2;
+                sound_crowd_EffectsStruct.scoutMissionMusicState = SCOUT_MUSIC_AT_BAT;
                 track = MUSIC_TRACK_SCOUT_MISSION_AT_BAT;
                 goto pick;
             }
@@ -1287,7 +1324,7 @@ common:
             }
         }
 
-        if (sound_crowd_EffectsStruct.musicFadeState == 1 && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
+        if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_OUT && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
             sound_crowd_EffectsStruct.musicFadeFrames--;
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0) {
                 QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
@@ -1296,7 +1333,7 @@ common:
             }
         }
 
-        if (sound_crowd_EffectsStruct.musicFadeState == 2) {
+        if (sound_crowd_EffectsStruct.musicFadeState == MUSIC_FADE_IN) {
             if (sound_crowd_EffectsStruct.stadiumMusicResumeFrames != 0) {
                 sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 0;
                 sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_STADIUM;
@@ -1310,7 +1347,7 @@ common:
             }
             result = fadeInMusicStep(sound_crowd_EffectsStruct.musicFadeFrames, paused);
             if (!result) {
-                sound_crowd_EffectsStruct.musicFadeState = 0;
+                sound_crowd_EffectsStruct.musicFadeState = MUSIC_FADE_NONE;
             }
             sound_crowd_EffectsStruct.musicFadeFrames--;
         }
@@ -1466,15 +1503,15 @@ void handleGameSound(void) {
                            g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER) {
                     if (g_GameLogic.PauseSimulationFrameCount == 5) {
                         playCharacterSound(g_Pitcher.charID, 6);
-                    } else if (g_Pitcher.ChargePitchType == 3) {
+                    } else if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
                         playSoundEffect(0x188);
                         playCharacterSound(g_Pitcher.charID, 6);
-                    } else if (g_Pitcher.ChargePitchType != 0) {
-                        if (g_Pitcher.starPitchType == 0) {
+                    } else if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
+                        if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_NONE) {
                             playCharacterSound(g_Pitcher.charID, 5);
                         }
                         playSoundEffect(0x187);
-                    } else if (g_Pitcher.TypeOfPitch == 2) {
+                    } else if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CHANGE_UP) {
                         playSoundEffect(0x17D);
                     } else {
                         playSoundEffect(0x186);
@@ -1490,7 +1527,7 @@ void handleGameSound(void) {
             starPitchVoice = playSoundEffect(0x18F);
         }
 
-        if (g_GameLogic.PauseSimulationFrameCount == 1 && g_Pitcher.starPitchType != 0) {
+        if (g_GameLogic.PauseSimulationFrameCount == 1 && g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
             playSoundEffect(0x19E);
             switch (g_Pitcher.starPitchType) {
             case CAPTAIN_STAR_TYPE_MARIO:
@@ -1588,7 +1625,7 @@ void handleGameSound(void) {
             }
         }
 
-        if (g_Batter.chargeStatus == 1 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
+        if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
             g_Batter.chargeFrames < g_Batter.frameChargeDownBegins && g_Batter.chargeFrames == 1) {
             sound_crowd_EffectsStruct.batterChargeVoice = playCharacterSound(g_Batter.charID, 2);
         }
@@ -1611,7 +1648,7 @@ void handleGameSound(void) {
     if (g_Ball.ballPosition.z < -3.0f && starPitchVoice != 0) {
         sndFXKeyOff(starPitchVoice);
     }
-    if (g_Pitcher.strikeOutOrWalk == 3) {
+    if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
         sndFXKeyOff(starPitchVoice);
     }
     if (starSwingVoice != 0) {
@@ -1711,13 +1748,13 @@ BOOL fadeInMusicStep(u32 framesLeft, u8 volume) {
     f32 hi;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        volume = streamVolumes[volume + 0x12];
+        volume = streamVolumes[volume + STREAM_ID_TOY_FIELD * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
-        volume = streamVolumes[volume + 0xC];
+        volume = streamVolumes[volume + STREAM_ID_REPLAY * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        volume = streamVolumes[volume + 0xE];
+        volume = streamVolumes[volume + STREAM_ID_RESULT * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        volume = streamVolumes[volume + 0x10];
+        volume = streamVolumes[volume + STREAM_ID_CHALLENGE_VICTORY * 2];
     } else {
         volume = streamVolumes[(g_d_GameSettings.StadiumID << 1) + volume];
     }
@@ -1758,23 +1795,23 @@ void queueSceneMusic(int volume) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        tag = 9;
-        value = streamVolumes[idx + 0x12];
+        tag = STREAM_ID_TOY_FIELD;
+        value = streamVolumes[idx + STREAM_ID_TOY_FIELD * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
-        tag = 7;
-        value = streamVolumes[idx + 0xE];
+        tag = STREAM_ID_RESULT;
+        value = streamVolumes[idx + STREAM_ID_RESULT * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
-        tag = 6;
-        value = streamVolumes[idx + 0xC];
+        tag = STREAM_ID_REPLAY;
+        value = streamVolumes[idx + STREAM_ID_REPLAY * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_HOME_RUN_END) {
-        tag = 0xE;
-        value = streamVolumes[idx + 0x1C];
+        tag = STREAM_ID_HOME_IN;
+        value = streamVolumes[idx + STREAM_ID_HOME_IN * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        tag = 7;
-        value = streamVolumes[idx + 0xE];
+        tag = STREAM_ID_RESULT;
+        value = streamVolumes[idx + STREAM_ID_RESULT * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        tag = 8;
-        value = streamVolumes[idx + 0x10];
+        tag = STREAM_ID_CHALLENGE_VICTORY;
+        value = streamVolumes[idx + STREAM_ID_CHALLENGE_VICTORY * 2];
     } else {
         tag = g_d_GameSettings.StadiumID;
         value = streamVolumes[(tag << 1) + idx];
@@ -1981,7 +2018,7 @@ void setStadiumSoundReverb(int stadiumID) {
 
     if (stadiumID == -1) {
         for (i = 0; i < 12; i++) {
-            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = toyFieldCharSoundReverb[i];
         }
         return;
     }
@@ -1990,9 +2027,9 @@ void setStadiumSoundReverb(int stadiumID) {
             toyFieldHazardSoundMix[i * 2 + 1] = toyFieldHazardSoundReverb[i];
         }
         for (i = 0; i < 12; i++) {
-            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = toyFieldCharSoundReverb[i];
         }
-        for (k = 0; k < 102; k++) {
+        for (k = 0; k < SOUND_EFFECT_MIX_COUNT; k++) {
             soundEffectMixes[k].reverb = toyFieldSoundEffectReverb[k];
         }
         return;
@@ -2001,9 +2038,9 @@ void setStadiumSoundReverb(int stadiumID) {
         toyFieldHazardSoundMix[i * 2 + 1] = 0;
     }
     for (i = 0; i < 12; i++) {
-        charSoundMix[0x180 + i] = 0;
+        charSoundMix[CHAR_SOUND_REVERB_OFFSET + i] = 0;
     }
-    for (k = 0; k < 102; k++) {
+    for (k = 0; k < SOUND_EFFECT_MIX_COUNT; k++) {
         soundEffectMixes[k].reverb = 0;
     }
 }

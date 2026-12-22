@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_08E8
 #include "menus/challenge/rep_08E8.h"
+#include "menus/system/menu_sounds.h"
 #include "main/text/text.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/OS/OSUtil.h"
@@ -29,6 +30,7 @@
 #include "main/graphics/graphic.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_work.h"
+#include "game/stats/result_stats.h"
 
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
@@ -71,15 +73,28 @@ static u16 numberGlyphs[16];
 static u16 numberSeparator;
 static u16 numberMinus;
 static u16 numberSpace;
+// Steps of menuPreview_loadCharacterTask.
+typedef enum MenuPreviewLoadStep {
+    PREVIEW_LOAD_SETUP = 0,
+    PREVIEW_LOAD_CHARACTER = 1,
+} MenuPreviewLoadStep;
+
 static u8 previewLoadState;
 static f32 stickMoveFacing;
 static f32 previewFacing;
 
+// Glyph codes in a glyph string: 0x4000 ends the string, 0x4002 and 0x4003 are the half and full width spaces.
+#define GLYPH_STRING_END (TEXT_CONTROL_FLAG | TEXT_CODE_END)
+#define GLYPH_HALF_SPACE (TEXT_CONTROL_FLAG | TEXT_CODE_HALF_SPACE)
+#define GLYPH_FULL_SPACE (TEXT_CONTROL_FLAG | TEXT_CODE_SPACE)
+// Descriptors per character in CharacterCaptainSelectModelFiles_text42BE8.
+#define CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER 19
+
 static inline void addCoins(s32 delta) {
     challengeState->previousCoins = challengeState->coins;
     challengeState->coins += delta;
-    if (challengeState->coins > 999) {
-        challengeState->coins = 999;
+    if (challengeState->coins > CHALLENGE_MAX_COINS) {
+        challengeState->coins = CHALLENGE_MAX_COINS;
     }
     if (challengeState->coins < 0) {
         challengeState->coins = 0;
@@ -128,9 +143,9 @@ void challenge_applyOpponentMinigameResult(void) {
         challengeState->minigameLinesLeft[challengeState->minigameOpponent]--;
     }
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-        if ((challengeState->minigameOpponentsBeatenBits & (1 << challengeState->minigameOpponent)) == 0) {
+        if ((challengeState->minigameOpponentsBeatenBits & MINIGAME_OPPONENT_BIT(challengeState->minigameOpponent)) == 0) {
             challengeState->minigameOpponentsBeatenCount++;
-            challengeState->minigameOpponentsBeatenBits |= 1 << challengeState->minigameOpponent;
+            challengeState->minigameOpponentsBeatenBits |= MINIGAME_OPPONENT_BIT(challengeState->minigameOpponent);
         }
     }
 }
@@ -181,7 +196,7 @@ void challenge_applyCaptainMatchResult(void) {
         score[0] = 99;
     }
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         score[i] = (score[i] == 99);
     }
 
@@ -311,7 +326,7 @@ void challenge_fillTestMatchStats(void) {
     team = g_d_GameSettings.home_AwaySetting;
     other = team ^ 1;
     g_d_GameSettings.maybeHomeAway[1] = challengeState->mapNodes[challengeState->currentNode].captain;
-    StatsScreenScores.inning = 9;
+    StatsScreenScores.inning = INNINGS_PER_GAME;
 
     StatsScreenScores.scores[0].total = 0;
     StatsScreenScores.scores[0].byInning[0] = 4;
@@ -377,7 +392,7 @@ void challenge_fillTestMatchStats(void) {
     } else if (StatsScreenScores.scores[0].total < StatsScreenScores.scores[1].total) {
         StatsScreenScores.winnerSlot = 1;
     } else {
-        StatsScreenScores.winnerSlot = 2;
+        StatsScreenScores.winnerSlot = WINNER_SLOT_TIE;
     }
 
     for (i = 0; i < 30; i++) {
@@ -391,8 +406,8 @@ void challenge_fillTestMatchStats(void) {
         StatsScreenScores._A0[i] = i;
     }
 
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 9; j++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             BatterStats_P1_P2[i][j].AtBats = (1 - i) * 12 + i * j;
             BatterStats_P1_P2[i][j].Hits = i + j;
             BatterStats_P1_P2[i][j].HR_W_RISP = j;
@@ -492,11 +507,11 @@ s32 glyphStrcmp(u16 *a, u16 *b) {
         if ((cb & 0xC000) == 0xC000) {
             return 1;
         }
-        if (ca != 0x4000 || cb != 0x4000) {
-            if (ca == 0x4000) {
+        if (ca != GLYPH_STRING_END || cb != GLYPH_STRING_END) {
+            if (ca == GLYPH_STRING_END) {
                 return -1;
             }
-            if (cb == 0x4000) {
+            if (cb == GLYPH_STRING_END) {
                 return 1;
             }
             diff = ca - cb;
@@ -514,7 +529,7 @@ s32 glyphStrcmp(u16 *a, u16 *b) {
 // .text:0x0004A094 size:0x30 mapped:0x80689128
 u16 *glyphStrcpy(u16 *dst, u16 *src) {
     u16 *start = dst;
-    while (*src != 0x4000) {
+    while (*src != GLYPH_STRING_END) {
         *dst++ = *src++;
     }
     *dst = *src;
@@ -524,7 +539,7 @@ u16 *glyphStrcpy(u16 *dst, u16 *src) {
 // .text:0x0004A068 size:0x2C mapped:0x806890FC
 s32 glyphStrlen(u16 *str) {
     u16 *p = str;
-    while (*p != 0x4000) {
+    while (*p != GLYPH_STRING_END) {
         p++;
     }
     return p - str;
@@ -533,7 +548,7 @@ s32 glyphStrlen(u16 *str) {
 // .text:0x00049F7C size:0xEC mapped:0x80689010
 u16 *glyphStrInsert(u16 *str, s32 capacity, u16 ch, s32 pos) {
     s32 len = glyphStrlen(str);
-    if (len < pos || ch == 0x4000 || len + 2 > capacity) {
+    if (len < pos || ch == GLYPH_STRING_END || len + 2 > capacity) {
         return NULL;
     }
     for (; len >= pos; len--) {
@@ -547,12 +562,12 @@ u16 *glyphStrInsert(u16 *str, s32 capacity, u16 ch, s32 pos) {
 s32 glyphStringPixelWidth(u16 *str, u16 idx) {
     u16 c;
     s32 total = 0;
-    while ((c = *str) != 0x4000) {
-        if (c == 0x4003) {
+    while ((c = *str) != GLYPH_STRING_END) {
+        if (c == GLYPH_FULL_SPACE) {
             total += fontGlyphWidths[idx];
-        } else if (c == 0x4002) {
+        } else if (c == GLYPH_HALF_SPACE) {
             total += (u32)fontGlyphWidths[idx] >> 1;
-        } else if (!(c & 0x4000)) {
+        } else if (!(c & TEXT_CONTROL_FLAG)) {
             if (c & 0x8000) {
                 total += fontGlyphWidths[idx];
             } else {
@@ -706,11 +721,11 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
     } else if (flags & NUMBER_ZERO_PAD) {
         numberSeparator = *menuWork->numberFonts[13];
     } else if (flags & NUMBER_FULL_WIDTH) {
-        numberSeparator = 0x4003;
+        numberSeparator = GLYPH_FULL_SPACE;
     } else {
-        numberSeparator = 0x4002;
+        numberSeparator = GLYPH_HALF_SPACE;
     }
-    numberSpace = (flags & NUMBER_FULL_WIDTH) + 0x4002;
+    numberSpace = (flags & NUMBER_FULL_WIDTH) + GLYPH_HALF_SPACE;
 
     while (*start != 0) {
         if (*start == ' ') {
@@ -743,7 +758,7 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
         count++;
         start++;
     }
-    numberGlyphs[count] = 0x4000;
+    numberGlyphs[count] = GLYPH_STRING_END;
 
     if (flags & NUMBER_ALT_FONT) {
         numberSeparator = menuWork->numberFonts[14][10];
@@ -944,7 +959,7 @@ static inline void resetSelectionSlots(void) {
     hugeAnimStruct.runnerCharId[1] = -1;
     hugeAnimStruct.runnerCharId[2] = -1;
     hugeAnimStruct.runnerCharId[3] = -1;
-    hugeAnimStruct.loadState = 0;
+    hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
     HUGE_ANIM_FLAG(0x2D7B) = 0;
     HUGE_ANIM_FLAG(0x2D7C) = 0;
 }
@@ -955,23 +970,23 @@ void menuPreview_loadCharacterTask(void) {
     E(u8, CHAR_ID) character = challengeState->captainCharID;
 
     switch (previewLoadState) {
-    case 0:
+    case PREVIEW_LOAD_SETUP:
         menuWork->memoryLow = g_MemoryStack[1];
         menuWork->memoryHigh = g_MemoryStack[2];
 
         initMenuModelLights();
         menuCamera_snapToPreset();
         initMenuPreviewSlots();
-        hugeAnimStruct.loadState = 0;
-        previewLoadState = 1;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
+        previewLoadState = PREVIEW_LOAD_CHARACTER;
         break;
-    case 1:
+    case PREVIEW_LOAD_CHARACTER:
         if (loadPoolCharacter(character, task->arg) != 0) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
-            previewLoadState = 0;
-            hugeAnimStruct.loadState = 0;
-            currentDrawingItem->currentDrawingItem->state = 1;
+            previewLoadState = PREVIEW_LOAD_SETUP;
+            hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;
@@ -990,14 +1005,14 @@ void updateMenuSceneCamera(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
     if (menuWork->debugCameraActive != 0) {
-        if (menuWork->debugCameraKind == 1) {
+        if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_MAP_PLAYER) {
             if (menuWork->debugCameraToggle == 0) {
                 mapActor_debugUpdatePlayer();
             } else {
                 mapActor_debugUpdatePlayer();
                 menuCamera_update(menuCamera.view);
             }
-        } else if (menuWork->debugCameraKind == 2) {
+        } else if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_MAP_OBJECT) {
             mapObject_debugUpdate();
         } else {
             menuCamera_update(menuCamera.view);
@@ -1086,7 +1101,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
     CharacterModel *model;
     u8 boneFlag;
 
-    if (hugeAnimStructPtr->_307A == 3) {
+    if (hugeAnimStructPtr->drawMode == HUGE_ANIM_DRAW_OBJECTS) {
         return;
     }
     for (i = 0; i < table->count; i++) {
@@ -1167,7 +1182,7 @@ void allocMenuModelData(void) {
 
     /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        index = i * 19;
+        index = i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER;
         size = CharacterCaptainSelectModelFiles_text42BE8[index].flagsAndSize & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
@@ -1208,19 +1223,19 @@ void allocMenuAnimBank(void) {
     max2 = 0;
 
     for (i = 0; i < 4; i++) {
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 4].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 4].flagsAndSize & 0x0FFFFFFF;
         if (max2 < size) {
             max2 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 3].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 3].flagsAndSize & 0x0FFFFFFF;
         if (max1 < size) {
             max1 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 5].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 5].flagsAndSize & 0x0FFFFFFF;
         if (max3 < size) {
             max3 = size;
         }
-        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 2].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * CAPTAIN_SELECT_MODEL_FILES_PER_CHARACTER + 2].flagsAndSize & 0x0FFFFFFF;
         if (max0 < size) {
             max0 = size;
         }
@@ -1315,7 +1330,7 @@ void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flag
                 }
             }
             *cursor = 0;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         }
         break;
     case PAD_TRIGGER_L:
@@ -1329,12 +1344,12 @@ void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flag
                 if (flags & PAGE_WRAP) {
                     *page = lastPage;
                     *cursor = 0;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 }
             } else {
                 *page -= step;
                 *cursor = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             }
         }
         break;
@@ -1370,7 +1385,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                 if (*page != 0) {
                     (*page)--;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                     }
                 } else if (flags & CURSOR_WRAP) {
                     if (flags & PAGE_ALLOW_PARTIAL) {
@@ -1380,26 +1395,26 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     }
                     *page = lastPage;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                     }
                     break;
                 }
                 (*cursor)++;
             } else if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else {
             if (--*cursor < 0) {
                 if (flags & CURSOR_WRAP) {
                     *cursor = count - 1;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                     }
                 } else {
                     (*cursor)++;
                 }
             } else if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
         break;
@@ -1416,7 +1431,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     break;
                 }
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                 }
             } else if (*cursor >= pageSize - 1) {
                 if (*page < lastPage) {
@@ -1428,12 +1443,12 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     break;
                 }
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                 }
             } else {
                 (*cursor)++;
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                 }
             }
         } else {
@@ -1446,7 +1461,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                 }
             }
             if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
         break;
@@ -1471,7 +1486,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
             }
             *cursor = 0;
             if (!(flags & CURSOR_SILENT)) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             }
         }
         break;
@@ -1486,14 +1501,14 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
                     *page = lastPage;
                     *cursor = 0;
                     if (!(flags & CURSOR_SILENT)) {
-                        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                     }
                 }
             } else {
                 *page -= step;
                 *cursor = 0;
                 if (!(flags & CURSOR_SILENT)) {
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 }
             }
         }
@@ -1517,7 +1532,7 @@ BOOL challenge_isBowserCampaignComplete(void) {
 // .text:0x00046C88 size:0x78 mapped:0x80685D1C
 void challengeMap_spawnActorBurst(s32 actor) {
     Vec v;
-    mapActor_getNearbyHost(0);
+    mapActor_getNearbyHost(MAP_ACTOR_PLAYER);
     mapActor_getPos(actor, &v);
     PSVECScale(&v, 2.0f, &v);
     *challengeParticleBurst = effectTexture;

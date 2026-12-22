@@ -28,17 +28,46 @@
  */
 
 #define HUGE_ANIM_OBJECT_COUNT 13
+// Slots among those objects: 0 to 8 are the fielders, by FIELDING_POSITION.
+#define ACTOR_SLOT_PITCHER      0 // the pitcher is fielder slot 0: loadCharacterAnimation puts the pitching bank in objectPtrs[0]
+#define ACTOR_SLOT_BATTER       9 // the batter's slot; the fielders are below it
+#define HUGE_ANIM_FIELDER_COUNT 9 // slots 0 to 8, one per fielder
+#define ACTOR_SLOT_OFFENCE_FIRST ACTOR_SLOT_BATTER // the four batting-side slots, 9 to 12
+#define ACTOR_SLOT_FIRST_RUNNER 10 // the runners take three slots
 #define HUGE_ANIM_OBJECT_SIZE 0x27C
 #define HUGE_ANIM_RECORD_SIZE 0xD4
 #define HUGE_ANIM_ACTOR_TABLE_COUNT 7
 #define HUGE_ANIM_LIGHT_COUNT 4
 #define HUGE_ANIM_BANK_COUNT 16
-#define HUGE_ANIM_RUNNER_COUNT 4
+#define HUGE_ANIM_RUNNER_COUNT 4 // runner index 0 is the batter (slot ACTOR_SLOT_BATTER), 1 to 3 are the runners
 #define HUGE_ANIM_LOAD_SLOT_COUNT 3
 #define HUGE_ANIM_MODEL_SOURCE_COUNT 60
 
-/* One of the three load requests at +0x2D3C: [0] the batter's model, [1] a
- * model, [2] a file. `index` is -1 when nothing is requested. */
+/* hugeAnimStruct.loadState: where the load of one character is. CHAR_LOAD_DONE
+ * is never set in model.c; the tests against it are kept. Other files reset it to 0 (CHAR_LOAD_IDLE). */
+enum CHAR_LOAD_STATE {
+    CHAR_LOAD_IDLE,
+    CHAR_LOAD_MODEL_PENDING, // requestCharacterModel has queued the model task
+    CHAR_LOAD_MODEL_READY,   // the model task finished, or requestCharacterModel reused a loaded model (it
+                             // returns TRUE then, and only the batter slot goes to this state); the next load call claims the slot
+    CHAR_LOAD_ANIM_BANK,
+    CHAR_LOAD_HAND_POSE,     // loadSlotEffect runs in this state and binds the hand pose effect
+    CHAR_LOAD_HAND_ITEMS,
+    CHAR_LOAD_DONE,
+};
+
+/* hugeAnimStruct.drawMode: what drawScene3D draws. */
+typedef enum _HUGE_ANIM_DRAW_MODE {
+    HUGE_ANIM_DRAW_OFF = 0,                // no scene, only particles (and the stadium when _3088 and _307E are set)
+    HUGE_ANIM_DRAW_SCENE = 1,              // the whole scene of a match: stadium, characters, objects and particles
+    HUGE_ANIM_DRAW_CHARACTERS = 2,         // the characters only
+    HUGE_ANIM_DRAW_OBJECTS = 3,            // stadium or map objects with the overlay and particles, no characters
+    HUGE_ANIM_DRAW_CHARACTERS_OVERLAY = 4, // the characters, the overlay and particles
+    HUGE_ANIM_DRAW_OFF_CENTER = 5,         // the characters drawn off centre, on the character select screens
+} HUGE_ANIM_DRAW_MODE;
+
+/* One of the three load requests at +0x2D3C: [0] secondary model, [1] batting
+ * bank, [2] batter model. `index` is -1 when nothing is requested. */
 typedef struct HugeAnimLoadSlot {
     /*0x0*/ void* dest;
     /*0x4*/ u32 _4;
@@ -120,7 +149,7 @@ typedef struct HugeAnimStruct {
         u8 flags[0x2D90 - 0x2D6A];
         struct {
             /*0x2D6A*/ s8 slotOwner[HUGE_ANIM_OBJECT_COUNT];
-            /*0x2D77*/ u8 loadState;
+            /*0x2D77*/ E(u8, CHAR_LOAD_STATE) loadState;
             /*0x2D78*/ u8 _2D78;
             /*0x2D79*/ u8 currentSlot;
             /*0x2D7A*/ u8 _2D7A[0x2D89 - 0x2D7A];
@@ -139,7 +168,7 @@ typedef struct HugeAnimStruct {
     /*0x3070*/ void (*hookA)(int);
     /*0x3074*/ void (*hookB)(int);
     /*0x3078*/ u16 actorCount;
-    /*0x307A*/ u8 _307A;
+    /*0x307A*/ E(u8, HUGE_ANIM_DRAW_MODE) drawMode;
     /*0x307B*/ u8 _307B;
     /*0x307C*/ u8 _307C;
     /*0x307D*/ u8 _307D;

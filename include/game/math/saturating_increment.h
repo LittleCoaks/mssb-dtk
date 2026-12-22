@@ -4,19 +4,19 @@
 /* Frame counters stop at their maximum instead of wrapping round. */
 #define SATURATING_INCREMENT(counter) \
     do {                              \
-        if ((counter) < 0x7FFE) {     \
+        if ((counter) < (S16_MAX - 1)) {     \
             (counter)++;              \
         } else {                      \
-            (counter) = 0x7FFF;       \
+            (counter) = S16_MAX;       \
         }                             \
     } while (0)
 
 #define SATURATING_INCREMENT_U16(counter) \
     do {                                  \
-        if ((counter) < 0xFFFE) {         \
+        if ((counter) < (U16_MAX - 1)) {         \
             (counter)++;                  \
         } else {                          \
-            (counter) = 0xFFFF;           \
+            (counter) = U16_MAX;           \
         }                                 \
     } while (0)
 

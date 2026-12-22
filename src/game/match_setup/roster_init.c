@@ -11,11 +11,20 @@ extern u8 aILevel[4];
 extern const u8 throwSpeedArray[];
 extern u8 batterRunDelayFrames;
 extern s16 defaultPitcherStats[6];
-extern s8 lineUpInfoStruct[2][9][4];
+extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern f32 shopItemStatBoosts[12];
 extern f32 fielderJoggingSpeeds[2][22];
-extern const s16 FielderHitboxConsts[55][8];
-extern s16 characterHeightsCm[54];
+extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
+extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
+
+// Fielder speed and modifiedThrowingArm are capped at SPEED_AND_ARM_MAX here.
+#define SPEED_AND_ARM_MAX 200
+// Row NUM_CHOOSABLE_CHARACTERS of FielderHitboxConsts (character_constants.c) is not a character. It holds the
+// smallest value each hitbox size may take. The floor checks in fielder setup below read columns 0, 1, 3, 4 and 5
+// for hitboxes 0, 3, 6, 7 and 8, as in the original.
+#define FIELDER_HITBOX_FLOOR_ROW NUM_CHOOSABLE_CHARACTERS
+// The speed tables are indexed by speed / SPEED_TABLE_STEP, one entry per 10 points.
+#define SPEED_TABLE_STEP 10
 
 static inline u32 getFieldingAbilities(int rosterLoc) {
     int team = g_GameLogic.teamFielding;
@@ -33,12 +42,12 @@ void initRosterForMatch(void) {
     int team;
     int i;
 
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         int t = team ^ g_GameLogic.homeTeamInd;
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
-        for (i = 0; i < 9; i++) {
-            if (lineUpInfoStruct[team][i][1] == 9) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            if (lineUpInfoStruct[team][i][1] == LINEUP_POSITION_DH) {
                 g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
             } else {
                 int pos = lineUpInfoStruct[team][i][1];
@@ -56,7 +65,7 @@ void initRosterForMatch(void) {
     g_GameLogic.Team_CaptainRosterLoc[1] = Static_Stats_Tables.capLocationInOrder[1];
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_NICE_BAT] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
                 HUMAN_ROSTER_STATS(i).SlapContactSize *= shopItemStatBoosts[0];
                 HUMAN_ROSTER_STATS(i).ChargeContactSize *= shopItemStatBoosts[0];
@@ -187,8 +196,8 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
-            g_Practice.selectedPracticeType == 3) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
+            g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             char_stats = &inMemRoster[g_GameLogic.teamFielding][(s8)g_Minigame.minigamePlayerSelectedOrder];
             idx = 0;
         }
@@ -256,8 +265,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
     f32 offset;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
-            g_Practice.selectedPracticeType == 3) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
+            g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             charStats = &inMemRoster[g_GameLogic.teamFielding][fielderIndex];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
@@ -310,37 +319,37 @@ void setFielderValues(int rosterID, int fielderIndex) {
     }
 
     fielder->speed = charStats->stats.Speed;
-    if (fielder->speed > 200) {
-        fielder->speed = 200;
+    if (fielder->speed > SPEED_AND_ARM_MAX) {
+        fielder->speed = SPEED_AND_ARM_MAX;
     }
 
-    lower = fielder->speed / 10 * 10;
-    upper = lower + 10;
+    lower = fielder->speed / SPEED_TABLE_STEP * SPEED_TABLE_STEP;
+    upper = lower + SPEED_TABLE_STEP;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            fielderJoggingSpeeds[1][lower / 10],
-                                                            fielderJoggingSpeeds[1][upper / 10]);
+                                                            fielderJoggingSpeeds[1][lower / SPEED_TABLE_STEP],
+                                                            fielderJoggingSpeeds[1][upper / SPEED_TABLE_STEP]);
     } else {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            fielderJoggingSpeeds[0][lower / 10],
-                                                            fielderJoggingSpeeds[0][upper / 10]);
+                                                            fielderJoggingSpeeds[0][lower / SPEED_TABLE_STEP],
+                                                            fielderJoggingSpeeds[0][upper / SPEED_TABLE_STEP]);
     }
     fielder->runningAccelerationFactor = fielder->joggingSpeed / fielder->maxAccLength_ConstF;
 
     fielder->throwingArm = charStats->stats.ThrowingArm;
     fielder->modifiedThrowingArm = getThrowSpeedBasedOnArmStrengthStat(fielder->throwingArm);
-    if (fielder->modifiedThrowingArm > 200) {
-        fielder->modifiedThrowingArm = 200;
+    if (fielder->modifiedThrowingArm > SPEED_AND_ARM_MAX) {
+        fielder->modifiedThrowingArm = SPEED_AND_ARM_MAX;
     }
 
     fielder->characterClass = charStats->stats.CharacterClass;
     fielder->wallActionAbility = 0;
     if (getFieldingAbilities(fielder->rosterLocation) & FIELDING_ABILITIES_WALL_SPLAT) {
-        fielder->wallActionAbility = 1;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_SPLAT;
     } else if ((getFieldingAbilities(fielder->rosterLocation) >> 1) & 1) {
-        fielder->wallActionAbility = 2;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_JUMP;
     } else if (getFieldingAbilities(fielder->rosterLocation) & FIELDING_ABILITIES_CLAMBER) {
-        fielder->wallActionAbility = 3;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_CLAMBER;
     }
 
     fielder->hasSuperJump = 0;
@@ -360,20 +369,20 @@ void setFielderValues(int rosterID, int fielderIndex) {
     fielder->hitbox[4] = width + offset;
     fielder->hitbox[5] = width - offset;
 
-    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[54][0]) {
-        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[54][0];
+    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0]) {
+        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0];
     }
-    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[54][1]) {
-        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[54][1];
+    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1]) {
+        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1];
     }
-    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[54][3]) {
-        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[54][3];
+    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3]) {
+        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3];
     }
-    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[54][4]) {
-        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[54][4];
+    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4]) {
+        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4];
     }
-    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[54][5]) {
-        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[54][5];
+    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5]) {
+        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5];
     }
 
     fielder->height =
@@ -382,9 +391,9 @@ void setFielderValues(int rosterID, int fielderIndex) {
 
 // .text:0x0006E1D4 size:0x78 mapped:0x806AD268
 u8 getThrowSpeedBasedOnArmStrengthStat(u8 armStrength) {
-    int lower = armStrength / 10 * 10;
-    return LERPToNewRange_Float(armStrength, lower, lower + 10, throwSpeedArray[lower / 10],
-                                 throwSpeedArray[(lower + 10) / 10]);
+    int lower = armStrength / SPEED_TABLE_STEP * SPEED_TABLE_STEP;
+    return LERPToNewRange_Float(armStrength, lower, lower + SPEED_TABLE_STEP, throwSpeedArray[lower / SPEED_TABLE_STEP],
+                                 throwSpeedArray[(lower + SPEED_TABLE_STEP) / SPEED_TABLE_STEP]);
 }
 
 // .text:0x0006DE60 size:0x374 mapped:0x806ACEF4
@@ -398,8 +407,8 @@ void setInMemBatterConstants(int rosterID) {
     g_Batter.easyBatting = 0;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
-            g_Practice.selectedPracticeType == 3) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
+            g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             char_stats = inMemRoster[g_GameLogic.teamBatting];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
@@ -407,7 +416,7 @@ void setInMemBatterConstants(int rosterID) {
         char_stats = &inMemRoster[0][rosterID];
     } else {
         g_Batter.easyBatting =
-            inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[g_GameLogic.teamBatting] % 4].easyBatting;
+            inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[g_GameLogic.teamBatting] % PAD_MAX_CONTROLLERS].easyBatting;
     }
 
     g_Batter.rosterID = rosterID;
@@ -447,7 +456,7 @@ void setInMemBatterConstants(int rosterID) {
     if (g_d_GameSettings.minigamesEnabled) {
         s8 controlSlot;
         if (g_Minigame.battingHandedness[rosterID] & 1) {
-            g_Batter.batterHand = 1;
+            g_Batter.batterHand = BATTING_HAND_LEFT;
         } else {
             g_Batter.batterHand = 0;
         }
@@ -468,8 +477,8 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
     int index;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 ||
-            g_Practice.selectedPracticeType == 2 || g_Practice.selectedPracticeType == 3) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING ||
+            g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             charStats = &inMemRoster[g_GameLogic.teamBatting][rosterID];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
@@ -485,8 +494,8 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
         g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     runner->characterClass = charStats->stats.CharacterClass;
 
-    if (runner->speed > 200) {
-        runner->speed = 200;
+    if (runner->speed > SPEED_AND_ARM_MAX) {
+        runner->speed = SPEED_AND_ARM_MAX;
     }
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -513,11 +522,11 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
 // .text:0x0006D6D4 size:0x290 mapped:0x806AC768
 void setRunnerSpeedConstants(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
-    int lower = runner->speed / 10 * 10;
-    int upper = lower + 10;
+    int lower = runner->speed / SPEED_TABLE_STEP * SPEED_TABLE_STEP;
+    int upper = lower + SPEED_TABLE_STEP;
 
     runner->maximumBaseVelocity = LinearInterpolateToNewRange(
-        runner->speed, lower, upper, runnerVelocityLookup[lower / 10], runnerVelocityLookup[upper / 10]);
+        runner->speed, lower, upper, runnerVelocityLookup[lower / SPEED_TABLE_STEP], runnerVelocityLookup[upper / SPEED_TABLE_STEP]);
     runner->baseAcceleration = LinearInterpolateToNewRange(
         runner->speed, 0.0f, 100.0f, runnerSpeedScaling.accel.atSpeed0, runnerSpeedScaling.accel.atSpeed100);
     runner->baseAccelerationWhileChangingDirection = LinearInterpolateToNewRange(

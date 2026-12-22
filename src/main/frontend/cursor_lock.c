@@ -2,7 +2,7 @@
 #include "static/UnknownHomes_Static.h"
 
 GameSetUpStep gameSetUpStep;
-s32 framesUntilCursorMovable[4];
+s32 framesUntilCursorMovable[PAD_MAX_CONTROLLERS];
 
 void makeCursorMovable(int channel) {
     framesUntilCursorMovable[channel]--;

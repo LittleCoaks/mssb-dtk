@@ -18,6 +18,7 @@
 #include "musyx/musyx.h"
 #include "main/graphics/screen_capture.h"
 #include "main/system/system_state.h"
+#include "game/sound/m_sound.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);
 typedef int (*StadiumBallHitCallback)(int idx, int arg2, void* arg3);
@@ -110,7 +111,8 @@ typedef enum _HIT_MARKER_STATE {
     HIT_MARKER_PLAYING = 2,
 } HIT_MARKER_STATE;
 
-// UIRecord.unk69[0] once a record's animation has played to its end.
+// UIRecord.animResult once a record's animation has played to its end (0 before the first end key,
+// else endAction + 1).
 #define UI_RECORD_ANIM_DONE 2
 
 #define HIT_MARKER_RECORD(scene, marker) \
@@ -142,13 +144,13 @@ static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2];
     } else {
-        level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2];
+        level = stadiumHazardSoundMix[stadium * HAZARD_SOUND_MIX_PER_STADIUM + sound * 2];
     }
-    voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + sound, level, 63, 0);
+    voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + sound, level, SOUND_PAN_CENTER, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {
-        level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2 + 1];
+        level = stadiumHazardSoundMix[stadium * HAZARD_SOUND_MIX_PER_STADIUM + sound * 2 + 1];
     }
     sndFXCtrl(voice, 91, level);
     return voice;

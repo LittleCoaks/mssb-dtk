@@ -206,6 +206,22 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 #define MOVIE_HEADER_SIZE 0x44
 #define MOVIE_SLOTS 6
 #define AUDIO_MODE_NONE 0xFF
+#define AUDIO_MODE_32KHZ 0 // the AI DSP sample rate value for 32 kHz audio
+#define AUDIO_MODE_48KHZ 1 // the AI DSP sample rate value for 48 kHz audio
+#define MOVIE_SAMPLE_RATE_32KHZ 32028 // the sample rate in the movie file
+#define MOVIE_SAMPLE_RATE_48KHZ 48042
+#define MOVIE_SCREEN_WIDTH 640 // the 640x480 frame the movie is centred in
+#define MOVIE_SCREEN_HEIGHT 480
+#define AUDIO_DMA_SAMPLES_48KHZ 240 // one audio DMA at 48 kHz: 240 samples (5 ms) of 4 bytes each
+#define AUDIO_DMA_BYTES_48KHZ 960
+#define AUDIO_DMA_SAMPLES_32KHZ 160 // one audio DMA at 32 kHz: 160 samples (5 ms)
+#define AUDIO_DMA_BYTES_32KHZ 640
+/* movieDecodeStep: the step movie_decodePacket runs next. */
+enum {
+    MOVIE_DECODE_STEP_NEXT_BLOCK = 0,
+    MOVIE_DECODE_STEP_PACKET_HEADER = 1,
+    MOVIE_DECODE_STEP_PACKET_DATA = 2,
+};
 
 static inline void pauseMovie(MovieDecoder* movie) {
     if (movie->flags & MOVIE_PLAYING) {
@@ -250,7 +266,7 @@ static inline void mixAudio(s16* out) {
     s16* dst;
     u32 offset;
 
-    if (movie != NULL && ((flags = movie->flags) & 1) && !(flags & MOVIE_BUFFERING) && (movie->mode & MOVIE_MODE_AUDIO)) {
+    if (movie != NULL && ((flags = movie->flags) & MOVIE_PLAYING) && !(flags & MOVIE_BUFFERING) && (movie->mode & MOVIE_MODE_AUDIO)) {
         src = movie->audioRead;
         if (src >= movie->audioWrite || (src + size <= movie->audioWrite && !(flags & MOVIE_PAUSED))) {
             dst = out;
@@ -302,7 +318,7 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
     enabled = OSDisableInterrupts();
     resetMoviePosition(movie);
     movie->flags = MOVIE_PLAYING | MOVIE_BUFFERING;
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
@@ -491,7 +507,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
     u8* next;
 
     switch (movieDecodeStep) {
-    case 0: // next block
+    case MOVIE_DECODE_STEP_NEXT_BLOCK:
         if (movie->videoPackets == movie->blockHeader.videoPackets && movie->audioPackets == movie->blockHeader.audioPackets) {
             movie->framePosition += movie->blockHeader.videoPackets;
             movie->blockIndex++;
@@ -518,7 +534,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         movieDecodeStep++;
         /* fall through */
-    case 1: // packet header
+    case MOVIE_DECODE_STEP_PACKET_HEADER:
         if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->packet)) {
             return MOVIE_DECODE_WAIT;
         }
@@ -530,7 +546,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         movieDecodeStep++;
         /* fall through */
-    case 2: // packet data
+    case MOVIE_DECODE_STEP_PACKET_DATA:
         size = movie->packet.size;
         type = movie->packet.type;
         format = movie->packet.format;
@@ -618,7 +634,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         break;
     }
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     return MOVIE_DECODE_OK;
 }
 
@@ -713,18 +729,18 @@ BOOL MovStreamThread(MovieDecoder* movie) {
     }
     movie->audioMode = AUDIO_MODE_NONE;
     if (movie->sampleRate != 0) {
-        if (movie->sampleRate == 48042) {
-            if (AIGetDSPSampleRate() != 1) {
+        if (movie->sampleRate == MOVIE_SAMPLE_RATE_48KHZ) {
+            if (AIGetDSPSampleRate() != AUDIO_MODE_48KHZ) {
                 OSPanic("movie.c", 0x30B, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
-            movie->audioMode = 1;
-        } else if (movie->sampleRate == 32028) {
-            if (AIGetDSPSampleRate() != 0) {
+            movie->audioMode = AUDIO_MODE_48KHZ;
+        } else if (movie->sampleRate == MOVIE_SAMPLE_RATE_32KHZ) {
+            if (AIGetDSPSampleRate() != AUDIO_MODE_32KHZ) {
                 OSPanic("movie.c", 0x313, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
-            movie->audioMode = 0;
+            movie->audioMode = AUDIO_MODE_32KHZ;
         } else {
             OSPanic("movie.c", 0x31A, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
             return FALSE;
@@ -737,8 +753,8 @@ BOOL MovStreamThread(MovieDecoder* movie) {
     }
     movie->width = movie->video.width;
     movie->height = movie->video.height;
-    movie->top = (480 - movie->height) >> 1;
-    movie->left = (640 - movie->width) >> 1;
+    movie->top = (MOVIE_SCREEN_HEIGHT - movie->height) >> 1;
+    movie->left = (MOVIE_SCREEN_WIDTH - movie->width) >> 1;
     return TRUE;
 }
 
@@ -768,7 +784,7 @@ void* movie_controlThread(void* argument) {
             }
             if (!movieUseAram) {
                 cancelDiskStream();
-                while (g_DiskLoader.loadStatus.bytes[1] != 1) {
+                while (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 }
             }
             for (i = 0; i < MOVIE_SLOTS; i++) {
@@ -1047,20 +1063,20 @@ void movie_init(u8* buffer, u32 size) {
     }
     movieStreamBuf = buffer;
     movieStreamBufSize = size;
-    if (AIGetDSPSampleRate() == 1) {
-        movieAudioDmaSamples = 0xF0;
-        movieAudioDmaBytes = 0x3C0;
+    if (AIGetDSPSampleRate() == AUDIO_MODE_48KHZ) {
+        movieAudioDmaSamples = AUDIO_DMA_SAMPLES_48KHZ;
+        movieAudioDmaBytes = AUDIO_DMA_BYTES_48KHZ;
     } else {
-        movieAudioDmaSamples = 0xA0;
-        movieAudioDmaBytes = 0x280;
+        movieAudioDmaSamples = AUDIO_DMA_SAMPLES_32KHZ;
+        movieAudioDmaBytes = AUDIO_DMA_BYTES_32KHZ;
     }
     HVQM4InitDecoder();
     currentMovie = NULL;
     movieQuitRequested = 0;
     movieFrameCallback = NULL;
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     moviePrevDmaCallback = AIRegisterDMACallback(movie_audioDMACallback);
-    C_MTXOrtho(movieProjectionMtx, 0.0f, 480.0f, 0.0f, 640.0f,
+    C_MTXOrtho(movieProjectionMtx, 0.0f, MOVIE_SCREEN_HEIGHT, 0.0f, MOVIE_SCREEN_WIDTH,
                -0.0f, -16777216.0f);
     OSInitMessageQueue(&movieMessageQueue, movieMessageBuffer, 8);
     OSCreateThread(&movieControlThreadObj, movie_controlThread, NULL, movieControlStack + sizeof(movieControlStack),
@@ -1230,9 +1246,9 @@ u32 movie_getStatus(MovieDecoder* movie) {
     }
     error = (s8)g_DiskLoader.driveStatus;
     switch (error) {
-    case 0:
+    case DVD_STATE_END:
         break;
-    case -1:
+    case DVD_STATE_FATAL_ERROR:
         return MOVIE_STATUS_FATAL_ERROR;
     default:
         return error | MOVIE_STATUS_DRIVE_ERROR;

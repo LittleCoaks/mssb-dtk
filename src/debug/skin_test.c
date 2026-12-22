@@ -210,7 +210,7 @@ void skinTest_loadModels(void) {
         }
         scene->slot = 0;
         scene->boneMode = SKIN_BONES_MIX;
-        scene->moveModel = 0;
+        scene->moveModel = SKIN_CONTROL_CAMERA;
         scene->showTextures = 1;
         skinTest_resetCamera();
         skinTest_initLights();
@@ -232,11 +232,11 @@ void skinTest_loadModels(void) {
             || (char *)file[0] == "test/obj/skin/test06/model11.dat" || (char *)file[0] == "test/obj/skin/test07/model11.dat") {
             gSkinTestIsModel[scene->slot] = TRUE;
         }
-        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
+        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state++;
         break;
     case SKIN_LOAD_READ:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             scene->state = SKIN_LOAD_NEXT;
         }
         break;
@@ -337,7 +337,7 @@ void skinTest_update(void) {
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     skinTest_handleInput();
-    if (scene->moveModel != 0) {
+    if (scene->moveModel != SKIN_CONTROL_CAMERA) {
         skinTest_moveModel();
     } else {
         skinTest_updateCamera();
@@ -363,7 +363,7 @@ void skinTest_handleInput(void) {
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
-        DBG_SCENE()->parent->state = 1;
+        DBG_SCENE()->parent->state = SCENE_STATE_DONE;
         resetParticleSystem();
         return;
     }
@@ -394,17 +394,17 @@ void skinTest_handleInput(void) {
             }
             break;
         case SKIN_ROW_BONE_MODE:
-            if (scene->boneMode != 0) {
+            if (scene->boneMode != SKIN_BONES_MIX) {
                 scene->boneMode--;
             } else {
                 scene->boneMode = SKIN_BONES_MODEL_ONLY;
             }
             break;
         case SKIN_ROW_CONTROL:
-            if (scene->moveModel != 0) {
+            if (scene->moveModel != SKIN_CONTROL_CAMERA) {
                 scene->moveModel--;
             } else {
-                scene->moveModel = 1;
+                scene->moveModel = SKIN_CONTROL_MODEL;
             }
             break;
         case SKIN_ROW_TEXTURES:
@@ -470,8 +470,8 @@ void skinTest_handleInput(void) {
             break;
         case SKIN_ROW_CONTROL:
             scene->moveModel++;
-            if (scene->moveModel == 2) {
-                scene->moveModel = 0;
+            if (scene->moveModel == SKIN_CONTROL_COUNT) {
+                scene->moveModel = SKIN_CONTROL_CAMERA;
             }
             break;
         case SKIN_ROW_TEXTURES:

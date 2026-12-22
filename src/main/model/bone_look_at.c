@@ -13,6 +13,8 @@
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).
 
 #define LOOK_AT_BONE_ID 9
+#define LOOK_AT_SELF_TURN_MAX 1.256637f   // 72 degrees
+#define LOOK_AT_PARENT_TURN_MAX 0.94247776f // 54 degrees
 
 const Vec boneForwardAxis = {0.0f, 0.0f, 1.0f};
 extern void fn_800B2DD0(Actor* actor, void* bone);
@@ -66,8 +68,8 @@ void aimBoneAtTarget(s32 index, Vec* target) {
     } else {
         PSVECCrossProduct(&ref, &dir, &axis);
     }
-    if (angle > 1.256637f) {
-        angle = 1.256637f;
+    if (angle > LOOK_AT_SELF_TURN_MAX) {
+        angle = LOOK_AT_SELF_TURN_MAX;
     }
     angle /= 2.0f;
     q.x = axis.x * sin(angle);
@@ -82,8 +84,8 @@ void aimBoneAtTarget(s32 index, Vec* target) {
     PSVECNormalize(&dir, &dir);
     PSVECCrossProduct(&ref, &dir, &axis);
     angle = acos(PSVECDotProduct(&ref, &dir));
-    if (angle > 0.94247776f) {
-        angle = 0.94247776f;
+    if (angle > LOOK_AT_PARENT_TURN_MAX) {
+        angle = LOOK_AT_PARENT_TURN_MAX;
     }
     half = angle / 2.0f;
     s = sin(half);

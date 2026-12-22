@@ -33,8 +33,10 @@ typedef struct Vec2l {
 #define UI_KEYFRAME_ELEMENT 3 // another element
 #define UI_KEYFRAME_SPRITE 4  // 4 to 7: a textured sprite
 
-/* UIKeyframe.renderMode: the colour channels are multiplied by alpha. */
-#define UI_RENDER_PREMULTIPLIED 2
+/* UIKeyframe.renderMode: the sprite blend mode. ui_draw.c maps these to SPRITE_BLEND_ALPHA, _DST_ALPHA and _SUBTRACT. */
+#define UI_RENDER_ALPHA 0
+#define UI_RENDER_DST_ALPHA 1
+#define UI_RENDER_SUBTRACT 2
 
 /* One keyframe of a menu, background or HUD element. getUIPartRecord hands out the same record as a
  * LayoutFrameInfo. */
@@ -142,6 +144,10 @@ typedef struct UIDrawBlock {
 } UIDrawBlock;
 
 void uiPathPointAt(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to);
+/* interpolatePointsBezier_Vec2s mode: the segment of the four points to interpolate. */
+#define BEZIER_SEGMENT_FIRST 0  // p0 to p1
+#define BEZIER_SEGMENT_MIDDLE 1 // p1 to p2
+#define BEZIER_SEGMENT_LAST 2   // p2 to p3; the else branch in ui_draw.c, where rec + 1 is not on the path
 void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p1, UIAnimRecord* p2, UIAnimRecord* p3, u32 mode, f32 t);
 u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z);
 u32 blendUIAnimKeyframes(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t);

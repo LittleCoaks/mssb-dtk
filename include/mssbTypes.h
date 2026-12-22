@@ -89,6 +89,43 @@ typedef enum _CHAR_ID {
     /*  0  0x0 */ CHAR_ID_MIN = CHAR_ID_NONE + 1
 } CHAR_ID;
 
+/* Counts of characters. The three differ, so pick by what the number counts.
+ * NUM_CHOOSABLE_CHARACTERS (CHAR_ID) counts every colour variant. */
+#define NUM_BASE_CHARACTERS 32 // characters without their colour variants
+#define NUM_CAPTAINS        12
+#define CHAR_STATS_PER_ROW 9 // characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9]
+
+// The pan argument of sndFXStartEx: 0 is left, 0x7F right.
+#define SOUND_PAN_CENTER 0x3F
+
+/* Challenge mode */
+#define CHALLENGE_CAPTAIN_COUNT 6    // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
+#define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
+
+/* Teams and the rules of baseball. */
+#define TEAMS_PER_GAME       (2)
+#define PLAYERS_PER_TEAM     (9)
+#define NUM_BASES            4 // home plate included
+#define OUTS_PER_HALF_INNING 3
+#define STRIKES_PER_OUT      3
+#define BALLS_PER_WALK       4
+#define INNINGS_PER_GAME     9  // a full game, before extra innings
+#define MAX_INNINGS          18 // innings the scoreboards and records have room for
+#define MAX_TEAM_STARS       5
+
+/* The base a runner is on or heads for. A runner starts at home as the batter and scores by reaching it again. */
+typedef enum _BASE {
+    BASE_HOME = 0,
+    BASE_FIRST = 1,
+    BASE_SECOND = 2,
+    BASE_THIRD = 3,
+    BASE_HOME_SCORING = 4,
+} BASE;
+
+/* The game's integer angles have 4096 units in a full turn. ANGLE4K(90) is 0x400.
+ * Use it for whole degrees that come out as a whole number of units. */
+#define ANGLE4K(degrees) ((degrees) * 4096 / 360)
+
 typedef enum _BATTING_HAND {
     /* 0x0 */ BATTING_HAND_RIGHT,
     /* 0x1 */ BATTING_HAND_LEFT,
@@ -217,6 +254,7 @@ typedef enum _BALL_HITTABLE {
     /* 0x2 */ BALL_HITTABLE_UNHITTABLE,
 } BALL_HITTABLE;
 
+// Any force: > FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE.
 typedef enum _FORCE_OUT_TYPE {
     /* 0x0 */ FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE,
     /* 0x1 */ FORCE_OUT_TYPE_FORCED_TO_ADVANCE,
@@ -317,7 +355,7 @@ typedef enum _HIT_SPEED_CLASS {
 
 typedef struct _ScoreStruct {
     /*0x00*/ s16 total;
-    /*0x02*/ s16 byInning[18];
+    /*0x02*/ s16 byInning[MAX_INNINGS];
 } ScoreStruct; // size: 0x26
 
 typedef s16 frame_t;
@@ -342,6 +380,7 @@ typedef enum _STADIUM_ID {
     STADIUM_ID_TOY_FIELD,
     NUM_STADIUMS,
 } STADIUM_ID;
+#define STADIUM_VARIANT_COUNT 3 // stadium files per stadium; the game loads 0 (match) and 1 (minigame), only the debug viewer 2
 
 /* Defensive positions (Ghidra: enumFielder). */
 typedef enum _FIELDING_POSITION {

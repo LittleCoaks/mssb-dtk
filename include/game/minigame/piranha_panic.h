@@ -14,6 +14,28 @@
 #define PP_BALL_COUNT 50
 #define PP_BALL_SLOT_COUNT 100
 
+// One hole per ball colour (the kinds 0 to 3 in PP_PIRANHA_KIND).
+#define PP_BALL_COLOUR_COUNT 4
+
+// The stick direction or B button that picks a throw, and -1 for no throw.
+// RIGHT, UP and LEFT (0 to 2) are also the index of the plant the ball goes to.
+// PLAYER (3) is the B button: a bomb goes at an opponent. Any other ball goes to index 3, the big plant.
+typedef enum _PP_THROW_DIRECTION {
+    PP_THROW_DIRECTION_RIGHT,
+    PP_THROW_DIRECTION_UP,
+    PP_THROW_DIRECTION_LEFT,
+    PP_THROW_DIRECTION_PLAYER
+} PP_THROW_DIRECTION;
+
+// The CPU player's state, PPAI.state.
+typedef enum _PP_AI_STATE {
+    PP_AI_STATE_CHOOSE,
+    PP_AI_STATE_THROW,
+    PP_AI_STATE_START_CROUCH,
+    PP_AI_STATE_CROUCH_HOLD,
+    PP_AI_STATE_STAND_UP
+} PP_AI_STATE;
+
 void pP_CountPulseDraws(void);
 void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 void pP_UpdatePulseTexture(void);

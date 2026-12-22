@@ -9,6 +9,9 @@
 #include "charPipeline/texPalette.h"
 #include "main/system/memory_stack.h"
 
+/* A colour-indexed banner or icon palette: 256 entries of 2 bytes. */
+#define MCARD_CLUT_BYTES (256 * 2)
+
 /* Memory-card tasks are drawing-script nodes; the header matches
  * DrawingSceneStruct and the rest is the task's own scratch area. */
 typedef struct McardTaskHeader {
@@ -963,7 +966,7 @@ void mcardLoadTask(void) {
             break;
         case MCARD_TASK_OK:
             callback = mcardCallback;
-            if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != 0x11) {
+            if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
                 mcardState.status = result;
             } else {
                 task->step = LOAD_UNMOUNT;
@@ -1146,7 +1149,7 @@ void mcardSaveTask(void) {
         break;
     case SAVE_START:
         callback = mcardCallback;
-        if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != 0x11) {
+        if (callback != NULL && (result = callback(task->buffer, task->size, mcardCallbackArg)) != MCARD_STATUS_READY) {
             mcardState.status = result;
             task->step = SAVE_FINISH;
         } else {
@@ -1706,8 +1709,8 @@ void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* 
         case GX_TF_C8:
             mcardStat.bannerFormat = CARD_STAT_BANNER_C8;
             memcpy(dst, desc->textureHeader->data, CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT);
-            memcpy(dst + CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT, desc->CLUTHeader->data, 256 * 2);
-            dst += CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + 256 * 2;
+            memcpy(dst + CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT, desc->CLUTHeader->data, MCARD_CLUT_BYTES);
+            dst += CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + MCARD_CLUT_BYTES;
             break;
         default:
             OSPanic("mcard.c", 0x32E, "Unsupported banner texture format.");
@@ -1749,8 +1752,8 @@ void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* 
         }
         mcardState.iconCount = i;
         if (hasClut == 1) {
-            memcpy(dst, desc->CLUTHeader->data, 256 * 2);
-            dst += 256 * 2;
+            memcpy(dst, desc->CLUTHeader->data, MCARD_CLUT_BYTES);
+            dst += MCARD_CLUT_BYTES;
         }
         mcardStat.bannerFormat |= (u8)(animType & CARD_STAT_ANIM_MASK);
         freeMemoryBlock(pal);
@@ -1767,14 +1770,14 @@ int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize) {
     int blocks;
 
     switch (bannerFormat) {
-    case 0:
+    case MCARD_BANNER_NONE:
         bannerFormat = 0;
         break;
-    case 1:
+    case MCARD_BANNER_RGB:
         bannerFormat = CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT * 2;
         break;
-    case 2:
-        bannerFormat = CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + 256 * 2;
+    case MCARD_BANNER_CI:
+        bannerFormat = CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + MCARD_CLUT_BYTES;
         break;
     }
     size = bannerFormat + iconSize + dataSize;

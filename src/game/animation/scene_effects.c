@@ -112,12 +112,38 @@ static s16 batterSwingTrailFrame;
 static s16 batterSwingTrailPointCount;
 static u8 lbl_3_bss_9950;
 typedef void (*SceneAnimHook)(int);
+
+typedef enum _HUD_KEY_TYPE {
+    HUD_KEY_TYPE_LINEAR = 0,
+    HUD_KEY_TYPE_COSINE = 1, // a half wave around the value, see spriteAnim_interpKeys
+} HUD_KEY_TYPE;
+
+// The index into HudNode.ch, count and index. spriteAnim_evalNode reads each channel into one part of the node's matrix; ALPHA is the value it returns.
+typedef enum _HUD_NODE_CHANNEL {
+    HUD_NODE_CHANNEL_SCALE_X = 0,
+    HUD_NODE_CHANNEL_SCALE_Y = 1,
+    HUD_NODE_CHANNEL_TRANSLATE_X = 2,
+    HUD_NODE_CHANNEL_TRANSLATE_Y = 3,
+    HUD_NODE_CHANNEL_TRANSLATE_Z = 4,
+    HUD_NODE_CHANNEL_ROTATE_Y = 5,
+    HUD_NODE_CHANNEL_ROTATE_Z = 6,
+    HUD_NODE_CHANNEL_ALPHA = 7,
+} HUD_NODE_CHANNEL;
+
+// batterSwingTrailState. HOLD is what the FADE_IN case sets (state + 1) once the trail is fully opaque. The switch has no case for HOLD, so the trail stays drawn until batterSwingTrail_fadeOut sets FADE_OUT.
+typedef enum _BATTER_SWING_TRAIL_STATE {
+    BATTER_SWING_TRAIL_STATE_INIT = 0,
+    BATTER_SWING_TRAIL_STATE_FADE_IN = 1,
+    BATTER_SWING_TRAIL_STATE_HOLD = 2,
+    BATTER_SWING_TRAIL_STATE_FADE_OUT = 3,
+} BATTER_SWING_TRAIL_STATE;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
 typedef struct _SunLayerSet {
     SunLayer layers[10];
 } SunLayerSet;
+#define CONTACT_BURST_RING_COUNT 96 // points on the ring of one contact burst
 typedef struct _ContactWordBuf {
     /*0x000*/ u32 _000;
     /*0x004*/ void (*draw)(struct _ContactWordBuf* buf);
@@ -125,7 +151,7 @@ typedef struct _ContactWordBuf {
     /*0x038*/ VecXYZ pos;
     /*0x044*/ s32 count;
     /*0x048*/ f32 invZoom;
-    /*0x04C*/ f32 ring[96][2];
+    /*0x04C*/ f32 ring[CONTACT_BURST_RING_COUNT][2];
 } ContactWordBuf; // size: 0x34C
 
 typedef struct _ContactWordNode {
@@ -1172,13 +1198,13 @@ void sceneFx_clearPaused(void) {
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void batterSwingTrail_start(void) {
     if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, 0x80, 0, 0, 0, 0x10) != NULL) {
-        batterSwingTrailState = 0;
+        batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
     }
 }
 
 // .text:0x000C07A0 size:0x10 mapped:0x8070A834
 void batterSwingTrail_fadeOut(void) {
-    batterSwingTrailState = 3;
+    batterSwingTrailState = BATTER_SWING_TRAIL_STATE_FADE_OUT;
 }
 
 // .text:0x000C0770 size:0x30 mapped:0x8070A804
@@ -1203,26 +1229,26 @@ int batterSwingTrail_draw(void) {
     u8 state;
 
     // Duplicate character IDs use the first actor, even outside the nine fielding slots.
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL && actor->charId == (s8)g_Batter.charID) {
             break;
         }
     }
-    if (i >= 13) {
+    if (i >= HUGE_ANIM_OBJECT_COUNT) {
         return 1;
     }
     model = getAnimObjectActor(actor);
     state = batterSwingTrailState;
     switch (state) {
-    case 0:
+    case BATTER_SWING_TRAIL_STATE_INIT:
         batterSwingTrailAlpha = 0;
         batterSwingTrailFrame = 0;
         batterSwingTrailPointCount = 1;
         batterSwingTrailSkipFrame = 0;
         batterSwingTrailState = state + 1;
         break;
-    case 1:
+    case BATTER_SWING_TRAIL_STATE_FADE_IN:
         if (g_System.animationsFrozen == 0) {
             batterSwingTrailAlpha += (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount += (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
@@ -1232,13 +1258,13 @@ int batterSwingTrail_draw(void) {
             }
         }
         break;
-    case 3:
+    case BATTER_SWING_TRAIL_STATE_FADE_OUT:
         if (g_System.animationsFrozen == 0) {
             batterSwingTrailAlpha -= (g_System.animationsFrozen == 0) << 4;
             batterSwingTrailPointCount -= (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailPointCount < 2) {
                 batterSwingTrailAlpha = 0;
-                batterSwingTrailState = 0;
+                batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
                 return 1;
             }
         }
@@ -1339,10 +1365,10 @@ f32 spriteAnim_interpKeys(HudKey* keys, int count, int endFrame, u8 index, u8* o
     localT = t - keys[index].frame;
     delta = next->value - value;
     switch (keys[index].type) {
-    case 0:
+    case HUD_KEY_TYPE_LINEAR:
         t = value + delta * localT / span;
         break;
-    case 1:
+    case HUD_KEY_TYPE_COSINE:
         half = keys[index].amp / 2;
         if (keys[index].rising != 0) {
             sign = half;
@@ -1375,20 +1401,20 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
 
     PSMTXIdentity(out);
     PSMTXIdentity(tmp);
-    if (node->ch[0] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
+    if (node->ch[HUD_NODE_CHANNEL_SCALE_X] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_SCALE_X], node->count[HUD_NODE_CHANNEL_SCALE_X], frame, node->index[HUD_NODE_CHANNEL_SCALE_X], &node->index[HUD_NODE_CHANNEL_SCALE_X], t);
     } else {
         v = 1.0f;
     }
     out[0][0] = v;
-    if (node->ch[1] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
+    if (node->ch[HUD_NODE_CHANNEL_SCALE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_SCALE_Y], node->count[HUD_NODE_CHANNEL_SCALE_Y], frame, node->index[HUD_NODE_CHANNEL_SCALE_Y], &node->index[HUD_NODE_CHANNEL_SCALE_Y], t);
     } else {
         v = 1.0f;
     }
     out[1][1] = v;
-    if (node->ch[6] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
+    if (node->ch[HUD_NODE_CHANNEL_ROTATE_Z] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ROTATE_Z], node->count[HUD_NODE_CHANNEL_ROTATE_Z], frame, node->index[HUD_NODE_CHANNEL_ROTATE_Z], &node->index[HUD_NODE_CHANNEL_ROTATE_Z], t);
     } else {
         v = 0.0f;
     }
@@ -1396,8 +1422,8 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
         PSMTXRotRad(tmp, 'Z', v);
         PSMTXConcat(tmp, out, out);
     }
-    if (node->ch[5] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
+    if (node->ch[HUD_NODE_CHANNEL_ROTATE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ROTATE_Y], node->count[HUD_NODE_CHANNEL_ROTATE_Y], frame, node->index[HUD_NODE_CHANNEL_ROTATE_Y], &node->index[HUD_NODE_CHANNEL_ROTATE_Y], t);
     } else {
         v = 0.0f;
     }
@@ -1406,27 +1432,27 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
         PSMTXConcat(tmp, out, out);
     }
     PSMTXIdentity(tmp);
-    if (node->ch[2] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_X] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_X], node->count[HUD_NODE_CHANNEL_TRANSLATE_X], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_X], &node->index[HUD_NODE_CHANNEL_TRANSLATE_X], t);
     } else {
         v = 0.0f;
     }
     tmp[0][3] = v;
-    if (node->ch[3] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[3], node->count[3], frame, node->index[3], &node->index[3], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_Y], node->count[HUD_NODE_CHANNEL_TRANSLATE_Y], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_Y], &node->index[HUD_NODE_CHANNEL_TRANSLATE_Y], t);
     } else {
         v = 0.0f;
     }
     tmp[1][3] = v;
-    if (node->ch[4] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[4], node->count[4], frame, node->index[4], &node->index[4], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_Z] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_Z], node->count[HUD_NODE_CHANNEL_TRANSLATE_Z], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_Z], &node->index[HUD_NODE_CHANNEL_TRANSLATE_Z], t);
     } else {
         v = 0.0f;
     }
     tmp[2][3] = v;
     PSMTXConcat(tmp, out, out);
-    if (node->ch[7] != NULL) {
-        return spriteAnim_interpKeys(node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
+    if (node->ch[HUD_NODE_CHANNEL_ALPHA] != NULL) {
+        return spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ALPHA], node->count[HUD_NODE_CHANNEL_ALPHA], frame, node->index[HUD_NODE_CHANNEL_ALPHA], &node->index[HUD_NODE_CHANNEL_ALPHA], t);
     }
     return 1.0f;
 }
@@ -1492,7 +1518,7 @@ void sceneFx_initEffectFile(void) {
     AnimObject* actor;
 
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-        processStadiumFileObjects(effectFileObjectTypes, 6, (u8*)g_SceneEffects.hudModel, out);
+        processStadiumFileObjects(effectFileObjectTypes, ARRAY_COUNT(effectFileObjectTypes), (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = ((u32*)g_SceneEffects.hudModel)[0];
         setEffectTexture((void*)g_SceneEffects.texture);
         registerUIContainer(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
@@ -1502,7 +1528,7 @@ void sceneFx_initEffectFile(void) {
         setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
         hud = ((u8**)g_SceneEffects.hudModel)[6];
         g_SceneEffects._3B1 = 1;
-        for (i = 0; i < 13; i++) {
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
                 setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
@@ -1702,7 +1728,7 @@ void pauseAnimations(void) {
     resetParticleSystem();
     chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
-    i = 12;
+    i = HUGE_ANIM_OBJECT_COUNT - 1;
     do {
         ANIM_POOL(i)->tevCallback = NULL;
     } while (i-- != 0);
@@ -1730,7 +1756,7 @@ void footprints_init(void) {
     setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
     hud = ((u8**)g_SceneEffects.hudModel)[6];
     g_SceneEffects._3B1 = 1;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
             setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
@@ -1778,7 +1804,7 @@ void contactWord_update(void) {
             UI_REC(g_SceneEffects.contactKind)->y = g_SceneEffects.contactPos.y;
             UI_REC(g_SceneEffects.contactKind)->z = g_SceneEffects.contactPos.z;
             if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD_START) {
-                if (g_SceneEffects.contactKind == 4) {
+                if (g_SceneEffects.contactKind == CONTACT_WORD_STAR) {
                     g_SceneEffects.contactHandle = 3;
                 } else {
                     g_SceneEffects.contactHandle = g_SceneEffects.contactKind;
@@ -1786,7 +1812,7 @@ void contactWord_update(void) {
                 UI_REC(g_SceneEffects.contactHandle)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
                 g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_RUNNING;
-                if (g_SceneEffects.contactKind == 4) {
+                if (g_SceneEffects.contactKind == CONTACT_WORD_STAR) {
                     g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
                 }
             } else if (uiRecordDone(UI_REC(g_SceneEffects.contactHandle))) {
@@ -1847,7 +1873,7 @@ void contactWord_update(void) {
             } else if ((UI_REC(7)->frame >> 16) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
-                if (g_SceneEffects.starEffectCaptain != 0) {
+                if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
                     UI_REC(8)->x = 320.0f;
                     UI_REC(8)->y = 224.0f - pos.y;
                     UI_REC(8)->z = 0.0f;
@@ -1879,7 +1905,7 @@ void contactWord_update(void) {
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
-        } else if (g_SceneEffects.starEffectCaptain != 0) {
+        } else if (g_SceneEffects.starEffectCaptain != CAPTAIN_STAR_TYPE_NONE) {
             PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
@@ -1971,7 +1997,7 @@ void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     g_SceneEffects.contactPos.y = y;
     g_SceneEffects.contactPos.z = z;
     g_SceneEffects.contactKind = kind;
-    if (kind == 4) {
+    if (kind == CONTACT_WORD_STAR) {
         item = insertSceneTask(contactBurst_startAtBall, 3);
         item->state = 2;
     }
@@ -2001,7 +2027,7 @@ void contactBurst_startAtBall(void) {
         node->pos.z = ball->z;
         node->count = framesToSwitchCam[1] - 2;
         node->buf = &contactBurstBuffers[2];
-        for (i = 0; i < 96; i++) {
+        for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
             f32 angle = 6.2831855f * (f32)rand() / 32767.0f;
 
             contactBurstBuffers[2].ring[i][0] = 400.0 * cos(angle);
@@ -2020,7 +2046,7 @@ void contactBurst_startAtBatter(void) {
     getAnimRelatedCoordinates(0, 7, &node->pos);
     node->count = framesToSwitchCam[1] - 2;
     node->buf = &contactBurstBuffers[0];
-    for (i = 0; i < 96; i++) {
+    for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
         f32 angle = 6.2831855f * (f32)rand() / 32767.0f;
 
         contactBurstBuffers[0].ring[i][0] = 400.0 * cos(angle);
@@ -2106,8 +2132,8 @@ void contactBurst_draw(ContactWordBuf* buf) {
     GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
-    GXBegin(GX_TRIANGLES, GX_VTXFMT0, 0x120);
-    for (i = 0; i < 96; i++) {
+    GXBegin(GX_TRIANGLES, GX_VTXFMT0, CONTACT_BURST_RING_COUNT * 3);
+    for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
         x = buf->ring[i][0] * scale;
         y = buf->ring[i][1] * scale;
         v.x = cx - x;
@@ -2276,7 +2302,7 @@ void setSunLocation(int stadiumID, int timeOfDay) {
     g_SceneEffects.sunFlareTilt = 0.3125f;
     g_SceneEffects.sunFlareSpin = 0.0002f;
     g_SceneEffects.sunFlareStretch = 0.5f;
-    for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < 4; layer++, i++) {
+    for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < SUN_LAYER_KIND_SUN_POS; layer++, i++) {
     }
     g_SceneEffects.sunActive = TRUE;
     g_SceneEffects.sunPos.x = g_SceneEffects.sunLayers[i].pos.x;
@@ -2408,19 +2434,19 @@ void drawSun(void) {
             PSVECAdd((Vec*)&sunViewPos[0], &toSun, &toSun);
             size = g_SceneEffects.sunFlareSize * layer->pos.z / 100.0f;
             switch (layer->kind) {
-            case 0:
-            case 1:
+            case SUN_LAYER_KIND_SPIN:
+            case SUN_LAYER_KIND_SPIN_MIRRORED:
                 alpha = 255;
                 break;
-            case 2:
-            case 3:
+            case SUN_LAYER_KIND_SQUARE:
+            case SUN_LAYER_KIND_TILTED:
                 alpha = (int)(fade * layer->pos.y + 255.0f);
                 break;
             }
             if (alpha > 0) {
                 alpha |= 0xFFFFFF00;
                 switch (layer->kind) {
-                case 0:
+                case SUN_LAYER_KIND_SPIN:
                     c = size * cos(angle);
                     s = size * sin(angle);
                     quad[0].x = depthScale * (toSun.x - c);
@@ -2436,7 +2462,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - c);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 1:
+                case SUN_LAYER_KIND_SPIN_MIRRORED:
                     c = -size * cos(angle);
                     s = size * sin(angle);
                     quad[0].x = depthScale * (toSun.x - c);
@@ -2452,7 +2478,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - c);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 2:
+                case SUN_LAYER_KIND_SQUARE:
                     quad[0].x = depthScale * (toSun.x - size);
                     quad[0].y = depthScale * (toSun.y - size);
                     quad[0].z = toSun.z * depthScale;
@@ -2466,7 +2492,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - size);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 3:
+                case SUN_LAYER_KIND_TILTED:
                     spin = 3.1415925f * (2.0f * (sunViewPos[0].x + sunViewPos[0].y));
                     spin *= g_SceneEffects.sunFlareSpin;
                     spinSin = SINF(spin);
@@ -2546,7 +2572,7 @@ void footprints_update(void) {
     Vec pos;
     Vec vel;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             actor = ANIM_OBJ(i);
             if (actor->displayState == 0) {
@@ -2609,7 +2635,7 @@ void updateFootFlags(void) {
     Vec pos;
     FielderDash* dash;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
             actor->footFlags >>= 1;
@@ -2622,21 +2648,21 @@ void updateFootFlags(void) {
     }
     if (g_d_GameSettings.minigamesEnabled != 0) {
         dash = (FielderDash*)&g_FieldingLogic;
-        for (i = 0; i < 4; i++) {
-            if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != 0 && i == dash[i].dashingFielderIndex) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
+            if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != DASH_STATE_NONE && i == dash[i].dashingFielderIndex) {
                 ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     } else {
         dash = (FielderDash*)&g_FieldingLogic;
-        for (i = 0; i < 9; i++) {
-            if (ANIM_OBJ(i) != NULL && dash->sprintingState != 0 && i == dash->dashingFielderIndex) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            if (ANIM_OBJ(i) != NULL && dash->sprintingState != DASH_STATE_NONE && i == dash->dashingFielderIndex) {
                 ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     }
-    for (i = 0; i < 4; i++) {
-        actor = ANIM_OBJ(9 + i);
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+        actor = ANIM_OBJ(ACTOR_SLOT_BATTER + i);
         if (actor != NULL && g_Runners[i].mashPercent >= 0.75f) {
             actor->footFlags |= FOOT_FLAG_DASHING;
         }

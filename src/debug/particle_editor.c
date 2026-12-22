@@ -134,23 +134,29 @@ void particleEdit_init(void) {
     item->pos.z = 0.0f;
     item->radius = 1.0f;
     item->scale = 1.0f;
-    item->mode = 0;
+    item->mode = PARTICLE_EDIT_MODE_TOP_MENU;
     item->cursor = 0;
     item->flags = 0;
     PARTICLE_SCENE->func = particleEdit_loadTexture;
 }
+
+/* ParticleEditScene.state while particleEdit_loadTexture runs */
+enum PARTICLE_EDIT_LOAD_STATE {
+    PARTICLE_EDIT_LOAD_START_TEXTURE,
+    PARTICLE_EDIT_LOAD_WAIT_TEXTURE,
+};
 
 // .text:0x00028118 size:0xE8
 void particleEdit_loadTexture(void) {
     ParticleEditScene *item = PARTICLE_SCENE;
 
     switch (item->state) {
-    case 0:
+    case PARTICLE_EDIT_LOAD_START_TEXTURE:
         item->state++;
-        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, 0, 0);
+        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         // fallthrough
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    case PARTICLE_EDIT_LOAD_WAIT_TEXTURE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             item->tex = (u8 *)item->tex + *(u32 *)item->tex;
             convertTextureHeader(item->tex);
             particleEdit_setTexture(item->tex);
@@ -212,7 +218,7 @@ void particleEdit_update(void) {
 // .text:0x00027E50 size:0x48
 void particleEdit_exit(void) {
     setMemoryStackLo((void *)g_System.heapLoAfterRel);
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 
@@ -277,11 +283,12 @@ void particleEdit_topMenu(void) {
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor = (item->cursor + 1) % 2;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+        /* cursor is 0 or 1, so mode can become 2. The table below has two entries, so mode 2 reads past it. Kept as it is. */
         item->mode = item->cursor + 1;
         item->cursor = 0;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }
@@ -367,7 +374,7 @@ void particleEdit_editPresets(void) {
             }
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->mode = 0;
+        item->mode = PARTICLE_EDIT_MODE_TOP_MENU;
         item->cursor = 0;
     }
 }

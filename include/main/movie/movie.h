@@ -18,6 +18,14 @@
 #include "main/system/memory_stack.h"
 #include "HVQM4/hvqm4dec.h"
 
+/* MovieRing.busy while an ARAM request is in flight. 3 is set when the request is refused. */
+typedef enum _MOVIE_RING_BUSY {
+    MOVIE_RING_IDLE = 0,
+    MOVIE_RING_WRITING = 1, // aramWriteMovieData posted a write
+    MOVIE_RING_READING = 2, // aramReadMovieData posted a read
+    MOVIE_RING_REFUSED = 3, // the ring could not take the request, so nothing was posted
+} MOVIE_RING_BUSY;
+
 typedef struct MovieRing {
     /* 0x00 */ u32 start;
     /* 0x04 */ u32 end;
@@ -57,6 +65,13 @@ typedef enum _MOVIE_MODE {
     MOVIE_MODE_AUDIO = 1 << 0, // play the sound, which then drives the clock
     MOVIE_MODE_LOOP = 1 << 1,
 } MOVIE_MODE;
+
+/* MovieDecoder.format and movie_open's format argument: the texture format of the decoded frames.
+ * movieTexFormats and yuv2rgbConverters are indexed by it. */
+typedef enum _MOVIE_FORMAT {
+    MOVIE_FORMAT_RGB565 = 0, // 2 bytes a pixel, YUV2RGB_
+    MOVIE_FORMAT_RGBA8 = 1,  // 4 bytes a pixel, YUV2RGB
+} MOVIE_FORMAT;
 
 /* movie_getStatus returns MOVIE_FLAG bits or one of these. */
 #define MOVIE_STATUS_DRIVE_ERROR 0x80000000 // with the drive status in the low bits

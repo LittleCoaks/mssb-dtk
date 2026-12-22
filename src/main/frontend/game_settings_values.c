@@ -48,12 +48,12 @@ void gameSettingsLeftRightPressed(u8 direction, int portArg) {
             gameSettings.value[row]--;
             switch (row) {
             case GAME_SETTING_INNINGS:
-                limit = 5;
+                limit = INNINGS_CHOICES;
                 break;
             case GAME_SETTING_BATTING_ORDER:
             case GAME_SETTING_STAR_SKILLS:
             case GAME_SETTING_MERCY:
-                limit = 2;
+                limit = TOGGLE_CHOICES;
                 break;
             }
             if (gameSettings.value[row] < 0) {
@@ -102,12 +102,12 @@ void gameSettingsLeftRightPressed(u8 direction, int portArg) {
             gameSettings.value[row]++;
             switch (row) {
             case GAME_SETTING_INNINGS:
-                limit = 5;
+                limit = INNINGS_CHOICES;
                 break;
             case GAME_SETTING_BATTING_ORDER:
             case GAME_SETTING_STAR_SKILLS:
             case GAME_SETTING_MERCY:
-                limit = 2;
+                limit = TOGGLE_CHOICES;
                 break;
             }
             if (gameSettings.value[row] == limit) {
@@ -162,7 +162,7 @@ void resetGameSettingsToDefaults(void) {
     gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] = 1;
     gameSettings.prevValue[GAME_SETTING_INNINGS] = 2;
     gameSettings.prevValue[GAME_SETTING_MERCY] = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         gameSettings.control[i][CONTROL_OPTION_EASY_BATTING] = 0;
         gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING] = 0;
         gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING] = 0;

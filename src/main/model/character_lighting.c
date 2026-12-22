@@ -18,7 +18,7 @@ void unpackLightParams(void* input, void* output) {
 
     PSMTXRotAxisRad(rot, &xAxis, 3.1415925f * in->pitch / 2048.0f);
     PSMTXConcat(m, rot, m);
-    PSMTXRotAxisRad(m, &yAxis, 3.1415925f * (in->yaw + 0x800) / 2048.0f);
+    PSMTXRotAxisRad(m, &yAxis, 3.1415925f * (in->yaw + ANGLE4K(180)) / 2048.0f);
     PSMTXConcat(m, rot, m);
     yAxis.y = in->height;
     PSMTXMultVec(m, &yAxis, &yAxis);

@@ -6,6 +6,11 @@
 #include "static/UnknownHomes_Static.h"
 
 #define REPLAY_MAX_FRAMES 0x4B0
+// A replay can be skipped from this play frame on, and not in the last REPLAY_SKIP_LAST_FRAMES frames.
+#define REPLAY_SKIP_FIRST_FRAME 0x5A
+#define REPLAY_SKIP_LAST_FRAMES 0x3C
+// The replay fades out this many frames before its last recorded frame (the fade itself is 6 frames)
+#define REPLAY_FADE_OUT_LEAD_FRAMES 7
 
 // One controller's state for a single recorded frame.
 typedef struct _ReplayPadFrame {
@@ -32,7 +37,7 @@ typedef struct PlaySnapshot {
     /*0x2064*/ AIStruct aiLogic;
     /*0x2120*/ g_FieldingLogic_s fieldingLogic;
     /*0x2270*/ g_RunningLogic_s runningLogic;
-    /*0x2290*/ InMemFielder fielders[9];
+    /*0x2290*/ InMemFielder fielders[PLAYERS_PER_TEAM];
     /*0x3838*/ InMemRunnerType runners[4];
     /*0x3D88*/ u8 g_PlayAnimState[6];
     /*0x3D8E*/ u8 g_PitcherAnimState[4];
@@ -40,8 +45,8 @@ typedef struct PlaySnapshot {
     /*0x3DA0*/ u8 throwAnim[0x14];
     /*0x3DB4*/ u8 fielderAnimSlots[0x2F4];
     /*0x40A8*/ u8 runnerAnimSlots[0x80];
-    /*0x4128*/ StatisticsBatter batterStats[2][9];
-    /*0x43D4*/ StatisticsPitcher pitcherStats[2][9];
+    /*0x4128*/ StatisticsBatter batterStats[2][PLAYERS_PER_TEAM];
+    /*0x43D4*/ StatisticsPitcher pitcherStats[2][PLAYERS_PER_TEAM];
     /*0x45F0*/ u8 _45F0[4]; // not copied
 } PlaySnapshot; // size: 0x45F4
 

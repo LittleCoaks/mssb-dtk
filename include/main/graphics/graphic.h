@@ -11,6 +11,10 @@ typedef struct DrawCallbackNode {
     /* 0x4 */ void (*func)(void);
 } DrawCallbackNode;
 
+/* The game's screen is 640 by 448 pixels. A split screen gives each view half the width. */
+#define GAME_SCREEN_WIDTH 640
+#define GAME_SCREEN_HEIGHT 448
+
 void drawThreadMain(void);
 
 void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan);

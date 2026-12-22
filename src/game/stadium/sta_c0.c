@@ -46,6 +46,13 @@ typedef struct _MarioTreePlacement {
 } MarioTreePlacement; // size: 0x20
 
 #define MARIO_TREE_COUNT 10
+// StadiumObject slots the stadium allocates.
+#define MARIO_OBJECT_COUNT 20
+// Entries in the file list processed by loadMarioStadium (the table below has 16).
+#define MARIO_FILE_ENTRY_COUNT 9
+// The sea noise texture, in texels.
+#define SEA_NOISE_WIDTH 128
+#define SEA_NOISE_HEIGHT 64
 
 // Mario Stadium view of a stadiumObjectCollision.objects[] entry.
 typedef struct _MarioStadiumObj {
@@ -61,6 +68,10 @@ typedef struct _MarioStadiumObj {
 #define SCOREBOARD_DIGITS_TEXTURE 0xB
 #define MARIO_CROWD_SIZE 32
 #define MARIO_CROWD_ALT_SIZE 16
+#define MARIO_CROWD_FRAMES_PER_LOOP 6
+#define MARIO_CROWD_TICKS_PER_FRAME 5
+#define MARIO_CROWD_ALT_FRAMES_PER_LOOP 2
+#define MARIO_CROWD_ALT_TICKS_PER_FRAME 8
 // The crowd data after the last object, see loadMarioStadium.
 #define MARIO_CROWD_DATA_SIZE \
     (2 * sizeof(StadiumCrowdAnim) + (MARIO_CROWD_SIZE + MARIO_CROWD_ALT_SIZE) * sizeof(StadiumCrowdSeat) + sizeof(StadiumCrowdTextureSwap))
@@ -117,8 +128,8 @@ void loadMarioStadium(void** files) {
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = marioStadium_updateSoundEmitters;
     emitterPaused = TRUE;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 9 * sizeof(*ids));
-    processStadiumFileObjects(marioStadiumFileTypes, 9, (u8*)files, ids);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, MARIO_FILE_ENTRY_COUNT * sizeof(*ids));
+    processStadiumFileObjects(marioStadiumFileTypes, MARIO_FILE_ENTRY_COUNT, (u8*)files, ids);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
 #if VERSION >= VERSION_US
@@ -171,14 +182,14 @@ void loadMarioStadium(void** files) {
         selectMorphTrack(&marioSeaMorph, 0, 0);
     }
 
-    size = 20 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? MARIO_CROWD_DATA_SIZE : 0);
-    stadiumObjectCollision.objectCount = 20;
+    size = MARIO_OBJECT_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? MARIO_CROWD_DATA_SIZE : 0);
+    stadiumObjectCollision.objectCount = MARIO_OBJECT_COUNT;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
     stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.savedObjects, 0, size);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + 20);
+        stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + MARIO_OBJECT_COUNT);
         stadiumObjectCollision.crowdAlt = stadiumObjectCollision.crowd + 1;
         stadiumObjectCollision.crowd->fans = (StadiumCrowdSeat*)(stadiumObjectCollision.crowdAlt + 1);
         stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + MARIO_CROWD_SIZE;
@@ -296,16 +307,16 @@ void loadMarioStadium(void** files) {
         stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
         stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
         stadiumObjectCollision.crowd->fanCount = MARIO_CROWD_SIZE;
-        stadiumObjectCollision.crowd->framesPerLoop = 6;
-        stadiumObjectCollision.crowd->ticksPerFrame = 5;
+        stadiumObjectCollision.crowd->framesPerLoop = MARIO_CROWD_FRAMES_PER_LOOP;
+        stadiumObjectCollision.crowd->ticksPerFrame = MARIO_CROWD_TICKS_PER_FRAME;
         for (i = 0; i < MARIO_CROWD_SIZE; i++) {
             stadiumObjectCollision.crowd->fans[i].type = marioCrowdSeats[i].type;
-            if (marioCrowdSeats[i].frame < 6) {
+            if (marioCrowdSeats[i].frame < MARIO_CROWD_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowd->fans[i].frame = marioCrowdSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowd->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowd->fans[i].frame = rand() % MARIO_CROWD_FRAMES_PER_LOOP;
             }
-            if (marioCrowdSeats[i].phase < 5) {
+            if (marioCrowdSeats[i].phase < MARIO_CROWD_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowd->fans[i].phase = marioCrowdSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowd;
@@ -318,17 +329,17 @@ void loadMarioStadium(void** files) {
         stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
         stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
         stadiumObjectCollision.crowdAlt->fanCount = MARIO_CROWD_ALT_SIZE;
-        stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
-        stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
+        stadiumObjectCollision.crowdAlt->framesPerLoop = MARIO_CROWD_ALT_FRAMES_PER_LOOP;
+        stadiumObjectCollision.crowdAlt->ticksPerFrame = MARIO_CROWD_ALT_TICKS_PER_FRAME;
         for (i = 0; i < MARIO_CROWD_ALT_SIZE; i++) {
             stadiumObjectCollision.crowdAlt->fans[i].type = marioCrowdAltSeats[i].type;
-            if (marioCrowdAltSeats[i].frame < 2) {
+            if (marioCrowdAltSeats[i].frame < MARIO_CROWD_ALT_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowdAlt->fans[i].frame = marioCrowdAltSeats[i].frame;
             } else {
                 // BUG: this group has 2 frames per loop, not 6.
-                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % MARIO_CROWD_FRAMES_PER_LOOP;
             }
-            if (marioCrowdAltSeats[i].phase < 8) {
+            if (marioCrowdAltSeats[i].phase < MARIO_CROWD_ALT_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowdAlt->fans[i].phase = marioCrowdAltSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowdAlt;
@@ -409,13 +420,13 @@ void marioStadium_initSeaNoise(void) {
     m[1][1] = 0.0f;
     m[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, m, 2);
-    noiseTex = acquireIndirectTexBuffer(128, 64, &noiseTexObj);
+    noiseTex = acquireIndirectTexBuffer(SEA_NOISE_WIDTH, SEA_NOISE_HEIGHT, &noiseTexObj);
     if (noiseTex == NULL) {
         OSPanic("sta_c0.c", 0x29F, "error\n");
     }
-    for (y = 0; y < 64; y++) {
-        for (x = 0; x < 128; x++) {
-            offset = getTiledTexelOffset(x, y, 128, 2);
+    for (y = 0; y < SEA_NOISE_HEIGHT; y++) {
+        for (x = 0; x < SEA_NOISE_WIDTH; x++) {
+            offset = getTiledTexelOffset(x, y, SEA_NOISE_WIDTH, 2);
             noiseTex[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
@@ -436,19 +447,19 @@ void marioStadium_updateSea(StadiumObject* obj) {
         if (seaScrollDelay < 3) {
             seaScrollDelay++;
         } else {
-            for (x = 0; x < 128; x++) {
-                for (y = 0; y < 64; y++) {
+            for (x = 0; x < SEA_NOISE_WIDTH; x++) {
+                for (y = 0; y < SEA_NOISE_HEIGHT; y++) {
                     if (y == 0) {
-                        prev = noiseTex[getTiledTexelOffset(x, 63, 128, 2)];
+                        prev = noiseTex[getTiledTexelOffset(x, SEA_NOISE_HEIGHT - 1, SEA_NOISE_WIDTH, 2)];
                     }
-                    offset = getTiledTexelOffset(x, y, 128, 2);
+                    offset = getTiledTexelOffset(x, y, SEA_NOISE_WIDTH, 2);
                     cur = noiseTex[offset];
                     noiseTex[offset] = prev;
                     prev = cur;
                 }
             }
             seaScrollDelay = 0;
-            DCFlushRange(noiseTex, 128 * 64 * 2);
+            DCFlushRange(noiseTex, SEA_NOISE_WIDTH * SEA_NOISE_HEIGHT * 2);
         }
     }
 }

@@ -47,11 +47,33 @@ u32 uiPassSizes[0x2E] = {
     0x00000000, 0x00000000,
 };
 
+// Modes of debugStadiumPicker. Mode 2 has no body and stays a number.
+typedef enum _DEBUG_PICKER_MODE {
+    DEBUG_PICKER_MODE_CLOSED = 0,
+    DEBUG_PICKER_MODE_MENU = 1,
+    DEBUG_PICKER_MODE_STADIUM = 3,
+    DEBUG_PICKER_MODE_START_EXHIBITION = 4,
+} DEBUG_PICKER_MODE;
+
+// Menu rows in DEBUG_PICKER_MODE_MENU.
+typedef enum _DEBUG_PICKER_STEP {
+    DEBUG_PICKER_STEP_EXHIBITION = 0,
+    DEBUG_PICKER_STEP_PRACTICE = 1,
+} DEBUG_PICKER_STEP;
+
+// Steps of debugLoadRosters.
+typedef enum _DEBUG_ROSTER_LOAD_STATE {
+    DEBUG_ROSTER_LOAD_STATE_READ_FILE = 0,
+    DEBUG_ROSTER_LOAD_STATE_WAIT_FOR_FILE = 1,
+    DEBUG_ROSTER_LOAD_STATE_COPY_ROSTERS = 2,
+    DEBUG_ROSTER_LOAD_STATE_BUILD_LINEUPS = 3,
+} DEBUG_ROSTER_LOAD_STATE;
+
 static struct {
-    u8 state;
-    u8 step;
+    E(u8, DEBUG_ROSTER_LOAD_STATE) state;
+    E(u8, DEBUG_PICKER_STEP) step;
     E(u8, P2_CPU_CODE) cursor;
-    u8 mode;
+    E(u8, DEBUG_PICKER_MODE) mode;
     u8 _04[4];
 } g_debugStadiumPicker;
 static void* rosterFile[3];
@@ -72,7 +94,7 @@ void _epilog(void) {
 }
 
 void debugStadiumPicker(void) {
-    if (g_debugStadiumPicker.mode == 0) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_CLOSED) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.step != 0) {
@@ -82,11 +104,11 @@ void debugStadiumPicker(void) {
             g_debugStadiumPicker.step++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            g_debugStadiumPicker.mode = 1;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_MENU;
         }
         return;
     }
-    if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 0) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_MENU && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_EXHIBITION) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.cursor != P2_CPU_CODE_1_PLAYER_GAME) {
@@ -96,14 +118,14 @@ void debugStadiumPicker(void) {
             g_debugStadiumPicker.cursor++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            g_debugStadiumPicker.mode = 3;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_STADIUM;
         }
         if (buttons & INPUT_BUTTON_B) {
-            g_debugStadiumPicker.mode = 0;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_CLOSED;
         }
         return;
     }
-    if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 1) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_MENU && g_debugStadiumPicker.step == DEBUG_PICKER_STEP_PRACTICE) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         currentDrawingItem->func = debugLoadRosters;
         return;
@@ -111,7 +133,7 @@ void debugStadiumPicker(void) {
     if (g_debugStadiumPicker.mode == 2) {
         return;
     }
-    if (g_debugStadiumPicker.mode == 3) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_STADIUM) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_LEFT) && g_d_GameSettings.StadiumID != STADIUM_ID_MARIO_STADIUM) {
@@ -121,14 +143,14 @@ void debugStadiumPicker(void) {
             g_d_GameSettings.StadiumID++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            g_debugStadiumPicker.mode = 4;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_START_EXHIBITION;
         }
         if (buttons & INPUT_BUTTON_B) {
-            g_debugStadiumPicker.mode = 1;
+            g_debugStadiumPicker.mode = DEBUG_PICKER_MODE_MENU;
         }
         return;
     }
-    if (g_debugStadiumPicker.mode == 4) {
+    if (g_debugStadiumPicker.mode == DEBUG_PICKER_MODE_START_EXHIBITION) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
         g_d_GameSettings.p2_CPU_match_code = g_debugStadiumPicker.cursor;
         currentDrawingItem->func = debugLoadRosters;
@@ -146,21 +168,21 @@ void debugLoadRosters(void) {
     teams[1] = g_d_GameSettings.maybeHomeAway[1];
 
     switch (g_debugStadiumPicker.state) {
-    case 0:
+    case DEBUG_ROSTER_LOAD_STATE_READ_FILE:
         rosterFile[0] = ARAMTransfer(&rosterFileDescriptorGame, 0, 1, 0);
         g_debugStadiumPicker.state++;
         break;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+    case DEBUG_ROSTER_LOAD_STATE_WAIT_FOR_FILE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_debugStadiumPicker.state++;
         }
         break;
-    case 2:
+    case DEBUG_ROSTER_LOAD_STATE_COPY_ROSTERS:
         memcpy(&inMemRoster[0], (u8*)rosterFile[0] + teams[0] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
         memcpy(&inMemRoster[1], (u8*)rosterFile[0] + teams[1] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
         g_debugStadiumPicker.state++;
         break;
-    case 3:
+    case DEBUG_ROSTER_LOAD_STATE_BUILD_LINEUPS:
         for (team = 0; team < TEAMS_PER_GAME; team++) {
             lineup = (u8*)rosterFile[0] + teams[team] * 0x48 + 0x4380;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {

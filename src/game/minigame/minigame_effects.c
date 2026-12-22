@@ -38,6 +38,13 @@
 #define MG_PLAYER_COUNT 4
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
+/* Star dash sparks: 90 particles in 5 groups of 18 (kinds 1 to 5). */
+#define SD_SPARKS_PER_GROUP 18
+/* Points per MGTrailNode (pts[7]). */
+#define MG_TRAIL_POINTS_PER_NODE 7
+/* Barrel batter explosion: the first 3 particles are flashes, the rest are embers. */
+#define BARREL_EXPLOSION_FLASH_COUNT 3
+#define BARREL_EXPLOSION_EMBER_COUNT 40
 
 
 extern void spawnFireball(Vec* start, Vec* dir, void* header);
@@ -89,6 +96,20 @@ f32 starDash_fireBarTrailFar = 3.0f;
 Vec bobOmbFuseSpark_offset = { 0.087f, -0.757f, 0.001f };
 
 s32 bobOmbFuseSpark_params[7] = { 3, 32, 0, 35000, 0, 255, 32 };
+
+// Kinds of a chain chomp item sparkle particle (MGParticle.kind). Other effects reuse kind values for other things.
+// FLASH: a big burst that grows and fades in 16 frames. GLOW: a smaller, slower glow for 32 frames, placed after a flash ends.
+typedef enum _CHAIN_CHOMP_SPARKLE_KIND {
+    CHAIN_CHOMP_SPARKLE_FLASH = 1,
+    CHAIN_CHOMP_SPARKLE_GLOW = 2,
+    CHAIN_CHOMP_SPARKLE_FLY = 3
+} CHAIN_CHOMP_SPARKLE_KIND;
+
+// Kinds of a wall ball note burst particle (MGParticle.kind).
+typedef enum _WALL_BALL_BURST_KIND {
+    WALL_BALL_BURST_NOTE = 1,
+    WALL_BALL_BURST_BOUNCE = 2
+} WALL_BALL_BURST_KIND;
 
 static s32 chainChomp_itemSparkleParams[4] = { 16, 0, 255, 28 };
 
@@ -148,8 +169,14 @@ enum {
     MG_BOMB_PARAMS_RING = 10  /* kind 2 */
 };
 
+/* Kinds of a piranha panic bomb explosion particle (MGParticle.kind). */
+enum {
+    MG_BOMB_PARTICLE_BURST = 1,
+    MG_BOMB_PARTICLE_RING = 2
+};
+
 static inline s32 mgBombParamsRow(MGParticle* p) {
-    return p->kind == 1 ? MG_BOMB_PARAMS_BURST : MG_BOMB_PARAMS_RING;
+    return p->kind == MG_BOMB_PARTICLE_BURST ? MG_BOMB_PARAMS_BURST : MG_BOMB_PARAMS_RING;
 }
 
 static inline void mgInitFollowParticle(MGFollowParticle* p) {
@@ -271,7 +298,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                     spitTrailBurstParams[0].texture = spitTrailBurstParams[1].texture =
                         spitTrailBurstParams[2].texture = *(void**)&g_MatchHudState[0x6C];
                     spitTrailFireballParams.texture = g_SceneEffects.texture;
-                    if (obj->targetPlayer <= 3 && obj->targetPlayer >= 0) {
+                    if (obj->targetPlayer <= MINIGAME_PLAYER_COUNT - 1 && obj->targetPlayer >= 0) {
                         ids = playerFireTexIndices[obj->targetPlayer];
                         spitTrailBurstParams[0].texIndex = ids[0];
                         spitTrailBurstParams[1].texIndex = ids[1];
@@ -302,9 +329,9 @@ Vec* minigameTrail_getPoint(u32 index) {
 
     if (minigameTrail_effect != NULL) {
         node = minigameTrail_effect->nodes;
-        while (index >= 7) {
+        while (index >= MG_TRAIL_POINTS_PER_NODE) {
             node = node->next;
-            index -= 7;
+            index -= MG_TRAIL_POINTS_PER_NODE;
         }
         return &node->pts[index];
     }
@@ -313,7 +340,7 @@ Vec* minigameTrail_getPoint(u32 index) {
 
 // .text:0x157588 size:0x68
 void minigameTrail_alloc(int count) {
-    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, 0x80, 0, (count + 6) / 7, TRUE, 0x28);
+    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, 0x80, 0, (count + MG_TRAIL_POINTS_PER_NODE - 1) / MG_TRAIL_POINTS_PER_NODE, TRUE, 0x28);
     minigameTrail_effect->done = FALSE;
 }
 
@@ -951,7 +978,7 @@ static const Vec sFwdAxis = { 0.0f, 0.0f, -1.0f };
 // .text:0x1536A8 size:0x7E4
 void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
-    case 1: {
+    case CHAIN_CHOMP_SPARKLE_FLASH: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -979,13 +1006,13 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleLayer1Params[0];
-        p->kind = 1;
+        p->kind = CHAIN_CHOMP_SPARKLE_FLASH;
         p->life = chainChomp_itemSparkleLayer1Params[3];
         p->velX = p->velZ = 0.0f;
         p->velY = chainChomp_itemSparkleLayer1Params[2] / 100000.0f;
         break;
     }
-    case 2: {
+    case CHAIN_CHOMP_SPARKLE_GLOW: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -1016,13 +1043,13 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleLayer2Params[0];
-        p->kind = 2;
+        p->kind = CHAIN_CHOMP_SPARKLE_GLOW;
         p->life = chainChomp_itemSparkleLayer2Params[3];
         p->velX = p->velZ = 0.0f;
         p->velY = chainChomp_itemSparkleLayer2Params[2] / 100000.0f;
         break;
     }
-    case 3: {
+    case CHAIN_CHOMP_SPARKLE_FLY: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -1053,7 +1080,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleFlyParams[0];
-        p->kind = 3;
+        p->kind = CHAIN_CHOMP_SPARKLE_FLY;
         p->life = chainChomp_itemSparkleFlyParams[3];
         p->velX = p->velZ = 0.0f;
         p->velY = -(chainChomp_itemSparkleFlyParams[2] / 100000.0f);
@@ -1066,7 +1093,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
 void chainChomp_initItemSparkleLayer1(MGParticle* p) {
     chainChomp_placeItemSparkle(p, FALSE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleLayer1Params[0];
-    p->kind = 1;
+    p->kind = CHAIN_CHOMP_SPARKLE_FLASH;
     p->life = chainChomp_itemSparkleLayer1Params[3];
     p->velX = p->velZ = 0.0f;
     p->velY = ((f32)chainChomp_itemSparkleLayer1Params[2] / 100000.0f);
@@ -1076,7 +1103,7 @@ void chainChomp_initItemSparkleLayer1(MGParticle* p) {
 void chainChomp_initItemSparkleLayer2(MGParticle* p) {
     chainChomp_placeItemSparkle(p, TRUE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleLayer2Params[0];
-    p->kind = 2;
+    p->kind = CHAIN_CHOMP_SPARKLE_GLOW;
     p->life = chainChomp_itemSparkleLayer2Params[3];
     p->velX = p->velZ = 0.0f;
     p->velY = ((f32)chainChomp_itemSparkleLayer2Params[2] / 100000.0f);
@@ -1125,7 +1152,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     PSMTX44MultVec(cam->proj, &world, &view);
                     p->sizeX = view.x * (p->texIndex != 0 ? 1.5 : 1.0);
                     p->sizeY = view.y * (p->texIndex != 0 ? 1.5 : 1.0);
-                    p->kind = 3;
+                    p->kind = CHAIN_CHOMP_SPARKLE_FLY;
                     p->life = chainChomp_itemSparkleFlyParams[3];
                     angle = 0.017453292f * (f32)(90.0 * (2.0 * ((f32)rand() / 32767.0f - 0.5)));
                     dir.x = chainChomp_itemSparkleScoreCorners[flag * 2] - p->origin.x;
@@ -1164,7 +1191,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
 void chainChomp_initItemSparkleFly(MGParticle* p) {
     chainChomp_placeItemSparkle(p, TRUE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleFlyParams[0];
-    p->kind = 3;
+    p->kind = CHAIN_CHOMP_SPARKLE_FLY;
     p->life = chainChomp_itemSparkleFlyParams[3];
     p->velX = p->velZ = 0.0f;
     p->velY = -((f32)chainChomp_itemSparkleFlyParams[2] / 100000.0f);
@@ -1223,7 +1250,7 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     }
     sortParticleGroupByDepth(effect);
     p = effect->particles;
-    if (p->kind != 3) {
+    if (p->kind != CHAIN_CHOMP_SPARKLE_FLY) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     } else {
         GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
@@ -1237,21 +1264,21 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
                 scale = mm_GetItemScale(0);
             }
             switch (p->kind) {
-            case 1:
+            case CHAIN_CHOMP_SPARKLE_FLASH:
                 chainChomp_updateItemSparkleLayer1(effect, p);
                 break;
-            case 2:
+            case CHAIN_CHOMP_SPARKLE_GLOW:
                 chainChomp_updateItemSparkleLayer2(effect, p);
                 break;
-            case 3:
+            case CHAIN_CHOMP_SPARKLE_FLY:
                 chainChomp_updateItemSparkleFly(effect, p);
                 break;
             }
         } else if (p->delay != 0) {
             p->delay--;
         }
-        if (p->life == 0 && (p->kind == 1 || p->kind == 2)) {
-            chainChomp_placeItemSparkleLayer(p, 2);
+        if (p->life == 0 && (p->kind == CHAIN_CHOMP_SPARKLE_FLASH || p->kind == CHAIN_CHOMP_SPARKLE_GLOW)) {
+            chainChomp_placeItemSparkleLayer(p, CHAIN_CHOMP_SPARKLE_GLOW);
         }
         p = p->next;
     } while (p != NULL);
@@ -1447,7 +1474,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
         if (snowCount < wallBall_noteBlockBurstParams[1]) {
             p->delay = ++snowCount;
             p->texIndex = wallBall_noteBlockBurstParams[0];
-            p->kind = 1;
+            p->kind = WALL_BALL_BURST_NOTE;
             p->life = wallBall_noteBlockBurstParams[6];
             if (p->delay == 0) {
                 wallBall_placeNoteParticle(effect, p);
@@ -1455,7 +1482,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
         } else {
             p->delay = rainCount++;
             p->texIndex = wallBall_noteBlockBurstParams[8];
-            p->kind = 2;
+            p->kind = WALL_BALL_BURST_BOUNCE;
             wallBall_placeBounceParticle(effect, p);
         }
         p->_4E = 0;
@@ -1527,9 +1554,9 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->life != 0) {
-            if (p->kind == 1) {
+            if (p->kind == WALL_BALL_BURST_NOTE) {
                 wallBall_updateNoteParticle(effect, p);
-            } else if (p->kind == 2) {
+            } else if (p->kind == WALL_BALL_BURST_BOUNCE) {
                 wallBall_updateBounceParticle(effect, p);
             }
         }
@@ -1671,7 +1698,7 @@ void starDash_initSparksEffect(MGEffect* effect) {
         p->_4F = 0;
         p->texIndex = starDash_sparkParams[0];
         p->_4E = 0;
-        p->kind = i / 18 + 1;
+        p->kind = i / SD_SPARKS_PER_GROUP + 1;
         i++;
         p = p->next;
     } while (p != NULL);
@@ -1687,7 +1714,7 @@ void starDash_setupSparks(MGEffect* effect, s8 index) {
             p->life = starDash_sparkParams[7];
             p->alphaByte = starDash_sparkParams[5];
             p->sizeX = p->sizeY = (f32)starDash_sparkParams[2] / 100000.0f;
-            p->delay = (s16)((f32)p->life / 18.0f * (f32)i);
+            p->delay = (s16)((f32)p->life / (f32)SD_SPARKS_PER_GROUP * (f32)i);
             if (p->delay == 0) {
                 starDash_placeSparkParticle(p);
             }
@@ -2010,9 +2037,15 @@ void starDash_stopDust(void) {
     freeParticleGroupsOfType(0x1F);
 }
 
+/* MGParticle._44 of a barrel explosion particle. */
+typedef enum _BARREL_EXPLOSION_PART {
+    BARREL_EXPLOSION_FLASH = 1,
+    BARREL_EXPLOSION_EMBER = 2
+} BARREL_EXPLOSION_PART;
+
 static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s32 i) {
-    if (i < 3) {
-        p->_44 = 1;
+    if (i < BARREL_EXPLOSION_FLASH_COUNT) {
+        p->_44 = BARREL_EXPLOSION_FLASH;
         p->_45 = barrel;
         p->_46 = 0xFF;
         p->texIndex = barrelBatter_explosionParams[0];
@@ -2022,13 +2055,13 @@ static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s
         p->life = barrelBatter_explosionParams[17];
         p->delay = 0;
     } else {
-        p->_44 = 2;
+        p->_44 = BARREL_EXPLOSION_EMBER;
         p->_45 = barrel;
-        p->_46 = (i - 3) / 5;
+        p->_46 = (i - BARREL_EXPLOSION_FLASH_COUNT) / 5;
         p->texIndex = barrelBatter_explosionParams[1];
         p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[11];
         p->alphaByte = barrelBatter_explosionParams[14];
-        p->delay = (i - 3) % 5 * 4 + 1;
+        p->delay = (i - BARREL_EXPLOSION_FLASH_COUNT) % 5 * 4 + 1;
         p->life = barrelBatter_explosionParams[18];
     }
     p->colorR = p->colorG = p->colorB = 0xFF;
@@ -2066,7 +2099,7 @@ void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
                     i++;
                 }
                 p = p->next;
-            } while (p != NULL && i < 43);
+            } while (p != NULL && i < BARREL_EXPLOSION_FLASH_COUNT + BARREL_EXPLOSION_EMBER_COUNT);
         }
     }
 }
@@ -2102,7 +2135,7 @@ void barrelBatter_setupBarrelExplosion(MGEffect* effect, s32 barrelIndex) {
             i++;
         }
         p = p->next;
-    } while (p != NULL && i < 43);
+    } while (p != NULL && i < BARREL_EXPLOSION_FLASH_COUNT + BARREL_EXPLOSION_EMBER_COUNT);
 }
 
 // .text:0x14D318 size:0x134
@@ -2139,7 +2172,7 @@ int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     do {
         if (p->_44 != 0 && p->life != 0) {
             if (p->delay <= 0) {
-                if (p->_44 == 1) {
+                if (p->_44 == BARREL_EXPLOSION_FLASH) {
                     barrelBatter_updateExplosionFlash(effect, p);
                 } else {
                     if (p->delay == 0) {
@@ -3147,7 +3180,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
     p = effect->particles;
     do {
         if (i < burstCount) {
-            p->kind = 1;
+            p->kind = MG_BOMB_PARTICLE_BURST;
             p->velX = (i == 0) ? 3.0f : 1.5f;
             p->life = piranhaPanic_bombExplosionParams[1];
             p->sizeX = p->sizeY = (f32)piranhaPanic_bombExplosionParams[4] / 100000.0f * p->velX;
@@ -3163,7 +3196,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
             p->texIndex = piranhaPanic_bombExplosionParams[0];
             p->delay = delay;
         } else {
-            p->kind = 2;
+            p->kind = MG_BOMB_PARTICLE_RING;
             p->life = piranhaPanic_bombExplosionParams[11];
             p->sizeX = p->sizeY = (f32)piranhaPanic_bombExplosionParams[14] / 100000.0f;
             p->alphaByte = piranhaPanic_bombExplosionParams[17];
@@ -3205,17 +3238,17 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
     do {
         if (p->life != 0) {
             if (p->delay <= 0) {
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     rampLength = piranhaPanic_bombExplosionParams[3];
                 } else {
                     rampLength = piranhaPanic_bombExplosionParams[13];
                 }
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     duration = piranhaPanic_bombExplosionParams[1];
                 } else {
                     duration = piranhaPanic_bombExplosionParams[11];
                 }
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 } else {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -3223,7 +3256,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 setParticleQuadSize(p->sizeX, p->sizeY);
                 drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     scale = p->velX;
                 } else {
                     scale = 1.0f;
@@ -3249,7 +3282,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 }
                 p->sizeY = p->sizeX += sizeStep;
                 p->alphaByte = alpha;
-                p->origin.y -= (p->kind == 1) ? 0.0f : 0.05f;
+                p->origin.y -= (p->kind == MG_BOMB_PARTICLE_BURST) ? 0.0f : 0.05f;
                 p->life--;
                 if (p->life == 0) {
                     *link = p->next;

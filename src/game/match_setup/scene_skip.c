@@ -11,7 +11,7 @@ extern void startRumble(int arg0, int arg1, int arg2);
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
     if (g_d_GameSettings.minigamesEnabled) {
         int i;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
                 g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
                 goto pressCheck; // neither a break and test nor an inline helper gives the same code
@@ -27,11 +27,11 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
         }
     }
 pressCheck:
-    if (inputKind == 0) {
+    if (inputKind == SKIP_INPUT_HELD) {
         if (g_Controls[player].buttonInput & mask) {
             return 1;
         }
-    } else if (inputKind == 1) {
+    } else if (inputKind == SKIP_INPUT_PRESSED) {
         if (g_Controls[player].newButtonInput & mask) {
             return 1;
         }
@@ -50,13 +50,13 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
         return 0;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (isSkipButtonPressedForPlayer(i, inputKind, mask)) {
                 return i + 1;
             }
         }
     } else {
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
             if (isSkipButtonPressedForPlayer(g_GameLogic.teamPort[i], inputKind, mask)) {
                 return i + 1;
             }
@@ -70,7 +70,7 @@ void rumblePlayer(int player, int strength) {
     int i;
     if (g_System.rumbleOn != 0 && g_Stats.replayInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
                     if (g_Minigame.minigameControlStruct[0].aiControlledInd[g_Minigame.minigameControlStruct[0].characterIndex[i]] != 0) {
                         return;

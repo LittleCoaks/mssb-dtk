@@ -27,12 +27,15 @@ enum {
 };
 
 // Entry states. A request puts an entry in the state of the same name; the numbers after it are
-// that request's later steps. Many switches also list 1, 4 and 0x24 with nothing to do.
+// that request's later steps. Many switches also list 1 and 0x24 with nothing to do.
+// Nothing sets 1.
 enum {
     ENTRY_STATE_NONE = -1,
     ENTRY_STATE_INIT = 0,
+    ENTRY_STATE_INIT_UNUSED = 1, // a no-op in every switch; nothing sets it
     ENTRY_STATE_SHOW = 2,
     ENTRY_STATE_SHOWING = 3,
+    ENTRY_STATE_SHOWING_END = 4, // the last step of showing, in the few entries that have one
     ENTRY_STATE_HIDE = 5,
     ENTRY_STATE_HIDING = 6,
     ENTRY_STATE_HIDDEN = 7,
@@ -137,6 +140,13 @@ enum {
 
 // menuWork->cameraFollowSlot
 enum { MENU_CAM_FOLLOW_NONE = -1 };
+
+// menuWork->debugCameraKind: which camera or debug update runs while debugCameraActive is set (updateMenuSceneCamera).
+typedef enum _DEBUG_CAMERA_KIND {
+    DEBUG_CAMERA_KIND_CAMERA = 0,     // menuCamera_update, the menu camera in debug free look
+    DEBUG_CAMERA_KIND_MAP_PLAYER = 1, // mapActor_debugUpdatePlayer: moves the map player with the stick
+    DEBUG_CAMERA_KIND_MAP_OBJECT = 2, // mapObject_debugUpdate
+} DEBUG_CAMERA_KIND;
 
 typedef struct MenuWorkBuffer {
     /* 0x000000 */ LargeMenuTable large;
@@ -361,7 +371,7 @@ typedef struct MenuWorkBuffer {
     /* 0x197843 */ E(s8, ChallengeResult) eventResult; // 0 won, 1 lost, 2 drawn, -1 none
     /* 0x197844 */ u8 _197844;
     /* 0x197845 */ u8 cameraMode; // MENU_CAM_MODE_*
-    /* 0x197846 */ u8 debugCameraKind;
+    /* 0x197846 */ E(u8, DEBUG_CAMERA_KIND) debugCameraKind;
     /* 0x197847 */ u8 debugCameraToggle;
     /* 0x197848 */ u8 cameraUnbounded;
     /* 0x197849 */ u8 cameraPreset; // index into menuCameraPresets

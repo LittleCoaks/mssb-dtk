@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_message.h"
+#include "menus/system/menu_sounds.h"
 #include "menus/challenge/menu_message_script.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"
@@ -17,9 +18,31 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
+// Glyph codes in message text: a code with bit 0x4000 set is a control code, and these are the ones
+// with a meaning in this file. Code 0 ends the text; 2 and 3 are spacing.
+typedef enum MessageGlyphCode {
+    MESSAGE_CODE_END = 0,
+    MESSAGE_CODE_HALF_SPACE = 2,
+    MESSAGE_CODE_FULL_SPACE = 3,
+} MessageGlyphCode;
 
-u16 menuMessageComposeBuffers[2][0x100];
-u16 menuMessageNumberBuffers[2][0x100];
+typedef enum MessageTaskPhase {
+    MESSAGE_TASK_START = 0,
+    MESSAGE_TASK_RUN = 1,
+    MESSAGE_TASK_IDLE = 2, // nothing sets this phase
+} MessageTaskPhase;
+
+// Result of menuMessage_step: 0 while the text runs, then this when the text reaches its end code.
+typedef enum MessageStepResult {
+    MESSAGE_STEP_END = 1,
+} MessageStepResult;
+
+
+
+// Length of the two compose and number text buffers, in u16 units.
+#define MESSAGE_BUFFER_LEN 0x100
+u16 menuMessageComposeBuffers[2][MESSAGE_BUFFER_LEN];
+u16 menuMessageNumberBuffers[2][MESSAGE_BUFFER_LEN];
 u16 menuMessageComposeLengths[2];
 u16 menuMessageNumberLengths[2];
 s32 menuMessageScriptBuffer[0x1000];
@@ -7187,10 +7210,10 @@ u16 menuMessage_getStringWidth(s32 index, u16 font) {
         glyph = *text++;
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
-            case 2:
+            case MESSAGE_CODE_HALF_SPACE:
                 width += menuMessageFontGlyphWidths[font] / 2;
                 break;
-            case 3:
+            case MESSAGE_CODE_FULL_SPACE:
                 width += menuMessageFontGlyphWidths[font];
                 break;
             default:
@@ -7216,10 +7239,10 @@ u16 glyphTextWidthForFont(u16 *text, u16 font) {
         glyph = *text++;
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
-            case 2:
+            case MESSAGE_CODE_HALF_SPACE:
                 width += menuMessageFontGlyphWidths[font] / 2;
                 break;
-            case 3:
+            case MESSAGE_CODE_FULL_SPACE:
                 width += menuMessageFontGlyphWidths[font];
                 break;
             default:
@@ -7268,11 +7291,11 @@ void menuMessage_countGlyphs(s32 idx) {
         c = *p++;
         if (c & 0x4000) {
             switch (c & 0x3FFF) {
-            case 0:
+            case MESSAGE_CODE_END:
                 return;
             case 1:
-            case 2:
-            case 3:
+            case MESSAGE_CODE_HALF_SPACE:
+            case MESSAGE_CODE_FULL_SPACE:
             case 5:
                 break;
             }
@@ -7320,7 +7343,7 @@ void menuMessage_clearComposeBuffers(void) {
     menuMessageComposeLengths[0] = 0;
     menuWork->_196FCA[1] = 1;
     menuWork->_196FCA[0] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[0][i] = 0;
         menuMessageComposeBuffers[1][i] = 0;
     }
@@ -7332,7 +7355,7 @@ void menuMessage_clearComposeBuffer(s32 idx) {
 
     menuMessageComposeLengths[idx] = 0;
     menuWork->_196FCA[idx] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[idx][i] = 0;
     }
 }
@@ -7350,7 +7373,7 @@ void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
         c = *p++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7361,7 +7384,7 @@ void menuMessage_clearNumberBuffer(s32 idx) {
     s32 i;
 
     menuMessageNumberLengths[idx] = 0;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageNumberBuffers[idx][i] = 0;
     }
 }
@@ -7380,7 +7403,7 @@ void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
         c = *src++;
         menuMessageNumberBuffers[idx][menuMessageNumberLengths[idx]] = c;
         menuMessageNumberLengths[idx]++;
-        if (menuMessageNumberLengths[idx] == 0x100) {
+        if (menuMessageNumberLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7399,7 +7422,7 @@ void menuMessage_appendNumberBuffer(s32 idx) {
         c = *src++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7451,34 +7474,34 @@ void menuMessage_runTask(void) {
     s16 result;
 
     switch (((ChallengeTask *)task)->phase) {
-    case 0:
+    case MESSAGE_TASK_START:
         menuWork->_196FD4 = 0;
         menuWork->_196FD2 = 0;
         reloadMenuScript();
         (((ChallengeTask *)task)->phase)++;
-    case 1:
+    case MESSAGE_TASK_RUN:
         result = menuMessage_step();
         if (result != 0) {
             switch (result) {
-            case 1:
-                currentDrawingItem->currentDrawingItem->state = 1;
+            case MESSAGE_STEP_END:
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 break;
             default:
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
                 removeCurrentDrawingItem();
                 break;
             }
-            ((ChallengeTask *)task)->phase = 0;
+            ((ChallengeTask *)task)->phase = MESSAGE_TASK_START;
         }
         break;
-    case 2:
+    case MESSAGE_TASK_IDLE:
         break;
     }
     if (menuWork->skipEvent == 1) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
-        ((ChallengeTask *)task)->phase = 0;
+        ((ChallengeTask *)task)->phase = MESSAGE_TASK_START;
     }
 }
 
@@ -7527,7 +7550,7 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_END:
             menuWork->messageCancelled = FALSE;
-            return 1;
+            return MESSAGE_STEP_END;
         case MSG_OP_TEXT:
             openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TYPING);
             break;
@@ -7593,13 +7616,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0) {
@@ -7607,7 +7630,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;
@@ -7621,13 +7644,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 2) % 3;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 3;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0 || menuWork->choice == 1) {
@@ -7635,7 +7658,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;
@@ -7654,7 +7677,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_WAIT_TASK:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
@@ -7697,7 +7720,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_OPEN);
             continue;
         case MSG_OP_WAIT_OPEN:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 if (menuWork->enableWindow[0] == 1) {
                     menuWork->windowVisible[0] = TRUE;
                 }
@@ -7726,7 +7749,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_BUBBLE);
             continue;
         case MSG_OP_WAIT_BUBBLE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 3;
             }
@@ -7745,7 +7768,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_CLOSE);
             continue;
         case MSG_OP_WAIT_CLOSE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7811,7 +7834,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_BRANCH_YES_NO:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else if (task->state == 2 || task->state == 3) {
@@ -7850,7 +7873,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLE);
             continue;
         case MSG_OP_WAIT_HIDE_BUBBLE:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 2;
             }
@@ -7858,13 +7881,13 @@ s16 menuMessage_step(void) {
         case MSG_OP_HIDE_BUBBLES:
             child = insertSceneTask(menuMessage_hideBubblesTask, 2);
             ((ChallengeTask *)child)->phase = 0;
-            ((ChallengeTask *)child)->arg = 2;
+            ((ChallengeTask *)child)->arg = HIDE_BUBBLES_BOTH_WINDOWS;
             task->state = 0;
             hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLES);
             continue;
         case MSG_OP_WAIT_HIDE_BUBBLES:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7878,7 +7901,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_HIDE_PORTRAIT);
             continue;
         case MSG_OP_WAIT_HIDE_PORTRAIT:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc++;
             }
@@ -7893,7 +7916,7 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_SHOW_PORTRAIT);
             continue;
         case MSG_OP_WAIT_SHOW_PORTRAIT:
-            if (task->state == 1) {
+            if (task->state == SCENE_STATE_DONE) {
                 menuWork->messagePc[0] = menuWork->messageSavedOpcode;
                 menuWork->messagePc += 2;
             }

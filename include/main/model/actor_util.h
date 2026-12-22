@@ -57,10 +57,24 @@ typedef struct ActorBindActor {
     /* 0x00 */ ActorBindData* data;
 } ActorBindActor;
 
+/* The array a bind track or morph entry writes: ActorBindTrack.type and ActMorphEntry.kind.
+ * 4 to 7 are targets->c[kind - 4]. */
+typedef enum BIND_TARGET {
+    BIND_TARGET_NODE = 0,
+    BIND_TARGET_A = 1,  /* the extra data when the track's subType is 6 or the entry has 6 components */
+    BIND_TARGET_D = 2,
+    BIND_TARGET_B = 3,
+    BIND_TARGET_C = 4,
+} BIND_TARGET;
+/* ActMorphRecord.kind: 3 is RGBA4 colour, whose 4-bit channels blend one by one. */
+typedef enum MORPH_RECORD_KIND {
+    MORPH_RECORD_KIND_RGBA4 = 3,
+} MORPH_RECORD_KIND;
+
 typedef struct ActorBindTrack {
     /* 0x00 */ u16 index;
     /* 0x02 */ u8 flag : 1;
-    /* 0x02 */ u8 type : 7;
+    /* 0x02 */ E(u8, BIND_TARGET) type : 7;
     /* 0x03 */ u8 subType : 4;
     /* 0x03 */ u8 unk03 : 4;
     /* 0x04 */ u32* ptr;
@@ -178,7 +192,7 @@ typedef struct ActMorphRecord {
     /* 0x00 */ u8 unk00[4];
     /* 0x04 */ u8 id;
     /* 0x05 */ u8 gated : 1;
-    /* 0x05 */ u8 kind : 7;
+    /* 0x05 */ E(u8, MORPH_RECORD_KIND) kind : 7;
     /* 0x06 */ u8 comps;        // components per element
     /* 0x07 */ u8 elemSize;     // bytes per component
     /* 0x08 */ ActMorphSpan* spans;
@@ -196,7 +210,7 @@ typedef struct ActMorphGroup {
 typedef struct ActMorphEntry {
     /* 0x00 */ u16 index;
     /* 0x02 */ u8 select : 1;   // which of buf[] is written
-    /* 0x02 */ u8 kind : 7;     // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
+    /* 0x02 */ E(u8, BIND_TARGET) kind : 7; // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
     /* 0x03 */ u8 comps : 4;    // components per element
     /* 0x03 */ u8 compSize : 4; // bytes per component
     /* 0x04 */ u8 unk04[4];

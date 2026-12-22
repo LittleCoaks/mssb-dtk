@@ -24,6 +24,16 @@ typedef enum _SCOREBOARD_VALUE {
     SCOREBOARD_VALUE_COUNT = 6,
 } SCOREBOARD_VALUE;
 
+// Screen slot for the position argument of scoreboardDigits_drawNumber. The top row is the two scores and the inning.
+typedef enum _SCOREBOARD_POSITION {
+    SCOREBOARD_POSITION_TEAM_1_SCORE = 0,
+    SCOREBOARD_POSITION_INNING = 1,
+    SCOREBOARD_POSITION_TEAM_0_SCORE = 2,
+    SCOREBOARD_POSITION_BALLS = 3,
+    SCOREBOARD_POSITION_STRIKES = 4,
+    SCOREBOARD_POSITION_OUTS = 5,
+} SCOREBOARD_POSITION;
+
 // The texture holds the digits side by side.
 #define DIGIT_TEXTURE_STEP 50.0f
 #define DIGIT_TEXTURE_WIDTH 512.0f
@@ -67,7 +77,7 @@ void scoreboardDigits_start(void* texture, int subTexture) {
 #else
 void scoreboardDigits_start(void) {
     scoreboardDigitsStopRequested = FALSE;
-    memset(scoreboardDigitValues, 0, 0x18);
+    memset(scoreboardDigitValues, 0, SCOREBOARD_VALUE_COUNT * sizeof(s32));
     insertSceneTask(scoreboardDigits_update, 5);
 }
 #endif
@@ -132,32 +142,32 @@ void scoreboardDigits_drawNumber(u8 position) {
     int tens;
 
     switch (position) {
-    case 0:
+    case SCOREBOARD_POSITION_TEAM_1_SCORE:
         x = -15.438f;
         y = -12.96f;
         value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1];
         break;
-    case 1:
+    case SCOREBOARD_POSITION_INNING:
         x = -10.878f;
         y = -12.96f;
         value = scoreboardDigitValues[SCOREBOARD_INNING];
         break;
-    case 2:
+    case SCOREBOARD_POSITION_TEAM_0_SCORE:
         x = -6.318f;
         y = -12.96f;
         value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_0];
         break;
-    case 3:
+    case SCOREBOARD_POSITION_BALLS:
         x = -15.438f;
         y = -9.0f;
         value = scoreboardDigitValues[SCOREBOARD_BALLS];
         break;
-    case 4:
+    case SCOREBOARD_POSITION_STRIKES:
         x = -10.878f;
         y = -9.0f;
         value = scoreboardDigitValues[SCOREBOARD_STRIKES];
         break;
-    case 5:
+    case SCOREBOARD_POSITION_OUTS:
         x = -6.318f;
         y = -9.0f;
         value = scoreboardDigitValues[SCOREBOARD_OUTS];

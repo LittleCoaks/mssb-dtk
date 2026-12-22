@@ -39,19 +39,26 @@ static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_PROP_PITCHING_MACHINE },
 };
 
+// g_MatchHudState.loadStep while the practice models load. Any other value means the load is done.
+typedef enum _PRACTICE_MODEL_LOAD_STEP {
+    PRACTICE_MODEL_LOAD_STEP_START_TRANSFER, // start the model archive transfer
+    PRACTICE_MODEL_LOAD_STEP_WAIT_TRANSFER,  // wait for the transfer to finish
+    PRACTICE_MODEL_LOAD_STEP_SETUP,          // set up the models
+} PRACTICE_MODEL_LOAD_STEP;
+
 // .text:0x001665E4 size:0xCC
 int practiceModel_loadStep(void) {
     switch (g_MatchHudState.loadStep) {
-    case 0:
+    case PRACTICE_MODEL_LOAD_STEP_START_TRANSFER:
         hugeAnimStruct.archive = ARAMTransfer(&practiceModelFiles[1], 0, 0, 0);
         g_MatchHudState.loadStep++;
         break;
-    case 1:
+    case PRACTICE_MODEL_LOAD_STEP_WAIT_TRANSFER:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_MatchHudState.loadStep++;
         }
         break;
-    case 2:
+    case PRACTICE_MODEL_LOAD_STEP_SETUP:
         practiceModel_setup();
         g_MatchHudState.loadStep++;
         break;

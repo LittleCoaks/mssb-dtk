@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/minigame/ccs_time_phase.h"
 
 typedef struct _CcsGameplayConsts {
     /* 0x00 */ f32 biteRadius;
@@ -40,6 +41,23 @@ typedef struct _CcsSpeedMults {
     /* 0x0 */ f32 unk_0;
     /* 0x4 */ f32 powerupBoost;
 } CcsSpeedMults;
+
+// chompState: where the chomp is in its cycle.
+typedef enum _CCS_CHOMP_STATE {
+    CCS_CHOMP_STATE_WAIT = 0,
+    CCS_CHOMP_STATE_JUMP = 1, // launched, in the air or landing
+    CCS_CHOMP_STATE_PICK_TARGETS = 2, // picks the players to chase (targetInd); the hop before the chase
+    CCS_CHOMP_STATE_CHASE = 3,
+    CCS_CHOMP_STATE_RETURN = 4, // entered after the last bite of a chase
+} CCS_CHOMP_STATE;
+
+// ChainChompSprintAI.targetKind. Value 1 is not used by the Chain Chomp code.
+typedef enum _CCS_AI_TARGET_KIND {
+    CCS_AI_TARGET_NONE = 0,
+    CCS_AI_TARGET_COIN = 2,
+    CCS_AI_TARGET_GEM_ROW = 3,
+    CCS_AI_TARGET_SPECIAL_ITEM = 4,
+} CCS_AI_TARGET_KIND;
 
 extern CcsGameplayConsts ccs_gameplayConsts;
 extern CcsTimingConsts ccs_timingConsts;
@@ -82,5 +100,6 @@ void ccs_introTransition(void);
 void ccs_loadGame(void);
 void ccs_EmptyHook(void);
 void chainChompSprintSwitcher(void);
+
 
 #endif // !__GAME_MINIGAME_CHAIN_CHOMP_SPRINT_H_

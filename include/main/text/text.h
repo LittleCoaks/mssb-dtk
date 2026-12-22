@@ -59,6 +59,8 @@
 // ScreenText.maxLettersToDraw
 #define TEXT_LETTERS_UNLIMITED (-1)
 #define TEXT_LETTERS_DONE 10000 // the whole string has been typed out
+// Letters showing before a press skips the reveal, and before Challenge plays its typing sound.
+#define TEXT_LETTERS_SHOWN_MIN 3
 
 // Glyph string codes. With TEXT_CONTROL_FLAG set, the low 14 bits are a TextControlCode. Otherwise the
 // code is a glyph: an index into glyphRemapTable, or the font cell itself with TEXT_GLYPH_DIRECT_FLAG.

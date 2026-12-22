@@ -35,6 +35,7 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_SCOUT_MISSION = 0xB3, // 1 open its HUD, 2 opened
     MATCH_HUD_SCOUT_RESULT = 0xB4, // 1 open the countdown, 2 opened
     MATCH_HUD_SCOUT_COUNTDOWN_SHOWN = 0xB5,
+    MATCH_HUD_TURN_HUD_PENDING = 0xB6, // set when a minigame turn's batter has loaded; the turn HUD spawns and clears it
     MATCH_HUD_MENU_CURSOR = 0xB9, // the minigame or PRACTICE_TYPE the select menu points at
     MATCH_HUD_MENU_CURSOR_MOVING = 0xBB, // the select menu is animating to a new entry
     MATCH_HUD_MENU_INFO_SHOWN = 0xBC, // the select menus' info panel
@@ -56,7 +57,9 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_END_FILES_LOADED = 0xD1, // the end-of-game UI files are registered
     MATCH_HUD_STAT_BOOK_BUSY = 0xD2,
     MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED = 0xD3,
-    MATCH_HUD_MENU_BANNER_SHOWN = 0xD9 // the banner of the minigame, toy field and practice menus
+    MATCH_HUD_TOY_FIELD_SCORE_SHOWN = 0xD6, // the toy field score HUD is open
+    MATCH_HUD_MENU_BANNER_SHOWN = 0xD9, // the banner of the minigame, toy field and practice menus
+    MATCH_HUD_CHAR_SELECT_HUD = 0xDA, // 1 the minigame character select HUD is open, 2 it was removed
 } MATCH_HUD;
 
 // Codes for QueueTextToDisplay. They index hudEventTimings, whose element is the banner that plays.
@@ -85,6 +88,13 @@ typedef enum _HUD_BANNER {
     HUD_BANNER_DOUBLE_PLAY = 23,
     HUD_BANNER_TRIPLE_PLAY = 24
 } HUD_BANNER;
+
+// A HUD that is opened by one flag and then reports back: the flag is 1 to ask for it, and 2 once it is open.
+typedef enum _HUD_OPEN_STATE {
+    HUD_OPEN_STATE_CLOSED = 0,
+    HUD_OPEN_STATE_REQUESTED = 1,
+    HUD_OPEN_STATE_OPENED = 2
+} HUD_OPEN_STATE;
 
 extern u8 g_MatchHudState[0x124];
 

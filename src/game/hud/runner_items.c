@@ -22,6 +22,21 @@ typedef struct RunnerDrawingNode {
     /*0x22*/ s16 state;
 } RunnerDrawingNode;
 
+// States of RunnerDrawingNode.state in fn_3_21BDC: wait a fixed number of frames, then tell the parent.
+typedef enum _TIMED_WAIT_STATE {
+    TIMED_WAIT_STATE_START,
+    TIMED_WAIT_STATE_COUNTING,
+    TIMED_WAIT_STATE_FINISHED
+} TIMED_WAIT_STATE;
+
+// States of RunnerDrawingNode.state in homeRunTrot_shakeCameraOnFootsteps.
+typedef enum _HOME_RUN_TROT_SHAKE_STATE {
+    HOME_RUN_TROT_SHAKE_STATE_START,
+    HOME_RUN_TROT_SHAKE_STATE_DELAY,
+    HOME_RUN_TROT_SHAKE_STATE_SHAKING,
+    HOME_RUN_TROT_SHAKE_STATE_FINISH
+} HOME_RUN_TROT_SHAKE_STATE;
+
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 // .text:0x00021C7C size:0x14
@@ -34,19 +49,19 @@ void fn_3_21BDC(void) {
     RunnerDrawingNode *node = (RunnerDrawingNode *)currentDrawingItem;
 
     switch (node->state) {
-    case 0:
-        node->state = 1;
-        node->framesLeft = 0x5A;
+    case TIMED_WAIT_STATE_START:
+        node->state = TIMED_WAIT_STATE_COUNTING;
+        node->framesLeft = 0x5A; // 90 frames
         break;
-    case 1:
+    case TIMED_WAIT_STATE_COUNTING:
         if (node->framesLeft-- == 0) {
-            node->state = 2;
+            node->state = TIMED_WAIT_STATE_FINISHED;
         }
         break;
-    case 2:
+    case TIMED_WAIT_STATE_FINISHED:
         node->parent->done = 1;
         removeCurrentDrawingItem();
-        node->state = 0;
+        node->state = TIMED_WAIT_STATE_START;
         break;
     }
 }
@@ -58,32 +73,32 @@ void homeRunTrot_shakeCameraOnFootsteps(void) {
     AnimObject *obj = ANIM_OBJ(9);
 
     switch (node->state) {
-    case 0:
+    case HOME_RUN_TROT_SHAKE_STATE_START:
         if (runner->charID == CHAR_ID_DK || runner->charID == CHAR_ID_BOWSER) {
-            node->state = 1;
+            node->state = HOME_RUN_TROT_SHAKE_STATE_DELAY;
         } else {
-            node->state = 3;
+            node->state = HOME_RUN_TROT_SHAKE_STATE_FINISH;
         }
         break;
-    case 1:
+    case HOME_RUN_TROT_SHAKE_STATE_DELAY:
         if (node->framesLeft-- == 0) {
-            node->state = 2;
+            node->state = HOME_RUN_TROT_SHAKE_STATE_SHAKING;
         }
         break;
-    case 2:
+    case HOME_RUN_TROT_SHAKE_STATE_SHAKING:
         if ((obj->footLanded & 2) || (obj->footLanded & 1)) {
             camera_startShake();
         }
         if (g_pCutsceneState->shakeCameraInd == 0) {
-            node->state = 3;
+            node->state = HOME_RUN_TROT_SHAKE_STATE_FINISH;
         }
         break;
-    case 3:
+    case HOME_RUN_TROT_SHAKE_STATE_FINISH:
         camera_stopShake();
         g_pCutsceneState->shakeCameraInd = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->parent->done = 1;
         removeCurrentDrawingItem();
-        node->state = 0;
+        node->state = HOME_RUN_TROT_SHAKE_STATE_START;
         break;
     }
 }

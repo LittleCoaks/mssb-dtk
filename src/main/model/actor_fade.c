@@ -3,6 +3,7 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/character_model.h"
 #include "main/model/File_0x800bdd74.h"
+#include "game/animation/character_anims.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): the actor fade-alpha updater (updateBooFade) and the drawing-item task that
@@ -54,20 +55,20 @@ static inline void updateActorFade(CharacterModel* obj, ActorObjectEntry* entry)
     }
 
     switch (obj->animId) {
-    case 0x67:
+    case CHARACTER_ANIM_WALK_UP:
         if ((s32)(u8)obj->charId == CHAR_ID_BOO) {
             idx = 0;
         } else {
             idx = 1;
         }
         break;
-    case 0x47:
+    case CHARACTER_ANIM_PITCHER_FIDGET:
         idx = 2;
         break;
-    case 0x48:
+    case CHARACTER_ANIM_PITCHER_TAKES_MOUND:
         idx = 3;
         break;
-    case 0x60:
+    case CHARACTER_ANIM_STRUCK_OUT_CHARGE:
         idx = 4;
         break;
     default:
@@ -103,20 +104,20 @@ static inline void updateActorFadeU16(CharacterModel* obj, ActorObjectEntry* ent
     }
 
     switch (obj->animId) {
-    case 0x67:
+    case CHARACTER_ANIM_WALK_UP:
         if ((s32)(u8)obj->charId == CHAR_ID_BOO) {
             idx = 0;
         } else {
             idx = 1;
         }
         break;
-    case 0x47:
+    case CHARACTER_ANIM_PITCHER_FIDGET:
         idx = 2;
         break;
-    case 0x48:
+    case CHARACTER_ANIM_PITCHER_TAKES_MOUND:
         idx = 3;
         break;
-    case 0x60:
+    case CHARACTER_ANIM_STRUCK_OUT_CHARGE:
         idx = 4;
         break;
     default:

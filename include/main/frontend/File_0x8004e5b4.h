@@ -3,8 +3,14 @@
 
 #include "mssbTypes.h"
 #include "game/challenge/star_mission_data.h"
+#include "main/frontend/css_variants.h"
 
 #define CHAR_SELECT_GRID_SLOTS 0x24
+#define CHAR_SELECT_GRID_COLUMNS 12 // slots per row; the grid has CHAR_SELECT_GRID_SLOTS / this rows
+#define CHAR_SELECT_GRID_ROWS 3
+#define CAPTAINS_PER_PAGE 6 // slots per captain grid page; Challenge page 0 shows five
+#define CAPTAIN_GRID_ROWS 2 // rows of the regular captain grid (pages exist only in the Challenge grid)
+#include "main/frontend/css_variants.h"
 
 /* charSelectStruct (0x803C6028) as the team add/remove helpers see it. The
  * menus REL still addresses the rest of the object as a raw byte array. */
@@ -38,7 +44,7 @@ typedef struct CharSelectState {
     /* 0x78 */ u8 cursorTimer[4];
     /* 0x7C */ u8 gridClose[3];                    // GRID_CLOSE, one per GRID_KIND
     /* 0x7F */ s8 randomTimer[4];
-    /* 0x83 */ u8 variantIndex[9];
+    /* 0x83 */ u8 variantIndex[CSS_VARIANT_GROUPS];
     /* 0x8C */ u8 captainPage;
     /* 0x8D */ u8 activePort;
     /* 0x8E */ u8 captainGridActive;               // 1 shown, 2 done

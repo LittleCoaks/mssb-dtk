@@ -39,8 +39,8 @@ void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
             if (table->entries[i].speedPending) {
                 ACTSetSpeed(table->entries[i].actor, table->entries[i].speed);
             }
-            if (table->entries[i].loopAnim & 2) {
-                updateBoneParam(table->entries[i].actor, (table->entries[i].loopAnim & 1) != 0);
+            if (table->entries[i].loopAnim & LOOP_ANIM_APPLY) {
+                updateBoneParam(table->entries[i].actor, (table->entries[i].loopAnim & LOOP_ANIM_LOOP) != 0);
             }
             Set_FUN_800b2b6c((UnkB2B4C*)table->entries[i].actor, table->entries[i].mirrorBones);
             if (table->entries[i].applyControl) {
@@ -50,7 +50,7 @@ void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
             table->entries[i].animPending = FALSE;
             table->entries[i].framePending = FALSE;
             table->entries[i].speedPending = FALSE;
-            table->entries[i].loopAnim &= 1;
+            table->entries[i].loopAnim &= LOOP_ANIM_LOOP;
         }
     }
 }
@@ -178,7 +178,7 @@ void* ActorObjectInitTable(u16 count) {
         t->entries[i].animPending = 0;
         t->entries[i].speedPending = 0;
         t->entries[i].framePending = 0;
-        t->entries[i].loopAnim = 1;
+        t->entries[i].loopAnim = LOOP_ANIM_LOOP;
         t->entries[i].control.type = 0;
         t->entries[i].slot = i;
     }

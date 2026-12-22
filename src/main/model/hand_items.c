@@ -8,8 +8,6 @@
 extern struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
 extern void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
 
-#define NO_BONE 0xFFFF
-
 u16 specialBatAttachSlots[4][2] = {{2, 3}, {6, 7}, {6, 7}, {4, 5}};
 
 void updateBowserJrHandParts(CharacterModel* a, ActorObjectEntry* entry) {

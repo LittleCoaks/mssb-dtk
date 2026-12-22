@@ -42,7 +42,7 @@ f32 ballScaleFactors[13][3] = {
     { 1.5f, 2.5f, 1.5f },
 };
 
-u8 captainCharIDs[12] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
+u8 captainCharIDs[NUM_CAPTAINS] = { 0, 1, 4, 5, 10, 11, 6, 17, 2, 3, 9, 19 };
 
 CharStaticIndex characterStaticIndexes[NUM_CHOOSABLE_CHARACTERS] = {
     { 0, CHAR_ID_MARIO, 0, 1, 1, 0 },

@@ -44,11 +44,11 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
         subType = track->subType;
         type = track->type;
         switch (type) {
-        case 0:
+        case BIND_TARGET_NODE:
             ptr = &nodes[track->index].value;
             val = *ptr;
             break;
-        case 1:
+        case BIND_TARGET_A:
             if (subType == 6) {
                 ptr = extraPtr;
                 val = extraVal;
@@ -57,14 +57,15 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
                 val = *ptr;
             }
             break;
-        case 2:
+        case BIND_TARGET_D:
             ptr = &skel->entries[track->index].targets->d->value;
             val = *ptr;
             break;
-        case 3:
+        case BIND_TARGET_B:
             ptr = &skel->entries[track->index].targets->b->value;
             val = *ptr;
             break;
+        /* 4 to 7 index targets->c[type - 4]. */
         case 4:
         case 5:
         case 6:
@@ -197,13 +198,13 @@ static inline void getMorphRange(ActMorphEntry* ent, MorphSource* src, MorphRang
     u32 elemSize = ent->comps * ent->compSize;
 
     switch (ent->kind) {
-    case 0: {
+    case BIND_TARGET_NODE: {
         ActorBindNode* node = &src->nodes[ent->index];
         range->addr = node->value;
         range->size = elemSize * node->count;
         break;
     }
-    case 1:
+    case BIND_TARGET_A:
         if (ent->comps == 6) {
             range->addr = src->extraVal;
         } else {
@@ -211,18 +212,19 @@ static inline void getMorphRange(ActMorphEntry* ent, MorphSource* src, MorphRang
         }
         range->size = elemSize * src->skel->entries[ent->index].targets->a->count;
         break;
-    case 2: {
+    case BIND_TARGET_D: {
         ActorBindArray* d = src->skel->entries[ent->index].targets->d;
         range->addr = d->value;
         range->size = elemSize * d->count;
         break;
     }
-    case 3: {
+    case BIND_TARGET_B: {
         ActorBindArray* b = src->skel->entries[ent->index].targets->b;
         range->addr = b->value;
         range->size = elemSize * b->count;
         break;
     }
+    /* 4 to 7 index targets->c[kind - 4]. */
     case 4:
     case 5:
     case 6:
@@ -388,7 +390,7 @@ void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
                     }
                     break;
                 case 2:
-                    if (rec->kind == 3) {
+                    if (rec->kind == MORPH_RECORD_KIND_RGBA4) {
                         /* RGBA4 colours: each 4-bit channel is blended on its own. */
                         for (k = 0; rec->spans[k].count != 0; k++) {
                             start = rec->spans[k].start;

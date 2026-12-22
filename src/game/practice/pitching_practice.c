@@ -127,8 +127,8 @@ void pitchingPracticeControl(void) {
         pitchingPractice_BaseballControl();
         break;
     }
-    g_GameLogic.TeamStars[1] = 5;
-    g_GameLogic.TeamStars[0] = 5;
+    g_GameLogic.TeamStars[1] = MAX_TEAM_STARS;
+    g_GameLogic.TeamStars[0] = MAX_TEAM_STARS;
 }
 
 // .text:0x000B6B70 size:0x34
@@ -244,7 +244,7 @@ BOOL pitchingPracticeUpdateCompletion(void) {
     if (g_Pitcher.pitchCalledInd == 0) {
         return FALSE;
     }
-    if (g_HudEventQueue.currentEvent != 0) {
+    if (g_HudEventQueue.currentEvent != HUD_BANNER_NONE) {
         return FALSE;
     }
     g_Practice.frames_sincePracticeCompleted++;
@@ -345,20 +345,20 @@ void pitchingPracticeCountSuccess(void) {
         return;
     }
     switch (g_Practice.practiceLevel) {
-    case 0:
+    case PITCHING_PRACTICE_LEVEL_ANY:
         g_Practice.goalProgress++;
         break;
-    case 1:
-        if (g_Pitcher.ChargePitchType >= 2) {
+    case PITCHING_PRACTICE_LEVEL_CHARGE:
+        if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
             g_Practice.goalProgress++;
         }
         break;
-    case 2:
-        if (g_Pitcher.TypeOfPitch == 2) {
+    case PITCHING_PRACTICE_LEVEL_CHANGE_UP:
+        if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CHANGE_UP) {
             g_Practice.goalProgress++;
         }
         break;
-    case 3:
+    case PITCHING_PRACTICE_LEVEL_STAR:
         if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
             g_Practice.goalProgress++;
         }

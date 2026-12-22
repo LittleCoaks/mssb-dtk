@@ -11,7 +11,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera.h"
 #include "game/camera/camera_script.h"
+#include "game/camera/cutscene_state.h"
 #include "game/match_setup/scene_skip.h"
+#include "game/match_setup/inning_phase.h"
+#include "game/match_setup/match_flow.h"
 #include "game/animation/scene_effects.h"
 #include "game/sound/m_sound.h"
 #include "game/ball/ball_visuals.h"
@@ -43,7 +46,7 @@ g_RunningLogic_s g_RunningLogic;
 InMemBallType g_Ball;
 InMemPitcherType g_Pitcher;
 InMemBatterType g_Batter;
-InMemFielder g_Fielders[9];
+InMemFielder g_Fielders[NUM_FIELDERS];
 InMemRunnerType g_Runners[4];
 g_Stats_s g_Stats;
 ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
@@ -87,7 +90,7 @@ void replay_start(int alreadyReplayingInd) {
     g_MatchHudState[0xC8] = 0;
     restoreAnimationStructures();
     loadStadiumObjectsForReplay();
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
         cutscene_setActorDisplayState(i, 1);
     }
     sound_crowd_EffectsStruct.pitchSoundPlayed = 0;
@@ -126,7 +129,7 @@ void useReplayInputs(void) {
         replaceGameStructs_postReplay(1);
         return;
     }
-    if (g_Stats.playFrameCounter + 7 == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
+    if (g_Stats.playFrameCounter + REPLAY_FADE_OUT_LEAD_FRAMES == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     for (i = 0; i < 2; i++) {
@@ -154,7 +157,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     g_Stats_s* stats = &g_Stats;
 
     stats->replayInd = 0;
-    stats->replayPending = 0;
+    stats->replayPending = REPLAY_PENDING_NONE;
     memcpy(&g_GameLogic, &g_ReplayCopies.gameLogic, sizeof(g_GameLogic));
     memcpy(&g_BallsStrikesOuts, &g_ReplayCopies.ballsStrikesOuts, sizeof(g_BallsStrikesOuts));
     memcpy(&g_Scores, &g_ReplayCopies.scores, sizeof(g_Scores));
@@ -197,13 +200,13 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
 
 // .text:0x0007C194 size:0x68 mapped:0x806BB228
 BOOL checkReplaySkipButton(void) {
-    if (g_Stats.playFrameCounter < 0x5A) {
+    if (g_Stats.playFrameCounter < REPLAY_SKIP_FIRST_FRAME) {
         return FALSE;
     }
-    if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 0x3C) {
+    if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {
         return FALSE;
     }
-    return checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0;
+    return checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0;
 }
 
 // .text:0x0007C190 size:0x4 mapped:0x806BB224
@@ -242,7 +245,7 @@ void determineIfReplayShouldPlay(void) {
         if (storedInningInfo.walkOffInning != 0) {
             reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
-        if (g_Ball.homeRunClassification == 1) {
+        if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG_HOME_RUN) {
             reason = REPLAY_REASON_LONG_HOME_RUN;
         }
     } else if (g_Scores.runsScoredThisPlay != 0) {
@@ -251,13 +254,13 @@ void determineIfReplayShouldPlay(void) {
             reason = REPLAY_REASON_RBI_HIT;
             if (reason == REPLAY_REASON_RBI_HIT) {
                 InMemRunnerType* runner = &g_Runners[0];
-                if (ballsStrikesOuts->outs != 3 && runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
+                if (ballsStrikesOuts->outs != OUTS_PER_HALF_INNING && runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
                     runner->runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY) {
                     reason = REPLAY_REASON_RBI_HIT_BATTER_SAFE;
                 }
             }
-            if (ball->fielderWithBallIndexStored2 != 6 && ball->fielderWithBallIndexStored2 != 7 &&
-                ball->fielderWithBallIndexStored2 != 8) {
+            if (ball->fielderWithBallIndexStored2 != FIELDING_POSITION_LEFT_FIELD && ball->fielderWithBallIndexStored2 != FIELDING_POSITION_CENTER_FIELD &&
+                ball->fielderWithBallIndexStored2 != FIELDING_POSITION_RIGHT_FIELD) {
                 originalReason = reason;
                 reason = REPLAY_REASON_OTHER;
             }
@@ -269,7 +272,7 @@ void determineIfReplayShouldPlay(void) {
         if (result == DETAILED_RESULT_SAC_FLY) {
             if (g_Scores.scoreDifference <= 1) {
                 reason = REPLAY_REASON_SAC_FLY;
-            } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= 3) { // BUG: never true, the test above has the same bound
+            } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= INNING_PHASE_LATE) { // BUG: never true, the test above has the same bound
                 reason = REPLAY_REASON_SAC_FLY;
             }
             if (storedInningInfo.walkOffInning != 0) {
@@ -385,5 +388,5 @@ void determineIfReplayShouldPlay(void) {
         g_Stats.replayArg = originalReason;
         break;
     }
-    g_Stats.replayPending = 1;
+    g_Stats.replayPending = REPLAY_PENDING_REQUESTED;
 }

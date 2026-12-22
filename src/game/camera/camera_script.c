@@ -23,6 +23,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
 #include "game/hud/match_hud_state.h"
+#include "main/graphics/camera_projection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -1564,7 +1565,7 @@ CamWalkTarget camWalkTargets[5] = {
     {{-5.2f, 0.0f, 33.7f}, 0.04f, 11},
     {{-13.3f, 0.0f, 14.0f}, 0.04f, 12},
 };
-f32 characterWalkSpeeds[54] = {
+f32 characterWalkSpeeds[NUM_CHOOSABLE_CHARACTERS] = {
     0.06f, 0.06f, 0.08f, 0.06f, 0.04f, 0.06f, 0.05f, 0.04f, 0.05f, 0.04f,
     0.06f, 0.09f, 0.04f, 0.06f, 0.06f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
     0.04f, 0.06f, 0.06f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
@@ -1572,7 +1573,7 @@ f32 characterWalkSpeeds[54] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 characterWalkStopFrames[54] = {
+f32 characterWalkStopFrames[NUM_CHOOSABLE_CHARACTERS] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -2397,6 +2398,29 @@ extern u8 LoadModel(void*);
 #define CAM_HALF_PI 1.5707964f
 #define CAM_BALL_FOV 0.87266463f // 50 degrees
 #define CAM_TIME_FRAME 0x10000   // one frame of CamScript.motionTime
+#define CAM_TIME_FRAME_SHIFT 16   // the frame number is the motionTime value shifted right this far
+#define CAM_TIME_FRACTION_MASK 0xFFFF // the part of a motionTime value below one frame
+// scripts[0] and scripts[1] are the two screen halves; scripts[2] and scripts[3] are never used.
+#define CAM_SCRIPTS_IN_USE 2
+// A scene's CAM_CMD_END jumps the cutscene to this many frames before its end: 0x5C for the
+// championship, 8 for the rest.
+#define CAM_END_SKIP_FRAMES_CHAMPIONSHIP 0x5C
+#define CAM_END_SKIP_FRAMES 8
+// Parent depth for camMotion_evalTrack, large enough to walk the whole parent chain.
+#define CAM_EVAL_DEPTH_ALL 0xFF
+
+// CamScript.updateState
+typedef enum CAM_UPDATE_STATE {
+    CAM_UPDATE_RUN_COMMANDS = 0,
+    CAM_UPDATE_WAIT_RUNNING = 1
+} CAM_UPDATE_STATE;
+
+// CamTaskNode.state in loadFielderModelsTask
+typedef enum FIELDER_MODEL_LOAD_STATE {
+    FIELDER_MODEL_LOAD_START = 0,
+    FIELDER_MODEL_LOAD_STEP = 1,
+    FIELDER_MODEL_LOAD_DONE = 2
+} FIELDER_MODEL_LOAD_STATE;
 
 #define CAM_FILTER_LOOK_AT(target) \
     if (CTX->filterInd != 0) { \
@@ -2524,7 +2548,7 @@ void camScript_allocMotionBuffers(void) {
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
 void camScript_initScripts(void) {
     int i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < CAM_SCRIPTS_IN_USE; i++) {
         g_Camera.scripts[i].numSplineKeys = 1;
         g_Camera.scripts[i].motionTime = 0;
         g_Camera.scripts[i].motionLength = 0;
@@ -2830,7 +2854,7 @@ void camMotion_relocate(u8* data) {
     for (i = 0; i < motion->numTracks; i++) {
         offsets[i + 1] += (u32)motion;
     }
-    CTX->motionLength = (u32)motion->length << 16;
+    CTX->motionLength = (u32)motion->length << CAM_TIME_FRAME_SHIFT;
 }
 
 typedef struct CamTimeKey {
@@ -2855,8 +2879,8 @@ u32 camMotion_findTimeKey(u8* script, u32 time) {
     CamTimeTable* table;
 
     table = (CamTimeTable*)((CamMotionHdr*)script)->streams[0];
-    frame = time >> 16;
-    frac = time & 0xFFFF;
+    frame = time >> CAM_TIME_FRAME_SHIFT;
+    frac = time & CAM_TIME_FRACTION_MASK;
     found = 0;
     count = table->count;
     entry = table->entries;
@@ -2986,12 +3010,12 @@ typedef union CamEvalScratch {
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void camSpline_addMotionKey(CamMotionHdr* script, u32 time, s16 trackIdx) {
-    u16 frac = time & 0xFFFF;
+    u16 frac = time & CAM_TIME_FRACTION_MASK;
     CamChannel* track = (CamChannel*)script->streams[trackIdx + 1];
     u32 stride = camTrackKeySizes[track->type];
     u16 count = track->count;
     u8* keys = track->keys;
-    u32 frame = time >> 16;
+    u32 frame = time >> CAM_TIME_FRAME_SHIFT;
     CamTrackKey* key = (CamTrackKey*)(keys + (count - 1) * stride);
     u8 added = 0;
 
@@ -3006,7 +3030,7 @@ void camSpline_addMotionKey(CamMotionHdr* script, u32 time, s16 trackIdx) {
             u16 nextFrame;
             key = (CamTrackKey*)keys;
             keys += stride;
-            while (((u32)(nextFrame = ((CamTrackKey*)keys)->frame) << 16) <= time) {
+            while (((u32)(nextFrame = ((CamTrackKey*)keys)->frame) << CAM_TIME_FRAME_SHIFT) <= time) {
                 key = (CamTrackKey*)keys;
                 keys += stride;
             }
@@ -3131,19 +3155,19 @@ void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* 
     if (track->parent >= 0 && depth != 0) {
         camMotion_evalTrack(script, time, track->parent, depth - 1, view);
     }
-    frame = time >> 16;
+    frame = time >> CAM_TIME_FRAME_SHIFT;
     stride = camTrackKeySizes[track->type];
     frac = time;
     key = (CamTrackKey*)(keys + (track->count - 1) * stride);
     if (track->count != 1 && frame < key->frame) {
         key = (CamTrackKey*)keys;
         next = (CamTrackKey*)(keys + stride);
-        while (((u32)next->frame << 16) <= time) {
+        while (((u32)next->frame << CAM_TIME_FRAME_SHIFT) <= time) {
             key = next;
             next = (CamTrackKey*)((u8*)next + stride);
         }
         if (key->frame != frame || frac != 0) {
-            fraction = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
+            fraction = ((f32)(time - ((u32)key->frame << CAM_TIME_FRAME_SHIFT)) / 65536.0f) / (f32)(next->frame - key->frame);
             i = 0;
             do {
                 camVecLerp(&scratch.interp.values[i], &((CamKeyVectors*)next)->values[i],
@@ -3211,7 +3235,7 @@ void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* 
         vec.z = trans[3][2];
         PSMTX44Identity(rot);
         camEval_reset(&scratch.eval.child);
-        camMotion_evalTrack(script, time, track->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
+        camMotion_evalTrack(script, time, track->target, CAM_EVAL_DEPTH_ALL, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
         target.x = view->target.x = scratch.eval.child.eye.x;
         target.y = view->target.y = scratch.eval.child.eye.y;
         target.z = view->target.z = scratch.eval.child.eye.z;
@@ -4017,20 +4041,20 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_END:
             if (g_Stats.replayInd != 0) {
-                g_Stats.replayPending = 5;
+                g_Stats.replayPending = REPLAY_PENDING_END_FADE_OUT;
             } else if (g_pCutsceneState->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
-                int skipToFrame = g_pCutsceneState->endFrame - 0x5C;
+                int skipToFrame = g_pCutsceneState->endFrame - CAM_END_SKIP_FRAMES_CHAMPIONSHIP;
                 if (g_pCutsceneState->frame < skipToFrame) {
                     g_pCutsceneState->frame = skipToFrame;
                 }
             } else {
-                int skipToFrame = g_pCutsceneState->endFrame - 8;
+                int skipToFrame = g_pCutsceneState->endFrame - CAM_END_SKIP_FRAMES;
                 if (g_pCutsceneState->frame < skipToFrame) {
                     g_pCutsceneState->frame = skipToFrame;
                 }
             }
             g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
-            setScissorMode(1);
+            setScissorMode(SCISSOR_MODE_FULL);
             anim[0xAD] = 0;
             ctx->finishedInd = 1;
             return TRUE;
@@ -4240,7 +4264,10 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_SET_TARGET_SCORER:
             CTX->followHeadingInd = 0;
             CTX->followTargetInd = 0;
-            if (CTX->lastRunnerScored == 1) {
+            // lastRunnerScored is a g_Runners slot. Slot 1 gives the runner from first; every other slot,
+            // slot 3 (from third) included, gives the runner from second. So CAM_TARGET_RUNNER_FROM_THIRD
+            // is never used here.
+            if (CTX->lastRunnerScored == RUNNER_SLOT_FROM_FIRST) {
                 CTX->targetId = CAM_TARGET_RUNNER_FROM_FIRST;
             } else {
                 CTX->targetId = CAM_TARGET_RUNNER_FROM_SECOND;
@@ -4265,7 +4292,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 4;
             break;
         case CAM_CMD_GOTO_IF_SCORER_FROM_THIRD:
-            if (CTX->lastRunnerScored == 3) {
+            if (CTX->lastRunnerScored == RUNNER_SLOT_FROM_THIRD) {
                 ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
@@ -4516,10 +4543,10 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_SET_SPLIT_SCREEN:
             CTX->splitScreenInd = ctx->cmd[1];
             if (CTX->splitScreenInd == 1) {
-                setScissorMode(2);
+                setScissorMode(SCISSOR_MODE_SPLIT);
                 anim[0xAD] = 1;
             } else {
-                setScissorMode(1);
+                setScissorMode(SCISSOR_MODE_FULL);
                 anim[0xAD] = 0;
             }
             ctx->cmd += 2;
@@ -4530,10 +4557,10 @@ BOOL camScript_runCommands(void) {
             int secondScene;
             CTX->splitScreenInd = 1;
             if (ctx->cmd[2] >= 0) {
-                setScissorMode(2);
+                setScissorMode(SCISSOR_MODE_SPLIT);
                 anim[0xAD] = 1;
             } else {
-                setScissorMode(1);
+                setScissorMode(SCISSOR_MODE_FULL);
                 anim[0xAD] = 0;
             }
             if (ctx->cmd[0] == CAM_CMD_START_SPLIT_SCREEN) {
@@ -4556,7 +4583,7 @@ BOOL camScript_runCommands(void) {
             g_pCamera->scripts[1].sceneId = secondScene;
             g_pCamera->scripts[1].runningInd = 1;
             g_pCamera->scripts[1].motionTime = 0;
-            g_pCamera->scripts[1].updateState = 0;
+            g_pCamera->scripts[1].updateState = CAM_UPDATE_RUN_COMMANDS;
             g_pCamera->scripts[1].cmd = camSceneScripts[secondScene];
             g_pCamera->scripts[0].cmd = camSceneScripts[scene];
             g_pCamera->splitScreenStarted = 1;
@@ -4594,7 +4621,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
-            if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
+            if (g_Ball.landingSpotZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
                 ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
@@ -4784,34 +4811,34 @@ BOOL camScript_runCommands(void) {
 void loadFielderModelsTask(void) {
     CamTaskNode* task = (CamTaskNode*)currentDrawingItem;
     switch (task->state) {
-    case 0:
-        task->state = 1;
+    case FIELDER_MODEL_LOAD_START:
+        task->state = FIELDER_MODEL_LOAD_STEP;
         break;
-    case 1: {
+    case FIELDER_MODEL_LOAD_STEP: {
         u16 i = task->slot;
         AnimObject* actor = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
-            if (i < 9) {
+            if (i < PLAYERS_PER_TEAM) {
                 task->slot = i + 1;
-                task->state = 0;
+                task->state = FIELDER_MODEL_LOAD_START;
             } else {
-                task->state = 2;
+                task->state = FIELDER_MODEL_LOAD_DONE;
             }
         } else if (actor == NULL || LoadModel(actor) != 0) {
-            if (task->slot < 9) {
+            if (task->slot < PLAYERS_PER_TEAM) {
                 task->slot = task->slot + 1;
-                task->state = 0;
+                task->state = FIELDER_MODEL_LOAD_START;
             } else {
-                task->state = 2;
+                task->state = FIELDER_MODEL_LOAD_DONE;
             }
         }
         break;
     }
-    case 2:
+    case FIELDER_MODEL_LOAD_DONE:
         task->parent->modelsLoadedInd = 1;
         removeCurrentDrawingItem();
-        task->state = 0;
+        task->state = FIELDER_MODEL_LOAD_START;
         break;
     }
 }
@@ -4830,7 +4857,7 @@ void camScript_update(void) {
         CTX->prevTargetId = CTX->targetId;
         CTX->prevMotionId = CTX->motionId;
         switch (CTX->updateState) {
-        case 0:
+        case CAM_UPDATE_RUN_COMMANDS:
             if (CTX->runningInd != 0) {
                 if (camScript_runCommands() != 0) {
                     CTX->runningInd = 0;
@@ -4846,9 +4873,9 @@ void camScript_update(void) {
                 }
             }
             break;
-        case 1:
+        case CAM_UPDATE_WAIT_RUNNING:
             if (CTX->runningInd == 0) {
-                CTX->updateState = 0;
+                CTX->updateState = CAM_UPDATE_RUN_COMMANDS;
             }
             break;
         }
@@ -4860,7 +4887,7 @@ void camSpline_resetBoth(void) {
     CamSpline* spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     int i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < CAM_SCRIPTS_IN_USE; i++) {
         spline = &g_Camera.scripts[i].spline;
         spline->numPts = 0;
         spline->_08 = 0;
@@ -4902,7 +4929,7 @@ void camSpline_reset(int idx) {
 // .text:0x000FD4DC size:0x40 mapped:0x8073C570
 void camSpline_rebuild(void) {
     CamScript* ctx = CTX;
-    if ((ctx->motionTime >> 16) == 0) {
+    if ((ctx->motionTime >> CAM_TIME_FRAME_SHIFT) == 0) {
         ctx->spline.numPts = ctx->numSplineKeys;
     }
     camSpline_sampleCurve();
@@ -5009,7 +5036,7 @@ void camScript_startMotion(void) {
 // .text:0x000FC448 size:0x4F0 mapped:0x8073B4DC
 void camScript_initMotions(void) {
     int i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < CAM_SCRIPTS_IN_USE; i++) {
         g_CamScriptContext.script = &g_Camera.scripts[i];
         CAM_LOAD_MOTION();
         camScript_snapView();
@@ -5030,7 +5057,7 @@ static inline void camera_setScene(s32 scene) {
     CTX->cmd = camSceneScripts[scene];
     CTX->runningInd = TRUE;
     CTX->motionTime = 0;
-    CTX->updateState = 0;
+    CTX->updateState = CAM_UPDATE_RUN_COMMANDS;
 }
 
 static inline void camera_startReplayScene(int kind) {

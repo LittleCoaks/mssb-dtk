@@ -17,8 +17,8 @@ MenuSongEntry menuSongTable[] = {
 };
 SND_VOICEID currentMenuSoundEffectVoice = SND_ID_ERROR;
 void **menuMusicGroupData;
-u32 menuMusicSequenceIds[4];
-s16 menuMusicCurrentSong[4];
+u32 menuMusicSequenceIds[MENU_MUSIC_SLOT_COUNT];
+s16 menuMusicCurrentSong[MENU_MUSIC_SLOT_COUNT];
 
 // NOTE: -inline deferred makes MWCC emit functions in REVERSE source order,
 // so definitions below are written in reverse of their final .text addresses.
@@ -54,7 +54,7 @@ void stopMenuMusicSlot(u16 slot) {
 void stopAllMenuMusic(void) {
     u16 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MENU_MUSIC_SLOT_COUNT; i++) {
         stopMenuMusicSlot(i);
     }
 }

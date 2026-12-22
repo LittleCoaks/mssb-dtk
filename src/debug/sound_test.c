@@ -437,9 +437,16 @@ static u8 gTopState;
 static u8 gVoiceGroup;
 static u8 gUnused2FD8;
 
+/* States of the sndTestLoadVoice, sndTestLoadVoice2, sndTestLoadSurround and sndTestLoadTrainingSe loaders. */
+enum SND_TEST_LOAD_STATE {
+    SND_TEST_LOAD_START,
+    SND_TEST_LOAD_WAIT,
+    SND_TEST_LOAD_OPEN_SCREEN,
+};
+
 // .text:0x0000C2A4 size:0x38
 void sndTestExit(void) {
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 
@@ -448,7 +455,7 @@ void sndTestLoadVoice(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     switch (gVoiceState) {
-    case 0: {
+    case SND_TEST_LOAD_START: {
         AudioLoaderTask *task;
         s32 group;
 
@@ -462,20 +469,20 @@ void sndTestLoadVoice(void) {
         gVoiceState++;
         break;
     }
-    case 1:
+    case SND_TEST_LOAD_WAIT:
         if (cur->state != 0) {
-            if (gVoiceGroup != 0x11) {
+            if (gVoiceGroup != (s32)ARRAY_COUNT(gVoiceFxIds) - 1) {
                 gVoiceGroup++;
-                gVoiceState = 0;
+                gVoiceState = SND_TEST_LOAD_START;
             } else {
                 cur->state = 0;
                 gVoiceState++;
             }
         }
         break;
-    case 2:
+    case SND_TEST_LOAD_OPEN_SCREEN:
         cur->func = sndTestVoiceScreen;
-        gVoiceState = 0;
+        gVoiceState = SND_TEST_LOAD_START;
         break;
     }
 }
@@ -516,7 +523,7 @@ void sndTestVoiceScreen(void) {
 
 // .text:0x0000BF34 size:0x7C
 s32 sndTestStartFx(s16 fxid) {
-    SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, 0x3F, 0);
+    SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, SOUND_PAN_CENTER, 0);
 
     OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, SND_MIDICTRL_REVERB, getFxReverbLevel()) ? "succeed" : "failed");
     return voice;
@@ -533,7 +540,7 @@ void sndTestLoadVoice2(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     switch (gVoice2State) {
-    case 0: {
+    case SND_TEST_LOAD_START: {
         AudioLoaderTask *task;
         s32 group;
 
@@ -547,20 +554,20 @@ void sndTestLoadVoice2(void) {
         gVoice2State++;
         break;
     }
-    case 1:
+    case SND_TEST_LOAD_WAIT:
         if (cur->state != 0) {
-            if (gVoice2Group != 0x1F) {
+            if (gVoice2Group != (s32)ARRAY_COUNT(gVoiceGroupIds) - 1) {
                 gVoice2Group++;
-                gVoice2State = 0;
+                gVoice2State = SND_TEST_LOAD_START;
             } else {
                 cur->state = 0;
                 gVoice2State++;
             }
         }
         break;
-    case 2:
+    case SND_TEST_LOAD_OPEN_SCREEN:
         cur->func = sndTestVoice2Screen;
-        gVoice2State = 0;
+        gVoice2State = SND_TEST_LOAD_START;
         break;
     }
 }
@@ -599,12 +606,21 @@ void sndTestVoice2Screen(void) {
     }
 }
 
+/* States of sndTestLoadSe. Steps 2 and 3 also set cur->state to 0. Steps 2 to 5 have no name: they only count up. */
+enum SND_TEST_SE_LOAD_STATE {
+    SND_TEST_SE_LOAD_START_GROUP_28,
+    SND_TEST_SE_LOAD_WAIT_GROUP_28 = 1,
+    SND_TEST_SE_LOAD_START_GROUP_49 = 6,
+    SND_TEST_SE_LOAD_WAIT_GROUP_49,
+    SND_TEST_SE_LOAD_OPEN_SCREEN,
+};
+
 // .text:0x0000BA64 size:0x19C
 void sndTestLoadSe(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     switch (gSeState) {
-    case 0: {
+    case SND_TEST_SE_LOAD_START_GROUP_28: {
         AudioLoaderTask *task;
 
         cur->state = 0;
@@ -616,7 +632,7 @@ void sndTestLoadSe(void) {
         gSeState++;
         break;
     }
-    case 1:
+    case SND_TEST_SE_LOAD_WAIT_GROUP_28:
         if (cur->state != 0) {
             cur->state = 0;
             gSeState++;
@@ -636,7 +652,7 @@ void sndTestLoadSe(void) {
     case 5:
         gSeState++;
         break;
-    case 6: {
+    case SND_TEST_SE_LOAD_START_GROUP_49: {
         AudioLoaderTask *task;
 
         cur->state = 0;
@@ -648,15 +664,15 @@ void sndTestLoadSe(void) {
         gSeState++;
         break;
     }
-    case 7:
+    case SND_TEST_SE_LOAD_WAIT_GROUP_49:
         if (cur->state != 0) {
             cur->state = 0;
             gSeState++;
         }
         break;
-    case 8:
+    case SND_TEST_SE_LOAD_OPEN_SCREEN:
         cur->func = sndTestSeScreen;
-        gSeState = 0;
+        gSeState = SND_TEST_SE_LOAD_START_GROUP_28;
         break;
     }
 }
@@ -763,7 +779,7 @@ void sndTestLoadSurround(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     switch (gSurroundState) {
-    case 0: {
+    case SND_TEST_LOAD_START: {
         AudioLoaderTask *task;
 
         cur->state = 0;
@@ -775,7 +791,7 @@ void sndTestLoadSurround(void) {
         gSurroundState++;
         break;
     }
-    case 1:
+    case SND_TEST_LOAD_WAIT:
         if (cur->state != 0) {
             audioFileDescriptors.soundMode = SND_OUTPUTMODE_SURROUND;
             sndOutputMode(SND_OUTPUTMODE_SURROUND);
@@ -783,10 +799,10 @@ void sndTestLoadSurround(void) {
             gSurroundState++;
         }
         break;
-    case 2:
+    case SND_TEST_LOAD_OPEN_SCREEN:
         cur->func = sndTestSurroundScreen;
         gSndTest.active = FALSE;
-        gSurroundState = 0;
+        gSurroundState = SND_TEST_LOAD_START;
         break;
     }
 }
@@ -1026,7 +1042,7 @@ void sndTestLoadTrainingSe(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     switch (gTrainingState) {
-    case 0: {
+    case SND_TEST_LOAD_START: {
         AudioLoaderTask *task;
 
         cur->state = 0;
@@ -1038,15 +1054,15 @@ void sndTestLoadTrainingSe(void) {
         gTrainingState++;
         break;
     }
-    case 1:
+    case SND_TEST_LOAD_WAIT:
         if (cur->state != 0) {
             cur->state = 0;
             gTrainingState++;
         }
         break;
-    case 2:
+    case SND_TEST_LOAD_OPEN_SCREEN:
         cur->func = sndTestTrainingSeScreen;
-        gTrainingState = 0;
+        gTrainingState = SND_TEST_LOAD_START;
         break;
     }
 }
@@ -1256,11 +1272,11 @@ void sndTestAudioLoaderTask(void) {
     switch (task->state) {
     case AUDIO_LOAD_READ:
         audioFileDescriptors.files[task->fileIndex] =
-            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, 1, 0);
+            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, DISK_LOAD_RAW, 0);
         task->state = AUDIO_LOAD_WAIT;
         break;
     case AUDIO_LOAD_WAIT:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);
@@ -1269,7 +1285,7 @@ void sndTestAudioLoaderTask(void) {
     case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
             trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
-            task->parent->state = 1;
+            task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;

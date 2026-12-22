@@ -3,6 +3,7 @@
 #include "main/challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/roster_init.h" // LINEUP_POSITION_DH
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 
@@ -12,9 +13,6 @@ extern SimulationControl g_SimulationControl;
 #define RUNNER_ON_FIRST (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)
 #define RUNNERS_ON_FIRST_AND_SECOND (RUNNER_ON_FIRST | RUNNER_BIT_ON_SECOND)
 #define BASES_LOADED (RUNNERS_ON_FIRST_AND_SECOND | RUNNER_BIT_ON_THIRD)
-
-// The lineup position of a player who bats without fielding
-#define LINEUP_POSITION_DH 9
 
 // g_FieldingLogic.infieldFlyIndicator; 1 is a pop-up that may still be called
 #define INFIELD_FLY_CALLED 2
@@ -266,7 +264,7 @@ void setDefaultPlayTrackingVariables1(void) {
     for (i = 0; i < (int)ARRAY_COUNT(storedInningInfo.catches); i++) {
         storedInningInfo.catches[i].fielderIndex = -1;
         storedInningInfo.catches[i].outsDuringPossession = -1;
-        storedInningInfo.catches[i].baseStandingOn = -1;
+        storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_NONE;
     }
     storedInningInfo.fielderWithBallIndex = -1;
 }
@@ -302,24 +300,24 @@ void setAtBatResult(void) {
                                 storedInningInfo.catches[i].fielderIndex = fielder;
                                 storedInningInfo.catches[i].outsDuringPossession = g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
                                 coverage = g_Fielders[fielder].locationResponsibleForCovering;
-                                if (coverage >= 0 && coverage <= 3) {
+                                if (coverage >= 0 && coverage <= COVER_LOCATION_THIRD) {
                                     switch (coverage) {
-                                        case 0:
+                                        case COVER_LOCATION_HOME:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & BASES_LOADED) == BASES_LOADED) {
-                                                storedInningInfo.catches[i].baseStandingOn = 0;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_HOME;
                                             }
                                             break;
-                                        case 1:
-                                            storedInningInfo.catches[i].baseStandingOn = 1;
+                                        case COVER_LOCATION_FIRST:
+                                            storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_FIRST;
                                             break;
-                                        case 2:
+                                        case COVER_LOCATION_SECOND:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_ON_FIRST) == RUNNER_ON_FIRST) {
-                                                storedInningInfo.catches[i].baseStandingOn = 2;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_SECOND;
                                             }
                                             break;
                                         default:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNERS_ON_FIRST_AND_SECOND) == RUNNERS_ON_FIRST_AND_SECOND) {
-                                                storedInningInfo.catches[i].baseStandingOn = 3;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_THIRD;
                                             }
                                             break;
                                     }
@@ -362,7 +360,7 @@ void setAtBatResult(void) {
 // .text:0x0009D600 size:0xA4 mapped:0x806DC694
 void setStrikeoutOrWalkAtBatResult(void) {
     if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
-        if (g_Batter.missedBuntStatus != 0) {
+        if (g_Batter.missedBuntStatus != MISSED_BUNT_STATUS_NONE) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_STRIKEOUT_MISSED_BUNT;
         } else if (g_Batter.missSwingOrBunt != DID_SWING_TYPE_NONE) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_STRIKEOUT_SWINGING;
@@ -396,7 +394,7 @@ void setHomeRunAtBatResult(void) {
 
 // .text:0x0009D550 size:0x44 mapped:0x806DC5E4
 void setFoulAtBatResult(void) {
-    if (g_Ball.buntInd != 0 && g_BallsStrikesOuts.strikes >= 3) {
+    if (g_Ball.buntInd != 0 && g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
         storedInningInfo.abResultFinal = DETAILED_RESULT_STRIKEOUT_FOUL_BUNT;
     } else {
         storedInningInfo.abResultFinal = DETAILED_RESULT_FOUL;
@@ -416,21 +414,21 @@ BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void) {
             runnerScoredOnlyRun = TRUE;
         }
         baseEarned = g_Runners[0].baseNumberEarned_NotIncludingFieldersChoice;
-        if (baseEarned == 0 && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
+        if (baseEarned == BASE_HOME && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             storedInningInfo.abResultFinal = DETAILED_RESULT_INSIDE_THE_PARK_HOME_RUN;
-        } else if (baseEarned == 3) {
+        } else if (baseEarned == BASE_THIRD) {
             if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
                 storedInningInfo.abResultFinal = DETAILED_RESULT_RBI_TRIPLE;
             } else {
                 storedInningInfo.abResultTemporary = DETAILED_RESULT_TRIPLE;
             }
-        } else if (baseEarned == 2) {
+        } else if (baseEarned == BASE_SECOND) {
             if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
                 storedInningInfo.abResultFinal = DETAILED_RESULT_RBI_DOUBLE;
             } else {
                 storedInningInfo.abResultTemporary = DETAILED_RESULT_DOUBLE;
             }
-        } else if (baseEarned == 1) {
+        } else if (baseEarned == BASE_FIRST) {
             s8 zone = g_Ball.ballZoneWhenCaught;
             if (zone >= BALL_ZONE_IF_GRASS && zone <= BALL_ZONE_IF_DIRT) {
                 if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
@@ -480,7 +478,7 @@ void atBatResultsForOuts(void) {
     }
 
     if (g_BallsStrikesOuts.storedOuts + 3 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED) {
-        if (g_BallsStrikesOuts.outs == 3 || g_RunningLogic.nOffensivePlayersOnField == 0) {
+        if (g_BallsStrikesOuts.outs == OUTS_PER_HALF_INNING || g_RunningLogic.nOffensivePlayersOnField == 0) {
             storedInningInfo.abResultFinal = DETAILED_RESULT_TRIPLE_PLAY;
             if (storedInningInfo.catches[2].outsDuringPossession == 3 ||
                 storedInningInfo.catches[3].outsDuringPossession == 3) {
@@ -505,9 +503,9 @@ void atBatResultsForOuts(void) {
     if (g_BallsStrikesOuts.storedOuts + 1 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED &&
         storedInningInfo.catches[2].fielderIndex == FIELDING_POSITION_FIRST_BASE && storedInningInfo.catches[0].outsDuringPossession == 0) {
         s8 base = storedInningInfo.catches[1].baseStandingOn;
-        if (g_Runners[(base + 3) & 3].forcedToAdvanceInd != 0 && base >= 0 && base != 1 &&
+        if (g_Runners[(base + 3) & 3].forcedToAdvanceInd != 0 && base >= 0 && base != COVER_LOCATION_FIRST &&
             storedInningInfo.catches[1].outsDuringPossession == 1 &&
-            storedInningInfo.catches[2].outsDuringPossession == 1 && storedInningInfo.catches[2].baseStandingOn == 1) {
+            storedInningInfo.catches[2].outsDuringPossession == 1 && storedInningInfo.catches[2].baseStandingOn == COVER_LOCATION_FIRST) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE;
         }
     }

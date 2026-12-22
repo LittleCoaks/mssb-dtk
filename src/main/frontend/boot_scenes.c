@@ -1,4 +1,5 @@
 #include <string.h>
+#include "menus/system/menu_sounds.h"
 #include "mssbTypes.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
@@ -119,6 +120,57 @@ typedef enum _BOOT_RESULT {
     BOOT_RESULT_START_PRESSED = 2,
     BOOT_RESULT_DEMO_MATCH = 3,
 } BOOT_RESULT;
+
+/* BootScene.step in initBootSequence: the movie before the title screen. */
+typedef enum _BOOT_MOVIE_STEP {
+    BOOT_MOVIE_STEP_INIT = 0,
+    BOOT_MOVIE_STEP_OPEN = 1,
+    BOOT_MOVIE_STEP_START = 2,
+    BOOT_MOVIE_STEP_PLAYING = 3,
+    BOOT_MOVIE_STEP_WAIT_STOP = 4,
+    BOOT_MOVIE_STEP_FADE_OUT = 5,
+} BOOT_MOVIE_STEP;
+
+/* BootScene.step in the title screen functions (titleScreenUITask, bootScenes_updateTitleScreen). */
+typedef enum _TITLE_STEP {
+    TITLE_STEP_SETUP = 0,
+    TITLE_STEP_INTRO = 1,
+    TITLE_STEP_LOGO = 2,
+    TITLE_STEP_PRESS = 3,
+    TITLE_STEP_START = 4,
+    TITLE_STEP_REPLAY = 5,
+    TITLE_STEP_DEMO = 6,
+} TITLE_STEP;
+
+/* BootScene.step in bootScenes_updateLogos: red logo, centered logo, last logo, each fades in, holds, fades out. */
+typedef enum _BOOT_LOGO_STEP {
+    BOOT_LOGO_RED_IN = 0,
+    BOOT_LOGO_RED_HOLD = 1,
+    BOOT_LOGO_RED_OUT = 2,
+    BOOT_LOGO_CENTER_IN = 3,
+    BOOT_LOGO_CENTER_HOLD = 4,
+    BOOT_LOGO_CENTER_OUT = 5,
+    BOOT_LOGO_LAST_IN = 6,
+    BOOT_LOGO_LAST_HOLD = 7,
+    BOOT_LOGO_LAST_OUT = 8,  // also waits for the disk load to finish
+    BOOT_LOGO_DONE = 9,
+} BOOT_LOGO_STEP;
+
+/* BootScene.step in bootScenes_updateHealthWarning. */
+typedef enum _BOOT_HEALTH_STEP {
+    BOOT_HEALTH_FADE_IN = 0,
+    BOOT_HEALTH_WAIT = 1,
+    BOOT_HEALTH_PROMPT_IN = 2,
+    BOOT_HEALTH_PROMPT_OUT = 3,
+    BOOT_HEALTH_FADE_OUT = 4,
+} BOOT_HEALTH_STEP;
+
+/* BootScene.step in bootScenes_load. */
+typedef enum _BOOT_LOAD_STEP {
+    BOOT_LOAD_START = 0,
+    BOOT_LOAD_WAIT_TITLE = 1,
+    BOOT_LOAD_WAIT_BOOT = 2,
+} BOOT_LOAD_STEP;
 
 /* A loaded texture file: offsets on disk, addresses once relocated. */
 typedef struct BootTextureFile {
@@ -444,13 +496,13 @@ void bootScenes_draw(void* itemArg) {
         gOz_GXSetTexture(4, 0, 0);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(0.0f, 0.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / 30.0f));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
         GXPosition3f32(640.0f, 0.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / 30.0f));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
         GXPosition3f32(640.0f, 448.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / 30.0f));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
         GXPosition3f32(0.0f, 448.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / 30.0f));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
         break;
     }
 }
@@ -466,7 +518,7 @@ void initBootSequence(void) {
     s16 state = scene->step;
 
     switch (state) {
-    case 0:
+    case BOOT_MOVIE_STEP_INIT:
         scene->fade = 0;
         scene->timer = 0;
         scene->movie = _OSAllocFromHeap(0x20, sizeof(MovieDecoder));
@@ -475,13 +527,13 @@ void initBootSequence(void) {
         movie_init(scene->movieStreamBuffer, 0x400000);
         scene->step++;
         break;
-    case 1:
-        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, 0, 0)) {
+    case BOOT_MOVIE_STEP_OPEN:
+        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, MOVIE_FORMAT_RGB565, 0)) {
             setActiveDecoder(scene->movie);
             scene->step++;
         }
         break;
-    case 2:
+    case BOOT_MOVIE_STEP_START:
         if (movie_isOpen()) {
             u32 size = movie_getWorkSize(scene->movie);
             scene->movieWorkBuffer = _OSAllocFromHeap(0x20, size);
@@ -490,12 +542,12 @@ void initBootSequence(void) {
             scene->step++;
         }
         break;
-    case 3:
+    case BOOT_MOVIE_STEP_PLAYING:
         if (g_PadInput[0].rep & PAD_BUTTON_START) {
-            scene->step = 5;
+            scene->step = BOOT_MOVIE_STEP_FADE_OUT;
             break;
         }
-    case 4:
+    case BOOT_MOVIE_STEP_WAIT_STOP:
         if (movie_isStopped(scene->movie)) {
             setActiveDecoder(NULL);
             movie_close(scene->movie);
@@ -503,21 +555,21 @@ void initBootSequence(void) {
             freeMemoryBlock(scene->movieWorkBuffer);
             freeMemoryBlock(scene->movieStreamBuffer);
             freeMemoryBlock(scene->movie);
-            scene->step = 0;
+            scene->step = TITLE_STEP_SETUP;
             ((BootScene*)currentDrawingItem)->result = BOOT_RESULT_RUNNING;
             currentDrawingItem->func = bootScenes_updateTitleScreen;
             return;
         }
         break;
-    case 5:
+    case BOOT_MOVIE_STEP_FADE_OUT:
         if (++scene->fade == BOOT_FADE_FRAMES) {
             movie_stop(scene->movie);
-            scene->step = 4;
+            scene->step = BOOT_MOVIE_STEP_WAIT_STOP;
         }
         break;
     }
 
-    if (scene->step >= 3) {
+    if (scene->step >= BOOT_MOVIE_STEP_PLAYING) {
         movie_update();
     }
     if (scene->fade != 0) {
@@ -535,7 +587,7 @@ void titleScreenUITask(void) {
     s32 i;
 
     switch (scene->step) {
-    case 1:
+    case TITLE_STEP_INTRO:
         if (scene->timer != 0) {
             scene->timer = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -555,12 +607,12 @@ void titleScreenUITask(void) {
             scene->step++;
         }
         break;
-    case 2:
+    case TITLE_STEP_LOGO:
         if ((BOOT_REC(2)->frame >> 16) == 0x64) {
             scene->step++;
         }
         break;
-    case 3:
+    case TITLE_STEP_PRESS:
         if (g_PadInput[0].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) {
             for (i = 0; i < 4; i++) {
                 if (g_PadInput[i].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) {
@@ -568,26 +620,26 @@ void titleScreenUITask(void) {
                     break;
                 }
             }
-            scene->step = 4;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            scene->step = TITLE_STEP_START;
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
             if (attractPlaysDemoNext != 0) {
-                scene->step = 6;
+                scene->step = TITLE_STEP_DEMO;
             } else {
-                scene->step = 5;
+                scene->step = TITLE_STEP_REPLAY;
             }
             attractPlaysDemoNext = attractPlaysDemoNext ^ 1;
         }
-        if (scene->step != 3) {
+        if (scene->step != TITLE_STEP_PRESS) {
             BOOT_REC(1)->playMode = UI_PLAY_STOP;
             BOOT_REC(2)->playMode = UI_PLAY_STOP;
             BOOT_REC(0)->frame = 0;
             BOOT_REC(0)->playMode = UI_PLAY_FORWARD;
         }
         break;
-    case 4:
-    case 5:
-    case 6:
+    case TITLE_STEP_START:
+    case TITLE_STEP_REPLAY:
+    case TITLE_STEP_DEMO:
         if (sndFXCheck(scene->titleVoice) != SND_ID_ERROR) {
             if (scene->voiceFade > 0) {
                 if (sndFXCtrl(scene->titleVoice, 7, (u8)((--scene->voiceFade * 0x6E) / 8)) != 0) {
@@ -602,7 +654,7 @@ void titleScreenUITask(void) {
         if ((BOOT_REC(0)->frame >> 16) == 0x14) {
             removeGraphicsElementFromScene(item);
             switch (scene->step) {
-            case 4:
+            case TITLE_STEP_START:
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 freeAlignedMemoryBlock(scene->bootTextures);
@@ -611,10 +663,10 @@ void titleScreenUITask(void) {
                 freeAlignedMemoryBlock(scene->drawItems);
                 scene->result = BOOT_RESULT_START_PRESSED;
                 break;
-            case 5:
+            case TITLE_STEP_REPLAY:
                 scene->result = BOOT_RESULT_REPLAY_MOVIE;
                 break;
-            case 6:
+            case TITLE_STEP_DEMO:
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 popSoundGroupChecked();
@@ -636,12 +688,12 @@ void bootScenes_updateTitleScreen(void) {
     BootScene* scene = (BootScene*)currentDrawingItem;
     DrawingSceneStruct* node;
 
-    if (g_FileLoader.aramCachePending == 0 && scene->step != 6) {
+    if (g_FileLoader.aramCachePending == 0 && scene->step != TITLE_STEP_DEMO) {
         updateFileLoadQueue();
     }
 
     switch (scene->step) {
-    case 0:
+    case TITLE_STEP_SETUP:
         if (scene->state != 0) {
             node = insertSceneTask(titleScreenUITask, currentDrawingItem->priority);
             addGraphicsElementToScene(node, titleScreenUIRecords);
@@ -651,14 +703,14 @@ void bootScenes_updateTitleScreen(void) {
             scene->step++;
         }
         break;
-    case 5:
+    case TITLE_STEP_REPLAY:
         if (((BootScene*)currentDrawingItem)->result != BOOT_RESULT_RUNNING) {
-            scene->step = 0;
+            scene->step = BOOT_MOVIE_STEP_INIT;
             currentDrawingItem->func = initBootSequence;
         }
         break;
-    case 4:
-    case 6:
+    case TITLE_STEP_START:
+    case TITLE_STEP_DEMO:
         if (((BootScene*)currentDrawingItem)->result != BOOT_RESULT_RUNNING) {
             scene->step = 0;
             currentDrawingItem->func = bootScenes_removeWhenResultRead;
@@ -673,35 +725,35 @@ void bootScenes_updateLogos(void) {
     BOOL updateLoads = TRUE;
 
     switch (state) {
-    case 0:
+    case BOOT_LOGO_RED_IN:
 #if VERSION >= VERSION_US
         enableReset();
         g_System.resetAllowed = 1;
 #endif
-    case 3:
-    case 6:
+    case BOOT_LOGO_CENTER_IN:
+    case BOOT_LOGO_LAST_IN:
         if (++scene->fade == BOOT_FADE_FRAMES) {
             scene->timer = 0x3C;
             scene->step++;
         }
         break;
-    case 1:
-    case 4:
-    case 7:
+    case BOOT_LOGO_RED_HOLD:
+    case BOOT_LOGO_CENTER_HOLD:
+    case BOOT_LOGO_LAST_HOLD:
         if (scene->timer != 0) {
             scene->timer--;
         } else {
             scene->step++;
         }
         break;
-    case 8:
+    case BOOT_LOGO_LAST_OUT:
         updateLoads = FALSE;
-    case 2:
-    case 5:
+    case BOOT_LOGO_RED_OUT:
+    case BOOT_LOGO_CENTER_OUT:
         if (scene->fade != 0) {
             scene->fade--;
             updateLoads = TRUE;
-        } else if (state != 8 || g_DiskLoader.loadStatus.bytes[1] == 1) {
+        } else if (state != BOOT_LOGO_LAST_OUT || g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             scene->step++;
         }
         break;
@@ -710,26 +762,26 @@ void bootScenes_updateLogos(void) {
     if (updateLoads) {
         updateFileLoadQueue();
     }
-    if (scene->step == 9) {
+    if (scene->step == BOOT_LOGO_DONE) {
         scene->timer = 0;
-        scene->step = 0;
+        scene->step = BOOT_MOVIE_STEP_INIT;
         setBlackScreenCallback((void (*)(void))applyRenderMode);
         currentDrawingItem->func = initBootSequence;
     } else {
         switch (scene->step) {
-        case 6:
-        case 7:
-        case 8:
+        case BOOT_LOGO_LAST_IN:
+        case BOOT_LOGO_LAST_HOLD:
+        case BOOT_LOGO_LAST_OUT:
             QUEUE_LOGO(BOOT_DRAW_LAST_LOGO, 0);
             break;
-        case 3:
-        case 4:
-        case 5:
+        case BOOT_LOGO_CENTER_IN:
+        case BOOT_LOGO_CENTER_HOLD:
+        case BOOT_LOGO_CENTER_OUT:
             QUEUE_LOGO(BOOT_DRAW_CENTERED_LOGO, 2);
             break;
-        case 0:
-        case 1:
-        case 2:
+        case BOOT_LOGO_RED_IN:
+        case BOOT_LOGO_RED_HOLD:
+        case BOOT_LOGO_RED_OUT:
             QUEUE_LOGO(BOOT_DRAW_RED_LOGO, 1);
             break;
         }
@@ -741,13 +793,13 @@ void bootScenes_updateHealthWarning(void) {
 
     updateFileLoadQueue();
     switch (scene->step) {
-    case 0:
+    case BOOT_HEALTH_FADE_IN:
         if (++scene->fade == BOOT_FADE_FRAMES) {
             scene->timer = 0x5A;
             scene->step++;
         }
         break;
-    case 1:
+    case BOOT_HEALTH_WAIT:
         if (scene->timer-- == 0) {
 #if VERSION >= VERSION_US
             enableReset();
@@ -757,20 +809,20 @@ void bootScenes_updateHealthWarning(void) {
             scene->step++;
         }
         break;
-    case 2:
-    case 3:
-        if (scene->step == 2 && ++scene->promptFade == BOOT_FADE_FRAMES) {
-            scene->step = 3;
-        } else if (scene->step == 3 && --scene->promptFade == 0) {
-            scene->step = 2;
+    case BOOT_HEALTH_PROMPT_IN:
+    case BOOT_HEALTH_PROMPT_OUT:
+        if (scene->step == BOOT_HEALTH_PROMPT_IN && ++scene->promptFade == BOOT_FADE_FRAMES) {
+            scene->step = BOOT_HEALTH_PROMPT_OUT;
+        } else if (scene->step == BOOT_HEALTH_PROMPT_OUT && --scene->promptFade == 0) {
+            scene->step = BOOT_HEALTH_PROMPT_IN;
         }
         if (--scene->timer == 0 || g_PadInput[0].hold != 0) {
-            scene->step = 4;
+            scene->step = BOOT_HEALTH_FADE_OUT;
         }
         break;
-    case 4:
+    case BOOT_HEALTH_FADE_OUT:
         if (--scene->fade == 0) {
-            scene->step = 0;
+            scene->step = BOOT_LOGO_RED_IN;
             currentDrawingItem->func = bootScenes_updateLogos;
         }
         break;
@@ -792,7 +844,7 @@ void bootScenes_load(void) {
     BootTextureFile* file;
 
     switch (scene->step) {
-    case 0:
+    case BOOT_LOAD_START:
         if ((scene->fadeInRequested = sceneTransition.covered) != 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
@@ -802,8 +854,8 @@ void bootScenes_load(void) {
         scene->titleTextures = allocateAlignedMemoryBlock(0x20, titleScreenTexturesFileDescriptor._4 & 0x0FFFFFFF);
         ARAMTransfer(&titleScreenTexturesFileDescriptor, (s32)scene->titleTextures, 0, 0);
         scene->step++;
-    case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    case BOOT_LOAD_WAIT_TITLE:
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             file = scene->titleTextures;
             file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
             file = scene->titleTextures;
@@ -814,7 +866,7 @@ void bootScenes_load(void) {
             scene->step++;
         }
         break;
-    case 2:
+    case BOOT_LOAD_WAIT_BOOT:
         if (scene->timer != 0) {
             scene->timer--;
             break;
@@ -822,7 +874,7 @@ void bootScenes_load(void) {
         if (scene->fadeInRequested != 0 && sceneTransition.done == 0) {
             break;
         }
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {

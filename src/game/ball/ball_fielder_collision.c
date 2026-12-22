@@ -98,7 +98,7 @@ void processBallFielderCollision(u8 source) {
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
         if (g_Ball.ballPosition.y <= threshold &&
-            ((g_Ball.prevCollisionCode & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+            ((g_Ball.prevCollisionCode & BALL_COLLISION_KIND_MASK) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
              g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
             memcpy(&pos, &g_Ball.ballPosition, sizeof(Vec));
         } else {
@@ -189,12 +189,12 @@ void fielderDust_spawn(Vec* pos, u8 source) {
         voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                  ? toyFieldHazardSoundMix[sfx * 2]
-                                 : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
-                             0x3F, 0);
+                                 : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2],
+                             SOUND_PAN_CENTER, 0);
         sndFXCtrl(voice, 0x5B,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                       ? toyFieldHazardSoundMix[sfx * 2 + 1]
-                      : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2 + 1]);
+                      : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2 + 1]);
     }
 }
 

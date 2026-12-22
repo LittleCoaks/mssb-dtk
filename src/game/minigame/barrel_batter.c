@@ -138,15 +138,20 @@ void bB_dropFallingBarrels(void) {
 }
 
 // .text:0x001320BC size:0x310 mapped:0x80771150
+// g_GameLogic.gameStatusStep in bB_LoadGame
+typedef enum _BB_LOAD_STEP {
+    BB_LOAD_STEP_SETUP = 0,
+} BB_LOAD_STEP;
+
 void bB_LoadGame(void) {
     int i;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == BB_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
             g_Minigame.minigamePoints_current_Latest[i][0] = 0;
@@ -169,7 +174,7 @@ void bB_LoadGame(void) {
 
         if (g_Minigame.multiPlayerInd == 0) {
             g_Scores.inningLimit = 1;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] =
                     minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             }
@@ -178,8 +183,8 @@ void bB_LoadGame(void) {
             }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                for (i = 0; i < 4; i++) {
-                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 }
             }
             g_Scores.inningLimit = bB_turnConsts[BB_TURN_CONST_MULTIPLAYER_ROUNDS];
@@ -198,7 +203,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void bB_TransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -220,9 +225,15 @@ void bB_nextRound(void) {
 }
 
 // .text:0x00131EC4 size:0x138 mapped:0x80770F58
+// g_GameLogic.gameStatusStep in bB_startTurn (the default case is the first pitch, not a step)
+typedef enum _BB_TURN_START_STEP {
+    BB_TURN_START_STEP_SETUP = 0, // picks the batter and resets the turn
+    BB_TURN_START_STEP_LOAD_BATTER = 1,
+} BB_TURN_START_STEP;
+
 void bB_startTurn(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_TURN_START_STEP_SETUP:
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
         g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
@@ -240,14 +251,14 @@ void bB_startTurn(void) {
         highLevelSimulationFlag[2] = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_TURN_START_STEP_LOAD_BATTER:
         if (loadBatterActor() != 0) {
             g_PlayAnimState[1] = 1;
             g_GameLogic.gameStatusStep++;
         }
         break;
     default:
-        g_MatchHudState[0xB6] = 1;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -283,15 +294,23 @@ void bB_prepareNextPitch(void) {
 }
 
 // .text:0x00131540 size:0x748 mapped:0x807705D4
+// g_GameLogic.gameStatusStep in barrelBatterTransitionToMainFunction (the end of a turn)
+typedef enum _BB_TURN_END_STEP {
+    BB_TURN_END_STEP_DROP_BARRELS = 0,
+    BB_TURN_END_STEP_WAIT = 1, // waits for the win or turn-end frames
+    BB_TURN_END_STEP_FADE_OUT = 2,
+    BB_TURN_END_STEP_NEXT = 3, // next batter, a new round, or the end of a solo game
+} BB_TURN_END_STEP;
+
 void barrelBatterTransitionToMainFunction(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_TURN_END_STEP_DROP_BARRELS:
         bB_startDropAll();
         g_Minigame.turnNumberWithinRound++;
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_TURN_END_STEP_WAIT:
         if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
             if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[BB_FRAMES_WIN_WAIT]) {
                 g_GameLogic.gameStatusStep++;
@@ -302,11 +321,11 @@ void barrelBatterTransitionToMainFunction(void) {
             }
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case BB_TURN_END_STEP_FADE_OUT:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic.gameStatusStep++;
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case BB_TURN_END_STEP_NEXT:
         if (sceneTransition[0x13] != 0) {
             if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
@@ -347,28 +366,36 @@ void bB_nextRoundOrPostgame(void) {
 }
 
 // .text:0x0013119C size:0xF0 mapped:0x80770230
+// g_GameLogic.gameStatusStep in bB_inningTransition
+typedef enum _BB_INNING_STEP {
+    BB_INNING_STEP_FADE_IN = 0,
+    BB_INNING_STEP_WAIT_SKIP = 1, // waits for the intro timer, or a press of START or A
+    BB_INNING_STEP_FADE_OUT = 2,
+    BB_INNING_STEP_PREPARE_NEXT_PLAY = 3,
+} BB_INNING_STEP;
+
 void bB_inningTransition(void) {
     switch (g_GameLogic.gameStatusStep) {
-    case TRANSITION_CALCULATION_TYPE_0:
+    case BB_INNING_STEP_FADE_IN:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = BB_INNING_STEP_WAIT_SKIP;
         break;
-    case TRANSITION_CALCULATION_TYPE_1:
+    case BB_INNING_STEP_WAIT_SKIP:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
-             checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
+             checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = BB_INNING_STEP_FADE_OUT;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_2:
+    case BB_INNING_STEP_FADE_OUT:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = BB_INNING_STEP_PREPARE_NEXT_PLAY;
         }
         break;
-    case TRANSITION_CALCULATION_TYPE_3:
+    case BB_INNING_STEP_PREPARE_NEXT_PLAY:
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
@@ -438,7 +465,7 @@ void barrelBatterUpdateTurnOver(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
+            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -503,7 +530,7 @@ void barrelBatterLiveBallSubFun(void) {
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
+        sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1033,13 +1060,13 @@ int bB_AI_compareCandidates(const void *a, const void *b) {
         }
         return y->barrelsCleared - x->barrelsCleared;
     }
-    distX = __abs(2 - x->barrelIndex / BB_ROWS);
-    distY = __abs(2 - y->barrelIndex / BB_ROWS);
+    distX = __abs(BB_COLUMNS / 2 - x->barrelIndex / BB_ROWS);
+    distY = __abs(BB_COLUMNS / 2 - y->barrelIndex / BB_ROWS);
     if (distX != distY) {
         return distX - distY;
     }
-    distX = __abs(1 - x->barrelIndex % BB_ROWS);
-    distY = __abs(1 - y->barrelIndex % BB_ROWS);
+    distX = __abs(BB_ROWS / 2 - x->barrelIndex % BB_ROWS);
+    distY = __abs(BB_ROWS / 2 - y->barrelIndex % BB_ROWS);
     return distX - distY;
 }
 
@@ -1144,13 +1171,13 @@ void bB_AI(void) {
     do {
         g_Minigame.isAIControlled[i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 
     i = 0;
     do {
         s8 character = g_Minigame.playerSlots.characterIndex[i];
 
-        if (character >= 0 && character < 4 && i == g_Minigame.rosterID && g_Minigame.playerSlots.aiControlledInd[i]) {
+        if (character >= 0 && character < MINIGAME_PLAYER_COUNT && i == g_Minigame.rosterID && g_Minigame.playerSlots.aiControlledInd[i]) {
             g_Minigame.isAIControlled[character] = 1;
             memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
@@ -1184,7 +1211,7 @@ void bB_AI(void) {
             }
         }
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }
 
 // .text:0x0012DB54 size:0x2C mapped:0x8076CBE8
@@ -1195,5 +1222,5 @@ void bB_clearAIControlled(void) {
     do {
         g_Minigame.isAIControlled[(int)i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }

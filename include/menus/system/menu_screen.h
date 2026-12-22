@@ -39,4 +39,18 @@ typedef enum _MENU_ENTRY {
     /* 9 */ MENU_ENTRY_BOOT,             // cold boot: MENU_SCREEN_TITLE
 } MENU_ENTRY;
 
+// Frames for a usual changeScene fade (the frame count changeScene takes). The title screen also uses it for its move to the demo match.
+#define MENU_SCENE_DURATION 6
+
+// Tags for loadUIContainer, freeUIContainer and unregisterUIContainer, shared by the main menu,
+// character select, captain select and stadium select screens.
+// MENU_UI_TAG_COMMON_TEXTURES holds the MenuCommonTexFiles set that the main menu and character
+// select load, not only a background. Matches and minigames use other tag numbers for their files.
+enum {
+    MENU_UI_TAG_COMMON_TEXTURES = 6,
+    MENU_UI_TAG_HELP_TEXT = 9,
+    MENU_UI_TAG_OPTIONS_TEXT = 0x12,
+    MENU_UI_TAG_TEAM_LOGOS = 0xF,
+};
+
 #endif // !__MENUS_SYSTEM_MENU_SCREEN_H_

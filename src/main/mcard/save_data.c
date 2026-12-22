@@ -40,7 +40,7 @@ u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
             slot->header.crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
         }
     }
-    return 0x11;
+    return MCARD_STATUS_READY;
 }
 
 // Memory card read callback: checks the CRC of each block selected in `arg`
@@ -74,13 +74,13 @@ u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg) {
         }
     }
     if (cardCheck.badBlocks != 0) {
-        return 0xB;
+        return MCARD_STATUS_BAD_DATA;
     }
-    return 0x11;
+    return MCARD_STATUS_READY;
 }
 
 // Copies the loaded save image into the live globals. `mode` bits 0 and 2 load
-// the options, bit 1 the Challenge slot `slotIdx` (SAVE_CHALLENGE_SLOTS loads
+// the options, bit 1 the Challenge slot `slotIdx` (SAVE_SLOT_ALL loads
 // all three into the mirror without resuming one).
 void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     SaveImage* save = &g_SaveImage;
@@ -91,7 +91,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     ChallengeState* dst;
     s32 i;
 
-    if (mode & 5) {
+    if (mode & (SAVE_BLOCK_OPTIONS | 4)) {
         restoreSoundOutputMode(save->options.soundMode);
         audioFileDescriptors.enableMusic = save->options.enableMusic;
         g_System.rumbleOn = save->options.rumble;
@@ -105,8 +105,8 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         memcpy(lbl_80354768._CF18, table0, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, table1, sizeof(lbl_80354768._CF4E));
     }
-    if (mode & 2) {
-        if (slotIdx != SAVE_CHALLENGE_SLOTS) {
+    if (mode & SAVE_BLOCK_CHALLENGE) {
+        if (slotIdx != SAVE_SLOT_ALL) {
             dst = &lbl_80354768.challenge[slotIdx];
             memcpy(dst, &slot[slotIdx].state, sizeof(ChallengeState));
             memcpy(&g_Challenge, dst, sizeof(ChallengeState));
@@ -137,10 +137,10 @@ BOOL validateChallengeSave(void) {
                 }
             }
         }
-        if (g_Challenge.difficulty >= 4) {
+        if (g_Challenge.difficulty >= SAVE_CHALLENGE_DIFFICULTIES) {
             ok = FALSE;
         }
-        if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
+        if (g_Challenge.coins < 0 || g_Challenge.coins > SAVE_MAX_COINS) {
             ok = FALSE;
         }
         return ok;
@@ -152,13 +152,13 @@ BOOL validateChallengeSave(void) {
             }
         }
     }
-    if (g_Challenge.difficulty >= 4) {
+    if (g_Challenge.difficulty >= SAVE_CHALLENGE_DIFFICULTIES) {
         ok = FALSE;
     }
-    if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
+    if (g_Challenge.coins < 0 || g_Challenge.coins > SAVE_MAX_COINS) {
         ok = FALSE;
     }
-    if (g_Challenge.captain >= 6) {
+    if (g_Challenge.captain >= CHALLENGE_CAPTAIN_BOWSER + 1) {
         ok = FALSE;
     }
     return ok;
@@ -166,9 +166,11 @@ BOOL validateChallengeSave(void) {
 
 // Icon and banner sizes of the save file, and the card blocks it needs.
 void calcSaveFileSize(void) {
-    saveIconSize = 0x2380;
-    saveBannerSize = 0xE60;
-    saveFileBlocks = mcardCalcBlocks(1, 0x2380, 0x10000);
+    saveIconSize = SAVE_ICON_BYTES;
+    saveBannerSize = SAVE_BANNER_BYTES;
+    // The block count is worked out for an RGB banner (MCARD_BANNER_RGB, 0x1800 bytes),
+    // although the save banner is colour-indexed.
+    saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, SAVE_ICON_BYTES, SAVE_IMAGE_BYTES);
 }
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.
@@ -403,6 +405,6 @@ void fillChallengeOpponentRoster(void) {
 copy_roster:
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         charID = cursorPositions.roster.rosterCharID[1][i];
-        copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / 9][charID % 9]);
+        copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW]);
     }
 }

@@ -141,8 +141,8 @@ typedef enum PRACTICE_PAUSE_STATE {
     PRACTICE_PAUSE_STATE_RESUME = 5,
     PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE = 6,
     PRACTICE_PAUSE_STATE_PRACTICE_MENU = 7,
-    PRACTICE_PAUSE_STATE_LESSON_MENU_FADE = 8,
-    PRACTICE_PAUSE_STATE_LESSON_MENU = 9,
+    PRACTICE_PAUSE_STATE_CHARACTER_SELECT_FADE = 8,
+    PRACTICE_PAUSE_STATE_CHARACTER_SELECT = 9,
     PRACTICE_PAUSE_STATE_NEXT_LEVEL_FADE = 10,
     PRACTICE_PAUSE_STATE_NEXT_LEVEL = 11,
     PRACTICE_PAUSE_STATE_QUIT_PROMPT = 12,
@@ -190,6 +190,24 @@ typedef enum PAUSE_INPUT {
     PAUSE_INPUT_REPEAT = 2
 } PAUSE_INPUT;
 
+/* PauseControl.optionSet: the row of pauseOptionSets that the match pause menu draws. */
+typedef enum PAUSE_OPTION_SET {
+    PAUSE_OPTION_SET_EXHIBITION_FIELDING = 0,
+    PAUSE_OPTION_SET_EXHIBITION_BATTING = 1,
+    PAUSE_OPTION_SET_CHALLENGE_FIELDING = 2,
+    PAUSE_OPTION_SET_CHALLENGE_BATTING = 3
+} PAUSE_OPTION_SET;
+
+/* PauseControl.controlOptionRow: the row the cursor is on in the controls menu, one per team. */
+typedef enum CONTROL_OPTION_ROW {
+    CONTROL_OPTION_ROW_NONE = 0,
+    CONTROL_OPTION_ROW_EASY_BATTING = 1,
+    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
+    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
+    CONTROL_OPTION_ROW_DROP_SPOT = 4,
+    CONTROL_OPTION_ROW_CPU_TEAM = 0xFF, // the other team is a CPU, so it has no row
+} CONTROL_OPTION_ROW;
+
 typedef struct PauseLineupEntry {
     /* 0x0 */ s16 rosterID;
     /* 0x2 */ s16 currentRosterID;
@@ -231,7 +249,7 @@ typedef struct PauseControl {
     /* 0x207 */ u8 cpuSwapStep;
     /* 0x208 */ u8 cpuSwapStepCount; // buttons sent in this step
     /* 0x209 */ u8 _209;
-    /* 0x20A */ u8 lineupCopy[2][9];
+    /* 0x20A */ u8 lineupCopy[2][PLAYERS_PER_TEAM];
     /* 0x21C */ u8 _21C;
     /* 0x21D */ u8 _21D;
     /* 0x21E */ u8 _21E[0x220 - 0x21E];
@@ -239,7 +257,7 @@ typedef struct PauseControl {
     /* 0x221 */ u8 helpPage;
     /* 0x222 */ u8 helpPageCount;
     /* 0x223 */ u8 _223[0x23F - 0x223];
-    /* 0x23F */ u8 controlOptionRow[2]; // selected row per team, 0xFF = CPU team
+    /* 0x23F */ E(u8, CONTROL_OPTION_ROW) controlOptionRow[2]; // selected row per team, 0xFF = CPU team
     /* 0x241 */ u8 _241;
     /* 0x242 */ E(s16, FIELDING_POSITION) fieldingPositions[9];
     /* 0x254 */ s16 pendingPitcher;

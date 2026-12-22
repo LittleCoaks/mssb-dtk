@@ -69,8 +69,26 @@ typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_ROUGH_TERRAIN,
     BALL_COLLISION_TYPE_WATER,
     BALL_COLLISION_TYPE_CHOMP_HAZARD,
+    // Stadium objects. The kind is the collision code with the foul bit (0x80) removed.
+    BALL_COLLISION_TYPE_WALL_OBJECT = 0x20,            // acts as a wall: fair or foul call, then auto catch
+    BALL_COLLISION_TYPE_GRASS_LIKE_OBJECT = 0x22,      // bounces and rolls with a burst, like grass
+    BALL_COLLISION_TYPE_STRUCTURE_LIKE_OBJECT = 0x23,  // acts as a structure in the air
     BALL_COLLISION_TYPE_FOUL = 0x80,
 } BALL_COLLISION_TYPE;
+
+// Low seven bits of a collision code: the collision kind.
+#define BALL_COLLISION_KIND_MASK 0x7F
+// Toy field pads: collision kinds from TOY_FIELD_PAD_KIND_FIRST up to, not including, TOY_FIELD_PAD_KIND_END.
+#define TOY_FIELD_PAD_KIND_FIRST 0x70
+#define TOY_FIELD_PAD_KIND_END 0x79
+
+// checkCollision collisionCheckType
+typedef enum _COLLISION_CHECK_TYPE {
+    COLLISION_CHECK_BOUNDING_BOXES,           // 0: bounding boxes only, no stadium hazards
+    COLLISION_CHECK_HAZARDS_AND_BOXES,        // 1
+    COLLISION_CHECK_HAZARDS_AND_BOXES_IGNORE_FOUL, // 2: a foul hit on a hazard is dropped (toy field, ball coords)
+    COLLISION_CHECK_HAZARDS_ONLY,             // 3: no bounding boxes
+} COLLISION_CHECK_TYPE;
 
 BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollision, int collisionCheckType, BOOL useBallCoords);
 BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, int* hitObject);

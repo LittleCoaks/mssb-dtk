@@ -4,6 +4,9 @@
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"
 
+/* The loading tip textures: CommonUIFiles_main entries 45 to 61. */
+#define LOADING_TIP_COUNT 0x11
+
 extern s8 loadingScreenWeights[][3];
 extern SceneChangeState sceneTransition;
 
@@ -24,7 +27,7 @@ int pickLoadingTip(void) {
         candidates[i][1] = -1;
     }
 
-    for (i = 0, count = 0, total = 0; i < 0x11; i++) {
+    for (i = 0, count = 0, total = 0; i < LOADING_TIP_COUNT; i++) {
         s8 *entry = loadingScreenWeights[i];
 
         if ((entry[0] < 0 || g_d_GameSettings.StadiumID == entry[0]) && sceneTransition.textureFileLast != i) {
