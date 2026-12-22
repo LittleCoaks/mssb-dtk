@@ -22,12 +22,12 @@ typedef struct {
 #include "main/model/File_0x800bdd74.h"
 
 void fn_2_194BC(ActorObjectEntry *entry);
-void fn_2_194E8(void);
-void fn_2_19520(void);
-BOOL fn_2_19554(void);
+void options_saveSettings(void);
+void options_revertSettings(void);
+BOOL options_haveSettingsChanged(void);
 void fn_2_195D8(void);
 void options_applySetting(void);
-void fn_2_19778(void);
+void options_loadCurrentSettings(void);
 void options_handleInput(u8 port);
 void optionsScreen(void);
 

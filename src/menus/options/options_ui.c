@@ -28,7 +28,7 @@ DebugMenuText optionsUIDebugMenuText = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-char lbl_2_data_30BDC[8][0x20] = {
+char optionsUILabels[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
@@ -37,7 +37,7 @@ u8 lbl_2_data_30CDC[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-UIRecordDescriptor lbl_2_data_30D04[39] = {
+UIRecordDescriptor optionsUIRecords[39] = {
     {0, 11, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
     {0, 18, {0}, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
     {0, 9, {0}, 0xFFFFFFFF, 1, 19, 1, 0x12, {0}, 1, 0},
@@ -79,7 +79,7 @@ UIRecordDescriptor lbl_2_data_30D04[39] = {
     {UI_DESC_END},
 };
 
-UIRecordDescriptor lbl_2_data_311E4[6] = {
+UIRecordDescriptor optionsOverlayUIRecords[6] = {
     {0, 301, {0}, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 301, {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 299, {0}, 0xFFFFFFFF, 1, 22, 0, 0x01, {0}, 1, 0},
@@ -122,21 +122,21 @@ static inline BOOL stepStateIs(u8 state) {
 }
 
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
-void fn_2_96D20(void) {
+void options_openUI(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
     menuNumber[0] = MENU_HEADER_OPTIONS;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = menuHeaderScreens._5B8;
-    insertSceneTask(fn_2_948B8, 0x3000);
-    insertSceneTask(fn_2_96AD4, 0x3000);
+    insertSceneTask(options_initOverlayTask, 0x3000);
+    insertSceneTask(options_initUITask, 0x3000);
 }
 
 // .text:0x00096AD4 size:0x24C mapped:0x806D5B68
-void fn_2_96AD4(void) {
+void options_initUITask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_30D04);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsUIRecords);
     for (i = 0; i < 3; i++) {
         load_Icon(scene, i + 15, 1, 0, i);
         load_Icon(scene, i + 15, 2, 0, i);
@@ -167,34 +167,34 @@ void fn_2_96AD4(void) {
         SCENE_RECORD(scene, 19)->elementIndex = 0x1B;
         SCENE_RECORD(scene, 22)->elementIndex = 0x11;
     }
-    currentDrawingItem->func = fn_2_96698;
+    currentDrawingItem->func = options_updateUITask;
 }
 
 // .text:0x00096698 size:0x43C mapped:0x806D572C
-void fn_2_96698(void) {
+void options_updateUITask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
     case 0x59:
-        fn_2_96118(scene);
-        fn_2_95FE0(scene);
+        options_startOpenAnim(scene);
+        options_updateOpenAnim(scene);
         break;
     case 0x5A:
-        fn_2_95F3C(scene);
-        fn_2_95E80(scene);
+        options_startCloseAnim(scene);
+        options_updateCloseAnim(scene);
         break;
     case 0x5B:
         if (optionsWork.unkB != 0) {
-            fn_2_95654(scene);
-            fn_2_95604();
+            options_startValueChangeAnim(scene);
+            options_finishValueChangeAnim();
         } else {
-            fn_2_95B78(scene);
-            fn_2_95B28();
+            options_startCursorMoveAnim(scene);
+            options_finishCursorMoveAnim();
         }
         break;
     case 0x5C:
-        fn_2_94A8C(scene);
-        fn_2_9493C(scene);
+        options_startEditToggleAnim(scene);
+        options_updateEditToggleAnim(scene);
         break;
     }
     if (optionsWork.closeMenu != 0) {
@@ -205,7 +205,7 @@ void fn_2_96698(void) {
 }
 
 // .text:0x00096118 size:0x580 mapped:0x806D51AC
-void fn_2_96118(MenuScene *scene) {
+void options_startOpenAnim(MenuScene *scene) {
     s32 i;
     s32 j;
 
@@ -289,7 +289,7 @@ void fn_2_96118(MenuScene *scene) {
 }
 
 // .text:0x00095FE0 size:0x138 mapped:0x806D5074
-void fn_2_95FE0(MenuScene *scene) {
+void options_updateOpenAnim(MenuScene *scene) {
     s32 done;
     s32 count;
     s32 i;
@@ -317,7 +317,7 @@ void fn_2_95FE0(MenuScene *scene) {
 }
 
 // .text:0x00095F3C size:0xA4 mapped:0x806D4FD0
-void fn_2_95F3C(MenuScene *scene) {
+void options_startCloseAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_START)) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
@@ -329,7 +329,7 @@ void fn_2_95F3C(MenuScene *scene) {
 }
 
 // .text:0x00095E80 size:0xBC mapped:0x806D4F14
-void fn_2_95E80(MenuScene *scene) {
+void options_updateCloseAnim(MenuScene *scene) {
     s32 done;
     s32 count;
 
@@ -350,7 +350,7 @@ void fn_2_95E80(MenuScene *scene) {
 }
 
 // .text:0x00095B78 size:0x308 mapped:0x806D4C0C
-void fn_2_95B78(MenuScene *scene) {
+void options_startCursorMoveAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
@@ -388,7 +388,7 @@ void fn_2_95B78(MenuScene *scene) {
 }
 
 // .text:0x00095B28 size:0x50 mapped:0x806D4BBC
-void fn_2_95B28(void) {
+void options_finishCursorMoveAnim(void) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
@@ -396,7 +396,7 @@ void fn_2_95B28(void) {
 }
 
 // .text:0x00095654 size:0x4D4 mapped:0x806D46E8
-void fn_2_95654(MenuScene *scene) {
+void options_startValueChangeAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
@@ -469,7 +469,7 @@ void fn_2_95654(MenuScene *scene) {
 }
 
 // .text:0x00095604 size:0x50 mapped:0x806D4698
-void fn_2_95604(void) {
+void options_finishValueChangeAnim(void) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
@@ -477,7 +477,7 @@ void fn_2_95604(void) {
 }
 
 // .text:0x00094A8C size:0xB78 mapped:0x806D3B20
-void fn_2_94A8C(MenuScene *scene) {
+void options_startEditToggleAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
@@ -636,7 +636,7 @@ void fn_2_94A8C(MenuScene *scene) {
 }
 
 // .text:0x0009493C size:0x150 mapped:0x806D39D0
-void fn_2_9493C(MenuScene *scene) {
+void options_updateEditToggleAnim(MenuScene *scene) {
     s32 done;
     s32 count;
 
@@ -661,17 +661,17 @@ void fn_2_9493C(MenuScene *scene) {
 }
 
 // .text:0x000948B8 size:0x84 mapped:0x806D394C
-void fn_2_948B8(void) {
+void options_initOverlayTask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     optionsWork.closeOverlay = FALSE;
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_311E4);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsOverlayUIRecords);
     SCENE_RECORD(scene, 0)->frame = 40 << 16;
-    currentDrawingItem->func = fn_2_9486C;
+    currentDrawingItem->func = options_updateOverlayTask;
 }
 
 // .text:0x0009486C size:0x4C mapped:0x806D3900
-void fn_2_9486C(void) {
+void options_updateOverlayTask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     if (optionsWork.closeOverlay != 0) {

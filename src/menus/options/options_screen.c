@@ -46,7 +46,7 @@ DebugMenuText optionsScreenDebugMenuText = {
 };
 
 /* Unreferenced debug labels for the three options and their values. */
-char lbl_2_data_2A5C[8][0x20] = {
+char optionsScreenLabels[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
@@ -67,7 +67,7 @@ void initializeUnknown(void);
 void startMenuMusic(void);
 void startRumble(int arg0, int arg1, int arg2);
 void fn_8003BF54(int, int, int, int, int, int, int, int, int);
-void fn_2_96D20(void);
+void options_openUI(void);
 void changeScreenVariables(u16 screen);
 
 #define OPTIONS optionsWork
@@ -94,12 +94,12 @@ void optionsScreen(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuCursors[2] = 0;
         menuCursors[3] = 0;
-        fn_2_96D20();
+        options_openUI();
         updateCharacterSelectProcessCode(0, 0x59);
         OPTIONS.prevCursor = 0;
         OPTIONS.cursor = 0;
         OPTIONS.editing = FALSE;
-        fn_2_19778();
+        options_loadCurrentSettings();
         OPTIONS.musicWasOn = OPTIONS.music != 0;
         OPTIONS.screen = OPTIONS_SCREEN_WAIT_SETUP;
         break;
@@ -112,7 +112,7 @@ void optionsScreen(void) {
         options_handleInput(Static_Stats_Tables.playerNumberByPort[0]);
         break;
     case OPTIONS_SCREEN_SAVE:
-        fn_2_194E8();
+        options_saveSettings();
         fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
         currentDrawingItem->state = 0;
         OPTIONS.screen = OPTIONS_SCREEN_SAVE_WAIT;
@@ -170,9 +170,9 @@ void options_handleInput(u8 port) {
         if (OPTIONS.editing != 0) {
             OPTIONS.editing = FALSE;
             updateCharacterSelectProcessCode(0, 0x5C);
-            fn_2_19520();
+            options_revertSettings();
         } else if (cardCheck[0x47] != 0) {
-            fn_2_194E8();
+            options_saveSettings();
             updateCharacterSelectProcessCode(0, 0x5A);
             OPTIONS.screen = OPTIONS_SCREEN_EXIT;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -285,7 +285,7 @@ void options_handleInput(u8 port) {
 }
 
 // .text:0x00019778 size:0x34 mapped:0x8065880C
-void fn_2_19778(void) {
+void options_loadCurrentSettings(void) {
     OPTIONS.music = audioFileDescriptors.enableMusic;
     OPTIONS.rumble = lbl_80366158[0x1F];
     OPTIONS.soundMode = audioFileDescriptors.soundMode;
@@ -336,7 +336,7 @@ void fn_2_195D8(void) {
 }
 
 // .text:0x00019554 size:0x84 mapped:0x806585E8
-BOOL fn_2_19554(void) {
+BOOL options_haveSettingsChanged(void) {
     s8 changed = FALSE;
 
     if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
@@ -347,14 +347,14 @@ BOOL fn_2_19554(void) {
 }
 
 // .text:0x00019520 size:0x34 mapped:0x806585B4
-void fn_2_19520(void) {
+void options_revertSettings(void) {
     OPTIONS.music = audioFileDescriptors.enableMusic;
     OPTIONS.rumble = lbl_80366158[0x1F];
     OPTIONS.soundMode = audioFileDescriptors.soundMode;
 }
 
 // .text:0x000194E8 size:0x38 mapped:0x8065857C
-void fn_2_194E8(void) {
+void options_saveSettings(void) {
     saveSoundSettings();
     inningSetting._pad_23[2] = lbl_80366158[0x1F];
 }
