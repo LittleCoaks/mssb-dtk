@@ -1,4 +1,4 @@
-# main/main/model/bone_callbacks  (.text 100.00%, 6/6 functions matched)
+# main/main/model/bone_callbacks  (.text 100.00%, 5/5 functions matched)
 Status: complete
 
 ## Open questions

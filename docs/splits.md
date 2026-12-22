@@ -2462,6 +2462,8 @@ symbol at its true size. The original layout shows the same bug:
 
 - `lbl_80367318` is `StadiumLightInput[4]`, 0x40 bytes, but takes 0x51E4. That
   is 0x40 + `destAnimStructs` (0x204C), aligned to 8, + `hugeAnimStruct` (0x3154).
+  (Corrected in the 2026-12-20 fifth pass: the object is 0x44 bytes and there
+  is no alignment.)
   The three are one TU; `model.c` is their only common reader.
 - `g_TeamManagement` is listed at 0x24C98. The 15 objects after it, up to
   `g_Challenge`, add up to 0x17CE0, which leaves 0xCFB8 for the struct. Its
@@ -3056,6 +3058,7 @@ stripped function that used `readThreadStack` (see `docs/match_grind/main_main_f
   `synth_vsamples.c` and `s_data.c`. It needs a new unit.
 - `.bss 0x802E4BC0` (`lbl_802E4BC0`, `0x128`): read by `model/bone_callbacks.c`,
   `effects/fielder_terrain.c` and `effects/ball_water.c`. No reader proves the owner.
+  (Settled in the 2026-12-20 fifth pass: the three readers are one TU.)
 - `graphics/camera_projection.c`: every function is at 100%, but its `.sdata2`
   pool is in a different order. The target order probably comes from a
   dead-stripped function.
@@ -3127,6 +3130,10 @@ light and animation group still needs evidence. A trial with four
 `StadiumLightInput` entries, the 0x204C-byte animation copy and
 `hugeAnimStruct` produced a first symbol of 0x51E0. Retail needs 0x51E4.
 Keep the first two symbols generated until the four bytes are explained.
+
+The [fifth pass](#fifth-pass-main-dol) supersedes this section and the
+`text_pools.c` and `animation_pools.c` rows above: commons start at 0x80366158,
+and the four bytes belong to the light object, which is 0x44 bytes.
 
 ## 2026-12-19: Reproduce the menus common allocation
 
@@ -3441,37 +3448,12 @@ So the conversion waits for `character_select.c` and `stadium_select.c`
 
 Commons still generated:
 
-- DOL `lbl_803C5144` + `g_MatchInfo` + `lbl_803C5EE0`. `team_management.c`
-  uses `lbl_803C5144` as `CharacterStats[2]` (`0x140`, stride `0xA0`), not
-  `CharacterStats[21]`. Its slot `0xD60` is `0x140` + `g_MatchInfo`
-  (`0x3C`) + `0xBE4`, and `0xBE4` is the same extra that inflates menus
-  `cssWork` (the `lbl_2_bss_DCE8` group). So `team_management.c` probably
-  owns both and also has `0xBE4` bytes of tentative definitions of
-  globals defined elsewhere. They must come after `lbl_803C5144` in its
-  symbol table (docs/common_bss.md), which rules out `inMemRoster`; which
-  globals they are is unknown. `lbl_803C5EE0` (lone, read by `start_game.c`
-  and `game_settings_input.c`) waits for this, since `g_MatchInfo` might
-  instead be `start_game.c`'s.
+None in the DOL. The fifth pass below folded the last three.
 
 Generated objects with no provable owner:
 
-- `.data6 0x800E6380`: a build-date string in its own DOL section, no
-  references.
-- `.sdata 0x803CB740`: the first `.sdata`; it belongs to some TU linked
-  before `text.c`, and its readers (`sub.c`, `orderchange.c`, game, menus)
-  are not candidates.
-- `.sbss 0x803CBC48` (read by `mcard_scene`/`save_data`, slot after
-  `sound_setup.c`), `.sbss 0x803CBCD8` (read only by menus code; slot holds
-  `create_team_management_ingame/pregame.c`), `.bss 0x802E4BC0` (three
-  readers, none decides): no reader in the slot.
-- `.sbss 0x803CC1E8` (an `s32` plus 4 bytes of alignment): both readers sit
-  in the slot (`act.c` stores `actor->unk99` just before calling
-  `CTRLBuildMatrix`, `control.c` tests it there), and nothing picks one.
-- `.data 0x801101B0`: 16 zero bytes before `movie.c`. They would be
-  alignment padding if `movie.c`'s `.data` were 32-aligned, but nothing in
-  it shows that.
-- `.bss 0x80366158`, `0x80367318`: inside the old common block that still
-  links as ordinary `.bss`.
+- `.BINARY 0x800E6380` (`buildDate`): a version stamp in its own DOL section,
+  no references. See the fifth pass below for why it stays generated.
 - debug `.data 0x1F0` (see 2026-12-13). Untested idea: a function-local
   `static` array is emitted when its function is compiled, after the
   file-level data, so it could follow `debug_menu.c`'s jump tables; but
@@ -3486,6 +3468,88 @@ Generated objects with no provable owner:
   `0xB644-0xF410` and `0x100B4` (the common area), `.data 0x2E40` and
   `0x3BF8` (shared tables, left on 2026-12-13). See the fourth pass above.
 
+### Fifth pass: main DOL
+
+The 12 DOL placeholders are down to one, the build date. The commits on
+`splits/dol-placeholders` give the evidence per fold. "Demos" are the symbol
+lists in `config/US_DEMO` and `config/JP_DEMO`. They agree with each other in
+every case here.
+
+| Range | Now in | Evidence |
+|---|---|---|
+| common `0x803C5144-0x803C5EE0` | `team_management/team_management.c` | inflation, see below |
+| common `0x803C5EE0-0x803C5EF8` | `frontend/start_game.c` | lone common; first of its two readers in the slot (tie-break, `game_settings_input.c` is the other). `stadiumSelect` clears `0x16` bytes, which is its size |
+| common `0x80366158-0x80366188` | `system/main.c` | lone common, `0x28` in the demos; first reader, and it initialises the block. `loader_files.c` and `rel_loader.c` would link the same |
+| common `0x80366188-0x80366218` | `ui/ui_draw.c` | lone common; main reader. `bezier.c`, the other reader in the slot, only sets one word |
+| common `0x80366218-0x80367318` | `text/text.c` | `glyphRemapTable` takes `0x900 = 0x100 + 0x800`. The demos have no such table and `screenTextArray` alone at `0x800` |
+| common `0x80367318-0x8037169C` | `model/model.c` | `lbl_80367318` takes `0x51E4 = 0x44 + 0x204C + 0x3154`, and `0x517C = 0x44 + 0x2018 + 0x3120` in the demos |
+| common `0x8037169C-0x803716B8` | `ui/scene_transition.c` | lone common; main reader. `transition_portrait_draw.c` and `match_transition.c` would link the same |
+| common `0x803716B8-0x80371C30` | `file/character_files.c` | lone common; main reader and the only one in the slot |
+| `.bss 0x802E4BC0-0x802E4CE8` | `effects/ball_water.c` | a file static, see below |
+| `.sdata 0x803CB740-0x803CB754` | `team_management/character_tables.c` | it owns the first `.data` and the first `.rodata`, so the first `.sdata` is its too |
+| `.sdata 0x803CB754-0x803CB760` | padding before `text.c` | `text.c` hands `lbl_803CB780` to `GXSetArray`, like the two arrays it already aligns to 32 |
+| `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `lbl_801112C0` to `GXCallDisplayList`, which needs 32-byte alignment |
+| `.sbss 0x803CBC48-0x803CBC58` | `file/character_files.c` | `sound_setup.c`'s `.sbss` ends at `0x803CBC44`, so a new TU starts at `0x803CBC48`; the same check rules out `objinit.c`. `character_files.c` is the only other file with code in the slot |
+| `.sbss 0x803CBCD8-0x803CBCE8` | `team_management/team_management.c` | tie-break only: read by menus alone, so it goes to the unit whose objects come before it. `create_team_management_ingame.c` and `_pregame.c` would link the same |
+| `.sbss 0x803CC1E8-0x803CC1F0` | `C3/control/control.c` | tie-break: the only file that reads it. `act.c` stores it, as `geoPalette.c` stores `DisplayObject.c`'s `lbl_803CC20C`. Both files compile the same with the definition |
+
+The ranges from `0x80366158` had to move together, because commons follow all
+ordinary `.bss`. That removed the data-only `text/text_pools.c` and
+`model/animation_pools.c`. objdiff doesn't count commons, so their `18408`
+bytes leave both the matched and the total data.
+
+**`lbl_803C5144`.** Its slot is `0xD60 = 0x140 + 0x3C + 0xB40 + 0x48 + 0x5C`:
+itself, `g_MatchInfo`, and tentative definitions of `inMemRoster`,
+`lineUpInfoStruct` and `cardCheck`, which other files own. In the demos
+`cardCheck` is `0x54` and the slot is `0xD58`. The fourth pass's idea that the
+extra `0xBE4` is the menus team-select group is wrong. That group is `0xBE8`
+in the demos, which would give `0xD64`.
+
+**`lbl_802E4BC0`.** In the DOL's game code every ordinary `.bss` object is
+read only by its own unit, with four exceptions, and each of those is shared
+only by units next to each other. So the DOL was built with `-common on`, and
+ordinary `.bss` holds file statics. The four are one-TU evidence:
+
+| Object | Units that are one TU |
+|---|---|
+| `lbl_802E4BC0` | `fn_800638CC`, `fielder_terrain.c`, `ball_water.c`: merged into `ball_water.c` |
+| `lbl_8017EBB0` | `model/objinit.c`, `model/actor_array.c` |
+| `g_SaveImage` | `mcard/mcard_scene.c`, `mcard/save_data.c` |
+| `lbl_802E4B00`, `lbl_802E4B14` | `team_management/orderchange.c`, `team_management/team_management.c` |
+
+`model/bone_callbacks.c` now ends at `0x800638CC`. Its `.sdata` word is
+followed by 4 bytes of alignment, not by `ball_water.c`'s next float, so a TU
+ends there. The array has nine elements (`0x120` bytes) in a `0x128` slot. The
+last 8 bytes have no reader. They can't be an object of their own, because
+MWCC puts objects of 8 bytes or less in `.sbss`, so they are kept as the tail
+of this one.
+
+**The build date.** `buildDate` stays in a generated unit. `mwldeppc` 1.3.2
+has a built-in section called `.BINARY`, so the stamp was probably a raw file
+that the build passed to the linker. The command-line driver ignores raw files
+("not compilable source, target object data, or command file"), and `INCLUDE`
+in a linker script doesn't take one either. An asm or C file holding the
+retail timestamp would be an invented source.
+
+**Leads.**
+
+- The game code was probably built with `-inline deferred` throughout. No new
+  flag but `-common on` was allowed in this pass, so nothing here uses it.
+  With it, commons come out in reverse definition order, and
+  `team_management.c`, `text.c` and `model.c` all have the order that gives:
+  the file's own objects first, then the ones from headers. Without it each
+  needs an unreferenced ordering leaf, as `camera_projection.c`,
+  `movie_stream.c` and `DisplayObject.c` do. `ball_water.c` also matches with
+  the flag and its functions reversed, and then both `static inline` helpers
+  go away: callers inline `maybeUpdateFielderTerrainStatus` and
+  `spawnDustPuff`, which follow them in `.text`.
+- `0x803297E0-0x80366158` is one TU's commons (`g_TeamManagement`'s slot
+  counts all 16 objects). It is the first TU in link order, which fits
+  `character_tables.c`: 16 definitions there with `-common on` would replace
+  `team_state.c`, `menu_state.c`, `roster_data.c` and `save_state.c`.
+  `g_TeamManagement` would then be `0xCFB8` bytes. Likewise `ui/ui_pools.c`
+  would fold into `ui/spani_default.c`. Not tried.
+
 ## 2026-12-20 GYQE01 section and relocation checks
 
 The build date at 0x800E6380 occupies a separate DOL section. Use
@@ -3497,8 +3561,8 @@ The destination is the first instruction of `glyphStringEquals` at
 0x145C. Both instructions belong to the same function. Block relocation
 inference for this instruction only. Keep the original branch displacement.
 
-The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 use the
-original objects. Register them as NonMatching until their owners are known.
+The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 have owners
+since the fifth pass (`team_management.c` and `start_game.c`).
 
 ### Model Y scale matrices
 
