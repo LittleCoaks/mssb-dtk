@@ -52,6 +52,21 @@ typedef struct HudEventTiming {
 } HudEventTiming; // size 0x8
 
 
+// Sound effects played with the event banners.
+#define SFX_HUD_OUT 0x15C
+#define SFX_HUD_SAFE 0x15D
+#define SFX_HUD_SIDE_OVER 0x165
+#define SFX_HUD_STRIKE 0x15A
+#define SFX_HUD_BALL 0x15B
+#define SFX_HUD_WALK 0x162
+#define SFX_HUD_HIT_BY_PITCH 0x163
+#define SFX_HUD_GAME_START 0x15E
+#define SFX_HUD_PAUSED 0x15F
+#define SFX_HUD_GAME_END 0x160
+#define SFX_HUD_FOUL 0x164
+#define SFX_HUD_FAIR 0x166
+#define SFX_HUD_INFIELD_FLY 0x167
+
 UIRecordDescriptor toyFieldBasesMiniMapRecords[] = {
     { 0x0, US_JP(0xA1, 0x9B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
     { 0x0, US_JP(0xA4, 0x9E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
@@ -1617,47 +1632,47 @@ void inGameEventBanner_init(void) {
     }
     switch (g_HudEventQueue.currentEvent) {
     case HUD_BANNER_OUT:
-        playSoundEffect(0x15C);
+        playSoundEffect(SFX_HUD_OUT);
         break;
     case HUD_BANNER_SAFE:
-        playSoundEffect(0x15D);
+        playSoundEffect(SFX_HUD_SAFE);
         break;
     case HUD_BANNER_SIDE_OVER:
-        playSoundEffect(0x165);
+        playSoundEffect(SFX_HUD_SIDE_OVER);
         break;
     case HUD_BANNER_STRIKE:
-        playSoundEffect(0x15A);
+        playSoundEffect(SFX_HUD_STRIKE);
         break;
     case HUD_BANNER_BALL:
-        playSoundEffect(0x15B);
+        playSoundEffect(SFX_HUD_BALL);
         break;
     case HUD_BANNER_WALK:
-        playSoundEffect(0x162);
+        playSoundEffect(SFX_HUD_WALK);
         break;
     case HUD_BANNER_HIT_BY_PITCH:
-        playSoundEffect(0x163);
+        playSoundEffect(SFX_HUD_HIT_BY_PITCH);
         break;
     case HUD_BANNER_GAME_START:
-        playSoundEffect(0x15E);
+        playSoundEffect(SFX_HUD_GAME_START);
         break;
     case 18:
-        playSoundEffect(0x15C);
+        playSoundEffect(SFX_HUD_OUT);
         break;
     case HUD_BANNER_PAUSED:
-        playSoundEffect(0x15F);
+        playSoundEffect(SFX_HUD_PAUSED);
         break;
     case HUD_BANNER_GAME_END:
     case HUD_BANNER_MERCY_END:
-        playSoundEffect(0x160);
+        playSoundEffect(SFX_HUD_GAME_END);
         break;
     case HUD_BANNER_FOUL:
-        playSoundEffect(0x164);
+        playSoundEffect(SFX_HUD_FOUL);
         break;
     case HUD_BANNER_FAIR:
-        playSoundEffect(0x166);
+        playSoundEffect(SFX_HUD_FAIR);
         break;
     case HUD_BANNER_INFIELD_FLY:
-        playSoundEffect(0x167);
+        playSoundEffect(SFX_HUD_INFIELD_FLY);
         break;
     case HUD_BANNER_TOY_FIELD_NEXT_TURN:
         if (audioFileDescriptors[0x398] == 1) {
@@ -1676,10 +1691,10 @@ void inGameEventBanner_init(void) {
         }
         break;
     case HUD_BANNER_STRIKEOUT:
-        playSoundEffect(0x15A);
+        playSoundEffect(SFX_HUD_STRIKE);
         break;
     case HUD_BANNER_BUNT_STRIKEOUT:
-        playSoundEffect(0x164);
+        playSoundEffect(SFX_HUD_FOUL);
         break;
     }
     hudEventBannerRecords[0].elementIndex = elementIndex;
@@ -1794,7 +1809,7 @@ void inGameEventBanner_update(void) {
     }
     if (scene->eventId == HUD_BANNER_STRIKEOUT || scene->eventId == HUD_BANNER_BUNT_STRIKEOUT) {
         if (scene->frameCount == 0x23) {
-            playSoundEffect(0x15C);
+            playSoundEffect(SFX_HUD_OUT);
         }
     }
     return;
