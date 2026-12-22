@@ -42,7 +42,7 @@ static inline s32 getFadeAlpha(s32 idx, f32 frame) {
     return 0xFF;
 }
 
-/* Sets the actor's alpha (shadowAlpha) from the animation entry's current frame. */
+/* Sets the actor's alpha from the animation entry's current frame. */
 static inline void updateActorFade(CharacterModel* obj, ActorObjectEntry* entry) {
     f32 frame;
     s32 idx;
@@ -71,11 +71,11 @@ static inline void updateActorFade(CharacterModel* obj, ActorObjectEntry* entry)
         idx = 4;
         break;
     default:
-        obj->shadowAlpha = 0xFF;
+        obj->alpha = 0xFF;
         return;
     }
 
-    obj->shadowAlpha = getFadeAlpha(idx, frame);
+    obj->alpha = getFadeAlpha(idx, frame);
 }
 
 void actorFadeTask(void) {
@@ -120,11 +120,11 @@ static inline void updateActorFadeU16(CharacterModel* obj, ActorObjectEntry* ent
         idx = 4;
         break;
     default:
-        obj->shadowAlpha = 0xFF;
+        obj->alpha = 0xFF;
         return;
     }
 
-    obj->shadowAlpha = getFadeAlpha(idx, frame);
+    obj->alpha = getFadeAlpha(idx, frame);
 }
 
 void updateBooFade(CharacterModel* obj, ActorObjectEntry* entry) {

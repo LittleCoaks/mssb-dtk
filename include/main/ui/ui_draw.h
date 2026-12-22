@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/ui/bezier.h"
+#include "main/graphics/sprt.h"
 
 /* A layout's element table lists its elements, and each element lists its parts, in the same form.
  * relocateUILayout turns the entries from offsets into pointers. */
@@ -25,6 +27,40 @@ typedef struct UILayout {
     /* 0x8 */ u8* elementTable; // a UIPointerTable; typing it changes the address code
     /* 0xC */ struct UIColorTable* colorTable; // the corner colours of drawUIAnimElement's records
 } UILayout;
+
+/* The sprite handed to the draw callback, which returns whether to draw it as well. */
+typedef struct UISprite {
+    /* 0x00 */ union {
+        SpriteVertex verts[4];
+        struct {
+            /* 0x00 */ Mtx mtx;
+            /* 0x30 */ u8 _30[0x10];
+            /* 0x40 */ f32 edgeRadius;
+            /* 0x44 */ f32 radius;
+            /* 0x48 */ u32 colors[2];
+            /* 0x50 */ s16 pivotX;
+            /* 0x52 */ s16 pivotY;
+            /* 0x54 */ u8 segments;
+            /* 0x55 */ u8 arcSegments;
+        } disc;
+    } u;
+    /* 0x58 */ u8 _58[0xC];
+    /* 0x64 */ Mtx* attachMtx; // with attachColor and attachPath, for attachCallback
+    /* 0x68 */ UIColor attachColor;
+    /* 0x6C */ s16* attachPath; // {element index, part index}
+    /* 0x70 */ TextureHeader* textures; // NULL for a disc
+    /* 0x74 */ u8 _74[0x4];
+    /* 0x78 */ struct UIAnimRecord* animRecord; // set by the UIAnimRecord layouts only
+    /* 0x7C */ u16 flags;
+    /* 0x7E */ u8 isDisc;
+    /* 0x7F */ u8 _7F;
+    /* 0x80 */ u8 _80[0x4];
+    /* 0x84 */ u32 (*drawCallback)(struct UISprite* sprite); // nothing sets it
+    /* 0x88 */ UIAttachCallback attachCallback;
+    /* 0x8C */ u8 _8C[0x4];
+} UISprite; // size 0x90
+
+extern UISprite uiSprite;
 
 int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint, u32* keyPayload, s16* path);
 s32 drawUIKeyframeElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint, u32* keyPayload, TextureHeader* textures);

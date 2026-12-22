@@ -52,7 +52,7 @@ extern Vec menuActorScaleUnbounded;
 extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 g_MemoryStack[];
-s32 loadMinigameCharacter(s32 character, s32 item);
+s32 loadPoolCharacter(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
 void removeCurrentDrawingItem(void);
 void advanceMorphTrack(void *state);
@@ -967,7 +967,7 @@ void menuPreview_loadCharacterTask(void) {
         previewLoadState = 1;
         break;
     case 1:
-        if (loadMinigameCharacter(character, task->arg) != 0) {
+        if (loadPoolCharacter(character, task->arg) != 0) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
             previewLoadState = 0;

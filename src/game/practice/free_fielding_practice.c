@@ -48,7 +48,7 @@ void freeFieldingPracticeSetup(void) {
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding)) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding)) {
             updatePracticeTransitionState(PRACTICE_STATE_2);
         }
         break;

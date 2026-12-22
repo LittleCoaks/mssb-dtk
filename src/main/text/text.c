@@ -2311,7 +2311,7 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
             maxWidth = width;
         }
     }
-done:
+done: // returning from the switch does not match
     return maxWidth;
 }
 
@@ -2429,7 +2429,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     s32 h;
 
     h = FONT_SIZE_LARGE;
-    setTextRenderingMode(1);
+    setTextRenderingMode(SPRITE_BLEND_ALPHA);
     if (style >= ICON_STYLE) {
         h = ICON_HEIGHT;
         w = ICON_WIDTH;

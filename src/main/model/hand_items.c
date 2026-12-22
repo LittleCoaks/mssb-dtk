@@ -3,6 +3,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/model/File_0x800bdd74.h"
 #include "C3/actor/act.h"
+#include "game/animation/character_anims.h"
 
 extern struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
 extern void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
@@ -63,7 +64,7 @@ void updateGoombaBatAttach(CharacterModel* a) {
         break;
     }
 
-    if ((a->animId >= 0x69 && a->animId < 0x75) || a->animId == -1) {
+    if ((a->animId >= CHARACTER_ANIM_MENU_IDLE && a->animId < CHARACTER_ANIM_COUNT) || a->animId == -1) {
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][0], FALSE);
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][1], FALSE);
         setHandModelAttached(a->objIndex, 0, FALSE);
@@ -143,7 +144,7 @@ void updateSpecialBatAttach(CharacterModel* a) {
         break;
     }
 
-    if ((a->animId >= 0x69 && a->animId < 0x75) || a->animId == -1) {
+    if ((a->animId >= CHARACTER_ANIM_MENU_IDLE && a->animId < CHARACTER_ANIM_COUNT) || a->animId == -1) {
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][0], FALSE);
         setHandModelAttached(a->objIndex, specialBatAttachSlots[i][1], FALSE);
         return;

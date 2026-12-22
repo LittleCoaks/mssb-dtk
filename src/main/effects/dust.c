@@ -3,10 +3,10 @@
 #include "Dolphin/stl.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/sub.h"
+#include "game/animation/character_anims.h"
 
 // 0x8004C094-0x8004C5F8: one translation unit by its .sdata and literal pool
-// (docs/splits.md, 2026-11-21): spawnDust plus spawnColoredDust, spawnMontyMoleDust and
-// hitByPitchEffect, which have no C yet.
+// (docs/splits.md, 2026-11-21).
 
 void spawnDust(Vec* pos) {
     ParticleBurstParams params;
@@ -22,15 +22,16 @@ void spawnDust(Vec* pos) {
 }
 
 
-/* The footprint-dust data: the default burst, four timing tables (fixed point, 1/100000 frame; entries 0 and 1
- * are the two feet of animation 0x12, entry 2 the single burst of its 0x48 variant) and three burst records. */
+/* The default burst, then the dust of Monty Mole digging: four timing tables (fixed point, 1/100000 frame) and
+ * three burst records. Entries 0 and 1 are for his animations after a pitch (0x41 and 0x43), one for each of the two
+ * times he digs; entry 2 is for taking the mound. */
 ParticleBurstParams defaultDustParamsData = {
     NULL, 4, 20, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 0xC35000, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 s32 montyDustStart[3] = { 500000, 2050000, 200000 };   // phase
 s32 montyDustEnd[3] = { 1100000, 2300000, 500000 };  // end
 s32 montyDustPeriod[3] = { 450000, 400000, 400000 };    // period
-s32 montyHiddenFrames[3] = { 1100000, 2400000, 600000 };  // limit
+s32 montyHiddenFrames[3] = { 1100000, 2400000, 600000 };  // not drawn: from [0] to [1], or before [2]
 ParticleBurstParams montyDustParams[3] = {
     { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
     { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
@@ -69,7 +70,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     s32 i;
 
     if (obj->charId == CHAR_ID_MONTY) {
-        if (arg1 == 0x48) {
+        if (arg1 == CHARACTER_ANIM_PITCHER_TAKES_MOUND) {
             if (frame < (f32)montyHiddenFrames[2] / 100000.0f) {
                 obj->drawMode = 2;
             }

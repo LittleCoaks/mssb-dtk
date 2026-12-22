@@ -164,7 +164,7 @@ void pitchingPracticeSetup(void) {
         }
         break;
     case PRACTICE_STATE_1:
-        if (practice_loadAllGraphics(g_GameLogic.teamFielding) != FALSE) {
+        if (loadLineupCharacters(g_GameLogic.teamFielding) != FALSE) {
             updatePracticeTransitionState(PRACTICE_STATE_2);
         }
         break;

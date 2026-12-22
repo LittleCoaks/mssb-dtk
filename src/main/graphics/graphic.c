@@ -157,9 +157,9 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     g_Graphic.fifo = GXInit(heapLo, fifoSize);
     heapLo += fifoSize;
     setMemoryStackRange((int)heapLo, (int)arenaHi);
-    g_Graphic.fifoEnd = heapLo;
-    g_Graphic.arenaHi = arenaHi;
-    g_Graphic.spareSize = (((u8*)arenaHi - heapLo) + 0x1F) & ~0x1F;
+    g_Graphic.stackStart = heapLo;
+    g_Graphic.stackEnd = arenaHi;
+    g_Graphic.stackSize = (((u8*)arenaHi - heapLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(arenaHi);
     VIConfigure(g_Graphic.renderMode);
     VISetPreRetraceCallback(graphicPreRetraceCallback);
