@@ -831,10 +831,10 @@ void fielderResetAndStoreValuesEachFrame(void) {
         }
     }
 
-    g_FieldingLogic.specialActionChecks[0].aPressed_decidingWhatActionToTake = 0;
-    g_FieldingLogic.specialActionChecks[1].aPressed_decidingWhatActionToTake = 0;
-    g_FieldingLogic.specialActionChecks[2].aPressed_decidingWhatActionToTake = 0;
-    g_FieldingLogic.specialActionChecks[3].aPressed_decidingWhatActionToTake = 0;
+    g_FieldingLogic.specialActionChecks[0].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
+    g_FieldingLogic.specialActionChecks[1].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
+    g_FieldingLogic.specialActionChecks[2].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
+    g_FieldingLogic.specialActionChecks[3].aPressed_decidingWhatActionToTake = FIELDER_ACTION_NONE;
     g_FieldingLogic.fielderAtLandingSpotInd = 0;
     g_Ball.fielderActionOccuring = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
@@ -1332,7 +1332,7 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
     fielder->distanceFromHomePlate = dolsqrtf2(sqx + sqz);
     fielder->distanceToBases[COVER_LOCATION_HOME] = fielder->distanceFromHomePlate;
 
-    for (i = 1; i <= 3; i++) {
+    for (i = 1; i <= COVER_LOCATION_THIRD; i++) {
         dx = base_MoundCoordinates[i].x - fielder->pos.x;
         dz = base_MoundCoordinates[i].z - fielder->pos.z;
         sqx = dx * dx;
