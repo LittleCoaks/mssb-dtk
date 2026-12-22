@@ -10,15 +10,23 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumScoreboardDigits
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
+#include "main/graphics/graphic.h"
 
-void scoreboardDigits_start(void* texture, int subTexture);
-void scoreboardDigits_stop(void);
-void scoreboardDigits_setTexture(void* texture, int subTexture);
-void scoreboardDigits_draw(void);
-void scoreboardDigits_updateValues(void);
-void scoreboardDigits_update(void);
-void scoreboardDigits_drawNumber(u8 digit);
-void scoreboardDigits_setupGX(void);
+// Index into scoreboardDigitValues.
+typedef enum _SCOREBOARD_VALUE {
+    SCOREBOARD_SCORE_TEAM_1 = 0,
+    SCOREBOARD_SCORE_TEAM_0 = 1,
+    SCOREBOARD_INNING = 2,
+    SCOREBOARD_STRIKES = 3,
+    SCOREBOARD_BALLS = 4,
+    SCOREBOARD_OUTS = 5,
+    SCOREBOARD_VALUE_COUNT = 6,
+} SCOREBOARD_VALUE;
+
+// The texture holds the digits side by side.
+#define DIGIT_TEXTURE_STEP 50.0f
+#define DIGIT_TEXTURE_WIDTH 512.0f
+#define DIGIT_WIDTH 1.8f
 
 f32 scoreboardDigitCorners[4][3] = {
     {0.0f, 0.0f, 101.785f},
@@ -33,11 +41,10 @@ f32 scoreboardDigitTexCoords[4][2] = {
     {0.0f, 1.0f},
 };
 extern void fn_80033B58(void*, int, int, int);
-extern void addDrawCallback(int, void*);
 extern u8 drawBufferIndex;
-void* scoreboardDigitDraws[2][2] = {
-    {0, (void*)scoreboardDigits_draw},
-    {0, (void*)scoreboardDigits_draw},
+DrawCallbackNode scoreboardDigitDraws[2] = {
+    { 0, scoreboardDigits_draw },
+    { 0, scoreboardDigits_draw },
 };
 
 static s32 scoreboardDigitValues[9];
@@ -52,7 +59,7 @@ void scoreboardDigits_start(void* texture, int subTexture) {
         scoreboardTexture = texture;
         scoreboardTextureIndex = subTexture;
         scoreboardDigitsStopped = FALSE;
-        memset(scoreboardDigitValues, 0, 0x18);
+        memset(scoreboardDigitValues, 0, SCOREBOARD_VALUE_COUNT * sizeof(s32));
         insertSceneTask(scoreboardDigits_update, 5);
     }
 }
@@ -86,65 +93,66 @@ void scoreboardDigits_update(void) {
         (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         scoreboardDigits_updateValues();
     }
-    addDrawCallback(1, scoreboardDigitDraws[drawBufferIndex]);
+    addDrawCallback(1, &scoreboardDigitDraws[drawBufferIndex]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
 void scoreboardDigits_updateValues(void) {
-    scoreboardDigitValues[0] = g_Scores.scores[1].total;
-    scoreboardDigitValues[1] = g_Scores.scores[0].total;
-    scoreboardDigitValues[2] = g_Scores.Inning;
-    scoreboardDigitValues[3] = g_BallsStrikesOuts.strikes;
-    scoreboardDigitValues[4] = g_BallsStrikesOuts.balls;
-    scoreboardDigitValues[5] = g_BallsStrikesOuts.outs;
+    scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1] = g_Scores.scores[1].total;
+    scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_0] = g_Scores.scores[0].total;
+    scoreboardDigitValues[SCOREBOARD_INNING] = g_Scores.Inning;
+    scoreboardDigitValues[SCOREBOARD_STRIKES] = g_BallsStrikesOuts.strikes;
+    scoreboardDigitValues[SCOREBOARD_BALLS] = g_BallsStrikesOuts.balls;
+    scoreboardDigitValues[SCOREBOARD_OUTS] = g_BallsStrikesOuts.outs;
 }
 
 // .text:0x0016DFC4 size:0x1DC mapped:0x807AD058
 void scoreboardDigits_draw(void) {
     u32 i;
     scoreboardDigits_setupGX();
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < SCOREBOARD_VALUE_COUNT; i++) {
         scoreboardDigits_drawNumber(i);
     }
 }
 
 // .text:0x0016DB6C size:0x458 mapped:0x807ACC00
-void scoreboardDigits_drawNumber(u8 digit) {
+// Draws one of the six numbers: score, inning, score on top and balls, strikes, outs below.
+void scoreboardDigits_drawNumber(u8 position) {
     f32 x;
     f32 y;
     int value;
     int tens;
 
-    switch (digit) {
+    switch (position) {
     case 0:
         x = -15.438f;
         y = -12.96f;
-        value = scoreboardDigitValues[0];
+        value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_1];
         break;
     case 1:
         x = -10.878f;
         y = -12.96f;
-        value = scoreboardDigitValues[2];
+        value = scoreboardDigitValues[SCOREBOARD_INNING];
         break;
     case 2:
         x = -6.318f;
         y = -12.96f;
-        value = scoreboardDigitValues[1];
+        value = scoreboardDigitValues[SCOREBOARD_SCORE_TEAM_0];
         break;
     case 3:
         x = -15.438f;
         y = -9.0f;
-        value = scoreboardDigitValues[4];
+        value = scoreboardDigitValues[SCOREBOARD_BALLS];
         break;
     case 4:
         x = -10.878f;
         y = -9.0f;
-        value = scoreboardDigitValues[3];
+        value = scoreboardDigitValues[SCOREBOARD_STRIKES];
         break;
     case 5:
         x = -6.318f;
         y = -9.0f;
-        value = scoreboardDigitValues[5];
+        value = scoreboardDigitValues[SCOREBOARD_OUTS];
         break;
     default:
         return;
@@ -153,7 +161,7 @@ void scoreboardDigits_drawNumber(u8 digit) {
     if (tens != 0) {
         scoreboardDigits_drawDigit(tens, x, y);
     }
-    x += 1.8f;
+    x += DIGIT_WIDTH;
     scoreboardDigits_drawDigit(value % 10, x, y);
 }
 
@@ -187,7 +195,7 @@ void scoreboardDigits_setupGX(void) {
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4
 void scoreboardDigits_drawDigit(int digit, f32 x, f32 y) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    f32 u = 50.0f * digit / 512.0f;
+    f32 u = DIGIT_TEXTURE_STEP * digit / DIGIT_TEXTURE_WIDTH;
     int i;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
