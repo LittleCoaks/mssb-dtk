@@ -16,6 +16,7 @@
 #include "main/sound/File_0x800a8cbc.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_init.h"
 
 extern void processSoundReplayQueue(void);
 
@@ -72,7 +73,7 @@ typedef struct SoundEffectMix {
 } SoundEffectMix;
 
 extern u8 animRelated[0x124];
-extern u8 cutsceneStateStorage[0x284];
+extern AnimScreenState cutsceneStateStorage;
 bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
 
@@ -1313,7 +1314,7 @@ common:
         track = 8;
         goto pick;
     }
-    if (cutsceneStateStorage[0x25C] != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
+    if (cutsceneStateStorage.active != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
         *(s32*)((u8*)unkStructPtr._0000 + 0x92C) != 0) {
         track = 4;
         goto pick;

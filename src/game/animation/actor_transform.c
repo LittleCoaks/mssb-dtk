@@ -13,30 +13,8 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/scene_fx.h"
 #include "game/animation/anim_object.h"
-
-// One effect slot of the shared effects block (g_SceneEffects), 0x5C bytes each.
-typedef struct _ActorFxSlot {
-    /*0x00*/ f32 unk0;
-    /*0x04*/ f32 frame;
-    /*0x08*/ u8 _08[4];
-    /*0x0C*/ s16 unkC;
-    /*0x0E*/ u8 _0E[0x18 - 0xE];
-    /*0x18*/ u16 frames;
-    /*0x1A*/ u8 _1A[0x20 - 0x1A];
-    /*0x20*/ void* handle;
-    /*0x24*/ u8 _24[0x5C - 0x24];
-} ActorFxSlot;
-
-typedef struct _ActorFxBlock {
-    /*0x000*/ u8 _000[0x10];
-    /*0x010*/ u8* models;
-    /*0x014*/ u8 _014[0x20 - 0x14];
-    /*0x020*/ ActorFxSlot slots[12];
-    /*0x470*/ u8 _470[0x479 - 0x470];
-    /*0x479*/ u8 _479;
-    /*0x47A*/ u8 _47A[0x480 - 0x47A];
-} ActorFxBlock;
 
 // A drawing entry of the sActorFxCharHeightOffsets table, 0x20 bytes.
 typedef struct _ActorTransformEntry {
@@ -87,7 +65,6 @@ typedef struct _ActorTransformModel {
     /*0x60*/ f32 animTime;
 } ActorTransformModel;
 
-extern ActorFxBlock g_SceneEffects;
 // Per-character vertical offset of the effect, in 1/100000 units.
 static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -250000, -200000, -200000, -200000,
@@ -143,7 +120,7 @@ void actorFx_resetFrameFlags(void) {
     int i;
 
     memset(sActorFxDrawnThisFrame, 0, sizeof(sActorFxDrawnThisFrame));
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         u8* flags = &sActorFxLoopFlags[8];
@@ -184,7 +161,7 @@ void actorFx_updateOneShot(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         removeCurrentDrawingItem();
@@ -205,7 +182,7 @@ void actorFx_updateOneShot(void) {
             node->frame++;
         }
         addDrawCallback(0, entry);
-        if (node->frame >= g_SceneEffects.slots[node->slotA].frames) {
+        if (node->frame >= g_SceneEffects.effects[node->slotA].ctl.track.duration) {
             removeCurrentDrawingItem();
         }
     }
@@ -231,15 +208,15 @@ void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
 // .text:0x00168A6C size:0x26C mapped:0x807A7B00
 void actorFx_drawOneShot(ActorTransformEntry* entry) {
     void* handle;
-    ActorFxSlot* slot;
+    ActRelatedCtl* slot;
     ActorTransformModel* model;
     MtxPtr view;
     Mtx mtx;
     Mtx rot;
 
-    model = (ActorTransformModel*)(g_SceneEffects.models + entry->modelIndex * 0x90 + 0x34);
-    slot = &g_SceneEffects.slots[entry->slotA];
-    handle = g_SceneEffects.slots[entry->slotA].handle;
+    model = (ActorTransformModel*)&g_SceneEffects.actorList->entries[entry->modelIndex];
+    slot = &g_SceneEffects.effects[entry->slotA].ctl;
+    handle = g_SceneEffects.effects[entry->slotA].file;
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,
                actorFxParams[entry->offsetIndex * 3 + 1] / 100000.0f,
@@ -255,9 +232,9 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     PSMTXConcat(rot, mtx, mtx);
     PSMTXTransApply(mtx, mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(view, mtx, mtx);
-    slot->unk0 = 0.0f;
-    slot->unkC = 0;
-    slot->frame = entry->frame;
+    slot->f00 = 0.0f;
+    slot->s0C = 0;
+    slot->f04 = entry->frame;
     fn_80024DB0((u8*)slot);
     fn_80024FA4((StadiumModel*)model, handle, (u8*)slot, -1);
     ((u8*)model->root)[0x99] = 1;
@@ -299,7 +276,7 @@ void actorFx_updateLoop(void) {
     ActorTransformEntry* entry;
     AnimObject* actor;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         if (lbl_80366158._28 != 0) {
@@ -334,18 +311,18 @@ void actorFx_updateLoop(void) {
 void actorFx_drawLoop(ActorTransformEntry* entry) {
     ActorTransformChild* child;
     void* handles[2];
-    ActorFxSlot* slots[2];
+    ActRelatedCtl* slots[2];
     Mtx mtx;
     Mtx inv;
     ActorTransformModel* model;
     MtxPtr view;
     int i;
 
-    model = (ActorTransformModel*)(g_SceneEffects.models + entry->modelIndex * 0x90 + 0x34);
-    slots[0] = &g_SceneEffects.slots[entry->slotA];
-    slots[1] = &g_SceneEffects.slots[entry->slotB];
-    handles[0] = g_SceneEffects.slots[entry->slotA].handle;
-    handles[1] = g_SceneEffects.slots[entry->slotB].handle;
+    model = (ActorTransformModel*)&g_SceneEffects.actorList->entries[entry->modelIndex];
+    slots[0] = &g_SceneEffects.effects[entry->slotA].ctl;
+    slots[1] = &g_SceneEffects.effects[entry->slotB].ctl;
+    handles[0] = g_SceneEffects.effects[entry->slotA].file;
+    handles[1] = g_SceneEffects.effects[entry->slotB].file;
 
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,
@@ -357,9 +334,9 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     PSMTXConcat(view, mtx, mtx);
 
     for (i = 0; i < 2; i++) {
-        slots[i]->unk0 = 0.0f;
-        slots[i]->unkC = 0;
-        slots[i]->frame = entry->frame;
+        slots[i]->f00 = 0.0f;
+        slots[i]->s0C = 0;
+        slots[i]->f04 = entry->frame;
         fn_80024DB0((u8*)slots[i]);
         fn_80024FA4((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
     }

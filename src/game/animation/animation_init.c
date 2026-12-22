@@ -3,6 +3,7 @@
 #include "header_rep_data.h"
 #include "game/animation/animation_init.h"
 #include "game/animation/animation_dispatch.h"
+#include "game/match_setup/versus_screens.h"
 #include "game/math/game_math.h"
 #include "Dolphin/stl.h"
 #include "game/UnknownHomes_Game.h"
@@ -11,18 +12,7 @@
 
 extern AnimScreenState* g_pCutsceneState;
 
-/* Trailing fields of one vsSituations row (0x40 bytes each). */
-typedef struct AnimVsRow {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ s32 _34;
-    /*0x38*/ s32 _38;
-    /*0x3C*/ s32 _3C;
-} AnimVsRow;
-
-#define VS_ROW_COUNT 33
-
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern AnimVsRow vsSituations[VS_ROW_COUNT];
 extern AnimSetupEntry animSetupEntries[];
 extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry animSetupScriptEntries[];
@@ -37,10 +27,10 @@ extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int 
 void initializeAnimations(void) {
     s32 i;
 
-    for (g_pCutsceneState->active = (i = 0); i < VS_ROW_COUNT; i++) {
-        vsSituations[i]._34 = 0;
-        vsSituations[i]._38 = 0;
-        vsSituations[i]._3C = 0;
+    for (g_pCutsceneState->active = (i = 0); i < VS_SITUATION_COUNT; i++) {
+        vsSituations[i].usedThisGame = 0;
+        vsSituations[i].usedThisInning = 0;
+        vsSituations[i].captainsUsed = 0;
     }
     g_pCutsceneState->lastSituationPriority = 0;
 }
@@ -99,7 +89,7 @@ void animSetup_clearSlots(void) {
 }
 
 // .text:0x00024DBC size:0xE4
-void animSetup_resetState(int value) {
+void animSetup_resetState(int mode) {
     int i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
@@ -111,7 +101,7 @@ void animSetup_resetState(int value) {
     g_pCutsceneState->active = 1;
     g_pCutsceneState->frame = 0;
     g_pCutsceneState->skipped = 0;
-    g_pCutsceneState->mode = value;
+    g_pCutsceneState->mode = mode;
     g_pCutsceneState->_25F = 1;
     g_pCutsceneState->_27D = 0;
     g_pCutsceneState->footstepShakeActive = 0;
@@ -185,7 +175,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         g_pCutsceneState->displayState[slot] = 1;
         g_pCutsceneState->isPosed[slot] = 1;
         if (slot == 9) {
-            if (g_pCutsceneState->mode == 0 || g_pCutsceneState->mode == 1) {
+            if (g_pCutsceneState->mode == CUTSCENE_MODE_STAR_CHANCE || g_pCutsceneState->mode == CUTSCENE_MODE_1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
                 } else {

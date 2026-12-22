@@ -27,7 +27,6 @@
 
 extern AnimScreenState* g_pCutsceneState;
 
-#define VS_SITUATION_COUNT 33
 #define VS_SCREEN_ENTRY_COUNT 13
 #define CHARACTER_COUNT 55
 
@@ -51,27 +50,6 @@ extern s8 lbl_803C6CF8[0x708];
 extern u8 lbl_8037169C[0x1C];
 extern u8 animRelated[0x124];
 extern s16 celebrationVoiceFrames[][4];
-
-// One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
-// records once chosen.
-typedef struct VsSituation {
-    /*0x00*/ s32 inningPhase;
-    /*0x04*/ s32 unused_04;
-    /*0x08*/ s32 outs;
-    /*0x0C*/ s32 runnerOnFirst;
-    /*0x10*/ s32 runnerOnSecond;
-    /*0x14*/ s32 runnerOnThird;
-    /*0x18*/ s32 leadRequirement;
-    /*0x1C*/ s32 scoreOrder;
-    /*0x20*/ s32 captainMatchup;
-    /*0x24*/ s32 oncePerGame;
-    /*0x28*/ s32 oncePerInning;
-    /*0x2C*/ s32 unused_2C;
-    /*0x30*/ s32 priority;
-    /*0x34*/ s32 usedThisGame;
-    /*0x38*/ s32 usedThisInning;
-    /*0x3C*/ s32 captainsUsed;
-} VsSituation; // size: 0x40
 
 AnimSetupEntry animSetupScriptEntries[18] = {
     { {0.0f, 0.0f, 15.0f}, 0.0f, 2, 0, 0, 0, 1, 0, 0, 0, {0, 0} },
@@ -391,7 +369,7 @@ void cutscene_moveActorsToTargets(void) {
         if (g_pCutsceneState->actors[i].active != 1) {
             continue;
         }
-        if (g_pCutsceneState->moveMode == 3 && g_pCutsceneState->actors[i].startFramesLeft > (f32)obj->framesLeft) {
+        if (g_pCutsceneState->moveMode == CUTSCENE_MOVE_WITH_ANIM && g_pCutsceneState->actors[i].startFramesLeft > (f32)obj->framesLeft) {
         } else if (i <= 8) {
             dist = PSVECDistance((Vec *)&g_Fielders[i], (Vec *)&g_pCutsceneState->actors[i]);
         } else if (i <= 12) {
@@ -421,7 +399,7 @@ void cutscene_moveActorsToTargets(void) {
             dist = PSVECDistance((Vec *)runner, (Vec *)&g_pCutsceneState->actors[i]);
         }
 
-        if (g_pCutsceneState->moveMode == 3) {
+        if (g_pCutsceneState->moveMode == CUTSCENE_MOVE_WITH_ANIM) {
             if (obj->framesLeft == 0) {
                 g_pCutsceneState->actors[i].done = 1;
                 g_pCutsceneState->actors[i].active = 0;
@@ -441,7 +419,7 @@ void vsScreen_finish(void) {
     for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
         g_pCutsceneState->displayState[i] = 0;
     }
-    g_pCutsceneState->active = 0;
+    g_pCutsceneState->active = FALSE;
 }
 
 // .text:0x00024598 size:0x98 mapped:0x8066362C
@@ -471,7 +449,7 @@ void postReplayBatterCelebration(void) {
         break;
     case 1:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        vsScreenBegin(5);
+        vsScreenBegin(CUTSCENE_MODE_HIT_CELEBRATION);
         if (g_Runners[0].baseStandingOn == 1) {
             camera_switchScene(single_cameraSceneIDs[g_Runners[0].charID]);
         } else if (g_Runners[0].baseStandingOn == 2) {
@@ -492,7 +470,7 @@ void postReplayBatterCelebration(void) {
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 8 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
-                g_pCutsceneState->skipped = 1;
+                g_pCutsceneState->skipped = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
@@ -542,7 +520,7 @@ void homeRunEnd(void) {
         }
         break;
     case 1:
-        vsScreenBegin(3);
+        vsScreenBegin(CUTSCENE_MODE_HOME_RUN_END);
         camera_switchScene(homerun_cameraSceneIDs[g_Runners[0].charID]);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 2;
@@ -553,7 +531,7 @@ void homeRunEnd(void) {
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
-                g_pCutsceneState->skipped = 1;
+                g_pCutsceneState->skipped = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
@@ -605,7 +583,7 @@ void homeRunTrot(void) {
         }
         break;
     case 1:
-        vsScreenBegin(4);
+        vsScreenBegin(CUTSCENE_MODE_HOME_RUN_TROT);
         camera_switchScene(0x4C);
         g_GameLogic._125 = 2;
         break;
@@ -627,7 +605,7 @@ void homeRunTrot(void) {
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x1F && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > 0x3C && animRelated[0xB1] == 0) {
-                g_pCutsceneState->skipped = 1;
+                g_pCutsceneState->skipped = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x1F;
             }
         }
@@ -679,7 +657,7 @@ void starChanceVsScreenProcess(void) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
-                g_pCutsceneState->active = 0;
+                g_pCutsceneState->active = FALSE;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
                 fn_3_FBD58();
                 SetGameStatus(GAME_STATUS_DEFAULT);
@@ -697,7 +675,7 @@ void starChanceVsScreenProcess(void) {
         }
         break;
     case 1:
-        vsScreenBegin(0);
+        vsScreenBegin(CUTSCENE_MODE_STAR_CHANCE);
         if (g_GameLogic.playOverInd == 1) {
             camera_switchScene(0x6A);
         } else {
@@ -752,7 +730,7 @@ void fn_3_230D4(void) {
         break;
     case 1:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        vsScreenBegin(1);
+        vsScreenBegin(CUTSCENE_MODE_1);
         camera_switchScene(0x6B);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 2;
@@ -803,7 +781,7 @@ void championshipScreen(void) {
         break;
     case 2:
         queueSceneMusic(-1);
-        vsScreenBegin(2);
+        vsScreenBegin(CUTSCENE_MODE_CHAMPIONSHIP);
         {
             ChallengeState *tracker = &g_Challenge;
 

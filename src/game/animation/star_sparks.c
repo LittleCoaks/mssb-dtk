@@ -12,6 +12,7 @@
 #include "Dolphin/stl.h"
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/scene_fx.h"
 
 // One 0x50-byte spark record, copied from a .data template and handed to fn_80026998.
 typedef struct _StarSparkParams {
@@ -59,14 +60,6 @@ typedef struct _MagiBallModel {
 } MagiBallModel; // size: 0x28
 
 #define BALL_MODELS ((MagiBallModel*)hugeAnimStruct.starAnimRelated)
-
-typedef struct _MagiSharedBlock {
-    /*0x000*/ u8 _000[0x479];
-    /*0x479*/ u8 effectsDisabled;
-    /*0x47A*/ u8 _47A[0x480 - 0x47A];
-} MagiSharedBlock;
-
-extern MagiSharedBlock g_SceneEffects;
 
 static struct {
     s8 count;
@@ -158,7 +151,7 @@ void starSparks_startForFieldingAbility(void *anim, s8 kind) {
 void starSparks_updateWallJump(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -174,7 +167,7 @@ void starSparks_updateWallJump(void) {
 void starSparks_updateWallClamber(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -189,7 +182,7 @@ void starSparks_updateWallClamber(void) {
 void starSparks_updateSlidingCatch(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -202,7 +195,7 @@ void starSparks_updateSlidingCatch(void) {
 
 // .text:0x00167CC4 size:0x88
 void starSparks_updateLaserThrow(void) {
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -218,7 +211,7 @@ void starSparks_updateSuperCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -273,7 +266,7 @@ void starSparks_updateTongueCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     u32 i;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -331,7 +324,7 @@ void starSparks_spawnBodyCheckRing(void) {
     f32 angle;
     f32 speed;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -368,7 +361,7 @@ void starSparks_updateSuperJump(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -389,7 +382,7 @@ void starSparks_updateBallDash(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -410,7 +403,7 @@ void starSparks_updateMagicalCatch(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -500,7 +493,7 @@ void starSparks_startMagikoopaBall(void) {
 
 // .text:0x0016689C size:0xD0 mapped:0x807A5930
 void starSparks_updateMagikoopaBall(void) {
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || g_GameLogic.framesOfExitingToMenu != 0 ||
                g_Ball.fielderWBallIndex < 0) {

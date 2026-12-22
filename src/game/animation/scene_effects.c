@@ -1795,37 +1795,37 @@ void contactWord_update(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (g_SceneEffects.flags & 3) {
+    if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
             UI_REC(g_SceneEffects.contactHandle)->frame = 0;
-            g_SceneEffects.flags &= ~3;
+            g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
         } else {
             UI_REC(g_SceneEffects.contactKind)->x = g_SceneEffects.contactPos.x;
             UI_REC(g_SceneEffects.contactKind)->y = g_SceneEffects.contactPos.y;
             UI_REC(g_SceneEffects.contactKind)->z = g_SceneEffects.contactPos.z;
-            if (g_SceneEffects.flags & 1) {
+            if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD_START) {
                 if (g_SceneEffects.contactKind == 4) {
                     g_SceneEffects.contactHandle = 3;
                 } else {
                     g_SceneEffects.contactHandle = g_SceneEffects.contactKind;
                 }
                 UI_REC(g_SceneEffects.contactHandle)->flags |= 2;
-                g_SceneEffects.flags &= ~3;
-                g_SceneEffects.flags |= 2;
+                g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
+                g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_RUNNING;
                 if (g_SceneEffects.contactKind == 4) {
-                    g_SceneEffects.flags |= 0x40;
+                    g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
                 }
             } else if (uiRecordDone(UI_REC(g_SceneEffects.contactHandle))) {
                 if (g_Ball.framesSinceHit > 0) {
                     UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
                     UI_REC(g_SceneEffects.contactHandle)->frame = 0;
-                    g_SceneEffects.flags &= ~3;
+                    g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
                 }
             }
         }
     }
-    if (g_SceneEffects.flags & 0x30) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
@@ -1833,7 +1833,7 @@ void contactWord_update(void) {
             UI_REC(9)->flags &= ~2;
             UI_REC(8)->frame = 0;
             UI_REC(9)->frame = 0;
-            g_SceneEffects.flags &= ~0x30;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
         } else {
             // Only the first actor with the pitcher character ID controls the overlay.
             pitcherModel = NULL;
@@ -1862,9 +1862,9 @@ void contactWord_update(void) {
             for (i = 1; i < 5; i++) {
                 fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
-            if (g_SceneEffects.flags & 0x10) {
-                g_SceneEffects.flags &= ~0x30;
-                g_SceneEffects.flags |= 0x20;
+            if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH_START) {
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
+                g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_RUNNING;
                 UI_REC(7)->x = 320.0f + pos.x;
                 UI_REC(7)->y = 224.0f - pos.y;
                 UI_REC(7)->z = 0.0f;
@@ -1888,24 +1888,24 @@ void contactWord_update(void) {
                     contactBurst_startAtBatter();
                     playSoundEffect(0x1A6);
                 } else {
-                    g_SceneEffects.flags &= ~0x30;
+                    g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
             } else if ((UI_REC(8)->frame >> 16) == 0x3C) {
                 UI_REC(8)->flags &= ~2;
                 UI_REC(9)->flags &= ~2;
                 UI_REC(8)->frame = 0;
                 UI_REC(9)->frame = 0;
-                g_SceneEffects.flags &= ~0x30;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
             }
         }
     }
-    if (g_SceneEffects.flags & 0xC0) {
+    if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
-            g_SceneEffects.flags &= ~0xC0;
+            g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
         } else if (g_SceneEffects.starEffectCaptain != 0) {
             PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
@@ -1923,27 +1923,27 @@ void contactWord_update(void) {
             UI_REC(6)->x = 320.0f;
             UI_REC(6)->y = 224.0f;
             UI_REC(6)->z = 0.0f;
-            if (g_SceneEffects.flags & 0x40) {
+            if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING_START) {
                 UI_REC(5)->flags |= 2;
                 UI_REC(6)->flags |= 2;
-                g_SceneEffects.flags &= ~0xC0;
-                g_SceneEffects.flags |= 0x80;
+                g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
+                g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_RUNNING;
             } else if ((UI_REC(5)->frame >> 16) == 0x34) {
                 UI_REC(5)->flags &= ~2;
                 UI_REC(6)->flags &= ~2;
                 UI_REC(5)->frame = 0;
                 UI_REC(6)->frame = 0;
-                g_SceneEffects.flags &= ~0xC0;
+                g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
             }
         } else {
-            g_SceneEffects.flags &= ~0xC0;
+            g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
         }
     }
-    if (g_SceneEffects.flags & 0x300) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_SWING) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
-            g_SceneEffects.flags &= ~0x300;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
         } else {
             PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
@@ -1952,36 +1952,36 @@ void contactWord_update(void) {
             UI_REC(4)->x = 320.0f + pos.x;
             UI_REC(4)->y = 224.0f - pos.y;
             UI_REC(4)->z = 0.0f;
-            if (g_SceneEffects.flags & 0x100) {
+            if (g_SceneEffects.flags & SCENE_FX_STAR_SWING_START) {
                 UI_REC(4)->flags |= 2;
-                g_SceneEffects.flags &= ~0x300;
-                g_SceneEffects.flags |= 0x200;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
+                g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
                 playSoundEffect(0x1A5);
             } else if ((UI_REC(4)->frame >> 16) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
-                g_SceneEffects.flags &= ~0x300;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 playSoundEffect(0x1A6);
             }
         }
     }
-    if (g_SceneEffects.flags & 0xC) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
-            g_SceneEffects.flags &= ~0xC;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
         } else {
             UI_REC(10)->x = g_SceneEffects.starMarker.pos.x;
             UI_REC(10)->y = g_SceneEffects.starMarker.pos.y;
             UI_REC(10)->z = g_SceneEffects.starMarker.pos.z;
-            if (g_SceneEffects.flags & 4) {
+            if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER_START) {
                 UI_REC(10)->flags |= 2;
-                g_SceneEffects.flags &= ~0xC;
-                g_SceneEffects.flags |= 8;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
+                g_SceneEffects.flags |= SCENE_FX_STAR_MARKER_RUNNING;
             } else if (g_SceneEffects.starMarker.active == 0) {
                 UI_REC(10)->flags &= ~2;
                 UI_REC(10)->frame = 0;
-                g_SceneEffects.flags &= ~0xC;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
             } else if (uiRecordDone(UI_REC(10))) {
                 UI_REC(10)->frame = 0;
             }
@@ -1993,7 +1993,7 @@ void contactWord_update(void) {
 void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     DrawingSceneStruct* item;
 
-    g_SceneEffects.flags |= 1;
+    g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_START;
     g_SceneEffects.contactPos.x = x;
     g_SceneEffects.contactPos.y = y;
     g_SceneEffects.contactPos.z = z;
@@ -2200,7 +2200,7 @@ void sceneFx_runFileReadyCallback(void) {
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         g_SceneEffects._418 = 0;
-        effectFileReadyCallbacks[node->idxA](g_SceneEffects._40C[node->idxB]);
+        effectFileReadyCallbacks[node->idxA](g_SceneEffects.effectFiles[node->idxB]);
         removeCurrentDrawingItem();
     }
 }
@@ -2300,16 +2300,16 @@ void setSunLocation(int a, int b) {
     g_SceneEffects.sunLayers = sunLayers[a + b * 7].layers;
     g_SceneEffects.sunPeriod = 0x1518;
     g_SceneEffects.sunTick = 0;
-    g_SceneEffects._3D0 = 0.3125f;
-    g_SceneEffects._3D4 = 0.0002f;
-    g_SceneEffects._3D8 = 0.5f;
+    g_SceneEffects.sunFlareTilt = 0.3125f;
+    g_SceneEffects.sunFlareSpin = 0.0002f;
+    g_SceneEffects.sunFlareStretch = 0.5f;
     for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < 4; layer++, i++) {
     }
     g_SceneEffects.sunActive = TRUE;
     g_SceneEffects.sunPos.x = g_SceneEffects.sunLayers[i].pos.x;
     g_SceneEffects.sunPos.y = g_SceneEffects.sunLayers[i].pos.y;
     g_SceneEffects.sunPos.z = g_SceneEffects.sunLayers[i].pos.z;
-    g_SceneEffects._3DC = 128.0f;
+    g_SceneEffects.sunFlareSize = 128.0f;
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
@@ -2433,7 +2433,7 @@ void drawSun(void) {
             fn_800B21A8(layer->zMode);
             PSVECScale((Vec*)&sunFlareAxis, layer->pos.x, &toSun);
             PSVECAdd((Vec*)&sunViewPos[0], &toSun, &toSun);
-            size = g_SceneEffects._3DC * layer->pos.z / 100.0f;
+            size = g_SceneEffects.sunFlareSize * layer->pos.z / 100.0f;
             switch (layer->kind) {
             case 0:
             case 1:
@@ -2495,14 +2495,14 @@ void drawSun(void) {
                     break;
                 case 3:
                     spin = 3.1415925f * (2.0f * (sunViewPos[0].x + sunViewPos[0].y));
-                    spin *= g_SceneEffects._3D4;
+                    spin *= g_SceneEffects.sunFlareSpin;
                     spinSin = SINF(spin);
                     spinCos = COSF(spin);
                     qSpin.z = spinSin;
                     qSpin.w = spinCos;
                     qSpin.x = 0.0f;
                     qSpin.y = 0.0f;
-                    tilt = 3.141592502593994 * (0.5 * (g_SceneEffects._3D0 * dist)) / halfDiag / 2;
+                    tilt = 3.141592502593994 * (0.5 * (g_SceneEffects.sunFlareTilt * dist)) / halfDiag / 2;
                     tiltSin = SINF(tilt);
                     tiltCos = COSF(tilt);
                     qTilt.w = tiltCos;
@@ -2511,7 +2511,7 @@ void drawSun(void) {
                     qTilt.z = axis.z * tiltSin;
                     PSQUATMultiply(&qTilt, &qSpin, &qTilt);
                     PSMTXQuat(rot, &qTilt);
-                    k = 1.0f + g_SceneEffects._3D8 * dist / halfDiag;
+                    k = 1.0f + g_SceneEffects.sunFlareStretch * dist / halfDiag;
                     size = size * (invZoom * (k * k));
                     quad[0].x = -size * SUN_DEPTH_SCALE;
                     quad[0].y = -size * SUN_DEPTH_SCALE;
@@ -2677,7 +2677,7 @@ BOOL isFootOnGround(AnimObject* actor, VecXYZ* a, VecXYZ* b) {
 
 // .text:0x000BC25C size:0x18 mapped:0x806FB2F0
 void contactWord_queueStarSwingOverlay(void) {
-    g_SceneEffects.flags |= 0x40;
+    g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
 }
 
 // .text:0x000BC224 size:0x38 mapped:0x806FB2B8

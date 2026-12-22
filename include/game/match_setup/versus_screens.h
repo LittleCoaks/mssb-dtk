@@ -3,6 +3,31 @@
 
 #include "mssbTypes.h"
 
+#define VS_SITUATION_COUNT 33
+
+// One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
+// records once chosen.
+typedef struct VsSituation {
+    /*0x00*/ s32 inningPhase;
+    /*0x04*/ s32 unused_04;
+    /*0x08*/ s32 outs;
+    /*0x0C*/ s32 runnerOnFirst;
+    /*0x10*/ s32 runnerOnSecond;
+    /*0x14*/ s32 runnerOnThird;
+    /*0x18*/ s32 leadRequirement;
+    /*0x1C*/ s32 scoreOrder;
+    /*0x20*/ s32 captainMatchup;
+    /*0x24*/ s32 oncePerGame;
+    /*0x28*/ s32 oncePerInning;
+    /*0x2C*/ s32 unused_2C;
+    /*0x30*/ s32 priority;
+    /*0x34*/ s32 usedThisGame;
+    /*0x38*/ s32 usedThisInning;
+    /*0x3C*/ s32 captainsUsed;
+} VsSituation; // size: 0x40
+
+extern VsSituation vsSituations[VS_SITUATION_COUNT];
+
 void whiteScreen_fadeOut(void);
 void whiteScreen_hold(void);
 BOOL chooseVsScreenSituation(void);

@@ -79,7 +79,7 @@ typedef struct AnimScreenState {
 
 void animSetup_applyFielderEntry(int setupIndex);
 void animSetup_applyEntry(int setupIndex, int queueAnim);
-void animSetup_resetState(int value);
+void animSetup_resetState(int mode);
 void animSetup_clearSlots(void);
 void fn_3_24F20(void);
 void animSetup_startScript(int scriptIndex);

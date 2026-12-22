@@ -5,6 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "header_rep_data.h"
+#include "game/animation/scene_fx.h"
 
 // A 16-frame keyframed sprite effect drawn through scene_effects' sprite-
 // animation player (spriteAnim_draw) with a custom node evaluator (scale X/Y,
@@ -117,7 +118,6 @@ static u8 spriteFxIgnoreDepth = 1;
 static f32 spriteFxScales[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
 
-extern struct { void* base; void* texture; } g_SceneEffects;
 extern void getParticleViewMtx(Mtx out);
 
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
@@ -195,7 +195,7 @@ BOOL keyframedSpriteEffect_draw(void) {
     active = spriteFxIgnoreDepth;
     idx = state->index;
     spriteFxObjects[idx].time = state->time;
-    spriteFxObjects[idx].textures = &g_SceneEffects.texture;
+    spriteFxObjects[idx].textures = (void**)&g_SceneEffects.texture;
     if (active != 0) {
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     }

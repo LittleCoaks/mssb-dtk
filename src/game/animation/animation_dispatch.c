@@ -41,12 +41,20 @@ typedef struct AnimTrackBlock {
     /*0x38*/ AnimTrack tracks[4];
 } AnimTrackBlock;
 
+typedef enum BATTER_REACTION {
+    BATTER_REACTION_NONE = 0,
+    BATTER_REACTION_DONE = 1, // the anger or relief after the pitch has started
+    BATTER_REACTION_HIT_BY_PITCH = 3,
+    BATTER_REACTION_4 = 4
+} BATTER_REACTION;
+
+// Batter animation bookkeeping for the current play.
 typedef struct PlayTracking {
     /*0x00*/ s16 idleFrames;
     /*0x02*/ s16 swingAnimFrames;
     /*0x04*/ s16 readyFrames;
     /*0x06*/ s16 reactionFramesLeft;
-    /*0x08*/ u8 reaction;
+    /*0x08*/ E(u8, BATTER_REACTION) reaction;
     /*0x09*/ u8 hitReactionPlayed;
     /*0x0A*/ u8 swingAnim;
     /*0x0B*/ u8 readyStanceActive;
@@ -97,6 +105,26 @@ typedef struct AnimThrowState {
     /*0x10*/ u8 isTagOutFrame;
 } AnimThrowState;
 
+typedef enum RUNNER_ANIM_STATE {
+    RUNNER_ANIM_STATE_NONE = 0,
+    RUNNER_ANIM_STATE_IN_BATTERS_BOX = 1,
+    RUNNER_ANIM_STATE_RUNNING = 2,
+    RUNNER_ANIM_STATE_ON_BASE = 3,
+    RUNNER_ANIM_STATE_OFF_BASE = 4,
+    RUNNER_ANIM_STATE_SKID = 5,
+    RUNNER_ANIM_STATE_TURN_AROUND = 7,
+    RUNNER_ANIM_STATE_SLIDE_OR_BODY_CHECK = 8,
+    RUNNER_ANIM_STATE_OVERRUN_FIRST_SLOWING = 9,
+    RUNNER_ANIM_STATE_OVERRUN_FIRST_RETURNING = 10,
+    RUNNER_ANIM_STATE_OVERRUN_BASE_SLOWING = 11,
+    RUNNER_ANIM_STATE_OVERRUN_BASE_RETURNING = 12,
+    RUNNER_ANIM_STATE_RUN_TO_DUGOUT = 13,
+    RUNNER_ANIM_STATE_ENTER_DUGOUT = 14,
+    RUNNER_ANIM_STATE_LEADING_OFF = 15,
+    RUNNER_ANIM_STATE_AT_FULL_LEAD = 16,
+    RUNNER_ANIM_STATE_HIT_BY_CHOMP = 17
+} RUNNER_ANIM_STATE;
+
 // Per-runner animation state (g_RunnerAnimSlots), 0x20 bytes each.
 typedef struct RunnerAnimSlot {
     /*0x00*/ f32 speed;
@@ -107,8 +135,8 @@ typedef struct RunnerAnimSlot {
     /*0x18*/ u8 _18;
     /*0x19*/ u8 _19;
     /*0x1A*/ u8 _1A;
-    /*0x1B*/ u8 state;
-    /*0x1C*/ u8 prevState;
+    /*0x1B*/ E(u8, RUNNER_ANIM_STATE) state;
+    /*0x1C*/ E(u8, RUNNER_ANIM_STATE) prevState;
     /*0x1D*/ u8 direction;
     /*0x1E*/ u8 _1E[0x20 - 0x1E];
 } RunnerAnimSlot;
@@ -297,7 +325,7 @@ void resetAndRunAnimations(int arg) {
 
 // .text:0x00067130 size:0x1C mapped:0x806A61C4
 void setDefaultPlayTrackingVariables3(void) {
-    lbl_3_common_bss_32220.reaction = 0;
+    lbl_3_common_bss_32220.reaction = BATTER_REACTION_NONE;
     lbl_3_common_bss_32220.readyStanceActive = 0;
     lbl_3_common_bss_32220.readyFrames = 0;
 }
@@ -476,7 +504,7 @@ void unsure_updateAnimations(void) {
             batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
         }
 
-        if (lbl_3_common_bss_32220.reaction == 0) {
+        if (lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE) {
             if (batterObj != NULL && (batterObj->animId == 0x4B || batterObj->animId == 0x66)) {
                 g_Batter.noSwingAnimationInd = 1;
             } else {
@@ -1093,10 +1121,10 @@ void batterAnimations(void) {
         }
     }
     if (obj->animId == 0x52 || obj->animId == 0x65) {
-        lbl_3_common_bss_32220.reaction = 4;
+        lbl_3_common_bss_32220.reaction = BATTER_REACTION_4;
     }
 
-    if (lbl_3_common_bss_32220.reaction == 0) {
+    if (lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE) {
         status = g_FieldingLogic.liveBallReason;
         if (!(status != PICKOFF_STEAL_CODE_PICKOFF && status != PICKOFF_STEAL_CODE_STEAL && status != PICKOFF_STEAL_CODE_UNUSED_3)) {
             if (g_BallsStrikesOuts.outs < 3) {
@@ -1301,9 +1329,9 @@ tail:
         }
 
         if (g_Batter.hitByPitch != 0) {
-            if (lbl_3_common_bss_32220.reaction == 0 || lbl_3_common_bss_32220.reaction == 5) {
+            if (lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE || lbl_3_common_bss_32220.reaction == 5) {
                 AnimateCharacter(idx, 0x62, 0, 1, 1, 0, hand, -1);
-                lbl_3_common_bss_32220.reaction = 3;
+                lbl_3_common_bss_32220.reaction = BATTER_REACTION_HIT_BY_PITCH;
                 playCharacterSound(g_Batter.charID, 10);
             }
         } else {
@@ -1325,10 +1353,10 @@ tail:
                 } else {
                     AnimateCharacter(idx, 0x61, 0, 1, 1, 0, hand, 0);
                 }
-            } else if (trigger && lbl_3_common_bss_32220.reaction == 0) {
+            } else if (trigger && lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE) {
                 if (g_Batter.buntStatus == BUNT_STATUS_LATE) {
                     AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220.reaction = 1;
+                    lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
                 } else if (obj->animId == 0x4D || obj->animId == 0x53) {
                     if (runnerForced && g_BallsStrikesOuts.storedOuts < 2) {
                         AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
@@ -1338,13 +1366,13 @@ tail:
                     } else {
                         AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
                     }
-                    lbl_3_common_bss_32220.reaction = 1;
+                    lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
                 } else if ((u16)(obj->animId - 0x4B) <= 1 || (u16)(obj->animId - 0x55) <= 3 || obj->animId == 0x68) {
                     AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220.reaction = 1;
+                    lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
                 } else if (obj->animId == 0x4E || obj->animId == 0x4F) {
                     AnimateCharacter(idx, 0x5F, 0, 2, 1, 0, hand, -1);
-                    lbl_3_common_bss_32220.reaction = 1;
+                    lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
                 }
             }
         }
@@ -1367,9 +1395,9 @@ void runnerAnimations(void) {
             continue;
         }
         if (runner->runnerStatus == RUNNER_STATUS_NONE) {
-            slot->state = 0;
+            slot->state = RUNNER_ANIM_STATE_NONE;
         } else {
-            slot->state = 3;
+            slot->state = RUNNER_ANIM_STATE_ON_BASE;
             slot->speed = runner->groundVelocity[0];
             slot->direction = runner->runningDirectionCode;
             runnerAnimation_detailed(i);
@@ -1384,45 +1412,45 @@ void runnerAnimation_detailed(int runnerIdx) {
     RunnerAnimSlot* slot = &g_RunnerAnimSlots[runnerIdx];
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT && g_Minigame.ccs.runnerChompHitState[runnerIdx] == 1) {
-        slot->state = 0x11;
+        slot->state = RUNNER_ANIM_STATE_HIT_BY_CHOMP;
         return;
     }
     if (runner->batterStayInBattersBoxReason != 0) {
-        slot->state = 1;
+        slot->state = RUNNER_ANIM_STATE_IN_BATTERS_BOX;
     } else if (runner->actionCode != RUNNER_ACTION_NONE) {
-        slot->state = 8;
+        slot->state = RUNNER_ANIM_STATE_SLIDE_OR_BODY_CHECK;
     } else if (runner->overrun1BStage >= OVERRUN_STAGE_SLOWDOWN) {
         if (runner->overrun1BStage == OVERRUN_STAGE_SLOWDOWN) {
-            slot->state = 9;
+            slot->state = RUNNER_ANIM_STATE_OVERRUN_FIRST_SLOWING;
         } else {
-            slot->state = 0xA;
+            slot->state = RUNNER_ANIM_STATE_OVERRUN_FIRST_RETURNING;
         }
     } else if (runner->overrunBaseStage >= OVERRUN_STAGE_SLOWDOWN) {
         if (runner->overrunBaseStage == OVERRUN_STAGE_SLOWDOWN) {
-            slot->state = 0xB;
+            slot->state = RUNNER_ANIM_STATE_OVERRUN_BASE_SLOWING;
         } else {
-            slot->state = 0xC;
+            slot->state = RUNNER_ANIM_STATE_OVERRUN_BASE_RETURNING;
         }
     } else if (runner->runningToDugoutInd == 1) {
-        slot->state = 0xD;
+        slot->state = RUNNER_ANIM_STATE_RUN_TO_DUGOUT;
     } else if (runner->runningToDugoutInd != 0) {
-        slot->state = 0xE;
+        slot->state = RUNNER_ANIM_STATE_ENTER_DUGOUT;
     } else if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
-        slot->state = 0xF;
+        slot->state = RUNNER_ANIM_STATE_LEADING_OFF;
     } else if (runner->leadOffStatus == LEADOFF_STATUS_AT_FULL_LEAD) {
-        slot->state = 0x10;
+        slot->state = RUNNER_ANIM_STATE_AT_FULL_LEAD;
     } else if (runner->turnaroundCode != 0) {
-        slot->state = 5;
+        slot->state = RUNNER_ANIM_STATE_SKID;
     } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
         if (runner->turningAroundInd != 0 && runner->framesSinceLastDirectionChange < runnerAnimFrames[runner->charID][0]) {
-            slot->state = 7;
+            slot->state = RUNNER_ANIM_STATE_TURN_AROUND;
         } else {
-            slot->state = 2;
+            slot->state = RUNNER_ANIM_STATE_RUNNING;
         }
     } else if (runner->baseStandingOn >= 0) {
-        slot->state = 3;
+        slot->state = RUNNER_ANIM_STATE_ON_BASE;
     } else {
-        slot->state = 4;
+        slot->state = RUNNER_ANIM_STATE_OFF_BASE;
     }
 }
 
@@ -1445,9 +1473,9 @@ void runnerAnimation_general(int runnerIdx) {
     }
 
     switch (slot->state) {
-        case 0:
+        case RUNNER_ANIM_STATE_NONE:
             return;
-        case 2:
+        case RUNNER_ANIM_STATE_RUNNING:
             flag = FALSE;
             cls = characterStaticIndexes[runner->charID].requirementRow;
             if (cls == 0xE || cls == 0x14 || cls == 0x1A || cls == 0x1E) {
@@ -1462,7 +1490,7 @@ void runnerAnimation_general(int runnerIdx) {
                 AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
             }
             break;
-        case 3:
+        case RUNNER_ANIM_STATE_ON_BASE:
             if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
                 AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, -1);
             } else if (characterStaticIndexes[runner->charID].requirementRow == 0xC) {
@@ -1471,24 +1499,24 @@ void runnerAnimation_general(int runnerIdx) {
                 AnimateCharacter(idx, 0x38, 1, 1, 1, 0, 0, -1);
             }
             break;
-        case 4:
+        case RUNNER_ANIM_STATE_OFF_BASE:
             AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, -1);
             break;
-        case 5:
+        case RUNNER_ANIM_STATE_SKID:
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
                 AnimateCharacter(idx, 0x30, 0, 1, 0, 0x14, 1, -1);
             } else {
                 AnimateCharacter(idx, 0x30, 0, 1, 0, 0x14, 0, -1);
             }
             break;
-        case 7:
+        case RUNNER_ANIM_STATE_TURN_AROUND:
             if (runner->runnerDirectionCode_stored == RUNNER_MOVEMENT_BACKWARDS) {
                 AnimateCharacter(idx, 0x31, 0, 1, 0, 0, 1, 0);
             } else {
                 AnimateCharacter(idx, 0x31, 0, 1, 0, 0, 0, 0);
             }
             break;
-        case 8:
+        case RUNNER_ANIM_STATE_SLIDE_OR_BODY_CHECK:
             if (runner->actionStage == RUNNER_ACTION_STAGE_MOVING) {
                 if (runner->actionFrames_countUp == 1) {
                     if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_WON) {
@@ -1510,33 +1538,33 @@ void runnerAnimation_general(int runnerIdx) {
                 }
             }
             break;
-        case 9:
+        case RUNNER_ANIM_STATE_OVERRUN_FIRST_SLOWING:
             AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
             break;
-        case 10:
+        case RUNNER_ANIM_STATE_OVERRUN_FIRST_RETURNING:
             AnimateCharacter(idx, 0x2F, 1, 1, 0, 0, 0, -1);
             break;
-        case 11:
+        case RUNNER_ANIM_STATE_OVERRUN_BASE_SLOWING:
             AnimateCharacter(idx, 0x30, 1, 1, 0, 0, 0, -1);
             break;
-        case 12:
+        case RUNNER_ANIM_STATE_OVERRUN_BASE_RETURNING:
             AnimateCharacter(idx, 0x2F, 1, 1, 0, 0, 0, -1);
             break;
-        case 13:
+        case RUNNER_ANIM_STATE_RUN_TO_DUGOUT:
             AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
             break;
-        case 14:
+        case RUNNER_ANIM_STATE_ENTER_DUGOUT:
             if (runner->slideHomeFrames_CountDown == 0 && runner->velocity.x != 0.0f) {
                 AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
             }
             break;
-        case 15:
+        case RUNNER_ANIM_STATE_LEADING_OFF:
             AnimateCharacter(idx, 0x35, 0, 1, 0, runnerAnimFrames[runner->charID][1] - runner->leadOffTotalFrameCountDown, 0, -1);
             break;
-        case 16:
+        case RUNNER_ANIM_STATE_AT_FULL_LEAD:
             AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, 0);
             break;
-        case 17:
+        case RUNNER_ANIM_STATE_HIT_BY_CHOMP:
             if (animId != 0x24) {
                 playCharacterSound(runner->charID, 10);
             }
