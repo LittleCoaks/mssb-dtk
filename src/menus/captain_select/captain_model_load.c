@@ -255,7 +255,7 @@ ModelFileEntry *captainHandModelFiles = CharacterHandFiles;
 ModelFileEntry *captainHandPoseFiles[3] = { HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
 s32 captainHandPartFileIndexes[2] = { 0x0506090B, 0x07080A0C };
 u8 captainAnimHandSeqs[4] = { 0, 1, 2, 0 };
-extern int menuCursors[0x16];
+extern MenuCursors menuCursors;
 extern menuControlStruct *menuControlVariables;
 extern u8 challengeCaptainCharIDArray[12];
 
@@ -487,9 +487,9 @@ void captainSelectLoad_loadInitialModelsTask(void) {
     case 0:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[4 + task->index]];
+                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors.captain[task->index]];
             } else {
-                task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors[4 + task->index]];
+                task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors.captain[task->index]];
             }
             if (task->index == 2) {
                 task->index = 0;
@@ -574,9 +574,9 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         mode = Static_Stats_Tables._4744[0x11];
         if (mode == 0) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
-                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors.captain[(u8)task->index]];
             } else {
-                task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors.captain[(u8)task->index]];
             }
             if (task->index == 2) {
                 task->index = 0;
@@ -587,11 +587,11 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
             switch (idx) {
             case 0:
             case 1:
-                task->charIDs[idx] = inMemRoster[idx][menuCursors[12 + idx] - (idx * 11 + 2)].stats.CharID;
+                task->charIDs[idx] = inMemRoster[idx][menuCursors._28[2 + idx] - (idx * 11 + 2)].stats.CharID;
                 break;
             case 2:
             case 3:
-                task->charIDs[idx] = menuCursors[6 + idx];
+                task->charIDs[idx] = menuCursors.captain[2 + idx];
                 break;
             }
         }

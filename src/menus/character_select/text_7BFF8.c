@@ -15,7 +15,7 @@
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
 void updateCharacterSelectProcessCode(int port, u8 process);
-extern int menuCursors[0x16];
+extern MenuCursors menuCursors;
 extern u8 captainIDMappings[12];
 extern u8 captainStarIconFrames[];
 extern menuControlStruct *menuControlVariables;
@@ -232,7 +232,7 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
 
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            captain = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+            captain = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
             previousCaptain = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
         } else if (channel != 0) {
             captain = previousCaptain = *(s8 *)&g_Challenge.opponentCaptainCharID;
@@ -256,7 +256,7 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0x82)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x7A)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x82)->frame = captainIDMappings[Static_Stats_Tables.captainSelectedID[1]] << 16;
-        CHANNEL_RECORD(scene, channel, 0x7E)->frame = menuCursors[channel + 4] << 16;
+        CHANNEL_RECORD(scene, channel, 0x7E)->frame = menuCursors.captain[channel] << 16;
         CHANNEL_RECORD(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
         SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;

@@ -17,7 +17,7 @@ void updateCharacterSelectProcessCode(int port, u8 process);
 void captainSelect_setModelVisible(s32 port, s32 flag);
 void css_moveToNextEmptySlot(u8 channel);
 extern CapSelectState capSelectState;
-extern int menuCursors[0x16];
+extern MenuCursors menuCursors;
 extern u8 captainStarIconFrames[];
 
 #define SCENE_OBJECT(scene, n) (graphicsRelatedArray[(scene)->firstHandle + (n)].object)
@@ -60,7 +60,7 @@ static inline void setCaptainStarIcons(MenuScene *scene, s32 channel) {
     u8 previousStar;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        cursorCharacter = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        cursorCharacter = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
         previousCharacter = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
     } else if (channel != 0) {
         previousCharacter = *(s8 *)&g_Challenge.opponentCaptainCharID;

@@ -24,7 +24,7 @@ extern u8 lbl_803CBBC4[8];
 extern MenuNumber menuNumber;
 
 extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
-extern s32 menuCursors[0x16];
+extern MenuCursors menuCursors;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
@@ -170,14 +170,14 @@ void captainSelect_startOverlayShowAnim(MenuScene *scene) {
         SCENE_RECORD(scene, 1)->frame = 0;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]]) {
                 found = i;
                 break;
             }
         }
         SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors.captain[0]]) {
                 break;
             }
         }
@@ -231,7 +231,7 @@ void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
 
     if (selectionFlagIs(2, 0)) {
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]]) {
                 found = i;
                 break;
             }

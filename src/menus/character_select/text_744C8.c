@@ -25,7 +25,7 @@
 #include "main/file/assets.h"
 
 extern GameSetUpStep gameSetUpStep;
-extern int menuCursors[0x16];
+extern MenuCursors menuCursors;
 extern u8 lbl_8037169C[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
@@ -465,7 +465,7 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
     } else {
         slot = gameSetUpStep.portCaptainSlot[channel];
     }
-    current = mapCaptainCursorPositionToCharID[menuCursors[slot + 4]];
+    current = mapCaptainCursorPositionToCharID[menuCursors.captain[slot]];
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
     currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
@@ -493,7 +493,7 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
 
 // .text:0x000760CC size:0x240 mapped:0x806B5160
 void captainSelect_animateChallengeCaptainIcons(MenuScene *scene) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
@@ -580,9 +580,9 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
 
     if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT || gameSetUpStep.currentCharacterSelectProcess[channel] == CHAR_SELECT_PROCESS_CSS_EXIT) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+            character = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
         } else {
-            character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]];
+            character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]];
         }
         pitching = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.PitchingStatBar;
         batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
@@ -596,7 +596,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         return;
     }
     if (cssWork.onCharacterGrid[channel]) {
-        character = menuCursors[channel + 8];
+        character = menuCursors.grid[channel];
         CHANNEL_RECORD(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
     } else if (cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_RANDOM) {
         s8 position = cssWork.lineupCursor[channel];
@@ -719,14 +719,14 @@ void mainMenu_initButtonScene(void) {
         load_Icon(node, i + 0x18, 1, 0x36, i);
     }
     load_Icon(node, 0x20, 1, 0x32, 0);
-    mainMenuCursorShown = menuCursors[0];
+    mainMenuCursorShown = menuCursors.mainMenu;
     currentDrawingItem->func = mainMenu_updateButtonScene;
 }
 
 // .text:0x000747FC size:0x4DC mapped:0x806B3890
 void mainMenu_updateButtonScene(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
-    s32 cursor = menuCursors[0];
+    s32 cursor = menuCursors.mainMenu;
     s32 handle;
 
     if (Static_Stats_Tables.sceneAlive == 0) {
@@ -764,7 +764,7 @@ void mainMenu_updateButtonScene(void) {
         if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
             if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && Static_Stats_Tables._4744[0xD] != 0) {
                 Static_Stats_Tables._4744[0xE] = 1;
-                if (menuCursors[0] != menuCursors[1]) {
+                if (menuCursors.mainMenu != menuCursors.mainMenuPrev) {
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE);
                 }
                 mainMenuCursorShown = mainMenuHeldCursor[0];
@@ -800,7 +800,7 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
     s32 i;
     s32 current;
 
-    current = menuCursors[0];
+    current = menuCursors.mainMenu;
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < 7; i++) {
             if (current == i) {
@@ -832,7 +832,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
     s32 expected;
     s32 current;
 
-    current = menuCursors[0];
+    current = menuCursors.mainMenu;
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
@@ -873,8 +873,8 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
     int current;
     int previous;
 
-    current = menuCursors[0];
-    previous = menuCursors[1];
+    current = menuCursors.mainMenu;
+    previous = menuCursors.mainMenuPrev;
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < 7; i++) {
             if (Static_Stats_Tables.controllerInputs[0].newInput == 0 && Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
@@ -948,7 +948,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
     s32 expected;
     s32 current;
 
-    current = menuCursors[0];
+    current = menuCursors.mainMenu;
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
@@ -956,7 +956,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
             for (i = 0; i < 7; i++) {
                 s32 value = mainMenu_getCursorEndFrame(current);
 
-                if (menuCursors[0] == i) {
+                if (menuCursors.mainMenu == i) {
                     expected++;
                     ready += isAnimationDone(scene, i + 3, value);
                 }
@@ -1054,7 +1054,7 @@ void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
     u8 previousStar;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        current = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        current = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
         previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
     } else if (channel != 0) {
         current = previous = *(s8 *)&g_Challenge.opponentCaptainCharID;

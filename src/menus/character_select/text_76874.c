@@ -19,6 +19,9 @@
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
+/* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of css_updateZMenuMainPage. */
+#define MENU_CURSOR_CAPTAIN 4 /* [4], per captain slot */
+#define MENU_CURSOR_GRID    8 /* [2], per team */
 extern int menuCursors[0x16];
 extern u8 challengeCaptainCharIDArray[];
 extern u8 lbl_800EFBA4[];
@@ -291,7 +294,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 controller) {
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
                 css_showCharacterStats(scene, port);
             }
-        } else if (cssWork.gridCursorPrev[port] != menuCursors[port + 8]) {
+        } else if (cssWork.gridCursorPrev[port] != menuCursors[port + MENU_CURSOR_GRID]) {
             css_showCharacterStats(scene, port);
         }
     }
@@ -417,9 +420,9 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
     if (cssWork.zMenuPageDrawn[channel] == 0) {
         if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                character = mapCaptainCursorPositionToCharID[menuCursors[(s32)channel + 4]];
+                character = mapCaptainCursorPositionToCharID[menuCursors[(s32)channel + MENU_CURSOR_CAPTAIN]];
             } else {
-                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[(s32)channel + 4]];
+                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[(s32)channel + MENU_CURSOR_CAPTAIN]];
             }
         } else {
             if (cssWork.onCharacterGrid[channel] == 0) {
@@ -432,7 +435,7 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
                 }
                 character = cursorPositions.roster.rosterCharID[channel][j];
             } else {
-                character = menuCursors[(s32)channel + 8];
+                character = menuCursors[(s32)channel + MENU_CURSOR_GRID];
                 if (character == CHAR_ID_NONE) {
                     cssWork.zMenuPageDrawn[channel] = 0;
                     return;
@@ -520,7 +523,7 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
         cssWork.zMenuPageDrawn[channel] = 1;
     }
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
-        cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
+        cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + MENU_CURSOR_GRID])
     {
         css_showCharacterStats(scene, channel);
         cssWork.zMenuPageDrawn[channel] = 0;
@@ -546,9 +549,9 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xC6)->playMode = UI_PLAY_BACKWARD;
         if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+                character = mapCaptainCursorPositionToCharID[menuCursors[channel + MENU_CURSOR_CAPTAIN]];
             } else {
-                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[channel + 4]];
+                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[channel + MENU_CURSOR_CAPTAIN]];
             }
         } else if (cssWork.onCharacterGrid[channel] == 0) {
             s32 current = cssWork.lineupCursor[channel];
@@ -560,7 +563,7 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
             }
             character = cursorPositions.roster.rosterCharID[channel][j];
         } else {
-            character = menuCursors[channel + 8];
+            character = menuCursors[channel + MENU_CURSOR_GRID];
             if (character == CHAR_ID_NONE) {
                 cssWork.zMenuPageDrawn[channel] = 0;
                 return;
@@ -602,7 +605,7 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         cssWork.zMenuPageDrawn[channel] = 1;
     }
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
-        cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
+        cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + MENU_CURSOR_GRID])
     {
         css_showCharacterStats(scene, channel);
         cssWork.zMenuPageDrawn[channel] = 0;
