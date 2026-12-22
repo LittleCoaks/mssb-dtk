@@ -9,6 +9,9 @@
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
 
+/* Scout flag records per character (the UI records are slot + player * 5). */
+#define SCOUT_FLAGS_PER_CHARACTER 5
+
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;
 }
@@ -58,11 +61,11 @@ static inline void scoutFlagMenuShowFlags(MenuScene* scene) {
         for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             for (column = 0; column < g_TeamManagement.scoutFlagsAchieved[player]; column++) {
                 playedFlag = TRUE;
-                scoutGridRecord(scene, column, player * 5, 32)->playMode = UI_PLAY_FORWARD;
+                scoutGridRecord(scene, column, player * SCOUT_FLAGS_PER_CHARACTER, 32)->playMode = UI_PLAY_FORWARD;
             }
         }
         if ((u8)playedFlag != 0) {
-            sndFXStartEx(0x1B1, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
         }
         g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
     }
@@ -124,12 +127,12 @@ void scoutFlagMenu(void) {
         g_TeamManagement.scoutFlagsAchieved[i] =
             g_Challenge.characters[inMemRoster[1][i].stats.CharID].scoutFlagsAchieved;
 
-        for (j = 0; j < 5; j++) {
+        for (j = 0; j < SCOUT_FLAGS_PER_CHARACTER; j++) {
             if (j < g_TeamManagement.scoutFlagsRequired[i] &&
                 g_TeamManagement.scoutFlagsRequired[i] - g_TeamManagement.scoutFlagsAchieved[i] > j) {
-                scoutGridRecord(scene, j, i * 5, 32)->frame = 0;
+                scoutGridRecord(scene, j, i * SCOUT_FLAGS_PER_CHARACTER, 32)->frame = 0;
             } else if (j >= g_TeamManagement.scoutFlagsRequired[i]) {
-                scoutGridRecord(scene, j, i * 5, 32)->flags &= ~UI_FLAG_VISIBLE;
+                scoutGridRecord(scene, j, i * SCOUT_FLAGS_PER_CHARACTER, 32)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
         scoutPlayerRecord(scene, i, 5)->frame = i << 16;

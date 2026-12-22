@@ -15,6 +15,15 @@
 #include "main/sound/jukebox.h"
 #include "main/team_management/team_management.h"
 
+// Chemistry is 0-100. High-chemistry teammates start at CHEM_HIGH_MIN, and CHEM_PERFECT is left out of the list.
+#define CHEM_HIGH_MIN 90
+#define CHEM_PERFECT 100
+// Average chemistry with the other players sets the starting chemistry stars: 5 from 70, 4 from 55, 3 from 35, 2 from 15, 1 above 0.
+#define CHEM_STARS_5_MIN 70
+#define CHEM_STARS_4_MIN 55
+#define CHEM_STARS_3_MIN 35
+#define CHEM_STARS_2_MIN 15
+
 extern u8 streamVolumes[][2];
 
 static JukeboxTrack unqueuedStreamTracks[16];
@@ -73,7 +82,7 @@ u16 menuSoundIDs[69] = {
     0x02C0, 0x02C1, 0x02C2, 0x02C3, 0x02C4, 0x02C5, 0x02C6, 0x02C7, 0x02C8,
 };
 
-u8 captainIDOrderedOnCapSS[12] = {
+u8 captainIDOrderedOnCapSS[NUM_CAPTAINS] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK,
     CHAR_ID_YOSHI, CHAR_ID_BOWSER, CHAR_ID_LUIGI, CHAR_ID_DAISY,
     CHAR_ID_WALUIGI, CHAR_ID_DIDDY, CHAR_ID_BIRDO, CHAR_ID_BOWSERJR,
@@ -330,17 +339,17 @@ static inline void sortHighChemTeammates(int team, CharacterStats* roster) {
     s8 list[10];
     s8 tmp;
 
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
         chemRow = roster[j].chemistryByCharacter;
-        for (i = 0; i < 9; i++) {
-            if (chemRow[inMemRoster[team][i].stats.CharID] < 90 ||
-                chemRow[inMemRoster[team][i].stats.CharID] == 100) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            if (chemRow[inMemRoster[team][i].stats.CharID] < CHEM_HIGH_MIN ||
+                chemRow[inMemRoster[team][i].stats.CharID] == CHEM_PERFECT) {
                 list[i] = CHAR_ID_NONE;
             } else {
                 list[i] = inMemRoster[team][i].stats.CharID;
             }
         }
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             for (k = 0; k < 10; k++) {
                 if (list[i] > list[k]) {
                     tmp = list[i];
@@ -349,7 +358,7 @@ static inline void sortHighChemTeammates(int team, CharacterStats* roster) {
                 }
             }
         }
-        memcpy(Static_Stats_Tables.highChemTeammates[team][j], list, 9);
+        memcpy(Static_Stats_Tables.highChemTeammates[team][j], list, PLAYERS_PER_TEAM);
     }
 }
 
@@ -910,15 +919,15 @@ void calcStartingChemStars(u8 team) {
     if (count != 0) {
         average = sum / count;
     }
-    if (average >= 70) {
-        stars = 5;
-    } else if (average <= 69 && average >= 55) {
+    if (average >= CHEM_STARS_5_MIN) {
+        stars = MAX_TEAM_STARS;
+    } else if (average <= CHEM_STARS_5_MIN - 1 && average >= CHEM_STARS_4_MIN) {
         stars = 4;
-    } else if (average <= 54 && average >= 35) {
+    } else if (average <= CHEM_STARS_4_MIN - 1 && average >= CHEM_STARS_3_MIN) {
         stars = 3;
-    } else if (average <= 34 && average >= 15) {
+    } else if (average <= CHEM_STARS_3_MIN - 1 && average >= CHEM_STARS_2_MIN) {
         stars = 2;
-    } else if (average <= 14 && average > 0) {
+    } else if (average <= CHEM_STARS_2_MIN - 1 && average > 0) {
         stars = 1;
     }
     Static_Stats_Tables.startingChemStars[team] = stars;
@@ -930,15 +939,15 @@ static inline void buildHighChemLists(int team, CharacterStats* player, int j) {
     int i;
     int k;
 
-    for (i = 0; i < 9; i++) {
-        if (player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] < 90 ||
-            player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] == 100) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        if (player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] < CHEM_HIGH_MIN ||
+            player->chemistryByCharacter[inMemRoster[team][i].stats.CharID] == CHEM_PERFECT) {
             list[i] = CHAR_ID_NONE;
         } else {
             list[i] = inMemRoster[team][i].stats.CharID;
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         for (k = 0; k < 10; k++) {
             if (list[i] > list[k]) {
                 tmp = list[i];
@@ -947,7 +956,7 @@ static inline void buildHighChemLists(int team, CharacterStats* player, int j) {
             }
         }
     }
-    memcpy(Static_Stats_Tables.highChemTeammates[team][j], list, 9);
+    memcpy(Static_Stats_Tables.highChemTeammates[team][j], list, PLAYERS_PER_TEAM);
 }
 
 void buildHighChemTeammates(u8 team) {
@@ -984,7 +993,7 @@ void assignBattingOrder(u8 team) {
     s8 other;
     u8 positions[9];
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         others[i] = CHAR_ID_NONE;
         captains[i] = CHAR_ID_NONE;
         order[i] = CHAR_ID_NONE;
@@ -993,8 +1002,8 @@ void assignBattingOrder(u8 team) {
     }
     order[classPreferredLineupSpots[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
     count = 0;
-    for (j = 1; j < 9; j++) {
-        for (k = 0; k < 12; k++) {
+    for (j = 1; j < PLAYERS_PER_TEAM; j++) {
+        for (k = 0; k < NUM_CAPTAINS; k++) {
             if (captainIDOrderedOnCapSS[k] == inMemRoster[team][j].stats.CharID) {
                 captains[count++] = inMemRoster[team][j].stats.CharID;
             }
@@ -1032,7 +1041,7 @@ void assignBattingOrder(u8 team) {
                         break;
                     }
                 }
-                for (k = j + 1; k < 9; k++) {
+                for (k = j + 1; k < PLAYERS_PER_TEAM; k++) {
                     if ((other = captains[k]) == CHAR_ID_NONE) {
                         break;
                     }
@@ -1049,7 +1058,7 @@ void assignBattingOrder(u8 team) {
                     }
                 }
             }
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (captains[j] == CHAR_ID_NONE) {
                     break;
                 }
@@ -1073,9 +1082,9 @@ void assignBattingOrder(u8 team) {
         }
     }
     otherCount = 0;
-    for (j = 1; j < 9; j++) {
+    for (j = 1; j < PLAYERS_PER_TEAM; j++) {
         isCaptain = FALSE;
-        for (k = 0; k < 12; k++) {
+        for (k = 0; k < NUM_CAPTAINS; k++) {
             if (captainIDOrderedOnCapSS[k] == inMemRoster[team][j].stats.CharID) {
                 isCaptain = TRUE;
             }
@@ -1096,7 +1105,7 @@ void assignBattingOrder(u8 team) {
                 break;
             }
         }
-        for (k = j + 1; k < 9; k++) {
+        for (k = j + 1; k < PLAYERS_PER_TEAM; k++) {
             if ((other = others[k]) == CHAR_ID_NONE) {
                 break;
             }
@@ -1113,7 +1122,7 @@ void assignBattingOrder(u8 team) {
             }
         }
     }
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
         if (others[j] == CHAR_ID_NONE) {
             break;
         }
@@ -1132,12 +1141,12 @@ void assignBattingOrder(u8 team) {
             order[slot] = others[j];
         }
     }
-    for (j = 0; j < 9; j++) {
+    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
         copyCharacterStats(&inMemRoster[team][j], &Static_Stats_Tables.characterStats[order[j] / 9][order[j] % 9]);
         sortHighChemTeammates(team, inMemRoster[team]);
         lineUpInfoStruct[team][j].rosterSlot = j;
         lineUpInfoStruct[team][j].battingOrder = j;
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             if (order[j] == ids[k] && ids[k] != CHAR_ID_NONE) {
                 ids[k] = CHAR_ID_NONE;
                 break;

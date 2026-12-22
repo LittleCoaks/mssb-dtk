@@ -93,6 +93,7 @@ typedef enum _CHAR_ID {
  * NUM_CHOOSABLE_CHARACTERS (CHAR_ID) counts every colour variant. */
 #define NUM_BASE_CHARACTERS 32 // characters without their colour variants
 #define NUM_CAPTAINS        12
+#define CHAR_STATS_PER_ROW 9 // characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9]
 
 /* Teams and the rules of baseball. */
 #define TEAMS_PER_GAME       (2)

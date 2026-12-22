@@ -8,10 +8,17 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
+#include "Dolphin/card.h"
 #include "string.h"
 #include "main/text/text.h"
 #include "main/system/system_state.h"
 #include "main/file/File_0x800a6304.h"
+
+/* Frames a result message stays up before the task goes on (setMemoryCardTimer). */
+#define MCARD_WAIT_MESSAGE 50
+/* Only unused_loadSaveTask waits this long after an error. */
+#define MCARD_WAIT_UNUSED_ERROR 70
+#define MCARD_WAIT_LOADING 180
 
 /* Scene node used by the memory-card drawing script (currentDrawingItem). */
 typedef struct SceneNode {
@@ -71,7 +78,9 @@ enum {
     WRITE_SAVE_SHOW_SAVED,
     WRITE_SAVE_WAIT_SAVED,
     WRITE_SAVE_FAILED,
+    WRITE_SAVE_FAILED_ANSWER, // 11: answer after CREATE_FILE_FAILED; only the Japanese branch uses it
     WRITE_SAVE_IO_ERROR = 12,
+    WRITE_SAVE_IO_ERROR_ANSWER, // 13: answer after CREATE_FILE_IO_ERROR; only the Japanese branch uses it
     WRITE_SAVE_SHOW_OTHER_CARD = 14,
     WRITE_SAVE_WAIT_OTHER_CARD,
     WRITE_SAVE_FINISH,
@@ -265,11 +274,11 @@ static u8 lbl_800F7B00[0x40] = {
 };
 #endif
 
-static u8 sCardIcon[0x2380] = {
+static u8 sCardIcon[SAVE_ICON_BYTES] = {
 #include "card/sCardIcon.inc"
 };
 
-static u8 sCardBanner[0xE60] = {
+static u8 sCardBanner[SAVE_BANNER_BYTES] = {
 #include "card/sCardBanner.inc"
 };
 
@@ -314,13 +323,13 @@ u8 getSavedOptionValue(s32 which) {
 
 static inline s32 cardResultCode(s32 result) {
     switch (result) {
-    case 0:
+    case CARD_RESULT_READY:
         return MCARD_STATUS_READY;
-    case -1:
+    case CARD_RESULT_BUSY:
         return MCARD_STATUS_BUSY;
-    case -3:
+    case CARD_RESULT_NOCARD:
         return MCARD_STATUS_NO_CARD;
-    case -2:
+    case CARD_RESULT_WRONGDEVICE:
         return MCARD_STATUS_WRONG_DEVICE;
     default:
         return -1;
@@ -330,13 +339,13 @@ static inline s32 cardResultCode(s32 result) {
 static inline s32 saveBlockMask(u32 flags, s32 block) {
     s32 mask = 0;
 
-    if ((flags & 7) == 7) {
-        mask = 0xF;
-    } else if (flags & 2) {
-        if (block == 3) {
+    if ((flags & SAVE_BLOCK_ALL) == SAVE_BLOCK_ALL) {
+        mask = SAVE_BLOCK_MASK_ALL;
+    } else if (flags & SAVE_BLOCK_CHALLENGE) {
+        if (block == SAVE_SLOT_ALL) {
             mask |= 3;
         } else {
-            mask = 1 << (block + 1);
+            mask = 1 << (block + 1); // bit n is Challenge slot n - 1
         }
     }
     return mask;
@@ -427,7 +436,7 @@ void unused_loadSaveTask(void) {
         break;
     case LOAD_SAVE_SHOW_NO_CARD:
         mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_NO_CARD, 0, 0);
-        setMemoryCardTimer(70);
+        setMemoryCardTimer(MCARD_WAIT_UNUSED_ERROR);
         task->cardRemoved = 0;
         task->cardInserted = 0;
         clearCardSerial(task->chan);
@@ -452,7 +461,7 @@ void unused_loadSaveTask(void) {
             return;
         }
         mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_STARTUP_LOADING, 0, 0);
-        setMemoryCardTimer(180);
+        setMemoryCardTimer(MCARD_WAIT_LOADING);
         task->step++;
         return;
     case LOAD_SAVE_START_READ:
@@ -481,7 +490,7 @@ void unused_loadSaveTask(void) {
             return;
         case MCARD_RESULT_CARD_REMOVED:
             mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_LOAD_FAILED, 0, 0);
-            setMemoryCardTimer(70);
+            setMemoryCardTimer(MCARD_WAIT_UNUSED_ERROR);
             task->cardRemoved = 1;
             task->step = LOAD_SAVE_WAIT_MESSAGE;
             clearCardSerial(task->chan);
@@ -489,13 +498,13 @@ void unused_loadSaveTask(void) {
         case MCARD_RESULT_FAILED:
         case MCARD_RESULT_OTHER_CARD:
             mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_LOAD_FAILED, 0, 0);
-            setMemoryCardTimer(70);
+            setMemoryCardTimer(MCARD_WAIT_UNUSED_ERROR);
             task->step = LOAD_SAVE_WAIT_MESSAGE;
             clearCardSerial(task->chan);
             return;
         case MCARD_RESULT_BAD_DATA:
             mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_BAD_DATA, 0, 0);
-            setMemoryCardTimer(70);
+            setMemoryCardTimer(MCARD_WAIT_UNUSED_ERROR);
             task->step = LOAD_SAVE_WAIT_MESSAGE;
             return;
         }
@@ -648,7 +657,7 @@ void writeSaveTask(void) {
             return;
         }
         mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_CREATING_FILE, 0, 0);
-        setMemoryCardTimer(50);
+        setMemoryCardTimer(MCARD_WAIT_MESSAGE);
         task->step++;
         return;
     case WRITE_SAVE_START_SAVE:
@@ -717,61 +726,61 @@ void writeSaveTask(void) {
         task->result = MCARD_RESULT_IO_ERROR;
         return;
 #else
-    case 10:
+    case WRITE_SAVE_FAILED:
         if (task->operation) {
-            task->step = 16;
-            task->result = 2;
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_FAILED;
             return;
         }
-        mcardShowMessage(&cardCheck, task->slot, 13, 0, 0);
+        mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_CREATE_FILE_FAILED, 0, 0);
         task->cardInserted = 0;
         task->step++;
         return;
-    case 11:
+    case WRITE_SAVE_FAILED_ANSWER:
         if (task->cardRemoved) {
             if (task->cardInserted) {
                 switch (cardCheck.result) {
-                case 1:
-                case 2:
-                    task->step = 16;
-                    task->result = 2;
+                case MCARD_ANSWER_A_BUTTON:
+                case MCARD_ANSWER_YES:
+                    task->step = WRITE_SAVE_FINISH;
+                    task->result = MCARD_RESULT_FAILED;
                     return;
                 }
             } else {
                 switch (cardCheck.result) {
-                case 1:
-                case 2:
-                    task->step = 16;
-                    task->result = 2;
+                case MCARD_ANSWER_A_BUTTON:
+                case MCARD_ANSWER_YES:
+                    task->step = WRITE_SAVE_FINISH;
+                    task->result = MCARD_RESULT_FAILED;
                     return;
                 }
             }
         } else {
             switch (cardCheck.result) {
-            case 1:
-            case 2:
-                task->step = 16;
-                task->result = 2;
+            case MCARD_ANSWER_A_BUTTON:
+            case MCARD_ANSWER_YES:
+                task->step = WRITE_SAVE_FINISH;
+                task->result = MCARD_RESULT_FAILED;
                 return;
             }
         }
         break;
-    case 12:
+    case WRITE_SAVE_IO_ERROR:
         if (task->operation) {
-            task->step = 16;
-            task->result = 5;
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_IO_ERROR;
             return;
         }
-        mcardShowMessage(&cardCheck, task->slot, 61, 0, 0);
+        mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_CREATE_FILE_IO_ERROR, 0, 0);
         task->cardInserted = 0;
         task->step++;
         return;
-    case 13:
+    case WRITE_SAVE_IO_ERROR_ANSWER:
         switch (cardCheck.result) {
-        case 1:
-        case 2:
-            task->step = 16;
-            task->result = 2;
+        case MCARD_ANSWER_A_BUTTON:
+        case MCARD_ANSWER_YES:
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_FAILED;
             return;
         }
         break;
@@ -814,16 +823,16 @@ void mcardFormatScene(void) {
 
     probe = mcardState.chan[node->chan].probeResult;
     switch (probe) {
-    case 0:
+    case CARD_RESULT_READY:
         status = MCARD_STATUS_READY;
         break;
-    case -1:
+    case CARD_RESULT_BUSY:
         status = MCARD_STATUS_BUSY;
         break;
-    case -3:
+    case CARD_RESULT_NOCARD:
         status = MCARD_STATUS_NO_CARD;
         break;
-    case -2:
+    case CARD_RESULT_WRONGDEVICE:
         status = MCARD_STATUS_WRONG_DEVICE;
         break;
     default:
@@ -846,7 +855,7 @@ void mcardFormatScene(void) {
     case FORMAT_SHOW_FORMATTING:
         mcardShowMessage(&cardCheck, node->slot, MCARD_MESSAGE_FORMATTING, 0, 0);
         node->cardRemoved = 0;
-        setMemoryCardTimer(0x32);
+        setMemoryCardTimer(MCARD_WAIT_MESSAGE);
         node->step++;
         break;
     case FORMAT_START:
@@ -947,31 +956,31 @@ void mcardFormatScene(void) {
         }
         break;
 #else
-    case 5:
+    case FORMAT_ERROR_ANSWER:
         if (node->cardRemoved) {
             if (node->cardInserted) {
                 switch (cardCheck.result) {
-                case 1:
-                case 2:
-                    node->result = 9;
-                    node->step = 6;
+                case MCARD_ANSWER_A_BUTTON:
+                case MCARD_ANSWER_YES:
+                    node->result = MCARD_RESULT_CARD_REMOVED;
+                    node->step = FORMAT_FINISH;
                     break;
                 }
             } else {
                 switch (cardCheck.result) {
-                case 1:
-                case 2:
-                    node->result = 2;
-                    node->step = 6;
+                case MCARD_ANSWER_A_BUTTON:
+                case MCARD_ANSWER_YES:
+                    node->result = MCARD_RESULT_FAILED;
+                    node->step = FORMAT_FINISH;
                     break;
                 }
             }
         } else {
             switch (cardCheck.result) {
-            case 1:
-            case 2:
-                node->result = 2;
-                node->step = 6;
+            case MCARD_ANSWER_A_BUTTON:
+            case MCARD_ANSWER_YES:
+                node->result = MCARD_RESULT_FAILED;
+                node->step = FORMAT_FINISH;
                 break;
             }
         }
@@ -1060,7 +1069,7 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
     memcpy(g_SaveImage.options._036, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
     g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
-        if ((mask & 2) && i == slot) {
+        if ((mask & SAVE_BLOCK_CHALLENGE) && i == slot) {
             memcpy(&lbl_80354768.challenge[i], &g_Challenge, sizeof(g_Challenge));
             lbl_80354768.challengeSlotUsed[slot] = 1;
             challengeSlotUsed[slot] = 1;
@@ -1069,7 +1078,7 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
         block[i].header.size = sizeof(SaveChallengeSlot);
     }
 #if VERSION <= VERSION_JP
-    if (slot == 3)
+    if (slot == SAVE_SLOT_ALL)
 #endif
     {
         memcpy(challengeSlotUsed, lbl_80354768.challengeSlotUsed, sizeof(lbl_80354768.challengeSlotUsed));
@@ -1666,7 +1675,7 @@ void memoryCardTask(void) {
             break;
         }
         if (mcardState.status != MCARD_STATUS_READY) {
-            applyLoadedSaveData(7, 3);
+            applyLoadedSaveData(SAVE_BLOCK_ALL, SAVE_SLOT_ALL);
         }
         if (saveBackupAram != 0) {
             freeAramLow();
@@ -1746,7 +1755,7 @@ void memoryCardTask(void) {
     case CARD_TASK_WAIT_READ:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case MCARD_RESULT_OK:
-            if (task->blockMask & 2) {
+            if (task->blockMask & SAVE_BLOCK_CHALLENGE) {
                 if (g_SaveImage.options.challengeSlotUsed[task->challengeSlot] != 0) {
                     task->step = CARD_TASK_READ_DONE;
                     return;
@@ -1762,7 +1771,7 @@ void memoryCardTask(void) {
             } else {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             task->step = CARD_TASK_SHOW_ERROR;
             clearCardSerial(task->chan);
             return;
@@ -1779,7 +1788,7 @@ void memoryCardTask(void) {
             } else {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             task->step = CARD_TASK_SHOW_ERROR;
             return;
         case MCARD_RESULT_BAD_DATA:
@@ -1829,7 +1838,7 @@ void memoryCardTask(void) {
             } else {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             clearCardSerial(task->chan);
             task->step = CARD_TASK_SHOW_ERROR;
             return;
@@ -1848,9 +1857,9 @@ void memoryCardTask(void) {
         if (task->operation == MCARD_OPERATION_SAVE_OPTIONS) {
             storeSaveSlots(task->blockMask, task->challengeSlot);
         } else {
-            storeSaveSlots(7, 3);
+            storeSaveSlots(SAVE_BLOCK_ALL, SAVE_SLOT_ALL);
         }
-        setMemoryCardTimer(50);
+        setMemoryCardTimer(MCARD_WAIT_MESSAGE);
         task->step++;
         return;
     case CARD_TASK_BACK_UP_BEFORE_UPDATE:
@@ -1912,7 +1921,7 @@ void memoryCardTask(void) {
             break;
         }
         if (mcardState.status != MCARD_STATUS_READY) {
-            applyLoadedSaveData(7, 3);
+            applyLoadedSaveData(SAVE_BLOCK_ALL, SAVE_SLOT_ALL);
         }
         if (saveBackupAram != 0) {
             freeAramLow();
@@ -1921,7 +1930,7 @@ void memoryCardTask(void) {
 #if VERSION <= VERSION_JP
         save = &g_SaveImage;
 #endif
-        storeSaveSlots(7, 3);
+        storeSaveSlots(SAVE_BLOCK_ALL, SAVE_SLOT_ALL);
         switch (mcardState.status) {
         case MCARD_STATUS_READY:
             task->result = MCARD_RESULT_OK;
@@ -1946,7 +1955,7 @@ void memoryCardTask(void) {
             } else {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_IO_ERROR, 0, 0);
             }
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             task->step = CARD_TASK_SHOW_ERROR;
             return;
         default:
@@ -1958,7 +1967,7 @@ void memoryCardTask(void) {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
             task->step = CARD_TASK_SHOW_ERROR;
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             return;
 #else
         case MCARD_STATUS_NO_CARD:
@@ -1970,7 +1979,7 @@ void memoryCardTask(void) {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
             clearCardSerial(task->chan);
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             task->step = CARD_TASK_SHOW_ERROR;
             return;
         case MCARD_STATUS_OTHER_CARD:
@@ -1980,7 +1989,7 @@ void memoryCardTask(void) {
         case MCARD_STATUS_WRONG_DEVICE:
             resetSaveImage(save);
             mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_BAD_DATA, 0, 0);
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             task->step = CARD_TASK_SHOW_ERROR;
             return;
         case MCARD_STATUS_IO_ERROR:
@@ -1994,7 +2003,7 @@ void memoryCardTask(void) {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_DELETE_FAILED, 0, 0);
             }
             task->step = CARD_TASK_SHOW_ERROR;
-            setMemoryCardTimer(50);
+            setMemoryCardTimer(MCARD_WAIT_MESSAGE);
             return;
 #endif
         }
@@ -2137,7 +2146,7 @@ void memoryCardTask(void) {
             mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_SAVED, 0, 0);
             break;
         }
-        setMemoryCardTimer(50);
+        setMemoryCardTimer(MCARD_WAIT_MESSAGE);
 #if VERSION >= VERSION_US
         g_System.resetAllowed = 1;
 #endif
@@ -2277,7 +2286,7 @@ void unused_loadSaveSlotTask(void) {
             return;
         }
         mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_LOADING, 0, 0);
-        setMemoryCardTimer(180);
+        setMemoryCardTimer(MCARD_WAIT_LOADING);
         task->step++;
         return;
     case LOAD_SLOT_START_READ:
@@ -2300,7 +2309,7 @@ void unused_loadSaveSlotTask(void) {
     case LOAD_SLOT_WAIT_READ:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case MCARD_RESULT_OK:
-            if ((task->blockMask & 2) && g_SaveImage.options.challengeSlotUsed[task->challengeSlot] == 0) {
+            if ((task->blockMask & SAVE_BLOCK_CHALLENGE) && g_SaveImage.options.challengeSlotUsed[task->challengeSlot] == 0) {
                 mcardShowMessage(&cardCheck, task->slot, MCARD_MESSAGE_NO_SAVE_DATA, 0, 0);
                 task->step = LOAD_SLOT_EMPTY_SLOT;
                 task->result = MCARD_RESULT_GAVE_UP;
@@ -2469,18 +2478,18 @@ static inline u8 isSaveImageValid(void) {
             return 0;
         }
         if ((block[slot].state.fileCleared != 0 && block[slot].state.inProgress == 0) || block[slot].state.inProgress != 0) {
-            for (i = 0; i < 9; i++) {
-                for (j = 0; j < 9; j++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                     if (block[slot].state.savedLineup[i].charID == block[slot].state.savedLineup[j].charID &&
                         i != j) {
                         return 0;
                     }
                 }
             }
-            if (block[slot].state.difficulty >= 4) {
+            if (block[slot].state.difficulty >= SAVE_CHALLENGE_DIFFICULTIES) {
                 return 0;
             }
-            if (block[slot].state.coins < 0 || block[slot].state.coins > 1000) {
+            if (block[slot].state.coins < 0 || block[slot].state.coins > SAVE_MAX_COINS) {
                 return 0;
             }
         }
@@ -2494,16 +2503,16 @@ void memoryCardCheckTask(void) {
     s32 status;
 
     switch (mcardState.chan[node->chan].probeResult) {
-    case 0:
+    case CARD_RESULT_READY:
         status = MCARD_STATUS_READY;
         break;
-    case -1:
+    case CARD_RESULT_BUSY:
         status = MCARD_STATUS_BUSY;
         break;
-    case -3:
+    case CARD_RESULT_NOCARD:
         status = MCARD_STATUS_NO_CARD;
         break;
-    case -2:
+    case CARD_RESULT_WRONGDEVICE:
         status = MCARD_STATUS_WRONG_DEVICE;
         break;
     default:
@@ -2867,7 +2876,7 @@ void memoryCardCheckTask(void) {
             if (!isSaveImageValid()) {
                 node->step = STARTUP_CHECK_ASK_DELETE;
             } else {
-                applyLoadedSaveData(node->blockMask, 3);
+                applyLoadedSaveData(node->blockMask, SAVE_SLOT_ALL);
                 node->step = STARTUP_CHECK_STOP_PROBE;
                 node->result = MCARD_RESULT_OK;
             }
@@ -2888,7 +2897,7 @@ void memoryCardCheckTask(void) {
             break;
 #else
         case MCARD_RESULT_OK:
-            applyLoadedSaveData(node->blockMask, 3);
+            applyLoadedSaveData(node->blockMask, SAVE_SLOT_ALL);
             node->step = STARTUP_CHECK_STOP_PROBE;
             node->result = MCARD_RESULT_OK;
             break;
@@ -3026,7 +3035,7 @@ void memoryCardCheckTask(void) {
             newNode->operation = MCARD_OPERATION_SAVE_CHALLENGE;
             newNode->blockMask = 7;
             newNode->cardRemoved = 0;
-            newNode->challengeSlot = 3;
+            newNode->challengeSlot = SAVE_SLOT_ALL;
             newNode->dialogKind = MCARD_DIALOG_STARTUP;
             cardSerials[0] = 0;
             newNode->_1F = 2;
@@ -3152,16 +3161,16 @@ void checkCardTask(void) {
 
     probe = mcardState.chan[node->chan].probeResult;
     switch (probe) {
-    case 0:
+    case CARD_RESULT_READY:
         status = MCARD_STATUS_READY;
         break;
-    case -1:
+    case CARD_RESULT_BUSY:
         status = MCARD_STATUS_BUSY;
         break;
-    case -3:
+    case CARD_RESULT_NOCARD:
         status = MCARD_STATUS_NO_CARD;
         break;
-    case -2:
+    case CARD_RESULT_WRONGDEVICE:
         status = MCARD_STATUS_WRONG_DEVICE;
         break;
     default:
@@ -3271,10 +3280,10 @@ void checkCardTask(void) {
 #if VERSION >= VERSION_US
             msg = (u8)(node->operation == MCARD_OPERATION_STARTUP ? MCARD_MESSAGE_ASK_FORMAT_BROKEN : MCARD_MESSAGE_BROKEN);
 #else
-            if (node->operation == 0) {
-                msg = 6;
+            if (node->operation == MCARD_OPERATION_STARTUP) {
+                msg = MCARD_MESSAGE_ASK_FORMAT_BROKEN;
             } else {
-                msg = 0x15;
+                msg = MCARD_MESSAGE_BROKEN;
             }
 #endif
             break;
@@ -3282,10 +3291,10 @@ void checkCardTask(void) {
 #if VERSION >= VERSION_US
             msg = (u8)(node->operation == MCARD_OPERATION_STARTUP ? MCARD_MESSAGE_ASK_FORMAT_ENCODING : MCARD_MESSAGE_WRONG_ENCODING);
 #else
-            if (node->operation == 0) {
-                msg = 5;
+            if (node->operation == MCARD_OPERATION_STARTUP) {
+                msg = MCARD_MESSAGE_ASK_FORMAT_ENCODING;
             } else {
-                msg = 0x14;
+                msg = MCARD_MESSAGE_WRONG_ENCODING;
             }
 #endif
             break;
@@ -3355,14 +3364,14 @@ void checkCardTask(void) {
 #else
         } else {
             switch (cardCheck.result) {
-            case 1:
-            case 2:
-                if (mcardState.status == 0x10) {
-                    node->result = 8;
+            case MCARD_ANSWER_A_BUTTON:
+            case MCARD_ANSWER_YES:
+                if (mcardState.status == MCARD_STATUS_OTHER_CARD) {
+                    node->result = MCARD_RESULT_OTHER_CARD;
                 } else {
-                    node->result = 0xA;
+                    node->result = MCARD_RESULT_NOT_FIXED;
                 }
-                node->step = 0xE;
+                node->step = CHECK_CARD_FINISH;
                 break;
             }
         }

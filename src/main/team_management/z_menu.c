@@ -35,8 +35,8 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     pw = g_TeamManagement.playerWhoPaused;
     slot = g_TeamManagement.teamManagement_cursorPos[pw] - 1;
     charID = inMemRoster[pw][slot].stats.CharID;
-    group = charID / 9;
-    member = charID % 9;
+    group = charID / CHAR_STATS_PER_ROW;
+    member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
@@ -189,8 +189,8 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_BACKWARD;
     slot = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     charID = inMemRoster[port][slot].stats.CharID;
-    group = charID / 9;
-    member = charID % 9;
+    group = charID / CHAR_STATS_PER_ROW;
+    member = charID % CHAR_STATS_PER_ROW;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
     if (star == CAPTAIN_STAR_TYPE_NONE) {
         swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
