@@ -12,7 +12,8 @@
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/menu_numbers.h"
 
-/* The stepFlags row of the game settings screen (rows 0 to 13). */
+/* The stepFlags row of the game settings screen (rows 0 to 13). Stadium select also writes it, through
+ * updateCharacterSelectProcessCode, which clears every row. */
 #define SET_UP_ROW_GAME_SETTINGS 8
 
 u8 unused_gameSettingsCopy[0x10];
@@ -128,7 +129,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
 
     switch (row) {
     case GAME_SETTING_BATTING_ORDER:
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TOGGLE_CHOICES; i++) {
             rowRecord(scene, i, 0xC)->elementIndex = US_JP(0x106, 0x102);
             if (i == selection) {
                 rowRecord(scene, i, 0xC)->playMode = UI_PLAY_FORWARD;
@@ -148,7 +149,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         }
         break;
     case GAME_SETTING_STAR_SKILLS:
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TOGGLE_CHOICES; i++) {
             rowRecord(scene, i, 0xE)->elementIndex = US_JP(0x106, 0x102);
             if ((i == selection) ^ 1) {
                 rowRecord(scene, i, 0xE)->playMode = UI_PLAY_FORWARD;
@@ -165,7 +166,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         setupRecord(scene, 0x23)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_INNINGS:
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < INNINGS_CHOICES; i++) {
             if (i == selection) {
                 rowRecord(scene, i, 0x10)->elementIndex = US_JP(0x108, 0x104);
                 rowRecord(scene, i, 0x10)->playMode = UI_PLAY_FORWARD;
@@ -183,7 +184,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         setupRecord(scene, 0x24)->playMode = UI_PLAY_BACKWARD;
         break;
     case GAME_SETTING_MERCY:
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TOGGLE_CHOICES; i++) {
             rowRecord(scene, i, 0x15)->elementIndex = US_JP(0x106, 0x102);
             if ((i == selection) ^ 1) {
                 rowRecord(scene, i, 0x15)->playMode = UI_PLAY_FORWARD;

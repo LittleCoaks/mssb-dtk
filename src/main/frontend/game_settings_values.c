@@ -4,10 +4,6 @@
 #include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 
-// The number of values each row cycles through (limit in gameSettingsLeftRightPressed).
-#define INNINGS_CHOICES 5 // innings 1, 3, 5, 7 and 9: value * 2 + 1
-#define TOGGLE_CHOICES 2  // batting order (home or away), star skills and mercy
-
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
 
 // Common .bss owned by this TU (0x803C5F04): the first unit after

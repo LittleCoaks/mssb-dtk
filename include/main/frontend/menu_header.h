@@ -71,7 +71,7 @@ typedef enum MenuHeaderScreen {
 #define TICKER_MAX 10
 #define NO_TICKER US_JP(0xFFFF, 0xFF)
 
-// MenuNumber.unk6: the header animation. Idle, then play record 0 back (hide) or forward (show).
+// MenuNumber.unk6: the header animation. Idle, then play record 0 back (hide) or forward (show). Nothing found sets HIDE or SHOW.
 typedef enum _MENU_HEADER_ANIM {
     MENU_HEADER_ANIM_IDLE = 0,
     MENU_HEADER_ANIM_HIDE = 1,

@@ -56,7 +56,7 @@ void initGameSettingsScreenState(void) {
         gameSettings.value[GAME_SETTING_BATTING_ORDER] = g_d_GameSettings.home_AwaySetting;
         gameSettings.value[GAME_SETTING_STAR_SKILLS] = inningSetting.starSkillsSetting;
         gameSettings.value[GAME_SETTING_INNINGS] = inningSetting.inningCount / 2;
-        if (inningSetting.runsNeededForMercy == 10) {
+        if (inningSetting.runsNeededForMercy == MERCY_RUNS_NEEDED) {
             gameSettings.value[GAME_SETTING_MERCY] = TRUE;
         } else {
             gameSettings.value[GAME_SETTING_MERCY] = FALSE;

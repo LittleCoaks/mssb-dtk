@@ -57,7 +57,7 @@ void exitGameSettings(void) {
         inningSetting.starSkillsSetting = gameSettings.value[GAME_SETTING_STAR_SKILLS];
         inningSetting.inningCount = gameSettings.value[GAME_SETTING_INNINGS] * 2 + 1;
         if (gameSettings.value[GAME_SETTING_MERCY]) {
-            inningSetting.runsNeededForMercy = 10;
+            inningSetting.runsNeededForMercy = MERCY_RUNS_NEEDED;
         } else {
             inningSetting.runsNeededForMercy = 0;
         }
@@ -104,7 +104,7 @@ void exitGameSettings(void) {
         }
 
         gameSettings.exitStep = GAME_SETTINGS_EXIT_BEGIN;
-        gameSettings.step = 0;
+        gameSettings.step = GAME_SETTINGS_STEP_STADIUM_SELECT;
         removeCurrentDrawingItem();
         break;
     }
