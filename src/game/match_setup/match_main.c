@@ -137,7 +137,7 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.loadSlots[1].index = -1;
     hugeAnimStruct.loadSlots[2].index = -1;
     g_GameLogic.teamPort[0] = g_d_GameSettings.PlayerPorts[0];
-    g_GameLogic.teamPort[1] = g_d_GameSettings.PlayerPorts[1] % 4;
+    g_GameLogic.teamPort[1] = g_d_GameSettings.PlayerPorts[1] % PAD_MAX_CONTROLLERS;
     g_GameLogic.logo[0].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting];
     g_GameLogic.logo[1].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting ^ 1];
     g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % LOGO_VARIATIONS_PER_CAPTAIN;
