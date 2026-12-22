@@ -18,7 +18,7 @@ void fn_2_1FFC4(s32 arg0);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void fn_8006C2B4(void *dst, void *src);
 
-extern s16 lbl_2_data_1FD84[];
+extern s16 dictionaryEntryPageCounts[];
 extern u8 recordsCharacterToCharID[];
 
 typedef struct {
@@ -1575,7 +1575,7 @@ static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
 }
 
 static inline s16 workTableLookup(void) {
-    return lbl_2_data_1FD84[menuWork->selectedGroup + menuWork->_1976FE];
+    return dictionaryEntryPageCounts[menuWork->selectedGroup + menuWork->_1976FE];
 }
 
 static inline void copyRecordRankings(void) {
@@ -1735,12 +1735,12 @@ void records_loadSelectedGrandPrixRecord(void) {
 }
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
-void fn_2_58510(TextScene *scene, TextHandleRec *rec) {
+void dictionary_hideLayoutRecord(TextScene *scene, TextHandleRec *rec) {
     nodeHide(nodeOf(scene, rec));
 }
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
-void fn_2_58470(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateStaticRecord(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -1870,7 +1870,7 @@ void fn_2_57F50(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00057BF8 size:0x358 mapped:0x80696C8C
-void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateListRowPanel(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -1932,7 +1932,7 @@ void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x000579B4 size:0x244 mapped:0x80696A48
-void fn_2_579B4(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateMultiPageMark(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;

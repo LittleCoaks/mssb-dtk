@@ -94,7 +94,7 @@ DebugMenuText dictionaryDebugMenuText = {
 };
 
 // First string for each entry.
-s16 lbl_2_data_1FBB4[232] = {
+s16 dictionaryEntryFirstTextIDs[232] = {
     232, 234, 235, 236, 237, 239, 240, 241, 242, 243, 244, 245,
     248, 249, 255, 257, 259, 260, 261, 262, 263, 265, 266, 267,
     268, 269, 270, 273, 274, 275, 277, 278, 279, 281, 282, 283,
@@ -118,7 +118,7 @@ s16 lbl_2_data_1FBB4[232] = {
 };
 
 // Number of pages per entry.
-s16 lbl_2_data_1FD84[232] = {
+s16 dictionaryEntryPageCounts[232] = {
     2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1,
@@ -132,11 +132,11 @@ s16 lbl_2_data_1FD84[232] = {
 };
 
 // First entry in each category.
-s16 lbl_2_data_1FF54[12] = {
+s16 dictionaryCategoryFirstEntries[12] = {
     0, 26, 52, 106, 140, 145, 193, 195, 196, 210, 213, 0,
 };
 
-char lbl_2_data_1FF6C[12][2] = {
+char dictionaryCategoryLetters[12][2] = {
     "A", "K", "S", "T", "N", "H", "M", "Y", "R", "W", "D", "",
 };
 
@@ -149,7 +149,7 @@ u32 RecordsBookFiles[2][4] = {
     { ASSET_PROP_CHALLENGE_MAP_TOADSWORTH },
 };
 
-UIRecordDescriptor lbl_2_data_1FFB4[49] = {
+UIRecordDescriptor dictionaryUIRecords[49] = {
     { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
     { 0, 291, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 24, { 0 }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, { 0 }, 1, 0 },
@@ -202,54 +202,54 @@ UIRecordDescriptor lbl_2_data_1FFB4[49] = {
 };
 
 MenuRowDef dictionaryRowLayout[43] = {
-    { fn_2_58510, 0, 0, 0, 27, 0, 0 },
-    { fn_2_58470, 1, 0, 0, 1, 0, 0 },
+    { dictionary_hideLayoutRecord, 0, 0, 0, 27, 0, 0 },
+    { dictionary_updateStaticRecord, 1, 0, 0, 1, 0, 0 },
     { fn_2_58328, 2, 0, 0, 2, 0, 0 },
     { fn_2_581E0, 3, 0, 0, 3, 0, 0 },
     { fn_2_58098, 4, 0, 3, 4, 0, 0 },
-    { fn_2_57BF8, 5, 0, 3, 5, 0, 0 },
-    { fn_2_57BF8, 6, 1, 3, 6, 0, 0 },
-    { fn_2_57BF8, 7, 2, 3, 7, 0, 0 },
-    { fn_2_57BF8, 8, 3, 3, 8, 0, 0 },
-    { fn_2_57BF8, 9, 4, 3, 9, 0, 0 },
+    { dictionary_updateListRowPanel, 5, 0, 3, 5, 0, 0 },
+    { dictionary_updateListRowPanel, 6, 1, 3, 6, 0, 0 },
+    { dictionary_updateListRowPanel, 7, 2, 3, 7, 0, 0 },
+    { dictionary_updateListRowPanel, 8, 3, 3, 8, 0, 0 },
+    { dictionary_updateListRowPanel, 9, 4, 3, 9, 0, 0 },
     { fn_2_57F50, 10, 0, 2, 10, 0, 0 },
-    { fn_2_579B4, 11, 0, 3, 11, 0, 0 },
+    { dictionary_updateMultiPageMark, 11, 0, 3, 11, 0, 0 },
     { fn_2_5786C, 12, 0, 3, 12, 0, 0 },
     { fn_2_57724, 13, 1, 3, 13, 0, 0 },
-    { fn_2_5754C, 14, 0, 5, 14, 0, 0 },
-    { fn_2_57294, 15, 0, 0, 15, 0, 0 },
-    { fn_2_57294, 16, 1, 0, 16, 0, 0 },
-    { fn_2_57294, 17, 2, 0, 17, 0, 0 },
-    { fn_2_57294, 18, 3, 0, 18, 0, 0 },
-    { fn_2_57294, 19, 4, 0, 19, 0, 0 },
-    { fn_2_57294, 20, 5, 0, 20, 0, 0 },
-    { fn_2_57294, 21, 6, 0, 21, 0, 0 },
-    { fn_2_57294, 22, 7, 0, 22, 0, 0 },
-    { fn_2_57294, 23, 8, 0, 23, 0, 0 },
-    { fn_2_57294, 24, 9, 0, 24, 0, 0 },
-    { fn_2_57294, 25, 10, 0, 25, 0, 0 },
-    { fn_2_570E4, 26, 0, 4, 26, 0, 0 },
+    { dictionary_updateListCursor, 14, 0, 5, 14, 0, 0 },
+    { dictionary_updateCategoryTab, 15, 0, 0, 15, 0, 0 },
+    { dictionary_updateCategoryTab, 16, 1, 0, 16, 0, 0 },
+    { dictionary_updateCategoryTab, 17, 2, 0, 17, 0, 0 },
+    { dictionary_updateCategoryTab, 18, 3, 0, 18, 0, 0 },
+    { dictionary_updateCategoryTab, 19, 4, 0, 19, 0, 0 },
+    { dictionary_updateCategoryTab, 20, 5, 0, 20, 0, 0 },
+    { dictionary_updateCategoryTab, 21, 6, 0, 21, 0, 0 },
+    { dictionary_updateCategoryTab, 22, 7, 0, 22, 0, 0 },
+    { dictionary_updateCategoryTab, 23, 8, 0, 23, 0, 0 },
+    { dictionary_updateCategoryTab, 24, 9, 0, 24, 0, 0 },
+    { dictionary_updateCategoryTab, 25, 10, 0, 25, 0, 0 },
+    { dictionary_updateCategoryCursor, 26, 0, 4, 26, 0, 0 },
     { fn_2_56E8C, 27, 0, 2, 32, 6, 0 },
     { fn_2_56E8C, 28, 1, 2, 33, 7, 0 },
     { fn_2_56C34, 29, 0, 2, 34, 0, 0 },
     { fn_2_56C34, 30, 1, 2, 35, 1, 0 },
-    { fn_2_5699C, 31, 0, 3, 36, 2, 0 },
-    { fn_2_56688, 32, 0, 3, 37, 0, 0 },
-    { fn_2_56688, 33, 1, 3, 38, 1, 0 },
-    { fn_2_56688, 34, 2, 3, 39, 2, 0 },
-    { fn_2_56688, 35, 3, 3, 40, 3, 0 },
-    { fn_2_56688, 36, 4, 3, 41, 4, 0 },
-    { fn_2_563C0, 37, 0, 3, 42, 8, 0 },
-    { fn_2_56160, 38, 0, 6, 43, 0, 0 },
-    { fn_2_55FD8, 39, 0, 6, 44, 0, 0 },
-    { fn_2_55DD8, 40, 0, 6, 45, 0, 0 },
-    { fn_2_55C5C, 41, 0, 6, 46, 0, 0 },
-    { fn_2_55AD4, 42, 0, 6, 47, 0, 0 },
+    { dictionary_updateEntryTitle, 31, 0, 3, 36, 2, 0 },
+    { dictionary_updateListRow, 32, 0, 3, 37, 0, 0 },
+    { dictionary_updateListRow, 33, 1, 3, 38, 1, 0 },
+    { dictionary_updateListRow, 34, 2, 3, 39, 2, 0 },
+    { dictionary_updateListRow, 35, 3, 3, 40, 3, 0 },
+    { dictionary_updateListRow, 36, 4, 3, 41, 4, 0 },
+    { dictionary_updateDescription, 37, 0, 3, 42, 8, 0 },
+    { dictionary_updatePagePrompt, 38, 0, 6, 43, 0, 0 },
+    { dictionary_updatePagePromptIcon, 39, 0, 6, 44, 0, 0 },
+    { dictionary_updatePageCounter, 40, 0, 6, 45, 0, 0 },
+    { dictionary_updatePageTotal, 41, 0, 6, 46, 0, 0 },
+    { dictionary_updatePageNumber, 42, 0, 6, 47, 0, 0 },
 };
 
 enum {
-    DICTIONARY_ENTRY_COUNT = ARRAY_COUNT(lbl_2_data_1FD84) - 1,
-    DICTIONARY_CATEGORY_COUNT = ARRAY_COUNT(lbl_2_data_1FF54) - 1,
+    DICTIONARY_ENTRY_COUNT = ARRAY_COUNT(dictionaryEntryPageCounts) - 1,
+    DICTIONARY_CATEGORY_COUNT = ARRAY_COUNT(dictionaryCategoryFirstEntries) - 1,
 };
 
 // Work area behind menuWork (the 0x190000 window).
@@ -262,7 +262,7 @@ static inline s16 workS16(s32 off) {
 }
 
 static inline s16 dictionaryPageCount(void) {
-    return lbl_2_data_1FD84[workS16(0x76FA) + workS16(0x76FE)];
+    return dictionaryEntryPageCounts[workS16(0x76FA) + workS16(0x76FE)];
 }
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
@@ -358,7 +358,7 @@ void fn_2_57724(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x0005754C size:0x1D8 mapped:0x806965E0
-void fn_2_5754C(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateListCursor(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
@@ -390,7 +390,7 @@ void fn_2_5754C(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00057294 size:0x2B8 mapped:0x80696328
-void fn_2_57294(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateCategoryTab(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
@@ -444,7 +444,7 @@ void fn_2_57294(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x000570E4 size:0x1B0 mapped:0x80696178
-void fn_2_570E4(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateCategoryCursor(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
@@ -573,7 +573,7 @@ void fn_2_56C34(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x0005699C size:0x298 mapped:0x80695A30
-void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateEntryTitle(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
 
@@ -627,7 +627,7 @@ void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00056688 size:0x314 mapped:0x8069571C
-void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateListRow(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
     s32 ret;
@@ -690,20 +690,20 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x000563C0 size:0x2C8 mapped:0x80695454
-void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updateDescription(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
 
     if (result != -1) {
         rec->state = result;
     }
-    stringIndex = (s16)((s8)WORK_U8(0x7822) + lbl_2_data_1FBB4[workS16(0x76FE) + workS16(0x76FA)]);
+    stringIndex = (s16)((s8)WORK_U8(0x7822) + dictionaryEntryFirstTextIDs[workS16(0x76FE) + workS16(0x76FA)]);
     switch (rec->state) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
         REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
-                                               lbl_2_data_1FBB4[0], 0);
+                                               dictionaryEntryFirstTextIDs[0], 0);
         rec->state = 0x26;
         break;
     case 2:
@@ -746,7 +746,7 @@ void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00056160 size:0x260 mapped:0x806951F4
-void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updatePagePrompt(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -790,7 +790,7 @@ void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00055FD8 size:0x188 mapped:0x8069506C
-void fn_2_55FD8(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updatePagePromptIcon(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -828,7 +828,7 @@ void fn_2_55FD8(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00055DD8 size:0x200 mapped:0x80694E6C
-void fn_2_55DD8(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updatePageCounter(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -869,7 +869,7 @@ void fn_2_55DD8(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00055C5C size:0x17C mapped:0x80694CF0
-void fn_2_55C5C(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updatePageTotal(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -910,7 +910,7 @@ void fn_2_55C5C(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00055AD4 size:0x188 mapped:0x80694B68
-void fn_2_55AD4(TextScene *scene, TextHandleRec *rec) {
+void dictionary_updatePageNumber(TextScene *scene, TextHandleRec *rec) {
     s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
@@ -948,7 +948,7 @@ void fn_2_55AD4(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00055A40 size:0x94 mapped:0x80694AD4
-void fn_2_55A40(void) {
+void dictionary_close(void) {
     *(u8 *)(WORK_BASE() + 0x72BC) = 1;
     restoreMenuHeapMarks();
     resetGameStadiumStateOnExit();
@@ -963,7 +963,7 @@ void fn_2_55A40(void) {
 }
 
 // .text:0x0005597C size:0xC4 mapped:0x80694A10
-s32 fn_2_5597C(void) {
+s32 dictionary_getSelectedCategory(void) {
     s32 category;
     s32 sum = workS16(0x76FE) + workS16(0x76FA);
 
@@ -1152,7 +1152,7 @@ void dictionaryScreen(void) {
     case 9:
         fn_2_72054(0, 0x11);
         WBH(0x19772E) = DICTIONARY_ENTRY_COUNT;
-        WBH(0x1976FE) = WBH(0x197700) = lbl_2_data_1FF54[WBH(0x1976F4)];
+        WBH(0x1976FE) = WBH(0x197700) = dictionaryCategoryFirstEntries[WBH(0x1976F4)];
         WBH(0x1976FC) = 0;
         WBH(0x1976FA) = 0;
         WB(0x197822) = 0;
@@ -1176,7 +1176,7 @@ void dictionaryScreen(void) {
             WBH(0x1976F4) = (WBH(0x1976F4) + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
+            WBH(0x1976FE) = dictionaryCategoryFirstEntries[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -1187,7 +1187,7 @@ void dictionaryScreen(void) {
             WBH(0x1976F4) = (WBH(0x1976F4) + 1) % DICTIONARY_CATEGORY_COUNT;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
+            WBH(0x1976FE) = dictionaryCategoryFirstEntries[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -1197,13 +1197,13 @@ void dictionaryScreen(void) {
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
             menuList_moveCursor(&WBH(0x1976FA), &WBH(0x1976FE), WBH(0x19772E), 5, 9);
-            WBH(0x1976F4) = fn_2_5597C();
+            WBH(0x1976F4) = dictionary_getSelectedCategory();
             WB(0x197822) = 0;
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
         } else {
             buttons = g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].trg;
-            if ((buttons & PAD_BUTTON_A) && (n = lbl_2_data_1FD84[WBH(0x1976FA) + WBH(0x1976FE)]) >= 2) {
+            if ((buttons & PAD_BUTTON_A) && (n = dictionaryEntryPageCounts[WBH(0x1976FA) + WBH(0x1976FE)]) >= 2) {
                 WB(0x197822) = ((s8)WB(0x197822) + 1) % n;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 WA(0x1627AE) = 1;
@@ -1292,7 +1292,7 @@ void fn_2_54BAC(void) {
 }
 
 // .text:0x00054B38 size:0x74 mapped:0x80693BCC
-void fn_2_54B38(void) {
+void dictionary_drawModels(void) {
     finishDictionaryFrame();
 }
 

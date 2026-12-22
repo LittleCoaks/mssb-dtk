@@ -357,7 +357,7 @@ void dictionary_updateUITask(void) {
 
     switch (item->state) {
     case 0:
-        addSceneElements(item, lbl_2_data_1FFB4);
+        addSceneElements(item, dictionaryUIRecords);
         item->state = 1;
         item->_18 = 0;
         break;

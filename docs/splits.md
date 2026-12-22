@@ -2300,7 +2300,7 @@ nothing ties it to `graphics/texture_header`), with its extab/extabindex lines a
 
 `dictionary.c` now covers `.text 0x54BB0-0x579B4` and `.data 0x208A0-0x20BEC`.
 The 17 functions of the former `text_5597C.c` are `fn_2_54BB0`'s row-widget
-callbacks: it installs them in its row tables and calls `fn_2_5597C`. Their
+callbacks: it installs them in its row tables and calls `dictionary_getSelectedCategory`. Their
 five jump tables start at `.data 0x208F4`, 4 mod 8, straight after
 `fn_2_54BB0`'s `0x54`-byte table. As a separate unit, MWCC aligned that
 `.data` to 8, and menus.rel came out 8 bytes long when it was flipped. In one
