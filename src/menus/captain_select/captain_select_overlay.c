@@ -26,7 +26,7 @@ extern MenuCursors menuCursors;
 
 extern u8 lbl_803CBBC4[8];
 
-extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[CHALLENGE_CAPTAIN_COUNT];
+extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[NUM_CAPTAINS];
 extern u8 lbl_803CBCD8[8];
 extern menuControlStruct *menuControlVariables;
 extern void initMenuHeaderScene(void);
