@@ -611,7 +611,7 @@ LayoutFrameInfo* getUIPartFrame(int id, int handle, u16 index, s16 partSel) {
             frame--;
         } while (--count != 0);
     } while (--n != 0);
-found:
+found: // breaking out of both loops does not match
     if (count != 0) {
         do {
             frame--;

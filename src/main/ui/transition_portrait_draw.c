@@ -12,12 +12,10 @@ extern SceneChangeState sceneTransition;
 extern f32 uiDesignDistance;
 extern f32 uiPlaneDistance;
 
-extern void setTextRenderingMode(s32 mode);
 
-#define ITEM_TEXT(item) (*(u16*)((u8*)(item) + 0x1C))
-#define REC(item, n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(item))->firstHandle + (n)].object)
+#define REC(task, n) ((UIRecord*)graphicsRelatedArray[(task)->firstHandle + (n)].object)
 
-void drawLoadingTipTexture(DrawingSceneStruct* item) {
+void drawLoadingTipTexture(SceneTransitionTask* task) {
     Quaternion c[4];
     Mtx trans;
     Mtx m;
@@ -38,9 +36,9 @@ void drawLoadingTipTexture(DrawingSceneStruct* item) {
         sceneTransition.textureAlpha = a;
     }
 
-    REC(item, 4)->rgba = (REC(item, 4)->rgba & ~0xFF) | sceneTransition.textureAlpha;
-    text_setPtrToWhereCharsAreStored(ITEM_TEXT(item), TEXT_BANK_MENUS, sceneTransition.textureFile + TEXT_MENUS_LOADING_CAPTION_BASE);
-    setTextRenderingMode(1);
+    REC(task, 4)->rgba = (REC(task, 4)->rgba & ~0xFF) | sceneTransition.textureAlpha;
+    text_setPtrToWhereCharsAreStored(task->captionBlock, TEXT_BANK_MENUS, sceneTransition.textureFile + TEXT_MENUS_LOADING_CAPTION_BASE);
+    setTextRenderingMode(SPRITE_BLEND_ALPHA);
 
     PSMTXTrans(trans, -320.0f, -224.0f, 0.0f);
 
@@ -78,5 +76,5 @@ void drawLoadingTipTexture(DrawingSceneStruct* item) {
     vtx[2].s = vtx[3].s = 0x400;
     vtx[0].t = vtx[3].t = 0;
     vtx[1].t = vtx[2].t = 0x400;
-    DrawSprite_TexObj(vtx, sceneTransition.textureEnd);
+    DrawSprite_TexObj(vtx, sceneTransition.image);
 }

@@ -1,4 +1,5 @@
 #include "main/graphics/shadow_map.h"
+#include "main/graphics/graphic_state.h"
 #include "main/model/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -322,8 +323,6 @@ void setShadowUpFlipped(BOOL flag) {
     }
 }
 
-extern u8 g_Graphic[0x398];
-
 void initShadowMaps(u8 count) {
     Vec corners[4] = {
         { 1.3f, 1.0f, 1.3f },
@@ -366,9 +365,9 @@ void initShadowMaps(u8 count) {
     stackLo = (u8*)(((u32)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
 
     setMemoryStackRange((int)stackLo, (int)hi);
-    *(u32*)(g_Graphic + 0x50) = (u32)stackLo;
-    *(u32*)(g_Graphic + 0x54) = (u32)hi;
-    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
+    g_Graphic.stackStart = stackLo;
+    g_Graphic.stackEnd = hi;
+    g_Graphic.stackSize = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {

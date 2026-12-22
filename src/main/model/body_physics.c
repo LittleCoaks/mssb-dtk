@@ -139,7 +139,7 @@ typedef struct TrackCapture {
     /* 0x78 */ E(s32, TrackState) state; // 3 after the first simulated frame
     /* 0x7C */ s32 srcBone; // + slot
     /* 0x80 */ s32 dstBone;
-    /* 0x84 */ s32 unk84;
+    /* 0x84 */ s32 _84;
 } TrackCapture; // size 0x88
 
 Vec trackedBodyAddedVel = { 0.0f, 0.0f, 0.0f };
@@ -171,7 +171,7 @@ s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);
 void rodSumForcesSampled(RigidBody* obj);
 void rodPlaceOnBone(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat);
 void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot);
-void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit);
+void releasedBodyStep(TrackCapture* body, f32 ground, f32 restLimit);
 
 /* Advances a body one frame, with the ground as a spring (rodSumForcesGroundSpring). World y points up. */
 s32 rodStepGroundSpring(RigidBody* obj, RigidBodyTuning* tuning) {
@@ -880,17 +880,17 @@ void startTrackedBody(CharacterModel* anim, ActorObjectEntry* entry, s32 slot) {
     trackedBodyUpdate(anim, entry->actor, (u8)slot);
 }
 
-#define TRACK_BODY_MASS 3.375f
 
+#define TRACK_BODY_MASS 3.375f
 #define TRACK_BONE(obj, actor, bone) ((actor)->boneArray[(obj)->partBones[bone]])
 
 /* Places the output bone where the simulated body is. */
-static inline void writeTrackedBone(TrackCapture* S, CharacterModel* anim, Actor* actor, Vec* pos) {
-    sBone* bone = TRACK_BONE(anim, actor, S->dstBone);
+static inline void writeTrackedBone(TrackCapture* body, CharacterModel* anim, Actor* actor, Vec* pos) {
+    sBone* bone = TRACK_BONE(anim, actor, body->dstBone);
 
-    PSMTXCopy(S->mtx, bone->forwardMtx);
-    PSVECScale(&S->center, -1.0f, pos);
-    PSMTXMultVec(S->mtx, pos, pos);
+    PSMTXCopy(body->mtx, bone->forwardMtx);
+    PSVECScale(&body->center, -1.0f, pos);
+    PSMTXMultVec(body->mtx, pos, pos);
     bone->forwardMtx[0][3] = pos->x;
     bone->forwardMtx[1][3] = pos->y;
     bone->forwardMtx[2][3] = pos->z;
@@ -898,7 +898,7 @@ static inline void writeTrackedBone(TrackCapture* S, CharacterModel* anim, Actor
 
 /* Runs the tracked body: two frames that copy the bone and measure its motion, then the free simulation. */
 void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot) {
-    TrackCapture* S = &trackedBody;
+    TrackCapture* body = &trackedBody;
     sBone* srcBone;
     Vec pos;
     Vec prevPos;
@@ -907,65 +907,65 @@ void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot) {
     f32 dt = FRAME_TIME * trackedBodyTimeScale;
     s32 i;
 
-    srcBone = TRACK_BONE(anim, actor, S->srcBone + slot);
-    if (S->state < TRACK_STATE_START) {
+    srcBone = TRACK_BONE(anim, actor, body->srcBone + slot);
+    if (body->state < TRACK_STATE_START) {
         return;
     }
-    if (S->state == TRACK_STATE_START) {
-        PSMTXCopy(srcBone->forwardMtx, S->mtx);
-        PSMTXMultVec(srcBone->forwardMtx, &S->center, &pos);
-        S->mtx[0][3] = pos.x;
-        S->mtx[1][3] = pos.y;
-        S->mtx[2][3] = pos.z;
-        writeTrackedBone(S, anim, actor, &pos);
-        S->state++;
-    } else if (S->state == TRACK_STATE_MEASURE) {
-        PSMTXMultVec(srcBone->forwardMtx, &S->center, &pos);
-        prevPos.x = S->mtx[0][3];
-        prevPos.y = S->mtx[1][3];
-        prevPos.z = S->mtx[2][3];
-        PSVECSubtract(&pos, &prevPos, &S->vel);
+    if (body->state == TRACK_STATE_START) {
+        PSMTXCopy(srcBone->forwardMtx, body->mtx);
+        PSMTXMultVec(srcBone->forwardMtx, &body->center, &pos);
+        body->mtx[0][3] = pos.x;
+        body->mtx[1][3] = pos.y;
+        body->mtx[2][3] = pos.z;
+        writeTrackedBone(body, anim, actor, &pos);
+        body->state++;
+    } else if (body->state == TRACK_STATE_MEASURE) {
+        PSMTXMultVec(srcBone->forwardMtx, &body->center, &pos);
+        prevPos.x = body->mtx[0][3];
+        prevPos.y = body->mtx[1][3];
+        prevPos.z = body->mtx[2][3];
+        PSVECSubtract(&pos, &prevPos, &body->vel);
         if (trackedBodyUseFixedVel != 0) {
-            memcpy(&S->vel, &trackedBodyFixedVel, sizeof(Vec));
+            memcpy(&body->vel, &trackedBodyFixedVel, sizeof(Vec));
         } else {
-            PSVECAdd(&S->vel, &trackedBodyAddedVel, &S->vel);
+            PSVECAdd(&body->vel, &trackedBodyAddedVel, &body->vel);
         }
-        PSVECScale(&S->vel, trackedBodyVelScale, &S->vel);
-        PSVECScale(&S->vel, 1.0f / dt, &S->vel);
+        PSVECScale(&body->vel, trackedBodyVelScale, &body->vel);
+        PSVECScale(&body->vel, 1.0f / dt, &body->vel);
         for (i = 0; i < 3; i++) {
-            rotRate[i][0] = (srcBone->forwardMtx[i][0] - S->mtx[i][0]) / dt;
-            rotRate[i][1] = (srcBone->forwardMtx[i][1] - S->mtx[i][1]) / dt;
-            rotRate[i][2] = (srcBone->forwardMtx[i][2] - S->mtx[i][2]) / dt;
+            rotRate[i][0] = (srcBone->forwardMtx[i][0] - body->mtx[i][0]) / dt;
+            rotRate[i][1] = (srcBone->forwardMtx[i][1] - body->mtx[i][1]) / dt;
+            rotRate[i][2] = (srcBone->forwardMtx[i][2] - body->mtx[i][2]) / dt;
         }
         rotRate[2][3] = 0.0f;
         rotRate[1][3] = 0.0f;
         rotRate[0][3] = 0.0f;
         PSMTXTranspose(srcBone->forwardMtx, m);
         PSMTXConcat(rotRate, m, rotRate);
-        S->spin.x = rotRate[2][1];
-        S->spin.y = rotRate[0][2];
-        S->spin.z = rotRate[1][0];
-        PSMTXMultVec(m, &S->spin, &S->spin);
-        PSMTXCopy(srcBone->forwardMtx, S->mtx);
-        S->mtx[0][3] = pos.x;
-        S->mtx[1][3] = pos.y;
-        S->mtx[2][3] = pos.z;
-        PSVECScale(&S->spin, 0.5f * trackedBodyVelScale, &S->spin);
-        writeTrackedBone(S, anim, actor, &pos);
-        S->state++;
+        body->spin.x = rotRate[2][1];
+        body->spin.y = rotRate[0][2];
+        body->spin.z = rotRate[1][0];
+        PSMTXMultVec(m, &body->spin, &body->spin);
+        PSMTXCopy(srcBone->forwardMtx, body->mtx);
+        body->mtx[0][3] = pos.x;
+        body->mtx[1][3] = pos.y;
+        body->mtx[2][3] = pos.z;
+        PSVECScale(&body->spin, 0.5f * trackedBodyVelScale, &body->spin);
+        writeTrackedBone(body, anim, actor, &pos);
+        body->state++;
     } else {
         PSMTXTrans(m, hugeAnimStruct.poolObjects[0].pos.x, hugeAnimStruct.poolObjects[0].pos.y,
                    hugeAnimStruct.poolObjects[0].pos.z);
         PSMTXInverse(m, m);
-        releasedBodyStep(S, -0.12675f, 1.8f);
-        writeTrackedBone(S, anim, actor, &pos);
-        S->state += S->state == TRACK_STATE_RELEASED;
+        releasedBodyStep(body, -0.12675f, 1.8f);
+        writeTrackedBone(body, anim, actor, &pos);
+        body->state += body->state == TRACK_STATE_RELEASED;
     }
 }
 
 /* Advances the released body: gravity, its spin, and bounces off the ground plane at `ground`. It is laid
  * flat on the ground once its energy drops to `restLimit`. World y points down. */
-void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
+void releasedBodyStep(TrackCapture* body, f32 ground, f32 restLimit) {
     Mtx rot;
     Mtx m;
     Quaternion turn;
@@ -991,27 +991,27 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
     s32 i;
 
     dt = FRAME_TIME * trackedBodyTimeScale;
-    invX = 1.0f / S->inertia.x;
-    invY = 1.0f / S->inertia.y;
-    invZ = 1.0f / S->inertia.z;
-    mag = PSVECMag(&S->spin);
+    invX = 1.0f / body->inertia.x;
+    invY = 1.0f / body->inertia.y;
+    invZ = 1.0f / body->inertia.z;
+    mag = PSVECMag(&body->spin);
     if (mag >= 50.0f) {
-        PSVECScale(&S->spin, 50.0f / mag, &S->spin);
+        PSVECScale(&body->spin, 50.0f / mag, &body->spin);
     }
     halfDt = 0.5f * dt;
-    PSVECScale(&S->vel, halfDt, &v);
-    PSMTXTransApply(S->mtx, S->mtx, v.x, v.y, v.z);
-    PSVECScale(&S->vel, 0.5f * -dt, &v);
-    PSVECAdd(&S->vel, &v, &S->vel);
-    S->vel.y = gravity * dt + S->vel.y;
-    PSVECScale(&S->vel, halfDt, &v);
-    PSMTXTransApply(S->mtx, S->mtx, v.x, v.y, v.z);
+    PSVECScale(&body->vel, halfDt, &v);
+    PSMTXTransApply(body->mtx, body->mtx, v.x, v.y, v.z);
+    PSVECScale(&body->vel, 0.5f * -dt, &v);
+    PSVECAdd(&body->vel, &v, &body->vel);
+    body->vel.y = gravity * dt + body->vel.y;
+    PSVECScale(&body->vel, halfDt, &v);
+    PSMTXTransApply(body->mtx, body->mtx, v.x, v.y, v.z);
 
-    memcpy(&w, &S->spin, sizeof(Vec));
+    memcpy(&w, &body->spin, sizeof(Vec));
     memset(&sum, 0, sizeof(Vec));
-    gyro.x = invX * (S->inertia.y - S->inertia.z);
-    gyro.y = invY * (S->inertia.z - S->inertia.x);
-    gyro.z = invZ * (S->inertia.x - S->inertia.y);
+    gyro.x = invX * (body->inertia.y - body->inertia.z);
+    gyro.y = invY * (body->inertia.z - body->inertia.x);
+    gyro.z = invZ * (body->inertia.x - body->inertia.y);
     PSVECScale(&gyro, dt, &gyro);
     for (i = 0; i < 4; i++) {
         v.x = gyro.x * (w.y * w.z - 0.2f * w.x);
@@ -1021,45 +1021,46 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
             PSVECScale(&v, 2.0f, &v);
         }
         PSVECAdd(&sum, &v, &sum);
+        // BUG: a Runge-Kutta stage starts from the spin plus half of v, not from half of v alone.
         PSVECScale(&v, 0.5f, &w);
     }
     PSVECScale(&sum, 1.0f / 6.0f, &v);
-    PSVECAdd(&S->spin, &v, &S->spin);
+    PSVECAdd(&body->spin, &v, &body->spin);
 
-    mag = PSVECMag(&S->spin);
+    mag = PSVECMag(&body->spin);
     invMag = 1.0f / mag;
     if (mag > 0.0001f) {
         halfAngle = 0.5f * (-mag * dt);
         sum.x = sin(halfAngle);
         sum.y = cos(halfAngle);
-        PSVECScale(&S->spin, invMag * sum.x, (Vec*)&turn);
+        PSVECScale(&body->spin, invMag * sum.x, (Vec*)&turn);
         turn.w = sum.y;
     } else {
         turn.w = 1.0f;
         turn.x = turn.y = turn.z = 0.0f;
     }
     PSMTXQuat(rot, &turn);
-    PSMTXConcat(S->mtx, rot, S->mtx);
+    PSMTXConcat(body->mtx, rot, body->mtx);
 
     for (i = 0; i < 2; i++) {
-        PSMTXMultVec(S->mtx, &S->ends[i], &v);
+        PSMTXMultVec(body->mtx, &body->ends[i], &v);
         height = v.y;
         if (height > ground) {
-            PSMTXCopy(S->mtx, m);
+            PSMTXCopy(body->mtx, m);
             m[0][3] = m[1][3] = m[2][3] = 0.0f;
-            PSVECCrossProduct(&S->spin, &S->ends[i], &v);
+            PSVECCrossProduct(&body->spin, &body->ends[i], &v);
             PSMTXMultVec(m, &v, &v);
-            PSVECAdd(&S->vel, &v, &v);
+            PSVECAdd(&body->vel, &v, &v);
             impulse.y = 1.3f * -v.y;
             impulse.x = v.x;
             impulse.z = v.z;
             sum.x = 0.0f;
             sum.y = -1.0f;
             sum.z = 0.0f;
-            PSMTXMultVec(m, &S->ends[i], &w);
+            PSMTXMultVec(m, &body->ends[i], &w);
             PSMTXScale(m, invX, invY, invZ);
-            PSMTXConcat(S->mtx, m, m);
-            PSMTXTranspose(S->mtx, rot);
+            PSMTXConcat(body->mtx, m, m);
+            PSMTXTranspose(body->mtx, rot);
             PSMTXConcat(m, rot, m);
             PSVECCrossProduct(&w, &sum, &v);
             PSMTXMultVec(m, &v, &v);
@@ -1068,32 +1069,32 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
             impulse.y = impulse.y / denom;
             impulse.x *= -0.1f;
             impulse.z *= -0.1f;
-            S->vel.y = S->vel.y + impulse.y / TRACK_BODY_MASS;
-            S->vel.x = S->vel.x + impulse.x;
-            S->vel.z = S->vel.z + impulse.z;
-            PSMTXTranspose(S->mtx, rot);
+            body->vel.y = body->vel.y + impulse.y / TRACK_BODY_MASS;
+            body->vel.x = body->vel.x + impulse.x;
+            body->vel.z = body->vel.z + impulse.z;
+            PSMTXTranspose(body->mtx, rot);
             rot[0][3] = rot[1][3] = rot[2][3] = 0.0f;
             PSMTXMultVec(rot, &impulse, &v);
-            PSVECCrossProduct(&S->ends[i], &v, &v);
-            sum.x = S->spin.x * S->inertia.x;
-            sum.y = S->spin.y * S->inertia.y;
-            sum.z = S->spin.z * S->inertia.z;
+            PSVECCrossProduct(&body->ends[i], &v, &v);
+            sum.x = body->spin.x * body->inertia.x;
+            sum.y = body->spin.y * body->inertia.y;
+            sum.z = body->spin.z * body->inertia.z;
             PSVECAdd(&sum, &v, &v);
-            S->spin.x = v.x * invX;
-            S->spin.y = v.y * invY;
-            S->spin.z = v.z * invZ;
-            S->mtx[1][3] -= height - ground;
+            body->spin.x = v.x * invX;
+            body->spin.y = v.y * invY;
+            body->spin.z = v.z * invZ;
+            body->mtx[1][3] -= height - ground;
             trackedBodyHasBounced = TRUE;
         }
     }
 
-    energy = 0.5f * (S->vel.x * S->vel.x + S->vel.y * S->vel.y + S->vel.z * S->vel.z) +
-             0.5f * (S->inertia.x * S->spin.x * S->spin.x + S->inertia.y * S->spin.y * S->spin.y +
-                     S->inertia.z * S->spin.z * S->spin.z);
-    if (S->mtx[1][3] > 0.0f) {
-        energy += S->mtx[1][3] * gravity;
+    energy = 0.5f * (body->vel.x * body->vel.x + body->vel.y * body->vel.y + body->vel.z * body->vel.z) +
+             0.5f * (body->inertia.x * body->spin.x * body->spin.x + body->inertia.y * body->spin.y * body->spin.y +
+                     body->inertia.z * body->spin.z * body->spin.z);
+    if (body->mtx[1][3] > 0.0f) {
+        energy += body->mtx[1][3] * gravity;
     } else {
-        energy -= S->mtx[1][3] * gravity;
+        energy -= body->mtx[1][3] * gravity;
     }
     if (energy <= restLimit) {
         Mtx m;
@@ -1102,12 +1103,13 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
         Vec endB;
         Vec axis;
 
-        S->mtx[1][3] = ground;
-        S->vel.x = S->vel.y = S->vel.z = 0.0f;
-        S->spin.x = S->spin.y = S->spin.z = 0.0f;
-        PSMTXMultVec(S->mtx, &S->ends[0], &axis);
-        PSMTXMultVec(S->mtx, &S->ends[1], &endB);
+        body->mtx[1][3] = ground;
+        body->vel.x = body->vel.y = body->vel.z = 0.0f;
+        body->spin.x = body->spin.y = body->spin.z = 0.0f;
+        PSMTXMultVec(body->mtx, &body->ends[0], &axis);
+        PSMTXMultVec(body->mtx, &body->ends[1], &endB);
         PSVECSubtract(&axis, &endB, &axis);
+        // BUG: this wants asin. The two agree only while the body is almost flat.
         halfAngle = 0.5f * (f32)sin(axis.y / PSVECMag(&axis));
         sinHalf = sin(halfAngle);
         cosHalf = cos(halfAngle);
@@ -1118,8 +1120,8 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
         PSVECScale(&axis, sinHalf / PSVECMag(&axis), (Vec*)&tilt);
         tilt.w = cosHalf;
         PSMTXQuat(m, &tilt);
-        PSMTXConcat(m, S->mtx, m);
-        PSMTXCopy(m, S->mtx);
+        PSMTXConcat(m, body->mtx, m);
+        PSMTXCopy(m, body->mtx);
     }
 }
 
