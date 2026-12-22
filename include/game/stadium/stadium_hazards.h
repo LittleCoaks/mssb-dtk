@@ -12,6 +12,9 @@
 #include "C3/geoPalette.h"
 #include "game/stadium/stadium_framework.h"
 #include "main/effects/particle_effects.h"
+#include "game/UnknownHomes_Game.h"
+#include "static/UnknownHomes_Static.h"
+#include "musyx/musyx.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);
 typedef int (*StadiumBallHitCallback)(int idx, int arg2, void* arg3);
@@ -110,15 +113,33 @@ typedef enum _HIT_MARKER_STATE {
 #define HIT_MARKER_RECORD(scene, marker) \
     ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (marker)].object)
 
-// _28 is set while animations are frozen.
+// The state block in main/system/main.c, a plain u8[0x30] there.
 extern struct {
-    u8 _00[0x28];
-    u8 _28;
+    /*0x00*/ u8 _00[0x28];
+    /*0x28*/ E(u8, BOOL) isSimulationPaused;
+    /*0x29*/ u8 _29[0x30 - 0x29];
 } lbl_80366158;
-#define HAZARDS_ANIMATE (lbl_80366158._28 == 0)
+#define HAZARDS_ANIMATE (lbl_80366158.isSimulationPaused == 0)
 
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
-extern u8 lbl_3_data_84B8[0x3C];             // the same pairs for Toy Field
+// Plays one of the current stadium's hazard sounds at its volume and reverb from the sound tables.
+static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
+    SND_VOICEID voice;
+    u8 level;
+    s32 stadium = g_d_GameSettings.StadiumID;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        level = lbl_3_data_84B8[sound * 2];
+    } else {
+        level = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
+    }
+    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, level, 63, 0);
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        level = lbl_3_data_84B8[sound * 2 + 1];
+    } else {
+        level = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
+    }
+    sndFXCtrl(voice, 91, level);
+    return voice;
+}
 
 #endif // !__GAME_STADIUM_STADIUM_HAZARDS_H_

@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/stadium_framework.h"
+#include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumFramework
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -258,10 +259,6 @@ u8 indirectTevStages[0x10] = {0};
 
 f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
@@ -567,7 +564,7 @@ void updateStadiumObjects(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         stadiumObjectCollision.rngState = rand();
     }
-    if (lbl_80366158._28 != 0) {
+    if (!HAZARDS_ANIMATE) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (stadiumObjectCollision.updateFunc != NULL) {
                 stadiumObjectCollision.updateFunc();
@@ -718,7 +715,7 @@ void prepareStadiumObjectDraw(Mtx view) {
                 PSMTXMultVec(local, &origin, &origin);
                 setVectors(origin);
             }
-            if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
+            if (obj->effect != NULL && HAZARDS_ANIMATE && obj->nodeDrawFlags != 0) {
                 fn_80024DB0((u8*)&obj->effect->ctl);
                 fn_80024FA4(obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
             }

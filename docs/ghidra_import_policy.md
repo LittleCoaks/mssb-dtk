@@ -44,7 +44,7 @@ they are translated **by meaning** instead:
 | `/` | `_or_` | `teamWhoWon(A/H)` → `teamWhoWon_A_or_H` |
 | `&`, `+`, `,` | `_and_` | `turns&diamondMap` → `turns_and_diamondMap` |
 | `'`, `"` | removed | `Fielder'sAutoMovement` → `FieldersAutoMovement` |
-| `(` `)` `-` `.` `*` `#` | `_` | `chompState1-awake` → `chomp_updateAwake` |
+| `(` `)` `-` `.` `*` `#` | `_` | `chompState1-awake` → `chompState1_awake` |
 
 Two rules keep this from doing damage:
 

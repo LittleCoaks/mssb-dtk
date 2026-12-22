@@ -332,27 +332,6 @@ static const Vec castleFlamePositions[6] = {
     { 36.5f, -17.9f, -22.8f },
 };
 
-static inline void playCastleSound(s32 sound) {
-    s32 stadium;
-    u8 vol;
-    SND_VOICEID voice;
-
-    stadium = g_d_GameSettings.StadiumID;
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
-    }
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2 + 1];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
-    }
-    sndFXCtrl(voice, 91, vol);
-}
-
 // Queues the hit marker in `slot` at the ball's contact position.
 static inline void castleHitMarker_queue(int slot) {
     castleHitMarkerStates[slot] = HIT_MARKER_QUEUED;
@@ -1025,7 +1004,7 @@ void castleFireball_update(CastleObj* fire) {
                 handle->texture = castleTextures[0];
             }
             fire->fire.launchTimer = rng(240) + 1;
-            playCastleSound(3);
+            playStadiumHazardSound(3);
         } else {
             fire->fire.launchTimer--;
         }
@@ -1105,7 +1084,7 @@ E(u8, BOOL) castleFireball_checkBallHit(StadiumObject* obj) {
     target.y *= -1.0f;
     PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &target, &diff);
     if (PSVECMag(&diff) <= CASTLE_FIREBALL_HIT_RADIUS) {
-        playCastleSound(2);
+        playStadiumHazardSound(2);
         return TRUE;
     }
     return FALSE;

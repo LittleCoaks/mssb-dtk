@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c6.h"
+#include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c6
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -112,8 +113,6 @@ typedef struct _ToyFieldObj {
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
 extern void attachShadowDisplayObjects(void* actor, void* file);
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
 
 static u8 colorChoices[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
 static u8 toyFieldColors[9][3][4] = {
@@ -826,7 +825,7 @@ void toyField_preUpdate(void) {
     }
     prevResult = lastResult;
     lastResult = g_Minigame.toyFieldBallStateResult;
-    resultFrames += !PauseSimulation;
+    resultFrames += HAZARDS_ANIMATE;
     if (prevResult != lastResult) {
         resultFrames = 0;
     }

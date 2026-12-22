@@ -228,26 +228,6 @@ static const Vec chompChainAttachOffset[3] = {{-4.5f, 0.0f, 0.0f}, {1.0f, 0.0f, 
 
 void palaceNado_setPosition(PalaceNadoObj* obj, f32 x, f32 y, f32 z, f32 restYaw, f32 yaw);
 
-static inline SND_VOICEID palacePlayHazardSfx(s32 sound) {
-    SND_VOICEID voice;
-    u8 vol;
-    s32 stadium = g_d_GameSettings.StadiumID;
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
-    }
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2 + 1];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
-    }
-    sndFXCtrl(voice, 91, vol);
-    return voice;
-}
-
 // .text:0x000D67CC size:0x2244 mapped:0x80715860
 void loadWarioPalace(void** files) {
     Mtx m;
@@ -2294,7 +2274,7 @@ void palaceNado_update(StadiumObject* o) {
             if (obj->releaseAngle < 0.0f) {
                 obj->releaseAngle = 360.0 + obj->releaseAngle;
             }
-            tornadoVoice = palacePlayHazardSfx(1);
+            tornadoVoice = playStadiumHazardSound(1);
         } else {
             ball.x = g_Ball.pastCoordinates[0].x;
             ball.y = 0.0f;
@@ -2696,7 +2676,7 @@ void palaceSandStar_ballHit(int idx) {
         actorRelated(obj->morph, 0, 0);
         obj->morph->ctl.s0E = 1;
         obj->morph->cur = -1;
-        palacePlayHazardSfx(0);
+        playStadiumHazardSound(0);
     }
 }
 

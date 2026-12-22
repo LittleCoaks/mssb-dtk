@@ -151,25 +151,6 @@ static s32 ambientEmitter;
 static u8 meshBoundsInLocalSpace;
 static u8 lbl_3_bss_AE00;
 
-static inline void playPlantSound(s32 sound) {
-    u32 stadium = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice;
-    u8 vol;
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
-    }
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2 + 1];
-    } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
-    }
-    sndFXCtrl(voice, 91, vol);
-}
-
 static inline void setPlantPlacement(StadiumObject* obj, int i, const YoshiPlantPlacement* cur) {
     YoshiPlantObj* plant = (YoshiPlantObj*)obj;
 
@@ -629,7 +610,7 @@ void parkPlant_checkForBall(YoshiPlantObj* plant) {
             plant->stateFrame = 0;
             plant->stateDuration = popUpDurations[rng(3)];
             plant->hasPoppedUp = TRUE;
-            playPlantSound(3);
+            playStadiumHazardSound(3);
         }
     }
 }
@@ -709,7 +690,7 @@ E(u8, BOOL) parkPlant_tryCatchBall(YoshiPlantObj* plant) {
             }
         }
         plant->rotationSpeed = -(57.29578f * (ang / 60.0f));
-        playPlantSound(0);
+        playStadiumHazardSound(0);
         return TRUE;
     }
     return FALSE;
@@ -738,7 +719,7 @@ void parkPlant_updateSpit(YoshiPlantObj* plant) {
         g_Ball.physicsSubstruct.velocity.z = 0.1 * -cosf_kludge(ang);
         setBallInactiveVariables();
         plant->holdingBall = FALSE;
-        playPlantSound(1);
+        playStadiumHazardSound(1);
     }
 }
 
@@ -933,7 +914,7 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
                 parkPlant_setAnim(plant, PLANT_ANIM_SHRINK);
                 plant->state = PLANT_SHRINK;
             }
-            playPlantSound(4);
+            playStadiumHazardSound(4);
         }
     }
 }
@@ -971,7 +952,7 @@ void parkPlant_ballHit(int idx) {
         plant->starGiven = TRUE;
         plant->state = PLANT_STAR;
         parkPlant_setAnim(plant, PLANT_ANIM_SPIT);
-        playPlantSound(2);
+        playStadiumHazardSound(2);
     }
     ballState_thrown_to_holding();
     processFielderAutoCatch();
