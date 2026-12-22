@@ -727,7 +727,7 @@ void mapModels_setupActor(u8 idx) {
     obj->_270[1] = 0;
     obj->_270[2] = 0;
     obj->_273 = 0;
-    obj->shadowAlpha = 0xFF;
+    obj->alpha = 0xFF;
     obj->tevCallback = 0;
     obj->speed = 0.5f;
     switch (obj->charId) {

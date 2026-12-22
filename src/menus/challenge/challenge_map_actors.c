@@ -2064,7 +2064,7 @@ void mapActors_updateModels(void) {
         memcpy(&model->pos, &actor->pos, sizeof(Vec));
         model->rotation.y = actor->heading;
         model->drawMode = actor->isVisible;
-        model->shadowAlpha = actor->alpha;
+        model->alpha = actor->alpha;
     }
 }
 
