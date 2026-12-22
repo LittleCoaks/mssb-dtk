@@ -313,7 +313,7 @@ static inline void recordFoulBall(void) {
     if (g_FieldingLogic.hasProcessedFoulBall != 1) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
-        if (g_BallsStrikesOuts.strikes >= 3) {
+        if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             if (g_Ball.buntInd != 0) {
                 g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);

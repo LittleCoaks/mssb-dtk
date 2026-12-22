@@ -300,7 +300,7 @@ void scoutFlag_checkMissionSuccess(void) {
         break;
     case SCOUT_MISSION_RETIRE_FLAGGED_BATTER:
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -321,7 +321,7 @@ void scoutFlag_checkMissionSuccess(void) {
         break;
     case SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER:
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -358,7 +358,7 @@ void scoutFlag_checkMissionSuccess(void) {
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
-        } else if (g_BallsStrikesOuts.outs >= 3 ||
+        } else if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING ||
                    (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                     g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE)) {
             scout->scoutFlag = 0;
@@ -374,7 +374,7 @@ void scoutFlag_checkMissionSuccess(void) {
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores.battingTeamScoreAtStartOfPlay == g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
-        } else if (g_BallsStrikesOuts.outs >= 3 || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
+        } else if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
             scout->scoutFlag = 0;
         } else {
             scout->scoutFlag = 1;
@@ -390,7 +390,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutFlag = 0;
         } else if ((g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                     g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) ||
-                   g_BallsStrikesOuts.outs >= 3) {
+                   g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else {
@@ -415,7 +415,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else {
                 scout->scoutFlag = 1;
@@ -428,7 +428,7 @@ void scoutFlag_checkMissionSuccess(void) {
         if (inning->nBattersThisInning2 == 3) {
             if ((g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                  g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) ||
-                g_BallsStrikesOuts.outs >= 3) {
+                g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
                 scout->scoutFlag = 0;
                 break;
@@ -468,7 +468,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -492,7 +492,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;
@@ -527,7 +527,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (fl != PICKOFF_STEAL_CODE_NONE) {
-            if (g_BallsStrikesOuts.outs >= 3) {
+            if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
                 scout->scoutFlag = 0;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 scout->scoutFlag = 0;

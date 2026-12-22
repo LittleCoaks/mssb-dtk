@@ -2,6 +2,7 @@
 
 #include "game/batting/batter_ai.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/inning_phase.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
@@ -12,7 +13,7 @@
 static inline void rollBuntIntent(void) {
     g_AiLogic.batterAIBuntRollPending = FALSE;
     g_AiLogic.batterAIBuntInd = FALSE;
-    if (g_Scores.scoreDifference <= 2 && g_Scores.inningPhase >= 2 && g_BallsStrikesOuts.outs <= 1 &&
+    if (g_Scores.scoreDifference <= 2 && g_Scores.inningPhase >= INNING_PHASE_MIDDLE && g_BallsStrikesOuts.outs <= 1 &&
         (g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST) ||
          g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND))) {
         if (RandomInt_Game(100) < batterAIBuntProb[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
@@ -99,7 +100,7 @@ void batterAIPlanNextPitch(void) {
                             situation = 0;
                         } else if ((g_RunningLogic.runnersOnFieldMask & RUNNER_BIT_ON_THIRD) || g_RunningLogic.nOffensivePlayersOnField >= 3) {
                             situation = 1;
-                        } else if (g_Scores.inningPhase >= 2 && g_Scores.scoreDifference <= 1 &&
+                        } else if (g_Scores.inningPhase >= INNING_PHASE_MIDDLE && g_Scores.scoreDifference <= 1 &&
                                    g_AiLogic.aiUsedStarSwingInd[g_GameLogic.battingTeamIsHome] == 0) {
                             situation = 2;
                         }

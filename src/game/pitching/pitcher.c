@@ -1597,7 +1597,7 @@ void pitchCall(void) {
     g_Pitcher.pitchCalledInd = 1;
     if (g_Pitcher.strikeInd) {
         g_BallsStrikesOuts.strikes++;
-        if (g_BallsStrikesOuts.strikes >= 3) {
+        if (g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
             g_Pitcher.strikeOutOrWalk = 1;
             g_Pitcher.framesSinceAtBatEnded = 0;
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
@@ -1624,7 +1624,7 @@ void pitchCall(void) {
         }
     } else {
         g_BallsStrikesOuts.balls++;
-        if (g_BallsStrikesOuts.balls >= 4) {
+        if (g_BallsStrikesOuts.balls >= BALLS_PER_WALK) {
             g_Pitcher.strikeOutOrWalk = AT_BAT_END_WALK;
             g_Pitcher.framesSinceAtBatEnded = 0;
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
@@ -1844,7 +1844,7 @@ BOOL runnerStealing_TransitionToLiveViewIndicator(void) {
     int i;
     BOOL forcedAdvance = FALSE;
 
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         return FALSE;
     }
     if (g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {

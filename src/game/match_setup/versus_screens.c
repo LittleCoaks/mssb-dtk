@@ -17,6 +17,7 @@
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/inning_phase.h"
 #include "game/camera/camera_script.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -1035,21 +1036,21 @@ BOOL chooseVsScreenSituation(void) {
         ok = TRUE;
 
         if (g_Scores.inningPhase != vsSituations[i].inningPhase) {
-            if (vsSituations[i].inningPhase == 1 && g_Scores.inningPhase != 1 && g_Scores.inningPhase != 0) {
+            if (vsSituations[i].inningPhase == INNING_PHASE_EARLY && g_Scores.inningPhase != INNING_PHASE_EARLY && g_Scores.inningPhase != 0) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 1 && (g_Scores.inningPhase == 1 || g_Scores.inningPhase == 0)) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_EARLY && (g_Scores.inningPhase == INNING_PHASE_EARLY || g_Scores.inningPhase == 0)) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 2 && g_Scores.inningPhase != 2) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_MIDDLE && g_Scores.inningPhase != INNING_PHASE_MIDDLE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 2 && g_Scores.inningPhase == 2) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_MIDDLE && g_Scores.inningPhase == INNING_PHASE_MIDDLE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 3 && g_Scores.inningPhase != 3) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_LATE && g_Scores.inningPhase != INNING_PHASE_LATE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 3 && g_Scores.inningPhase == 3) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_LATE && g_Scores.inningPhase == INNING_PHASE_LATE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 4 && g_Scores.inningPhase < 4) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_FINAL && g_Scores.inningPhase < INNING_PHASE_FINAL) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 4 && g_Scores.inningPhase >= 4) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_FINAL && g_Scores.inningPhase >= INNING_PHASE_FINAL) {
                 ok = FALSE;
             }
         }
