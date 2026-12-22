@@ -9,7 +9,7 @@
 /* The sprite being drawn, a UISprite. */
 u8 uiSpriteBuffer[0x90];
 
-u8 lbl_803CBBE4;
+u8 uiDrawingWorldSpace;
 f32 uiPlaneDistance;
 f32 uiDesignDistance;
 u32 uiSpriteTexture;

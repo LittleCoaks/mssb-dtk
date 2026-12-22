@@ -216,7 +216,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
 }
 
 extern f32 uiPlaneDistance;
-extern u8 lbl_803CBBE4;
+extern u8 uiDrawingWorldSpace;
 
 void updateTextBlockFromRecord(UIRecord* rec, s32 arg);
 void selectSpriteRenderState(s32 arg);
@@ -334,7 +334,7 @@ void updateAndDrawUIRecords(void) {
             PSMTXConcat(rec->anchor, rec->localMtx, rec->localMtx);
         }
 
-        lbl_803CBBE4 = rec->worldSpace;
+        uiDrawingWorldSpace = rec->worldSpace;
         rgba = rec->drawColor.rgba;
 
         for (j = 0; j < UI_OVERRIDE_COUNT; j++) {
@@ -844,7 +844,7 @@ void initUISystem(void) {
     for (i = 0; i < UI_RECORD_COUNT; i++) {
         textureContainerTags[i] = -1;
     }
-    lbl_803CBBE4 = 0;
+    uiDrawingWorldSpace = 0;
     uiPlaneDistance = 2.0f;
     uiDesignDistance = 1280.0f;
     memset(menuGraphicsStructures, 0, sizeof(menuGraphicsStructures));
