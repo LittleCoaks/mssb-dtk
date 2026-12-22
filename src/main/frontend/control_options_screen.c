@@ -1,4 +1,5 @@
 #include "main/frontend/control_options_screen.h"
+#include "menus/system/menu_sounds.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/game_settings_screen.h"
@@ -87,7 +88,7 @@ void controlOptionsScreen(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, (u8)idx);
     } else if ((inputs.newInput & INPUT_TRIGGER_L) || (inputs.newInput & INPUT_BUTTON_B)) {
-        if (g_d_GameSettings._06 != 2 && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
             gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
             gameSettings.step = GAME_SETTINGS_STEP_SETTINGS_INPUT;
 
@@ -105,7 +106,7 @@ void controlOptionsScreen(u8 port) {
             if (inputs.newInput & INPUT_BUTTON_B) {
                 playMenuInputSound(0x200);
             } else {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         }
     }

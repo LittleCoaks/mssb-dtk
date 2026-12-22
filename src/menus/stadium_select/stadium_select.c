@@ -1,4 +1,5 @@
 #include "menus/stadium_select/stadium_select.h"
+#include "main/frontend/game_set_up_step.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_screen.h"
 #include "menus/system/menu_work_buffer.h"
@@ -144,7 +145,7 @@ void stadiumSelect_initCaptainGridCursors(void) {
 void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables._48AD = 1;
     Static_Stats_Tables._4744[0x11] = 3;
-    gameSetUpStep.screen = 0;
+    gameSetUpStep.screen = SET_UP_SCREEN_NONE;
     gameSetUpStep.portCaptainSlot[1] = 0;
     gameSetUpStep.portCaptainSlot[0] = 0;
     Static_Stats_Tables.sceneAlive = 0xFF;
@@ -266,7 +267,7 @@ void selectStadiumScreen(void) {
                 g_MatchInfo.menuBackgroundChangeRequested = 1;
                 g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
                 g_MatchInfo.menuBackground = 2;
-                gameSetUpStep.screen = 4;
+                gameSetUpStep.screen = SET_UP_SCREEN_STADIUM_SELECT;
 
                 if (Static_Stats_Tables._4700[3] == 0) {
                     menuCursors.stadium = 0;
@@ -300,7 +301,7 @@ void selectStadiumScreen(void) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0)
 #endif
         {
-            gameSetUpStep.screen = 3;
+            gameSetUpStep.screen = SET_UP_SCREEN_STADIUM_SELECT_BACK;
             menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;

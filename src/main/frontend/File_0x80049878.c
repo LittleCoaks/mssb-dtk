@@ -102,7 +102,7 @@ void initGameSettingsScreenState(void) {
         }
     }
 
-    if (g_d_GameSettings._06 == 2) {
+    if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
         gameSettings.page = GAME_SETTINGS_PAGE_CONTROLS;
         for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             gameSettings.prevCursor[i] = 0;

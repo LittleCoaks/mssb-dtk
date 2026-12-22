@@ -7,6 +7,7 @@
 #include "game/character_stats.h"   // CharacterStats
 #include "game/challenge/challenge_items.h"
 #include "main/frontend/game_set_up_step.h" // GameSetUpStep
+#include "game/stats/result_stats.h" // WINNER_SLOT, NO_HITTER_STATE
 
 typedef enum _P2_CPU_CODE {
     /* 0 */ P2_CPU_CODE_1_PLAYER_GAME,   // team 1 (P2 side) is the CPU
@@ -15,10 +16,17 @@ typedef enum _P2_CPU_CODE {
     /* 3 */ P2_CPU_CODE_CPU_VS_1_PLAYER, // team 0 (P1 side) is the CPU, the human plays team 1
 } P2_CPU_CODE;
 
+// Which REL is loaded. Set in rel_loader.c: none while the boot REL loads, menu, then game.
+typedef enum _ACTIVE_REL {
+    ACTIVE_REL_NONE,
+    ACTIVE_REL_MENU,
+    ACTIVE_REL_GAME, // InGame/Minigame/Practice/etc
+} ACTIVE_REL;
+
 typedef struct _GameInitVariables {
     /*0x00*/ u32 _00;
     /*0x04*/ u16 FrameCountWhileNotAtMainMenu;
-    /*0x06*/ u8 _06; // 1 Menu,2 InGame/Minigame/Practice/etc
+    /*0x06*/ E(u8, ACTIVE_REL) activeRel;
     /*0x07*/ E(u8, GAME_TYPE) GameModeSelected;
     /*0x08*/ bool exhibitionMatchInd;
     /*0x09*/ E(u8, STADIUM_ID) StadiumID;
@@ -335,12 +343,12 @@ typedef struct {
     } pitcherLog[TEAMS_PER_GAME][10];
     /* 0xE6 */ s8 catcherLog[TEAMS_PER_GAME][5];
     /* 0xF0 */ u8 stealsAgainst[TEAMS_PER_GAME];
-    /* 0xF2 */ u8 winnerSlot;
+    /* 0xF2 */ E(u8, WINNER_SLOT) winnerSlot;
     /* 0xF3 */ s8 winningPitcher;
     /* 0xF4 */ s8 losingPitcher;
     /* 0xF5 */ s8 savePitcher;
     /* 0xF6 */ u8 inning;
-    /* 0xF7 */ u8 noHitterKind;
+    /* 0xF7 */ E(u8, NO_HITTER_STATE) noHitterKind;
     /* 0xF8 */ s8 goAheadRunPitcher;    // pitcher who allowed the latest go-ahead run
     /* 0xF9 */ s8 walkOffRunner;        // runner who scored the walk-off winning run
     /* 0xFA */ s8 walkOffBatter;        // batter at the plate for the walk-off
@@ -525,6 +533,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x09 */ CHAR_SELECT_PROCESS_CSS_LOAD = 0x09,
     /* 0x0A */ CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT = 0x0A, // or challenge mode not from screen 0xB
     /* 0x0B */ CHAR_SELECT_PROCESS_CSS_EXIT = 0x0B,                // backing out of the screen
+    /* 0x0C */ CHAR_SELECT_PROCESS_CSS_SHOW_LINEUP_CURSOR = 0x0C,  // showLineupCursor
     /* 0x0D */ CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID = 0x0D,         // onto or off the character grid
     /* 0x0E */ CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE = 0x0E,
     /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // css_startSelectCharacterAnim
@@ -567,6 +576,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x43 */ CHAR_SELECT_PROCESS_TM_EXIT = 0x43,
     /* 0x44 */ CHAR_SELECT_PROCESS_TM_CANCEL_SWAP = 0x44,
     /* 0x45 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS = 0x45, // challenge, 1P: after both entry animations
+    /* 0x46 */ CHAR_SELECT_PROCESS_TM_CLOSE_SCOUT_FLAG_HELP = 0x46, // the scout flag help closes
     /* Main menu (mainMenu_updateButtonScene) */
     /* 0x54 */ CHAR_SELECT_PROCESS_MAIN_MENU_OPEN = 0x54,
     /* 0x55 */ CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM = 0x55,   // never sent

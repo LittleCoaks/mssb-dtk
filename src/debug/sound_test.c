@@ -606,7 +606,7 @@ void sndTestVoice2Screen(void) {
     }
 }
 
-/* States of sndTestLoadSe. Steps 2 to 5 have no name: they only count up. */
+/* States of sndTestLoadSe. Steps 2 and 3 also set cur->state to 0. Steps 2 to 5 have no name: they only count up. */
 enum SND_TEST_SE_LOAD_STATE {
     SND_TEST_SE_LOAD_START_GROUP_28,
     SND_TEST_SE_LOAD_WAIT_GROUP_28 = 1,
@@ -1285,7 +1285,7 @@ void sndTestAudioLoaderTask(void) {
     case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
             trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
-            task->parent->state = 1;
+            task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;

@@ -2,6 +2,7 @@
 #define __MENUS_SYSTEM_MENU_UTILS_H_
 
 #include "mssbTypes.h"
+#include "menus/system/menu_sounds.h"
 
 typedef struct SortRecord {
     /* 0x0 */ u32 value; // moved with the key, never read by the sort
@@ -19,14 +20,5 @@ int glyphStringEquals(u16 *a, u16 *b);
 int glyphStringWidth(u16 *s);
 int randomRange(int a, int b);
 u32 menuRandomNext(void);
-
-// Menu sound effect ids. menuFxVolumes is indexed by id - MENU_SFX_CURSOR.
-enum {
-    MENU_SFX_CURSOR = 0x1B7,
-    MENU_SFX_CONFIRM = 0x1B8,
-    MENU_SFX_CANCEL = 0x1B9,
-    MENU_SFX_LOCKED = 0x1BA, // a choice that is still locked
-    MENU_SFX_OPEN = 0x1BF, // the Z menu or a detail view opens (also in character select)
-};
 
 #endif // !__MENUS_SYSTEM_MENU_UTILS_H_

@@ -2,6 +2,7 @@
 #define __FRONTEND_MB_SUBFUNC_H_
 
 #include "mssbTypes.h"
+#include "main/frontend/css_variants.h"
 
 /* Captain icons occupy indices 0 to 11. Regular moves start at 1. */
 static inline int regularStarIconIndex(u8 move) {
@@ -36,7 +37,7 @@ BOOL loadTestTextFile(void);
 void setCaptainLocInRoster(void);
 int findCharacterID(int charID);
 void pushTitleSoundGroup(void);
-extern E(s16, CHAR_ID) variantPairs[9][5];
+extern E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP];
 extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
 extern u16 characterSelectedSounds[33];
 extern u16 menuSoundIDs[69];

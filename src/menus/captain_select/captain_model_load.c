@@ -89,6 +89,7 @@ enum {
 // mode in captainSelectLoad_loadQueuedModelsTask (Static_Stats_Tables._4744[0x11])
 enum {
     CAP_LOAD_SOURCE_CAPTAIN,
+    // Ports 0 and 1 load from inMemRoster; ports 2 and 3 load from menuCursors.captain.
     CAP_LOAD_SOURCE_ROSTER,
 };
 
@@ -614,7 +615,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->loadStep++;
         break;
     case CAP_TRANSFER_STEP_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             u8 cpuCode;
 
             captainSelectLoad_setupModel(task->index);
@@ -718,7 +719,7 @@ done: // goto: leaves both loops, as in captainSelectLoad_allocModelFileBuffers
         hugeAnimStruct.recordObjects[i].blocks[1].loaded = (void **)(captainHandFileBuffer + size * (i * 2 + 1));
     }
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        hugeAnimStruct.recordObjects[i].charId = -1;
+        hugeAnimStruct.recordObjects[i].charId = CHAR_ID_NONE;
         hugeAnimStruct.recordObjects[i].lastObjIndex = -1;
         hugeAnimStruct.recordObjects[i].objIndex = -1;
         hugeAnimStruct.recordObjects[i].fieldingArm = 0xFF;

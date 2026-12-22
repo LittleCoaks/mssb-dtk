@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records/records_screen.h"
+#include "menus/system/menu_sounds.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/menu_tables.h"
@@ -2716,7 +2717,7 @@ void records_loadTextTask(void) {
         ((MenuTableTask *)item)->phase = RECORDS_LOAD_WAIT_TEXT;
         break;
     case RECORDS_LOAD_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ((MenuTableTask *)item)->phase = RECORDS_LOAD_LOAD_TEXTURES;
         }
@@ -2762,21 +2763,21 @@ void records_refreshTrophies(void) {
         savedRecords->rankings.toyField[2].score = 45;
         savedRecords->rankings.toyField[3].score = 6;
         savedRecords->rankings.toyField[4].score = 0;
-        savedRecords->rankings.toyField[0].charID = 0;
-        savedRecords->rankings.toyField[1].charID = 1;
-        savedRecords->rankings.toyField[2].charID = 2;
-        savedRecords->rankings.toyField[3].charID = 3;
-        savedRecords->rankings.toyField[4].charID = 4;
+        savedRecords->rankings.toyField[0].charID = CHAR_ID_MARIO;
+        savedRecords->rankings.toyField[1].charID = CHAR_ID_LUIGI;
+        savedRecords->rankings.toyField[2].charID = CHAR_ID_DK;
+        savedRecords->rankings.toyField[3].charID = CHAR_ID_DIDDY;
+        savedRecords->rankings.toyField[4].charID = CHAR_ID_PEACH;
         savedRecords->rankings.minigames[0][0].score = 9876;
         savedRecords->rankings.minigames[0][1].score = 543;
         savedRecords->rankings.minigames[0][2].score = 21;
         savedRecords->rankings.minigames[0][3].score = 1;
         savedRecords->rankings.minigames[0][4].score = 0;
-        savedRecords->rankings.minigames[0][0].charID = 0;
-        savedRecords->rankings.minigames[0][1].charID = 1;
-        savedRecords->rankings.minigames[0][2].charID = 2;
-        savedRecords->rankings.minigames[0][3].charID = 3;
-        savedRecords->rankings.minigames[0][4].charID = 4;
+        savedRecords->rankings.minigames[0][0].charID = CHAR_ID_MARIO;
+        savedRecords->rankings.minigames[0][1].charID = CHAR_ID_LUIGI;
+        savedRecords->rankings.minigames[0][2].charID = CHAR_ID_DK;
+        savedRecords->rankings.minigames[0][3].charID = CHAR_ID_DIDDY;
+        savedRecords->rankings.minigames[0][4].charID = CHAR_ID_PEACH;
     }
 }
 
@@ -3711,7 +3712,7 @@ void records_grandPrixMedalPageTask(void) {
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
             } else {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
@@ -4089,7 +4090,7 @@ void records_mvpPageTask(void) {
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
@@ -4415,7 +4416,7 @@ void records_trophyDebugMenuTask(void) {
                 if (menuWork->debugMenuCursor == row) {
                     if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 2;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_OBJECT;
                         ((MenuTableTask *)item)->phase = TROPHY_DEBUG_MAP_OBJECT;
                     }
                 }

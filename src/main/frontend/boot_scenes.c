@@ -1,4 +1,5 @@
 #include <string.h>
+#include "menus/system/menu_sounds.h"
 #include "mssbTypes.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
@@ -527,7 +528,7 @@ void initBootSequence(void) {
         scene->step++;
         break;
     case BOOT_MOVIE_STEP_OPEN:
-        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, 0, 0)) {
+        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, MOVIE_FORMAT_RGB565, 0)) {
             setActiveDecoder(scene->movie);
             scene->step++;
         }
@@ -620,7 +621,7 @@ void titleScreenUITask(void) {
                 }
             }
             scene->step = TITLE_STEP_START;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
         } else if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
             if (attractPlaysDemoNext != 0) {
                 scene->step = TITLE_STEP_DEMO;
@@ -752,7 +753,7 @@ void bootScenes_updateLogos(void) {
         if (scene->fade != 0) {
             scene->fade--;
             updateLoads = TRUE;
-        } else if (state != BOOT_LOGO_LAST_OUT || g_DiskLoader.loadStatus.bytes[1] == 1) {
+        } else if (state != BOOT_LOGO_LAST_OUT || g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             scene->step++;
         }
         break;
@@ -854,7 +855,7 @@ void bootScenes_load(void) {
         ARAMTransfer(&titleScreenTexturesFileDescriptor, (s32)scene->titleTextures, 0, 0);
         scene->step++;
     case BOOT_LOAD_WAIT_TITLE:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             file = scene->titleTextures;
             file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
             file = scene->titleTextures;
@@ -873,7 +874,7 @@ void bootScenes_load(void) {
         if (scene->fadeInRequested != 0 && sceneTransition.done == 0) {
             break;
         }
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {

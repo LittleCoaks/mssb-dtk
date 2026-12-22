@@ -180,7 +180,7 @@ void menuRel_bootStep(void) {
         BOOT_STEP(node) = BOOT_STEP_WAIT_ROSTERS;
         break;
     case BOOT_STEP_WAIT_ROSTERS:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             node->func = menuRel_mainStep;
             stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
         }

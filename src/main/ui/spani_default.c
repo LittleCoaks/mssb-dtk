@@ -483,7 +483,7 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
         uiContainerLoadStep += 1;
         break;
     case UI_CONTAINER_LOAD_WAIT_FILE:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             TextureContainerSlot *cur = textureContainerSlots;
             u8 *buf;
             void **layout;

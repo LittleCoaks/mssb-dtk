@@ -924,16 +924,13 @@ s32 dictionary_getSelectedCategory(void) {
     return category;
 }
 
-// challengeState->screenMode: the map screen mode that leaves the actors out (see challenge_state.h).
-#define SCREEN_MODE_NO_ACTORS 4
-
 static inline void finishDictionaryFrame(void) {
     if (hugeAnimStruct._307A == 2) {
-        if (challengeState->screenMode != SCREEN_MODE_NO_ACTORS) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
         updateMenuSceneCamera();
-        if (challengeState->screenMode != SCREEN_MODE_NO_ACTORS) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             updateMenuSceneActors();
         }
     }
@@ -1248,7 +1245,7 @@ void dictionary_loadTask(void) {
         item->phase = DICTIONARY_LOAD_WAIT_TEXT;
         break;
     case DICTIONARY_LOAD_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = DICTIONARY_LOAD_LOAD_TEXTURES;
         }

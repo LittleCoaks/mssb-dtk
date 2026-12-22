@@ -351,6 +351,7 @@ static inline s32 saveBlockMask(u32 flags, s32 block) {
         mask = SAVE_BLOCK_MASK_ALL;
     } else if (flags & SAVE_BLOCK_CHALLENGE) {
         if (block == SAVE_SLOT_ALL) {
+            // With every slot asked for, this sets only the options bit and slot 0's.
             mask |= 3;
         } else {
             mask = 1 << (block + 1); // bit n is Challenge slot n - 1

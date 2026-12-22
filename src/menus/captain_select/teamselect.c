@@ -1,4 +1,5 @@
 #include "menus/captain_select/teamselect.h"
+#include "main/frontend/game_set_up_step.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
@@ -204,7 +205,7 @@ void captainSelectScreen_manager(void) {
         if (g_TeamManagement.loadMatchRelInd != 0) {
             clearModelState();
             Static_Stats_Tables._48AD = 1;
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
@@ -220,7 +221,7 @@ void captainSelectScreen_manager(void) {
             changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
             Static_Stats_Tables._48AD = 1;
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -299,7 +300,7 @@ void captainSelectScreen_manager(void) {
             fn_80021AC4();
             Static_Stats_Tables._48AD = 1;
             Static_Stats_Tables._4744[0x11] = 3;
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             gameSetUpStep.portCaptainSlot[1] = 0;
             gameSetUpStep.portCaptainSlot[0] = 0;
             Static_Stats_Tables.sceneAlive = 0xFF;
@@ -361,7 +362,7 @@ void captainSelect_initScreen(void) {
     } else {
         capSelectState.modelSlotCount = 2;
     }
-    gameSetUpStep.screen = 1;
+    gameSetUpStep.screen = SET_UP_SCREEN_CAPTAIN_SELECT;
     Static_Stats_Tables._4744[0x11] = 0;
     captainSelect_saveMemoryStackRange();
     captainSelectLoadScreen();

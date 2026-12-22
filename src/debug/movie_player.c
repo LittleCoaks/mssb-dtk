@@ -71,7 +71,7 @@ void moviePlayer_select(void) {
         scene->step = MOVIE_STEP_ALLOC;
         currentDrawingItem->func = moviePlayer_play;
     } else if (input & INPUT_BUTTON_B) {
-        scene->parent->state = 1;
+        scene->parent->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }

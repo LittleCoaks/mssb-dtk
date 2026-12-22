@@ -11,9 +11,6 @@
 #include "menus/system/yd_step.h"
 #include "main/frontend/process_code_update.h"
 
-/* The top of a stat bar in the team management stat views. */
-#define STAT_BAR_MAX 10
-
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
@@ -129,16 +126,16 @@ int randRangeInclusive(int a, int b) {
 void playMenuInputSound(u16 input) {
     switch (input) {
     case INPUT_BUTTON_A:
-        sndFXStartEx(TM_SOUND_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_B:
-        sndFXStartEx(TM_SOUND_BACK, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_LEFT:
     case INPUT_BUTTON_RIGHT:
     case INPUT_BUTTON_DOWN:
     case INPUT_BUTTON_UP:
-        sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT:
     case INPUT_TRIGGER_R:
@@ -203,7 +200,7 @@ void challengeStarMenu(void) {
                 }
                 if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                     g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                    sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 }
             }
         } else {
@@ -214,7 +211,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevCharIndex != g_TeamManagement.checkStarsMenuCharIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_CHAR_LIST;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
@@ -228,7 +225,7 @@ void challengeStarMenu(void) {
                 }
                 if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                     g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                    sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 }
             }
         } else {
@@ -239,7 +236,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevCharIndex != g_TeamManagement.checkStarsMenuCharIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_CHAR_LIST;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_LEFT) {
@@ -263,7 +260,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_RIGHT) {
@@ -287,14 +284,14 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.newInput & INPUT_BUTTON_A) {
         if (!g_TeamManagement.checkStarsMenuCharViewOpen) {
             g_TeamManagement.checkStarsMenuCharViewOpen ^= 1;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_LOAD_CHAR_VIEW;
-            sndFXStartEx(TM_SOUND_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (input.newInput & INPUT_BUTTON_B) {
         if (!g_TeamManagement.checkStarsMenuCharViewOpen) {
@@ -310,7 +307,7 @@ void challengeStarMenu(void) {
             g_TeamManagement.checkStarsMenuStarIndex = 0;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_EXIT_CHAR_VIEW;
         }
-        sndFXStartEx(TM_SOUND_BACK, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -321,13 +318,13 @@ void starMenuCursor(void) {
     s8 variant;
 
     memset(&input, 0, sizeof(input));
-    input.currentHeldInput = g_d_GameSettings._06 == 2
+    input.currentHeldInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                                  ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].currentHeldInput
                                  : Static_Stats_Tables.controllerInputs[0].currentHeldInput;
-    input.newInput = g_d_GameSettings._06 == 2
+    input.newInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                          ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].newInput
                          : Static_Stats_Tables.controllerInputs[0].newInput;
-    input.processedInput = g_d_GameSettings._06 == 2
+    input.processedInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                                ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].processedInput
                                : Static_Stats_Tables.controllerInputs[0].processedInput;
 
@@ -346,7 +343,7 @@ void starMenuCursor(void) {
             }
             if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
                 g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
@@ -358,7 +355,7 @@ void starMenuCursor(void) {
             }
             if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
                 g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-                sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_LEFT) {
@@ -380,7 +377,7 @@ void starMenuCursor(void) {
         }
         if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
             g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-            sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (input.processedInput & INPUT_BUTTON_RIGHT) {
         if (!isVariant) {
@@ -401,14 +398,14 @@ void starMenuCursor(void) {
         }
         if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
             g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-            sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if ((input.newInput & INPUT_BUTTON_A) || (input.newInput & INPUT_BUTTON_B)) {
         g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CLOSE;
         if (input.newInput & INPUT_BUTTON_A) {
-            sndFXStartEx(TM_SOUND_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         } else {
-            sndFXStartEx(TM_SOUND_BACK, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         }
         g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_ON_SCREEN;
     }
@@ -418,10 +415,10 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
     if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
         return;
     }
-    if (g_d_GameSettings._06 == 2 && g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
+    if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME && g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
         return;
     }
-    if (g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT && g_d_GameSettings._06 != 2) {
+    if (g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT && g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         return;
     }
 
@@ -464,7 +461,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             }
         }
     } else if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
-        if (g_d_GameSettings._06 != 2) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
             g_TeamManagement.onFieldingAlignmentScreen2[team]++;
             if (g_TeamManagement.rosterView[team] > ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
                 g_TeamManagement.rosterView[team] = ROSTER_VIEW_DEFENSIVE_ALIGNMENT;
@@ -479,7 +476,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             }
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW);
         } else {
-            sndFXStartEx(TM_SOUND_DENIED, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
             return;
         }
     } else if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
@@ -520,9 +517,9 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
     }
 
     if (!right) {
-        sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else {
-        sndFXStartEx(TM_SOUND_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 

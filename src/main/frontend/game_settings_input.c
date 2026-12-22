@@ -1,4 +1,5 @@
 #include "main/frontend/game_settings_input.h"
+#include "menus/system/menu_sounds.h"
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/game_settings_values.h"
 #include "main/frontend/process_code_update.h"
@@ -82,7 +83,7 @@ void gameSettingsControllerInputs(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, 0);
     } else if (inputs.newInput & INPUT_TRIGGER_R) {
-        if (g_d_GameSettings._06 == 2) {
+        if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             return;
         }
 
@@ -101,7 +102,7 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if (gameSettings.cursor[0] != 0) {
             return;
