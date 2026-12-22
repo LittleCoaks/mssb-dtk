@@ -486,7 +486,7 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
     s32 player;
     s8 team = g_TeamManagement.playerWhoPaused;
 
-    for (player = 0; player < 9; player++) {
+    for (player = 0; player < PLAYERS_PER_TEAM; player++) {
         CharacterStats* stats;
         BOOL isSuperstar;
 
@@ -545,7 +545,7 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
     s32 flag;
     s32 remainingFlags;
 
-    for (player = 0; player < 9; player++) {
+    for (player = 0; player < PLAYERS_PER_TEAM; player++) {
         BOOL isSuperstar;
 
         TEAM_MANAGEMENT_RECORD_C(scene, 0x5A, player)->frame = player << 16;
@@ -656,7 +656,7 @@ void teamManagementGraphics_challengeInfo(MenuScene* scene) {
     s32 player;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
-        for (player = 0; player < 9; player++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
 
             overrideUIPartTexture(scene, 0x40 + player + team * PLAYERS_PER_TEAM, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0x2E, player + team * PLAYERS_PER_TEAM)->frame = player << 16;
@@ -707,7 +707,7 @@ void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene) {
     s32 player;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
-        for (player = 0; player < 9; player++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             BOOL isSuperstar;
 
             overrideUIPartTexture(scene, 0x10A + lineUpInfoStruct[team][player].fieldingPosition + team * PLAYERS_PER_TEAM, 1, 0x83, inMemRoster[team][player].stats.CharID);
@@ -748,7 +748,7 @@ void teamManagementGraphics_battingOrderInfo(MenuScene* scene) {
     s32 player;
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
-        for (player = 0; player < 9; player++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             BOOL isSuperstar;
 
             overrideUIPartTexture(scene, 0x40 + player + team * PLAYERS_PER_TEAM, 1, 0x83, inMemRoster[team][player].stats.CharID);
@@ -832,11 +832,11 @@ void teamManagement_startExit(MenuScene* scene, s32 port) {
 void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection) {
     s32 chemistryIndex;
 
-    for (chemistryIndex = 0; chemistryIndex < 9; chemistryIndex++) {
+    for (chemistryIndex = 0; chemistryIndex < PLAYERS_PER_TEAM; chemistryIndex++) {
         s32 rosterIndex;
         CHAR_ID characterID = Static_Stats_Tables.highChemTeammates[port][selection][chemistryIndex];
 
-        for (rosterIndex = 0; rosterIndex < 9; rosterIndex++) {
+        for (rosterIndex = 0; rosterIndex < PLAYERS_PER_TEAM; rosterIndex++) {
             CharacterStats* stats = &inMemRoster[port][rosterIndex];
 
             if (stats->stats.CharID != characterID) {
@@ -924,7 +924,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             (stanceOrMode + (u8)arm * 2) << 16;
         TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, swapSelection + (port * PLAYERS_PER_TEAM))->frame =
             (inMemRoster[port][swapSelection].stats.BattingStance + inMemRoster[port][swapSelection].stats.FieldingArm * 2) << 16;
-        for (player = 0; player < 9; player++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
             } else {
@@ -966,7 +966,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + (port * PLAYERS_PER_TEAM))->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, swapPosition + (port * PLAYERS_PER_TEAM))->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, swapPosition + (port * PLAYERS_PER_TEAM))->playMode = UI_PLAY_FORWARD;
-            for (player = 0; player < 9; player++) {
+            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                 stanceOrMode = g_d_GameSettings.GameModeSelected;
                 lineupPosition = lineUpInfoStruct[port][player].fieldingPosition;
                 if (stanceOrMode == GAME_TYPE_CHALLENGE) {
@@ -1004,7 +1004,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, swapPosition)->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, swapPosition)->playMode = UI_PLAY_FORWARD;
-            for (player = 0; player < 9; player++) {
+            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                 lineupPosition = lineUpInfoStruct[port][player].fieldingPosition;
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                     isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
@@ -1297,7 +1297,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x40, i + port * PLAYERS_PER_TEAM)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x40, i + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_STOP;
                 }
-                if (selection >= 0 && selection < 9) {
+                if (selection >= 0 && selection < PLAYERS_PER_TEAM) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, selection + port * PLAYERS_PER_TEAM)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, selection + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x52, selection + port * PLAYERS_PER_TEAM)->frame = 0;
@@ -1337,7 +1337,7 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xE4, port)->playMode = UI_PLAY_FORWARD;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xE2, port)->flags |= UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xE4, port)->flags |= UI_FLAG_VISIBLE;
-                if (selection >= 0 && selection < 9) {
+                if (selection >= 0 && selection < PLAYERS_PER_TEAM) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, selectedPosition + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, selectedPosition + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, selectedPosition + port * PLAYERS_PER_TEAM)->flags |= UI_FLAG_VISIBLE;
@@ -1687,7 +1687,7 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x40, previousSelection + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_BACKWARD;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, previousSelection + port * PLAYERS_PER_TEAM)->frame = 0x000A0000;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, previousSelection + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_BACKWARD;
-                for (player = 0; player < 9; player++) {
+                for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x64, player + port * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 break;
@@ -1695,7 +1695,7 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, position + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_BACKWARD;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + port * PLAYERS_PER_TEAM)->playMode = UI_PLAY_BACKWARD;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, position + port * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
-                for (player = 0; player < 9; player++) {
+                for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, player + port * PLAYERS_PER_TEAM)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 break;
@@ -1724,7 +1724,7 @@ static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) 
             TEAM_MANAGEMENT_RECORD_C(scene, 0x63, previousSelection)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x51, previousSelection)->frame = 0x000A0000;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x51, previousSelection)->playMode = UI_PLAY_BACKWARD;
-            for (player = 0; player < 9; player++) {
+            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x75, player)->flags &= ~UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x35, player)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -1734,7 +1734,7 @@ static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) 
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x11, position)->flags &= ~UI_FLAG_VISIBLE;
-            for (player = 0; player < 9; player++) {
+            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x35, player)->flags &= ~UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x75, player)->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -1957,7 +1957,7 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
     playedFlag = FALSE;
 
     if (isAnimStepStart(gameSetUpStep.stepFlags[9][0])) {
-        for (player = 0; player < 9; player++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
             flags = *(s8*)&g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
             for (flag = 0; flag < flags; flag++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->playMode = UI_PLAY_FORWARD;
