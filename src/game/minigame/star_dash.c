@@ -231,8 +231,8 @@ void starDashSwitcher(void) {
         sD_Postgame();
         break;
     }
-    if (sound_crowd_EffectsStruct._30 != 0) {
-        sound_crowd_EffectsStruct._30--;
+    if (sound_crowd_EffectsStruct.coinSoundCooldown != 0) {
+        sound_crowd_EffectsStruct.coinSoundCooldown--;
     }
 }
 
@@ -248,7 +248,7 @@ void sD_LoadGame(void) {
     u8 strength;
     int n;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_STAR_DASH;
         g_Minigame.minigameElapsedFrames = 0;
@@ -268,7 +268,7 @@ void sD_LoadGame(void) {
         g_Minigame.pointsReqToWin_challenge = 0;
         *(s8*)&g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
-        sound_crowd_EffectsStruct._30 = 0;
+        sound_crowd_EffectsStruct.coinSoundCooldown = 0;
         if (!g_Minigame.multiPlayerInd) {
             g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[g_Minigame.soloMinigameDifficulty] * 60;
             strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
@@ -355,7 +355,7 @@ void sD_LoadGame(void) {
         minigamesGXStuff();
         minigamesSetSomePointers2();
         bowserCastleSomething();
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -363,16 +363,16 @@ void sD_LoadGame(void) {
 
 // .text:0x0013BBF4 size:0xC4 mapped:0x8077AC88
 void sD_RoundIntro(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         minigameQueueHudEvent(2, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
@@ -836,9 +836,9 @@ void sD_UpdateLooseCoins(void) {
                 g_Minigame.coinVelocity[i].x = 0.0f;
                 g_Minigame.coinVelocity[i].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
                 g_Minigame.coinFrameCounter[i] = 0;
-                if (sound_crowd_EffectsStruct._30 == 0) {
+                if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
                     callSfx(0x2E9);
-                    sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+                    sound_crowd_EffectsStruct.coinSoundCooldown = lbl_3_data_88DC[1];
                 }
             }
         }
@@ -993,7 +993,7 @@ void sD_UpdateCoinBag(void) {
             g_Minigame.coinFrameCounter[coin] = 0;
         }
         callSfx(0x30A);
-        sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+        sound_crowd_EffectsStruct.coinSoundCooldown = lbl_3_data_88DC[1];
         bag->active = FALSE;
     }
 }

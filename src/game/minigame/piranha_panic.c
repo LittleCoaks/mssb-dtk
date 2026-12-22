@@ -151,7 +151,7 @@ void pP_LoadGame(void) {
     s32 p;
     s32 k;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
@@ -272,7 +272,7 @@ void pP_LoadGame(void) {
             PP_OBJECT(j)->state = 0;
         }
         minigameTrail_alloc(PP_OBJECT_COUNT);
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -281,16 +281,16 @@ void pP_LoadGame(void) {
 
 // .text:0x001469CC size:0xC4 mapped:0x80785A60
 void pP_RoundIntro(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
         case TRANSITION_CALCULATION_TYPE_0:
             minigameQueueHudEvent(2, minigameIntroFrames[0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
             break;
         case TRANSITION_CALCULATION_TYPE_1:
             if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-                g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
             }
             break;
         case TRANSITION_CALCULATION_TYPE_2:

@@ -80,7 +80,7 @@ void graphicsFunction_nonMiniGame(void) {
             resetAnimationFlags();
             resetAnimationFlags2();
             resetAnimRelatedPointer();
-            g_UnkSound_32718._07 = 0;
+            g_HudEventQueue.currentEvent = 0;
         } else {
             ballAnimations();
             displayBallTrail();
@@ -116,7 +116,7 @@ void fn_3_6C150(void) {
 
 // .text:0x0006C13C size:0x14 mapped:0x806AB1D0
 void setInningEndingKIndTo0(void) {
-    g_Scores._C3 = 0;
+    g_Scores.sideRetiredBannerQueued = 0;
 }
 
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
@@ -169,7 +169,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     clearAnimationRelatedPointers();
     resetAnimationFlags();
     resetAnimationFlags2();
-    g_UnkSound_32718._07 = 0;
+    g_HudEventQueue.currentEvent = 0;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
         if (lbl_3_common_bss_1323C->_240[i] < 0) {
             continue;

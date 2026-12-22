@@ -239,7 +239,7 @@ void fireStarSwing_spawnTrail(int mode) {
     s32 state;
     s32 i;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         state = 2;
     } else {
         state = g_Ball.framesSinceHit > 0;

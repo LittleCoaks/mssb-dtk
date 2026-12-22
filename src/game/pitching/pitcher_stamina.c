@@ -29,7 +29,7 @@ typedef struct {
 } RelieverCandidate;
 
 #define LINEUP_DST(i) pauseControl.lineup[g_GameLogic.teamFielding][i]
-#define LINEUP_SRC(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i]
+#define LINEUP_SRC(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i]
 
 #define COPY_BATTING_LINEUP()                                \
     for (i = 0; i < LINEUP_SLOTS; i++) {                     \
@@ -53,17 +53,17 @@ void updateHighUrgencySituationTracker(void) {
     if (g_RunningLogic.runnersAtStartOfPlayMask & 0x100) {
         runners++;
     }
-    inning = g_Scores._pad_AC;
+    inning = g_Scores.inningPhase;
     if (inning >= 4 && g_Scores.halfInning != 0 && runners != 0) {
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + runners >
-            g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
+            g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
     if (inning >= 3 && runners != 0) {
-        a = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-        b = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+        a = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+        b = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
         if (a < b && a + runners >= b) {
             g_AiLogic.unused_highUrgencySituationTracker = 3;
             return;
@@ -72,8 +72,8 @@ void updateHighUrgencySituationTracker(void) {
             return;
         }
     }
-    if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + 5 <
-        g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+    if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + 5 <
+        g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
         g_AiLogic.unused_highUrgencySituationTracker = 0;
     }
 }

@@ -581,7 +581,7 @@ void matchAnimations(void) {
     }
 
     if (status == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic._125 > 2) {
+        if (g_GameLogic.gameStatusStep > 2) {
             minigameEndOfGameAnimations();
         }
         return;
@@ -595,7 +595,7 @@ void matchAnimations(void) {
         us80893314[1] = 0;
         return;
     }
-    if (g_GameLogic.minigameLastTurnSuccessInd != 0 && g_Ball.totalFramesAtPlay == 0) {
+    if (g_GameLogic.playersJustReset != 0 && g_Ball.totalFramesAtPlay == 0) {
         resetAndRunAnimations(0);
         return;
     }
@@ -645,7 +645,7 @@ void minigameAnimations(void) {
         us80893314[1] = 0;
         return;
     }
-    if (g_GameLogic.minigameLastTurnSuccessInd != 0 && g_Ball.totalFramesAtPlay == 0) {
+    if (g_GameLogic.playersJustReset != 0 && g_Ball.totalFramesAtPlay == 0) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && g_Minigame.soloMinigameDifficulty == 3) {
             us80893314[0] = 0;
         } else {
@@ -707,14 +707,14 @@ void minigameEndOfGameAnimations(void) {
     s8 player;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_d_GameSettings.minigamesEnabled && g_GameLogic._125 == 1) {
+        if (g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep == 1) {
             trigger = TRUE;
         }
-        if (!g_d_GameSettings.minigamesEnabled && g_GameLogic._125 == 3) {
+        if (!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep == 3) {
             trigger = TRUE;
         }
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic._125 == 0) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.gameStatusStep == 0) {
         trigger = TRUE;
     }
 
@@ -776,7 +776,7 @@ void minigameEndOfGameAnimations(void) {
         }
     }
 
-    if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic._125 < 4) ||
+    if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep < 4) ||
         (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase <= 1)) {
         for (k = 0; k < 4; k++) {
             if (!g_d_GameSettings.minigamesEnabled) {
@@ -805,9 +805,9 @@ void minigameEndOfGameAnimations(void) {
                 break;
             }
         }
-    } else if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic._125 == 4 && g_GameLogic.framesInGameStatus_copy == 1) ||
+    } else if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep == 4 && g_GameLogic.framesInGameStatus_copy == 1) ||
                (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase == 2) ||
-               (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic._125 == 0)) {
+               (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.gameStatusStep == 0)) {
         g_Minigame.endSequencePhase = 3;
         for (k = 0; k < 4; k++) {
             if (!g_d_GameSettings.minigamesEnabled) {
@@ -946,7 +946,7 @@ void pitcherAnimation(void) {
     if (g_Pitcher.pitchTotalTimeCounter == 0) {
         if (us80893310.state != 1) {
             if (!(g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING &&
-                  g_Practice.instructionNumber < 0 && g_Practice.guidedPracticeCompletionRelated != 0)) {
+                  g_Practice.instructionNumber < 0 && g_Practice.goalReachedInd != 0)) {
                 if (obj->_64 != 0x41 && obj->_64 != 0x43) {
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         if (g_Minigame.soloMinigameDifficulty != 3) {
@@ -984,7 +984,7 @@ void pitcherAnimation(void) {
         if (g_Pitcher.ChargePitchType >= 1 || g_Pitcher.TypeOfPitch != 0) {
             AnimateCharacter(idx, 0x40, 0, 1, 1, 0, flag, -1);
             stage = 0;
-            g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.pitchWindUpCountDown;
+            g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.chargePitchWindupFrames;
         } else {
             AnimateCharacter(idx, 0x42, 0, 1, 1, 0, flag, -1);
             g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.curvePitchWindupFrames;
@@ -1023,14 +1023,14 @@ void pitcherAnimation(void) {
             return;
         }
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING && g_Practice.instructionNumber < 0 &&
-            g_Practice.guidedPracticeCompletionRelated != 0) {
+            g_Practice.goalReachedInd != 0) {
             if (us80893310.state != 4) {
                 AnimateCharacter(idx, 0x44, 0, 2, 1, 0, flag, -1);
             }
             us80893310.state = 4;
             return;
         }
-        if (g_Pitcher.miniGameRelated != 0) {
+        if (g_Pitcher.pitchCalledInd != 0) {
             u8 variant;
 
             if (obj->_252 == 3 || obj->_252 == 0xE || (u8)(obj->_252 - 0x25) <= 1 ||

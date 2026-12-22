@@ -283,9 +283,9 @@ void ballAnimations(void) {
         BOMB_MODELS[1].visible = FALSE;
     }
     ballSpinSetting();
-    model->pos.x = g_Ball.AtBat_Contact_BallPos.x;
-    model->pos.y = -g_Ball.AtBat_Contact_BallPos.y;
-    model->pos.z = g_Ball.AtBat_Contact_BallPos.z;
+    model->pos.x = g_Ball.ballPosition.x;
+    model->pos.y = -g_Ball.ballPosition.y;
+    model->pos.z = g_Ball.ballPosition.z;
     model->rot.x = shortAngleToRad_Capped(BALL_SPIN.yaw);
     model->rot.y = shortAngleToRad_Capped(BALL_SPIN.pitch);
     model->rot.z = shortAngleToRad_Capped(BALL_SPIN.roll);
@@ -337,9 +337,9 @@ void ballAnimations(void) {
         avg.x /= 3.0f;
         avg.y /= 3.0f;
         avg.z /= 3.0f;
-        model->pos.x = g_Ball.AtBat_Contact_BallPos.x + avg.x;
-        model->pos.y = g_Ball.AtBat_Contact_BallPos.y + avg.y;
-        model->pos.z = g_Ball.AtBat_Contact_BallPos.z + avg.z;
+        model->pos.x = g_Ball.ballPosition.x + avg.x;
+        model->pos.y = g_Ball.ballPosition.y + avg.y;
+        model->pos.z = g_Ball.ballPosition.z + avg.z;
         model->pos.y = -model->pos.y;
     }
 
@@ -353,7 +353,7 @@ void ballAnimations(void) {
             ((g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
               g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_POST_HIT) ||
              g_Pitcher.currentStateFrameCounter < 1 || g_FieldingLogic.liveBallReason) &&
-            g_Ball.collisionRelated < 2 && !g_Batter.hitByPitch && !g_Pitcher.peachDaisyStarAnimationOn &&
+            g_Ball.wallHitCount < 2 && !g_Batter.hitByPitch && !g_Pitcher.peachDaisyStarAnimationOn &&
             !g_Batter.invisibleBallForPeachStarHit &&
             (g_d_GameSettings.StadiumID != STADIUM_ID_YOHSI_PARK || !g_Ball.pauseBallMovementWhenInPlant) &&
             (!(g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT ||
@@ -419,9 +419,9 @@ void ballAnimationSubFun1(BOOL visible) {
     s32 type;
 
     models[1].visible = FALSE;
-    models[1].pos.x = g_Ball.AtBat_Contact_BallPos.x;
+    models[1].pos.x = g_Ball.ballPosition.x;
     models[1].pos.y = -g_Ball.physicsSubstruct.twoFrameLookback[1] - 0.04f;
-    models[1].pos.z = g_Ball.AtBat_Contact_BallPos.z;
+    models[1].pos.z = g_Ball.ballPosition.z;
     if (g_Ball.warioWaluGarlicIsActive) {
         if (g_Ball.framesSinceHit & 1) {
             models[1].pos.x = g_Ball.warioStarHitCoords[2].x;
@@ -483,7 +483,7 @@ void ballAnimationSubFun2(void) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
-        !inningSetting.controlOptions[g_GameLogic.teams[g_GameLogic.teamFielding]].dropSpot) {
+        !inningSetting.controlOptions[g_GameLogic.teamPort[g_GameLogic.teamFielding]].dropSpot) {
         return;
     }
     if (g_GameLogic.sceneID != SCENE_ID_LIVE_BALL) {
@@ -533,7 +533,7 @@ void ballAnimationSubFun2(void) {
     model->pos.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
     model->pos.z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
     rot = model->rot.y;
-    height = 30.0f - g_Ball.AtBat_Contact_BallPos.y;
+    height = 30.0f - g_Ball.ballPosition.y;
     if (height < 1.0f) {
         height = 1.0f;
     }
@@ -1016,9 +1016,9 @@ void ballAnimationSubFun4(void) {
                 cur.y = -g_Ball.fielderActionCatchCoords.y;
                 cur.z = g_Ball.fielderActionCatchCoords.z;
             } else {
-                cur.x = g_Ball.AtBat_Contact_BallPos.x;
-                cur.y = -g_Ball.AtBat_Contact_BallPos.y;
-                cur.z = g_Ball.AtBat_Contact_BallPos.z;
+                cur.x = g_Ball.ballPosition.x;
+                cur.y = -g_Ball.ballPosition.y;
+                cur.z = g_Ball.ballPosition.z;
             }
             if (ballTrailPositions.count != 0) {
                 vecRingPeekTail(&ballTrailPositions, &last);

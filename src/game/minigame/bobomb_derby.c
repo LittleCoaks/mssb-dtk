@@ -90,11 +90,11 @@ inline const Vec *getLbl_3_rodata_3240(void) {
 
 typedef struct {
     u8 _00[5];
-    u8 _05;
-    u8 _06;
+    u8 holdInd;
+    u8 holdFrames;
     u8 _07[5];
 } UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
+extern UnkSimulationStruct_31AC0 g_SimulationControl;
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
     maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
@@ -199,7 +199,7 @@ void bOD_UpdateFieldObjects(void) {
 
 // .text:0x00112610 size:0x2D8 mapped:0x807516A4
 void bOD_LoadGame(void) {
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         int i;
 
         initializeSomethingDuringTransition();
@@ -270,7 +270,7 @@ void bOD_LoadGame(void) {
             g_Minigame.bOD_kingBombInning = 1;
         }
 
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -301,10 +301,10 @@ void bOD_StartRound(void) {
 
 // .text:0x00112450 size:0x108 mapped:0x807514E4
 void bOD_PrepareNextBatter(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         g_Minigame.rosterID = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
-        g_GameLogic.pre_PostMiniGameInd = TRUE;
+        g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
         g_Minigame.pointsTargetReachedInd = 0;
         g_Minigame.bOD_HRStreak = 0;
@@ -314,12 +314,12 @@ void bOD_PrepareNextBatter(void) {
         setBatterContactConstants();
         setInMemBatterConstants(g_Minigame.rosterID);
         highLevelSimulationFlag[2] = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (loadBatterActor() != 0) {
             us80893314[1] = 1;
-            g_GameLogic._125++;
+            g_GameLogic.gameStatusStep++;
         }
         break;
     default:
@@ -350,13 +350,13 @@ void bOD_PrepareNextPitch(void) {
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_Pitcher.windupCountdownUntilBallReleased = bOD_frameConsts[4];
 
-    if (g_GameLogic.pre_PostMiniGameInd != 0) {
-        g_GameLogic.minigameLastTurnSuccessInd = TRUE;
+    if (g_GameLogic.playersResetPending != 0) {
+        g_GameLogic.playersJustReset = TRUE;
         g_GameLogic.hudElementLoadingInd = TRUE;
     } else {
-        g_GameLogic.minigameLastTurnSuccessInd = FALSE;
+        g_GameLogic.playersJustReset = FALSE;
     }
-    g_GameLogic.pre_PostMiniGameInd = FALSE;
+    g_GameLogic.playersResetPending = FALSE;
 
     if (g_Minigame.miniGameNumberOfParticipants > 1) {
         g_Minigame.barrelBatter_BODPitchSelectionType = bOD_multiPitchSelectionTypes[g_Scores.Inning - 1];
@@ -393,8 +393,8 @@ void bOD_ResetPlayState(void) {
     Set_803cb848(1);
 
     g_FieldingLogic.playOverCounter = 0;
-    g_UnkSimulation_31AC0._05 = 0;
-    g_UnkSimulation_31AC0._06 = 4;
+    g_SimulationControl.holdInd = 0;
+    g_SimulationControl.holdFrames = 4;
 }
 
 // .text:0x00112128 size:0x7C mapped:0x807511BC
@@ -434,24 +434,24 @@ void bOD_Postgame(void) {
 
 // .text:0x00111F80 size:0xF0 mapped:0x80751014
 void bOD_RoundIntro(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_3:
@@ -519,9 +519,9 @@ void bOD_AtBatOutcome(void) {
 
 // .text:0x00111A88 size:0x3C mapped:0x80750B1C
 void bOD_FinishTurn(void) {
-    g_GameLogic.pre_PostMiniGameInd = TRUE;
-    g_GameLogic.minigameLastTurnSuccessInd = TRUE;
-    g_GameLogic.hudLoadingRelated = TRUE;
+    g_GameLogic.playersResetPending = TRUE;
+    g_GameLogic.playersJustReset = TRUE;
+    g_GameLogic.hudHiddenBetweenPlays = TRUE;
     SetGameStatus(GAME_STATUS_TRANSITION);
 }
 
@@ -666,9 +666,9 @@ void bOD_LiveBallOutcome(void) {
 
 // .text:0x00111250 size:0x64 mapped:0x807502E4
 void bOD_FinishPitch(void) {
-    g_GameLogic.pre_PostMiniGameInd = TRUE;
-    g_GameLogic.minigameLastTurnSuccessInd = TRUE;
-    g_GameLogic.hudLoadingRelated = TRUE;
+    g_GameLogic.playersResetPending = TRUE;
+    g_GameLogic.playersJustReset = TRUE;
+    g_GameLogic.hudHiddenBetweenPlays = TRUE;
     fn_8003A540(0);
 
     if (g_Minigame.pointsTargetReachedInd == 1) {
@@ -740,9 +740,9 @@ void bOD_HomeRunFireworks(void) {
         }
         g_Minigame.bODHistory[g_Minigame.rosterID][0] = g_Minigame.bODAngleIndexBasedOnHitPower;
 
-        pos.x = g_Ball.AtBat_Contact_BallPos.x;
-        pos.y = -g_Ball.AtBat_Contact_BallPos.y;
-        pos.z = g_Ball.AtBat_Contact_BallPos.z;
+        pos.x = g_Ball.ballPosition.x;
+        pos.y = -g_Ball.ballPosition.y;
+        pos.z = g_Ball.ballPosition.z;
         g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw = calculateAngleFromCoordinates(pos.x, pos.z);
         g_Minigame.bB_bombBarrelID_bOD_hrPitch = calculateAngleFromCoordinates(g_Ball.ballDistanceFromHome, -pos.y);
 

@@ -106,10 +106,10 @@ void processBallFielderCollision(u8 source) {
         pos.y = threshold;
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
-        if (g_Ball.AtBat_Contact_BallPos.y <= threshold &&
-            ((g_Ball.maybeCollisionRelated & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+        if (g_Ball.ballPosition.y <= threshold &&
+            ((g_Ball.prevCollisionCode & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
              g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
-            memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
+            memcpy(&pos, &g_Ball.ballPosition, sizeof(Vec));
         } else {
             return;
         }

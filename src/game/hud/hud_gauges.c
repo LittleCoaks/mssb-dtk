@@ -378,25 +378,25 @@ void draw_initStarGuageHud(void) {
     HUD_RECORD(scene, 9)->frame = inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharID << 16;
     HUD_RECORD(scene, 10)->frame = inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharID << 16;
 
-    next = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] + 1;
+    next = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] + 1;
     if (next > 9) {
         next = 1;
     }
-    next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
+    next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][next][0];
     HUD_RECORD(scene, 6)->frame = inMemRoster[g_GameLogic.teamBatting][next].stats.CharID << 16;
 
     load_Icon(scene, 13, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
     load_Icon(scene, 14, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
 
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
-        HUD_RECORD(scene, 15)->frame = (g_GameLogic.teams[g_GameLogic.teamFielding] + 4) << 16;
+        HUD_RECORD(scene, 15)->frame = (g_GameLogic.teamPort[g_GameLogic.teamFielding] + 4) << 16;
     } else {
-        HUD_RECORD(scene, 15)->frame = g_GameLogic.teams[g_GameLogic.teamFielding] << 16;
+        HUD_RECORD(scene, 15)->frame = g_GameLogic.teamPort[g_GameLogic.teamFielding] << 16;
     }
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] != 0) {
-        HUD_RECORD(scene, 16)->frame = (g_GameLogic.teams[g_GameLogic.teamBatting] + 4) << 16;
+        HUD_RECORD(scene, 16)->frame = (g_GameLogic.teamPort[g_GameLogic.teamBatting] + 4) << 16;
     } else {
-        HUD_RECORD(scene, 16)->frame = g_GameLogic.teams[g_GameLogic.teamBatting] << 16;
+        HUD_RECORD(scene, 16)->frame = g_GameLogic.teamPort[g_GameLogic.teamBatting] << 16;
     }
 
     for (i = 0; i < 5; i++) {
@@ -483,7 +483,7 @@ void draw_ongoingStarGuageHud(void) {
     s32 team;
 
     scene->frameCount++;
-    if (animRelated[0x96] != 0 || g_GameLogic.hudLoadingRelated != 0 ||
+    if (animRelated[0x96] != 0 || g_GameLogic.hudHiddenBetweenPlays != 0 ||
         g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         goto remove;
@@ -684,7 +684,7 @@ void wallBallAnimationRelated(void) {
     }
 
     if (g_Pitcher.ChargePitchType != 0) {
-        ratio = (f32)g_Pitcher.unknownFrameCounter / (f32)(g_Pitcher.pitchWindUpCountDown - lbl_3_data_5F3C[2]);
+        ratio = (f32)g_Pitcher.pitchChargeFrames / (f32)(g_Pitcher.chargePitchWindupFrames - lbl_3_data_5F3C[2]);
         if (ratio >= 1.0f) {
             ratio = 1.0f;
         }

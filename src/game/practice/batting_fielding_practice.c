@@ -149,7 +149,7 @@ void fieldingPracticeInitialization(void) {
     int skipRemainder;
 
     g_GameLogic.hudElementLoadingInd = 0;
-    g_GameLogic.hudLoadingRelated = 0;
+    g_GameLogic.hudHiddenBetweenPlays = 0;
     if (g_Ball.totalFramesAtPlay < 0x7FFE) {
         g_Ball.totalFramesAtPlay++;
     } else {
@@ -173,9 +173,9 @@ void fieldingPracticeInitialization(void) {
     } else {
         if (g_Practice.pauseMenuLoading != 0) {
             skipRemainder = 0;
-        } else if (g_Practice.guidedPracticeCompletionRelated == 0) {
+        } else if (g_Practice.goalReachedInd == 0) {
             skipRemainder = 0;
-        } else if (g_UnkSound_32718._07 != 0) {
+        } else if (g_HudEventQueue.currentEvent != 0) {
             skipRemainder = 0;
         } else {
             g_Practice.frames_sincePracticeCompleted++;
@@ -225,8 +225,8 @@ void fieldingPracticeInitialization(void) {
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
         g_RunningLogic._13 = 0;
-        g_GameLogic.pre_PostMiniGameInd = 0;
-        g_GameLogic.minigameLastTurnSuccessInd = 0;
+        g_GameLogic.playersResetPending = 0;
+        g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
         g_Practice.fieldingPlayStatus = 0;
         g_Practice.fieldingSprintMaxed = FALSE;
@@ -272,9 +272,9 @@ void fieldingPracticeInitialization(void) {
         initializeSomethingDuringTransition2();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
-        g_GameLogic._125 = 1;
-        g_GameLogic.pre_PostMiniGameInd = 1;
-        g_GameLogic.minigameLastTurnSuccessInd = 1;
+        g_GameLogic.gameStatusStep = 1;
+        g_GameLogic.playersResetPending = 1;
+        g_GameLogic.playersJustReset = 1;
         practiceNewBatter();
         g_Pitcher.handedness = g_Fielders[0].throwingHandedness;
         g_Pitcher.curveBallSpeed = 0x7D;
@@ -294,8 +294,8 @@ void fieldingPracticeInitialization(void) {
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
         g_RunningLogic._13 = 0;
-        g_GameLogic.pre_PostMiniGameInd = 0;
-        g_GameLogic.minigameLastTurnSuccessInd = 0;
+        g_GameLogic.playersResetPending = 0;
+        g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
         g_Practice.fieldingPlayStatus = 0;
         g_Practice.fieldingSprintMaxed = FALSE;
@@ -319,10 +319,10 @@ BOOL fieldingPracticeUpdateCompletion(void) {
     if (g_Practice.pauseMenuLoading != 0) {
         return FALSE;
     }
-    if (g_Practice.guidedPracticeCompletionRelated == 0) {
+    if (g_Practice.goalReachedInd == 0) {
         return FALSE;
     }
-    if (g_UnkSound_32718._07 != 0) {
+    if (g_HudEventQueue.currentEvent != 0) {
         return FALSE;
     }
     g_Practice.frames_sincePracticeCompleted++;
@@ -351,9 +351,9 @@ void fieldingPracticePrepareNextPlay(void) {
     initializeSomethingDuringTransition2();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
-    g_GameLogic._125 = 1;
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
+    g_GameLogic.gameStatusStep = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
     practiceNewBatter();
         g_Pitcher.handedness = g_Fielders[0].throwingHandedness;
         g_Pitcher.curveBallSpeed = 0x7D;
@@ -373,8 +373,8 @@ void fieldingPracticePrepareNextPlay(void) {
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
         g_RunningLogic._13 = 0;
-        g_GameLogic.pre_PostMiniGameInd = 0;
-        g_GameLogic.minigameLastTurnSuccessInd = 0;
+        g_GameLogic.playersResetPending = 0;
+        g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
         g_Practice.fieldingPlayStatus = 0;
         g_Practice.fieldingSprintMaxed = FALSE;
@@ -406,8 +406,8 @@ void fieldingPracticeBeginPlay(void) {
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
         g_RunningLogic._13 = 0;
-        g_GameLogic.pre_PostMiniGameInd = 0;
-        g_GameLogic.minigameLastTurnSuccessInd = 0;
+        g_GameLogic.playersResetPending = 0;
+        g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
         g_Practice.fieldingPlayStatus = 0;
         g_Practice.fieldingSprintMaxed = FALSE;
@@ -463,7 +463,7 @@ void practice_fieldingRelated(void) {
                     threshold = fieldingPractice_frameThresholds[1];
                     if (g_Practice.fieldingPlayStatus == 0) {
                         g_Practice.fieldingPlayStatus = 1;
-                        g_Practice.guidedPracticeCounter++;
+                        g_Practice.goalProgress++;
                     }
                 }
             } else if (g_Practice.practiceLevel == 1) {
@@ -471,7 +471,7 @@ void practice_fieldingRelated(void) {
                     threshold = fieldingPractice_frameThresholds[2];
                     if (g_Practice.fieldingPlayStatus == 0) {
                         g_Practice.fieldingPlayStatus = 1;
-                        g_Practice.guidedPracticeCounter++;
+                        g_Practice.goalProgress++;
                     }
                 }
                 if (g_Runners[0].currentBase >= 1) {
@@ -487,7 +487,7 @@ void practice_fieldingRelated(void) {
                     threshold = fieldingPractice_frameThresholds[3];
                     if (g_Practice.fieldingPlayStatus == 0) {
                         if (g_Practice.fieldingSprintMaxed != 0) {
-                            g_Practice.guidedPracticeCounter++;
+                            g_Practice.goalProgress++;
                         }
                         g_Practice.fieldingPlayStatus = 1;
                     }
@@ -499,7 +499,7 @@ void practice_fieldingRelated(void) {
                     threshold = fieldingPractice_frameThresholds[5];
                     if (g_Practice.fieldingPlayStatus == 0) {
                         if (g_FieldingLogic.fielderActionBeingProcessed == 2) {
-                            g_Practice.guidedPracticeCounter++;
+                            g_Practice.goalProgress++;
                         }
                         g_Practice.fieldingPlayStatus = 1;
                     }
@@ -507,8 +507,8 @@ void practice_fieldingRelated(void) {
                     g_Practice.fieldingPlayStatus = 2;
                 }
             }
-            if (g_Practice.guidedPracticeCounter >= guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel]) {
-                g_Practice.guidedPracticeCompletionRelated = TRUE;
+            if (g_Practice.goalProgress >= guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel]) {
+                g_Practice.goalReachedInd = TRUE;
             }
             if (g_Practice.fieldingPlayStatus == 0) {
                 return;
@@ -521,14 +521,14 @@ void practice_fieldingRelated(void) {
     } else {
         g_FieldingLogic.playOverCounter = 0x7FFF;
     }
-    if (g_Practice.guidedPracticeCompletionRelated != 0) {
+    if (g_Practice.goalReachedInd != 0) {
         return;
     }
     if (g_FieldingLogic.playOverCounter >= threshold) {
         g_Practice.allowPlayToEndIndicator = FALSE;
-        g_GameLogic.pre_PostMiniGameInd = 1;
-        g_GameLogic.minigameLastTurnSuccessInd = 1;
-        g_GameLogic.hudLoadingRelated = 1;
+        g_GameLogic.playersResetPending = 1;
+        g_GameLogic.playersJustReset = 1;
+        g_GameLogic.hudHiddenBetweenPlays = 1;
         trackLastPitchInfo();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     } else if (g_FieldingLogic.playOverCounter == threshold - 6) {
@@ -538,9 +538,9 @@ void practice_fieldingRelated(void) {
 
 void fieldingPracticeEndPlay(void) {
     g_Practice.allowPlayToEndIndicator = FALSE;
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
-    g_GameLogic.hudLoadingRelated = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
+    g_GameLogic.hudHiddenBetweenPlays = 1;
     trackLastPitchInfo();
     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
 }
@@ -727,9 +727,9 @@ void battingPracticeSomething(void) {
     } else {
         if (g_Practice.pauseMenuLoading != 0) {
             skipRemainder = 0;
-        } else if (g_Practice.guidedPracticeCompletionRelated == 0) {
+        } else if (g_Practice.goalReachedInd == 0) {
             skipRemainder = 0;
-        } else if (g_UnkSound_32718._07 != 0) {
+        } else if (g_HudEventQueue.currentEvent != 0) {
             skipRemainder = 0;
         } else {
             g_Practice.frames_sincePracticeCompleted++;
@@ -787,7 +787,7 @@ void battingPracticeSomething(void) {
         }
         practiceRelatedPostPlay();
         if (g_Practice.instructionNumber < 0) {
-            if (g_Practice.guidedPracticeCompletionRelated2 == 0) {
+            if (g_Practice.attemptCountedInd == 0) {
                 guidedPracticeRelated();
             }
         }
@@ -803,9 +803,9 @@ void battingPracticeSomething(void) {
         initializeSomethingDuringTransition2();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
-        g_GameLogic._125 = 1;
-        g_GameLogic.pre_PostMiniGameInd = 1;
-        g_GameLogic.minigameLastTurnSuccessInd = 1;
+        g_GameLogic.gameStatusStep = 1;
+        g_GameLogic.playersResetPending = 1;
+        g_GameLogic.playersJustReset = 1;
         battingPracticeRelated();
         resetAndRunAnimations(0);
         break;
@@ -822,10 +822,10 @@ BOOL battingPracticeUpdateCompletion(void) {
     if (g_Practice.pauseMenuLoading != 0) {
         return FALSE;
     }
-    if (g_Practice.guidedPracticeCompletionRelated == 0) {
+    if (g_Practice.goalReachedInd == 0) {
         return FALSE;
     }
-    if (g_UnkSound_32718._07 != 0) {
+    if (g_HudEventQueue.currentEvent != 0) {
         return FALSE;
     }
     g_Practice.frames_sincePracticeCompleted++;
@@ -854,9 +854,9 @@ void battingPracticePrepareNextPlay(void) {
     initializeSomethingDuringTransition2();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
-    g_GameLogic._125 = 1;
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
+    g_GameLogic.gameStatusStep = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
     battingPracticeRelated();
     resetAndRunAnimations(0);
 }
@@ -880,22 +880,22 @@ void battingPracticeRelated(void) {
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     g_FieldingLogic.always0__ = 0;
     g_RunningLogic._13 = 0;
-    if (g_GameLogic.pre_PostMiniGameInd != 0) {
-        g_GameLogic.minigameLastTurnSuccessInd = 1;
+    if (g_GameLogic.playersResetPending != 0) {
+        g_GameLogic.playersJustReset = 1;
         g_GameLogic.hudElementLoadingInd = 1;
     } else {
-        g_GameLogic.minigameLastTurnSuccessInd = 0;
+        g_GameLogic.playersJustReset = 0;
     }
-    g_GameLogic.pre_PostMiniGameInd = 0;
-    g_GameLogic.minigameLastTurnSuccessInd = 0;
-    g_Practice.guidedPracticeCompletionRelated2 = FALSE;
+    g_GameLogic.playersResetPending = 0;
+    g_GameLogic.playersJustReset = 0;
+    g_Practice.attemptCountedInd = FALSE;
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     setDefaultPlayTrackingVariables2();
-    if (sound_crowd_EffectsStruct._2A != 0) {
-        sound_crowd_EffectsStruct._2A = 2;
-        sound_crowd_EffectsStruct._24 = 0x78;
+    if (sound_crowd_EffectsStruct.musicFadeState != 0) {
+        sound_crowd_EffectsStruct.musicFadeState = 2;
+        sound_crowd_EffectsStruct.musicFadeFrames = 0x78;
     }
 }
 
@@ -920,7 +920,7 @@ void battingPracticeLiveBall(void) {
     }
     practiceRelatedPostPlay();
     if (g_Practice.instructionNumber < 0) {
-        if (g_Practice.guidedPracticeCompletionRelated2 == 0) {
+        if (g_Practice.attemptCountedInd == 0) {
             guidedPracticeRelated();
         }
     }
@@ -930,7 +930,7 @@ void guidedPracticeRelated(void) {
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
-    if (g_Practice.guidedPracticeCompletionRelated2 != 0) {
+    if (g_Practice.attemptCountedInd != 0) {
         return;
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
@@ -948,31 +948,31 @@ void guidedPracticeRelated(void) {
     switch (g_Practice.practiceLevel) {
     case 0:
         if (g_Batter.hitGeneralType != BAT_CONTACT_TYPE_BUNT) {
-            g_Practice.guidedPracticeCounter++;
+            g_Practice.goalProgress++;
         }
         break;
     case 1:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE || (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR && g_Batter.moonShotInd != 0)) {
-            g_Practice.guidedPracticeCounter++;
+            g_Practice.goalProgress++;
         }
         break;
     case 2:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
-            g_Practice.guidedPracticeCounter++;
+            g_Practice.goalProgress++;
         }
         break;
     case 3:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR) {
             if (g_Batter.moonShotInd == 0) {
-                g_Practice.guidedPracticeCounter++;
+                g_Practice.goalProgress++;
             }
         }
         break;
     }
-    if (g_Practice.guidedPracticeCounter >= guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel]) {
-        g_Practice.guidedPracticeCompletionRelated = TRUE;
+    if (g_Practice.goalProgress >= guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel]) {
+        g_Practice.goalReachedInd = TRUE;
     }
-    g_Practice.guidedPracticeCompletionRelated2 = TRUE;
+    g_Practice.attemptCountedInd = TRUE;
 }
 
 void practiceRelatedPostPlay(void) {
@@ -993,7 +993,7 @@ void practiceRelatedPostPlay(void) {
             g_FieldingLogic.playOverCounter = 0;
             return;
         }
-        if (g_Practice.guidedPracticeCompletionRelated != 0) {
+        if (g_Practice.goalReachedInd != 0) {
             g_FieldingLogic.playOverCounter = 0;
             return;
         }
@@ -1006,8 +1006,8 @@ void practiceRelatedPostPlay(void) {
             } else {
                 frames = 45;
             }
-            sound_crowd_EffectsStruct._2A = 1;
-            sound_crowd_EffectsStruct._24 = 0x1E;
+            sound_crowd_EffectsStruct.musicFadeState = 1;
+            sound_crowd_EffectsStruct.musicFadeFrames = 0x1E;
         } else if (g_Ball.framesSinceHit > 0xB4) {
             frames = 120;
         }
@@ -1026,8 +1026,8 @@ void practiceRelatedPostPlay(void) {
     }
     if (g_FieldingLogic.playOverCounter >= frames) {
         g_Practice.allowPlayToEndIndicator = FALSE;
-        g_GameLogic.pre_PostMiniGameInd = 1;
-        g_GameLogic.minigameLastTurnSuccessInd = 1;
+        g_GameLogic.playersResetPending = 1;
+        g_GameLogic.playersJustReset = 1;
         trackLastPitchInfo();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     } else if (g_FieldingLogic.playOverCounter >= frames - 6) {
@@ -1042,8 +1042,8 @@ void practiceRelatedPostPlay(void) {
 
 void battingPracticeEndPlay(void) {
     g_Practice.allowPlayToEndIndicator = FALSE;
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
     trackLastPitchInfo();
     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
 }

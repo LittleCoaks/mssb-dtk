@@ -1215,7 +1215,7 @@ typedef struct CamGlobal {
 // Value of an unused overlay point (x, y and z).
 #define CAM_POINT_UNUSED (-1000.0f)
 
-#define CTX (unkStructPtr._0000)
+#define CTX (unkStructPtr.activeScript)
 #define CAMF(type, off) (*(type*)((u8*)g_pCamera + (off)))
 #define CAMSCRIPT(i) ((*(CamGlobal**)&g_pCamera)->scripts[i])
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
@@ -2427,17 +2427,17 @@ void fn_3_101CC4(void) {
                     offset.z += g_Runners[id - 9].position.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 } else if (id == 13) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
+                    offset.x = g_pCamera->_2840.x - g_Ball.ballPosition.x;
+                    offset.y = g_pCamera->_2840.y - g_Ball.ballPosition.y;
+                    offset.z = g_pCamera->_2840.z - g_Ball.ballPosition.z;
                     PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y += g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z += g_Ball.AtBat_Contact_BallPos.z;
+                    offset.x += g_Ball.ballPosition.x;
+                    offset.y += g_Ball.ballPosition.y;
+                    offset.z += g_Ball.ballPosition.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 }
                 memcpy(&target, &CTX->_0088, sizeof(Vec));
@@ -2463,7 +2463,7 @@ void fn_3_101CC4(void) {
         case 0:
         case 1:
             CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.AtBat_Contact_BallPos);
+            VEC_COPY(&g_pCamera->_2840, &g_Ball.ballPosition);
             break;
         case 2:
         case 3:
@@ -2471,22 +2471,22 @@ void fn_3_101CC4(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+            f32 ballZ = g_Ball.ballPosition.z;
 
             delta.z = ballZ - g_pCamera->_2858.z;
             if (delta.z < 0.0f) {
                 delta.z = -ballZ - g_pCamera->_2858.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->_2840.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->_2840.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->_2840.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
         case 6: {
@@ -2494,17 +2494,17 @@ void fn_3_101CC4(void) {
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->_2840.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->_2840.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->_2840.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->_2840.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->_2840.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->_2840.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
         case 5: {
@@ -2514,19 +2514,19 @@ void fn_3_101CC4(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->_2858.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->_2858.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->_2840.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->_2840.y = g_Ball.ballPosition.y;
+            g_pCamera->_2840.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
         case 7: {
@@ -2536,34 +2536,34 @@ void fn_3_101CC4(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->_2858.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->_2858.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->_2840.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->_2840.y = g_Ball.ballPosition.y;
+            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
             PSMTXRotRad(rot, 'Y', -radianAngleReduction(1.5707964f + game_atan2(dx, dz)));
             memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-            offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-            offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-            offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
+            offset.x = g_pCamera->_2840.x - g_Ball.ballPosition.x;
+            offset.y = g_pCamera->_2840.y - g_Ball.ballPosition.y;
+            offset.z = g_pCamera->_2840.z - g_Ball.ballPosition.z;
             PSMTXMultVec(rot, &offset, &offset);
-            offset.x += g_Ball.AtBat_Contact_BallPos.x;
-            offset.y += g_Ball.AtBat_Contact_BallPos.y;
-            offset.z += g_Ball.AtBat_Contact_BallPos.z;
+            offset.x += g_Ball.ballPosition.x;
+            offset.y += g_Ball.ballPosition.y;
+            offset.z += g_Ball.ballPosition.z;
             memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
             break;
         }
@@ -2576,14 +2576,14 @@ void fn_3_101CC4(void) {
         CTX->_00B8.z = 0.00001f + g_pCamera->_2840.z;
         switch (CTX->_09A9) {
         case 0:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y + (g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+            target.x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+            target.y = g_Ball.ballPosition.y + (g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y);
+            target.z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
             break;
         case 1:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y;
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+            target.x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+            target.y = g_Ball.ballPosition.y;
+            target.z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
             break;
         case 2:
             VEC_COPY(&target, &g_Ball.pastCoordinates[2]);
@@ -2697,17 +2697,17 @@ void fn_3_1000D8(void) {
                     offset.z += g_Runners[id - 9].position.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 } else if (id == 13) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
+                    offset.x = g_pCamera->_2840.x - g_Ball.ballPosition.x;
+                    offset.y = g_pCamera->_2840.y - g_Ball.ballPosition.y;
+                    offset.z = g_pCamera->_2840.z - g_Ball.ballPosition.z;
                     PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y += g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z += g_Ball.AtBat_Contact_BallPos.z;
+                    offset.x += g_Ball.ballPosition.x;
+                    offset.y += g_Ball.ballPosition.y;
+                    offset.z += g_Ball.ballPosition.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 }
                 memcpy(&target, &CTX->_0088, sizeof(Vec));
@@ -2727,7 +2727,7 @@ void fn_3_1000D8(void) {
         case 0:
         case 1:
             CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.AtBat_Contact_BallPos);
+            VEC_COPY(&g_pCamera->_2840, &g_Ball.ballPosition);
             break;
         case 2:
         case 3:
@@ -2735,22 +2735,22 @@ void fn_3_1000D8(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+            f32 ballZ = g_Ball.ballPosition.z;
 
             delta.z = ballZ - g_pCamera->_2858.z;
             if (delta.z < 0.0f) {
                 delta.z = -ballZ - g_pCamera->_2858.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->_2840.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->_2840.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->_2840.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
         case 6: {
@@ -2758,17 +2758,17 @@ void fn_3_1000D8(void) {
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->_2840.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->_2840.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->_2840.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->_2840.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->_2840.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->_2840.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
         case 5: {
@@ -2778,19 +2778,19 @@ void fn_3_1000D8(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->_2858.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->_2858.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->_2840.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->_2840.y = g_Ball.ballPosition.y;
+            g_pCamera->_2840.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
         case 7: {
@@ -2800,34 +2800,34 @@ void fn_3_1000D8(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->_2858.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->_2858.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->_2840.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->_2840.y = g_Ball.ballPosition.y;
+            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
             PSMTXRotRad(rot, 'Y', -radianAngleReduction(1.5707964f + game_atan2(dx, dz)));
             memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-            offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-            offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-            offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
+            offset.x = g_pCamera->_2840.x - g_Ball.ballPosition.x;
+            offset.y = g_pCamera->_2840.y - g_Ball.ballPosition.y;
+            offset.z = g_pCamera->_2840.z - g_Ball.ballPosition.z;
             PSMTXMultVec(rot, &offset, &offset);
-            offset.x += g_Ball.AtBat_Contact_BallPos.x;
-            offset.y += g_Ball.AtBat_Contact_BallPos.y;
-            offset.z += g_Ball.AtBat_Contact_BallPos.z;
+            offset.x += g_Ball.ballPosition.x;
+            offset.y += g_Ball.ballPosition.y;
+            offset.z += g_Ball.ballPosition.z;
             memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
             break;
         }
@@ -2836,14 +2836,14 @@ void fn_3_1000D8(void) {
         }
         switch (CTX->_09A9) {
         case 0:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y + (g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+            target.x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+            target.y = g_Ball.ballPosition.y + (g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y);
+            target.z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
             break;
         case 1:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y;
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+            target.x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+            target.y = g_Ball.ballPosition.y;
+            target.z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
             break;
         case 2:
             VEC_COPY(&target, &g_Ball.pastCoordinates[2]);
@@ -3973,13 +3973,13 @@ void fn_3_FC938(void) {
 void fn_3_FC448(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        unkStructPtr._0000 = &CAMSCRIPT_G(i);
+        unkStructPtr.activeScript = &CAMSCRIPT_G(i);
         CAM_SCRIPT_START();
         fn_3_101CC4();
     }
 }
 
-#define CAM (unkStructPtr._0000)
+#define CAM (unkStructPtr.activeScript)
 
 
 static inline void camera_setScene(s32 scene) {

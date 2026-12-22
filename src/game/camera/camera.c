@@ -58,7 +58,7 @@ static struct {
     u8 unk_4[0x50];
 } cameraShake;
 static u32 lbl_3_bss_40;
-extern u8 g_UnkSimulation_31AC0[];
+extern u8 g_SimulationControl[];
 extern u8* lbl_3_common_bss_1323C;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
@@ -299,9 +299,9 @@ rescan:
 
     while (g_pCamera->_28A8 != 0) {
         g_pCamera->_28A8 -= (g_pCamera->_28A8 != 0);
-        unkStructPtr._0000 = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->_28A8 * sizeof(CamScript));
+        unkStructPtr.activeScript = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->_28A8 * sizeof(CamScript));
 
-        if (unkStructPtr._0000->_09AB != 0) {
+        if (unkStructPtr.activeScript->_09AB != 0) {
             camScript_update();
             if (g_pCamera->_28A9 == 1) {
                 g_pCamera->_28A9 = 0;
@@ -394,11 +394,11 @@ void fn_3_1CAC0(void) {
     p->target.y = -g_pCamera->_284C.y;
     p->target.z = g_pCamera->_284C.z;
 
-    if (unkStructPtr._0000->_09AC == 0) {
+    if (unkStructPtr.activeScript->_09AC == 0) {
         p->zoom = g_pCamera->_2878;
     } else {
         p->zoom =
-            36.0 / tan(unkStructPtr._0000->_00A0 * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
+            36.0 / tan(unkStructPtr.activeScript->_00A0 * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
     }
 }
 
@@ -604,18 +604,18 @@ void matchCamera_setPastAndCurrentTarget(void) {
     int i;
     if (g_Ball.deadBallReason != 0 && g_pCamera->_0E2 == 0) {
         g_pCamera->_0E2 = 1;
-        VEC_COPY(&g_pCamera->_0B4, &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&g_pCamera->_0B4, &g_Ball.ballPosition);
     }
     
     if (g_BallsStrikesOuts.outs >= 3) {
-        if (g_GameLogic.bOD_framesInLiveBallScene <= 10) {
-            VEC_COPY(&g_pCamera->_0B4, &g_Ball.AtBat_Contact_BallPos);
+        if (g_GameLogic.framesInLiveBallScene <= 10) {
+            VEC_COPY(&g_pCamera->_0B4, &g_Ball.ballPosition);
         } else {
             VEC_COPY(&g_pCamera->_0B4, &g_pCamera->_03C[0]);
         }
     }
 
-    if ((g_pCamera->_0E2 != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.bOD_framesInLiveBallScene >= 10) {
+    if ((g_pCamera->_0E2 != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.framesInLiveBallScene >= 10) {
         for (i = 9; i > 0; i--) {
             VEC_COPY(&g_pCamera->_03C[i], &g_pCamera->_03C[i - 1]);
         }
@@ -643,7 +643,7 @@ void matchCamera_setPastAndCurrentTarget(void) {
         for (i = 9; i > 0; i--) {
             VEC_COPY(&g_pCamera->_03C[i], &g_Ball.pastCoordinates[i - 1]);
         }
-        VEC_COPY(&g_pCamera->_03C[0], &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&g_pCamera->_03C[0], &g_Ball.ballPosition);
     }
 }
 
@@ -663,7 +663,7 @@ void camera_match_setMovement(void) {
     VEC_SCALE(&v, &v, (1.f / 10));
     VEC_SUB(&v2, &g_pCamera->_03C[0], &g_pCamera->_03C[1]);
     d = VEC_LENGTH_XZ(&v2);
-    if ((g_Ball.ballState == BALL_STATE_HIT && d > 0.f) || (g_GameLogic.bOD_framesInLiveBallScene <= 0 && d > 0.f)) {
+    if ((g_Ball.ballState == BALL_STATE_HIT && d > 0.f) || (g_GameLogic.framesInLiveBallScene <= 0 && d > 0.f)) {
         v2.x /= d;
         v2.z /= d;
         d *= 10.f;
@@ -767,7 +767,7 @@ void fn_3_1B17C(void) {
             vel > lbl_3_data_132C.specializedMaxVelocity) {
             vel = lbl_3_data_132C.specializedMaxVelocity;
         }
-        yOffset = g_Ball.AtBat_Contact_BallPos.y - lbl_3_data_132C.yOffset;
+        yOffset = g_Ball.ballPosition.y - lbl_3_data_132C.yOffset;
         if (yOffset < 0.0f) {
             yOffset = 0.0f;
         }
@@ -1262,13 +1262,13 @@ void fn_3_18FF8(void) {
         }
     } else {
         if (cam->_11A >= 0x1e && (g_PadInput[0].trg & 0x100 || g_PadInput[1].trg & 0x100)) {
-            f31 = g_Ball.AtBat_Contact_BallPos.x;
-            f30 = g_Ball.AtBat_Contact_BallPos.z;
+            f31 = g_Ball.ballPosition.x;
+            f30 = g_Ball.ballPosition.z;
             f29 = g_Ball.ballDistanceFromHome;
             goto _60;
         } else if (cam->_11A >= 0x12C) {
-            f30 = g_Ball.AtBat_Contact_BallPos.z;
-            f31 = g_Ball.AtBat_Contact_BallPos.x;
+            f30 = g_Ball.ballPosition.z;
+            f31 = g_Ball.ballPosition.x;
             f29 = g_Ball.ballDistanceFromHome;
             if (f30 < -5.0f) {
                 if (f31 < 0.f) {
@@ -1336,14 +1336,14 @@ void fn_3_18FF8(void) {
 #define CAM_RESULTS_VIEW(aim) \
     do { \
         if (g_d_GameSettings.minigamesEnabled == FALSE) { \
-            if (g_GameLogic._125 == 3) { \
+            if (g_GameLogic.gameStatusStep == 3) { \
                 camera_switchScene(0x68); \
             } \
             camScript_update(); \
         } else { \
             lbl_3_data_A40_s* p = &lbl_3_data_1594[g_Minigame.GameMode_MiniGame]; \
             if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) { \
-                if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
+                if (g_GameLogic.gameStatusStep == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
                     camera_switchScene(0x69); \
                 } \
                 camScript_update(); \
@@ -1376,8 +1376,8 @@ static inline void camSelectMinigameHomePlateView(void) {
 // .text:0x0001850C size:0xAEC mapped:0x806575A0
 static inline void resetCameraScene(void) {
     g_GameLogic.sceneID = SCENE_ID_0;
-    g_GameLogic.someCounter = -1;
-    g_GameLogic.bOD_framesInLiveBallScene = -1;
+    g_GameLogic.framesInAtBatScene = -1;
+    g_GameLogic.framesInLiveBallScene = -1;
     g_pCamera->_28A0 = 0;
 }
 
@@ -1453,7 +1453,7 @@ void gameplay_Camera(void) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
                 if (frames == threshold - 4) {
-                    g_UnkSimulation_31AC0[5] = 1;
+                    g_SimulationControl[5] = 1;
                 }
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;
@@ -1473,12 +1473,12 @@ void gameplay_Camera(void) {
     } else if (g_GameLogic.sceneID == SCENE_ID_AT_BAT || g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {
         camSelectAtBatView();
         CAM_AIM_FROM_VIEW_ANGLES();
-        if (g_GameLogic.someCounter < S16_MAX - 1) {
-            g_GameLogic.someCounter++;
+        if (g_GameLogic.framesInAtBatScene < S16_MAX - 1) {
+            g_GameLogic.framesInAtBatScene++;
         } else {
-            g_GameLogic.someCounter = S16_MAX;
+            g_GameLogic.framesInAtBatScene = S16_MAX;
         }
-        g_GameLogic.bOD_framesInLiveBallScene = -1;
+        g_GameLogic.framesInLiveBallScene = -1;
         g_pCamera->_283E = 0;
         if (g_pCamera->_28A0 < S16_MAX - 1) {
             g_pCamera->_28A0++;
@@ -1492,12 +1492,12 @@ void gameplay_Camera(void) {
         } else {
             camera_matchLiveBall_regular_replay();
         }
-        if (g_GameLogic.bOD_framesInLiveBallScene < S16_MAX - 1) {
-            g_GameLogic.bOD_framesInLiveBallScene++;
+        if (g_GameLogic.framesInLiveBallScene < S16_MAX - 1) {
+            g_GameLogic.framesInLiveBallScene++;
         } else {
-            g_GameLogic.bOD_framesInLiveBallScene = S16_MAX;
+            g_GameLogic.framesInLiveBallScene = S16_MAX;
         }
-        g_GameLogic.someCounter = -1;
+        g_GameLogic.framesInAtBatScene = -1;
         g_pCamera->_28A0 = 0;
     } else {
         g_pCamera->_28A0 = 0;
@@ -1628,13 +1628,13 @@ void fn_3_17110(void) {
 
 // .text:0x00016F04 size:0x20C mapped:0x80655F98
 void camera_bobombDerbyLiveBall(void) {
-    if (g_GameLogic.bOD_framesInLiveBallScene < 0) {
-        g_GameLogic.bOD_framesInLiveBallScene = 0;
+    if (g_GameLogic.framesInLiveBallScene < 0) {
+        g_GameLogic.framesInLiveBallScene = 0;
     }
-    if (g_GameLogic.bOD_framesInLiveBallScene < S16_MAX - 1) {
-        g_GameLogic.bOD_framesInLiveBallScene++;
+    if (g_GameLogic.framesInLiveBallScene < S16_MAX - 1) {
+        g_GameLogic.framesInLiveBallScene++;
     } else {
-        g_GameLogic.bOD_framesInLiveBallScene = S16_MAX;
+        g_GameLogic.framesInLiveBallScene = S16_MAX;
     }
     bOD_Cam_liveBall();
     fn_3_16BA0();
@@ -1650,7 +1650,7 @@ void bOD_Cam_liveBall(void) {
         Vec v;
         Vec b;
         VEC_COPY(&g_pCamera->_2884, &g_pCamera->_284C);
-        VEC_COPY(&b, &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&b, &g_Ball.ballPosition);
 
         b.y *= 0.75f;
         

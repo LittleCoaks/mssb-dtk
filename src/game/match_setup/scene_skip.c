@@ -36,7 +36,7 @@ pressCheck:
             return 1;
         }
     } else {
-        if (g_Controls[player]._08 & mask) {
+        if (g_Controls[player].repeatButtonInput & mask) {
             return 1;
         }
     }
@@ -57,7 +57,7 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            if (isSkipButtonPressedForPlayer(g_GameLogic.teams[i], inputKind, mask)) {
+            if (isSkipButtonPressedForPlayer(g_GameLogic.teamPort[i], inputKind, mask)) {
                 return i + 1;
             }
         }
@@ -79,7 +79,7 @@ void rumblePlayer(int player, int strength) {
                 }
             }
         } else {
-            player = g_GameLogic.teams[player];
+            player = g_GameLogic.teamPort[player];
         }
         startRumble(player, lbl_3_data_60E4[strength * 2], lbl_3_data_60E4[strength * 2 + 1]);
     }

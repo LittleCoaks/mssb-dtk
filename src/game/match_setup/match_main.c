@@ -51,7 +51,7 @@
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_80366158[0x30];
-extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
+extern SimulationControl g_SimulationControl;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
 u8 lbl_3_common_bss_134C4[0x284];
@@ -80,11 +80,11 @@ void gameSimulationFunction(void) {
     lbl_80366158[0x28] = 0;
     lbl_80366158[0x28] = 0;
     unkPauseSimulationCheck();
-    if (g_UnkSimulation_31AC0._05 != 0) {
-        if (g_UnkSimulation_31AC0._06 == 0) {
-            g_UnkSimulation_31AC0._05 = 0;
+    if (g_SimulationControl.holdInd != 0) {
+        if (g_SimulationControl.holdFrames == 0) {
+            g_SimulationControl.holdInd = 0;
         } else {
-            g_UnkSimulation_31AC0._06--;
+            g_SimulationControl.holdFrames--;
             highLevelSimulationFlag[0] = 1;
             goto graphics;
         }
@@ -121,8 +121,8 @@ graphics:
 void transferSomeValuesOnMatchLoad(void) {
     changeScene(SCENE_TRANSITION_RANDOM_OUT, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
-    g_UnkSimulation_31AC0._04 = 0;
-    g_UnkSimulation_31AC0._09 = 0;
+    g_SimulationControl.loadStep = 0;
+    g_SimulationControl.demoExitLoadCancelled = 0;
     hugeAnimStruct._307E = 0;
     g_d_GameSettings.minigamesEnabled = 0;
     g_d_GameSettings._13 = 0;
@@ -138,8 +138,8 @@ void transferSomeValuesOnMatchLoad(void) {
     hugeAnimStruct.loadSlots[0].index = -1;
     hugeAnimStruct.loadSlots[1].index = -1;
     hugeAnimStruct.loadSlots[2].index = -1;
-    g_GameLogic.teams[0] = g_d_GameSettings.PlayerPorts[0];
-    g_GameLogic.teams[1] = g_d_GameSettings.PlayerPorts[1] % 4;
+    g_GameLogic.teamPort[0] = g_d_GameSettings.PlayerPorts[0];
+    g_GameLogic.teamPort[1] = g_d_GameSettings.PlayerPorts[1] % 4;
     g_GameLogic.logo[0].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting];
     g_GameLogic.logo[1].ID = Static_Stats_Tables.teamName[g_d_GameSettings.home_AwaySetting ^ 1];
     g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % 4;
@@ -169,8 +169,8 @@ void transferSomeValuesOnMatchLoad(void) {
 // .text:0x0005AE0C size:0x90 mapped:0x80699EA0
 void initMatchAndStartSimulation(void) {
     resetInputTrackers();
-    g_UnkSimulation_31AC0._08 = 0;
-    g_UnkSimulation_31AC0._07 = 0;
+    g_SimulationControl.demoExitInd = 0;
+    g_SimulationControl._07 = 0;
     gameInitRelated();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         toyFieldInit();
@@ -238,25 +238,25 @@ void gameInitRelated(void) {
     lbl_80366158[0x28] = 0;
     FrameCountOfEntireGame.frameCount = 0;
     FrameCountOfEntireGame._04 = 0;
-    g_UnkSimulation_31AC0._00 = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
-    g_UnkSimulation_31AC0._05 = 0;
-    g_UnkSimulation_31AC0._06 = 4;
+    g_SimulationControl.randomCounter = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
+    g_SimulationControl.holdInd = 0;
+    g_SimulationControl.holdFrames = 4;
     g_d_GameSettings.humanTeamNumber = 0;
-    g_GameLogic._125 = 0;
+    g_GameLogic.gameStatusStep = 0;
     g_GameLogic.EventTriggers_EndOfGame = 0;
     g_GameLogic.exitingToMenu = 0;
     g_GameLogic.sceneID = SCENE_ID_0;
     g_GameLogic.EventTriggers_GameHasStarted = 0;
     g_GameLogic._124 = 0;
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
     g_GameLogic.winType = WIN_TYPE_0;
-    g_GameLogic._131[0] = 0;
-    g_GameLogic._131[1] = 0;
-    g_GameLogic._131[2] = 0;
-    g_GameLogic._131[3] = 0;
-    g_GameLogic.someCounter = -1;
-    g_GameLogic.bOD_framesInLiveBallScene = -1;
+    g_GameLogic.pausesThisHalfInning[0] = 0;
+    g_GameLogic.pausesThisHalfInning[1] = 0;
+    g_GameLogic.pausesThisAtBat[0] = 0;
+    g_GameLogic.pausesThisAtBat[1] = 0;
+    g_GameLogic.framesInAtBatScene = -1;
+    g_GameLogic.framesInLiveBallScene = -1;
     g_GameLogic.playOverFadeOutStarted = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
@@ -326,16 +326,16 @@ void gameInitRelated(void) {
     }
     for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_GameLogic.teamIsCPU[i] == 0) {
-            if (inningSetting.controlOptions[g_GameLogic.teams[i]]._0 != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]]._0 != 0) {
                 g_GameLogic.batterAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teams[i]]._1 != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]]._1 != 0) {
                 g_GameLogic.pitcherAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning != 0) {
                 g_GameLogic.autoRunningInd[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding != 0) {
+            if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding != 0) {
                 g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
                 g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = 1;
             }
@@ -398,13 +398,13 @@ void SetGameStatus(int status) {
     g_GameLogic.framesInGameStatus = 0;
     g_GameLogic.gameStatus = status;
     g_GameLogic.framesInGameStatus_copy = 0;
-    g_GameLogic._125 = 0;
+    g_GameLogic.gameStatusStep = 0;
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
 void configureTeamsForGame_Unused(int arg0, int arg1, int arg2, int arg3) {
-    g_GameLogic.homeTeamBattingInd_fieldingTeam = arg0;
-    g_GameLogic.awayTeamBattingInd_battingTeam = arg0 ^ 1;
+    g_GameLogic.battingTeamIsHome = arg0;
+    g_GameLogic.fieldingTeamIsHome = arg0 ^ 1;
     g_GameLogic.homeTeamInd = arg1;
     g_GameLogic.teamBatting = arg1 ^ arg0;
     g_GameLogic.teamFielding = g_GameLogic.teamBatting ^ 1;

@@ -11,7 +11,7 @@ extern void starMissionsWholeGame(void);
 extern u8 lbl_80354768[];
 extern u8 abResultList[2][100];
 
-#define NO_HITTER_TRACKER storedInningInfo.noHitterTracker[g_GameLogic.awayTeamBattingInd_battingTeam]
+#define NO_HITTER_TRACKER storedInningInfo.noHitterTracker[g_GameLogic.fieldingTeamIsHome]
 
 #define SAT_INC_U8(x)     \
     if ((x) < 0xFE) {     \
@@ -48,13 +48,13 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     int i;
 
     count = 0;
-    pitcherSlot = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
+    pitcherSlot = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0];
     batter = &BatterStats_P1_P2[g_GameLogic.teamBatting][rosterID];
     pitcher = &PitcherStats_P1_P2[g_GameLogic.teamFielding][pitcherSlot];
     SAT_INC_U8(batter->plateAppearances);
 
-    idx = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] +
-          (storedInningInfo._44[g_GameLogic.homeTeamBattingInd_fieldingTeam] - 1) * PLAYERS_PER_TEAM - 1;
+    idx = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] +
+          (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * PLAYERS_PER_TEAM - 1;
     if (idx >= (int)ARRAY_COUNT(abResultList[0])) {
         for (i = 0; i < (int)ARRAY_COUNT(abResultList[0]) - 1; i++) {
             lbl_803532A8[g_GameLogic.teamBatting][i].a = lbl_803532A8[g_GameLogic.teamBatting][i + 1].a;
@@ -69,7 +69,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     }
     lbl_803532A8[g_GameLogic.teamBatting][idx].a = (u8)g_Scores.Inning;
     lbl_803532A8[g_GameLogic.teamBatting][idx].b =
-        g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
     lbl_803532A8[g_GameLogic.teamBatting][idx].e = rosterID;
     lbl_803532A8[g_GameLogic.teamBatting][idx].f = result;
     lbl_803532A8[g_GameLogic.teamBatting][idx].c = (u8)fielder;
@@ -164,7 +164,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         }
     }
 
-    count = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total - g_Scores._A0;
+    count = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
     for (i = (int)ARRAY_COUNT(g_Runners) - 1; i >= 0; i--) {
         if (count <= 0) {
             break;
@@ -178,16 +178,16 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         }
     }
 
-    g_Scores._B1[g_GameLogic.awayTeamBattingInd_battingTeam] = pitcherSlot;
+    g_Scores.lastPitcher[g_GameLogic.fieldingTeamIsHome] = pitcherSlot;
     SAT_INC_U16(pitcher->battersFaced);
     if (pitcher->outsAsPitcher < 0xFF - g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts) {
         pitcher->outsAsPitcher += g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
     } else {
         pitcher->outsAsPitcher = 0xFF;
     }
-    if (g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total >
-        g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total) {
-        pitchingInfo_A_H[g_GameLogic.awayTeamBattingInd_battingTeam][pitcherSlot].outsWhileLeading +=
+    if (g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total >
+        g_Scores.scores[g_GameLogic.battingTeamIsHome].total) {
+        pitchingInfo_A_H[g_GameLogic.fieldingTeamIsHome][pitcherSlot].outsWhileLeading +=
             g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
     }
     if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN) {
@@ -200,8 +200,8 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         SAT_INC_U8(pitcher->strikeouts);
     }
     if (result == AT_BAT_RESULT_WALK) {
-        if (g_BallsStrikesOuts._1E >= 0) {
-            SAT_INC_U16(PitcherStats_P1_P2[g_GameLogic.teamFielding][g_BallsStrikesOuts._1E].walks);
+        if (g_BallsStrikesOuts.pitcherChargedWithWalk >= 0) {
+            SAT_INC_U16(PitcherStats_P1_P2[g_GameLogic.teamFielding][g_BallsStrikesOuts.pitcherChargedWithWalk].walks);
         } else {
             SAT_INC_U16(pitcher->walks);
         }
@@ -211,7 +211,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     }
 
     if (NO_HITTER_TRACKER != 0) {
-        if (storedInningInfo._4C[g_GameLogic.awayTeamBattingInd_battingTeam] > 1) {
+        if (storedInningInfo.pitchersUsed[g_GameLogic.fieldingTeamIsHome] > 1) {
             NO_HITTER_TRACKER = 0;
         } else {
             if (NO_HITTER_TRACKER == 1) {
@@ -222,7 +222,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
             }
             if (NO_HITTER_TRACKER != 0) {
                 if ((u32)(result - AT_BAT_RESULT_SINGLE) <= AT_BAT_RESULT_HOME_RUN - AT_BAT_RESULT_SINGLE ||
-                    g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > 0 ||
+                    g_Scores.scores[g_GameLogic.battingTeamIsHome].total > 0 ||
                     StatsScreenScores.pitcherLog[g_GameLogic.teamFielding][1].pitcher >= 0) {
                     NO_HITTER_TRACKER = 0;
                 }
@@ -231,7 +231,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     }
 
     if (g_FieldingLogic.processErrorCode == FIELDING_ERROR_CONFIRMED) {
-        SAT_INC_U8(g_Scores.stealSuccesses[g_GameLogic.awayTeamBattingInd_battingTeam]);
+        SAT_INC_U8(g_Scores.stealSuccesses[g_GameLogic.fieldingTeamIsHome]);
         SAT_INC_U8(BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[g_FieldingLogic.lastThrowingFielder].rosterLocation]
                        .runnersAdvancedAgainst);
     }
@@ -248,17 +248,17 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     }
 
     StatsScreenScores.scores[g_GameLogic.teamBatting].byInning[g_Scores.Inning - 1] =
-        g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].byInning[g_Scores.Inning - 1];
+        g_Scores.scores[g_GameLogic.battingTeamIsHome].byInning[g_Scores.Inning - 1];
     StatsScreenScores.hits[g_GameLogic.teamBatting].byInning[g_Scores.Inning - 1] =
-        g_Scores.hits[g_GameLogic.homeTeamBattingInd_fieldingTeam].byInning[g_Scores.Inning - 1];
+        g_Scores.hits[g_GameLogic.battingTeamIsHome].byInning[g_Scores.Inning - 1];
     StatsScreenScores.scores[g_GameLogic.teamBatting].total =
-        g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
+        g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
     StatsScreenScores.hits[g_GameLogic.teamBatting].total =
-        g_Scores.hits[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
+        g_Scores.hits[g_GameLogic.battingTeamIsHome].total;
     StatsScreenScores.stealsAgainst[g_GameLogic.teamBatting] =
-        g_Scores.stealSuccesses[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        g_Scores.stealSuccesses[g_GameLogic.battingTeamIsHome];
     StatsScreenScores.stealsAgainst[g_GameLogic.teamFielding] =
-        g_Scores.stealSuccesses[g_GameLogic.awayTeamBattingInd_battingTeam];
+        g_Scores.stealSuccesses[g_GameLogic.fieldingTeamIsHome];
 }
 
 // .text:0x00076C78 size:0x90 mapped:0x806B5D0C
@@ -298,7 +298,7 @@ void steal_pickoff_incrementSteal_runsStats(void) {
         }
     }
 
-    runs = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total - g_Scores._A0;
+    runs = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
     for (i = 3; i >= 0; i--) {
         if (runs <= 0) {
             break;
@@ -333,7 +333,7 @@ void endOfGameStats_MVP(void) {
     if (g_Scores.winnerCd == 0 || g_Scores.winnerCd == 1) {
         winningPitcher();
         SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[0]);
-        if (g_Scores._BB[g_Scores.winnerCd] == 1) {
+        if (g_Scores.pitchersUsed[g_Scores.winnerCd] == 1) {
             SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[4]);
             if (StatsScreenScores.scores[StatsScreenScores.winnerSlot ^ 1].total == 0) {
                 SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[5]);
@@ -346,17 +346,17 @@ void endOfGameStats_MVP(void) {
                 }
             }
         }
-        if (StatsScreenScores.winningPitcher != g_Scores._AF[g_Scores.winnerCd]) {
+        if (StatsScreenScores.winningPitcher != g_Scores.startingPitcher[g_Scores.winnerCd]) {
             SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][StatsScreenScores.winningPitcher]._13[3]);
         }
-        StatsScreenScores.losingPitcher = g_Scores._B5[g_Scores.winnerCd ^ 1];
-        SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot ^ 1][g_Scores._B5[g_Scores.winnerCd ^ 1]]._13[1]);
-        if (g_Scores._BB[g_Scores.winnerCd ^ 1] == 1) {
-            SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot ^ 1][g_Scores._B5[g_Scores.winnerCd ^ 1]]._13[4]);
+        StatsScreenScores.losingPitcher = g_Scores.lossPitcherCandidate[g_Scores.winnerCd ^ 1];
+        SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot ^ 1][g_Scores.lossPitcherCandidate[g_Scores.winnerCd ^ 1]]._13[1]);
+        if (g_Scores.pitchersUsed[g_Scores.winnerCd ^ 1] == 1) {
+            SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot ^ 1][g_Scores.lossPitcherCandidate[g_Scores.winnerCd ^ 1]]._13[4]);
         }
-        if (g_Scores._B7[g_Scores.winnerCd] != StatsScreenScores.winningPitcher && g_Scores._B7[g_Scores.winnerCd] >= 0) {
-            StatsScreenScores.savePitcher = g_Scores._B7[g_Scores.winnerCd];
-            SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][g_Scores._B7[g_Scores.winnerCd]]._13[2]);
+        if (g_Scores.savePitcherCandidate[g_Scores.winnerCd] != StatsScreenScores.winningPitcher && g_Scores.savePitcherCandidate[g_Scores.winnerCd] >= 0) {
+            StatsScreenScores.savePitcher = g_Scores.savePitcherCandidate[g_Scores.winnerCd];
+            SAT_INC_U8(PitcherStats_P1_P2[StatsScreenScores.winnerSlot][g_Scores.savePitcherCandidate[g_Scores.winnerCd]]._13[2]);
         }
 
         for (i = 0; i < 2; i++) {
@@ -408,30 +408,30 @@ void winningPitcher(void) {
     int bestOuts;
     int k;
 
-    if (g_Scores._BB[winner] == 1) {
-        StatsScreenScores.winningPitcher = g_Scores._AF[winner];
+    if (g_Scores.pitchersUsed[winner] == 1) {
+        StatsScreenScores.winningPitcher = g_Scores.startingPitcher[winner];
         return;
     }
     if (g_Scores.scores[1].byInning[g_Scores.Inning - 1] > 0 && winner == 1) {
-        StatsScreenScores.winningPitcher = g_Scores._B1[winner];
+        StatsScreenScores.winningPitcher = g_Scores.lastPitcher[winner];
         return;
     }
     if (g_Scores.Inning < 5) {
-        StatsScreenScores.winningPitcher = g_Scores._B1[winner];
+        StatsScreenScores.winningPitcher = g_Scores.lastPitcher[winner];
         return;
     }
 
-    pitcherAtLeadChange = g_Scores._B3[winner];
+    pitcherAtLeadChange = g_Scores.winPitcherCandidate[winner];
     candidate = &PitcherStats_P1_P2[team][pitcherAtLeadChange];
-    if (g_Scores._B9[winner] == 1) {
+    if (g_Scores.starterLeadState[winner] == 1) {
         if (g_Scores.Inning == 5) {
             if (candidate->outsAsPitcher >= 12) {
-                StatsScreenScores.winningPitcher = g_Scores._AF[winner];
+                StatsScreenScores.winningPitcher = g_Scores.startingPitcher[winner];
                 return;
             }
         } else {
             if (candidate->outsAsPitcher >= 15) {
-                StatsScreenScores.winningPitcher = g_Scores._AF[winner];
+                StatsScreenScores.winningPitcher = g_Scores.startingPitcher[winner];
                 return;
             }
         }
@@ -481,13 +481,13 @@ void winningPitcher(void) {
         bestOuts = 0;
         bestSlot = -1;
 
-        if (g_Scores._BB[winner] == 2) {
-            StatsScreenScores.winningPitcher = g_Scores._B3[winner];
+        if (g_Scores.pitchersUsed[winner] == 2) {
+            StatsScreenScores.winningPitcher = g_Scores.winPitcherCandidate[winner];
             return;
         }
         pitchers = PitcherStats_P1_P2[team];
-        if (pitcherAtLeadChange == -1 || pitcherAtLeadChange == g_Scores._AF[winner]) {
-            starterSlot = &g_Scores._AF[winner];
+        if (pitcherAtLeadChange == -1 || pitcherAtLeadChange == g_Scores.startingPitcher[winner]) {
+            starterSlot = &g_Scores.startingPitcher[winner];
             starter = readStarter(starterSlot);
             for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (starter != j && pitcherAtLeadChange != j) {
@@ -519,12 +519,12 @@ void winningPitcher(void) {
             *starterSlot = starter;
         }
         if (bestSlot == -1) {
-            StatsScreenScores.winningPitcher = g_Scores._B3[winner];
+            StatsScreenScores.winningPitcher = g_Scores.winPitcherCandidate[winner];
         } else {
             StatsScreenScores.winningPitcher = BatterStats_P1_P2[team][bestSlot]._00;
         }
         if (StatsScreenScores.winningPitcher == -1) {
-            StatsScreenScores.winningPitcher = g_Scores._B1[winner];
+            StatsScreenScores.winningPitcher = g_Scores.lastPitcher[winner];
         }
     }
 }
@@ -658,7 +658,7 @@ mvpChosen:
                 if (g_d_GameSettings.exhibitionMatchInd != 0) {
                     lbl_80354768[0xCF18 + characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx] = 1;
                 }
-                g_GameLogic._13D = 1;
+                g_GameLogic.humanMvpInd = 1;
             }
         }
     }

@@ -306,7 +306,7 @@ void fn_3_1674D0(void) {
                 getAnimationCollisionOffset(item->obj->charIdx, 0x2F, &offset);
                 vel.x = -1.0f * -sinf_kludge(-item->obj->rot);
                 vel.z = -1.0f * cosf_kludge(-item->obj->rot);
-                vel.y = -g_Ball.AtBat_Contact_BallPos.y - offset.y;
+                vel.y = -g_Ball.ballPosition.y - offset.y;
                 vel.x = 5.0f * vel.x * ((f32)item->frame / 10.0f);
                 vel.z = 5.0f * vel.z * ((f32)item->frame / 10.0f);
                 vel.y = vel.y * ((f32)item->frame / 10.0f);

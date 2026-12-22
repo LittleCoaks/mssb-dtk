@@ -88,7 +88,7 @@ BOOL decideScoutFlagMission(void) {
             break;
         case SCOUT_MISSION_RETIRE_SIDE_IN_ORDER:
             if (storedInningInfo.nBattersThisInning2 >= 4 ||
-                g_Scores.scores[logic->homeTeamBattingInd_fieldingTeam].byInning[g_Scores.Inning - 1] != 0) {
+                g_Scores.scores[logic->battingTeamIsHome].byInning[g_Scores.Inning - 1] != 0) {
                 scout->scoutMissionID = SCOUT_MISSION_NONE;
                 scout->scoutFlag = 0;
             }
@@ -111,7 +111,7 @@ BOOL decideScoutFlagMission(void) {
     }
 
     scout->scoutMissionID = SCOUT_MISSION_NONE;
-    sound_crowd_EffectsStruct._32 = 0;
+    sound_crowd_EffectsStruct.scoutMissionMusicState = 0;
     if (g_d_GameSettings.bJMatchInd == 1) {
         if (shouldScoutMissionBeEnabled(SCOUT_MISSION_WIN_BOWSER_JR_GAME)) {
             scout->scoutMissionID = SCOUT_MISSION_WIN_BOWSER_JR_GAME;
@@ -125,9 +125,9 @@ BOOL decideScoutFlagMission(void) {
                 }
                 goto chosen;
             }
-            if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total <
-                    g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total &&
-                g_Scores._A6 <= 3) {
+            if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total <
+                    g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total &&
+                g_Scores.scoreDifference <= 3) {
                 if (shouldScoutMissionBeEnabled(SCOUT_MISSION_TAKE_THE_LEAD)) {
                     scout->scoutMissionID = SCOUT_MISSION_TAKE_THE_LEAD;
                 }
@@ -154,7 +154,7 @@ BOOL decideScoutFlagMission(void) {
                 scout->scoutMissionID = SCOUT_MISSION_STEAL_SECOND_BASE;
             }
         } else {
-            idx = pitcher->scoutFlagRelated;
+            idx = pitcher->charIDForScoutFlagMission;
             if (idx != -1) {
                 ChallengeTrackingStruct* t = &cs->characters[idx];
                 s8 max = SCOUT_FLAG_MAX(t, difficulty, captain);
@@ -178,7 +178,7 @@ BOOL decideScoutFlagMission(void) {
             if (shouldScoutMissionBeEnabled(SCOUT_MISSION_STRIKE_OUT_CAPTAIN)) {
                 scout->scoutMissionID = SCOUT_MISSION_STRIKE_OUT_CAPTAIN;
             }
-        } else if (g_Scores._C6 == 1) {
+        } else if (g_Scores.atBatTransitionsThisInning == 1) {
             if (shouldScoutMissionBeEnabled(SCOUT_MISSION_RETIRE_SIDE_IN_ORDER)) {
                 scout->scoutMissionID = SCOUT_MISSION_RETIRE_SIDE_IN_ORDER;
             }
@@ -351,7 +351,7 @@ void scoutFlag_checkMissionSuccess(void) {
         }
         break;
     case SCOUT_MISSION_SCORE_IN_CAPTAIN_DUEL:
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0 ||
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total > g_Scores.battingTeamScoreAtStartOfPlay ||
             g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN ||
             ((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4)) {
@@ -367,10 +367,10 @@ void scoutFlag_checkMissionSuccess(void) {
         }
         break;
     case SCOUT_MISSION_TAKE_THE_LEAD: {
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total ||
-            (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay > g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) ||
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total > g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total ||
+            (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Scores.battingTeamScoreAtStartOfPlay + g_RunningLogic.nOffensivePlayersAtStartOfPlay > g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) ||
             ((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
-             g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores._A0 == g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total)) {
+             g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores.battingTeamScoreAtStartOfPlay == g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_BallsStrikesOuts.outs >= 3 || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
@@ -383,7 +383,7 @@ void scoutFlag_checkMissionSuccess(void) {
     }
     case SCOUT_MISSION_HOLD_SCORELESS_INNING: {
         u8 deadBallReason = g_Ball.deadBallReason;
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0 ||
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total > g_Scores.battingTeamScoreAtStartOfPlay ||
             deadBallReason == DEAD_BALL_REASON_HOME_RUN ||
             (g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD) && (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH))) {
             scout->scoutFlag = 0;
@@ -452,7 +452,7 @@ void scoutFlag_checkMissionSuccess(void) {
         }
         if (inning->nBattersThisInning2 == 3 && g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
             scout->scoutFlag = 0;
-        } else if (g_Scores._A0 < g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total) {
+        } else if (g_Scores.battingTeamScoreAtStartOfPlay < g_Scores.scores[g_GameLogic.battingTeamIsHome].total) {
             scout->scoutFlag = 0;
         } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN || threw != 0) {
             scout->scoutFlag = 0;
@@ -480,7 +480,7 @@ void scoutFlag_checkMissionSuccess(void) {
         }
         break;
     case SCOUT_MISSION_SQUEEZE_BUNT:
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0) {
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total > g_Scores.battingTeamScoreAtStartOfPlay) {
             if (runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                 if (g_Ball.buntInd != 0) {
                     flag = 1;
@@ -550,8 +550,8 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutFlag = 0;
         } else if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
             if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
-                g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay >
-                    g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+                g_Scores.battingTeamScoreAtStartOfPlay + g_RunningLogic.nOffensivePlayersAtStartOfPlay >
+                    g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
                 if (g_GameLogic.teamBatting == g_d_GameSettings.humanTeamNumber) {
                     scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
                 }
@@ -880,7 +880,7 @@ void starMissionsWholeGame(void) {
     StarMissionRequirement* req;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
-        if (storedInningInfo._4C[slot] == 1) {
+        if (storedInningInfo.pitchersUsed[slot] == 1) {
             starter = StatsScreenScores.pitcherLog[scoutState.humanTeam][0].pitcher;
             tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][starter].stats.CharID].trackerIdx;
             req = MISSION_REQS(&characterStaticIndexes[tracker]);
@@ -1159,8 +1159,8 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN:
                                 if (result == AT_BAT_RESULT_BUNT) {
                                     if (k == STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN) {
-                                        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total >
-                                                g_Scores._A0 &&
+                                        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total >
+                                                g_Scores.battingTeamScoreAtStartOfPlay &&
                                             g_Runners[3].runnerStatus != RUNNER_STATUS_NONE &&
                                             g_Runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                                             MISSION_STATUS(tracker, i)++;

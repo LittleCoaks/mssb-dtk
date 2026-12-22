@@ -180,7 +180,7 @@ void perfectPitchGraphicsRelated(void) {
     node->actorIndex = g_Pitcher.rosterID;
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
-    memcpy(&accel, &g_Pitcher.pitchCurveVeloV1, sizeof(VecXYZ));
+    memcpy(&accel, &g_Pitcher.pitchCurveAccelX, sizeof(VecXYZ));
     count = lbl_3_data_17D08[1];
     while (count-- != 0) {
         peachDaisyStarPitch_stepPhysics(&pos, &vel, &accel, FALSE);

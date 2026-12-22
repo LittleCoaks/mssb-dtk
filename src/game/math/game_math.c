@@ -7,7 +7,7 @@
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"
 
-extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
+extern SimulationControl g_SimulationControl;
 
 static inline int randomIntGameInline(int max) {
     int ret;
@@ -409,10 +409,10 @@ int RandomInt_Sim(int max) {
     if (max <= 1) {
         return 0;
     }
-    g_UnkSimulation_31AC0._00 = g_UnkSimulation_31AC0._00 + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
+    g_SimulationControl.randomCounter = g_SimulationControl.randomCounter + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
                                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
-                                ((u8)g_Ball.StaticRandomInt2) + (g_UnkSimulation_31AC0._00 / max);
-    ret = g_UnkSimulation_31AC0._00 % (u32)max;
+                                ((u8)g_Ball.StaticRandomInt2) + (g_SimulationControl.randomCounter / max);
+    ret = g_SimulationControl.randomCounter % (u32)max;
     if (ret < 0) {
         ret = -ret;
     }

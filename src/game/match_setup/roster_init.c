@@ -206,14 +206,14 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
     g_Pitcher.curveControlStat = char_stats->stats.curveControl;
     g_Pitcher.curveStat = char_stats->stats.Curve;
     g_Pitcher.charClass = char_stats->stats.CharacterClass;
-    g_Pitcher.aiLevel = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam];
+    g_Pitcher.aiLevel = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome];
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        g_Pitcher.scoutFlagRelated = -1;
+        g_Pitcher.charIDForScoutFlagMission = -1;
         for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
             if ((g_Pitcher.charID == index) &&
                 (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
-                g_Pitcher.scoutFlagRelated = index;
+                g_Pitcher.charIDForScoutFlagMission = index;
                 break;
             }
         }
@@ -269,7 +269,7 @@ void setFielderValues(int rosterID, int fielderIndex) {
     fielder->throwingHandedness = charStats->stats.FieldingArm;
     fielder->Weight = charStats->stats.Weight;
     fielder->AILevel3Weak0Powerful =
-        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam];
+        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome];
 
     if ((getFieldingAbilities(fielder->rosterLocation) >> 7) & 1) {
         fielder->ModifiedWeightForMag = 5;
@@ -423,7 +423,7 @@ void setInMemBatterConstants(int rosterID) {
     g_Batter.characterClass = char_stats->stats.CharacterClass;
     g_Batter.trimmedBat = BatterHitbox[g_Batter.charID].TrimmedBat;
     g_Batter.chemLinksOnBase = 0;
-    g_Batter.aiLevel = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+    g_Batter.aiLevel = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
 
     if (g_d_GameSettings.minigamesEnabled) {
         g_Batter.captainStarHitPitch = 0;
@@ -482,7 +482,7 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
     runner->weight = charStats->stats.Weight;
     runner->delayBeforeStartingToRun = batterRunDelayFrames;
     runner->aIStrength0Special3Weak =
-        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     runner->characterClass = charStats->stats.CharacterClass;
 
     if (runner->speed > 200) {

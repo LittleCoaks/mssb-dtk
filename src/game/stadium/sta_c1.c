@@ -548,9 +548,9 @@ static inline void playCastleSound(s32 sound) {
 
 static inline void castleQueueHitMarker(int slot) {
     lbl_3_bss_9E48[slot] = 1;
-    lbl_3_bss_9DE8[slot].x = g_Ball.AtBat_Contact_BallPos.x;
-    lbl_3_bss_9DE8[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
-    lbl_3_bss_9DE8[slot].z = g_Ball.AtBat_Contact_BallPos.z;
+    lbl_3_bss_9DE8[slot].x = g_Ball.ballPosition.x;
+    lbl_3_bss_9DE8[slot].y = -g_Ball.ballPosition.y;
+    lbl_3_bss_9DE8[slot].z = g_Ball.ballPosition.z;
 }
 
 // .text:0x000C3C2C size:0x268 mapped:0x80702CC0
@@ -947,15 +947,15 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
             thwomp->checkForSlam = FALSE;
         } else {
             f32 crossX = g_Ball.physicsSubstruct.velocity.x / g_Ball.physicsSubstruct.velocity.z *
-                             (thwomp->pos.z - g_Ball.AtBat_Contact_BallPos.z) +
-                         g_Ball.AtBat_Contact_BallPos.x;
+                             (thwomp->pos.z - g_Ball.ballPosition.z) +
+                         g_Ball.ballPosition.x;
 
             if (crossX < thwomp->pos.x - 25.0f || crossX > 25.0f + thwomp->pos.x) {
                 thwomp->checkForSlam = FALSE;
-            } else if ((f32)sqrt(pow(thwomp->pos.z - g_Ball.AtBat_Contact_BallPos.z, 2.0) +
-                                 (pow(thwomp->pos.x - g_Ball.AtBat_Contact_BallPos.x, 2.0) +
-                                  pow(thwomp->pos.y + g_Ball.AtBat_Contact_BallPos.y, 2.0))) < 23.0f &&
-                       g_Ball.AtBat_Contact_BallPos.y < 3.0f - thwomp->pos.y) {
+            } else if ((f32)sqrt(pow(thwomp->pos.z - g_Ball.ballPosition.z, 2.0) +
+                                 (pow(thwomp->pos.x - g_Ball.ballPosition.x, 2.0) +
+                                  pow(thwomp->pos.y + g_Ball.ballPosition.y, 2.0))) < 23.0f &&
+                       g_Ball.ballPosition.y < 3.0f - thwomp->pos.y) {
                 thwomp->state = THWOMP_WINDUP;
             }
         }
@@ -1296,7 +1296,7 @@ E(u8, BOOL) fn_3_C625C(StadiumObject* obj) {
         return FALSE;
     }
     target.y *= -1.0f;
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &target, &diff);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &target, &diff);
     if (PSVECMag(&diff) <= 2.6f) {
         playCastleSound(2);
         return TRUE;

@@ -63,11 +63,11 @@ extern BOOL checkForPauses(void);
 
 typedef struct {
     u8 _00[5];
-    u8 _05;
-    u8 _06;
+    u8 holdInd;
+    u8 holdFrames;
     u8 _07[5];
 } UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
+extern UnkSimulationStruct_31AC0 g_SimulationControl;
 
 #define MINIGAME_OFFSET(field) ((u32)&((MiniGameStruct*)0)->field)
 #define WALL_BALL_COIN_POSITION_OFFSET MINIGAME_OFFSET(wallBall_coinCoordinates)
@@ -203,7 +203,7 @@ void wallBallInitializeValues(void) {
     int slot;
     u8 strength;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
@@ -284,7 +284,7 @@ void wallBallInitializeValues(void) {
         minigamesGXStuff();
         minigamesSetSomePointers2();
         peachGardenSomething();
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         us80893314[1] = 1;
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -312,7 +312,7 @@ void wallBallStartRound(void) {
 // .text:0x00115AB4 size:0xA8
 void wallBallPrepareNextBatter(void) {
     g_Minigame.minigamePlayerSelectedOrder = g_Minigame.minigameControlStruct[0].aIStrength[g_Minigame.turnNumberWithinRound + 4];
-    g_GameLogic.pre_PostMiniGameInd = TRUE;
+    g_GameLogic.playersResetPending = TRUE;
     g_Minigame.miniGameLatestPoints[0] = 0;
     g_Minigame.miniGameLatestPoints[1] = 0;
     g_Minigame.miniGameLatestPoints[2] = 0;
@@ -338,19 +338,19 @@ void wallBallPrepareNextPitch(void) {
     g_Ball.totalFramesAtPlay = 0;
 
     if (g_Minigame.miniGameTurnCounter == 0) {
-        if (g_GameLogic.pre_PostMiniGameInd != 0) {
-            g_GameLogic.minigameLastTurnSuccessInd = TRUE;
+        if (g_GameLogic.playersResetPending != 0) {
+            g_GameLogic.playersJustReset = TRUE;
             g_GameLogic.hudElementLoadingInd = TRUE;
         } else {
-            g_GameLogic.minigameLastTurnSuccessInd = FALSE;
+            g_GameLogic.playersJustReset = FALSE;
         }
-        g_GameLogic.pre_PostMiniGameInd = FALSE;
+        g_GameLogic.playersResetPending = FALSE;
     } else if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
         g_Minigame.wallBallPitcherRotationCounter = 0;
         g_Minigame.wallBallRotatePitchersInd = TRUE;
         wallBallRotatePitchers(0);
     } else {
-        g_GameLogic.minigameLastTurnSuccessInd = FALSE;
+        g_GameLogic.playersJustReset = FALSE;
     }
 
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -366,8 +366,8 @@ void wallBallResetPlayState(void) {
     memset(&g_Minigame.aiInputs, 0, 0x78);
     Set_803cb848(TRUE);
     g_FieldingLogic.playOverCounter = 0;
-    g_UnkSimulation_31AC0._05 = 0;
-    g_UnkSimulation_31AC0._06 = 4;
+    g_SimulationControl.holdInd = 0;
+    g_SimulationControl.holdFrames = 4;
 }
 
 // .text:0x001158B0 size:0x48
@@ -396,24 +396,24 @@ void wallBallPostgame(void) {
 
 // .text:0x00115738 size:0xF0
 void wallBallRoundIntro(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_3:
@@ -619,9 +619,9 @@ void wallBallTurnOverCountdown(void) {
 
 // .text:0x00114FC0 size:0x6C
 void wallBallEndTurn(void) {
-    g_GameLogic.pre_PostMiniGameInd = TRUE;
-    g_GameLogic.minigameLastTurnSuccessInd = TRUE;
-    g_GameLogic.hudLoadingRelated = TRUE;
+    g_GameLogic.playersResetPending = TRUE;
+    g_GameLogic.playersJustReset = TRUE;
+    g_GameLogic.hudHiddenBetweenPlays = TRUE;
     g_Minigame.turnNumberWithinRound++;
     if (g_Minigame.turnNumberWithinRound >= g_Minigame.miniGameNumberOfParticipants) {
         SetGameStatus(GAME_STATUS_MINIGAME_NEW_ROUND);
@@ -954,7 +954,7 @@ void wallBallHandleWallHit(void) {
 
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         MaybeWallBallStruct* wall = WALL_BALL_WALL(i);
-        f32 ballZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.groundYForBounces - wallBall_wallBounceConsts[1];
+        f32 ballZ = g_Ball.ballPosition.z - g_Ball.groundYForBounces - wallBall_wallBounceConsts[1];
         if (wall->_28 != 3 || !(ballZ <= wall->zPositionOfSomeWall) || g_Minigame.ballStoppedBreakingWallsInd) continue;
 
         wall->_24 -= g_Minigame.wallBallPitchPowerRemaining;
@@ -1270,7 +1270,7 @@ void wallBallMultiplayer_AIControl(void) {
         case WALL_BALL_AI_STATE_CHARGE_PITCH_CHARGE_UP_BAR:
             if (g_Pitcher.framesAHeldForChargePitches == 0 &&
                 (s16)LinearInterpolateToNewRange(
-                    1.0f - (f32)g_Pitcher.windupCountdownUntilBallReleased / (f32)g_Pitcher.pitchWindUpCountDown,
+                    1.0f - (f32)g_Pitcher.windupCountdownUntilBallReleased / (f32)g_Pitcher.chargePitchWindupFrames,
                     0.0f, 1.0f, (f32)wallBall_pitchPowerAndCoinTable[0], (f32)wallBall_pitchPowerAndCoinTable[1]) >=
                     base->ai_wbChargePower_bbSwingFrame) {
                 base->wallBallAISwitchVar = WALL_BALL_AI_STATE_UNKNOWN_9;

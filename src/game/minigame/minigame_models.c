@@ -707,7 +707,7 @@ void mm_UpdateWallBallBlocks(void) {
                     VecXYZ v;
 
                     v.x = wall->_0;
-                    v.y = g_Ball.AtBat_Contact_BallPos.y;
+                    v.y = g_Ball.ballPosition.y;
                     v.z = wall->zPositionOfSomeWall;
                     mm_StartWallAnim(idx, 3);
                     wallBall_spawnNoteBlockBurst(PM_MODEL(idx), &v);

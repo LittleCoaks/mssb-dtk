@@ -482,7 +482,7 @@ void fn_3_E4A38(Mtx m, StadiumMeshData* mesh) {
             }
         } while (--count != 0);
     }
-    PSVECScale((Vec*)&g_Ball.AtBat_Contact_BallPos, 1.0f, &ball);
+    PSVECScale((Vec*)&g_Ball.ballPosition, 1.0f, &ball);
 }
 
 // .text:0x000E48D0 size:0x168 mapped:0x80723964
@@ -563,9 +563,9 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
             PSMTXConcat(m, joint, m);
             PSMTXMultVec(m, &held, &held);
             held.y *= -1.0f;
-            g_Ball.AtBat_Contact_BallPos.x = held.x;
-            g_Ball.AtBat_Contact_BallPos.y = held.y;
-            g_Ball.AtBat_Contact_BallPos.z = held.z;
+            g_Ball.ballPosition.x = held.x;
+            g_Ball.ballPosition.y = held.y;
+            g_Ball.ballPosition.z = held.z;
         }
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED && plant->state != PLANT_IDLE &&
             plant->state != PLANT_SHRINK) {
@@ -615,12 +615,12 @@ void fn_3_E3914(YoshiPlantObj* plant) {
     if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
         return;
     }
-    if (g_Ball.AtBat_Contact_BallPos.y > 11.0) {
+    if (g_Ball.ballPosition.y > 11.0) {
         return;
     }
     head = plant->pos;
     head.y += 1.4000000000000001;
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &head, &delta);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &head, &delta);
     delta.y = 0.0f;
     if (PSVECMag(&delta) <= 12.5) {
         swing = g_Ball.currentStarSwing2;
@@ -687,7 +687,7 @@ E(u8, BOOL) tryPlantCatchAndBeginSpitAim(YoshiPlantObj* plant) {
     PSMTXMultVec(m, &mouth, &mouth);
     mouth.y *= -1.0f;
     reach = 2.2f * plant->scale;
-    if ((f32)fabs(calculateBallInterceptDistance(&g_Ball.pastCoordinates[0], &g_Ball.AtBat_Contact_BallPos,
+    if ((f32)fabs(calculateBallInterceptDistance(&g_Ball.pastCoordinates[0], &g_Ball.ballPosition,
                                                  (VecXYZ*)&mouth, NULL)) <= reach) {
         plant->state = PLANT_SPIT;
         parkPlant_setAnim(plant, 7);
@@ -736,9 +736,9 @@ void nadoRelated(YoshiPlantObj* plant) {
         ang = 0.017453292f * ang;
         x = plant->scale * (5.0 * sinf_kludge(ang)) + plant->pos.x;
         z = plant->scale * (-5.0 * cosf_kludge(ang)) + plant->pos.z;
-        g_Ball.AtBat_Contact_BallPos.x = x;
-        g_Ball.AtBat_Contact_BallPos.y = 2.0 * plant->scale;
-        g_Ball.AtBat_Contact_BallPos.z = z;
+        g_Ball.ballPosition.x = x;
+        g_Ball.ballPosition.y = 2.0 * plant->scale;
+        g_Ball.ballPosition.z = z;
         g_Ball.physicsSubstruct.velocity.x = 0.1 * sinf_kludge(ang);
         g_Ball.physicsSubstruct.velocity.y = 0.0f;
         g_Ball.physicsSubstruct.velocity.z = 0.1 * -cosf_kludge(ang);
@@ -792,7 +792,7 @@ E(u8, BOOL) updatePlantCatchState(YoshiPlantObj* plant) {
     if (plant->curAnim >= 4 && plant->curAnim <= 6) {
         return TRUE;
     }
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&g_Ball.pastCoordinates[0], &delta);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, (Vec*)&g_Ball.pastCoordinates[0], &delta);
     if (0.0f != PSVECMag(&delta)) {
         return fn_3_E29B4(plant);
     }
@@ -807,12 +807,12 @@ E(u8, BOOL) fn_3_E29B4(YoshiPlantObj* plant) {
     f32 speed;
     f32 dist;
 
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &pos, &diff);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &pos, &diff);
     diff.y = 0.0f;
     dist = PSVECMag(&diff);
-    if (5.5 * plant->scale > dist && g_Ball.AtBat_Contact_BallPos.y >= 1.5 * plant->scale &&
-        g_Ball.AtBat_Contact_BallPos.y <= 8.5 * plant->scale) {
-        if (g_Ball.AtBat_Contact_BallPos.y < 5.0 * plant->scale) {
+    if (5.5 * plant->scale > dist && g_Ball.ballPosition.y >= 1.5 * plant->scale &&
+        g_Ball.ballPosition.y <= 8.5 * plant->scale) {
+        if (g_Ball.ballPosition.y < 5.0 * plant->scale) {
             parkPlant_setAnim(plant, 4);
         } else {
             parkPlant_setAnim(plant, 5);
@@ -832,7 +832,7 @@ E(u8, BOOL) fn_3_E28DC(YoshiPlantObj* plant) {
     Vec pos = plant->pos;
     Vec diff;
 
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &pos, &diff);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &pos, &diff);
     diff.y = 0.0f;
     if (2.5 >= PSVECMag(&diff)) {
         parkPlant_setAnim(plant, 6);
@@ -989,7 +989,7 @@ void fn_3_E2034(YoshiPlantObj* plant) {
     Vec fwd = { 0.0f, 0.0f, -1.0f };
     f32 ang;
 
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &plant->pos, &toBall);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &plant->pos, &toBall);
     toBall.y = 0.0f;
     PSVECNormalize(&toBall, &toBall);
     PSVECNormalize(&fwd, &fwd);

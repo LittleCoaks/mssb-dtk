@@ -747,7 +747,7 @@ void practiceGoalHud_init(void) {
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING || g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
         PRACTICE_RECORD(scene, 0)->elementIndex = 0x3B;
     }
-    scene->_1A = g_Practice.guidedPracticeCounter;
+    scene->_1A = g_Practice.goalProgress;
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
         PRACTICE_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -808,7 +808,7 @@ void practiceGoalHud_updateCounter(PracticeScene* scene) {
 
     load_Icon(scene, 1, 3, 0x32, count);
     load_Icon(scene, 1, 4, 0x32, count);
-    count = g_Practice.guidedPracticeCounter;
+    count = g_Practice.goalProgress;
     load_Icon(scene, 1, 1, 0x32, count);
     load_Icon(scene, 1, 2, 0x32, count);
     if (count != scene->_1A) {

@@ -12,7 +12,7 @@
 static inline void rollBuntIntent(void) {
     g_AiLogic.batterAIBuntRollPending = FALSE;
     g_AiLogic.batterAIBuntInd = FALSE;
-    if (g_Scores._A6 <= 2 && g_Scores._pad_AC >= 2 && g_BallsStrikesOuts.outs <= 1 &&
+    if (g_Scores.scoreDifference <= 2 && g_Scores.inningPhase >= 2 && g_BallsStrikesOuts.outs <= 1 &&
         (g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST) ||
          g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND))) {
         if (RandomInt_Game(100) < batterAIBuntProb[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
@@ -87,20 +87,20 @@ void batterAIPlanNextPitch(void) {
             g_AiLogic.batterAIStartingBoxSpot = 1;
             g_AiLogic.batterAIBoxMoveState = BATTER_AI_BOX_MOVE_STAY;
         } else {
-            g_AiLogic.aIBatterDifficulty = batterAIInvertLevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+            g_AiLogic.aIBatterDifficulty = batterAIInvertLevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome]];
             g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BATTER_AI_SWING_SLAP;
             if (!g_d_GameSettings.minigamesEnabled && g_GameLogic.freeFieldingPracticeInd == 0) {
                 if (g_AiLogic.batterAIABStrat < 0) {
                     g_AiLogic.batterAIABStrat = 0;
                     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] != 0) {
                         situation = -1;
-                        // g_Scores._A6 is the difference in runs and _pad_AC grows from 1 to 5 as the game goes on.
-                        if (g_Scores.Inning >= g_Scores.inningLimit && g_BallsStrikesOuts.outs == 2 && g_Scores._A6 != 0) {
+                        // inningPhase grows from 1 to 5 as the game goes on.
+                        if (g_Scores.Inning >= g_Scores.inningLimit && g_BallsStrikesOuts.outs == 2 && g_Scores.scoreDifference != 0) {
                             situation = 0;
                         } else if ((g_RunningLogic.runnersOnFieldMask & RUNNER_BIT_ON_THIRD) || g_RunningLogic.nOffensivePlayersOnField >= 3) {
                             situation = 1;
-                        } else if (g_Scores._pad_AC >= 2 && g_Scores._A6 <= 1 &&
-                                   g_AiLogic.aiUsedStarSwingInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] == 0) {
+                        } else if (g_Scores.inningPhase >= 2 && g_Scores.scoreDifference <= 1 &&
+                                   g_AiLogic.aiUsedStarSwingInd[g_GameLogic.battingTeamIsHome] == 0) {
                             situation = 2;
                         }
                         if (situation >= 0 &&
@@ -151,7 +151,7 @@ void batterAIPlanNextPitch(void) {
             }
             g_AiLogic.batterAIStealIndicator = FALSE;
             roll = RandomInt_Game(100);
-            difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
             if (roll < batterAIPerfectStealProb[difficulty]) {
                 g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[2] - 1;
             } else {
@@ -191,10 +191,10 @@ void batterAIPlanNextPitch(void) {
                 bunting = 1;
             }
             frameSpan = batterAIDecisionFrameRange[bunting][1] - batterAIDecisionFrameRange[bunting][0];
-            g_AiLogic.batterAIDecisionFrame = (int)((f32)frameSpan * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]) + batterAIDecisionFrameRange[bunting][0];
+            g_AiLogic.batterAIDecisionFrame = (int)((f32)frameSpan * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIDecisionFrameRange[bunting][0];
             g_AiLogic.batterAIPitchReadFrame = batterAIPitchReadFrameRange[0] +
                 (int)((f32)(batterAIPitchReadFrameRange[1] - batterAIPitchReadFrameRange[0]) *
-                      g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]);
+                      g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]);
             g_AiLogic.batterAIStartingBoxSpot = RandomIndexFromWeights(batterAIStartingBoxSpotWeights[g_Batter.characterClass], 3);
             g_AiLogic.batterAIBoxMoveState = BATTER_AI_BOX_MOVE_PICK_SPOT;
             if (RandomInt_Game(100) < batterAIStayInPlaceProb[g_AiLogic.aIBatterDifficulty]) {
@@ -749,7 +749,7 @@ void batterAIRollSteal(void) {
     f32 chance;
     g_AiLogic.batterAIStealIndicator = FALSE;
     roll = RandomInt_Game(100);
-    difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+    difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     if (roll < batterAIPerfectStealProb[difficulty]) {
         g_AiLogic.batterAIStealingStartFrame = perfectStealWindowFrames[2] - 1;
     } else {

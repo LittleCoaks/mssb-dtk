@@ -216,7 +216,7 @@ void animateStarHits_Pitches(void) {
         queueStarPitchEffect(0, g_Pitcher.starPitchType, g_Pitcher.windupCountdownUntilBallReleased);
     }
     if (g_Ball.pitchHangtimeCounter == 1) {
-        captainStarEffect_start(FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+        captainStarEffect_start(FALSE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
         switch (g_Pitcher.starPitchType) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
@@ -238,7 +238,7 @@ void animateStarHits_Pitches(void) {
         return;
     }
     if (animRelated.captainStarEffect == CAPTAIN_STAR_EFFECT_FIREBALL) {
-        captainStarEffect_update(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
+        captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_MARIO && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_LUIGI) {
             captainStarEffect_stop();
@@ -247,7 +247,7 @@ void animateStarHits_Pitches(void) {
         }
     }
     if (animRelated.captainStarEffect == CAPTAIN_STAR_EFFECT_EGG) {
-        captainStarEffect_update(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
+        captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO) {
             captainStarEffect_stop();
@@ -259,32 +259,32 @@ void animateStarHits_Pitches(void) {
         switch (g_Ball.currentStarSwing) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
                 animRelated.captainStarEffect = CAPTAIN_STAR_EFFECT_FIREBALL;
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
-                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
                 break;
             case CAPTAIN_STAR_TYPE_YOSHI:
             case CAPTAIN_STAR_TYPE_BIRDO:
-                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
                 animRelated.captainStarEffect = CAPTAIN_STAR_EFFECT_EGG;
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
                 animRelated.captainStarEffect = CAPTAIN_STAR_EFFECT_BULLET;
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
-                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z);
                 animRelated.captainStarEffect = CAPTAIN_STAR_EFFECT_GARLIC;
                 break;
         }
     }
     if (animRelated.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
-        captainStarEffect_update(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
+        captainStarEffect_update(g_Ball.ballPosition.x, -g_Ball.ballPosition.y, g_Ball.ballPosition.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing == 0) {
             captainStarEffect_stop();

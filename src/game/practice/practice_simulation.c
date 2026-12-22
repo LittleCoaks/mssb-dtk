@@ -154,7 +154,7 @@ static inline void practiceResetForMenu(void) {
 void loadPracticeScreen(void) {
     u8 team;
 
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         practice_loadCharacterData();
         team = lbl_80366158[0x27];
@@ -163,30 +163,30 @@ void loadPracticeScreen(void) {
         g_GameLogic.homeTeamInd = 0;
         g_GameLogic.teamBatting = 1;
         g_GameLogic.teamFielding = 0;
-        g_GameLogic.homeTeamBattingInd_fieldingTeam = 1;
-        g_GameLogic.awayTeamBattingInd_battingTeam = 0;
-        g_GameLogic.teams[0] = team;
-        g_GameLogic.teams[1] = team;
+        g_GameLogic.battingTeamIsHome = 1;
+        g_GameLogic.fieldingTeamIsHome = 0;
+        g_GameLogic.teamPort[0] = team;
+        g_GameLogic.teamPort[1] = team;
         g_GameLogic.Team_CaptainRosterLoc[0] = 0;
         g_GameLogic.Team_CaptainRosterLoc[1] = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case 1:
         screenTextArray.textBanks[TEXT_BANK_PRACTICE] = (TextBank*)ARAMTransfer(PracticeScreenFiles, 0, 1, 0);
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case 2:
         if ((s8)lbl_803C6CF8[0x715] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
-            sound_crowd_EffectsStruct._2C = 0;
-            g_GameLogic._125++;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_GameLogic.gameStatusStep++;
             setTextSkipPorts(g_Practice.homeAwayByte, -1, -1, -1);
         }
         break;
     case 3:
         if (soundBank_loadCharacterStep(0)) {
-            sound_crowd_EffectsStruct._2C = 0;
-            g_GameLogic._125++;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_GameLogic.gameStatusStep++;
         }
         break;
     default:
@@ -197,8 +197,8 @@ void loadPracticeScreen(void) {
         practice_loadAllGraphics(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
         g_Practice.returnToPracticeMenuState = 1;
-        g_Practice.someCharID1 = CHAR_ID_NONE;
-        g_Practice.someCharID2 = CHAR_ID_NONE;
+        g_Practice.loadedVoiceCharID1 = CHAR_ID_NONE;
+        g_Practice.loadedVoiceCharID2 = CHAR_ID_NONE;
         g_Practice.progressNeedsSave = FALSE;
         g_Practice.showMenuIntro = TRUE;
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -294,8 +294,8 @@ BOOL practice_relatedToSettingCharacters(void) {
 
     if (!g_Practice.characterLoadStarted) {
         g_Practice.characterLoadStarted = TRUE;
-        g_Practice.someCharID3 = -1;
-        g_Practice.someCharID4 = -1;
+        g_Practice.voiceCharIDToLoad1 = -1;
+        g_Practice.voiceCharIDToLoad2 = -1;
         switch (g_Practice.practiceType_2) {
         case PRACTICE_TYPE_BATTING:
             secondary = 1;
@@ -322,46 +322,46 @@ BOOL practice_relatedToSettingCharacters(void) {
             secondary = -1;
         }
         if (secondary < 0) {
-            if ((g_Practice.someCharID1 >= 0 && CHAR_STATIC_ROW(g_Practice.someCharID1) == CHAR_STATIC_ROW(primary)) ||
-                (g_Practice.someCharID2 >= 0 && CHAR_STATIC_ROW(g_Practice.someCharID2) == CHAR_STATIC_ROW(primary))) {
+            if ((g_Practice.loadedVoiceCharID1 >= 0 && CHAR_STATIC_ROW(g_Practice.loadedVoiceCharID1) == CHAR_STATIC_ROW(primary)) ||
+                (g_Practice.loadedVoiceCharID2 >= 0 && CHAR_STATIC_ROW(g_Practice.loadedVoiceCharID2) == CHAR_STATIC_ROW(primary))) {
                 return TRUE;
             }
-            previous = g_Practice.someCharID2;
+            previous = g_Practice.loadedVoiceCharID2;
             if (previous >= 0) {
                 soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
-            } else if (g_Practice.someCharID1 < 0) {
-                g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
+                g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+            } else if (g_Practice.loadedVoiceCharID1 < 0) {
+                g_Practice.loadedVoiceCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
             } else {
-                g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+                g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
             }
-            g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-        } else if (g_Practice.someCharID1 >= 0) {
+            g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+        } else if (g_Practice.loadedVoiceCharID1 >= 0) {
             do {
-                previous = g_Practice.someCharID1;
+                previous = g_Practice.loadedVoiceCharID1;
                 if (CHAR_STATIC_TRACKER_IDX(previous) != CHAR_STATIC_TRACKER_IDX(secondary)) {
                     if (CHAR_STATIC_TRACKER_IDX(previous) == CHAR_STATIC_TRACKER_IDX(primary)) {
                         primary = secondary;
                     } else {
                         soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(g_Practice.someCharID2));
-                        g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-                        g_Practice.someCharID4 = CHAR_STATIC_TRACKER_IDX(secondary);
-                        g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
-                        g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(secondary);
+                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(g_Practice.loadedVoiceCharID2));
+                        g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+                        g_Practice.voiceCharIDToLoad2 = CHAR_STATIC_TRACKER_IDX(secondary);
+                        g_Practice.loadedVoiceCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
+                        g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(secondary);
                         break;
                     }
                 }
-                previous = g_Practice.someCharID2;
+                previous = g_Practice.loadedVoiceCharID2;
                 if (CHAR_STATIC_TRACKER_IDX(previous) != CHAR_STATIC_TRACKER_IDX(primary)) {
                     soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                    g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-                    g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+                    g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+                    g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
                 }
             } while (0);
         }
     }
-    if (g_Practice.someCharID3 >= 0 && !soundBank_loadTwoCharactersStep(g_Practice.someCharID3, g_Practice.someCharID4)) return FALSE;
+    if (g_Practice.voiceCharIDToLoad1 >= 0 && !soundBank_loadTwoCharactersStep(g_Practice.voiceCharIDToLoad1, g_Practice.voiceCharIDToLoad2)) return FALSE;
     return TRUE;
 }
 

@@ -62,7 +62,7 @@ void freeFieldingPracticeSwitcher(void) {
         }
         break;
     case PRACTICE_STATE_3: {
-        int team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
+        int team = g_GameLogic.battingTeamIsHome;
         int batting = g_GameLogic.teamBatting;
         int batter = g_GameLogic.currentBatterPerTeam[team];
         CharacterStats (*row)[PLAYERS_PER_TEAM];
@@ -169,16 +169,16 @@ void fieldingPractice_resetMem(void) {
         g_Practice.aIEnabled = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] = 1;
         g_Practice.freePracticeInd_writeOnly = 1;
-        g_GameLogic.pitcherAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
+        g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
         g_Practice.rosterID = 1;
-        g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
-        g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
+        g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
+        g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] = 1;
     } else {
         g_Practice.practiceBatterHandedness = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] = 1;
         g_Practice.freeFieldingInd_writeOnly = 1;
-        g_GameLogic.batterAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
-        g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
+        g_GameLogic.batterAIInd[g_GameLogic.battingTeamIsHome] = 1;
+        g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] = 1;
     }
     g_Practice.frames_sincePracticeCompleted = 0;
     resetCount();
@@ -193,7 +193,7 @@ void fieldingPractice_resetMem(void) {
 
 void unused_matchSimulationRelated(void) {
     g_GameLogic.hudElementLoadingInd = 0;
-    g_GameLogic.hudLoadingRelated = 0;
+    g_GameLogic.hudHiddenBetweenPlays = 0;
     if (g_Ball.totalFramesAtPlay < 0x7FFE) {
         g_Ball.totalFramesAtPlay++;
     } else {
@@ -265,7 +265,7 @@ void practiceRelated(void) {
     if (g_BallsStrikesOuts.outs >= 3) {
         g_BallsStrikesOuts.outs = 0;
     }
-    g_Practice.guidedPracticeCompletionRelated = 0;
+    g_Practice.goalReachedInd = 0;
 }
 #pragma dont_inline reset
 

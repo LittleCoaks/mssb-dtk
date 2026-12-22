@@ -6,7 +6,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 
-extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
+extern SimulationControl g_SimulationControl;
 
 // Runners that force the one ahead of them, for g_RunningLogic.runnersAtStartOfPlayMask
 #define RUNNER_ON_FIRST (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)
@@ -93,10 +93,10 @@ static inline int randomIntSim(int max) {
     if (max <= 1) {
         return 0;
     }
-    g_UnkSimulation_31AC0._00 = g_UnkSimulation_31AC0._00 + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
+    g_SimulationControl.randomCounter = g_SimulationControl.randomCounter + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
                                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
-                                ((u8)g_Ball.StaticRandomInt2) + (g_UnkSimulation_31AC0._00 / max);
-    ret = g_UnkSimulation_31AC0._00 % (u32)max;
+                                ((u8)g_Ball.StaticRandomInt2) + (g_SimulationControl.randomCounter / max);
+    ret = g_SimulationControl.randomCounter % (u32)max;
     if (ret < 0) {
         ret = -ret;
     }
@@ -411,7 +411,7 @@ BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void) {
 
     if (g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_ON_HIT) {
         // _A0 is the score at the start of the play.
-        runsThisPlay = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total - g_Scores._A0;
+        runsThisPlay = g_Scores.scores[g_GameLogic.battingTeamIsHome].total - g_Scores.battingTeamScoreAtStartOfPlay;
         if (runsThisPlay == 1 && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             runnerScoredOnlyRun = TRUE;
         }
@@ -548,7 +548,7 @@ void atBatBuntResult(void) {
 
     // BUG: _9E is the runs already in this inning when the play started, so this is never true. The
     // comparison looks reversed: a run scoring on the bunt would make the right side larger.
-    if (g_Scores._9E > g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1]) {
+    if (g_Scores.inningRunsAtStartOfPlay > g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1]) {
         storedInningInfo.abResultTemporary = DETAILED_RESULT_SQUEEZE_BUNT_CAUGHT;
         return;
     }

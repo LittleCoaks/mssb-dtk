@@ -1459,8 +1459,8 @@ void chompState1_awake(PalaceChompObj* obj) {
 
     memcpy(&pos, &obj->pos, sizeof(Vec));
     pos.y += 4.5;
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && !(g_Ball.AtBat_Contact_BallPos.y > 10.0)) {
-        PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &pos, &diff);
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && !(g_Ball.ballPosition.y > 10.0)) {
+        PSVECSubtract((Vec*)&g_Ball.ballPosition, &pos, &diff);
         memcpy(&dir, &diff, sizeof(Vec));
         dir.y = 0.0f;
         isZero = !PSVECMag(&dir);
@@ -1561,9 +1561,9 @@ void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
         chompFlat.x = obj->pos.x;
         chompFlat.y = 0.0f;
         chompFlat.z = obj->pos.z;
-        ballFlat.x = g_Ball.AtBat_Contact_BallPos.x;
+        ballFlat.x = g_Ball.ballPosition.x;
         ballFlat.y = 0.0f;
-        ballFlat.z = g_Ball.AtBat_Contact_BallPos.z;
+        ballFlat.z = g_Ball.ballPosition.z;
         PSVECSubtract(&ballFlat, &chompFlat, &d);
         if (!PSVECMag(&d)) {
             d.z = 0.0f;
@@ -1584,7 +1584,7 @@ void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
         }
         deg = 57.29578f * ang;
         if ((PSVECMag(&d) <= 12.5f || g_Ball.ballState == BALL_STATE_HELD) && obj->attacksRemaining > 0 &&
-            g_Ball.AtBat_Contact_BallPos.y <= 10.0) {
+            g_Ball.ballPosition.y <= 10.0) {
             obj->state = PALACE_CHOMP_ATTACKING;
             obj->targetYaw = deg;
             obj->velo.x = 0.26f * (f32)cos(0.017453292f * obj->targetYaw);
@@ -1652,14 +1652,14 @@ void chomp_attack(PalaceChompObj* obj) {
     if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_FIELDED) {
         chompPos = obj->pos;
         chompPos.y += 4.5;
-        PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &chompPos, &d);
-        if (g_Ball.AtBat_Contact_BallPos.y < chompPos.y) {
+        PSVECSubtract((Vec*)&g_Ball.ballPosition, &chompPos, &d);
+        if (g_Ball.ballPosition.y < chompPos.y) {
             d.y = 0.0f;
         }
         if (PSVECMag(&d) < 4.5) {
             PSVECNormalize(&d, &knockDir);
-            g_Ball.AtBat_Contact_BallPos.x = 4.5 * knockDir.x + chompPos.x;
-            g_Ball.AtBat_Contact_BallPos.z = 4.5 * knockDir.z + chompPos.z;
+            g_Ball.ballPosition.x = 4.5 * knockDir.x + chompPos.x;
+            g_Ball.ballPosition.z = 4.5 * knockDir.z + chompPos.z;
             g_Ball.physicsSubstruct.velocity.x = 0.3 * knockDir.x;
             g_Ball.physicsSubstruct.velocity.y = 0.3 * knockDir.y;
             g_Ball.physicsSubstruct.velocity.z = 0.3 * knockDir.z;
@@ -1671,9 +1671,9 @@ void chomp_attack(PalaceChompObj* obj) {
             g_FieldingLogic.knockoutFinished = TRUE;
             chompCollision_processStarHitVariables();
             palaceHitStates[1] = 1;
-            palaceHitPositions[1].x = g_Ball.AtBat_Contact_BallPos.x;
-            palaceHitPositions[1].y = -g_Ball.AtBat_Contact_BallPos.y;
-            palaceHitPositions[1].z = g_Ball.AtBat_Contact_BallPos.z;
+            palaceHitPositions[1].x = g_Ball.ballPosition.x;
+            palaceHitPositions[1].y = -g_Ball.ballPosition.y;
+            palaceHitPositions[1].z = g_Ball.ballPosition.z;
         }
     }
     if (chomp_isChainStretched((StadiumObject*)obj)) {
@@ -2060,9 +2060,9 @@ void fn_3_D196C(int idx) {
         initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &v, NULL, 0xD);
         i = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0;
         palaceHitStates[i] = 1;
-        palaceHitPositions[i].x = g_Ball.AtBat_Contact_BallPos.x;
-        palaceHitPositions[i].y = -g_Ball.AtBat_Contact_BallPos.y;
-        palaceHitPositions[i].z = g_Ball.AtBat_Contact_BallPos.z;
+        palaceHitPositions[i].x = g_Ball.ballPosition.x;
+        palaceHitPositions[i].y = -g_Ball.ballPosition.y;
+        palaceHitPositions[i].z = g_Ball.ballPosition.z;
         ballState_thrown_to_holding();
         processFielderAutoCatch();
         g_FieldingLogic.knockoutFinished = 1;
@@ -2202,7 +2202,7 @@ void maybePalaceCTRLRelated(StadiumObject* obj) {
     fn_3_D141C(obj);
     PSVECAdd(&obj->anchorB->pos, &obj->anchorA->pos, &mid);
     PSVECScale(&mid, 0.5f, &mid);
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_GameLogic.framesInLiveBallScene >= 0) {
         PSVECSubtract(&mid, &obj->pos, &delta);
         dist = PSVECMag(&delta);
         count = obj->_B4[0] + 1;
@@ -2294,9 +2294,9 @@ void palaceNadoLogic(StadiumObject* o) {
     }
     switch (obj->state) {
     case 0:
-        ball.x = g_Ball.AtBat_Contact_BallPos.x;
-        ball.y = g_Ball.AtBat_Contact_BallPos.y;
-        ball.z = g_Ball.AtBat_Contact_BallPos.z;
+        ball.x = g_Ball.ballPosition.x;
+        ball.y = g_Ball.ballPosition.y;
+        ball.z = g_Ball.ballPosition.z;
         PSVECSubtract(&ball, &obj->pos, &d);
         d.y = 0.0f;
         if (!((g_Ball.currentStarSwing2 == 3) | (g_Ball.currentStarSwing2 == 4) | (g_Ball.currentStarSwing2 == 0xB) |
@@ -2310,17 +2310,17 @@ void palaceNadoLogic(StadiumObject* o) {
         break;
     case 1:
         obj->yaw += (f32)obj->dir * obj->speed;
-        ball.x = g_Ball.AtBat_Contact_BallPos.x;
+        ball.x = g_Ball.ballPosition.x;
         ball.y = 0.0f;
-        ball.z = g_Ball.AtBat_Contact_BallPos.z;
+        ball.z = g_Ball.ballPosition.z;
         PSVECSubtract(&ball, &obj->pos, &d);
         d.y = 0.0f;
         mag = PSVECMag(&d);
         if (mag < 5.0f) {
             PSVECNormalize(&d, &d);
             PSVECScale(&d, 5.0f, &d);
-            g_Ball.AtBat_Contact_BallPos.x = obj->pos.x + d.x;
-            g_Ball.AtBat_Contact_BallPos.z = obj->pos.z + d.z;
+            g_Ball.ballPosition.x = obj->pos.x + d.x;
+            g_Ball.ballPosition.z = obj->pos.z + d.z;
             obj->state = 2;
             setValsForPlantCatches();
             stadiumObjectCollision.hazardHitActive = 1;
@@ -2388,9 +2388,9 @@ void fn_3_D0534(PalaceNadoObj* obj) {
     f32 xSum;
 
     lbl_3_bss_A030 += obj->speed;
-    ball.x = g_Ball.AtBat_Contact_BallPos.x;
-    ball.y = g_Ball.AtBat_Contact_BallPos.y;
-    ball.z = g_Ball.AtBat_Contact_BallPos.z;
+    ball.x = g_Ball.ballPosition.x;
+    ball.y = g_Ball.ballPosition.y;
+    ball.z = g_Ball.ballPosition.z;
     PSVECSubtract(&ball, &obj->pos, &d);
     d.y = 0.0f;
     e = d;
@@ -2439,9 +2439,9 @@ void fn_3_D0534(PalaceNadoObj* obj) {
     }
     zSum = d.z + obj->pos.z;
     xSum = d.x + obj->pos.x;
-    g_Ball.AtBat_Contact_BallPos.y = ball.y;
-    g_Ball.AtBat_Contact_BallPos.x = xSum;
-    g_Ball.AtBat_Contact_BallPos.z = zSum;
+    g_Ball.ballPosition.y = ball.y;
+    g_Ball.ballPosition.x = xSum;
+    g_Ball.ballPosition.z = zSum;
 }
 
 // .text:0x000D052C size:0x8 mapped:0x8070F5C0
@@ -2460,11 +2460,11 @@ void fn_3_D0490(void) {
 
     palaceHitStates[idx] = 1;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x =
-        g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.ballPosition.x;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y =
-        -g_Ball.AtBat_Contact_BallPos.y;
+        -g_Ball.ballPosition.y;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z =
-        g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballPosition.z;
 }
 
 // .text:0x000D0284 size:0x20C mapped:0x8070F318
@@ -2718,9 +2718,9 @@ void starHitAnimation(int idx) {
         }
         obj->effect = allocParticleEffect((void*)fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
         if (obj->effect != NULL) {
-            ballPos.x = g_Ball.AtBat_Contact_BallPos.x;
-            ballPos.y = g_Ball.AtBat_Contact_BallPos.y;
-            ballPos.z = g_Ball.AtBat_Contact_BallPos.z;
+            ballPos.x = g_Ball.ballPosition.x;
+            ballPos.y = g_Ball.ballPosition.y;
+            ballPos.z = g_Ball.ballPosition.z;
             pos = ballPos;
             fn_3_CF278(obj, pos);
         }
@@ -2870,11 +2870,11 @@ void fn_3_CEC98(void) {
 
     palaceHitStates[idx] = 1;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x =
-        g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.ballPosition.x;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y =
-        -g_Ball.AtBat_Contact_BallPos.y;
+        -g_Ball.ballPosition.y;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z =
-        g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballPosition.z;
 }
 
 // .text:0x000CEBBC size:0xDC mapped:0x8070DC50

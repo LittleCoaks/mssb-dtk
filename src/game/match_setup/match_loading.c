@@ -29,7 +29,7 @@ extern struct {
     u8 _00[4];
     u8 step;
     u8 _05[7];
-} g_UnkSimulation_31AC0;
+} g_SimulationControl;
 
 extern u8 animRelated[0x124];
 extern u8 lbl_8037169C[0x1C];
@@ -152,84 +152,84 @@ static inline s16 getRosterSlotCharID(u8 slot) {
 void fn_3_5A28C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    switch (g_UnkSimulation_31AC0.step) {
+    switch (g_SimulationControl.step) {
     case 0:
         lbl_8037169C[0x1B] = calledWhenStartingMatch();
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         // fallthrough
     case 1:
         animRelated[0xA4] = 0;
         if (fn_80020218()) {
             if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
                 animRelated[0xA4] = 1;
-                g_UnkSimulation_31AC0.step++;
+                g_SimulationControl.step++;
             }
         } else {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 2:
         item->state = 0;
         startAudioFileLoaderTask(1, soundBank_pushMinigameGroups);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 3:
         if (item->state != 0) {
             item->state = 0;
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 4: {
         s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
         startAudioFileLoaderTask(charID + 5, soundBank_pushCharacterGroup);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     }
     case 5:
         if (item->state != 0) {
             if (audioFileDescriptors[0x39A] != 0x11) {
                 audioFileDescriptors[0x39A]++;
-                g_UnkSimulation_31AC0.step = 4;
+                g_SimulationControl.step = 4;
             } else {
                 audioFileDescriptors[0x39A] = 0;
                 item->state = 0;
-                g_UnkSimulation_31AC0.step++;
+                g_SimulationControl.step++;
             }
         }
         break;
     case 6:
         startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 7:
         if (item->state != 0) {
             item->state = 0;
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 8:
         FrameCountOfEntireGame.loadingDone = FALSE;
         insertSceneTask(manageLoadingState, 0);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 9:
         if (FrameCountOfEntireGame.loadingDone != 0) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 10:
         if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 11:
         if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 12:
         if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 13:
@@ -238,21 +238,21 @@ void fn_3_5A28C(void) {
                 break;
             }
         }
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         // fallthrough
     case 14:
         stadiumSetupRelated();
         fn_8001A3FC(0);
-        g_UnkSimulation_31AC0.step = 0x11;
+        g_SimulationControl.step = 0x11;
         break;
     case 17:
-        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
-        g_UnkSimulation_31AC0.step++;
+        sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
+        g_SimulationControl.step++;
         break;
     case 18:
         if (lbl_803C6CF8[0x715] == 1) {
             sound_relocateSoundTables();
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     default:
@@ -265,11 +265,11 @@ void fn_3_5A28C(void) {
 void fn_3_59F40(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    switch (g_UnkSimulation_31AC0.step) {
+    switch (g_SimulationControl.step) {
     case 0:
         item->state = 0;
         animRelated[0xD8] = 0;
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -277,92 +277,92 @@ void fn_3_59F40(void) {
         } else {
             startAudioFileLoaderTask(0x2E, fn_3_90764);
         }
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 2:
         if (item->state != 0) {
             item->state = 0;
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 3:
-        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
-        g_UnkSimulation_31AC0.step++;
+        sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
+        g_SimulationControl.step++;
         break;
     case 4:
         if (lbl_803C6CF8[0x715] == 1) {
             sound_relocateSoundTables();
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 5:
         stadiumSetupRelated();
         HUGE_ANIM_FLAG(0x2D7D) = 0;
         fn_8001A25C();
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 6:
         if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 7:
         if (maybeLoadHUDObjectFromMemory()) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 8:
         if (g_SceneEffects[0x3B0] == 0) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 9:
         if (mm_LoadCommonArchiveStep()) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 10:
         loadSomeDataFile();
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 11:
         if (lbl_803C6CF8[0x715] == 1) {
             someAllocFunction();
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 12:
         screenTextArray.textBanks[TEXT_BANK_MATCH] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 13:
         if (lbl_803C6CF8[0x715] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 14:
         if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 15:
         if (diskReadRelated(&CommonUIFiles_inGame[3], 3)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                g_UnkSimulation_31AC0.step = 0x10;
+                g_SimulationControl.step = 0x10;
             } else {
-                g_UnkSimulation_31AC0.step = 0x11;
+                g_SimulationControl.step = 0x11;
             }
         }
         break;
     case 16:
         if (diskReadRelated(&CommonUIFiles_inGame[4], 0xE)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 17:
         if (diskReadRelated(&CommonUIFiles_inGame[5], 0x14)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 18:
@@ -375,68 +375,68 @@ void fn_3_59F40(void) {
 void fn_3_59C2C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    switch (g_UnkSimulation_31AC0.step) {
+    switch (g_SimulationControl.step) {
     case 0:
         item->state = 0;
         startAudioFileLoaderTask(3, fn_3_91064);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 1:
         if (item->state != 0) {
             item->state = 0;
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 2:
         startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 3:
         if (item->state != 0) {
             item->state = 0;
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 4:
         FrameCountOfEntireGame.loadingDone = FALSE;
         insertSceneTask(manageLoadingState, 0);
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 5:
         if (FrameCountOfEntireGame.loadingDone == TRUE) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 6:
         if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 7:
         if (diskReadRelated(&CommonUIFiles_inGame[14], 0xB)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 8:
         if (diskReadRelated(&CommonUIFiles_inGame[29], 9)) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 9:
-        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(&sequencedSongsPracticeFileDescriptor, 0, 0, 0);
-        g_UnkSimulation_31AC0.step++;
+        sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(&sequencedSongsPracticeFileDescriptor, 0, 0, 0);
+        g_SimulationControl.step++;
         break;
     case 10:
         if (lbl_803C6CF8[0x715] == 1) {
             sound_relocateSoundTables();
-            sound_crowd_EffectsStruct._2C = 0;
-            g_UnkSimulation_31AC0.step++;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_SimulationControl.step++;
         }
         break;
     case 11:
         if (fn_3_90928()) {
-            sound_crowd_EffectsStruct._2C = 0;
-            g_UnkSimulation_31AC0.step++;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_SimulationControl.step++;
         }
         break;
     case 12:
@@ -445,26 +445,26 @@ void fn_3_59C2C(void) {
         fn_8001A3FC(2);
         HUGE_ANIM_FLAG(0x2D7D) = 0;
         fn_80019A60();
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 13:
         if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 14:
         if (practiceModel_loadStep()) {
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     case 15:
         loadSomeDataFile();
-        g_UnkSimulation_31AC0.step++;
+        g_SimulationControl.step++;
         break;
     case 16:
         if (lbl_803C6CF8[0x715] == 1) {
             someAllocFunction();
-            g_UnkSimulation_31AC0.step++;
+            g_SimulationControl.step++;
         }
         break;
     default:
@@ -520,11 +520,11 @@ void initializeSomethingDuringTransition(void) {
     int i;
 
     for (i = 0; i < 5; i++) {
-        g_UnkSound_32718.queue[i] = 0;
+        g_HudEventQueue.queue[i] = 0;
     }
-    g_UnkSound_32718._00 = 0;
-    g_UnkSound_32718._07 = 0;
-    g_UnkSound_32718.hudPopupCode = 0;
+    g_HudEventQueue.framesInCurrentEvent = 0;
+    g_HudEventQueue.currentEvent = 0;
+    g_HudEventQueue.hudPopupCode = 0;
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC
@@ -554,25 +554,25 @@ void QueueTextToDisplay(int arg0) {
     if (g_GameLogic.playOver != 0) {
         return;
     }
-    if (g_Scores._C5 != 0) {
+    if (g_Scores.gameEndBannerQueued != 0) {
         return;
     }
     if (arg0 == 4) {
-        if (g_Scores._C4 != 0) {
+        if (g_Scores.fairBallCallQueued != 0) {
             return;
         }
-        g_Scores._C4 = 1;
+        g_Scores.fairBallCallQueued = 1;
     }
     if (arg0 == 0xD || arg0 == 0x11) {
-        if (g_Scores._C5 != 0) {
+        if (g_Scores.gameEndBannerQueued != 0) {
             return;
         }
-        g_Scores._C5 = 1;
+        g_Scores.gameEndBannerQueued = 1;
         g_GameLogic.gameOverInd = 1;
     }
     for (i = 0; i < 5; i++) {
-        if (g_UnkSound_32718.queue[i] == 0) {
-            g_UnkSound_32718.queue[i] = arg0;
+        if (g_HudEventQueue.queue[i] == 0) {
+            g_HudEventQueue.queue[i] = arg0;
             return;
         }
     }

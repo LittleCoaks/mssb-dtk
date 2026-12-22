@@ -1594,10 +1594,10 @@ void handleInGameEventsAndSoundEffects(void) {
     s16 theirScore;
     int nearLead;
 
-    if (g_UnkSound_32718._07 == 13 && animRelated[0x98] != 0) {
+    if (g_HudEventQueue.currentEvent == 13 && animRelated[0x98] != 0) {
         return;
     }
-    scene->unk1C = g_UnkSound_32718._07;
+    scene->unk1C = g_HudEventQueue.currentEvent;
     elementIndex = hudEventTimings[scene->unk1C].elementIndex;
     if (g_d_GameSettings.minigamesEnabled == 0 && (elementIndex == 0xBB || elementIndex == 0xFD)) {
         if (++animRelated[0xA9] == 2) {
@@ -1608,7 +1608,7 @@ void handleInGameEventsAndSoundEffects(void) {
         }
         elementIndex = hudEventTimings[scene->unk1C].elementIndex;
     }
-    switch (g_UnkSound_32718._07) {
+    switch (g_HudEventQueue.currentEvent) {
     case 1:
         playSoundEffect(0x15C);
         break;
@@ -1682,8 +1682,8 @@ void handleInGameEventsAndSoundEffects(void) {
             lbl_3_data_BF2C[0].elementIndex =
                 lbl_3_data_BF18[g_RunningLogic.nOffensivePlayersAtStartOfPlay - 1];
         } else {
-            ourScore = g_Scores._A0;
-            theirScore = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+            ourScore = g_Scores.battingTeamScoreAtStartOfPlay;
+            theirScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
             if (ourScore < theirScore && ourScore + g_RunningLogic.nOffensivePlayersAtStartOfPlay > theirScore) {
                 nearLead = 1;
             }
@@ -1774,7 +1774,7 @@ void inGameEventBanner_update(void) {
             REC(scene, 0)->playMode = UI_PLAY_STOP;
         }
     } else if (scene->unk1E == 1) {
-        if (g_UnkSound_32718.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && animRelated[0xB4] != 0)) {
+        if (g_HudEventQueue.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && animRelated[0xB4] != 0)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->unk1E = 2;
         } else {
@@ -1796,7 +1796,7 @@ void inGameEventBanner_update(void) {
     }
     return;
 remove:
-    g_UnkSound_32718._07 = 0;
+    g_HudEventQueue.currentEvent = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2016,7 +2016,7 @@ void drawDiamondMiniMap_ongoing(void) {
         REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
             g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0 &&
-            g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] != 0) {
+            g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != 0) {
             REC(scene, 13)->flags |= UI_FLAG_VISIBLE;
         }
     }
@@ -2034,7 +2034,7 @@ void drawDiamondMiniMap_ongoing(void) {
         }
         setMiniMapAlpha(scene, alpha);
     }
-    if (g_GameLogic.hudLoadingRelated != 0 || g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION ||
+    if (g_GameLogic.hudHiddenBetweenPlays != 0 || g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION ||
         g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         goto remove;
     }
@@ -2088,8 +2088,8 @@ void offscreenFielderIndicator_update(void) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-    } else if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
-               g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+    } else if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
+               g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
@@ -2192,7 +2192,7 @@ void scoutMissionCountdown_update(void) {
             return;
         }
     } else {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        if (g_HudEventQueue.currentEvent == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
         if (animRelated[0x96] == 0 && scoutState.scoutCountdown != 0 &&
@@ -2323,7 +2323,7 @@ void scoutMissionProgress_update(void) {
     int k;
 
     if (animRelated[0x96] == 0) {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        if (g_HudEventQueue.currentEvent == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             REC(scene, 2)->playMode = UI_PLAY_FORWARD;
             REC(scene, 3)->playMode = UI_PLAY_FORWARD;
@@ -2374,7 +2374,7 @@ void championshipHud_update(void) {
 }
 
 static inline int teamIconFrame(int team) {
-    return g_GameLogic.teams[team] + g_GameLogic.teamIsCPU[team] * 4;
+    return g_GameLogic.teamPort[team] + g_GameLogic.teamIsCPU[team] * 4;
 }
 
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
@@ -2395,7 +2395,7 @@ void teamLogosHud_init(void) {
 void teamLogosHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic._125 > 9) {
+    if (animRelated[0x96] != 0 || g_GameLogic.gameStatusStep > 9) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -2520,10 +2520,10 @@ void graphics_ShowScoreUpdateOnRBI_ongoing(void) {
     } else {
         scene->unk18 = 0xFFFF;
     }
-    if (!(animRelated[0x96] != 0 || (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION && g_GameLogic._125 == 9) ||
-        (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME && g_GameLogic._125 == 4) ||
-        (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && (g_GameLogic._125 == 0xA || g_GameLogic._125 == 0xB)) ||
-        ((g_UnkSound_32718._07 == 7 || g_UnkSound_32718._07 == 0x14) && scene->unk18 > 30) ||
+    if (!(animRelated[0x96] != 0 || (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION && g_GameLogic.gameStatusStep == 9) ||
+        (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME && g_GameLogic.gameStatusStep == 4) ||
+        (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && (g_GameLogic.gameStatusStep == 0xA || g_GameLogic.gameStatusStep == 0xB)) ||
+        ((g_HudEventQueue.currentEvent == 7 || g_HudEventQueue.currentEvent == 0x14) && scene->unk18 > 30) ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_TO_MINIGAME_START ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && scene->unk18 > 90))) {
         updateRBIScoreDigits(scene);
@@ -2582,12 +2582,12 @@ void homeRunScoreTicker_init(void) {
     REC(scene, 2)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
     REC(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
-    if (g_GameLogic.homeTeamBattingInd_fieldingTeam == 0) {
-        SHOWN(scene, 0) = g_Scores._A0;
+    if (g_GameLogic.battingTeamIsHome == 0) {
+        SHOWN(scene, 0) = g_Scores.battingTeamScoreAtStartOfPlay;
         SHOWN(scene, 1) = g_Scores.scores[1].total;
     } else {
         SHOWN(scene, 0) = g_Scores.scores[0].total;
-        SHOWN(scene, 1) = g_Scores._A0;
+        SHOWN(scene, 1) = g_Scores.battingTeamScoreAtStartOfPlay;
     }
     TARGET(scene, 0) = SHOWN(scene, 0);
     TARGET(scene, 1) = SHOWN(scene, 1);
@@ -2615,7 +2615,7 @@ void homeRunScoreTicker_update(void) {
             scene->settled = 1;
         }
         if (scene->frameCount >= 30 && (scene->frameCount - 30) % 27 == 0) {
-            int team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
+            int team = g_GameLogic.battingTeamIsHome;
 
             if (TARGET(scene, team) < g_Scores.scores[team].total) {
                 TARGET(scene, team)++;
@@ -2930,14 +2930,14 @@ void upcomingBattersHud_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, upcomingBattersHudRecords);
     REC(scene, 3)->elementIndex = lbl_3_data_F344[g_d_GameSettings.StadiumID];
     for (i = 0; i < 3; i++) {
-        int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.awayTeamBattingInd_battingTeam] + i;
+        int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
         if (slot > 9) {
             slot -= 9;
         }
         REC_AT(scene, 5, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]
-                       [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][slot][0]]
+                       [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][slot][0]]
                            .stats.CharID
             << 16;
     }
@@ -3024,18 +3024,18 @@ void ballLandingMarker_update(void) {
         } else {
             scene->unk18 = 0xFFFF;
         }
-        if (g_UnkSound_32718.hudPopupCode != 0) {
+        if (g_HudEventQueue.hudPopupCode != 0) {
             if (g_Stats.replayInd != 0) {
-                g_UnkSound_32718.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = 0;
                 return;
             }
             if (g_GameLogic.framesOfExitingToMenu != 0) {
-                g_UnkSound_32718.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = 0;
                 return;
             }
-            projectWorldToScreen(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
-                       g_Ball.AtBat_Contact_BallPos.z);
-            switch (g_UnkSound_32718.hudPopupCode) {
+            projectWorldToScreen(&x, &y, FALSE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y,
+                       g_Ball.ballPosition.z);
+            switch (g_HudEventQueue.hudPopupCode) {
             case 1:
                 if (scene->unk1C == 0) {
                     REC(scene, 0)->frame = 0;
@@ -3070,7 +3070,7 @@ void ballLandingMarker_update(void) {
                 break;
             case 4:
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    g_UnkSound_32718.hudPopupCode = 0;
+                    g_HudEventQueue.hudPopupCode = 0;
                     return;
                 }
                 if (scene->unk20 == 0) {
@@ -3084,7 +3084,7 @@ void ballLandingMarker_update(void) {
                 break;
             }
             scene->unk18 = 0;
-            g_UnkSound_32718.hudPopupCode = 0;
+            g_HudEventQueue.hudPopupCode = 0;
         } else {
             if (scene->unk1C != 0 && hudRecordFinished(REC(scene, 0))) {
                 REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;

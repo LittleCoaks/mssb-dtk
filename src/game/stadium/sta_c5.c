@@ -931,9 +931,9 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
     int index;
 
     if (!g_Ball.deadBallReason) {
-        v.x = g_Ball.AtBat_Contact_BallPos.x - cannon->pos.x;
+        v.x = g_Ball.ballPosition.x - cannon->pos.x;
         v.y = 0.0f;
-        v.z = g_Ball.AtBat_Contact_BallPos.z - cannon->pos.z;
+        v.z = g_Ball.ballPosition.z - cannon->pos.z;
         PSVECNormalize(&v, &v);
         dot = PSVECDotProduct(&v, &forward);
         if (dot > 1.0f) {
@@ -990,9 +990,9 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
         }
         break;
     case 2:
-        v.x = g_Ball.AtBat_Contact_BallPos.x;
+        v.x = g_Ball.ballPosition.x;
         v.y = 0.0f;
-        v.z = g_Ball.AtBat_Contact_BallPos.z;
+        v.z = g_Ball.ballPosition.z;
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             cannon->mode = 0;
             break;

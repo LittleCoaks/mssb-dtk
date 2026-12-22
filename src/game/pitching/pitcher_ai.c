@@ -49,7 +49,7 @@ void pitcherAINewBatter(void) {
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
         g_AiLogic.aiPitchCurveEndingX = 0.0f;
     }
-    g_AiLogic.aIDifficultyInverse0Weak = invertAILevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam]];
+    g_AiLogic.aIDifficultyInverse0Weak = invertAILevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome]];
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
         g_AiLogic.AIFrameToBeginPitch = lbl_3_data_1934[2];
     } else {
@@ -87,7 +87,7 @@ void pitcherAI_prePitchSetConstants(void) {
         pitcherAISelectPitch();
         pitcherAISetCurve();
         pitcherAITransitionFromPrePitchToWindup(PITCHER_ACTION_STATE_WINDUP);
-        g_Stats._0038[0] = 1;
+        g_Stats.snapshotState = 1;
     }
 }
 
@@ -104,7 +104,7 @@ void pitcherAISelectPitch(void) {
         starSituation = FALSE;
         /* Compares the addresses of the two ScoreStruct entries, not their totals. */
         if (g_Scores.Inning >= g_Scores.inningLimit &&
-            &g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam] > &g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam] &&
+            &g_Scores.scores[g_GameLogic.fieldingTeamIsHome] > &g_Scores.scores[g_GameLogic.battingTeamIsHome] &&
             g_BallsStrikesOuts.outs >= 2) {
             starSituation = TRUE;
         } else if (g_Scores.Inning >= g_Scores.maxNumberOfExtraInnings && g_Scores.halfInning != 0 && g_BallsStrikesOuts.outs >= 2) {
