@@ -255,7 +255,8 @@ StadiumCrowdSeat gardenCrowdAltSeats[16] = {
     {0x0F, 0x00, 0x00},
 };
 
-u8 indirectTevStages[0x10] = {0};
+#define INDIRECT_TEV_STAGE_COUNT 16
+u8 indirectTevStages[INDIRECT_TEV_STAGE_COUNT] = {0};
 
 f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
@@ -503,7 +504,7 @@ void cleanupStadium(void) {
         if (stadiumObjectCollision.fileEntryIndices != NULL) {
             freeMemoryBlock(stadiumObjectCollision.fileEntryIndices);
         }
-        for (n = 4; n != 0; n--) {
+        for (n = STADIUM_LIGHT_COUNT; n != 0; n--) {
             if (stadiumObjectCollision.lights[n - 1] != NULL) {
                 freeMemoryBlock(stadiumObjectCollision.lights[n - 1]);
             }
@@ -826,7 +827,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                     obj->preDraw(obj);
                 }
                 drawActorObjectEntry(obj->model, world);
-                for (j = 0; j < 16; j++) {
+                for (j = 0; j < INDIRECT_TEV_STAGE_COUNT; j++) {
                     if (indirectTevStages[j] != 0) {
                         GXSetTevDirect((GXTevStageID)j);
                         indirectTevStages[j] = 0;
