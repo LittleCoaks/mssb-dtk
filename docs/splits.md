@@ -2330,7 +2330,7 @@ Result: **three code units and one code-less table**, paired in order.
 Evidence, in the order it carries weight:
 
 - **`0x194BC-0x19F2C` is one TU.** `fn_2_197AC` and `optionsScreen` contain, expanded inline, the bodies of
-  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `fn_2_194BC` or the empty
+  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `options_setActorLight` or the empty
   `fn_2_195D8`, is called or referenced by name anywhere in the REL. They are the out-of-line copies of inlined
   helpers (the "inlined and also kept standalone" case in `matching_notes.md`), and a helper can only be inlined
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
@@ -3072,7 +3072,7 @@ The Challenge, Records and Dictionary screens share the allocation.
 | Evidence | Layout |
 | --- | --- |
 | `challenge_initWork` at `.text+0x1C0D4`, `recordsScreen` and `dictionaryScreen` | All three clear `0x1978FC` bytes. The next symbol starts at `0x1A8250 + 0x1978FC = 0x33FB4C`. |
-| `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
+| `challenge_updateCallLakituPromptGroup` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
 | `menuWork_reset` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
 | The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
 | `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `movie_lastDecodeOk()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |

@@ -23,7 +23,7 @@ extern u8 menuFxVolumes[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 
 extern s16 recordsGridToRecordsCharacter[];
-extern s16 lbl_2_data_29700[];
+extern s16 growthGridToRecordsCharacter[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[];
 extern SceneChangeState sceneTransition;
 extern u8 menuNumber[];
@@ -608,7 +608,7 @@ void challenge_showPostGameGrowthTask(void) {
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
-        menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
+        menuWork->gridCharacter = growthGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
             (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
             if (challengeState->isEndingScene == 0) {
@@ -635,7 +635,7 @@ void challenge_showPostGameGrowthTask(void) {
         } else if ((pressedButtons() & INPUT_BUTTON_B) && (menuWork->gridRow != 0 || menuWork->gridColumn != 5)) {
             menuWork->gridRow = 0;
             menuWork->gridColumn = 5;
-            menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
+            menuWork->gridCharacter = growthGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
             if (challengeState->isEndingScene == 0) {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
             } else {

@@ -83,9 +83,9 @@ MatchFileDescriptor CharacterCaptainSelectModelFiles_text42BE8[NUM_CHOOSABLE_CHA
     {ASSET_PROP_CAPTAIN_SELECT_MARIO},
 };
 
-/* Unreferenced; captain_model_load.c has the same pair of pointers. */
-void *lbl_2_data_13220 = CharacterHandFiles;
-void *lbl_2_data_13224 = HandPoseEventSetFiles;
+/* Unreferenced; model.c and challenge_map_models.c have the same pair of pointers. */
+void *characterHandFiles_starMissions = CharacterHandFiles;
+void *handPoseFiles_starMissions = HandPoseEventSetFiles;
 
 DrawCallbackNode menuDebugGridCallbacks[2] = {{2, drawMenuDebugGrid}, {2, drawMenuDebugGrid}};
 u16 fontGlyphWidths[2] = {22, 11};
@@ -117,7 +117,7 @@ Vec menuPreviewRotation = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewPrevPos = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewStickRotation = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewStickPrevPos = {0.0f, 0.0f, 0.0f};
-DrawCallbackNode lbl_2_data_1331C = {2, drawMenuActorTable};
+DrawCallbackNode menuActorTableDrawCallback = {2, drawMenuActorTable};
 ParticleBurstParams challengeParticleBurstParams = {
     NULL, 4, 20, 80000, 30000,
     78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0,
@@ -302,7 +302,7 @@ BOOL challenge_isInSavedLineup(int charID) {
     return (savedLineupCountOf(charID) != 0) ? TRUE : FALSE;
 }
 
-void fn_2_44184(void) {
+void challenge_checkPlayedWithoutKoopaGreen(void) {
     s32 count = 0;
     s32 k;
     for (k = 0; k < (s32)ARRAY_COUNT(challengeState->savedLineup); k++) {

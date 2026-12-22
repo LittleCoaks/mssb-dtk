@@ -2,4 +2,4 @@
 Status: complete
 
 ## Open questions
-- The saved lineup check in `fn_2_44184` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.
+- The saved lineup check in `challenge_checkPlayedWithoutKoopaGreen` sets the byte at `challengeState + 0x44F7` when the lineup has no green Koopa. The byte has no confirmed name.

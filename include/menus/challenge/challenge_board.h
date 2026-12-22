@@ -34,7 +34,7 @@ void challengeEndingOverlay_startUI(void);
 void challengeEnding_startUI(void);
 void challengeBoard_startUI(void);
 void fn_2_24724(void);
-BOOL fn_2_24728(s32 entry);
+BOOL challenge_hasOpenMinigameAgainst(s32 entry);
 void challengeBoard_setup(void);
 s16 getCurrentTaskState(void);
 void setCurrentTaskState(s16 state);

@@ -168,7 +168,7 @@ void challenge_setBowserJrMatchSettings(void) {
 }
 
 // .text:0x0004CD30 size:0x1B0 mapped:0x8068BDC4
-void fn_2_4CD30(void) {
+void challenge_setBowserJrMinigameSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     settings->GameModeSelected = GAME_TYPE_MINIGAMES;
@@ -184,7 +184,7 @@ void fn_2_4CD30(void) {
 }
 
 // .text:0x0004CB94 size:0x19C mapped:0x8068BC28
-void fn_2_4CB94(void) {
+void challenge_setBowserJrToyFieldSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;

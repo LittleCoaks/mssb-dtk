@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "main/system/scene_task_list.h"
 
-void fn_2_8782C(void);
+void convertMenuModelArchive(void);
 void saveSelect_animateCopied(DrawingSceneStruct *node);
 void saveSelect_animateCopyCancel(DrawingSceneStruct *node);
 void saveSelect_animateCopyStart(DrawingSceneStruct *node);

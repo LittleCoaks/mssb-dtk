@@ -1036,11 +1036,11 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_PLAYER_LOSE_TIMED_2:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_408BC:
-            startScriptChild(item, fn_2_408BC);
+        case CS_OP_START_BOWSERJR_APPEAR:
+            startScriptChild(item, mapEvent_bowserJrAppear);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_408BC:
+        case CS_OP_WAIT_BOWSERJR_APPEAR:
             waitForScriptChild(item);
             break;
         case CS_OP_SHOW_TEXT_4:
@@ -1305,8 +1305,9 @@ void challenge_loadDialogueTextTask(void) {
     }
 }
 
+// Script opcodes 61 and 62, which no script uses.
 // .text:0x000408BC size:0x110 mapped:0x8067F950
-void fn_2_408BC(void) {
+void mapEvent_bowserJrAppear(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {

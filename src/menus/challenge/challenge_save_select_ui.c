@@ -1051,7 +1051,7 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
     }
 }
 
-void fn_2_8782C(void) {
+void convertMenuModelArchive(void) {
     u32 *tbl;
     int i;
     void *layout;

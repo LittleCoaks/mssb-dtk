@@ -241,9 +241,9 @@ typedef struct MenuWorkBuffer {
     /* 0x1976D6 */ s16 _1976D6;
     /* 0x1976D8 */ s16 boardMenuCursor; // 0-3
     /* 0x1976DA */ s16 saveAnswer; // cursor of the save question, 0 or 1
-    /* 0x1976DC */ s16 textPromptAnswer; // fn_2_397AC, uncalled
+    /* 0x1976DC */ s16 textPromptAnswer; // challenge_textPromptTask, uncalled
     /* 0x1976DE */ s16 yesNoAnswer; // 0 yes, 1 no
-    /* 0x1976E0 */ s16 textPromptAnswer2; // fn_2_391B4, uncalled
+    /* 0x1976E0 */ s16 textPromptAnswer2; // challenge_textPrompt2Task, uncalled
     /* 0x1976E2 */ s16 _1976E2;
     /* 0x1976E4 */ s16 eventTimer;
     /* 0x1976E6 */ s16 _1976E6;
@@ -381,7 +381,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19785F */ u8 _pad19785F[0x197862 - 0x19785F];
     /* 0x197862 */ E(s8, BOOL) showSampleRecords;
     /* 0x197863 */ s8 activePort; // controller port driving the menus
-    /* 0x197864 */ u8 _197864; // 0: leaving Challenge restores the heap marks
+    /* 0x197864 */ u8 skipHeapRestore; // set for the ending: leaving it must not restore the heap marks
     /* 0x197865 */ u8 _197865;
     /* 0x197866 */ s8 newSuperstarCount;
     /* 0x197867 */ s8 newSuperstarSelected;

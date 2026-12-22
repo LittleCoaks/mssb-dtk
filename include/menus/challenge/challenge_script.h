@@ -70,8 +70,8 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_PLAYER_LOSE_TIMED = 58,         // wait for the child task
     CS_OP_START_PLAYER_LOSE_TIMED_2 = 59,        // start task mapEvent_playerLoseAnimTimed2
     CS_OP_WAIT_PLAYER_LOSE_TIMED_2 = 60,         // wait for the child task
-    CS_OP_START_408BC = 61,        // start task fn_2_408BC
-    CS_OP_WAIT_408BC = 62,         // wait for the child task
+    CS_OP_START_BOWSERJR_APPEAR = 61,        // start task mapEvent_bowserJrAppear
+    CS_OP_WAIT_BOWSERJR_APPEAR = 62,         // wait for the child task
     CS_OP_SHOW_TEXT_4 = 63,        // text: show string text (TEXT_BANK_CHALLENGE) in menu group 4
     CS_OP_HIDE_TEXT_4 = 64,        // hide menu group 4
     CS_OP_SHOW_TEXT_5 = 65,        // text: show string text (TEXT_BANK_CHALLENGE) in menu group 5
@@ -179,8 +179,8 @@ typedef enum ChallengeScriptOp {
 #define CS_WAIT_PLAYER_LOSE_TIMED CS_OP_WAIT_PLAYER_LOSE_TIMED
 #define CS_START_PLAYER_LOSE_TIMED_2 CS_OP_START_PLAYER_LOSE_TIMED_2
 #define CS_WAIT_PLAYER_LOSE_TIMED_2 CS_OP_WAIT_PLAYER_LOSE_TIMED_2
-#define CS_START_408BC CS_OP_START_408BC
-#define CS_WAIT_408BC CS_OP_WAIT_408BC
+#define CS_START_BOWSERJR_APPEAR CS_OP_START_BOWSERJR_APPEAR
+#define CS_WAIT_BOWSERJR_APPEAR CS_OP_WAIT_BOWSERJR_APPEAR
 #define CS_SHOW_TEXT_4(text) CS_OP_SHOW_TEXT_4, (text)
 #define CS_HIDE_TEXT_4 CS_OP_HIDE_TEXT_4
 #define CS_SHOW_TEXT_5(text) CS_OP_SHOW_TEXT_5, (text)
@@ -228,7 +228,7 @@ typedef enum ChallengeScriptOp {
 #define CS_WAIT_USE_UP_ITEM CS_OP_WAIT_USE_UP_ITEM
 
 void challenge_waitForATask(void);
-void fn_2_408BC(void);
+void mapEvent_bowserJrAppear(void);
 void challenge_loadDialogueTextTask(void);
 void challenge_unloadEndingTask(void);
 void challenge_unloadScreenTask(void);

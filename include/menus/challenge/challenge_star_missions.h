@@ -20,7 +20,7 @@ void challenge_checkEventResultMissions(void);
 void challenge_checkClearMissions(void);
 void challenge_checkShopPurchaseMissions(void);
 void challenge_checkStarItemMissions(void);
-void fn_2_44184(void);
+void challenge_checkPlayedWithoutKoopaGreen(void);
 BOOL challenge_isInSavedLineup(int charID);
 BOOL challenge_lineupHasMarioAndLuigi(void);
 BOOL challenge_lineupHasFiveToads(void);

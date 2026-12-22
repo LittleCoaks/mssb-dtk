@@ -8054,7 +8054,7 @@ void restoreMenuHeapMarks(void) {
 }
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
-void fn_2_4E7A4(void) {
+void startSaveOptionsCardTask(void) {
     startMemoryCardTask(0, 0, 0, 1, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 3, MCARD_DIALOG_SAVE);
 }
 

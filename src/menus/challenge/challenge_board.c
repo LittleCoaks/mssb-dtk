@@ -7248,7 +7248,7 @@ void challengeBoard_setup(void) {
 }
 
 // .text:0x00024728 size:0xD8 mapped:0x806637BC
-BOOL fn_2_24728(s32 opponent) {
+BOOL challenge_hasOpenMinigameAgainst(s32 opponent) {
     ChallengeState *challenge = challengeState;
     s32 i;
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
@@ -7314,11 +7314,11 @@ void challengeBoard_uiTask(void) {
         break;
     case 1:
         if ((s32)menuWork->mapHudShown == 1) {
-            SHOW_GROUP(64) = 1;
-            HIDE_GROUP(64) = 0;
+            SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+            HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
         } else {
-            HIDE_GROUP(64) = 1;
-            SHOW_GROUP(64) = 0;
+            HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+            SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
         }
         break;
     }
@@ -7518,12 +7518,12 @@ enum {
     BOARD_GROWTH_PAUSE_CLOSING = 87,
     BOARD_GROWTH_START = 88,
     BOARD_WAIT_GROWTH = 89,
-    BOARD_SCRIPT_18 = 90, // R trigger
-    BOARD_WAIT_SCRIPT_18 = 91,
-    BOARD_SCRIPT_45_46 = 92, // nothing here goes to it; stage picks the script
-    BOARD_WAIT_SCRIPT_45_46 = 93,
-    BOARD_SCRIPT_47 = 94, // after script 45, once eventTimer is set
-    BOARD_WAIT_SCRIPT_47 = 95,
+    BOARD_CALL_LAKITU = 90, // R trigger on the map
+    BOARD_WAIT_CALL_LAKITU = 91,
+    BOARD_BARRIER_MESSAGE = 92, // nothing here goes to it; stage picks the script
+    BOARD_WAIT_BARRIER_MESSAGE = 93,
+    BOARD_BREAK_BARRIER = 94, // after the message, from stage 4 on
+    BOARD_WAIT_BREAK_BARRIER = 95,
     BOARD_SHOP = 96,
     BOARD_WAIT_SHOP_CHOICE = 97,
     BOARD_SHOP_LIST = 99,
@@ -7604,7 +7604,7 @@ void challenge_boardMain(void) {
         menuTables_reset();
         challengeEnding_startUI();
         challengeEndingOverlay_startUI();
-        menuWork->_197864 = 1;
+        menuWork->skipHeapRestore = 1;
         SCENE_STATE = BOARD_ENDING;
         break;
     case BOARD_LOAD: {
@@ -7693,7 +7693,7 @@ void challenge_boardMain(void) {
         SHOW_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 1;
         SHOW_GROUP(21) = 1;
         SHOW_GROUP(25) = 1;
-        SHOW_GROUP(64) = 1;
+        SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
         SCENE_STATE = BOARD_WAIT_FADE_IN;
         break;
     case BOARD_WAIT_FADE_IN:
@@ -7886,7 +7886,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
                 challengeState->eventActive = 1;
-                SCENE_STATE = BOARD_SCRIPT_18;
+                SCENE_STATE = BOARD_CALL_LAKITU;
             }
         }
         break;
@@ -8344,42 +8344,42 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_INIT;
         }
         break;
-    case BOARD_SCRIPT_18:
+    case BOARD_CALL_LAKITU:
         challengeScript_load(18);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = BOARD_WAIT_SCRIPT_18;
+        SCENE_STATE = BOARD_WAIT_CALL_LAKITU;
         break;
-    case BOARD_WAIT_SCRIPT_18:
+    case BOARD_WAIT_CALL_LAKITU:
         if (item->childResult == 1) {
             challengeState->screenMode = 0;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case BOARD_SCRIPT_45_46:
+    case BOARD_BARRIER_MESSAGE:
         if (challengeState->stage >= 4) {
             challengeScript_load(45);
         } else {
             challengeScript_load(46);
         }
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = BOARD_WAIT_SCRIPT_45_46;
+        SCENE_STATE = BOARD_WAIT_BARRIER_MESSAGE;
         break;
-    case BOARD_WAIT_SCRIPT_45_46: {
+    case BOARD_WAIT_BARRIER_MESSAGE: {
         s16 v = item->childResult;
         if (v == 1 && challengeState->stage >= 4) {
-            menuWork->eventTimer = lbl_2_data_2E6C[challengeState->difficulty];
-            SCENE_STATE = BOARD_SCRIPT_47;
+            menuWork->eventTimer = barrierBreakEventTimers[challengeState->difficulty];
+            SCENE_STATE = BOARD_BREAK_BARRIER;
         } else if (v == 1 && challengeState->stage < 4) {
             SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case BOARD_SCRIPT_47:
+    case BOARD_BREAK_BARRIER:
         challengeScript_load(47);
         START_CHILD(challengeScript_runTask)
-        SCENE_STATE = BOARD_WAIT_SCRIPT_47;
+        SCENE_STATE = BOARD_WAIT_BREAK_BARRIER;
         break;
-    case BOARD_WAIT_SCRIPT_47:
+    case BOARD_WAIT_BREAK_BARRIER:
         if (item->childResult == 1) {
             SCENE_STATE = BOARD_IDLE;
         }

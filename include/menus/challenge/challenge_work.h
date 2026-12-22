@@ -89,7 +89,8 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_NEW_STAR_ITEM = 60,
     MAP_GROUP_WINDOW_0_TEXT = 61,
     MAP_GROUP_WINDOW_1_TEXT = 62,
-    MAP_GROUP_TEXT_CHOICE_CURSOR = 63
+    MAP_GROUP_TEXT_CHOICE_CURSOR = 63,
+    MAP_GROUP_CALL_LAKITU_PROMPT = 64 // shown with the map HUD
 } ChallengeMapGroup;
 
 // Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are

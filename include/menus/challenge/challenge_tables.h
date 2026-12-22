@@ -36,7 +36,7 @@ typedef struct MovieCue {
 extern u8 challengeBowserJrCounterStart[4];         // starting value of ChallengeState 0x4418 and 0x4419
 extern s16 challengeRandomEncounterChances[4][4];     // percent chances, [difficulty][ChallengeState 0x442B]
 extern E(u8, MINI_GAME_ID) challengeMinigameIds[5];
-extern s16 lbl_2_data_2E6C[4];
+extern s16 barrierBreakEventTimers[4];
 extern s16 challengeCaptainStepCues[6][3];     // animation length and the two sound cues, counted back from its end
 extern Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT];
 extern Vec challengeMapExtraActorPositions[6];        // start positions of map actors 7-12

@@ -352,7 +352,7 @@ void options_saveSettings(void) {
 }
 
 // .text:0x000194BC size:0x2C mapped:0x80658550
-void fn_2_194BC(ActorObjectEntry *entry) {
+void options_setActorLight(ActorObjectEntry *entry) {
     if (entry->drawArgs[0] != 0) {
         setLITLightPtr((void *)entry->drawArgs[0]);
     }

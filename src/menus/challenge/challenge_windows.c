@@ -40,7 +40,7 @@ static inline u16 repeatButtons(void) {
 }
 
 // .text:0x000397AC size:0x214 mapped:0x80678840
-void fn_2_397AC(void) {
+void challenge_textPromptTask(void) {
     ChallengeTask *cur = CUR_NODE();
     u16 input;
 
@@ -175,7 +175,7 @@ void menuMessage_yesNoTask(void) {
 }
 
 // .text:0x000391B4 size:0x254 mapped:0x80678248
-void fn_2_391B4(void) {
+void challenge_textPrompt2Task(void) {
     ChallengeTask *cur = CUR_NODE();
     u16 input;
 

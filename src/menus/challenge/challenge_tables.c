@@ -20,7 +20,7 @@ E(u8, MINI_GAME_ID) challengeMinigameIds[5] = {
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT,
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_PIRANHA_PANIC,
 };
-s16 lbl_2_data_2E6C[4] = { 80, 100, 120, 150 };
+s16 barrierBreakEventTimers[4] = { 80, 100, 120, 150 };
 s16 lbl_2_data_2E74[6] = { 14, 14, 14, 14, 14, 20 }; // unreferenced
 s16 challengeCaptainStepCues[6][3] = {
     { 16, 7, 15 }, { 22, 8, 19 }, { 17, 8, 17 },

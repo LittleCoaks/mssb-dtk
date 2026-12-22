@@ -407,13 +407,13 @@ void challenge_showMapHud(void) {
 }
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
-void fn_2_1C3A8(void) {
+void challenge_updateCallLakituPromptGroup(void) {
     if ((s32)menuWork->mapHudShown == 1) {
-        SHOW_GROUP(64) = 1;
-        HIDE_GROUP(64) = 0;
+        SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+        HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
     } else {
-        HIDE_GROUP(64) = 1;
-        SHOW_GROUP(64) = 0;
+        HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+        SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
     }
 }
 
@@ -498,7 +498,7 @@ void challenge_unloadScreenFiles(void) {
     menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
-    if (menuWork->_197864 == 0) {
+    if (menuWork->skipHeapRestore == 0) {
         restoreMenuHeapMarks();
     }
     resetGameStadiumStateOnExit();

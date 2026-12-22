@@ -15,7 +15,7 @@ void challenge_initWork(void);
 void fn_2_1C21C(void);
 void fn_2_1C244(void);
 void challenge_assertStateValid(void);
-void fn_2_1C3A8(void);
+void challenge_updateCallLakituPromptGroup(void);
 void challenge_showMapHud(void);
 void challenge_hideMapHud(void);
 void challenge_markMinigameAreaBeaten(s32 idx);

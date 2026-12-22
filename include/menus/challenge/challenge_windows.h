@@ -15,8 +15,8 @@ void fn_2_38C14(void);
 void challenge_showNewStarsNoticeTask(void);
 void challenge_recordDifficultyCleared(void);
 void challenge_showDifficultyUnlockedTask(void);
-void fn_2_391B4(void);
+void challenge_textPrompt2Task(void);
 void menuMessage_yesNoTask(void);
-void fn_2_397AC(void);
+void challenge_textPromptTask(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WINDOWS_H_

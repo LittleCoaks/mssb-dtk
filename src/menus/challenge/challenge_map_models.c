@@ -119,9 +119,9 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
-/* Unreferenced; captain_model_load.c has the same pair of pointers. */
-MatchFileDescriptor *lbl_2_data_2FE40 = CharacterHandFiles;
-MatchFileDescriptor *lbl_2_data_2FE44 = HandPoseEventSetFiles;
+/* Unreferenced; model.c and challenge_star_missions.c have the same pair of pointers. */
+MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;
+MatchFileDescriptor *handPoseFiles_mapModels = HandPoseEventSetFiles;
 
 MatchFileDescriptor challengeMapModelsFileDescriptor[1] = {
     { ASSET_PROP_CHALLENGE_MAP_GROUND },
