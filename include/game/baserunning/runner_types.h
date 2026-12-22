@@ -86,20 +86,29 @@ typedef enum _STEAL_FORCED_BASE {
 // InMemRunnerType.runningToDugoutStage: progress of a runner sent to the dugout.
 typedef enum _RUNNING_TO_DUGOUT_STAGE {
     /* 0 */ RUNNING_TO_DUGOUT_STAGE_NONE,
-    /* 1 */ RUNNING_TO_DUGOUT_STAGE_DRIFT,   // keeps its velocity while the dugout distance is measured
+    /* 1 */ RUNNING_TO_DUGOUT_STAGE_DRIFT,   // keeps its heading at the maximum speed; the dugout distance is worked out but not used
     /* 2 */ RUNNING_TO_DUGOUT_STAGE_RUNNING, // runs straight at the dugout (runner_trackRunToDugout)
     /* 3 */ RUNNING_TO_DUGOUT_STAGE_ARRIVED, // reached the dugout; offence_animation.c waits on this
 } RUNNING_TO_DUGOUT_STAGE;
 
-// g_Runners[] has one slot per runner. Slot 0 is the batter-runner. A runner
-// keeps its slot number when it moves to another base; the slot is not a base.
+// g_Runners[] has one slot per runner. Slots are filled at the start of an
+// at-bat with the runner on that base (running_setDefaultRunners), so slot 1 is
+// the runner who started on first, and so on. Slot 0 is the batter-runner.
+// running_transferRunnerToNextIndex moves runners between slots on walks, hit
+// batters and some pickoffs, so a slot is not always the base the runner is on.
 #define RUNNER_SLOT_COUNT 4
 #define RUNNER_SLOT_BATTER 0
+#define RUNNER_SLOT_FROM_FIRST 1
+#define RUNNER_SLOT_FROM_SECOND 2
+#define RUNNER_SLOT_FROM_THIRD 3
 
 // InMemRunnerType.baseRunningTowards when the runner is not heading to a base.
 #define RUNNER_NOT_RUNNING_TOWARDS 0xFF
 
-// A fly ball that is in the air can tag up only while there are fewer outs than this.
+// A runner can tag up only while storedOuts is strictly below this (the test is <).
+// Checked at play setup (running_initRunnersOnContact), on a catch
+// (running_beginFrame_storeRunnerState), and on a fly or foul in the air
+// (running_updateMovementRestrictions).
 #define TAG_UP_OUTS_LIMIT 2
 
 typedef struct _InMemRunnerType {
