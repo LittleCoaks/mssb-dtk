@@ -1039,9 +1039,9 @@ void processFielderJumpAI(int fielderIndex) {
         }
 
         if (fielderIndex <= FIELDING_POSITION_SHORTSTOP) {
-            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
         } else {
-            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
             g_FieldingLogic.jumpDiveStruct->aiOutfieldFielderAction = 1;
         }
         return;
@@ -1070,13 +1070,13 @@ void processFielderJumpAI(int fielderIndex) {
         }
 
         if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > fielder->hitbox[3]) {
-            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+            g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
             if (fielder->isJump == 0) {
                 tryStartFielderJump(fielderIndex);
             }
         }
     } else {
-        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
     }
 }
 
@@ -1937,7 +1937,7 @@ void updateFielderDirectionFacing(int fielderIndex) {
             if (fielder->throwAnimState == 2) {
                 fielder->desiredMovementDirection = ATAN2F(fielder->throwTarget.z - fielder->pos.z,
                                                              fielder->throwTarget.x - fielder->pos.x);
-            } else if (g_Pitcher.pickOffLoc < 1 || g_Pitcher.pickOffLoc > 3) {
+            } else if (g_Pitcher.pickOffLoc < BASE_FIRST || g_Pitcher.pickOffLoc > BASE_THIRD) {
                 fielder->desiredMovementDirection = ATAN2F(fielder->throwTarget.z - fielder->pos.z,
                                                              fielder->throwTarget.x - fielder->pos.x);
             }
@@ -2016,27 +2016,27 @@ void faceBallHolderTowardRunners(int fielderIndex) {
         }
 
         switch (runnerMask) {
-        case 0x1:
+        case RUNNER_BIT_BATTER:
             targetX = base_MoundCoordinates[COVER_LOCATION_FIRST].x;
             targetZ = base_MoundCoordinates[COVER_LOCATION_FIRST].z;
             break;
-        case 0x10:
+        case RUNNER_BIT_ON_FIRST:
             targetX = 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].x + 0.3f * base_MoundCoordinates[COVER_LOCATION_FIRST].x;
             targetZ = 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].z + 0.3f * base_MoundCoordinates[COVER_LOCATION_FIRST].z;
             break;
-        case 0x100:
+        case RUNNER_BIT_ON_SECOND:
             targetX = 0.7f * base_MoundCoordinates[COVER_LOCATION_THIRD].x + 0.3f * base_MoundCoordinates[COVER_LOCATION_SECOND].x;
             targetZ = 0.7f * base_MoundCoordinates[COVER_LOCATION_THIRD].z + 0.3f * base_MoundCoordinates[COVER_LOCATION_SECOND].z;
             break;
-        case 0x11:
+        case (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST):
             targetX = 0.5f * (base_MoundCoordinates[COVER_LOCATION_FIRST].x + base_MoundCoordinates[COVER_LOCATION_SECOND].x);
             targetZ = 0.5f * (base_MoundCoordinates[COVER_LOCATION_FIRST].z + base_MoundCoordinates[COVER_LOCATION_SECOND].z);
             break;
-        case 0x110:
+        case (RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND):
             targetX = 0.5f * (base_MoundCoordinates[COVER_LOCATION_SECOND].x + base_MoundCoordinates[COVER_LOCATION_THIRD].x);
             targetZ = 0.5f * (base_MoundCoordinates[COVER_LOCATION_SECOND].z + base_MoundCoordinates[COVER_LOCATION_THIRD].z);
             break;
-        case 0x111:
+        case (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND):
             targetX = 0.3f * base_MoundCoordinates[COVER_LOCATION_THIRD].x + 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].x;
             targetZ = 0.3f * base_MoundCoordinates[COVER_LOCATION_THIRD].z + 0.7f * base_MoundCoordinates[COVER_LOCATION_SECOND].z;
             break;
@@ -5834,7 +5834,7 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
     baseZ = base_MoundCoordinates[idx].z;
 
     switch (idx) {
-    case 0: {
+    case COVER_LOCATION_HOME: {
         f32 mag;
 
         *outX = 4.0f * (x / 9.0f);
@@ -5850,15 +5850,15 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
         }
         break;
     }
-    case 1:
+    case COVER_LOCATION_FIRST:
         *outX = baseX + (x - baseX) / 2.0f;
         *outZ = baseZ + (z - baseZ) / 2.0f;
         break;
-    case 2:
+    case COVER_LOCATION_SECOND:
         *outX = baseX + (x - baseX) / 4.0f;
         *outZ = baseZ + (z - baseZ) / 4.0f;
         break;
-    case 3:
+    case COVER_LOCATION_THIRD:
         if (fielder->playerAngleFromHome < 0x480) {
             *outX = baseX + (x - baseX) / 2.0f;
             *outZ = baseZ + (z - baseZ) / 2.0f;
@@ -5867,7 +5867,7 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
             *outZ = baseZ + (z - baseZ) / 3.0f;
         }
         break;
-    case 4:
+    case COVER_LOCATION_MOUND:
         *outX = baseX + (x - baseX) / 2.5f;
         *outZ = baseZ + (z - baseZ) / 2.5f;
         break;
@@ -5884,15 +5884,15 @@ int setCutoffLocationToStandAt(int fielderIndex, f32* outX, f32* outZ) {
 
     if (found) {
         switch (fielder->baseCuttoffIsTargeting) {
-        case 0:
+        case BASE_HOME:
             *outX = x / 1.5f;
             *outZ = z / 1.5f;
             break;
-        case 1:
+        case BASE_FIRST:
             *outX = baseX + (x - baseX) / 1.7f;
             *outZ = baseZ + (z - baseZ) / 1.7f;
             break;
-        case 2:
+        case BASE_SECOND:
             *outX = baseX + (x - baseX) / 3.5f;
             *outZ = baseZ + (z - baseZ) / 3.5f;
             break;
@@ -8501,7 +8501,7 @@ void liveBallFielderControlHumanTeam(void) {
 
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_PIRANHA_PANIC &&
         (g_FieldingLogic.fielderInputsLatestFrame & INPUT_BUTTON_A)) {
-        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
         g_FieldingLogic.jumpDiveStruct->stickAngleWhenPressingA = fielderControlStick_continuousAngleHistory[0];
     }
 
@@ -8539,7 +8539,7 @@ void recordFielderAPress(void) {
         return;
     }
 
-    g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+    g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
     g_FieldingLogic.jumpDiveStruct->stickAngleWhenPressingA = fielderControlStick_continuousAngleHistory[0];
 }
 
@@ -12694,7 +12694,7 @@ void minigameDashUpdateFieldingVariables(int minigameFielderSlot) {
 
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_PIRANHA_PANIC &&
         (g_FieldingLogic.fielderInputsLatestFrame & INPUT_BUTTON_A)) {
-        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 2;
+        g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = FIELDER_ACTION_DIVE;
         g_FieldingLogic.jumpDiveStruct->stickAngleWhenPressingA = fielderControlStick_continuousAngleHistory[0];
     }
 

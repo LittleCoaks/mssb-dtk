@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct {
     /*0x00*/ s16 stickAngleWhenPressingA;
-    /*0x02*/ u8 aPressed_decidingWhatActionToTake;
+    /*0x02*/ E(u8, FIELDER_ACTION) aPressed_decidingWhatActionToTake;
     /*0x03*/ u8 aiOutfieldFielderAction;
     /*0x04*/ u8 aiFieldingDashIndicator;
     /*0x05*/ u8 _05;
