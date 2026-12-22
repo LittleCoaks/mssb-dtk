@@ -33,6 +33,9 @@
 #include "main/system/system_state.h"
 
 
+// Game runs at 60 frames per second.
+#define MINIGAME_FRAMES_PER_SECOND 60
+
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
 
@@ -269,7 +272,7 @@ void piranhaPanicLiveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0) {
         g_Minigame.minigameFramesRemaining--;
-        if (g_Minigame.minigameFramesRemaining < 600 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
+        if (g_Minigame.minigameFramesRemaining < MINIGAME_FRAMES_PER_SECOND * 10 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % MINIGAME_FRAMES_PER_SECOND == 0) {
             callSfx(minigameSoundIDs[0x28]);
         }
     }
