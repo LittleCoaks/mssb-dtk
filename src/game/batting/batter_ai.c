@@ -8,6 +8,20 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
 
+// Row of batterAIReadPitchProb for a garlic star pitch, and for a pitch down the middle.
+#define READ_PITCH_ROW_GARLIC 5
+#define READ_PITCH_ROW_DOWN_MIDDLE 4
+// Row of batterAIMisreadPitchProb: a new mound spot, the same mound spot, or down the middle.
+#define MISREAD_ROW_NEW_SPOT 0
+#define MISREAD_ROW_SAME_SPOT 1
+#define MISREAD_ROW_DOWN_MIDDLE 2
+// batterAIBoxMoveConsts is {top speed, acceleration}.
+#define BOX_MOVE_TOP_SPEED 0
+#define BOX_MOVE_ACCEL 1
+// Entries of batterAIBatterClassMultOnStealing after the four class entries.
+#define BATTER_STEAL_MULT_THREE_BALLS 4
+#define BATTER_STEAL_MULT_PER_SPEED 5
+
 
 // Bunt with a runner on first, and maybe second, in a close game with fewer than two outs.
 static inline void rollBuntIntent(void) {
@@ -178,10 +192,10 @@ void batterAIPlanNextPitch(void) {
                 }
                 chance *= batterAIBatterClassMultOnStealing[g_Batter.characterClass];
                 if (g_BallsStrikesOuts.balls == 3) {
-                    chance *= batterAIBatterClassMultOnStealing[4];
+                    chance *= batterAIBatterClassMultOnStealing[BATTER_STEAL_MULT_THREE_BALLS];
                 }
                 if (g_Runners[runner].speed >= 50) {
-                    chance *= batterAIBatterClassMultOnStealing[5] * (f32)((g_Runners[runner].speed - 50) / 10) + 1.0f;
+                    chance *= batterAIBatterClassMultOnStealing[BATTER_STEAL_MULT_PER_SPEED] * (f32)((g_Runners[runner].speed - 50) / 10) + 1.0f;
                 }
                 if (RandomInt_Game(100) < (int)chance) {
                     g_AiLogic.batterAIStealIndicator = TRUE;
@@ -333,18 +347,18 @@ void batterAIMoveBatter(void) {
         batterAIChooseBoxPosition();
     }
     if (g_AiLogic.batterAIDesiredXPosInBox < g_AiLogic.boxHorizontalPoint) {
-        g_AiLogic.batterAIBoxPosXVelo -= moveConsts[1];
-        if (g_AiLogic.batterAIBoxPosXVelo < -moveConsts[0]) {
-            g_AiLogic.batterAIBoxPosXVelo = -moveConsts[0];
+        g_AiLogic.batterAIBoxPosXVelo -= moveConsts[BOX_MOVE_ACCEL];
+        if (g_AiLogic.batterAIBoxPosXVelo < -moveConsts[BOX_MOVE_TOP_SPEED]) {
+            g_AiLogic.batterAIBoxPosXVelo = -moveConsts[BOX_MOVE_TOP_SPEED];
         }
         g_AiLogic.boxHorizontalPoint += g_AiLogic.batterAIBoxPosXVelo;
         if (g_AiLogic.batterAIDesiredXPosInBox > g_AiLogic.boxHorizontalPoint) {
             g_AiLogic.boxHorizontalPoint = g_AiLogic.batterAIDesiredXPosInBox;
         }
     } else if (g_AiLogic.batterAIDesiredXPosInBox > g_AiLogic.boxHorizontalPoint) {
-        g_AiLogic.batterAIBoxPosXVelo += moveConsts[1];
-        if (g_AiLogic.batterAIBoxPosXVelo > moveConsts[0]) {
-            g_AiLogic.batterAIBoxPosXVelo = moveConsts[0];
+        g_AiLogic.batterAIBoxPosXVelo += moveConsts[BOX_MOVE_ACCEL];
+        if (g_AiLogic.batterAIBoxPosXVelo > moveConsts[BOX_MOVE_TOP_SPEED]) {
+            g_AiLogic.batterAIBoxPosXVelo = moveConsts[BOX_MOVE_TOP_SPEED];
         }
         g_AiLogic.boxHorizontalPoint += g_AiLogic.batterAIBoxPosXVelo;
         if (g_AiLogic.batterAIDesiredXPosInBox < g_AiLogic.boxHorizontalPoint) {
@@ -361,18 +375,18 @@ void batterAIMoveBatter(void) {
         g_AiLogic.boxHorizontalPoint = hitbox->HorizontalRangeFar;
     }
     if (g_AiLogic.batterAIDesiredZPosInBox < g_AiLogic.boxVerticalPoint) {
-        g_AiLogic.batterAIBoxPosZVelo -= moveConsts[1];
-        if (g_AiLogic.batterAIBoxPosZVelo < -moveConsts[0]) {
-            g_AiLogic.batterAIBoxPosZVelo = -moveConsts[0];
+        g_AiLogic.batterAIBoxPosZVelo -= moveConsts[BOX_MOVE_ACCEL];
+        if (g_AiLogic.batterAIBoxPosZVelo < -moveConsts[BOX_MOVE_TOP_SPEED]) {
+            g_AiLogic.batterAIBoxPosZVelo = -moveConsts[BOX_MOVE_TOP_SPEED];
         }
         g_AiLogic.boxVerticalPoint += g_AiLogic.batterAIBoxPosZVelo;
         if (g_AiLogic.batterAIDesiredZPosInBox > g_AiLogic.boxVerticalPoint) {
             g_AiLogic.boxVerticalPoint = g_AiLogic.batterAIDesiredZPosInBox;
         }
     } else if (g_AiLogic.batterAIDesiredZPosInBox > g_AiLogic.boxVerticalPoint) {
-        g_AiLogic.batterAIBoxPosZVelo += moveConsts[1];
-        if (g_AiLogic.batterAIBoxPosZVelo > moveConsts[0]) {
-            g_AiLogic.batterAIBoxPosZVelo = moveConsts[0];
+        g_AiLogic.batterAIBoxPosZVelo += moveConsts[BOX_MOVE_ACCEL];
+        if (g_AiLogic.batterAIBoxPosZVelo > moveConsts[BOX_MOVE_TOP_SPEED]) {
+            g_AiLogic.batterAIBoxPosZVelo = moveConsts[BOX_MOVE_TOP_SPEED];
         }
         g_AiLogic.boxVerticalPoint += g_AiLogic.batterAIBoxPosZVelo;
         if (g_AiLogic.batterAIDesiredZPosInBox < g_AiLogic.boxVerticalPoint) {
@@ -410,14 +424,14 @@ void batterTrackBallInBox(void) {
     } else if (g_Ball.pitchHangtimeCounter == g_AiLogic.batterAIPitchReadFrame) {
         if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
             g_AiLogic.batterAIGarlicPitchGuess = RandomInt_Game(2);
-            prob = batterAIReadPitchProb[5][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIReadPitchProb[READ_PITCH_ROW_GARLIC][g_AiLogic.aIBatterDifficulty];
         } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
             g_AiLogic.batterAITrackBallPoorlyOffset = RandomF32_Game_Range(-batterAIPrincessPitchMaxOffset, batterAIPrincessPitchMaxOffset);
             g_AiLogic.aIBatterTrackingCode = BATTER_AI_TRACKING_READ;
             return;
         } else if (g_Pitcher.pitchXAtBatterWithCurve >= batterAIPitchXZoneBounds[1] && g_Pitcher.pitchXAtBatterWithCurve < batterAIPitchXZoneBounds[2]) {
             downMiddle = 1;
-            prob = batterAIReadPitchProb[4][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIReadPitchProb[READ_PITCH_ROW_DOWN_MIDDLE][g_AiLogic.aIBatterDifficulty];
         } else {
             prob = batterAIReadPitchProb[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
         }
@@ -433,13 +447,13 @@ void batterTrackBallInBox(void) {
             }
         }
         if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
-            prob = batterAIMisreadPitchProb[0][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIMisreadPitchProb[MISREAD_ROW_NEW_SPOT][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
         } else if (downMiddle != 0) {
-            prob = batterAIMisreadPitchProb[2][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIMisreadPitchProb[MISREAD_ROW_DOWN_MIDDLE][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
         } else if (g_AiLogic.lastPitchMoundZone == zone) {
-            prob = batterAIMisreadPitchProb[1][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIMisreadPitchProb[MISREAD_ROW_SAME_SPOT][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
         } else {
-            prob = batterAIMisreadPitchProb[0][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
+            prob = batterAIMisreadPitchProb[MISREAD_ROW_NEW_SPOT][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
         }
         if (RandomInt_Game(100) < prob) {
             g_AiLogic.batterAITrackBallPoorlyOffset = RandomF32_Game_Range(batterAIMisreadOffsetRange[g_AiLogic.aIBatterDifficulty][0], batterAIMisreadOffsetRange[g_AiLogic.aIBatterDifficulty][1]);
@@ -667,6 +681,15 @@ void batterAIFrameToSwingAndStickInput(void) {
     }
 }
 
+// Where a pitch is headed, for the swing chance: the middle, the edges, or outside the plate.
+typedef enum _SWING_ZONE_KIND {
+    SWING_ZONE_KIND_MIDDLE,
+    SWING_ZONE_KIND_EDGE,
+    SWING_ZONE_KIND_OUTSIDE,
+} SWING_ZONE_KIND;
+// Rows of batterAISwingProbByZone for the Toy Field are this many rows after the normal ones.
+#define SWING_PROB_TOY_FIELD_ROW_OFFSET 3
+
 // .text:0x0001E7F4 size:0x2B4 mapped:0x8065D888
 // Rolls whether to offer at the pitch, from where it is headed. FALSE means take it.
 BOOL batterAIRollSwingAtPitch(void) {
@@ -674,22 +697,23 @@ BOOL batterAIRollSwingAtPitch(void) {
     int zoneKind; // 0 middle, 1 edges, 2 outside; then the chance to swing
     int prob;
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_MARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_LUIGI) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else {
         zone = getPitchZone();
         if (zone == 1 || zone == 3) {
-            zoneKind = 1;
+            zoneKind = SWING_ZONE_KIND_EDGE;
         } else if (zone == 2) {
-            zoneKind = 0;
+            zoneKind = SWING_ZONE_KIND_MIDDLE;
         } else {
-            zoneKind = 2;
+            zoneKind = SWING_ZONE_KIND_OUTSIDE;
         }
+        // batterAIConsiderSwingProb row is fooled * 2 + read the pitch: read and not fooled is row 1.
         if (g_AiLogic.batterAIBuntInd != TRUE) {
-            if (g_AiLogic.aIBatterTrackingCode != BATTER_AI_TRACKING_NONE || zoneKind == 0 || g_AiLogic.lastPitchBallLocZone == zone) {
+            if (g_AiLogic.aIBatterTrackingCode != BATTER_AI_TRACKING_NONE || zoneKind == SWING_ZONE_KIND_MIDDLE || g_AiLogic.lastPitchBallLocZone == zone) {
                 if (g_AiLogic.batterAISwingEarly1OrLate2 == BATTER_AI_TIMING_OK) {
                     prob = batterAIConsiderSwingProb[1][g_AiLogic.aIBatterDifficulty];
                 } else {
@@ -705,8 +729,9 @@ BOOL batterAIRollSwingAtPitch(void) {
             }
         }
     }
+    // zoneKind holds the zone kind up to here. From here it holds the swing chance.
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        zoneKind = batterAISwingProbByZone[zoneKind + 3][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
+        zoneKind = batterAISwingProbByZone[zoneKind + SWING_PROB_TOY_FIELD_ROW_OFFSET][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
     } else {
         zoneKind = batterAISwingProbByZone[zoneKind][g_Batter.characterClass][g_AiLogic.aIBatterDifficulty];
     }
@@ -774,10 +799,10 @@ void batterAIRollSteal(void) {
     }
     chance *= batterAIBatterClassMultOnStealing[g_Batter.characterClass];
     if (g_BallsStrikesOuts.balls == 3) {
-        chance *= batterAIBatterClassMultOnStealing[4];
+        chance *= batterAIBatterClassMultOnStealing[BATTER_STEAL_MULT_THREE_BALLS];
     }
     if (g_Runners[runner].speed >= 50) {
-        chance *= batterAIBatterClassMultOnStealing[5] * (f32)((g_Runners[runner].speed - 50) / 10) + 1.0f;
+        chance *= batterAIBatterClassMultOnStealing[BATTER_STEAL_MULT_PER_SPEED] * (f32)((g_Runners[runner].speed - 50) / 10) + 1.0f;
     }
     if (RandomInt_Game(100) < (int)chance) {
         g_AiLogic.batterAIStealIndicator = TRUE;

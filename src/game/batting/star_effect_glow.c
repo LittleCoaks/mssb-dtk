@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starEffectGlow
 #include "game/batting/star_effect_glow.h"
+#include "game/batting/star_effect_stage.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation/scene_fx.h"
@@ -34,6 +35,7 @@ typedef struct {
     s32 size;
     u32 alpha;
 } StarGlowSize;
+
 
 void starEffectGlow_draw(StarGlowEntry* entry);
 
@@ -74,14 +76,14 @@ void starEffectGlow_queue(void) {
     PSMTXConcat(getDrawCamera(0)->view, entry->transform, entry->transform);
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
-    if (effectIndex == 2) {
-        scale = (f32)sSizeAfterHit.size / 100000.0f / 2.0f;
+    if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
+        scale = (f32)sSizeAfterHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
     } else {
-        scale = (f32)sSizeBeforeHit.size / 100000.0f / 2.0f;
+        scale = (f32)sSizeBeforeHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
     }
     getParticleRotationMtx(matrix);
     entry->corners[3].x = -scale;
@@ -117,11 +119,11 @@ void starEffectGlow_draw(StarGlowEntry* entry) {
     GXSetCullMode(GX_CULL_NONE);
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
-    if (effectIndex == 2) {
+    if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
         color = sSizeAfterHit.alpha | 0xFFFFFF00;
     } else {
         color = sSizeBeforeHit.alpha | 0xFFFFFF00;

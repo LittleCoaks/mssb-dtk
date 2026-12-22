@@ -264,7 +264,7 @@ BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollisi
             }
             ret = checkStatiumHazardCollisions(&p, outCollision, &objectIndex);
             if (ret) {
-                if (collisionCheckType == 2 && (ret & BALL_COLLISION_TYPE_FOUL)) {
+                if (collisionCheckType == COLLISION_CHECK_HAZARDS_AND_BOXES_IGNORE_FOUL && (ret & BALL_COLLISION_TYPE_FOUL)) {
                     ret = BALL_COLLISION_TYPE_NONE;
                 } else {
                     callStadiumObjectHitFunc(g_d_GameSettings.StadiumID, objectIndex, ret, outCollision);
@@ -272,7 +272,7 @@ BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollisi
                 }
             }
         }
-        if (collisionCheckType != 3) {
+        if (collisionCheckType != COLLISION_CHECK_HAZARDS_ONLY) {
             ret = didCollideWithBoundingBoxes(inVec, outCollision, g_StadiumDetails.pCollisionBoxes,
                                               g_StadiumDetails.numCollisionBoxes);
         }

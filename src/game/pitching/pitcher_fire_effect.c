@@ -1,4 +1,5 @@
 #include "game/pitching/pitcher_fire_effect.h"
+#include "game/batting/star_effect_stage.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_pitcher_fire_effect
 #include "header_rep_data.h"
@@ -28,6 +29,9 @@ typedef struct _FireEmitterConfig {
     /*0x04*/ u8 _04[0x58 - 0x4];
 } FireEmitterConfig;
 
+
+// The fourth set of slots is for the pitcher's hand on fire.
+#define PITCHER_HAND_FIRE_SET 3
 
 // Four sets of three emitter slots.
 static FireEmitterSlot fireEmitterSlots[4][3] = {
@@ -221,7 +225,7 @@ void fireStarSwing_spawnTrail(int mode) {
     s32 i;
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        state = 2;
+        state = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         state = g_Ball.framesSinceHit > 0;
     }
@@ -256,10 +260,10 @@ void animatePitchersHandOnFire(void) {
     u16 anim;
 
     if (PSVECMag(&handFireDirection) && actor != NULL) {
-        fireEmitterSlots[3][0].texture = fireEmitterSlots[3][1].texture = fireEmitterSlots[3][2].texture =
+        fireEmitterSlots[PITCHER_HAND_FIRE_SET][0].texture = fireEmitterSlots[PITCHER_HAND_FIRE_SET][1].texture = fireEmitterSlots[PITCHER_HAND_FIRE_SET][2].texture =
             g_SceneEffects.texture;
-        fireEmitterSlots[3][0].effectId = 0x15;
-        fireEmitterSlots[3][1].effectId = 7;
+        fireEmitterSlots[PITCHER_HAND_FIRE_SET][0].effectId = 0x15;
+        fireEmitterSlots[PITCHER_HAND_FIRE_SET][1].effectId = 7;
         anim = 0x1A;
         if (actor->fieldingArm) {
             i = 0;
@@ -277,9 +281,9 @@ void animatePitchersHandOnFire(void) {
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &handFireOffset, &pos);
         if (g_System.animationsFrozen == 0) {
-            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[3][1], 5);
-            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[3][2], 5);
-            spawnAlignedParticleBurst(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[3][0], 5);
+            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][1], 5);
+            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][2], 5);
+            spawnAlignedParticleBurst(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[PITCHER_HAND_FIRE_SET][0], 5);
         }
     }
 }

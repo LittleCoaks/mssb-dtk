@@ -30,6 +30,13 @@ typedef enum _CAPTAIN_STAR_EFFECT {
     /* 5 */ CAPTAIN_STAR_EFFECT_GARLIC,   // Wario, Waluigi
 } CAPTAIN_STAR_EFFECT;
 
+// g_MatchHudState.pitcherChargePhase
+typedef enum _PITCHER_CHARGE_PHASE {
+    PITCHER_CHARGE_PHASE_NOT_STARTED,
+    PITCHER_CHARGE_PHASE_PLAYING,
+    PITCHER_CHARGE_PHASE_OVER,
+} PITCHER_CHARGE_PHASE;
+
 typedef struct _AtBatEffectState {
     /*0x00*/ u8 _00[0xC8];
     /*0xC8*/ u8 pitcherChargePhase; // 0 not started, 1 playing, 2 over for this pitch
@@ -65,15 +72,15 @@ void updateAtBatEffects(void) {
     dryBonesHitByPitch_update();
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
-            type = 4;
+            type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
-            type = 0;
+            type = CONTACT_WORD_BUNT;
         } else if (g_Batter.deadCenterContactInd != 0) {
-            type = 3;
+            type = CONTACT_WORD_DEAD_CENTER;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            type = 2;
+            type = CONTACT_WORD_PERFECT;
         } else {
-            type = 1;
+            type = CONTACT_WORD_SOUR_OR_NICE;
         }
         if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
             setContactWordSprite(type, g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
@@ -116,7 +123,7 @@ void updateBatterChargeEffect(void) {
     if (g_d_GameSettings.minigamesEnabled != FALSE) {
         actor = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
     } else {
-        actor = 9;
+        actor = ACTOR_SLOT_BATTER;
     }
     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
         if (g_Batter.chargeFrames == 1) {
@@ -143,11 +150,11 @@ void updatePitcherChargeEffect(void) {
     int handPart; // body part for getAnimRelatedCoordinates
 
     if (timer <= 0) {
-        g_MatchHudState.pitcherChargePhase = 0;
+        g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_NOT_STARTED;
         return;
     }
     phase = g_MatchHudState.pitcherChargePhase;
-    if (phase >= 2) {
+    if (phase >= PITCHER_CHARGE_PHASE_OVER) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled != FALSE) {
@@ -157,14 +164,14 @@ void updatePitcherChargeEffect(void) {
         return;
     }
     if (g_Pitcher.TypeOfPitch != 0 || g_Pitcher.ChargePitchType != 0) {
-        if (phase == 0) {
+        if (phase == PITCHER_CHARGE_PHASE_NOT_STARTED) {
             pitcherCharge_start(actor, g_Pitcher.starPitchType);
-            g_MatchHudState.pitcherChargePhase = 1;
+            g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_PLAYING;
         }
-        if (g_MatchHudState.pitcherChargePhase == 1) {
+        if (g_MatchHudState.pitcherChargePhase == PITCHER_CHARGE_PHASE_PLAYING) {
             if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
                 pitcherCharge_end(actor, TRUE);
-                g_MatchHudState.pitcherChargePhase = 2;
+                g_MatchHudState.pitcherChargePhase = PITCHER_CHARGE_PHASE_OVER;
             } else {
                 handPart = 0x1A;
                 if (g_Pitcher.handedness != 0) {
@@ -286,7 +293,7 @@ void dryBonesHitByPitch_update(void) {
     if (g_MatchHudState.dryBonesHitByPitchActive == FALSE) {
         return;
     }
-    actor = ANIM_OBJ(9);
+    actor = ANIM_OBJ(ACTOR_SLOT_BATTER);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         actor = ANIM_OBJ((s8)g_Minigame.rosterID);
     }
