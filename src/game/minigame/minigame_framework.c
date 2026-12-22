@@ -118,7 +118,7 @@ extern u8 challengeTransitionPortraitIDs[];
 extern u8 postMinigameMenuActions[16];
 extern u8 minigameParticipantCounts[36];
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern int fn_80016F7C(void);
 extern int soundBank_loadMinigamePlayersStep(void);
 extern s8 minigameHelpPageIDs[8][3][5];
@@ -2376,7 +2376,7 @@ void minigameStartSwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_7:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_8;
         }
         break;
@@ -2964,7 +2964,7 @@ void postMinigame(void) {
                     SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
                 }
                 camScript_stop();
-                fn_3_FBD58();
+                camScript_releaseFov();
             } else if (pauseControl.cursor == 0) {
                 SetGameStatus(GAME_STATUS_0x29);
             } else {

@@ -16,14 +16,14 @@ typedef struct {
     /* 0x00 */ VecXYZ _00;
     /* 0x0C */ f32 _0C;
     /* 0x10 */ sAng _10[2];
-} lbl_3_data_A40_s; // size 0x14
+} CamFixedView; // size 0x14
 
 typedef struct {
     /* 0x0 */ s16 _0[3];
     /* 0x6 */ s16 _6[2];
     /* 0xA */ u8 _A;
     // pad to 0xc
-} lbl_3_data_1134_s;
+} CamViewPath;
 
 typedef struct {
     /* 0x00 */ f32 velocityMult;
@@ -33,14 +33,14 @@ typedef struct {
     /* 0x10 */ f32 maxYOffset;
     /* 0x14 */ f32 heightMult;
     /* 0x18 */ f32 defaultVel;
-} lbl_3_data_132C_s;
+} LiveCamDistParams;
 
 typedef struct {
     /* 0x0 */ f32 _0;
     /* 0x4 */ f32 _4;
     /* 0x8 */ f32 _8;
     /* 0xC */ s16 _C;
-} lbl_3_data_16C4_s;
+} CamActionZoomParams;
 
 typedef struct {
     /* 0x00 */ VecXYZ _00;
@@ -51,7 +51,7 @@ typedef struct {
     /* 0x24 */ f32 max2;
     /* 0x28 */ f32 max;
     /* 0x2C */ f32 min;
-} lbl_3_data_1348_s;
+} CamReplayShot;
 
 static struct {
     u32 counter;
@@ -63,15 +63,15 @@ extern u8* lbl_3_common_bss_1323C;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
-// (unkStructPtr, real size 0x240) to the whole group's size (0x2AF4).
+// (g_CamScriptContext, real size 0x240) to the whole group's size (0x2AF4).
 inMemCamera g_Camera;
 inMemCamera* g_pCamera;
-lbl_3_common_bss_DE94_s unkStructPtr;
+CamScriptContext g_CamScriptContext;
 
-s16 lbl_3_data_A38[2] = { 1, 2 };
+s16 atBatViewIds[2] = { 1, 2 };
 u8 framesToSwitchCam[2] = { 25, 45 };
 
-lbl_3_data_A40_s cameraData_homePlateViews[89] = {
+CamFixedView cameraData_homePlateViews[89] = {
     { { 0.00f, 1.00f, -5.00f }, 1.00f, { 0x400, 0xa } },      { { 0.00f, 6.00f, -10.58f }, 0.63f, { 0x400, -0xc2 } },
     { { 0.00f, 5.75f, -13.50f }, 0.63f, { 0x400, 0xf39 } },   { { 0.00f, 4.50f, -11.00f }, 1.00f, { 0x400, -0xa0 } },
     { { 0.00f, 3.10f, -10.20f }, 1.28f, { 0x400, -0x6c } },   { { 0.00f, 3.02f, -8.66f }, 0.80f, { 0x400, -0x71 } },
@@ -118,7 +118,7 @@ lbl_3_data_A40_s cameraData_homePlateViews[89] = {
     { { -9.56f, 7.48f, -10.95f }, 0.64f, { 0x2e3, 0xf3e } },  { { 0.00f, 57.01f, -46.52f }, 1.00f, { 0x400, 0xe24 } },
     { { 0.00f, 0.80f, -20.00f }, 1.00f, { 0x400, 0x0 } },
 };
-lbl_3_data_1134_s lbl_3_data_1134[34] = {
+CamViewPath cameraViewPaths[34] = {
     { { 0xa, 0xb, 0xc}, { 0xc8, 0x12c }, 0x1 },
     { { 0xa, 0xb, 0xc}, { 0xc8, 0x12c }, 0x1 },
     { { 0x0, 0x1, 0x2}, { 0x64, 0x64 }, 0x1 },
@@ -160,34 +160,34 @@ typedef struct{
     /* 0x10 */ f32 _10;
     /* 0x14 */ f32 _14;
     /* 0x18 */ f32 _18;
-} lbl_3_data_12CC_s;
+} LiveCamTargetParams;
 
-lbl_3_data_12CC_s lbl_3_data_12CC = {
+LiveCamTargetParams liveCamTargetParams = {
     { -20, -10, -3, 40 },
     100,
     50,
     0.9,
 };
 
-Vec lbl_3_data_12E8[] = {
+Vec liveCamZones[] = {
     { -1.2, 60, 0.1 }, { -0.7, 60, 0.2 }, { -0.48, 40, 0.2 }, { -0.5, 50, 0.2 }, { -0.6, 60, 0.2 },
 };
 
 typedef struct {
     /* 0x0 */ f32 _0;
     /* 0x4 */ f32 _4;
-} lbl_3_data_1324_s;
+} LiveCamYawParams;
 
-lbl_3_data_1324_s lbl_3_data_1324 = {
+LiveCamYawParams liveCamYawParams = {
     70,
     0.65,
 };
 
-lbl_3_data_132C_s lbl_3_data_132C = {
+LiveCamDistParams liveCamDistParams = {
     0.1f, 1.25f, 1.1f, 5.f, 17.f, 0.02f, 1.f,
 };
 
-lbl_3_data_1348_s unkFloatStr_0x807B2948[12] = {
+CamReplayShot liveBallReplayShots[12] = {
     { { 0, 5.5, -10 }, { 0, 2, 5 }, 1, 3, 1.5, 4, 30, 100 },
     { { 0, 8, -10 }, { 0, 2, 5 }, 1, 3, 1.5, 4, 30, 100 },
     { { 30, 10.5, 1.5 }, { 0, 2, 5 }, 1, 3, 1.5, 4, 30, 100 },
@@ -201,10 +201,10 @@ lbl_3_data_1348_s unkFloatStr_0x807B2948[12] = {
     { { -17, 17, 80 }, { 0, 2, 5 }, 1, 3, 1.5, 4, 30, 100 },
     { { -55.45, 8, 75.85 }, { 0, 2, 5 }, 1, 3, 1.5, 4, 30, 100 },
 };
-u8 lbl_3_data_1588[12] = {
+u8 liveBallReplayShotAreas[12] = {
     0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4,
 };
-lbl_3_data_A40_s lbl_3_data_1594[] = {
+CamFixedView minigameResultsViews[] = {
     { { 0.00f, 1.24f, -19.15f }, 0.86f, { 0x400, 0x25 } },  { { 0.00f, 2.58f, -12.36f }, 0.51f, { 0x400, 0xff5 } },
     { { 0.00f, 2.58f, -12.36f }, 0.51f, { 0x400, 0xff5 } }, { { 0.00f, 2.58f, -12.36f }, 0.51f, { 0x400, 0xff5 } },
     { { 0.00f, 2.58f, -12.36f }, 0.51f, { 0x400, 0xff5 } }, { { 0.00f, 2.58f, -12.36f }, 0.51f, { 0x400, 0xff5 } },
@@ -213,24 +213,24 @@ lbl_3_data_A40_s lbl_3_data_1594[] = {
     { { 0.00f, 2.98f, -14.26f }, 0.71f, { 0x400, 0x1f } },  { { 0.00f, 2.98f, -19.26f }, 0.71f, { 0x400, 0x1f } },
     { { 0.00f, 2.98f, -19.26f }, 0.71f, { 0x400, 0x1f } },  { { 0.00f, 2.98f, -19.26f }, 0.71f, { 0x400, 0x1f } },
 };
-lbl_3_data_A40_s lbl_3_data_16AC[1] = {
+CamFixedView practiceViews[1] = {
     { { 0, 5.75, -2.4 }, 0.63f, 0x0400, -0xc2 },
 };
-s16 lbl_3_data_16C0 = 12;
-lbl_3_data_16C4_s lbl_3_data_16C4[] = {
+s16 practiceViewBlendFrames = 12;
+CamActionZoomParams actionZoomParams[] = {
     { 25.00f, 30.00f, 1.00f, 0x2d }, { 30.00f, 35.00f, 1.00f, 0x2d }, { 25.00f, 30.00f, 1.00f, 0x3c },
     { 25.00f, 30.00f, 1.00f, 0x1e }, { 25.00f, 30.00f, 1.00f, 0x2d },
 };
 
 // FABRICATED
-inline void camLoadView(lbl_3_data_A40_s* p) {
+inline void camLoadView(CamFixedView* p) {
     VEC_COPY(&g_pCamera->viewEye, &p->_00);
     g_pCamera->viewYaw = p->_10[0];
     g_pCamera->viewPitch = p->_10[1];
     g_pCamera->zoom = p->_0C;
 }
 
-void inline fn_3_1C8AC_inline(Vec* v, f32 c, f32 s);
+void inline camera_setEyeAndTarget(Vec* v, f32 c, f32 s);
 
 #define CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset) \
     do { \
@@ -243,7 +243,7 @@ void inline fn_3_1C8AC_inline(Vec* v, f32 c, f32 s);
         offset.x = cosYaw * radius; \
         offset.z = sinYaw * radius; \
         offset.y = sinPitch * 20.0f; \
-        fn_3_1C8AC_inline(&offset, cosYaw, sinYaw); \
+        camera_setEyeAndTarget(&offset, cosYaw, sinYaw); \
     } while (0)
 
 #define CAM_AIM_FROM_VIEW_ANGLES() \
@@ -288,7 +288,7 @@ void cameraControl(void) {
     g_pCamera = &g_Camera;
     status = g_GameLogic.gameStatus;
     if (status == GAME_STATUS_DEFAULT || status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
-        fn_3_1CBCC();
+        camera_resetForAtBat();
     }
 
 rescan:
@@ -299,9 +299,9 @@ rescan:
 
     while (g_pCamera->viewport != 0) {
         g_pCamera->viewport -= (g_pCamera->viewport != 0);
-        unkStructPtr._0000 = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->viewport * sizeof(CamScript));
+        g_CamScriptContext._0000 = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->viewport * sizeof(CamScript));
 
-        if (unkStructPtr._0000->activeInd != 0) {
+        if (g_CamScriptContext._0000->activeInd != 0) {
             camScript_update();
             if (g_pCamera->splitScreenStarted == 1) {
                 g_pCamera->splitScreenStarted = 0;
@@ -315,30 +315,30 @@ rescan:
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_TOY_FIELD ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
-            cameraRelated();
+            camera_updateForGameStatus();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
             camLoadView(&cameraData_homePlateViews[88]);
             CAM_AIM_SECONDARY(temp1, temp2);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_BOBOMB_DERBY) <= 3 ||
                    (u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_STAR_DASH) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
-            cameraRelated();
+            camera_updateForGameStatus();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
             camLoadView(&cameraData_homePlateViews[87]);
             CAM_AIM_SECONDARY(temp1, temp2);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_PRACTICE_PITCHING) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING) {
-            cameraRelated();
+            camera_updateForGameStatus();
             if (g_Practice.instructionNumber >= 0) {
-                fn_3_17760();
+                camera_updatePracticeView();
             } else {
                 g_Camera.practiceViewActive = 0;
             }
         } else {
-            fn_3_17804();
+            camera_setDefaultView();
         }
 
-        fn_3_1CAC0();
+        camera_applyToViewport();
         if (g_GameLogic.sceneID == SCENE_ID_LIVE_BALL) {
             ((u8*)&g_UNK_StadiumDetails)[0x774] = 1;
         } else {
@@ -350,41 +350,41 @@ rescan:
         camera_checkReplayEvents();
     }
     if (g_Stats.atBatPitchThrown != 0) {
-        assignFrameCountersToAPointer();
+        camera_recordPlayMarks();
     }
 }
 
 // .text:0x0001CCC8 size:0x1C8 mapped:0x8065BD5C
-void fn_3_1CCC8(void) {
+void camera_init(void) {
     g_pCamera = &g_Camera;
     g_pCamera->_28A6 = 0;
     g_pCamera->viewIdx = 0;
     g_pCamera->moveForward = 0.f;
     g_pCamera->moveSideways = 0.f;
     g_pCamera->actionZoomActive = 0;
-    fn_3_1CBCC();
-    fn_3_1C130();
+    camera_resetForAtBat();
+    camera_resetLiveBall();
     g_Camera.practiceViewActive = 0;
     g_Camera.practiceViewRequest = 0;
     camScript_initScripts();
-    fn_3_FC448();
+    camScript_initMotions();
 }
 
 // .text:0x0001CBCC size:0xFC mapped:0x8065BC60
-void fn_3_1CBCC(void) {
+void camera_resetForAtBat(void) {
     g_GameLogic.sceneID = SCENE_ID_AT_BAT;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
-        g_pCamera->defaultAtBatView = lbl_3_data_A38[1];
+        g_pCamera->defaultAtBatView = atBatViewIds[1];
     } else {
-        g_pCamera->defaultAtBatView = lbl_3_data_A38[0];
+        g_pCamera->defaultAtBatView = atBatViewIds[0];
     }
     g_pCamera->replayCamFrames = 0;
     g_pCamera->replayShot = 0;
-    fn_3_1C130();
+    camera_resetLiveBall();
 }
 
 // .text:0x0001CAC0 size:0x10C mapped:0x8065BB54
-void fn_3_1CAC0(void) {
+void camera_applyToViewport(void) {
     camera_803c639c_s* p = getCameraByMode(g_pCamera->viewport);
     p->eye.x = g_pCamera->eye.x;
     p->eye.y = -g_pCamera->eye.y;
@@ -394,15 +394,15 @@ void fn_3_1CAC0(void) {
     p->target.y = -g_pCamera->target.y;
     p->target.z = g_pCamera->target.z;
 
-    if (unkStructPtr._0000->useScriptFov == 0) {
+    if (g_CamScriptContext._0000->useScriptFov == 0) {
         p->zoom = g_pCamera->zoom;
     } else {
         p->zoom =
-            36.0 / tan(unkStructPtr._0000->fov * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
+            36.0 / tan(g_CamScriptContext._0000->fov * (1.f / (PI / 180.f)) / (2.f * (180.f / PI))) / 2.0 / 74.0;
     }
 }
 
-void inline fn_3_1C8AC_inline(Vec* v, f32 c, f32 s) {
+void inline camera_setEyeAndTarget(Vec* v, f32 c, f32 s) {
     VEC_COPY(&g_pCamera->prevEye, &g_pCamera->eye);
 
     g_pCamera->viewEye.x += c * g_pCamera->moveForward;
@@ -430,7 +430,7 @@ static inline void camSelectAtBatView(void) {
 }
 
 // .text:0x0001C8AC size:0x214 mapped:0x8065B940
-void fn_3_1C8AC(BOOL b) {
+void camera_aimFromAngles(BOOL b) {
     f32 f5;
     f32 f31;
     f32 f30;
@@ -455,7 +455,7 @@ void fn_3_1C8AC(BOOL b) {
     v.x = f31 * f28;
     v.z = f5 * f28;
     
-    fn_3_1C8AC_inline(&v, f31, f5);
+    camera_setEyeAndTarget(&v, f31, f5);
 }
 
 // .text:0x0001C8A8 size:0x4 mapped:0x8065B93C
@@ -464,12 +464,12 @@ void fn_3_1C8A8(void) {
 }
 
 // .text:0x0001C898 size:0x10 mapped:0x8065B92C
-u8 fn_3_1C898(void) {
+u8 camera_getSceneID(void) {
     return g_GameLogic.sceneID;
 }
 
 // .text:0x0001C684 size:0x214 mapped:0x8065B718
-void fn_3_1C684(void) {
+void camera_loadCurrentView(void) {
     f32 _f31;
     f32 f30;
     f32 _f30;
@@ -477,7 +477,7 @@ void fn_3_1C684(void) {
     f32 _f28;
     f32 _f6;
     Vec v;
-    lbl_3_data_A40_s* p = &cameraData_homePlateViews[g_pCamera->viewIdx];
+    CamFixedView* p = &cameraData_homePlateViews[g_pCamera->viewIdx];
     
     
     VEC_COPY(&g_pCamera->viewEye, &p->_00);
@@ -496,7 +496,7 @@ void fn_3_1C684(void) {
     v.x = _f31 * f30;
     v.z = _f6 * f30;
     v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+    camera_setEyeAndTarget(&v, _f31, _f6);
 }
 
 static inline f32 cameraInterpolate(f32 a, f32 b, f32 t) {
@@ -522,18 +522,18 @@ void camera_matchLiveBall(void) {
     matchCamera_setPastAndCurrentTarget();
     camera_match_setMovement();
     for (i = 3; i > 0; i--) {
-        if (g_pCamera->liveTarget.z > lbl_3_data_12CC._00[i]) {
+        if (g_pCamera->liveTarget.z > liveCamTargetParams._00[i]) {
             break;
         }
     }
     {
         f32 weight;
-        t1 = (lbl_3_data_12CC._00[i + 1] - lbl_3_data_12CC._00[i]);
-        f0 = (g_pCamera->liveTarget.z - lbl_3_data_12CC._00[i]) / t1;
-        weight = cameraInterpolate(lbl_3_data_12E8[i].z, lbl_3_data_12E8[i + 1].z, ((g_pCamera->liveTarget.z - lbl_3_data_12CC._00[i]) / t1));
-        g_pCamera->liveTarget.z = -((weight * (g_pCamera->liveTarget.z - lbl_3_data_12CC._14)) - g_pCamera->liveTarget.z);
+        t1 = (liveCamTargetParams._00[i + 1] - liveCamTargetParams._00[i]);
+        f0 = (g_pCamera->liveTarget.z - liveCamTargetParams._00[i]) / t1;
+        weight = cameraInterpolate(liveCamZones[i].z, liveCamZones[i + 1].z, ((g_pCamera->liveTarget.z - liveCamTargetParams._00[i]) / t1));
+        g_pCamera->liveTarget.z = -((weight * (g_pCamera->liveTarget.z - liveCamTargetParams._14)) - g_pCamera->liveTarget.z);
     }
-    g_pCamera->liveTarget.x *= lbl_3_data_12CC._18;
+    g_pCamera->liveTarget.x *= liveCamTargetParams._18;
     if (g_Ball.currentStarSwing == 0 && g_pCamera->targetBlendFrames != 0) {
         f32 scale = (g_pCamera->targetBlendFrames - 1) / (f32)g_pCamera->targetBlendFrames;
         VEC_SUB(&v, &g_pCamera->livePrevTarget, &g_pCamera->liveTarget);
@@ -541,11 +541,11 @@ void camera_matchLiveBall(void) {
         VEC_ADD(&g_pCamera->liveTarget, &g_pCamera->liveTarget, &v);
         g_pCamera->targetBlendFrames--;
     }
-    g_pCamera->livePitch = lbl_3_data_12E8[i].x + f0 * (lbl_3_data_12E8[i + 1].x - lbl_3_data_12E8[i].x);
-    g_pCamera->liveDist = lbl_3_data_12E8[i].y + f0 * (lbl_3_data_12E8[i + 1].y - lbl_3_data_12E8[i].y);
-    fn_3_1B17C();
+    g_pCamera->livePitch = liveCamZones[i].x + f0 * (liveCamZones[i + 1].x - liveCamZones[i].x);
+    g_pCamera->liveDist = liveCamZones[i].y + f0 * (liveCamZones[i + 1].y - liveCamZones[i].y);
+    camera_match_updateDistScale();
     f0 = g_pCamera->liveDist * g_pCamera->liveDistScale;
-    g_pCamera->liveYaw = (g_pCamera->liveTarget.x / lbl_3_data_1324._0) * lbl_3_data_1324._4;
+    g_pCamera->liveYaw = (g_pCamera->liveTarget.x / liveCamYawParams._0) * liveCamYawParams._4;
 
     if (g_pCamera->liveYaw < 0.001f && g_pCamera->liveYaw > -0.001f) {
         g_pCamera->liveYaw = 0.0f;
@@ -575,12 +575,12 @@ void camera_matchLiveBall(void) {
     g_pCamera->zoom = 1.0f;
 
     if (g_pCamera->actionZoomActive != 0) {
-        fn_3_1AEB8();
+        camera_updateActionZoom();
     }   
 }
 
 // .text:0x0001C130 size:0x80 mapped:0x8065B1C4
-void fn_3_1C130(void) {
+void camera_resetLiveBall(void) {
     g_pCamera->liveLead.x = 0.f;
     g_pCamera->liveLead.y = 0.f;
     g_pCamera->liveLead.z = 0.f;
@@ -595,8 +595,8 @@ void fn_3_1C130(void) {
 }
 
 // .text:0x0001C0B0 size:0x80 mapped:0x8065B144
-void fn_3_1C0B0(void) {
-    fn_3_1C130();
+void camera_resetLiveBallWrapper(void) {
+    camera_resetLiveBall();
 }
 
 // .text:0x0001BA18 size:0x698 mapped:0x8065AAAC
@@ -747,7 +747,7 @@ void camera_match_setMovement(void) {
 }
 
 // .text:0x0001B17C size:0x1F4 mapped:0x8065A210
-void fn_3_1B17C(void) {
+void camera_match_updateDistScale(void) {
     f32 vel;
     f32 deltaVelocity;
     int r0 = FALSE;
@@ -756,27 +756,27 @@ void fn_3_1B17C(void) {
     }
 
     if (g_Ball.ballState == BALL_STATE_HELD) {
-        vel = lbl_3_data_132C.defaultVel;
+        vel = liveCamDistParams.defaultVel;
     } else {
         f32 yOffset;
-        vel = 1.f + g_Ball.ballVelocity * lbl_3_data_132C.velocityMult;
-        if (vel > lbl_3_data_132C.maxVelocity) {
-            vel = lbl_3_data_132C.maxVelocity;
+        vel = 1.f + g_Ball.ballVelocity * liveCamDistParams.velocityMult;
+        if (vel > liveCamDistParams.maxVelocity) {
+            vel = liveCamDistParams.maxVelocity;
         }
         if ((g_Ball.ballState == BALL_STATE_THROWN || g_Ball.ballState == BALL_STATE_LOOSE) &&
-            vel > lbl_3_data_132C.specializedMaxVelocity) {
-            vel = lbl_3_data_132C.specializedMaxVelocity;
+            vel > liveCamDistParams.specializedMaxVelocity) {
+            vel = liveCamDistParams.specializedMaxVelocity;
         }
-        yOffset = g_Ball.AtBat_Contact_BallPos.y - lbl_3_data_132C.yOffset;
+        yOffset = g_Ball.AtBat_Contact_BallPos.y - liveCamDistParams.yOffset;
         if (yOffset < 0.0f) {
             yOffset = 0.0f;
         }
-        if (yOffset > lbl_3_data_132C.maxYOffset){
-            yOffset = lbl_3_data_132C.maxYOffset;
+        if (yOffset > liveCamDistParams.maxYOffset){
+            yOffset = liveCamDistParams.maxYOffset;
         }
 
-        if (1.f + yOffset * lbl_3_data_132C.heightMult >= vel) {
-            vel = 1.f + yOffset * lbl_3_data_132C.heightMult;
+        if (1.f + yOffset * liveCamDistParams.heightMult >= vel) {
+            vel = 1.f + yOffset * liveCamDistParams.heightMult;
             r0 = TRUE;
         }
     }
@@ -805,8 +805,8 @@ void fn_3_1B17C(void) {
 }
 
 // .text:0x0001AEB8 size:0x2C4 mapped:0x80659F4C
-void fn_3_1AEB8(void) {
-    lbl_3_data_16C4_s* p = &lbl_3_data_16C4[g_pCamera->actionZoomType];
+void camera_updateActionZoom(void) {
+    CamActionZoomParams* p = &actionZoomParams[g_pCamera->actionZoomType];
     if (g_pCamera->actionZoomDelay > 0) {
         g_pCamera->actionZoomDelay--;
         return;
@@ -864,14 +864,14 @@ void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, u16 arg5, 
             v.x = c * horizontal; \
             v.z = s * horizontal; \
             v.y = vertical * 20.f; \
-            fn_3_1C8AC_inline(&v, c, s); \
+            camera_setEyeAndTarget(&v, c, s); \
         } \
         g_pCamera->viewYaw = radToShortAngle(g_pCamera->viewYawRad); \
         g_pCamera->viewPitch = normalizeAngleToRange(g_pCamera->viewPitchRad); \
     } while (0)
 
 // .text:0x00019FA4 size:0xEA0 mapped:0x80659038
-void fn_3_19FA4(void) {
+void camera_updateViewPath(void) {
     int r31;
     s32 i;
     f32 offset;
@@ -897,7 +897,7 @@ void fn_3_19FA4(void) {
     }
     if (g_pCamera->pathDoneInd != 0)
     {
-        lbl_3_data_A40_s* p = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
+        CamFixedView* p = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
         VEC_COPY(&g_pCamera->viewEye, &p->_00);
         g_pCamera->viewYaw = p->_10[0];
         g_pCamera->viewPitch = p->_10[1];
@@ -915,7 +915,7 @@ void fn_3_19FA4(void) {
             v.x = _f31 * f30;
             v.z = _f6 * f30;
             v.y = _f29 * 20.f;
-            fn_3_1C8AC_inline(&v, _f31, _f6);
+            camera_setEyeAndTarget(&v, _f31, _f6);
         }
     } else if (g_pCamera->pathSplineInd != 0) {
         int totalFrames;
@@ -943,18 +943,18 @@ void fn_3_19FA4(void) {
             totalFrames += g_pCamera->pathSegmentFrames[i - 1];
             splinePoints[i].z = (f32)totalFrames;
         }
-        fn_3_19B3C(0, buf.anglePoints);
+        camera_getViewPathAngles(0, buf.anglePoints);
         for (i = 0; i < g_pCamera->pathViewCount; i++) splinePoints[i].x = buf.anglePoints[i];
         spline2D_evaluatePoints(t, &result, splinePoints, g_pCamera->pathViewCount);
         g_pCamera->viewYawRad = shortAngleF32ToRad(result.x);
 
-        fn_3_19B3C(1, buf.anglePoints);
+        camera_getViewPathAngles(1, buf.anglePoints);
         for (i = 0; i < g_pCamera->pathViewCount; i++) splinePoints[i].x = buf.anglePoints[i];
         spline2D_evaluatePoints(t, &result, splinePoints, g_pCamera->pathViewCount);
         g_pCamera->viewPitchRad = shortAngleF32ToRad(result.x);
         {
             int view = g_pCamera->pathViews[g_pCamera->pathSegment];
-            lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
+            CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
             offset = (f32)g_pCamera->pathSegmentFrame * (second->_0C - cameraData_homePlateViews[view]._0C) / (f32)r31;
             g_pCamera->zoom = offset + cameraData_homePlateViews[view]._0C;
         }
@@ -965,9 +965,9 @@ void fn_3_19FA4(void) {
             g_pCamera->pathFrame = S16_MAX;
         }
     } else {
-        lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
+        CamFixedView* first = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment]];
         int j;
-        lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
+        CamFixedView* second = &cameraData_homePlateViews[g_pCamera->pathViews[g_pCamera->pathSegment + 1]];
         offset = (f32)g_pCamera->pathSegmentFrame * (second->_00.x - first->_00.x) / (f32)r31;
         g_pCamera->viewEye.x = offset + first->_00.x;
         offset = (f32)g_pCamera->pathSegmentFrame * (second->_00.y - first->_00.y) / (f32)r31;
@@ -1000,9 +1000,9 @@ void fn_3_19FA4(void) {
 }
 
 // .text:0x00019CB0 size:0x2F4 mapped:0x80658D44
-void fn_3_19CB0(s16 arg) {
+void camera_startViewPath(s16 arg) {
     int i;
-    lbl_3_data_1134_s* p = &lbl_3_data_1134[arg];
+    CamViewPath* p = &cameraViewPaths[arg];
     
     g_pCamera->viewPathIdx = arg;
     for (i = 0; i < 3; i++) {
@@ -1031,7 +1031,7 @@ void fn_3_19CB0(s16 arg) {
         f32 _f3;
         f32 _f2;
         Vec v;
-        lbl_3_data_A40_s *p = &cameraData_homePlateViews[g_pCamera->pathViews[0]];
+        CamFixedView *p = &cameraData_homePlateViews[g_pCamera->pathViews[0]];
         camLoadView(p);
         g_pCamera->moveForward = 0.0f;
         g_pCamera->moveSideways = 0.0f;
@@ -1052,12 +1052,12 @@ void fn_3_19CB0(s16 arg) {
         v.z = _f6 * f30;
         v.y = _f29 * 20.f;
 
-        fn_3_1C8AC_inline(&v, _f31, _f6);
+        camera_setEyeAndTarget(&v, _f31, _f6);
     }
 }
 
 // .text:0x00019B3C size:0x174 mapped:0x80658BD0
-void fn_3_19B3C(int arg, f32* arg2) {
+void camera_getViewPathAngles(int arg, f32* arg2) {
     int sp8[3];
     s32 i;
     
@@ -1087,7 +1087,7 @@ void fn_3_19B3C(int arg, f32* arg2) {
 }
 
 // .text:0x000197E8 size:0x354 mapped:0x8065887C
-void fn_3_197E8(void) {
+void camera_updateLiveBallReplay(void) {
     inMemCamera* cam = g_pCamera;
     if (g_pCamera->replayCamFrames < S16_MAX - 1) {
         g_pCamera->replayCamFrames++;
@@ -1099,14 +1099,14 @@ void fn_3_197E8(void) {
     } else {
         g_pCamera->replayShotFrames = S16_MAX;
     }
-    fn_3_18FF8();
+    camera_replay_pickShot();
     if (g_pCamera->replayShotFrames == 1) {
-        fn_3_19770();
+        camera_replay_startShot();
     }
 
     if (g_pCamera->replayCamFrames > 5) {
-        fn_3_195BC();
-        fn_3_193E8();
+        camera_replay_trackBall();
+        camera_replay_updateZoom();
     }
     VEC_COPY(&g_pCamera->prevEye, &g_pCamera->eye);
     VEC_COPY(&g_pCamera->eye, &cam->replayEye);
@@ -1115,10 +1115,10 @@ void fn_3_197E8(void) {
 }
 
 // .text:0x00019770 size:0x78 mapped:0x80658804
-void fn_3_19770(void) {
+void camera_replay_startShot(void) {
     int i;
     inMemCamera* cam = g_pCamera;
-    lbl_3_data_1348_s* p = &unkFloatStr_0x807B2948[cam->replayShot];
+    CamReplayShot* p = &liveBallReplayShots[cam->replayShot];
     for (i = 0; i < 3; i++) {
         (&cam->replayEye.x)[i] = (&p->_00.x)[i];
         (&cam->replayTarget.x)[i] = (&p->_0C.x)[i];
@@ -1133,7 +1133,7 @@ static inline inMemCamera* getCamera(void) {
 }
 
 // .text:0x000195BC size:0x1B4 mapped:0x80658650
-void fn_3_195BC(void) {
+void camera_replay_trackBall(void) {
     int j;
     int i;
     const int count = 10;
@@ -1169,9 +1169,9 @@ void fn_3_195BC(void) {
 }
 
 // .text:0x000193E8 size:0x1D4 mapped:0x8065847C
-void fn_3_193E8(void) {
+void camera_replay_updateZoom(void) {
     inMemCamera* cam = g_pCamera;
-    lbl_3_data_1348_s* f = &unkFloatStr_0x807B2948[g_pCamera->replayShot];
+    CamReplayShot* f = &liveBallReplayShots[g_pCamera->replayShot];
     f32 d = VEC_DISTANCE_XZ(&g_pCamera->replayTarget, &g_pCamera->replayEye);
     f32 min;
     f32 max;
@@ -1206,7 +1206,7 @@ void fn_3_193E8(void) {
 }
 
 // .text:0x00018FF8 size:0x3F0 mapped:0x8065808C
-void fn_3_18FF8(void) {
+void camera_replay_pickShot(void) {
     inMemCamera* cam = g_pCamera;
     int r30 = -1;
     int r29 = g_pCamera->replayShot;
@@ -1272,37 +1272,37 @@ void fn_3_18FF8(void) {
             f29 = g_Ball.ballDistanceFromHome;
             if (f30 < -5.0f) {
                 if (f31 < 0.f) {
-                    if (lbl_3_data_1588[r29] == 1) {
+                    if (liveBallReplayShotAreas[r29] == 1) {
                         return;
                     }
-                } else if (lbl_3_data_1588[r29] == 2) {
+                } else if (liveBallReplayShotAreas[r29] == 2) {
                     return;
                 }
                 goto _60;
             } else {
                 s16 ang = calculateAngleFromCoordinates(f31, f30);
                 if (ang < 0x240 || ang > 0xc00) {
-                    if (lbl_3_data_1588[r29] == 2 || lbl_3_data_1588[r29] == 0 || lbl_3_data_1588[r29] == 3) {
+                    if (liveBallReplayShotAreas[r29] == 2 || liveBallReplayShotAreas[r29] == 0 || liveBallReplayShotAreas[r29] == 3) {
                         return;
                     }
                     goto _60;
                 } else if (ang > 0x5c0) {
-                    if (lbl_3_data_1588[r29] == 1 || lbl_3_data_1588[r29] == 0 || lbl_3_data_1588[r29] == 4) {
+                    if (liveBallReplayShotAreas[r29] == 1 || liveBallReplayShotAreas[r29] == 0 || liveBallReplayShotAreas[r29] == 4) {
                         return;
                     }
                     goto _60;
                 } else if (f29 > 100.f) {
                     if (f31 > 0.f) {
-                        if (lbl_3_data_1588[r29] == 3) {
+                        if (liveBallReplayShotAreas[r29] == 3) {
                             goto _60;
                         }
                     } else {
-                        if (lbl_3_data_1588[r29] == 4) {
+                        if (liveBallReplayShotAreas[r29] == 4) {
                             goto _60;
                         }
                     }
                 } else if (f29 < 50.f) {
-                    if (lbl_3_data_1588[r29] == 3 || lbl_3_data_1588[r29] == 4) {
+                    if (liveBallReplayShotAreas[r29] == 3 || liveBallReplayShotAreas[r29] == 4) {
                         goto _60;
                     }
                 }
@@ -1341,7 +1341,7 @@ void fn_3_18FF8(void) {
             } \
             camScript_update(); \
         } else { \
-            lbl_3_data_A40_s* p = &lbl_3_data_1594[g_Minigame.GameMode_MiniGame]; \
+            CamFixedView* p = &minigameResultsViews[g_Minigame.GameMode_MiniGame]; \
             if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) { \
                 if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
                     camera_switchScene(0x69); \
@@ -1355,7 +1355,7 @@ void fn_3_18FF8(void) {
     } while (0)
 
 static inline void camSelectMinigameHomePlateView(void) {
-    lbl_3_data_A40_s* p;
+    CamFixedView* p;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
         p = &cameraData_homePlateViews[81];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
@@ -1381,7 +1381,7 @@ static inline void resetCameraScene(void) {
     g_pCamera->atBatCamFrames = 0;
 }
 
-void cameraRelated(void) {
+void camera_updateForGameStatus(void) {
     f32 temp1;
     f32 temp2;
     u8 status = g_GameLogic.gameStatus;
@@ -1393,13 +1393,13 @@ void cameraRelated(void) {
     } else if (status == GAME_STATUS_LOAD_GAME) {
         resetCameraScene();
     } else if (status == GAME_STATUS_GAME_START_MOVIE) {
-        fn_3_16328();
+        camera_updateGameStart();
         resetCameraScene();
     } else if (status == GAME_STATUS_INNING_TRANSITION) {
-        fn_3_161C0();
+        camera_updateInningChange();
         resetCameraScene();
     } else if (status == GAME_STATUS_END_OF_GAME) {
-        fn_3_16058();
+        camera_updateGameEnd();
         resetCameraScene();
     } else if (status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY || status == GAME_STATUS_PAUSED ||
                status == GAME_STATUS_0xC) {
@@ -1408,7 +1408,7 @@ void cameraRelated(void) {
         camScript_update();
         resetCameraScene();
     } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC && g_Stats.replayReason != 1) {
-        fn_3_15F38();
+        camera_updateReplay();
         resetCameraScene();
     } else {
         secondaryMode = g_GameLogic.secondaryGameMode;
@@ -1505,7 +1505,7 @@ void gameplay_Camera(void) {
 }
 
 // .text:0x00017B2C size:0x274 mapped:0x80656BC0
-void fn_3_17B2C(void) {
+void camera_loadAtBatView(void) {
     camSelectAtBatView();
     CAM_AIM_FROM_VIEW_ANGLES();
 }
@@ -1513,7 +1513,7 @@ void fn_3_17B2C(void) {
 // .text:0x00017AF0 size:0x3C mapped:0x80656B84
 void camera_matchLiveBall_regular_replay(void) {
     if (g_GameLogic.sceneID == SCENE_ID_REPLAY_LIVE_BALL) {
-        fn_3_197E8();
+        camera_updateLiveBallReplay();
     } else {
         camera_matchLiveBall();
     }
@@ -1526,7 +1526,7 @@ void camera_loadMinigameHomePlateView(void) {
 }
 
 // .text:0x00017804 size:0x58 mapped:0x80656898
-void fn_3_17804(void) {
+void camera_setDefaultView(void) {
     g_pCamera->eye.x = 0.0f;
     g_pCamera->eye.y = 0.0f;
     g_pCamera->eye.z = 0.0f;
@@ -1537,28 +1537,28 @@ void fn_3_17804(void) {
 }
 
 // .text:0x00017760 size:0xA4 mapped:0x806567F4
-void fn_3_17760(void) {
+void camera_updatePracticeView(void) {
     if (g_Camera.practiceViewRequest == 1) {
         g_Camera.practiceViewRequest = 0;
-        g_Camera.practiceBlendLength = lbl_3_data_16C0;
+        g_Camera.practiceBlendLength = practiceViewBlendFrames;
         g_Camera.practiceViewActive = 1;
         g_Camera.practiceViewState = 0;
         g_Camera.practiceViewFrames = 0;
         g_Camera.practiceBlendFrame = 0;
     } else if (g_Camera.practiceViewRequest == 2) {
         g_Camera.practiceViewRequest = 0;
-        g_Camera.practiceBlendLength = lbl_3_data_16C0;
+        g_Camera.practiceBlendLength = practiceViewBlendFrames;
         g_Camera.practiceViewState = 2;
         g_Camera.practiceBlendFrame = 0;
     }
     if (g_Camera.practiceViewActive != 0) {
-        fn_3_1731C();
+        camera_blendPracticeView();
     }
 }
 
 // .text:0x0001731C size:0x444 mapped:0x806563B0
-void fn_3_1731C(void) {
-    lbl_3_data_A40_s* r30 = &lbl_3_data_16AC[g_Camera.practiceView];
+void camera_blendPracticeView(void) {
+    CamFixedView* r30 = &practiceViews[g_Camera.practiceView];
     if (g_Camera.practiceViewFrames < S16_MAX - 1) {
         g_Camera.practiceViewFrames++;
     } else {
@@ -1621,7 +1621,7 @@ void fn_3_1731C(void) {
 }
 
 // .text:0x00017110 size:0x20C mapped:0x806561A4
-void fn_3_17110(void) {
+void camera_loadBaserunningPracticeView(void) {
     camLoadView(&cameraData_homePlateViews[87]);
     CAM_AIM_FROM_VIEW_ANGLES();
 }
@@ -1637,7 +1637,7 @@ void camera_bobombDerbyLiveBall(void) {
         g_GameLogic.bOD_framesInLiveBallScene = S16_MAX;
     }
     bOD_Cam_liveBall();
-    fn_3_16BA0();
+    bOD_Cam_moveBehindHit();
 }
 
 #pragma dont_inline on
@@ -1671,7 +1671,7 @@ void bOD_Cam_liveBall(void) {
 #pragma dont_inline reset
 
 // .text:0x00016BA0 size:0x1CC mapped:0x80655C34
-void fn_3_16BA0(void) {
+void bOD_Cam_moveBehindHit(void) {
     f32 x, z;
     f32 _x,  _z;
     f32 d;
@@ -1694,12 +1694,12 @@ void fn_3_16BA0(void) {
 }
 
 // .text:0x00016900 size:0x2A0 mapped:0x80655994
-void fn_3_16900(void) {
+void camera_updateResultsView(void) {
     CAM_RESULTS_VIEW(CAM_AIM_FROM_VIEW_ANGLES());
 }
 
 // .text:0x000166F4 size:0x20C mapped:0x80655788
-void fn_3_166F4(void) {
+void camera_loadMenuView(void) {
     camLoadView(&cameraData_homePlateViews[88]);
     CAM_AIM_FROM_VIEW_ANGLES();
 }
@@ -1756,7 +1756,7 @@ int camera_getMinigameSceneOffset(void) {
 }
 
 // .text:0x00016328 size:0x180 mapped:0x806553BC
-void fn_3_16328(void) {
+void camera_updateGameStart(void) {
     GameInitVariables* settings = &g_d_GameSettings;
 
     if (g_GameLogic.framesInGameStatus <= 1) {
@@ -1774,7 +1774,7 @@ void fn_3_16328(void) {
 }
 
 // .text:0x000161C0 size:0x168 mapped:0x80655254
-void fn_3_161C0(void) {    
+void camera_updateInningChange(void) {    
     if (g_GameLogic.framesInGameStatus == 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             camera_switchScene(RandomInt_Sim(0) + 0x2b + camera_getMinigameSceneOffset());
@@ -1788,7 +1788,7 @@ void fn_3_161C0(void) {
 }
 
 // .text:0x00016058 size:0x168 mapped:0x806550EC
-void fn_3_16058(void) {
+void camera_updateGameEnd(void) {
     if (g_GameLogic.framesInGameStatus <= 1) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             camera_switchScene(RandomInt_Sim(0) + 0x32 + camera_getMinigameSceneOffset());
@@ -1802,7 +1802,7 @@ void fn_3_16058(void) {
 }
 
 // .text:0x00016034 size:0x24 mapped:0x806550C8
-void fn_3_16034(void) {
+void camera_startGameResults(void) {
     camera_switchScene(0x68);
 }
 
@@ -1812,7 +1812,7 @@ void fn_3_16014(void) {
 }
 
 // .text:0x00015FF0 size:0x24 mapped:0x80655084
-void fn_3_15FF0(void) {
+void camera_startSoloMinigameResults(void) {
     camera_switchScene(0x69);
 }
 
@@ -1832,7 +1832,7 @@ void fn_3_15F74(void) {
 }
 
 // .text:0x00015F38 size:0x3C mapped:0x80654FCC
-void fn_3_15F38(void) {
+void camera_updateReplay(void) {
     if (g_pCamera->scripts[0].replayRequested == 1) {
         camera_replay();
     }
@@ -1845,7 +1845,7 @@ void fn_3_15F18(void) {
 }
 
 // .text:0x00015D90 size:0x188 mapped:0x80654E24
-void resetSomeStruct(void) {
+void camera_resetPlayMarks(void) {
     int i;
     g_pCamera->scripts[0].ballCamActive = 0;
     g_pCamera->scripts[0].pitchReleaseFrame = 0;
@@ -1892,7 +1892,7 @@ void resetSomeStruct(void) {
 }
 
 // .text:0x00015D7C size:0x14 mapped:0x80654E10
-void fn_3_15D7C(u8 b) {
+void camera_setReplayQueued(u8 b) {
     g_pCamera->scripts[0].replayQueuedInd = b;
 }
 
@@ -1902,7 +1902,7 @@ void camera_requestReplay(void) {
 }
 
 // .text:0x00015D28 size:0x3C mapped:0x80654DBC
-void fn_3_15D28(void) {
+void camera_updateRequestedReplay(void) {
     if (g_pCamera->scripts[0].replayRequested == 1) {
         camera_replay();
     }
@@ -1922,7 +1922,7 @@ void camera_checkReplayEvents(void) {
 }
 
 // .text:0x00015524 size:0x574 mapped:0x806545B8
-void assignFrameCountersToAPointer(void) {
+void camera_recordPlayMarks(void) {
     camera_markPitchRelease(1);
     camera_markSwingStart(1);
     camera_markContact(1);
@@ -1931,11 +1931,11 @@ void assignFrameCountersToAPointer(void) {
     camera_markBallHeld(1);
     camera_markBodyCheck(1);
     camera_markRunnerAdvance(1);
-    fn_3_150C0();
+    camera_markRunnersOnThird();
     camera_markRunnerScored();
-    fn_3_14FC8();
+    camera_markSacFlyAttempt();
     camera_markBigPlayFielder();
-    fn_3_14F24();
+    camera_markStrikeout();
     camera_markHitAngle();
     camera_markStoredOuts();
 }
@@ -1957,7 +1957,7 @@ void camera_markPitchRelease(int arg) {
 // hit on frame 1 freezes framesSinceStartOfSwing at 2), so a mod that skips
 // the first swing frame has to keep this == 1 test in step (ProjectRio-ASM,
 // Gecko Codes/Match/Skip First Swing Frame.c; the inlined copies sit at
-// assignFrameCountersToAPointer+0x58 and camera_checkReplayEvents+0x44).
+// camera_recordPlayMarks+0x58 and camera_checkReplayEvents+0x44).
 void camera_markSwingStart(int arg) {
     if (g_Batter.swingInd != 0 && g_Batter.framesSinceStartOfSwing == 1) {
         if (arg == 0) {
@@ -2054,7 +2054,7 @@ void camera_markRunnerAdvance(int arg) {
 }
 
 // .text:0x000150C0 size:0x84 mapped:0x80654154
-void fn_3_150C0(void) {
+void camera_markRunnersOnThird(void) {
     int i;
     for (i = 0; i < ARRAY_SIZE(g_Runners); i++) {
         if (g_Runners[i].baseStandingOn == 3) {
@@ -2076,7 +2076,7 @@ void camera_markRunnerScored(void) {
 }
 
 // .text:0x00014FC8 size:0x3C mapped:0x8065405C
-void fn_3_14FC8(void) {
+void camera_markSacFlyAttempt(void) {
     if (storedInningInfo.situation == 0xe && g_pCamera->scripts[0].sacFlyAttemptFrame == 0) {
         g_pCamera->scripts[0].sacFlyAttemptFrame = g_Stats.playFrameCounter;
     }
@@ -2096,7 +2096,7 @@ void camera_markBigPlayFielder(void) {
 }
 
 // .text:0x00014F24 size:0x44 mapped:0x80653FB8
-void fn_3_14F24(void) {
+void camera_markStrikeout(void) {
     if (storedInningInfo.abResultTemporary >= DETAILED_RESULT_STRIKEOUT_SWINGING && storedInningInfo.abResultTemporary <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && g_pCamera->scripts[0].strikeoutFrame == 0) {
         g_pCamera->scripts[0].strikeoutFrame = g_Stats.playFrameCounter;
     }

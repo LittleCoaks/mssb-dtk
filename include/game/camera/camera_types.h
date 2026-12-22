@@ -15,7 +15,7 @@ typedef struct CamPoint {
     f32 v[13];
 } CamPoint;
 
-// Result block filled in by fn_3_104B3C (0x88 bytes).
+// Result block filled in by camMotion_evalTrack (0x88 bytes).
 typedef struct CamEval {
     f32 m[4][4];
     f32 _40;

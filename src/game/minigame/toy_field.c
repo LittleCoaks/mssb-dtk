@@ -75,7 +75,7 @@ extern u8 animRelated[0x124];
 extern void minigamePauseHelpUpdate(void);
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
 extern void pauseMenu_setScreen(int arg0);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern void camScript_stop(void);
 
 u8 minigamePauseMenuActions[20] = {
@@ -657,7 +657,7 @@ void toyFieldGameStartMovie(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = 8;
         }
         break;
@@ -1190,7 +1190,7 @@ void toyFieldLiveBallOutcome(void) {
 void toyFieldFinishTurn(void) {
     if (g_Minigame.toyField_turnEndState != 0) {
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
     }
     g_GameLogic.pre_PostMiniGameInd = 1;
     g_GameLogic.minigameLastTurnSuccessInd = 1;
@@ -1245,7 +1245,7 @@ void toyFieldInningTransition(void) {
     case 2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;

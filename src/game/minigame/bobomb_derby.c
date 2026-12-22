@@ -38,7 +38,7 @@ extern u8 lbl_3_common_bss_32220[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
@@ -450,7 +450,7 @@ void bOD_RoundIntro(void) {
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
         }
         break;

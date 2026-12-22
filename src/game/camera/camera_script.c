@@ -57,11 +57,11 @@ typedef struct CamMarker {
 } CamMarker; // size 0x2C
 
 // Source record for an overlay camera marker (0x14 bytes).
-typedef struct CamMarkerSrc {
+typedef struct CamWalkTarget {
     /* 0x00 */ VecXYZ pos;
     /* 0x0C */ f32 _0C;
     /* 0x10 */ u8 actorIdx;
-} CamMarkerSrc; // size 0x14
+} CamWalkTarget; // size 0x14
 
 typedef struct CamAux {
     /* 0x000 */ CamMarker markers[9];
@@ -96,564 +96,564 @@ extern SceneChangeState lbl_8037169C;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
 // switches in the camera script code are emitted by the compiler and not listed here.
-s32 lbl_3_data_1C0A8[] = {1, 2};
-s32 lbl_3_data_1C0B0[] = {
+s32 camScene_unused109[] = {1, 2};
+s32 camScene_unused0[] = {
     1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 6, 14, 5, 4, 4, 2,
 };
-s32 lbl_3_data_1C0FC[] = {
+s32 camScene_unused1[] = {
     1, 6, 4, 5, 0, 4, 5, 1, 4, 5,
     2, 4, 2,
 };
-s32 lbl_3_data_1C130[] = {
+s32 camScene_unused2[] = {
     1, 6, 14, 5, 0, 4, 6, 14, 5, 1,
     4, 2,
 };
-s32 lbl_3_data_1C160[] = {
+s32 camScene_unused3[] = {
     1, 7, 1, 6, 3, 5, 3, 3, 1800, 2,
 };
-s32 lbl_3_data_1C188[] = {
+s32 camScene_unused4[] = {
     1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 6, 14, 5, 146, 4, 3, 60,
     5, 147, 4, 3, 60, 5, 148, 4, 3, 60,
     2,
 };
-s32 lbl_3_data_1C204[] = {
+s32 camScene_unused5[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     5, 147, 4, 48, 15, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1C250[] = {
+s32 camScene_unused6[] = {
     1, 7, 0, 8, 0, 6, 14, 5, 148, 4,
     2,
 };
-s32 lbl_3_data_1C27C[] = {
+s32 camScene_unused7[] = {
     1, 7, 0, 8, 0, 6, 14, 5, 148, 4,
     2,
 };
-s32 lbl_3_data_1C2A8[] = {
+s32 camScene_gameStartMarioStadium[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 20,
     3, 1, 6, 14, 5, 147, 4, 48, 20, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1C314[] = {
+s32 camScene_gameStartBowsersCastle[] = {
     1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
     3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1C380[] = {
+s32 camScene_gameStartWarioPalace[] = {
     1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
     3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
     1, 6, 14, 5, 151, 4, 2,
 };
-s32 lbl_3_data_1C3EC[] = {
+s32 camScene_gameStartYoshiPark[] = {
     1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
     3, 1, 5, 162, 4, 48, 15, 3, 1, 5,
     163, 4, 2,
 };
-s32 lbl_3_data_1C448[] = {
+s32 camScene_gameStartPeachGarden[] = {
     1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
     3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
     1, 6, 14, 5, 156, 4, 2,
 };
-s32 lbl_3_data_1C4B4[] = {
+s32 camScene_gameStartDKJungle[] = {
     1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
     3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1C520[] = {
+s32 camScene_gameStartToyField[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1C57C[] = {
+s32 camScene_inningChangeMarioStadium[] = {
     1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
 };
-s32 lbl_3_data_1C5A4[] = {
+s32 camScene_inningChangeBowsersCastle[] = {
     1, 7, 0, 6, 14, 14, 49, 7, 4, 2,
 };
-s32 lbl_3_data_1C5CC[] = {
+s32 camScene_inningChangeWarioPalace[] = {
     1, 7, 0, 6, 14, 14, 46, 5, 4, 2,
 };
-s32 lbl_3_data_1C5F4[] = {
+s32 camScene_inningChangeYoshiPark[] = {
     1, 7, 0, 6, 14, 14, 47, 5, 4, 2,
 };
-s32 lbl_3_data_1C61C[] = {
+s32 camScene_inningChangePeachGarden[] = {
     1, 7, 0, 6, 14, 14, 45, 7, 4, 2,
 };
-s32 lbl_3_data_1C644[] = {
+s32 camScene_inningChangeDKJungle[] = {
     1, 7, 0, 6, 14, 14, 48, 7, 4, 2,
 };
-s32 lbl_3_data_1C66C[] = {
+s32 camScene_inningChangeToyField[] = {
     1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
 };
-s32 lbl_3_data_1C694[] = {
+s32 camScene_gameEndMarioStadium[] = {
     1, 7, 1, 6, 14, 5, 196, 4, 48, 15,
     3, 1, 6, 14, 5, 197, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 2,
 };
-s32 lbl_3_data_1C700[] = {
+s32 camScene_gameEndBowsersCastle[] = {
     1, 7, 1, 6, 14, 5, 206, 4, 48, 15,
     3, 1, 6, 14, 5, 207, 4, 48, 15, 3,
     1, 6, 14, 5, 208, 4, 2,
 };
-s32 lbl_3_data_1C76C[] = {
+s32 camScene_gameEndWarioPalace[] = {
     1, 7, 1, 6, 14, 5, 200, 4, 48, 15,
     3, 1, 6, 14, 5, 201, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 2,
 };
-s32 lbl_3_data_1C7D8[] = {
+s32 camScene_gameEndYoshiPark[] = {
     1, 7, 1, 6, 14, 5, 202, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 203, 4, 2,
 };
-s32 lbl_3_data_1C844[] = {
+s32 camScene_gameEndPeachGarden[] = {
     1, 7, 1, 6, 14, 5, 198, 4, 48, 15,
     3, 1, 6, 14, 5, 199, 4, 48, 15, 3,
     1, 6, 14, 5, 190, 4, 2,
 };
-s32 lbl_3_data_1C8B0[] = {
+s32 camScene_gameEndDKJungle[] = {
     1, 7, 1, 6, 14, 5, 204, 4, 48, 15,
     3, 1, 6, 14, 5, 195, 4, 48, 15, 3,
     1, 6, 14, 5, 205, 4, 2,
 };
-s32 lbl_3_data_1C91C[] = {
+s32 camScene_gameEndToyField[] = {
     1, 7, 1, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 2,
 };
-s32 lbl_3_data_1C988[] = {
+s32 camScene_pauseMarioStadium[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CA08[] = {
+s32 camScene_pauseBowsersCastle[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CA88[] = {
+s32 camScene_pauseWarioPalace[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CB08[] = {
+s32 camScene_pauseYoshiPark[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 192, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CB88[] = {
+s32 camScene_pausePeachGarden[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 189, 4, 48, 15,
     3, 1, 6, 14, 5, 190, 4, 48, 15, 3,
     1, 6, 14, 5, 191, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CC08[] = {
+s32 camScene_pauseDKJungle[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 193, 4, 48, 15,
     3, 1, 6, 14, 5, 194, 4, 48, 15, 3,
     1, 6, 14, 5, 195, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CC88[] = {
+s32 camScene_pauseToyField[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
     3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
     1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
     68, 2,
 };
-s32 lbl_3_data_1CD08[] = {
+s32 camScene_challengeStartMarioStadium[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1CD64[] = {
+s32 camScene_challengeStartBowsersCastle[] = {
     1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
     3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1CDD0[] = {
+s32 camScene_challengeStartWarioPalace[] = {
     1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
     3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
     1, 6, 14, 5, 151, 4, 2,
 };
-s32 lbl_3_data_1CE3C[] = {
+s32 camScene_challengeStartYoshiPark[] = {
     1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
     3, 1, 5, 162, 4, 48, 15, 3, 1, 5,
     163, 4, 2,
 };
-s32 lbl_3_data_1CE98[] = {
+s32 camScene_challengeStartPeachGarden[] = {
     1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
     3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
     1, 6, 14, 5, 156, 4, 2,
 };
-s32 lbl_3_data_1CF04[] = {
+s32 camScene_challengeStartDKJungle[] = {
     1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
     3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1CF70[] = {
+s32 camScene_minigameStartBobombDerby[] = {
     1, 7, 0, 6, 14, 5, 268, 4, 48, 15,
     3, 1, 6, 14, 5, 269, 4, 48, 15, 3,
     1, 6, 14, 5, 270, 4, 2,
 };
-s32 lbl_3_data_1CFDC[] = {
+s32 camScene_minigameStartStarDash[] = {
     1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
     3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1D048[] = {
+s32 camScene_minigameStartChainChompSprint[] = {
     1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
     3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
     1, 6, 14, 5, 151, 4, 2,
 };
-s32 lbl_3_data_1D0B4[] = {
+s32 camScene_minigameStartPiranhaPanic[] = {
     1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
     3, 1, 5, 271, 4, 48, 15, 3, 1, 5,
     272, 4, 2,
 };
-s32 lbl_3_data_1D110[] = {
+s32 camScene_minigameStartWallBall[] = {
     1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
     3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
     1, 6, 14, 5, 156, 4, 2,
 };
-s32 lbl_3_data_1D17C[] = {
+s32 camScene_minigameStartBarrelBatter[] = {
     1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
     3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
     1, 6, 14, 5, 148, 4, 2,
 };
-s32 lbl_3_data_1D1E8[] = {
+s32 camScene_minigameStartToyField[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 14, 57, 3, 4, 48,
     15, 3, 1, 14, 58, 4, 4, 48, 15, 3,
     1, 14, 59, 3, 4, 68, 2,
 };
-s32 lbl_3_data_1D254[] = {
+s32 camScene_minigameInningChangeBobombDerby[] = {
     1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
 };
-s32 lbl_3_data_1D27C[] = {
+s32 camScene_minigameInningChangeStarDash[] = {
     1, 7, 0, 6, 14, 14, 49, 7, 4, 2,
 };
-s32 lbl_3_data_1D2A4[] = {
+s32 camScene_minigameInningChangeChainChompSprint[] = {
     1, 7, 0, 6, 14, 14, 46, 5, 4, 2,
 };
-s32 lbl_3_data_1D2CC[] = {
+s32 camScene_minigameInningChangePiranhaPanic[] = {
     1, 7, 0, 6, 14, 14, 47, 5, 4, 2,
 };
-s32 lbl_3_data_1D2F4[] = {
+s32 camScene_minigameInningChangeWallBall[] = {
     1, 7, 0, 6, 14, 14, 45, 7, 4, 2,
 };
-s32 lbl_3_data_1D31C[] = {
+s32 camScene_minigameInningChangeBarrelBatter[] = {
     1, 7, 0, 6, 14, 14, 48, 7, 4, 2,
 };
-s32 lbl_3_data_1D344[] = {
+s32 camScene_minigameInningChangeToyField[] = {
     1, 67, 0xFFFFFFFF, 6, 14, 14, 60, 2, 4, 48,
     15, 3, 1, 6, 14, 14, 61, 2, 4, 48,
     15, 3, 1, 6, 14, 14, 62, 2, 4, 48,
     15, 3, 1, 68, 2,
 };
-s32 lbl_3_data_1D3D0[] = {
+s32 camScene_minigameEndBobombDerby[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D42C[] = {
+s32 camScene_minigameEndStarDash[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D488[] = {
+s32 camScene_minigameEndChainChompSprint[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D4E4[] = {
+s32 camScene_minigameEndPiranhaPanic[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D540[] = {
+s32 camScene_minigameEndWallBall[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D59C[] = {
+s32 camScene_minigameEndBarrelBatter[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D5F8[] = {
+s32 camScene_minigameEndToyField[] = {
     1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
     3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
     148, 4, 2,
 };
-s32 lbl_3_data_1D654[] = {
+s32 camMotionsUnused0[] = {
     146, 147, 148,
 };
-s32 lbl_3_data_1D660[] = {
+s32 camMotionsUnused1[] = {
     146, 147, 148,
 };
-s32 lbl_3_data_1D66C[] = {
+s32 camMotionsUnused2[] = {
     146, 147, 148,
 };
-s32 lbl_3_data_1D678[] = {
+s32 camMotionsBodyCheckHitLeft[] = {
     7, 8, 9,
 };
-s32 lbl_3_data_1D684[] = {
+s32 camMotionsBodyCheckHitRight[] = {
     10, 11, 12,
 };
-s32 lbl_3_data_1D690[] = {
+s32 camMotionsUnused5[] = {
     21, 22, 23,
 };
-s32 lbl_3_data_1D69C[] = {
+s32 camMotionsUnused6[] = {
     24, 25, 22,
 };
-s32 lbl_3_data_1D6A8[] = {
+s32 camMotionsHomeRunTrot[] = {
     33, 34, 35, 36, 35, 34,
 };
-s32 lbl_3_data_1D6C0[] = {
+s32 camMotionsReplayPitchA[] = {
     15, 16, 17, 18, 19, 20,
 };
-s32 lbl_3_data_1D6D8[] = {
+s32 camMotionsBatterCloseUpRightHanded[] = {
     215, 216, 217, 218, 219, 220,
 };
-s32 lbl_3_data_1D6F0[] = {
+s32 camMotionsBatterCloseUpLeftHanded[] = {
     221, 222, 223, 224, 225, 226,
 };
-s32 lbl_3_data_1D708[] = {
+s32 camMotionsStarChanceMatchupRightHanded[] = {
     209, 210, 211,
 };
-s32 lbl_3_data_1D714[] = {
+s32 camMotionsStarChanceMatchupLeftHanded[] = {
     212, 213, 214,
 };
-s32 lbl_3_data_1D720[] = {
+s32 camMotionsStarChanceMatchup[] = {
     244, 245, 246,
 };
-s32 lbl_3_data_1D72C[] = {
+s32 camMotionsStarChanceSecondCloseUp[] = {
     247, 248, 249,
 };
-s32 lbl_3_data_1D738[] = {
+s32 camMotionsStarChanceSecondThirdCloseUp[] = {
     254, 255,
 };
-s32 lbl_3_data_1D740[] = {
+s32 camMotionsStarChanceThirdCloseUp[] = {
     250, 251, 252,
 };
-s32 lbl_3_data_1D74C[] = {
+s32 camMotionsStarChanceBasesLoadedCloseUp[] = {
     256, 257, 258,
 };
-s32 lbl_3_data_1D758[] = {
+s32 camMotionsStarChanceSecond[] = {
     229, 230, 231, 232, 233,
 };
-s32 lbl_3_data_1D76C[] = {
+s32 camMotionsStarChanceThird[] = {
     237, 238, 239,
 };
-s32 lbl_3_data_1D778[] = {
+s32 camMotionsStarChanceSecondThird[] = {
     234, 235, 236,
 };
-s32 lbl_3_data_1D784[] = {
+s32 camMotionsUnused21[] = {
     227, 228,
 };
-s32 lbl_3_data_1D78C[] = {
+s32 camMotionsSplitLeftHandedA[] = {
     260,
 };
-s32 lbl_3_data_1D790[] = {
+s32 camMotionsSplitRightHandedB[] = {
     261,
 };
-s32 lbl_3_data_1D794[] = {
+s32 camMotionsSplitLeftHandedB[] = {
     262,
 };
-s32 lbl_3_data_1D798[] = {
+s32 camMotionsSplitRightHandedA[] = {
     263,
 };
-s32 lbl_3_data_1D79C[] = {
+s32 camMotionsHomeRunBallHitLeft[] = {
     49, 51,
 };
-s32 lbl_3_data_1D7A4[] = {
+s32 camMotionsHomeRunBallHitRight[] = {
     50, 52,
 };
-s32 lbl_3_data_1D7AC[] = {
+s32 camMotionsHomeRunPitch[] = {
     13, 14,
 };
-s32 lbl_3_data_1D7B4[] = {
+s32 camMotionsReplayPitchB[] = {
     88, 89, 90, 91,
 };
-s32 lbl_3_data_1D7C4[] = {
+s32 camMotionsReplayHitLeft[] = {
     102, 103, 104,
 };
-s32 lbl_3_data_1D7D0[] = {
+s32 camMotionsReplayHitRight[] = {
     105, 106, 107,
 };
-s32 lbl_3_data_1D7DC[] = {
+s32 camMotionsRbiContactHitLeft[] = {
     108, 109, 110, 116,
 };
-s32 lbl_3_data_1D7EC[] = {
+s32 camMotionsRbiContactHitRight[] = {
     47, 112, 113, 117,
 };
-s32 lbl_3_data_1D7FC[] = {
+s32 camMotionsUnused34[] = {
     48, 114,
 };
-s32 lbl_3_data_1D804[] = {
+s32 camMotionsUnused35[] = {
     111, 115,
 };
-s32 lbl_3_data_1D80C[] = {
+s32 camMotionsScoringRunner[] = {
     95, 96,
 };
-s32 lbl_3_data_1D814[] = {
+s32 camMotionsRunScored[] = {
     99, 101,
 };
-s32 lbl_3_data_1D81C[] = {
+s32 camMotionsStrikeoutPitcher[] = {
     131, 132,
 };
-s32 lbl_3_data_1D824[] = {
+s32 camMotionsUnused39[] = {
     146, 164, 165,
 };
-s32 lbl_3_data_1D830[] = {
+s32 camMotionsUnused40[] = {
     147, 166,
 };
-s32 lbl_3_data_1D838[] = {
+s32 camMotionsUnused41[] = {
     148, 167, 168,
 };
-s32 lbl_3_data_1D844[] = {
+s32 camMotionsUnused42[] = {
     157, 158,
 };
-s32 lbl_3_data_1D84C[] = {
+s32 camMotionsUnused43[] = {
     159, 160,
 };
-s32 lbl_3_data_1D854[] = {
+s32 camMotionsInningChangeMarioStadium[] = {
     164, 165, 166, 167, 168,
 };
-s32 lbl_3_data_1D868[] = {
+s32 camMotionsInningChangePeachGarden[] = {
     164, 165, 166, 184, 169, 170, 171,
 };
-s32 lbl_3_data_1D884[] = {
+s32 camMotionsInningChangeWarioPalace[] = {
     172, 173, 174, 175, 176,
 };
-s32 lbl_3_data_1D898[] = {
+s32 camMotionsInningChangeYoshiPark[] = {
     177, 178, 179, 180, 181,
 };
-s32 lbl_3_data_1D8AC[] = {
+s32 camMotionsInningChangeDKJungle[] = {
     164, 165, 166, 167, 168, 182, 183,
 };
-s32 lbl_3_data_1D8C8[] = {
+s32 camMotionsInningChangeBowsersCastle[] = {
     164, 165, 166, 167, 168, 184, 185,
 };
-s32 lbl_3_data_1D8E4[] = {
+s32 camMotionsUnused50[] = {
     141,
 };
-s32 lbl_3_data_1D8E8[] = {
+s32 camMotionsUnused51[] = {
     142,
 };
-s32 lbl_3_data_1D8EC[] = {
+s32 camMotionsUnused52[] = {
     143,
 };
-s32 lbl_3_data_1D8F0[] = {
+s32 camMotionsUnused53[] = {
     144,
 };
-s32 lbl_3_data_1D8F4[] = {
+s32 camMotionsUnused54[] = {
     123, 124, 125,
 };
-s32 lbl_3_data_1D900[] = {
+s32 camMotionsCatchHitLeft[] = {
     129, 130,
 };
-s32 lbl_3_data_1D908[] = {
+s32 camMotionsCatchHitRight[] = {
     127, 128,
 };
-s32 lbl_3_data_1D910[] = {
+s32 camMotionsToyFieldStart1[] = {
     288, 289, 290,
 };
-s32 lbl_3_data_1D91C[] = {
+s32 camMotionsToyFieldStart2[] = {
     291, 292, 293, 294,
 };
-s32 lbl_3_data_1D92C[] = {
+s32 camMotionsToyFieldStart3[] = {
     295, 296, 297,
 };
-s32 lbl_3_data_1D938[] = {
+s32 camMotionsToyFieldInningChange1[] = {
     298, 299,
 };
-s32 lbl_3_data_1D940[] = {
+s32 camMotionsToyFieldInningChange2[] = {
     300, 301,
 };
-s32 lbl_3_data_1D948[] = {
+s32 camMotionsToyFieldInningChange3[] = {
     302, 303,
 };
-s32 lbl_3_data_1D950[] = {
+s32 camMotionsResults[] = {
     264, 265,
 };
-s32 lbl_3_data_1D958[] = {
+s32 camMotionsGameResultsEnd[] = {
     266, 267,
 };
-s32 lbl_3_data_1D960[] = {
+s32 camMotionsStarChancePlayOver[] = {
     306, 307, 308,
 };
-s32 lbl_3_data_1D96C[] = {
+s32 camMotionsUnused66[] = {
     310, 311, 312,
 };
-s32 lbl_3_data_1D978[] = {
+s32 camMotionsSoloMinigameResultsEnd[] = {
     273, 274,
 };
-s32* lbl_3_data_1D980[] = {
-    lbl_3_data_1D654, lbl_3_data_1D660,
-    lbl_3_data_1D66C, lbl_3_data_1D678, lbl_3_data_1D684, lbl_3_data_1D690,
-    lbl_3_data_1D69C, lbl_3_data_1D6A8, lbl_3_data_1D6C0, lbl_3_data_1D6D8,
-    lbl_3_data_1D6F0, lbl_3_data_1D708, lbl_3_data_1D714, lbl_3_data_1D720,
-    lbl_3_data_1D72C, lbl_3_data_1D738, lbl_3_data_1D740, lbl_3_data_1D74C,
-    lbl_3_data_1D758, lbl_3_data_1D76C, lbl_3_data_1D778, lbl_3_data_1D784,
-    lbl_3_data_1D78C, lbl_3_data_1D790, lbl_3_data_1D794, lbl_3_data_1D798,
-    lbl_3_data_1D79C, lbl_3_data_1D7A4, lbl_3_data_1D7AC, lbl_3_data_1D7B4,
-    lbl_3_data_1D7C4, lbl_3_data_1D7D0, lbl_3_data_1D7DC, lbl_3_data_1D7EC,
-    lbl_3_data_1D7FC, lbl_3_data_1D804, lbl_3_data_1D80C, lbl_3_data_1D814,
-    lbl_3_data_1D81C, lbl_3_data_1D824, lbl_3_data_1D830, lbl_3_data_1D838,
-    lbl_3_data_1D844, lbl_3_data_1D84C, lbl_3_data_1D854, lbl_3_data_1D868,
-    lbl_3_data_1D884, lbl_3_data_1D898, lbl_3_data_1D8AC, lbl_3_data_1D8C8,
-    lbl_3_data_1D8E4, lbl_3_data_1D8E8, lbl_3_data_1D8EC, lbl_3_data_1D8F0,
-    lbl_3_data_1D8F4, lbl_3_data_1D900, lbl_3_data_1D908, lbl_3_data_1D910,
-    lbl_3_data_1D91C, lbl_3_data_1D92C, lbl_3_data_1D938, lbl_3_data_1D940,
-    lbl_3_data_1D948, lbl_3_data_1D950, lbl_3_data_1D958, lbl_3_data_1D960,
-    lbl_3_data_1D96C, lbl_3_data_1D978,
+s32* camMotionSets[] = {
+    camMotionsUnused0, camMotionsUnused1,
+    camMotionsUnused2, camMotionsBodyCheckHitLeft, camMotionsBodyCheckHitRight, camMotionsUnused5,
+    camMotionsUnused6, camMotionsHomeRunTrot, camMotionsReplayPitchA, camMotionsBatterCloseUpRightHanded,
+    camMotionsBatterCloseUpLeftHanded, camMotionsStarChanceMatchupRightHanded, camMotionsStarChanceMatchupLeftHanded, camMotionsStarChanceMatchup,
+    camMotionsStarChanceSecondCloseUp, camMotionsStarChanceSecondThirdCloseUp, camMotionsStarChanceThirdCloseUp, camMotionsStarChanceBasesLoadedCloseUp,
+    camMotionsStarChanceSecond, camMotionsStarChanceThird, camMotionsStarChanceSecondThird, camMotionsUnused21,
+    camMotionsSplitLeftHandedA, camMotionsSplitRightHandedB, camMotionsSplitLeftHandedB, camMotionsSplitRightHandedA,
+    camMotionsHomeRunBallHitLeft, camMotionsHomeRunBallHitRight, camMotionsHomeRunPitch, camMotionsReplayPitchB,
+    camMotionsReplayHitLeft, camMotionsReplayHitRight, camMotionsRbiContactHitLeft, camMotionsRbiContactHitRight,
+    camMotionsUnused34, camMotionsUnused35, camMotionsScoringRunner, camMotionsRunScored,
+    camMotionsStrikeoutPitcher, camMotionsUnused39, camMotionsUnused40, camMotionsUnused41,
+    camMotionsUnused42, camMotionsUnused43, camMotionsInningChangeMarioStadium, camMotionsInningChangePeachGarden,
+    camMotionsInningChangeWarioPalace, camMotionsInningChangeYoshiPark, camMotionsInningChangeDKJungle, camMotionsInningChangeBowsersCastle,
+    camMotionsUnused50, camMotionsUnused51, camMotionsUnused52, camMotionsUnused53,
+    camMotionsUnused54, camMotionsCatchHitLeft, camMotionsCatchHitRight, camMotionsToyFieldStart1,
+    camMotionsToyFieldStart2, camMotionsToyFieldStart3, camMotionsToyFieldInningChange1, camMotionsToyFieldInningChange2,
+    camMotionsToyFieldInningChange3, camMotionsResults, camMotionsGameResultsEnd, camMotionsStarChancePlayOver,
+    camMotionsUnused66, camMotionsSoloMinigameResultsEnd,
 };
-s32 lbl_3_data_1DA90[] = {
+s32 replayScenesHomeRun[] = {
     63, 64, 65,
 };
-s32 lbl_3_data_1DA9C[] = {
+s32 replayScenesLongHomeRun[] = {
     63, 64, 65,
 };
-s32 lbl_3_data_1DAA8[] = {
+s32 replayScenesRbiHit[] = {
     66, 67, 66,
 };
-s32 lbl_3_data_1DAB4[] = {
+s32 replayScenesSacFly[] = {
     69, 69, 69,
 };
-s32 lbl_3_data_1DAC0[] = {
+s32 replayScenesStrikeout[] = {
     70, 71, 71,
 };
-s32 lbl_3_data_1DACC[] = {
+s32 replayScenesBigCatch[] = {
     72, 72, 72,
 };
-s32 lbl_3_data_1DAD8[] = {
+s32 replayScenesForceOut[] = {
     75, 75, 75,
 };
-s32 *lbl_3_data_1DAE4[] = {
-    lbl_3_data_1DA90, lbl_3_data_1DA9C, lbl_3_data_1DAA8, lbl_3_data_1DAB4,
-    lbl_3_data_1DAC0, lbl_3_data_1DACC, lbl_3_data_1DAD8,
+s32 *replaySceneSets[] = {
+    replayScenesHomeRun, replayScenesLongHomeRun, replayScenesRbiHit, replayScenesSacFly,
+    replayScenesStrikeout, replayScenesBigCatch, replayScenesForceOut,
 };
-VecXYZ lbl_3_data_1DB00[2] = {
+VecXYZ camTargetOffsets[2] = {
     {0.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 0.0f},
 };
-s32 lbl_3_data_1DB18[] = {
+s32 camScene_replayHomeRun1[] = {
     1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
     1, 7, 0, 6, 13, 14, 8, 6, 17, 0xFFFFFFFE,
     6, 13, 38, 54, 55, 23, 110, 51, 1, 0,
     19, 0xFFFFFFC4, 37, 49, 50, 19, 60, 19, 600, 2,
 };
-s32 lbl_3_data_1DBB8[] = {
+s32 camScene_replayHomeRun2[] = {
     1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
     1, 7, 0, 6, 14, 14, 28, 2, 17, 0xFFFFFFFE,
     6, 14, 38, 41, 42, 23, 87, 6, 13, 5,
     53, 19, 0xFFFFFFE2, 35, 26, 27, 2, 19, 60, 19,
     600, 2,
 };
-s32 lbl_3_data_1DC60[] = {
+s32 camScene_replayHomeRun3[] = {
     1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
     1, 7, 0, 6, 13, 14, 8, 6, 15, 15,
     48, 15, 3, 1, 6, 9, 63, 9, 38, 37,
@@ -662,7 +662,7 @@ s32 lbl_3_data_1DC60[] = {
     48, 19, 0xFFFFFFD8, 35, 26, 27, 2, 19, 60, 19,
     600, 2,
 };
-s32 lbl_3_data_1DD58[] = {
+s32 camScene_replayRbiHit1[] = {
     1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
     9000, 2000, 1, 63, 9, 6, 9, 38, 92, 93,
     3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
@@ -672,7 +672,7 @@ s32 lbl_3_data_1DD58[] = {
     13, 5, 94, 26, 0xFFFFFFE2, 6, 14, 14, 37, 2,
     26, 10, 5, 100, 26, 150, 2,
 };
-s32 lbl_3_data_1DE8C[] = {
+s32 camScene_replayRbiHit2[] = {
     1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
     9000, 2000, 1, 63, 9, 6, 9, 38, 92, 93,
     3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
@@ -684,10 +684,10 @@ s32 lbl_3_data_1DE8C[] = {
     94, 26, 0xFFFFFFE2, 6, 14, 14, 37, 2, 26, 10,
     5, 100, 26, 150, 2,
 };
-s32 lbl_3_data_1E008[] = {
+s32 camScene_replayRbiHitFromThird[] = {
     6, 13, 37, 97, 98, 26, 150, 2,
 };
-s32 lbl_3_data_1E028[] = {
+s32 camScene_replaySacFly[] = {
     1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
     9000, 2000, 1, 6, 13, 14, 8, 6, 17, 0xFFFFFFFD,
     6, 13, 37, 97, 98, 20, 0xFFFFFFB0, 6, 14, 5,
@@ -695,14 +695,14 @@ s32 lbl_3_data_1E028[] = {
     6, 14, 14, 37, 2, 26, 60, 6, 14, 5,
     100, 26, 150, 2,
 };
-s32 lbl_3_data_1E100[] = {
+s32 camScene_replayStrikeout1[] = {
     1, 9, 1, 12, 9000, 2000, 1, 13, 9000, 2000,
     1, 7, 0, 6, 0, 63, 9, 14, 38, 2,
     3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
     2, 15, 30, 78, 1, 63, 9, 6, 0, 38,
     133, 135, 3, 600, 78, 0, 2,
 };
-s32 lbl_3_data_1E1BC[] = {
+s32 camScene_replayStrikeout2[] = {
     1, 9, 1, 12, 9000, 2000, 1, 13, 9000, 2000,
     1, 7, 0, 63, 9, 6, 0, 14, 38, 2,
     3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
@@ -711,7 +711,7 @@ s32 lbl_3_data_1E1BC[] = {
     1, 3, 10, 6, 0, 63, 9, 38, 137, 138,
     3, 600, 78, 0, 2,
 };
-s32 lbl_3_data_1E2C0[] = {
+s32 camScene_replayBigCatch[] = {
     1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
     7000, 2000, 1, 6, 13, 14, 8, 6, 17, 0xFFFFFFFB,
     6, 13, 35, 30, 31, 3, 20, 0xFFFFFFFB, 12, 3000,
@@ -719,13 +719,13 @@ s32 lbl_3_data_1E2C0[] = {
     2, 3, 30, 12, 7000, 2000, 1, 13, 7000, 2000,
     1, 3, 80, 32, 74, 3, 60, 2,
 };
-s32 lbl_3_data_1E3A8[] = {
+s32 camScene_unused73[] = {
     1, 4, 32, 74, 4, 2,
 };
-s32 lbl_3_data_1E3C0[] = {
+s32 camScene_replayBigCatchBodyCheck[] = {
     3, 60, 6, 13, 35, 3, 4, 2, 2,
 };
-s32 lbl_3_data_1E3E4[] = {
+s32 camScene_replayForceOut[] = {
     1, 6, 14, 7, 0, 9, 1, 12, 9000, 2000,
     1, 13, 9000, 2000, 1, 5, 5, 3, 90, 2,
 };
@@ -853,14 +853,14 @@ u32 animSetupFielderEntries[] = {
     0, 0x41f00000, 0, 0x6c0000, 0x7000103, 0x1000000, 0xc1400000, 0, 0x41f00000, 0,
     0x6c0000, 0x8000103, 0x1000000,
 };
-CamMarkerSrc lbl_3_data_1F18C[5] = {
+CamWalkTarget camWalkTargets[5] = {
     {{-0.0f, 0.0f, 40.0f}, 0.06f, 9},
     {{-18.5f, 0.0f, 18.5f}, 0.06f, 9},
     {{13.8f, 0.0f, 23.8f}, 0.04f, 10},
     {{-5.2f, 0.0f, 33.7f}, 0.04f, 11},
     {{-13.3f, 0.0f, 14.0f}, 0.04f, 12},
 };
-f32 lbl_3_data_1F1F0[54] = {
+f32 characterWalkSpeeds[54] = {
     0.06f, 0.06f, 0.08f, 0.06f, 0.04f, 0.06f, 0.05f, 0.04f, 0.05f, 0.04f,
     0.06f, 0.09f, 0.04f, 0.06f, 0.06f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
     0.04f, 0.06f, 0.06f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
@@ -868,7 +868,7 @@ f32 lbl_3_data_1F1F0[54] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 lbl_3_data_1F2C8[54] = {
+f32 characterWalkStartFrames[54] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -876,61 +876,61 @@ f32 lbl_3_data_1F2C8[54] = {
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
 };
-f32 lbl_3_data_1F3A0[6] = {
+f32 championshipPoseFrames[6] = {
     100.0f, 238.0f, 245.0f, 135.0f, 211.0f, 165.0f,
 };
-s32 lbl_3_data_1F3B8[] = {
+s32 camScene_homeRunTrot[] = {
     1, 7, 0, 39, 210, 40, 50, 40, 17, 40,
     18, 40, 19, 40, 20, 40, 21, 40, 22, 40,
     23, 40, 24, 40, 25, 6, 9, 14, 7, 6,
     99, 0, 69, 9, 99, 1, 69, 9, 41, 3,
     1, 2,
 };
-s32 lbl_3_data_1F460[] = {
+s32 camScene_unused77[] = {
     1, 2,
 };
-s32 lbl_3_data_1F468[] = {
+s32 camScene_unused78[] = {
     1, 2,
 };
-s32 lbl_3_data_1F470[] = {
+s32 camScene_homeRunCelebration[] = {
     1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 39, 600, 40, 17, 40, 19, 40,
     20, 40, 21, 40, 22, 40, 23, 40, 24, 40,
     25, 40, 49, 6, 14, 81, 3, 180, 50, 9,
     2,
 };
-s32 lbl_3_data_1F514[] = {
+s32 camScene_unused80[] = {
     1, 2,
 };
-s32 lbl_3_data_1F51C[] = {
+s32 camScene_unused81[] = {
     1, 2,
 };
-s32 lbl_3_data_1F524[] = {
+s32 camScene_singleCelebration[] = {
     1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
     19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
     24, 40, 25, 40, 43, 6, 9, 63, 0, 82,
     50, 9, 78, 0, 2, 1, 2, 1, 2,
 };
-s32 lbl_3_data_1F5C0[] = {
+s32 camScene_doubleCelebration[] = {
     1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
     19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
     24, 40, 25, 40, 44, 6, 9, 63, 0, 83,
     50, 9, 78, 0, 2, 1, 2, 1, 2,
 };
-s32 lbl_3_data_1F65C[] = {
+s32 camScene_tripleCelebration[] = {
     1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
     19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
     24, 40, 25, 40, 45, 6, 9, 63, 0, 84,
     50, 9, 78, 0, 2, 1, 2, 1, 2,
 };
-s32 lbl_3_data_1F6F8[] = {
+s32 camScene_starChanceSecond[] = {
     1, 7, 0, 39, 240, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 32, 62, 51, 52, 6, 14,
     14, 18, 5, 3, 60, 40, 38, 70, 3, 69,
     11, 50, 11, 40, 41, 4, 2,
 };
-s32 lbl_3_data_1F7B4[] = {
+s32 camScene_starChanceThird[] = {
     1, 7, 0, 39, 240, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 33, 62, 51, 52,
@@ -938,7 +938,7 @@ s32 lbl_3_data_1F7B4[] = {
     2, 40, 39, 70, 4, 69, 10, 50, 10, 40,
     40, 69, 12, 50, 12, 40, 42, 4, 2,
 };
-s32 lbl_3_data_1F8A0[] = {
+s32 camScene_starChanceSecondThird[] = {
     1, 7, 0, 39, 270, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 32, 40, 33, 62, 51, 52,
@@ -946,7 +946,7 @@ s32 lbl_3_data_1F8A0[] = {
     60, 40, 39, 70, 4, 69, 11, 50, 11, 40,
     41, 69, 12, 50, 12, 40, 42, 4, 2,
 };
-s32 lbl_3_data_1F98C[] = {
+s32 camScene_starChanceBasesLoaded[] = {
     1, 7, 0, 9, 1, 12, 10000, 2000, 1, 13,
     10000, 2000, 1, 39, 300, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
@@ -960,7 +960,7 @@ s32 lbl_3_data_1F98C[] = {
     101, 165, 48, 20, 3, 1, 101, 180, 6, 14,
     5, 243, 4, 2,
 };
-s32 lbl_3_data_1FB54[] = {
+s32 camScene_starChanceMatchup[] = {
     1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
@@ -970,7 +970,7 @@ s32 lbl_3_data_1FB54[] = {
     40, 69, 11, 50, 11, 40, 41, 69, 12, 50,
     12, 40, 42, 4, 2,
 };
-s32 lbl_3_data_1FC80[] = {
+s32 camScene_starChanceFinalTwoOuts[] = {
     1, 7, 0, 39, 180, 40, 0, 40, 30, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
@@ -980,7 +980,7 @@ s32 lbl_3_data_1FC80[] = {
     40, 40, 69, 11, 50, 11, 40, 41, 69, 12,
     50, 12, 40, 42, 4, 2,
 };
-s32 lbl_3_data_1FDB0[] = {
+s32 camScene_starChanceSecondCloseUp[] = {
     1, 7, 0, 39, 500, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 32, 62, 51, 52,
@@ -991,7 +991,7 @@ s32 lbl_3_data_1FDB0[] = {
     63, 0, 36, 10, 9, 6, 3, 1, 50, 9,
     2,
 };
-s32 lbl_3_data_1FEF4[] = {
+s32 camScene_starChanceThirdCloseUp[] = {
     1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 33, 62, 51, 52,
@@ -1002,7 +1002,7 @@ s32 lbl_3_data_1FEF4[] = {
     6, 9, 63, 0, 36, 10, 9, 6, 50, 9,
     2,
 };
-s32 lbl_3_data_20038[] = {
+s32 camScene_starChanceSecondThirdCloseUp[] = {
     1, 7, 0, 39, 400, 40, 0, 40, 29, 40,
     11, 40, 12, 40, 13, 40, 14, 40, 15, 40,
     16, 40, 32, 40, 33, 62, 51, 52, 6, 14,
@@ -1012,7 +1012,7 @@ s32 lbl_3_data_20038[] = {
     20, 3, 1, 101, 110, 62, 53, 54, 6, 9,
     63, 0, 36, 10, 9, 6, 50, 9, 2,
 };
-s32 lbl_3_data_20174[] = {
+s32 camScene_starChanceBasesLoadedCloseUp[] = {
     1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
@@ -1024,7 +1024,7 @@ s32 lbl_3_data_20174[] = {
     53, 54, 6, 9, 63, 0, 36, 10, 9, 6,
     50, 9, 2,
 };
-s32 lbl_3_data_202E8[] = {
+s32 camScene_unused95[] = {
     1, 7, 0, 39, 180, 40, 0, 40, 30, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 62, 51, 52, 40, 31, 40, 32,
@@ -1035,7 +1035,7 @@ s32 lbl_3_data_202E8[] = {
     50, 12, 40, 42, 101, 170, 48, 15, 3, 1,
     41, 3, 1, 2,
 };
-s32 lbl_3_data_20438[] = {
+s32 camScene_starChanceMatchupSplit[] = {
     1, 7, 0, 39, 339, 40, 0, 40, 30, 40,
     10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
     15, 40, 16, 62, 51, 52, 40, 31, 40, 32,
@@ -1047,23 +1047,23 @@ s32 lbl_3_data_20438[] = {
     50, 12, 40, 42, 101, 160, 48, 15, 3, 1,
     66, 97, 98, 100, 99,
 };
-s32 lbl_3_data_205B4[] = {
+s32 camScene_splitLeftHandedA[] = {
     1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
     14, 22, 1, 41, 3, 1, 2,
 };
-s32 lbl_3_data_205F8[] = {
+s32 camScene_splitLeftHandedB[] = {
     1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
     14, 24, 1, 41, 3, 1, 2,
 };
-s32 lbl_3_data_2063C[] = {
+s32 camScene_splitRightHandedB[] = {
     1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
     14, 23, 1, 41, 3, 1, 2,
 };
-s32 lbl_3_data_20680[] = {
+s32 camScene_splitRightHandedA[] = {
     1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
     14, 25, 1, 41, 3, 1, 2,
 };
-s32 lbl_3_data_206C4[] = {
+s32 camScene_championshipComeback[] = {
     1, 7, 0, 39, 2100, 90, 79, 106, 4, 72,
     68, 68, 72, 69, 69, 72, 70, 70, 72, 71,
     71, 72, 72, 72, 72, 73, 73, 72, 74, 74,
@@ -1079,7 +1079,7 @@ s32 lbl_3_data_206C4[] = {
     75, 6, 75, 7, 75, 8, 6, 14, 88, 86,
     103, 2, 1, 2, 1, 2,
 };
-s32 lbl_3_data_208E4[] = {
+s32 camScene_championship[] = {
     1, 7, 0, 39, 2100, 90, 79, 106, 4, 72,
     68, 68, 72, 69, 69, 72, 70, 70, 72, 71,
     71, 72, 72, 72, 72, 73, 73, 72, 74, 74,
@@ -1098,24 +1098,24 @@ s32 lbl_3_data_208E4[] = {
     75, 8, 6, 14, 88, 86, 103, 2, 1, 2,
     1, 2,
 };
-s32 lbl_3_data_20B6C[] = {
+s32 camScene_toyFieldTurnEnd[] = {
     1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 6, 14, 5, 304, 4, 48, 30,
     3, 1, 6, 14, 5, 305, 4, 2,
 };
-s32 lbl_3_data_20BDC[] = {
+s32 camScene_gameResults[] = {
     1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 6, 14, 14, 63, 2, 3, 110,
     48, 15, 3, 1, 6, 14, 14, 64, 2, 41,
     3, 1, 2,
 };
-s32 lbl_3_data_20C60[] = {
+s32 camScene_soloMinigameResults[] = {
     1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 6, 14, 14, 63, 2, 3, 110,
     48, 15, 3, 1, 6, 14, 14, 67, 2, 41,
     3, 1, 2,
 };
-s32 lbl_3_data_20CE4[] = {
+s32 camScene_starChancePlayOver[] = {
     1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
     1000, 2000, 1, 39, 300, 40, 67, 40, 10, 40,
     11, 40, 12, 40, 13, 40, 14, 40, 15, 40,
@@ -1124,54 +1124,54 @@ s32 lbl_3_data_20CE4[] = {
     15, 3, 1, 6, 14, 38, 314, 313, 50, 0,
     40, 0, 101, 250, 2,
 };
-s32 lbl_3_data_20DE8[] = {
+s32 camScene_starChanceSetup1[] = {
     1, 7, 0, 2,
 };
-s32 lbl_3_data_20DF8[] = {
+s32 camScene_unusedSplit[] = {
     1, 65, 97, 97, 2,
 };
-s32 *lbl_3_data_20E0C[] = {
-    lbl_3_data_1C0B0, lbl_3_data_1C0FC, lbl_3_data_1C130, lbl_3_data_1C160,
-    lbl_3_data_1C188, lbl_3_data_1C204, lbl_3_data_1C250, lbl_3_data_1C27C,
-    lbl_3_data_1C2A8, lbl_3_data_1C314, lbl_3_data_1C380, lbl_3_data_1C3EC,
-    lbl_3_data_1C448, lbl_3_data_1C4B4, lbl_3_data_1C520, lbl_3_data_1C57C,
-    lbl_3_data_1C5A4, lbl_3_data_1C5CC, lbl_3_data_1C5F4, lbl_3_data_1C61C,
-    lbl_3_data_1C644, lbl_3_data_1C66C, lbl_3_data_1C694, lbl_3_data_1C700,
-    lbl_3_data_1C76C, lbl_3_data_1C7D8, lbl_3_data_1C844, lbl_3_data_1C8B0,
-    lbl_3_data_1C91C, lbl_3_data_1C988, lbl_3_data_1CA08, lbl_3_data_1CA88,
-    lbl_3_data_1CB08, lbl_3_data_1CB88, lbl_3_data_1CC08, lbl_3_data_1CC88,
-    lbl_3_data_1CF70, lbl_3_data_1CFDC, lbl_3_data_1D048, lbl_3_data_1D0B4,
-    lbl_3_data_1D110, lbl_3_data_1D17C, lbl_3_data_1D1E8, lbl_3_data_1D254,
-    lbl_3_data_1D27C, lbl_3_data_1D2A4, lbl_3_data_1D2CC, lbl_3_data_1D2F4,
-    lbl_3_data_1D31C, lbl_3_data_1D344, lbl_3_data_1D3D0, lbl_3_data_1D42C,
-    lbl_3_data_1D488, lbl_3_data_1D4E4, lbl_3_data_1D540, lbl_3_data_1D59C,
-    lbl_3_data_1D5F8, lbl_3_data_1CD08, lbl_3_data_1CD64, lbl_3_data_1CDD0,
-    lbl_3_data_1CE3C, lbl_3_data_1CE98, lbl_3_data_1CF04, lbl_3_data_1DB18,
-    lbl_3_data_1DBB8, lbl_3_data_1DC60, lbl_3_data_1DD58, lbl_3_data_1DE8C,
-    lbl_3_data_1E008, lbl_3_data_1E028, lbl_3_data_1E100, lbl_3_data_1E1BC,
-    lbl_3_data_1E2C0, lbl_3_data_1E3A8, lbl_3_data_1E3C0, lbl_3_data_1E3E4,
-    lbl_3_data_1F3B8, lbl_3_data_1F460, lbl_3_data_1F468, lbl_3_data_1F470,
-    lbl_3_data_1F514, lbl_3_data_1F51C, lbl_3_data_1F524, lbl_3_data_1F5C0,
-    lbl_3_data_1F65C, lbl_3_data_1F6F8, lbl_3_data_1F7B4, lbl_3_data_1F8A0,
-    lbl_3_data_1F98C, lbl_3_data_1FB54, lbl_3_data_1FC80, lbl_3_data_1FDB0,
-    lbl_3_data_1FEF4, lbl_3_data_20038, lbl_3_data_20174, lbl_3_data_202E8,
-    lbl_3_data_20438, lbl_3_data_205B4, lbl_3_data_205F8, lbl_3_data_2063C,
-    lbl_3_data_20680, lbl_3_data_206C4, lbl_3_data_208E4, lbl_3_data_20B6C,
-    lbl_3_data_20BDC, lbl_3_data_20C60, lbl_3_data_20CE4, lbl_3_data_20DE8,
-    lbl_3_data_20DF8, lbl_3_data_1C0A8,
+s32 *camSceneScripts[] = {
+    camScene_unused0, camScene_unused1, camScene_unused2, camScene_unused3,
+    camScene_unused4, camScene_unused5, camScene_unused6, camScene_unused7,
+    camScene_gameStartMarioStadium, camScene_gameStartBowsersCastle, camScene_gameStartWarioPalace, camScene_gameStartYoshiPark,
+    camScene_gameStartPeachGarden, camScene_gameStartDKJungle, camScene_gameStartToyField, camScene_inningChangeMarioStadium,
+    camScene_inningChangeBowsersCastle, camScene_inningChangeWarioPalace, camScene_inningChangeYoshiPark, camScene_inningChangePeachGarden,
+    camScene_inningChangeDKJungle, camScene_inningChangeToyField, camScene_gameEndMarioStadium, camScene_gameEndBowsersCastle,
+    camScene_gameEndWarioPalace, camScene_gameEndYoshiPark, camScene_gameEndPeachGarden, camScene_gameEndDKJungle,
+    camScene_gameEndToyField, camScene_pauseMarioStadium, camScene_pauseBowsersCastle, camScene_pauseWarioPalace,
+    camScene_pauseYoshiPark, camScene_pausePeachGarden, camScene_pauseDKJungle, camScene_pauseToyField,
+    camScene_minigameStartBobombDerby, camScene_minigameStartStarDash, camScene_minigameStartChainChompSprint, camScene_minigameStartPiranhaPanic,
+    camScene_minigameStartWallBall, camScene_minigameStartBarrelBatter, camScene_minigameStartToyField, camScene_minigameInningChangeBobombDerby,
+    camScene_minigameInningChangeStarDash, camScene_minigameInningChangeChainChompSprint, camScene_minigameInningChangePiranhaPanic, camScene_minigameInningChangeWallBall,
+    camScene_minigameInningChangeBarrelBatter, camScene_minigameInningChangeToyField, camScene_minigameEndBobombDerby, camScene_minigameEndStarDash,
+    camScene_minigameEndChainChompSprint, camScene_minigameEndPiranhaPanic, camScene_minigameEndWallBall, camScene_minigameEndBarrelBatter,
+    camScene_minigameEndToyField, camScene_challengeStartMarioStadium, camScene_challengeStartBowsersCastle, camScene_challengeStartWarioPalace,
+    camScene_challengeStartYoshiPark, camScene_challengeStartPeachGarden, camScene_challengeStartDKJungle, camScene_replayHomeRun1,
+    camScene_replayHomeRun2, camScene_replayHomeRun3, camScene_replayRbiHit1, camScene_replayRbiHit2,
+    camScene_replayRbiHitFromThird, camScene_replaySacFly, camScene_replayStrikeout1, camScene_replayStrikeout2,
+    camScene_replayBigCatch, camScene_unused73, camScene_replayBigCatchBodyCheck, camScene_replayForceOut,
+    camScene_homeRunTrot, camScene_unused77, camScene_unused78, camScene_homeRunCelebration,
+    camScene_unused80, camScene_unused81, camScene_singleCelebration, camScene_doubleCelebration,
+    camScene_tripleCelebration, camScene_starChanceSecond, camScene_starChanceThird, camScene_starChanceSecondThird,
+    camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
+    camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
+    camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
+    camScene_splitRightHandedA, camScene_championshipComeback, camScene_championship, camScene_toyFieldTurnEnd,
+    camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
+    camScene_unusedSplit, camScene_unused109,
 };
-s32 lbl_3_data_20FC4[] = {
+s32 camTrackKeySizes[] = {
     52, 56, 48,
 };
-s32 lbl_3_data_20FD0[] = {
+s32 camTrackKeyVecCounts[] = {
     7, 7, 6,
 };
 u32 cameraDataFileDescriptor[] = {
     ASSET_DATA_CAMERA_DATA_SETS,
 };
-VecXYZ lbl_3_data_20FEC = {0.0f, 1.0f, 0.0f};
-VecXYZ lbl_3_data_20FF8 = {0.0f, 0.0f, 1.0f};
-VecXYZ lbl_3_data_21004 = {0.0f, 0.0f, -1.0f};
+VecXYZ camAxisY = {0.0f, 1.0f, 0.0f};
+VecXYZ camAxisZ = {0.0f, 0.0f, 1.0f};
+VecXYZ camAxisNegZ = {0.0f, 0.0f, -1.0f};
 extern s32 lbl_3_data_37AC[];
 extern s32 lbl_3_data_3888[];
 extern s32 lbl_3_data_3964[];
@@ -1215,12 +1215,12 @@ typedef struct CamGlobal {
 // Value of an unused overlay point (x, y and z).
 #define CAM_POINT_UNUSED (-1000.0f)
 
-#define CTX (unkStructPtr._0000)
+#define CTX (g_CamScriptContext._0000)
 #define CAMF(type, off) (*(type*)((u8*)g_pCamera + (off)))
 #define CAMSCRIPT(i) ((*(CamGlobal**)&g_pCamera)->scripts[i])
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
-#define CAM_LABEL(i) (lbl_3_data_20E0C[i])
-#define CAM_SCRIPT_TABLE(i) (lbl_3_data_1D980[i])
+#define CAM_LABEL(i) (camSceneScripts[i])
+#define CAM_SCRIPT_TABLE(i) (camMotionSets[i])
 
 #define CAM_FILTER_V_BODY(vp) \
     if (CTX->filterInd != 0) { \
@@ -1323,18 +1323,18 @@ typedef struct CamGlobal {
         ev.m[1][1] = 1.0f; \
         ev.m[0][0] = 1.0f; \
         ev._40 = 1.0f; \
-        fn_3_104B3C((script), (time), (a), (b), &ev); \
+        camMotion_evalTrack((script), (time), (a), (b), &ev); \
         memcpy(&(outp)->pos, &ev._58, sizeof(VecXYZ)); \
         memcpy(&(outp)->tgt, &ev._64, sizeof(VecXYZ)); \
         memcpy(&(outp)->up, &ev._70, sizeof(VecXYZ)); \
         (outp)->fov = ev._4C; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_20FEC, (Vec*)&(outp)->axes[0]); \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisY, (Vec*)&(outp)->axes[0]); \
         PSVECNormalize((Vec*)&(outp)->axes[0], (Vec*)&(outp)->axes[0]); \
         basisY = (outp)->axes[1]; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_20FF8, (Vec*)&basisY); \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisZ, (Vec*)&basisY); \
         PSVECNormalize((Vec*)&basisY, (Vec*)&basisY); \
         basisZ = (outp)->axes[2]; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_21004, (Vec*)&basisZ); \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisNegZ, (Vec*)&basisZ); \
         PSVECNormalize((Vec*)&basisZ, (Vec*)&basisZ); \
         (outp)->_4C = ev._7C; \
         (outp)->_50 = ev._80; \
@@ -1370,15 +1370,15 @@ static inline void camSetView(void) {
 
 #define CAM_SCRIPT_START() \
     do { \
-        CTX->numMotions = camCountTableEntries(CAMF(u32*, 0x1B4)); \
-        memcpy(CTX->motion, camScript_getTableEntry(CAMF(u32*, 0x1B4), CTX->motionId), 0x8000); \
-        camScriptResetState(); \
-        camScriptRelocate(CTX->motion); \
+        CTX->numMotions = camMotionTable_count(CAMF(u32*, 0x1B4)); \
+        memcpy(CTX->motion, camMotionTable_getEntry(CAMF(u32*, 0x1B4), CTX->motionId), 0x8000); \
+        camScript_resetMotion(); \
+        camMotion_relocate(CTX->motion); \
         camSetView(); \
     } while (0)
 
 // .text:0x00106E50 size:0x60
-BOOL loadSomeDataFile(void) {
+BOOL camScript_loadMotionFile(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         *(void**)((u8*)&g_Camera + 0x1B4) = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
@@ -1387,7 +1387,7 @@ BOOL loadSomeDataFile(void) {
 }
 
 // .text:0x00106DFC size:0x54
-void someAllocFunction(void) {
+void camScript_allocMotionBuffers(void) {
     CAMSCRIPT_G(0).motion = _OSAllocFromHeap(4, 0x8000);
     CAMSCRIPT_G(1).motion = _OSAllocFromHeap(4, 0x8000);
 }
@@ -1436,7 +1436,7 @@ void camScript_initScripts(void) {
 }
 
 // .text:0x001069C0 size:0x1E0 mapped:0x80745A54
-void camScriptResetState(void) {
+void camScript_resetMotion(void) {
     s32 i;
     CTX->numSplineKeys = 1;
     CTX->motionTime = 0;
@@ -1449,12 +1449,12 @@ void camScriptResetState(void) {
 }
 
 // .text:0x001069B0 size:0x10 mapped:0x80745A44
-u8* camScript_getTableEntry(u32* table, int idx) {
+u8* camMotionTable_getEntry(u32* table, int idx) {
     return (u8*)table + table[idx];
 }
 
 // .text:0x0010698C size:0x24 mapped:0x80745A20
-int camCountTableEntries(u32* table) {
+int camMotionTable_count(u32* table) {
     int n = 0;
     while (*table != 0) {
         table++;
@@ -1509,13 +1509,13 @@ void camScript_getTargetPosition(VecXYZ* out) {
                     memcpy(&CTX->heldBonePos, &loc, sizeof(VecXYZ));
                 }
                 if (stats->replayInd != 0 && stats->replayReason == 7) {
-                    out->y = -1.0f * out->y + g_Fielders[sel].actionYOffset + lbl_3_data_1DB00[CTX->targetOffsetIdx].y;
-                    out->x = out->x + lbl_3_data_1DB00[CTX->targetOffsetIdx].x;
-                    out->z = out->z + lbl_3_data_1DB00[CTX->targetOffsetIdx].z;
+                    out->y = -1.0f * out->y + g_Fielders[sel].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->x = out->x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                    out->z = out->z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 } else {
-                    out->y = -1.0f * loc.y + g_Fielders[sel].actionYOffset + lbl_3_data_1DB00[CTX->targetOffsetIdx].y;
-                    out->x = loc.x + lbl_3_data_1DB00[CTX->targetOffsetIdx].x;
-                    out->z = loc.z + lbl_3_data_1DB00[CTX->targetOffsetIdx].z;
+                    out->y = -1.0f * loc.y + g_Fielders[sel].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->x = loc.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                    out->z = loc.z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 }
             }
         } else {
@@ -1549,9 +1549,9 @@ void camScript_getTargetPosition(VecXYZ* out) {
                         CTX->boneSampleFrames++;
                     }
                 }
-                out->y = -1.0f * loc.y + out->y + lbl_3_data_1DB00[CTX->targetOffsetIdx].y;
-                out->x = out->x + loc.x + lbl_3_data_1DB00[CTX->targetOffsetIdx].x;
-                out->z = out->z + loc.z + lbl_3_data_1DB00[CTX->targetOffsetIdx].z;
+                out->y = -1.0f * loc.y + out->y + camTargetOffsets[CTX->targetOffsetIdx].y;
+                out->x = out->x + loc.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                out->z = out->z + loc.z + camTargetOffsets[CTX->targetOffsetIdx].z;
             }
             CTX->targetCharId = runner->charID;
         }
@@ -1692,7 +1692,7 @@ void camDebugPoints_draw(void) {
 }
 
 // .text:0x00105C84 size:0x58 mapped:0x80744D18
-void camScriptRelocate(u8* hdr) {
+void camMotion_relocate(u8* hdr) {
     CamMotionHdr* script = (CamMotionHdr*)hdr;
     u32* offsets = (u32*)script->streams;
     s16 i;
@@ -1716,7 +1716,7 @@ typedef struct CamTimeTable {
 } CamTimeTable;
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
-u32 camScript_findTimeKey(u8* script, u32 time) {
+u32 camMotion_findTimeKey(u8* script, u32 time) {
     u16 frac;
     u32 found;
     u16 frame;
@@ -1856,10 +1856,10 @@ typedef union CamEvalScratch {
 } CamEvalScratch;
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
-void fn_3_1054D0(CamMotionHdr* script, u32 time, s16 trackIdx) {
+void camSpline_addMotionKey(CamMotionHdr* script, u32 time, s16 trackIdx) {
     u16 frac = time & 0xFFFF;
     CamChannel* track = (CamChannel*)script->streams[trackIdx + 1];
-    u32 stride = lbl_3_data_20FC4[track->type];
+    u32 stride = camTrackKeySizes[track->type];
     u16 count = track->count;
     u8* keys = track->keys;
     u32 frame = time >> 16;
@@ -1973,7 +1973,7 @@ static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const V
 }
 
 // .text:0x00104B3C size:0x990 mapped:0x80743BD0
-void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
+void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
     CamEvalScratch scratch;
     Mtx44 base;
     Mtx44 trans;
@@ -2000,10 +2000,10 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
     f32 angle;
 
     if (ch->parent >= 0 && depth != 0) {
-        fn_3_104B3C(script, time, ch->parent, depth - 1, view);
+        camMotion_evalTrack(script, time, ch->parent, depth - 1, view);
     }
     frame = time >> 16;
-    stride = lbl_3_data_20FC4[ch->type];
+    stride = camTrackKeySizes[ch->type];
     frac = time;
     key = (CamTrackKey*)(keys + (ch->count - 1) * stride);
     if (ch->count != 1 && frame < key->frame) {
@@ -2020,7 +2020,7 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
                 camVecLerp(&scratch.interp.values[i], &((CamKeyVectors*)next)->values[i],
                            &((CamKeyVectors*)key)->values[i], t);
                 i++;
-            } while (i < lbl_3_data_20FD0[ch->type]);
+            } while (i < camTrackKeyVecCounts[ch->type]);
             key = &scratch.eval.key;
         }
     }
@@ -2082,7 +2082,7 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
         pos.z = trans[3][2];
         PSMTX44Identity(rot);
         camEval_reset(&scratch.eval.child);
-        fn_3_104B3C(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
+        camMotion_evalTrack(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
         target.x = view->_64.x = scratch.eval.child._58.x;
         target.y = view->_64.y = scratch.eval.child._58.y;
         target.z = view->_64.z = scratch.eval.child._58.z;
@@ -2161,7 +2161,7 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
 }
 
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-void fn_3_104B20(Vec* out, CamView* view) {
+void camView_getNegZAxis(Vec* out, CamView* view) {
     const volatile VecXYZ* axis = &view->axes[2];
     f32 z;
     f32 y;
@@ -2176,20 +2176,20 @@ void fn_3_104B20(Vec* out, CamView* view) {
 }
 
 // .text:0x00104AD4 size:0x4C mapped:0x80743B68
-void fn_3_104AD4(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_20FEC, out);
+void camMtx_getYAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisY, out);
     PSVECNormalize(out, out);
 }
 
 // .text:0x00104A88 size:0x4C mapped:0x80743B1C
-void fn_3_104A88(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_20FF8, out);
+void camMtx_getZAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisZ, out);
     PSVECNormalize(out, out);
 }
 
 // .text:0x00104A3C size:0x4C mapped:0x80743AD0
-void fn_3_104A3C(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_21004, out);
+void camMtx_getNegZAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisNegZ, out);
     PSVECNormalize(out, out);
 }
 
@@ -2202,7 +2202,7 @@ void camEvalViewAtTime(u8* script, u32 time, s16 a, u8 b, CamView* out) {
 }
 
 // .text:0x00104740 size:0x1A0 mapped:0x807437D4
-void fn_3_104740(void) {
+void camScript_initFilters(void) {
     CamScript* c = CTX;
     if (c->motionTrackType == 2) {
         c->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x;
@@ -2223,7 +2223,7 @@ void fn_3_104740(void) {
 }
 
 // .text:0x001045A8 size:0x198 mapped:0x8074363C
-void fn_3_1045A8(void) {
+void camera_aimFromRadianAngles(void) {
     f32 sp;
     f32 cy;
     f32 yaw;
@@ -2257,7 +2257,7 @@ void fn_3_1045A8(void) {
 }
 
 // .text:0x00104338 size:0x270 mapped:0x807433CC
-void fn_3_104338(void) {
+void camScript_loadMotionView(void) {
     camSetView();
 }
 
@@ -2326,7 +2326,7 @@ static inline f32 camProjectionDepth(f32 cameraZ, f32 ballZ) {
 }
 
 // .text:0x00101CC4 size:0x1F6C mapped:0x80740D58
-void fn_3_101CC4(void) {
+void camScript_snapView(void) {
     Mtx rot;
     VecXYZ target;
     Vec offset;
@@ -2619,7 +2619,7 @@ void fn_3_101CC4(void) {
 }
 
 // .text:0x001000D8 size:0x1BEC mapped:0x8073F16C
-void fn_3_1000D8(void) {
+void camScript_updateView(void) {
     Mtx rot;
     VecXYZ target;
     Vec offset;
@@ -2654,7 +2654,7 @@ void fn_3_1000D8(void) {
             break;
         case 2:
             if (id < 13 && id >= 0 && CTX->boneSampleFrames <= 2) {
-                fn_3_101CC4();
+                camScript_snapView();
             }
             if (CTX->followHeadingInd == 0) {
                 VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
@@ -2873,7 +2873,7 @@ void fn_3_1000D8(void) {
 }
 
 // .text:0x0010007C size:0x5C mapped:0x8073F110
-BOOL unkPauseSimulationCheck(void) {
+BOOL camScript_updateSimulationHold(void) {
     if (CTX->activeInd == 1) {
         if (CTX->holdSimulationFrames != 0) {
             lbl_80366158[0x28] = 1;
@@ -2919,7 +2919,7 @@ static inline CamActor* camActorAt(int slot) {
     } while (0)
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
-BOOL fn_3_FDB30(void) {
+BOOL camScript_runCommands(void) {
     CamDrawItem* item = (CamDrawItem*)currentDrawingItem;
     CamScript* ctx = CTX;
     GameInitVariables* gs = &g_d_GameSettings;
@@ -3018,19 +3018,19 @@ BOOL fn_3_FDB30(void) {
         case 5:
             CTX->motionId = ctx->cmd[1];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 2;
             continue;
         case 38:
             CTX->motionId = (g_Batter.batterHand == 1) ? ctx->cmd[1] : ctx->cmd[2];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 3;
             continue;
         case 37:
             CTX->motionId = (CTX->hitAngle > 1000) ? ctx->cmd[1] : ctx->cmd[2];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 3;
             continue;
         case 6:
@@ -3098,7 +3098,7 @@ BOOL fn_3_FDB30(void) {
             table = CAM_SCRIPT_TABLE(ctx->cmd[1]);
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[2])];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 3;
             continue;
         case 35:
@@ -3109,7 +3109,7 @@ BOOL fn_3_FDB30(void) {
             }
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 4;
             continue;
         case 36:
@@ -3120,7 +3120,7 @@ BOOL fn_3_FDB30(void) {
             }
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 4;
             continue;
         case 15:
@@ -3294,10 +3294,10 @@ BOOL fn_3_FDB30(void) {
             ctx->cmd += 2;
             continue;
         case 70: {
-            CamMarkerSrc* entry;
+            CamWalkTarget* entry;
             u8 idx;
             lbl_3_common_bss_1323C->_27F = 1;
-            entry = &lbl_3_data_1F18C[ctx->cmd[1]];
+            entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->actorIdx;
             lbl_3_common_bss_1323C->markers[idx]._28 = 0;
             lbl_3_common_bss_1323C->markers[idx]._29 = 1;
@@ -3307,27 +3307,27 @@ BOOL fn_3_FDB30(void) {
             continue;
         }
         case 99: {
-            CamMarkerSrc* entry;
+            CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
             lbl_3_common_bss_1323C->_27F = 2;
-            entry = &lbl_3_data_1F18C[ctx->cmd[1]];
+            entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->actorIdx;
             actor = ANIM_OBJ(idx);
             lbl_3_common_bss_1323C->markers[idx]._28 = 0;
             lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-            lbl_3_common_bss_1323C->markers[idx]._14 = lbl_3_data_1F1F0[actor->_252];
+            lbl_3_common_bss_1323C->markers[idx]._14 = characterWalkSpeeds[actor->_252];
             memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
         case 102: {
-            CamMarkerSrc* entry;
+            CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
             f32 d;
             lbl_3_common_bss_1323C->_27F = 3;
-            entry = &lbl_3_data_1F18C[ctx->cmd[1]];
+            entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->actorIdx;
             actor = ANIM_OBJ(idx);
             if (actor != NULL) {
@@ -3342,7 +3342,7 @@ BOOL fn_3_FDB30(void) {
                 }
                 lbl_3_common_bss_1323C->markers[idx]._14 = lbl_3_common_bss_1323C->markers[idx]._18 / d;
                 lbl_3_common_bss_1323C->markers[idx]._20 = d;
-                lbl_3_common_bss_1323C->markers[idx]._1C = lbl_3_data_1F2C8[actor->_252];
+                lbl_3_common_bss_1323C->markers[idx]._1C = characterWalkStartFrames[actor->_252];
             }
             ctx->cmd += 2;
             continue;
@@ -3358,7 +3358,7 @@ BOOL fn_3_FDB30(void) {
             value = CTX->randomRoll % ctx->cmd[2];
             CTX->motionId = CAM_SCRIPT_TABLE(ctx->cmd[1] + value)[ctx->cmd[3]];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 4;
             continue;
         case 48:
@@ -3381,7 +3381,7 @@ BOOL fn_3_FDB30(void) {
             int first = (g_Batter.batterHand == 1) ? ctx->cmd[1] : ctx->cmd[2];
             CTX->motionId = CAM_SCRIPT_TABLE(first + CTX->randomRoll % ctx->cmd[3])[ctx->cmd[4]];
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 5;
             continue;
         }
@@ -3622,7 +3622,7 @@ BOOL fn_3_FDB30(void) {
                 break;
             }
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 1;
             continue;
         }
@@ -3658,7 +3658,7 @@ BOOL fn_3_FDB30(void) {
                 CTX->motionId = lbl_3_data_3B34[idx];
             }
             CTX->motionTime = 0;
-            fn_3_FC938();
+            camScript_startMotion();
             ctx->cmd += 1;
             continue;
         case 88:
@@ -3676,7 +3676,7 @@ BOOL fn_3_FDB30(void) {
             ctx->cmd += 1;
             continue;
         case 91: {
-            CamDrawItem* created = (CamDrawItem*)insertSceneTask(manageDrawingItemState, 4);
+            CamDrawItem* created = (CamDrawItem*)insertSceneTask(loadFielderModelsTask, 4);
             item->_10 = 0;
             created->_22 = 0;
             created->_1E = 0;
@@ -3721,7 +3721,7 @@ BOOL fn_3_FDB30(void) {
         case 103:
             camScript_advanceTime();
             lbl_3_common_bss_1323C->_25A += 1;
-            if ((f32)lbl_3_common_bss_1323C->_25A >= 2.0f * lbl_3_data_1F3A0[trackerB]) {
+            if ((f32)lbl_3_common_bss_1323C->_25A >= 2.0f * championshipPoseFrames[trackerB]) {
                 ctx->cmd += 1;
                 continue;
             }
@@ -3744,7 +3744,7 @@ BOOL fn_3_FDB30(void) {
 #undef CAM_FIND_CAPTAIN
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
-void manageDrawingItemState(void) {
+void loadFielderModelsTask(void) {
     CamDrawItem* item = (CamDrawItem*)currentDrawingItem;
     switch (item->_22) {
     case 0:
@@ -3788,20 +3788,20 @@ BOOL camScript_isFinished(void) {
 void camScript_update(void) {
     if (g_GameLogic.framesOfExitingToMenu == 0) {
         camSetView();
-        fn_3_1000D8();
+        camScript_updateView();
         CTX->prevTargetBone = CTX->targetBone;
         CTX->prevTargetId = CTX->targetId;
         CTX->prevMotionId = CTX->motionId;
         switch (CTX->updateState) {
         case 0:
             if (CTX->runningInd != 0) {
-                if (fn_3_FDB30() != 0) {
+                if (camScript_runCommands() != 0) {
                     CTX->runningInd = 0;
                     CTX->_09AF = 0;
                     CTX->_09B0 = 0;
                 }
             } else if (CTX->playMotionOnlyInd == 1) {
-                camScript_findTimeKey(CTX->motion, CTX->motionTime);
+                camMotion_findTimeKey(CTX->motion, CTX->motionTime);
                 if (CTX->motionTime >= CTX->motionLength - 1) {
                     CTX->playMotionOnlyInd = 0;
                 } else {
@@ -3863,12 +3863,12 @@ void camSpline_reset(int idx) {
 }
 
 // .text:0x000FD4DC size:0x40 mapped:0x8073C570
-void fn_3_FD4DC(void) {
+void camSpline_rebuild(void) {
     CamScript* ctx = CTX;
     if ((ctx->motionTime >> 16) == 0) {
         ctx->spline.numPts = ctx->numSplineKeys;
     }
-    fn_3_FCF24();
+    camSpline_sampleCurve();
 }
 
 // .text:0x000FD408 size:0xD4 mapped:0x8073C49C
@@ -3884,12 +3884,12 @@ static inline void camSampleAt(CamSpline* sp, u32 idx, VecXYZ* outPos, f32* outE
     }
 }
 
-void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
+void camSpline_getSample(u32 idx, VecXYZ* outPos, f32* outExtra) {
     camSampleAt(&CTX->spline, idx, outPos, outExtra);
 }
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
-void fn_3_FCF24(void) {
+void camSpline_sampleCurve(void) {
     CamSpline* sp = &CTX->spline;
     int j;
     int i;
@@ -3936,7 +3936,7 @@ void fn_3_FCF24(void) {
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
-int fn_3_FCEB0(f32 t) {
+int camSpline_findDistance(f32 t) {
     CamSpline* sp = &CTX->spline;
     int i = 0;
     if (t < 0.0) {
@@ -3952,7 +3952,7 @@ int fn_3_FCEB0(f32 t) {
 }
 
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
-int fn_3_FCE38(int idx, f32 t) {
+int camSpline_findDistanceFrom(int idx, f32 t) {
     CamSpline* sp = &CTX->spline;
     while (idx < sp->numSamples && t > sp->samples[idx].v[15]) {
         idx++;
@@ -3964,22 +3964,22 @@ int fn_3_FCE38(int idx, f32 t) {
 }
 
 // .text:0x000FC938 size:0x500 mapped:0x8073B9CC
-void fn_3_FC938(void) {
+void camScript_startMotion(void) {
     CAM_SCRIPT_START();
-    fn_3_101CC4();
+    camScript_snapView();
 }
 
 // .text:0x000FC448 size:0x4F0 mapped:0x8073B4DC
-void fn_3_FC448(void) {
+void camScript_initMotions(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        unkStructPtr._0000 = &CAMSCRIPT_G(i);
+        g_CamScriptContext._0000 = &CAMSCRIPT_G(i);
         CAM_SCRIPT_START();
-        fn_3_101CC4();
+        camScript_snapView();
     }
 }
 
-#define CAM (unkStructPtr._0000)
+#define CAM (g_CamScriptContext._0000)
 
 
 static inline void camera_setScene(s32 scene) {
@@ -3993,14 +3993,14 @@ static inline void camera_setScene(s32 scene) {
     cam->waitFrames = 0;
     cam->holdSimulationFrames = 0;
     CAM->sceneId = scene;
-    CAM->cmd = lbl_3_data_20E0C[scene];
+    CAM->cmd = camSceneScripts[scene];
     CAM->runningInd = TRUE;
     CAM->motionTime = 0;
     CAM->updateState = 0;
 }
 
 static inline void camera_setReplayShot(int table) {
-    s32 scene = lbl_3_data_1DAE4[table][RandomInt_Sim(3)];
+    s32 scene = replaySceneSets[table][RandomInt_Sim(3)];
 
     camera_setScene(scene);
 }
@@ -4041,7 +4041,7 @@ void camera_replay(void) {
         camera_setReplayShot(3);
         break;
     case 6:
-        camera_setScene(lbl_3_data_1DAE4[4][1]);
+        camera_setScene(replaySceneSets[4][1]);
         break;
     case 7:
         camera_setReplayShot(5);
@@ -4079,6 +4079,6 @@ void camScript_stop(void) {
 }
 
 // .text:0x000FBD58 size:0x18
-void fn_3_FBD58(void) {
+void camScript_releaseFov(void) {
     CAM->useScriptFov = FALSE;
 }

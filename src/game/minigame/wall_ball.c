@@ -57,7 +57,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 us80893314[8];
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern void minigameQueueHudEvent(int a, int b);
 extern BOOL checkForPauses(void);
 
@@ -412,7 +412,7 @@ void wallBallRoundIntro(void) {
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
         }
         break;

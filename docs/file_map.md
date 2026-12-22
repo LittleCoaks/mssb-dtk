@@ -95,7 +95,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `camera.c` | `rep_720` | 76 (13) | 36,024 | All in-match camera work: live-ball tracking, replay cameras, fielder-action zoom, pause-menu angles, Bob-omb Derby camera. | high |
-| `camera_script.c` | `rep_3090` + gap `0xFBD58` (camera scene switching) | 56 (6) | 45,400 | Camera-script interpreter: per-scene camera scripts run as bytecode (`CamScript`/`CTX` state; some opcodes call `animation_init` setups and `scene_effects`), scene switching (`camera_switchScene`, `camera_replay`), filter steps, and the script heap and data-file load (`someAllocFunction`, `loadSomeDataFile`). Formerly misread as transform math. | med |
+| `camera_script.c` | `rep_3090` + gap `0xFBD58` (camera scene switching) | 56 (6) | 45,400 | Camera-script interpreter: per-scene camera scripts run as bytecode (`CamScript`/`CTX` state; some opcodes call `animation_init` setups and `scene_effects`), scene switching (`camera_switchScene`, `camera_replay`), filter steps, and the script heap and data-file load (`camScript_allocMotionBuffers`, `camScript_loadMotionFile`). Formerly misread as transform math. | med |
 
 ## animation/ — 8 files, 131 fns (57 named)
 

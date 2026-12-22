@@ -1298,9 +1298,9 @@ common:
         track = 0x11;
         goto pick;
     }
-    if (status == GAME_STATUS_STAR_CHANCE_VS && *(s32*)((u8*)unkStructPtr._0000 + 0x92C) == 0x60 &&
+    if (status == GAME_STATUS_STAR_CHANCE_VS && *(s32*)((u8*)g_CamScriptContext._0000 + 0x92C) == 0x60 &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        *(s32*)((u8*)unkStructPtr._0000 + 0x92C) = 0;
+        *(s32*)((u8*)g_CamScriptContext._0000 + 0x92C) = 0;
         sound_crowd_EffectsStruct._2E = 1;
         track = 8;
         goto pick;
@@ -1314,7 +1314,7 @@ common:
         goto pick;
     }
     if (lbl_3_common_bss_134C4[0x25C] != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
-        *(s32*)((u8*)unkStructPtr._0000 + 0x92C) != 0) {
+        *(s32*)((u8*)g_CamScriptContext._0000 + 0x92C) != 0) {
         track = 4;
         goto pick;
     }

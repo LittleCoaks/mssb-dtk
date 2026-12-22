@@ -2489,7 +2489,7 @@ extern StoredInningInfo storedInningInfo;
 typedef struct {
     /* 0x0000 */ struct CamScript* _0000;
     /* 0x0004 */ u8 _0004[0x240 - 0x4];   // not yet labelled
-} lbl_3_common_bss_DE94_s; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
+} CamScriptContext; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
 
 /* ==========================================================================
  *  Objects the symbol table names but nothing here typed until now.

@@ -90,13 +90,13 @@ void manageLoadingState(void) {
         node->state = 7;
         break;
     case 7:
-        if (loadSomeDataFile()) {
+        if (camScript_loadMotionFile()) {
             node->state = 8;
         }
         break;
     case 8:
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
-            someAllocFunction();
+            camScript_allocMotionBuffers();
             node->state = 9;
         }
         break;

@@ -103,10 +103,10 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         stats->_0038[0] = 2;
     }
     if (g_pCamera->scripts[0].replayQueuedInd != 0) {
-        fn_3_15D7C(0);
+        camera_setReplayQueued(0);
         camera_requestReplay();
         if (stats->replayReason != 0xC && stats->replayReason != 1) {
-            fn_3_15D28();
+            camera_updateRequestedReplay();
         }
     }
 }
@@ -189,7 +189,7 @@ void initializeReplayState(void) {
         g_Stats._0034 = ((ReplayCameraTarget*)hugeAnimStruct.objects[9])->_68;
     }
     updateStadiumObjCollision();
-    resetSomeStruct();
+    camera_resetPlayMarks();
 }
 
 // .text:0x0007CE90 size:0xF8 mapped:0x806BBF24

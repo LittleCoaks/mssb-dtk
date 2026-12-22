@@ -62,7 +62,7 @@ extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
 extern int camScript_isFinished(void);
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern int championshipScreenGraphics(void);
 extern void recruitWholeTeamAfterMercy(void);
 extern void matchTransitionFunction2(void);
@@ -1164,7 +1164,7 @@ void inningChange(void) {
         pauseStateOnStadiums();
         hugeAnimStruct._3087 = 1;
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 }
@@ -1362,7 +1362,7 @@ void endOfMatch(void) {
     case 3:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             g_GameLogic._125 = 4;
         }
         break;

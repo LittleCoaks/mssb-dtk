@@ -17,7 +17,7 @@
 #include "musyx/musyx.h"
 
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern void setScissorMode(int mode);
 extern void fn_8001B224(void);
 extern void fn_3_21C7C(int a, int b);
@@ -84,7 +84,7 @@ void CopyMoreStructs(int arg) {
     g_Stats.replayInd = 1;
     g_Stats.playFrameCounter = 0;
     useReplayInputs();
-    fn_3_1CBCC();
+    camera_resetForAtBat();
     newAtBatPlaySound();
     animRelated[0xC8] = 0;
     fn_8001B224();
@@ -179,8 +179,8 @@ void replaceGameStructs_postReplay(int arg) {
     if (g_Stats.replayReason != 2 && stats->replayReason != 0xD) {
         camScript_stop();
         if (arg != 0) {
-            fn_3_FBD58();
-            fn_3_1CBCC();
+            camScript_releaseFov();
+            camera_resetForAtBat();
         }
     }
     setScissorMode(1);

@@ -52,7 +52,7 @@ void fn_80035B50(int arg0);
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern void QueueTextToDisplay(int code, int arg1);
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 
 void loadPauseMenu(void);
 void fn_3_AE334(void);
@@ -600,7 +600,7 @@ void pauseMenu_resumeMatch(void) {
         pauseMenu_applyTeamControlOptions(i);
     }
     camScript_stop();
-    fn_3_FBD58();
+    camScript_releaseFov();
     hugeAnimStruct._307E = TRUE;
     g_GameLogic.pre_PostMiniGameInd = TRUE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -859,7 +859,7 @@ void pauseMenu_resumeAfterLineupChange(void) {
         resetPitcherValuesBetweenBatters(TRUE);
         setBatterContactConstants();
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
         hugeAnimStruct._307E = TRUE;
         g_GameLogic.pre_PostMiniGameInd = TRUE;
         for (i = 0; i < TEAMS_PER_GAME; i++) {

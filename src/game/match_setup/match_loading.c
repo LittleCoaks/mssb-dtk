@@ -57,8 +57,8 @@ extern void fn_8001A3FC(int);
 extern void fn_80019A60(void);
 extern void fn_8001A25C(void);
 extern int practiceModel_loadStep(void);
-extern void loadSomeDataFile(void);
-extern void someAllocFunction(void);
+extern void camScript_loadMotionFile(void);
+extern void camScript_allocMotionBuffers(void);
 extern int maybeLoadHUDObjectFromMemory(void);
 extern int mm_LoadCommonArchiveStep(void);
 extern void relocateTextBank(TextBank* bank);
@@ -322,12 +322,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 10:
-        loadSomeDataFile();
+        camScript_loadMotionFile();
         g_UnkSimulation_31AC0.step++;
         break;
     case 11:
         if (lbl_803C6CF8[0x715] == 1) {
-            someAllocFunction();
+            camScript_allocMotionBuffers();
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -458,12 +458,12 @@ void fn_3_59C2C(void) {
         }
         break;
     case 15:
-        loadSomeDataFile();
+        camScript_loadMotionFile();
         g_UnkSimulation_31AC0.step++;
         break;
     case 16:
         if (lbl_803C6CF8[0x715] == 1) {
-            someAllocFunction();
+            camScript_allocMotionBuffers();
             g_UnkSimulation_31AC0.step++;
         }
         break;
