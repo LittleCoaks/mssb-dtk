@@ -31,6 +31,13 @@
 #define LINEUP_CHOICES_PER_CLASS 5
 // The four character classes in CHARACTER_CLASS.
 #define CHARACTER_CLASS_COUNT 4
+// A team logo is made of four characters (teamLogoCharacterSets rows).
+#define TEAM_LOGO_CHARACTERS 4
+// secondaryCharacterArray entries.
+#define SECONDARY_CHARACTER_COUNT 22
+// Birdo's slot in mainCharArray, and the second Birdo entry after NUM_BASE_CHARACTERS (her alternate voice, US builds).
+#define CHAR_INDEX_BIRDO 17
+#define CHAR_INDEX_BIRDO_ALT_VOICE NUM_BASE_CHARACTERS
 
 extern u8 streamVolumes[][2];
 
@@ -53,7 +60,7 @@ extern void relocateTextBank(TextBank* bank);
 // aiDifficulty for each option of the difficulty menu, top to bottom.
 u8 aiDifficultyOptions[3] = { 3, 2, 1 };
 
-u8 mainCharArray[33] = {
+u8 mainCharArray[NUM_BASE_CHARACTERS + 1] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
     CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
@@ -65,7 +72,7 @@ u8 mainCharArray[33] = {
     CHAR_ID_BIRDO,
 };
 
-u8 secondaryCharacterArray[22] = {
+u8 secondaryCharacterArray[SECONDARY_CHARACTER_COUNT] = {
     CHAR_ID_PIANTA_RED, CHAR_ID_PIANTA_YELLOW, CHAR_ID_NOKI_RED, CHAR_ID_NOKI_GREEN,
     CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE,
     CHAR_ID_MAGIKOOPA_RED, CHAR_ID_MAGIKOOPA_GREEN, CHAR_ID_MAGIKOOPA_YELLOW, CHAR_ID_KOOPA_RED,
@@ -114,7 +121,7 @@ E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] = {
     { CHAR_ID_BRO_HAMMER, CHAR_ID_BRO_FIRE, CHAR_ID_BRO_BOOMERANG, CHAR_ID_NONE, CHAR_ID_NONE },
 };
 
-static u16 teamLogoCharacterSets[24][4] = {
+static u16 teamLogoCharacterSets[NUM_CAPTAINS * 2][TEAM_LOGO_CHARACTERS] = {
     { CHAR_ID_LUIGI, CHAR_ID_MONTY, CHAR_ID_PIANTA_BLUE, CHAR_ID_NOKI_BLUE },
     { CHAR_ID_PEACH, CHAR_ID_YOSHI, CHAR_ID_BOWSER, CHAR_ID_DK },
     { CHAR_ID_DAISY, CHAR_ID_DIDDY, CHAR_ID_WALUIGI, CHAR_ID_BABYLUIGI },
@@ -196,8 +203,8 @@ int findCharacterID(int charID) {
     for (i = 0; i < NUM_BASE_CHARACTERS; i++) {
         if (mainCharArray[i] == charID) {
 #if VERSION >= VERSION_US
-            if (i == 17 && Static_Stats_Tables.useAltVoiceIndex) {
-                i = NUM_BASE_CHARACTERS;
+            if (i == CHAR_INDEX_BIRDO && Static_Stats_Tables.useAltVoiceIndex) {
+                i = CHAR_INDEX_BIRDO_ALT_VOICE;
             }
             Static_Stats_Tables.useAltVoiceIndex = 0;
 #endif
@@ -206,7 +213,7 @@ int findCharacterID(int charID) {
     }
 
     if (i == NUM_BASE_CHARACTERS) {
-        for (i = 0; i < 22; i++) {
+        for (i = 0; i < SECONDARY_CHARACTER_COUNT; i++) {
             if (secondaryCharacterArray[i] == charID) {
                 switch (i) {
                 case 0:
@@ -256,7 +263,7 @@ int findCharacterID(int charID) {
                 return charID;
             }
         }
-        if (i == 22) {
+        if (i == SECONDARY_CHARACTER_COUNT) {
             OSPanic("mb_subfunc.c", US_JP(149, 143), "The character doesn't exist");
         }
     }
@@ -791,7 +798,7 @@ static inline int findVariantRow(int charID) {
 }
 
 u8 teamCompositionLogos(int team, int captain) {
-    BOOL found[4];
+    BOOL found[TEAM_LOGO_CHARACTERS];
     int m;
     int i;
     int set;
@@ -803,7 +810,7 @@ u8 teamCompositionLogos(int team, int captain) {
 
     group = -1;
     count = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < TEAM_LOGO_CHARACTERS; i++) {
         found[i] = FALSE;
     }
     for (i = 0; i < NUM_CAPTAINS; i++) {
@@ -813,7 +820,7 @@ u8 teamCompositionLogos(int team, int captain) {
         }
     }
     for (set = 0; set < 2; set++) {
-        for (m = 0; m < 4; m++) {
+        for (m = 0; m < TEAM_LOGO_CHARACTERS; m++) {
             for (k = 0; k < PLAYERS_PER_TEAM; k++) {
                 if (cursorPositions.roster.rosterCharID[team][k] == teamLogoCharacterSets[group * 2 + set][m]) {
                     found[m] = TRUE;
@@ -823,10 +830,10 @@ u8 teamCompositionLogos(int team, int captain) {
             /* redundant self-store; present in the original code */
             teamLogoCharacterSets[group * 2 + set][m] = teamLogoCharacterSets[group * 2 + set][m];
         }
-        if (count == 4) {
+        if (count == TEAM_LOGO_CHARACTERS) {
             return set + 1;
         }
-        for (m = 0; m < 4; m++) {
+        for (m = 0; m < TEAM_LOGO_CHARACTERS; m++) {
             if (found[m] != TRUE) {
                 row = findVariantRow(teamLogoCharacterSets[group * 2 + set][m]);
                 if (row != -1) {
@@ -835,7 +842,7 @@ u8 teamCompositionLogos(int team, int captain) {
                             if (cursorPositions.roster.rosterCharID[team][k] == variantPairs[row][v]) {
                                 count++;
                                 found[m] = TRUE;
-                                if (count == 4) {
+                                if (count == TEAM_LOGO_CHARACTERS) {
                                     return set + 1;
                                 }
                                 goto next;
@@ -846,7 +853,7 @@ u8 teamCompositionLogos(int team, int captain) {
             }
         next:;
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < TEAM_LOGO_CHARACTERS; i++) {
             found[i] = FALSE;
         }
         count = 0;
@@ -927,6 +934,7 @@ void calcStartingChemStars(u8 team) {
     if (count != 0) {
         average = sum / count;
     }
+    // Each band starts at its CHEM_STARS_x_MIN and stops at one below the band above it. MAX_TEAM_STARS is the top band.
     if (average >= CHEM_STARS_5_MIN) {
         stars = MAX_TEAM_STARS;
     } else if (average <= CHEM_STARS_5_MIN - 1 && average >= CHEM_STARS_4_MIN) {
