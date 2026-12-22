@@ -278,7 +278,7 @@ void difficultyUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;

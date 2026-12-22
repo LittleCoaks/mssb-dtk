@@ -28,11 +28,14 @@ enum {
 
 // Entry states. A request puts an entry in the state of the same name; the numbers after it are
 // that request's later steps. Many switches also list 1, 4 and 0x24 with nothing to do.
+// Nothing sets 1.
 enum {
     ENTRY_STATE_NONE = -1,
     ENTRY_STATE_INIT = 0,
+    ENTRY_STATE_INIT_UNUSED = 1,
     ENTRY_STATE_SHOW = 2,
     ENTRY_STATE_SHOWING = 3,
+    ENTRY_STATE_SHOWING_END = 4, // the last step of showing, in the few entries that have one
     ENTRY_STATE_HIDE = 5,
     ENTRY_STATE_HIDING = 6,
     ENTRY_STATE_HIDDEN = 7,

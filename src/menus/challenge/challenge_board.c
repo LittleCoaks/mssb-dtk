@@ -2246,7 +2246,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
             value = menuWork->resultCoinLines[0];
             magnitude = abs16(menuWork->resultCoinLines[0]);
             break;
-        case 1:
+        case ENTRY_STATE_INIT_UNUSED:
             value = menuWork->resultCoinLines[1];
             magnitude = abs16(menuWork->resultCoinLines[1]);
             break;
@@ -2361,9 +2361,9 @@ void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2398,9 +2398,9 @@ void yesNoPrompt_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2509,15 +2509,15 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, 0x2E0, 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         switch (menuWork->yesNoStyle) {
         case 0:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E0);
             break;
-        case 1:
+        case ENTRY_STATE_INIT_UNUSED:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E1);
             break;
         case 2:
@@ -2526,7 +2526,7 @@ void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
         case 3:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x357, 0x35B));
             break;
-        case 4:
+        case ENTRY_STATE_SHOWING_END:
             text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2DE);
             break;
         case 5:
@@ -2572,9 +2572,9 @@ void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2609,9 +2609,9 @@ void bowserUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2635,8 +2635,8 @@ void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E));
@@ -2670,9 +2670,9 @@ void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2707,9 +2707,9 @@ void bowserCastleUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2733,8 +2733,8 @@ void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F));
@@ -2768,9 +2768,9 @@ void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2805,9 +2805,9 @@ void characterUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2837,8 +2837,8 @@ void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310));
@@ -2872,9 +2872,9 @@ void characterUnlockPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2904,9 +2904,9 @@ void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
@@ -2937,9 +2937,9 @@ void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -2974,9 +2974,9 @@ void newSuperstarPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3008,8 +3008,8 @@ void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x316, 0x31A), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newSuperstarSelected;
@@ -3046,9 +3046,9 @@ void newSuperstarPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3078,9 +3078,9 @@ void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x83, menuWork->newSuperstars[menuWork->newSuperstarSelected]);
@@ -3111,9 +3111,9 @@ void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3148,14 +3148,14 @@ void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3182,9 +3182,9 @@ void challengeShop_updatePanel(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3219,9 +3219,9 @@ void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3258,9 +3258,9 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3296,14 +3296,14 @@ void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3330,9 +3330,9 @@ void challengeShop_updateRowSoldMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3435,9 +3435,9 @@ void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -3479,9 +3479,9 @@ void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3540,9 +3540,9 @@ void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3586,7 +3586,7 @@ void challengeShop_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3594,7 +3594,7 @@ void challengeShop_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3621,14 +3621,14 @@ void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3655,7 +3655,7 @@ void challengeHud_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -3663,7 +3663,7 @@ void challengeHud_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_REFRESH:
         entry->state = ENTRY_STATE_SHOWN;
@@ -3690,9 +3690,9 @@ void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3727,9 +3727,9 @@ void challengeHud_updateLineupRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -3770,9 +3770,9 @@ void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         E(s16, CHAR_ID) nonCaptains[PLAYERS_PER_TEAM];
@@ -3817,8 +3817,8 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case 19:
     case 22:
@@ -3895,8 +3895,8 @@ void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case 10:
     case 23:
     case ENTRY_STATE_SHOWN:
@@ -3985,8 +3985,8 @@ void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case 10:
     case 23:
     case ENTRY_STATE_SHOWN:
@@ -4079,7 +4079,7 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4091,9 +4091,9 @@ void challenge_updateCastleOpeningLightning(TextScene *scene, MenuEntry *entry) 
             if (challengeState->castleOpenShown != 0) {
                 SHOW_GROUP(US_JP(48, 47)) = 1;
             }
-            entry->state = 4;
+            entry->state = ENTRY_STATE_SHOWING_END;
         }
-    case 4: {
+    case ENTRY_STATE_SHOWING_END: {
         UIRecord *obj = ENTRY_RECORD(scene, entry);
         if ((obj->frame >> 16) >= 0x104) {
             obj->playMode = UI_PLAY_STOP;
@@ -4118,9 +4118,9 @@ void challenge_updateCastleLightningBolt(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4144,9 +4144,9 @@ void challengeHud_updateBacking(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4181,9 +4181,9 @@ void growthRoster_updateBackdrop(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4205,9 +4205,9 @@ void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4242,9 +4242,9 @@ void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4272,9 +4272,9 @@ void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index);
@@ -4308,9 +4308,9 @@ void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
@@ -4350,9 +4350,9 @@ void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[entry->index];
@@ -4391,9 +4391,9 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (menuWork->gridCharacter == entry->index) {
@@ -4434,9 +4434,9 @@ void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4459,9 +4459,9 @@ void growthHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDING:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
@@ -4573,9 +4573,9 @@ void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4610,9 +4610,9 @@ void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
@@ -4646,9 +4646,9 @@ void itemHistory_updatePictureRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4680,9 +4680,9 @@ void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 v = entry->row;
@@ -4718,9 +4718,9 @@ void itemHistory_updateItemName(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         if (challengeState->itemOwned[entry->row] == 1) {
@@ -4754,9 +4754,9 @@ void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4791,9 +4791,9 @@ void starMissionPage_updatePanel(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4822,9 +4822,9 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
@@ -4855,9 +4855,9 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -4910,9 +4910,9 @@ void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -4940,9 +4940,9 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW: {
@@ -4988,9 +4988,9 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -5039,9 +5039,9 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 row = entry->row;
@@ -5081,9 +5081,9 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_SHOWN:
         break;
@@ -5125,9 +5125,9 @@ void starMissionPage_updatePictureRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5161,9 +5161,9 @@ void starMissionPage_updatePictureZoomRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5197,9 +5197,9 @@ void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) 
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->gridCharacter;
@@ -5231,9 +5231,9 @@ void starMissionPage_updateRankNumber(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
@@ -5266,8 +5266,8 @@ void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_MENUS, US_JP(8, 6), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridCharacter] + US_JP(8, 6));
@@ -5365,8 +5365,8 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
             entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     }
     screenTextArray.blocks[entry->textChannel].justify = 0;
@@ -5471,9 +5471,9 @@ void matchResultRoster_updateBackdrop(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5495,9 +5495,9 @@ void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5532,9 +5532,9 @@ void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5607,9 +5607,9 @@ void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_RELOADING:
     case 10:
@@ -5686,9 +5686,9 @@ void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
     case ENTRY_STATE_RELOADING:
     case 10:
@@ -5705,9 +5705,9 @@ void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
         break;
     case ENTRY_STATE_SHOW:
@@ -5779,9 +5779,9 @@ void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5810,9 +5810,9 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_HIDDEN:
         break;
     case ENTRY_STATE_SHOW:
@@ -5876,9 +5876,9 @@ void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5913,9 +5913,9 @@ void matchResultRoster_updateExitButton(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -5979,9 +5979,9 @@ void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
@@ -6005,9 +6005,9 @@ void matchResultHeader_updateSinglePageFrame(TextScene *scene, MenuEntry *entry)
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
@@ -6030,9 +6030,9 @@ void matchResultHeader_updateTitle(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_SHOW:
@@ -6060,9 +6060,9 @@ void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6097,9 +6097,9 @@ void itemUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6131,8 +6131,8 @@ void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
             (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x35c, 0x360), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
@@ -6169,9 +6169,9 @@ void itemUnlockPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6201,9 +6201,9 @@ void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s8 row = menuWork->newStarItemIndex;
@@ -6243,9 +6243,9 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
         menuWork->textHandles[0] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6279,9 +6279,9 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
         menuWork->textHandles[1] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6309,9 +6309,9 @@ void challengeHud_updateCallLakituPrompt(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6353,8 +6353,8 @@ void teamPicture_updateStadiumRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6399,7 +6399,7 @@ void teamPicture_updateStadium(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6420,8 +6420,8 @@ void teamPicture_updatePhotoRoot(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_SHOWN:
         break;
@@ -6503,7 +6503,7 @@ void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
     case ENTRY_STATE_SHOWN:
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
         break;
     }
 }
@@ -6516,8 +6516,8 @@ void teamPicture_updateCongratulations(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -6570,9 +6570,9 @@ void teamPicture_updatePhotoPaper(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6592,9 +6592,9 @@ void teamPicture_updateGrass(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6690,9 +6690,9 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingRecruits[entry->row];
@@ -6719,9 +6719,9 @@ void teamPicture_updateLargeCharacter(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingLargeCharacters[entry->row];
@@ -6748,9 +6748,9 @@ void teamPicture_updateFlyer(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW: {
         s16 val = menuWork->endingFlyers[entry->row];
@@ -6777,9 +6777,9 @@ void teamPicture_updateCaptain(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6823,10 +6823,10 @@ void challengeEndingOverlay_updateCaptainArtwork(TextScene *scene, MenuEntry *en
         if (entry->timer-- <= 0) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-            entry->state = 4;
+            entry->state = ENTRY_STATE_SHOWING_END;
         }
         break;
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
             ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
@@ -6867,9 +6867,9 @@ void challengeCredits_updateStaffRoll(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -6907,9 +6907,9 @@ void challengeMovie_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         return;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         entry->state = ENTRY_STATE_SHOWN;
@@ -6931,8 +6931,8 @@ void challengeMovie_updateScene(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
@@ -6972,9 +6972,9 @@ void challengeMovie_updateFadeOut(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -7005,8 +7005,8 @@ void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
@@ -7039,8 +7039,8 @@ void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
-    case 4:
+    case ENTRY_STATE_INIT_UNUSED:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
@@ -7069,9 +7069,9 @@ void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
         menuWork->groupAnimFrame = 0;
