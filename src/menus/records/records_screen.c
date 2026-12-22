@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records/records_screen.h"
+#include "menus/system/menu_sounds.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/menu_tables.h"
@@ -3711,7 +3712,7 @@ void records_grandPrixMedalPageTask(void) {
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
             } else {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
@@ -4089,7 +4090,7 @@ void records_mvpPageTask(void) {
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;

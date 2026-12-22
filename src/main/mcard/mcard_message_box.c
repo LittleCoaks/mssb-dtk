@@ -1,4 +1,5 @@
 #include "main/mcard/mcard_message_box.h"
+#include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
@@ -491,11 +492,11 @@ void mcardMessageBox_buttonTask(void) {
         break;
     case BUTTON_BOX_WAIT_INPUT:
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_A_BUTTON;
         } else if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_NO;
         }

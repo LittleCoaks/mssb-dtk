@@ -1,4 +1,5 @@
 #include <string.h>
+#include "menus/system/menu_sounds.h"
 #include "mssbTypes.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
@@ -620,7 +621,7 @@ void titleScreenUITask(void) {
                 }
             }
             scene->step = TITLE_STEP_START;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
         } else if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
             if (attractPlaysDemoNext != 0) {
                 scene->step = TITLE_STEP_DEMO;

@@ -1,4 +1,5 @@
 #include "main/frontend/control_options_screen.h"
+#include "menus/system/menu_sounds.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/game_settings_screen.h"
@@ -105,7 +106,7 @@ void controlOptionsScreen(u8 port) {
             if (inputs.newInput & INPUT_BUTTON_B) {
                 playMenuInputSound(0x200);
             } else {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         }
     }

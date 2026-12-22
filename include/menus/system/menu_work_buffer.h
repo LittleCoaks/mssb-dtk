@@ -27,7 +27,7 @@ enum {
 };
 
 // Entry states. A request puts an entry in the state of the same name; the numbers after it are
-// that request's later steps. Many switches also list 1, 4 and 0x24 with nothing to do.
+// that request's later steps. Many switches also list 1 and 0x24 with nothing to do.
 // Nothing sets 1.
 enum {
     ENTRY_STATE_NONE = -1,

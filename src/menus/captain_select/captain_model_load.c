@@ -89,6 +89,7 @@ enum {
 // mode in captainSelectLoad_loadQueuedModelsTask (Static_Stats_Tables._4744[0x11])
 enum {
     CAP_LOAD_SOURCE_CAPTAIN,
+    // Ports 0 and 1 load from inMemRoster; ports 2 and 3 load from menuCursors.captain.
     CAP_LOAD_SOURCE_ROSTER,
 };
 

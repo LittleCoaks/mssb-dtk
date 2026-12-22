@@ -1,4 +1,5 @@
 #include "main/frontend/File_0x8004ca6c.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "musyx/musyx.h"
@@ -433,7 +434,7 @@ int messageBox_handleInput(u16 input) {
         }
         if (input & INPUT_BUTTON_A) {
             if (!quiet) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             }
             if (messageBox.cursor == 0) {
                 return MESSAGE_BOX_INPUT_PICK_FIRST;
@@ -442,12 +443,12 @@ int messageBox_handleInput(u16 input) {
         }
 #else
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             return messageBox.cursor == 0 ? 1 : 2;
         }
 #endif
         if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
             } else {
@@ -455,11 +456,11 @@ int messageBox_handleInput(u16 input) {
             }
         } else if ((input & INPUT_BUTTON_LEFT) && messageBox.cursor == 1) {
             messageBox.cursor = 0;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input & INPUT_BUTTON_RIGHT) {
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -678,7 +679,7 @@ void messageBox_init(void) {
         sndFXStartEx(0x1C2, menuFxVolumes[11], 0x3F, SND_STUDIO_DEFAULT);
     } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
                messageBox.layout == 6) {
-        sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
     }
 
     ((u16 *)((u8 *)item + 0x18))[0] = 0;
@@ -775,7 +776,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 CHALLENGE_CURSOR++;
             }
         } while (slots[CHALLENGE_CURSOR] >= 0);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
     } else if (processedInput & INPUT_BUTTON_LEFT) {
         do {
             if (CHALLENGE_CURSOR == 0) {
@@ -784,7 +785,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 CHALLENGE_CURSOR--;
             }
         } while (slots[CHALLENGE_CURSOR] >= 0);
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
     }
 
     charSelectStruct.selectedCharID[0] = (challengeCaptainCharIDArray + charSelectStruct.captainPage * CAPTAINS_PER_PAGE)[charSelectStruct.cursorPos[0]];
@@ -798,7 +799,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
         }
     }
@@ -1141,7 +1142,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
             }
         }
         charSelectStruct.cursorPos[player] = col + row;
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else if (repeat & INPUT_BUTTON_LEFT) {
         col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
         row = charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE * CAPTAINS_PER_PAGE;
@@ -1155,7 +1156,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
             }
         }
         charSelectStruct.cursorPos[player] = col + row;
-        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else if (repeat & INPUT_BUTTON_DOWN) {
         row = (charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE + 1) % CAPTAIN_GRID_ROWS;
         col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
@@ -1167,7 +1168,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
         }
         if (k < 12) {
             charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
         row = charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE;
@@ -1183,7 +1184,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
         }
         if (k < 12) {
             charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     charSelectStruct.selectedCharID[player] = mapCaptainCursorPositionToCharID[charSelectStruct.cursorPos[player]];
@@ -1196,7 +1197,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
                 } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -1786,7 +1787,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
                 col = 0;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 break;
             }
         }
@@ -1800,7 +1801,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
                 col = CHAR_SELECT_GRID_COLUMNS - 1;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 break;
             }
         }
@@ -1815,7 +1816,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
         }
         if (k < CHAR_SELECT_GRID_COLUMNS) {
             charSelectStruct.cursorPos[player] = j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
         j = charSelectStruct.cursorPos[player] / CHAR_SELECT_GRID_COLUMNS;
@@ -1830,7 +1831,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
         }
         if (k < CHAR_SELECT_GRID_COLUMNS) {
             charSelectStruct.cursorPos[player] = j * CHAR_SELECT_GRID_COLUMNS + charGridNearestColumns[col][k];
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     slot = charSelectStruct.cursorPos[player];
@@ -1850,7 +1851,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
                 } else if (variantCharIDs[i][charSelectStruct.variantIndex[i]] == (u8)CHAR_ID_NONE) {
                     charSelectStruct.variantIndex[i] = 0;
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     }
