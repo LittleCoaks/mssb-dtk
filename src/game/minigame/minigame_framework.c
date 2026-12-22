@@ -1298,10 +1298,8 @@ void minigameCharSelectUpdate(void) {
                             sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, SND_STUDIO_DEFAULT);
                             goto moveCursor0;
                         }
-                        if (CHAR_SELECT_BYTE(0x7F + i) >= 0) {
-                            goto afterMove0;
-                        }
-                        if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
+                        if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
+                            g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
                             g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness && g_Minigame.selectSlots[i].charReadyInd != 0 &&
                             g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
                             g_Minigame.selectSlots[i].confirmedInd = TRUE;
@@ -1321,7 +1319,7 @@ void minigameCharSelectUpdate(void) {
                         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
                         return;
                     }
-                moveCursor0:
+                moveCursor0: // A on a bottom control also moves the cursor; copying the block changes the code
                     prevChar = g_Minigame.selectSlots[i].charID;
                     cursor = charGrid_moveCursor(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i]._08, 0);
                     if (cursor >= 0) {
@@ -1483,12 +1481,12 @@ void minigameCharSelectUpdate(void) {
                                         ((CharacterStats*)&Static_Stats_Tables)[sel[i]].stats.FieldingArm * 2 +
                                         ((CharacterStats*)&Static_Stats_Tables)[sel[i]].stats.BattingStance;
                                     g_Minigame.playerSlots.superstarBoostInd[i] = 0;
-                                    goto tail;
+                                    break;
                                 }
                                 pick--;
                             }
                         }
-                        goto tail;
+                        break;
                     }
                 }
             }
@@ -1499,40 +1497,38 @@ void minigameCharSelectUpdate(void) {
                     continue;
                 }
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
-                if (pad->newButtonInput & INPUT_BUTTON_A) {
-                    if (g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].onBottomControlInd == 0) {
-                        if (CHAR_SELECT_BYTE(0x7F + i) < 0) {
-                            if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
-                                g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness && g_Minigame.selectSlots[i].charReadyInd != 0 &&
-                                g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
-                                g_Minigame.charSelectState = 4;
-                                g_Minigame.charSelectOpponentSlot = i;
-                                g_Minigame.selectSlots[i].confirmedInd = TRUE;
-                                g_GameLogic.framesInGameStatus_copy = 0;
-                                addOrRemoveCharacterToTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
-                                playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
-                            }
+                if ((pad->newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
+                    g_Minigame.selectSlots[i].onBottomControlInd == 0) {
+                    if (CHAR_SELECT_BYTE(0x7F + i) < 0) {
+                        if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
+                            g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness && g_Minigame.selectSlots[i].charReadyInd != 0 &&
+                            g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
+                            g_Minigame.charSelectState = 4;
+                            g_Minigame.charSelectOpponentSlot = i;
+                            g_Minigame.selectSlots[i].confirmedInd = TRUE;
+                            g_GameLogic.framesInGameStatus_copy = 0;
+                            addOrRemoveCharacterToTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
+                            playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
                         }
-                        goto afterMove3;
                     }
-                }
-                prevChar = g_Minigame.selectSlots[i].charID;
-                cursor = charGrid_moveCursor(i, pad->buttonInput, pad->newButtonInput, pad->_08, 0);
-                if (cursor >= 0) {
-                    g_Minigame.selectSlots[i].charID = cursor;
-                    if (prevChar != g_Minigame.selectSlots[i].charID) {
-                        g_Minigame.charChangeFrames[i] = 0;
-                        g_Minigame.battingHandedness[i] =
-                            ((CharacterStats*)&Static_Stats_Tables)[g_Minigame.selectSlots[i].charID].stats.FieldingArm * 2 +
-                            ((CharacterStats*)&Static_Stats_Tables)[g_Minigame.selectSlots[i].charID].stats.BattingStance;
-                        g_Minigame.playerSlots.superstarBoostInd[i] = 0;
-                    }
-                    g_Minigame.selectSlots[i].onBottomControlInd = 0;
                 } else {
-                    g_Minigame.selectSlots[i].onBottomControlInd = 1;
-                    g_Minigame.selectSlots[i].charReadyInd = FALSE;
+                    prevChar = g_Minigame.selectSlots[i].charID;
+                    cursor = charGrid_moveCursor(i, pad->buttonInput, pad->newButtonInput, pad->_08, 0);
+                    if (cursor >= 0) {
+                        g_Minigame.selectSlots[i].charID = cursor;
+                        if (prevChar != g_Minigame.selectSlots[i].charID) {
+                            g_Minigame.charChangeFrames[i] = 0;
+                            g_Minigame.battingHandedness[i] =
+                                ((CharacterStats*)&Static_Stats_Tables)[g_Minigame.selectSlots[i].charID].stats.FieldingArm * 2 +
+                                ((CharacterStats*)&Static_Stats_Tables)[g_Minigame.selectSlots[i].charID].stats.BattingStance;
+                            g_Minigame.playerSlots.superstarBoostInd[i] = 0;
+                        }
+                        g_Minigame.selectSlots[i].onBottomControlInd = 0;
+                    } else {
+                        g_Minigame.selectSlots[i].onBottomControlInd = 1;
+                        g_Minigame.selectSlots[i].charReadyInd = FALSE;
+                    }
                 }
-            afterMove3:
                 if ((pad->newButtonInput & INPUT_BUTTON_X) && g_Minigame.selectSlots[i].onBottomControlInd == 0) {
                     g_Minigame.charChangeFrames[i] = 0;
                     g_Minigame.battingHandedness[i]++;
@@ -1683,7 +1679,6 @@ void minigameCharSelectUpdate(void) {
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_6;
         g_GameLogic.framesInGameStatus_copy = 0;
     }
-tail:
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
         if (g_Minigame.charSelectState == 1 || (u8)(g_Minigame.charSelectState - 2) <= 2 || g_Minigame.charSelectState == 5) {
             if (g_GameLogic.framesInGameStatus_copy >= 30) {
@@ -3104,7 +3099,7 @@ BOOL checkForPauses(void) {
     for (i = 0; i < 4; i++) {
         if (g_Minigame.playerSlots.characterIndex[i] >= 0 && g_Minigame.playerSlots.aiControlledInd[i] == FALSE &&
             (g_Controls[g_Minigame.playerSlots.characterIndex[i]].newButtonInput & INPUT_BUTTON_START)) {
-            goto found;
+            goto found; // the pause setup inside the loop changes the code
         }
     }
     return FALSE;

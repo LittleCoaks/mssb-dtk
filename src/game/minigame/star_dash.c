@@ -1412,28 +1412,27 @@ u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out
                                 pushedOut = FALSE;
                                 segment->src.x = 7.0f * dir.x + segment->src.x;
                                 segment->src.z = 6.25f * dir.z + segment->src.z;
-                                goto sweep;
-                            }
-                            ratio = toDst.z / toDst.x;
-                            signZ = toDst.z;
-                            signX = toDst.x;
-                            if (0.8928571343421936 < fabs(ratio)) {
-                                signZ = fabs(signZ) / signZ;
-                            } else if (0.8928571343421936 > fabs(ratio)) {
-                                signX = fabs(signX) / signX;
                             } else {
-                                signZ = fabs(signZ) / signZ;
-                                signX = fabs(signX) / signX;
+                                ratio = toDst.z / toDst.x;
+                                signZ = toDst.z;
+                                signX = toDst.x;
+                                if (0.8928571343421936 < fabs(ratio)) {
+                                    signZ = fabs(signZ) / signZ;
+                                } else if (0.8928571343421936 > fabs(ratio)) {
+                                    signX = fabs(signX) / signX;
+                                } else {
+                                    signZ = fabs(signZ) / signZ;
+                                    signX = fabs(signX) / signX;
+                                }
+                                out->position.x = signX * (SD_THWOMP_HALF_X + radius) + item->pos.x;
+                                out->position.y = -segment->src.y;
+                                out->position.z = signZ * (SD_THWOMP_HALF_Z + radius) + item->pos.z;
+                                out->normal.x = -1.0f * velocity->x;
+                                out->normal.y = velocity->y;
+                                out->normal.z = -1.0f * velocity->z;
+                                return TRUE;
                             }
-                            out->position.x = signX * (SD_THWOMP_HALF_X + radius) + item->pos.x;
-                            out->position.y = -segment->src.y;
-                            out->position.z = signZ * (SD_THWOMP_HALF_Z + radius) + item->pos.z;
-                            out->normal.x = -1.0f * velocity->x;
-                            out->normal.y = velocity->y;
-                            out->normal.z = -1.0f * velocity->z;
-                            return TRUE;
                         }
-                    sweep:
                         PSVECSubtract(&segment->dst, &segment->src, &dir);
                         side = (dir.x > 0.0f) ? &sides[0] : &sides[1];
                         side->d = side->nx * ((SD_THWOMP_HALF_X + radius) * (fabs(side->nx) / side->nx) + item->pos.x);

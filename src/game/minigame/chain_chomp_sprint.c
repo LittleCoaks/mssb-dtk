@@ -579,7 +579,7 @@ void ccs_updateChompChase(void) {
         if (dist < ccs_gameplayConsts.biteRadius) {
             g_Minigame.ccs.chompVelocity.x = dx;
             g_Minigame.ccs.chompVelocity.z = dz;
-            goto hit;
+            goto hit; // a flag or a second test of the distance changes the code
         }
         g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts.chaseSpeed / dist);
         g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts.chaseSpeed / dist);

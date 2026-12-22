@@ -1151,7 +1151,7 @@ void minigameHudBannerUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     animRelated[0xD9] = 0;
@@ -1262,7 +1262,7 @@ void minigameHudSelectInfoUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     text_freeBlock(scene->_1E);
     fn_8000F8F4(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1558,7 +1558,7 @@ void minigameHudCharSelectUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     animRelated[0xDA] = 2;
@@ -1647,7 +1647,7 @@ void minigameHudExtraOpponentUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -1736,7 +1736,7 @@ void minigameHudDifficultyUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     animRelated[0xBE] = 0;
@@ -1813,7 +1813,7 @@ void minigameHudChallengeDifficultyUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     animRelated[0xBE] = 0;
@@ -1955,7 +1955,7 @@ void minigameHudSelectMenuUpdate(void) {
         HUD_RECORD(scene, 23)->flags &= ~UI_FLAG_VISIBLE;
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2121,7 +2121,7 @@ void minigameHudResultBannerUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_Minigame.challengeModeInd != 0) {
@@ -2176,7 +2176,7 @@ void minigameHudPauseHelpBannerUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2886,7 +2886,7 @@ void minigameHudHelpUpdate(void) {
         }
     }
     return;
-remove:
+remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_GameLogic.gameStatus == GAME_STATUS_0x29) {
