@@ -6,6 +6,7 @@
 #include "Dolphin/GX/GXTypes.h"
 #include "main/model/File_0x800bdd74.h"
 #include "main/system/scene_task_list.h"
+#include "debug/debug_camera.h"
 
 typedef struct Particle {
     /*0x00*/ struct Particle *next;
@@ -70,17 +71,6 @@ typedef struct DbgSlot {
 
 #define HUGE_ANIM_OBJECT_T DbgSlot
 #include "HugeAnimStruct.h"
-
-typedef struct DbgCamera {
-    /*0x00*/ Mtx view;
-    /*0x30*/ u16 yaw;
-    /*0x32*/ u16 pitch;
-    /*0x34*/ f32 strafe;
-    /*0x38*/ f32 forward;
-    /*0x3C*/ Vec target;
-    /*0x48*/ Vec eye;
-    /*0x54*/ u8 pad54[8];
-} DbgCamera;
 
 typedef struct DbgView {
     /*0x00*/ u8 pad00[0x10];

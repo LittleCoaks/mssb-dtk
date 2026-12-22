@@ -108,6 +108,7 @@ static Vec gUpVec = {0.0f, 1.0f, 0.0f};
 static Vec gRotAccum = {0.0f, 0.0f, 0.0f};
 static s32 gParticleCfg[6] = {0x32, 0x7D0, 0x124F80, 0x186A0, 0x186A0, 0x3C};
 
+static u8 lbl_1_bss_6BD4[4]; // unread
 static DbgCamera gSkinTestCamera;
 static DbgTexHeader *gSkinTestTextures[52];
 static E(u8, BOOL) gSkinTestIsModel[PARTICLE_SLOT_COUNT];
@@ -544,15 +545,15 @@ void skinTest_updateCamera(void) {
     f32 s;
 
     if (!(PAD_CUR & INPUT_TRIGGER_Z)) {
-        gSkinTestCamera.yaw -= PAD_S8(0x13);
-        gSkinTestCamera.pitch += PAD_S8(0x12);
+        gSkinTestCamera.pitch -= PAD_S8(0x13);
+        gSkinTestCamera.yaw += PAD_S8(0x12);
         gSkinTestCamera.strafe = (f32)PAD_S8(0x10) / -256.0f;
         gSkinTestCamera.forward = (f32)PAD_S8(0x11) / 256.0f;
         gSkinTestCamera.eye.y += (f32)PAD_U8(0x15) / 1024.0f;
         gSkinTestCamera.eye.y -= (f32)PAD_U8(0x14) / 1024.0f;
     }
-    scaled.x = gSkinTestCamera.yaw;
-    scaled.y = gSkinTestCamera.pitch;
+    scaled.x = gSkinTestCamera.pitch;
+    scaled.y = gSkinTestCamera.yaw;
     scaled.z = 0.0f;
     PSVECScale(&scaled, 0.0000958738f, &scaled);
     PSMTXRotRad(rotX, 'X', scaled.x);

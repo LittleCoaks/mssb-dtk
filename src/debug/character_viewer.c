@@ -51,7 +51,6 @@ extern void fn_8002955C(Vec *pos, s32 arg, void *emitter);
 extern void fn_80031CA4(Vec *pos, void *params);
 extern void fn_80030D88(Vec *start, Vec *dir, void *slot, s32 arg);
 extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
-extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void fn_8004B208(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);

@@ -83,4 +83,11 @@ typedef struct RopeParams {
     /* 0x24 */ f32 velScale;   // 1 / (2 * timeStep)
 } RopeParams; // size: 0x28
 
+void rodInitY(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass);
+void rodApplyForce(RigidBody* obj, Vec* force, f32 unused);
+s32 rodStepBounce(RigidBody* obj);
+void ropeStep(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind);
+RopeNode* ropeInit(s32 count, RopeParams* rope, RopeNode* nodes, f32 floorY, f32 mass);
+void ropeSetDefaults(RopeParams* rope);
+
 #endif // !__MODEL_BODY_PHYSICS_H_

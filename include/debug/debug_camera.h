@@ -36,6 +36,18 @@ typedef struct DbgCam {
     DbgCamCallback callback;
 } DbgCam;
 
+/* The first-person camera of the skin test; the wave and chain tests hold one too. */
+typedef struct DbgCamera {
+    /*0x00*/ Mtx view;
+    /*0x30*/ u16 pitch;
+    /*0x32*/ u16 yaw;
+    /*0x34*/ f32 strafe;
+    /*0x38*/ f32 forward;
+    /*0x3C*/ Vec target;
+    /*0x48*/ Vec eye;
+    /*0x54*/ u8 pad54[4];
+} DbgCamera;
+
 void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
 void dbgCam_load(DbgCam *cam, u32 mtxId);
 void dbgCam_updateMatrices(DbgCam *cam);
