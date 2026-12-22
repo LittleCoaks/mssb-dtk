@@ -367,7 +367,7 @@ void captainSelect_initScreen(void) {
         captainSelect_loadChallengeCaptainRoster();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
+        fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]);
         fn_8004D460(0, menuCursors.captain[0]);
     }
     Static_Stats_Tables._4700[1] = 1;
@@ -559,7 +559,7 @@ void captainSelect_initState(void) {
 void captainSelect_loadChallengeCaptainRoster(void) {
     s32 captain;
     s32 i;
-    u8* choices = &challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6];
+    u8* choices = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
     s32 selected = choices[menuCursors.captain[0]];
 
     for (i = 0; i < 6; i++) {

@@ -493,8 +493,8 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
 
 // .text:0x000760CC size:0x240 mapped:0x806B5160
 void captainSelect_animateChallengeCaptainIcons(MenuScene *scene) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
-    E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursorPositions.cursor[0]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]];
+    E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
 
@@ -582,7 +582,7 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
         } else {
-            character = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
+            character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]];
         }
         pitching = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.PitchingStatBar;
         batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
@@ -736,11 +736,11 @@ void mainMenu_updateButtonScene(void) {
         return;
     }
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
-    case 0x54:
+    case CHAR_SELECT_PROCESS_MAIN_MENU_OPEN:
         mainMenu_startOpenAnim(scene);
         mainMenu_endOpenAnim(scene);
         break;
-    case 0x55:
+    case CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
@@ -750,11 +750,11 @@ void mainMenu_updateButtonScene(void) {
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
         }
         break;
-    case 0x56:
+    case CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE:
         mainMenu_startCursorMoveAnim(scene);
         mainMenu_endCursorMoveAnim(scene);
         break;
-    case 0x57:
+    case CHAR_SELECT_PROCESS_MAIN_MENU_IDLE:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             handle = cursor + 0x11;
             SCENE_RECORD(scene, handle)->frame = 14 << 16;
@@ -765,7 +765,7 @@ void mainMenu_updateButtonScene(void) {
             if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && Static_Stats_Tables._4744[0xD] != 0) {
                 Static_Stats_Tables._4744[0xE] = 1;
                 if (menuCursors[0] != menuCursors[1]) {
-                    updateCharacterSelectProcessCode(0, 0x56);
+                    updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE);
                 }
                 mainMenuCursorShown = mainMenuHeldCursor[0];
                 Static_Stats_Tables._4744[0xD] = 0;
@@ -778,7 +778,7 @@ void mainMenu_updateButtonScene(void) {
             }
         }
         break;
-    case 0x58:
+    case CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             CHANNEL_RECORD(scene, cursor, 0x11)->frame = 55 << 16;
             CHANNEL_RECORD(scene, cursor, 0x11)->playMode = UI_PLAY_FORWARD;
@@ -846,7 +846,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
         if (ready == expected + 1) {
             makeCursorMovable(0);
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
-            updateCharacterSelectProcessCode(0, 0x57);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
 }
@@ -982,7 +982,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
                 makeCursorMovable(0);
             }
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
-            updateCharacterSelectProcessCode(0, 0x57);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
 }

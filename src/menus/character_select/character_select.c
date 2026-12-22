@@ -2612,7 +2612,7 @@ void css_loadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams != FALSE) {
         g_Challenge.resumeSavedTeams = FALSE;
         g_TeamManagement.challengeLoadingNormalMatchInd = TRUE;
-        if (superstarUnlocked[0xE4] != 0) {
+        if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED] != 0) {
             g_TeamManagement.unkCF70 = 0;
         } else {
             g_TeamManagement.unkCF70 = 1;

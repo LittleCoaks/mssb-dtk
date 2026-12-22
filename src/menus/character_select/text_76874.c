@@ -419,7 +419,7 @@ void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 character = mapCaptainCursorPositionToCharID[menuCursors[(s32)channel + 4]];
             } else {
-                character = challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6 + menuCursors[(s32)channel + 4]];
+                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[(s32)channel + 4]];
             }
         } else {
             if (cssWork.onCharacterGrid[channel] == 0) {
@@ -548,7 +548,7 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
             } else {
-                character = challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6 + menuCursors[channel + 4]];
+                character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6 + menuCursors[channel + 4]];
             }
         } else if (cssWork.onCharacterGrid[channel] == 0) {
             s32 current = cssWork.lineupCursor[channel];

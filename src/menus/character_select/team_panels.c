@@ -621,8 +621,8 @@ void captainSelect_endExitAnim(MenuScene *scene, s32 channel) {
 }
 
 static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *cursors) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursors[4]];
-    E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursorPositions.cursor[0]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursors[4]];
+    E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
 

@@ -504,8 +504,8 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
  * for captain select (gameSetUpStep[0] == 1) and character select
  * (gameSetUpStep[0] == 2), and by teamManagementGraphics_steadyState for
  * team management. The value space is shared by all of these screens (and
- * by other menus, e.g. stadium select and the main menu, whose codes are
- * left as literals). 0x0C (only toggles a slot highlight), 0x39
+ * by other menus, e.g. game settings and the options screen, whose codes
+ * are left as literals). 0x0C (only toggles a slot highlight), 0x39
  * (initTeamManagementScreen, 1P game not entered from screen 0xA) and 0x46
  * (unkCF70 dismissed) are also left as literals. */
 typedef enum _CHAR_SELECT_PROCESS {
@@ -543,6 +543,13 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x1F */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL = 0x1F,
     /* 0x20 */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE = 0x20,
     /* 0x21 */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM = 0x21,
+    /* Stadium select */
+    /* 0x24 */ CHAR_SELECT_PROCESS_STADIUM_EXIT = 0x24,           // B back to the previous screen
+    /* 0x25 */ CHAR_SELECT_PROCESS_STADIUM_CONFIRM = 0x25,        // stadium chosen, on to the game settings
+    /* 0x26 */ CHAR_SELECT_PROCESS_STADIUM_RETURN = 0x26,         // back from the game settings
+    /* 0x27 */ CHAR_SELECT_PROCESS_STADIUM_ENTER = 0x27,
+    /* 0x28 */ CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE = 0x28,
+    /* 0x31 */ CHAR_SELECT_PROCESS_STADIUM_LEAVE = 0x31,          // game settings confirmed
     /* Team management */
     /* 0x38 */ CHAR_SELECT_PROCESS_TM_LOAD = 0x38,             // initTeamManagementScreen
     /* 0x3A */ CHAR_SELECT_PROCESS_TM_RETURN_TO_CSS = 0x3A,    // B on the confirm row
@@ -557,6 +564,12 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x43 */ CHAR_SELECT_PROCESS_TM_EXIT = 0x43,
     /* 0x44 */ CHAR_SELECT_PROCESS_TM_CANCEL_SWAP = 0x44,
     /* 0x45 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS = 0x45, // challenge, 1P: after both entry animations
+    /* Main menu (mainMenu_updateButtonScene) */
+    /* 0x54 */ CHAR_SELECT_PROCESS_MAIN_MENU_OPEN = 0x54,
+    /* 0x55 */ CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM = 0x55,   // never sent
+    /* 0x56 */ CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE = 0x56,
+    /* 0x57 */ CHAR_SELECT_PROCESS_MAIN_MENU_IDLE = 0x57,      // the selected button loops
+    /* 0x58 */ CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM = 0x58,
 } CHAR_SELECT_PROCESS;
 
 /* One per-port step byte of gameSetUpStep's 14 x 6 step table

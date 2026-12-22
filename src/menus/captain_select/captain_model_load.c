@@ -487,7 +487,7 @@ void captainSelectLoad_loadInitialModelsTask(void) {
     case 0:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + task->index]];
+                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[4 + task->index]];
             } else {
                 task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors[4 + task->index]];
             }
@@ -574,7 +574,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         mode = Static_Stats_Tables._4744[0x11];
         if (mode == 0) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
-                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[4 + (u8)task->index]];
             } else {
                 task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)task->index]];
             }

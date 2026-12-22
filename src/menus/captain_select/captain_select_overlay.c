@@ -152,8 +152,8 @@ void captainSelect_updateOverlay(void) {
 s32 captainSelect_getChallengeCaptainIndex(void) {
     s32 i;
 
-    for (i = 0; i < (superstarUnlocked[0xF4] ? 6 : 5); i++) {
-        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][i]) {
+    for (i = 0; i < (superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] ? 6 : 5); i++) {
+        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][i]) {
             return i;
         }
     }
@@ -175,7 +175,7 @@ void captainSelect_startOverlayShowAnim(MenuScene *scene) {
         SCENE_RECORD(scene, 1)->frame = 0;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]]) {
                 found = i;
                 break;
             }
@@ -236,7 +236,7 @@ void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
 
     if (selectionFlagIs(2, 0)) {
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[4]]) {
                 found = i;
                 break;
             }

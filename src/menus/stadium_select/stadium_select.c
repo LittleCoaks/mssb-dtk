@@ -219,7 +219,7 @@ void selectStadiumScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
         if (menuControlVariables->previousScreen == MENU_SCREEN_GAME_SETTINGS) {
-            updateCharacterSelectProcessCode(0, 0x26);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_RETURN);
             menuControlVariables->currentState = 1;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -227,7 +227,7 @@ void selectStadiumScreen(void) {
             cssWork.challengeMaxDifficulty = 0;
 
             for (i = 0; i < 4; i++) {
-                if (superstarUnlocked[0xE4 + i] != 0 && best < i) {
+                if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED + i] != 0 && best < i) {
                     best = i;
                 }
             }
@@ -257,7 +257,7 @@ void selectStadiumScreen(void) {
                 }
 
                 Static_Stats_Tables._4700[3] = 1;
-                updateCharacterSelectProcessCode(0, 0x27);
+                updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_ENTER);
                 menuControlVariables->currentState = 1;
             }
         }
@@ -471,7 +471,7 @@ void stadiumSelectControls(u8 idx) {
         cur = menuCursors.stadium;
 
         do {
-            if (superstarUnlocked[0xF5] != 0) {
+            if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] != 0) {
                 r = randomRange(0, 5);
             } else {
                 r = randomRange(0, 4);
@@ -480,7 +480,7 @@ void stadiumSelectControls(u8 idx) {
 
         menuCursors.stadium = r;
         lbl_803CBCD8[1] = lbl_803CBCD8[1] - 1;
-        updateCharacterSelectProcessCode(0, 0x28);
+        updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
         return;
     }
 
@@ -510,25 +510,25 @@ void stadiumSelectControls(u8 idx) {
     pad[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
 
     if (pad[2] & INPUT_BUTTON_LEFT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
             v = menuCursors.stadium;
             v--;
             if (v < 0) {
                 v = 5;
             }
             menuCursors.stadium = v;
-            updateCharacterSelectProcessCode(0, 0x28);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_LEFT);
         }
     } else if (pad[2] & INPUT_BUTTON_RIGHT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
             v = menuCursors.stadium;
             v++;
             if (v == 6) {
                 v = 0;
             }
             menuCursors.stadium = v;
-            updateCharacterSelectProcessCode(0, 0x28);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
     } else if (pad[1] & INPUT_TRIGGER_R) {
@@ -539,7 +539,7 @@ void stadiumSelectControls(u8 idx) {
     } else if (pad[1] & INPUT_BUTTON_A) {
         cursor = &menuCursors.stadium;
         if (*cursor < 6) {
-            if (superstarUnlocked[0xF5] == 0 &&
+            if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 &&
                 cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
@@ -547,7 +547,7 @@ void stadiumSelectControls(u8 idx) {
                 cssWork.stadiumChosen = TRUE;
                 stadiumLoadQueue_pushLoad();
                 cursorSndFx(INPUT_BUTTON_A);
-                updateCharacterSelectProcessCode(0, 0x25);
+                updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CONFIRM);
                 menuControlVariables->currentState = 4;
             }
         }
@@ -556,7 +556,7 @@ void stadiumSelectControls(u8 idx) {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
             menuControlVariables->previousScreen = MENU_SCREEN_STADIUM_SELECT;
-            updateCharacterSelectProcessCode(0, 0x24);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_EXIT);
             menuControlVariables->currentState = 3;
         }
     }

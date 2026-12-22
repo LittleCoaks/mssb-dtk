@@ -435,7 +435,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
             } else {
                 u8 *table;
                 charID = challengeCaptainSelect_returnsCharID(currentHeldInput, newInput, processedInput);
-                table = &challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6];
+                table = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
                 val = charID;
                 for (i = 0; i < 6; i++) {
                     if (charID == *table) {
@@ -515,7 +515,7 @@ void captainSelect_APress(u8 port) {
         }
 
         Static_Stats_Tables.captainSelectedID[0] =
-            (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4]];
+            (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[4]];
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
         fn_8004D4F0(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
@@ -778,7 +778,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
     } else {
         u8 *table;
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
-        table = &challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6];
+        table = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
         val = charID;
         for (i = 0; i < 6; i++) {
             if (charID == *table) {
