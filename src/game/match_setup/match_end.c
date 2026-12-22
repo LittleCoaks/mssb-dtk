@@ -53,6 +53,7 @@
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "game/match_setup/match_transitions.h"
+#include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 
@@ -214,29 +215,29 @@ void endOfGame_menuControl(void) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_CONFIRM,menuFxVolumes[1], 0x3F, 0);
             } else {
                 g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_CONFIRM,menuFxVolumes[1], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (pauseControl.cursor == 0) {
                 pauseControl.cursor = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (pauseControl.cursor == 1) {
                 pauseControl.cursor = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         }
     } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(PAUSE_SFX_BACK,menuFxVolumes[2], 0x3F, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
@@ -244,26 +245,26 @@ void endOfGame_menuControl(void) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
             }
             g_GameLogic.scoreBook_teamDisplayed ^= 1;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 1) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_UP) {
             if (g_GameLogic.scoreBook_scrollIndex != 0) {
                 g_GameLogic.scoreBook_scrollIndex--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_DOWN) {
             if (g_GameLogic.scoreBook_scrollIndex < 4) {
                 g_GameLogic.scoreBook_scrollIndex++;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
             }
         }
     }
@@ -287,8 +288,8 @@ void startChallengeModeMatch(void) {
             s16 flags;
             int batter;
 
-            g_Scores.Inning = 9;
-            g_Scores.inningLimit = 9;
+            g_Scores.Inning = INNINGS_PER_GAME;
+            g_Scores.inningLimit = INNINGS_PER_GAME;
             g_Scores.maxNumberOfExtraInnings = 9;
             g_Scores.halfInning = 1;
             g_GameLogic.battingTeamIsHome ^= 1;
@@ -349,7 +350,7 @@ void startChallengeModeMatch(void) {
             running_initRunner();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
-            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge.currentNode == 0x2A) {
+            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge.currentNode == CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit;
             } else {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit;

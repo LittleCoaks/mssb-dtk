@@ -14,6 +14,7 @@
 #include "game/hud/runner_items.h"
 #include "main/graphics/File_0x80052734.h"
 #include "game/challenge/star_missions.h"
+#include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_versus_screens
 #include "header_rep_data.h"
 
@@ -1082,7 +1083,7 @@ BOOL chooseVsScreenSituation(void) {
 
     if (settings->exhibitionMatchInd == 0) {
         if (tracker->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER ||
-            tracker->currentNode == 0x2A) {
+            tracker->currentNode == CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
             scoutMission = FALSE;
         } else {
             scoutMission = decideScoutFlagMission();

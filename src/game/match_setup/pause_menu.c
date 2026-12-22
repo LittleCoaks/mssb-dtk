@@ -33,11 +33,6 @@ extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 menuFxVolumes[];
 
-// Sound effects played by pauseMenu_playSound in this menu.
-#define PAUSE_SFX_MOVE 0x1B7    // cursor moves and option toggles, table entry 0
-#define PAUSE_SFX_CONFIRM 0x1B8 // selecting an option, table entry 1
-#define PAUSE_SFX_BACK 0x1B9    // B, going back, table entry 2
-
 // pauseControl.cpuSwapStep: the button presses the CPU sends to swap two players on the lineup screen.
 typedef enum _CPU_SWAP_STEP {
     CPU_SWAP_STEP_MOVE_DOWN = 0,         // presses DOWN three times (pauseControl.cpuSwapStepCount)

@@ -190,6 +190,11 @@ typedef enum PAUSE_INPUT {
     PAUSE_INPUT_REPEAT = 2
 } PAUSE_INPUT;
 
+/* Sound effects of the match menus (the pause menu and the end-of-game scoreboard), played by sndFXStartEx. */
+#define PAUSE_SFX_MOVE 0x1B7    // cursor moves and option toggles, menuFxVolumes[0]
+#define PAUSE_SFX_CONFIRM 0x1B8 // selecting an option, menuFxVolumes[1]
+#define PAUSE_SFX_BACK 0x1B9    // B, going back, menuFxVolumes[2]
+
 /* PauseControl.optionSet: the row of pauseOptionSets that the match pause menu draws. */
 typedef enum PAUSE_OPTION_SET {
     PAUSE_OPTION_SET_EXHIBITION_FIELDING = 0,
