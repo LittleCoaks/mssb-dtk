@@ -146,7 +146,7 @@ void bB_LoadGame(void) {
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
             g_Minigame.minigamePoints_current_Latest[i][0] = 0;
@@ -169,7 +169,7 @@ void bB_LoadGame(void) {
 
         if (g_Minigame.multiPlayerInd == 0) {
             g_Scores.inningLimit = 1;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] =
                     minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             }
@@ -178,8 +178,8 @@ void bB_LoadGame(void) {
             }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                for (i = 0; i < 4; i++) {
-                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 }
             }
             g_Scores.inningLimit = bB_turnConsts[BB_TURN_CONST_MULTIPLAYER_ROUNDS];
@@ -1033,13 +1033,13 @@ int bB_AI_compareCandidates(const void *a, const void *b) {
         }
         return y->barrelsCleared - x->barrelsCleared;
     }
-    distX = __abs(2 - x->barrelIndex / BB_ROWS);
-    distY = __abs(2 - y->barrelIndex / BB_ROWS);
+    distX = __abs(BB_COLUMNS / 2 - x->barrelIndex / BB_ROWS);
+    distY = __abs(BB_COLUMNS / 2 - y->barrelIndex / BB_ROWS);
     if (distX != distY) {
         return distX - distY;
     }
-    distX = __abs(1 - x->barrelIndex % BB_ROWS);
-    distY = __abs(1 - y->barrelIndex % BB_ROWS);
+    distX = __abs(BB_ROWS / 2 - x->barrelIndex % BB_ROWS);
+    distY = __abs(BB_ROWS / 2 - y->barrelIndex % BB_ROWS);
     return distX - distY;
 }
 
@@ -1144,13 +1144,13 @@ void bB_AI(void) {
     do {
         g_Minigame.isAIControlled[i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 
     i = 0;
     do {
         s8 character = g_Minigame.playerSlots.characterIndex[i];
 
-        if (character >= 0 && character < 4 && i == g_Minigame.rosterID && g_Minigame.playerSlots.aiControlledInd[i]) {
+        if (character >= 0 && character < MINIGAME_PLAYER_COUNT && i == g_Minigame.rosterID && g_Minigame.playerSlots.aiControlledInd[i]) {
             g_Minigame.isAIControlled[character] = 1;
             memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
@@ -1184,7 +1184,7 @@ void bB_AI(void) {
             }
         }
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }
 
 // .text:0x0012DB54 size:0x2C mapped:0x8076CBE8
@@ -1195,5 +1195,5 @@ void bB_clearAIControlled(void) {
     do {
         g_Minigame.isAIControlled[(int)i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }

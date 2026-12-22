@@ -3,6 +3,29 @@
 
 #include "mssbTypes.h"
 
+// toyField_allPanelsBonusState: the all-panels bonus, awarded when every panel is lit.
+typedef enum _TOY_FIELD_ALL_PANELS_BONUS {
+    TOY_FIELD_ALL_PANELS_NONE = 0,
+    TOY_FIELD_ALL_PANELS_START = 1,
+    TOY_FIELD_ALL_PANELS_COUNTING = 2,
+    TOY_FIELD_ALL_PANELS_DONE = 3,
+} TOY_FIELD_ALL_PANELS_BONUS;
+
+// toyField_runsAwardState: the runs points for a hit, shown as a banner.
+typedef enum _TOY_FIELD_RUNS_AWARD {
+    TOY_FIELD_RUNS_AWARD_NONE = 0,
+    TOY_FIELD_RUNS_AWARD_START = 1,
+    TOY_FIELD_RUNS_AWARD_AWARDED = 2,
+    TOY_FIELD_RUNS_AWARD_BANNER_DONE = 3,
+} TOY_FIELD_RUNS_AWARD;
+
+// toyField_slotStage. Value 1 is used by the slot code but its meaning is not known, so it has no name here.
+typedef enum _TOY_FIELD_SLOT_STAGE {
+    TOY_FIELD_SLOT_SPINNING = 0,
+    TOY_FIELD_SLOT_APPLY_EVENT = 2,
+    TOY_FIELD_SLOT_EVENT_APPLIED = 3,
+} TOY_FIELD_SLOT_STAGE;
+
 void toyField_updateAllPanelsBonus(void);
 void toyField_applySlotEvent(void);
 void toyFieldPickEventTargets(void);

@@ -8,6 +8,8 @@ void toyFieldSetCoinScaleAndSpin(void);
 void minigameUpdateResultsScene(void);
 void charSelectPlaceFielders(void);
 void hideMinigameFielders(void);
+// The mode that sets each fielder's fielding arm and batting stance from its loaded handedness. Other modes do nothing.
+#define MINIGAME_APPLY_HANDEDNESS_MODE 3
 void minigame_applySelectedHandedness(int mode);
 void updateMinigameFielderAnimations(void);
 void toyFieldInitCoinModels(void);

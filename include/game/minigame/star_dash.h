@@ -17,6 +17,22 @@ typedef struct {
     /*0x12*/ u8 _12[2];
 } SDCoinEntry; // size: 0x14
 
+// starDashStunType: where a player is in a star hit. The type is in UnknownHomes_Game.h.
+typedef enum _SD_STUN_STATE {
+    SD_STUN_NONE = 0,
+    SD_STUN_JUST_HIT = 1,
+    SD_STUN_STUNNED = 2,
+    SD_STUN_RECOVERING = 3, // fire bars and coin pickup do not hit; a thwomp still does
+} SD_STUN_STATE;
+
+// starDashFireBarPhase: where the fire bars are in their wave.
+typedef enum _SD_FIRE_BAR_PHASE {
+    SD_FIRE_BAR_OFF = 0,
+    SD_FIRE_BAR_GROWING = 1,
+    SD_FIRE_BAR_OUT = 2,
+    SD_FIRE_BAR_SHRINKING = 3,
+} SD_FIRE_BAR_PHASE;
+
 void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 void sD_UpdatePulseTexture(void);
 void sD_InitPulseTexture(void);

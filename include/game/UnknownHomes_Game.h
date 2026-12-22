@@ -1775,7 +1775,7 @@ typedef struct _MiniGameStruct {
     /*0x1CA3*/ E(u8, BOOL) pP_bigPiranhaActiveInd;
     /*0x1CA4*/ u8 pP_bigPiranhasSpawned;
     /*0x1CA5*/ E(u8, PP_CROUCH_STATE) pP_playerState[MINIGAME_PLAYER_COUNT];
-    /*0x1CA9*/ E(u8, BOOL) pP_holeUsedInd[MINIGAME_PLAYER_COUNT];
+    /*0x1CA9*/ E(u8, BOOL) pP_holeUsedInd[4]; // one per ball colour, kinds 0 to 3 (the big plant's kind 4 also writes here)
     /*0x1CAD*/ u8 pP_goalIndex[MINIGAME_PLAYER_COUNT];
     /*0x1CB1*/ u8 pP_timesHit[MINIGAME_PLAYER_COUNT]; // read by a star mission
     /*0x1CB5*/ u8 _1CB5[3];
@@ -1857,8 +1857,8 @@ typedef struct _MiniGameStruct {
             /*0x1E03*/ u8 newRecordRow; // row of the new record in the top 5 table, 5 = none
             /*0x1E04*/ struct _MinigameResultsScene* resultsScene;
             /*0x1E08*/ u8 grandPrixRanks[MINIGAME_PLAYER_COUNT][2];
-            /*0x1E10*/ s16 grandPrixPoints[6];
-            /*0x1E1C*/ u8 grandPrixOrder[6]; // MINI_GAME_ID of each round, shuffled
+            /*0x1E10*/ s16 grandPrixPoints[6]; // solo player's points per grand prix game, indexed by GameMode_MiniGame - 1 (6 = GRAND_PRIX_ROUND_COUNT)
+            /*0x1E1C*/ u8 grandPrixOrder[6]; // MINI_GAME_ID of each round, shuffled; 6 = GRAND_PRIX_ROUND_COUNT
             /*0x1E22*/ u8 grandPrixTotals[MINIGAME_PLAYER_COUNT]; // running grand prix points per player
             /*0x1E26*/ u8 grandPrixPrevTotals[MINIGAME_PLAYER_COUNT]; // totals before the current round
             /*0x1E2A*/ u8 grandPrixRound;

@@ -666,7 +666,7 @@ void toyFieldHud_runsScoredBannerInit(void) {
     OFFSCREEN_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
     toyFieldPlayHazardSound(0x1C, 0x38);
     scene->_18 = 0;
-    g_Minigame.toyField_runsAwardState = 1;
+    g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_START;
     currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
 }
 
@@ -680,7 +680,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
         OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
-        g_Minigame.toyField_runsAwardState = 3;
+        g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_BANNER_DONE;
     }
 }
 
@@ -756,7 +756,7 @@ void toyFieldHud_swapPoints(void) {
                 do {
                     OFFSCREEN_RECORD_AT(scene, 2, i)->flags &= ~UI_FLAG_VISIBLE;
                     i++;
-                } while (i < 4);
+                } while (i < MINIGAME_PLAYER_COUNT);
                 OFFSCREEN_RECORD_AT(scene, 2, g_Minigame.toyField_eventActor)->flags |= UI_FLAG_VISIBLE;
                 OFFSCREEN_RECORD_AT(scene, 2, g_Minigame.toyField_eventVictim)->flags |= UI_FLAG_VISIBLE;
                 flags[g_Minigame.toyField_eventActor] = 1;
@@ -1025,19 +1025,19 @@ void minigameHud_atBatScores(void) {
                 do {
                     OFFSCREEN_RECORD_AT(scene, 1, i)->frame = 0;
                     i++;
-                } while (i < 4);
+                } while (i < MINIGAME_PLAYER_COUNT);
             } else {
                 i = 0;
                 do {
                     OFFSCREEN_RECORD_AT(scene, 1, i)->frame = 0x10000;
                     i++;
-                } while (i < 4);
+                } while (i < MINIGAME_PLAYER_COUNT);
             }
             i = 0;
             do {
                 OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
                 i++;
-            } while (i < 4);
+            } while (i < MINIGAME_PLAYER_COUNT);
             scene->_1E = g_Minigame.turnNumberWithinRound;
             OFFSCREEN_RECORD(scene, 0)->elementIndex =
                 atBatScorePanelElements[g_Batter.batterHand + (g_Minigame.miniGameNumberOfParticipants - 1) * 2];
@@ -1223,7 +1223,7 @@ void toyField_updateScoreHud(void) {
             i = 0;
             do {
                 flags[i] = 0;
-            } while (++i < 4);
+            } while (++i < MINIGAME_PLAYER_COUNT);
             g_MatchHudState[0xD6] = 1;
             g_MatchHudState[0xB7] = 0;
             addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldScoreHudRecords);
@@ -1237,7 +1237,7 @@ void toyField_updateScoreHud(void) {
             i = 0;
             do {
                 OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
-            } while (++i < 4);
+            } while (++i < MINIGAME_PLAYER_COUNT);
             scene->state = 1;
             break;
         case 1:
@@ -1709,14 +1709,14 @@ void minigame_pointsTally(void) {
             do {
                 OFFSCREEN_RECORD_AT(scene, 0x38, i)->flags &= ~UI_FLAG_VISIBLE;
                 i++;
-            } while (i < 4);
+            } while (i < MINIGAME_PLAYER_COUNT);
             if (scene->_1E == 2 && g_Minigame.toyField_turnNumber == 0) {
                 OFFSCREEN_RECORD(scene, 0x1B)->flags &= ~UI_FLAG_VISIBLE;
                 i = 0;
                 do {
                     OFFSCREEN_RECORD_AT(scene, 0x1C, i)->flags &= ~UI_FLAG_VISIBLE;
                     i++;
-                } while (i < 4);
+                } while (i < MINIGAME_PLAYER_COUNT);
             }
             scene->state = 1;
             break;
@@ -1824,7 +1824,7 @@ void minigame_pointsTally(void) {
                         OFFSCREEN_RECORD_AT(scene, 0x38, i)->flags &= ~UI_FLAG_VISIBLE;
                     }
                     i++;
-                } while (i < 4);
+                } while (i < MINIGAME_PLAYER_COUNT);
                 if (tally->highlight == g_Minigame.rosterID) {
                     tally->highlightTicks++;
                     if (tally->highlightTicks >= 5) {

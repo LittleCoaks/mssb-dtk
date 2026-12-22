@@ -61,6 +61,13 @@ inline const Vec *getLbl_3_rodata_3240(void) {
 extern SimulationControl g_SimulationControl;
 
 #define BOD_FIREWORK_RUMBLE_COUNT 10
+#define BOD_HISTORY_COUNT 10 // length of bODHistory[player]
+// Solo pitch selection changes every block of this many pitches: the speed step rises once per block
+// in non-challenge mode. Challenge mode changes its selection once, at pitch BOD_PITCHES_PER_BLOCK, and uses
+// the first row before that.
+#define BOD_PITCHES_PER_BLOCK 5
+// Solo non-challenge: a home run can keep the batter in only before this pitch count.
+#define BOD_HR_EXTENSION_PITCH_LIMIT 20
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
     launchFirework((pos), &getCameraByMode(0)->eye, (count), 1)
@@ -172,7 +179,7 @@ void bOD_LoadGame(void) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame.minigameElapsedFrames = 0;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
             g_Minigame.minigamePoints_current_Latest[i][0] = 0;
@@ -206,14 +213,14 @@ void bOD_LoadGame(void) {
             g_Scores.inningLimit = 1;
             g_Minigame.bODRoundStartingNumPitches = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][0];
             g_Minigame.pointsReqToWin_challenge = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][1];
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] =
                     minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             }
         } else {
             if (g_Minigame.grandPrixInd) {
-                for (i = 0; i < 4; i++) {
-                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[7][0];
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
+                    g_Minigame.playerSlots.aiStrength[i] = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
                 }
             }
             g_Scores.inningLimit = bOD_multiInningsAndPitches[g_Minigame.miniGameNumberOfParticipants * 2 - 4];
@@ -327,12 +334,12 @@ void bOD_PrepareNextPitch(void) {
     if (g_Minigame.miniGameNumberOfParticipants > 1) {
         g_Minigame.barrelBatter_BODPitchSelectionType = bOD_multiPitchSelectionTypes[g_Scores.Inning - 1];
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
-        int speedType = g_Minigame.miniGameTurnCounter / 5;
+        int speedType = g_Minigame.miniGameTurnCounter / BOD_PITCHES_PER_BLOCK;
         if (speedType > 4) {
             speedType = 4;
         }
         g_Minigame.barrelBatter_BODPitchSelectionType = speedType;
-    } else if (g_Minigame.miniGameTurnCounter < 5) {
+    } else if (g_Minigame.miniGameTurnCounter < BOD_PITCHES_PER_BLOCK) {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2];
     } else {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2 + 1];
@@ -597,7 +604,7 @@ void bOD_LiveBallOutcome(void) {
                 if (g_Minigame.multiPlayerInd == 0 &&
                     g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
                     g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
-                    g_Minigame.miniGameTurnCounter < 20) {
+                    g_Minigame.miniGameTurnCounter < BOD_HR_EXTENSION_PITCH_LIMIT) {
                     if (g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] < g_Minigame.miniGameTurnCounter) {
                         g_Minigame.batterTurnOverInd = 1;
                     }
@@ -652,11 +659,11 @@ void bOD_SetRunnerAngleFromHit(void) {
     if (g_BatterAnimState.reaction == BATTER_REACTION_WATCHING) {
         angle = g_Ball.Hit_HorizontalAngle;
 
-        if (angle < 0x200) {
-            angle = 0x200;
+        if (angle < ANGLE4K(45)) {
+            angle = ANGLE4K(45);
         }
-        if (angle > 0x600) {
-            angle = 0x600;
+        if (angle > ANGLE4K(135)) {
+            angle = ANGLE4K(135);
         }
 
         runner->runningAngle = -shortAngleToRad(angle) - 1.5707964f;
@@ -701,7 +708,7 @@ void bOD_HomeRunFireworks(void) {
     if (g_Minigame.bOD_hrFireworksLaunchedInd == 0) {
         int i;
 
-        for (i = 9; i > 0; i--) {
+        for (i = BOD_HISTORY_COUNT - 1; i > 0; i--) {
             g_Minigame.bODHistory[g_Minigame.rosterID][i] = g_Minigame.bODHistory[g_Minigame.rosterID][i - 1];
         }
         g_Minigame.bODHistory[g_Minigame.rosterID][0] = g_Minigame.bODAngleIndexBasedOnHitPower;
@@ -820,12 +827,20 @@ void bOD_ClearInputs(void) {
     memset(&g_Minigame.aiInputs, 0, 0x78);
 }
 
+/// Choices of the batter AI: the charge stage it aims for, and the timing bucket. Both pick from three weights.
+#define BOD_AI_CHOICE_COUNT 3
+typedef enum _BOD_AI_CHARGE_CHOICE {
+    BOD_AI_CHARGE_BEFORE_FULL,
+    BOD_AI_CHARGE_FULL,
+    BOD_AI_CHARGE_RUNNING_DOWN,
+} BOD_AI_CHARGE_CHOICE;
+
 // .text:0x00110634 size:0x3D0 mapped:0x8074F6C8
 void bOD_BatterAI(void) {
     MiniGameStruct *mg = &g_Minigame;
     int aiStrength = mg->playerSlots.aiStrength[mg->rosterID];
-    int chargeWeights[3];
-    int timingWeights[3];
+    int chargeWeights[BOD_AI_CHOICE_COUNT];
+    int timingWeights[BOD_AI_CHOICE_COUNT];
     s8 i;
     s16 chargeFrame;
     int timing;
@@ -843,7 +858,7 @@ void bOD_BatterAI(void) {
             chargeWeights[i] = 0;
         }
         i++;
-    } while (i < 3);
+    } while (i < BOD_AI_CHOICE_COUNT);
 
     i = 0;
     do {
@@ -858,23 +873,23 @@ void bOD_BatterAI(void) {
             timingWeights[i] = 0;
         }
         i++;
-    } while (i < 3);
+    } while (i < BOD_AI_CHOICE_COUNT);
 
     chargeFrame = g_hitShorts.framesUntilChargeIsEnabled;
-    switch (RandomIndexFromIntWeights(chargeWeights, 3)) {
-    case 0: // before the charge is full
+    switch (RandomIndexFromIntWeights(chargeWeights, BOD_AI_CHOICE_COUNT)) {
+    case BOD_AI_CHARGE_BEFORE_FULL:
     default:
         chargeFrame += RandomInt_Game_Range(3, g_Batter.frameFullyCharged - 3);
         break;
-    case 1: // fully charged
+    case BOD_AI_CHARGE_FULL:
         chargeFrame = RandomInt_Game_Range(3, g_Batter.frameChargeDownBegins - g_Batter.frameFullyCharged - 3) + g_Batter.frameFullyCharged + chargeFrame;
         break;
-    case 2: // the charge is running down
+    case BOD_AI_CHARGE_RUNNING_DOWN:
         chargeFrame = RandomInt_Game_Range(3, g_hitShorts.frameChargeDownEnds) + g_Batter.frameChargeDownBegins + chargeFrame;
         break;
     }
 
-    timing = RandomIndexFromIntWeights(timingWeights, 3);
+    timing = RandomIndexFromIntWeights(timingWeights, BOD_AI_CHOICE_COUNT);
     mg->bOD_aiReleaseLeadFrames = swingTimingFrames[1][timing] +
         RandomInt_Game_Range(bOD_aiTimingOffsetRanges[aiStrength][timing * 2],
                              bOD_aiTimingOffsetRanges[aiStrength][timing * 2 + 1]);
@@ -894,13 +909,13 @@ void bOD_UpdateBatterAIInputs(void) {
     do {
         g_Minigame.isAIControlled[i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 
     i = 0;
     do {
         s8 slot = g_Minigame.playerSlots.characterIndex[i];
 
-        if (slot >= 0 && slot < 4 && bOD_isCurrentRoster(i) &&
+        if (slot >= 0 && slot < MINIGAME_PLAYER_COUNT && bOD_isCurrentRoster(i) &&
             g_Minigame.playerSlots.aiControlledInd[i] != 0) {
             g_Minigame.isAIControlled[slot] = TRUE;
             memset(&g_Minigame.aiInputs[slot], 0, sizeof(InputStruct));
@@ -923,7 +938,7 @@ void bOD_UpdateBatterAIInputs(void) {
             }
         }
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }
 
 // .text:0x001104A8 size:0x2C
@@ -934,5 +949,5 @@ void minigameClearAIControlled(void) {
     do {
         g_Minigame.isAIControlled[i] = FALSE;
         i++;
-    } while (i < 4);
+    } while (i < MINIGAME_PLAYER_COUNT);
 }

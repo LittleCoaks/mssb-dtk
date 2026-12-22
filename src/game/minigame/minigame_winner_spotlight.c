@@ -18,6 +18,9 @@
 #include "HugeAnimStruct.h"
 #include "game/stadium/sta_c5.h"
 
+// One spotlight beam per player slot.
+#define SPOTLIGHT_PLAYER_COUNT 4
+
 // The minigame results spotlight: the screen dims to dimAlpha over fadeFrames,
 // then up to four light beams come down on the winners' actors (sized by
 // character) with a ground disc at their feet. minigame_fielder_anim starts it
@@ -40,7 +43,7 @@ typedef struct {
 typedef struct SpotlightOverlay {
     u32 _00;
     void (*draw)(void*);
-    SpotlightBeam beams[4];
+    SpotlightBeam beams[SPOTLIGHT_PLAYER_COUNT];
     void* groundTexture;
     u32 dimColor;
     s32 beamCount;
@@ -318,7 +321,7 @@ static inline SpotlightOverlay* getOverlay(void) {
 // .text:0x0015FB84 size:0x3A4 mapped:0x8079EC18
 void minigameWinnerSpotlight_queue(int count, ...) {
     va_list args;
-    int counts[4];
+    int counts[SPOTLIGHT_PLAYER_COUNT];
     int i;
     f32 beamHeight;
 
@@ -336,7 +339,7 @@ void minigameWinnerSpotlight_queue(int count, ...) {
     {
         int used = 0;
         SpotlightBeam* beam = getOverlay()->beams;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPOTLIGHT_PLAYER_COUNT; i++) {
             SpotlightActor* actor = (SpotlightActor*)hugeAnimStruct.objects[i];
             if (actor != 0) {
                 SpotlightBeamOffset* coords;
@@ -365,7 +368,7 @@ void minigameWinnerSpotlight_queue(int count, ...) {
                 }
             }
         }
-        for (; used < 4; used++, beam++) beam->enabled = FALSE;
+        for (; used < SPOTLIGHT_PLAYER_COUNT; used++, beam++) beam->enabled = FALSE;
     }
     addDrawCallback(11, getOverlay());
 }
