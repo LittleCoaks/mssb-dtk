@@ -679,14 +679,14 @@ void updateTeamManagementProcess(void) {
 
         case 1:
             switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
-            case 0:
+            case MESSAGE_BOX_INPUT_NONE:
                 break;
 
-            case 1:
+            case MESSAGE_BOX_INPUT_PICK_FIRST:
                 messageBox_close();
                 break;
 
-            case 3:
+            case MESSAGE_BOX_INPUT_CLOSED_FIRST:
                 assignBattingOrder(0);
                 assignBattingOrder(1);
                 selectRandomStadium();
@@ -697,11 +697,11 @@ void updateTeamManagementProcess(void) {
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
                 break;
 
-            case 2:
+            case MESSAGE_BOX_INPUT_PICK_SECOND:
                 messageBox_close();
                 break;
 
-            case 4:
+            case MESSAGE_BOX_INPUT_CLOSED_SECOND:
                 lbl_803CBD24[4] = 0;
                 startMatchConfirmStep = 0;
                 g_TeamManagement.loadMatchRelInd = 0;

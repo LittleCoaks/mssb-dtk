@@ -393,9 +393,9 @@ void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3) {
 int messageBox_handleInput(u16 input) {
     if (messageBox.state == 4) {
         if (messageBox.cursor == 0) {
-            return 3;
+            return MESSAGE_BOX_INPUT_CLOSED_FIRST;
         }
-        return 4;
+        return MESSAGE_BOX_INPUT_CLOSED_SECOND;
     }
     if (messageBox.state == 2) {
         int quiet;
@@ -415,16 +415,16 @@ int messageBox_handleInput(u16 input) {
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             }
             if (messageBox.cursor == 0) {
-                return 1;
+                return MESSAGE_BOX_INPUT_PICK_FIRST;
             }
-            return 2;
+            return MESSAGE_BOX_INPUT_PICK_SECOND;
         }
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
             } else {
-                return 2;
+                return MESSAGE_BOX_INPUT_PICK_SECOND;
             }
         } else if ((input & INPUT_BUTTON_LEFT) && messageBox.cursor == 1) {
             messageBox.cursor = 0;
@@ -436,7 +436,7 @@ int messageBox_handleInput(u16 input) {
             }
         }
     }
-    return 0;
+    return MESSAGE_BOX_INPUT_NONE;
 }
 
 void messageBox_forceClosed(void) {
