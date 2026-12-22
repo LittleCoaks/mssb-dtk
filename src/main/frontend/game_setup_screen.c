@@ -12,6 +12,9 @@
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/menu_numbers.h"
 
+/* The stepFlags row of the game settings screen (rows 0 to 13). */
+#define SET_UP_ROW_GAME_SETTINGS 8
+
 u8 unused_gameSettingsCopy[0x10];
 UIRecordDescriptor gameSetupUIRecords[90] = {
     { 0, US_JP(0x10E, 0x10A), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
@@ -124,7 +127,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
     s8 previousSelection = gameSettings.prevValue[row];
 
     switch (row) {
-    case 1:
+    case GAME_SETTING_BATTING_ORDER:
         for (i = 0; i < 2; i++) {
             rowRecord(scene, i, 0xC)->elementIndex = US_JP(0x106, 0x102);
             if (i == selection) {
@@ -144,7 +147,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
             }
         }
         break;
-    case 2:
+    case GAME_SETTING_STAR_SKILLS:
         for (i = 0; i < 2; i++) {
             rowRecord(scene, i, 0xE)->elementIndex = US_JP(0x106, 0x102);
             if ((i == selection) ^ 1) {
@@ -161,7 +164,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         setupRecord(scene, 0x20)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x23)->playMode = UI_PLAY_BACKWARD;
         break;
-    case 3:
+    case GAME_SETTING_INNINGS:
         for (i = 0; i < 5; i++) {
             if (i == selection) {
                 rowRecord(scene, i, 0x10)->elementIndex = US_JP(0x108, 0x104);
@@ -179,7 +182,7 @@ void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
         setupRecord(scene, 0x21)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x24)->playMode = UI_PLAY_BACKWARD;
         break;
-    case 4:
+    case GAME_SETTING_MERCY:
         for (i = 0; i < 2; i++) {
             rowRecord(scene, i, 0x15)->elementIndex = US_JP(0x106, 0x102);
             if ((i == selection) ^ 1) {
@@ -207,7 +210,7 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
     s32 done;
     s32 waited;
 
-    if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_PLAYING)) {
+    if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_PLAYING)) {
         row = gameSettings.cursor[port];
         previousRow = gameSettings.prevCursor[port];
         if (row != 0) {
@@ -224,7 +227,7 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
         if (previousRow == row && selection != previousSelection) {
             if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS && row != 0) {
                 switch (row) {
-                case 1:
+                case GAME_SETTING_BATTING_ORDER:
                     if (selection != 0) {
                         waited++;
                         done += stopUIRecordAtFrame(scene, 0x1A, 5) != FALSE;
@@ -246,7 +249,7 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
         }
         if (done == waited) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -254,22 +257,22 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
 
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {
-    case 1:
+    case GAME_SETTING_BATTING_ORDER:
         MENU_REC_AT(scene, 0xC, selection)->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0xC, selection)->frame = 10 << 16;
         MENU_REC_AT(scene, 0xC, selection)->playMode = UI_PLAY_BACKWARD;
         break;
-    case 2:
+    case GAME_SETTING_STAR_SKILLS:
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->frame = 10 << 16;
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
         break;
-    case 3:
+    case GAME_SETTING_INNINGS:
         MENU_REC_AT(scene, 0x10, selection)->elementIndex = US_JP(0x109, 0x105);
         MENU_REC_AT(scene, 0x10, selection)->frame = 10 << 16;
         MENU_REC_AT(scene, 0x10, selection)->playMode = UI_PLAY_BACKWARD;
         break;
-    case 4:
+    case GAME_SETTING_MERCY:
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->frame = 10 << 16;
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
@@ -284,7 +287,7 @@ void gameSetup_startChange(MenuScene* scene, int port) {
     s8 selection;
     s8 previousSelection;
 
-    if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
+    if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_START)) {
         row = gameSettings.cursor[port];
         previousRow = gameSettings.prevCursor[port];
         if (row != 0) {
@@ -351,7 +354,7 @@ void gameSetup_startChange(MenuScene* scene, int port) {
             }
         }
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -366,7 +369,7 @@ void gameSetup_startControlsOpen(MenuScene* scene, int port) {
     s8 previousRow;
     s32 i;
 
-    if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
+    if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_START)) {
         screen = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             screen = MENU_HEADER_CONTROL_SETTINGS;
@@ -391,14 +394,14 @@ void gameSetup_startControlsOpen(MenuScene* scene, int port) {
         setupRecord(scene, 0xB)->flags &= ~UI_FLAG_VISIBLE;
         setupRecord(scene, 0x58)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_PLAYING;
     }
 }
 
 void gameSetup_startOpen(MenuScene *scene, int port) {
     s32 i;
 
-    if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
+    if (STEP_IS(gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port], SET_UP_STEP_START)) {
         if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
             if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
                 setupRecord(scene, 26)->playMode = UI_PLAY_FORWARD;
@@ -427,7 +430,7 @@ void gameSetup_startOpen(MenuScene *scene, int port) {
         }
         setupRecord(scene, 88)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -435,7 +438,7 @@ static inline void finishSettingsOpen(MenuScene *scene, s32 port) {
     s32 done;
     s32 want;
 
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_PLAYING) {
         done = 0;
         want = 0;
         if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
@@ -455,13 +458,13 @@ static inline void finishSettingsOpen(MenuScene *scene, s32 port) {
         done += stopUIRecordAtFrame(scene, 0x58, 0xA) != FALSE;
         if (done == want + 2) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void startSettingsExit(MenuScene *scene, s32 port) {
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_START) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_START) {
         if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
             setupRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
             if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
@@ -481,7 +484,7 @@ static inline void startSettingsExit(MenuScene *scene, s32 port) {
             setupRecord(scene, 0x57)->playMode = UI_PLAY_FORWARD;
         }
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -489,7 +492,7 @@ static inline void finishSettingsExit(MenuScene *scene, s32 port) {
     s32 done;
     s32 want;
 
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_PLAYING) {
         done = 0;
         want = 0;
         if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
@@ -510,7 +513,7 @@ static inline void finishSettingsExit(MenuScene *scene, s32 port) {
         if (done == want) {
             gameSetupScreenState.removeRequested = TRUE;
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -519,20 +522,20 @@ static inline void finishControlsOpen(MenuScene *scene, s32 port) {
     s32 done;
     s32 want;
 
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_PLAYING) {
         want = 0;
         done = 0;
         want++;
         done += stopUIRecordAtFrame(scene, 0x58, 0x14) != FALSE;
         if (done == want) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void startControlsBack(MenuScene *scene) {
-    if (gameSetUpStep.stepFlags[8][0] == SET_UP_STEP_START) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][0] == SET_UP_STEP_START) {
         u8 sel = gameSettings.cursor[0];
         u8 sel2 = gameSettings.cursor[1];
         gameSettings.prevCursor[1] = 0;
@@ -555,7 +558,7 @@ static inline void startControlsBack(MenuScene *scene) {
         setupRecord(scene, 0)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 88)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[8][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -563,20 +566,20 @@ static inline void finishControlsBack(MenuScene *scene) {
     s32 done;
     s32 want;
 
-    if (gameSetUpStep.stepFlags[8][0] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][0] == SET_UP_STEP_PLAYING) {
         want = 0;
         done = 0;
         want++;
         done += stopUIRecordAtFrame(scene, 0x58, 0xA) != FALSE;
         if (done == want) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[8][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][0] = SET_UP_STEP_DONE;
         }
     }
 }
 
 static inline void startMatchStart(MenuScene *scene, s32 port) {
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_START) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_START) {
         setupRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 6)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 11)->frame = 10 << 16;
@@ -588,15 +591,15 @@ static inline void startMatchStart(MenuScene *scene, s32 port) {
             setupRecord(scene, 88)->playMode = UI_PLAY_FORWARD;
         }
         makeCursorUnmovable(port);
-        gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_PLAYING;
     }
 }
 
 static inline void finishMatchStart(MenuScene *scene, s32 port) {
-    if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] == SET_UP_STEP_PLAYING) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_EXHIBITION_GAME) {
             makeCursorMovable(port);
-            gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[SET_UP_ROW_GAME_SETTINGS][port] = SET_UP_STEP_DONE;
         }
     }
 }
@@ -649,7 +652,7 @@ void gameSetup_init(void) {
     BOOL useOpponentCaptain;
     s32 captain;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         unused_gameSettingsCopy[i * 4] = gameSettings.control[i][0];
         unused_gameSettingsCopy[i * 4 + 1] = gameSettings.control[i][1];
         unused_gameSettingsCopy[i * 4 + 2] = gameSettings.control[i][2];
@@ -659,7 +662,7 @@ void gameSetup_init(void) {
     unused_gameSettingsCopy[2] = gameSettings.value[GAME_SETTING_STAR_SKILLS];
     unused_gameSettingsCopy[3] = gameSettings.value[GAME_SETTING_INNINGS];
     unused_gameSettingsCopy[4] = gameSettings.value[GAME_SETTING_MERCY];
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         gameSetupScreenState.selected[i] = gameSettings.cursor[i];
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, gameSetupUIRecords);
