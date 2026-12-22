@@ -231,7 +231,7 @@ typedef struct PauseControl {
     /* 0x207 */ u8 cpuSwapStep;
     /* 0x208 */ u8 cpuSwapStepCount; // buttons sent in this step
     /* 0x209 */ u8 _209;
-    /* 0x20A */ u8 lineupCopy[2][9];
+    /* 0x20A */ u8 lineupCopy[2][PLAYERS_PER_TEAM];
     /* 0x21C */ u8 _21C;
     /* 0x21D */ u8 _21D;
     /* 0x21E */ u8 _21E[0x220 - 0x21E];
