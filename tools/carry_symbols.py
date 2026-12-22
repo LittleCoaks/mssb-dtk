@@ -15,6 +15,7 @@ config/<VERSION>/carry.txt, which has one fix per line ('#' starts a comment):
     nocommon MODULE                  leave the common .bss in one ordinary object, until every file that
                                      has some is linked from source (docs/common_bss.md)
     symbol MODULE NAME = ...         a line for symbols.txt, for a symbol only this version has
+    extract SYMBOL HEADER            an extract entry for config.yml (a raw header), for data in the DOL that USA has in its source
 
 How it pairs, in order: functions with the same code (addresses, load and store offsets and other values
 that move with data masked), functions between two pairs by similarity, then data by the references from
@@ -507,7 +508,7 @@ def pair_data(us, jp, votes, fixed, banned, sizes):
 
 
 def read_fixes(path):
-    fix = {k: collections.defaultdict(dict) for k in ("pair", "size", "split", "nocommon")}
+    fix = {k: collections.defaultdict(dict) for k in ("pair", "size", "split", "nocommon", "extract")}
     ban, extra = collections.defaultdict(set), collections.defaultdict(list)
     for l in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
         l = l.split("#")[0].strip() if not l.startswith("symbol") else l.strip()
@@ -520,6 +521,8 @@ def read_fixes(path):
             ban[w[1]].add(w[2])
         elif w[0] == "symbol":
             extra[w[1]].append(l.split(None, 2)[2])
+        elif w[0] == "extract":
+            fix["extract"][w[1]] = w[2]
         elif w[0] == "split":
             fix["split"][w[1]][w[2], w[3]] = (int(w[4], 0), int(w[5], 0))
         elif w[0] in fix:
@@ -667,7 +670,7 @@ def splits(n, u, j, pairs, fixed, nocommon):
     return "\n".join(out) + "\n"
 
 
-def config(version, conf, us, where, nocommon, extra):
+def config(version, conf, us, where, nocommon, extra, extract):
     """USA's config.yml with this version's hashes and addresses, less the extracts of symbols it does not have."""
     names = {s.name for v in where.values() for s in v} | {l.split()[0] for v in extra.values() for l in v}
     own = iter(re.findall(r"hash: (\w+)", (conf / "config.yml").read_text(encoding="utf-8")))
@@ -696,6 +699,8 @@ def config(version, conf, us, where, nocommon, extra):
         elif not l.lstrip().startswith("#"):
             l = re.sub(r"(?:(\.\w+):)?0x([0-9A-Fa-f]{8})", lambda t: (t[1] + ":" if t[1] else "") + f"0x{move(t[1], int(t[2], 16), 'end:' in l):08X}", l)
         out.append(l)
+        if l == "extract:":
+            out += [x for s, h in extract.items() for x in (f"- symbol: {s}", f"  header: {h}", "  header_type: raw")]
     return "\n".join(out) + "\n"
 
 
@@ -804,7 +809,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
         dup = [k for k, v in names.items() if v > 1]
         if dup:
             sys.exit(f"{n}: names used twice: {dup[:10]}")
-    (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"], extra), encoding="utf-8", newline="\n")
+    (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"], extra, fix["extract"]), encoding="utf-8", newline="\n")
     (work / "new/assets.txt").write_text(assets(version, us, jp, where), encoding="utf-8", newline="\n")
     (work / "pairs.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8", newline="\n")
     for a in args.addr:

@@ -21,6 +21,45 @@ block_relocations:
 # The MusyX DSP microcode, extracted at build time so the binary stays out of git
 # (included by libs/Musyx/src/dsp_import.c).
 extract:
+- symbol: discErrorTextureFile
+  header: text/discErrorTextureFile.inc
+  header_type: raw
+- symbol: discCoverOpenDisplayList
+  header: text/discCoverOpenDisplayList.inc
+  header_type: raw
+- symbol: discInsertDisplayList
+  header: text/discInsertDisplayList.inc
+  header_type: raw
+- symbol: discReadErrorDisplayList
+  header: text/discReadErrorDisplayList.inc
+  header_type: raw
+- symbol: discFatalErrorDisplayList
+  header: text/discFatalErrorDisplayList.inc
+  header_type: raw
+- symbol: trialEndedDisplayList
+  header: text/trialEndedDisplayList.inc
+  header_type: raw
+- symbol: dvdBusyDisplayList
+  header: text/dvdBusyDisplayList.inc
+  header_type: raw
+- symbol: dvdWaitingDisplayList
+  header: text/dvdWaitingDisplayList.inc
+  header_type: raw
+- symbol: dvdCoverClosedDisplayList
+  header: text/dvdCoverClosedDisplayList.inc
+  header_type: raw
+- symbol: dvdMotorStoppedDisplayList
+  header: text/dvdMotorStoppedDisplayList.inc
+  header_type: raw
+- symbol: dvdPausingDisplayList
+  header: text/dvdPausingDisplayList.inc
+  header_type: raw
+- symbol: dvdIgnoredDisplayList
+  header: text/dvdIgnoredDisplayList.inc
+  header_type: raw
+- symbol: dvdCanceledDisplayList
+  header: text/dvdCanceledDisplayList.inc
+  header_type: raw
 - symbol: dspSlave
   binary: musyx/dspSlave.bin
   header: musyx/dspSlave.inc

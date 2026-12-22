@@ -35,10 +35,12 @@ typedef struct TextScreenLayout {
 
 // Bank 0 string that a substring index of 0 selects. The second is for codes below TEXT_CODE_SUBSTRING,
 // which no case passes on.
-#define SUBSTRING_FIRST 0x3E
-#define SUBSTRING_FIRST_LOW 8
+#define SUBSTRING_FIRST US_JP(0x3E, 0x3C)
+#define SUBSTRING_FIRST_LOW US_JP(8, 6)
 
 #define DIGIT_GLYPH_MINUS 10 // screenTextArray.digitGlyphs: 0 to 9, then the minus sign
+
+#define DISC_ERROR_CELL_WIDTH US_JP(9, 18)
 
 #define ICON_WIDTH 28
 #define ICON_HEIGHT 20
@@ -66,6 +68,7 @@ void drawDiscErrorScreen(TextRenderEntry* entry);
 
 /* Font metrics: widths and vertical offsets for the alternate (fixed-grid) and normal fonts, then the
  * control-code recolor table. */
+#if VERSION >= VERSION_US
 u8 altFontWidths[0x65][4] = {
     { 8, 9, 9, 11 },
     { 11, 9, 9, 11 },
@@ -1914,6 +1917,110 @@ u8 dvdCanceledDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x33, 0x00, 0x38, 0x10, 0x00, 0x06, 0x11, 0x00, 0x07, 0x35, 0x00, 0x36, 0x34, 0x00, 0x35, 0x11,
     0x00, 0x05, 0x12, 0x00, 0x06, 0x36, 0x00, 0x35, 0x35, 0x00, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+#else
+// The widths of the glyphs from glyphBase up to _7F8, in the two small fonts. All other glyphs fill a cell.
+u8 fontWidths[90][2] = {
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 10, 10 },
+    { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 }, { 18, 18 },
+    { 18, 18 }, { 18, 18 }, { 18, 16 }, { 15, 15 }, { 16, 16 }, { 16, 16 },
+    { 14, 15 }, { 14, 14 }, { 16, 16 }, { 15, 15 }, { 7, 8 }, { 11, 11 },
+    { 16, 15 }, { 14, 13 }, { 18, 18 }, { 15, 15 }, { 18, 18 }, { 15, 15 },
+    { 18, 18 }, { 16, 15 }, { 15, 14 }, { 15, 14 }, { 16, 16 }, { 16, 16 },
+    { 18, 18 }, { 17, 16 }, { 15, 15 }, { 14, 14 }, { 15, 14 }, { 14, 13 },
+    { 14, 13 }, { 15, 13 }, { 14, 13 }, { 10, 10 }, { 14, 13 }, { 14, 13 },
+    { 8, 7 }, { 10, 9 }, { 14, 12 }, { 8, 7 }, { 18, 18 }, { 14, 13 },
+    { 15, 13 }, { 14, 13 }, { 15, 13 }, { 10, 10 }, { 13, 11 }, { 11, 10 },
+    { 14, 13 }, { 14, 13 }, { 18, 18 }, { 14, 13 }, { 14, 13 }, { 14, 13 },
+};
+u32 textRecolorTable[10] = { 0x00000000, 0xFF15B100, 0xB8900000, 0xFF000000, 0x00990000, 0x0000FF00, 0x80000000, 0x33996600, 0x33339900, 0x00000000 };
+TextRenderEntry discErrorDrawEntries[2] = {
+    { 0, drawDiscErrorScreen, 0 },
+    { 0, drawDiscErrorScreen, 0 },
+};
+
+// The disc-error screens are a grid of 18 by 18 cells. The texture and display lists come from the game's files.
+u8 discErrorTextureFile[0x43E0] ATTRIBUTE_ALIGN(32) = {
+#include "text/discErrorTextureFile.inc"
+};
+s16 discErrorPositions[112][3] ATTRIBUTE_ALIGN(32) = {
+    { 0, 0, -1 }, { 18, 0, -1 }, { 36, 0, -1 }, { 54, 0, -1 }, { 72, 0, -1 }, { 90, 0, -1 }, { 108, 0, -1 },
+    { 126, 0, -1 }, { 144, 0, -1 }, { 162, 0, -1 }, { 180, 0, -1 }, { 198, 0, -1 }, { 216, 0, -1 }, { 234, 0, -1 },
+    { 252, 0, -1 }, { 270, 0, -1 }, { 288, 0, -1 }, { 306, 0, -1 }, { 324, 0, -1 }, { 342, 0, -1 }, { 360, 0, -1 },
+    { 378, 0, -1 }, { 396, 0, -1 }, { 414, 0, -1 }, { 432, 0, -1 }, { 450, 0, -1 }, { 468, 0, -1 }, { 486, 0, -1 },
+    { 0, 18, -1 }, { 18, 18, -1 }, { 36, 18, -1 }, { 54, 18, -1 }, { 72, 18, -1 }, { 90, 18, -1 }, { 108, 18, -1 },
+    { 126, 18, -1 }, { 144, 18, -1 }, { 162, 18, -1 }, { 180, 18, -1 }, { 198, 18, -1 }, { 216, 18, -1 }, { 234, 18, -1 },
+    { 252, 18, -1 }, { 270, 18, -1 }, { 288, 18, -1 }, { 306, 18, -1 }, { 324, 18, -1 }, { 342, 18, -1 }, { 360, 18, -1 },
+    { 378, 18, -1 }, { 396, 18, -1 }, { 414, 18, -1 }, { 432, 18, -1 }, { 450, 18, -1 }, { 468, 18, -1 }, { 486, 18, -1 },
+    { 0, 36, -1 }, { 18, 36, -1 }, { 36, 36, -1 }, { 54, 36, -1 }, { 72, 36, -1 }, { 90, 36, -1 }, { 108, 36, -1 },
+    { 126, 36, -1 }, { 144, 36, -1 }, { 162, 36, -1 }, { 180, 36, -1 }, { 198, 36, -1 }, { 216, 36, -1 }, { 234, 36, -1 },
+    { 252, 36, -1 }, { 270, 36, -1 }, { 288, 36, -1 }, { 306, 36, -1 }, { 324, 36, -1 }, { 342, 36, -1 }, { 360, 36, -1 },
+    { 378, 36, -1 }, { 396, 36, -1 }, { 414, 36, -1 }, { 432, 36, -1 }, { 450, 36, -1 }, { 468, 36, -1 }, { 486, 36, -1 },
+    { 0, 54, -1 }, { 18, 54, -1 }, { 36, 54, -1 }, { 54, 54, -1 }, { 72, 54, -1 }, { 90, 54, -1 }, { 108, 54, -1 },
+    { 126, 54, -1 }, { 144, 54, -1 }, { 162, 54, -1 }, { 180, 54, -1 }, { 198, 54, -1 }, { 216, 54, -1 }, { 234, 54, -1 },
+    { 252, 54, -1 }, { 270, 54, -1 }, { 288, 54, -1 }, { 306, 54, -1 }, { 324, 54, -1 }, { 342, 54, -1 }, { 360, 54, -1 },
+    { 378, 54, -1 }, { 396, 54, -1 }, { 414, 54, -1 }, { 432, 54, -1 }, { 450, 54, -1 }, { 468, 54, -1 }, { 486, 54, -1 },
+};
+u16 discErrorTexCoords[126][2] ATTRIBUTE_ALIGN(32) = {
+    { 0, 0 }, { 18, 0 }, { 36, 0 }, { 54, 0 }, { 72, 0 }, { 90, 0 }, { 108, 0 },
+    { 126, 0 }, { 144, 0 }, { 162, 0 }, { 180, 0 }, { 198, 0 }, { 216, 0 }, { 234, 0 },
+    { 0, 18 }, { 18, 18 }, { 36, 18 }, { 54, 18 }, { 72, 18 }, { 90, 18 }, { 108, 18 },
+    { 126, 18 }, { 144, 18 }, { 162, 18 }, { 180, 18 }, { 198, 18 }, { 216, 18 }, { 234, 18 },
+    { 0, 36 }, { 18, 36 }, { 36, 36 }, { 54, 36 }, { 72, 36 }, { 90, 36 }, { 108, 36 },
+    { 126, 36 }, { 144, 36 }, { 162, 36 }, { 180, 36 }, { 198, 36 }, { 216, 36 }, { 234, 36 },
+    { 0, 54 }, { 18, 54 }, { 36, 54 }, { 54, 54 }, { 72, 54 }, { 90, 54 }, { 108, 54 },
+    { 126, 54 }, { 144, 54 }, { 162, 54 }, { 180, 54 }, { 198, 54 }, { 216, 54 }, { 234, 54 },
+    { 0, 72 }, { 18, 72 }, { 36, 72 }, { 54, 72 }, { 72, 72 }, { 90, 72 }, { 108, 72 },
+    { 126, 72 }, { 144, 72 }, { 162, 72 }, { 180, 72 }, { 198, 72 }, { 216, 72 }, { 234, 72 },
+    { 0, 90 }, { 18, 90 }, { 36, 90 }, { 54, 90 }, { 72, 90 }, { 90, 90 }, { 108, 90 },
+    { 126, 90 }, { 144, 90 }, { 162, 90 }, { 180, 90 }, { 198, 90 }, { 216, 90 }, { 234, 90 },
+    { 0, 108 }, { 18, 108 }, { 36, 108 }, { 54, 108 }, { 72, 108 }, { 90, 108 }, { 108, 108 },
+    { 126, 108 }, { 144, 108 }, { 162, 108 }, { 180, 108 }, { 198, 108 }, { 216, 108 }, { 234, 108 },
+    { 0, 126 }, { 18, 126 }, { 36, 126 }, { 54, 126 }, { 72, 126 }, { 90, 126 }, { 108, 126 },
+    { 126, 126 }, { 144, 126 }, { 162, 126 }, { 180, 126 }, { 198, 126 }, { 216, 126 }, { 234, 126 },
+    { 0, 144 }, { 18, 144 }, { 36, 144 }, { 54, 144 }, { 72, 144 }, { 90, 144 }, { 108, 144 },
+    { 126, 144 }, { 144, 144 }, { 162, 144 }, { 180, 144 }, { 198, 144 }, { 216, 144 }, { 234, 144 },
+};
+u8 discCoverOpenDisplayList[0x200] ATTRIBUTE_ALIGN(32) = {
+#include "text/discCoverOpenDisplayList.inc"
+};
+u8 discInsertDisplayList[0x1E0] ATTRIBUTE_ALIGN(32) = {
+#include "text/discInsertDisplayList.inc"
+};
+u8 discReadErrorDisplayList[0x1C0] ATTRIBUTE_ALIGN(32) = {
+#include "text/discReadErrorDisplayList.inc"
+};
+u8 discFatalErrorDisplayList[0x280] ATTRIBUTE_ALIGN(32) = {
+#include "text/discFatalErrorDisplayList.inc"
+};
+u8 trialEndedDisplayList[0x80] ATTRIBUTE_ALIGN(32) = {
+#include "text/trialEndedDisplayList.inc"
+};
+u8 dvdBusyDisplayList[0xC0] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdBusyDisplayList.inc"
+};
+u8 dvdWaitingDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdWaitingDisplayList.inc"
+};
+u8 dvdCoverClosedDisplayList[0x120] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdCoverClosedDisplayList.inc"
+};
+u8 dvdMotorStoppedDisplayList[0x120] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdMotorStoppedDisplayList.inc"
+};
+u8 dvdPausingDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdPausingDisplayList.inc"
+};
+u8 dvdIgnoredDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdIgnoredDisplayList.inc"
+};
+u8 dvdCanceledDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
+#include "text/dvdCanceledDisplayList.inc"
+};
+#endif
 void* discErrorDisplayLists[12] = {
     discCoverOpenDisplayList,
     discInsertDisplayList,
@@ -1929,6 +2036,7 @@ void* discErrorDisplayLists[12] = {
     dvdCanceledDisplayList,
 };
 TextScreenLayout discErrorLayouts[12] = {
+#if VERSION >= VERSION_US
     { 0x360, 33, 3 },
     { 0x240, 35, 2 },
     { 0x460, 30, 4 },
@@ -1941,6 +2049,20 @@ TextScreenLayout discErrorLayouts[12] = {
     { 0xE0, 17, 1 },
     { 0xE0, 17, 1 },
     { 0xE0, 18, 1 },
+#else
+    { 0x200, 27, 2 },
+    { 0x1E0, 24, 2 },
+    { 0x1C0, 23, 2 },
+    { 0x280, 22, 3 },
+    { 0x80, 9, 1 },
+    { 0xC0, 14, 1 },
+    { 0xE0, 17, 1 },
+    { 0x120, 22, 1 },
+    { 0x120, 23, 1 },
+    { 0xE0, 17, 1 },
+    { 0xE0, 17, 1 },
+    { 0xE0, 18, 1 },
+#endif
 };
 
 /* .sdata */
@@ -1974,7 +2096,7 @@ void drawDiscErrorScreen(TextRenderEntry* entry) {
     GXSetCopyClear(clearColor, discErrorClearZ);
     C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 2.0f);
 
-    x = (u32)(640 - 9 * discErrorLayouts[entry->screen].cols) >> 1;
+    x = (u32)(640 - DISC_ERROR_CELL_WIDTH * discErrorLayouts[entry->screen].cols) >> 1;
     y = (u32)(448 - 18 * discErrorLayouts[entry->screen].rows) >> 1;
     PSMTXTrans(trans, x, y, 0.0f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
@@ -2183,6 +2305,12 @@ s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 frame, s32 bankI
 }
 
 s32 calculateTextBlockWidth(s32 blockIndex) {
+#if VERSION <= VERSION_JP
+    u8 style;
+    u16** strings;
+    u16* widthsEnd;
+    u16* widthsStart;
+#endif
     ScreenText* text;
     u16* str;
     u16* subText;
@@ -2191,24 +2319,45 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
     s32 maxWidth = 0;
     s32 width = 0;
     BOOL inSubText = FALSE;
+#if VERSION >= VERSION_US
     BOOL altFont = FALSE;
     u16** strings;
+#endif
     s32 code;
     u16 glyph;
+#if VERSION <= VERSION_JP
+    u16 first;
+#endif
     u16 glyphWidth;
 
     text = &screenTextArray.blocks[blockIndex];
     str = text->bankText;
+#if VERSION >= VERSION_US
     if (text->style == TEXT_STYLE_SMALL_2) {
         cellWidth = FONT_SIZE_SMALL;
         spaceWidth = SPACE_WIDTH_SMALL;
     } else if (text->style == TEXT_STYLE_SMALL) {
+#else
+    style = text->style;
+    if (style == TEXT_STYLE_SMALL_2) {
+        cellWidth = FONT_SIZE_SMALL;
+        spaceWidth = SPACE_WIDTH_SMALL;
+    } else if (style == TEXT_STYLE_SMALL) {
+#endif
+
         cellWidth = FONT_SIZE_SMALL;
         spaceWidth = SPACE_WIDTH_SMALL;
     }
 
+#if VERSION <= VERSION_JP
+    strings = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
+    widthsEnd = screenTextArray._7F8;
+    widthsStart = screenTextArray.glyphBase;
+#endif
     while (1) {
+#if VERSION >= VERSION_US
         strings = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
+#endif
         if (inSubText) {
             glyph = *subText++;
         } else {
@@ -2277,19 +2426,24 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
             case TEXT_CODE_ICON + 4:
             case TEXT_CODE_ICON + 5:
             case TEXT_CODE_ICON + 6:
+#if VERSION >= VERSION_US
             case TEXT_CODE_ICON + 7:
             case TEXT_CODE_ICON + 8:
+#endif
                 width += ICON_WIDTH;
                 width += text->letterSpacing;
                 break;
+#if VERSION >= VERSION_US
             case TEXT_CODE_ALT_FONT_ON:
                 altFont = TRUE;
                 break;
             case TEXT_CODE_ALT_FONT_OFF:
                 altFont = FALSE;
                 break;
+#endif
             }
         } else {
+#if VERSION >= VERSION_US
             if (!altFont) {
                 s32 row;
                 if (glyph & TEXT_GLYPH_DIRECT_FLAG) {
@@ -2304,6 +2458,26 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
             } else {
                 glyphWidth = altFontWidths[glyph][text->style];
             }
+#else
+            if (glyph & TEXT_GLYPH_DIRECT_FLAG) {
+                glyphWidth = cellWidth;
+                if (style == TEXT_STYLE_SMALL || style == TEXT_STYLE_SMALL_2) {
+                    u16 last = widthsEnd[0];
+                    first = widthsStart[0];
+                    glyph &= TEXT_GLYPH_MASK;
+                    if (glyph < (last & TEXT_GLYPH_MASK)) {
+                        s32 row = glyph - (first & TEXT_GLYPH_MASK) - 1;
+                        if (style == TEXT_STYLE_SMALL) {
+                            glyphWidth = fontWidths[row][0];
+                        } else {
+                            glyphWidth = fontWidths[row][1];
+                        }
+                    }
+                }
+            } else {
+                glyphWidth = spaceWidth;
+            }
+#endif
             width += glyphWidth;
             width += text->letterSpacing;
         }
@@ -2536,7 +2710,9 @@ void DrawText(s32 blockIndex) {
     GameInitVariables* settings;
     u16* str;
     u16* subText;
+#if VERSION >= VERSION_US
     s32 spaceWidth;
+#endif
     BOOL inSubText;
     s32 speedOverride;
     s32 lineX;
@@ -2548,6 +2724,9 @@ void DrawText(s32 blockIndex) {
     u16 digitWidth;
     u32 color;
     s32 cellWidth;
+#if VERSION <= VERSION_JP
+    s32 spaceWidth;
+#endif
     s32 cellHeight;
     s32 lettersDrawn;
     s32 style;
@@ -2562,13 +2741,13 @@ void DrawText(s32 blockIndex) {
     text = &screenTextArray.blocks[blockIndex];
     cellWidth = FONT_SIZE_LARGE;
     spaceWidth = SPACE_WIDTH_LARGE;
+    inSubText = FALSE;
     cellHeight = FONT_SIZE_LARGE;
     lettersDrawn = 0;
     style = TEXT_STYLE_LARGE;
     drewLetter = TRUE;
     str = text->bankText;
     color = text->color;
-    inSubText = FALSE;
     speedOverride = -1;
 
     if (text->maxLettersToDraw >= 3) {
@@ -2582,14 +2761,14 @@ void DrawText(s32 blockIndex) {
     }
 
     if (text->style == TEXT_STYLE_SMALL_2) {
-        spaceWidth = SPACE_WIDTH_SMALL;
         style = TEXT_STYLE_SMALL_2;
         cellWidth = FONT_SIZE_SMALL;
+        spaceWidth = SPACE_WIDTH_SMALL;
         cellHeight = FONT_SIZE_SMALL;
     } else if (text->style != TEXT_STYLE_LARGE) {
-        spaceWidth = SPACE_WIDTH_SMALL;
         style = TEXT_STYLE_SMALL;
         cellWidth = FONT_SIZE_SMALL;
+        spaceWidth = SPACE_WIDTH_SMALL;
         cellHeight = FONT_SIZE_SMALL;
     }
 
@@ -2842,8 +3021,8 @@ void DrawText(s32 blockIndex) {
                 x += text->letterSpacing;
                 break;
             case TEXT_CODE_LARGE_FONT_2:
-                spaceWidth = SPACE_WIDTH_LARGE;
                 cellWidth = FONT_SIZE_LARGE;
+                spaceWidth = SPACE_WIDTH_LARGE;
                 cellHeight = FONT_SIZE_LARGE;
                 style = TEXT_STYLE_LARGE_2;
                 drewLetter = FALSE;
@@ -2851,28 +3030,30 @@ void DrawText(s32 blockIndex) {
             case TEXT_CODE_RESET_FONT: {
                 u8 blockStyle = text->style;
                 if (blockStyle == TEXT_STYLE_SMALL_2) {
-                    spaceWidth = SPACE_WIDTH_SMALL;
                     cellWidth = FONT_SIZE_SMALL;
+                    spaceWidth = SPACE_WIDTH_SMALL;
                     cellHeight = FONT_SIZE_SMALL;
                 } else if (blockStyle != TEXT_STYLE_LARGE) {
-                    spaceWidth = SPACE_WIDTH_SMALL;
                     cellWidth = FONT_SIZE_SMALL;
+                    spaceWidth = SPACE_WIDTH_SMALL;
                     cellHeight = FONT_SIZE_SMALL;
                 } else {
-                    spaceWidth = SPACE_WIDTH_LARGE;
                     cellWidth = FONT_SIZE_LARGE;
+                    spaceWidth = SPACE_WIDTH_LARGE;
                     cellHeight = FONT_SIZE_LARGE;
                 }
                 style = blockStyle;
                 drewLetter = FALSE;
                 break;
             }
+#if VERSION >= VERSION_US
             case TEXT_CODE_ALT_FONT_ON:
                 text->useAltFont = TRUE;
                 break;
             case TEXT_CODE_ALT_FONT_OFF:
                 text->useAltFont = FALSE;
                 break;
+#endif
             case TEXT_CODE_LETTER_DELAY:
             case TEXT_CODE_LETTER_DELAY + 1:
             case TEXT_CODE_LETTER_DELAY + 2:
@@ -2888,7 +3069,10 @@ void DrawText(s32 blockIndex) {
                 break;
             }
         } else {
+            u16 s;
+            u16 t;
             u16 glyphWidth;
+#if VERSION >= VERSION_US
             s32 yOffset;
             if (!text->useAltFont) {
                 s32 row;
@@ -2919,6 +3103,40 @@ void DrawText(s32 blockIndex) {
                 drawTransformedSprite(x + text->shadowX, y + text->shadowY + yOffset, s, t, glyphWidth, text->shadowColor, style, text->mtx);
             }
             drawTransformedSprite(x, y + yOffset, s, t, glyphWidth, color, style, text->mtx);
+#else
+            if (glyph & TEXT_GLYPH_DIRECT_FLAG) {
+                glyph &= TEXT_GLYPH_MASK;
+                glyph %= FONT_CELLS;
+                col = glyph % FONT_COLUMNS;
+                t = glyph / FONT_COLUMNS * cellHeight;
+                s = col * cellWidth;
+                glyphWidth = cellWidth;
+                if (text->style == TEXT_STYLE_SMALL || text->style == TEXT_STYLE_SMALL_2) {
+                    u16 last = screenTextArray._7F8[0];
+                    u16 first = screenTextArray.glyphBase[0];
+                    if (glyph < (last & TEXT_GLYPH_MASK)) {
+                        s32 row = glyph - (first & TEXT_GLYPH_MASK) - 1;
+                        if (text->style == TEXT_STYLE_SMALL) {
+                            glyphWidth = fontWidths[row][0];
+                        } else {
+                            glyphWidth = fontWidths[row][1];
+                        }
+                    }
+                }
+                lettersDrawn++;
+            } else {
+                s32 rem;
+                lettersDrawn++;
+                rem = glyph % ALT_FONT_COLUMNS;
+                t = glyph / ALT_FONT_COLUMNS * cellHeight;
+                s = spaceWidth * ((u16)rem % 2 + (rem & 0xFFFE));
+                glyphWidth = spaceWidth;
+            }
+            if (text->shadowColor != 0) {
+                drawTransformedSprite(x + text->shadowX, y + text->shadowY, s, t, glyphWidth, text->shadowColor, style, text->mtx);
+            }
+            drawTransformedSprite(x, y, s, t, glyphWidth, color, style, text->mtx);
+#endif
             x += glyphWidth;
             x += text->letterSpacing;
         }

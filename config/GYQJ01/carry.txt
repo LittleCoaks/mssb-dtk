@@ -27,3 +27,26 @@ nopair main sCardComment
 nopair main sCardTitle
 symbol main sCardTitle = .rodata:0x800E51E0; // type:object size:0x19 scope:local
 symbol main sCardComment = .rodata:0x800E51FC; // type:object size:0xF scope:local
+
+# text.c: one width table, and the disc-error screens use larger cells.
+nopair main altFontWidths
+pair   main fontWidths 0x800E7840
+size   main fontWidths 0xB4
+size   main discErrorTextureFile 0x43E0
+pair   main discErrorPositions 0x800EBD20
+size   main discErrorPositions 0x2A0
+pair   main discErrorTexCoords 0x800EBFC0
+size   main discErrorTexCoords 0x1F8
+extract discErrorTextureFile text/discErrorTextureFile.inc
+extract discCoverOpenDisplayList text/discCoverOpenDisplayList.inc
+extract discInsertDisplayList text/discInsertDisplayList.inc
+extract discReadErrorDisplayList text/discReadErrorDisplayList.inc
+extract discFatalErrorDisplayList text/discFatalErrorDisplayList.inc
+extract trialEndedDisplayList text/trialEndedDisplayList.inc
+extract dvdBusyDisplayList text/dvdBusyDisplayList.inc
+extract dvdWaitingDisplayList text/dvdWaitingDisplayList.inc
+extract dvdCoverClosedDisplayList text/dvdCoverClosedDisplayList.inc
+extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
+extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
+extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
+extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc

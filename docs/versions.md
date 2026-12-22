@@ -32,6 +32,8 @@ Then build both versions. Put fixes in `config/GYQJ01/carry.txt`, because the sc
 
 `assets.txt` lists the files inside `ZZZZ.dat` with each version's own offsets and sizes. `gen_assets_h.py` puts all versions' records in `include/main/file/assets.h`, so source that uses the `ASSET_` macros needs no `#if`.
 
+`extract` in `carry.txt` adds an entry to `config.yml`'s `extract:` list. dtk then writes that data as a header under `build/GYQJ01/include`, and the source includes it. `text.c` does this for the Japanese disc-error texture and display lists.
+
 `nocommon` in `carry.txt` keeps the common `.bss` in one ordinary object. It can go when every file that owns some of it is linked in `GYQJ01`.
 
 ## What differs in the Japanese release
@@ -97,7 +99,7 @@ The Japanese release was built about a month before the USA one. Most difference
 | `sprt.c` | Fog is turned off with `SetFogNone` in place of `GXSetFog` |
 | `mcard.c` | `mcardCheckFile` stores the serial number only if none is stored. In the USA release the caller decides |
 | `mcard_scene.c` | Other steps and messages when a card is full, damaged or taken out. The save's title and comment are plain strings, and the icon has no header before it |
-| `text.c` | Added: the alternate font. The font pages, glyph sizes and control codes are different |
+| `text.c` | Added: the alternate font, the Y offsets, and widths for the large font. The Japanese width table covers one range of glyphs in the two small fonts. Two control codes don't exist and the strings a code can insert start two lower. The disc-error screens use cells of 18 by 18, with their own texture, grids and display lists |
 | `debug_menu.c` | Added: loading the character files ahead of time |
 | `build_date.c` | The date |
 | SDK | `DVDDumpWaitingQueue` and one word for `OSGetResetCode` are missing |
@@ -107,6 +109,5 @@ The Japanese release was built about a month before the USA one. Most difference
 | File | What doesn't match | Why |
 |---|---|---|
 | `src/main/mcard/mcard_scene.c` | `memoryCardTask` (82.6%), `memoryCardCheckTask` (74.4%) | Both are state machines with other states. `memoryCardTask` has 49 states against 47, and from state 7 on most are renumbered. The other eight functions match |
-| `src/main/text/text.c` | `DrawText` (81.1%), `calculateTextBlockWidth` (71.1%), `drawDiscErrorScreen` (99.96%), and 44% of `.data` | There is no alternate font. The width table has two columns, the control codes are numbered differently, and the glyph and display list tables have other contents |
 
-For these two, the build links the original code that dtk splits from the game.
+For this file, the build links the original code that dtk splits from the game.
