@@ -1828,7 +1828,7 @@ void drawDiamondMiniMap_init(void) {
             }
             REC_AT(scene, 1, i)->frame = (i - 1) << 16;
         }
-        if (g_Minigame._19A2 != 0) {
+        if (g_Minigame.toyField_basesLoadedTurns != 0) {
             REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {

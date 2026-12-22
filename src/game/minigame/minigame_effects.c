@@ -1,6 +1,5 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameEffects
-#define g_Minigame g_Minigame_shared
 #include "game/minigame/minigame_effects.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -29,16 +28,7 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
-#undef g_Minigame
 
-typedef union _MGMinigame {
-    MiniGameStruct;
-    PPState pp;
-    SDState sd;
-} MGMinigame;
-
-extern MGMinigame g_Minigame;
-#define PP g_Minigame.pp
 
 #define MG_PLAYER_COUNT 4
 #define BB_BARREL_COUNT 15
@@ -267,7 +257,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
     Vec target;
     Vec dir;
     Vec toTarget;
-    PPObject* obj;
+    PPProjectile* obj;
     Vec* point;
     s16* ids;
     u32 i;
@@ -275,8 +265,8 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC &&
         minigameTrail_effect->done == FALSE) {
-        for (i = 0; i < PP_OBJECT_COUNT; i++) {
-            obj = &((PPState*)&g_Minigame)->object[i];
+        for (i = 0; i < PP_PROJECTILE_COUNT; i++) {
+            obj = &g_Minigame.pP_projectiles[i];
             if (obj->state != 0) {
                 target.x = obj->pos.x;
                 target.y = -obj->pos.y;
@@ -287,8 +277,8 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                     spitTrailSlots[0].texture = spitTrailSlots[1].texture =
                         spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
                     spitTrailHeader.texture = *(u32*)&g_SceneEffects[4];
-                    if (obj->_1C <= 3 && obj->_1C >= 0) {
-                        ids = minigameFxEffectIds[obj->_1C];
+                    if (obj->targetPlayer <= 3 && obj->targetPlayer >= 0) {
+                        ids = minigameFxEffectIds[obj->targetPlayer];
                         spitTrailSlots[0].effectId = ids[0];
                         spitTrailSlots[1].effectId = ids[1];
                         fn_8002F5F4(&target, &dir, &spitTrailHeader);
@@ -399,8 +389,9 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     f32 zoom;
     u32* color;
     s32 i;
+    PPProjectile* projectile = &g_Minigame.pP_projectiles[index];
 
-    color = &minigameFxColors[((PPState*)&g_Minigame)->object[index]._1C];
+    color = &minigameFxColors[projectile->targetPlayer];
     zoom = getCameraByMode(0)->zoom;
     inv = 1.0f / zoom;
     selectSpriteRenderState(0xD);
@@ -1832,9 +1823,9 @@ void starDash_offsetSparkToBone(MGParticle* p) {
             getAnimationCollisionOffset(p->kind - 1, 4, &offset);
         }
     } else {
-        offset.x = g_Minigame.sd.starPos.x;
-        offset.y = -g_Minigame.sd.starPos.y;
-        offset.z = g_Minigame.sd.starPos.z;
+        offset.x = g_Minigame.sD_starPos.x;
+        offset.y = -g_Minigame.sD_starPos.y;
+        offset.z = g_Minigame.sD_starPos.z;
     }
     p->origin.x += offset.x;
     p->origin.y += offset.y;

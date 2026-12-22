@@ -75,7 +75,7 @@ BOOL soundBank_loadMinigamePlayersStep(void) {
                 if (target == characterStaticIndexes[g_Minigame.playerSlots.charID[i]].trackerIdx) {
                     sound_crowd_EffectsStruct._2C += 2;
                     if (sound_crowd_EffectsStruct._2C >= 8) {
-                        g_Minigame._19AB = TRUE;
+                        g_Minigame.charSoundGroupsLoadedInd = TRUE;
                         return TRUE;
                     }
                     return FALSE;
@@ -87,7 +87,7 @@ BOOL soundBank_loadMinigamePlayersStep(void) {
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
         if (++sound_crowd_EffectsStruct._2C >= 8) {
-            g_Minigame._19AB = TRUE;
+            g_Minigame.charSoundGroupsLoadedInd = TRUE;
             return TRUE;
         }
     }
@@ -102,7 +102,7 @@ void soundBank_unloadMinigamePlayers(void) {
     BOOL duplicate;
     s32 fileSlot;
 
-    if (!g_Minigame._19AB) {
+    if (!g_Minigame.charSoundGroupsLoadedInd) {
         return;
     }
     for (slot = 3; slot >= 0; slot--) {

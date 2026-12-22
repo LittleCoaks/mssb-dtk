@@ -453,7 +453,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
         break;
     }
     layoutIndex = g_Minigame.miniGameNumberOfParticipants - 2;
-    if (g_Minigame._19A6 > 1) {
+    if (g_Minigame.toyField_allHitsTurns > 1) {
         hitAll = TRUE;
         toyPlacements = toyFieldLayoutAllHits;
         homeTypes = toyFieldHomeTypesAllHits;

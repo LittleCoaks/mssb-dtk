@@ -935,7 +935,7 @@ void bOD_UpdateBatterAIInputs(void) {
         s8 slot = g_Minigame.minigameControlStruct[0].characterIndex[i];
 
         if (slot >= 0 && slot < 4 && bOD_isCurrentRoster(i) &&
-            g_Minigame.minigameControlStruct[0].battingHandedness[i] != 0) {
+            g_Minigame.minigameControlStruct[0].aiControlledInd[i] != 0) {
             g_Minigame.isAIControlled[slot] = TRUE;
             memset(&g_Minigame.aiInputs[slot], 0, sizeof(InputStruct));
 

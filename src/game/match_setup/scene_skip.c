@@ -12,7 +12,7 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
     if (g_d_GameSettings.minigamesEnabled) {
         int i;
         for (i = 0; i < 4; i++) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0 &&
+            if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
                 g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
                 goto pressCheck;
             }
@@ -72,7 +72,7 @@ void rumblePlayer(int player, int strength) {
         if (g_d_GameSettings.minigamesEnabled) {
             for (i = 0; i < 4; i++) {
                 if (g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
-                    if (g_Minigame.minigameControlStruct[0].battingHandedness[g_Minigame.minigameControlStruct[0].characterIndex[i]] != 0) {
+                    if (g_Minigame.minigameControlStruct[0].aiControlledInd[g_Minigame.minigameControlStruct[0].characterIndex[i]] != 0) {
                         return;
                     }
                     break;

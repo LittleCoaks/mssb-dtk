@@ -1078,7 +1078,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             }
             powerup->basePathPos = (f32)*spot / 10.0f;
             running_basePathPosition(&powerup->pos, powerup->basePathPos, 0.0f);
-            memset(&powerup->_0C, 0, sizeof(VecXYZ));
+            memset(&powerup->velocity, 0, sizeof(VecXYZ));
             powerup->timer = ccs_powerupTimers[1];
         }
     }
@@ -1179,12 +1179,12 @@ void ccsAI_init(void) {
         ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
         if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
             if (ccsAI_earliestStopCycles[strength] < 8) {
-                ai->_6 = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], 8);
+                ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], 8);
             } else {
-                ai->_6 = 8;
+                ai->stopCycle = 8;
             }
         } else {
-            ai->_6 = 0x7F;
+            ai->stopCycle = 0x7F;
         }
         ai->targetKind = 2;
         ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[strength][0], ccsAI_decisionDelayRanges[strength][1]);
@@ -1360,7 +1360,7 @@ void ccsAI_update(void) {
         }
         switch (ai->state) {
         case 0:
-            if (g_Minigame.ccs.chompStateTimer / 120 == ai->_6 - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
+            if (g_Minigame.ccs.chompStateTimer / 120 == ai->stopCycle - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
                 ai->state = 7;
                 break;
             }
@@ -1470,12 +1470,12 @@ void ccsAI_update(void) {
                     int lap = g_Minigame.ccs.chompStateTimer / 120 + 2;
                     int lastLap = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     if (lap < lastLap) {
-                        ai->_6 = RandomInt_Game_Range(lap, lastLap);
+                        ai->stopCycle = RandomInt_Game_Range(lap, lastLap);
                     } else {
-                        ai->_6 = lastLap;
+                        ai->stopCycle = lastLap;
                     }
                 } else {
-                    ai->_6 = 0x7F;
+                    ai->stopCycle = 0x7F;
                 }
                 ai->state = 0;
             }
@@ -1518,12 +1518,12 @@ void ccsAI_update(void) {
                 }
                 if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
                     if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
-                        ai->_6 = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
+                        ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
                     } else {
-                        ai->_6 = g_Minigame.ccs.chompWaitFrames / 120 + 1;
+                        ai->stopCycle = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     }
                 } else {
-                    ai->_6 = 0x7F;
+                    ai->stopCycle = 0x7F;
                 }
                 ai->state = 0;
             }

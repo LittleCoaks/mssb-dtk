@@ -243,7 +243,7 @@ void updateMinigameFielderAnimations(void) {
             continue;
         }
 
-        if (g_Minigame.minigameControlStruct[1].battingHandedness[2 + i] == 0) {
+        if (g_Minigame.playerSlots.batterInd[i] == 0) {
             /* "assigned fielder" path */
             fielderIdx = g_Minigame.minigameFielderIndex[i];
             if ((s8)fielderIdx < 0) {
@@ -721,7 +721,7 @@ void toyFieldUpdateCoinModels(void) {
 
         if (g_Minigame.coinState[i] == 0) {
             rec->_26 = FALSE;
-        } else if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame._199E * 2 + 1] &&
+        } else if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2 + 1] &&
                    (g_Minigame.coinFrameCounter[0] & 1) != 0) {
             rec->_26 = FALSE;
         } else {

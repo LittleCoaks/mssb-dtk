@@ -13097,14 +13097,14 @@ void miniGameDash(void) {
             g_FieldingLogic.dashPtr = &g_FieldingLogic.fielderDashByPort[i];
             g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks[i];
 
-            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame._19BC != 0 &&
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame.toyField_framesSinceTurnEndText != 0 &&
                 i == (s8) g_Minigame.toyField_turnPlayer) {
                 if (minigameDashUpdateFieldingVals(i)) {
                     continue;
                 }
             }
 
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0) {
+            if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0) {
                 minigameDashUpdateFieldingVariables(i);
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
                 minigameDashUpdateFieldingVariables(i);
@@ -13734,16 +13734,16 @@ BOOL minigameDashUpdateFieldingVals(int minigameFielderSlot) {
 
     updateFielder_SpecificValuesEachFrame(fielderIndex);
 
-    if (g_Minigame._19BC == 1 && fielder->distanceFromHomePlate > 25.0f) {
-        g_Minigame._19D0 = 1;
+    if (g_Minigame.toyField_framesSinceTurnEndText == 1 && fielder->distanceFromHomePlate > 25.0f) {
+        g_Minigame.toyField_turnPlayerRunsHomeInd = 1;
     }
 
     if (updateFielderPositionAndVelocityForSpecialActions(fielderIndex) != 0) {
-        if (g_Minigame._19D0 == 0) {
+        if (g_Minigame.toyField_turnPlayerRunsHomeInd == 0) {
             return 0;
         }
     } else {
-        if (g_Minigame._19D0 == 0) {
+        if (g_Minigame.toyField_turnPlayerRunsHomeInd == 0) {
             return 0;
         }
 
@@ -15275,7 +15275,7 @@ void catchAnimationProgression(int fielderIndex) {
     if (fielder->bobble == 2 || fielder->bobble == 3) {
         bobbleDirection(fielderIndex);
         if (g_d_GameSettings.minigamesEnabled) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
+            if (g_Minigame.minigameControlStruct[0].aiControlledInd[fielder->minigamePlayerSlot] == 0) {
                 rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
@@ -15290,7 +15290,7 @@ void catchAnimationProgression(int fielderIndex) {
 
     if (fielder->bobble == 0 || fielder->bobble == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
+            if (g_Minigame.minigameControlStruct[0].aiControlledInd[fielder->minigamePlayerSlot] == 0) {
                 rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
@@ -16018,7 +16018,7 @@ void fielderOnFirePosAndVelo(int fielderIndex) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         idx = fielder->minigamePlayerSlot;
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[idx] == 0) {
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[idx] == 0) {
             rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[idx], 0);
         }
     } else {

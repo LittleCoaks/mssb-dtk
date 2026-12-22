@@ -177,7 +177,7 @@ void initMatchAndStartSimulation(void) {
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         minigames_init();
     }
-    g_Minigame._19AB = 0;
+    g_Minigame.charSoundGroupsLoadedInd = 0;
     fn_3_6C150();
     sound_initMatchSound();
     currentDrawingItem->func = gameSimulationFunction;

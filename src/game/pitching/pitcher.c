@@ -328,7 +328,7 @@ void setDefaultInMemPitcher(void) {
         g_Pitcher.AIInd = 1;
     } else if (g_d_GameSettings.minigamesEnabled) {
         g_Pitcher.AIInd =
-            g_Minigame.minigameControlStruct[0].battingHandedness[MINIGAME_SELECTED_ORDER];
+            g_Minigame.minigameControlStruct[0].aiControlledInd[MINIGAME_SELECTED_ORDER];
     } else {
         g_Pitcher.AIInd = g_GameLogic.pitcherAIInd[g_GameLogic.awayTeamBattingInd_battingTeam];
     }

@@ -1588,7 +1588,7 @@ void starMissionsMinigamesTotalPoints(void) {
             }
             break;
         case STAR_MISSION_TYPE_UNK_54:
-            if (mode == MINI_GAME_ID_PIRANHA_PANIC && g_Minigame._1CB1[slot] <= r->target) {
+            if (mode == MINI_GAME_ID_PIRANHA_PANIC && g_Minigame.pP_timesHit[slot] <= r->target) {
                 MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
             }
             break;

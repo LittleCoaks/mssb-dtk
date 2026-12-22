@@ -420,7 +420,7 @@ void toyfield_drawHud(void) {
         ((MinigameHudScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->_18 = 1;
         insertSceneTask(toyField_updateScoreHud, 2);
     }
-    if (g_Minigame.toyField_turnEndState != 0 && g_Minigame.toyField_turnEndFrames == 1) {
+    if (g_Minigame.toyField_allPanelsBonusState != 0 && g_Minigame.toyField_allPanelsBonusFrames == 1) {
         insertSceneTask(toyFieldHud_allPanelsBonusInit, 2);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME ||
@@ -675,7 +675,7 @@ void toyFieldHud_runsScoredBannerInit(void) {
     OFFSCREEN_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
     toyFieldPlayHazardSound(0x1C, 0x38);
     scene->_18 = 0;
-    g_Minigame._19CD = 1;
+    g_Minigame.toyField_runsAwardState = 1;
     currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
 }
 
@@ -689,7 +689,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
         OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
-        g_Minigame._19CD = 3;
+        g_Minigame.toyField_runsAwardState = 3;
     }
 }
 
@@ -841,7 +841,7 @@ void toyFieldHud_slotMachine(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (g_Minigame.toyField_turnEndState != 0) {
+    if (g_Minigame.toyField_allPanelsBonusState != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
@@ -1573,7 +1573,7 @@ void toyFieldHud_offScreenCharactersUpdate(void) {
     int dz;
     s8 slot;
 
-    if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_turnEndState == 0 &&
+    if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_allPanelsBonusState == 0 &&
         g_Minigame.turnOverStatus == 0) {
         s16* bounds = lbl_3_data_D638;
 

@@ -1,6 +1,5 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameModels
-#define g_Minigame g_Minigame_shared
 #include "game/minigame/minigame_models.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -50,7 +49,6 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-#undef g_Minigame
 
 extern f32 sD_thwompConsts[9];
 extern VecXYZ sD_fireBarCenter;
@@ -140,16 +138,6 @@ static inline PMMeshC* pmGetFirstMesh(int idx) {
     return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
-typedef union _PMMinigame {
-    MiniGameStruct;
-    SDState sd;
-    PPState pp;
-} PMMinigame;
-
-extern PMMinigame g_Minigame;
-
-#define SD g_Minigame.sd
-#define PP g_Minigame.pp
 
 extern void fn_80033B58(void* tex, int sub, int a, int b);
 
@@ -214,11 +202,10 @@ typedef struct {
 #define PM_ASSETS (*(PMCommonAssets*)animRelated)
 
 #define MINIGAME_OFFSET(field) ((u32)&((MiniGameStruct*)0)->field)
-#define PM_WALL_SIZE 0x2C
-#define PM_WALL(i) ((MaybeWallBallStruct*)((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallStruct) + (i) * PM_WALL_SIZE))
 
-extern void wallBall_spawnWallHitPuff(MaybeWallBallStruct* wall, u8 flag);
-extern void starSparks_spawnAtPos(MaybeWallBallStruct* wall);
+
+extern void wallBall_spawnWallHitPuff(WallBallWall* wall, u8 flag);
+extern void starSparks_spawnAtPos(WallBallWall* wall);
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
@@ -682,7 +669,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
 // .text:0x0011A408 size:0x524 mapped:0x8075949C
 void mm_UpdateWallBallBlocks(void) {
     PMEffect* fx;
-    MaybeWallBallStruct* wall;
+    WallBallWall* wall;
     s32 i;
     s32 idx;
     u8 flag;
@@ -690,53 +677,53 @@ void mm_UpdateWallBallBlocks(void) {
     flag = 0;
     FX(0xFB).visible = FALSE;
     for (i = 0; i < 7; i++) {
-        wall = PM_WALL(i);
+        wall = &g_Minigame.wallBallWalls[i];
         FX(0xE6 + i).visible = FALSE;
         FX(0xED + i).visible = FALSE;
         FX(0xF4 + i).visible = FALSE;
         FX(0xFC + i).visible = FALSE;
         FX(0x103 + i).visible = FALSE;
         FX(0x10A + i).visible = FALSE;
-        if (wall->_28 == 0) {
+        if (wall->state == 0) {
             continue;
         }
-        if (wall->_28 == 4) {
-            idx = 0xFC + i + (wall->coinGenerationCategory == 2) * 7;
-            if (wall->coinGenerationCategory == 2) {
+        if (wall->state == 4) {
+            idx = 0xFC + i + (wall->kind == 2) * 7;
+            if (wall->kind == 2) {
                 if (g_Minigame.wallBall_hitNoteBlock == 1) {
                     VecXYZ v;
 
-                    v.x = wall->_0;
+                    v.x = wall->pos.x;
                     v.y = g_Ball.AtBat_Contact_BallPos.y;
-                    v.z = wall->zPositionOfSomeWall;
+                    v.z = wall->pos.z;
                     mm_StartWallAnim(idx, 3);
                     wallBall_spawnNoteBlockBurst(PM_MODEL(idx), &v);
                     callSfx(0x2EB);
                 } else {
-                    mm_StartWallAnim(idx, wall->coinGenerationCategory);
+                    mm_StartWallAnim(idx, wall->kind);
                     callSfx(0x2EC);
                 }
-            } else if (wall->coinGenerationCategory == 0) {
-                mm_StartWallAnim(idx, wall->coinGenerationCategory);
+            } else if (wall->kind == 0) {
+                mm_StartWallAnim(idx, wall->kind);
                 callSfx(0x2E2);
             } else {
-                if (wall->coinGenerationCategory == 1) {
+                if (wall->kind == 1) {
                     flag = 1;
                 }
                 callSfx(0x2FF);
             }
             wallBall_spawnWallHitPuff(wall, flag);
             if (flag) {
-                wall->_28 = 0;
+                wall->state = 0;
                 continue;
             }
-            wall->_28 = 5;
-        } else if (wall->_28 == 5) {
+            wall->state = 5;
+        } else if (wall->state == 5) {
             u8 t;
 
-            idx = 0xFC + i + (wall->coinGenerationCategory == 2) * 7;
+            idx = 0xFC + i + (wall->kind == 2) * 7;
             t = (u32)scanBoneAttachmentData(PM_ENTRY((int)idx)->actor);
-            if (t < mm_wallBreakFrames[wall->coinGenerationCategory] / 2 && t % 2 == 0) {
+            if (t < mm_wallBreakFrames[wall->kind] / 2 && t % 2 == 0) {
                 Actor* actor = PM_ENTRY(idx)->actor;
                 u32 j;
 
@@ -749,13 +736,13 @@ void mm_UpdateWallBallBlocks(void) {
                 }
                 continue;
             }
-        } else if (wall->coinGenerationCategory == 0) {
-            if (wall->_24 > wallBall_pitchPowerAndCoinTable[wall->coinGenerationCategory + 4] / 2) {
+        } else if (wall->kind == 0) {
+            if (wall->strength > wallBall_pitchPowerAndCoinTable[wall->kind + 4] / 2) {
                 idx = i + 0xED;
             } else {
                 idx = 0xFB;
             }
-        } else if (wall->coinGenerationCategory == 1) {
+        } else if (wall->kind == 1) {
             idx = i + 0xF4;
         } else {
             idx = i + 0x10A;
@@ -763,15 +750,15 @@ void mm_UpdateWallBallBlocks(void) {
         }
         fx = &FX(idx);
         fx->visible = TRUE;
-        fx->pos.x = wall->_0;
-        fx->pos.y = -wall->_4;
-        fx->pos.z = wall->zPositionOfSomeWall;
+        fx->pos.x = wall->pos.x;
+        fx->pos.y = -wall->pos.y;
+        fx->pos.z = wall->pos.z;
         fx->rot.x = 0.0f;
         fx->rot.y = 0.0f;
         fx->rot.z = 0.0f;
-        fx->rot.x = wall->_18;
+        fx->rot.x = wall->tiltAngle;
         applyUniformScaleToObject(1.75f, idx);
-        if (-fx->pos.y <= wallBall_wallPosTable[7].y && wall->_28 < 4) {
+        if (-fx->pos.y <= wallBall_wallPosTable[7].y && wall->state < 4) {
             PMEffect* shadow = &FX(0xE6 + i);
 
             shadow->visible = TRUE;
@@ -1082,7 +1069,7 @@ void mm_UpdateChainChompItems(void) {
 
 // .text:0x00119878 size:0xBC mapped:0x8075890C
 void mm_UpdateChainChompPowerup(void) {
-    PMMinigame* g = &g_Minigame;
+    MiniGameStruct* g = &g_Minigame;
     PMEffect* fx = &PM_EFFECTS[0xA6];
 
     fx->visible = FALSE;
@@ -1129,8 +1116,8 @@ void mm_UpdatePiranhaBalls(void) {
         shadow = &FX(0x28 + i);
         shadow->visible = FALSE;
         shadow->update = NULL;
-        if (PP.ballState[i] != 0 && PP.ballState[i] != 3 && PP.ballState[i] != 4) {
-            if (PP.ballKind[i] == 5) {
+        if (g_Minigame.pP_ballState[i] != 0 && g_Minigame.pP_ballState[i] != 3 && g_Minigame.pP_ballState[i] != 4) {
+            if (g_Minigame.pP_ballKind[i] == 5) {
                 b->update = NULL;
                 a = b;
                 base = 0xB7;
@@ -1139,35 +1126,35 @@ void mm_UpdatePiranhaBalls(void) {
                 base = 0x85;
             }
             a->visible = TRUE;
-            a->pos.x = PP.ballPos[i].x;
-            a->pos.y = -PP.ballPos[i].y;
-            a->pos.z = PP.ballPos[i].z;
-            if (PP.ballState[i] == 2) {
-                f32 scaleY = mm_piranhaBallScales[0] - PP.x_1C4C[i] * (mm_piranhaBallScales[0] - mm_heldBallMinScale) / mm_heldBallScaleFrames;
+            a->pos.x = g_Minigame.pP_ballPos[i].x;
+            a->pos.y = -g_Minigame.pP_ballPos[i].y;
+            a->pos.z = g_Minigame.pP_ballPos[i].z;
+            if (g_Minigame.pP_ballState[i] == 2) {
+                f32 scaleY = mm_piranhaBallScales[0] - g_Minigame.pP_heldBallScaleFrames[i] * (mm_piranhaBallScales[0] - mm_heldBallMinScale) / mm_heldBallScaleFrames;
 
                 if (PauseSimulation == 0) {
                     applyNonUniformScaleToObject(mm_piranhaBallScales[0], scaleY, mm_piranhaBallScales[0], base + i);
-                    step = PP.x_1C4C[i] + (PP.x_1C1A[i] * -2 + 1);
-                    PP.x_1C4C[i] = step;
+                    step = g_Minigame.pP_heldBallScaleFrames[i] + (g_Minigame.pP_heldBallGrowingInd[i] * -2 + 1);
+                    g_Minigame.pP_heldBallScaleFrames[i] = step;
                     if ((u8)step >= 0x3C) {
-                        PP.x_1C1A[i] = PP.x_1C1A[i] == 0;
+                        g_Minigame.pP_heldBallGrowingInd[i] = g_Minigame.pP_heldBallGrowingInd[i] == 0;
                     }
-                    PP.x_1C4C[i] += PP.x_1C1A[i] * -2 + 1;
+                    g_Minigame.pP_heldBallScaleFrames[i] += g_Minigame.pP_heldBallGrowingInd[i] * -2 + 1;
                 }
                 a->rot.x = 0.0f;
                 a->rot.y = 0.0f;
                 a->rot.z = 0.0f;
-                if (PP.ballKind[i] == 5) {
+                if (g_Minigame.pP_ballKind[i] == 5) {
                     a->pos.y -= 0.5f;
                 }
             } else {
                 applyUniformScaleToObject(mm_piranhaBallScales[0], base + i);
-                if (PP.ballState[i] != 6) {
+                if (g_Minigame.pP_ballState[i] != 6) {
                     f32 angle;
 
-                    dir.x = PP.ballVel[i].x;
+                    dir.x = g_Minigame.pP_ballVelocity[i].x;
                     dir.y = 0.0f;
-                    dir.z = PP.ballVel[i].z;
+                    dir.z = g_Minigame.pP_ballVelocity[i].z;
                     PSVECNormalize((Vec*)&dir, (Vec*)&dir);
                     angle = pmAcosf(PSVECDotProduct((Vec*)&ref, (Vec*)&dir));
                     if (dir.x < 0.0f) {
@@ -1178,16 +1165,16 @@ void mm_UpdatePiranhaBalls(void) {
                         a->rot.x += -0.17453292f;
                     }
                 }
-                if (PP.ballKind[i] == 5 && PP.ballFrames[i] == 1) {
+                if (g_Minigame.pP_ballKind[i] == 5 && g_Minigame.pP_ballFrames[i] == 1) {
                     bobOmbFuseSpark_spawnFollow(i, &a->pos, &a->rot);
                 }
-                if (PP.ballKind[i] == 5) {
+                if (g_Minigame.pP_ballKind[i] == 5) {
                     a->update = mm_AttachPulseTexture;
                 }
                 shadow->visible = TRUE;
-                shadow->pos.x = PP.ballPos[i].x;
+                shadow->pos.x = g_Minigame.pP_ballPos[i].x;
                 shadow->pos.y = -0.05f;
-                shadow->pos.z = PP.ballPos[i].z;
+                shadow->pos.z = g_Minigame.pP_ballPos[i].z;
                 applyUniformScaleToObject(mm_piranhaBallScales[1], 0x28 + i);
             }
         }
@@ -1196,7 +1183,7 @@ void mm_UpdatePiranhaBalls(void) {
 
 // .text:0x001194AC size:0x50 mapped:0x80758540
 void mm_SetPiranhaBallColour(int idx) {
-    u8 frame = mm_piranhaBallColourFrames[PP.ballKind[idx - 0x85]];
+    u8 frame = mm_piranhaBallColourFrames[g_Minigame.pP_ballKind[idx - 0x85]];
 
     idx = idx * sizeof(ActorObjectEntry);
     ((PMModel*)pmGetActorAt(idx))->parts[0]->b->c->d[1].frame = frame;
@@ -1217,7 +1204,7 @@ void mm_UpdatePiranhas(void) {
 
     for (i = 0; i < PP_SPAWNER_COUNT; i++) {
         fx = &FX(0x82 + i);
-        sp = &PP.spawner[i];
+        sp = &g_Minigame.pP_spawners[i];
         fx->visible = FALSE;
         if (sp->mode != 0) {
             fx->visible = TRUE;
@@ -1227,7 +1214,7 @@ void mm_UpdatePiranhas(void) {
             if (sp->mode != 3) {
                 applyUniformScaleToObject(mm_piranhaScales[0][sp->isBig], 0x82 + i);
             } else {
-                f32 t = (f32)sp->_1A / (f32)pP_frameConsts[6];
+                f32 t = (f32)sp->modeFrames / (f32)pP_frameConsts[6];
 
                 f32 scale = pmLerp(mm_piranhaScales[0][sp->isBig], mm_piranhaScales[1][sp->isBig], t);
 
@@ -1240,7 +1227,7 @@ void mm_UpdatePiranhas(void) {
             } else {
                 fx->rot.y = mm_piranhaRestAngles[i];
             }
-            if (sp->mode == 4 && sp->_1C <= 0 && (sp->_1A & 1)) {
+            if (sp->mode == 4 && sp->modeTimer <= 0 && (sp->modeFrames & 1)) {
                 fx->visible = FALSE;
             }
             fx->update = mm_SetPiranhaColour;
@@ -1251,38 +1238,38 @@ void mm_UpdatePiranhas(void) {
 
 // .text:0x00118B18 size:0x7A0 mapped:0x80757BAC
 void mm_UpdatePiranhaAnim(int slot) {
-    PPSpawner* sp = &PP.spawner[slot];
+    PPSpawner* sp = &g_Minigame.pP_spawners[slot];
 
-    sp->_28++;
+    sp->animFrames++;
     if (sp->mode == 1) {
-        if (sp->_1A <= 1) {
+        if (sp->modeFrames <= 1) {
             mm_SetPiranhaAnim(slot, 2, 0, 0, FALSE);
             applyUniformScaleToObject(0.01f, 0x82 + slot);
         } else {
-            applyUniformScaleToObject(LinearInterpolateToNewRange(sp->_1A, 0.0f, pP_frameConsts[5],
+            applyUniformScaleToObject(LinearInterpolateToNewRange(sp->modeFrames, 0.0f, pP_frameConsts[5],
                                                                   mm_piranhaScales[1][sp->isBig],
                                                                   mm_piranhaScales[0][sp->isBig]),
                                       0x82 + slot);
         }
-        if (sp->_1C == 1) {
+        if (sp->modeTimer == 1) {
             mm_SetPiranhaAnim(slot, 0, 0, 6, TRUE);
         }
     } else if (sp->mode == 4) {
-        if (sp->_1A <= 1) {
+        if (sp->modeFrames <= 1) {
             mm_SetPiranhaAnim(slot, 4, 0, 0, FALSE);
         }
-    } else if (sp->_1E == 2) {
+    } else if (sp->framesSinceHit == 2) {
         if (sp->isBig == 0) {
             mm_SetPiranhaAnim(slot, 1, 0, 0, FALSE);
         } else {
             mm_SetPiranhaAnim(slot, 5, 0, 0, FALSE);
         }
-    } else if (sp->_1E == pP_frameConsts[7]) {
-        if (sp->_33 != 0) {
+    } else if (sp->framesSinceHit == pP_frameConsts[7]) {
+        if (sp->anim != 0) {
             mm_SetPiranhaAnim(slot, 0, 0, 6, TRUE);
         }
     } else {
-        if (sp->_2E != 0 && (sp->_26 == 1 || sp->isBig != 0)) {
+        if (sp->spitPendingInd != 0 && (sp->spitWindupFrames == 1 || sp->isBig != 0)) {
             int frame = mm_piranhaSpitFrames[0] - pP_frameConsts[13] - 1;
 
             if (sp->isBig == 0) {
@@ -1290,11 +1277,11 @@ void mm_UpdatePiranhaAnim(int slot) {
             }
             mm_SetPiranhaAnim(slot, 3, frame, 2, FALSE);
         }
-        if (sp->_33 == 3 && sp->_28 == mm_piranhaSpitFrames[1] - mm_piranhaAnimStartFrames[3]) {
+        if (sp->anim == 3 && sp->animFrames == mm_piranhaSpitFrames[1] - mm_piranhaAnimStartFrames[3]) {
             mm_SetPiranhaAnim(slot, 0, 0, 6, TRUE);
-            PP.spawner[slot]._14 = 0.0f;
-            PP.spawner[slot]._0C = 0.0f;
-            PP.spawner[slot].angle = mm_piranhaRestAngles[slot];
+            g_Minigame.pP_spawners[slot]._14 = 0.0f;
+            g_Minigame.pP_spawners[slot]._0C = 0.0f;
+            g_Minigame.pP_spawners[slot].angle = mm_piranhaRestAngles[slot];
         }
     }
 }
@@ -1302,7 +1289,7 @@ void mm_UpdatePiranhaAnim(int slot) {
 // .text:0x001189C8 size:0x150 mapped:0x80757A5C
 void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
     void* data;
-    PPSpawner* sp = &PP.spawner[slot];
+    PPSpawner* sp = &g_Minigame.pP_spawners[slot];
     ActorObjectEntry* obj = PM_ENTRY(0x82 + slot);
     f32 rate = 0.0f;
 
@@ -1326,13 +1313,13 @@ void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
     } else {
         obj->boneParam = 2;
     }
-    sp->_33 = kind;
-    sp->_28 = frame;
+    sp->anim = kind;
+    sp->animFrames = frame;
 }
 
 // .text:0x0011897C size:0x4C mapped:0x80757A10
 void mm_SetPiranhaColour(int idx) {
-    u8 frame = mm_piranhaColourFrames[PP.spawner[idx - 0x82].kind];
+    u8 frame = mm_piranhaColourFrames[g_Minigame.pP_spawners[idx - 0x82].kind];
 
     idx = idx * sizeof(ActorObjectEntry);
     ((PMMeshA*)pmGetActorAt(idx))->b->c->d[1].frame = frame;
@@ -1380,9 +1367,9 @@ void mm_UpdateObjectShadows(void) {
     int i;
 
     if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_STAR_DASH) {
-        for (i = 0; i < (s32)ARRAY_SIZE(SD.fireBarFlame); i++) {
+        for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
             PMEffect* fx = &FX(i);
-            SDFireBarFlame* flame = &SD.fireBarFlame[i];
+            SDFireBarFlame* flame = &g_Minigame.sD_fireBarFlames[i];
 
             fx->visible = FALSE;
             fx->update = NULL;
@@ -1403,7 +1390,7 @@ void mm_AddFlameSprites(void) {
     int i;
 
     addGraphicsElementToScene(node, flameSpriteRecords);
-    for (i = 0; i < (s32)ARRAY_SIZE(SD.fireBarFlame); i++) {
+    for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
         ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
     }
     currentDrawingItem->func = mm_RemoveFlameSprites;
@@ -1418,14 +1405,14 @@ void mm_RemoveFlameSprites(void) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     } else {
-        for (i = 0; i < (s32)ARRAY_SIZE(SD.fireBarFlame); i++) {
-            if (SD.fireBarFlame[i].active == 0) {
+        for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
+            if (g_Minigame.sD_fireBarFlames[i].active == 0) {
                 ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->flags |= UI_FLAG_VISIBLE;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.x = SD.fireBarFlame[i].pos.x;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.y = -SD.fireBarFlame[i].pos.y;
-                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.z = SD.fireBarFlame[i].pos.z;
+                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.x = g_Minigame.sD_fireBarFlames[i].pos.x;
+                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.y = -g_Minigame.sD_fireBarFlames[i].pos.y;
+                ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->pos.z = g_Minigame.sD_fireBarFlames[i].pos.z;
             }
         }
     }
@@ -1518,19 +1505,19 @@ void mm_UpdateCoinBag(void) {
 
     fx[100].visible = FALSE;
     fx[0xE6].visible = FALSE;
-    if (SD.coinBag.active == 1) {
+    if (g_Minigame.sD_coinBag.active == 1) {
         fx[0xE6].visible = TRUE;
-        fx[0xE6].pos.x = SD.coinBag.pos.x;
-        fx[0xE6].pos.y = -SD.coinBag.pos.y;
-        fx[0xE6].pos.z = SD.coinBag.pos.z;
+        fx[0xE6].pos.x = g_Minigame.sD_coinBag.pos.x;
+        fx[0xE6].pos.y = -g_Minigame.sD_coinBag.pos.y;
+        fx[0xE6].pos.z = g_Minigame.sD_coinBag.pos.z;
         fx[0xE6].rot.x = 0.0f;
         fx[0xE6].rot.y = 0.0f;
         fx[0xE6].rot.z = 0.0f;
         fx[100].visible = TRUE;
         fx[100].update = NULL;
-        fx[100].pos.x = SD.coinBag.pos.x;
+        fx[100].pos.x = g_Minigame.sD_coinBag.pos.x;
         fx[100].pos.y = -0.05f;
-        fx[100].pos.z = SD.coinBag.pos.z;
+        fx[100].pos.z = g_Minigame.sD_coinBag.pos.z;
         applyUniformScaleToObject(10.0f, 100);
     }
 }
@@ -1541,13 +1528,13 @@ void mm_UpdateStar(void) {
 
     fx->visible = FALSE;
     FX(0x65).visible = FALSE;
-    if (SD.starActive) {
+    if (g_Minigame.sD_starActiveInd) {
         fx->visible = TRUE;
-        fx->pos.x = SD.starPos.x;
-        fx->pos.y = -SD.starPos.y;
-        fx->pos.z = SD.starPos.z;
+        fx->pos.x = g_Minigame.sD_starPos.x;
+        fx->pos.y = -g_Minigame.sD_starPos.y;
+        fx->pos.z = g_Minigame.sD_starPos.z;
         applyUniformScaleToObject(3.0f, 0xE8);
-        if (SD.starFrames == 0) {
+        if (g_Minigame.sD_starFrames == 0) {
             fx->rot.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
         } else {
             fx->rot.y = radianAngleReduction(0.1f + fx->rot.y);
@@ -1608,7 +1595,7 @@ void mm_UpdateFireBarHub(void) {
     fx[0xE7].pos.y = 0.0f;
     fx[0xE7].rot.x = 0.0f;
     fx[0xE7].rot.z = 0.0f;
-    fx[0xE7].rot.y = shortAngleToRad(0x1000 - SD.fireBarAngle[0]);
+    fx[0xE7].rot.y = shortAngleToRad(0x1000 - g_Minigame.sD_fireBarAngles[0]);
     applyUniformScaleToObject(3.0f, 0xE7);
 }
 
@@ -1620,7 +1607,7 @@ void mm_UpdateThwomps(void) {
 
     for (i = 0; i < 4; i++) {
         fx = &FX(0xE9 + i);
-        thwomp = &SD.thwomp[i];
+        thwomp = &g_Minigame.sD_thwomps[i];
         fx->visible = FALSE;
         fx->update = NULL;
         if (thwomp->state != 0) {
@@ -1641,7 +1628,7 @@ void mm_UpdateThwomps(void) {
 void mm_DrawThwompShadow(int idx) {
     f32 uv[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
     PMEffect* fx = &FX(idx);
-    SDThwomp* thwomp = &SD.thwomp[idx - 0xE9];
+    SDThwomp* thwomp = &g_Minigame.sD_thwomps[idx - 0xE9];
     f32 scale;
     f32 halfW;
     f32 halfH;
@@ -1685,7 +1672,7 @@ void mm_DrawThwompShadow(int idx) {
 
 // .text:0x00117494 size:0xF4 mapped:0x80756528
 void mm_UpdateStarDashPowerup(void) {
-    PMMinigame* g = &g_Minigame;
+    MiniGameStruct* g = &g_Minigame;
     PMEffect* powerup = &FX(0xED);
     PMEffect* shadow = &FX(0x65);
 
@@ -1777,7 +1764,7 @@ void mm_ResetPiranhas(void) {
 
     for (i = 0; i < PP_SPAWNER_COUNT; i++) {
         PMEffect* fx = &FX(0x82 + i);
-        PPSpawner* sp = &PP.spawner[i];
+        PPSpawner* sp = &g_Minigame.pP_spawners[i];
 
         fx->visible = FALSE;
         if (sp->mode != 0) {
@@ -1788,9 +1775,9 @@ void mm_ResetPiranhas(void) {
             applyUniformScaleToObject(mm_piranhaScales[0][sp->isBig], 0x82 + i);
             fx->rot.y = mm_piranhaRestAngles[i];
             fx->update = mm_SetPiranhaColour;
-            if (sp->_1C == 1) {
+            if (sp->modeTimer == 1) {
                 mm_SetPiranhaAnim(i, 0, 0, 6, TRUE);
-                sp->_1C++;
+                sp->modeTimer++;
             }
         }
     }

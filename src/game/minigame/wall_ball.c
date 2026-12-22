@@ -69,28 +69,10 @@ typedef struct {
 } UnkSimulationStruct_31AC0;
 extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
 
-#define MINIGAME_OFFSET(field) ((u32)&((MiniGameStruct*)0)->field)
-#define WALL_BALL_COIN_POSITION_OFFSET MINIGAME_OFFSET(wallBall_coinCoordinates)
-#define WALL_BALL_COIN_VELOCITY_OFFSET MINIGAME_OFFSET(wallBall_coinVelocity)
-#define WALL_BALL_COIN_FRAME_OFFSET MINIGAME_OFFSET(wallBall_coinsVisibleFrameCounter)
-#define WALL_BALL_COIN_VISIBLE_OFFSET MINIGAME_OFFSET(wallBall_coinsVisibleInd)
-#define WALL_BALL_COIN_POSITION_INDEX (WALL_BALL_COIN_POSITION_OFFSET / sizeof(f32))
-#define WALL_BALL_COIN_VELOCITY_INDEX (WALL_BALL_COIN_VELOCITY_OFFSET / sizeof(f32))
 #define WALL_BALL_MAX_COINS 100
 
-/* The wall records at MiniGameStruct.wallBallStruct are 0x2C bytes apart; the
- * header's MaybeWallBallStruct is declared larger, so index them by hand. */
 #define WALL_BALL_WALL_COUNT 7
-#define WALL_BALL_WALL_SIZE 0x2C
-#define WALL_BALL_WALL(index) \
-    ((MaybeWallBallStruct*)((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallStruct) + (index) * WALL_BALL_WALL_SIZE))
 
-/* The coin arrays are declared in MiniGameStruct as their first element only;
- * these index the full 100-entry arrays from the struct base. */
-#define WALL_BALL_COIN_VISIBLE(i) (*((u8*)&g_Minigame + WALL_BALL_COIN_VISIBLE_OFFSET + (i)))
-#define WALL_BALL_COIN_FRAMES(i) (*(s16*)((u8*)&g_Minigame + WALL_BALL_COIN_FRAME_OFFSET + (i) * 2))
-#define WALL_BALL_COIN_POSITION(i) ((VecXYZ*)((u8*)&g_Minigame + WALL_BALL_COIN_POSITION_OFFSET + (i) * 12))
-#define WALL_BALL_COIN_VELOCITY(i) ((VecXYZ*)((u8*)&g_Minigame + WALL_BALL_COIN_VELOCITY_OFFSET + (i) * 12))
 
 
 // .text:0x001160BC size:0x5E0
@@ -111,75 +93,9 @@ void wallBallSituationSwitcher(void) {
     case GAME_STATUS_DEFAULT:
         wallBallPrepareNextPitch();
         break;
-    case GAME_STATUS_AT_BAT: {
-        if (checkForPauses() != 0) {
-            break;
-        }
-
-        if (g_Minigame.wallBallRotatePitchersInd != 0) {
-            wallBallRotatePitchers(0);
-        } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH) {
-            wallBallMultiplayer_AIControl();
-            atBat_Pitcher();
-            wallBallClearAIControlled();
-            wallBallCalc_WallsBroken();
-        }
-
-        if (g_Minigame.ballStoppedBreakingWallsInd) {
-            if (g_Minigame.postBallStoppedCounter < 0x7FFE) {
-                g_Minigame.postBallStoppedCounter++;
-            } else {
-                g_Minigame.postBallStoppedCounter = 0x7FFF;
-            }
-        }
-
-        miniGameFielding();
-
-        if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS) {
-            wallBallCalculateNewWalls();
-            wallBall_updateSomePointers();
-        } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS) {
-            wallBallDropInNewWalls();
-        } else if (g_Minigame.wallBallGameState == WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH) {
-            wallBallHandleWallHit();
-            wallBallUpdateWallWobble();
-        }
-
-        {
-            int i;
-            u8* visible = (u8*)&g_Minigame;
-            u8* frames = (u8*)&g_Minigame;
-            u8* vector = (u8*)&g_Minigame;
-            f32 gravity = wallBall_coinPhysicsConsts[2];
-            f32 floor = sD_coinPhysicsConsts[14];
-            f32 bounce = wallBall_coinPhysicsConsts[3];
-            f32 damping = wallBall_coinPhysicsConsts[4];
-            s16 lifetime = wallBall_frameConsts[4];
-
-            for (i = 0; i < WALL_BALL_MAX_COINS; i++, visible++, frames += 2, vector += 12) {
-                if (visible[WALL_BALL_COIN_VISIBLE_OFFSET]) {
-                    f32* values = (f32*)vector;
-                    ++*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET);
-                    values[WALL_BALL_COIN_POSITION_INDEX] += values[WALL_BALL_COIN_VELOCITY_INDEX];
-                    values[WALL_BALL_COIN_POSITION_INDEX + 1] += values[WALL_BALL_COIN_VELOCITY_INDEX + 1];
-                    values[WALL_BALL_COIN_POSITION_INDEX + 2] += values[WALL_BALL_COIN_VELOCITY_INDEX + 2];
-                    values[WALL_BALL_COIN_VELOCITY_INDEX + 1] -= gravity;
-                    if (values[WALL_BALL_COIN_POSITION_INDEX + 1] < floor) {
-                        values[WALL_BALL_COIN_POSITION_INDEX + 1] = floor;
-                        values[WALL_BALL_COIN_VELOCITY_INDEX + 1] = -values[WALL_BALL_COIN_VELOCITY_INDEX + 1] * bounce;
-                        values[WALL_BALL_COIN_VELOCITY_INDEX] *= damping;
-                        values[WALL_BALL_COIN_VELOCITY_INDEX + 2] *= damping;
-                    }
-                    if (*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET) > lifetime) {
-                        visible[WALL_BALL_COIN_VISIBLE_OFFSET] = FALSE;
-                    }
-                }
-            }
-        }
-
-        wallBallCalculatePointsAndEndTurn();
+    case GAME_STATUS_AT_BAT:
+        wallBallAtBat();
         break;
-    }
     case GAME_STATUS_MINIGAME_NEW_ROUND:
         wallBallCheckRoundsLeft();
         break;
@@ -258,15 +174,15 @@ void wallBallInitializeValues(void) {
         wallBallRotatePitchers(TRUE);
 
         for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
-            WALL_BALL_WALL(i)->_28 = 0;
-            WALL_BALL_WALL(i)->coinRelated[0] = i;
+            g_Minigame.wallBallWalls[i].state = 0;
+            g_Minigame.wallBallWalls[i].row = i;
             g_Minigame.wallIndexTracker[i] = i;
         }
         g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;
         g_Minigame._1A80 = 0;
         g_Minigame._1A78 = 0;
         for (i = 0; i < 2; i++) {
-            (&g_Minigame.wallBallSpecialWallPos)[i] = (i & 1) ? 0 : 6;
+            g_Minigame.wallBall_noteBlockRows[i] = (i & 1) ? 0 : 6;
         }
         g_Minigame.wallBallPitcherRotationCounter = 0;
         g_Minigame.wallBallRotatePitchersInd = FALSE;
@@ -274,7 +190,7 @@ void wallBallInitializeValues(void) {
         g_Minigame.wallBall_hitBowserWall = 0;
         g_Minigame.wallBall_bowserWallIndex = -1;
         g_Minigame.wallBall_UnknownAlways0 = 0;
-        g_Minigame._1A8C[0] = 0;
+        g_Minigame.wallBall_finishPitcherAnimInd = 0;
 
         for (i = 0; i < WALL_BALL_MAX_COINS; i++) {
             g_Minigame.coinState[i] = FALSE;
@@ -457,38 +373,7 @@ void wallBallAtBat(void) {
         wallBallUpdateWallWobble();
     }
 
-    {
-        int i;
-        u8* visible = (u8*)&g_Minigame;
-        u8* frames = (u8*)&g_Minigame;
-        u8* vector = (u8*)&g_Minigame;
-        f32 gravity = wallBall_coinPhysicsConsts[2];
-        f32 floor = sD_coinPhysicsConsts[14];
-        f32 bounce = wallBall_coinPhysicsConsts[3];
-        f32 damping = wallBall_coinPhysicsConsts[4];
-        s16 lifetime = wallBall_frameConsts[4];
-
-        for (i = 0; i < WALL_BALL_MAX_COINS; i++, visible++, frames += 2, vector += 12) {
-            if (visible[WALL_BALL_COIN_VISIBLE_OFFSET]) {
-                f32* values = (f32*)vector;
-                ++*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET);
-                values[WALL_BALL_COIN_POSITION_INDEX] += values[WALL_BALL_COIN_VELOCITY_INDEX];
-                values[WALL_BALL_COIN_POSITION_INDEX + 1] += values[WALL_BALL_COIN_VELOCITY_INDEX + 1];
-                values[WALL_BALL_COIN_POSITION_INDEX + 2] += values[WALL_BALL_COIN_VELOCITY_INDEX + 2];
-                values[WALL_BALL_COIN_VELOCITY_INDEX + 1] -= gravity;
-                if (values[WALL_BALL_COIN_POSITION_INDEX + 1] < floor) {
-                    values[WALL_BALL_COIN_POSITION_INDEX + 1] = floor;
-                    values[WALL_BALL_COIN_VELOCITY_INDEX + 1] = -values[WALL_BALL_COIN_VELOCITY_INDEX + 1] * bounce;
-                    values[WALL_BALL_COIN_VELOCITY_INDEX] *= damping;
-                    values[WALL_BALL_COIN_VELOCITY_INDEX + 2] *= damping;
-                }
-                if (*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET) > lifetime) {
-                    visible[WALL_BALL_COIN_VISIBLE_OFFSET] = FALSE;
-                }
-            }
-        }
-    }
-
+    wallBallUpdateCoins();
     wallBallCalculatePointsAndEndTurn();
 }
 
@@ -501,13 +386,13 @@ void wallBallCalculatePointsAndEndTurn(void) {
             turnEnded = TRUE;
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
                    g_Pitcher.currentStateFrameCounter == 74) {
-            g_Minigame._1A8C[0] = 1;
+            g_Minigame.wallBall_finishPitcherAnimInd = 1;
         }
     } else if (g_Minigame.postBallStoppedCounter > wallBall_frameConsts[2]) {
         turnEnded = TRUE;
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
                g_Minigame.postBallStoppedCounter == wallBall_frameConsts[2]) {
-        g_Minigame._1A8C[0] = 1;
+        g_Minigame.wallBall_finishPitcherAnimInd = 1;
     }
 
     if (turnEnded) {
@@ -638,7 +523,7 @@ void wallBallRotatePitchers(int force) {
     if (g_Minigame.wallBallPitcherRotationCounter == 1 || force) {
         if (g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE || g_Minigame.multiPlayerInd) {
             int prior = (g_Minigame.turnNumberWithinRound + 3) % 4;
-            s8 slot = (s8)*((u8*)&g_Minigame + 0x18E0 + prior);
+            s8 slot = g_Minigame.playerSlots.playOrder[prior];
             s8 fielderIndex = g_Minigame.minigameFielderIndex[slot];
             g_Fielders[fielderIndex].pos.x = g_Minigame.wallBallSomeXPos;
             g_Fielders[fielderIndex].pos.z = g_Minigame.wallBallSomeZPos;
@@ -646,25 +531,25 @@ void wallBallRotatePitchers(int force) {
 
         base = &g_Minigame;
         for (i = 0; i < 4; i++) {
-            s8 character = *((u8*)base + MINIGAME_OFFSET(minigameControlStruct[0].characterIndex) + i);
+            s8 character = g_Minigame.playerSlots.characterIndex[i];
             int relative;
             if (character < 0) continue;
             relative = i - base->turnNumberWithinRound;
             if (relative < 0) relative += base->miniGameNumberOfParticipants;
             if (relative == 0) {
-                g_Minigame.wallBallWaitingLocations[(s8)*((u8*)base + 0x18E0 + i) * 2] = fieldingStartingCoords_regular[0];
-                g_Minigame.wallBallWaitingLocations[(s8)*((u8*)base + 0x18E0 + i) * 2 + 1] = fieldingStartingCoords_regular[1];
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].x = fieldingStartingCoords_regular[0];
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].z = fieldingStartingCoords_regular[1];
             } else {
-                g_Minigame.wallBallWaitingLocations[(s8)*((u8*)base + 0x18E0 + i) * 2] = wallBall_pitcherWaitingOffsets[relative * 2];
-                g_Minigame.wallBallWaitingLocations[(s8)*((u8*)base + 0x18E0 + i) * 2 + 1] = wallBall_pitcherWaitingOffsets[relative * 2 + 1];
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].x = wallBall_pitcherWaitingOffsets[relative * 2];
+                g_Minigame.wallBallWaitingLocations[g_Minigame.playerSlots.playOrder[i]].z = wallBall_pitcherWaitingOffsets[relative * 2 + 1];
             }
         }
         if (force) {
             for (i = 0; i < base->miniGameNumberOfParticipants; i++) {
-                s8 fielderIndex = *((u8*)base + MINIGAME_OFFSET(minigameFielderIndex) + i);
-                g_Fielders[fielderIndex].pos.x = *(f32*)((u8*)base + MINIGAME_OFFSET(wallBallWaitingLocations[0]) + i * 8);
+                s8 fielderIndex = g_Minigame.playerSlots.fielderIndex[i];
+                g_Fielders[fielderIndex].pos.x = g_Minigame.wallBallWaitingLocations[i].x;
                 g_Fielders[fielderIndex].pos.y = 0.0f;
-                g_Fielders[fielderIndex].pos.z = *(f32*)((u8*)base + MINIGAME_OFFSET(wallBallWaitingLocations[1]) + i * 8);
+                g_Fielders[fielderIndex].pos.z = g_Minigame.wallBallWaitingLocations[i].z;
             }
             return;
         }
@@ -687,8 +572,8 @@ void wallBallRotatePitchers(int force) {
             if (g_Minigame.minigameControlStruct[0].characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 InMemFielder* fielder = &g_Fielders[fielderIndex];
-                f32 dx = g_Minigame.wallBallWaitingLocations[i * 2] - fielder->pos.x;
-                f32 dz = g_Minigame.wallBallWaitingLocations[i * 2 + 1] - fielder->pos.z;
+                f32 dx = g_Minigame.wallBallWaitingLocations[i].x - fielder->pos.x;
+                f32 dz = g_Minigame.wallBallWaitingLocations[i].z - fielder->pos.z;
                 f32 distance;
                 dx *= factor;
                 dz *= factor;
@@ -723,16 +608,16 @@ void wallBallUpdateWalls(void) {
 
 // .text:0x001149B8 size:0x74 mapped:0x80753A4C
 int wallBallCompareWalls(const u8* first, const u8* second) {
-    MaybeWallBallStruct* firstWall = WALL_BALL_WALL(*first);
-    MaybeWallBallStruct* secondWall = WALL_BALL_WALL(*second);
+    WallBallWall* firstWall = &g_Minigame.wallBallWalls[*first];
+    WallBallWall* secondWall = &g_Minigame.wallBallWalls[*second];
 
-    if (firstWall->_28 == 3 && secondWall->_28 != 3) {
+    if (firstWall->state == 3 && secondWall->state != 3) {
         return -1;
     }
-    if (firstWall->_28 != 3 && secondWall->_28 == 3) {
+    if (firstWall->state != 3 && secondWall->state == 3) {
         return 1;
     }
-    return firstWall->coinRelated[0] - secondWall->coinRelated[0];
+    return firstWall->row - secondWall->row;
 }
 
 static inline void zeroWords(unsigned int* p, unsigned int count) {
@@ -770,9 +655,9 @@ void wallBallCalculateNewWalls(void) {
     {
         unsigned int rank = 0;
         do {
-            u8 index = *((u8*)&g_Minigame + MINIGAME_OFFSET(wallIndexTracker) + rank);
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-            wall->coinRelated[0] = rank;
+            u8 index = g_Minigame.wallIndexTracker[rank];
+            WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+            wall->row = rank;
             rank++;
         } while (rank < WALL_BALL_WALL_COUNT);
     }
@@ -782,11 +667,11 @@ void wallBallCalculateNewWalls(void) {
         active = 0;
         n = 0;
         do {
-            u8 index = *((u8*)&g_Minigame + MINIGAME_OFFSET(wallIndexTracker) + n);
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-            if (wall->_28 == 3) {
+            u8 index = g_Minigame.wallIndexTracker[n];
+            WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+            if (wall->state == 3) {
                 active++;
-                counts[wall->coinGenerationCategory]++;
+                counts[wall->kind]++;
             }
             n++;
         } while (n < WALL_BALL_WALL_COUNT);
@@ -794,27 +679,27 @@ void wallBallCalculateNewWalls(void) {
     {
         unsigned int rank = 0;
         do {
-            u8 index = *((u8*)&g_Minigame + MINIGAME_OFFSET(wallIndexTracker) + rank);
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-            wall->_C = wallBall_wallPosTable[wall->coinRelated[0]].x;
-            wall->_10 = wallBall_wallPosTable[wall->coinRelated[0]].y;
-            wall->_14 = wallBall_wallPosTable[wall->coinRelated[0]].z;
+            u8 index = g_Minigame.wallIndexTracker[rank];
+            WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+            wall->targetPos.x = wallBall_wallPosTable[wall->row].x;
+            wall->targetPos.y = wallBall_wallPosTable[wall->row].y;
+            wall->targetPos.z = wallBall_wallPosTable[wall->row].z;
             if (rank < active) {
-                wall->_28 = 2;
+                wall->state = 2;
             } else {
-                wall->_0 = wall->_C;
-                wall->_4 = wall->_10;
-                wall->zPositionOfSomeWall = wall->_14;
-                wall->_0 += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->coinRelated[0]].x;
-                wall->_4 += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->coinRelated[0]].y;
-                wall->zPositionOfSomeWall += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->coinRelated[0]].z;
-                wall->_28 = 1;
-                wall->coinGenerationCategory = 1;
-                counts[wall->coinGenerationCategory]++;
-                wall->_24 = wallBall_pitchPowerAndCoinTable[4 + wall->coinGenerationCategory];
+                wall->pos.x = wall->targetPos.x;
+                wall->pos.y = wall->targetPos.y;
+                wall->pos.z = wall->targetPos.z;
+                wall->pos.x += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->row].x;
+                wall->pos.y += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->row].y;
+                wall->pos.z += wallBall_wallPosTable[WALL_BALL_WALL_COUNT + wall->row].z;
+                wall->state = 1;
+                wall->kind = 1;
+                counts[wall->kind]++;
+                wall->strength = wallBall_pitchPowerAndCoinTable[4 + wall->kind];
             }
             wall->_26 = 0;
-            wall->_20 = wall->_1C = wall->_18 = 0.0f;
+            wall->tiltAcceleration = wall->tiltVelocity = wall->tiltAngle = 0.0f;
             rank++;
         } while (rank < WALL_BALL_WALL_COUNT);
     }
@@ -828,7 +713,7 @@ void wallBallCalculateNewWalls(void) {
             for (rank = active; rank < WALL_BALL_WALL_COUNT; rank++) {
                 unsigned int j = 0;
                 do {
-                    if (rank == *((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallSpecialWallPos) + j)) break;
+                    if (rank == g_Minigame.wallBall_noteBlockRows[j]) break;
                     j++;
                 } while (j < 2);
                 if (j < 2) continue;
@@ -837,9 +722,9 @@ void wallBallCalculateNewWalls(void) {
             if (eligibleCount) chosen = eligible[RandomInt_Game(eligibleCount)];
             else chosen = RandomInt_Game_Range(active, WALL_BALL_WALL_COUNT - 1);
             {
-                MaybeWallBallStruct* wall = WALL_BALL_WALL(g_Minigame.wallIndexTracker[chosen]);
-                wall->coinGenerationCategory = 2;
-                wall->_24 = wallBall_pitchPowerAndCoinTable[4 + wall->coinGenerationCategory];
+                WallBallWall* wall = &g_Minigame.wallBallWalls[g_Minigame.wallIndexTracker[chosen]];
+                wall->kind = 2;
+                wall->strength = wallBall_pitchPowerAndCoinTable[4 + wall->kind];
                 counts[1]--;
             }
         }
@@ -847,31 +732,29 @@ void wallBallCalculateNewWalls(void) {
         if (counts[1] > desired) {
             candidateCount = 0;
             {
-                u8* tracker = (u8*)&g_Minigame + active;
-                int* candidatePtr = candidates;
                 unsigned int rank;
-                for (rank = active; rank < WALL_BALL_WALL_COUNT; tracker++, rank++) {
-                    MaybeWallBallStruct* wall = WALL_BALL_WALL(tracker[MINIGAME_OFFSET(wallIndexTracker)]);
-                    if (wall->coinGenerationCategory == 2) continue;
+                for (rank = active; rank < WALL_BALL_WALL_COUNT; rank++) {
+                    WallBallWall* wall = &g_Minigame.wallBallWalls[g_Minigame.wallIndexTracker[rank]];
+                    if (wall->kind == 2) continue;
                     if (rank != 0) {
-                        MaybeWallBallStruct* prev = WALL_BALL_WALL(tracker[MINIGAME_OFFSET(wallIndexTracker) - 1]);
-                        if (prev->coinGenerationCategory == 2) continue;
+                        WallBallWall* prev = &g_Minigame.wallBallWalls[g_Minigame.wallIndexTracker[rank - 1]];
+                        if (prev->kind == 2) continue;
                     }
                     if (rank != WALL_BALL_WALL_COUNT - 1 && desired > 1) {
-                        MaybeWallBallStruct* next = WALL_BALL_WALL(tracker[MINIGAME_OFFSET(wallIndexTracker) + 1]);
-                        if (next->coinGenerationCategory == 2) continue;
+                        WallBallWall* next = &g_Minigame.wallBallWalls[g_Minigame.wallIndexTracker[rank + 1]];
+                        if (next->kind == 2) continue;
                     }
-                    *candidatePtr++ = rank;
+                    candidates[candidateCount] = rank;
                     candidateCount++;
                 }
             }
             if (candidateCount != 0) {
                 while (counts[1] > desired) {
                     int selected = RandomInt_Game(candidateCount);
-                    MaybeWallBallStruct* wall = WALL_BALL_WALL(g_Minigame.wallIndexTracker[candidates[selected]]);
-                    wall->coinGenerationCategory = 0;
+                    WallBallWall* wall = &g_Minigame.wallBallWalls[g_Minigame.wallIndexTracker[candidates[selected]]];
+                    wall->kind = 0;
                     counts[1]--;
-                    wall->_24 = wallBall_pitchPowerAndCoinTable[4 + wall->coinGenerationCategory];
+                    wall->strength = wallBall_pitchPowerAndCoinTable[4 + wall->kind];
                     {
                         unsigned int shift = selected;
                         for (; shift < candidateCount - 1; shift++) candidates[shift] = candidates[shift + 1];
@@ -885,17 +768,17 @@ void wallBallCalculateNewWalls(void) {
     {
         unsigned int n = 0;
         do {
-            *((u8*)&g_Minigame + MINIGAME_OFFSET(_1A7D) + n) = *((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallSpecialWallPos) + n);
+            g_Minigame.wallBall_noteBlockRows[n + 1] = g_Minigame.wallBall_noteBlockRows[n];
             n++;
         } while (n < 1);
     }
     {
         unsigned int rank = 0;
         do {
-            u8 index = *((u8*)&g_Minigame + MINIGAME_OFFSET(wallIndexTracker) + rank);
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-            if (wall->coinGenerationCategory == 2) {
-                g_Minigame.wallBallSpecialWallPos = rank;
+            u8 index = g_Minigame.wallIndexTracker[rank];
+            WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+            if (wall->kind == 2) {
+                g_Minigame.wallBall_noteBlockRows[0] = rank;
                 break;
             }
             rank++;
@@ -911,14 +794,14 @@ void wallBallDropInNewWalls(void) {
     int active = 0;
 
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
-        MaybeWallBallStruct* wall = WALL_BALL_WALL(i);
-        if (wall->_28 == 2) {
-            wall->_0 += wallBall_wallStateOffsets[3];
-            wall->_4 += wallBall_wallStateOffsets[4];
-            wall->zPositionOfSomeWall += wallBall_wallStateOffsets[5];
-            if (wall->zPositionOfSomeWall >= wall->_14) {
-                wall->zPositionOfSomeWall = wall->_14;
-                wall->_28 = 3;
+        WallBallWall* wall = &g_Minigame.wallBallWalls[i];
+        if (wall->state == 2) {
+            wall->pos.x += wallBall_wallStateOffsets[3];
+            wall->pos.y += wallBall_wallStateOffsets[4];
+            wall->pos.z += wallBall_wallStateOffsets[5];
+            if (wall->pos.z >= wall->targetPos.z) {
+                wall->pos.z = wall->targetPos.z;
+                wall->state = 3;
             }
             active++;
         }
@@ -926,15 +809,15 @@ void wallBallDropInNewWalls(void) {
 
     if (active == 0) {
         for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(i);
-            if (wall->_28 == 1) {
-                wall->_0 += wallBall_wallStateOffsets[0];
-                wall->_4 += wallBall_wallStateOffsets[1];
-                wall->zPositionOfSomeWall += wallBall_wallStateOffsets[2];
-                if (wall->_4 <= wall->_10) {
-                    wall->_4 = wall->_10;
-                    wall->_28 = 3;
-                    fn_8004C108((VecXYZ*)&wall->_C, TRUE);
+            WallBallWall* wall = &g_Minigame.wallBallWalls[i];
+            if (wall->state == 1) {
+                wall->pos.x += wallBall_wallStateOffsets[0];
+                wall->pos.y += wallBall_wallStateOffsets[1];
+                wall->pos.z += wallBall_wallStateOffsets[2];
+                if (wall->pos.y <= wall->targetPos.y) {
+                    wall->pos.y = wall->targetPos.y;
+                    wall->state = 3;
+                    fn_8004C108((VecXYZ*)&wall->targetPos.x, TRUE);
                     callSfx(0x2F4);
                 }
                 active++;
@@ -953,38 +836,38 @@ void wallBallHandleWallHit(void) {
     if (g_Ball.pitchHangtimeCounter < 1) return;
 
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
-        MaybeWallBallStruct* wall = WALL_BALL_WALL(i);
+        WallBallWall* wall = &g_Minigame.wallBallWalls[i];
         f32 ballZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.groundYForBounces - wallBall_wallBounceConsts[1];
-        if (wall->_28 != 3 || !(ballZ <= wall->zPositionOfSomeWall) || g_Minigame.ballStoppedBreakingWallsInd) continue;
+        if (wall->state != 3 || !(ballZ <= wall->pos.z) || g_Minigame.ballStoppedBreakingWallsInd) continue;
 
-        wall->_24 -= g_Minigame.wallBallPitchPowerRemaining;
-        if ((s16)wall->_24 <= 0) {
+        wall->strength -= g_Minigame.wallBallPitchPowerRemaining;
+        if ((s16)wall->strength <= 0) {
             int coin;
             u8 count;
-            g_Minigame.wallBallPitchPowerRemaining = -wall->_24;
-            wall->_28 = 4;
-            g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += wallBall_pitchPowerAndCoinTable[7 + wall->coinGenerationCategory];
-            count = (u8)wallBall_nCoinsToGenerate[wall->coinGenerationCategory];
+            g_Minigame.wallBallPitchPowerRemaining = -wall->strength;
+            wall->state = 4;
+            g_Minigame.miniGameLatestPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] += wallBall_pitchPowerAndCoinTable[7 + wall->kind];
+            count = (u8)wallBall_nCoinsToGenerate[wall->kind];
             for (coin = 0; coin < WALL_BALL_MAX_COINS; coin++) {
-                if (WALL_BALL_COIN_VISIBLE(coin) == FALSE) {
+                if (g_Minigame.coinState[coin] == FALSE) {
                     f32 angle;
-                    WALL_BALL_COIN_FRAMES(coin) = 0;
-                    WALL_BALL_COIN_VISIBLE(coin) = TRUE;
-                    WALL_BALL_COIN_POSITION(coin)->x = wallBall_coinSpawnPositions[wall->coinRelated[0]].x;
-                    WALL_BALL_COIN_POSITION(coin)->y = wallBall_coinSpawnPositions[wall->coinRelated[0]].y;
-                    WALL_BALL_COIN_POSITION(coin)->z = wallBall_coinSpawnPositions[wall->coinRelated[0]].z;
+                    g_Minigame.coinFrameCounter[coin] = 0;
+                    g_Minigame.coinState[coin] = TRUE;
+                    g_Minigame.coinPos[coin].x = wallBall_coinSpawnPositions[wall->row].x;
+                    g_Minigame.coinPos[coin].y = wallBall_coinSpawnPositions[wall->row].y;
+                    g_Minigame.coinPos[coin].z = wallBall_coinSpawnPositions[wall->row].z;
                     angle = MTXDegToRad((f32)(rand() % 180));
-                    WALL_BALL_COIN_VELOCITY(coin)->x = wallBall_coinPhysicsConsts[1] * (f32)cos(angle);
-                    WALL_BALL_COIN_VELOCITY(coin)->z = wallBall_coinPhysicsConsts[1] * (f32)sin(angle);
-                    WALL_BALL_COIN_VELOCITY(coin)->y = wallBall_coinPhysicsConsts[0];
+                    g_Minigame.coinVelocity[coin].x = wallBall_coinPhysicsConsts[1] * (f32)cos(angle);
+                    g_Minigame.coinVelocity[coin].z = wallBall_coinPhysicsConsts[1] * (f32)sin(angle);
+                    g_Minigame.coinVelocity[coin].y = wallBall_coinPhysicsConsts[0];
                     if ((u8)--count == 0) break;
                 }
             }
             rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
         } else {
-            wall->_18 = 0.0f;
-            wall->_1C = wallBall_wallMotionConsts[0];
-            wall->_20 = wallBall_wallMotionConsts[1];
+            wall->tiltAngle = 0.0f;
+            wall->tiltVelocity = wallBall_wallMotionConsts[0];
+            wall->tiltAcceleration = wallBall_wallMotionConsts[1];
             callSfx(0x2E1);
             wallBallBounceBallOffWall();
         }
@@ -1004,43 +887,43 @@ void wallBallBounceBallOffWall(void) {
 
 // .text:0x00113D20 size:0x1A0 mapped:0x80752DB4
 void wallBallUpdateWallWobble(void) {
-    MaybeWallBallStruct* wall;
+    WallBallWall* wall;
     int i;
     s8 crossed = FALSE;
 
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         f32 previous;
         s8 sign;
-        wall = WALL_BALL_WALL(i);
-        previous = wall->_18;
+        wall = &g_Minigame.wallBallWalls[i];
+        previous = wall->tiltAngle;
 
-        if (previous == 0.0f && wall->_1C == 0.0f) {
+        if (previous == 0.0f && wall->tiltVelocity == 0.0f) {
             continue;
         }
 
-        wall->_18 = (f32)(wall->_1C * cos(previous) + wall->_18);
-        if (wall->_18 >= 0.0f) {
+        wall->tiltAngle = (f32)(wall->tiltVelocity * cos(previous) + wall->tiltAngle);
+        if (wall->tiltAngle >= 0.0f) {
             sign = -1;
         } else {
             sign = 1;
         }
 
-        if (previous < wall->_18) {
-            if (previous < 0.0f && wall->_18 >= 0.0f) crossed = TRUE;
+        if (previous < wall->tiltAngle) {
+            if (previous < 0.0f && wall->tiltAngle >= 0.0f) crossed = TRUE;
         } else {
-            if (previous > 0.0f && wall->_18 <= 0.0f) crossed = TRUE;
+            if (previous > 0.0f && wall->tiltAngle <= 0.0f) crossed = TRUE;
         }
 
         if (crossed) {
-            wall->_1C *= wallBall_wallMotionConsts[2];
-            if (fabs(wall->_1C) < wall->_20 * wallBall_wallMotionConsts[2]) {
-                wall->_20 = 0.0f;
-                wall->_1C = 0.0f;
-                wall->_18 = 0.0f;
+            wall->tiltVelocity *= wallBall_wallMotionConsts[2];
+            if (fabs(wall->tiltVelocity) < wall->tiltAcceleration * wallBall_wallMotionConsts[2]) {
+                wall->tiltAcceleration = 0.0f;
+                wall->tiltVelocity = 0.0f;
+                wall->tiltAngle = 0.0f;
             }
             crossed = FALSE;
         }
-        wall->_1C += sign * wall->_20;
+        wall->tiltVelocity += sign * wall->tiltAcceleration;
     }
 }
 
@@ -1063,25 +946,25 @@ void wallBallCalc_WallsBroken(void) {
 
     total = 0;
     {
-        u8* indexPtr = (u8*)&g_Minigame;
+        // Walks the struct by bytes: indexing wallIndexTracker gives other registers.
+        u8* cursor = (u8*)&g_Minigame;
         i = 0;
         do {
-            u8 index = indexPtr[MINIGAME_OFFSET(wallIndexTracker)];
-            u8* wallEntry = (u8*)&g_Minigame + index * WALL_BALL_WALL_SIZE;
-            total += *(s16*)(wallEntry + MINIGAME_OFFSET(wallBallStruct._24));
-            if (wallEntry[MINIGAME_OFFSET(wallBallStruct.coinGenerationCategory)] == 2) {
+            u8 index = cursor[(u32)&((MiniGameStruct*)0)->wallIndexTracker];
+            total += g_Minigame.wallBallWalls[index].strength;
+            if (g_Minigame.wallBallWalls[index].kind == WALL_BALL_WALL_KIND_NOTE_BLOCK) {
                 i++;
                 break;
             }
             i++;
-            indexPtr++;
+            cursor++;
         } while (i < WALL_BALL_WALL_COUNT);
     }
     if (g_Minigame.wallBallPitchPower >= total) {
         if (i < WALL_BALL_WALL_COUNT) {
             u8 index = g_Minigame.wallIndexTracker[i];
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-            if (g_Minigame.wallBallPitchPower <= total + wall->_24 - 1) {
+            WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+            if (g_Minigame.wallBallPitchPower <= total + wall->strength - 1) {
                 g_Minigame.wallBall_hitNoteBlock = TRUE;
             }
         } else {
@@ -1093,14 +976,14 @@ void wallBallCalc_WallsBroken(void) {
     remaining = g_Minigame.wallBallPitchPower;
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         u8 index = g_Minigame.wallIndexTracker[i];
-        MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-        remaining -= wall->_24;
+        WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+        remaining -= wall->strength;
         if ((s16)remaining < 0) break;
     }
     if (--i >= 0) {
         u8 index = g_Minigame.wallIndexTracker[i];
-        MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-        if (wall->coinGenerationCategory == 1) {
+        WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+        if (wall->kind == 1) {
             g_Minigame.wallBall_bowserWallIndex = i;
             g_Minigame.wallBall_hitBowserWall = TRUE;
         }
@@ -1110,31 +993,22 @@ void wallBallCalc_WallsBroken(void) {
 // .text:0x00113950 size:0xF8 mapped:0x807529E4
 void wallBallUpdateCoins(void) {
     int i;
-    u8* visible = (u8*)&g_Minigame;
-    u8* frames = (u8*)&g_Minigame;
-    u8* vector = (u8*)&g_Minigame;
-    f32 gravity = wallBall_coinPhysicsConsts[2];
-    f32 floor = sD_coinPhysicsConsts[14];
-    f32 bounce = wallBall_coinPhysicsConsts[3];
-    f32 damping = wallBall_coinPhysicsConsts[4];
-    s16 lifetime = wallBall_frameConsts[4];
 
-    for (i = 0; i < WALL_BALL_MAX_COINS; i++, visible++, frames += 2, vector += 12) {
-        if (visible[WALL_BALL_COIN_VISIBLE_OFFSET]) {
-            f32* values = (f32*)vector;
-            ++*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET);
-            values[WALL_BALL_COIN_POSITION_INDEX] += values[WALL_BALL_COIN_VELOCITY_INDEX];
-            values[WALL_BALL_COIN_POSITION_INDEX + 1] += values[WALL_BALL_COIN_VELOCITY_INDEX + 1];
-            values[WALL_BALL_COIN_POSITION_INDEX + 2] += values[WALL_BALL_COIN_VELOCITY_INDEX + 2];
-            values[WALL_BALL_COIN_VELOCITY_INDEX + 1] -= gravity;
-            if (values[WALL_BALL_COIN_POSITION_INDEX + 1] < floor) {
-                values[WALL_BALL_COIN_POSITION_INDEX + 1] = floor;
-                values[WALL_BALL_COIN_VELOCITY_INDEX + 1] = -values[WALL_BALL_COIN_VELOCITY_INDEX + 1] * bounce;
-                values[WALL_BALL_COIN_VELOCITY_INDEX] *= damping;
-                values[WALL_BALL_COIN_VELOCITY_INDEX + 2] *= damping;
+    for (i = 0; i < WALL_BALL_MAX_COINS; i++) {
+        if (g_Minigame.coinState[i]) {
+            g_Minigame.coinFrameCounter[i]++;
+            g_Minigame.coinPos[i].x += g_Minigame.coinVelocity[i].x;
+            g_Minigame.coinPos[i].y += g_Minigame.coinVelocity[i].y;
+            g_Minigame.coinPos[i].z += g_Minigame.coinVelocity[i].z;
+            g_Minigame.coinVelocity[i].y -= wallBall_coinPhysicsConsts[2];
+            if (g_Minigame.coinPos[i].y < sD_coinPhysicsConsts[14]) {
+                g_Minigame.coinPos[i].y = sD_coinPhysicsConsts[14];
+                g_Minigame.coinVelocity[i].y = -g_Minigame.coinVelocity[i].y * wallBall_coinPhysicsConsts[3];
+                g_Minigame.coinVelocity[i].x *= wallBall_coinPhysicsConsts[4];
+                g_Minigame.coinVelocity[i].z *= wallBall_coinPhysicsConsts[4];
             }
-            if (*(s16*)(frames + WALL_BALL_COIN_FRAME_OFFSET) > lifetime) {
-                visible[WALL_BALL_COIN_VISIBLE_OFFSET] = FALSE;
+            if (g_Minigame.coinFrameCounter[i] > wallBall_frameConsts[4]) {
+                g_Minigame.coinState[i] = FALSE;
             }
         }
     }
@@ -1148,7 +1022,6 @@ void wallBallClearInputs(void) {
 // .text:0x001136FC size:0x220 mapped:0x80752790
 void wallBallAIPitches(void) {
     MiniGameStruct* minigame = &g_Minigame;
-    u8* indexPtr = (u8*)minigame;
     int i = 0;
     u8 difficulty = minigame->minigameControlStruct[0].aIStrength[(s8)minigame->minigamePlayerSelectedOrder];
     s16 minimum = 0;
@@ -1156,21 +1029,19 @@ void wallBallAIPitches(void) {
     int lastSpecial = 0;
 
     do {
-        u8 index = indexPtr[MINIGAME_OFFSET(wallIndexTracker)];
-        u8* wallEntry = (u8*)minigame + index * WALL_BALL_WALL_SIZE;
-        minimum += *(s16*)(wallEntry + MINIGAME_OFFSET(wallBallStruct._24));
-        if (wallEntry[MINIGAME_OFFSET(wallBallStruct.coinGenerationCategory)] == 2) {
+        u8 index = g_Minigame.wallIndexTracker[i];
+        minimum += minigame->wallBallWalls[index].strength;
+        if (minigame->wallBallWalls[index].kind == WALL_BALL_WALL_KIND_NOTE_BLOCK) {
             lastSpecial = i;
             i++;
             break;
         }
         i++;
-        indexPtr++;
     } while ((s8)i < WALL_BALL_WALL_COUNT);
     if ((s8)i < WALL_BALL_WALL_COUNT) {
         u8 index = g_Minigame.wallIndexTracker[(s8)i];
-        MaybeWallBallStruct* wall = WALL_BALL_WALL(index);
-        maximum = minimum + wall->_24 - 1;
+        WallBallWall* wall = &g_Minigame.wallBallWalls[index];
+        maximum = minimum + wall->strength - 1;
     }
 
     if (RandomInt_Game(100) < wallBall_aiOffsetChance[difficulty][(s8)lastSpecial]) {
@@ -1204,16 +1075,16 @@ void wallBallMultiplayer_AIControl(void) {
 
     i = 0;
     do {
-        *((u8*)base + MINIGAME_OFFSET(portOfAIBeingProcessed) + i) = FALSE;
+        g_Minigame.portOfAIBeingProcessed[i] = FALSE;
         i++;
     } while (i < 4);
 
     i = 0;
     do {
-        s8 character = *((s8*)base + MINIGAME_OFFSET(minigameControlStruct[0].characterIndex) + i);
+        s8 character = g_Minigame.playerSlots.characterIndex[i];
         if (character < 0 || character >= 4) continue;
         if ((s8)i != (s8)g_Minigame.minigamePlayerSelectedOrder) continue;
-        if (!*((u8*)base + MINIGAME_OFFSET(minigameControlStruct[0].battingHandedness) + i)) continue;
+        if (!g_Minigame.playerSlots.aiControlledInd[i]) continue;
 
         g_Minigame.portOfAIBeingProcessed[character] = TRUE;
         memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
