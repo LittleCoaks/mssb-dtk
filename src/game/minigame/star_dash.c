@@ -126,6 +126,7 @@ extern SDMinigame g_Minigame;
 
 s8 sD_pulseStep = -1;
 
+static u8 lbl_3_bss_B784[0xC]; /* never referenced */
 static u8 sD_thwompDifficulty;
 static u8 sD_thwompCount;
 static u8 sD_pulseTexData[0x40] ATTRIBUTE_ALIGN(32);

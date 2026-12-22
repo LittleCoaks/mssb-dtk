@@ -2629,8 +2629,8 @@ start at the beginning of each section.
 | `match_setup/pause_menu.c` | `.data 0xF510-0xFA68` | The first 40-byte table starts on an eight-byte boundary. `CommonUIFiles_pauseMenu` follows at `0xF538`. Leave `0xF50C-0xF510` unassigned. |
 | `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
 | `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
-| `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6A0` | The unused byte at `0xB698` and firework toggle at `0xB699` take eight bytes with alignment. Leave `0xB6A0-0xB6B8` in a generated object until its owner is known. |
-| `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB788` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`, but dtk refuses an auto split at the 2-aligned `0xB782`, so the split ends at the 8-aligned `0xB788`. Leave `0xB788-0xB790` in a generated object: nothing references it, and it may end this unit or start `chain_chomp_sprint.c`. `align:16` on `chain_chomp_sprint.c` satisfies dtk but fails the sha1 check, because the compiled object's `.bss` stays 8-aligned and links at `0xB788`. |
+| `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6B8` | The unused byte at `0xB698` and firework toggle at `0xB699` come first. The unreferenced rest was added in the fifth pass (2026-12-20). |
+| `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB790` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last referenced `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`. The unreferenced rest up to `chain_chomp_sprint.c` was added in the fifth pass (2026-12-20). |
 | `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
 | `stats/stat_book.c` | `.data 0x273E0-0x27C98` | The first UI record starts at `0x273E0`. An explicit four-byte pad in this unit shifts every record. Leave `0x273DC-0x273E0` unassigned so both compiled sections match. |
 
@@ -3442,6 +3442,8 @@ modules have no generated objects left.
 | Range | Now | Evidence |
 |---|---|---|
 | debug `.data 0x1F0-0x200` | padding before `stadium_viewer/collision_draw.c` | its GX colour table `gCollisionColors` (`0x240`, passed to `GXSetArray`) is `ATTRIBUTE_ALIGN(32)`; see below |
+| game `.bss 0xB6A0-0xB6B8` | `minigame/bobomb_derby.c`, as part of a `0x1C`-byte block at `0xB69C` | the rule and the layout habit below; the binary does not decide |
+| game `.bss 0xB788-0xB790` | `minigame/star_dash.c`, as part of a `0xC`-byte block at `0xB784` | the same |
 
 **debug `0x1F0`.** `collision_draw.c` had an unreferenced 16-byte zero array at
 `0x230`, just before the colour table. Aligning the table to 32 bytes replaces
@@ -3453,6 +3455,47 @@ it. Their `debug_menu.c` data end at `0xE4` (a `0x38`-byte jump table at
 either (9 to 16 bytes in retail, 21 to 28 in the demos). A function-local
 `static` array is ruled out: MWCC emits it with the file's other data, before
 the jump tables.
+
+**game `0xB6A0` and `0xB788`.** Nothing references these bytes, and several
+layouts link the same game.rel. All of these were built and pass the sha1:
+
+- `0xB6A0`: a block of `0x15`-`0x1C` bytes declared first in `bobomb_derby.c`
+  (it starts at `0xB69C`, since MWCC aligns arrays to 4); `0x11`-`0x18` bytes
+  as `wall_ball.c`'s only `.bss`; `0x1C` bytes declared last in
+  `minigame_models.c` (which must own at least `0xB6B8`, because
+  `machineRecoil` at `0xB6BC` is 4 mod 8); or `0xC` bytes in each of the first
+  two.
+- `0xB788`: `5`-`0xC` bytes declared first in `star_dash.c` (from `0xB784`), or
+  8 bytes declared last in `chain_chomp_sprint.c`.
+
+Two things favour the unit before the gap. "The rule" of the fourth pass gives
+it the block. And unreferenced bytes sit at the end of a unit's `.bss`, not at
+the start. Of the 34 game units with their own `.bss`, none starts with more
+than 4 unreferenced bytes. Besides these two, 11 end in an unreferenced block
+of 5 bytes or more, and in 13 more the code uses only the first part of the
+last object. No unit is known whose `.bss` is wholly unreferenced, as
+`wall_ball.c`'s would be. The block sizes are upper bounds: each block runs to
+the next unit's start.
+
+Ruled out:
+
+- Alignment before `minigame_models.c`. Its unreferenced `0x40` bytes at
+  `0xB6C0` look like the 32-aligned 4x4 textures of `star_dash.c`,
+  `piranha_panic.c` and `kinoko.c`, which would start the section at `0xB6A0`.
+  In both demos `machineRecoil` is at `0xB6B4` and the block at `0xB6B8`, so
+  the section is only 8-aligned.
+- Alignment before `chain_chomp_sprint.c`. A 32-aligned object moves the unit
+  to `0xB7A0`. A 16-aligned one links, but nothing in the game uses that
+  alignment.
+- `machineRecoil` as the last member of a larger struct or array: the code
+  for `mm_PlacePitchingMachine` changes.
+
+A shared header with a `static` object is neither shown nor excluded. The test
+was whether every unit that uses a file's functions or data has room for the
+same 9 to 12 bytes at the end of its `.bss`. No file that `bobomb_derby.c` uses
+passes it. `stadium/sta_c4.c` passes for `wall_ball.c`, and `kinoko.c` and
+`stadium/sta_c1.c` pass for `star_dash.c`, but so do about 20 others, mostly
+graphics files, so passing means little.
 
 Lesson: `config/US_DEMO/*/symbols.txt` and `config/JP_DEMO/*/symbols.txt` list
 the referenced addresses of two other builds, and no disc is needed to read
@@ -3494,12 +3537,6 @@ Generated objects with no provable owner:
   it shows that.
 - `.bss 0x80366158`, `0x80367318`: inside the old common block that still
   links as ordinary `.bss`.
-- game `.bss 0xB6A0` (24 unreferenced bytes between `bobomb_derby` and
-  `minigame_models`). `minigame_models.c` already has two unreferenced
-  statics there (`lbl_3_bss_B6B8`, `lbl_3_bss_B6C0`), so this could be a
-  third one declared last; it could also be `wall_ball.c`'s only `.bss`
-  or an 8-aligned tail of `bobomb_derby.c`'s. Revisit when
-  `minigame_models.c` is matched.
 - menus `.bss 0x758-0xAE0` (`stadium_select.c`'s, left for its matcher),
   `0xB644-0xF410` and `0x100B4` (the common area), `.data 0x2E40` and
   `0x3BF8` (shared tables, left on 2026-12-13). See the fourth pass above.

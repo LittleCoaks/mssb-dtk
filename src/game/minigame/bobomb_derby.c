@@ -54,7 +54,9 @@ extern s16 bOD_challenge_nPitches_Points[4][2];
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 bOD_multiInningsAndPitches[8];
 /* MWCC lays .bss out in reverse declaration order: B698 (never referenced) comes
- * first in the section, then the firework toggle at B699. */
+ * first in the section, then the firework toggle at B699, then the block at B69C.
+ * Nothing references that block either; docs/splits.md says why it is here. */
+static u8 lbl_3_bss_B69C[0x1C];
 static u8 lbl_3_bss_B699;
 static u8 lbl_3_bss_B698;
 extern void fn_8003414C(Mtx m);
