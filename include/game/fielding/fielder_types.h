@@ -92,7 +92,7 @@ typedef struct {
     /*0x0113*/ u8 processErrorCode;
     /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
     /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
-    /*0x0116*/ u8 bodyCheckResult;
+    /*0x0116*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x0117*/ u8 pitcher_inPitchingState;
     /*0x0118*/ u8 catcherNotFocusedOnRunnerScoring;
     /*0x0119*/ u8 setThrowSpeedTypeTo9Ind;
@@ -133,7 +133,7 @@ typedef struct {
     /*0x013c*/ u8 throwInterceptionTriggered;
     /*0x013d*/ u8 smashThrowInd;
     /*0x013e*/ u8 IsChemistryThrow;
-    /*0x013f*/ u8 bodyCheckResultThisPlay;
+    /*0x013f*/ E(u8, BODY_CHECK_RESULT) bodyCheckResultThisPlay;
     /*0x0140*/ u8 laserThrowInFlight;
     /*0x0141*/ u8 lastThrowWasLaser;
     /*0x0142*/ u8 _0142;
@@ -249,6 +249,50 @@ typedef enum _FIELDER_VELO_ADJUST {
     /* 8 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_4,        // -0.003, no floor
     /* 9 */ FIELDER_VELO_ADJUST_STOP,                    // velocity 0
 } FIELDER_VELO_ADJUST;
+
+// updateFielderPositionAndVelocityForSpecialActions: what the special-action check did this frame.
+// The callers switch on it: HELD returns at once, ACTION runs the rest of the function, NONE runs the normal movement.
+typedef enum _FIELDER_SPECIAL_MOVE {
+    /* 0 */ FIELDER_SPECIAL_MOVE_NONE,   // no special action; the caller runs its normal movement
+    /* 1 */ FIELDER_SPECIAL_MOVE_ACTION, // a wall jump, clamber, wall splat or jump set the position, or the fielder is in a lockout
+    /* 2 */ FIELDER_SPECIAL_MOVE_HELD,   // the fielder is held in an animation or state that owns its movement (catch, on fire, knockout, body check, running catch, knockback, stun)
+} FIELDER_SPECIAL_MOVE;
+
+// updateFielderPosition_checkFielderCollision and adjustPlayerPosOutsideFoulLine: result of a wall or fielder check.
+typedef enum _FIELDER_COLLISION {
+    /* 0 */ FIELDER_COLLISION_NONE,    // the way is clear
+    /* 1 */ FIELDER_COLLISION_BLOCKED, // a wall, structure, pit or fielder is in the way, or the fielder is outside the foul line
+    /* 2 */ FIELDER_COLLISION_PUSHED,  // the fielder is pushed away from a wall; the out position holds the new spot
+} FIELDER_COLLISION;
+
+// InMemFielder.fielderTrackingBallState: the fielder's ball-tracking state (fielderTrackingBall_* functions).
+typedef enum _FIELDER_TRACKING_BALL_STATE {
+    /* 0 */ FIELDER_TRACKING_BALL_NOT_STARTED, // reset; becomes TRACKING on the first frame with a hit ball
+    /* 1 */ FIELDER_TRACKING_BALL_TRACKING,    // steers toward the ball each frame (fielderTrackingBall_updateVariables)
+    /* 2 */ FIELDER_TRACKING_BALL_FINISHED,    // a catch animation started, or tracking is over
+} FIELDER_TRACKING_BALL_STATE;
+
+// InMemFielder.actionAngleType: the angle between the ball and the fielder's action start (setFielderActionAngleType).
+typedef enum _ACTION_ANGLE_TYPE {
+    /* 0 */ ACTION_ANGLE_TYPE_AHEAD,    // within 45 degrees of the start direction
+    /* 1 */ ACTION_ANGLE_TYPE_SIDE_NEG, // 45 to 112.5 degrees off, on the negative side
+    /* 2 */ ACTION_ANGLE_TYPE_SIDE_POS, // 45 to 112.5 degrees off, on the positive side
+    /* 3 */ ACTION_ANGLE_TYPE_BACKWARD, // more than 112.5 degrees off, either side
+} ACTION_ANGLE_TYPE;
+
+// InMemFielder.presetLocationToStandAt (assignFielderToPresetLocation): 0 and 1 are the two special values.
+// 2 to 10 are indexes into presetFielderLocations, the x,z spots a fielder walks to.
+typedef enum _PRESET_LOCATION {
+    /* 0 */ PRESET_LOCATION_GO_TO_BALL,              // the fielder goes to the ball (AI or human-controlled)
+    /* 1 */ PRESET_LOCATION_OUTFIELD_NO_CATCH_1,     // outfielder with no catch, AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1
+} PRESET_LOCATION;
+
+// InMemFielder.catchAnimKind: the kind of catch animation, from the animation slot's lastCatchAnimation (animation_dispatch.c).
+typedef enum _CATCH_ANIM_KIND {
+    /* 0 */ CATCH_ANIM_KIND_NONE,
+    /* 1 */ CATCH_ANIM_KIND_STANDARD, // lastCatchAnimation 1 or 2
+    /* 2 */ CATCH_ANIM_KIND_DIVE,     // lastCatchAnimation 3; medium confidence, behaves like CATCH_ANIMATION_DIVE
+} CATCH_ANIM_KIND;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
@@ -389,7 +433,7 @@ typedef struct _InMemFielder {
     /*0x1E2*/ u8 lockedOutInd;
     /*0x1E3*/ u8 standingStillInd;
     /*0x1E4*/ u8 always0_notStandingStillInd;
-    /*0x1E5*/ u8 stanceCode;
+    /*0x1E5*/ E(u8, STANCE_CODE) stanceCode;
     /*0x1E6*/ u8 terrainUnderfoot;
     /*0x1E7*/ u8 always0_blocksForceOut;
     /*0x1E8*/ u8 unknown_Unused;
@@ -403,19 +447,19 @@ typedef struct _InMemFielder {
     /*0x1F0*/ u8 unused_movedThisFrame;
     /*0x1F1*/ u8 unused_initSomeDugoutBehaviour;
     /*0x1F2*/ u8 unused_noRunnersToFaceInd;
-    /*0x1F3*/ u8 runningVsLookingAngleCode;
+    /*0x1F3*/ E(u8, RUNNING_VS_LOOKING_ANGLE) runningVsLookingAngleCode;
     /*0x1F4*/ u8 _01F4;
     /*0x1F5*/ s8 baseCurrentlyOn;
     /*0x1F6*/ u8 baseOnLastFrame;
     /*0x1F7*/ s8 lastBaseTouched;
     /*0x1F8*/ E(u8, FIELDER_ZONE) outFieldZoneCode;
-    /*0x1F9*/ u8 throwAnimState;
+    /*0x1F9*/ E(u8, THROW_ANIM_STATE) throwAnimState;
     /*0x1FA*/ u8 atDugoutAtEndOfInning;
     /*0x1FB*/ u8 movedByAnimInd;
     /*0x1FC*/ u8 wallActionFacingAngleInd;
     /*0x1FD*/ u8 tagAnimPlayingInd;
     /*0x1FE*/ u8 anim0FPlayingInd; // no code asks for animation 0x0F
-    /*0x1FF*/ u8 fielderTrackingBallState;
+    /*0x1FF*/ E(u8, FIELDER_TRACKING_BALL_STATE) fielderTrackingBallState;
     /*0x200*/ u8 knockedBackByBallInd;
     /*0x201*/ u8 fielderIsInitialOutfielderSelectedInd;
     /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
@@ -433,7 +477,7 @@ typedef struct _InMemFielder {
     /*0x20E*/ u8 wallReboundApproachStarted;
     /*0x20F*/ u8 onFire;
     /*0x210*/ u8 knockoutStatus;
-    /*0x211*/ u8 bodyCheckResult;
+    /*0x211*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x212*/ E(u8, BODY_CHECK_STATUS) bodyCheckStatus;
     /*0x213*/ u8 bodyCheckRunnerNumber;
     /*0x214*/ u8 bodyCheckBase;
@@ -465,14 +509,14 @@ typedef struct _InMemFielder {
 #endif
     /*0x258*/ u8 bobble;
     /*0x259*/ E(u8, FIELDER_ACTION) action;
-    /*0x25A*/ u8 catchAnimKind;
+    /*0x25A*/ E(u8, CATCH_ANIM_KIND) catchAnimKind;
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
     /*0x25D*/ u8 wallActionFrameCounter;
     /*0x25E*/ E(u8, WALL_JUMP_STATUS) wallJumpStatus;
     /*0x25F*/ u8 wallActionCountDown;
     /*0x260*/ u8 runningCatchInd;
-    /*0x261*/ u8 actionAngleType;
+    /*0x261*/ E(u8, ACTION_ANGLE_TYPE) actionAngleType;
     /*0x262*/ u8 runningCatchCountDown;
     /*0x263*/ u8 _0263;
     /*0x264*/ u8 caughtBallInAir;
@@ -689,6 +733,39 @@ typedef enum _BODY_CHECK_STATUS {
     /* 2 */ BODY_CHECK_STATUS_FIELDER_WON,       // the fielder held; the runner is out or stopped
     /* 3 */ BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK, // the runner won; the fielder is knocked back and the ball may come loose
 } BODY_CHECK_STATUS;
+
+// g_FieldingLogic.bodyCheckResult and InMemFielder.bodyCheckResult: outcome of the body check.
+// Set in fielder.c handleBodyCheck2 from the runner's action code. Not the same as BODY_CHECK_STATUS.
+typedef enum _BODY_CHECK_RESULT {
+    /* 0 */ BODY_CHECK_RESULT_NONE,
+    /* 1 */ BODY_CHECK_RESULT_FIELDER_WON, // the runner's check failed (RUNNER_ACTION_BODY_CHECK_FAILED)
+    /* 2 */ BODY_CHECK_RESULT_RUNNER_WON,  // the runner's check landed (RUNNER_ACTION_BODY_CHECK_WON)
+} BODY_CHECK_RESULT;
+
+// InMemFielder.throwAnimState: set from the animation slot's throwState (animation_dispatch.c).
+typedef enum _THROW_ANIM_STATE {
+    /* 0 */ THROW_ANIM_STATE_NONE,
+    /* 1 */ THROW_ANIM_STATE_THROWING,  // a throw animation is playing
+    /* 2 */ THROW_ANIM_STATE_WILD_THROW, // the throw animation for a wild throw (throw type 7)
+} THROW_ANIM_STATE;
+
+// InMemFielder.stanceCode: set each frame by the stance code in fielder.c. Only the values the code names are
+// listed here. 0 and 1 are used in several cases and are left as numbers. 5 to 9 are only tested, never set.
+typedef enum _STANCE_CODE {
+    /* 2 */ STANCE_CODE_READY = 2,         // going to a ball, the ball is in the air, or a live or at-bat state
+    /* 3 */ STANCE_CODE_HOLDING_BALL = 3,  // this fielder has the ball (g_Ball.fielderWBallIndex)
+    /* 4 */ STANCE_CODE_INNING_OVER = 4,   // outs reached OUTS_PER_HALF_INNING
+} STANCE_CODE;
+
+// InMemFielder.runningVsLookingAngleCode: set in setFielderJogVelocity from the angle between the
+// movement direction and the facing direction on the first frame of movement. The sides 2 and 3
+// (about 45 to 135 and 225 to 315 degrees) are left as numbers because their left and right names are not confirmed.
+typedef enum _RUNNING_VS_LOOKING_ANGLE {
+    /* 0 */ RUNNING_VS_LOOKING_FORWARD = 0,               // moving the way the fielder faces (within 45 degrees)
+    /* 1 */ RUNNING_VS_LOOKING_BACKWARD = 1,              // moving the other way (135 to 225 degrees)
+    /* 4 */ RUNNING_VS_LOOKING_START_NOT_BACKWARD = 4,    // started moving from still, not backward (half acceleration)
+    /* 5 */ RUNNING_VS_LOOKING_START_BACKWARD = 5,        // started moving from still, backward (half acceleration)
+} RUNNING_VS_LOOKING_ANGLE;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
