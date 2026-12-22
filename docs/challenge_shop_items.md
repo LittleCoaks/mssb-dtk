@@ -40,11 +40,11 @@ Use `CHALLENGE_SHOP_ITEM` from `game/challenge/challenge_items.h` to index it.
   `shopItemStatBoosts`: `50.0f`, also verified in the original game REL.
 - `src/game/fielding/fielder.c` reads index 3 or the former `_4F` for the
   fielding bonus.
-- The original menus function `fn_2_4C6A8` clears **20** bytes starting at
+- The original menus function `challenge_activateShopItems` clears **20** bytes starting at
   settings offset `0x3C`. It enables permanent items from Challenge-state
   flags at `0x43C2`, then enables the selected one-game item indexed by the
   signed byte at Challenge-state offset `0x444B` (`-1` means none).
-- The menu table `lbl_2_data_373C` has 20 signed-short entries:
+- The menu table `challengeShopItemIsEquippable` has 20 signed-short entries:
   `{1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1}`. Together with the stat
   readers and the shop inventory, this identifies the last two slots as
   Secret Map and Superstar. Secret Map's identification is by elimination;

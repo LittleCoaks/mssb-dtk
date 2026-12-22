@@ -46,7 +46,7 @@ void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
         pitch = swing;
     } else {
         starIndex = translateStarPitchHitIndex(star - 1);
-        if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
+        if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0) {
             swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
             pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
         } else {
@@ -200,7 +200,7 @@ void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
         pitch = swing;
     } else {
         starIndex = translateStarPitchHitIndex(star - 1);
-        if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
+        if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0) {
             swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
             pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
         } else {

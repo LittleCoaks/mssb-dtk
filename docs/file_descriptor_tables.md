@@ -28,7 +28,7 @@ An index table that maps into one of these says what it maps (`recordsCharacterT
 values with the enum.
 
 Many of these sit inside a compiler data pool: code loads the pool base and adds an immediate, so only the base
-carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x5F4]` for what is named
+carries a relocation. That is why C in `src/` may still write `debugBatOrder_characterSelect[0x5F4]` for what is named
 `MenuCommonTexFiles_text0323C` here, and why splitting the symbol does not change any match.
 
 ## main.dol
@@ -91,15 +91,15 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `challengeMapModelsFileDescriptor` | `lbl_2_data_2FE48` | code, medium | single descriptor |
 | `recordsScreenTextFileDescriptor` | split from `lbl_2_data_20C00` | code, medium | single descriptor |
 | `cupModelsFileDescriptorChallengeMap` | split from `lbl_2_data_2FE58` | code, medium | single descriptor |
-| `MenuCommonTexFiles_mainMenu` | split from `lbl_2_data_180` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
-| `MenuCommonTexFiles_text0323C` | split from `lbl_2_data_720` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
-| `MenuCommonTexFiles_captainSelect` | split from `lbl_2_data_19E8` | content, medium | same 16 slots as menuCommonTexFiles_* |
-| `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). fn_2_8E6A4 loads one for the records screen through `recordsCharacterToCharID_menus`. |
+| `MenuCommonTexFiles_mainMenu` | split from `mainMenuDebugMenuText` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
+| `MenuCommonTexFiles_text0323C` | split from `debugBatOrder_characterSelect` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
+| `MenuCommonTexFiles_captainSelect` | split from `debugMenuText_captainSelect` | content, medium | same 16 slots as menuCommonTexFiles_* |
+| `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). mapModels_loadRecordsCharacterTask loads one for the records screen through `recordsCharacterToCharID_menus`. |
 | `recordsCharacterToCharID_menus` | `lbl_2_data_2FDC0` | code, high | index table, u32[32]: records screen character (`selectedCharacter`, one per character without colour variants) -> `CHAR_ID`. Same values as the DOL's `recordsCharacterToCharID`. |
 | `recordsCharacterToCharID` | `lbl_800E869C` | code, high | index table, u8[32] in the DOL: records character -> `CHAR_ID`, the same values as `recordsCharacterToCharID_menus`. Used by ball_water.c (`grandPrixBest`), challenge_board.c, challenge_map_models.c and records_screen.c. Named although its data sits in the auto-generated unit `auto_08_800E8300_data` (not 100% in a unit): the owner chose to name it anyway. |
 | `CharacterCaptainSelectModelFiles` | `lbl_2_data_241C` | code, high | [CHAR_ID], 54 records: each character's Captain Select model (`prop/captain_select/`). Indexed by `stats.CharID` and the load task's `charIDs`. |
 | `CharacterCaptainSelectModelFiles_text42BE8` | split from `lbl_2_data_12EC0` | code, medium | [CHAR_ID], 54 records: a partial copy of `CharacterCaptainSelectModelFiles` (slots 24-26, 29-47, 52-53 are Mario's model; the four Dry Bones slots are the gray one). rep_08E8.c reads it with a stride of 19, past its end. The two pointers after it are now `lbl_2_data_13220` / `lbl_2_data_13224`. |
-| `challengeMapTexturesFileDescriptorChallengeScript` | `lbl_2_data_1323C` | code, high | single descriptor: challenge map textures, read by the challenge script (fn_2_4EB64 in challenge_message.c) |
+| `challengeMapTexturesFileDescriptorChallengeScript` | `lbl_2_data_1323C` | code, high | single descriptor: challenge map textures, read by the challenge script (loadChallengeMapTextures in challenge_message.c) |
 | `MenuCommonTexFiles_teamSelect` | `lbl_2_data_18B4` | content, high | the 16 slots of `MenuCommonTexFiles_*`; unreferenced |
 | `MenuCommonTexFiles_stadiumSelect` | `lbl_2_data_1314` | content, high | the 16 slots; unreferenced |
 | `MenuCommonTexFiles_stadiumSelectUI` | `lbl_2_data_2E1EC` | content, high | the 16 slots; unreferenced |
@@ -112,7 +112,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `TeamLogoFiles_mainMenu` | `lbl_2_data_474` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
 | `HelpAndOptionsTextFiles_characterSelect` | `lbl_2_data_D24` | code, high | slots 1 and 2 after `MenuCommonTexFiles_text0323C`, read together |
 | `TeamLogoFiles_characterSelect` | `lbl_2_data_D44` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
-| `ChallengeMapSceneFiles` | split from `lbl_2_data_2ECE4` | code, medium | UI record list (ends with type 3), not a descriptor table; trailing pair: 0 = challenge map textures, 1 = sky panoramas |
+| `ChallengeMapSceneFiles` | split from `saveSelectFileRecords` | code, medium | UI record list (ends with type 3), not a descriptor table; trailing pair: 0 = challenge map textures, 1 = sky panoramas |
 
 ## debug.rel
 
@@ -142,5 +142,5 @@ Symbols that hold descriptors but were left alone, and why:
 - `lbl_1_data_F968` (debug): The facts check out: fn_1_1CBE4 indexes it by (u8)item+0x14 << 4 and calls ARAMTransfer, and the dossier shows 24 development test-model packs. The symbol is 0x1A0 bytes, though, and its last 0x20 bytes are function pointers. The data asm shows fn_1_26AF8 relocations inside it, not the fn_1_1ADA4 / 
 - `lbl_1_data_108F0` (debug): No rename. The symbol is a mixed object and needs a split first.
 - `gGroundTextureFile` (debug): No rename. It is a mixed struct with an unresolved first record.
-- `lbl_2_data_2E9A4` (menus, rep_0DE0.c): a single mushroom-cup model descriptor, unreferenced. The cup scene that rep_0DE0 draws is not identified yet, so the name would need a placeholder-file suffix. Proposal: `cupModelsFileDescriptor<Scene>` once rep_0DE0 is named.
+- `mushroomCupFileDescriptor` (menus, rep_0DE0.c): a single mushroom-cup model descriptor, unreferenced. The cup scene that rep_0DE0 draws is not identified yet, so the name would need a placeholder-file suffix. Proposal: `cupModelsFileDescriptor<Scene>` once rep_0DE0 is named.
 - The 16-slot `MenuCommonTexFiles_*` copies, the split `MenuCommonTexFiles_mainMenu` / `_text0323C` / `_titleScreen` pieces and the `TeamLogoFiles_*` pieces are one table in the original source, most likely a header compiled into each menus.rel file. The split follows the symbol boundaries dtk found, not the source.

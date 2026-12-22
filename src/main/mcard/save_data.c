@@ -130,14 +130,14 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
 }
 
 // Sanity check of the loaded Challenge state: no character twice in the saved
-// lineup, a valid difficulty, _43BC within 0..1000 and, in the second form, a
+// lineup, a valid difficulty, coins within 0..1000 and, in the second form, a
 // valid captain.
 BOOL validateChallengeSave(void) {
     BOOL ok = TRUE;
     s32 i;
     s32 j;
 
-    if (g_Challenge._1606 != 0 && g_Challenge._441B == 0) {
+    if (g_Challenge.fileCleared != 0 && g_Challenge.inProgress == 0) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (g_Challenge.savedLineup[i].charID == g_Challenge.savedLineup[j].charID && i != j) {
@@ -148,7 +148,7 @@ BOOL validateChallengeSave(void) {
         if (g_Challenge.difficulty >= 4) {
             ok = FALSE;
         }
-        if (g_Challenge._43BC < 0 || g_Challenge._43BC > 1000) {
+        if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
             ok = FALSE;
         }
         return ok;
@@ -163,7 +163,7 @@ BOOL validateChallengeSave(void) {
     if (g_Challenge.difficulty >= 4) {
         ok = FALSE;
     }
-    if (g_Challenge._43BC < 0 || g_Challenge._43BC > 1000) {
+    if (g_Challenge.coins < 0 || g_Challenge.coins > 1000) {
         ok = FALSE;
     }
     if (g_Challenge.captain >= 6) {

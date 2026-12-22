@@ -126,7 +126,7 @@ The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `ov
 
 `src/menus/challenge/challenge_script.c`, header `include/menus/challenge/challenge_script.h`.
 
-A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_3EA44`, `CS_WAIT_3EA44`) until the function gets a real name. The text-related opcodes:
+A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_PLAYER_BEATS_HOST`, `CS_WAIT_PLAYER_BEATS_HOST`) until the function gets a real name. The text-related opcodes:
 
 | op | macro | effect |
 |---|---|---|
@@ -209,6 +209,6 @@ The table itself is still assembly (`auto_08_800FEF70_data`): it sits between `m
 ## Open questions
 
 - **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
-- **Portrait ids 6-9** and the yes/no prompt styles (`lbl_2_data_38CC`).
+- **Portrait ids 6-9** and the yes/no prompt styles (`yesNoPromptStyles`).
 - **Text ID names.** `text.h` names the menu text IDs whose meaning the code shows (`TEXT_MENUS_*`, `TEXT_RECORDS_*`); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A full per-bank enum would need each ID's meaning from code, not from the file's contents.
 - **Header labels and Records sub-screens.** `MenuScreenInfo.label` (records 7 and 8's frame) is not understood, and header ids `0x54`-`0x5A` (Records sub-screens) wait for their setters' names.

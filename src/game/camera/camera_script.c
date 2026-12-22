@@ -2388,8 +2388,8 @@ extern s32 championshipCameraMotionIDs[];
 // Model part the camera looks at, per character.
 extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS];
 
-void whiteScreen_fadeOut(void);
-void whiteScreen_hold(void);
+void cutscene_crossfadeTask(void);
+void cutscene_holdPictureTask(void);
 BOOL isCaptainFielderAnimFinished(int);
 BOOL isActorAnimFinished(int);
 extern void** getAnimObjectActor(void*);
@@ -4328,7 +4328,7 @@ BOOL camScript_runCommands(void) {
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
                 g_pCamera->scripts[0].holdPictureFrames = 2;
-                insertSceneTask(whiteScreen_hold, 6);
+                insertSceneTask(cutscene_holdPictureTask, 6);
             }
             ctx->cmd += 1;
             continue;
@@ -4415,7 +4415,7 @@ BOOL camScript_runCommands(void) {
             if (g_pCamera->scripts[0].crossfadeActive == 0) {
                 g_pCamera->scripts[0].crossfadeActive = 1;
                 g_pCamera->scripts[0].crossfadeFrames = ctx->cmd[1];
-                insertSceneTask(whiteScreen_fadeOut, 6);
+                insertSceneTask(cutscene_crossfadeTask, 6);
             }
             ctx->cmd += 2;
             continue;
@@ -4423,7 +4423,7 @@ BOOL camScript_runCommands(void) {
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
                 g_pCamera->scripts[0].holdPictureFrames = ctx->cmd[1];
-                insertSceneTask(whiteScreen_hold, 6);
+                insertSceneTask(cutscene_holdPictureTask, 6);
             }
             ctx->cmd += 2;
             continue;

@@ -5,7 +5,7 @@
 
 void challenge_playMovie3Task(void);
 void challenge_playMovie2Task(void);
-void fn_2_379D0(void);
+void challenge_openingTask(void);
 void fn_2_37D70(void);
 void fn_2_37D74(void);
 void fn_2_37D78(void);

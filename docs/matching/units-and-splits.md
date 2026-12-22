@@ -32,7 +32,7 @@ One pooled base reaches data in another unit (`colorChoices + offset`, or base +
 seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/HVQM4/hvqm4dec, and 2 more
 
 ### Jump or switch table outside any split → add a .data range over it
-The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
+The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (saveSelect_update went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
 seen: debug/debug/test_scenes, main/main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split
@@ -50,7 +50,7 @@ seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/m
 
 ### TU boundary unclear → read the data layout for boundaries
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.
-Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (fn_2_73994 reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
+Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (captainSelect_setCaptainIcons reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
 seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
 
 ### Functions mid-unit look like their own file → test the string base and the data order before splitting
@@ -87,7 +87,7 @@ seen: game/game/fielding/fielder
 
 ### Wrong prototype in another unit's header → declare the correct prototype locally
 Three headers carried `void f(void)` for functions that take arguments. Local extern declarations avoid editing those headers. Check each prototype against the asm, since two others were correct.
-Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of fn_2_46C88. The local declaration keeps all 132 functions exact.
+Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of challengeMap_spawnActorBurst. The local declaration keeps all 132 functions exact.
 seen: menus/menus/challenge/challenge_map_actors, game/game/fielding/fielder
 
 ### Dolphin SDK functions in an Unknown split score 57-82% → set mw_version GC/1.2.5n
@@ -99,9 +99,9 @@ MWCC has no interprocedural register allocation. A merge changes same-TU inlinin
 seen: main/main/text/text
 
 ### Address-window split lands mid-TU → check sibling callees before naming or moving a unit
-`fn_2_112F4` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
+`setElementIndexOnLastFrame` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
 seen: menus/menus/stadium_select/stadium_select
 
 ### Function moved between units drops → match the destination's extern types and data shapes
-A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped fn_2_72E54 to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
+A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped captainSelect_startOverlayShowAnim to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
 seen: menus captain_select/captain_select_overlay, menus text_744C8

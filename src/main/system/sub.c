@@ -340,7 +340,7 @@ BOOL isStarMissionComplete(int charID, int mission) {
             }
         }
         if (flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) {
-            if (g_Challenge._44EF == 0 && g_Challenge._44F0 == 0 &&
+            if (g_Challenge.finalBowserMatch == 0 && g_Challenge.finalBowserMatchPlayed == 0 &&
                 Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER) {
                 return FALSE;
             }

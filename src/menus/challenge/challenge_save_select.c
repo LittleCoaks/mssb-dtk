@@ -19,6 +19,8 @@
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
+#include "menus/character_select/css_work.h"
+#include "main/mcard/save.h"
 
 DebugMenuText lbl_2_data_1F4D8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -50,10 +52,10 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
-s16 lbl_2_bss_9E08;
-extern u8 lbl_2_bss_33FBCC[];
-extern u8 lbl_2_bss_33FB4C[];
-extern u8 menuCursors[];
+s16 saveSelectState;
+extern SaveSelectWork saveSelectWork;
+extern u8 saveSelectMessageBox[];
+extern MenuCursors menuCursors;
 extern MenuControl *menuControlVariables;
 extern u8 menuNumber[];
 extern struct {
@@ -63,7 +65,6 @@ extern struct {
     u8 _3;
 } lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 menuFxVolumes[];
-extern u8 lbl_80354768[];
 extern struct {
     u8 _0[8];
     u16 label;
@@ -71,17 +72,16 @@ extern struct {
 } menuHeaderScreens[];
 extern SceneChangeState sceneTransition;
 
-extern void fn_2_51890(void);
-extern void fn_2_51C58(void);
-extern void fn_2_51A1C(void);
-extern void fn_2_5163C(void);
-extern void fn_2_89F70(void);
-extern void fn_2_82DE8(void);
-extern void fn_2_8ABFC(void);
+extern void saveSelect_initFileMenu(void);
+extern void saveSelect_chooseFileOption(void);
+extern void saveSelect_updateDelete(void);
+extern void saveSelect_loadSavedTeam(void);
+extern void saveSelect_initFileMenuScene(void);
+extern void menuBackground_initTask(void);
+extern void saveSelect_initFileScene(void);
 extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
 extern void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void applyLoadedSaveData(s32, s32);
 extern void freeUIContainer(int arg0);
 extern void messageBox_close(void);
 extern s32 messageBox_handleInput(u16 input);
@@ -91,9 +91,6 @@ extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
-#define B33(off) (lbl_2_bss_33FBCC[off])
-#define B33_S8(off) (((s8 *)lbl_2_bss_33FBCC)[off])
-#define B33_U16(off) (*(u16 *)(lbl_2_bss_33FBCC + (off)))
 
 static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
     memcpy(dst, src, 0x1E);
@@ -139,56 +136,56 @@ static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) 
     dst->UnusedShorts[20] = src->UnusedShorts[20];
 }
 
-static inline void fn_2_52690_startSave(s32 slot, s32 mode) {
+static inline void saveSelect_startSave(s32 slot, s32 mode) {
     startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, slot, mode);
     currentDrawingItem->state = 0;
-    lbl_2_bss_9E08 = 9;
+    saveSelectState = SAVE_SELECT_SAVING;
 }
 
-static inline void fn_2_52690_setScene(s32 mode) {
+static inline void saveSelect_setScene(s32 mode) {
     g_MenuControl.sceneMode = mode;
     g_MenuControl.sceneState = 0;
 }
 
-static inline void fn_2_52690_finish(void) {
-    B33_U16(0) = 0;
-    *(s32 *)(menuCursors + 0x50) = 0;
-    lbl_2_bss_9E08 = 0;
+static inline void saveSelect_finish(void) {
+    saveSelectWork.loadState = 0;
+    menuCursors.challengeSaveFile = 0;
+    saveSelectState = SAVE_SELECT_INIT;
     cardCheck.menuContext = 0;
     removeCurrentDrawingItem();
 }
 
-void fn_2_52690(void) {
+void saveSelect_update(void) {
     s32 v;
     s32 c;
 
-    switch (*(u16 *)&lbl_2_bss_9E08) {
-    case 0:
+    switch (*(u16 *)&saveSelectState) {
+    case SAVE_SELECT_INIT:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        B33_S8(0xF) = -1;
-        B33(0x1A) = 0;
-        *(s32 *)(menuCursors + 0x54) = 0;
-        *(s32 *)(menuCursors + 0x50) = 0;
-        lbl_2_bss_9E08 = 1;
+        saveSelectWork.copySource = -1;
+        saveSelectWork.closeScene = FALSE;
+        menuCursors.challengeFileAction = FILE_OPTION_FIRST;
+        menuCursors.challengeSaveFile = 0;
+        saveSelectState = SAVE_SELECT_OPEN;
         break;
-    case 1:
-        fn_2_52198();
+    case SAVE_SELECT_OPEN:
+        saveSelect_insertSceneTasks();
         g_MatchInfo.menuBackgroundChanged = 1;
         g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
         g_MatchInfo.menuBackground = 0;
-        B33(0x17) = 0x49;
+        saveSelectWork.anim = SAVE_SELECT_ANIM_OPEN;
         if (FILE_MODE == 1) {
             if (cardCheck.cardDeclined != 0) {
-                lbl_2_bss_9E08 = 0xF;
+                saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 break;
             }
-            lbl_2_bss_9E08 = 2;
+            saveSelectState = SAVE_SELECT_ASK_SAVE;
         } else {
-            lbl_2_bss_9E08 = 5;
+            saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
-        *(s32 *)(menuCursors + 0x54) = superstarUnlocked[0xF6];
+        menuCursors.challengeFileAction = superstarUnlocked[0xF6];
         break;
-    case 2:
+    case SAVE_SELECT_ASK_SAVE:
         v = g_MenuControl.sceneMode;
         if (v == 8 || v == 9) {
             if (v == 9) {
@@ -196,62 +193,62 @@ void fn_2_52690(void) {
             } else {
                 cardCheck.menuContext = 1;
             }
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
         } else {
             mcardShowMessage(&cardCheck, 0, 0x34, 0, 0);
             cardCheck.menuContext = 2;
-            lbl_2_bss_9E08 = 3;
+            saveSelectState = SAVE_SELECT_WAIT_ASK_SAVE;
         }
         break;
-    case 3:
+    case SAVE_SELECT_WAIT_ASK_SAVE:
         switch (cardCheck.result) {
         case 2:
             v = g_MenuControl.sceneMode;
             if (v == 9) {
                 g_MatchInfo._39[0] = 1;
             } else if (v == 10) {
-                g_Challenge._43BC = 0;
+                g_Challenge.coins = 0;
             }
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
             break;
         case 3:
         case 4:
             if (g_MenuControl.sceneMode == 10) {
                 mcardShowMessage(&cardCheck, 0, 0x35, 0, 0);
-                lbl_2_bss_9E08 = 4;
+                saveSelectState = SAVE_SELECT_WAIT_ASK_QUIT;
             } else {
-                B33(0x17) = 0x4A;
-                B33_S8(0xF) = -1;
-                lbl_2_bss_9E08 = 0xE;
+                saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+                saveSelectWork.copySource = -1;
+                saveSelectState = SAVE_SELECT_CLOSE_TO_GO_BACK;
             }
             break;
         }
         break;
-    case 4:
+    case SAVE_SELECT_WAIT_ASK_QUIT:
         switch (cardCheck.result) {
         case 2:
-            B33(0x17) = 0x4A;
-            B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+            saveSelectWork.copySource = -1;
+            saveSelectState = SAVE_SELECT_CLOSE;
             break;
         case 3:
         case 4:
-            lbl_2_bss_9E08 = 2;
+            saveSelectState = SAVE_SELECT_ASK_SAVE;
             break;
         }
         break;
-    case 5:
-        if (B33(0x17) != 0x49 && B33(0x21) == 0 && B33(0x19) == 0) {
-            fn_2_52260();
+    case SAVE_SELECT_CHOOSE_FILE:
+        if (saveSelectWork.anim != SAVE_SELECT_ANIM_OPEN && saveSelectWork.menuAnimRunning == 0 && saveSelectWork.animRunning == 0) {
+            saveSelect_chooseFile();
         }
         break;
-    case 6:
-        fn_2_520A4();
+    case SAVE_SELECT_FILE_MENU:
+        saveSelect_updateFileMenu();
         break;
-    case 7:
-        lbl_2_bss_9E08 = 8;
+    case SAVE_SELECT_CONFIRM_START:
+        saveSelectState = SAVE_SELECT_CONFIRM;
         break;
-    case 8:
+    case SAVE_SELECT_CONFIRM:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
         case 0:
             break;
@@ -259,26 +256,26 @@ void fn_2_52690(void) {
             messageBox_close();
             break;
         case 3:
-            if (B33_S8(0xF) != -1) {
+            if (saveSelectWork.copySource != -1) {
                 startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 2);
             } else {
                 startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 0);
             }
             currentDrawingItem->state = 0;
-            lbl_2_bss_9E08 = 9;
+            saveSelectState = SAVE_SELECT_SAVING;
             break;
         case 2:
             messageBox_close();
             break;
         case 4:
-            B33(0x17) = 0x4E;
-            B33_S8(0x10) = B33_S8(0xF);
-            B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 5;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
+            saveSelectWork.endedCopySource = saveSelectWork.copySource;
+            saveSelectWork.copySource = -1;
+            saveSelectState = SAVE_SELECT_CHOOSE_FILE;
             break;
         }
         break;
-    case 9: {
+    case SAVE_SELECT_SAVING: {
         s16 choice = currentDrawingItem->state;
         if (choice == 0) {
             break;
@@ -286,108 +283,108 @@ void fn_2_52690(void) {
         if (FILE_MODE == 1) {
             switch (choice) {
             case 1:
-                if (B33_S8(0xF) != -1) {
-                    B33(0x17) = 0x4E;
-                    B33(0x22) = 0x52;
-                    B33_S8(0x10) = B33_S8(0xF);
-                    B33_S8(0xF) = -1;
-                    lbl_2_bss_9E08 = 5;
+                if (saveSelectWork.copySource != -1) {
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                    saveSelectWork.endedCopySource = saveSelectWork.copySource;
+                    saveSelectWork.copySource = -1;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 } else {
-                    B33(0x17) = 0x4B;
-                    B33(0x22) = 0x52;
-                    B33(0x16) = 100;
-                    lbl_2_bss_9E08 = 0xF;
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                    saveSelectWork.closeDelay = 100;
+                    saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 }
                 break;
             case 0xB:
-                if (B33_S8(0xF) != -1) {
-                    B33(0x22) = 0x52;
-                    lbl_2_bss_9E08 = 5;
+                if (saveSelectWork.copySource != -1) {
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 } else {
                     v = g_MenuControl.sceneMode;
                     if (v == 9) {
                         mcardShowMessage(&cardCheck, 0, 0x24, 0, 0);
                     } else if (v == 10) {
-                        B33(0x17) = 0x4A;
-                        lbl_2_bss_9E08 = 0xF;
+                        saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+                        saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                         break;
                     } else {
                         mcardShowMessage(&cardCheck, 0, 0x1C, 0, 0);
                     }
-                    lbl_2_bss_9E08 = 0x11;
+                    saveSelectState = SAVE_SELECT_WAIT_SAVE_FAILED;
                 }
                 break;
             default:
                 if (cardCheck.menuContext == 2) {
-                    lbl_2_bss_9E08 = 2;
+                    saveSelectState = SAVE_SELECT_ASK_SAVE;
                 } else if (cardCheck.menuContext == 4) {
-                    B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectWork.closeFileMenu = TRUE;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 } else if (cardCheck.menuContext == 1 || cardCheck.menuContext == 3) {
-                    B33(0x17) = 0x4B;
-                    B33(0x16) = 100;
-                    lbl_2_bss_9E08 = 0xF;
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
+                    saveSelectWork.closeDelay = 100;
+                    saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 } else {
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 }
-                B33(0x22) = 0x52;
+                saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                 break;
             }
         } else {
             switch (choice) {
             case 1:
-                if (B33_S8(0xF) != -1) {
-                    if (B33(0x15) == 4) {
-                        B33(0x22) = 0x52;
-                        B33(0xE) = 1;
+                if (saveSelectWork.copySource != -1) {
+                    if (saveSelectWork.selectedOption == FILE_OPTION_DELETE) {
+                        saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                        saveSelectWork.closeFileMenu = TRUE;
                     } else {
-                        B33(0x17) = 0x4F;
-                        B33(0x22) = 0x52;
+                        saveSelectWork.anim = SAVE_SELECT_ANIM_COPIED;
+                        saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                     }
-                    B33_S8(0x10) = B33_S8(0xF);
-                    B33_S8(0xF) = -1;
-                    lbl_2_bss_9E08 = 5;
-                } else if (B33(6) == 1) {
-                    B33(0x17) = 0x4A;
-                    B33(0x22) = 0x52;
+                    saveSelectWork.endedCopySource = saveSelectWork.copySource;
+                    saveSelectWork.copySource = -1;
+                    saveSelectState = SAVE_SELECT_CHOOSE_FILE;
+                } else if (saveSelectWork.exitKind == SAVE_SELECT_EXIT_CONTINUE) {
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                     menuNumber[0x26] = 1;
-                    B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 0xA;
+                    saveSelectWork.closeFileMenu = TRUE;
+                    saveSelectState = SAVE_SELECT_CLOSE;
                 } else {
-                    B33(0x17) = 0x4A;
-                    B33(0x22) = 0x52;
-                    B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 0xA;
-                    B33_U16(2) = 0;
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+                    saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                    saveSelectWork.closeFileMenu = TRUE;
+                    saveSelectState = SAVE_SELECT_CLOSE;
+                    saveSelectWork.fileMenuState = FILE_MENU_INIT;
                 }
                 break;
             default:
-                B33(0x22) = 0x52;
-                if (B33_S8(0xF) != -1) {
-                    B33(0x17) = 0x4E;
-                    B33_S8(0x10) = B33_S8(0xF);
-                    B33_S8(0xF) = -1;
+                saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+                if (saveSelectWork.copySource != -1) {
+                    saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
+                    saveSelectWork.endedCopySource = saveSelectWork.copySource;
+                    saveSelectWork.copySource = -1;
                 }
-                B33(0xE) = 1;
-                lbl_2_bss_9E08 = 5;
+                saveSelectWork.closeFileMenu = TRUE;
+                saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 break;
             }
         }
         break;
     }
-    case 10:
-        if (B33(0x19) != 1 && sceneTransition.covered != 0) {
-            lbl_2_bss_9E08 = 0xB;
+    case SAVE_SELECT_CLOSE:
+        if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
+            saveSelectState = SAVE_SELECT_LEAVE;
         }
         break;
-    case 11:
+    case SAVE_SELECT_LEAVE:
         if (FILE_MODE == 0) {
             freeUIContainer(8);
-            switch ((s32)B33(6)) {
-            case 0:
+            switch ((s32)saveSelectWork.exitKind) {
+            case SAVE_SELECT_EXIT_NEW_GAME:
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
                 break;
-            case 1:
+            case SAVE_SELECT_EXIT_CONTINUE:
                 stopMenuMusic();
                 freeUIContainer(0xF);
                 freeUIContainer(0x12);
@@ -401,8 +398,8 @@ void fn_2_52690(void) {
             case 2:
                 break;
             }
-            B33(6) = 0;
-            fn_2_52690_setScene(1);
+            saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
+            saveSelect_setScene(1);
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
@@ -413,75 +410,75 @@ void fn_2_52690(void) {
             }
             menuNumber[0x26] = 1;
         }
-        fn_2_52690_finish();
+        saveSelect_finish();
         break;
-    case 14:
-        if (B33(0x19) != 1 && sceneTransition.covered != 0) {
-            lbl_2_bss_9E08 = 0xD;
+    case SAVE_SELECT_CLOSE_TO_GO_BACK:
+        if (saveSelectWork.animRunning != 1 && sceneTransition.covered != 0) {
+            saveSelectState = SAVE_SELECT_GO_BACK;
         }
         break;
-    case 13:
+    case SAVE_SELECT_GO_BACK:
         menuNumber[0x26] = 1;
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             freeUIContainer(8);
             changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-            fn_2_52690_setScene(1);
+            saveSelect_setScene(1);
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
             if (g_MenuControl.sceneMode != 10) {
-                fn_2_52690_setScene(8);
+                saveSelect_setScene(8);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
-                fn_2_52690_setScene(9);
+                saveSelect_setScene(9);
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
         }
-        fn_2_52690_finish();
+        saveSelect_finish();
         break;
-    case 12:
+    case SAVE_SELECT_WAIT_MESSAGE:
         if (cardCheck.result != 0) {
             switch (cardCheck.result) {
             case 2:
             case 3:
-                lbl_2_bss_9E08 = 5;
+                saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 break;
             }
         }
         break;
-    case 15:
-        if (B33(0x19) != 1) {
-            if (B33_S8(0x16) > 0) {
-                B33(0x16) = B33(0x16) - 1;
+    case SAVE_SELECT_CLOSE_DELAY:
+        if (saveSelectWork.animRunning != 1) {
+            if (saveSelectWork.closeDelay > 0) {
+                saveSelectWork.closeDelay = saveSelectWork.closeDelay - 1;
             } else {
-                B33(0x16) = 0;
-                B33(0x17) = 0x4A;
-                lbl_2_bss_9E08 = 0xA;
+                saveSelectWork.closeDelay = 0;
+                saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+                saveSelectState = SAVE_SELECT_CLOSE;
             }
         }
         break;
-    case 16:
+    case SAVE_SELECT_WAIT_STRONG_FIRST:
         switch (cardCheck.result) {
         case 1:
         case 2:
             applyLoadedSaveData(2, SELECTED_FILE);
-            B33(0x17) = 0x4A;
-            B33(0x22) = 0x52;
-            B33(0xE) = 1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+            saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+            saveSelectWork.closeFileMenu = TRUE;
+            saveSelectState = SAVE_SELECT_CLOSE;
             break;
         }
         break;
-    case 17:
+    case SAVE_SELECT_WAIT_SAVE_FAILED:
         switch (cardCheck.result) {
         case 2:
-            B33(0x17) = 0x4A;
-            lbl_2_bss_9E08 = 0xF;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+            saveSelectState = SAVE_SELECT_CLOSE_DELAY;
             break;
         case 3:
         case 4:
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
             break;
         }
         break;
@@ -492,14 +489,14 @@ void fn_2_5268C(void) {
     return;
 }
 
-void fn_2_52648(u32 priority) {
-    insertSceneTask(fn_2_52690, priority);
+void saveSelect_start(u32 priority) {
+    insertSceneTask(saveSelect_update, priority);
     Static_Stats_Tables._472B = g_d_GameSettings._06;
 }
 
-void fn_2_52260(void) {
+void saveSelect_chooseFile(void) {
     u16 buf[3];
-    s32 idx = *(s32 *)(menuCursors + 0x50);
+    s32 idx = menuCursors.challengeSaveFile;
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
@@ -508,78 +505,78 @@ void fn_2_52260(void) {
 
     if (buf[1] & PAD_BUTTON_UP) {
         if (--idx < 0) {
-            idx = 2;
+            idx = SAVE_CHALLENGE_SLOTS - 1;
         }
-        if (B33_S8(0xF) != -1 && idx == SELECTED_FILE) {
+        if (saveSelectWork.copySource != -1 && idx == SELECTED_FILE) {
             if (--idx < 0) {
-                idx = 2;
+                idx = SAVE_CHALLENGE_SLOTS - 1;
             }
         }
-        B33(0x17) = 0x4C;
+        saveSelectWork.anim = SAVE_SELECT_ANIM_CURSOR;
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_DOWN) {
-        if (++idx == 3) {
+        if (++idx == SAVE_CHALLENGE_SLOTS) {
             idx = 0;
         }
-        if (B33_S8(0xF) != -1 && idx == SELECTED_FILE) {
-            if (++idx == 3) {
+        if (saveSelectWork.copySource != -1 && idx == SELECTED_FILE) {
+            if (++idx == SAVE_CHALLENGE_SLOTS) {
                 idx = 0;
             }
         }
-        B33(0x17) = 0x4C;
+        saveSelectWork.anim = SAVE_SELECT_ANIM_CURSOR;
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_A) {
         u8 mode = FILE_MODE;
 
         SELECTED_FILE = idx;
         superstarUnlocked[0xF6] = idx;
-        if (mode == 0 && B33_S8(0xF) == -1) {
-            B33_U16(2) = 0;
-            *(s32 *)(menuCursors + 0x54) = 0;
-            lbl_2_bss_9E08 = 6;
+        if (mode == 0 && saveSelectWork.copySource == -1) {
+            saveSelectWork.fileMenuState = FILE_MENU_INIT;
+            menuCursors.challengeFileAction = FILE_OPTION_FIRST;
+            saveSelectState = SAVE_SELECT_FILE_MENU;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-        } else if (mode == 1 || B33_S8(0xF) != -1) {
-            if (B33_S8(0xF) != -1) {
-                if (lbl_80354768[idx + 0xCF5E] != 0) {
-                    mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
+        } else if (mode == 1 || saveSelectWork.copySource != -1) {
+            if (saveSelectWork.copySource != -1) {
+                if (lbl_80354768.challengeSlotUsed[idx] != 0) {
+                    mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-                    lbl_2_bss_9E08 = 7;
+                    saveSelectState = SAVE_SELECT_CONFIRM_START;
                 } else {
                     startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, (u8)idx, 2);
                     sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                     currentDrawingItem->state = 0;
-                    lbl_2_bss_9E08 = 9;
+                    saveSelectState = SAVE_SELECT_SAVING;
                 }
             } else {
-                mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
+                mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-                lbl_2_bss_9E08 = 7;
+                saveSelectState = SAVE_SELECT_CONFIRM_START;
             }
         }
     } else if (buf[1] & PAD_BUTTON_B) {
-        if (B33_S8(0xF) != -1) {
-            B33_S8(0x10) = B33_S8(0xF);
-            B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 6;
-            B33(0x17) = 0x4E;
+        if (saveSelectWork.copySource != -1) {
+            saveSelectWork.endedCopySource = saveSelectWork.copySource;
+            saveSelectWork.copySource = -1;
+            saveSelectState = SAVE_SELECT_FILE_MENU;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
             cardCheck.menuContext = 0;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         } else {
-            B33(0x17) = 0x4A;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
-            B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 0xE;
+            saveSelectWork.copySource = -1;
+            saveSelectState = SAVE_SELECT_CLOSE_TO_GO_BACK;
         }
     }
-    *(s32 *)(menuCursors + 0x50) = idx;
+    menuCursors.challengeSaveFile = idx;
 }
 
-void fn_2_52198(void) {
+void saveSelect_insertSceneTasks(void) {
     s32 screen;
 
-    if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
-        insertSceneTask(fn_2_82DE8, 0x3000);
+        insertSceneTask(menuBackground_initTask, 0x3000);
     }
     if (FILE_MODE == 0) {
         screen = 0xB;
@@ -590,50 +587,50 @@ void fn_2_52198(void) {
     menuNumber[0] = screen;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = menuHeaderScreens[screen].label;
-    insertSceneTask(fn_2_8ABFC, 0x3000);
+    insertSceneTask(saveSelect_initFileScene, 0x3000);
 }
 
-void fn_2_520A4(void) {
-    switch (B33_U16(2)) {
-    case 0:
-        fn_2_51890();
-        insertSceneTask(fn_2_89F70, 0x3000);
-        B33(0x22) = 0x51;
-        B33_U16(2) = 1;
+void saveSelect_updateFileMenu(void) {
+    switch (saveSelectWork.fileMenuState) {
+    case FILE_MENU_INIT:
+        saveSelect_initFileMenu();
+        insertSceneTask(saveSelect_initFileMenuScene, 0x3000);
+        saveSelectWork.menuAnim = FILE_MENU_ANIM_OPEN;
+        saveSelectWork.fileMenuState = FILE_MENU_CHOOSE;
         break;
-    case 1:
-        if (B33(0x22) != 0x51) {
-            fn_2_51C58();
+    case FILE_MENU_CHOOSE:
+        if (saveSelectWork.menuAnim != FILE_MENU_ANIM_OPEN) {
+            saveSelect_chooseFileOption();
         }
         break;
-    case 2:
-        B33(0x22) = 0x52;
-        B33(0xE) = 1;
-        B33_U16(2) = 0;
-        lbl_2_bss_9E08 = 0xA;
+    case FILE_MENU_LEAVE:
+        saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+        saveSelectWork.closeFileMenu = TRUE;
+        saveSelectWork.fileMenuState = FILE_MENU_INIT;
+        saveSelectState = SAVE_SELECT_CLOSE;
         break;
-    case 3:
-        B33(0x22) = 0x52;
-        lbl_2_bss_9E08 = 5;
-        B33(0xE) = 1;
-        B33_U16(2) = 0;
+    case FILE_MENU_BACK:
+        saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+        saveSelectState = SAVE_SELECT_CHOOSE_FILE;
+        saveSelectWork.closeFileMenu = TRUE;
+        saveSelectWork.fileMenuState = FILE_MENU_INIT;
         break;
-    case 4:
-        fn_2_51A1C();
+    case FILE_MENU_DELETE:
+        saveSelect_updateDelete();
         break;
     }
 }
 
-void fn_2_51C58(void) {
+void saveSelect_chooseFileOption(void) {
     u16 buf[3];
-    s32 state = *(s32 *)(menuCursors + 0x54);
-    s32 idx = *(s32 *)(menuCursors + 0x50);
+    s32 state = menuCursors.challengeFileAction;
+    s32 idx = menuCursors.challengeSaveFile;
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
     buf[1] = Static_Stats_Tables.controllerInputs[0].newInput;
     buf[2] = Static_Stats_Tables.controllerInputs[0].processedInput;
-    if (B33(0x21) != 0) {
+    if (saveSelectWork.menuAnimRunning != 0) {
         buf[2] = 0;
         buf[1] = 0;
         buf[0] = 0;
@@ -641,95 +638,96 @@ void fn_2_51C58(void) {
 
     if (buf[1] & PAD_BUTTON_A) {
         switch (state) {
-        case 0:
-            B33(0x17) = 0x4A;
-            memset(lbl_80354768 + SELECTED_FILE * 0x4508 + 0xAF8, 0, 0xB10);
-            memcpy(&g_Challenge, lbl_80354768 + SELECTED_FILE * 0x4508, 0x4508);
+        case FILE_OPTION_FIRST:
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+            // Everything kept from an earlier campaign, from carriedCharacters through fileCleared.
+            memset(lbl_80354768.challenge[SELECTED_FILE].carriedCharacters, 0, 0xB10);
+            memcpy(&g_Challenge, &lbl_80354768.challenge[SELECTED_FILE], sizeof(ChallengeState));
             superstarUnlocked[0xF6] = idx;
-            B33(6) = 0;
-            B33_U16(2) = 2;
+            saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
+            saveSelectWork.fileMenuState = FILE_MENU_LEAVE;
             break;
-        case 1:
+        case FILE_OPTION_CONTINUE:
             applyLoadedSaveData(2, SELECTED_FILE);
-            B33(0x17) = 0x4A;
-            B33(0x22) = 0x52;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
+            saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             menuNumber[0x26] = 1;
-            fn_2_5163C();
+            saveSelect_loadSavedTeam();
             superstarUnlocked[0xF6] = idx;
-            B33(6) = 1;
-            B33(0xE) = 1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectWork.exitKind = SAVE_SELECT_EXIT_CONTINUE;
+            saveSelectWork.closeFileMenu = TRUE;
+            saveSelectState = SAVE_SELECT_CLOSE;
             break;
-        case 2:
-            if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
+        case FILE_OPTION_STRONG_FIRST:
+            if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
                 mcardShowMessage(&cardCheck, 0, 0x38, 0, 0);
             } else {
                 mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
             }
             superstarUnlocked[0xF6] = idx;
-            B33(6) = 0;
-            lbl_2_bss_9E08 = 0x10;
+            saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
+            saveSelectState = SAVE_SELECT_WAIT_STRONG_FIRST;
             break;
-        case 3: {
-            B33(0xF) = SELECTED_FILE;
-            B33(0x15) = 3;
-            memcpy(&g_Challenge, lbl_80354768 + B33_S8(0xF) * 0x4508, 0x4508);
+        case FILE_OPTION_COPY: {
+            saveSelectWork.copySource = SELECTED_FILE;
+            saveSelectWork.selectedOption = FILE_OPTION_COPY;
+            memcpy(&g_Challenge, &lbl_80354768.challenge[saveSelectWork.copySource], sizeof(ChallengeState));
             cardCheck.menuContext = 5;
-            if (++*(s32 *)(menuCursors + 0x50) == 3) {
-                *(s32 *)(menuCursors + 0x50) = 0;
+            if (++menuCursors.challengeSaveFile == SAVE_CHALLENGE_SLOTS) {
+                menuCursors.challengeSaveFile = 0;
             }
-            B33(0xD) = *(s32 *)(menuCursors + 0x50);
-            B33(0x17) = 0x4D;
-            B33_U16(2) = 3;
+            saveSelectWork.shownFile = menuCursors.challengeSaveFile;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_START;
+            saveSelectWork.fileMenuState = FILE_MENU_BACK;
             break;
         }
-        case 4:
-            B33(0xF) = SELECTED_FILE;
-            B33(0x15) = 4;
-            B33_U16(2) = 4;
+        case FILE_OPTION_DELETE:
+            saveSelectWork.copySource = SELECTED_FILE;
+            saveSelectWork.selectedOption = FILE_OPTION_DELETE;
+            saveSelectWork.fileMenuState = FILE_MENU_DELETE;
             break;
-        case 5:
-            B33_U16(2) = 3;
+        case FILE_OPTION_CANCEL:
+            saveSelectWork.fileMenuState = FILE_MENU_BACK;
             break;
         }
         sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (buf[1] & PAD_BUTTON_B) {
         sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
-        B33_U16(2) = 3;
+        saveSelectWork.fileMenuState = FILE_MENU_BACK;
     } else if (buf[2] & PAD_BUTTON_UP) {
-        *(s32 *)(lbl_2_bss_33FBCC + 0x1C) = state;
+        saveSelectWork.previousOption = state;
         do {
             if (--state < 0) {
-                state = 5;
+                state = NUM_FILE_OPTIONS - 1;
             }
-        } while (B33(state + 7) == 0);
-        B33(0x22) = 0x53;
+        } while (saveSelectWork.optionEnabled[state] == 0);
+        saveSelectWork.menuAnim = FILE_MENU_ANIM_CURSOR;
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (buf[2] & PAD_BUTTON_DOWN) {
-        *(s32 *)(lbl_2_bss_33FBCC + 0x1C) = state;
+        saveSelectWork.previousOption = state;
         do {
-            if (++state == 6) {
+            if (++state == NUM_FILE_OPTIONS) {
                 state = 0;
             }
-        } while (B33(state + 7) == 0);
-        B33(0x22) = 0x53;
+        } while (saveSelectWork.optionEnabled[state] == 0);
+        saveSelectWork.menuAnim = FILE_MENU_ANIM_CURSOR;
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
-    *(s32 *)(menuCursors + 0x54) = state;
+    menuCursors.challengeFileAction = state;
 }
 
-void fn_2_51A1C(void) {
-    switch (B33_U16(0x12)) {
+void saveSelect_updateDelete(void) {
+    switch (saveSelectWork.deleteState) {
     case 0:
-        if (B33(0x14) == 0) {
-            mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
+        if (saveSelectWork.deleteConfirmCount == 0) {
+            mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2E, 0, 0);
         } else {
-            mcardShowMessage((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
+            mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2F, 0, 0);
         }
-        B33_U16(0x12) = 1;
+        saveSelectWork.deleteState = 1;
         break;
     case 1:
-        B33_U16(0x12) = 2;
+        saveSelectWork.deleteState = 2;
         break;
     case 2:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
@@ -739,93 +737,93 @@ void fn_2_51A1C(void) {
             messageBox_close();
             break;
         case 3:
-            if (++B33(0x14) == 2) {
+            if (++saveSelectWork.deleteConfirmCount == 2) {
                 fn_2_460EC(SELECTED_FILE);
                 startMemoryCardTask(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
                 cardCheck.menuContext = 4;
                 currentDrawingItem->state = 0;
-                B33(0x14) = 0;
-                B33_U16(0x12) = 3;
+                saveSelectWork.deleteConfirmCount = 0;
+                saveSelectWork.deleteState = 3;
             } else {
-                B33_U16(0x12) = 0;
+                saveSelectWork.deleteState = 0;
             }
             break;
         case 2:
             messageBox_close();
             break;
         case 4:
-            B33(0x22) = 0x52;
-            B33(0xE) = 1;
-            B33_S8(0xF) = -1;
-            B33_U16(0x12) = 0;
-            B33(0x14) = 0;
-            lbl_2_bss_9E08 = 5;
+            saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+            saveSelectWork.closeFileMenu = TRUE;
+            saveSelectWork.copySource = -1;
+            saveSelectWork.deleteState = 0;
+            saveSelectWork.deleteConfirmCount = 0;
+            saveSelectState = SAVE_SELECT_CHOOSE_FILE;
             break;
         }
         break;
     case 3:
         if (currentDrawingItem->state != 0) {
-            B33(0x17) = 0x50;
-            B33(0x22) = 0x52;
-            B33(0xE) = 1;
-            B33_S8(0xF) = -1;
-            B33_U16(0x12) = 0;
-            B33(0x14) = 0;
-            lbl_2_bss_9E08 = 5;
+            saveSelectWork.anim = SAVE_SELECT_ANIM_DELETED;
+            saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
+            saveSelectWork.closeFileMenu = TRUE;
+            saveSelectWork.copySource = -1;
+            saveSelectWork.deleteState = 0;
+            saveSelectWork.deleteConfirmCount = 0;
+            saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
         break;
     }
 }
 
-void fn_2_519F0(void) {
-    insertSceneTask(fn_2_89F70, 0x3000);
+void saveSelect_insertFileMenuTask(void) {
+    insertSceneTask(saveSelect_initFileMenuScene, 0x3000);
 }
 
-void fn_2_51890(void) {
-    if ((s8)lbl_80354768[superstarUnlocked[0xF6] * 0x4508 + 0x1606] != 0) {
-        if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-            *(s32 *)(menuCursors + 0x54) = 1;
-            B33(5) = 3;
-            B33(7) = 0;
-            B33(8) = 1;
-            B33(9) = 1;
-            B33(0xA) = 1;
-            B33(0xB) = 1;
-            B33(0xC) = 1;
+void saveSelect_initFileMenu(void) {
+    if (lbl_80354768.challenge[superstarUnlocked[0xF6]].fileCleared != 0) {
+        if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
+            menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
+            saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;
+            saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_STRONG_FIRST] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_COPY] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         } else {
-            *(s32 *)(menuCursors + 0x54) = 2;
-            B33(5) = 2;
-            B33(7) = 0;
-            B33(8) = 0;
-            B33(9) = 1;
-            B33(0xA) = 1;
-            B33(0xB) = 1;
-            B33(0xC) = 1;
+            menuCursors.challengeFileAction = FILE_OPTION_STRONG_FIRST;
+            saveSelectWork.menuKind = FILE_MENU_CLEARED;
+            saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_STRONG_FIRST] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_COPY] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         }
     } else {
-        if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-            *(s32 *)(menuCursors + 0x54) = 1;
-            B33(5) = 1;
-            B33(7) = 0;
-            B33(8) = 1;
-            B33(9) = 0;
-            B33(0xA) = 1;
-            B33(0xB) = 1;
-            B33(0xC) = 1;
+        if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
+            menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
+            saveSelectWork.menuKind = FILE_MENU_IN_PROGRESS;
+            saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_STRONG_FIRST] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_COPY] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         } else {
-            *(s32 *)(menuCursors + 0x54) = 0;
-            B33(5) = 0;
-            B33(7) = 1;
-            B33(8) = 0;
-            B33(9) = 0;
-            B33(0xA) = 0;
-            B33(0xB) = 0;
-            B33(0xC) = 1;
+            menuCursors.challengeFileAction = FILE_OPTION_FIRST;
+            saveSelectWork.menuKind = FILE_MENU_EMPTY_FILE;
+            saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 1;
+            saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_STRONG_FIRST] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_COPY] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 0;
+            saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         }
     }
 }
 
-void fn_2_5163C(void) {
+void saveSelect_loadSavedTeam(void) {
     CharacterStats *src;
     s32 i;
     CharacterStats *dst;

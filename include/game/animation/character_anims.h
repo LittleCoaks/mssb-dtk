@@ -46,7 +46,7 @@ typedef enum _CHARACTER_ANIM {
     CHARACTER_ANIM_CLAMBER = 0x27,
     CHARACTER_ANIM_WALL_DROP = 0x28, // coming down from a wall
     CHARACTER_ANIM_CLAMBER_CATCH = 0x29,
-    CHARACTER_ANIM_WALL_ACTION_A = 0x2A, // chosen by InMemFielder.wjRelated
+    CHARACTER_ANIM_WALL_ACTION_A = 0x2A, // chosen by InMemFielder.clamberMoveDirection
     CHARACTER_ANIM_WALL_ACTION_B = 0x2B,
     CHARACTER_ANIM_WALL_ACTION_C = 0x2C,
     CHARACTER_ANIM_BASERUN = 0x2D,

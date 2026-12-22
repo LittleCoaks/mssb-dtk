@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_2_1C860 (2026-12-13): no improvement
+## challengeDebug_editStarMissionsTask (2026-12-13): no improvement
 baseline: 99.88% [REG:gs]
   [sweep f122654e] decl: swap declarations `DrawingSceneStruct *nod...` / `ChallengeTrackingStruct...` -> 99.88% (same)
   [sweep 4348a032] decl: swap declarations `ChallengeTrackingStruct...` / `CharStaticIndex *entry;` -> 99.88% (same)
@@ -26,6 +26,6 @@ baseline: 99.88% [REG:gs]
   [sweep f5152636] invert: L73: invert if (character->inGameMissionTra...) / else -> 99.87% (worse)
   [sweep 88234a1c] deinit: L1: `node` initialiser -> assignment after the declarations -> - (build failed)
 
-## fn_2_1C860 (2026-12-13): no improvement
+## challengeDebug_editStarMissionsTask (2026-12-13): no improvement
 baseline: 99.80% [REG:gs]
   [sweep 367ee494] perm: order character,node -> 99.80% (same)

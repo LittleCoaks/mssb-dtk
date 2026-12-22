@@ -74,7 +74,7 @@ The inflation also works the other way: it can prove that several symbols
 are one TU's commons. If a symbol's slot equals its real size plus the sizes
 of the symbols after it, those symbols are one object, and the first one
 carries its real size in `symbols.txt`. A pointer is the best case, since
-its real size is 4. In menus.rel `lbl_2_bss_340140` is a pointer whose slot
+its real size is 4. In menus.rel `hugeAnimStructPtr` is a pointer whose slot
 is `0x7C = 4 + 4 + 0x74`, so it and the next two symbols are one TU
 (`challenge_map_models.c`). The same check groups `stadiumRampTexObj` +
 `stadiumRampTlutObj` (a `GXTexObj`, `0x2C = 0x20 + 0xC`),
@@ -115,13 +115,13 @@ builds of the real units).
   earlier object already placed and commons that any object, earlier or
   later, defines for real. A real definition anywhere drops the common, and
   a duplicate common goes to the first object in link order. This explains
-  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
+  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `savedLineUpInfo`
   group, which `character_select` placed earlier.
 - Unreferenced commons count twice in the gap after an object's first
   common: once in the inflated slot, and once as the objects themselves. If
   the first common really takes `R` bytes and nothing after it is
   referenced, the gap to the next object is `R + 2 * P`. menus
-  `lbl_2_bss_B644` is `4 + 2 * 0x1188 = 0x2314`.
+  `menuRelBootStartTick` is `4 + 2 * 0x1188 = 0x2314`.
 - The demo builds' symbol lists (`config/US_DEMO`, `config/JP_DEMO`) test an
   inflation formula without a disc: where a type changed size between
   builds, the right formula holds in all of them.

@@ -68,7 +68,7 @@ A `u8` field assigned -1 compiles to `li 0xff`. Retyping a shared header field b
 seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, game/game/fielding/fielder, game/game/minigame/bobomb_derby, and 12 more
 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
-The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (castleFireball_updateExplosion 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
+The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: mainMenu_startStepWithoutAnim went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (castleFireball_updateExplosion 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
 `neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
 `lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (menuHeader_update 99.47 to 100).
 seen: main/main/frontend/menu_header, game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/main/frontend/game_setup_screen, main/main/team_management/team_management_screens, main/main/team_management/check_stars_menu, and 11 more
@@ -84,7 +84,7 @@ In fn_800E2AB0 the plane width is u16. Test the type of the local that passes th
 seen: main/HVQM4/hvqm4dec, game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
-A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (fn_2_EC54 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
+A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (css_returnToCaptainSelect 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
 seen: debug/debug/sound_test, debug/debug/test_scenes, debug/debug/bat_sim, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
@@ -170,7 +170,7 @@ A `charIdA` parameter as u8, s8, u16 or s16 scored 62.26, and int or u32 scored 
 seen: game/game/stats/stat_lookups, main/main/effects/ball_water, main/main/model/model, stadium_draw, and 2 more
 
 ### Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
-`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted fn_2_12B60 from 44.11% to 97.08%.
+`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted captainSelect_updateCursors from 44.11% to 97.08%.
 seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captain_select/teamselect, twelve-small pass, and 2 more
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
@@ -190,7 +190,7 @@ seen: debug/debug/test_scenes, game/game/fielding/fielder, main/main/mcard/mcard
 seen: main/main/model/actor_util, main/main/model/body_physics, captainSelectScreenInputs, debug REL
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
-Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (fn_2_4AEE4 to 99.94%). A cached local gets one extension, and each re-read gets its own.
+Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (challenge_applyOpponentMinigameResult to 99.94%). A cached local gets one extension, and each re-read gets its own.
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
@@ -252,7 +252,7 @@ A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion 
 seen: menus/menus/challenge/challenge_results
 
 ### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
-fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
+css_fillSlotRandomly compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
 seen: menus/menus/character_select/character_select
 
 ### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
@@ -260,7 +260,7 @@ camera_getViewPathAngles is inlined twice into camera_updateViewPath. Strength r
 seen: game/game/camera/camera
 
 ### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
-fn_2_C7DC stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
+css_fillSlotRandomly stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
 seen: menus/menus/character_select/character_select
 
 ### Packed pixels or fields differ only in registers and order → cast each packed value to its width in the packing macro

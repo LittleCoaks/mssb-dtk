@@ -39,7 +39,7 @@ Same byte size does not mean same body. Fifteen 436-byte functions were identica
 seen: menus/menus/challenge/challenge_board, game/game/stadium/sta_c5, game/game/fielding/fielder, general
 
 ### Caller stuck low because a callee is still a stub → write callees first, leaves before callers
-MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `fn_2_CCBC` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_foulBall` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
+MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `css_initScreen` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_foulBall` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
 seen: game/game/fielding/fielder, menus/menus/character_select/character_select, game/game/baserunning/runner
 
 ### Ghidra names and types do not fit → check .ghidra_cache and the real headers, then re-map

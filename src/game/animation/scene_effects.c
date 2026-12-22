@@ -479,7 +479,7 @@ static s32 lbl_3_data_12CB8[18] = {
     8000000, 0, 0, 40000, 128, 64,
 };
 
-static u32 fireworkPattern0[294] = {
+static u32 fireworkPoints0[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -519,7 +519,7 @@ static u32 fireworkPattern0[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 fireworkPattern1[162] = {
+static u32 fireworkPoints1[162] = {
     0x80508000, 0x80008000, 0x00005DAB, 0x53193E5A, 0x00008000, 0x386E3E5A, 0x00005772, 0x28ED3E5A,
     0x000048CC, 0x00003E5A, 0x00002D7F, 0x21DA3E5A, 0x00000223, 0x23353E5A, 0x000019CA, 0x47A83E5A,
     0x00000DAC, 0x71653E5A, 0x00003791, 0x66183E5A, 0x00005B76, 0x7E833E5A, 0x000017D1, 0x22873E5A,
@@ -543,7 +543,7 @@ static u32 fireworkPattern1[162] = {
     0x000126FD, 0x5CC83E5A,
 };
 
-static u32 fireworkPattern2[162] = {
+static u32 fireworkPoints2[162] = {
     0x80508000, 0x80008000, 0x00006120, 0x38283C7E, 0x000069EF, 0x0F413C7E, 0x00004273, 0x1CE83C7E,
     0x00001E50, 0x07CA3C7E, 0x00001F20, 0x31A53C7E, 0x00000000, 0x4D7A3C7E, 0x000027FC, 0x59B83C7E,
     0x000038E2, 0x7FFF3C7E, 0x000050C6, 0x5DBE3C7E, 0x00007A5A, 0x598A3C7E, 0x00000F90, 0x3F913C7E,
@@ -567,7 +567,7 @@ static u32 fireworkPattern2[162] = {
     0x00013EC9, 0x61203C7E,
 };
 
-static u32 fireworkPattern3[162] = {
+static u32 fireworkPoints3[162] = {
     0x80508000, 0x80008000, 0x00005C78, 0x29EB3AC7, 0x000056B2, 0x00003AC7, 0x000035E3, 0x1AA43AC7,
     0x00000C40, 0x13133AC7, 0x00001B81, 0x3A903AC7, 0x0000078B, 0x5FC63AC7, 0x000031C6, 0x5D953AC7,
     0x00004F13, 0x7C1D3AC7, 0x000059EF, 0x534B3AC7, 0x00008000, 0x40EC3AC7, 0x00001185, 0x4D2C3AC7,
@@ -591,7 +591,7 @@ static u32 fireworkPattern3[162] = {
     0x00014A03, 0x5CBB3AC7,
 };
 
-static u32 fireworkPattern4[134] = {
+static u32 fireworkPoints4[134] = {
     0x80428000, 0x80008000, 0x00004154, 0x3EAB0104, 0x000078D3, 0x5C744000, 0x00005F1D, 0x072C4000,
     0x000009D5, 0x20E24000, 0x0000238B, 0x762A4000, 0x00004154, 0x3EAB7EFB, 0x00005691, 0x4A1105CF,
     0x00006892, 0x53BB1376, 0x00007499, 0x5A3027E5, 0x00004CBA, 0x296E05CF, 0x00005664, 0x176D1376,
@@ -611,7 +611,7 @@ static u32 fireworkPattern4[134] = {
     0x00004BD3, 0x617C736D, 0x00005EC0, 0x6CF85EF1, 0x00004266, 0x75845EF1,
 };
 
-static u32 fireworkPattern5[86] = {
+static u32 fireworkPoints5[86] = {
     0x802A8000, 0x80008000, 0x00004066, 0x3F9900B9, 0x00006033, 0x0C2553F9, 0x00000CF3, 0x2BF12085,
     0x000073DA, 0x2BF12085, 0x0000209A, 0x0C2553F9, 0x0000209A, 0x730C53F9, 0x000073DA, 0x53402085,
     0x00000CF3, 0x53402085, 0x00006033, 0x730C53F9, 0x00002CBF, 0x5F6573C5, 0x00008000, 0x3F994052,
@@ -625,7 +625,7 @@ static u32 fireworkPattern5[86] = {
     0x00002ED2, 0x3F995CC3, 0x00005CD8, 0x2E054052, 0x000023F5, 0x512D4052,
 };
 
-static u32 fireworkPattern6[86] = {
+static u32 fireworkPoints6[86] = {
     0x802A8000, 0x80008000, 0x00004316, 0x3D0E0354, 0x00005BC9, 0x6E742576, 0x000079B3, 0x34D52576,
     0x00004C24, 0x06932576, 0x00001212, 0x239C2576, 0x00001BBD, 0x63D02576, 0x0000741A, 0x56815CB1,
     0x00006A6F, 0x164D5CB1, 0x00002A63, 0x0BA95CB1, 0x00000C79, 0x45485CB1, 0x00003A08, 0x738A5CB1,
@@ -639,7 +639,7 @@ static u32 fireworkPattern6[86] = {
     0x00003492, 0x2005759A, 0x000022FC, 0x41E4759A, 0x00003DC4, 0x5D14759A,
 };
 
-static u32 fireworkPattern7[186] = {
+static u32 fireworkPoints7[186] = {
     0x805C8000, 0x80008000, 0x00004205, 0x3DD30108, 0x00007A46, 0x3DD323CC, 0x00005367, 0x085323CC,
     0x00001483, 0x1CC223CC, 0x00001483, 0x5EE323CC, 0x00005367, 0x735223CC, 0x00006F88, 0x1CC25C0C,
     0x000030A3, 0x08535C0C, 0x000009C5, 0x3DD35C0C, 0x000030A3, 0x73525C0C, 0x00006F88, 0x5EE35C0C,
@@ -666,7 +666,7 @@ static u32 fireworkPattern7[186] = {
     0x0000674C, 0x3DD37294,
 };
 
-static u32 fireworkPattern8[270] = {
+static u32 fireworkPoints8[270] = {
     0x80868000, 0x80008000, 0x00004000, 0x4000144B, 0x00006717, 0x40002C74, 0x00004C14, 0x1AD22C74,
     0x00002060, 0x29062C74, 0x00002060, 0x56F92C74, 0x00004C14, 0x652D2C74, 0x00005F9F, 0x2906538B,
     0x000033EB, 0x1AD2538B, 0x000018E8, 0x4000538B, 0x000033EB, 0x652D538B, 0x00005F9F, 0x56F9538B,
@@ -703,7 +703,7 @@ static u32 fireworkPattern8[270] = {
     0x0001214F, 0x564B738C, 0x00014BB8, 0x6413738C, 0x000165EE, 0x4000738C,
 };
 
-static u32 fireworkPattern9[270] = {
+static u32 fireworkPoints9[270] = {
     0x80868000, 0x80008000, 0x00004000, 0x4000144B, 0x00006717, 0x40002C74, 0x00004C14, 0x1AD22C74,
     0x00002060, 0x29062C74, 0x00002060, 0x56F92C74, 0x00004C14, 0x652D2C74, 0x00005F9F, 0x2906538B,
     0x000033EB, 0x1AD2538B, 0x000018E8, 0x4000538B, 0x000033EB, 0x652D538B, 0x00005F9F, 0x56F9538B,
@@ -740,7 +740,7 @@ static u32 fireworkPattern9[270] = {
     0x0001214F, 0x564B738C, 0x00014BB8, 0x6413738C, 0x000165EE, 0x4000738C,
 };
 
-static u32 fireworkPattern10[294] = {
+static u32 fireworkPoints10[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -780,7 +780,7 @@ static u32 fireworkPattern10[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 fireworkPattern11[294] = {
+static u32 fireworkPoints11[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -820,7 +820,7 @@ static u32 fireworkPattern11[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 fireworkPattern12[294] = {
+static u32 fireworkPoints12[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -860,7 +860,7 @@ static u32 fireworkPattern12[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 fireworkPattern13[1486] = {
+static u32 fireworkPoints13[1486] = {
     0x82E68000, 0x80008000, 0x00003FB7, 0x3F6D26E7, 0x0000563B, 0x3F6D34D2, 0x000046AC, 0x2A0434D2,
     0x00002D80, 0x323134D2, 0x00002D80, 0x4CA934D2, 0x000046AC, 0x54D734D2, 0x000051EE, 0x32314B55,
     0x000038C2, 0x2A044B55, 0x00002933, 0x3F6D4B55, 0x000038C2, 0x54D74B55, 0x000051EE, 0x4CA94B55,
@@ -1049,14 +1049,14 @@ static u32 fireworkPattern13[1486] = {
     0x00056BB6, 0x30916C3D, 0x00056CF6, 0x3F876D80, 0x00056BB6, 0x4E7E6C3D,
 };
 
-static u32* fireworkPatterns[14] = {
-    fireworkPattern0, fireworkPattern1, fireworkPattern2, fireworkPattern3,
-    fireworkPattern4, fireworkPattern5, fireworkPattern6, fireworkPattern7,
-    fireworkPattern8, fireworkPattern9, fireworkPattern10, fireworkPattern11,
-    fireworkPattern12, fireworkPattern13,
+static u32* fireworkShapes[14] = {
+    fireworkPoints0, fireworkPoints1, fireworkPoints2, fireworkPoints3,
+    fireworkPoints4, fireworkPoints5, fireworkPoints6, fireworkPoints7,
+    fireworkPoints8, fireworkPoints9, fireworkPoints10, fireworkPoints11,
+    fireworkPoints12, fireworkPoints13,
 };
 
-static s32 fireworkPatternSizes[14] = {
+static s32 fireworkSpeedScales[14] = {
     140000, 70000, 110000, 140000, 100000, 110000, 120000,
     129999, 129999, 129999, 120000, 140000, 129999, 180000,
 };
@@ -1065,7 +1065,7 @@ static u32 lbl_3_data_16EC0[3] = {
     0x8F5C0AFF, 0xFF0000FF, 0xF1DA95FF,
 };
 
-static void* fireworkPatternColors[14] = {
+static void* fireworkShapeColors[14] = {
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
@@ -2600,9 +2600,9 @@ void launchFirework(int from, int to, int pattern, int flash) {
     void* arg;
 
     fireworkSwirlParams.word0 = fireworkParams.word0 = ((s32*)&g_StadiumDetails)[1];
-    slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkPatternSizes[pattern % 14] / 100000.0f));
-    arg = fireworkPatternColors[pattern] != NULL ? fireworkPatternColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
-    spawnFirework(from, to, &fireworkParams, fireworkPatterns[pattern % 14], arg, &fireworkSwirlParams, flash);
+    slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkSpeedScales[pattern % 14] / 100000.0f));
+    arg = fireworkShapeColors[pattern] != NULL ? fireworkShapeColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
+    spawnFirework(from, to, &fireworkParams, fireworkShapes[pattern % 14], arg, &fireworkSwirlParams, flash);
     fireworkColorSeed += rand();
     slot->wordC = savedWordC;
     if (pattern == 13) {

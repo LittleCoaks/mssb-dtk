@@ -28,8 +28,8 @@ typedef struct VsSituation {
 
 extern VsSituation vsSituations[VS_SITUATION_COUNT];
 
-void whiteScreen_fadeOut(void);
-void whiteScreen_hold(void);
+void cutscene_crossfadeTask(void);
+void cutscene_holdPictureTask(void);
 BOOL chooseVsScreenSituation(void);
 BOOL isCaptainFielderAnimFinished(void);
 BOOL isActorAnimFinished(int index);

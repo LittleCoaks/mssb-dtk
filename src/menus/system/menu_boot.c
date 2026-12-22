@@ -13,14 +13,14 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"
 
-extern Text00110Ctl *menuControlVariables;
+extern MenuControl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
 extern u8 g_System[];
 extern u32 menuRandomSeed;
 /* Commons. The tick is the object's first common, so mwld gives it the size of
  * both (4 + 0x1188) and puts the unreferenced block after that. */
 u8 lbl_2_bss_C7D0[0x1188];
-u32 lbl_2_bss_B644;
+u32 menuRelBootStartTick;
 static u8 lbl_2_bss_8[0x10];
 static DrawingSceneStruct *stadiumLoadQueue;
 static u8 lbl_2_bss_0[4];
@@ -35,9 +35,17 @@ void sndVolume(u8 volume, u16 time, u8 volGroup);
 
 AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
-#define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
-#define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
-#define CURSOR_WRAP(x) ((x) % 32)
+// The step of menuRel_bootStep, in its task's own scratch space.
+#define BOOT_STEP(node) (*(u16 *)&(node)->unk_14)
+
+enum {
+    BOOT_STEP_LOAD_SOUNDS = 0,
+    BOOT_STEP_WAIT_SOUNDS = 1,
+    BOOT_STEP_LOAD_ROSTERS = 2,
+    BOOT_STEP_WAIT_ROSTERS = 3,
+};
+
+#define CURSOR_WRAP(x) ((x) % STADIUM_REQUEST_COUNT)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
 void menuRel_startInputTasks(void) {
@@ -77,7 +85,7 @@ void menuRel_startScreenDispatch(void) {
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4
 void menuRel_waitForExit(void) {
-    if (menuControlVariables->unk00 == MENU_REL_STEP_EXIT) {
+    if (menuControlVariables->rel == MENU_REL_STEP_EXIT) {
         removeCurrentDrawingItem();
     }
 }
@@ -86,28 +94,28 @@ void menuRel_waitForExit(void) {
 void menuRel_mainStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
-    switch (menuControlVariables->unk00) {
+    switch (menuControlVariables->rel) {
     case MENU_REL_STEP_INIT:
-        *(s16 *)((u8 *)node + 0x10) = 0;
+        node->state = 0;
         menuRel_startInputTasks();
         insertSceneTask(menuRel_waitForExit, 0x100);
-        menuControlVariables->unk00++;
+        menuControlVariables->rel++;
         break;
     case MENU_REL_STEP_STARTED:
-        menuControlVariables->unk00 = MENU_REL_STEP_START_SCREENS;
+        menuControlVariables->rel = MENU_REL_STEP_START_SCREENS;
         break;
     case MENU_REL_STEP_START_SCREENS:
         menuRel_startScreenDispatch();
-        menuControlVariables->unk00 = MENU_REL_STEP_RUNNING;
+        menuControlVariables->rel = MENU_REL_STEP_RUNNING;
         /* fall through */
     case MENU_REL_STEP_RUNNING:
-        if (*(s16 *)((u8 *)node + 0x10) == 0) {
+        if (node->state == 0) {
             break;
         }
-        menuControlVariables->unk00 = MENU_REL_STEP_EXIT;
+        menuControlVariables->rel = MENU_REL_STEP_EXIT;
         /* fall through */
     case MENU_REL_STEP_EXIT:
-        node->currentDrawingItem->state = *(s16 *)((u8 *)node + 0x10);
+        node->currentDrawingItem->state = node->state;
         removeCurrentDrawingItem();
         break;
     default:
@@ -122,11 +130,13 @@ void menuRel_init(void) {
     menuRandomSeed += OSGetTick();
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
-    menuControlVariables->unk00 = MENU_REL_STEP_INIT;
-    NODE_U16(node, 0x14) = 0;
+    menuControlVariables->rel = MENU_REL_STEP_INIT;
+    BOOT_STEP(node) = BOOT_STEP_LOAD_SOUNDS;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
     currentDrawingItem->func = menuRel_bootStep;
 }
+
+#define PAD_OF_PLAYER(i) g_PadInput[Static_Stats_Tables.playerNumberByPort[i]]
 
 // .text:0x00000664 size:0xA4 mapped:0x8063F6F8
 void menuInput_updatePortInputs(void) {
@@ -138,9 +148,9 @@ void menuInput_updatePortInputs(void) {
             Static_Stats_Tables.controllerInputs[i].newInput = 0;
             Static_Stats_Tables.controllerInputs[i].processedInput = 0;
         } else {
-            Static_Stats_Tables.controllerInputs[i].currentHeldInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].hold;
-            Static_Stats_Tables.controllerInputs[i].newInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].trg;
-            Static_Stats_Tables.controllerInputs[i].processedInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].rep;
+            Static_Stats_Tables.controllerInputs[i].currentHeldInput = PAD_OF_PLAYER(i).hold;
+            Static_Stats_Tables.controllerInputs[i].newInput = PAD_OF_PLAYER(i).trg;
+            Static_Stats_Tables.controllerInputs[i].processedInput = PAD_OF_PLAYER(i).rep;
         }
     }
 }
@@ -148,27 +158,27 @@ void menuInput_updatePortInputs(void) {
 // .text:0x00000554 size:0x110 mapped:0x8063F5E8
 void menuRel_bootStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
-    u16 state = NODE_U16(node, 0x14);
+    u16 step = BOOT_STEP(node);
 
-    switch (state) {
-    case 0:
-        lbl_2_bss_B644 = OSGetTick();
+    switch (step) {
+    case BOOT_STEP_LOAD_SOUNDS:
+        menuRelBootStartTick = OSGetTick();
         startAudioFileLoaderTask(2, (void *)loadMenuAudioGroup);
-        NODE_U16(node, 0x14) = 1;
+        BOOT_STEP(node) = BOOT_STEP_WAIT_SOUNDS;
         /* fall through */
-    case 1:
-        if (*(s16 *)((u8 *)currentDrawingItem + 0x10) != 0) {
+    case BOOT_STEP_WAIT_SOUNDS:
+        if (currentDrawingItem->state != 0) {
             sndVolume(0x7F, 0xA, 0xFF);
-            NODE_U16(node, 0x14) = 2;
+            BOOT_STEP(node) = BOOT_STEP_LOAD_ROSTERS;
         } else {
             break;
         }
         /* fall through */
-    case 2:
+    case BOOT_STEP_LOAD_ROSTERS:
         ARAMTransfer(&rosterFileDescriptorMenus, (s32)&Static_Stats_Tables, 1, 0);
-        NODE_U16(node, 0x14) = 3;
+        BOOT_STEP(node) = BOOT_STEP_WAIT_ROSTERS;
         break;
-    case 3:
+    case BOOT_STEP_WAIT_ROSTERS:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             node->func = menuRel_mainStep;
             stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
@@ -180,51 +190,51 @@ void menuRel_bootStep(void) {
 }
 
 // .text:0x00000510 size:0x44 mapped:0x8063F5A4
-u8 stadiumLoadQueue_pop(u8 *obj) {
+u8 stadiumLoadQueue_pop(StadiumLoadQueueTask *queue) {
     u8 next;
 
-    if (OBJ_U8(obj, 0x16) == OBJ_U8(obj, 0x15)) {
+    if (queue->readIndex == queue->writeIndex) {
         return 0;
     }
-    next = CURSOR_WRAP(OBJ_U8(obj, 0x16) + 1);
-    OBJ_U8(obj, 0x16) = next;
-    return (obj + OBJ_U8(obj, 0x16))[0x17];
+    next = CURSOR_WRAP(queue->readIndex + 1);
+    queue->readIndex = next;
+    return queue->requests[queue->readIndex];
 }
 
 // .text:0x000004C4 size:0x4C mapped:0x8063F558
-s32 stadiumLoadQueue_push(u8 *obj, u8 value) {
-    u8 next = CURSOR_WRAP(OBJ_U8(obj, 0x15) + 1);
+s32 stadiumLoadQueue_push(StadiumLoadQueueTask *queue, u8 request) {
+    u8 next = CURSOR_WRAP(queue->writeIndex + 1);
 
-    if (next == OBJ_U8(obj, 0x16)) {
+    if (next == queue->readIndex) {
         return 0;
     }
-    OBJ_U8(obj, 0x15) = next;
-    (obj + OBJ_U8(obj, 0x15))[0x17] = value;
+    queue->writeIndex = next;
+    queue->requests[queue->writeIndex] = request;
     return 1;
 }
 
 // .text:0x00000374 size:0x150 mapped:0x8063F408
 void stadiumLoadQueue_update(void) {
-    u8 *node = (u8 *)currentDrawingItem;
+    StadiumLoadQueueTask *queue = (StadiumLoadQueueTask *)currentDrawingItem;
     u8 next;
 
-    switch (OBJ_U8(node, 0x14)) {
-    case 0:
-        OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
+    switch (queue->current) {
+    case STADIUM_REQUEST_NONE:
+        queue->current = stadiumLoadQueue_pop(queue);
         break;
-    case 1:
+    case STADIUM_REQUEST_LOAD:
         if (loadStadiumFileAsync(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator) == 0) {
             break;
         }
-        next = stadiumLoadQueue_pop(node);
-        OBJ_U8(node, 0x14) = next;
-        if (next != 2) {
+        next = stadiumLoadQueue_pop(queue);
+        queue->current = next;
+        if (next != STADIUM_REQUEST_UNLOAD) {
             break;
         }
         /* fall through */
-    case 2:
+    case STADIUM_REQUEST_UNLOAD:
         cancelStadiumFileLoad();
-        OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
+        queue->current = stadiumLoadQueue_pop(queue);
         break;
     default:
         break;
@@ -233,12 +243,12 @@ void stadiumLoadQueue_update(void) {
 
 // .text:0x00000328 size:0x4C mapped:0x8063F3BC
 void stadiumLoadQueue_pushLoad(void) {
-    stadiumLoadQueue_push((u8 *)stadiumLoadQueue, 1);
+    stadiumLoadQueue_push((StadiumLoadQueueTask *)stadiumLoadQueue, STADIUM_REQUEST_LOAD);
 }
 
 // .text:0x000002DC size:0x4C mapped:0x8063F370
 void stadiumLoadQueue_pushUnload(void) {
-    stadiumLoadQueue_push((u8 *)stadiumLoadQueue, 2);
+    stadiumLoadQueue_push((StadiumLoadQueueTask *)stadiumLoadQueue, STADIUM_REQUEST_UNLOAD);
 }
 
 // .text:0x000002D8 size:0x4 mapped:0x8063F36C
@@ -246,52 +256,52 @@ void fn_2_2D8(void) {
 }
 
 // .text:0x000001A8 size:0x130 mapped:0x8063F23C
-s32 menuInput_getDirection(u8 index, u8 mode, u16 mask) {
+s32 menuInput_getDirection(u8 port, u8 mode, u16 mask) {
     u16 value = 0;
-    s32 result = -1;
+    s32 result = MENU_DIRECTION_NONE;
 
     switch (mode) {
-    case 0:
-        value = g_PadInput[index].hold;
+    case MENU_INPUT_HOLD:
+        value = g_PadInput[port].hold;
         break;
-    case 1:
-        value = menuControlVariables->slots[index];
+    case MENU_INPUT_LATCHED:
+        value = menuControlVariables->latchedTriggers[port];
         break;
-    case 2:
-        value = g_PadInput[index].rep;
+    case MENU_INPUT_REPEAT:
+        value = g_PadInput[port].rep;
         break;
     }
     value &= mask;
-    if (mode == 1) {
-        menuControlVariables->flags10 |= (1 << index);
+    if (mode == MENU_INPUT_LATCHED) {
+        menuControlVariables->latchedPortsRead |= (1 << port);
     }
     if (value & PAD_BUTTON_A) {
-        result = 4;
+        result = MENU_DIRECTION_A;
     } else if (value & PAD_BUTTON_B) {
-        result = 5;
+        result = MENU_DIRECTION_B;
     } else if (value & PAD_BUTTON_UP) {
-        result = 0;
+        result = MENU_DIRECTION_UP;
     } else if (value & PAD_BUTTON_DOWN) {
-        result = 1;
+        result = MENU_DIRECTION_DOWN;
     } else if (value & PAD_BUTTON_LEFT) {
-        result = 2;
+        result = MENU_DIRECTION_LEFT;
     } else if (value & PAD_BUTTON_RIGHT) {
-        result = 3;
+        result = MENU_DIRECTION_RIGHT;
     } else if (value & PAD_TRIGGER_L) {
-        result = 6;
+        result = MENU_DIRECTION_L;
     } else if (value & PAD_TRIGGER_R) {
-        result = 7;
+        result = MENU_DIRECTION_R;
     }
     return result;
 }
 
 // .text:0x00000160 size:0x48 mapped:0x8063F1F4
 void menuInput_latchTriggers(void) {
-    Text00110Ctl *ctl = menuControlVariables;
+    MenuControl *control = menuControlVariables;
 
-    ctl->slots[0] |= g_PadInput[0].trg;
-    menuControlVariables->slots[1] |= g_PadInput[1].trg;
-    menuControlVariables->flags10 = 0;
+    control->latchedTriggers[0] |= g_PadInput[0].trg;
+    menuControlVariables->latchedTriggers[1] |= g_PadInput[1].trg;
+    menuControlVariables->latchedPortsRead = 0;
 }
 
 // .text:0x00000110 size:0x50 mapped:0x8063F1A4
@@ -299,8 +309,8 @@ void menuInput_clearLatchedTriggers(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        if (menuControlVariables->flags10 & (1 << i)) {
-            menuControlVariables->slots[i] = 0;
+        if (menuControlVariables->latchedPortsRead & (1 << i)) {
+            menuControlVariables->latchedTriggers[i] = 0;
         }
     }
 }

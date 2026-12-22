@@ -91,7 +91,7 @@ seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/tex
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
-In challenge_map_models, fn_2_8E8A4 loads 0x1C into r25 before the loop. A direct constant store put the load inside the loop. Compare the second caller before changing the loop. In fn_2_8E6A4 the same store reads the selected character. Use one inline for both callers. Select between a local CHAR_ID constant and the record table with a conditional expression. Convert the result to u8 at the store. Both callers match. The saved r25 also accounts for the 0x30 frame.
+In challenge_map_models, mapModels_loadToadsworthTask loads 0x1C into r25 before the loop. A direct constant store put the load inside the loop. Compare the second caller before changing the loop. In mapModels_loadRecordsCharacterTask the same store reads the selected character. Use one inline for both callers. Select between a local CHAR_ID constant and the record table with a conditional expression. Convert the result to u8 at the store. Both callers match. The saved r25 also accounts for the 0x30 frame.
 seen: debug/debug/skin_test, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
 
 ### Inlined copy colours registers differently → write the pointer or index as the copy does
@@ -163,11 +163,11 @@ MWCC sets cr1eq before a call to an integer-only variadic function. Declaring th
 seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
-The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and fn_2_48DB4 reached 100%.
+The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and initMenuModelLights reached 100%.
 seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
 
 ### Unused call result looks redundant → keep the call
-The inlined roster-slot search in fn_2_7F714 has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
+The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
 seen: menus/menus/character_select/text_7E380
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch

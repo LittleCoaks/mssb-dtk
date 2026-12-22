@@ -204,7 +204,7 @@ void mcardMessageBox_okTask(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg & INPUT_BUTTON_A;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         cardCheck.boxDone = 0;
@@ -271,7 +271,7 @@ void mcardMessageBox_yesNoTask(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         cardCheck.boxDone = 0;
@@ -337,7 +337,7 @@ void mcardMessageBox_buttonTask(void) {
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         task->timer = 15;

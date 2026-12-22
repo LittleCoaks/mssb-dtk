@@ -94,7 +94,7 @@ void initGameSettingsScreenState(void) {
                 gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;
             }
         } else {
-            if (g_Challenge._16C2 == 0x2A) {
+            if (g_Challenge.currentNode == 0x2A) {
                 gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit / 2;
             } else {
                 gameSettings.value[GAME_SETTING_INNINGS] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;

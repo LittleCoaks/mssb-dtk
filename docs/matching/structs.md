@@ -154,11 +154,11 @@ camSpline_sampleCurve read some fields through a cached `ctx = CTX` and others t
 seen: game/game/camera/camera_script
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
-A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
+A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for records_loadSelectedGrandPrixRecord lowered its score and was dropped.
 seen: menus/challenge/challenge_map_events, menus/challenge/challenge_screen, menus/challenge/challenge_save_select
 
 ### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
-`*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. fn_2_5853C went from 88.2 to 99.66.
+`*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. records_loadSelectedGrandPrixRecord went from 88.2 to 99.66.
 seen: menus/records/text_579B4
 
 ### Object fields through void * are CSE'd into a saved register → use a typed struct pointer
@@ -213,9 +213,9 @@ seen: main/main/text/text
 ### Menu descriptor reads use a larger stride than the asset table
 The retail menus REL stores 54 consecutive 0x10-byte asset descriptors at .data 0x12EC0 through 0x1321F. Each descriptor has a size and flags at +4. The next two words at 0x13220 are zero.
 
-The loop in fn_2_477C0 reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
+The loop in allocMenuModelData reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
 
-The same allocation code appears inline in fn_2_478F4 and fn_2_481F4. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
+The same allocation code appears inline in initMenuPreviewSlots and menuPreview_loadCharacterTask. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
 seen: menus/menus/challenge/rep_08E8
 
 ### Challenge Map model records and the animation set
@@ -226,17 +226,17 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 
 #### Loading
 
-- fn_2_8DCD8 passes modelCount to initActorArray. The final loop comparison in fn_2_8DB14 leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
-- In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
-- fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
+- mapModels_allocActors passes modelCount to initActorArray. The final loop comparison in mapModels_allocAnimBanks leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
+- In mapModels_unpackMap the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
+- mapModels_setupActor relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
 - Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
 - The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls setParagoombaMirrorCallback before initSpecialHandBones.
-- fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
+- mapModels_queueActorAnim writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
 
 #### Orientation
 
 - The pointer at +0x2D94 addresses 0x28-byte actor entries. Position starts at +4 and rotation at +0x10. The setup loop also clears the callback at +0 and a byte at +0x26.
-- fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.
+- mapModels_updateObjects negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in mapModels_drawObjects.
 
 #### Open questions
 - The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (menu_tables.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.

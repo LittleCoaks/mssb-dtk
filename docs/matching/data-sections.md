@@ -76,7 +76,7 @@ A dtk label at a 2-mod-4 offset, declared as an array, lands 2 bytes late and gr
 seen: game/game/stadium/camera_script, scene_effects, sta_c6, mb_subfunc, and 1 more
 
 ### Pointer local, struct view or named global gives different offsets → measure each per function, the winner changes
-In pitcher_fire_effect a local `slots` pointer scored 99.78, direct `lbl[N]` 95.3, and `slots[N].field` 86.1. In stadium_select/stadium_select_ui a cached `u8 *step` local lost the repeated lis/addi and the BOOL test, so the global won. `(lbl_2_data_2D998 + 0x2EC)[i]` scored 93.92 against 91.45 for a pointer local. In sta_c5 named statics gained in dkBarrelAdvanceMotion (83 to 97) and lost in dkJungle_updateAmbientSound (-12 to -30). A store through `common_bss_4BC30[idx].src.*` scored 92.54, against 82.16 through a local entry pointer (rep_7920).
+In pitcher_fire_effect a local `slots` pointer scored 99.78, direct `lbl[N]` 95.3, and `slots[N].field` 86.1. In stadium_select/stadium_select_ui a cached `u8 *step` local lost the repeated lis/addi and the BOOL test, so the global won. `(debugBatOrder_stadiumSelectUI + 0x2EC)[i]` scored 93.92 against 91.45 for a pointer local. In sta_c5 named statics gained in dkBarrelAdvanceMotion (83 to 97) and lost in dkJungle_updateAmbientSound (-12 to -30). A store through `common_bss_4BC30[idx].src.*` scored 92.54, against 82.16 through a local entry pointer (rep_7920).
 seen: pitcher_fire_effect, stadium_select/stadium_select_ui, sta_c5, rep_7920, and 1 more
 
 ### Object is 4 or 8 bytes in the target but the declared size differs → fix the declaration or the symbol size, whichever the boundaries show

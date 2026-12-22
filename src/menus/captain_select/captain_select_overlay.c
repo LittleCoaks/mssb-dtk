@@ -16,45 +16,42 @@
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
+#include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
+#include "menus/system/yd_step.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
 
 extern u8 lbl_803CBBC4[8];
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 
-typedef struct {
-    u8 _00[8];
-    u16 id;
-    u8 _0A[6];
-} MenuEntry;
-
-extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
-extern s32 menuCursors[0x16];
+extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
+extern MenuCursors menuCursors;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
-extern u8 *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 extern void initMenuHeaderScene(void);
 extern void challengeCaptainGrid_init(void);
 extern void captainGrid_init(void);
 
 /* This unit's copy of the debug-menu text and tables (the same values as
  * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in
- * text_744C8.c, because the code below indexes lbl_2_data_2AF08 on its own. */
-static char lbl_2_data_2AC60[2][0x20] = { "BAT FIRST", "BAT LAST" };
-static char lbl_2_data_2ACA0[2][0x20] = { "FL", "PC" };
-static char lbl_2_data_2ACE0[4][4] = { "RR", "RL", "LR", "LL" };
-static char lbl_2_data_2ACF0[2][0x20] = { "OFF", "ON" };
-static char lbl_2_data_2AD30[5][0x20] = {
+ * text_744C8.c, because the code below indexes captainIconIndexes_captainSelectOverlay on its own. */
+static char debugBatOrder_captainSelectOverlay[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char debugFlPc_captainSelectOverlay[2][0x20] = { "FL", "PC" };
+static char debugHands_captainSelectOverlay[4][4] = { "RR", "RL", "LR", "LL" };
+static char debugOffOn_captainSelectOverlay[2][0x20] = { "OFF", "ON" };
+static char debugMenuItems_captainSelectOverlay[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-static char lbl_2_data_2ADD0[8][0x20] = {
+static char debugPortLabels_captainSelectOverlay[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-static u32 lbl_2_data_2AED0[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 lbl_2_data_2AEF0[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 lbl_2_data_2AF08[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
-static u8 lbl_2_data_2AF14[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
+static u32 debugColors_captainSelectOverlay[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 captainCharIDs_captainSelectOverlay[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 captainIconIndexes_captainSelectOverlay[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static u8 captainStarIconFrames_captainSelectOverlay[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 /* Unreferenced; an identical copy is in teamselect.c. */
 static u8 lbl_2_data_2AF24[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
@@ -77,11 +74,6 @@ UIRecordDescriptor captainSelectOverlayLayout[13] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!stopUIRecordAtFrame(scene, handle, frame);
-}
 
 static inline BOOL selectionFlagIs(int index, u8 value) {
     return (lbl_803CBBC4[index] == value) ? TRUE : FALSE;
@@ -89,18 +81,18 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 
 // .text:0x000738C8 size:0xCC
 void captainSelect_exitOverlay(void) {
-    if (*(u16 *)((u8 *)menuControlVariables + 6) == MENU_SCREEN_MAIN_MENU) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        menuNumber[0] = MENU_HEADER_CHALLENGE_CAPTAIN_SELECT;
-        menuNumber[9] = menuNumber[8];
-        menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].id;
+        menuNumber.screen = MENU_HEADER_CHALLENGE_CAPTAIN_SELECT;
+        menuNumber.prevLabel = menuNumber.label;
+        menuNumber.label = menuHeaderScreens[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].label;
         insertSceneTask(challengeCaptainGrid_init, 0x3000);
     } else {
-        menuNumber[0] = MENU_HEADER_CAPTAIN_SELECT;
-        menuNumber[9] = menuNumber[8];
-        menuNumber[8] = menuHeaderScreens[MENU_HEADER_CAPTAIN_SELECT].id;
+        menuNumber.screen = MENU_HEADER_CAPTAIN_SELECT;
+        menuNumber.prevLabel = menuNumber.label;
+        menuNumber.label = menuHeaderScreens[MENU_HEADER_CAPTAIN_SELECT].label;
         insertSceneTask(captainGrid_init, 0x3000);
     }
 }
@@ -115,7 +107,7 @@ void captainSelect_initOverlay(void) {
     for (i = 0; i < 8; i++) {
         SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
     }
-    lbl_803CBCD8[5] = 0;
+    lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
     currentDrawingItem->func = captainSelect_updateOverlay;
 }
 
@@ -123,37 +115,37 @@ void captainSelect_initOverlay(void) {
 void captainSelect_updateOverlay(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
-    switch (lbl_803CBBC4[0]) {
-    case 1:
-        fn_2_72E54(scene);
-        fn_2_72DDC(scene);
+    switch (lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX]) {
+    case CHALLENGE_CAPTAIN_SHOW:
+        captainSelect_startOverlayShowAnim(scene);
+        captainSelect_endOverlayShowAnim(scene);
         break;
-    case 2:
-        fn_2_72D60(scene);
-        fn_2_72CB4(scene);
+    case CHALLENGE_CAPTAIN_HIDE:
+        captainSelect_startOverlayHideAnim(scene);
+        captainSelect_endOverlayHideAnim(scene);
         break;
-    case 3:
-        fn_2_72A88(scene);
-        fn_2_72A58();
+    case CHALLENGE_CAPTAIN_CHANGE:
+        captainSelect_startOverlayCaptainChangeAnim(scene);
+        captainSelect_endOverlayCaptainChangeAnim();
         break;
-    case 71:
-        fn_2_728C0(scene);
-        fn_2_72814(scene);
+    case CHALLENGE_CAPTAIN_EXIT:
+        captainSelect_startOverlayExitAnim(scene);
+        captainSelect_endOverlayExitAnim(scene);
         break;
     }
-    if (lbl_803CBCD8[5]) {
-        lbl_803CBCD8[5] = 0;
+    if (lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY]) {
+        lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0007302C size:0x60
-s32 fn_2_7302C(void) {
+s32 captainSelect_getChallengeCaptainIndex(void) {
     s32 i;
 
-    for (i = 0; i < (superstarUnlocked[0xF4] ? 6 : 5); i++) {
-        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][i]) {
+    for (i = 0; i < (superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] ? 6 : 5); i++) {
+        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][i]) {
             return i;
         }
     }
@@ -165,7 +157,7 @@ void fn_2_73028(void) {
 }
 
 // .text:0x00072E54 size:0x1D4
-void fn_2_72E54(MenuScene *scene) {
+void captainSelect_startOverlayShowAnim(MenuScene *scene) {
     s32 found = -1;
     s32 i;
 
@@ -175,88 +167,88 @@ void fn_2_72E54(MenuScene *scene) {
         SCENE_RECORD(scene, 1)->frame = 0;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]]) {
                 found = i;
                 break;
             }
         }
-        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors.captain[0]]) {
                 break;
             }
         }
-        lbl_803CBBC4[2] = 1;
-        lbl_803CBBC4[3] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072DDC size:0x78
-void fn_2_72DDC(MenuScene *scene) {
+void captainSelect_endOverlayShowAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         if ((stopUIRecordAtFrame(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
-            lbl_803CBBC4[3] = 0;
-            lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
         }
     }
 }
 
 // .text:0x00072D60 size:0x7C
-void fn_2_72D60(MenuScene *scene) {
+void captainSelect_startOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(2, 0)) {
         SCENE_RECORD(scene, 0)->frame = 25 << 16;
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         SCENE_RECORD(scene, 1)->frame = 25 << 16;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        lbl_803CBBC4[2] = 1;
-        lbl_803CBBC4[3] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072CB4 size:0xAC
-void fn_2_72CB4(MenuScene *scene) {
+void captainSelect_endOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         s32 ready = isAnimationDone(scene, 0, 0);
 
         ready += isAnimationDone(scene, 1, 0);
         if (ready == 2) {
-            lbl_803CBBC4[3] = 0;
-            lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0;
-            lbl_803CBBC4[4] = 1;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_REMOVE] = 1;
         }
     }
 }
 
 // .text:0x00072A88 size:0x22C
-void fn_2_72A88(MenuScene *scene) {
+void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
     s32 found = -1;
     s32 i;
 
     if (selectionFlagIs(2, 0)) {
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]]) {
                 found = i;
                 break;
             }
         }
-        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
-        SCENE_RECORD(scene, 3)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
+        SCENE_RECORD(scene, 3)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < 8; i++) {
             SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
         }
-        lbl_803CBBC4[2] = 1;
-        lbl_803CBBC4[3] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072A58 size:0x30
-void fn_2_72A58(void) {
+void captainSelect_endOverlayCaptainChangeAnim(void) {
     if (selectionFlagIs(3, 1)) {
-        lbl_803CBBC4[3] = 0;
-        lbl_803CBBC4[2] = 0;
-        lbl_803CBBC4[0] = 0;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+        lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
     }
 }
 
@@ -267,8 +259,8 @@ void fn_2_729E0(MenuScene *scene) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 1)->frame = 25 << 16;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
-        lbl_803CBBC4[2] = 1;
-        lbl_803CBBC4[3] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
@@ -279,36 +271,36 @@ void fn_2_7293C(MenuScene *scene) {
 
         ready += isAnimationDone(scene, 1, 25);
         if (ready == 2) {
-            lbl_803CBBC4[3] = 0;
-            lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
         }
     }
 }
 
 // .text:0x000728C0 size:0x7C
-void fn_2_728C0(MenuScene *scene) {
+void captainSelect_startOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(2, 0)) {
         SCENE_RECORD(scene, 0)->frame = 25 << 16;
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         SCENE_RECORD(scene, 1)->frame = 25 << 16;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        lbl_803CBBC4[2] = 1;
-        lbl_803CBBC4[3] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
+        lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
     }
 }
 
 // .text:0x00072814 size:0xAC
-void fn_2_72814(MenuScene *scene) {
+void captainSelect_endOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         s32 ready = isAnimationDone(scene, 0, 0);
 
         ready += isAnimationDone(scene, 1, 0);
         if (ready == 2) {
-            lbl_803CBBC4[3] = 0;
-            lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0;
-            lbl_803CBBC4[4] = 1;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
+            lbl_803CBBC4[CHALLENGE_SELECT_REMOVE] = 1;
         }
     }
 }

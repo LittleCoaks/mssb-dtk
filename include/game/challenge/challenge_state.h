@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "game/challenge/challenge_items.h"
+#include "menus/challenge/challenge_map_actors.h"
+#include "menus/challenge/challenge_map_objects.h"
 
 #define STAR_MISSIONS_PER_CHARACTER 10
 
@@ -61,8 +63,8 @@ typedef struct _ChallengeTrackingStruct {
     /*0x004*/ E(u8, CHALLENGE_CAPTAIN) challengeCaptain; // Created by retype action
     /*0x005*/ E(s8, CHARACTER_VARIANT_CLASSIFICATION) variantClassification;
     /*0x006*/ u8 scoutFlagsAchieved;
-    /*0x007*/ u8 _7;
-    /*0x008*/ u8 _8;
+    /*0x007*/ u8 savedScoutFlagsAchieved; // copy taken before a match, put back if it is not won
+    /*0x008*/ u8 minigamesWonBits; // bit per minigame opponent beaten with the character on the team
     /*0x009*/ starMissionTrackingPair inGameMissionTracker[STAR_MISSIONS_PER_CHARACTER];
     /*0x01D*/ starMissionTrackingPair saveFileMissionTracker[STAR_MISSIONS_PER_CHARACTER];
     /*0x031*/ E(u8, CHALLENGE_RECRUITMENT_CD) recruitmentStatus;
@@ -82,26 +84,73 @@ typedef struct _SavedChallengeSlot {
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
 
+// ChallengeMapNode.eventKind: what happens when the player stops there.
+typedef enum _CHALLENGE_NODE_KIND {
+    CHALLENGE_NODE_CAPTAIN = 0,
+    CHALLENGE_NODE_MINIGAME = 1, // no node starts with it
+    CHALLENGE_NODE_EMPTY = 2,
+    CHALLENGE_NODE_TOY_FIELD = 4,
+    CHALLENGE_NODE_BARRIER = 5, // in front of Bowser's area
+    CHALLENGE_NODE_SHOP = 6,
+    CHALLENGE_NODE_WARP_7 = 7, // the secret map's two warps
+    CHALLENGE_NODE_WARP_8 = 8
+} CHALLENGE_NODE_KIND;
+
+// A node of the Challenge map. challengeMapNodes holds the starting values for each captain.
+// challenge_tables.h has the typedef, because model.c gives the name to a type of its own.
+struct _ChallengeMapNode {
+    /* 0x0 */ s16 index;
+    /* 0x2 */ E(u8, CHALLENGE_CAPTAIN) area;    // captain whose area the node is in
+    /* 0x3 */ u8 state;
+    /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
+    /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
+    /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
+    /* 0x7 */ u8 _7;                            // 0xFF in every initial node
+    /* 0x8 */ E(u8, BOOL) walkThrough;          // the player keeps walking the way he came
+    /* 0x9 */ u8 _9;
+}; // size: 0xA
+
 // Whole Challenge-mode state block: per-character star mission tracking, then lineup and scout flag state.
 typedef struct _ChallengeState {
     /*0x0000*/ ChallengeTrackingStruct characters[54];
-    /*0x0AF8*/ u8 _0AF8[0x1606 - 0xAF8];
-    /*0x1606*/ s8 _1606;
-    /*0x1607*/ u8 _1607[0x16C0 - 0x1607];
-    /*0x16C0*/ s16 _16C0; // menus write 0x30 / 0x32 / 0x12 here, mirrored into _16C2
-    /*0x16C2*/ s16 _16C2; // tested against 0x2A in the same conditions as captainSelectedID[1] == CHAR_ID_BOWSER
-    /*0x16C4*/ u8 _16C4[0x40B8 - 0x16C4];
+    /*0x0AF8*/ ChallengeTrackingStruct carriedCharacters[54]; // characters[] as the last campaign left them
+    /*0x15F0*/ u8 carriedSecretMapUsed;
+    /*0x15F1*/ s8 carriedItems[20]; // every item owned at the end of an earlier campaign of this file
+    /*0x1605*/ u8 _1605;
+    /*0x1606*/ s8 fileCleared; // set when a campaign reaches its ending
+    /*0x1607*/ u8 _1607[0x1610 - 0x1607];
+    /*0x1610*/ union {
+        MapActor mapActors[CHALLENGE_MAP_ACTOR_COUNT]; // indexed by MAP_ACTOR_ID
+        struct { // the map nodes of the first two actors
+            u8 _1610[0x16BE - 0x1610];
+            /*0x16BE*/ s16 previousNode; // the player's
+            /*0x16C0*/ s16 targetNode;
+            /*0x16C2*/ s16 currentNode;
+            /*0x16C4*/ u8 _16C4[0x1796 - 0x16C4];
+            /*0x1796*/ s16 bowserJrPreviousNode;
+            /*0x1798*/ s16 bowserJrTargetNode;
+            /*0x179A*/ s16 bowserJrCurrentNode;
+        };
+    };
+    /*0x21E0*/ MapObject mapObjects[CHALLENGE_MAP_OBJECT_COUNT]; // indexed by MAP_OBJECT_ID
+    /*0x372C*/ u8 _372C[0x40B8 - 0x372C];
     /*0x40B8*/ SavedChallengeSlot savedLineup[9];
-    /*0x40EE*/ u8 _40EE[0x43BC - 0x40EE];
-    /*0x43BC*/ s16 _43BC; // the save check rejects values outside 0..1000
-    /*0x43BE*/ u8 _43BE[0x43C0 - 0x43BE];
+    /*0x40EE*/ struct _ChallengeMapNode mapNodes[51];
+    /*0x42EC*/ s32 gamesPlayed;
+    /*0x42F0*/ u8 _42F0[0x43BC - 0x42F0];
+    /*0x43BC*/ s16 coins; // the save check rejects values outside 0..1000
+    /*0x43BE*/ s16 previousCoins; // before the last change
     /*0x43C0*/ s16 scoutTargetTrackerIdx; // characters[] index of the character the current scout mission is about
-    /*0x43C2*/ s8 _43C2[0x43D6 - 0x43C2]; // flags indexed by menu entry (== 1 shows the entry)
+    /*0x43C2*/ s8 itemOwned[0x43D6 - 0x43C2]; // indexed by CHALLENGE_SHOP_ITEM
     /*0x43D6*/ u8 charIsSuperstar[54]; // indexed by CHAR_ID; challenge-mode counterpart of superstarUnlocked
-    /*0x440C*/ u8 _440C[0x4415 - 0x440C];
+    /*0x440C*/ u8 areaOpen[0x4415 - 0x440C]; // indexed by CHALLENGE_CAPTAIN
     /*0x4415*/ u8 difficulty; // row of the scout flag max tables and the CPU star buff tables
-    /*0x4416*/ u8 _4416[0x441B - 0x4416];
-    /*0x441B*/ u8 _441B;
+    /*0x4416*/ u8 clearedDifficulty; // save select shows it on a cleared file; also set when a campaign starts
+    /*0x4417*/ u8 _4417;
+    /*0x4418*/ u8 bowserJrCounter; // 0 to 5; a match against Bowser Jr. adds 1 when won, takes 1 when lost
+    /*0x4419*/ u8 _4419;           // starts out equal to bowserJrCounter
+    /*0x441A*/ E(u8, BOOL) barrierBreakPending; // Bowser's area is open, but its barrier still stands
+    /*0x441B*/ u8 inProgress; // cleared when the ending starts
     /*0x441C*/ E(u8, CHALLENGE_CAPTAIN) captain; // column of the scout flag max tables
     /*0x441D*/ E(u8, CHAR_ID) captainCharID;
     /*0x441E*/ E(u8, CHALLENGE_CAPTAIN) opponentCaptain;
@@ -109,26 +158,65 @@ typedef struct _ChallengeState {
         E(u8, CHAR_ID) opponentCaptainCharID;
         E(s8, CHAR_ID) signedOpponentCaptainCharID;
     };
-    /*0x4420*/ u8 _4420[0x4422 - 0x4420];
+    /*0x4420*/ u8 minigameOpponent; // 0 to 4, the last one met on the map
+    /*0x4421*/ u8 _4421;
     /*0x4422*/ u8 stage; // column of challengeIntermediateStarBUffs_CPU; >= 4 / >= 5 gate the Bowser fight handling
-    /*0x4423*/ u8 _4423[0x4445 - 0x4423];
+    /*0x4423*/ u8 minigameOpponentsBeatenCount;
+    /*0x4424*/ u8 _4424;
+    /*0x4425*/ u8 _4425;
+    /*0x4426*/ u8 captainsBeatenBits; // bit per CHALLENGE_CAPTAIN
+    /*0x4427*/ u8 captainsMetBits;
+    /*0x4428*/ u8 minigameOpponentsBeatenBits;
+    /*0x4429*/ u8 _4429; // Toy Field won
+    /*0x442A*/ E(u8, BOOL) secretMapUsed;
+    /*0x442B*/ u8 bowserJrMeetings; // these four stop at 3
+    /*0x442C*/ u8 bowserJrWins;
+    /*0x442D*/ u8 bowserJrLosses;
+    /*0x442E*/ u8 bowserJrDraws;
+    /*0x442F*/ E(u8, BOOL) bowserJrOnMap;
+    /*0x4430*/ u8 _4430;
+    /*0x4431*/ u8 minigameOpponentMet[5];
+    /*0x4436*/ u8 _4436;
+    /*0x4437*/ s8 _4437;
+    /*0x4438*/ u8 _4438;
+    /*0x4439*/ E(u8, BOOL) barrierStands; // the barrier in front of Bowser's area
+    /*0x443A*/ u8 _443A; // the debug menu edits 0x4437 and 0x443A-0x4443
+    /*0x443B*/ s8 _443B;
+    /*0x443C*/ s8 minigamePlainFade; // 1: fade out before the minigame instead of showing the captains' portraits
+    /*0x443D*/ s8 _443D;
+    /*0x443E*/ s8 bowserJrPlainFade;
+    /*0x443F*/ s8 _443F;
+    /*0x4440*/ s8 _4440;
+    /*0x4441*/ s8 toyFieldPlainFade;
+    /*0x4442*/ s8 _4442;
+    /*0x4443*/ s8 matchPlainFade;
+    /*0x4444*/ u8 _4444;
     /*0x4445*/ u8 resumeSavedTeams;
-    /*0x4446*/ union {
-        u8 _4446[0x444D - 0x4446];
-        struct {
-            u8 _4446Pad[0x444B - 0x4446];
-            /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // -1 if none
-            /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
-        };
-    };
+    /*0x4446*/ E(u8, BOOL) castleOpenShown;       // the map showed that Bowser's area opened
+    /*0x4447*/ E(u8, BOOL) finalMatchOpenShown; // the same for Bowser's own last match
+    /*0x4448*/ s8 walkDirection; // challengeMapNodeLinks column
+    /*0x4449*/ u8 _4449;
+    /*0x444A*/ E(u8, BOOL) itemEquipped; // set by buying an item that can be equipped, cleared by the next match
+    /*0x444B*/ E(s8, CHALLENGE_SHOP_ITEM) currentShopItem; // -1 if none
+    /*0x444C*/ E(s8, CHALLENGE_SHOP_ITEM) previousShopItem;
     /*0x444D*/ E(u8, BOOL) recruitedChar[54];
-    /*0x4483*/ u8 _4483[0x44B9 - 0x4483];
-    /*0x44B9*/ s8 _44B9[54]; // indexed by CHAR_ID; menus compare it with 1
-    /*0x44EF*/ s8 _44EF;
-    /*0x44F0*/ s8 _44F0;
+    /*0x4483*/ u8 newSuperstar[0x44B9 - 0x4483]; // indexed by CHAR_ID; every mission done in the last match
+    /*0x44B9*/ s8 starEarned[54]; // indexed by CHAR_ID; a mission done in the last match
+    /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
+    /*0x44F0*/ s8 finalBowserMatchPlayed;
     /*0x44F1*/ u8 scoutMissionPending; // set when a scout mission starts, cleared when it hands over to a star mission
-    /*0x44F2*/ u8 _44F2; // menus test this against 4
-    /*0x44F3*/ u8 _44F3[0x4508 - 0x44F3];
+    /*0x44F2*/ u8 screenMode; // in the map screen 2 draws nothing and 4 leaves the actors out
+    /*0x44F3*/ E(u8, BOOL) eventActive; // the map's actors only touch the player while it is clear
+    /*0x44F4*/ E(s8, BOOL) isEndingScene;
+    /*0x44F5*/ u8 _44F5;
+    /*0x44F6*/ E(u8, BOOL) lostOrDrew;
+    /*0x44F7*/ E(u8, BOOL) playedWithoutKoopaGreen; // some match was played without him
+    /*0x44F8*/ s8 minigameLinesLeft[5]; // 3 at first, by minigame opponent; picks the script of the next talk
+    /*0x44FD*/ s8 toyFieldLinesLeft;
+    /*0x44FE*/ s8 captainLastResult[6]; // 0 win, 1 loss, 2 draw
+    /*0x4504*/ s8 bowserJrLastResult;
+    /*0x4505*/ E(u8, BOOL) introShown;
+    /*0x4506*/ u8 _4506[2];
 } ChallengeState; // size: 0x4508
 
 extern ChallengeState g_Challenge;

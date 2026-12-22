@@ -321,8 +321,8 @@ s32 cameraTargetBodyParts[54] = {
 static struct {
     s32 state;
     u8 _04[0x24];
-} whiteScreenFadeOut;
-static s32 whiteScreenHoldState;
+} crossfadeTaskState;
+static s32 holdPictureTaskState;
 static s32 pad_05_00000098_bss;
 
 static inline void vsScreenAdvanceFrame(void) {
@@ -444,7 +444,7 @@ void postReplayBatterCelebration(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
-            insertSceneTask(whiteScreen_hold, 6);
+            insertSceneTask(cutscene_holdPictureTask, 6);
             g_GameLogic.gameStatusStep = 1;
         }
         break;
@@ -579,7 +579,7 @@ void homeRunTrot(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
-            insertSceneTask(whiteScreen_hold, 6);
+            insertSceneTask(cutscene_holdPictureTask, 6);
             g_GameLogic.gameStatusStep = 1;
         }
         break;
@@ -980,7 +980,7 @@ BOOL chooseVsScreenSituation(void) {
 
     if (settings->exhibitionMatchInd == 0) {
         if (tracker->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER ||
-            tracker->_16C2 == 0x2A) {
+            tracker->currentNode == 0x2A) {
             scoutMission = FALSE;
         } else {
             scoutMission = decideScoutFlagMission();
@@ -1138,10 +1138,10 @@ BOOL chooseVsScreenSituation(void) {
 }
 
 // .text:0x00021DE4 size:0x130 mapped:0x80660E78
-void whiteScreen_hold(void) {
+void cutscene_holdPictureTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
-    switch (whiteScreenHoldState) {
+    switch (holdPictureTaskState) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
@@ -1154,7 +1154,7 @@ void whiteScreen_hold(void) {
         screenBlurState._1B = 0xFF;
         screenBlurState._1C = 0xFF;
         screenBlurState._17 = 0xFF;
-        whiteScreenHoldState = whiteScreenHoldState + 1;
+        holdPictureTaskState = holdPictureTaskState + 1;
         break;
     case 1:
         screenBlurState._1D = 8;
@@ -1170,7 +1170,7 @@ void whiteScreen_hold(void) {
         if (*(u16 *)((u8 *)g_pCamera + 0xAAE) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 0;
             removeCurrentDrawingItem();
-            whiteScreenHoldState = 0;
+            holdPictureTaskState = 0;
         }
         break;
     case 2:
@@ -1179,10 +1179,10 @@ void whiteScreen_hold(void) {
 }
 
 // .text:0x00021C90 size:0x154 mapped:0x80660D24
-void whiteScreen_fadeOut(void) {
+void cutscene_crossfadeTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
-    switch (whiteScreenFadeOut.state) {
+    switch (crossfadeTaskState.state) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
@@ -1195,7 +1195,7 @@ void whiteScreen_fadeOut(void) {
         screenBlurState._1B = 0xFF;
         screenBlurState._1C = 0xFF;
         screenBlurState._17 = item->alpha;
-        whiteScreenFadeOut.state = whiteScreenFadeOut.state + 1;
+        crossfadeTaskState.state = crossfadeTaskState.state + 1;
         break;
     case 1:
         screenBlurState._1D = 8;
@@ -1211,7 +1211,7 @@ void whiteScreen_fadeOut(void) {
         if (*(u16 *)((u8 *)g_pCamera + 0xAAC) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAA8) = 0;
             removeCurrentDrawingItem();
-            whiteScreenFadeOut.state = 0;
+            crossfadeTaskState.state = 0;
         } else {
             item->alpha = 0xFF - (item->frame * 0xFF) / *(u16 *)((u8 *)g_pCamera + 0xAAC);
         }
