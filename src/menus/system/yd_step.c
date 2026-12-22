@@ -2,8 +2,8 @@
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/os.h"
-#include "menus/title_screen.h"
-#include "menus/main_menu.h"
+#include "menus/main_menu/title_screen.h"
+#include "menus/main_menu/main_menu.h"
 #include "menus/options/options_screen.h"
 #include "menus/dictionary.h"
 #include "menus/records_screen.h"
@@ -16,7 +16,7 @@
 #include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_screen.h"
 #include "menus/stadium_select/stadium_select_ui.h"
-#include "menus/memory_card_check.h"
+#include "menus/main_menu/progressive_scan.h"
 
 extern menuControlStruct *menuControlVariables;
 extern DrawingSceneStruct *currentDrawingItem;

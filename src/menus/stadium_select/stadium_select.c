@@ -11,7 +11,7 @@
 #include "musyx/musyx.h"
 #include "menus/captain_select/captain_select.h"
 #include "menus/system/menu_utils.h"
-#include "menus/main_menu.h"
+#include "menus/main_menu/main_menu.h"
 #include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800204cc.h"

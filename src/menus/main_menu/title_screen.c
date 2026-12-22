@@ -1,5 +1,5 @@
-#include "menus/title_screen.h"
-#include "menus/main_menu.h"
+#include "menus/main_menu/title_screen.h"
+#include "menus/main_menu/main_menu.h"
 #include "menus/system/yd_step.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/game_settings_screen.h"

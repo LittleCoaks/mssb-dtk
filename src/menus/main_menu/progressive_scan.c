@@ -1,4 +1,4 @@
-#include "menus/memory_card_check.h"
+#include "menus/main_menu/progressive_scan.h"
 #include "main/mcard/mcard_message_box.h"
 #include "menus/system/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0

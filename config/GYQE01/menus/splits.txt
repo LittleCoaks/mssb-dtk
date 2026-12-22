@@ -43,7 +43,7 @@ menus/system/menu_utils.c:
 	.text       start:0x00001254 end:0x00001578
 	.rodata     start:0x00000278 end:0x000002C8
 
-menus/main_menu.c:
+menus/main_menu/main_menu.c:
 	.text       start:0x00001578 end:0x0000323C
 	.rodata     start:0x000002C8 end:0x00000318
 	.data       start:0x00000180 end:0x0000071C
@@ -261,7 +261,7 @@ menus/stadium_select/stadium_select_ui.c:
 	.data       start:0x0002D998 end:0x0002E328
 	.bss        start:0x0000ABC0 end:0x0000B298
 
-menus/memory_card_check.c:
+menus/main_menu/progressive_scan.c:
 	.text       start:0x000854B0 end:0x0008563C
 	.rodata     start:0x00000CF0 end:0x00000D40
 	.data       start:0x0002E328 end:0x0002E608
@@ -291,7 +291,7 @@ menus/challenge/challenge_map_models.c:
 	.bss        start:0x0000B2B8 end:0x0000B2C0
 	.bss        start:0x00340140 end:0x00340234 align:4 common
 
-menus/title_screen.c:
+menus/main_menu/title_screen.c:
 	.text       start:0x0008ED4C end:0x0008F0F4
 	.rodata     start:0x00000FD8 end:0x00001028
 	.data       start:0x0002FFF8 end:0x000307EC

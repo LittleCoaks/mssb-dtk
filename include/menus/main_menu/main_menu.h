@@ -1,5 +1,5 @@
-#ifndef __MENUS_MAIN_MENU_H_
-#define __MENUS_MAIN_MENU_H_
+#ifndef __MENUS_MAIN_MENU_MAIN_MENU_H_
+#define __MENUS_MAIN_MENU_MAIN_MENU_H_
 
 #include "mssbTypes.h"
 
@@ -19,4 +19,4 @@ void setDemoRosterWarioVsDK(void);
 void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild);
 void reloadDemoMatch(void);
 
-#endif // !__MENUS_MAIN_MENU_H_
+#endif // !__MENUS_MAIN_MENU_MAIN_MENU_H_

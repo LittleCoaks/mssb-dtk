@@ -1,4 +1,4 @@
-#include "menus/main_menu.h"
+#include "menus/main_menu/main_menu.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
