@@ -572,13 +572,13 @@ void batterInBoxMovement(void) {
 }
 
 inline void batterSetChargeDown() {
-    int d1 = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
-    if (d1 > g_hitShorts.frameChargeDownEnds) {
+    int framesOfChargeDown = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
+    if (framesOfChargeDown > g_hitShorts.frameChargeDownEnds) {
         g_Batter.chargeDown = 0.f;
     } else {
-        int d2 = g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins;
+        int chargeDownLength = g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins;
 
-        g_Batter.chargeDown = 1.f - (f32)d1 / (f32)(d2);
+        g_Batter.chargeDown = 1.f - (f32)framesOfChargeDown / (f32)(chargeDownLength);
         if (g_Batter.chargeDown < 0.f) {
             g_Batter.chargeDown = 0.f;
         }
@@ -1785,9 +1785,9 @@ void calculateBallVelocityAcceleration(void) {
 
         hit_vert = g_Ball.Hit_VerticalAngle;
         if (hit_vert > 0x180 && hit_vert <= 0x400) {
-            int t = hit_vert - 0x180;
-            contactQual = t;
-            if (t > (f32)0x200) {
+            int degreesOver = hit_vert - 0x180;
+            contactQual = degreesOver;
+            if (degreesOver > (f32)0x200) {
                 contactQual = (f32)0x200;
             }
 

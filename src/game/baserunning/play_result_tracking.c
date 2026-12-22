@@ -236,8 +236,8 @@ void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
     BOOL batterSafeUnforced = FALSE;
     int i;
     u8 status;
-    u8 status2;
-    u8 status3;
+    u8 runner2Status;
+    u8 runner3Status;
 
     if (storedInningInfo.baserunnerTrackingState == BASERUNNER_TRACKING_NOT_STARTED && g_Ball.ballState == BALL_STATE_HELD) {
         storedInningInfo.baserunnerTrackingState = BASERUNNER_TRACKING_COMPLETE;
@@ -306,14 +306,14 @@ void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
         }
     } else if (targeted >= 100) {
         if ((status = g_Runners[1].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
-            (status2 = g_Runners[2].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
-            (status3 = g_Runners[3].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY) {
+            (runner2Status = g_Runners[2].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY ||
+            (runner3Status = g_Runners[3].runnerStatus) == RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
         } else if (g_Runners[1].baseStandingOn >= 0 && status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 23;
-        } else if (g_Runners[2].baseStandingOn >= 0 && status2 != RUNNER_STATUS_OUT_DURING_PLAY) {
+        } else if (g_Runners[2].baseStandingOn >= 0 && runner2Status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 13;
-        } else if (g_Runners[3].baseStandingOn >= 0 && status3 != RUNNER_STATUS_OUT_DURING_PLAY) {
+        } else if (g_Runners[3].baseStandingOn >= 0 && runner3Status != RUNNER_STATUS_OUT_DURING_PLAY) {
             storedInningInfo.runnersTargetedWhileBatterForceable = 12;
         }
     } else if (targeted >= 10) {

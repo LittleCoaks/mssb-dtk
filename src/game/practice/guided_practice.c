@@ -22,9 +22,9 @@ extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern void fn_80011A60(void);
-extern void QueueTextToDisplay(int code, int arg1);
-extern void fn_80011BE4(int arg0);
-extern void fn_80035B50(int arg0);
+extern void QueueTextToDisplay(int popupCode, int unused);
+extern void fn_80011BE4(int index);
+extern void fn_80035B50(int id);
 extern u8 animRelated[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];

@@ -38,7 +38,7 @@ extern struct {
 extern VecXZ baseCoordsForRunning[];
 extern VecXZ baseRoundingPathPoints[][13];
 extern u32 minigame_getCcsAIControlledInd(int port);
-extern void QueueTextToDisplay(int code, int arg1);
+extern void QueueTextToDisplay(int popupCode, int unused);
 
 // Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
@@ -1471,9 +1471,9 @@ int runnerAI_gradeHitDropChance(void) {
         int nearFielder = -1;
 
         for (; i < 6; i++) {
-            u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+            u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-            if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
+            if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
                 if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
                     if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
@@ -1498,9 +1498,9 @@ int runnerAI_gradeHitDropChance(void) {
     }
 
     for (; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
@@ -1583,9 +1583,9 @@ int runnerAI_getFastestFielderToBall(int* outFielder) {
     int best = 9999;
 
     for (i = 0; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == FIELDER_MOVEMENT_CODE_GO_TO_BALL || code == FIELDER_MOVEMENT_CODE_SELECTED || code == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             int frame = 1;
             int time;
 

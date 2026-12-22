@@ -22,7 +22,7 @@
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/math/saturating_increment.h"
 
-extern void QueueTextToDisplay(int code, int arg1);
+extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
 extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
@@ -123,11 +123,11 @@ void updateBallStaticRandomIntsPrePitch(void) {
 
 // .text:0x0000FF4C size:0x4C
 void UpdateRandomInts(void) {
-    s32 s1 = g_Ball.StaticRandomInt1;
-    s32 s2 = g_Ball.StaticRandomInt2;
+    s32 seed1 = g_Ball.StaticRandomInt1;
+    s32 seed2 = g_Ball.StaticRandomInt2;
 
-    g_Ball.StaticRandomInt1 = ((s1 << 3) + (s1 >> 1) + (s1 & 0x505)) & 0x7FFF;
-    g_Ball.StaticRandomInt2 = ((s2 << 3) + (s2 >> 2) + (s2 & 0x505)) & 0x7FFF;
+    g_Ball.StaticRandomInt1 = ((seed1 << 3) + (seed1 >> 1) + (seed1 & 0x505)) & 0x7FFF;
+    g_Ball.StaticRandomInt2 = ((seed2 << 3) + (seed2 >> 2) + (seed2 & 0x505)) & 0x7FFF;
 }
 
 // .text:0x0000FBA8 size:0x3A4 mapped:0x8064EC3C
@@ -1735,10 +1735,10 @@ void warioWaluStarHit(void) {
         if (g_Ball.framesUntilBallHitsGround == g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit) {
             f32 speed;
             f32 angle;
-            f32 x1;
-            f32 z1;
-            f32 x2;
-            f32 z2;
+            f32 leftVelX;
+            f32 leftVelZ;
+            f32 rightVelX;
+            f32 rightVelZ;
 
             for (i = 9; i >= 0; i--) {
                 g_Ball.warioStarHitCoords[i + 3].x = g_Ball.pastCoordinates[i].x;
@@ -1763,28 +1763,28 @@ void warioWaluStarHit(void) {
             speed = VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.velocity);
 
             getComponentsFromRad(angle + RandomF32_Game_Range(g_hitFloats.garlicSpreadLower, g_hitFloats.garlicSpreadUpper),
-                                 &x1, &z1);
+                                 &leftVelX, &leftVelZ);
             getComponentsFromRad(angle - RandomF32_Game_Range(g_hitFloats.garlicSpreadLower, g_hitFloats.garlicSpreadUpper),
-                                 &x2, &z2);
-            x1 *= speed;
-            z1 *= speed;
-            x2 *= speed;
-            z2 *= speed;
+                                 &rightVelX, &rightVelZ);
+            leftVelX *= speed;
+            leftVelZ *= speed;
+            rightVelX *= speed;
+            rightVelZ *= speed;
 
             if (g_Ball.warioWaluStarHitDirection != 0) {
-                g_Ball.warioStarHitCoords[13].x = x1;
+                g_Ball.warioStarHitCoords[13].x = leftVelX;
                 g_Ball.warioStarHitCoords[13].y = g_Ball.physicsSubstruct.velocity.y;
-                g_Ball.warioStarHitCoords[13].z = z1;
-                g_Ball.warioStarHitCoords[14].x = x2;
+                g_Ball.warioStarHitCoords[13].z = leftVelZ;
+                g_Ball.warioStarHitCoords[14].x = rightVelX;
                 g_Ball.warioStarHitCoords[14].y = g_Ball.physicsSubstruct.velocity.y;
-                g_Ball.warioStarHitCoords[14].z = z2;
+                g_Ball.warioStarHitCoords[14].z = rightVelZ;
             } else {
-                g_Ball.warioStarHitCoords[13].x = x2;
+                g_Ball.warioStarHitCoords[13].x = rightVelX;
                 g_Ball.warioStarHitCoords[13].y = g_Ball.physicsSubstruct.velocity.y;
-                g_Ball.warioStarHitCoords[13].z = z2;
-                g_Ball.warioStarHitCoords[14].x = x1;
+                g_Ball.warioStarHitCoords[13].z = rightVelZ;
+                g_Ball.warioStarHitCoords[14].x = leftVelX;
                 g_Ball.warioStarHitCoords[14].y = g_Ball.physicsSubstruct.velocity.y;
-                g_Ball.warioStarHitCoords[14].z = z1;
+                g_Ball.warioStarHitCoords[14].z = leftVelZ;
             }
             g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit = 0;
         } else {

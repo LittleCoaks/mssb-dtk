@@ -52,7 +52,7 @@ extern u8 practiceMenu_typeIconOrder[];
 extern u8 charSelect_handednessIconFrames[];
 extern u8 lbl_3_data_9D50[][5];
 
-extern void fn_80011BE4(int arg0);
+extern void fn_80011BE4(int index);
 extern void fn_8004D0F0(void);
 extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
@@ -616,7 +616,7 @@ void practiceInstruction_init(void) {
 
 void practiceInstruction_update(void) {
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
-    BOOL flag = FALSE;
+    BOOL panelOpen = FALSE;
 
     if (animRelated[0x96] == 0 && !(g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER && g_Practice.practiceState == PRACTICE_STATE_3)) {
         if (scene->_1C == 0) {
@@ -642,7 +642,7 @@ void practiceInstruction_update(void) {
                 if (frame <= 0xF) {
                     record->playMode = UI_PLAY_FORWARD;
                 } else if (record->unk69[0] == 2) {
-                    flag = TRUE;
+                    panelOpen = TRUE;
                 }
             } else if (frame > 0xF) {
                 record->playMode = UI_PLAY_BACKWARD;
@@ -652,7 +652,7 @@ void practiceInstruction_update(void) {
                 record->playMode = UI_PLAY_STOP;
             }
         }
-        if (g_Practice.diagramElement != 0 && flag) {
+        if (g_Practice.diagramElement != 0 && panelOpen) {
             PRACTICE_RECORD(scene, 8)->elementIndex = practiceInstruction_diagramElements[g_Practice.diagramElement];
             PRACTICE_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
             PRACTICE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;

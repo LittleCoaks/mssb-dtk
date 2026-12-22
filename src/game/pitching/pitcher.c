@@ -79,7 +79,7 @@ extern int runnerStealing_TransitionToLiveViewIndicator(void);
 extern f32 lbl_3_data_5F08[13];
 extern s16 lbl_3_data_5EDC[];
 extern VecXZ fieldingStartingCoords_regular[9];
-extern void QueueTextToDisplay(int code, int arg1);
+extern void QueueTextToDisplay(int popupCode, int unused);
 
 static u32 pad_05_00001728_bss;
 
@@ -1490,7 +1490,7 @@ void bulletPitch_updateLoop(void) {
     f32 sinA;
     f32 cosA;
     f32 angle;
-    f32 k;
+    f32 loopRadius;
     g_Pitcher.bulletPitchFrameCounter++;
     if (g_Pitcher.bulletPitchFrameCounter >= g_Pitcher.bulletPitchLoopFrames) {
         g_Pitcher.bulletPitchStageCode = 2;
@@ -1499,9 +1499,9 @@ void bulletPitch_updateLoop(void) {
         angle *= 6.2831855f;
         angle += 3.1415927f;
         getComponentsFromRad(angle, &sinA, &cosA);
-        k = 0.01f * (f32)bulletBallConstants[g_Pitcher.starPitchType * 5 - 0x1F];
-        g_Pitcher.starPitchPositionAdjustment.y = sinA * k + k;
-        g_Pitcher.starPitchPositionAdjustment.z = cosA * k;
+        loopRadius = 0.01f * (f32)bulletBallConstants[g_Pitcher.starPitchType * 5 - 0x1F];
+        g_Pitcher.starPitchPositionAdjustment.y = sinA * loopRadius + loopRadius;
+        g_Pitcher.starPitchPositionAdjustment.z = cosA * loopRadius;
         g_Pitcher.starPitchPositionAdjustment.x = 0.0f;
         g_Pitcher.bulletPitchLoopAngleRadians = angle;
     }

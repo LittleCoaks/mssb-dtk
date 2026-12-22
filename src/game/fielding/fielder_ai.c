@@ -127,8 +127,8 @@ void makeThrowVariables(int fielderIndex) {
                 f32 sqx;
                 f32 dist;
                 int angle;
-                int adj;
-                int rng2;
+                int angleOffset;
+                int turnLeftInd;
                 int ang;
 
                 xDist = targetX - g_Ball.ballPosition.x;
@@ -137,11 +137,11 @@ void makeThrowVariables(int fielderIndex) {
                 sqx = xDist * xDist;
                 dist = dolsqrtf2(sqx + zDist * zDist);
                 angle = calculateAngleFromCoordinates(xDist, zDist);
-                adj = RandomInt_Game_Range(specialFielderActionConstants.antiChemistryThrowAngleMin, specialFielderActionConstants.antiChemistryThrowAngleMax);
-                rng2 = RandomInt_Game(2);
-                ang = angle - adj;
-                if (rng2 != 0) {
-                    ang = angle + adj;
+                angleOffset = RandomInt_Game_Range(specialFielderActionConstants.antiChemistryThrowAngleMin, specialFielderActionConstants.antiChemistryThrowAngleMax);
+                turnLeftInd = RandomInt_Game(2);
+                ang = angle - angleOffset;
+                if (turnLeftInd != 0) {
+                    ang = angle + angleOffset;
                 }
                 getComponentsFromSAng(ang, &xDist, &zDist);
                 xDist = xDist * dist;
@@ -1072,7 +1072,7 @@ void fielderAIChooseThrowSpeed(void) {
     f32 dz;
     f32 sqx;
     f32 sqz;
-    f32 dist2;
+    f32 runnerDist;
 
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
     dx = fielder->pos.x - g_Ball.throwDestination.x;
@@ -1104,8 +1104,8 @@ void fielderAIChooseThrowSpeed(void) {
             dz = 2.0f * fielder->zMovementDir + fielder->pos.z - g_Ball.throwDestination.z;
             sqx = dx * dx;
             sqz = dz * dz;
-            dist2 = dolsqrtf2(sqx + sqz);
-            if (dist2 < 7.0f) {
+            runnerDist = dolsqrtf2(sqx + sqz);
+            if (runnerDist < 7.0f) {
                 g_FieldingLogic.throwSpeedType = 8;
                 return;
             }
@@ -3311,23 +3311,23 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                 }
                 if ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[0] <= 6) {
                     if (fielderDesperationLevel[0] >= 4) {
-                        int n = 1;
+                        int runnerIndex = 1;
                         InMemRunnerType* runner = &g_Runners[1];
                         s32* base = &originalBaseOfRunnerInThisBaseline[1];
 
                         do {
                             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD &&
                                 (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
-                                n == runner->currentBase &&
+                                runnerIndex == runner->currentBase &&
                                 fielder->distanceToBases[runner->nextBase] < 3.0f &&
                                 fielderDesperationLevel[*base] <= 3 && runner->distanceFromBall < 5.0f &&
                                 fielderAIMakePlay(*base) != 0) {
                                 goto checkOverrideReasons;
                             }
-                            n++;
+                            runnerIndex++;
                             runner++;
                             base++;
-                        } while (n <= 3);
+                        } while (runnerIndex <= 3);
                     }
                     if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[0] <= 0) {
                         highSkillLowDesperation = TRUE;

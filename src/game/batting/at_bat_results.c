@@ -20,7 +20,7 @@ extern SimulationControl g_SimulationControl;
 #define INFIELD_FLY_CALLED 2
 
 static inline int randomIntGame(int max) {
-    int ret;
+    int result;
     int absmax = max;
     if (absmax < 0) {
         absmax = -absmax;
@@ -41,17 +41,17 @@ static inline int randomIntGame(int max) {
         g_Ball.StaticRandomInt1 += rand();
     }
 
-    ret = g_Ball.StaticRandomInt1 % absmax;
-    ret = ABS(ret);
+    result = g_Ball.StaticRandomInt1 % absmax;
+    result = ABS(result);
     if (max < 0) {
-        return -ret;
+        return -result;
     } else {
-        return ret;
+        return result;
     }
 }
 
 static inline int randomIntGameAbs(int max) {
-    int ret;
+    int result;
     int orig = max;
     if (max < 0) {
         max = -max;
@@ -72,19 +72,19 @@ static inline int randomIntGameAbs(int max) {
         g_Ball.StaticRandomInt1 += rand();
     }
 
-    ret = g_Ball.StaticRandomInt1 % max;
-    if (ret < 0) {
-        ret = -ret;
+    result = g_Ball.StaticRandomInt1 % max;
+    if (result < 0) {
+        result = -result;
     }
     if (orig < 0) {
-        return -ret;
+        return -result;
     } else {
-        return ret;
+        return result;
     }
 }
 
 static inline int randomIntSim(int max) {
-    int ret;
+    int result;
     int orig = max;
     if (max < 0) {
         max = -max;
@@ -96,14 +96,14 @@ static inline int randomIntSim(int max) {
     g_SimulationControl.randomCounter = g_SimulationControl.randomCounter + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
                                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
                                 ((u8)g_Ball.StaticRandomInt2) + (g_SimulationControl.randomCounter / max);
-    ret = g_SimulationControl.randomCounter % (u32)max;
-    if (ret < 0) {
-        ret = -ret;
+    result = g_SimulationControl.randomCounter % (u32)max;
+    if (result < 0) {
+        result = -result;
     }
     if (orig < 0) {
-        return -ret;
+        return -result;
     } else {
-        return ret;
+        return result;
     }
 }
 
@@ -157,18 +157,18 @@ int RandomIndexFromWeights(u8* weights, int count) {
     int buf[10];
     int total = 0;
     int i;
-    int r;
+    int roll;
 
     for (i = 0; i < count; i++) {
         buf[i] = weights[i];
         total += buf[i];
     }
-    r = randomIntGame(total);
+    roll = randomIntGame(total);
     for (i = 0; i < count; i++) {
-        if (r < buf[i]) {
+        if (roll < buf[i]) {
             return i;
         }
-        r -= buf[i];
+        roll -= buf[i];
     }
     return 0;
 }
@@ -178,18 +178,18 @@ int RandomIndexFromIntWeights(int* weights, int count) {
     int buf[10];
     int total = 0;
     int i;
-    int r;
+    int roll;
 
     for (i = 0; i < count; i++) {
         buf[i] = weights[i];
         total += buf[i];
     }
-    r = randomIntGame(total);
+    roll = randomIntGame(total);
     for (i = 0; i < count; i++) {
-        if (r < buf[i]) {
+        if (roll < buf[i]) {
             return i;
         }
-        r -= buf[i];
+        roll -= buf[i];
     }
     return 0;
 }
@@ -200,7 +200,7 @@ void shuffleIntArray(int* values, int count, BOOL useGameRandom) {
     BOOL taken[20];
     int i;
     int j;
-    int r;
+    int roll;
 
     for (i = 0; i < count; i++) {
         source[i] = values[i];
@@ -208,18 +208,18 @@ void shuffleIntArray(int* values, int count, BOOL useGameRandom) {
     }
     for (i = count - 1; i >= 0; i--) {
         if (useGameRandom) {
-            r = randomIntGameAbs(i + 1);
+            roll = randomIntGameAbs(i + 1);
         } else {
-            r = randomIntSim(i + 1);
+            roll = randomIntSim(i + 1);
         }
         for (j = 0; j < count; j++) {
             if (!taken[j]) {
-                if (r == 0) {
+                if (roll == 0) {
                     values[i] = source[j];
                     taken[j] = TRUE;
                     break;
                 }
-                r--;
+                roll--;
             }
         }
     }

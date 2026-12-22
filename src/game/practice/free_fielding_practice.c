@@ -19,7 +19,7 @@
 
 extern u8 animRelated[0x124];
 
-extern void fn_80011BE4(int arg0);
+extern void fn_80011BE4(int index);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {

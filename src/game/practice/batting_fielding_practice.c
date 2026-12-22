@@ -32,7 +32,7 @@ PracticeStruct g_Practice;
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 
-extern void fn_80011BE4(int arg0);
+extern void fn_80011BE4(int index);
 
 void fieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {

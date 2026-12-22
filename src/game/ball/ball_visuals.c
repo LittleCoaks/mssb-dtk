@@ -31,7 +31,7 @@
 #include "main/model/File_0x8001d0d0.h"
 
 extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 slot, void* node);
 
 extern u8 lbl_80366158[0x30];
 extern u8 animRelated[0x124];
@@ -828,7 +828,7 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     u8 alpha = color & 0xFF;
     u8 firstAlpha;
     s32 fade;
-    f32 tmp;
+    f32 oldNormalX;
 
     colors[0] = color;
     PSMTXCopy(returnFloatFromModeIndex(0)->view, m);
@@ -904,9 +904,9 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     for (i = 0; i < 2; i++) {
         if (direction != NULL) {
             PSVECScale(direction, width, &normals[0]);
-            tmp = normals[0].x;
+            oldNormalX = normals[0].x;
             normals[0].x = -normals[0].y;
-            normals[0].y = tmp;
+            normals[0].y = oldNormalX;
         } else {
             PSVECSubtract(&positions[i], &positions[i + 2], &normals[0]);
             if (PSVECMag(&normals[0])) {
