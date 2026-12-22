@@ -50,6 +50,7 @@
 #include "main/effects/dust.h"
 #include "main/model/actor_util.h"
 #include "game/animation/anim_object.h"
+#include "game/animation/character_anims.h"
 
 
 extern RadialParticleParams flareBurstParams;
@@ -1390,8 +1391,14 @@ static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 4] = {
     ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO,
 };
 
+/* The first animation of each MOTION_CATEGORY. */
 static u8 gMotionCategoryBaseIds[8] = {
-    0x4B, 0x2D, 0x00, 0x3F, 0x3D, 0x69, 0x00, 0x00,
+    CHARACTER_ANIM_BATTER_STANCE,
+    CHARACTER_ANIM_BASERUN,
+    CHARACTER_ANIM_FIELD_STANCE,
+    CHARACTER_ANIM_PITCHER_STANCE,
+    CHARACTER_ANIM_CATCHER_STANCE,
+    CHARACTER_ANIM_MENU_IDLE,
 };
 
 static u32 gGroundTextureFile[4] = {0x0, 0x200, 0x18AAF800, 0x15450};
