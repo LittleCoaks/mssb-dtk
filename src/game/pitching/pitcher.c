@@ -65,17 +65,6 @@ static u32 pad_05_00001728_bss;
 static const f32 maxPitchCharge = 1.0f;
 
 
-// Stage of a bullet (Bowser) star pitch: before the loop, looping, then loop finished.
-typedef enum _BULLET_PITCH_STAGE {
-    BULLET_PITCH_STAGE_BEFORE_LOOP = 0,
-    BULLET_PITCH_STAGE_LOOPING = 1,
-    BULLET_PITCH_STAGE_LOOP_DONE = 2,
-} BULLET_PITCH_STAGE;
-
-// pickOffLoc is a base (BASE_FIRST to BASE_THIRD) or one of these.
-#define PICKOFF_LOC_NO_THROW 4
-#define PICKOFF_LOC_STEAL 5
-
 // Frames from the last out to the scene change, by how the at-bat ended.
 #define AT_BAT_END_TRANSITION_FRAMES 0x78
 #define GAME_OVER_TRANSITION_FRAMES 0xC3
@@ -275,7 +264,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.calledStrikeInd = 0;
     g_Pitcher.strikeInd = 0;
     g_Pitcher.pitchCalledInd = 0;
-    g_Pitcher.pickOffLoc = -1;
+    g_Pitcher.pickOffLoc = PICKOFF_TARGET_NONE;
     g_Pitcher.pitchDidntResultInLiveBallInd = 0;
     g_Pitcher.strikeOutOrWalk = AT_BAT_END_NONE;
     g_Pitcher.framesUntilPitchGetsToBatter = -1;
@@ -289,7 +278,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.overChargeInd = 0;
     g_Pitcher.starPitchInd = 0;
     g_Pitcher.starPitchType = 0;
-    g_Pitcher.warioWaluStarAnimationStage = 0;
+    g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_NONE;
     g_Pitcher.warioWaluStarHasPlayedSound = 0;
     g_Pitcher.peachDaisyStarAnimationOn = 0;
     g_Pitcher.peachDaisyAnimationHappened = 0;
@@ -688,7 +677,7 @@ void initPitchStartCurve(void) {
 void pitch_updateInFlight(void) {
     SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
     SATURATING_INCREMENT(g_Ball.pitchHangtimeCounter);
-    g_Pitcher.warioWaluStarAnimationStage = 0;
+    g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_NONE;
     pitchInAirFunction();
 }
 
@@ -1255,9 +1244,9 @@ void pitchInAirFunction(void) {
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
                     playSoundEffect(0x1B2);
                 }
-                g_Pitcher.warioWaluStarAnimationStage = 1;
+                g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < warioStarPitchOffsetAndDistances[2]) {
-                    g_Pitcher.warioWaluStarAnimationStage = 2;
+                    g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE;
                 }
                 g_Pitcher.warioWaluStarHasPlayedSound = g_Pitcher.warioWaluStarHasPlayedSound + 1;
             }
@@ -1278,9 +1267,9 @@ void pitchInAirFunction(void) {
                 if (g_Pitcher.warioWaluStarHasPlayedSound == 0) {
                     playSoundEffect(0x1B2);
                 }
-                g_Pitcher.warioWaluStarAnimationStage = 1;
+                g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_SWERVING;
                 if (g_Ball.ballPosition.z < waluigiStarPitchOffsetAndDistances[2]) {
-                    g_Pitcher.warioWaluStarAnimationStage = 2;
+                    g_Pitcher.warioWaluStarAnimationStage = WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE;
                 }
                 g_Pitcher.warioWaluStarHasPlayedSound = g_Pitcher.warioWaluStarHasPlayedSound + 1;
             }
@@ -1824,7 +1813,7 @@ BOOL waitingForPitch_checkForPickoffs(void) {
             if (!(controls->newButtonInput & INPUT_BUTTON_B)) {
                 break;
             }
-            g_Pitcher.pickOffLoc = PICKOFF_LOC_NO_THROW;
+            g_Pitcher.pickOffLoc = PICKOFF_TARGET_NO_THROW;
             if (controls->buttonInput & INPUT_BUTTON_LEFT) {
                 if (g_Runners[3].runnerStatus != RUNNER_STATUS_NONE) {
                     g_Pitcher.pickOffLoc = BASE_THIRD;
@@ -1856,7 +1845,7 @@ BOOL startLiveBallIfRunnerLeavesEarly(void) {
     for (i = 1; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             g_Runners[i].percentTowardsNextBase > 0.5f) {
-            g_Pitcher.pickOffLoc = PICKOFF_LOC_NO_THROW;
+            g_Pitcher.pickOffLoc = PICKOFF_TARGET_NO_THROW;
             transitionToLiveBallWithoutContact(0);
             return 1;
         }
@@ -1893,7 +1882,7 @@ BOOL runnerStealing_TransitionToLiveViewIndicator(void) {
     }
     for (i = 1; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-            g_Pitcher.pickOffLoc = PICKOFF_LOC_STEAL;
+            g_Pitcher.pickOffLoc = PICKOFF_TARGET_STEAL;
             transitionToLiveBallWithoutContact(1);
             if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 recordBatterOut();

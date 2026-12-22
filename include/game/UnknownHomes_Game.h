@@ -212,6 +212,37 @@ typedef enum _LOOSE_THROW_STATE {
     /* 2 */ LOOSE_THROW_STATE_SHORT_OF_TARGET,
 } LOOSE_THROW_STATE;
 
+// g_Ball.howFoulTheBallWillBe: how far the landing spot is past the nearer foul line.
+typedef enum _HOW_FOUL_BALL {
+    HOW_FOUL_BALL_NOT_FOUL,      // 0: inside the line, or a home run
+    HOW_FOUL_BALL_SLIGHTLY,      // 1: foul by a little
+    HOW_FOUL_BALL_CLEARLY,       // 2: foul by more
+    HOW_FOUL_BALL_FAR,           // 3: foul by a lot; the infield fly rule is not checked
+} HOW_FOUL_BALL;
+
+// g_Ball.wallClearanceLevel: how far past the wall the hit would land.
+typedef enum _WALL_CLEARANCE_LEVEL {
+    WALL_CLEARANCE_NONE,         // 0: no wall in the way, or the ball lands short of it
+    WALL_CLEARANCE_BARELY,       // 1: lands just past the wall
+    WALL_CLEARANCE_CLEARS,       // 2: lands well past the wall
+    WALL_CLEARANCE_FAR,          // 3: lands far past the wall, high, and on the centre side
+} WALL_CLEARANCE_LEVEL;
+
+// g_Ball.homeRunClassification: how deep the predicted landing spot is, set when the hit is in the home run direction.
+typedef enum _HOME_RUN_CLASSIFICATION {
+    HOME_RUN_CLASSIFICATION_NONE,       // 0: not a home run candidate
+    HOME_RUN_CLASSIFICATION_LONG,       // 1: a long home run (replay reason, trajectory situation 4)
+    HOME_RUN_CLASSIFICATION_HOME_RUN,   // 2: a home run
+    HOME_RUN_CLASSIFICATION_DEEP_FLY,   // 3: a deep fly ball, short of the home run distance
+} HOME_RUN_CLASSIFICATION;
+
+// g_Ball.bobbleLocation_1fair_2foul: where the ball was when the first fielder handled it.
+typedef enum _BOBBLE_LOCATION {
+    BOBBLE_LOCATION_NONE,        // 0: no fielder has handled the ball yet
+    BOBBLE_LOCATION_FAIR,        // 1: the ball was on fair ground
+    BOBBLE_LOCATION_FOUL,        // 2: the ball was on foul ground
+} BOBBLE_LOCATION;
+
 typedef struct _InMemBallType {
     /*0x0000*/ VecXYZ ballPosition;
     /*0x000C*/ VecXYZ offsetWhilePickedUpHistory[4];
@@ -290,19 +321,19 @@ typedef struct _InMemBallType {
     /*0x1BBE*/ E(u8, BALL_ZONE) ballZoneAwayFromHome;
     /*0x1BBF*/ E(u8, BALL_ZONE) landingSpotZoneAwayFromHome;
     /*0x1BC0*/ u8 always1_ballWillHitWallInd; // seeminglyAlways1_ballCollideWallRelated;
-    /*0x1BC1*/ u8 wallClearanceLevel; // how far past the wall the hit would land: 0 short of it, 1, 2, 3 well over
+    /*0x1BC1*/ E(u8, WALL_CLEARANCE_LEVEL) wallClearanceLevel; // how far past the wall the hit would land: 0 short of it, 1, 2, 3 well over
     /*0x1BC2*/ u8 thrownBallHasHitGround;
     /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitTrajectory;
     /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitPlayType;
     /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitSpeedClass;
     /*0x1BC6*/ u8 ballInitialHitDoneInd;
-    /*0x1BC7*/ u8 howFoulTheBallWillBe;
+    /*0x1BC7*/ E(u8, HOW_FOUL_BALL) howFoulTheBallWillBe;
     /*0x1BC8*/ u8 unused_fairFoulOverride; // would force the call: 1 foul, 2 fair
     /*0x1BC9*/ E(u8, BallStateE) ballState;
     /*0x1BCA*/ u8 ballIsLooseInd_unused;
     /*0x1BCB*/ u8 IsAntichemistryThrow;
     /*0x1BCC*/ u8 hitWallInd;
-    /*0x1BCD*/ u8 homeRunClassification;
+    /*0x1BCD*/ E(u8, HOME_RUN_CLASSIFICATION) homeRunClassification;
     /*0x1BCE*/ u8 lineDriveThroughPitcherInd;
     /*0x1BCF*/ u8 buntInd;
     /*0x1BD0*/ u8 groundRuleDoubleInd; // the ball has hit a wall twice or left the field; it stops moving
@@ -315,7 +346,7 @@ typedef struct _InMemBallType {
     /*0x1BD7*/ u8 numberOfThrowsDuringPlay;
     /*0x1BD8*/ u8 numFieldersWhoHandledBallDuringPlay;
     /*0x1BD9*/ u8 numThrowsDuringPlay;
-    /*0x1BDA*/ u8 bobbleLocation_1fair_2foul;
+    /*0x1BDA*/ E(u8, BOBBLE_LOCATION) bobbleLocation_1fair_2foul;
     /*0x1BDB*/ u8 _1BDB;
     /*0x1BDC*/ u8 homeRunInd;
     /*0x1BDD*/ s8 ballZoneWhenCaught;
@@ -379,6 +410,27 @@ typedef enum _STRIKE_CHECK_PLANE {
     STRIKE_CHECK_PLANE_COUNT,
 } STRIKE_CHECK_PLANE;
 
+// g_Pitcher.bulletPitchStageCode: stage of a bullet (Bowser) star pitch.
+typedef enum _BULLET_PITCH_STAGE {
+    BULLET_PITCH_STAGE_BEFORE_LOOP = 0,  // not yet looping
+    BULLET_PITCH_STAGE_LOOPING = 1,      // looping in the air
+    BULLET_PITCH_STAGE_LOOP_DONE = 2,    // loop finished
+} BULLET_PITCH_STAGE;
+
+// g_Pitcher.warioWaluStarAnimationStage: where a Wario or Waluigi star pitch is in its side-to-side swerve.
+typedef enum _WARIO_WALUIGI_PITCH_STAGE {
+    WARIO_WALUIGI_PITCH_STAGE_NONE,              // 0: no swerve yet, or reset for the next pitch
+    WARIO_WALUIGI_PITCH_STAGE_SWERVING,          // 1: swerving; the ball model is drawn offset by the swerve
+    WARIO_WALUIGI_PITCH_STAGE_LATE_SWERVE,       // 2: past the second distance, close to the plate
+} WARIO_WALUIGI_PITCH_STAGE;
+
+// g_Pitcher.pickOffLoc: the base (BASE_FIRST to BASE_THIRD) of a pickoff throw, or one of these.
+typedef enum _PICKOFF_TARGET {
+    PICKOFF_TARGET_NONE = -1,            // no pickoff is set
+    PICKOFF_TARGET_NO_THROW = 4,         // a pickoff move with no throw
+    PICKOFF_TARGET_STEAL = 5,            // a steal, not a pickoff
+} PICKOFF_TARGET;
+
 typedef struct _InMemPitcherType {
     /*0x000*/ VecXYZ ballCurrentPosition;
     /*0x00C*/ VecXYZ ballLastPosition;
@@ -433,7 +485,7 @@ typedef struct _InMemPitcherType {
     /*0x128*/ s16 chargePitchWindupFrames;
     /*0x12A*/ s16 curvePitchWindupFrames;
     /*0x12C*/ s16 _12C;
-    /*0x12E*/ s16 pickOffLoc; // 4noThrow/5Steal;
+    /*0x12E*/ E(s16, PICKOFF_TARGET) pickOffLoc; // 4noThrow/5Steal;
     /*0x130*/ s16 framesSinceAtBatEnded;
     /*0x132*/ s16 framesUntilBallReachesBatterZ;
     /*0x134*/ s16 framesUntilPitchGetsToBatter;
@@ -481,12 +533,12 @@ typedef struct _InMemPitcherType {
     /*0x163*/ u8 overChargeInd;
     /*0x164*/ u8 starPitchInd;
     /*0x165*/ E(u8, CAPTAIN_STAR_TYPE) starPitchType;
-    /*0x166*/ u8 warioWaluStarAnimationStage;
+    /*0x166*/ E(u8, WARIO_WALUIGI_PITCH_STAGE) warioWaluStarAnimationStage;
     /*0x167*/ u8 warioWaluStarPitchRightLeft;
     /*0x168*/ u8 peachDaisyStarAnimationOn;
     /*0x169*/ u8 peachDaisyAnimationHappened;
     /*0x16A*/ u8 anyCurveInput;
-    /*0x16B*/ u8 bulletPitchStageCode;
+    /*0x16B*/ E(u8, BULLET_PITCH_STAGE) bulletPitchStageCode;
     /*0x16C*/ u8 bulletPitchFrameCounter;
     /*0x16D*/ u8 bulletPitchLoopFrames;
     /*0x16E*/ u8 bulletPitchLoopStartingFrame;

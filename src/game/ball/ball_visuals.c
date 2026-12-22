@@ -633,7 +633,7 @@ void ballSpinSetting(void) {
                 BALL_SPIN.pitch += 100;
                 BALL_SPIN.roll = 0;
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
-                if (g_Pitcher.bulletPitchStageCode == 1) {
+                if (g_Pitcher.bulletPitchStageCode == BULLET_PITCH_STAGE_LOOPING) {
                     BALL_SPIN.yaw = radToShortAngle(3.1415927f + (6.2831855f - g_Pitcher.bulletPitchLoopAngleRadians));
                 } else {
                     BALL_SPIN.yaw = 0;

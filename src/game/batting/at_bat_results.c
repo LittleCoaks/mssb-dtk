@@ -304,22 +304,22 @@ void setAtBatResult(void) {
                                 coverage = g_Fielders[fielder].locationResponsibleForCovering;
                                 if (coverage >= 0 && coverage <= 3) {
                                     switch (coverage) {
-                                        case 0:
+                                        case COVER_LOCATION_HOME:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & BASES_LOADED) == BASES_LOADED) {
-                                                storedInningInfo.catches[i].baseStandingOn = 0;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_HOME;
                                             }
                                             break;
-                                        case 1:
-                                            storedInningInfo.catches[i].baseStandingOn = 1;
+                                        case COVER_LOCATION_FIRST:
+                                            storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_FIRST;
                                             break;
-                                        case 2:
+                                        case COVER_LOCATION_SECOND:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_ON_FIRST) == RUNNER_ON_FIRST) {
-                                                storedInningInfo.catches[i].baseStandingOn = 2;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_SECOND;
                                             }
                                             break;
                                         default:
                                             if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNERS_ON_FIRST_AND_SECOND) == RUNNERS_ON_FIRST_AND_SECOND) {
-                                                storedInningInfo.catches[i].baseStandingOn = 3;
+                                                storedInningInfo.catches[i].baseStandingOn = COVER_LOCATION_THIRD;
                                             }
                                             break;
                                     }
@@ -416,21 +416,21 @@ BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void) {
             runnerScoredOnlyRun = TRUE;
         }
         baseEarned = g_Runners[0].baseNumberEarned_NotIncludingFieldersChoice;
-        if (baseEarned == 0 && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
+        if (baseEarned == BASE_HOME && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             storedInningInfo.abResultFinal = DETAILED_RESULT_INSIDE_THE_PARK_HOME_RUN;
-        } else if (baseEarned == 3) {
+        } else if (baseEarned == BASE_THIRD) {
             if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
                 storedInningInfo.abResultFinal = DETAILED_RESULT_RBI_TRIPLE;
             } else {
                 storedInningInfo.abResultTemporary = DETAILED_RESULT_TRIPLE;
             }
-        } else if (baseEarned == 2) {
+        } else if (baseEarned == BASE_SECOND) {
             if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
                 storedInningInfo.abResultFinal = DETAILED_RESULT_RBI_DOUBLE;
             } else {
                 storedInningInfo.abResultTemporary = DETAILED_RESULT_DOUBLE;
             }
-        } else if (baseEarned == 1) {
+        } else if (baseEarned == BASE_FIRST) {
             s8 zone = g_Ball.ballZoneWhenCaught;
             if (zone >= BALL_ZONE_IF_GRASS && zone <= BALL_ZONE_IF_DIRT) {
                 if (runsThisPlay != 0 && !runnerScoredOnlyRun) {
