@@ -36,8 +36,8 @@ CapSelectState capSelectState;
 CaptainLoadFlags captainLoadFlags;
 /* After the two commons above, so that its copies come first in the symbol
  * table (reverse definition order) and captainLoadFlags keeps its own size. */
-#include "menus/character_select/css_globals.h"
-#include "main/mcard/mcard_message_box.h"
+#include "menus/character_select/css_globals.h"
+#include "main/mcard/mcard_message_box.h"
 #include "menus/challenge/challenge_work.h"
 static u8 lbl_2_bss_AE4[0x73C];
 static u16 captainSelectFrameCounter;

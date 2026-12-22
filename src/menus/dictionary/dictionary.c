@@ -31,7 +31,7 @@
 #include "main/ui/scene_transition.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
 #include "main/file/dvd_cancel.h"
 #include "menus/challenge/challenge_work.h"
 

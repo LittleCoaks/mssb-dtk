@@ -16,7 +16,7 @@
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
 extern MenuCursors menuCursors;

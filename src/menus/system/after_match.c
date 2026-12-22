@@ -12,7 +12,7 @@
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
 #include "main/ui/File_0x800204cc.h"
-#include "main/system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"
 
 // The scene task of afterMatch_drawTask.

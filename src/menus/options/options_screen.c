@@ -16,9 +16,9 @@ extern MenuCursors menuCursors;
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80021410.h"
 #include "main/frontend/process_code_update.h"
-#include "C3/geoPalette/DisplayObject.h"
+#include "C3/geoPalette/DisplayObject.h"
 #include "main/system/system_state.h"
-#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
 
 enum {

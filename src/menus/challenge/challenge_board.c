@@ -20,8 +20,8 @@
 #include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
 #include "main/ui/File_0x800204cc.h"
-#include "menus/challenge/challenge_tables.h"
-#include "main/mcard/mcard_message_box.h"
+#include "menus/challenge/challenge_tables.h"
+#include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
 #include "menus/system/menu_work_buffer.h"
 

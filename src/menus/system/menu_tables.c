@@ -19,7 +19,7 @@
 #include "menus/system/menu_screen.h"
 #include "menus/system/yd_step.h"
 #include "main/ui/scene_transition.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
 extern MenuCursors menuCursors;

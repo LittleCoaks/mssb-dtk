@@ -8,9 +8,9 @@
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
 #include "main/system/system_state.h"
-#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"

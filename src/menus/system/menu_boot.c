@@ -9,7 +9,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/frontend/game_set_up_step.h"
 #include "menus/system/menu_screen.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
 #include "main/system/system_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"

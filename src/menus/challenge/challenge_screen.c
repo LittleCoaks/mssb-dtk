@@ -23,7 +23,7 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
 #include "main/ui/scene_transition.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
 #include "main/file/dvd_cancel.h"
 #include "menus/system/menu_work_buffer.h"
 

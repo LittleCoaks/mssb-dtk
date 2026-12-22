@@ -17,7 +17,7 @@
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
-#include "menus/challenge/challenge_map_objects.h"
+#include "menus/challenge/challenge_map_objects.h"
 #include "main/system/system_state.h"
 #include "main/file/dvd_cancel.h"
 

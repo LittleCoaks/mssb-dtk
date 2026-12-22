@@ -10,7 +10,7 @@
 #include "menus/challenge/rep_08E8.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_save_select.h"
-#include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_tables.h"
 #include "main/mcard/mcard_scene.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_work_buffer.h"

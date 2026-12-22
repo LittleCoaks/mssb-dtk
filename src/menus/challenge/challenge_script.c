@@ -18,7 +18,7 @@
 #include "menus/challenge/challenge_work.h"
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_tables.h"
 #include "main/file/dvd_cancel.h"
 #include "main/frontend/menu_header.h"
 #include "menus/system/menu_work_buffer.h"

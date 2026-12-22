@@ -21,7 +21,7 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
 extern MenuCursors menuCursors;

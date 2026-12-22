@@ -22,7 +22,7 @@ extern MenuCursors menuCursors;
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
-#include "main/file/assets.h"
+#include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
