@@ -25,19 +25,41 @@
 #include "game/math/saturating_increment.h"
 #include "game/match_setup/ai_tables.h"
 
-extern u8 bodyCheckAnimFrames[54][4];
+extern u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4];
 void startKnockbackDust(int index);
 void updateKnockbackDust(int index);
+
+// fielderDesperationLevel value when the runner is not a threat (not on the
+// field, or on a base with no throw or force against it). Real levels are 0 to 8.
+#define DESPERATION_LEVEL_NO_THREAT 9
+
+// A throw strategy is a base (0 to 3) for a throw to that base. Adding this
+// makes it a wait: the strategy is >= this, and fielderAI_runOrThrowToBase then
+// sets locationThrownTo to COVER_LOCATION_NONE instead of throwing.
+#define THROW_STRAT_WAIT_OFFSET 10
+
+// One nibble per base in hexMovementsInEachBaseline1for2back4stop, for the
+// runner who started the at-bat on that base (originalBaseOfRunnerInThisBaseline).
+typedef enum _BASELINE_MOVEMENT {
+    BASELINE_MOVEMENT_FORWARDS = 1,
+    BASELINE_MOVEMENT_BACKWARDS = 2,
+    BASELINE_MOVEMENT_STOPPED = 4,
+} BASELINE_MOVEMENT;
 
 static s32 fielderDesperationLevel[42];
 static s32 framesRunnerIsOutOfReach[RUNNER_SLOT_COUNT];
 static s32 runningStratToMakePlay[RUNNER_SLOT_COUNT];
 static s32 throwStratToMakePlay[RUNNER_SLOT_COUNT];
+// One nibble per base the runner has reached (int of fractionalBasesRan), laid
+// out like RUNNER_BIT_*: 0x1 batter, 0x10 first, 0x100 second, 0x1000 third.
 static s32 hexBaserunnerTracker;
 static s32 numRunnersOnField;
 static s32 urgencyLevel;
 static s32 enoughTimeToGetLeadRunnerAt2B;
+// Indexed by base. The value is the runner's slot, which is the base they
+// started the at-bat on (RUNNER_SLOT_FROM_*), or -1 if no runner is there.
 static s32 originalBaseOfRunnerInThisBaseline[NUM_BASES];
+// One nibble per runner slot: RUNNER_BIT(slot), not per base.
 static u32 runnersInStartingBaselineBits;
 static u32 hexMovementsInEachBaseline1for2back4stop;
 static u8 indBallNearBaselineWhereRunnerIs[RUNNER_SLOT_COUNT];
@@ -285,6 +307,8 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
                 g_FieldingLogic.lastThrowWasLaser = 1;
                 playSoundEffect(SFX_FIELDING_ABILITY);
             }
+        // Never true: this branch runs only when locationThrownTo is not HOME,
+        // and the test below needs it to be HOME.
         } else if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_HOME && (g_RunningLogic.runnersByCurrentBaseMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD))) {
             g_FieldingLogic.laserThrowInFlight = 1;
             g_FieldingLogic.lastThrowWasLaser = 1;
@@ -1070,8 +1094,8 @@ void fielderAIChooseThrowSpeed(void) {
         g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_FIXED_MID;
         return;
     }
-    if (g_Runners[1].runnerStatus != RUNNER_STATUS_NONE && g_Runners[1].actionCode != RUNNER_ACTION_NONE &&
-        g_Runners[1].fractionalBasesRan >= 1.8f && g_Runners[1].fractionalBasesRan <= 2.0f &&
+    if (g_Runners[RUNNER_SLOT_FROM_FIRST].runnerStatus != RUNNER_STATUS_NONE && g_Runners[RUNNER_SLOT_FROM_FIRST].actionCode != RUNNER_ACTION_NONE &&
+        g_Runners[RUNNER_SLOT_FROM_FIRST].fractionalBasesRan >= 1.8f && g_Runners[RUNNER_SLOT_FROM_FIRST].fractionalBasesRan <= 2.0f &&
         g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && g_Ball.baseBallAndFielderAreOn == BASE_SECOND) {
         g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_NO_CHANGE;
         return;
@@ -1172,7 +1196,7 @@ void setThrowSpeedType2(f32 dist) {
     } else {
         frames = estimatedThrowFramesFromBallHolder(g_Ball.throwDestination.x, g_Ball.throwDestination.z);
         diff = frames + 0x14 - outFrames;
-        if ((g_BallsStrikesOuts.outs >= 2 || runnersOnField == 1) && diff < -0x1e && g_Ball.numberOfThrowsDuringPlay <= 1) {
+        if ((g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING - 1 || runnersOnField == 1) && diff < -0x1e && g_Ball.numberOfThrowsDuringPlay <= 1) {
             g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_SLOW_1;
             if (dist > 30.0f) {
                 g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_NORMAL;
@@ -1185,6 +1209,8 @@ void setThrowSpeedType2(f32 dist) {
 }
 
 // .text:0x000A8478 size:0x150 mapped:0x806E750C
+// g_Runners is indexed by base here (throwLoc). That is right only while each
+// runner's slot is the base they started on (see RUNNER_SLOT_FROM_* in runner_types.h).
 BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
     // Kept goto: returning from inside the test moves the block in the object.
     int throwLoc = g_FieldingLogic.locationThrownTo;
@@ -1238,8 +1264,8 @@ prevBaseFrames:
 void fielderChasingAI(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
-    if (g_FieldingLogic.ballHolderTargetBase >= COVER_LOCATION_HOME &&
-        g_FieldingLogic.ballHolderTargetBase <= COVER_LOCATION_THIRD &&
+    if (g_FieldingLogic.ballHolderTargetBase >= BASE_HOME &&
+        g_FieldingLogic.ballHolderTargetBase <= BASE_THIRD &&
         fielder->baseCurrentlyOn == g_FieldingLogic.ballHolderTargetBase) {
         g_FieldingLogic.ballHolderTargetBase = -1;
     } else {
@@ -1253,8 +1279,8 @@ void fielderChasingAI(int fielderIndex) {
             g_FieldingLogic.chaseTargetBase = g_FieldingLogic.ballHolderTargetBase;
             setRunnerChasingAfter(fielderIndex);
         }
-        if (g_FieldingLogic.ballHolderTargetBase >= COVER_LOCATION_HOME &&
-            g_FieldingLogic.ballHolderTargetBase <= COVER_LOCATION_THIRD) {
+        if (g_FieldingLogic.ballHolderTargetBase >= BASE_HOME &&
+            g_FieldingLogic.ballHolderTargetBase <= BASE_THIRD) {
             if (g_FieldingLogic.runnerChasingAfter == -1) {
                 setFielderAutoCoords(g_Ball.fielderWBallIndex,
                                      base_MoundCoordinates[g_FieldingLogic.ballHolderTargetBase].x,
@@ -1895,6 +1921,8 @@ int estimatedThrowFramesBetweenTwoPoints(f32 ax, f32 az, f32 bx, f32 bz) {
 }
 
 // .text:0x000A67E8 size:0x28 mapped:0x806E587C
+// No caller in src/ or include/. Despite the name, this sets the running strategy
+// to chase the runner (BALL_HOLDER_TARGET_CHASE_RUNNER) and clears the throw strategy.
 void fielderAIClearPlayStrategy(int i) {
     runningStratToMakePlay[i] = BALL_HOLDER_TARGET_CHASE_RUNNER;
     throwStratToMakePlay[i] = -1;
@@ -1942,7 +1970,7 @@ int howManyFramesTheRunnerIsOutOfReach(int runnerIndex, BOOL forwards, int* thro
         return runFrames - framesToBase;
     }
     if (totalFrames < g_Fielders[coveringFielder].numFramesToGetToAutoLocation) {
-        *throwStrat = base + 10;
+        *throwStrat = base + THROW_STRAT_WAIT_OFFSET;
         *runStrat = -1;
         return g_Fielders[coveringFielder].numFramesToGetToAutoLocation - framesToBase;
     }
@@ -2165,7 +2193,7 @@ void runnerTimeToCoverBase(int runnerIndex) {
     } else if (runFrames < g_Fielders[coveringFielder].numFramesToGetToAutoLocation + 5) {
         setRunStrategy(runnerIndex, base, runFrames, framesToBase);
     } else if (totalFrames + 5 < g_Fielders[coveringFielder].numFramesToGetToAutoLocation) {
-        setThrowStrategy(runnerIndex, base + 10,
+        setThrowStrategy(runnerIndex, base + THROW_STRAT_WAIT_OFFSET,
                          g_Fielders[coveringFielder].numFramesToGetToAutoLocation, framesToBase);
     } else {
         setThrowStrategy(runnerIndex, base, totalFrames, framesToBase);
@@ -2181,7 +2209,7 @@ void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
 
     runner = &g_Runners[runnerIdx];
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
-    if (runnerIdx == 3 && runner->baseStandingOn == BASE_THIRD && g_RunningLogic.runnersOnFieldMask == 0x1000 &&
+    if (runnerIdx == RUNNER_SLOT_FROM_THIRD && runner->baseStandingOn == BASE_THIRD && g_RunningLogic.runnersOnFieldMask == RUNNER_BIT(RUNNER_SLOT_FROM_THIRD) &&
         g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_DEEP && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_HOME].x,
                                                     base_MoundCoordinates[COVER_LOCATION_HOME].z);
@@ -2227,7 +2255,7 @@ void throwTimeToBase(int baseCounter) {
     } else if (totalFrames < g_Fielders[coveringFielder].numFramesToGetToAutoLocation ||
                (g_Fielders[coveringFielder].numFramesToGetToAutoLocation < 0 &&
                 g_Fielders[coveringFielder].lockoutDuration <= g_Ball.framesSinceHit)) {
-        setThrowStrategy(baseCounter, base + 10,
+        setThrowStrategy(baseCounter, base + THROW_STRAT_WAIT_OFFSET,
                          g_Fielders[coveringFielder].numFramesToGetToAutoLocation, framesToBase);
     } else {
         setThrowStrategy(baseCounter, base, totalFrames, framesToBase);
@@ -2263,7 +2291,7 @@ void fieldingAIPlayStrategy(void) {
     }
     steal = g_FieldingLogic.liveBallReason;
     for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
-        fielderDesperationLevel[i] = 9;
+        fielderDesperationLevel[i] = DESPERATION_LEVEL_NO_THREAT;
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             (g_Runners[i].baseStandingOn == -1 || g_Runners[i].tagUpStatus == TAG_UP_TYPE_MUST_RETURN ||
              g_Runners[i].forceOutCd > FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE || throwStratToMakePlay[i] == 0)) {
@@ -2354,7 +2382,7 @@ int fielderAIMakePlay(int targetRunner) {
         g_FieldingLogic.runnerChasingAfter = -1;
     }
     strat = throwStratToMakePlay[targetRunner];
-    if (strat >= 10) {
+    if (strat >= THROW_STRAT_WAIT_OFFSET) {
         g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         return 1;
     }
@@ -2385,6 +2413,8 @@ void fielderAI_runOrThrowToBase(int base) {
     f32 ballDist;
     int timeToBase;
 
+    // No caller passes COVER_LOCATION_MOUND_CUTOFF: the callers (fielderAI_* at
+    // 3087-3114) pass BASE_*. The branch is kept as written.
     if (base == COVER_LOCATION_MOUND_CUTOFF) {
         if (isPitcherCutoffPossible()) {
             g_FieldingLogic.ballHolderTargetBase = -1;
@@ -2452,8 +2482,8 @@ void fielderAIChaseRunner(void) {
         }
     }
     g_FieldingLogic.unused_targetBaseOutType = 0;
-    if (g_FieldingLogic.ballHolderTargetBase >= COVER_LOCATION_HOME &&
-        g_FieldingLogic.ballHolderTargetBase <= COVER_LOCATION_THIRD) {
+    if (g_FieldingLogic.ballHolderTargetBase >= BASE_HOME &&
+        g_FieldingLogic.ballHolderTargetBase <= BASE_THIRD) {
         if (g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.ballHolderTargetBase] != fielderIdx &&
             fielder->distanceToBases[g_FieldingLogic.ballHolderTargetBase] < 3.0f) {
             prev = g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.ballHolderTargetBase];
@@ -2531,11 +2561,11 @@ void fielderAIComputeBaselineMovements(void) {
         if (originalBaseOfRunnerInThisBaseline[i] >= 0) {
             InMemRunnerType* runner = &g_Runners[originalBaseOfRunnerInThisBaseline[i]];
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
-                hexMovementsInEachBaseline1for2back4stop |= 1 << (i * 4);
+                hexMovementsInEachBaseline1for2back4stop |= BASELINE_MOVEMENT_FORWARDS << (i * 4);
             } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
-                hexMovementsInEachBaseline1for2back4stop |= 2 << (i * 4);
+                hexMovementsInEachBaseline1for2back4stop |= BASELINE_MOVEMENT_BACKWARDS << (i * 4);
             } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {
-                hexMovementsInEachBaseline1for2back4stop |= 4 << (i * 4);
+                hexMovementsInEachBaseline1for2back4stop |= BASELINE_MOVEMENT_STOPPED << (i * 4);
             }
         }
     }
@@ -2565,7 +2595,7 @@ void fielderAICheckTimeForLeadRunnerAt2B(void) {
     InMemFielder* fielder;
     int frames;
 
-    if ((hexBaserunnerTracker & 0x11) != 0 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4) {
+    if ((hexBaserunnerTracker & (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)) != 0 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4) {
         fielder = &g_Fielders[g_Ball.fielderWBallIndex];
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_SECOND].x,
                                                     base_MoundCoordinates[COVER_LOCATION_SECOND].z);
@@ -2628,15 +2658,15 @@ BOOL isBallAheadOfBatterOnFirstBaseLine(void) {
 BOOL fielderAIOutfieldPlayAttemptInd(void) {
     InMemFielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
 
-    if ((hexBaserunnerTracker & 0x1000) != 0) {
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_THIRD) != 0) {
         if ((hexBaserunnerTracker & 0xFFF) == 0 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT &&
             g_Ball.timeSinceBallPickedUp < 30) {
             f32 maxDist = 69.0f;
 
             maxDist += 0.35f * (f32)fielder->throwingArm;
             if (g_Ball.ballDistanceFromBase[BASE_HOME] >= 62.0f && g_Ball.ballDistanceFromBase[BASE_HOME] <= maxDist &&
-                g_Runners[3].tagUpStatus == TAG_UP_TYPE_NONE) {
-                if (g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
+                g_Runners[RUNNER_SLOT_FROM_THIRD].tagUpStatus == TAG_UP_TYPE_NONE) {
+                if (g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
                     fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                     return TRUE;
                 }
@@ -2659,7 +2689,7 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
                 }
                 return FALSE;
             } else if (g_Ball.ballDistanceFromBase[BASE_HOME] < 68.0f) {
-                if ((hexBaserunnerTracker & 0x110) != 0) {
+                if ((hexBaserunnerTracker & (RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND)) != 0) {
                     return FALSE;
                 }
                 if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
@@ -2669,9 +2699,9 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
             }
         }
     }
-    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 65.0f &&
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_SECOND) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 65.0f &&
         (hexMovementsInEachBaseline1for2back4stop & 0x100) != 0) {
-        if ((hexBaserunnerTracker & 0x10) == 0) {
+        if ((hexBaserunnerTracker & RUNNER_BIT_ON_FIRST) == 0) {
             if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 5 &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
                 return TRUE;
@@ -2682,8 +2712,8 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
             return TRUE;
         }
     }
-    if ((hexBaserunnerTracker & 0x10) != 0 && g_Ball.ballDistanceFromBase[BASE_SECOND] < 50.0f &&
-        (hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 && (hexBaserunnerTracker & 0x1000) == 0 &&
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_FIRST) != 0 && g_Ball.ballDistanceFromBase[BASE_SECOND] < 50.0f &&
+        (hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 && (hexBaserunnerTracker & RUNNER_BIT_ON_THIRD) == 0 &&
         fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5 &&
         fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
         return TRUE;
@@ -2693,10 +2723,10 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
 
 // .text:0x000A32B8 size:0xBC mapped:0x806E234C
 BOOL fielderAITarget_urgency3(void) {
-    if ((hexBaserunnerTracker & 0x1000) == 0) {
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_THIRD) == 0) {
         return 0;
     }
-    if ((runnersInStartingBaselineBits & 0x1000) != 0 &&
+    if ((runnersInStartingBaselineBits & RUNNER_BIT(RUNNER_SLOT_FROM_THIRD)) != 0 &&
         fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
@@ -2710,10 +2740,10 @@ BOOL fielderAITarget_urgency3(void) {
 
 // .text:0x000A31E8 size:0xD0 mapped:0x806E227C
 BOOL fielderAITarget_urgency2(void) {
-    if ((hexBaserunnerTracker & 0x1000) == 0) {
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_THIRD) == 0) {
         return 0;
     }
-    if ((runnersInStartingBaselineBits & 0x1000) != 0 &&
+    if ((runnersInStartingBaselineBits & RUNNER_BIT(RUNNER_SLOT_FROM_THIRD)) != 0 &&
         fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
@@ -2809,7 +2839,7 @@ BOOL fielderAITarget_firstAndThird(void) {
 
 // .text:0x000A2C9C size:0x140 mapped:0x806E1D30
 BOOL fielderAITarget_runnerOnFirst(void) {
-    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 5.0f &&
+    if ((hexBaserunnerTracker & RUNNER_BIT_ON_SECOND) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 5.0f &&
         fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 2 &&
         fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
         return 1;
@@ -2842,7 +2872,7 @@ BOOL fielderAITarget_runnerOnThird(void) {
             g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD] >= 0 &&
             !(g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD]].distanceToBases[COVER_LOCATION_THIRD] > 4.0f) &&
             !(g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase < 0.5f &&
-              indBallNearBaselineWhereRunnerIs[3] == 0) &&
+              indBallNearBaselineWhereRunnerIs[RUNNER_SLOT_FROM_THIRD] == 0) &&
             fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
@@ -2858,7 +2888,7 @@ BOOL fielderAITarget_runnerOnSecond(void) {
 
     if (pct > 0.2f && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] < 3 &&
         g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && pct <= 0.25f &&
-        !(pct >= 0.25f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) && (hexBaserunnerTracker & 1) != 0 &&
+        !(pct >= 0.25f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) && (hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 &&
         g_Ball.ballAngleFromHome > 0x1C0 && g_Ball.ballAngleFromHome < 0x300 && pct <= 0.3f &&
         fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_HOME]] <= 3 &&
         fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
@@ -2889,15 +2919,15 @@ BOOL genericPlayOnRunnerOffBase(void) {
             fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 5) {
             if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase > 0.2f ||
                  (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].baseStandingOn == -1 &&
-                  g_Ball.baseBallAndFielderAreOn == 3)) &&
+                  g_Ball.baseBallAndFielderAreOn == BASE_THIRD)) &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
-                who = 3;
+                who = BASE_THIRD;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
                 g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase > 0.15f &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
-                who = 3;
+                who = BASE_THIRD;
                 break;
             }
         }
@@ -2905,15 +2935,15 @@ BOOL genericPlayOnRunnerOffBase(void) {
             fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 5) {
             if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].percentTowardsNextBase > 0.2f ||
                  (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].baseStandingOn == -1 &&
-                  g_Ball.baseBallAndFielderAreOn == 2)) &&
+                  g_Ball.baseBallAndFielderAreOn == BASE_SECOND)) &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
-                who = 2;
+                who = BASE_SECOND;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x100) != 0 &&
                 g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].percentTowardsNextBase >= 0.15f &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
-                who = 2;
+                who = BASE_SECOND;
                 break;
             }
         }
@@ -2921,22 +2951,22 @@ BOOL genericPlayOnRunnerOffBase(void) {
             fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5) {
             if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].percentTowardsNextBase > 0.2f ||
                  (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].baseStandingOn == -1 &&
-                  g_Ball.baseBallAndFielderAreOn == 1)) &&
+                  g_Ball.baseBallAndFielderAreOn == BASE_FIRST)) &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
-                who = 1;
+                who = BASE_FIRST;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 &&
                 g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].percentTowardsNextBase > 0.15f &&
                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
-                who = 1;
+                who = BASE_FIRST;
                 break;
             }
         }
         return 0;
     } while (0);
     if (g_Ball.ballDistanceFromBase[BASE_HOME] < 3.0f && g_FieldingLogic.locationThrownTo == COVER_LOCATION_SECOND &&
-        originalBaseOfRunnerInThisBaseline[BASE_THIRD] >= 0 && who == 1) {
+        originalBaseOfRunnerInThisBaseline[BASE_THIRD] >= 0 && who == BASE_FIRST) {
         if (g_Runners[originalBaseOfRunnerInThisBaseline[who]].fractionalBasesRan <= 1.2f) {
             BOOL cutoffReady;
 
@@ -2961,6 +2991,8 @@ BOOL genericPlayOnRunnerOffBase(void) {
 }
 
 // .text:0x000A2404 size:0x1C0 mapped:0x806E1498
+// g_Runners and fielderDesperationLevel are indexed by the base in order[]. That is
+// right only while each runner's slot is the base they started on (RUNNER_SLOT_FROM_*).
 BOOL throwOutRunnerTaggingUpInd(void) {
     int order[3];
     int* p;
@@ -3014,6 +3046,8 @@ BOOL throwOutRunnerTaggingUpInd(void) {
 }
 
 // .text:0x000A222C size:0x1D8 mapped:0x806E12C0
+// g_Runners and fielderDesperationLevel are indexed by the base in order[]. That is
+// right only while each runner's slot is the base they started on (RUNNER_SLOT_FROM_*).
 BOOL canThrowOutRunnerWhoNeedsToTagUp(void) {
     int order[3];
     int* p;
@@ -3126,7 +3160,7 @@ BOOL fielderAI_playOnRunnerPastThird(void) {
         return 0;
     }
     base = originalBaseOfRunnerInThisBaseline[BASE_THIRD];
-    if (base < 0 || base > BASE_THIRD) {
+    if (base < 0 || base > RUNNER_SLOT_FROM_THIRD) {
         return 0;
     }
     if (fielderDesperationLevel[base] >= 7) {
@@ -3156,23 +3190,23 @@ BOOL fielderAI_throwHomeOnRunnerNearThird(void) {
     if (fielder->distanceFromHomePlate > 80.0f - 0.1f * (100 - fielder->throwingArm)) {
         return 0;
     }
-    if (g_Runners[3].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-        g_Runners[3].fractionalBasesRan < 3.15f &&
-        (g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS)) {
-    } else if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-               g_Runners[2].fractionalBasesRan > 2.85f &&
-               g_Runners[2].fractionalBasesRan <= 3.15f && g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
-               g_Runners[2].tagUpStatus == TAG_UP_TYPE_NONE) {
+    if (g_Runners[RUNNER_SLOT_FROM_THIRD].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+        g_Runners[RUNNER_SLOT_FROM_THIRD].fractionalBasesRan < 3.15f &&
+        (g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS)) {
+    } else if (g_Runners[RUNNER_SLOT_FROM_SECOND].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+               g_Runners[RUNNER_SLOT_FROM_SECOND].fractionalBasesRan > 2.85f &&
+               g_Runners[RUNNER_SLOT_FROM_SECOND].fractionalBasesRan <= 3.15f && g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
+               g_Runners[RUNNER_SLOT_FROM_SECOND].tagUpStatus == TAG_UP_TYPE_NONE) {
     } else {
         return 0;
     }
-    if (g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD) {
-        if (g_Runners[1].tagUpStatus != TAG_UP_TYPE_NONE) {
-            if (g_Runners[1].fractionalBasesRan > 1.5f) {
+    if (g_Runners[RUNNER_SLOT_FROM_FIRST].runnerStatus == RUNNER_STATUS_ON_FIELD) {
+        if (g_Runners[RUNNER_SLOT_FROM_FIRST].tagUpStatus != TAG_UP_TYPE_NONE) {
+            if (g_Runners[RUNNER_SLOT_FROM_FIRST].fractionalBasesRan > 1.5f) {
                 return 0;
             }
-        } else if (g_Runners[1].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
-            if (g_Runners[1].fractionalBasesRan <= 0.7f) {
+        } else if (g_Runners[RUNNER_SLOT_FROM_FIRST].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
+            if (g_Runners[RUNNER_SLOT_FROM_FIRST].fractionalBasesRan <= 0.7f) {
                 return 0;
             }
         }
@@ -3285,8 +3319,8 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
         }
     } else {
         do {
-            if (g_BallsStrikesOuts.outs == 2) {
-                if (g_Runners[1].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE && fielderDesperationLevel[1] <= 2) {
+            if (g_BallsStrikesOuts.outs == OUTS_PER_HALF_INNING - 1) {
+                if (g_Runners[RUNNER_SLOT_FROM_FIRST].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE && fielderDesperationLevel[1] <= 2) {
                     if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[1] <= 0) {
                         highSkillLowDesperation = TRUE;
                     }
@@ -3294,10 +3328,10 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                         break;
                     }
                 }
-                if ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6) {
+                if ((hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6) {
                     if (fielderDesperationLevel[RUNNER_SLOT_BATTER] >= 4) {
                         int runnerIndex = 1;
-                        InMemRunnerType* runner = &g_Runners[1];
+                        InMemRunnerType* runner = &g_Runners[RUNNER_SLOT_FROM_FIRST];
                         s32* base = &originalBaseOfRunnerInThisBaseline[BASE_FIRST];
 
                         do {
@@ -3321,7 +3355,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                     break;
                 }
             }
-            if (hexBaserunnerTracker == 1) {
+            if (hexBaserunnerTracker == RUNNER_BIT_BATTER) {
                 if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 0) {
                     highSkillLowDesperation = TRUE;
                 }
@@ -3335,31 +3369,31 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if (urgencyLevel == 2 && fielderAITarget_urgency2()) {
                 break;
             }
-            if ((hexBaserunnerTracker == 0x1000 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 6 &&
+            if ((hexBaserunnerTracker == RUNNER_BIT_ON_THIRD && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 6 &&
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) ||
-                (hexBaserunnerTracker == 0x100 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 6 &&
+                (hexBaserunnerTracker == RUNNER_BIT_ON_SECOND && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 6 &&
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) ||
-                (hexBaserunnerTracker == 0x10 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5 &&
+                (hexBaserunnerTracker == RUNNER_BIT_ON_FIRST && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5 &&
                  g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].overrunBaseStage == OVERRUN_STAGE_NONE &&
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0)) {
                 break;
             }
-            if (hexBaserunnerTracker == 0x1111 && fielderAITarget_basesLoaded()) {
+            if (hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD) && fielderAITarget_basesLoaded()) {
                 break;
             }
-            if (hexBaserunnerTracker == 0x1011 && fielderAITarget_firstAndThird()) {
+            if (hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_THIRD) && fielderAITarget_firstAndThird()) {
                 break;
             }
-            if ((hexBaserunnerTracker == 0x111 || hexBaserunnerTracker == 0x11) && fielderAITarget_runnerOnFirst()) {
+            if ((hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND) || hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)) && fielderAITarget_runnerOnFirst()) {
                 break;
             }
-            if ((hexBaserunnerTracker == 0x1001 || hexBaserunnerTracker == 0x1101) && fielderAITarget_runnerOnThird()) {
+            if ((hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_THIRD) || hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)) && fielderAITarget_runnerOnThird()) {
                 break;
             }
-            if (hexBaserunnerTracker == 0x101 && fielderAITarget_runnerOnSecond()) {
+            if (hexBaserunnerTracker == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_SECOND) && fielderAITarget_runnerOnSecond()) {
                 break;
             }
-            if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
+            if ((hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
                 if (g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT) {
                     if (fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
                         break;
@@ -3369,11 +3403,11 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                 }
             }
             if (throwOutRunnerTaggingUpInd() != 0 || genericPlayOnRunnerOffBase() != 0 ||
-                ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 &&
+                ((hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 &&
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0)) {
                 break;
             }
-            if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerPastThird()) {
+            if ((hexBaserunnerTracker & RUNNER_BIT_ON_THIRD) != 0 && fielderAI_playOnRunnerPastThird()) {
                 break;
             }
             if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW && fielderAI_throwAheadOfRunners() != 0) {
@@ -3382,7 +3416,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if (focusRunner >= 0) {
                 fielderAIMakePlay(focusRunner);
             } else {
-                InMemRunnerType* runner = &g_Runners[3];
+                InMemRunnerType* runner = &g_Runners[RUNNER_SLOT_FROM_THIRD];
 
                 for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--, runner--) {
                     if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD && runner->baseStandingOn < 0 &&
@@ -3406,16 +3440,16 @@ checkOverrideReasons:
         }
     }
     if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= 1 &&
-        (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
+        (hexBaserunnerTracker & RUNNER_BIT_BATTER) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
         g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 2) {
-        if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-            (g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
-            g_Runners[2].fractionalBasesRan <= 2.25f && g_Runners[2].baseStandingOn < 0) {
+        if (g_Runners[RUNNER_SLOT_FROM_SECOND].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+            (g_Runners[RUNNER_SLOT_FROM_SECOND].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[RUNNER_SLOT_FROM_SECOND].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
+            g_Runners[RUNNER_SLOT_FROM_SECOND].fractionalBasesRan <= 2.25f && g_Runners[RUNNER_SLOT_FROM_SECOND].baseStandingOn < 0) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         }
-        if (g_Runners[3].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-            (g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
-            g_Runners[3].fractionalBasesRan <= 3.25f && g_Runners[3].baseStandingOn < 0) {
+        if (g_Runners[RUNNER_SLOT_FROM_THIRD].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+            (g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[RUNNER_SLOT_FROM_THIRD].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
+            g_Runners[RUNNER_SLOT_FROM_THIRD].fractionalBasesRan <= 3.25f && g_Runners[RUNNER_SLOT_FROM_THIRD].baseStandingOn < 0) {
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         }
     }
