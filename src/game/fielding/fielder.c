@@ -7164,7 +7164,7 @@ void aITeamFieldingFirstFrameAfterHit(void) {
     if (g_Scores.inningLimit <= g_Scores.Inning && g_Scores.halfInning != 0 &&
         g_Scores.scores[0].total == g_Scores.scores[1].total &&
         g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 && g_BallsStrikesOuts.storedOuts <= 1 &&
-        (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) != 0 &&
+        (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT(3)) != 0 &&
         foul_checkIfFoul(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         !foul_isBallWithin3mFair(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 60.0f) {
@@ -7172,7 +7172,7 @@ void aITeamFieldingFirstFrameAfterHit(void) {
     }
 
     for (i = 0, shiftAmt = 0; i < PLAYERS_PER_TEAM; i++, shiftAmt += 3) {
-        if (i == 1) {
+        if (i == FIELDING_POSITION_CATCHER) {
             g_Fielders[i].angleOfFieldersStartingPosition = SANG_ANG_90;
         } else if (g_Fielders[i].pos.x == 0.0f) {
             g_Fielders[i].angleOfFieldersStartingPosition = SANG_ANG_90;
@@ -7193,8 +7193,8 @@ void aITeamFieldingFirstFrameAfterHit(void) {
         dzSq = dz * dz;
         g_Fielders[i].distanceFromLandingSpot = fielderSqrt(dxSq + dzSq);
 
-        if (i == 1) {
-            setCatcherCatchStrategy_distToLandingSpot(1);
+        if (i == FIELDING_POSITION_CATCHER) {
+            setCatcherCatchStrategy_distToLandingSpot(FIELDING_POSITION_CATCHER);
         } else {
             setFielderCatchStrategy_calcFramesToGetToDropSpot(i);
         }
