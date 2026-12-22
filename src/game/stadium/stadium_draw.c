@@ -366,6 +366,8 @@ void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 #define STADIUM_ATLAS_HALF_CELL_SIZE 11
 #define STADIUM_ATLAS_CELLS_PER_PAGE (STADIUM_ATLAS_COLUMNS * STADIUM_ATLAS_COLUMNS)
 #define STADIUM_ATLAS_HALF_COLUMNS (STADIUM_ATLAS_COLUMNS * 2)
+#define STADIUM_SCORE_DIGIT_WIDTH 16
+#define STADIUM_SCORE_DIGIT_HEIGHT 18
 
 void loadStadiumFile_unused(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
@@ -731,11 +733,11 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
         }
     }
     if (count > digitSlots) {
-        width = digitSlots * 16 / count;
+        width = digitSlots * STADIUM_SCORE_DIGIT_WIDTH / count;
     } else {
-        width = 16;
+        width = STADIUM_SCORE_DIGIT_WIDTH;
     }
-    x = x + digitSlots * 16 - width;
+    x = x + digitSlots * STADIUM_SCORE_DIGIT_WIDTH - width;
     remaining = value;
     if (outline) {
         GXClearVtxDesc();
@@ -751,9 +753,9 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
         GXSetLineWidth(18, GX_TO_ZERO);
         GXBegin(GX_LINES, GX_VTXFMT0, 4);
         GXPosition3f32(x, y, -0.5f);
-        GXPosition3f32(x + width, y + 18, -0.5f);
+        GXPosition3f32(x + width, y + STADIUM_SCORE_DIGIT_HEIGHT, -0.5f);
         GXPosition3f32(x + width, y, -0.5f);
-        GXPosition3f32(x, y + 18, -0.5f);
+        GXPosition3f32(x, y + STADIUM_SCORE_DIGIT_HEIGHT, -0.5f);
         GXEnd();
         GXSetLineWidth(6, GX_TO_ZERO);
         x -= width;
@@ -762,7 +764,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
     for (i = 0; i < count; i++) {
         digit = remaining % 10;
         decodeStadiumAtlasGlyph(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
-        drawStadiumGlyph(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
+        drawStadiumGlyph(texture, x, y, x + width, y + STADIUM_SCORE_DIGIT_HEIGHT, column, row, cellWidth, cellHeight, foreground, background, 0);
         x -= width;
         remaining /= 10;
     }
