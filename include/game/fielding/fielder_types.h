@@ -306,6 +306,14 @@ typedef enum _WALL_ACTION_ABILITY {
     /* 3 */ WALL_ACTION_ABILITY_CLAMBER, // FIELDING_ABILITIES_CLAMBER
 } WALL_ACTION_ABILITY;
 
+// InMemFielder.bobble: the result of calculateBobble (0 and 1 are the clean-catch values and stay numbers).
+// 2 and 3 are the bobble rolls: 2 when the ball has already bounced, 3 while it is in the air. 4 is a star swing bobble.
+typedef enum _BOBBLE {
+    /* 2 */ BOBBLE_AFTER_BOUNCE = 2, // bobble on a ball that has bounced (calculateBobble, second branch)
+    /* 3 */ BOBBLE_IN_AIR = 3,       // bobble on a ball still in the air (calculateBobble, first branch)
+    /* 4 */ BOBBLE_STAR_SWING = 4,   // bobble from a star swing (set when g_Ball.currentStarSwing is 1 or 2)
+} BOBBLE;
+
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
     /*0x000*/ VecXYZ pos;
@@ -519,7 +527,7 @@ typedef struct _InMemFielder {
 #if VERSION >= VERSION_US
     /*0x257*/ u8 closingInOnCatchingFlyBall_stored;
 #endif
-    /*0x258*/ u8 bobble;
+    /*0x258*/ E(u8, BOBBLE) bobble;
     /*0x259*/ E(u8, FIELDER_ACTION) action;
     /*0x25A*/ E(u8, CATCH_ANIM_KIND) catchAnimKind;
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;

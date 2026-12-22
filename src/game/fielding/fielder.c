@@ -4318,7 +4318,7 @@ void bobbleDirection(int fielderIndex) {
     g_Ball.physicsSubstruct.acceleration.y = 0.0f;
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;
 
-    if (fielder->bobble == 4) {
+    if (fielder->bobble == BOBBLE_STAR_SWING) {
         fielder_setOnFire(fielderIndex, 0);
     } else {
         fielder->hitKnockbackCountdown = (int)(g_Ball.ballEnergy * ballEnergyKnockbackBobbleFactors[4]);
@@ -4359,7 +4359,7 @@ void bobbleDirection(int fielderIndex) {
 
     if (assistMode != 0) {
         playCharacterSound(fielder->CharID, 0);
-    } else if (fielder->bobble != 4) {
+    } else if (fielder->bobble != BOBBLE_STAR_SWING) {
         playCharacterSound(fielder->CharID, 0xa);
     }
 
@@ -14317,7 +14317,7 @@ diveAtFrame:
     }
     if (hasSuction || checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_MAGICAL_CATCH)) {
         calculateBobble(fielderIndex);
-        if (fielder->bobble == 2) {
+        if (fielder->bobble == BOBBLE_AFTER_BOUNCE) {
             goto lungeDive;
         }
     } else if (isCoordinateUncatchableTerrain(g_Ball.physicsSubstruct.futureCoordsAndDist[diveFrame].pos.x,
@@ -14785,12 +14785,12 @@ void catchAnimationProgression(int fielderIndex) {
     g_FieldingLogic.dashPtr->sprintLengthInFrames = -1;
 
     if (g_Ball.currentStarSwing == 1 || g_Ball.currentStarSwing == 2) {
-        fielder->bobble = 4;
+        fielder->bobble = BOBBLE_STAR_SWING;
         bobbleDirection(fielderIndex);
         return;
     }
 
-    if (fielder->bobble == 2 || fielder->bobble == 3) {
+    if (fielder->bobble == BOBBLE_AFTER_BOUNCE || fielder->bobble == BOBBLE_IN_AIR) {
         bobbleDirection(fielderIndex);
         if (g_d_GameSettings.minigamesEnabled) {
             if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
@@ -15202,7 +15202,7 @@ void calculateBobble(int fielderIndex) {
         }
 
         if (RandomInt_Game(1000) < threshold) {
-            fielder->bobble = 3;
+            fielder->bobble = BOBBLE_IN_AIR;
         } else {
             fielder->bobble = 1;
         }
@@ -15226,7 +15226,7 @@ void calculateBobble(int fielderIndex) {
         }
 
         if (RandomInt_Game(1000) < threshold) {
-            fielder->bobble = 2;
+            fielder->bobble = BOBBLE_AFTER_BOUNCE;
         } else {
             fielder->bobble = 0;
         }
