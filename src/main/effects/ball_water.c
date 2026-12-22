@@ -89,7 +89,7 @@ typedef struct {
 /* The 8 bytes after the fielders have no reader. They are not an object
  * of their own, because MWCC puts objects of 8 bytes or less in .sbss. */
 static struct {
-    /* 0x000 */ FielderSplash fielders[ACTOR_SLOT_BATTER];
+    /* 0x000 */ FielderSplash fielders[HUGE_ANIM_FIELDER_COUNT];
     /* 0x120 */ u8 _120[8];
 } fielderSplashes;
 

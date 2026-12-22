@@ -11,8 +11,7 @@
 #include "main/file/assets.h"
 #include "main/file/File_0x800a6304.h"
 #include "main/file/character_files.h"
-#define CHARACTER_FILE_COUNT 19 // files per character in CharacterFiles
-#define HAND_FILES_PER_CHARACTER 6 // hand models per character in CharacterHandFiles
+#include "main/model/character_model.h"
 
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,
 // one unit by its .data order (docs/splits.md, 2026-11-21): the former

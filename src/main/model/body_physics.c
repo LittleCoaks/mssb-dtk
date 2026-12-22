@@ -9,8 +9,6 @@
 #include "C3/actor.h"
 #include "C3/skinning.h"
 
-#define BONE_NONE 0xFFFF
-
 #define FRAME_RATE 60.0f
 #define FRAME_TIME (1.0f / 60.0f)
 #define GRAVITY 9.80665f
@@ -305,7 +303,7 @@ void bodyHoldTask(void) {
     if (obj != NULL) {
         slot = obj->partBones[task->bone];
     } else {
-        slot = BONE_NONE;
+        slot = NO_BONE;
     }
     PSMTXCopy(actor->boneArray[slot]->forwardMtx, mtx);
     mtx[2][3] = 0.0f;

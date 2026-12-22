@@ -63,17 +63,17 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         if (isRunning && obj->ballDashing != 0) {
             obj->ballDashing = 0;
             if (drawBufferIndex != 0) {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_LEFT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_LEFT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             } else {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_RIGHT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_RIGHT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             }
         }
         if ((obj->footFlags & 0xA) == 2) {
-            getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_LEFT, (struct _VecXYZ*)&pos);
+            getAnimRelatedCoordinates(obj->objIndex, PART_LEFT_FOOT, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
             if (isRunning && obj->ballDashing == 0) {
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
@@ -81,7 +81,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
             spawnRotatingParticles(&pos, &dir, grass);
         }
         if ((obj->footFlags & 0x14) == 4) {
-            getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_RIGHT, (struct _VecXYZ*)&pos);
+            getAnimRelatedCoordinates(obj->objIndex, PART_RIGHT_FOOT, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
             if (isRunning && obj->ballDashing == 0) {
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
@@ -112,22 +112,22 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         if (isRunning && obj->ballDashing != 0) {
             obj->ballDashing = 0;
             if (drawBufferIndex != 0) {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_LEFT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_LEFT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             } else {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_RIGHT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_RIGHT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             }
         } else {
             if ((obj->footFlags & 0xA) == 2) {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_LEFT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_LEFT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             }
             if ((obj->footFlags & 0x14) == 4) {
-                getAnimRelatedCoordinates(obj->objIndex, FOOT_BONE_RIGHT, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, PART_RIGHT_FOOT, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
             }

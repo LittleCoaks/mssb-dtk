@@ -65,6 +65,7 @@ static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
             ptr = &skel->entries[track->index].targets->b->value;
             val = *ptr;
             break;
+        /* 4 to 7 index targets->c[type - 4]. */
         case 4:
         case 5:
         case 6:
@@ -223,6 +224,7 @@ static inline void getMorphRange(ActMorphEntry* ent, MorphSource* src, MorphRang
         range->size = elemSize * b->count;
         break;
     }
+    /* 4 to 7 index targets->c[kind - 4]. */
     case 4:
     case 5:
     case 6:

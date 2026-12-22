@@ -29,7 +29,9 @@
 
 #define HUGE_ANIM_OBJECT_COUNT 13
 // Slots among those objects: 0 to 8 are the fielders, by FIELDING_POSITION.
-#define ACTOR_SLOT_BATTER       9
+#define ACTOR_SLOT_BATTER       9 // the batter's slot; the fielders are below it
+#define HUGE_ANIM_FIELDER_COUNT 9 // slots 0 to 8, one per fielder
+#define ACTOR_SLOT_OFFENCE_FIRST ACTOR_SLOT_BATTER // the four batting-side slots, 9 to 12
 #define ACTOR_SLOT_FIRST_RUNNER 10 // the runners take three slots
 #define HUGE_ANIM_OBJECT_SIZE 0x27C
 #define HUGE_ANIM_RECORD_SIZE 0xD4
@@ -40,8 +42,8 @@
 #define HUGE_ANIM_LOAD_SLOT_COUNT 3
 #define HUGE_ANIM_MODEL_SOURCE_COUNT 60
 
-/* One of the three load requests at +0x2D3C: [0] the batter's model, [1] a
- * model, [2] a file. `index` is -1 when nothing is requested. */
+/* One of the three load requests at +0x2D3C: [0] secondary model, [1] batting
+ * bank, [2] batter model. `index` is -1 when nothing is requested. */
 typedef struct HugeAnimLoadSlot {
     /*0x0*/ void* dest;
     /*0x4*/ u32 _4;
