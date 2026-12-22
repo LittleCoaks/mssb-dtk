@@ -41,7 +41,12 @@ static inline u32 alignedSize(u32 word) {
     return ((word & 0x0FFFFFFF) + 0x1F) & ~0x1F;
 }
 
-MatchFileDescriptor StadiumFiles[NUM_STADIUMS * 3] = {
+// Three entries in StadiumFiles per stadium, one for each variant.
+#define STADIUM_VARIANT_COUNT 3
+// Seven hand item files per character, after the NUM_CHOOSABLE_CHARACTERS entries in AramCharacterFiles.
+#define ARAM_HAND_FILES_PER_CHARACTER 7
+
+MatchFileDescriptor StadiumFiles[NUM_STADIUMS * STADIUM_VARIANT_COUNT] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -2097,8 +2102,8 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     }
 
     handIdx = handItemPatternBySlot[charSlot];
-    aramA = charSlot * 7 + handItemPatterns[handIdx][part][0];
-    aramB = charSlot * 7 + handItemPatterns[handIdx][part][1];
+    aramA = charSlot * ARAM_HAND_FILES_PER_CHARACTER + handItemPatterns[handIdx][part][0];
+    aramB = charSlot * ARAM_HAND_FILES_PER_CHARACTER + handItemPatterns[handIdx][part][1];
 
     if (dest == NULL) {
         MatchFileDescriptor* fileA = &AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS];
@@ -2240,7 +2245,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
         }
     }
     g_FileLoader.spare = NULL;
-    ARAMTransfer(&StadiumFiles[file * 3 + variant], (s32)q->active, DISK_LOAD_TO_ARAM, 0);
+    ARAMTransfer(&StadiumFiles[file * STADIUM_VARIANT_COUNT + variant], (s32)q->active, DISK_LOAD_TO_ARAM, 0);
     insertSceneTask(waitForStadiumFile, (u16)(currentDrawingItem->priority + 1));
     return 1;
 }

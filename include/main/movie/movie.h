@@ -23,6 +23,7 @@ typedef enum _MOVIE_RING_BUSY {
     MOVIE_RING_IDLE = 0,
     MOVIE_RING_WRITING = 1, // aramWriteMovieData posted a write
     MOVIE_RING_READING = 2, // aramReadMovieData posted a read
+    MOVIE_RING_REFUSED = 3, // the ring could not take the request, so nothing was posted
 } MOVIE_RING_BUSY;
 
 typedef struct MovieRing {

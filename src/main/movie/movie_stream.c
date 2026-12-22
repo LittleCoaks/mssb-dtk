@@ -18,7 +18,7 @@ MovieBuffer movieRamBuffer;
 static void movieStream_commonOrder(void) {
     movieAramReadRequests[0].owner = 0;
     movieAramWriteRequests[0].owner = 0;
-    movieAramRing.busy = 0;
+    movieAramRing.busy = MOVIE_RING_IDLE;
     movieRamBuffer.streamSize = 0;
 }
 
@@ -28,11 +28,11 @@ void freeMovieStreamAram(void) {
 
 static inline BOOL fillMovieBuffer(MovieBuffer* buf, u32 aligned, u32 first, u32 second, u8* wrap) {
     aramReadMovieData((u8*)buf->write, first);
-    while (movieAramRing.busy != 0) {
+    while (movieAramRing.busy != MOVIE_RING_IDLE) {
     }
     if (second != 0) {
         aramReadMovieData(wrap, second);
-        while (movieAramRing.busy != 0) {
+        while (movieAramRing.busy != MOVIE_RING_IDLE) {
         }
     }
     if (buf->write + aligned < buf->end) {
@@ -95,11 +95,11 @@ static inline BOOL sendMovieChunks(u32 size, u32 first, u32 second, u8* src, u8*
         aramWriteMovieData(src, size);
     } else {
         aramWriteMovieData(src, first);
-        while (movieAramRing.busy != 0) {
+        while (movieAramRing.busy != MOVIE_RING_IDLE) {
         }
         aramWriteMovieData(wrap, second);
     }
-    while (movieAramRing.busy != 0) {
+    while (movieAramRing.busy != MOVIE_RING_IDLE) {
     }
     if (size != 0) {
         consumeDiskStream(size);
@@ -231,7 +231,7 @@ void aramReadMovieData(u8* dest, u32 size) {
         }
         if ((ring->writePos > ring->readPos && end > ring->writePos) ||
             (ring->writePos < ring->readPos && end > ring->writePos && second != 0)) {
-            ring->busy = 3;
+            ring->busy = MOVIE_RING_REFUSED;
             return;
         }
         ring->readStep = size;
@@ -241,7 +241,7 @@ void aramReadMovieData(u8* dest, u32 size) {
                        advanceMovieAramRead);
         DCInvalidateRange(dest, first);
         if (second != 0) {
-            while (ring->busy != 0) {
+            while (ring->busy != MOVIE_RING_IDLE) {
             }
             ring->busy = MOVIE_RING_READING;
             DCInvalidateRange(dest + first, second);
@@ -284,7 +284,7 @@ void aramWriteMovieData(u8* src, u32 size) {
     }
     if ((ring->writePos > ring->readPos && end > ring->readPos && second != 0) ||
         (ring->writePos < ring->readPos && end > ring->readPos)) {
-        ring->busy = 3;
+        ring->busy = MOVIE_RING_REFUSED;
         return;
     }
     if (movieAramRing.filled > movieAramRing.size) {
@@ -298,7 +298,7 @@ void aramWriteMovieData(u8* src, u32 size) {
     ARQPostRequest(&movieAramWriteRequests[0], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src, ring->writePos, first,
                    advanceMovieAramWrite);
     if (second != 0) {
-        while (ring->busy != 0) {
+        while (ring->busy != MOVIE_RING_IDLE) {
         }
         ring->busy = MOVIE_RING_WRITING;
         DCFlushRangeNoSync(src + first, second);

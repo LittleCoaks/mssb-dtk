@@ -212,6 +212,10 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 #define MOVIE_SAMPLE_RATE_48KHZ 48042
 #define MOVIE_SCREEN_WIDTH 640 // the 640x480 frame the movie is centred in
 #define MOVIE_SCREEN_HEIGHT 480
+#define AUDIO_DMA_SAMPLES_48KHZ 240 // one audio DMA at 48 kHz: 240 samples (5 ms) of 4 bytes each
+#define AUDIO_DMA_BYTES_48KHZ 960
+#define AUDIO_DMA_SAMPLES_32KHZ 160 // one audio DMA at 32 kHz: 160 samples (5 ms)
+#define AUDIO_DMA_BYTES_32KHZ 640
 /* movieDecodeStep: the step movie_decodePacket runs next. */
 enum {
     MOVIE_DECODE_STEP_NEXT_BLOCK = 0,
@@ -1060,11 +1064,11 @@ void movie_init(u8* buffer, u32 size) {
     movieStreamBuf = buffer;
     movieStreamBufSize = size;
     if (AIGetDSPSampleRate() == AUDIO_MODE_48KHZ) {
-        movieAudioDmaSamples = 0xF0;
-        movieAudioDmaBytes = 0x3C0;
+        movieAudioDmaSamples = AUDIO_DMA_SAMPLES_48KHZ;
+        movieAudioDmaBytes = AUDIO_DMA_BYTES_48KHZ;
     } else {
-        movieAudioDmaSamples = 0xA0;
-        movieAudioDmaBytes = 0x280;
+        movieAudioDmaSamples = AUDIO_DMA_SAMPLES_32KHZ;
+        movieAudioDmaBytes = AUDIO_DMA_BYTES_32KHZ;
     }
     HVQM4InitDecoder();
     currentMovie = NULL;
@@ -1072,7 +1076,7 @@ void movie_init(u8* buffer, u32 size) {
     movieFrameCallback = NULL;
     movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     moviePrevDmaCallback = AIRegisterDMACallback(movie_audioDMACallback);
-    C_MTXOrtho(movieProjectionMtx, 0.0f, 480.0f, 0.0f, 640.0f,
+    C_MTXOrtho(movieProjectionMtx, 0.0f, MOVIE_SCREEN_HEIGHT, 0.0f, MOVIE_SCREEN_WIDTH,
                -0.0f, -16777216.0f);
     OSInitMessageQueue(&movieMessageQueue, movieMessageBuffer, 8);
     OSCreateThread(&movieControlThreadObj, movie_controlThread, NULL, movieControlStack + sizeof(movieControlStack),
