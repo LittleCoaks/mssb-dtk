@@ -562,7 +562,7 @@ void newPitch(void) {
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     g_FieldingLogic.always0__ = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     pauseControl.isPaused = 0;
     g_Practice.homeRunWaitSkipped = 0;
     if (g_GameLogic.playersResetPending != 0) {
@@ -1200,7 +1200,7 @@ void inningImportanceAI(void) {
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
     g_RunningLogic._11 = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     g_RunningLogic.runnersAtStartOfPlayMask = 0;
     g_Scores.inningPhase = evaluateInningCondition(g_Scores.Inning);
     g_Scores.runsScoredLastPlay = 0;

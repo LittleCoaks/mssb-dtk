@@ -505,7 +505,7 @@ void ballAnimationSubFun2(void) {
         return;
     }
 
-    if (g_FieldingLogic._0144) {
+    if (g_FieldingLogic.fielderAtLandingSpotInd) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
             (g_Practice.practiceType_2 == 1 || g_Practice.practiceLevel == 4)) {
             index = 2;

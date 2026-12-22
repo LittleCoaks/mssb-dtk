@@ -56,7 +56,7 @@ void fn_3_B6E98(void) {
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     g_FieldingLogic.always0__ = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
     g_Practice._1EC = 0;
@@ -318,7 +318,7 @@ void fn_3_B60F0(void) {
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     g_FieldingLogic.always0__ = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
     g_Practice.attemptCountedInd = 0;

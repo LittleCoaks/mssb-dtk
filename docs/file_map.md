@@ -945,7 +945,7 @@ Of the 64 addresses Ghidra has that the decomp lacks, 40 are labels *inside*
 functions the decomp already has (`__DBVECTOR`, `__OSEVSetNumber` and `__OSEVEnd`
 inside `OSExceptionVector`, and so on) and the other 24 are all `FUN_*`
 placeholders. Exactly **two** real name upgrades exist — `fn_800111FC` →
-`animationRelated` and `fn_8001DB74` → `animRelated`. On the data side Ghidra has
+`stanceCode` and `fn_8001DB74` → `animRelated`. On the data side Ghidra has
 786 hand-named DOL variables to the decomp's 605, and 377 of the 563-symbol
 difference are field-level labels inside objects the decomp already has, which
 belong in struct definitions rather than in `symbols.txt`.

@@ -2023,7 +2023,7 @@ void camera_markBallHeld(int arg) {
 
 // .text:0x00015220 size:0x5C mapped:0x806542B4
 void camera_markBodyCheck(int arg) {
-    if (g_FieldingLogic.bodyCheckResult2 != 0) {
+    if (g_FieldingLogic.bodyCheckResultThisPlay != 0) {
         if (arg == 0) {
             g_pCamera->_ABA = 1;
         } else if (g_pCamera->_A82 == 0) {

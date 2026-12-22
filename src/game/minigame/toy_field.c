@@ -932,7 +932,7 @@ void initializeToyFieldSomething(void) {
     g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
     g_FieldingLogic.always0__ = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending) {
         g_GameLogic.playersJustReset = TRUE;
         g_GameLogic.hudElementLoadingInd = TRUE;
@@ -1585,7 +1585,7 @@ void processToyFieldBallState(void) {
     } else if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
         if (g_Ball.ballState == BALL_STATE_HELD) {
             InMemFielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
-            if (fielder->hitKnockbackCountdown != 0 || fielder->animationRelatedInd != 0) {
+            if (fielder->hitKnockbackCountdown != 0 || fielder->catchAnimLockInd != 0) {
                 return;
             }
         } else if (!(g_Ball.ballVelocity < 0.003f || g_Ball.groundRuleDoubleInd != 0 ||

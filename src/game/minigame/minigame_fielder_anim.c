@@ -290,7 +290,7 @@ void updateMinigameFielderAnimations(void) {
                 obj->_48 = 0.0f;
                 animSlot->_28 = orientation;
             }
-            obj->_275 = fielder->terrainOrCollisionRelated;
+            obj->_275 = fielder->terrainUnderfoot;
 
             if (g_Fielders[i]._0263 != 0) {
                 obj->_25D = 2;
@@ -362,7 +362,7 @@ void updateMinigameFielderAnimations(void) {
                 }
             }
 
-            runnerObj->_275 = runner->someCollisionCheck;
+            runnerObj->_275 = runner->runnerTerrainUnderfoot;
         }
     }
 }

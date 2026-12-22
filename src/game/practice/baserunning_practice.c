@@ -209,7 +209,7 @@ void baseRunningPracticeRelated(void) {
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
         g_Practice._1EC = 0;
@@ -271,7 +271,7 @@ void baseRunningPracticeRelated(void) {
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
         g_Practice._1EC = 0;

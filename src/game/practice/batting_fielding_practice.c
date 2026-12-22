@@ -224,7 +224,7 @@ void fieldingPracticeInitialization(void) {
         g_FieldingLogic.hasProcessedFoulBall = 0;
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = 0;
         g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
@@ -293,7 +293,7 @@ void fieldingPracticeInitialization(void) {
         g_FieldingLogic.hasProcessedFoulBall = 0;
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = 0;
         g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
@@ -372,7 +372,7 @@ void fieldingPracticePrepareNextPlay(void) {
         g_FieldingLogic.hasProcessedFoulBall = 0;
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = 0;
         g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
@@ -405,7 +405,7 @@ void fieldingPracticeBeginPlay(void) {
         g_FieldingLogic.hasProcessedFoulBall = 0;
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
         g_FieldingLogic.always0__ = 0;
-        g_RunningLogic._13 = 0;
+        g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = 0;
         g_GameLogic.playersJustReset = 0;
         g_Practice.hitVariablesSetIndicator = FALSE;
@@ -879,7 +879,7 @@ void battingPracticeRelated(void) {
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     g_FieldingLogic.always0__ = 0;
-    g_RunningLogic._13 = 0;
+    g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = 1;
         g_GameLogic.hudElementLoadingInd = 1;

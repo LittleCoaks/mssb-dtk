@@ -111,7 +111,7 @@ void updateBallLandedFielderSelection(void);
 void updateInAirFielderSelection(void);
 void resetFielderSelection(void);
 void updateFielderSelection(void);
-void fn_3_3A1FC(int fielderIndex);
+void fielder_resetVelocity(int fielderIndex);
 void setFielderVelocity_someSituation(int fielderIndex);
 void moveFielder_CheckForAndSetJump(int fielderIndex);
 void updateHumanFielderMovementAngle(int fielderIndex);

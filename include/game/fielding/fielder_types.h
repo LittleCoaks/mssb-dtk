@@ -47,22 +47,22 @@ typedef struct {
     /*0x00b6*/ s16 selectedFielder_stored;
     /*0x00b8*/ s16 secondaryFielderStored;
     /*0x00ba*/ s16 tertiaryFielderStored;
-    /*0x00bc*/ s16 someFielderIndex;
+    /*0x00bc*/ s16 fielderSentAfterHitBall;
     /*0x00be*/ s16 cutoffFielderIndex;
     /*0x00c0*/ s16 cutoffReassignCooldown; // 90 after demoteCutoffToInfieldSupport; no new cutoff while nonzero
     /*0x00c2*/ s16 interceptThrowFielder;
     /*0x00c4*/ E(s16, COVER_LOCATION) locationThrownTo;          // COVER_LOCATION, or 8: hold the ball (throwWaitingInd)
     /*0x00c6*/ E(s16, COVER_LOCATION) humanSelectedPlaceToThrow; // as locationThrownTo
-    /*0x00c8*/ s16 someHumanThrowFrameCounter;
+    /*0x00c8*/ s16 bufferedThrowFrames;
     /*0x00ca*/ E(s16, COVER_LOCATION) locThrownTo2;
-    /*0x00cc*/ s16 somethingForTryingTagOutTargetBase;
-    /*0x00ce*/ s16 xcc_Stored_0;
+    /*0x00cc*/ s16 ballHolderTargetBase;
+    /*0x00ce*/ s16 ballHolderTargetBase_stored;
     /*0x00d0*/ s16 fielderAssignedLocationIndex[5]; // fielder covering each location: bases (COVER_LOCATION_HOME..THIRD), mound (COVER_LOCATION_MOUND, held by the COVER_LOCATION_MOUND_CUTOFF fielder)
     /*0x00da*/ s16 fielderSelectionChangeCooldown; // frames before the human's fielder auto-switches again (set to 20/45)
     /*0x00dc*/ s16 tagChaseFromBase;              // base the ball holder chases a runner from (-1 if none)
     /*0x00de*/ s16 runnerChasingAfter;
     /*0x00e0*/ s16 runnerChasingAfter_stored;
-    /*0x00e2*/ s16 someBase;
+    /*0x00e2*/ s16 chaseTargetBase;
     /*0x00e4*/ s16 framesSince3rdOutWasMade;
     /*0x00e6*/ s16 throwWindUpFrameCounter;
     /*0x00e8*/ s16 runnerBeingTargettedForOut;
@@ -71,7 +71,7 @@ typedef struct {
     /*0x00ee*/ s16 framesSincePlayEnded;
     /*0x00f0*/ s16 throwWindupFrames;
     /*0x00f2*/ s16 fieldersWhoCanCatchBall_bitIndicators;
-    /*0x00f4*/ s16 someRunnerNum;
+    /*0x00f4*/ s16 rundownRunner;
     /*0x00f6*/ s16 bodyCheckStageCountdown;
     /*0x00f8*/ u8 fielderAutoMovementCode[9];
     /*0x0101*/ u8 baseCoveredInd[4]; // by COVER_LOCATION_HOME..THIRD
@@ -81,7 +81,7 @@ typedef struct {
     /*0x0108*/ u8 infieldFlyIndicator;
     /*0x0109*/ u8 birdoFarThrowInd_forAnimation;
     /*0x010a*/ u8 throwWindupAnimationDoneInd;
-    /*0x010b*/ u8 someThrowSpeedIncreaseInd;
+    /*0x010b*/ u8 longWindupBoostInd;
     /*0x010c*/ u8 _010c;
     /*0x010d*/ u8 _010d;
     /*0x010e*/ u8 playOverInd;
@@ -109,10 +109,10 @@ typedef struct {
     /*0x0124*/ u8 tagAnimationCountdown;
     /*0x0125*/ s8 baseFielderIsOn;
     /*0x0126*/ s8 runnerTargetedOnThrowDuringSteal;
-    /*0x0127*/ s8 x127_pickoff_0; // PICKOFF_TARGET_STATUS
+    /*0x0127*/ s8 pickoffTargetStatus; // PICKOFF_TARGET_STATUS
     /*0x0128*/ u8 canEndPlayOnLooseBallInd;
     /*0x0129*/ u8 always0__;
-    /*0x012a*/ u8 someCountDown;
+    /*0x012a*/ u8 targetBaseLockFrames;
     /*0x012b*/ u8 always0_012b;
     /*0x012c*/ u8 ballWontBeControlledByFielderAnytimeSoonInd;
     /*0x012d*/ u8 smash0_normalThrow1;
@@ -124,7 +124,7 @@ typedef struct {
     /*0x0133*/ u8 bigPlayPotential;
     /*0x0134*/ s8 bigPlayFielderIndex;
     /*0x0135*/ u8 tagOutFirstFrameInd;
-    /*0x0136*/ u8 _0136;
+    /*0x0136*/ u8 always1_moveBallHolderWithStickInd;
     /*0x0137*/ u8 always0_0137;
     /*0x0138*/ u8 _0138;
     /*0x0139*/ u8 secondaryFielderActiveInd; // set when the initial selection also gave a secondary/tertiary fielder
@@ -133,12 +133,12 @@ typedef struct {
     /*0x013c*/ u8 throwInterceptionTriggered;
     /*0x013d*/ u8 smashThrowInd;
     /*0x013e*/ u8 IsChemistryThrow;
-    /*0x013f*/ u8 bodyCheckResult2;
+    /*0x013f*/ u8 bodyCheckResultThisPlay;
     /*0x0140*/ u8 laserThrowInFlight;
     /*0x0141*/ u8 lastThrowWasLaser;
     /*0x0142*/ u8 _0142;
     /*0x0143*/ u8 unused_always0_;
-    /*0x0144*/ u8 _0144;
+    /*0x0144*/ u8 fielderAtLandingSpotInd;
     /*0x0145*/ u8 smashThrow_framesDirectionHeld;
     /*0x0146*/ u8 FrameCycleCounter_20;
     /*0x0147*/ u8 _0147;
@@ -172,7 +172,7 @@ typedef enum _FIELDER_TAG_TYPE {
     /* 7 */ FIELDER_TAG_BODY_CHECK_WON,
 } FIELDER_TAG_TYPE;
 
-// g_FieldingLogic.x127_pickoff_0: what became of the runner a pickoff/steal throw targeted.
+// g_FieldingLogic.pickoffTargetStatus: what became of the runner a pickoff/steal throw targeted.
 typedef enum _PICKOFF_TARGET_STATUS {
     /* -1  */ PICKOFF_TARGET_STATUS_NONE = -1,
     /* 0x0 */ PICKOFF_TARGET_STATUS_ONGOING,
@@ -223,7 +223,7 @@ typedef struct _InMemFielder {
     /*0x060*/ f32 unused;
     /*0x064*/ f32 desiredMovementDirection2;
     /*0x068*/ f32 distanceFromAutoLocation;
-    /*0x06C*/ f32 wjAngleRelated;
+    /*0x06C*/ f32 angleFromHomeRadians;
     /*0x070*/ f32 distanceFromHomePlate;
     /*0x074*/ f32 distanceFromBall;
     /*0x078*/ f32 distanceFromBallLastFrame;
@@ -274,8 +274,8 @@ typedef struct _InMemFielder {
     /*0x182*/ s16 angleOfFieldersStartingPosition;
     /*0x184*/ s16 framesRemainingToGetToLandingSpot;
     /*0x186*/ s16 framesToGetToBallLandingSpot;
-    /*0x188*/ s16 _0188;
-    /*0x18A*/ s16 aiDistToStandFromWallCollision;
+    /*0x188*/ s16 wallReboundBlendFrames;
+    /*0x18A*/ s16 framesSinceWallReboundChosen;
     /*0x18C*/ E(s16, COVER_LOCATION) locationResponsibleForCovering;
     /*0x18E*/ s16 baseCuttoffIsTargeting;
     /*0x190*/ s16 presetLocationCategory;
@@ -290,14 +290,14 @@ typedef struct _InMemFielder {
     /*0x1A2*/ s16 movingFramesCounter; // counts up while moving; when stopped, capped at 45 and counts down
     /*0x1A4*/ s16 unknown_writeOnly_always0;
     /*0x1A6*/ s16 unused_rngValueRelatedToDugoutLocation;
-    /*0x1A8*/ s16 someCountDown;
-    /*0x1AA*/ s16 someCounter;
+    /*0x1A8*/ s16 unused_thrownCatchLockoutFrames;
+    /*0x1AA*/ s16 framesInTagAnim;
     /*0x1AC*/ s16 timeSinceThrowWasCaught;
     /*0x1AE*/ s16 jumpCountDown;
     /*0x1B0*/ s16 jumpApexFrame;
     /*0x1B2*/ s16 specialActionCountdown;
     /*0x1B4*/ s16 wallSplatStageCountDown;
-    /*0x1B6*/ s16 someCountDown2;
+    /*0x1B6*/ s16 unused_keepVelocityFrames;
     /*0x1B8*/ s16 onFireCountUp;
     /*0x1BA*/ s16 onFireCountdown;
     /*0x1BC*/ s16 onFireFacingAngle;
@@ -337,14 +337,14 @@ typedef struct _InMemFielder {
     /*0x1E2*/ u8 lockedOutInd;
     /*0x1E3*/ u8 standingStillInd;
     /*0x1E4*/ u8 _01E4;
-    /*0x1E5*/ u8 animationRelated;
-    /*0x1E6*/ u8 terrainOrCollisionRelated;
+    /*0x1E5*/ u8 stanceCode;
+    /*0x1E6*/ u8 terrainUnderfoot;
     /*0x1E7*/ u8 always0_forcePlayRelated;
     /*0x1E8*/ u8 unknown_Unused;
     /*0x1E9*/ u8 playerNeedsToMoveToCatchThrowInd;
     /*0x1EA*/ u8 unused_alwaysSetTo0;
     /*0x1EB*/ u8 _01EB;
-    /*0x1EC*/ u8 animationRelatedInd;
+    /*0x1EC*/ u8 catchAnimLockInd;
     /*0x1ED*/ u8 animatingActionInd;
     /*0x1EE*/ u8 hitKnockbackCountdown;
     /*0x1EF*/ u8 stunFramesOnFireBall;
@@ -355,30 +355,30 @@ typedef struct _InMemFielder {
     /*0x1F4*/ u8 _01F4;
     /*0x1F5*/ s8 baseCurrentlyOn;
     /*0x1F6*/ u8 baseOnLastFrame;
-    /*0x1F7*/ s8 baseOn2;
+    /*0x1F7*/ s8 lastBaseTouched;
     /*0x1F8*/ E(u8, FIELDER_ZONE) outFieldZoneCode;
-    /*0x1F9*/ u8 _01F9;
+    /*0x1F9*/ u8 throwAnimState;
     /*0x1FA*/ u8 atDugoutAtEndOfInning;
-    /*0x1FB*/ u8 _01FB;
+    /*0x1FB*/ u8 movedByAnimInd;
     /*0x1FC*/ u8 wallActionFacingAngleInd;
-    /*0x1FD*/ u8 relatedToStandingStill;
+    /*0x1FD*/ u8 tagAnimPlayingInd;
     /*0x1FE*/ u8 _01FE;
     /*0x1FF*/ u8 fielderTrackingBallState;
-    /*0x200*/ u8 _0200;
+    /*0x200*/ u8 knockedBackByBallInd;
     /*0x201*/ u8 fielderIsInitialOutfielderSelectedInd;
     /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
     /*0x203*/ u8 isJump;
     /*0x204*/ u8 jumpCountUp;
     /*0x205*/ u8 clamberStatus;
-    /*0x206*/ u8 wjRelated;
+    /*0x206*/ u8 clamberMoveDirection;
     /*0x207*/ u8 wallSplatStatus;
     /*0x208*/ E(u8, MINIGAME_CHASE_TARGET) minigameChaseTarget;
     /*0x209*/ u8 _0209;
-    /*0x20A*/ u8 _020A;
+    /*0x20A*/ u8 keepAnimOrientationInd;
     /*0x20B*/ u8 _020B;
     /*0x20C*/ u8 _020B_stored;
     /*0x20D*/ u8 minigamePlayerSlot; // index into the g_Minigame per-player arrays
-    /*0x20E*/ u8 _020E;
+    /*0x20E*/ u8 wallReboundApproachStarted;
     /*0x20F*/ u8 onFire;
     /*0x210*/ u8 knockoutStatus;
     /*0x211*/ u8 bodyCheckResult;
@@ -411,7 +411,7 @@ typedef struct _InMemFielder {
     /*0x257*/ u8 closingInOnCatchingFlyBall_stored;
     /*0x258*/ u8 bobble;
     /*0x259*/ u8 action;
-    /*0x25A*/ u8 jumpDiveStateRelated;
+    /*0x25A*/ u8 catchAnimKind;
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
     /*0x25D*/ u8 wallActionFrameCounter;

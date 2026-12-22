@@ -65,7 +65,7 @@ void animateOffence(void) {
         if (runnerObj == NULL) {
             continue;
         }
-        runnerObj->terrain = g_Runners[i].someCollisionCheck;
+        runnerObj->terrain = g_Runners[i].runnerTerrainUnderfoot;
         if (i == 0) {
             runnerObj->firstRunner = TRUE;
         }

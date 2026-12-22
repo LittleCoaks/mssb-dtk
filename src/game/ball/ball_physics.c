@@ -1307,7 +1307,7 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
     running = &g_RunningLogic;
     horizDelta = 0x400 - g_Ball.Hit_HorizontalAngle;
     angleDistance = __abs(horizDelta);
-    running->_13 = 0;
+    running->predictedHomeRunInd = 0;
     angleOffset = 0.04f * (f32)angleDistance;
 
     if (g_Ball.Hit_HorizontalAngle >= 0x260 && g_Ball.Hit_HorizontalAngle < 0x5A0 &&
@@ -1319,7 +1319,7 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
                     g_Ball.homeRunClassification = 1;
                 }
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
-                running->_13 = 1;
+                running->predictedHomeRunInd = 1;
                 if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
                     if (g_Ball.Hit_HorizontalAngle < 0x480) {
                         g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
