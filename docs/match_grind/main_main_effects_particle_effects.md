@@ -7,4 +7,4 @@ Status: complete
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 are unknown. The type-9 and type-0xA groups have no payload struct (raw +0x18/+0x24/+0x30/+0x40).
 - `((u8*)&g_d_GameSettings)[0x55]` has no named field.
 - lbl_803C5090 (fn_8002852C) is the fog/lighting block that debug/character_viewer.c views as a local `DbgFog`; no shared type.
-- Caller prototypes differ from the definitions in harmless ways: fn_80027674 and fn_80031CA4 take s32 where callers pass pointers; debug/character_viewer.c declares fn_800330CC's float parameters in another order.
+- Caller prototypes differ from the definitions in harmless ways: spawnChargeParticles and fn_80031CA4 take s32 where callers pass pointers; debug/character_viewer.c declares fn_800330CC's float parameters in another order.

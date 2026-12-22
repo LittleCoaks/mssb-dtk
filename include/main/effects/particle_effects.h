@@ -100,7 +100,7 @@ typedef struct BallTrailParams {
     /* 0x3C */ s32 ringRadius;
 } BallTrailParams; // size: 0x40
 
-void fn_8002C2D0(Vec* pos, Vec* dir, u8* cfg);
+void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* params); // BallTrailParams
 void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
 BOOL maybeTexOrSpriteRelated(u8* group);
 void fn_80026998(ParticleSpawnParams* src);

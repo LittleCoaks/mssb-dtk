@@ -18,22 +18,19 @@ static BallTrailParams bowserStarSwingEmitters[3] = {
 // .text:0x0015F574 size:0xD4 mapped:0x8079E608
 void bowserStarSwing_spawnTrail(void) {
     VecXYZ delta;
-    VecXYZ* position;
     int effectIndex;
 
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
-        int frames = g_Ball.framesSinceHit;
-        effectIndex = frames > 0;
+        effectIndex = g_Ball.framesSinceHit > 0;
     }
 
-    position = &g_SceneEffects.starEffectPos;
-    PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)position, (Vec*)&delta);
+    PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
         bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
         if (lbl_80366158._28 == FALSE) {
-            fn_8002C2D0((Vec*)position, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
+            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
         }
     }
 }

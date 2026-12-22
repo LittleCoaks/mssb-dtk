@@ -571,7 +571,6 @@ BOOL fn_8002D82C(u8* group);
 void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc);
 void setDaisyStarEffectTarget(Vec* target);
 BOOL fn_8002C56C(u8* group);
-void fn_8002C2D0(Vec* pos, Vec* dir, u8* cfg);
 void fn_8002BC84(void* group, Vec* pos, Vec* dir, u8* cfg);
 void fn_8002B7F8(Vec* src, u8* desc, u8 flag);
 void fn_8002B400(u8* group, u8* desc, Vec* src);
@@ -586,8 +585,8 @@ BOOL updateAndDrawRotatingParticles(u8* group);
 void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag);
 void fn_8002852C(void);
 BOOL fn_80027968(u8* group);
-void fn_80027918(u8 id, f32 value);
-void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id);
+void setParticleGroupAlpha(u8 id, f32 value);
+void spawnChargeParticles(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id);
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
 void fn_80026998(ParticleSpawnParams* src);
@@ -2562,7 +2561,7 @@ BOOL fn_8002C56C(u8* group) {
     return alive == 0;
 }
 
-void fn_8002C2D0(Vec* pos, Vec* dir, u8* cfg) {
+void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* cfg) {
     ParticleGroup tmp;
     ParticleGroup* found;
     ParticleGroup* g;
@@ -3831,7 +3830,7 @@ BOOL fn_80027968(u8* arg) {
     return alive == 0;
 }
 
-void fn_80027918(u8 id, f32 value) {
+void setParticleGroupAlpha(u8 id, f32 value) {
     void* group = NULL;
 
     while ((group = findGroupAfter(group, id)) != NULL) {
@@ -3839,7 +3838,7 @@ void fn_80027918(u8 id, f32 value) {
     }
 }
 
-void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
+void spawnChargeParticles(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
     ParticleGroup tmp;
     ParticleGroup* found;
     ParticleGroup* g;

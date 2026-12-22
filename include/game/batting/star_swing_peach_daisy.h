@@ -29,8 +29,8 @@ typedef struct _DaisyStarEffectParams {
     /*0x7C*/ int targetOffset[2];
 } DaisyStarEffectParams; // size: 0x84
 
-void peachDaisyStarPitch_updateEffectTarget(BOOL side);
-void peachDaisyStarEffect_setup(int side);
+void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
+void peachDaisyStarEffect_setup(BOOL isDaisy);
 void daisyStarSwing_end(void);
 int daisyStarSwing_getReappearFrame(void);
 void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BOOL applySteer);

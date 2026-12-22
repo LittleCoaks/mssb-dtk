@@ -81,7 +81,7 @@ A function pools statics behind one base register only when it uses about three 
 seen: debug/debug/sound_test, debug/debug/debug_menu, debug/debug/bat_sim
 
 ### Caller's call codegen keeps an older signature → define the callee below the caller
-Definition order changed call codegen in particle_effects. Moving fn_8002BC84 below fn_8002C2D0 left the caller's 3-argument call byte-identical, while the callee's real signature takes a fourth argument. An unprototyped preamble declaration did the same for fn_800297F0. Check the call against the target before choosing an order.
+Definition order changed call codegen in particle_effects. Moving fn_8002BC84 below spawnBallTrailParticles left the caller's 3-argument call byte-identical, while the callee's real signature takes a fourth argument. An unprototyped preamble declaration did the same for fn_800297F0. Check the call against the target before choosing an order.
 seen: main/main/effects/particle_effects
 
 ### Constant `lfs` and its arithmetic sit late, next to stores, with `extern f32` in source → write the float literal

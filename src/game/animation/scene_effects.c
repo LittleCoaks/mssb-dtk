@@ -1154,7 +1154,7 @@ extern void fn_8006C3F0(void* fn);
 extern void perfectPitchTrail_stopAll(void);
 extern void fireStarSwing_spawnTrail(int mode);
 extern void bowserStarSwing_spawnTrail(void);
-extern void garlicStarSwing_start(void);
+extern void garlicStarSwing_start(int captain);
 extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void bowserCastleSomething(void);
@@ -1162,8 +1162,8 @@ extern void warioPalaceSomething(void);
 extern void peachGardenSomething(void);
 extern void minigamesSetSomePointers(void);
 extern void chargeEffect_stopAll(void);
-extern void peachDaisyStarEffect_setup(int side);
-extern void peachDaisyStarPitch_updateEffectTarget(BOOL side);
+extern void peachDaisyStarEffect_setup(BOOL isDaisy);
+extern void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
 extern void freeParticleGroupsOfType(u8 arg);
 extern BOOL particleGroupTypeExists(u8 id);
 extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
@@ -2281,7 +2281,7 @@ void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
-                garlicStarSwing_start();
+                garlicStarSwing_start(type);
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:

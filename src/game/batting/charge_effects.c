@@ -92,8 +92,8 @@ extern struct {
 } lbl_80366158;
 
 extern ChargeAnimActor* fn_80011570(void* model);
-extern void fn_80027674(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
-extern void fn_80027918(u8 effectId, f32 value);
+extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
+extern void setParticleGroupAlpha(u8 effectId, f32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
@@ -195,7 +195,7 @@ void chargeEffect_start(int actorIndex) {
     chargeSlots[slot].origin.y = -(chargeCharacterParams[actor->charId][0] / 100000.0f);
     memcpy(&chargeSlots[slot].pos, &chargeSlots[slot].origin, sizeof(VecXYZ));
     chargeSlots[slot].burstTimer = 0;
-    fn_80027918(getChargeEffectId(slot), 0.0f);
+    setParticleGroupAlpha(getChargeEffectId(slot), 0.0f);
     chargeTex_init();
     g_SceneEffects.chargeGlowActive[slot] = FALSE;
 }
@@ -223,7 +223,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
     if (charge > 0.0f && charge < chargeThreshold) {
         if (chargeSlots[slot].burstTimer-- == 0) {
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
-            fn_80027674(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
+            spawnChargeParticles(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
                         chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
             actor->tevCallback = chargeTex_addTevStage;
         }
@@ -261,7 +261,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
             actor->tevCallback = NULL;
         }
         chargeSlots[slot].actorIndex = -1;
-        fn_80027918(getChargeEffectId(slot), 0.0f);
+        setParticleGroupAlpha(getChargeEffectId(slot), 0.0f);
     } else {
         node = (ChargeFadeNode*)insertSceneTask(chargeEffect_updateFade, currentDrawingItem->priority);
         node->actorIndex = actorIndex;
@@ -290,7 +290,7 @@ void chargeEffect_updateFade(void) {
     row = slot * 16;
     chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
                        node->alpha * node->timer / 10);
-    fn_80027918(getChargeEffectId(slot), node->timer / 10.0f);
+    setParticleGroupAlpha(getChargeEffectId(slot), node->timer / 10.0f);
 }
 
 // .text:0x000C0F8C size:0x78 mapped:0x80700020

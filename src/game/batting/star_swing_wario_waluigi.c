@@ -105,7 +105,7 @@ void garlicStarSwing_update(void) {
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
         garlicStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        fn_8002C2D0((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
     }
     decoyPos.x = g_Ball.warioStarHitCoords[2].x;
     decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
@@ -116,7 +116,7 @@ void garlicStarSwing_update(void) {
             if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.garlicLandingBurstFrames[node->waluigiInd != 0]) {
                 effectIndex--;
             }
-            fn_8002C2D0((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
         }
     }
     if (node->stage == 2) {
