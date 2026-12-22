@@ -227,7 +227,7 @@ extern u8 lbl_803CBBE4;
 
 void fn_8000F534(UIRecord* rec, s32 arg);
 void selectSpriteRenderState(s32 arg);
-void fn_800B27DC(void* proj, s32 arg);
+void setCurrentSpriteProjection(void* proj, s32 arg);
 
 void maybeProcessUIUpdates(void) {
     UIRecord* rec;
@@ -292,15 +292,15 @@ void maybeProcessUIUpdates(void) {
         selectSpriteRenderState(rec->layer);
 
         if (rec->unk69[7] != 0) {
-            fn_800B27DC(lbl_801F8640, 0);
+            setCurrentSpriteProjection(lbl_801F8640, 0);
             baseMtx = &uiProjIdentity;
-            fn_800B21A8(rec->unk69[8]);
+            setSpriteZPreset(rec->unk69[8]);
         } else {
-            fn_800B27DC(lbl_801F8680, 0);
+            setCurrentSpriteProjection(lbl_801F8680, 0);
             if (rec->layer == 0x15) {
                 baseMtx = &uiProj256;
                 lbl_803CBBE0 = 256.5f;
-                fn_800B216C(GX_TRUE, GX_LEQUAL, GX_FALSE);
+                setSpriteZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
             } else {
                 if (rec->layer >= 0xf && rec->layer <= 0x16) {
                     lbl_803CBBE0 = 511.0f;
@@ -309,7 +309,7 @@ void maybeProcessUIUpdates(void) {
                     lbl_803CBBE0 = 2.0f;
                     baseMtx = &uiProj2;
                 }
-                fn_800B21A8(rec->unk69[8]);
+                setSpriteZPreset(rec->unk69[8]);
             }
         }
 
@@ -320,14 +320,14 @@ void maybeProcessUIUpdates(void) {
         if (rec->unk69[7] != 0) {
             scale = *(f32*)&rec->unk69[3];
             PSMTXScale((void*)rec->unkC, -scale, scale, 1.0f);
-            PSMTXInverse(returnFloatFromModeIndex(0)->view, mtxB);
+            PSMTXInverse(getDrawCamera(0)->view, mtxB);
             mtxB[2][3] = 0.0f;
             mtxB[1][3] = 0.0f;
             mtxB[0][3] = 0.0f;
             PSMTXConcat(mtxB, (void*)rec->unkC, (void*)rec->unkC);
             PSMTXTrans(mtxB, rec->trans.x, rec->trans.y, rec->trans.z);
             PSMTXConcat(mtxB, (void*)rec->unkC, (void*)rec->unkC);
-            PSMTXConcat(returnFloatFromModeIndex(0)->view, (void*)rec->unkC, (void*)rec->unkC);
+            PSMTXConcat(getDrawCamera(0)->view, (void*)rec->unkC, (void*)rec->unkC);
             *(u32*)rec->unk74 = rec->rgba;
         } else {
             if (rec->parent == NULL) {
@@ -398,7 +398,7 @@ void maybeProcessUIUpdates(void) {
     k = 1;
     do {
         selectSpriteRenderState(k);
-        fn_800B21A8(0);
+        setSpriteZPreset(0);
         DrawTextOnCondition(k);
         k++;
     } while (k < 9);
@@ -810,9 +810,9 @@ void setUIFrustumScale(f32 scale) {
     }
 }
 
-void fn_800B2854(void* a, s32 b, void* c, s32 d, s32 e, s32* f, s32 g);
-void fn_800B27A4(s32 a);
-void fn_800B0D38(s32 a, s32 b);
+void initSpriteSystem(void* a, s32 b, void* c, s32 d, s32 e, s32* f, s32 g);
+void setSpriteTexCoordShift(s32 a);
+void setSpriteLayerMode(s32 a, s32 b);
 extern f32 lbl_803CBBDC;
 
 void fn_80036A3C(void) {
@@ -841,10 +841,10 @@ void fn_80036A3C(void) {
             break;
         }
     }
-    fn_800B2854(lbl_801F86C0, 0x45000, lbl_801F8680, 0, 0x17, arr, 0);
-    fn_800B27A4(10);
+    initSpriteSystem(lbl_801F86C0, 0x45000, lbl_801F8680, 0, 0x17, arr, 0);
+    setSpriteTexCoordShift(10);
     for (i = 0xD; i < 0x17; i++) {
-        fn_800B0D38(i, 2);
+        setSpriteLayerMode(i, 2);
     }
     for (i = 0; i < UI_RECORD_COUNT; i++) {
         textureContainerTags[i] = -1;

@@ -245,7 +245,7 @@ extern GardenCrowdSeat lbl_3_data_11138[16];
 extern void fn_80035750(void* a, void* b, int c);
 extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-extern void fn_8003A144(void);
+extern void captureFullFrame(void);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
 
@@ -432,7 +432,7 @@ void fn_3_FB3D8(void* view) {
     s32 j;
     s32 c;
 
-    fn_8003A144();
+    captureFullFrame();
     uv = _OSAllocFromHeap(4, 420 * (2 * sizeof(f32) + sizeof(Vec)));
     pos = (Vec*)(uv + 420 * 2);
     n = 0;
@@ -480,7 +480,7 @@ void fn_3_FB3D8(void* view) {
         uv[i + 1] += maxY * (rand() % 256) / 256.0f - 0.0025f;
     }
 
-    tex = returnTexture();
+    tex = getUITextureObj();
     fn_3_FBBA0(tex);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);

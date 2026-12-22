@@ -80,7 +80,7 @@ void fn_8006B230(void);
 void updateFileLoadQueue(void);
 void enableReset(void);
 void setBlackScreenCallback(void (*func)(void));
-void fn_800A7F10(void);
+void applyRenderMode(void);
 void fn_8006AC24(void* rec);
 void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
 
@@ -682,7 +682,7 @@ void fn_8006B78C(void) {
     if (*(s16*)(it + 0x34) == 9) {
         *(s16*)(it + 0x36) = 0;
         *(s16*)(it + 0x34) = 0;
-        setBlackScreenCallback(fn_800A7F10);
+        setBlackScreenCallback(applyRenderMode);
         currentDrawingItem->func = initBootSequence;
     } else {
         switch (*(s16*)(it + 0x34)) {

@@ -7,7 +7,7 @@
 #include "main/graphics/shadow_map.h"
 #include "main/graphics/File_0x8003a538.h"
 
-extern void fn_800BDF70(StadiumModel *model);
+extern void drawModelShadow(StadiumModel *model);
 #include "Dolphin/mtx.h"
 #include "Dolphin/vec.h"
 #include "C3/control.h"
@@ -1054,7 +1054,7 @@ void drawParkPlants(void) {
     int i;
 
     setShadowModelCallback(fn_3_B8184);
-    updateFunctionPtr(parkPlantsTevSetup);
+    setFlatDrawStateCallback(parkPlantsTevSetup);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         if (parkPlantData[i].usedFlag == 2) {
             break;
@@ -1063,10 +1063,10 @@ void drawParkPlants(void) {
         fn_3_B828C((s32)obj);
         if (obj->model != NULL) {
             obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
-            fn_800BDF70(obj->model);
+            drawModelShadow(obj->model);
         }
     }
-    updateFunctionPtr(NULL);
+    setFlatDrawStateCallback(NULL);
 }
 
 // .text:0x000E1C60 size:0xA0

@@ -20,7 +20,7 @@ typedef struct lbl_803c60bc_s {
 } lbl_803c60bc_s;
 
 extern lbl_803c60bc_s lbl_803C60BC;
-extern void* lbl_803CBD10;
+extern void* cameraShakeCallback;
 
 extern f32 lbl_803CC870;
 extern f32 lbl_803CC874;
@@ -40,6 +40,6 @@ extern f32 lbl_803CC8C4;
 extern f32 lbl_803CC8C8;
 extern f32 lbl_803CC8CC;
 
-void possiblyTransitionBlackScreen(void);
+void initCameraTask(void);
 
 #endif // !__GRAPHICS_FILE_0X80052F98_H_

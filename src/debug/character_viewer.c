@@ -59,14 +59,14 @@ extern void fn_80026130(s32 a, void *p, f32 f);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void fn_800B806C(s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
-extern void fn_80052D70(void);
+extern void initCameras(void);
 extern void resetParticleSystem(void);
 extern void spawnSkidMark(Vec *pos, s32 id, void *params);
 extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
-extern DbgFog lbl_803C5090;
+extern DbgFog screenBlurState;
 extern void startScreenCaptureTask(void);
 extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern void applyYScale14Over15(void *a, void *b);
@@ -2169,7 +2169,7 @@ void charView_initSlots(void) {
     }
     lbl_1_bss_5F5C = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
-    fn_80052D70();
+    initCameras();
 }
 
 static inline void dbgSetFrame(DbgActorEnt *obj, f32 frame) {
@@ -2261,13 +2261,13 @@ void charView_update(void) {
         PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_A9E4[drawBufferIndex].mtx);
         addDrawCallback(9, &lbl_1_data_A9E4[drawBufferIndex]);
     }
-    lbl_803C5090.f1D = 1;
-    lbl_803C5090.f0 = 1.0f;
-    lbl_803C5090.f4 = 1.0f;
-    lbl_803C5090.f17 = 0xFF;
-    lbl_803C5090.f8 = 0.0f;
-    lbl_803C5090.fC = 0.0f;
-    lbl_803C5090.h14 = 0x1C0;
+    screenBlurState.f1D = 1;
+    screenBlurState.f0 = 1.0f;
+    screenBlurState.f4 = 1.0f;
+    screenBlurState.f17 = 0xFF;
+    screenBlurState.f8 = 0.0f;
+    screenBlurState.fC = 0.0f;
+    screenBlurState.h14 = 0x1C0;
     startScreenCaptureTask();
     addDrawCallback(0, &lbl_1_data_AC7C[drawBufferIndex]);
 }
@@ -3863,7 +3863,7 @@ void charView_freeCamera(DbgBuf67E0 *p) {
     applyYScale14Over15(p, p);
     PSVECSubtract((Vec *)&p->f108, (Vec *)&p->fFC, (Vec *)&p->light30[0x58]);
     PSVECNormalize((Vec *)&p->light30[0x58], (Vec *)&p->light30[0x58]);
-    graphics_relatedToVsScreen();
+    updateCameraMatrices();
 }
 
 // .text:0x00011F08 size:0x2CC
@@ -3957,7 +3957,7 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetColorUpdate(GX_TRUE);
     C_MTXFrustum(proj2, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     fn_800245EC((camera_803c639c_s *)proj2, lbl_1_bss_68FC.mtx10, (Vec *)lbl_1_data_AD30, &scr[0][0], 8, 1);
-    SetDisplayStateTexture(returnTexture(), 0, 0);
+    SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);

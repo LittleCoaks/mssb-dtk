@@ -12,7 +12,7 @@
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
-extern void fn_800BEC30(s32 a);
+extern void initShadowMaps(s32 a);
 extern void somethingSetTexturePointer(void);
 extern void initDebugFontTexture(void);
 extern void initializeDVDSystem(void);
@@ -28,7 +28,7 @@ extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 extern u32 OSGetResetCode(void);
 extern void initParticleSystem(void);
-extern void fn_8003A2EC(void);
+extern void initScreenBlur(void);
 extern void resetEffectState(void);
 extern void fn_80052188(void);
 extern void loadDefaultMinigameRecords(void);
@@ -49,7 +49,7 @@ extern void fn_800AD914(void *p);
 extern void fn_800AD95C(void *p, u8 b);
 extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
-extern void fn_800B251C(void);
+extern void flushSpriteLayers(void);
 extern void captureBlurFrame(void);
 extern u8 GetDrawShadows(void);
 extern void DrawShadows(u8 enable);
@@ -207,7 +207,7 @@ void main(void) {
     u8 cur;
 
     initRenderMode(NULL, 0x40000, 0x10);
-    fn_800BEC30(1);
+    initShadowMaps(1);
     somethingSetTexturePointer();
     initDebugFontTexture();
     initializeDVDSystem();
@@ -229,7 +229,7 @@ void main(void) {
     lbl_80366158[0x21] = 0;
     *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
     initParticleSystem();
-    fn_8003A2EC();
+    initScreenBlur();
     resetEffectState();
     lbl_80366158[0x28] = 0;
     fn_80052188();
@@ -282,7 +282,7 @@ void main(void) {
             setDiscErrorScreen(lbl_803CBBA0);
         } else {
             runSceneTasks();
-            fn_800B251C();
+            flushSpriteLayers();
         }
 
         OSWaitSemaphore(sem);

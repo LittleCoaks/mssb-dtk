@@ -23,7 +23,7 @@ An equal-size neighbour that matches instruction for instruction can be pasted i
 seen: game/game/stadium/sta_c2, menus/menus/main_menu/main_menu, menus/menus/character_select/character_select, game/game/batting/batter_ai and 4 more
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
-Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
+Check every caller before changing a header. `setSpriteZPreset` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
 seen: debug/debug/stadium_viewer/stadium_viewer, main/main/model/actor_util, main/main/graphics/sprt, game/game/pitching/pitcher and 2 more
 
 ### Partial body scores low → decode the asm block by block and draft every branch first

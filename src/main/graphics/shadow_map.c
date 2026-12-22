@@ -6,7 +6,7 @@
 
 ShadowState drawShadows;
 
-void fn_800BDE8C(int arg0) {
+void setShadowDrawFlags(int arg0) {
     drawShadows._4C = (arg0 & 7) << 5;
 }
 
@@ -29,7 +29,7 @@ void copyShadowTexture(void) {
     }
 }
 
-void fn_800BDF70(StadiumModel* model) {
+void drawModelShadow(StadiumModel* model) {
     u8 flags;
 
     if (drawShadows.enabled && drawShadows.modelCallback && ((u8*)model)[0x6C]) {
@@ -40,7 +40,7 @@ void fn_800BDF70(StadiumModel* model) {
     }
 }
 
-void fn_800BDFE0(ActorObjectTable* table) {
+void drawActorTableShadows(ActorObjectTable* table) {
     ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table;
     s32 i;
 
@@ -64,12 +64,12 @@ void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
         if (drawShadows.callback18) {
             drawShadows.callback18(&table, &drawShadows);
         }
-        fn_800BE498(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
+        computeShadowBoundsFromFrustum(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         setupShadowProjection(drawShadows.camera, cam);
     }
 }
 
-f32 lbl_803CBB68 = 20.0f;
+f32 shadowOrthoExtentLimit = 20.0f;
 
 void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
     Vec v;
@@ -103,7 +103,7 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
         shadow->target.y = 0.0f;
         shadow->target.z = 0.0f;
     }
-    if (extent < lbl_803CBB68 || dist > 23.0f) {
+    if (extent < shadowOrthoExtentLimit || dist > 23.0f) {
         C_MTXOrtho(shadow->projection, -extent, extent, extent, -extent, shadow->nearPlane, shadow->farPlane);
         GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
         C_MTXLightOrtho(shadow->mtxB0, extent, -extent, extent, -extent, 0.5f, 0.5f, 0.5f, 0.5f);
@@ -128,7 +128,7 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
     PSMTXConcat(shadow->mtxB0, shadow->viewMtx, shadow->mtxB0);
 }
 
-void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
+void computeShadowBoundsFromFrustum(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     Mtx inv;
     Vec dirs[4];
     Vec pts[4];
@@ -276,7 +276,7 @@ void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     }
 }
 
-void setVectors(Vec v) {
+void addShadowBoundsPoint(Vec v) {
     drawShadows.bounds[0][0] = drawShadows.bounds[0][0] <= v.x ? drawShadows.bounds[0][0] : v.x;
     drawShadows.bounds[0][1] = drawShadows.bounds[0][1] >= v.x ? drawShadows.bounds[0][1] : v.x;
     drawShadows.bounds[1][0] = drawShadows.bounds[1][0] <= v.y ? drawShadows.bounds[1][0] : v.y;
@@ -294,11 +294,11 @@ void resetShadowBounds(void) {
     drawShadows.pointSum.x = drawShadows.pointSum.y = drawShadows.pointSum.z = 0.0f;
 }
 
-MtxPtr returnMtxPtr(u8 index) {
+MtxPtr getShadowTexMtx(u8 index) {
     return drawShadows.camera[index].mtxB0;
 }
 
-u8 returnDrawShadows(void) {
+u8 isShadowMapEnabled(void) {
     return drawShadows.enabled;
 }
 
@@ -310,11 +310,11 @@ void DrawShadows(u8 enable) {
     drawShadows.enabled = enable;
 }
 
-void updateVectorInArray(u8 index, Vec v) {
+void setShadowLightDir(u8 index, Vec v) {
     drawShadows.camera[index].lightDir = v;
 }
 
-void fn_800BEC00(BOOL flag) {
+void setShadowUpFlipped(BOOL flag) {
     if (flag) {
         drawShadows.unk4D = -1;
     } else {
@@ -324,7 +324,7 @@ void fn_800BEC00(BOOL flag) {
 
 extern u8 g_Graphic[0x398];
 
-void fn_800BEC30(u8 count) {
+void initShadowMaps(u8 count) {
     Vec corners[4] = {
         { 1.3f, 1.0f, 1.3f },
         { 1.3f, 1.0f, -1.3f },
@@ -398,11 +398,11 @@ void fn_800BEC30(u8 count) {
     drawShadows.unk4D = 1;
 }
 
-void loadTlutRelated(void) {
+void loadShadowTlut(void) {
     GXLoadTlut(drawShadows.tlut, GX_TLUT15);
 }
 
-void maybeUpdateFunctionPointer(void (*func)(void)) {
+void setShadowCopyCallback(void (*func)(void)) {
     drawShadows.callback20 = func;
 }
 
@@ -414,6 +414,6 @@ void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m)) {
     drawShadows.modelCallback = func;
 }
 
-ShadowState* ShouldDrawShadows(void) {
+ShadowState* getShadowState(void) {
     return &drawShadows;
 }

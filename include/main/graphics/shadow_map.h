@@ -34,7 +34,7 @@ typedef struct _ShadowState {
     /*0x18*/ ShadowCallback callback18;
     /*0x1C*/ void (*modelCallback)(StadiumModel* model, Mtx m);
     /*0x20*/ void (*callback20)(void);
-    /*0x24*/ u16 pointCount;     // points accumulated by setVectors since the last reset
+    /*0x24*/ u16 pointCount;     // points accumulated by addShadowBoundsPoint since the last reset
     /*0x26*/ u8 _26[2];
     /*0x28*/ f32 bounds[3][2];   // [axis][0] = min, [axis][1] = max of the accumulated points
     /*0x40*/ Vec pointSum;
@@ -45,30 +45,30 @@ typedef struct _ShadowState {
 
 extern ShadowState drawShadows;
 
-void maybeUpdateFunctionPointer(void (*func)(void));
+void setShadowCopyCallback(void (*func)(void));
 void setShadowCallback(ShadowCallback func);
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m));
-ShadowState* ShouldDrawShadows(void);
+ShadowState* getShadowState(void);
 
-void fn_800BDE8C(int arg0);
+void setShadowDrawFlags(int arg0);
 void copyShadowTexture(void);
-void fn_800BDF70(StadiumModel* model);
-void fn_800BDFE0(struct ActorObjectTable* table);
+void drawModelShadow(StadiumModel* model);
+void drawActorTableShadows(struct ActorObjectTable* table);
 void setShadowViewport(struct ActorObjectTable* table, ShadowCamera* cam);
 void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera);
-void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
-void fn_800BEC30(u8 count);
+void computeShadowBoundsFromFrustum(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
+void initShadowMaps(u8 count);
 
-void setVectors(Vec v);
+void addShadowBoundsPoint(Vec v);
 
 void resetShadowBounds(void);
-MtxPtr returnMtxPtr(u8 index);
-u8 returnDrawShadows(void);
+MtxPtr getShadowTexMtx(u8 index);
+u8 isShadowMapEnabled(void);
 u8 GetDrawShadows(void);
 void DrawShadows(u8 enable);
-void updateVectorInArray(u8 index, Vec v);
-void fn_800BEC00(BOOL flag);
+void setShadowLightDir(u8 index, Vec v);
+void setShadowUpFlipped(BOOL flag);
 
-void loadTlutRelated(void);
+void loadShadowTlut(void);
 
 #endif // !__GRAPHICS_SHADOW_MAP_H_

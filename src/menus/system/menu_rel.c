@@ -10,7 +10,7 @@
 extern MenuControl *menuControlVariables;
 
 BOOL rebalanceUIPassSizes(s32 *src, s32 *dst);
-void fn_800B0D28(s32 *sizes);
+void setSpriteLayerSizes(s32 *sizes);
 void _prolog(void);
 void _epilog(void);
 void menuRel_addDrawCallback(void);
@@ -41,7 +41,7 @@ void _prolog(void) {
     resetCursorFramesTillMovable();
     setNullPtrForStadiumObjs();
     rebalanceUIPassSizes(lbl_2_data_0.requested, lbl_2_data_0.allocated);
-    fn_800B0D28(lbl_2_data_0.allocated);
+    setSpriteLayerSizes(lbl_2_data_0.allocated);
 }
 
 // .text:0x00000068 size:0x20

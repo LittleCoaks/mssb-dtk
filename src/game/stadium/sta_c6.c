@@ -935,7 +935,7 @@ void fn_3_E6D90(StadiumObject* object) {
     fn_3_E5FEC(obj);
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
         obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
     }
 }
@@ -948,7 +948,7 @@ void fn_3_E6A48(StadiumObject* object) {
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
         fn_3_E5FEC(obj);
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
         g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
@@ -986,8 +986,8 @@ void fn_3_E68A8(StadiumObject* object) {
         setActorAnimFrame(extraRoot, frame);
         fn_800BDA24(obj->extraModel);
         obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, getDrawCamera(getCurrentDrawView())->view);
+        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
 }
 
@@ -1305,10 +1305,10 @@ void fn_3_E5A84(ToyFieldObj* obj) {
             }
         }
         obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, getDrawCamera(getCurrentDrawView())->view);
     }
     obj->model->root->drawFlags =
-        fn_800B3C04(0, (StadiumModelNode*)obj->model->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+        fn_800B3C04(0, (StadiumModelNode*)obj->model->root, getDrawCamera(getCurrentDrawView())->view);
 }
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0

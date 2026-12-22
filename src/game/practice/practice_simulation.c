@@ -38,7 +38,7 @@ extern void fn_3_6AEC0(void);
 extern void soundBank_unloadCharacter(int character);
 extern BOOL soundBank_loadTwoCharactersStep(int first, int second);
 extern void resetInMemFielders(void);
-extern void possiblyTransitionBlackScreen(void);
+extern void initCameraTask(void);
 extern void drawStadium(void);
 extern void fn_80011BE4(int character);
 extern void adjustBallSoundEffectBasedOnHeight(void);
@@ -124,7 +124,7 @@ void practiceSimulation(void) {
 static inline void practiceResetForMenu(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
     g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
@@ -261,7 +261,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
 void practiceLoadingRelatedMaybe(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
     g_Practice.practiceType = PRACTICE_TYPE_PITCHING;

@@ -394,7 +394,7 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     states[1] = &g_SceneEffects.effects[1].ctl;
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
-    PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
+    PSMTXConcat(getDrawCamera(getCurrentDrawView())->view, mtx, mtx);
     i = 1;
     do {
         states[i]->f00 = 0.0f;

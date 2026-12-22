@@ -38,11 +38,11 @@ DrawingSceneStruct* startActorFadeTask(u8* obj, void* entry) {
 int scissorMode = 1;
 
 /* .sbss is laid out in reverse declaration order. */
-int currentMode;
-void* lbl_803CBD10;
+int currentDrawView;
+void* cameraShakeCallback;
 
-u32 returnsCurrentMode(void) {
-    return currentMode;
+u32 getCurrentDrawView(void) {
+    return currentDrawView;
 }
 
 void setScissorAndProjection(int mode) {
@@ -51,7 +51,7 @@ void setScissorAndProjection(int mode) {
     } else if (mode >= 2) {
         mode = 1;
     }
-    currentMode = mode;
+    currentDrawView = mode;
     GXSetProjection((&cameras[2])[mode].proj, GX_PERSPECTIVE);
     if (scissorMode == 1) {
         GXSetScissor(0, 0, 640, 448);
@@ -60,7 +60,7 @@ void setScissorAndProjection(int mode) {
     }
 }
 
-camera_803c639c_s* returnFloatFromModeIndex(int mode) {
+camera_803c639c_s* getDrawCamera(int mode) {
     if (mode < 0) {
         mode = 0;
     } else if (mode >= 2) {
@@ -87,7 +87,7 @@ void setScissorMode(int mode) {
     scissorMode = mode;
 }
 
-int returnScissorMode(void) {
+int getScissorMode(void) {
     return scissorMode;
 }
 
@@ -116,11 +116,11 @@ BOOL isWorldPosOnScreen(Vec* pos) {
 }
 
 void setCameraShakeCallback(fn_800528AC_parameter callback) {
-    lbl_803CBD10 = callback;
+    cameraShakeCallback = callback;
 }
 
 void clearCameraShakeCallback(void) {
-    lbl_803CBD10 = NULL;
+    cameraShakeCallback = NULL;
 }
 
 // Projects a world position through the main camera to 640x448 screen coordinates.
@@ -148,15 +148,15 @@ static inline void projectRosterView(camera_803c639c_s* camera, s32 side, f32 le
 }
 
 static inline void beginRosterView(camera_803c639c_s* camera) {
-    if (lbl_803CBD10 != NULL) {
-        ((fn_800528AC_parameter)lbl_803CBD10)(camera);
+    if (cameraShakeCallback != NULL) {
+        ((fn_800528AC_parameter)cameraShakeCallback)(camera);
     }
     makeLookAtMatrix(camera->view, &camera->eye, &camera->Up, &camera->target);
     projectRosterView(camera, 0, 0.25f, -0.25f, -320.0f, 320.0f);
     applyYScale14Over15(camera->view, camera->view);
 }
 
-void graphics_relatedToVsScreen(void) {
+void updateCameraMatrices(void) {
     if (scissorMode == 1) {
         beginRosterView(&cameras[0]);
         projectRosterView(&cameras[0], 0, 0.25f, -0.25f, -320.0f, 320.0f);
@@ -204,14 +204,14 @@ static inline void resetCameras(void) {
     lbl_803C60BC._2C = 0.0f;
     lbl_803C60BC._3C = 1;
     lbl_803C60BC._3D = 0;
-    lbl_803CBD10 = NULL;
+    cameraShakeCallback = NULL;
 }
 
-void fn_80052D70(void) {
+void initCameras(void) {
     resetCameras();
 }
 
-void possiblyTransitionBlackScreen(void) {
+void initCameraTask(void) {
     resetCameras();
-    currentDrawingItem->func = graphics_relatedToVsScreen;
+    currentDrawingItem->func = updateCameraMatrices;
 }

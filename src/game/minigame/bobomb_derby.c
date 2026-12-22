@@ -144,7 +144,7 @@ void bobOmbDerbySwitcher(void) {
 
 // .text:0x001128EC size:0x2EC mapped:0x80751980
 void bOD_AmbientFireworks(void) {
-    camera_803c639c_s *cam = returnFloatFromModeIndex(0);
+    camera_803c639c_s *cam = getDrawCamera(0);
 
     if (g_Minigame.bOD_fireworksTimer <= 0) {
         Vec eye = cam->eye;
@@ -669,7 +669,7 @@ void bOD_FinishPitch(void) {
     g_GameLogic.pre_PostMiniGameInd = TRUE;
     g_GameLogic.minigameLastTurnSuccessInd = TRUE;
     g_GameLogic.hudLoadingRelated = TRUE;
-    fn_8003A540(0);
+    setShadowMapSuppressed(0);
 
     if (g_Minigame.pointsTargetReachedInd == 1) {
         SetGameStatus(GAME_STATUS_TRANSITION);

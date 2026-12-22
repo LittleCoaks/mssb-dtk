@@ -2108,7 +2108,7 @@ void applyTransformationToPalaceObjs(StadiumObject* obj) {
     u32 i;
     f32 ang = 3.1415927f;
 
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTXInverse(cam->view, inv);
     PSMTXIdentity(rot);
     rot[0][0] = cos(ang);
@@ -3012,11 +3012,11 @@ BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter) {
             }
             setParticleQuadSize(p->_38, p->_3C);
             drawParticleQuad(p, emitter->_10);
-            if ((u32)returnsCurrentMode() == 0) {
+            if ((u32)getCurrentDrawView() == 0) {
                 fn_3_CDD90(p);
             }
         }
-        p->_48 -= (returnsCurrentMode() == 0);
+        p->_48 -= (getCurrentDrawView() == 0);
         if (p->_4A == 0) {
             fn_3_CDB48(p, emitter);
         }
@@ -3082,7 +3082,7 @@ E(u8, BOOL) fn_3_CD968(Vec pos, f32 width, f32 height) {
     f32 bottom;
     f32 top;
 
-    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    camera = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(camera->view, &pos, &pos);
     if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;

@@ -37,11 +37,11 @@ typedef struct TexSlotTable {
 extern TexSlotTable g_ShadowBlobTable;
 
 void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT);
-void fn_8003A6B0(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
+void setShadowBlobTexture(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
 void setShadowBlobColor(u8 r, u8 g, u8 b);
 void resetShadowBlobs(u8 value);
-void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
-void fn_8003AC90(void);
-void GXTexObjRelated(TextureRecord* texture);
+void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
+void setupFlatShadowTev(void);
+void initStadiumRampTexObj(TextureRecord* texture);
 
 #endif // !__GRAPHICS_FILE_0X8003A688_H_

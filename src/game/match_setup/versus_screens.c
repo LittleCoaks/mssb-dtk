@@ -352,7 +352,7 @@ typedef struct VsFadeParams {
     /*0x1D*/ u8 _1D;
 } VsFadeParams;
 
-extern VsFadeParams lbl_803C5090;
+extern VsFadeParams screenBlurState;
 
 s32 lbl_3_data_3A40[55] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -1209,27 +1209,27 @@ void fn_3_21DE4(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
+        screenBlurState._1D = 9;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = 0xFF;
         lbl_3_bss_9C = lbl_3_bss_9C + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
+        screenBlurState._1D = 8;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = 0xFF;
         item->frame = item->frame + 1;
         if (*(u16 *)((u8 *)g_pCamera + 0xAAE) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 0;
@@ -1250,27 +1250,27 @@ void fn_3_21C90(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
+        screenBlurState._1D = 9;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = item->alpha;
         lbl_3_bss_A0.state = lbl_3_bss_A0.state + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
+        screenBlurState._1D = 8;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = item->alpha;
         item->frame = item->frame + 1;
         if (*(u16 *)((u8 *)g_pCamera + 0xAAC) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAA8) = 0;

@@ -292,7 +292,7 @@ void cameraControl(void) {
     }
 
 rescan:
-    g_pCamera->_28A8 = returnScissorMode();
+    g_pCamera->_28A8 = getScissorMode();
     if (g_pCamera->_28A8 > 2) {
         g_pCamera->_28A8 = 2;
     }

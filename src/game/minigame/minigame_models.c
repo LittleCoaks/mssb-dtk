@@ -175,9 +175,9 @@ static inline void pmSetupQuadState(void) {
 }
 
 static inline void pmSetupQuadCamera(int sub) {
-    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(getCurrentDrawView())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
     loadParticleTexture(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 

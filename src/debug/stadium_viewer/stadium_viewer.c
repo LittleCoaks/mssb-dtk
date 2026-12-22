@@ -149,13 +149,13 @@ typedef struct CallbackRec {
 
 
 extern void readGXPerfMetrics(void);
-extern void fn_80048C1C(void);
+extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void SetFog(s32 type, GXColor color, f32 nearZ, f32 farZ, f32 arg4, f32 arg5);
 extern void SetFogNoneAgain(void);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern s32 getGXPerfCounter(u8 arg0);
-extern void fn_80048E00(u8 arg0, s32 arg1);
+extern void setGXPerfCounter(u8 arg0, s32 arg1);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 // Common .bss owned by this TU (0x472B4-0x47674); the main reader.
 DbgViewState gStadiumView;
@@ -504,10 +504,10 @@ void fn_1_7EF8(void) {
             lbl_1_bss_C2 = !lbl_1_bss_C2;
             break;
         case 1:
-            fn_80048E00(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) - 1);
+            setGXPerfCounter(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) - 1);
             break;
         case 2:
-            fn_80048E00(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) + 1);
+            setGXPerfCounter(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) + 1);
             break;
         case 0x100:
             lbl_1_data_85C = !lbl_1_data_85C;
@@ -613,7 +613,7 @@ void stadiumView_applyFog(void) {
 // .text:0x00007848 size:0x24
 void fn_1_7848(void) {
     readGXPerfMetrics();
-    fn_80048C1C();
+    drawGXPerfOverlay();
 }
 
 // .text:0x000077EC size:0x5C

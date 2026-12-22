@@ -13,7 +13,7 @@ typedef struct _SunLayer {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ s16 texture;
     /*0x0E*/ u8 kind;
-    /*0x0F*/ u8 zMode; // fn_800B21A8 mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
+    /*0x0F*/ u8 zMode; // setSpriteZPreset mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
 } SunLayer; // size: 0x10
 
 typedef struct _SceneStarMarker {

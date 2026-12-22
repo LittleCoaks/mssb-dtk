@@ -506,11 +506,11 @@ void fanAnimationRelated(void) {
         return;
     }
     GXSetZCompLoc(GX_DISABLE);
-    mode = returnsCurrentMode();
+    mode = getCurrentDrawView();
     switch (g_GameLogic.gameStatus) {
     default:
         if (g_Stats.replayInd == 0) {
-            cam = returnFloatFromModeIndex(mode);
+            cam = getDrawCamera(mode);
             PSVECSubtract(&cam->target, &cam->eye, &view);
             view.y = 0.0f;
             reach = wave->cosAngle * PSVECMag(&view);

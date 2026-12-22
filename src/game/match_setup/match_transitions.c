@@ -11,7 +11,7 @@ extern BOOL practice_loadAllGraphics(int team);
 extern void fn_8001196C(void);
 extern void fn_80011A60(void);
 extern void fn_80011BE4(int arg0);
-extern void fn_800BDE8C(int arg0);
+extern void setShadowDrawFlags(int arg0);
 extern void* getAnimObjectActor(void* obj);
 extern int fn_80016344(int a, int b, int c, int d);
 extern int fn_8001500C(int team, int idx, int slot);
@@ -145,21 +145,21 @@ void animateShadows_nonBall(void) {
 
     if (g_d_GameSettings.minigamesEnabled == 0 || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
         if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
-            fn_800BDE8C(2);
+            setShadowDrawFlags(2);
         } else {
-            fn_800BDE8C(1);
+            setShadowDrawFlags(1);
         }
     } else {
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_BOBOMB_DERBY:
         case MINI_GAME_ID_BARREL_BATTER:
-            fn_800BDE8C(2);
+            setShadowDrawFlags(2);
             break;
         case MINI_GAME_ID_WALLBALL:
         case MINI_GAME_ID_CHAINCHOMP_SPRINT:
         case MINI_GAME_ID_PIRANHA_PANIC:
         case MINI_GAME_ID_STAR_DASH:
-            fn_800BDE8C(1);
+            setShadowDrawFlags(1);
             break;
         }
     }

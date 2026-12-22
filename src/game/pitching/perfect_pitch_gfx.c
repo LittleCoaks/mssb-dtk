@@ -259,7 +259,7 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     PSMTXQuat(mtx, &trail->rot);
     PSMTXScaleApply(mtx, mtx, scale, scale, scale);
     PSMTXTransApply(mtx, mtx, trail->pos.x, trail->pos.y, trail->pos.z);
-    PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
+    PSMTXConcat(getDrawCamera(getCurrentDrawView())->view, mtx, mtx);
 
     state = &states[2];
     handle = &handles[2];

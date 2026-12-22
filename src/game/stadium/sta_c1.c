@@ -218,7 +218,7 @@ typedef struct _CastleSmokeEmitter {
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-extern void fn_800BDF70(StadiumModel* model);
+extern void drawModelShadow(StadiumModel* model);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
@@ -256,7 +256,7 @@ typedef struct _CastleLightParticleParams {
     /*0x1E*/ u8 _1E[0x20 - 0x1E];
 } CastleLightParticleParams; // size 0x20
 
-extern CastleLightParticleParams lbl_803C5090;
+extern CastleLightParticleParams screenBlurState;
 
 // Same DOL global stadium_framework.c declares as
 // `extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;` -- only field
@@ -1378,7 +1378,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
     CastleFireballEmitter* handle;
     CastleFlameParticle* p;
 
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(cam->view, &((CastleFireballTarget*)obj)->anchorPos, &anchorView);
     handle = findParticleGroup(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
     if (handle == NULL) {
@@ -1387,7 +1387,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
     for (p = handle->particles; p != NULL; p = p->next) {
         Vec pView;
 
-        cam = returnFloatFromModeIndex(returnsCurrentMode());
+        cam = getDrawCamera(getCurrentDrawView());
         PSMTXMultVec(cam->view, &p->origin, &pView);
         if (anchorView.z >= pView.z) {
             p->_50 = 0;
@@ -1430,9 +1430,9 @@ void fn_3_C54D0(StadiumObject* obj) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXSetProjection(cam->proj, GX_PERSPECTIVE);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXLoadPosMtxImm(cam->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     while (p != NULL) {
@@ -1577,9 +1577,9 @@ void fn_3_C4B80(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXSetProjection(cam->proj, GX_PERSPECTIVE);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXLoadPosMtxImm(cam->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
@@ -1950,11 +1950,11 @@ BOOL fn_3_C30F0(CastleFlameEmitter* emitter) {
         if (p->_48 <= 0 && p->_4A != 0) {
             setParticleQuadSize(p->_38, p->_3C);
             drawParticleQuad(p, emitter->_10);
-            if (returnsCurrentMode() == 0) {
+            if (getCurrentDrawView() == 0) {
                 fn_3_C2EDC(p);
             }
         }
-        p->_48 -= (returnsCurrentMode() == 0);
+        p->_48 -= (getCurrentDrawView() == 0);
         if (p->_4A == 0) {
             f32 ang = const_pi_or_180 * (f32)(rand() % 360);
             f32 alpha = 255.0f;
@@ -2043,7 +2043,7 @@ E(u8, BOOL) fn_3_C2AA0(Vec pos, f32 width, f32 height) {
     f32 bottom;
     f32 top;
 
-    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    camera = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(camera->view, &pos, &pos);
     if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;
@@ -2163,18 +2163,18 @@ void fn_3_C24A0(void) {
         if (h != NULL) {
             *(u16*)((u8*)h + h->_14 + 0x60) = 3;
         }
-        lbl_803C5090._1D = 0xB;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._17 = brightness;
-        lbl_803C5090._19 = (u8)lbl_3_data_177F4;
-        lbl_803C5090._18 = 1;
+        screenBlurState._1D = 0xB;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._17 = brightness;
+        screenBlurState._19 = (u8)lbl_3_data_177F4;
+        screenBlurState._18 = 1;
     }
     dir.x = -lbl_80367318[0].pos.x;
     dir.y = -lbl_80367318[0].pos.y;
     dir.z = -lbl_80367318[0].pos.z;
     PSVECNormalize(&dir, &dir);
-    updateVectorInArray(0, dir);
+    setShadowLightDir(0, dir);
 }
 
 // .text:0x000C23E0 size:0xC0 mapped:0x80701474
@@ -2190,7 +2190,7 @@ void fn_3_C23E0(void) {
         if (i >= 1 && i < 0xB) {
             if (obj->hasShadow && obj->model != NULL) {
                 obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
-                fn_800BDF70(obj->model);
+                drawModelShadow(obj->model);
             }
         }
     }
@@ -2209,7 +2209,7 @@ void fn_3_C2310(StadiumModel* model, Mtx m) {
     child = root->firstChild;
     if (root->dispObj != NULL) {
         if (root->skinData != NULL) {
-            fn_8003A8A0(root->dispObj, world, 1);
+            drawDisplayObjectFlat(root->dispObj, world, 1);
         } else {
             DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
                            NULL);
@@ -2218,7 +2218,7 @@ void fn_3_C2310(StadiumModel* model, Mtx m) {
     for (; child != NULL; child = child->nextSibling) {
         if (child->dispObj != NULL) {
             DOSetWorldMatrix(child->dispObj, child->worldMtx);
-            fn_8003A8A0(child->dispObj, world, 0);
+            drawDisplayObjectFlat(child->dispObj, world, 0);
         }
     }
 }

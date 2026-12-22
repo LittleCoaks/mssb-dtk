@@ -71,7 +71,7 @@ extern void betweenABSetPitcherBatter(void);
 extern void someRosterMemoryManagement(void);
 extern void setPausedTo0AndOtherStateVars(void);
 extern void drawStadium(void);
-extern void possiblyTransitionBlackScreen(void);
+extern void initCameraTask(void);
 extern void initializeAIConstants(void);
 extern void initializeAnimations(void);
 extern void pauseMenu_update(void);
@@ -261,7 +261,7 @@ void initializeGame(void) {
 void matchStartFadeIn(void) {
     switch (g_GameLogic._125) {
     case 0:
-        insertSceneTask(possiblyTransitionBlackScreen, 2);
+        insertSceneTask(initCameraTask, 2);
         g_GameLogic._125 = 1;
         break;
     case 1:

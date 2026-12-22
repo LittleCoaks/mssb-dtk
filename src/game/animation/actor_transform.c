@@ -246,7 +246,7 @@ void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
     model = (ActorTransformModel*)(g_SceneEffects.models + entry->modelIndex * 0x90 + 0x34);
     slot = &g_SceneEffects.slots[entry->slotA];
     handle = g_SceneEffects.slots[entry->slotA].handle;
-    view = returnFloatFromModeIndex(returnsCurrentMode())->view;
+    view = getDrawCamera(getCurrentDrawView())->view;
     PSMTXTrans(mtx,
                lbl_3_data_28680[entry->offsetIndex * 3 + 1] / 100000.0f,
                lbl_3_data_28680[entry->offsetIndex * 3 + 2] / 100000.0f,
@@ -353,7 +353,7 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     handles[0] = g_SceneEffects.slots[entry->slotA].handle;
     handles[1] = g_SceneEffects.slots[entry->slotB].handle;
 
-    view = returnFloatFromModeIndex(returnsCurrentMode())->view;
+    view = getDrawCamera(getCurrentDrawView())->view;
     PSMTXTrans(mtx,
                lbl_3_data_28680[entry->offsetIndex * 3 + 1] / 100000.0f,
                lbl_3_data_28680[entry->offsetIndex * 3 + 2] / 100000.0f,

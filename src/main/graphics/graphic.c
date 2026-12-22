@@ -9,10 +9,10 @@ s32 OSSignalSemaphore(OSSemaphore* sem);
 GXFifoObj* GXInit(void* base, u32 size);
 void setMemoryStackRange(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
-static u8 lbl_802ED140[0x2000];
+static u8 drawThreadStack[0x2000];
 
 GraphicState g_Graphic;
-GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };
+GXColor copyClearColor = { 0x00, 0x00, 0x00, 0xFF };
 
 static void configureDisplayCopy(void) {
     GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
@@ -91,7 +91,7 @@ void waitRetraceAndCopyDisp(void) {
     GXCopyDisp(g_Graphic.xfb, TRUE);
 }
 
-void fn_800A7E00(void) {
+void setNtsc480iMode(void) {
     GXAdjustForOverscan(&GXNtsc480Int, &g_Graphic.renderModeOverscan, 0, 16);
     g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
     VIConfigure(&g_Graphic.renderModeOverscan);
@@ -101,9 +101,9 @@ void fn_800A7E00(void) {
     configureDisplayCopy();
 }
 
-void fn_800A7F10(s32 overscan) {
+void applyRenderMode(s32 overscan) {
     if (overscan) {
-        fn_800A7E00();
+        setNtsc480iMode();
         return;
     }
     VIConfigure(g_Graphic.renderMode);
@@ -121,7 +121,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 
     g_Graphic.retraceInterval = 0;
     g_Graphic.retraceCountdown = 0;
-    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, lbl_802ED140 + 0x2000, 0x2000, 12,
+    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + 0x2000, 0x2000, 12,
                    OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);
@@ -183,7 +183,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     GXSetScissorBoxOffset(0, 0);
     GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
     GXSetViewport(0.0f, 0.0f, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetCopyClear(lbl_803CBAD0, 0xFFFFFF);
+    GXSetCopyClear(copyClearColor, 0xFFFFFF);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     VISetBlack(FALSE);
 }

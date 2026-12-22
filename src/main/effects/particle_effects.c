@@ -40,11 +40,11 @@ BOOL updateAndDrawFirework(u8* group);
 BOOL updateAndDrawSparkParticles(u8* group);
 extern u8 inputParams[];
 extern u8 lbl_80367318[];
-extern u8 lbl_803C5090[0x20];
+extern u8 screenBlurState[0x20];
 void characterLightingRelated(void* input, void* output);
 void SetFogNone(void);
-u32 returnsCurrentMode(void);
-void* returnFloatFromModeIndex(int mode);
+u32 getCurrentDrawView(void);
+void* getDrawCamera(int mode);
 BOOL updateAndDrawBouncingParticles(u8* group);
 
 u8 activeParticleGroups[8];
@@ -663,7 +663,7 @@ void updateAndDrawParticles(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXSetProjection((void*)returnFloatFromModeIndex(returnsCurrentMode()), 0);
+    GXSetProjection((void*)getDrawCamera(getCurrentDrawView()), 0);
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
@@ -3533,7 +3533,7 @@ void spawnFirework(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors
             item[0x21] = c[0x3C / 4];
             item[0x23] = item[0x24] = c[0x40 / 4];
             item[0x22] = 1;
-            fn_8003A540(1);
+            setShadowMapSuppressed(1);
         }
         *(u8*)((u8*)g + 0x54) = c[0x28 / 4];
         g->texture = c[0];
@@ -3620,7 +3620,7 @@ void updateFireworkLight(void) {
         item[0x1C] = item[0x20];
         characterLightingRelated(item + 0x14, lbl_80367318);
 
-        out = lbl_803C5090;
+        out = screenBlurState;
         out[0x1D] = 9;
         *(f32*)out = 1.0f;
         *(u16*)(out + 0x14) = 0x1C0;

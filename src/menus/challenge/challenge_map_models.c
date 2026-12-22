@@ -273,7 +273,7 @@ void animateBallRelated(void *table, u16 index, u16 slot, void *data, int anim, 
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void removeCurrentDrawingItem(void);
 void saveMenuHeapMarks(void);
-void fn_80052D70(void);
+void initCameras(void);
 void menuCamera_snapToPreset(void);
 extern void *currentDrawingItem;
 extern s8 lbl_803C6CF8[];
@@ -340,7 +340,7 @@ void fn_2_8EA80(void) {
         lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
         *(s16 *)(item + 0x14) = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
+        initCameras();
         fn_2_8DCD8();
         fn_2_48DB4();
         menuCamera_snapToPreset();
@@ -421,7 +421,7 @@ void fn_2_8E8A4(void) {
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
+        initCameras();
         fn_2_8DCD8();
         fn_2_48DB4();
         menuCamera_snapToPreset();
@@ -459,7 +459,7 @@ void fn_2_8E6A4(void) {
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
+        initCameras();
         fn_2_8DCD8();
         fn_2_48DB4();
         menuCamera_snapToPreset();
@@ -516,7 +516,7 @@ void fn_2_8E478(void) {
     case 6:
         fn_2_8B418();
         fn_2_8C724();
-        fn_80052D70();
+        initCameras();
         *((u8 *)menuWork + 0x1978F3) = 1;
         lbl_2_bss_340140->_307A = 4;
         *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
@@ -535,7 +535,7 @@ void fn_2_8DFB0(void) {
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
+        initCameras();
         fn_2_48DB4();
         menuCamera_snapToPreset();
         item[0x28] = 1;
@@ -558,7 +558,7 @@ void fn_2_8DFB0(void) {
     case 6:
         fn_2_8B158();
         fn_2_8C724();
-        fn_80052D70();
+        initCameras();
         item[0x28] = 7;
         break;
     case 7:

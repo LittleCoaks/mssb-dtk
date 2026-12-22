@@ -741,7 +741,7 @@ void minigames_init(void) {
     int i;
 
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_MINI_GAME_MENU;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     g_Scores.inningLimit = 5;
     g_Scores.maxNumberOfExtraInnings = 5;
@@ -2370,7 +2370,7 @@ void minigameStartSwitcher(void) {
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(2, 0x1100))) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_7;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            fn_8003A540(0);
+            setShadowMapSuppressed(0);
         }
         break;
     case TRANSITION_CALCULATION_TYPE_7:

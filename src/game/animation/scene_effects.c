@@ -1170,7 +1170,7 @@ extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
 extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
 extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
-extern void fn_8003A6B0(int idx, void* arg, f32 a, f32 b);
+extern void setShadowBlobTexture(int idx, void* arg, f32 a, f32 b);
 extern void setShadowBlobColor(int a, int b, int c);
 extern void resetShadowBlobs(int a);
 extern void spawnFirework(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
@@ -1199,7 +1199,7 @@ extern void freeMemoryBlock(void* p);
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void selectSpriteRenderState(int a);
-extern void fn_800B27DC(camera_803c639c_s* cam, int a);
+extern void setCurrentSpriteProjection(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
@@ -1336,7 +1336,7 @@ int batterSwingTrail_draw(void) {
     if (lbl_3_bss_9952 >= 3) {
         spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
+        GXLoadPosMtxImm(getDrawCamera(getCurrentDrawView())->view, GX_PNMTX0);
         loadParticleTexture((void*)g_SceneEffects.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
@@ -1555,9 +1555,9 @@ void maybeHudRelated(void) {
         for (i = 0; i < 13; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
-                fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
+                setShadowBlobTexture(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
             } else {
-                fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
+                setShadowBlobTexture(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
             }
         }
         ballTrail_initTextures((void*)g_SceneEffects.texture);
@@ -1783,9 +1783,9 @@ void fn_3_BF070(void) {
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
+            setShadowBlobTexture(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
         } else {
-            fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
+            setShadowBlobTexture(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
         }
     }
 }
@@ -1872,8 +1872,8 @@ void contactWord_update(void) {
             } else {
                 alpha = 0xFF;
             }
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             if (g_Stats.replayInd != 0) {
                 pos.y = 0.0f;
             }
@@ -1930,8 +1930,8 @@ void contactWord_update(void) {
             UI_REC(6)->frame = 0;
             g_SceneEffects.flags &= ~0xC0;
         } else if (g_SceneEffects.starEffectCaptain != 0) {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
@@ -1968,8 +1968,8 @@ void contactWord_update(void) {
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~0x300;
         } else {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             UI_REC(4)->x = 320.0f + pos.x;
@@ -2431,7 +2431,7 @@ void drawSun(void) {
     if (g_SceneEffects.sunOnScreen != 0) {
         layers = g_SceneEffects.sunLayers;
         selectSpriteRenderState(10);
-        fn_800B27DC(getCameraByMode(0), 0);
+        setCurrentSpriteProjection(getCameraByMode(0), 0);
         setTextRenderingMode(2);
         toSun.x = lbl_3_bss_9978[0].x;
         toSun.y = lbl_3_bss_9978[0].y;
@@ -2453,7 +2453,7 @@ void drawSun(void) {
                 n++;
                 continue;
             }
-            fn_800B21A8(layer->zMode);
+            setSpriteZPreset(layer->zMode);
             PSVECScale((Vec*)&lbl_3_bss_996C, layer->pos.x, &toSun);
             PSVECAdd((Vec*)&lbl_3_bss_9978[0], &toSun, &toSun);
             size = g_SceneEffects._3DC * layer->pos.z / 100.0f;

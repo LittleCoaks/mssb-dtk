@@ -4,11 +4,11 @@
 #include "mssbTypes.h"
 
 void* GetUITexture(void);
-void* returnTexture(void);
-void fn_80039AC0(void);
+void* getUITextureObj(void);
+void drawBlurOverlay(void);
 void captureBlurFrame(void);
-void fn_8003A144(void);
+void captureFullFrame(void);
 void startScreenCaptureTask(void);
-void fn_8003A2EC(void);
+void initScreenBlur(void);
 
 #endif // !__GRAPHICS_SCREEN_CAPTURE_H_

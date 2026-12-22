@@ -46,7 +46,7 @@ typedef struct UIKeyframe {
     u8 cornerColors : 1; // one colour per corner, not one for all four
     u8 flag02 : 1;
     u8 flag01 : 1;
-    /* 0x09 */ u8 clearFirst : 1; // updateHUDRelatedUI calls fn_800B1188 before drawing
+    /* 0x09 */ u8 clearFirst : 1; // updateHUDRelatedUI calls clearSpriteLayerZ before drawing
     u8 : 7;
     /* 0x0A */ u8 _0A[0x2];
     /* 0x0C */ Vec2s scale;

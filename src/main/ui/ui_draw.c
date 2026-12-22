@@ -405,8 +405,8 @@ const Mtx lbl_800E65D0 = {0};
 
 void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
 void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
-void fn_800B117C(u8 flag);
-void fn_800B1188(void);
+void setSpriteAlphaTestDisabled(u8 flag);
+void clearSpriteLayerZ(void);
 
 s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                        TextureHeader* textures) {
@@ -556,9 +556,9 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     PSMTXConcat(mtx, m1, m1);
 
                     if (frames[0].clearFirst) {
-                        fn_800B1188();
+                        clearSpriteLayerZ();
                     }
-                    fn_800B117C(frames[0].flag01);
+                    setSpriteAlphaTestDisabled(frames[0].flag01);
                     if (frames[0].flag01) {
                         f32 depth = m1[2][3];
                         f32 scale = -depth / 1280.0f;
@@ -580,7 +580,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         case 0:
                             setTextRenderingMode(1);
                             if (frames[0].mode != 3 && frames[0].clearFirst) {
-                                fn_800B1188();
+                                clearSpriteLayerZ();
                             }
                             break;
                         case 1:
@@ -677,7 +677,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         break;
                     }
                 }
-                fn_800B117C(0);
+                setSpriteAlphaTestDisabled(0);
                 break;
             }
         }
@@ -1370,7 +1370,7 @@ void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     drawSpriteFan(verts, count);
 }
 
-void fn_800B13C0(Vec* pts, u32* colors, s32 count);
+void drawColoredSpriteFan(Vec* pts, u32* colors, s32 count);
 
 typedef struct Vec3i {
     s32 x, y, z;
@@ -1450,7 +1450,7 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
         verts[block->discArcSegments + 1].z = verts[1].z;
         colors[block->discArcSegments + 1] = block->colors[1].rgba;
     }
-    fn_800B13C0(verts, colors, block->discArcSegments + 2);
+    drawColoredSpriteFan(verts, colors, block->discArcSegments + 2);
 }
 
 void getSinCos(f32 angle, f32* out) {

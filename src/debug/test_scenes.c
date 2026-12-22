@@ -35,10 +35,10 @@ extern void rodApplyForce(void *arg0, void *arg1, f32 arg2);
 extern void dbgCam_load(void *arg0, s32 arg1);
 extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void setGXPerfOverlayEnabled(s32 arg0);
-extern void fn_80048E00(s32 arg0, s32 arg1);
+extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern void setMemoryStackLo(void *arg0);
 extern s32 selectSpriteRenderState(s32 arg0);
-extern void fn_800B1188(void);
+extern void clearSpriteLayerZ(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern s32 fn_80035DD4(s32 arg0);
@@ -50,7 +50,7 @@ extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
 extern void fn_80035A00(void);
 extern void ropeSetDefaults(void *arg0);
-extern void fn_80048C1C(void);
+extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void readGXPerfMetrics(void);
 
@@ -413,7 +413,7 @@ void spriteView_selectFile(void) {
     }
 
     selectSpriteRenderState(4);
-    fn_800B1188();
+    clearSpriteLayerZ();
 }
 
 // .text:0x000267F4 size:0x134
@@ -2576,8 +2576,8 @@ void fn_1_20890(void) {
     }
 
     setGXPerfOverlayEnabled(3);
-    fn_80048E00(0, 0x20);
-    fn_80048E00(1, 0);
+    setGXPerfCounter(0, 0x20);
+    setGXPerfCounter(1, 0);
 }
 
 // .text:0x000207D4 size:0xBC
@@ -2679,8 +2679,8 @@ void fn_1_2040C(void) {
     }
 
     setGXPerfOverlayEnabled(3);
-    fn_80048E00(0, 0x20);
-    fn_80048E00(1, 0);
+    setGXPerfCounter(0, 0x20);
+    setGXPerfCounter(1, 0);
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     currentDrawingItem->func = fn_1_2004C;
 }
@@ -2689,7 +2689,7 @@ void fn_1_2040C(void) {
 void fn_1_202A4(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    fn_80048C1C();
+    drawGXPerfOverlay();
     lbl_1_data_10508[*((u8 *)item + 0x20)](item);
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
@@ -2802,7 +2802,7 @@ void fn_1_1FD78(void *arg0) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(0, delta);
+                setGXPerfCounter(0, delta);
             }
             break;
         }
@@ -2817,7 +2817,7 @@ void fn_1_1FD78(void *arg0) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(1, delta);
+                setGXPerfCounter(1, delta);
             }
             break;
         }
@@ -3060,7 +3060,7 @@ void fn_1_1F418(void *arg0) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(0, delta);
+                setGXPerfCounter(0, delta);
             }
             break;
         }
@@ -3075,7 +3075,7 @@ void fn_1_1F418(void *arg0) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(1, delta);
+                setGXPerfCounter(1, delta);
             }
             break;
         }

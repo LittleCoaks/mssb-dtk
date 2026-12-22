@@ -57,62 +57,62 @@ typedef struct SpriteRenderState {
     /*0x8D*/ u8 alphaMode;
 } SpriteRenderState;
 
-extern void fn_800B2240(SpriteBufEntry* entry);
-extern s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height);
-void fn_800B117C(u8 value);
+extern void drawSpriteLayer(SpriteBufEntry* entry);
+extern s32 loadSpriteTexture(SpriteTexObj* tex, s32 id, u32 width, u32 height);
+void setSpriteAlphaTestDisabled(u8 value);
 void selectSpriteRenderState(s32 idx);
-void fn_800B27DC(Mtx44 m, GXProjectionType type);
+void setCurrentSpriteProjection(Mtx44 m, GXProjectionType type);
 static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type);
 
 /* Display lists, the previous and current render-state sets, an unreferenced
  * block, projections and draw handles. */
-static GDCurrentDL lbl_803006F8[2][24];
-static SpriteRenderState lbl_802FF978[24];
-static SpriteRenderState lbl_802FEBF8[24];
+static GDCurrentDL spriteDisplayLists[2][24];
+static SpriteRenderState previousSpriteStates[24];
+static SpriteRenderState spriteStates[24];
 static u8 lbl_802FEBB8[0x40];
-static SpriteProjection lbl_802FE918[24];
-static u32 lbl_802FE8B8[24];
+static SpriteProjection spriteProjections[24];
+static u32 spriteLayerDrawPhases[24];
 
-/* The vertices fn_800B13C0 draws. Not static: this one is a common symbol (-common on). */
-SpriteVertex lbl_803C8A24[510];
+/* The vertices drawColoredSpriteFan draws. Not static: this one is a common symbol (-common on). */
+SpriteVertex spriteFanVertices[510];
 
 extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
 
 /* ---- sdata / sbss / data / rodata owned by this unit ---- */
 
-u8 lbl_803CBB18[8] = {0x61, 0x28, 0x3B, 0xF0, 0x40, 0x00, 0x00, 0x00};
-u8 lbl_803CBB20[8] = {0x61, 0x28, 0x3B, 0xF0, 0x41, 0x00, 0x00, 0x00};
-s32 lbl_803CBB28 = 0x280;
-s32 lbl_803CBB2C = 0x1E0;
-s32 lbl_803CBB30 = 1;
-SpriteRenderState* currentSpriteRenderState = (SpriteRenderState*)lbl_802FEBF8;
-SpriteRenderState* lbl_803CBB38 = (SpriteRenderState*)lbl_802FF978;
-s32 lbl_803CBB3C = 0x400;
-SpriteProjection* lbl_803CBB40[2] = {(SpriteProjection*)lbl_802FE918, NULL};
+u8 spriteTevOrderWhite[8] = {0x61, 0x28, 0x3B, 0xF0, 0x40, 0x00, 0x00, 0x00};
+u8 spriteTevOrderTextured[8] = {0x61, 0x28, 0x3B, 0xF0, 0x41, 0x00, 0x00, 0x00};
+s32 spriteScissorWidth = 0x280;
+s32 spriteScissorHeight = 0x1E0;
+s32 spriteLayerCount = 1;
+SpriteRenderState* currentSpriteRenderState = (SpriteRenderState*)spriteStates;
+SpriteRenderState* previousSpriteState = (SpriteRenderState*)previousSpriteStates;
+s32 spriteReallocGranularity = 0x400;
+SpriteProjection* currentSpriteProjection[2] = {(SpriteProjection*)spriteProjections, NULL};
 
-GDCurrentDL* lbl_803CC1E4;
-s32 lbl_803CC1E0;
-u32* lbl_803CC1D8[2];
-s32 lbl_803CC1D4;
-s32 lbl_803CC1D0;
-s32 lbl_803CC1CC;
-s32 lbl_803CC1C8;
-s32 lbl_803CC1C4;
-GDCurrentDL* lbl_803CC1C0;
+GDCurrentDL* activeSpriteLists;
+s32 spriteHalfBufferSize;
+u32* spriteLayerSizes[2];
+s32 currentSpriteLayer;
+s32 spriteScissorY;
+s32 spriteScissorX;
+s32 spriteTexCoordShift;
+s32 spriteBufferIndex;
+GDCurrentDL* currentSpriteList;
 
-SpriteBufEntry lbl_80111340[2][24] = {
-    {{0, fn_800B2240, 0}},
-    {{0, fn_800B2240, 0}},
+SpriteBufEntry spriteLayerCallbacks[2][24] = {
+    {{0, drawSpriteLayer, 0}},
+    {{0, drawSpriteLayer, 0}},
 };
-u32 lbl_80111580[8] = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
-s16 lbl_801115A0[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
-Mtx44 lbl_801115B0 = {
+u32 spriteWhiteTexture[8] = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
+s16 spriteQuadTexCoords[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
+Mtx44 spriteScreenOrtho = {
     { 0.003125f, 0.0f, 0.0f, -1.0f },
     { 0.0f, -0.004464286f, 0.0f, 1.0f },
     { 0.0f, 0.0f, -0.000000059604645f, -1.0f },
     { 0.0f, 0.0f, 0.0f, 1.0f },
 };
-SpriteVertex lbl_801115F0[4] = {
+SpriteVertex spriteFullScreenQuad[4] = {
     { { 0.0f, 0.0f, -16777215.0f }, 0, { 0, 0 } },
     { { 0.0f, 448.0f, -16777215.0f }, 0, { 0, 1 } },
     { { 640.0f, 448.0f, -16777215.0f }, 0, { 1, 1 } },
@@ -129,9 +129,9 @@ static inline s32 spriteListSize(u32* sizes, s32 i, s32 size) {
 }
 
 static inline void spriteReserve(s32 size) {
-    size -= lbl_803CC1C0->end - lbl_803CC1C0->pDisplayListData;
+    size -= currentSpriteList->end - currentSpriteList->pDisplayListData;
     if (size > 0) {
-        if (AllocateSprite(lbl_803CC1D4, size) > 0) {
+        if (AllocateSprite(currentSpriteLayer, size) > 0) {
             OSPanic("sprt.c", 415, "SPRITE BUFFER OVERFLOW\n");
         }
     }
@@ -158,129 +158,129 @@ static inline s32 spriteCheckCorners(s32 count, SpriteVertex* v) {
 
 /* ---- functions ---- */
 
-void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
+void initSpriteSystem(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
     s32 n;
     s32 i;
     u8* front;
     u8* back;
 
-    lbl_803CBB30 = count;
-    lbl_803CC1E0 = size / 2;
-    memcpy(lbl_802FE8B8, handles, count * sizeof(u32));
+    spriteLayerCount = count;
+    spriteHalfBufferSize = size / 2;
+    memcpy(spriteLayerDrawPhases, handles, count * sizeof(u32));
     size /= 2;
     front = buf;
     back = buf + size;
     size /= count;
     for (i = 0; i < count; i++) {
         n = spriteListSize(sizes, i, size);
-        GDInitGDLObj(&lbl_803006F8[0][i], front, n);
-        GDInitGDLObj(&lbl_803006F8[1][i], back, n);
-        setSpriteProjection(&lbl_803CBB40[0][i], proj, projType);
+        GDInitGDLObj(&spriteDisplayLists[0][i], front, n);
+        GDInitGDLObj(&spriteDisplayLists[1][i], back, n);
+        setSpriteProjection(&currentSpriteProjection[0][i], proj, projType);
         front += n;
         back += n;
     }
-    lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
-    selectSpriteRenderState(lbl_803CBB30);
-    lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
-    while (lbl_803CC1D4 != 0) {
-        lbl_803CC1D4--;
-        lbl_803CC1C0--;
+    activeSpriteLists = spriteDisplayLists[spriteBufferIndex];
+    selectSpriteRenderState(spriteLayerCount);
+    currentSpriteList->end = activeSpriteLists[0].begin + spriteHalfBufferSize;
+    while (currentSpriteLayer != 0) {
+        currentSpriteLayer--;
+        currentSpriteList--;
         currentSpriteRenderState--;
-        lbl_803CBB38--;
-        lbl_803CBB40[0]--;
+        previousSpriteState--;
+        currentSpriteProjection[0]--;
         memset(currentSpriteRenderState, 0, sizeof(SpriteRenderState));
         PSMTXIdentity(currentSpriteRenderState->mtx);
-        memcpy(&currentSpriteRenderState->projection, lbl_803CBB40[0], sizeof(SpriteProjection));
+        memcpy(&currentSpriteRenderState->projection, currentSpriteProjection[0], sizeof(SpriteProjection));
         currentSpriteRenderState->renderingMode = 1;
         currentSpriteRenderState->lastPrimitive = -1;
-        memcpy(lbl_803CBB38, currentSpriteRenderState, sizeof(SpriteRenderState));
+        memcpy(previousSpriteState, currentSpriteRenderState, sizeof(SpriteRenderState));
     }
-    lbl_803CC1D8[1] = NULL;
-    lbl_803CC1D8[0] = NULL;
+    spriteLayerSizes[1] = NULL;
+    spriteLayerSizes[0] = NULL;
 }
 
-void fn_800B27DC(Mtx44 m, GXProjectionType type) {
+void setCurrentSpriteProjection(Mtx44 m, GXProjectionType type) {
     setSpriteProjection(&currentSpriteRenderState->projection, m, type);
 }
 
-void fn_800B27A4(s32 shift) {
+void setSpriteTexCoordShift(s32 shift) {
     s16 one;
 
     if (shift >= 0 && shift <= 14) {
         one = 1 << shift;
-        lbl_803CC1C8 = shift;
-        lbl_801115A0[3][0] = one;
-        lbl_801115A0[2][1] = one;
-        lbl_801115A0[2][0] = one;
-        lbl_801115A0[1][1] = one;
+        spriteTexCoordShift = shift;
+        spriteQuadTexCoords[3][0] = one;
+        spriteQuadTexCoords[2][1] = one;
+        spriteQuadTexCoords[2][0] = one;
+        spriteQuadTexCoords[1][1] = one;
     }
 }
 
-void fn_800B251C(void) {
+void flushSpriteLayers(void) {
     s32 i;
     u32 len;
 
-    if (lbl_803CC1C0 != NULL) {
-        lbl_803CC1C0 = lbl_803CC1E4;
-        for (i = 0; i < lbl_803CBB30; i++) {
-            len = lbl_803CC1C0->pDisplayListData - lbl_803CC1C0->begin;
+    if (currentSpriteList != NULL) {
+        currentSpriteList = activeSpriteLists;
+        for (i = 0; i < spriteLayerCount; i++) {
+            len = currentSpriteList->pDisplayListData - currentSpriteList->begin;
             if (len != 0) {
                 while (len & 31) {
                     len++;
-                    *lbl_803CC1C0->pDisplayListData = 0;
-                    lbl_803CC1C0->pDisplayListData++;
+                    *currentSpriteList->pDisplayListData = 0;
+                    currentSpriteList->pDisplayListData++;
                 }
-                DCStoreRangeNoSync(lbl_803CC1C0->begin, len);
-                lbl_80111340[lbl_803CC1C4][i].rec = lbl_803CC1C0;
-                lbl_80111340[lbl_803CC1C4][i].fn = fn_800B2240;
-                addDrawCallback(lbl_802FE8B8[i], &lbl_80111340[lbl_803CC1C4][i]);
+                DCStoreRangeNoSync(currentSpriteList->begin, len);
+                spriteLayerCallbacks[spriteBufferIndex][i].rec = currentSpriteList;
+                spriteLayerCallbacks[spriteBufferIndex][i].fn = drawSpriteLayer;
+                addDrawCallback(spriteLayerDrawPhases[i], &spriteLayerCallbacks[spriteBufferIndex][i]);
             }
-            lbl_803CC1C0++;
+            currentSpriteList++;
         }
-        lbl_803CC1C4 ^= 1;
-        lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
-        selectSpriteRenderState(lbl_803CBB30);
-        lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
-        while (lbl_803CC1D4 != 0) {
-            lbl_803CC1D4--;
-            lbl_803CC1C0--;
+        spriteBufferIndex ^= 1;
+        activeSpriteLists = spriteDisplayLists[spriteBufferIndex];
+        selectSpriteRenderState(spriteLayerCount);
+        currentSpriteList->end = activeSpriteLists[0].begin + spriteHalfBufferSize;
+        while (currentSpriteLayer != 0) {
+            currentSpriteLayer--;
+            currentSpriteList--;
             currentSpriteRenderState--;
-            lbl_803CBB38--;
-            lbl_803CBB40[0]--;
+            previousSpriteState--;
+            currentSpriteProjection[0]--;
             memset(currentSpriteRenderState, 0, sizeof(SpriteRenderState));
             PSMTXIdentity(currentSpriteRenderState->mtx);
-            memcpy(&currentSpriteRenderState->projection, lbl_803CBB40[0], sizeof(SpriteProjection));
+            memcpy(&currentSpriteRenderState->projection, currentSpriteProjection[0], sizeof(SpriteProjection));
             currentSpriteRenderState->renderingMode = 1;
             currentSpriteRenderState->lastPrimitive = -1;
-            memcpy(lbl_803CBB38, currentSpriteRenderState, sizeof(SpriteRenderState));
-            if (lbl_803CC1D8[lbl_803CC1C4] != NULL) {
-                lbl_803CC1C0->length = lbl_803CC1D8[lbl_803CC1C4][lbl_803CC1D4];
-                lbl_803CC1C0->begin = lbl_803CC1C0->end - lbl_803CC1C0->length;
-                if (lbl_803CC1D4 != 0) {
-                    lbl_803CC1C0[-1].end = lbl_803CC1C0->begin;
+            memcpy(previousSpriteState, currentSpriteRenderState, sizeof(SpriteRenderState));
+            if (spriteLayerSizes[spriteBufferIndex] != NULL) {
+                currentSpriteList->length = spriteLayerSizes[spriteBufferIndex][currentSpriteLayer];
+                currentSpriteList->begin = currentSpriteList->end - currentSpriteList->length;
+                if (currentSpriteLayer != 0) {
+                    currentSpriteList[-1].end = currentSpriteList->begin;
                 }
             }
-            lbl_803CC1C0->pDisplayListData = lbl_803CC1C0->begin;
+            currentSpriteList->pDisplayListData = currentSpriteList->begin;
         }
-        lbl_803CC1D8[lbl_803CC1C4] = NULL;
+        spriteLayerSizes[spriteBufferIndex] = NULL;
     }
 }
 
 void selectSpriteRenderState(s32 idx) {
-    lbl_803CC1D4 = idx;
-    currentSpriteRenderState = &lbl_802FEBF8[idx];
-    lbl_803CBB38 = &lbl_802FEBF8[idx] + 24;
-    lbl_803CBB40[0] = &lbl_802FE918[idx];
-    lbl_803CC1C0 = &lbl_803CC1E4[idx];
+    currentSpriteLayer = idx;
+    currentSpriteRenderState = &spriteStates[idx];
+    previousSpriteState = &spriteStates[idx] + 24;
+    currentSpriteProjection[0] = &spriteProjections[idx];
+    currentSpriteList = &activeSpriteLists[idx];
 }
 
-void fn_800B2240(SpriteBufEntry* layer) {
+void drawSpriteLayer(SpriteBufEntry* layer) {
     GDCurrentDL* dl = layer->rec;
     GXColor fogColor;
     GXTexObj texObj;
     Mtx identity;
 
-    GXSetScissor(lbl_803CC1CC, lbl_803CC1D0, lbl_803CBB28, lbl_803CBB2C);
+    GXSetScissor(spriteScissorX, spriteScissorY, spriteScissorWidth, spriteScissorHeight);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXSetZCompLoc(GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -294,12 +294,12 @@ void fn_800B2240(SpriteBufEntry* layer) {
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, lbl_803CC1C8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, spriteTexCoordShift);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-    GXInitTexObj(&texObj, lbl_80111580, 4, 4, GX_TF_RGB5A3, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&texObj, spriteWhiteTexture, 4, 4, GX_TF_RGB5A3, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXLoadTexObj(&texObj, GX_TEXMAP1);
@@ -311,28 +311,28 @@ void fn_800B2240(SpriteBufEntry* layer) {
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetNumIndStages(0);
     GXSetTevDirect(GX_TEVSTAGE0);
-    GXSetProjectionv((f32*)lbl_803CBB40[0]);
+    GXSetProjectionv((f32*)currentSpriteProjection[0]);
     PSMTXIdentity(identity);
     GXLoadPosMtxImm(identity, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXCallDisplayList(dl->begin, dl->pDisplayListData - dl->begin);
 }
 
-void fn_800B21A8(int mode) {
+void setSpriteZPreset(int mode) {
     if (mode == 2) {
         u32 prev = currentSpriteRenderState->zModeReg;
 
-        if (fn_800B216C(GX_TRUE, GX_LESS, GX_TRUE)) {
+        if (setSpriteZMode(GX_TRUE, GX_LESS, GX_TRUE)) {
             currentSpriteRenderState->savedZModeReg = prev;
         }
     } else if (mode != 0) {
-        fn_800B216C(GX_TRUE, GX_LEQUAL, GX_TRUE);
+        setSpriteZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     } else {
-        fn_800B216C(GX_TRUE, GX_ALWAYS, GX_TRUE);
+        setSpriteZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     }
 }
 
-BOOL fn_800B216C(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
+BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable) {
     u32 reg = compareEnable | (func << 1) | (updateEnable << 4) | (0x40 << 24);
 
     if (currentSpriteRenderState->zModeReg == reg) {
@@ -346,7 +346,7 @@ void setTextRenderingMode(s32 mode) {
     currentSpriteRenderState->renderingMode = mode;
 }
 
-s32 fn_800B1EBC(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
+s32 loadSpriteTexture(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
     u16 v;
     u32 map;
     u32 tmem;
@@ -414,52 +414,52 @@ s32 fn_800B1EBC(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
 }
 
 static inline s32 updateSpriteProjection(void) {
-    if (memcmp(&lbl_803CBB38->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection)) != 0) {
-        memcpy(&lbl_803CBB38->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection));
+    if (memcmp(&previousSpriteState->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection)) != 0) {
+        memcpy(&previousSpriteState->projection, &currentSpriteRenderState->projection, sizeof(SpriteProjection));
         spriteReserve(0x21);
-        lbl_803CC1C0->pDisplayListData[0] = 0x10;
-        *(u16*)(lbl_803CC1C0->pDisplayListData + 1) = 6;
-        *(u16*)(lbl_803CC1C0->pDisplayListData + 3) = 0x1020;
-        lbl_803CC1C0->pDisplayListData += 5;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[0];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[1];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[2];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[3];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[4];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[5];
-        lbl_803CC1C0->pDisplayListData += 4;
-        *(u32*)lbl_803CC1C0->pDisplayListData = currentSpriteRenderState->projection.type;
-        lbl_803CC1C0->pDisplayListData += 4;
+        currentSpriteList->pDisplayListData[0] = 0x10;
+        *(u16*)(currentSpriteList->pDisplayListData + 1) = 6;
+        *(u16*)(currentSpriteList->pDisplayListData + 3) = 0x1020;
+        currentSpriteList->pDisplayListData += 5;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[0];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[1];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[2];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[3];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[4];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = *(u32*)&currentSpriteRenderState->projection.p[5];
+        currentSpriteList->pDisplayListData += 4;
+        *(u32*)currentSpriteList->pDisplayListData = currentSpriteRenderState->projection.type;
+        currentSpriteList->pDisplayListData += 4;
         return 1;
     }
     return 0;
 }
 
 static inline s32 updateSpriteView(void) {
-    if (memcmp(lbl_803CBB38->mtx, currentSpriteRenderState->mtx, sizeof(Mtx)) != 0) {
-        PSMTXCopy(currentSpriteRenderState->mtx, lbl_803CBB38->mtx);
+    if (memcmp(previousSpriteState->mtx, currentSpriteRenderState->mtx, sizeof(Mtx)) != 0) {
+        PSMTXCopy(currentSpriteRenderState->mtx, previousSpriteState->mtx);
         spriteReserve(0x35);
-        lbl_803CC1C0->pDisplayListData[0] = 0x10;
-        *(u16*)(lbl_803CC1C0->pDisplayListData + 1) = 11;
-        *(u16*)(lbl_803CC1C0->pDisplayListData + 3) = 0;
-        lbl_803CC1C0->pDisplayListData += 5;
-        memcpy(lbl_803CC1C0->pDisplayListData, currentSpriteRenderState->mtx, sizeof(Mtx));
-        lbl_803CC1C0->pDisplayListData += sizeof(Mtx);
+        currentSpriteList->pDisplayListData[0] = 0x10;
+        *(u16*)(currentSpriteList->pDisplayListData + 1) = 11;
+        *(u16*)(currentSpriteList->pDisplayListData + 3) = 0;
+        currentSpriteList->pDisplayListData += 5;
+        memcpy(currentSpriteList->pDisplayListData, currentSpriteRenderState->mtx, sizeof(Mtx));
+        currentSpriteList->pDisplayListData += sizeof(Mtx);
         return 1;
     }
     return 0;
 }
 
 static inline s32 updateSpriteBlend(void) {
-    if (lbl_803CBB38->renderingMode != currentSpriteRenderState->renderingMode) {
-        lbl_803CBB38->renderingMode = currentSpriteRenderState->renderingMode;
+    if (previousSpriteState->renderingMode != currentSpriteRenderState->renderingMode) {
+        previousSpriteState->renderingMode = currentSpriteRenderState->renderingMode;
         spriteReserve(10);
-        __GDCurrentDL = lbl_803CC1C0;
+        __GDCurrentDL = currentSpriteList;
         switch (currentSpriteRenderState->renderingMode) {
         case 0:
             GDSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
@@ -485,32 +485,32 @@ static inline s32 updateSpriteAlphaCompare(void) {
     if (currentSpriteRenderState->disableAlphaTest != 0) {
         mode = 2;
     }
-    if (lbl_803CBB38->alphaMode == mode) {
+    if (previousSpriteState->alphaMode == mode) {
         return 0;
     }
-    lbl_803CBB38->alphaMode = mode;
+    previousSpriteState->alphaMode = mode;
     if (mode != 0) {
-        if (lbl_803CBB38->zModeReg != 0x40000013) {
-            lbl_803CBB38->zModeReg = 0x40000013;
+        if (previousSpriteState->zModeReg != 0x40000013) {
+            previousSpriteState->zModeReg = 0x40000013;
             spriteReserve(5);
-            lbl_803CC1C0->pDisplayListData[0] = 0x61;
-            *(u32*)(lbl_803CC1C0->pDisplayListData + 1) = 0x40000013;
-            lbl_803CC1C0->pDisplayListData += 5;
+            currentSpriteList->pDisplayListData[0] = 0x61;
+            *(u32*)(currentSpriteList->pDisplayListData + 1) = 0x40000013;
+            currentSpriteList->pDisplayListData += 5;
         }
         spriteReserve(5);
-        __GDCurrentDL = lbl_803CC1C0;
+        __GDCurrentDL = currentSpriteList;
         GDSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         __GDCurrentDL = NULL;
     } else {
-        if (lbl_803CBB38->zModeReg != currentSpriteRenderState->zModeReg) {
-            lbl_803CBB38->zModeReg = currentSpriteRenderState->zModeReg;
+        if (previousSpriteState->zModeReg != currentSpriteRenderState->zModeReg) {
+            previousSpriteState->zModeReg = currentSpriteRenderState->zModeReg;
             spriteReserve(5);
-            lbl_803CC1C0->pDisplayListData[0] = 0x61;
-            *(u32*)(lbl_803CC1C0->pDisplayListData + 1) = currentSpriteRenderState->zModeReg;
-            lbl_803CC1C0->pDisplayListData += 5;
+            currentSpriteList->pDisplayListData[0] = 0x61;
+            *(u32*)(currentSpriteList->pDisplayListData + 1) = currentSpriteRenderState->zModeReg;
+            currentSpriteList->pDisplayListData += 5;
         }
         spriteReserve(5);
-        __GDCurrentDL = lbl_803CC1C0;
+        __GDCurrentDL = currentSpriteList;
         GDSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
         __GDCurrentDL = NULL;
     }
@@ -518,12 +518,12 @@ static inline s32 updateSpriteAlphaCompare(void) {
 }
 
 static inline s32 updateSpriteZMode(void) {
-    if (lbl_803CBB38->zModeReg != currentSpriteRenderState->zModeReg) {
-        lbl_803CBB38->zModeReg = currentSpriteRenderState->zModeReg;
+    if (previousSpriteState->zModeReg != currentSpriteRenderState->zModeReg) {
+        previousSpriteState->zModeReg = currentSpriteRenderState->zModeReg;
         spriteReserve(5);
-        lbl_803CC1C0->pDisplayListData[0] = 0x61;
-        *(u32*)(lbl_803CC1C0->pDisplayListData + 1) = lbl_803CBB38->zModeReg;
-        lbl_803CC1C0->pDisplayListData += 5;
+        currentSpriteList->pDisplayListData[0] = 0x61;
+        *(u32*)(currentSpriteList->pDisplayListData + 1) = previousSpriteState->zModeReg;
+        currentSpriteList->pDisplayListData += 5;
         return 1;
     }
     return 0;
@@ -540,8 +540,8 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
 
     dirty = FALSE;
     if (tex != NULL) {
-        __GDCurrentDL = lbl_803CC1C0;
-        dirty = fn_800B1EBC(tex, 0, width, height);
+        __GDCurrentDL = currentSpriteList;
+        dirty = loadSpriteTexture(tex, 0, width, height);
         __GDCurrentDL = NULL;
     }
     dirty |= updateSpriteProjection();
@@ -554,62 +554,62 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     spriteCheckColor(&dirty, changed, verts);
     count = spriteCheckCorners(count, verts);
     if ((currentSpriteRenderState->textured == 1) == !tex) {
-        cmd = lbl_803CBB20;
+        cmd = spriteTevOrderTextured;
         if (tex == NULL) {
-            cmd = lbl_803CBB18;
+            cmd = spriteTevOrderWhite;
         }
         spriteReserve(5);
-        memcpy(lbl_803CC1C0->pDisplayListData, cmd, 5);
+        memcpy(currentSpriteList->pDisplayListData, cmd, 5);
         dirty = TRUE;
-        lbl_803CC1C0->pDisplayListData += 5;
+        currentSpriteList->pDisplayListData += 5;
         currentSpriteRenderState->textured = tex != NULL;
     }
     if (currentSpriteRenderState->lastPrimitive >= 0 && dirty == 0) {
-        hdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
+        hdr = currentSpriteList->begin + currentSpriteRenderState->lastPrimitive;
         n = *(u16*)(hdr + 1);
         size = n * sizeof(SpriteVertex) + 3;
-        if (hdr[0] == GX_QUADS && (s32)prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + size &&
+        if (hdr[0] == GX_QUADS && (s32)prim == GX_QUADS && currentSpriteList->pDisplayListData == hdr + size &&
             n < 0xFFFF - count) {
             size = count * sizeof(SpriteVertex);
             spriteReserve(size);
-            newHdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
-            memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
-            lbl_803CC1C0->pDisplayListData += size;
+            newHdr = currentSpriteList->begin + currentSpriteRenderState->lastPrimitive;
+            memcpy(currentSpriteList->pDisplayListData, verts, size);
+            currentSpriteList->pDisplayListData += size;
             *(u16*)(newHdr + 1) += count;
             return;
         }
     }
     size = count * sizeof(SpriteVertex);
-    currentSpriteRenderState->lastPrimitive = lbl_803CC1C0->pDisplayListData - lbl_803CC1C0->begin;
+    currentSpriteRenderState->lastPrimitive = currentSpriteList->pDisplayListData - currentSpriteList->begin;
     spriteReserve(size + 3);
-    lbl_803CC1C0->pDisplayListData[0] = prim;
-    *(u16*)(lbl_803CC1C0->pDisplayListData + 1) = count;
-    lbl_803CC1C0->pDisplayListData += 3;
-    memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
-    lbl_803CC1C0->pDisplayListData += size;
+    currentSpriteList->pDisplayListData[0] = prim;
+    *(u16*)(currentSpriteList->pDisplayListData + 1) = count;
+    currentSpriteList->pDisplayListData += 3;
+    memcpy(currentSpriteList->pDisplayListData, verts, size);
+    currentSpriteList->pDisplayListData += size;
 }
 
-void fn_800B1468(Vec* pos, u32 color, SpriteTexObj* tex) {
+void drawTexturedSpriteQuad(Vec* pos, u32 color, SpriteTexObj* tex) {
     SpriteVertex verts[4];
     s32 i;
 
     for (i = 0; i < 4; i++) {
         memcpy(&verts[i].pos, &pos[i], sizeof(Vec));
         verts[i].color = color;
-        memcpy(verts[i].st, lbl_801115A0[i], sizeof(lbl_801115A0[i]));
+        memcpy(verts[i].st, spriteQuadTexCoords[i], sizeof(spriteQuadTexCoords[i]));
     }
     DrawSprite(GX_QUADS, verts, 4, tex, tex->width, tex->height);
 }
 
-void fn_800B13C0(Vec* pos, u32* colors, s32 count) {
+void drawColoredSpriteFan(Vec* pos, u32* colors, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        memcpy(&lbl_803C8A24[i].pos, &pos[i], sizeof(Vec));
-        lbl_803C8A24[i].color = colors[i];
-        memcpy(lbl_803C8A24[i].st, lbl_801115A0[0], sizeof(lbl_801115A0[0]));
+        memcpy(&spriteFanVertices[i].pos, &pos[i], sizeof(Vec));
+        spriteFanVertices[i].color = colors[i];
+        memcpy(spriteFanVertices[i].st, spriteQuadTexCoords[0], sizeof(spriteQuadTexCoords[0]));
     }
-    DrawSprite(GX_TRIANGLEFAN, lbl_803C8A24, count, NULL, 0, 0);
+    DrawSprite(GX_TRIANGLEFAN, spriteFanVertices, count, NULL, 0, 0);
 }
 
 void drawSpriteQuad(void* vtx) {
@@ -633,8 +633,8 @@ void DrawNullSprite(void* vtx, s32 count) {
 }
 
 /* Store a projection matrix in the form GXSetProjectionv reads.
- * This helper is inferred: the DOL holds only inlined copies, in fn_800B1188, fn_800B27DC and fn_800B2854. Its place
- * between DrawSprite and fn_800B1188 puts the int-to-float constant in the right slot of .sdata2. */
+ * This helper is inferred: the DOL holds only inlined copies, in clearSpriteLayerZ, setCurrentSpriteProjection and initSpriteSystem. Its place
+ * between DrawSprite and clearSpriteLayerZ puts the int-to-float constant in the right slot of .sdata2. */
 static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type) {
     s32 col = (type == GX_ORTHOGRAPHIC) ? 3 : 2;
 
@@ -647,30 +647,30 @@ static void setSpriteProjection(SpriteProjection* proj, Mtx44 m, s32 type) {
     proj->p[5] = m[2][3];
 }
 
-void fn_800B1188(void) {
+void clearSpriteLayerZ(void) {
     SpriteProjection savedProjection;
     u8 savedMode;
     u32 savedZMode;
     s16 one;
 
-    memcpy(&savedProjection, &lbl_803CBB38->projection, sizeof(SpriteProjection));
-    savedZMode = lbl_803CBB38->zModeReg;
-    savedMode = lbl_803CBB38->disableAlphaTest;
-    one = 1 << lbl_803CC1C8;
-    lbl_801115F0[3].st[0] = one;
-    lbl_801115F0[2].st[0] = one;
-    lbl_801115F0[2].st[1] = one;
-    lbl_801115F0[1].st[1] = one;
-    fn_800B27DC(lbl_801115B0, GX_ORTHOGRAPHIC);
-    fn_800B117C(1);
-    fn_800B216C(GX_TRUE, GX_ALWAYS, GX_TRUE);
-    DrawSprite(GX_QUADS, lbl_801115F0, 4, NULL, 0, 0);
+    memcpy(&savedProjection, &previousSpriteState->projection, sizeof(SpriteProjection));
+    savedZMode = previousSpriteState->zModeReg;
+    savedMode = previousSpriteState->disableAlphaTest;
+    one = 1 << spriteTexCoordShift;
+    spriteFullScreenQuad[3].st[0] = one;
+    spriteFullScreenQuad[2].st[0] = one;
+    spriteFullScreenQuad[2].st[1] = one;
+    spriteFullScreenQuad[1].st[1] = one;
+    setCurrentSpriteProjection(spriteScreenOrtho, GX_ORTHOGRAPHIC);
+    setSpriteAlphaTestDisabled(1);
+    setSpriteZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+    DrawSprite(GX_QUADS, spriteFullScreenQuad, 4, NULL, 0, 0);
     memcpy(&currentSpriteRenderState->projection, &savedProjection, sizeof(SpriteProjection));
     currentSpriteRenderState->disableAlphaTest = savedMode;
     currentSpriteRenderState->zModeReg = savedZMode;
 }
 
-void fn_800B117C(u8 value) {
+void setSpriteAlphaTestDisabled(u8 value) {
     currentSpriteRenderState->disableAlphaTest = value;
 }
 
@@ -692,33 +692,33 @@ s32 AllocateSprite(s32 indexArg, s32 size) {
     if (size <= 0) {
         return 0;
     }
-    if (size < lbl_803CBB3C) {
-        size = lbl_803CBB3C * ((lbl_803CBB3C - 1 + size) / lbl_803CBB3C);
+    if (size < spriteReallocGranularity) {
+        size = spriteReallocGranularity * ((spriteReallocGranularity - 1 + size) / spriteReallocGranularity);
     } else {
         size = (size + 31) / 32 * 32;
     }
     need = size;
-    last = lbl_803CBB30 - 1;
+    last = spriteLayerCount - 1;
     lo = index;
     hi = index;
-    flushEnd = lbl_803CC1E4[0].begin;
-    flushStart = lbl_803CC1E4[last].end;
+    flushEnd = activeSpriteLists[0].begin;
+    flushStart = activeSpriteLists[last].end;
     do {
         lo -= lo > 0;
-        avail = lbl_803CC1E4[lo].length - ((lbl_803CC1E4[lo].pDisplayListData - lbl_803CC1E4[lo].begin + 31) & ~31);
+        avail = activeSpriteLists[lo].length - ((activeSpriteLists[lo].pDisplayListData - activeSpriteLists[lo].begin + 31) & ~31);
         amount = (lo != index) * (need <= avail ? need : avail);
         if (amount != 0) {
-            lbl_803CC1E4[lo].length -= amount;
-            lbl_803CC1E4[lo].end -= amount;
-            src = lbl_803CC1E4[lo + 1].begin;
+            activeSpriteLists[lo].length -= amount;
+            activeSpriteLists[lo].end -= amount;
+            src = activeSpriteLists[lo + 1].begin;
             moved = 0;
             i = lo;
             do {
                 i++;
-                moved += lbl_803CC1E4[i].length;
-                lbl_803CC1E4[i].begin -= amount;
-                lbl_803CC1E4[i].end -= amount;
-                lbl_803CC1E4[i].pDisplayListData -= amount;
+                moved += activeSpriteLists[i].length;
+                activeSpriteLists[i].begin -= amount;
+                activeSpriteLists[i].end -= amount;
+                activeSpriteLists[i].pDisplayListData -= amount;
             } while (i < index);
             if (moved != 0) {
                 dst = src - amount;
@@ -731,22 +731,22 @@ s32 AllocateSprite(s32 indexArg, s32 size) {
                 }
             }
             need -= amount;
-            lbl_803CC1E4[index].length += amount;
-            lbl_803CC1E4[index].end += amount;
+            activeSpriteLists[index].length += amount;
+            activeSpriteLists[index].end += amount;
         }
         hi += hi < last;
-        avail = lbl_803CC1E4[hi].length - ((lbl_803CC1E4[hi].pDisplayListData - lbl_803CC1E4[hi].begin + 31) & ~31);
+        avail = activeSpriteLists[hi].length - ((activeSpriteLists[hi].pDisplayListData - activeSpriteLists[hi].begin + 31) & ~31);
         amount = (hi != index) * (need <= avail ? need : avail);
         if (amount != 0) {
-            lbl_803CC1E4[hi].length -= amount;
-            lbl_803CC1E4[hi].end -= amount;
-            src = lbl_803CC1E4[index + 1].begin;
+            activeSpriteLists[hi].length -= amount;
+            activeSpriteLists[hi].end -= amount;
+            src = activeSpriteLists[index + 1].begin;
             moved = 0;
             for (i = index + 1; i <= hi; i++) {
-                moved += lbl_803CC1E4[i].length;
-                lbl_803CC1E4[i].begin += amount;
-                lbl_803CC1E4[i].end += amount;
-                lbl_803CC1E4[i].pDisplayListData += amount;
+                moved += activeSpriteLists[i].length;
+                activeSpriteLists[i].begin += amount;
+                activeSpriteLists[i].end += amount;
+                activeSpriteLists[i].pDisplayListData += amount;
             }
             if (moved != 0) {
                 dst = src + amount;
@@ -759,8 +759,8 @@ s32 AllocateSprite(s32 indexArg, s32 size) {
                 }
             }
             need -= amount;
-            lbl_803CC1E4[index].length += amount;
-            lbl_803CC1E4[index].end += amount;
+            activeSpriteLists[index].length += amount;
+            activeSpriteLists[index].end += amount;
         }
     } while (need > 0 && (lo != 0 || last - hi != 0));
     if (flushStart < flushEnd) {
@@ -772,14 +772,14 @@ s32 AllocateSprite(s32 indexArg, s32 size) {
     return 0;
 }
 
-void fn_800B0D38(s32 index, s32 mode) {
-    if (index >= 0 && index < lbl_803CBB30) {
-        lbl_80111340[1][index].mode = mode;
-        lbl_80111340[0][index].mode = mode;
+void setSpriteLayerMode(s32 index, s32 mode) {
+    if (index >= 0 && index < spriteLayerCount) {
+        spriteLayerCallbacks[1][index].mode = mode;
+        spriteLayerCallbacks[0][index].mode = mode;
     }
 }
 
-void fn_800B0D28(u32* sizes) {
-    lbl_803CC1D8[0] = sizes;
-    lbl_803CC1D8[1] = sizes;
+void setSpriteLayerSizes(u32* sizes) {
+    spriteLayerSizes[0] = sizes;
+    spriteLayerSizes[1] = sizes;
 }

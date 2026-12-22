@@ -735,7 +735,7 @@ void fn_3_B8C08(Mtx view) {
             if (obj->shadowEnabled != 0) {
                 Vec origin = {0.0f, 0.0f, 0.0f};
                 PSMTXMultVec(local, &origin, &origin);
-                setVectors(origin);
+                addShadowBoundsPoint(origin);
             }
             if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
                 fn_80024DB0(obj->effect->state);
@@ -820,7 +820,7 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
                 }
             }
         }
-        GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+        GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectScratch[i].index];
             if (obj->hasShadow && obj->model != NULL && pass == obj->drawPass) {
@@ -1023,14 +1023,14 @@ void fn_3_B8298(void) {
 
     switch (g_d_GameSettings.StadiumID) {
     case STADIUM_ID_YOHSI_PARK:
-        updateFunctionPtr(maybeYoshiParkGXRelated);
+        setFlatDrawStateCallback(maybeYoshiParkGXRelated);
         break;
     }
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->hasShadow && obj->model != NULL && obj->shadowEnabled != 0) {
             lbl_3_bss_190C = (s32)obj;
-            shadow = ShouldDrawShadows();
+            shadow = getShadowState();
             model = obj->model;
             view = shadow->camera->viewMtx;
             CTRLBuildMatrix((Control*)lbl_3_bss_190C, local);
@@ -1042,7 +1042,7 @@ void fn_3_B8298(void) {
             child = root->firstChild;
             if (root->dispObj != NULL) {
                 if (root->skinData != NULL) {
-                    fn_8003A8A0(root->dispObj, world, 1);
+                    drawDisplayObjectFlat(root->dispObj, world, 1);
                 } else {
                     DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
                                    NULL);
@@ -1051,12 +1051,12 @@ void fn_3_B8298(void) {
             for (; child != NULL; child = child->nextSibling) {
                 if (child->dispObj != NULL) {
                     DOSetWorldMatrix(child->dispObj, child->worldMtx);
-                    fn_8003A8A0(child->dispObj, world, 0);
+                    drawDisplayObjectFlat(child->dispObj, world, 0);
                 }
             }
         }
     }
-    updateFunctionPtr(NULL);
+    setFlatDrawStateCallback(NULL);
 }
 
 // .text:0x000B828C size:0xC mapped:0x806F7320
@@ -1085,7 +1085,7 @@ void fn_3_B8184(StadiumModel* model, Mtx m) {
     child = root->firstChild;
     if (root->dispObj != NULL) {
         if (root->skinData != NULL) {
-            fn_8003A8A0(root->dispObj, world, 1);
+            drawDisplayObjectFlat(root->dispObj, world, 1);
         } else {
             DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
                            NULL);
@@ -1094,7 +1094,7 @@ void fn_3_B8184(StadiumModel* model, Mtx m) {
     for (; child != NULL; child = child->nextSibling) {
         if (child->dispObj != NULL) {
             DOSetWorldMatrix(child->dispObj, child->worldMtx);
-            fn_8003A8A0(child->dispObj, world, 0);
+            drawDisplayObjectFlat(child->dispObj, world, 0);
         }
     }
 }

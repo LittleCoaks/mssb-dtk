@@ -48,7 +48,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 
 ### Stack array sits below a matrix local in ours and above it in the target → two smaller arrays, not one
-fn_800BE498 used eight `Vec` values as four points and four directions. One `Vec pts[8]` was placed above the `Mtx` local whatever the declaration order, the target has the vectors at 0x30 to 0x90 and the matrix at 0x90. Two `Vec[4]` locals gave the target's layout and removed 16 bytes of frame (89.52 to 93.37).
+computeShadowBoundsFromFrustum used eight `Vec` values as four points and four directions. One `Vec pts[8]` was placed above the `Mtx` local whatever the declaration order, the target has the vectors at 0x30 to 0x90 and the matrix at 0x90. Two `Vec[4]` locals gave the target's layout and removed 16 bytes of frame (89.52 to 93.37).
 seen: main/main/graphics/shadow_map
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries

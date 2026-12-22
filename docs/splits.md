@@ -498,7 +498,7 @@ constants of their own); it was put after `AdjustActorPointers`, i.e. as late as
 those four are layout/render code, not animation. The file names are the SDK's (`actor.c`/`actorAnim.c`
 in `libs/C3/include/C3/actor.h`) except that the binary's own `__FILE__` string says `act.c`. The start at
 `0x800B2AC8` is the first `Actor`-field accessor after the sprite unit's last data user
-(`fn_800B2854`, `.sdata2 0x803CCF38`).
+(`initSpriteSystem`, `.sdata2 0x803CCF38`).
 
 `actorAnim.c` links as `Matching` (it was the 99.7% `File_0x800b4908` minus `LoadActorLayout`, which
 is 98% and went to `act.c`). `act.c` is `NonMatching`: it holds six functions that have no C yet
@@ -559,7 +559,7 @@ list is case-insensitive alphabetical (as `act`, `actorAnim`, `animBank`, `animP
 in the geoPalette module, `libs/C3/include/C3/geoPalette.h`; the binary's file name, from the warning
 `"Warning: DisplayObject.c: User TevMode %d not handled."`, is `DisplayObject.c`). Its split is unchanged
 and it still builds with `mw_version="GC/2.6"`: a sweep over the range showed only `SetFog` and
-`updateVectorInArray` (the latter in the shadow unit) change under `GC/1.3.2` (`SetFog` 100% -> 77%),
+`setShadowLightDir` (the latter in the shadow unit) change under `GC/1.3.2` (`SetFog` 100% -> 77%),
 while `CTRL_GetQuatUnk` in `control.c` needs `GC/1.3.2` (75% under 2.6). So the pipeline code is not one
 compiler: `control.c` is 1.3.2 and `DisplayObject.c` is 2.6. The other pipeline units (act, anim, geo,
 light) are insensitive to the version.
@@ -638,18 +638,18 @@ DOL units 265 -> 264.
 
 ### The sprite renderer: `graphics/sprt.c` (`0x800B0D28-0x800B2AC8`)
 
-Six `Unknown` units and fifteen unowned functions (`fn_800B0D28`, `fn_800B0D38`, `fn_800B117C`,
-`fn_800B1188`, `fn_800B12DC`, `fn_800B1388`, `fn_800B13C0`, `fn_800B1468`, `fn_800B1EBC`, `fn_800B2240`,
-`fn_800B24D4`, `fn_800B251C`, `fn_800B27A4`, `fn_800B27DC`, `fn_800B2854`) form one unit, again named by
-its own `OSPanic` string: `DrawSprite` and `fn_800B1EBC` both pass `"sprt.c"` (`.sdata2 0x803CCF40`)
+Six `Unknown` units and fifteen unowned functions (`setSpriteLayerSizes`, `setSpriteLayerMode`, `setSpriteAlphaTestDisabled`,
+`clearSpriteLayerZ`, `fn_800B12DC`, `fn_800B1388`, `drawColoredSpriteFan`, `drawTexturedSpriteQuad`, `loadSpriteTexture`, `drawSpriteLayer`,
+`fn_800B24D4`, `flushSpriteLayers`, `setSpriteTexCoordShift`, `setCurrentSpriteProjection`, `initSpriteSystem`) form one unit, again named by
+its own `OSPanic` string: `DrawSprite` and `loadSpriteTexture` both pass `"sprt.c"` (`.sdata2 0x803CCF40`)
 with the message `"SPRITE BUFFER OVERFLOW\n"` (`.rodata 0x800E7D10`).
 
-- One `.sdata2` pool spans the whole range: `1.0f` (`0x803CCF30`, `fn_800B1188`), the int-to-float
-  magic double (`0x803CCF38`, `fn_800B27DC`/`fn_800B2854`), the file name, `0.0f` (`0x803CCF48`, shared by
-  `DrawSprite` and `fn_800B2240`) and the unsigned magic double (`0x803CCF50`, `DrawSprite`/`fn_800B1EBC`).
-  `fn_800B2240` and the functions after it share these with `DrawSprite`, so there is no unit boundary in
+- One `.sdata2` pool spans the whole range: `1.0f` (`0x803CCF30`, `clearSpriteLayerZ`), the int-to-float
+  magic double (`0x803CCF38`, `setCurrentSpriteProjection`/`initSpriteSystem`), the file name, `0.0f` (`0x803CCF48`, shared by
+  `DrawSprite` and `drawSpriteLayer`) and the unsigned magic double (`0x803CCF50`, `DrawSprite`/`loadSpriteTexture`).
+  `drawSpriteLayer` and the functions after it share these with `DrawSprite`, so there is no unit boundary in
   `0x800B1500-0x800B2AC8`; the start is fixed from below by the draw-list unit's last function
-  (`RunDrawScripts_with_stack_variables`, ends `0x800B0D28`) and `fn_800B0D28`/`fn_800B0D38` (the
+  (`RunDrawScripts_with_stack_variables`, ends `0x800B0D28`) and `setSpriteLayerSizes`/`setSpriteLayerMode` (the
   per-slot setters for `.data 0x80111340` and `.sbss 0x803CC1D8`), which belong to the sprite arrays.
 - `.sdata 0x803CBB18-0x803CBB48` (the sprite buffer pointers, `lbl_803CBB34` is read by nearly every
   function), `.sbss 0x803CC1C0-0x803CC1E8` and `.data 0x80111340-0x80111640` (the per-slot tables; their
@@ -668,24 +668,24 @@ The draw-list functions before it (`0x800B0A14-0x800B0D28`) share `.data 0x80111
 
 ### The shadow pass: `graphics/shadow_map.c` (`0x800BDE8C-0x800BF074`)
 
-`File_0x800bea04` (`setVectors`), `File_0x800beb3c`, `File_0x800bf008` (`loadTlutRelated`),
-`File_0x800bf038` (`ShouldDrawShadows` and the callback setters) and the unowned `fn_800BDE8C`,
-`fn_800BDEA0`, `fn_800BDF70`, `fn_800BDFE0`, `fn_800BE09C`, `fn_800BE158`, `fn_800BE498` and
-`fn_800BEC30` are one unit: every one of them reads or writes the 0x50-byte `drawShadows` state
+`File_0x800bea04` (`addShadowBoundsPoint`), `File_0x800beb3c`, `File_0x800bf008` (`loadShadowTlut`),
+`File_0x800bf038` (`getShadowState` and the callback setters) and the unowned `setShadowDrawFlags`,
+`fn_800BDEA0`, `drawModelShadow`, `drawActorTableShadows`, `fn_800BE09C`, `fn_800BE158`, `computeShadowBoundsFromFrustum` and
+`initShadowMaps` are one unit: every one of them reads or writes the 0x50-byte `drawShadows` state
 (`.bss 0x803009F8`) and the `.sdata2` pool `0x803CD068-0x803CD0E0` runs through `fn_800BDEA0`,
-`fn_800BE09C`, `fn_800BE158`, `fn_800BE498`, `fn_800BEB3C` and `fn_800BEC30` (`0.0f` at `0x803CD070` is
+`fn_800BE09C`, `fn_800BE158`, `computeShadowBoundsFromFrustum`, `fn_800BEB3C` and `initShadowMaps` (`0.0f` at `0x803CD070` is
 shared by five of them, `1.0f` at `0x803CD07C` by three). Its `1e8`/`-1e8` bounds, `0.0f` and `1.0f`
 repeat the previous unit's pool (`0x803CD060`/`0x803CD064`), which is what fixes the boundary with
-`model/actor_object.c`; the other end is `ShouldDrawShadows` (`0x800BF068`), directly followed by
-`SKNLoadFile`. Other data: `.rodata 0x800E8030-0x800E8060` (six floats read by `fn_800BEC30`) and
+`model/actor_object.c`; the other end is `getShadowState` (`0x800BF068`), directly followed by
+`SKNLoadFile`. Other data: `.rodata 0x800E8030-0x800E8060` (six floats read by `initShadowMaps`) and
 `.sdata 0x803CBB68-0x803CBB70` (`fn_800BE158`).
 
 The role (a shadow-map pass: `GXCopyTex`, `GXInitTexObjCI` with a TLUT, ortho/light matrices and the
-min/max point accumulator `setVectors`) is clear, the file name is not, so the unit keeps an
+min/max point accumulator `addShadowBoundsPoint`) is clear, the file name is not, so the unit keeps an
 address name. `drawShadows` itself (`.bss`) stays unowned for the same reason as the sound heap.
 
 `NonMatching`: eight functions (about 0x1600 bytes) have no C yet. Three `Matching` units were
-absorbed (`setVectors`, `loadTlutRelated`, the four `File_0x800bf038` helpers); `File_0x800beb3c` was
+absorbed (`addShadowBoundsPoint`, `loadShadowTlut`, the four `File_0x800bf038` helpers); `File_0x800beb3c` was
 already `NonMatching` although all its functions are 100%. Linked DOL units 260 -> 257.
 
 Not merged (considered): the actor-object unit `model/actor_object.c` (`0x800BD8C4-0x800BDE8C`,
@@ -749,7 +749,7 @@ functions; `checkObjectVisibility` rose from 0.5% to 0.7% with its real prototyp
 (animPipe.c); `convertGeometryAndSknHeader`, `AdjustGEOPalettePointers`, `UpdateTexturePalettePointers`
 with `fn_800BD1E8` (geoPalette.c); `SKNLoadFile`, the flush/zero helpers, `SKNInit` (SKNControl.c);
 `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode` with its two helpers
-(sprt.c); `setVectors`, `loadTlutRelated`, the `File_0x800bf038` helpers (`graphics/shadow_map.c`).
+(sprt.c); `addShadowBoundsPoint`, `loadShadowTlut`, the `File_0x800bf038` helpers (`graphics/shadow_map.c`).
 
 Left in `Unknown/` on purpose:
 
@@ -880,7 +880,7 @@ Linked DOL units 260 -> 260 (the merged unit is `NonMatching`, like all of its p
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x800A7C08-0x800A84C4` | `File_0x800a7c08` (`someGFXRenderingFn`), gap `fn_800A7D4C`, `fn_800A7D7C`, `fn_800A7DB0`, `fn_800A7E00`, `fn_800A7F10`, `File_0x800a80e8` (`initRenderMode`) |
+| `.text` | `0x800A7C08-0x800A84C4` | `File_0x800a7c08` (`someGFXRenderingFn`), gap `fn_800A7D4C`, `fn_800A7D7C`, `fn_800A7DB0`, `setNtsc480iMode`, `applyRenderMode`, `File_0x800a80e8` (`initRenderMode`) |
 | `extab` / `extabindex` | `0x80006698-0x800066C0` / `0x80008544-0x80008580` | the two units' entries plus the gap functions' |
 | `.rodata` | `0x800E77C8-0x800E7800` | unowned (`"graphic.c"` and the `"sNp_InitRenderMode: invalid TV format"` message) |
 | `.sdata` | `0x803CBAD0-0x803CBAD8` | unowned (read by `initRenderMode` only) |
@@ -892,7 +892,7 @@ Evidence:
   read by `initRenderMode`, directly followed by its panic message.
 - **One `.sdata2` pool** (`0x803CCED0` the int-to-float magic double,
   `0x803CCED8` `0.0f`, `0x803CCEDC` `1.0f`) is read by `someGFXRenderingFn`,
-  `fn_800A7E00`, `fn_800A7F10` and `initRenderMode`, so the unowned functions
+  `setNtsc480iMode`, `applyRenderMode` and `initRenderMode`, so the unowned functions
   between the two units belong to it. The pool ends 8-aligned where `mcard.c`'s
   `"mcard.c"` string starts (`0x803CCEE0`).
 - **Not included:** `fn_800A7AD8` reads `0x803CCEC8` (its own `0.0f`, a different
@@ -1227,7 +1227,7 @@ source file.
 - **Order.** Every section starts exactly where `spani_default.c`'s ends
   (`.data 0x800F79A0`, `.sdata 0x803CB818`, `.sbss 0x803CBCA0`, `.sdata2
   0x803CC720`) and ends where `graphics/screen_capture`'s `UITexture` user
-  `lbl_800F7A40`, and the next pool (`0x803CC7A0`, `fn_80039AC0`), begin.
+  `uiTextureObj`, and the next pool (`0x803CC7A0`, `drawBlurOverlay`), begin.
 
 Units 1015 -> 970 in the report after these three.
 
@@ -1263,10 +1263,10 @@ string plus the `.data`, `.bss` and `.sbss` layout.
   (`sceneDrawingLogic`), `lbl_802D4AE0` (`fn_8003AECC` and nine others) and
   `lbl_802D4B00` (`fn_8003AE70` and six others), directly after
   `File_0x8003a688`'s `lbl_802D3D80`. In `.sbss`, `File_0x8003a688`'s
-  `fn_8003AC90` shares `lbl_803CBCB4` with `fn_8003AE54`/`fn_8003AE5C`, and the
+  `setupFlatShadowTev` shares `shadowGreyLevel` with `getShadowGreyLevel`/`setShadowGreyLevel`, and the
   next object, `lbl_803CBCB8`, is shared by `fn_8003AE64` and
-  `sceneDrawingLogic`. So the unit starts at `fn_8003AE64`; `fn_8003AE54` and
-  `fn_8003AE5C` stay unowned (they belong with `File_0x8003a688`, which this pass
+  `sceneDrawingLogic`. So the unit starts at `fn_8003AE64`; `getShadowGreyLevel` and
+  `setShadowGreyLevel` stay unowned (they belong with `File_0x8003a688`, which this pass
   does not change).
 - **Not included:** `0x80040FE0-0x8004207C` (`fn_80040FE0` ... `fn_800415A8`)
   has no object of its own in these runs; `lbl_803CBCC0` (`fn_8004157C`,
@@ -1280,28 +1280,28 @@ The camera / scissor / projection TU.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x8005268C-0x800531D0` | `graphics/camera_projection` (`returnsCurrentMode`), `52694` (`setScissorAndProjection`), `52734` (`returnFloatFromModeIndex`, `fn_80052768_getCamera`, `setScissorMode`, `returnScissorMode`), all `Matching`; `527c4` (`isWorldPosOnScreen`), `52968` (`graphics_relatedToVsScreen`), `52f98` (`possiblyTransitionBlackScreen`), and the unowned `fn_800528AC`, `fn_800528B4`, `fn_800528C0`, `fn_80052D70` |
+| `.text` | `0x8005268C-0x800531D0` | `graphics/camera_projection` (`getCurrentDrawView`), `52694` (`setScissorAndProjection`), `52734` (`getDrawCamera`, `fn_80052768_getCamera`, `setScissorMode`, `getScissorMode`), all `Matching`; `527c4` (`isWorldPosOnScreen`), `52968` (`updateCameraMatrices`), `52f98` (`initCameraTask`), and the unowned `fn_800528AC`, `fn_800528B4`, `fn_800528C0`, `initCameras` |
 | `extab` / `extabindex` | `0x800061F8-0x80006228` / `0x80007E54-0x80007E9C` | |
 | `.sdata` | `0x803CB880-0x803CB888` | unowned (`scissorMode`) |
-| `.sbss` | `0x803CBD10-0x803CBD18` | unowned (`lbl_803CBD10`, `currentMode`) |
+| `.sbss` | `0x803CBD10-0x803CBD18` | unowned (`cameraShakeCallback`, `currentDrawView`) |
 | `.sdata2` | `0x803CC870-0x803CC8D0` | unowned |
 
 - **One pool, no repeats** (`0, 0.25, -1, 1, 320, 224, -0.175, 0.175, -0.25, 512,
   -240, 240, -320, -512, 1280, 0.375, -0.125, -160, 160, 0.125, -0.375, -5, -4,
   -pi`), read by `isWorldPosOnScreen`, `fn_800528C0`,
-  `graphics_relatedToVsScreen`, `fn_80052D70` and `possiblyTransitionBlackScreen`.
-  `fn_800528AC`/`fn_800528B4` share `.sbss lbl_803CBD10` with the last three.
-- **The head.** `.sbss` holds `lbl_803CBD10` (the pool functions) and then
-  `currentMode` (read only by `returnsCurrentMode` and `setScissorAndProjection`).
-  If `0x8005268C-0x800527C4` were its own earlier TU, `currentMode` would come
-  before `lbl_803CBD10`; so the three small `Matching` units are the head of this
+  `updateCameraMatrices`, `initCameras` and `initCameraTask`.
+  `fn_800528AC`/`fn_800528B4` share `.sbss cameraShakeCallback` with the last three.
+- **The head.** `.sbss` holds `cameraShakeCallback` (the pool functions) and then
+  `currentDrawView` (read only by `getCurrentDrawView` and `setScissorAndProjection`).
+  If `0x8005268C-0x800527C4` were its own earlier TU, `currentDrawView` would come
+  before `cameraShakeCallback`; so the three small `Matching` units are the head of this
   unit. `scissorMode` (`.sdata`) is read by both halves.
 - `.bss` (`lbl_803C60BC`, `cameras`) lies in the block after the SDK's `.bss`;
   claiming it creates a link-order cycle, so it is left unowned (the 2026-10-14
   units leave their late `.bss` objects alone for the same reason).
 
 The headers are kept; the merged source includes them. `File_0x80052694.h`
-declares `currentMode` as `int`, so the duplicate `extern u32` went.
+declares `currentDrawView` as `int`, so the duplicate `extern u32` went.
 Three `Matching` units are absorbed (all nine functions keep their scores).
 
 ### Four new units for gap-only TUs
@@ -1459,40 +1459,40 @@ library; nothing here can split it further.
 ### `0x80039AA8-0x8003AE64`: two units on data order
 
 The stretch between `model/body_physics.c` and `mcard/mcard_scene.c` was three small
-`Matching` units (`graphics/screen_capture`: `GetUITexture`/`returnTexture`;
-`File_0x8003a538`: `fn_8003A538`/`fn_8003A540`/`updateFunctionPtr`;
+`Matching` units (`graphics/screen_capture`: `GetUITexture`/`getUITextureObj`;
+`File_0x8003a538`: `getShadowMapSuppressed`/`setShadowMapSuppressed`/`setFlatDrawStateCallback`;
 `File_0x8003a688`) and twelve unowned functions. Its objects, in section
 order:
 
 | section | objects (reader) |
 |---|---|
-| `.data` | `0x800F7A40` (`returnTexture`, `fn_80039AC0`, `fn_80039FF8`, `fn_8003A090`, `fn_8003A144`, `fn_8003A1D0`), `0x800F7A60` (`fn_8003A1D0`), `0x800F7AC0` (`GXTexObjRelated`), `0x800F7AE0` (`fn_8003A37C`), then `mcard/mcard_scene` at `0x800F7B00` |
+| `.data` | `0x800F7A40` (`getUITextureObj`, `drawBlurOverlay`, `captureFrameCallback`, `fn_8003A090`, `captureFullFrame`, `blurOverlayTask`), `0x800F7A60` (`blurOverlayTask`), `0x800F7AC0` (`initStadiumRampTexObj`), `0x800F7AE0` (`fn_8003A37C`), then `mcard/mcard_scene` at `0x800F7B00` |
 | `.sdata` | `0x803CB828` (`fn_8003A848`), `0x803CB82C` (`fn_8003A550`), then `mcard/mcard_scene` |
-| `.sbss` | `0x803CBCA8` (`updateFunctionPtr`, `fn_8003A8A0`), `0x803CBCAC` (`GXTexObjRelated`), `0x803CBCB0` (`fn_8003A538`/`fn_8003A540`), `0x803CBCB4` (`fn_8003AC90`, `fn_8003AE54`, `fn_8003AE5C`), then `mcard/mcard_scene` |
-| `.sdata2` | `0x803CC7A0-0x803CC7D0` (`fn_80039AC0`: `640, 1280, 0.5, 0.125, 448, 255, 0, -1`, both magic doubles), `0x803CC7D0` (`fn_8003A2EC`: `30, 1`), `0x803CC7D8-0x803CC7E8` (`fn_8003A688`/`fn_8003A6B0`/`GXTexObjRelated`: `0.5`, magic) |
+| `.sbss` | `0x803CBCA8` (`setFlatDrawStateCallback`, `drawDisplayObjectFlat`), `0x803CBCAC` (`initStadiumRampTexObj`), `0x803CBCB0` (`getShadowMapSuppressed`/`setShadowMapSuppressed`), `0x803CBCB4` (`setupFlatShadowTev`, `getShadowGreyLevel`, `setShadowGreyLevel`), then `mcard/mcard_scene` |
+| `.sdata2` | `0x803CC7A0-0x803CC7D0` (`drawBlurOverlay`: `640, 1280, 0.5, 0.125, 448, 255, 0, -1`, both magic doubles), `0x803CC7D0` (`initScreenBlur`: `30, 1`), `0x803CC7D8-0x803CC7E8` (`fn_8003A688`/`setShadowBlobTexture`/`initStadiumRampTexObj`: `0.5`, magic) |
 
 - **Two pools.** `0.5f` and the magic double come back at `0x803CC7D8`, so the
-  `File_0x8003a688` functions are not in `fn_80039AC0`'s TU; `0.5f`
-  (`0x803CC72C`) also separates `fn_80039AC0`'s pool from
+  `File_0x8003a688` functions are not in `drawBlurOverlay`'s TU; `0.5f`
+  (`0x803CC72C`) also separates `drawBlurOverlay`'s pool from
   `model/body_physics`'s.
 - **The second TU starts at `fn_8003A37C`.** An object read by an earlier TU
-  cannot come after a later TU's object, yet `fn_8003A538`'s `.sbss` word
-  follows `GXTexObjRelated`'s, `fn_8003A550`'s `.sdata` byte follows
+  cannot come after a later TU's object, yet `getShadowMapSuppressed`'s `.sbss` word
+  follows `initStadiumRampTexObj`'s, `fn_8003A550`'s `.sdata` byte follows
   `fn_8003A848`'s, and `fn_8003A37C`'s `.data` object follows
-  `GXTexObjRelated`'s. So `fn_8003A37C` ... `fn_8003AE5C` are one TU (with
-  `updateFunctionPtr`, whose word is the TU's first `.sbss` object, and
-  `fn_8003AE54`/`fn_8003AE5C`, which share `fn_8003AC90`'s). `fn_8003A37C`
+  `initStadiumRampTexObj`'s. So `fn_8003A37C` ... `setShadowGreyLevel` are one TU (with
+  `setFlatDrawStateCallback`, whose word is the TU's first `.sbss` object, and
+  `getShadowGreyLevel`/`setShadowGreyLevel`, which share `setupFlatShadowTev`'s). `fn_8003A37C`
   and `fn_8003A4C8` reach `UITexture` through `GetUITexture()`, while
-  `fn_80039FF8` ... `fn_8003A2EC` read it directly.
-- **The first TU** runs from `GetUITexture` to `fn_8003A2EC`: `returnTexture`
-  returns the `.data` object the gap functions read, and `fn_8003A2EC`'s
+  `captureFrameCallback` ... `initScreenBlur` read it directly.
+- **The first TU** runs from `GetUITexture` to `initScreenBlur`: `getUITextureObj`
+  returns the `.data` object the gap functions read, and `initScreenBlur`'s
   `30, 1` cannot be in the next pool's TU (it reads `UITexture` and
-  `lbl_803C5090` directly, like `fn_8003A090`).
+  `screenBlurState` directly, like `fn_8003A090`).
 
 | unit | sections | was |
 |---|---|---|
-| `graphics/screen_capture.c` (now `NonMatching`) | `.text 0x80039AA8-0x8003A37C`, `extab 0x80005EE8-0x80005F20`, `extabindex 0x800079BC-0x80007A10`, `.data 0x800F7A40-0x800F7AC0`, `.sdata2 0x803CC7A0-0x803CC7D8` | `graphics/screen_capture` (`Matching`) + `fn_80039AC0` ... `fn_8003A2EC` |
-| `graphics/shadow_blob.c` (`NonMatching`) | `.text 0x8003A37C-0x8003AE64`, `extab 0x80005F20-0x80005F60`, `extabindex 0x80007A10-0x80007A70`, `.data 0x800F7AC0-0x800F7B00`, `.sdata 0x803CB828-0x803CB830`, `.sbss 0x803CBCA8-0x803CBCB8`, `.sdata2 0x803CC7D8-0x803CC7E8` | `File_0x8003a538` + `File_0x8003a688` (both `Matching`) + `fn_8003A37C`, `fn_8003A4C8`, `fn_8003A550`, `fn_8003AE54`, `fn_8003AE5C` |
+| `graphics/screen_capture.c` (now `NonMatching`) | `.text 0x80039AA8-0x8003A37C`, `extab 0x80005EE8-0x80005F20`, `extabindex 0x800079BC-0x80007A10`, `.data 0x800F7A40-0x800F7AC0`, `.sdata2 0x803CC7A0-0x803CC7D8` | `graphics/screen_capture` (`Matching`) + `drawBlurOverlay` ... `initScreenBlur` |
+| `graphics/shadow_blob.c` (`NonMatching`) | `.text 0x8003A37C-0x8003AE64`, `extab 0x80005F20-0x80005F60`, `extabindex 0x80007A10-0x80007A70`, `.data 0x800F7AC0-0x800F7B00`, `.sdata 0x803CB828-0x803CB830`, `.sbss 0x803CBCA8-0x803CBCB8`, `.sdata2 0x803CC7D8-0x803CC7E8` | `File_0x8003a538` + `File_0x8003a688` (both `Matching`) + `fn_8003A37C`, `fn_8003A4C8`, `fn_8003A550`, `getShadowGreyLevel`, `setShadowGreyLevel` |
 
 The merged source is the two old files in address order (their headers are
 kept and included; a duplicate `extern` dropped). Three `Matching` units are
@@ -1503,7 +1503,7 @@ absorbed; every function keeps its score.
 Eleven functions between `Dolphin/OdemuExi2/DebuggerDriver.c` and
 `Dolphin/exi/EXIBios.c` (`auto_03_800A1A70_text`). They call nothing outside
 the range and are called only from `graphics/sprt.c` (`DrawSprite`,
-`fn_800B1EBC`, `fn_800B2854`); all but `fn_800A1A70` read `.sbss
+`loadSpriteTexture`, `initSpriteSystem`); all but `fn_800A1A70` read `.sbss
 lbl_803CC0F0`, and eight call the helper `fn_800A1B80`. Their objects fill
 exactly the unowned slots between the two SDK units in every section:
 `.data 0x8010F158-0x8010F160` (`fn_800A1F40`), `.sdata 0x803CBA98-0x803CBAC0`
@@ -1775,11 +1775,11 @@ Not merged: `fn_80023AA4` and `model/actor_array` (`initActorArray`) share
 The second `.bss` block (`0x802E4B00-0x802E5200`, after `mcard/mcard_scene`'s
 and before the SDK's) starts with `orderchange.c`'s pair at `0x802E4B00`
 and `0x802E4B14`. The next objects start at `0x802E4B28`
-(`fn_80048C28`, `fn_80048E00`), `0x802E4BB0` (`newMenuRelated`),
+(`fn_80048C28`, `setGXPerfCounter`), `0x802E4BB0` (`newMenuRelated`),
 `0x802E4BC0` (`resetAllFielderSplashes`, `resetFielderSplashState`,
 `updateFielderSplash`), `0x802E4CE8` (`mb_subfunc.c`). The `0x8023DD80` block
 confirms the 2026-11-21 split of `0x80039AA8-0x8003AE64`: `UITexture` (read
-only by `GetUITexture` ... `fn_8003A2EC`) then `lbl_802D3D80` (only
+only by `GetUITexture` ... `initScreenBlur`) then `lbl_802D3D80` (only
 `fn_8003A550` ... `fn_8003A85C`); those two units get `.bss
 0x8023DD80-0x802D3D80` and `0x802D3D80-0x802D4AC0`.
 
@@ -1787,7 +1787,7 @@ only by `GetUITexture` ... `fn_8003A2EC`) then `lbl_802D3D80` (only
 |---|---|---|---|
 | `team_management/orderchange.c` (`Matching`) | `.bss 0x802E4B00-0x802E4B28` | from `team_management/team_management.c` | The Star Player and chemistry buffers share this unit. See the 2026-12-12 link tests below. |
 | `team_management/team_management.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `team_management/team_management` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`pauseMenuSelection`) + `fn_800471F4` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`pauseMenuSelection`) and the words `0x803CBCCC`/`0x803CBCD0` (`fn_800471F4`) are packed in one 8-byte slot, `pauseMenuSelection`'s before `fn_800471F4`'s. `pauseMenuSelection`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
-| `graphics/gx_perf_overlay.c` | `.text 0x80048C14-0x80048EB8`, `extab 0x80006050-0x80006068`, `extabindex 0x80007BD8-0x80007BFC`, `.data 0x800FB4C8-0x800FB5B0`, `.bss 0x802E4B28-0x802E4BB0`, `.sdata 0x803CB838-0x803CB848`, `.sbss 0x803CBCE8-0x803CBCF0` | `fn_80048C14`, `fn_80048C1C`, `fn_80048C28`, `fn_80048D4C`, `fn_80048E00`, `fn_80048EA8` | every object is read only by these six and shared among them (`.sbss 0x803CBCE8`: four of them; `.sdata 0x803CB838`/`0x803CB83C`; `.bss 0x802E4B28`; `.data 0x800FB4C8`/`0x800FB554`), each run starting where the previous unit's ends; `fn_80048820`/`fn_80048BEC` (no data) stay unowned |
+| `graphics/gx_perf_overlay.c` | `.text 0x80048C14-0x80048EB8`, `extab 0x80006050-0x80006068`, `extabindex 0x80007BD8-0x80007BFC`, `.data 0x800FB4C8-0x800FB5B0`, `.bss 0x802E4B28-0x802E4BB0`, `.sdata 0x803CB838-0x803CB848`, `.sbss 0x803CBCE8-0x803CBCF0` | `fn_80048C14`, `drawGXPerfOverlay`, `fn_80048C28`, `fn_80048D4C`, `setGXPerfCounter`, `fn_80048EA8` | every object is read only by these six and shared among them (`.sbss 0x803CBCE8`: four of them; `.sdata 0x803CB838`/`0x803CB83C`; `.bss 0x802E4B28`; `.data 0x800FB4C8`/`0x800FB554`), each run starting where the previous unit's ends; `fn_80048820`/`fn_80048BEC` (no data) stay unowned |
 | `frontend/game_setup_screen.c` (`NonMatching`) | `.text 0x800542C4-0x800569C8`, `extab 0x80006240-0x80006278`, `extabindex 0x80007EC0-0x80007F14`, `.data 0x800FF540-0x801000A8`, `.bss 0x802E4BB0-0x802E4BC0` | `File_0x80056120` (`newMenuRelated`) + `fn_800542C4`, `fn_80054910`, `fn_80054B00`, `fn_80055374`, `fn_80055798`, `fn_800559EC` | `newMenuRelated`'s `.data lbl_800FF540` comes before `fn_800559EC`'s jump table, the last object before the 4-byte hole; `fn_800559EC` is called only by `newMenuRelated`, `fn_80054910`/`fn_80054B00`/`fn_80055374`/`fn_80055798` only by `fn_800559EC`, `fn_800542C4` only by `fn_80054B00` |
 
 `fn_800531D0`/`fn_80053810`/`fn_80053FE8` (a call chain ending in
@@ -1930,7 +1930,7 @@ one large struct, not one TU's objects.
 |---|---|---|
 | `ui/transition_portrait_draw.c` | `.text 0x8001FE00-0x80020048` (`fn_8001FE00`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `ui/match_transition` and `ui/scene_transition` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `calledWhenStartingMatch` (`ui/match_transition`, after it) is in the same TU is open: the two share only the `.bss` word `lbl_8037169C`. |
 | `mcard/mcard_message_box.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `fn_8004A34C`, `fn_8004A5B8`, `fn_8004A7D0`, `fn_8004A9E0`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `fn_8004A34C` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `gameSettingsRelated` of `frontend/game_settings_related`) and `effects/hand_foot_effects`'s `.data` (`0x800FB798`). `fn_8004A34C` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `fn_8004A5B8`, `fn_8004A7D0` and `fn_8004A9E0` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `fn_8003F2B8`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
-| `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data lbl_8010F460` (0xC00) and `lbl_80110060`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `lbl_802ED140`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
+| `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data debugFontPixels` (0xC00) and `debugFontPalette`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `drawThreadStack`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
 | `system/controller.c` | `.text 0x800A9520-0x800A983C` (`fn_800A9520`, `fn_800A97D0`, `fn_800A97EC`), `extab 0x80006758-0x80006760`, `extabindex 0x80008664-0x80008670`, `.data 0x80110080-0x80110090` | `.data lbl_80110080` (0x10, 8-aligned) sits between `graphics/debug_font`'s `.data` and `mcard.c`'s jump tables. Its readers are these three (`PADRead`/`PADClamp`/rumble code) and `PrepFilesToBeLoaded`, whose own `.data` slot is at `0x800E8EE8`, far earlier; `graphic.c`, the jukebox and `initInputDevices` (the units between the two `.data` neighbours) do not read it. |
 
 Not included, with the reason:
@@ -2488,7 +2488,7 @@ from `0x803C6780` is split by TU:
 | `0x803C7898-0x803C78A4` | `system/memory_stack.c` | `memoryUsedOrStorage` | the reader between `mcard.c` and `movie.c` |
 | `0x803C78A4-0x803C7A24` | `movie.c` | `lbl_803C78A4`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
 | `0x803C7A24-0x803C8A24` | `system/scene_task_list.c` | `DSS_Head1` | declared in its header |
-| `0x803C8A24-0x803CB1FC` | `sprt.c` | `lbl_803C8A24` | the only reader |
+| `0x803C8A24-0x803CB1FC` | `sprt.c` | `spriteFanVertices` | the only reader |
 | `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
 | `0x803CB49C-0x803CB6FC` | auto | `lbl_803CB49C` (now 0x60), `lbl_803CB5FC` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
 | `0x803CB6FC-0x803CB734` | `C3/skinning/SKNControl.c` | `SKAccBuffers` (now 0x18), `SKBuffers` | `sAccBuffers[2]` is 0x18. One TU, inflated by 0x10. |
@@ -3024,7 +3024,7 @@ symbol had to be split or trimmed to the object's real size:
 
 - `movie.c`: `lbl_802FB220` (`0x650`) is two `OSThread`s; `lbl_802FB870`
   (`0x3030`) is a message queue and two stacks.
-- `sprt.c`: `lbl_802FE918` and `lbl_802FF978` each hold a second array.
+- `sprt.c`: `spriteProjections` and `previousSpriteStates` each hold a second array.
 - `file/dvd_init.c`: `lbl_802EAF80` (`0x2040`) is two `0x1000` stacks and
   `loaderFileInfo`.
 - `mb_subfunc.c`: `lbl_802E4CE8` `0x518` to `0x500`; `lbl_803CBD24` `0xC` to `0x8`.
@@ -3280,8 +3280,8 @@ splits entry has a `.bss ... common` line. The commits on
 
 | Common | Owner | Evidence |
 |---|---|---|
-| DOL `lbl_803C5090` | `graphics/screen_capture.c` | only reader in its slot |
-| DOL `lbl_803C50B0` + `lbl_803C50DC` | `graphics/shadow_blob.c` | `GXTexObj` takes `0x2C = 0x20 + 0xC`; only reader |
+| DOL `screenBlurState` | `graphics/screen_capture.c` | only reader in its slot |
+| DOL `stadiumRampTexObj` + `stadiumRampTlutObj` | `graphics/shadow_blob.c` | `GXTexObj` takes `0x2C = 0x20 + 0xC`; only reader |
 | DOL `lbl_803C5EF8` | `frontend/File_0x80049878.c` | only reader |
 | DOL `lbl_803C5F74` + `charSelectStruct` | `frontend/character_select.c` | `0xB4 = 0x20 + 0x94`; only unit reading both |
 | DOL `lbl_803C60BC` + `cameras` | `graphics/camera_projection.c` | `0x2E0 = 0x40 + 0x2A0`; only reader |

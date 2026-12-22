@@ -44,7 +44,7 @@ extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 so
 extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
 extern u8 g_SceneEffects[];
 extern void startScreenCaptureTask(void);
-extern void fn_8003AE5C(u8 mode);
+extern void setShadowGreyLevel(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
 typedef struct {
     u32 words[28];
@@ -353,7 +353,7 @@ void updateStadiumFileHeaders(void* file) {
     }
     *(void**)(((u8*)&g_UNK_StadiumDetails) + 0) = texture + 4;
     ((u8*)&g_UNK_StadiumDetails)[0x774] = 0;
-    fn_8003AE5C(((u8*)&g_UNK_StadiumDetails)[0x771]);
+    setShadowGreyLevel(((u8*)&g_UNK_StadiumDetails)[0x771]);
 
     texture = bytes + *(u32*)(bytes + 0x28);
     convertTextureHeader(texture);
@@ -371,9 +371,9 @@ void updateStadiumFileHeaders(void* file) {
     if (*(u32*)(bytes + 0x30) != 0) {
         texture = bytes + *(u32*)(bytes + 0x30);
         convertTextureHeader(texture);
-        GXTexObjRelated((TextureRecord*)texture);
+        initStadiumRampTexObj((TextureRecord*)texture);
     }
-    maybeUpdateFunctionPointer(fn_3_35F0);
+    setShadowCopyCallback(fn_3_35F0);
 }
 
 void fn_3_5E60(void) {
@@ -493,32 +493,32 @@ void drawStadiumObjects(void) {
         STADIUM_DRAW_STATE->rotation -= 6.2831855f;
     }
 
-    if (returnScissorMode() >= 2) {
+    if (getScissorMode() >= 2) {
         task = &STADIUM_DRAW_STATE->_2A8[drawBufferIndex];
         task->viewIndex = 1;
-        PSMTXCopy(returnFloatFromModeIndex(1)->view, task->view);
+        PSMTXCopy(getDrawCamera(1)->view, task->view);
         addDrawCallback(0, task);
         addDrawCallback(0, &lbl_3_data_960[1][drawBufferIndex]);
         task = &STADIUM_DRAW_STATE->_1C8[drawBufferIndex];
         task->viewIndex = 1;
         PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
-        PSMTXCopy(returnFloatFromModeIndex(1)->view, task->view);
+        PSMTXCopy(getDrawCamera(1)->view, task->view);
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
             addDrawCallback(0, task);
         }
         addDrawCallback(0, &lbl_3_data_9B0[1][drawBufferIndex]);
     }
-    if (returnScissorMode() > 2) {
+    if (getScissorMode() > 2) {
         for (i = 0; i < STADIUM_EXTRA_VIEW_COUNT; i++) {
             task = &STADIUM_DRAW_STATE->_548[i][drawBufferIndex];
             task->viewIndex = i + 2;
-            PSMTXCopy(returnFloatFromModeIndex(i + 2)->view, task->view);
+            PSMTXCopy(getDrawCamera(i + 2)->view, task->view);
             addDrawCallback(0, task);
             addDrawCallback(0, &lbl_3_data_960[i + 2][drawBufferIndex]);
             task = &STADIUM_DRAW_STATE->_388[i][drawBufferIndex];
             task->viewIndex = i + 2;
             PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
-            PSMTXCopy(returnFloatFromModeIndex(i + 2)->view, task->view);
+            PSMTXCopy(getDrawCamera(i + 2)->view, task->view);
             if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
                 addDrawCallback(0, task);
             }
@@ -527,14 +527,14 @@ void drawStadiumObjects(void) {
     }
     task = &STADIUM_DRAW_STATE->_0E8[drawBufferIndex];
     task->viewIndex = 0;
-    PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
+    PSMTXCopy(getDrawCamera(0)->view, task->view);
     addDrawCallback(0, task);
     addDrawCallback(0, &lbl_3_data_960[0][drawBufferIndex]);
     addDrawCallback(0, &lbl_3_data_7DC[drawBufferIndex]);
     task = &STADIUM_DRAW_STATE->_008[drawBufferIndex];
     task->viewIndex = 0;
     PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
-    PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
+    PSMTXCopy(getDrawCamera(0)->view, task->view);
     addDrawCallback(0, task);
     addDrawCallback(0, &lbl_3_data_9B0[0][drawBufferIndex]);
 
@@ -555,17 +555,17 @@ void drawStadiumObjects(void) {
     if (g_SceneEffects[0x3E0] != 0) {
         drawSun();
     }
-    lbl_803C5090[0x1D] = light->_0C;
-    *(f32*)(lbl_803C5090 + 0) = light->_00;
-    *(f32*)(lbl_803C5090 + 4) = 1.0f / getCameraByMode(0)->zoom;
-    lbl_803C5090[0x17] = light->_0D;
-    *(f32*)(lbl_803C5090 + 8) = light->_04;
-    *(f32*)(lbl_803C5090 + 0xC) = light->_08;
-    *(u16*)(lbl_803C5090 + 0x14) = light->_0E;
-    lbl_803C5090[0x18] = 0;
-    lbl_803C5090[0x1A] = 0xFF;
-    lbl_803C5090[0x1B] = 0xFF;
-    lbl_803C5090[0x1C] = 0xFF;
+    screenBlurState[0x1D] = light->_0C;
+    *(f32*)(screenBlurState + 0) = light->_00;
+    *(f32*)(screenBlurState + 4) = 1.0f / getCameraByMode(0)->zoom;
+    screenBlurState[0x17] = light->_0D;
+    *(f32*)(screenBlurState + 8) = light->_04;
+    *(f32*)(screenBlurState + 0xC) = light->_08;
+    *(u16*)(screenBlurState + 0x14) = light->_0E;
+    screenBlurState[0x18] = 0;
+    screenBlurState[0x1A] = 0xFF;
+    screenBlurState[0x1B] = 0xFF;
+    screenBlurState[0x1C] = 0xFF;
     startScreenCaptureTask();
 }
 
@@ -1035,11 +1035,11 @@ void fn_3_38E8(void (*func)(Mtx view, int flag, u32 pass)) {
 void fn_3_3818(void) {
     int slot = !drawBufferIndex;
     if (lbl_3_data_A10[slot] != 0) {
-        int mode = ((int (*)(void))returnScissorMode)() - 1;
+        int mode = ((int (*)(void))getScissorMode)() - 1;
         do {
             camera_803c639c_s* camera;
             setScissorAndProjection(mode);
-            camera = returnFloatFromModeIndex(mode);
+            camera = getDrawCamera(mode);
             lbl_3_data_A10[!drawBufferIndex](camera->view, 0, 0);
         } while (mode-- != 0);
         lbl_3_data_A10[!drawBufferIndex] = 0;

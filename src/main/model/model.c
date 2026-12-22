@@ -410,7 +410,7 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
         }                                   \
     } while (0)
 #define STADIUM_HOOK() (lbl_803CB7AC[drawBufferIndex == 0])
-#define CAMERA_VIEW(mode) ((MtxPtr)((u8*)returnFloatFromModeIndex(mode) + 0x40))
+#define CAMERA_VIEW(mode) ((MtxPtr)((u8*)getDrawCamera(mode) + 0x40))
 #define RUN_STADIUM_HOOK(mode, arg)                      \
     if (STADIUM_HOOK() != NULL) {                        \
         STADIUM_HOOK()(CAMERA_VIEW(mode), (arg), 1);     \
@@ -622,10 +622,10 @@ static inline void enableStadiumShadows(void) {
     dir.x /= len;
     dir.y /= len;
     dir.z /= len;
-    fn_8003A540(0);
+    setShadowMapSuppressed(0);
     hugeAnimStruct._3086 = 1;
     DrawShadows(1);
-    updateVectorInArray(0, dir);
+    setShadowLightDir(0, dir);
     setShadowCallback(fn_8001AAF0);
     setShadowModelCallback(fn_8001AB10);
     base = (u32)hugeAnimStruct.offsetTable;
@@ -738,7 +738,7 @@ static inline void setLightDirection(LightState* light) {
     dir.y = light->dir.y;
     dir.z = light->dir.z;
     PSVECNormalize(&dir, &dir);
-    updateVectorInArray(0, dir);
+    setShadowLightDir(0, dir);
 }
 static inline void loadStadiumLights(u8 stadium) {
     int i;
@@ -784,7 +784,7 @@ static inline void applyStadiumLightParams(void) {
     dir.y = lbl_80367318.lights[0].pos.y;
     dir.z = lbl_80367318.lights[0].pos.z;
     PSVECNormalize(&dir, &dir);
-    updateVectorInArray(0, dir);
+    setShadowLightDir(0, dir);
     LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
@@ -1280,7 +1280,7 @@ extern u8 lbl_803CBBF9;
 extern f32 lbl_803CB7BC;
 extern u8 lbl_803CB7C0;
 extern u8 lbl_803CB7C1;
-extern u8 fn_8003AE54(void);
+extern u8 getShadowGreyLevel(void);
 void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim, int arg5);
 static inline void swapShortPair(ShortsTableOwner* owner, u16 first, u16 second) {
     u16 b;
@@ -4465,7 +4465,7 @@ void fn_8001AAA4(void) {
 }
 
 void fn_8001AAF0(ActorObjectTable** table, ShadowState* state) {
-    fn_8003AC90();
+    setupFlatShadowTev();
 }
 
 void fn_8001AB10(StadiumModel* model, Mtx camera) {
@@ -4493,13 +4493,13 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
         } else if (fade < 0.0f) {
             fade = 0.0f;
         }
-        color.r = color.g = color.b = fadeColorChannel(fade, fn_8003AE54());
+        color.r = color.g = color.b = fadeColorChannel(fade, getShadowGreyLevel());
         color.a = 0xFF;
     } else {
         if (obj->_25D != 1 || obj->shadowAlpha == 0) {
             return;
         }
-        color.r = color.g = color.b = fn_8003AE54();
+        color.r = color.g = color.b = getShadowGreyLevel();
         color.a = obj->shadowAlpha;
     }
     GXSetChanMatColor(GX_COLOR0A0, color);
@@ -4514,19 +4514,19 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
         for (bone = (sBone*)skinActor->drawPriorityList.Head; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
             if (bone->dispObj != NULL) {
                 DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
-                fn_8003A8A0(bone->dispObj, world, 1);
+                drawDisplayObjectFlat(bone->dispObj, world, 1);
             }
         }
         skinActor = ((ActorObjectEntry*)model)->actor;
         if (skinActor->skinObject != NULL) {
             if (skinActor->skHeader != NULL) {
-                fn_8003A8A0(skinActor->skinObject, world, 0);
+                drawDisplayObjectFlat(skinActor->skinObject, world, 0);
             } else {
                 DOVARenderSkin(skinActor->skinObject, camera, skinActor->skinMtxArray, skinActor->skinInvTransposeMtxArray,
                                0, NULL);
             }
         }
-        color.r = color.g = color.b = fn_8003AE54();
+        color.r = color.g = color.b = getShadowGreyLevel();
         color.a = 0xFF;
         GXSetChanMatColor(GX_COLOR0A0, color);
         return;
@@ -4553,7 +4553,7 @@ void drawShadowMap(void) {
     camera_803c639c_s* view;
     f32 mag;
 
-    if (*HA(0x3087) != 0 && fn_8003A538() == 0) {
+    if (*HA(0x3087) != 0 && getShadowMapSuppressed() == 0) {
         DrawShadows(*HA(0x3086));
     } else {
         DrawShadows(FALSE);
@@ -4563,29 +4563,29 @@ void drawShadowMap(void) {
     GXGetProjectionv(projection);
     GXGetViewportv(viewport);
     GXGetScissor(&scissorLeft, &scissorTop, &scissorWidth, &scissorHeight);
-    fn_800BEC00(isToyField);
+    setShadowUpFlipped(isToyField);
     if (isToyField) {
-        view = returnFloatFromModeIndex(returnsCurrentMode());
+        view = getDrawCamera(getCurrentDrawView());
         PSVECSubtract(&view->eye, &view->target, &toEye);
         toEye.y = 2.0f * -toEye.y;
         mag = PSVECMag(&toEye);
         if (mag) {
             PSVECNormalize(&toEye, &toEye);
             dir = toEye;
-            updateVectorInArray(0, dir);
+            setShadowLightDir(0, dir);
         }
     } else {
         fn_800BD1E8(NULL);
     }
 
     if (GetDrawShadows()) {
-        ((Vec*)&cam)[0] = returnFloatFromModeIndex(0)->eye;
-        ((Vec*)&cam)[2] = returnFloatFromModeIndex(0)->target;
-        ((Vec*)&cam)[1] = returnFloatFromModeIndex(0)->Up;
-        PSMTXCopy(returnFloatFromModeIndex(0)->view, cam.viewMtx);
+        ((Vec*)&cam)[0] = getDrawCamera(0)->eye;
+        ((Vec*)&cam)[2] = getDrawCamera(0)->target;
+        ((Vec*)&cam)[1] = getDrawCamera(0)->Up;
+        PSMTXCopy(getDrawCamera(0)->view, cam.viewMtx);
         setShadowViewport(hugeAnimStruct.actorTables[0], &cam);
         setShadowModelCallback(fn_8001AB10);
-        fn_800BDFE0(hugeAnimStruct.actorTables[0]);
+        drawActorTableShadows(hugeAnimStruct.actorTables[0]);
         if (*(void (**)(void))HA(0x308C) != NULL) {
             (*(void (**)(void))HA(0x308C))();
         }
@@ -5636,7 +5636,7 @@ void updateModelAnimations(void) {
                 PSMTXTransApply(mtx, mtx, obj->pos.x, obj->pos.y, obj->pos.z);
                 PSMTXMultVec(mtx, &point, &point);
                 transformed = point;
-                setVectors(transformed);
+                addShadowBoundsPoint(transformed);
             }
             applyModelEffects(obj, entry);
         }
@@ -5671,7 +5671,7 @@ void updateModelAnimations(void) {
                                     RAD2DEG * *(f32*)(item + 0x14), RAD2DEG * *(f32*)(item + 0x18));
                 }
             }
-            fn_800BD8C4(hugeAnimStruct.actorTables[1], (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            fn_800BD8C4(hugeAnimStruct.actorTables[1], (MtxPtr)((u8*)getDrawCamera(0) + 0x40));
         }
         if (hugeAnimStruct.actorCount != 0) {
             for (i = 0; i < hugeAnimStruct.actorCount; i++) {
@@ -5684,10 +5684,10 @@ void updateModelAnimations(void) {
                                     RAD2DEG * *(f32*)(item + 0x14), RAD2DEG * *(f32*)(item + 0x18));
                 }
             }
-            fn_800BD8C4(hugeAnimStruct.actorTables[2], (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            fn_800BD8C4(hugeAnimStruct.actorTables[2], (MtxPtr)((u8*)getDrawCamera(0) + 0x40));
         }
         if (HA_U32(0x3070) != 0) {
-            ((void (*)(MtxPtr))HA_U32(0x3070))((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            ((void (*)(MtxPtr))HA_U32(0x3070))((MtxPtr)((u8*)getDrawCamera(0) + 0x40));
             HA_U32(0x3070) = 0;
         }
     }
@@ -5726,9 +5726,9 @@ void fn_8001DB74(ActorObjectTable* table) {
                 if (entry->applyControl != 0) {
                     fn_800BDA24(entry);
                 }
-                for (mode = 0; mode < returnScissorMode(); mode++) {
+                for (mode = 0; mode < getScissorMode(); mode++) {
                     viewIndex = mode;
-                    view = returnFloatFromModeIndex(viewIndex)->view;
+                    view = getDrawCamera(viewIndex)->view;
                     shift = mode * 3;
                     mask = ~(3 << shift);
                     if (hugeAnimStruct._307A == 5) {
@@ -5903,7 +5903,7 @@ void setupStadiumLights(void) {
     GXSetCurrentGXThread();
     if (*HA(0x307A) != 0) {
         applyStadiumLights();
-        mode = returnScissorMode() - 1;
+        mode = getScissorMode() - 1;
         do {
             setScissorAndProjection(mode);
             if (*HA(0x307A) == 3) {
@@ -5913,7 +5913,7 @@ void setupStadiumLights(void) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
                 if (*HA(0x307E) != 0) {
-                    setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                    setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
                     updateAndDrawParticles();
                 }
             } else if (*HA(0x307A) == 5) {
@@ -5926,7 +5926,7 @@ void setupStadiumLights(void) {
                 if (*(u16*)HA(0x3078) != 0) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
-                setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
                 updateAndDrawParticles();
             } else if (*HA(0x307A) != 0) {
                 RUN_STADIUM_HOOK(mode, 0);
@@ -5943,7 +5943,7 @@ void setupStadiumLights(void) {
                 }
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
                 if (*HA(0x307E) != 0) {
-                    setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                    setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
                     updateAndDrawParticles();
                 }
             }
@@ -5957,7 +5957,7 @@ void setupStadiumLights(void) {
                 STADIUM_HOOK() = NULL;
             }
         }
-        setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+        setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
         updateAndDrawParticles();
     }
 }

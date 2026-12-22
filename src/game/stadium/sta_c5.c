@@ -2328,9 +2328,9 @@ void fn_3_EEE3C(void) {
     Vec pos;
     MtxPtr m;
 
-    lbl_803C5090[0x1D] = 1;
-    fn_8003A144();
-    SetDisplayStateTexture(returnTexture(), 0, 0);
+    screenBlurState[0x1D] = 1;
+    captureFullFrame();
+    SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (node = node->firstChild; node != NULL; node = node->nextSibling, GXSetTevDirect(GX_TEVSTAGE0)) {
@@ -2341,7 +2341,7 @@ void fn_3_EEE3C(void) {
         fn_3_EE96C(&pos);
         if (node->dispObj != NULL) {
             DOSetWorldMatrix(node->dispObj, node->worldMtx);
-            fn_3_EE67C((DKJungleDispObj*)node->dispObj, returnFloatFromModeIndex(returnsCurrentMode())->view);
+            fn_3_EE67C((DKJungleDispObj*)node->dispObj, getDrawCamera(getCurrentDrawView())->view);
         }
     }
 }
@@ -2423,7 +2423,7 @@ void fn_3_EE96C(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = getCameraByMode(returnsCurrentMode());
+    camera = getCameraByMode(getCurrentDrawView());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);
@@ -2595,7 +2595,7 @@ void fn_3_EE100(DKJungleDispObj* obj, Mtx view) {
     camMtx[1][2] *= scale;
     PSMTXConcat(camMtx, model, model);
     PSMTXIdentity(tmp);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTX44Copy(cam->proj, proj);
     tmp[0][0] = proj[0][0];
     tmp[0][2] = proj[0][2];

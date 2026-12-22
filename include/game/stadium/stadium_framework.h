@@ -243,7 +243,7 @@ extern f32 lbl_3_data_11178[5];
 int randomizeAndLoadSoundEffect(int soundId, int arg);
 void maybeYoshiParkGXRelated(void);
 void fn_3_B8184(StadiumModel* model, Mtx m);
-void fn_8003A8A0(struct DODisplayObj* dispObj, Mtx m, int arg);
+void drawDisplayObjectFlat(struct DODisplayObj* dispObj, Mtx m, int arg);
 s32 fn_3_B827C(void);
 void fn_3_B828C(s32 value);
 void fn_3_B8298(void);

@@ -67,11 +67,11 @@ void starEffectGlow_queue(void) {
 
     entry = &sEntries[count][slot];
     entry->counter = activeCount;
-    fn_80024390(returnFloatFromModeIndex(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
+    fn_80024390(getDrawCamera(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
     PSMTXTrans(entry->transform, g_SceneEffects.starEffectPos.x,
                g_SceneEffects.starEffectPos.y,
                g_SceneEffects.starEffectPos.z);
-    PSMTXConcat(returnFloatFromModeIndex(0)->view, entry->transform, entry->transform);
+    PSMTXConcat(getDrawCamera(0)->view, entry->transform, entry->transform);
 
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
         effectIndex = 2;

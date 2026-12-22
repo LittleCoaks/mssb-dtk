@@ -81,8 +81,8 @@ void ACTSetSpeed(void *actor, f32 speed);
 void updateBoneParam(void *actor, s32 flag);
 void Set_FUN_800b2b6c(void *actor, s32 value);
 void fn_800BDA24(void *obj);
-void *returnFloatFromModeIndex(s32 mode);
-s32 returnScissorMode(void);
+void *getDrawCamera(s32 mode);
+s32 getScissorMode(void);
 s32 fn_800B3C04(s32 arg, void *root, Mtx m);
 
 static u16 numberGlyphs[16];
@@ -115,7 +115,7 @@ void LITXForm(void *arg0, void *arg1);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
 void PSMTXCopy(const Mtx src, Mtx dest);
-void graphics_relatedToVsScreen(void);
+void updateCameraMatrices(void);
 void fn_2_6A87C(void);
 void menuCamera_update(void *arg);
 void fn_2_9007C(void);
@@ -1048,7 +1048,7 @@ void fn_2_47FF8(void) {
     memcpy((u8 *)getCameraByMode(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
     *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
     PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(getCameraByMode(0)->view));
-    graphics_relatedToVsScreen();
+    updateCameraMatrices();
 }
 
 // .text:0x00047CFC size:0x2FC mapped:0x80686D90
@@ -1157,8 +1157,8 @@ void fn_2_47B24(u16 *list) {
                 if (obj[0x6C] != 0) {
                     fn_800BDA24(obj);
                 }
-                for (k = 0; k < returnScissorMode(); k++) {
-                    cam = (u8 *)returnFloatFromModeIndex(k) + 0x40;
+                for (k = 0; k < getScissorMode(); k++) {
+                    cam = (u8 *)getDrawCamera(k) + 0x40;
                     PSMTXTrans(mtx, *(f32 *)(anim + 0x34), *(f32 *)(anim + 0x38), *(f32 *)(anim + 0x3C));
                     PSMTXConcat((f32 (*)[4])cam, mtx, mtx);
                     root = *(u8 **)obj;

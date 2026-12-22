@@ -83,7 +83,7 @@ void challengeCaptainRelated(void);
 void fn_8004D4F0(int team, int charID, BOOL add);
 
 
-void fn_80052D70(void);
+void initCameras(void);
 void makeLookAtMatrix(Mtx viewMtx, Vec *eye, Vec *up, Vec *at);
 
 extern float lbl_2_data_20EC[3];
@@ -216,7 +216,7 @@ void fn_2_16460(void) {
     lbl_2_bss_1010C.unk40 += lbl_2_bss_1010C.unk4C;
     lbl_2_bss_1010C.unk44 += lbl_2_bss_1010C.unk50;
 
-    fn_80052D70();
+    initCameras();
 
     cam = getCameraByMode(0);
     cam->eye.x = captainSelect_cameraEye.x;
@@ -226,7 +226,7 @@ void fn_2_16460(void) {
     cam->target.y = captainSelect_cameraTarget.y;
     cam->target.z = captainSelect_cameraTarget.z;
 
-    graphics_relatedToVsScreen();
+    updateCameraMatrices();
 
     makeLookAtMatrix(lbl_2_bss_1010C.viewMtx, eye, &captainSelect_cameraUp, at);
 }

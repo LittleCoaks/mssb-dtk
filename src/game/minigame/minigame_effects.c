@@ -57,8 +57,8 @@ extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, MGFxSlot* 
 
 extern MGParticle* sortParticleList(MGParticle* particles, int count);
 extern void selectSpriteRenderState(int arg);
-extern void fn_800B27DC(Mtx44 proj, int arg);
-extern void fn_800B1468(Vec* quad, int arg, void* texture);
+extern void setCurrentSpriteProjection(Mtx44 proj, int arg);
+extern void drawTexturedSpriteQuad(Vec* quad, int arg, void* texture);
 
 
 
@@ -408,11 +408,11 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         dir = screen;
         angle = (f64)(rand() % 15000) / 1000.0;
@@ -547,12 +547,12 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
-        fn_800B27DC(proj, 0);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        setCurrentSpriteProjection(proj, 0);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         setTextRenderingMode(2);
         i = 7;
@@ -582,7 +582,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[2].z = step.z;
                 quad[3].z = step.z;
                 setTextRenderingMode(3);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
                 if (i >= 4) {
                     g = 0.5f * (f32)(7 - i) / 4.0f + 0.5f;
                 } else {
@@ -598,7 +598,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].x = step.x + h;
                 quad[3].y = step.y - h;
                 setTextRenderingMode(2);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
                 break;
             }
         } while (i-- != 0);
@@ -968,7 +968,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
     case 1: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1002,7 +1002,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 2: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1039,7 +1039,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 3: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1119,7 +1119,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->delay = 0;
                     p->_4F = 0xFF;
                     chainChomp_placeItemSparkle(p, TRUE);
-                    cam = returnFloatFromModeIndex(returnsCurrentMode());
+                    cam = getDrawCamera(getCurrentDrawView());
                     world.x = p->origin.x;
                     world.y = p->origin.y;
                     world.z = p->origin.z;
@@ -1187,7 +1187,7 @@ void chainChomp_initItemSparkleFly(MGParticle* p) {
 
 // .text:0x1524E8 size:0x2AC
 void chainChomp_placeItemSparkle(MGParticle* p, u8 randomize) {
-    camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
+    camera_803c639c_s* cam = getDrawCamera(getCurrentDrawView());
     f32 scale;
     Mtx rotMtx;
     Vec v;

@@ -131,7 +131,7 @@ Changing `u8 baseCurrentlyOn` to `s8` in a widely included header touched one un
 seen: game/game/fielding/fielder, game/game/sound/m_sound, game/game/stadium/sta_c2
 
 ### Optimizer pragma closes one function → a source-shape gap, keep searching
-In 36 bracketed tests, every setting that changed bytes regressed its function, and every setting that did not change bytes tied the whole-file flag. A file-wide optimizer pragma regressed 7 functions. A setting that fixes one cluster can disturb another, so retest it after the structural fixes. Do not commit the pragma. In sprt, `opt_loop_invariants off` around fn_800B2854 gave 95.87, the same as the source fix found next (a conditional expression the loop optimizer does not move, loops.md).
+In 36 bracketed tests, every setting that changed bytes regressed its function, and every setting that did not change bytes tied the whole-file flag. A file-wide optimizer pragma regressed 7 functions. A setting that fixes one cluster can disturb another, so retest it after the structural fixes. Do not commit the pragma. In sprt, `opt_loop_invariants off` around initSpriteSystem gave 95.87, the same as the source fix found next (a conditional expression the loop optimizer does not move, loops.md).
 seen: game/game/batting/batter, runner, main/main/graphics/sprt
 
 ### Pragma or option looks accepted → check legality with a standalone compile
