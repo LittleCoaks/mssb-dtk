@@ -418,7 +418,7 @@ void captainSelectLoad_drawTask(void) {
             removeCurrentDrawingItem();
             break;
         }
-    notDone:
+    notDone: // goto: testing i after the loop, or an inline check, does not match
         if (capSelectState.initialModelsLoaded != 0) {
             captainSelectLoad_updateModels();
         }
@@ -631,7 +631,7 @@ void captainSelectLoad_allocModelFileBuffers(void) {
             }
         }
     }
-done:
+done: // goto: leaves both loops; an inline that returns maxSize does not match
     size = (maxSize + 31) & ~31;
     hugeAnimStruct.modelData = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount);
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
@@ -658,6 +658,9 @@ void captainSelectLoad_allocHandFileBuffers(void) {
     u32 maxSize = 0;
     u32 size;
 
+    // Not a proven bug: this sizes the buffers from the first character's hand files, and 20 of the
+    // 324 hand files are larger, but nothing loads one here. captainSelectLoad_setupModel points
+    // bufs[] at the captain's own model file, which holds its hands.
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 9; j++) {
             if (i * 9 + j == CHAR_ID_MAX || j != 0) {
@@ -671,7 +674,7 @@ void captainSelectLoad_allocHandFileBuffers(void) {
             }
         }
     }
-done:
+done: // goto: leaves both loops, as in captainSelectLoad_allocModelFileBuffers
     size = (maxSize + 31) & ~31;
     captainHandFileBuffer = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount * 2);
     for (i = 0; i < capSelectState.modelSlotCount; i++) {

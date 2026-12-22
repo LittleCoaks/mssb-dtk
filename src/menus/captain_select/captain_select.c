@@ -260,24 +260,16 @@ void captainSelect_handleInputs(int port) {
         input.processedInput = 0;
         input.newInput = 0;
         input.currentHeldInput = 0;
-        goto commonTail;
-    }
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] == 1) {
+    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] == 1) {
         input.processedInput = 0;
         input.newInput = 0;
         input.currentHeldInput = 0;
-        goto commonTail;
-    }
-
-    if (capSelectState.captainLocked[slot] != 0) {
+    } else if (capSelectState.captainLocked[slot] != 0) {
         input.currentHeldInput = Static_Stats_Tables.controllerInputs[p].currentHeldInput & INPUT_BUTTON_B;
         input.newInput = Static_Stats_Tables.controllerInputs[p].newInput & INPUT_BUTTON_B;
         input.processedInput = Static_Stats_Tables.controllerInputs[p].processedInput & INPUT_BUTTON_B;
         goto callScreenInputs;
-    }
-
-    if (cssWork.zMenuOpen[slot] != 0) {
+    } else if (cssWork.zMenuOpen[slot] != 0) {
         u16 newI = Static_Stats_Tables.controllerInputs[p].newInput;
         if (newI & INPUT_BUTTON_RIGHT) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_MAIN) {
@@ -312,7 +304,6 @@ void captainSelect_handleInputs(int port) {
         input.processedInput = Static_Stats_Tables.controllerInputs[p].processedInput;
     }
 
-commonTail:
     /* Retail clears both debug menus every frame, so neither debug branch runs.
      * The dead arm tested an input, not debugUnlockMenu; any button test gives
      * the same bytes, so START is a guess. */
@@ -383,7 +374,7 @@ commonTail:
     }
 
     if ((input.processedInput & DPAD_MASK) == 0 || (input.processedInput & INPUT_TRIGGER_R) != 0) {
-    callScreenInputs:
+    callScreenInputs: // goto: repeating the call at each jump does not match
         captainSelectScreenInputs((u8)port, input.currentHeldInput, input.newInput, input.processedInput);
         return;
     }

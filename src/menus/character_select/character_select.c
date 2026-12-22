@@ -336,7 +336,7 @@ void characterSelectControls(u16 port) {
                     }
                 }
             }
-        found:
+        found: // goto: leaves both loops; a flag or an inline search does not match
             if (cssWork.variantChanged[team] == 0) {
                 return;
             }
@@ -556,7 +556,7 @@ void css_randomFillByChemistry(u8 port) {
                     }
                 }
             }
-        found:
+        found: // goto: leaves both loops; a flag or an inline search does not match
             cursorPositions.roster.rosterCharID[port][i] = id;
             empty--;
             cursorPositions.roster.chemWCaptain[port][i] =
@@ -605,7 +605,7 @@ void css_randomFillAny(u8 port) {
                     }
                 }
             }
-        found:
+        found: // goto: leaves both loops; a flag or an inline search does not match
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
                 // BUG: both branches pass player 1, whichever port player 1 uses.
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
@@ -751,11 +751,11 @@ void css_randomFillByClass(u8 port) {
                 }
                 goto found;
             }
-        random:
+        random: // goto: marking "no candidate" in id does not match
             do {
                 id = randRangeInclusive(CHAR_ID_MIN, CHAR_ID_MAX);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
-        found:
+        found: // goto: skips the random pick
             addRemoveCharVariantRelated(port, id, TRUE);
             for (g = 0; g < 9; g++) {
                 for (j = 0; j < 5; j++) {
@@ -769,7 +769,7 @@ void css_randomFillByClass(u8 port) {
                     }
                 }
             }
-        done:
+        done: // goto: leaves both loops; a flag or an inline search does not match
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
                 // BUG: both branches pass player 1, whichever port player 1 uses.
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
@@ -1033,12 +1033,12 @@ void characterSelectAPress(int port) {
                         }
                     }
                 }
-            found:
+            found: // goto: leaves both loops; a flag or an inline search does not match
                 if (group != -1) {
                     for (i = 0; i < 9; i++) {
                         for (j = 0; j < 5; j++) {
                             if (cursorPositions.roster.rosterCharID[port][i] == variantPairs[group][j] && i != slot && variantPairs[group][j] != CHAR_ID_NONE) {
-                                goto done;
+                                goto done; // another variant is still on the roster
                             }
                         }
                     }
@@ -1358,7 +1358,7 @@ void css_fillSlotRandomly(u8 slot, u8 team) {
     s32 j;
     s32 k;
 
-retry:
+retry: // goto: a do loop around an inline search does not match
     if (slot == 0) {
         inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
         lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
@@ -1447,7 +1447,7 @@ s8 css_findVariantGroupOnRoster(s32 id) {
         }
     }
 
-done:
+done: // goto: leaves both loops; a flag or an inline search does not match
     if (found == -1) {
         return (s8)found;
     }
@@ -1922,7 +1922,7 @@ void css_fillEmptySlotWithMario(u8 slot, u8 team) {
     s32 k;
     s32 id;
 
-retry:
+retry: // goto: an endless loop with breaks does not match
     while (Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_MARIO] != FALSE) {
     }
     for (j = 0; j < slot; j++) {
@@ -1984,7 +1984,7 @@ s32 css_pickOtherPresetLineup(s8 port) {
         ret = 1;
         break;
     }
-retry:
+retry: // goto: an endless loop with breaks does not match
     for (i = 0; i < 9; i++) {
         u8 id = inMemRoster[(s8)other][i].stats.CharID;
         for (j = 0; j < 9; j++) {
@@ -2402,7 +2402,7 @@ void css_initCursorsAndGrid(void) {
                     }
                 }
             }
-        next:;
+        next:; // goto: leaves all three loops; an inline that returns does not match
         }
         cssWork.rosterComplete[0] = TRUE;
     } else {
@@ -3330,7 +3330,7 @@ void css_removeCharacterAtCursor(u8 port, s32 id) {
                         }
                     }
                 }
-            found:
+            found: // goto: leaves both loops; a flag or an inline search does not match
                 for (k = 0; k < 9; k++) {
                     for (j = 0; j < 5; j++) {
                         if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][j] && variantPairs[group][j] != CHAR_ID_NONE &&
@@ -3366,7 +3366,7 @@ void css_removeCharacterAtCursor(u8 port, s32 id) {
                     }
                 }
             }
-        found2:
+        found2: // goto: as above
             for (k = 0; k < 9; k++) {
                 for (j = 0; j < 5; j++) {
                     if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][j] && variantPairs[group][j] != CHAR_ID_NONE &&
@@ -3733,7 +3733,7 @@ void css_updateLineupEditor(u8 port) {
                     }
                 }
             }
-        found:
+        found: // goto: leaves both loops; a flag or an inline search does not match
             if (cssWork.variantChanged[team] == 0) {
                 return;
             }
