@@ -2951,7 +2951,7 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 mode, void (*callbac
     obj->_270[1] = 0;
     obj->_270[2] = 0;
     obj->_273 = 0;
-    obj->shadowAlpha = 0xFF;
+    obj->alpha = 0xFF;
 
     switch (obj->charId) {
     case CHAR_ID_DK:
@@ -3882,11 +3882,11 @@ void drawActorShadow(StadiumModel* model, Mtx camera) {
         color.r = color.g = color.b = fadeColorChannel(fade, getShadowGreyLevel());
         color.a = 0xFF;
     } else {
-        if (obj->drawMode != 1 || obj->shadowAlpha == 0) {
+        if (obj->drawMode != 1 || obj->alpha == 0) {
             return;
         }
         color.r = color.g = color.b = getShadowGreyLevel();
-        color.a = obj->shadowAlpha;
+        color.a = obj->alpha;
     }
     GXSetChanMatColor(GX_COLOR0A0, color);
     if (isToyField) {
@@ -4019,21 +4019,21 @@ void copyAnimationStructures(void) {
     memcpy(destAnimStructs, hugeAnimStruct.pool, sizeof(destAnimStructs));
 }
 
-static inline void setActorAttachment(CharacterModel* obj, int attach) {
+static inline void setActorMirrored(CharacterModel* obj, int mirrored) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
 
-    if (attach == 0) {
+    if (mirrored == 0) {
         entry->mirrorBones = 0;
     } else {
         entry->mirrorBones = (u32)obj->mirrorBones;
     }
 }
 
-void setCharacterMirrored(int index, int attach) {
+void setCharacterMirrored(int index, int mirrored) {
     CharacterModel* obj = hugeAnimStruct.objects[index];
 
     if (obj != NULL) {
-        setActorAttachment(obj, attach);
+        setActorMirrored(obj, mirrored);
     }
 }
 
@@ -4338,7 +4338,7 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMot
     }
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        setActorAttachment(cur, mirrored);
+        setActorMirrored(cur, mirrored);
     }
     obj->rootMotionKept = keepRootMotion;
 }
@@ -4432,7 +4432,7 @@ void applyCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMotion, s1
     }
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        setActorAttachment(cur, mirrored);
+        setActorMirrored(cur, mirrored);
     }
     obj->rootMotionKept = keepRootMotion;
 }
@@ -5113,7 +5113,7 @@ void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera) {
     ActorObjectEntry* entry;
     CharacterModel* obj;
     u16 i;
-    u8 lightLevel = 0xFF;
+    u8 alpha = 0xFF;
     GXColor ambient = inputParams[g_d_GameSettings._54].ambient;
 
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
@@ -5136,11 +5136,11 @@ void drawCharacterActors(ActorObjectTable* table, int group, MtxPtr camera) {
         if (entry->applyControl == 0) {
             continue;
         }
-        if (lightLevel != obj->shadowAlpha) {
-            lightLevel = obj->shadowAlpha;
-            if (0xFF - lightLevel != 0) {
-                ambient.a = lightLevel;
-                if (lightLevel == 0) {
+        if (alpha != obj->alpha) {
+            alpha = obj->alpha;
+            if (0xFF - alpha != 0) {
+                ambient.a = alpha;
+                if (alpha == 0) {
                     continue;
                 }
                 adjustLightingParams(1, ambient);

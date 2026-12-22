@@ -30,7 +30,7 @@ ParticleBurstParams defaultDustParamsData = {
 s32 montyDustStart[3] = { 500000, 2050000, 200000 };   // phase
 s32 montyDustEnd[3] = { 1100000, 2300000, 500000 };  // end
 s32 montyDustPeriod[3] = { 450000, 400000, 400000 };    // period
-s32 montyDustLimit[3] = { 1100000, 2400000, 600000 };  // limit
+s32 montyHiddenFrames[3] = { 1100000, 2400000, 600000 };  // not drawn: from [0] to [1], or before [2]
 ParticleBurstParams montyDustParams[3] = {
     { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
     { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
@@ -70,7 +70,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
 
     if (obj->charId == CHAR_ID_MONTY) {
         if (arg1 == 0x48) {
-            if (frame < (f32)montyDustLimit[2] / 100000.0f) {
+            if (frame < (f32)montyHiddenFrames[2] / 100000.0f) {
                 obj->drawMode = 2;
             }
             endF = (f32)montyDustEnd[2] / 100000.0f;
@@ -95,7 +95,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
                 }
             }
         } else {
-            if (frame >= (f32)montyDustLimit[0] / 100000.0f && frame < (f32)montyDustLimit[1] / 100000.0f) {
+            if (frame >= (f32)montyHiddenFrames[0] / 100000.0f && frame < (f32)montyHiddenFrames[1] / 100000.0f) {
                 obj->drawMode = 2;
             }
             for (i = 0; i < 2; i++) {
