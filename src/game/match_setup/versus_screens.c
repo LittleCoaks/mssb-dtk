@@ -23,6 +23,7 @@
 #include "game/animation/animation_init.h"
 #include "game/math/game_math.h"
 #include "game/camera/cutscene_state.h"
+#include "game/stadium/stadium_hazards.h" // lbl_803C5090
 #include "Dolphin/mtx.h"
 #include "stl/math.h"
 #include "stl/string.h"
@@ -271,22 +272,6 @@ typedef struct VsFadeItem {
     /*0x22*/ s16 shakeState; // homeRunTrot_shakeCameraOnFootsteps
 } VsFadeItem;
 
-typedef struct VsFadeParams {
-    /*0x00*/ f32 _00;
-    /*0x04*/ u8 _04[0x10];
-    /*0x14*/ s16 _14;
-    /*0x16*/ u8 _16;
-    /*0x17*/ u8 _17;
-    /*0x18*/ u8 _18;
-    /*0x19*/ u8 _19;
-    /*0x1A*/ u8 _1A;
-    /*0x1B*/ u8 _1B;
-    /*0x1C*/ u8 _1C;
-    /*0x1D*/ u8 _1D;
-} VsFadeParams;
-
-extern VsFadeParams lbl_803C5090;
-
 s32 tripleCameraMotionIDs[55] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x79, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -318,8 +303,8 @@ s32 cameraTargetBodyParts[54] = {
 static struct {
     s32 state;
     u8 _04[0x24];
-} whiteScreenFadeOut;
-static s32 whiteScreenHoldState;
+} crossfadeTaskState;
+static s32 holdPictureTaskState;
 static s32 pad_05_00000098_bss;
 
 static inline void vsScreenAdvanceFrame(void) {
@@ -441,7 +426,7 @@ void postReplayBatterCelebration(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
-            insertSceneTask(whiteScreen_hold, 6);
+            insertSceneTask(cutscene_holdPictureTask, 6);
             g_GameLogic.gameStatusStep = 1;
         }
         break;
@@ -576,7 +561,7 @@ void homeRunTrot(void) {
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
-            insertSceneTask(whiteScreen_hold, 6);
+            insertSceneTask(cutscene_holdPictureTask, 6);
             g_GameLogic.gameStatusStep = 1;
         }
         break;
@@ -1135,39 +1120,40 @@ BOOL chooseVsScreenSituation(void) {
 }
 
 // .text:0x00021DE4 size:0x130 mapped:0x80660E78
-void whiteScreen_hold(void) {
+// Keeps the last picture of the scene before on screen for holdPictureFrames.
+void cutscene_holdPictureTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
-    switch (whiteScreenHoldState) {
+    switch (holdPictureTaskState) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
-        whiteScreenHoldState = whiteScreenHoldState + 1;
+        lbl_803C5090.flags = 9; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT
+        lbl_803C5090.scale = 1.0f;
+        lbl_803C5090.textureHeight = 0x1C0;
+        lbl_803C5090.repeat = 1;
+        lbl_803C5090.textMode = 0;
+        lbl_803C5090.red = 0xFF;
+        lbl_803C5090.green = 0xFF;
+        lbl_803C5090.blue = 0xFF;
+        lbl_803C5090.alpha = 0xFF;
+        holdPictureTaskState = holdPictureTaskState + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
+        lbl_803C5090.flags = 8; // UI_BLUR_TINT
+        lbl_803C5090.scale = 1.0f;
+        lbl_803C5090.textureHeight = 0x1C0;
+        lbl_803C5090.repeat = 1;
+        lbl_803C5090.textMode = 0;
+        lbl_803C5090.red = 0xFF;
+        lbl_803C5090.green = 0xFF;
+        lbl_803C5090.blue = 0xFF;
+        lbl_803C5090.alpha = 0xFF;
         item->frame = item->frame + 1;
         if (g_pCamera->scripts[0].holdPictureFrames <= item->frame) {
             g_pCamera->scripts[0].holdPictureActive = 0;
             removeCurrentDrawingItem();
-            whiteScreenHoldState = 0;
+            holdPictureTaskState = 0;
         }
         break;
     case 2:
@@ -1176,39 +1162,40 @@ void whiteScreen_hold(void) {
 }
 
 // .text:0x00021C90 size:0x154 mapped:0x80660D24
-void whiteScreen_fadeOut(void) {
+// Fades the last picture of the scene before out over the new one.
+void cutscene_crossfadeTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
-    switch (whiteScreenFadeOut.state) {
+    switch (crossfadeTaskState.state) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
-        whiteScreenFadeOut.state = whiteScreenFadeOut.state + 1;
+        lbl_803C5090.flags = 9; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT
+        lbl_803C5090.scale = 1.0f;
+        lbl_803C5090.textureHeight = 0x1C0;
+        lbl_803C5090.repeat = 1;
+        lbl_803C5090.textMode = 0;
+        lbl_803C5090.red = 0xFF;
+        lbl_803C5090.green = 0xFF;
+        lbl_803C5090.blue = 0xFF;
+        lbl_803C5090.alpha = item->alpha;
+        crossfadeTaskState.state = crossfadeTaskState.state + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
+        lbl_803C5090.flags = 8; // UI_BLUR_TINT
+        lbl_803C5090.scale = 1.0f;
+        lbl_803C5090.textureHeight = 0x1C0;
+        lbl_803C5090.repeat = 1;
+        lbl_803C5090.textMode = 0;
+        lbl_803C5090.red = 0xFF;
+        lbl_803C5090.green = 0xFF;
+        lbl_803C5090.blue = 0xFF;
+        lbl_803C5090.alpha = item->alpha;
         item->frame = item->frame + 1;
         if (g_pCamera->scripts[0].crossfadeFrames <= item->frame) {
             g_pCamera->scripts[0].crossfadeActive = 0;
             removeCurrentDrawingItem();
-            whiteScreenFadeOut.state = 0;
+            crossfadeTaskState.state = 0;
         } else {
             item->alpha = 0xFF - (item->frame * 0xFF) / g_pCamera->scripts[0].crossfadeFrames;
         }

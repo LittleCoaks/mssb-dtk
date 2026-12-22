@@ -62,7 +62,7 @@ extern SimulationControl g_SimulationControl;
 #define BOD_FIREWORK_RUMBLE_COUNT 10
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
-    launchFirework((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
+    launchFirework((pos), &getCameraByMode(0)->eye, (count), 1)
 
 static inline BOOL bOD_isCurrentRoster(s8 i) {
     return i == g_Minigame.rosterID;
@@ -146,7 +146,7 @@ void bOD_AmbientFireworks(void) {
             count = rand() % 4 + 4;
         }
 
-        launchFirework((int)&pos, (int)&cam->eye, count, 0);
+        launchFirework(&pos, &cam->eye, count, 0);
         bOD_biggerFireworkNextInd = !bOD_biggerFireworkNextInd;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;

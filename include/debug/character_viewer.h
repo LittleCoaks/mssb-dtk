@@ -167,6 +167,7 @@ typedef struct HandPoseState {
 #define HUGE_ANIM_RECORD_T DbgActorExt
 #define HUGE_ANIM_OBJECT_T DbgActor
 #include "HugeAnimStruct.h"
+#include "game/animation/firework_point.h"
 
 
 typedef struct DbgScene {
@@ -314,15 +315,6 @@ typedef struct DbgTreeNode {
     /*0x0C*/ u8 padC[4];
     /*0x10*/ struct DbgTreeNode *child;
 } DbgTreeNode;
-
-/* As in main/effects/particle_effects.c. The first record of a shape is its header: color holds
- * 0x8000 (the points have a z) | the point count, x, y and z hold the range of the coordinates. */
-typedef struct FireworkPoint {
-    /*0x0*/ u16 color; // index into the colours
-    /*0x2*/ u16 x;
-    /*0x4*/ u16 y;
-    /*0x6*/ u16 z;
-} FireworkPoint;
 
 typedef struct DbgFileEnt {
     /*0x0*/ const char *name;
