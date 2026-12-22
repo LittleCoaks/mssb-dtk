@@ -7227,7 +7227,7 @@ void challengeBoard_setup(void) {
     }
     for (j = 0; j < 6; j++) {
         mapObject_placeOnMap(j + MAP_OBJECT_MARKER_FIRST);
-        mapObject_placeOnMap(j + 0x10);
+        mapObject_placeOnMap(j + MAP_OBJECT_MARKER_EXTRA_FIRST);
         if ((challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_BEATEN ||
              challengeState->mapNodes[challenge_getStartNode(j)].state == CHALLENGE_NODE_STATE_DONE) &&
             challengeState->captain != j) {
@@ -7827,7 +7827,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
-        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
@@ -7930,7 +7930,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:
-        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == MAP_ACTOR_BOWSER_JR) {
             mapActor_setResult(MAP_ACTOR_PLAYER, 0);
             challenge_showMapHud();
             menuWork->waitTimer = 10;

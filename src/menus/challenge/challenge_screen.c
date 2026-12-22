@@ -1013,7 +1013,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = TEAM_STAR_WAIT_LOAD;
         break;
     case TEAM_STAR_WAIT_LOAD:
-        if ((s32)g_DiskLoader.loadStatus.flags[1] == 1) {
+        if ((s32)g_DiskLoader.loadStatus.flags[1] == DISK_LOAD_NONE_RUNNING) {
             DRAW_STATE(node) = TEAM_STAR_CONVERT;
         }
         break;

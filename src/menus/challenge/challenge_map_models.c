@@ -286,7 +286,7 @@ void mapModels_loadActorsTask(void) {
         task->phase = LOAD_ACTORS_WAIT_CAPTAIN;
         break;
     case LOAD_ACTORS_WAIT_CAPTAIN:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             task->phase = LOAD_ACTORS_TRANSFER_HOST;
         }
         break;
@@ -296,7 +296,7 @@ void mapModels_loadActorsTask(void) {
         task->phase = LOAD_ACTORS_WAIT_HOST;
         break;
     case LOAD_ACTORS_WAIT_HOST:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             if (task->timer == menuWork->actorCount) {
                 task->phase = LOAD_ACTORS_SETUP;
             } else {
@@ -365,7 +365,7 @@ void mapModels_loadToadsworthTask(void) {
         task->phase = LOAD_CHARACTER_WAIT_DISK;
         break;
     case LOAD_CHARACTER_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             task->phase = LOAD_CHARACTER_SETUP_ACTORS;
         }
         break;
@@ -402,7 +402,7 @@ void mapModels_loadRecordsCharacterTask(void) {
         task->phase = LOAD_CHARACTER_WAIT_DISK;
         break;
     case LOAD_CHARACTER_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             task->phase = LOAD_CHARACTER_SETUP_ACTORS;
         }
         break;
@@ -433,7 +433,7 @@ void mapModels_loadMapTask(void) {
         task->phase = LOAD_MAP_WAIT_DISK;
         break;
     case LOAD_MAP_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             task->phase = LOAD_MAP_UNPACK;
         }
         break;
@@ -473,7 +473,7 @@ void mapModels_loadCupsTask(void) {
         task->phase = LOAD_CUPS_WAIT_DISK;
         break;
     case LOAD_CUPS_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             task->phase = LOAD_CUPS_UNPACK;
         }
         break;
@@ -530,7 +530,7 @@ void mapModels_allocActors(void) {
     for (i = 0; i < 4; i++) {
         hugeAnimStructPtr->runnerCharId[i] = -1;
     }
-    hugeAnimStructPtr->loadState = 0;
+    hugeAnimStructPtr->loadState = CHAR_LOAD_IDLE;
     hugeAnimStructPtr->_2D7A[1] = 0;
 }
 #pragma dont_inline reset

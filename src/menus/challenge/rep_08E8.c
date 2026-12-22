@@ -959,7 +959,7 @@ static inline void resetSelectionSlots(void) {
     hugeAnimStruct.runnerCharId[1] = -1;
     hugeAnimStruct.runnerCharId[2] = -1;
     hugeAnimStruct.runnerCharId[3] = -1;
-    hugeAnimStruct.loadState = 0;
+    hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
     HUGE_ANIM_FLAG(0x2D7B) = 0;
     HUGE_ANIM_FLAG(0x2D7C) = 0;
 }
@@ -977,7 +977,7 @@ void menuPreview_loadCharacterTask(void) {
         initMenuModelLights();
         menuCamera_snapToPreset();
         initMenuPreviewSlots();
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         previewLoadState = PREVIEW_LOAD_CHARACTER;
         break;
     case PREVIEW_LOAD_CHARACTER:
@@ -985,7 +985,7 @@ void menuPreview_loadCharacterTask(void) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
             previewLoadState = PREVIEW_LOAD_SETUP;
-            hugeAnimStruct.loadState = 0;
+            hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
             currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }

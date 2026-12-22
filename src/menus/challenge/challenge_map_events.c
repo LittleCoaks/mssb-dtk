@@ -125,7 +125,7 @@ void mapEvent_raiseCaptainMarker(void) {
             MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_BEATEN;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             mapObject_placeOnMap(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST);
-            mapObject_placeOnMap(menuWork->beatenCaptain + 16);
+            mapObject_placeOnMap(menuWork->beatenCaptain + MAP_OBJECT_MARKER_EXTRA_FIRST);
             mapObject_setState(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_MARKER_APPEAR);
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
             task->phase = TIMED_PHASE_WAIT;
