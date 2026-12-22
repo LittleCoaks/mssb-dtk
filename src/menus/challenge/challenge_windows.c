@@ -258,7 +258,7 @@ void challenge_showDifficultyUnlockedTask(void) {
     case PROMPT_PHASE_SETUP:
         activate = FALSE;
         if (!superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] &&
-            challengeState->difficulty < 3) {
+            challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             activate = TRUE;
         }
         challenge_recordDifficultyCleared();
@@ -306,7 +306,7 @@ void challenge_showDifficultyUnlockedTask(void) {
 void challenge_recordDifficultyCleared(void) {
     challengeState->clearedDifficulty = challengeState->difficulty;
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
-    if (challengeState->difficulty < 3) {
+    if (challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
         if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {
             superstarFlagsPtr->clearedCaptain[challengeState->captain] = TRUE;
         }
@@ -446,14 +446,14 @@ void menuMessage_showBubblesTask(void) {
         if (cur->bubbleStart[0] == 1) {
             cur->bubbleStart[0] = 0;
             switch (menuWork->bubbleKind[0]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
@@ -461,14 +461,14 @@ void menuMessage_showBubblesTask(void) {
         if (cur->bubbleStart[1] == 1) {
             cur->bubbleStart[1] = 0;
             switch (menuWork->bubbleKind[1]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
@@ -508,14 +508,14 @@ void menuMessage_closeWindowsTask(void) {
         }
         if (menuWork->bubbleShown[0] != 0) {
             switch (menuWork->bubbleKind[0]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
@@ -526,14 +526,14 @@ void menuMessage_closeWindowsTask(void) {
         }
         if (menuWork->bubbleShown[1] != 0) {
             switch (menuWork->bubbleKind[1]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
@@ -573,14 +573,14 @@ void menuMessage_hideBubblesTask(void) {
         if (cur->arg == 0 || cur->arg == 2) {
             if (menuWork->bubbleShown[0] != 0) {
                 switch (menuWork->bubbleKind[0]) {
-                case 0:
+                case MESSAGE_BUBBLE_ROUND:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                     break;
-                case 1:
+                case MESSAGE_BUBBLE_CLOUD:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                     break;
-                case 2:
-                case 3:
+                case MESSAGE_BUBBLE_SPIKY:
+                case MESSAGE_BUBBLE_SPIKY_BURST:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                     break;
                 }
@@ -589,14 +589,14 @@ void menuMessage_hideBubblesTask(void) {
         if (cur->arg == 1 || cur->arg == 2) {
             if (menuWork->bubbleShown[1] != 0) {
                 switch (menuWork->bubbleKind[1]) {
-                case 0:
+                case MESSAGE_BUBBLE_ROUND:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                     break;
-                case 1:
+                case MESSAGE_BUBBLE_CLOUD:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                     break;
-                case 2:
-                case 3:
+                case MESSAGE_BUBBLE_SPIKY:
+                case MESSAGE_BUBBLE_SPIKY_BURST:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                     break;
                 }
