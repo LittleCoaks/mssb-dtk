@@ -9,6 +9,9 @@
 
 extern SimulationControl g_SimulationControl;
 
+// Cross products with a magnitude inside this band mean the two segments are parallel.
+#define PARALLEL_CROSS_EPSILON 0.01f
+
 static inline int randomIntGameInline(int max) {
     int ret;
     int absmax = ABS(max);
@@ -290,7 +293,7 @@ bool calculateLineIntersection(VecXZ* out, VecXZ* a, VecXZ* b) {
     f32 cross_mag = ((a[1].x - a[0].x) * (b[1].z - b[0].z)) - ((a[1].z - a[0].z) * (b[1].x - b[0].x));
 
     // If the magnitude is near zero, the lines are parallel or coincident
-    if (cross_mag >= -0.01f && cross_mag <= 0.01f) {
+    if (cross_mag >= -PARALLEL_CROSS_EPSILON && cross_mag <= PARALLEL_CROSS_EPSILON) {
         return false;
     }
 

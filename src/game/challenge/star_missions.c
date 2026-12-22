@@ -12,6 +12,7 @@
 #include "game/ball/ball_visuals.h"
 #include "game/hud/match_hud_state.h"
 #include "game/stats/result_stats.h"
+#include "menus/challenge/challenge_tables.h"
 
 ScoutState scoutState;
 
@@ -994,7 +995,7 @@ void starMissionsWholeGame(void) {
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
                 if ((req[i].flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) && Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER &&
-                    g_Challenge.currentNode != 0x2A) {
+                    g_Challenge.currentNode != CHALLENGE_MAP_NODE_BOWSER_CAPTAIN) {
                     MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
