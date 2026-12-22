@@ -267,8 +267,8 @@ void fn_2_87114(void) {
 }
 
 // .text:0x000870D4 size:0x40 mapped:0x806C6168
-void recordsTrophy_setSceneActive(f32 arg) {
-    if (arg) {
+void recordsTrophy_setSceneActive(f32 active) {
+    if (active) {
         lbl_2_bss_340140->_307A = 3;
     } else {
         lbl_2_bss_340140->_307A = 0;
@@ -456,142 +456,142 @@ void recordsTrophy_updateModels(void) {
 
         CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, RAD2DEG * trophyModelRotation[0],
                         RAD2DEG * trophyModelRotation[1], RAD2DEG * trophyModelRotation[2]);
+        // BUG: recordsTrophyWon has four entries, one per cup, but there are 20 to 30 models. The
+        // models past the fourth read whatever follows it. Nothing calls this file's scene.
         lbl_2_bss_340140->actorTables[2]->entries[i].applyControl = recordsTrophyWon[i];
     }
 }
 
 // .text:0x00085D6C size:0x704 mapped:0x806C4E00
-void recordsTrophy_updateCamera(TrophyCamera *self) {
+void recordsTrophy_updateCamera(TrophyCamera *camera) {
     switch (trophyCameraMode) {
     case 0:
-        recordsTrophy_updateFixedCamera(self);
+        recordsTrophy_updateFixedCamera(camera);
         break;
     case 1:
-        recordsTrophy_updateDebugFreeLook(self);
+        recordsTrophy_updateDebugFreeLook(camera);
         break;
     case 2:
-        recordsTrophy_updateDebugOrbit(self);
+        recordsTrophy_updateDebugOrbit(camera);
         break;
     }
-    applyYScale14Over15(self, self);
+    applyYScale14Over15(camera, camera);
 }
 
 // .text:0x00085AC0 size:0x2AC mapped:0x806C4B54
-void recordsTrophy_updateDebugFreeLook(TrophyCamera *self) {
-    Mtx m1;
-    Mtx m2;
-    Mtx m3;
+void recordsTrophy_updateDebugFreeLook(TrophyCamera *camera) {
+    Mtx rotX;
+    Mtx rotY;
+    Mtx rot;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec ang;
     Vec fwd = { 0.0f, 0.0f, 1.0f };
     f32 cosY;
     f32 sinY;
-    u8 *raw = (u8 *)&g_PadInput;
 
     if ((g_PadInput[0].hold & INPUT_TRIGGER_Z) == 0) {
-        self->pitch -= (s8)raw[0x13];
-        self->yaw += (s8)raw[0x12];
-        self->strafeSpeed = (s8)raw[0x10] / -256.0f;
-        self->distance = (s8)raw[0x11] / 256.0f;
-        self->eye.y += (u8)raw[0x15] / 1024.0f;
-        self->eye.y -= (u8)raw[0x14] / 1024.0f;
+        camera->pitch -= g_PadInput[0].substickY;
+        camera->yaw += g_PadInput[0].substickX;
+        camera->strafeSpeed = g_PadInput[0].stickX / -256.0f;
+        camera->distance = g_PadInput[0].stickY / 256.0f;
+        camera->eye.y += g_PadInput[0].triggerR / 1024.0f;
+        camera->eye.y -= g_PadInput[0].triggerL / 1024.0f;
     }
 
-    ang.x = self->pitch;
-    ang.y = self->yaw;
+    ang.x = camera->pitch;
+    ang.y = camera->yaw;
     ang.z = 0.0f;
     PSVECScale(&ang, 9.58738e-5f, &ang);
-    PSMTXRotRad(m1, 'X', ang.x);
-    PSMTXRotRad(m2, 'Y', ang.y);
-    sinY = m2[0][2];
-    cosY = m2[0][0];
-    PSMTXConcat(m2, m1, m3);
+    PSMTXRotRad(rotX, 'X', ang.x);
+    PSMTXRotRad(rotY, 'Y', ang.y);
+    sinY = rotY[0][2];
+    cosY = rotY[0][0];
+    PSMTXConcat(rotY, rotX, rot);
 
-    PSMTXMultVec(m3, &fwd, &self->target);
+    PSMTXMultVec(rot, &fwd, &camera->target);
 
-    self->eye.x += self->distance * sinY - self->strafeSpeed * cosY;
-    self->eye.z += self->distance * cosY + self->strafeSpeed * sinY;
-    self->target.x += self->eye.x;
-    self->target.y += self->eye.y;
-    self->target.z += self->eye.z;
+    camera->eye.x += camera->distance * sinY - camera->strafeSpeed * cosY;
+    camera->eye.z += camera->distance * cosY + camera->strafeSpeed * sinY;
+    camera->target.x += camera->eye.x;
+    camera->target.y += camera->eye.y;
+    camera->target.z += camera->eye.z;
 
-    makeLookAtMatrix(self->view, &self->eye, &up, &self->target);
+    makeLookAtMatrix(camera->view, &camera->eye, &up, &camera->target);
 }
 
 // .text:0x000858A4 size:0x21C mapped:0x806C4938
-void recordsTrophy_updateDebugOrbit(TrophyCamera *self) {
-    Mtx m1;
-    Mtx m2;
-    Mtx m3;
+void recordsTrophy_updateDebugOrbit(TrophyCamera *camera) {
+    Mtx rotX;
+    Mtx rotY;
+    Mtx rot;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec ang;
     Vec pos = { 0.0f, 0.0f, 1.0f };
-    u8 *raw = (u8 *)&g_PadInput;
 
     if ((g_PadInput[0].hold & INPUT_TRIGGER_Z) == 0) {
-        self->pitch -= (s8)raw[0x13];
-        self->yaw += (s8)raw[0x12];
-        self->distance += (s8)raw[0x11] / 256.0f;
-        self->target.y += (u8)raw[0x15] / 1024.0f;
-        self->target.y -= (u8)raw[0x14] / 1024.0f;
+        camera->pitch -= g_PadInput[0].substickY;
+        camera->yaw += g_PadInput[0].substickX;
+        camera->distance += g_PadInput[0].stickY / 256.0f;
+        camera->target.y += g_PadInput[0].triggerR / 1024.0f;
+        camera->target.y -= g_PadInput[0].triggerL / 1024.0f;
     }
 
-    ang.x = self->pitch;
-    ang.y = self->yaw;
+    ang.x = camera->pitch;
+    ang.y = camera->yaw;
     ang.z = 0.0f;
     PSVECScale(&ang, 9.58738e-5f, &ang);
-    PSMTXRotRad(m1, 'X', ang.x);
-    PSMTXRotRad(m2, 'Y', ang.y);
-    PSMTXConcat(m1, m2, m3);
+    PSMTXRotRad(rotX, 'X', ang.x);
+    PSMTXRotRad(rotY, 'Y', ang.y);
+    PSMTXConcat(rotX, rotY, rot);
 
-    pos.z = -self->distance;
-    PSMTXMultVec(m3, &pos, &pos);
-    PSVECAdd(&pos, &self->target, &self->eye);
+    pos.z = -camera->distance;
+    PSMTXMultVec(rot, &pos, &pos);
+    PSVECAdd(&pos, &camera->target, &camera->eye);
 
-    PSMTXMultVec(m3, &up, &pos);
-    makeLookAtMatrix(self->view, &self->eye, &pos, &self->target);
+    PSMTXMultVec(rot, &up, &pos);
+    makeLookAtMatrix(camera->view, &camera->eye, &pos, &camera->target);
 }
 
 // .text:0x0008563C size:0x268 mapped:0x806C46D0
-void recordsTrophy_updateFixedCamera(TrophyCamera *self) {
-    Mtx m1;
-    Mtx m2;
-    Mtx m3;
+void recordsTrophy_updateFixedCamera(TrophyCamera *camera) {
+    Mtx rotX;
+    Mtx rotY;
+    Mtx rot;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec ang;
     Vec fwd = { 0.0f, 0.0f, 1.0f };
     f32 cosY;
     f32 sinY;
 
-    self->pitch = 0xC19F;
-    self->yaw = 0;
-    self->strafeSpeed = 0.0f;
-    self->distance = 0.0f;
+    camera->pitch = 0xC19F;
+    camera->yaw = 0;
+    camera->strafeSpeed = 0.0f;
+    camera->distance = 0.0f;
 
-    ang.x = self->pitch;
-    ang.y = self->yaw;
+    ang.x = camera->pitch;
+    ang.y = camera->yaw;
     ang.z = 0.0f;
     PSVECScale(&ang, 9.58738e-5f, &ang);
-    PSMTXRotRad(m1, 'X', ang.x);
-    PSMTXRotRad(m2, 'Y', ang.y);
-    sinY = m2[0][2];
-    cosY = m2[0][0];
-    PSMTXConcat(m2, m1, m3);
+    PSMTXRotRad(rotX, 'X', ang.x);
+    PSMTXRotRad(rotY, 'Y', ang.y);
+    sinY = rotY[0][2];
+    cosY = rotY[0][0];
+    PSMTXConcat(rotY, rotX, rot);
 
-    PSMTXMultVec(m3, &fwd, &self->target);
+    PSMTXMultVec(rot, &fwd, &camera->target);
 
-    self->eye.x += self->distance * sinY - self->strafeSpeed * cosY;
-    self->eye.z += self->distance * cosY + self->strafeSpeed * sinY;
-    self->target.x += self->eye.x;
-    self->target.y += self->eye.y;
-    self->target.z += self->eye.z;
+    camera->eye.x += camera->distance * sinY - camera->strafeSpeed * cosY;
+    camera->eye.z += camera->distance * cosY + camera->strafeSpeed * sinY;
+    camera->target.x += camera->eye.x;
+    camera->target.y += camera->eye.y;
+    camera->target.z += camera->eye.z;
 
-    self->eye.x = trophyCameraPoses[trophyModelLayout][0];
-    self->eye.y = trophyCameraPoses[trophyModelLayout][1];
-    self->eye.z = trophyCameraPoses[trophyModelLayout][2];
-    self->target.x = trophyCameraPoses[trophyModelLayout][3];
-    self->target.y = trophyCameraPoses[trophyModelLayout][4];
-    self->target.z = trophyCameraPoses[trophyModelLayout][5];
+    camera->eye.x = trophyCameraPoses[trophyModelLayout][0];
+    camera->eye.y = trophyCameraPoses[trophyModelLayout][1];
+    camera->eye.z = trophyCameraPoses[trophyModelLayout][2];
+    camera->target.x = trophyCameraPoses[trophyModelLayout][3];
+    camera->target.y = trophyCameraPoses[trophyModelLayout][4];
+    camera->target.z = trophyCameraPoses[trophyModelLayout][5];
 
-    makeLookAtMatrix(self->view, &self->eye, &up, &self->target);
+    makeLookAtMatrix(camera->view, &camera->eye, &up, &camera->target);
 }

@@ -37,10 +37,10 @@ extern u8 trophyCameraMode;
 
 void fn_2_190DC(void *table, void *view);
 
-void recordsTrophy_updateFixedCamera(TrophyCamera *self);
-void recordsTrophy_updateDebugOrbit(TrophyCamera *self);
-void recordsTrophy_updateDebugFreeLook(TrophyCamera *self);
-void recordsTrophy_updateCamera(TrophyCamera *self);
+void recordsTrophy_updateFixedCamera(TrophyCamera *camera);
+void recordsTrophy_updateDebugOrbit(TrophyCamera *camera);
+void recordsTrophy_updateDebugFreeLook(TrophyCamera *camera);
+void recordsTrophy_updateCamera(TrophyCamera *camera);
 void recordsTrophy_updateModels(void);
 void recordsTrophy_updateFirstModelHeading(void);
 void recordsTrophy_resetPositions(void);
@@ -49,7 +49,7 @@ void recordsTrophy_initLights(void);
 void recordsTrophy_resetCamera(void);
 void recordsTrophy_drawModels(void);
 void recordsTrophy_drawScene(void);
-void recordsTrophy_setSceneActive(f32 arg);
+void recordsTrophy_setSceneActive(f32 active);
 void fn_2_87114(void);
 void recordsTrophy_allocModels(void);
 void recordsTrophy_initScene(void);

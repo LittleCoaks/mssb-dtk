@@ -6,13 +6,13 @@
 #include "main/system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records/records_work.h"
+#include "menus/system/menu_tables.h"
 #include "menus/records/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 
 // Local prototypes for symbols owned by other units.
-s16 largeMenuTable_getRequestedState(void *arg0);
 void fn_2_1FF10(s32 arg0);
 void fn_2_1FFC4(s32 arg0);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
@@ -1534,37 +1534,16 @@ s16 lbl_2_data_29700[36] = {
 };
 
 
-#define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 
 static inline u16 recordsButtons(void) {
     return g_PadInput[menuWork->activePort].trg;
 }
 
-static inline TextGraphicsObject *nodeOf(TextScene *scene, MenuEntry *entry) {
-    return graphicsRelatedArray[scene->firstHandle + entry->handle].object;
+static inline UIRecord *recordOf(TextScene *scene, MenuEntry *entry) {
+    return (UIRecord *)graphicsRelatedArray[scene->firstHandle + entry->handle].object;
 }
 
-static inline void nodeShow(TextGraphicsObject *node) {
-    node->flags |= UI_FLAG_VISIBLE;
-}
-
-static inline void nodeHide(TextGraphicsObject *node) {
-    node->flags &= ~UI_FLAG_VISIBLE;
-}
-
-static inline void nodeSetPlayMode(TextGraphicsObject *node, u8 value) {
-    ((UIRecord *)node)->playMode = value;
-}
-
-static inline u32 nodeFrame(TextGraphicsObject *node) {
-    return ((UIRecord *)node)->frame;
-}
-
-static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
-    ((UIRecord *)node)->frame = value;
-}
-
-static inline s16 workTableLookup(void) {
+static inline s16 selectedEntryPageCount(void) {
     return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
 }
 
@@ -1588,17 +1567,17 @@ static inline void copyRecordRankings(void) {
 
 // .text:0x000587F8 size:0xFA4 mapped:0x8069788C
 void records_debugMenuTask(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
     RecordCharacterFlags *characterFlags = &lbl_80354768;
     s32 i;
     u8 idx;
 
-    switch ((s8)ITEM_STATE(item)) {
+    switch (item->phase) {
     case 0:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        ITEM_STATE(item) = 1;
+        item->phase = 1;
         break;
     case 1:
         fn_2_1FFC4(8);
@@ -1608,7 +1587,7 @@ void records_debugMenuTask(void) {
             case 0:
                 if (menuWork->debugMenuCursor == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
-                        ITEM_STATE(item) = 4;
+                        item->phase = 4;
                     }
                 }
                 break;
@@ -1619,6 +1598,8 @@ void records_debugMenuTask(void) {
                 }
                 break;
             case 2:
+                // BUG: the loops in this case and in cases 4 and 7 reuse i, so changing one of
+                // these lines ends the outer loop and the lines below it are not drawn that frame.
                 if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < 32; i++) {
@@ -1684,13 +1665,13 @@ void records_debugMenuTask(void) {
         }
 
         if ((recordsButtons() & INPUT_BUTTON_B) || g_PadInput[0].substickY > 50) {
-            ITEM_STATE(item) = 4;
+            item->phase = 4;
         }
         break;
     case 4:
-        item->currentDrawingItem->state = 1;
+        item->parent->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        item->phase = 0;
         break;
     }
 }
@@ -1726,7 +1707,7 @@ void records_loadSelectedGrandPrixRecord(void) {
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
 void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
-    nodeHide(nodeOf(scene, entry));
+    recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
@@ -1759,12 +1740,12 @@ void fn_2_58328(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1772,7 +1753,7 @@ void fn_2_58328(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1786,12 +1767,12 @@ void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1799,7 +1780,7 @@ void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1813,12 +1794,12 @@ void fn_2_58098(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1826,7 +1807,7 @@ void fn_2_58098(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1840,12 +1821,12 @@ void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1853,7 +1834,7 @@ void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1867,55 +1848,55 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetFrame(nodeOf(scene, entry), 0);
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->frame = 0;
         fn_80036134(scene, 0x1E, entry->row, entry->row + 5);
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING: {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
-            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, entry), 0x140000);
-                nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            if ((recordOf(scene, entry)->frame >> 16) >= 20) {
+                recordOf(scene, entry)->frame = 20 << 16;
+                recordOf(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
         } else {
-            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0xA) {
-                nodeSetFrame(nodeOf(scene, entry), 0xA0000);
-                nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+            if ((recordOf(scene, entry)->frame >> 16) >= 10) {
+                recordOf(scene, entry)->frame = 10 << 16;
+                recordOf(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
         }
         break;
     }
-    case 0x25: {
+    case ENTRY_STATE_SHOWN: {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
-            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
-            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, entry), 0x140000);
+            recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+            if ((recordOf(scene, entry)->frame >> 16) >= 20) {
+                recordOf(scene, entry)->frame = 20 << 16;
             }
         } else {
-            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
-            if ((nodeFrame(nodeOf(scene, entry)) >> 16) <= 0xA) {
-                nodeSetFrame(nodeOf(scene, entry), 0xA0000);
+            recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            if ((recordOf(scene, entry)->frame >> 16) <= 10) {
+                recordOf(scene, entry)->frame = 10 << 16;
             }
         }
         break;
     }
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+    case ENTRY_STATE_HIDE:
+        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
-            nodeSetFrame(nodeOf(scene, entry), 0);
+    case ENTRY_STATE_HIDING:
+        if ((recordOf(scene, entry)->frame >> 16) == 0) {
+            recordOf(scene, entry)->frame = 0;
         }
         break;
     }
@@ -1929,28 +1910,28 @@ void dictionary_updateMultiPageMark(TextScene *scene, MenuEntry *entry) {
     }
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        nodeShow(nodeOf(scene, entry));
-        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
-        if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        if (selectedEntryPageCount() >= 2) {
+            recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            nodeHide(nodeOf(scene, entry));
+            recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWN:
-        if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, entry));
+        if (selectedEntryPageCount() >= 2) {
+            recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            nodeHide(nodeOf(scene, entry));
+            recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     case ENTRY_STATE_HIDE:
-        nodeHide(nodeOf(scene, entry));
+        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
