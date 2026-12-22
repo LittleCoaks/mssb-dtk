@@ -25,6 +25,14 @@ typedef enum _FIELDING_PLAY_STATUS {
     FIELDING_PLAY_COUNTED = 1,
     FIELDING_PLAY_TIMED_OUT = 2,
 } FIELDING_PLAY_STATUS;
+
+// The batting goal of each guided batting level (g_Practice.practiceLevel), named by what counts toward it.
+typedef enum _BATTING_PRACTICE_GOAL {
+    BATTING_PRACTICE_GOAL_NON_BUNT = 0,
+    BATTING_PRACTICE_GOAL_CHARGE = 1,
+    BATTING_PRACTICE_GOAL_BUNT = 2,
+    BATTING_PRACTICE_GOAL_STAR = 3,
+} BATTING_PRACTICE_GOAL;
 #include "HugeAnimStruct.h"
 #include "game/math/game_math.h"
 #include "game/practice/practice_menu.h"
@@ -96,7 +104,7 @@ void fieldingPracticeSetup(void) {
         g_Practice.pitcherAIInd = TRUE;
         g_Practice.batterAIInd = 1;
         g_Practice.characterLoadStarted = FALSE;
-        releaseAnimObject(9);
+        releaseAnimObject(ACTOR_SLOT_BATTER);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -450,8 +458,8 @@ void battingPracticeControl(void) {
         battingPracticeRunFrame();
         break;
     }
-    g_GameLogic.TeamStars[1] = 5;
-    g_GameLogic.TeamStars[0] = 5;
+    g_GameLogic.TeamStars[1] = MAX_TEAM_STARS;
+    g_GameLogic.TeamStars[0] = MAX_TEAM_STARS;
 }
 
 void battingPracticeResetTutorialState(void) {
@@ -480,7 +488,7 @@ void battingPracticeSetup(void) {
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
-        releaseAnimObject(9);
+        releaseAnimObject(ACTOR_SLOT_BATTER);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -698,22 +706,22 @@ void battingPracticeCountSuccess(void) {
     }
 
     switch (g_Practice.practiceLevel) {
-    case 0:
+    case BATTING_PRACTICE_GOAL_NON_BUNT:
         if (g_Batter.hitGeneralType != BAT_CONTACT_TYPE_BUNT) {
             g_Practice.goalProgress++;
         }
         break;
-    case 1:
+    case BATTING_PRACTICE_GOAL_CHARGE:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE || (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR && g_Batter.moonShotInd != 0)) {
             g_Practice.goalProgress++;
         }
         break;
-    case 2:
+    case BATTING_PRACTICE_GOAL_BUNT:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             g_Practice.goalProgress++;
         }
         break;
-    case 3:
+    case BATTING_PRACTICE_GOAL_STAR:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR) {
             if (g_Batter.moonShotInd == 0) {
                 g_Practice.goalProgress++;
