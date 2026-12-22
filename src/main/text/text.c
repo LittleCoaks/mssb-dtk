@@ -3153,10 +3153,10 @@ void DrawText(s32 blockIndex) {
             text->soundPlayed = TRUE;
         } else if (text->letterTimer > delay) {
             text->letterTimer = 0;
-            if (text->maxLettersToDraw < 0x7FFE) {
+            if (text->maxLettersToDraw < S16_MAX - 1) {
                 text->maxLettersToDraw++;
             } else {
-                text->maxLettersToDraw = 0x7FFF;
+                text->maxLettersToDraw = S16_MAX;
             }
             if (drewLetter) {
                 if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > 2) {
