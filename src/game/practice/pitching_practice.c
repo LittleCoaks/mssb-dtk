@@ -201,7 +201,7 @@ void pitchingPractice_BaseballControl(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != FALSE) {
+    if (practice_updateGuidedMessage() != FALSE) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {

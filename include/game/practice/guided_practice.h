@@ -39,6 +39,6 @@ void practice_giveAndDemonstrateInstructions(void);
 int setUpPlayerTryingSkill(void);
 void playPracticeCPUInputs(void);
 void practiceStartGuidedMessage(int arg0, int arg1);
-BOOL loadGuidedPractice(void);
+BOOL practice_updateGuidedMessage(void);
 
 #endif // !__GAME_PRACTICE_GUIDED_PRACTICE_H_

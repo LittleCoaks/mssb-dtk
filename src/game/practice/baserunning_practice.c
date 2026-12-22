@@ -100,7 +100,7 @@ void baserunningPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         running_main();
         return;
     }

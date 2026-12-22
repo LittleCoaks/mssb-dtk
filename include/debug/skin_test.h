@@ -7,6 +7,7 @@
 #include "main/model/File_0x800bdd74.h"
 #include "main/system/scene_task_list.h"
 #include "debug/debug_camera.h"
+#include "debug/debug_model.h"
 #include "C3/geoPalette.h"
 #include "main/ui/File_0x80034e20.h"
 
@@ -90,35 +91,12 @@ typedef struct SkinTestScene {
     /*0x18*/ u8 showTextures;
 } SkinTestScene;
 
-typedef struct SkinTestObject {
-    /*0x000*/ u8 pad000[4];
-    /*0x004*/ void *actor;
-    /*0x008*/ u32 *file;
-    /*0x00C*/ u8 pad00C[4];
-    /*0x010*/ void *anim;
-    /*0x014*/ u8 pad014[0x20];
-    /*0x034*/ Vec pos;
-    /*0x040*/ Vec rot;
-    /*0x04C*/ f32 speed;
-    /*0x050*/ u8 pad050[0x20D];
-    /*0x25D*/ u8 isFirst;
-    /*0x25E*/ u8 pad25E[0x1E];
-} SkinTestObject;
-
-#define HUGE_ANIM_OBJECT_T SkinTestObject
-#include "HugeAnimStruct.h"
-
 typedef struct DbgView {
     /*0x00*/ u8 pad00[0x10];
     /*0x10*/ Mtx mtx;
     /*0x40*/ u8 visible[24];
     /*0x58*/ u8 pad58[0x40];
 } DbgView;
-
-typedef struct DbgDrawEntry {
-    u32 tag;
-    void (*func)(void);
-} DbgDrawEntry;
 
 int getGXCompTypeSize(u8 fmt);
 void skinTest_drawParticle(Particle *p);

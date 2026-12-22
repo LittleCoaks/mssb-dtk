@@ -29,6 +29,9 @@
 #include "stl/math.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "C3/control/frustum.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -37,21 +40,19 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void *arg1);
-extern MemoryStack g_System;
+
+/* As in game/stadium/stadium_hazards.h, which declares its own g_System and clashes with
+ * main/system/system_state.h. */
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
 extern StadiumLightInput sceneLights[4];
 
-
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
 /* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
@@ -95,8 +96,8 @@ static u32 SkinTestModelFiles[24][4] = {
     {ASSET_PROP_SKIN_TEST_TEST07},
 };
 
-static DbgDrawEntry gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
-static DbgDrawEntry gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
+static DrawCallbackNode gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
+static DrawCallbackNode gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
 static GXColor gSkinTestFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
 static Vec gSkinTestCamUp = {0.0f, 1.0f, 0.0f};
 static Vec gSkinTestModelRotation = {0.0f, 0.0f, 0.0f};
@@ -119,7 +120,7 @@ static u16 gSkinTestBone;
 
 // .text:0x0001D514 size:0x7C
 void skinTest_init(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = skinTest_initSlots;
     gSkinTestAlpha = 0xFF;
@@ -151,7 +152,7 @@ void skinTest_loadModelsTask(void) {
 void skinTest_drawModels(void) {
     SkinTestScene *scene = DBG_SCENE();
     ActorObjectEntry *entry;
-    SkinTestObject *slot;
+    CharacterModel *slot;
     int i;
     f32 radToDeg;
 
@@ -162,7 +163,7 @@ void skinTest_drawModels(void) {
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
         entry->applyControl = (scene->boneMode != SKIN_BONES_BONE_ONLY) & (i == scene->slot);
         CTRLSetTranslation(&entry->control, slot->pos.x, slot->pos.y, slot->pos.z);
-        CTRLSetRotation(&entry->control, radToDeg * slot->rot.x, radToDeg * slot->rot.y, radToDeg * slot->rot.z);
+        CTRLSetRotation(&entry->control, radToDeg * slot->rotation.x, radToDeg * slot->rotation.y, radToDeg * slot->rotation.z);
         entry->speed = slot->speed;
         entry->speedPending = TRUE;
     }
@@ -187,6 +188,15 @@ void skinTest_setActorLights(ActorObjectEntry *entry) {
     setLITLightPtr((void *)entry->drawArgs[0]);
 }
 
+/* Steps of the task that loads the models. */
+enum SKIN_LOAD {
+    SKIN_LOAD_INIT,
+    SKIN_LOAD_NEXT, // next slot
+    SKIN_LOAD_REQUEST,
+    SKIN_LOAD_READ,
+    SKIN_LOAD_DONE = 8,
+};
+
 // .text:0x0001CBE4 size:0x504
 void skinTest_loadModels(void) {
     SkinTestScene *scene = DBG_SCENE();
@@ -194,7 +204,7 @@ void skinTest_loadModels(void) {
     u32 *file;
 
     switch (currentDrawingItem->state) {
-    case 0:
+    case SKIN_LOAD_INIT:
         for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
             gSkinTestIsModel[i] = FALSE;
         }
@@ -204,17 +214,17 @@ void skinTest_loadModels(void) {
         scene->showTextures = 1;
         skinTest_resetCamera();
         skinTest_initLights();
-        currentDrawingItem->state = 2;
+        currentDrawingItem->state = SKIN_LOAD_REQUEST;
         break;
-    case 1:
+    case SKIN_LOAD_NEXT:
         scene->slot++;
         if (scene->slot == PARTICLE_SLOT_COUNT) {
-            currentDrawingItem->state = 8;
+            currentDrawingItem->state = SKIN_LOAD_DONE;
         } else {
-            currentDrawingItem->state = 2;
+            currentDrawingItem->state = SKIN_LOAD_REQUEST;
         }
         break;
-    case 2:
+    case SKIN_LOAD_REQUEST:
         file = SkinTestModelFiles[scene->slot];
         if ((char *)file[0] == "test/obj/skin/mario/model11.dat" || (char *)file[0] == "test/obj/skin/test01/model11.dat"
             || (char *)file[0] == "test/obj/skin/test02/model11.dat" || (char *)file[0] == "test/obj/skin/test03/model11.dat"
@@ -222,15 +232,15 @@ void skinTest_loadModels(void) {
             || (char *)file[0] == "test/obj/skin/test06/model11.dat" || (char *)file[0] == "test/obj/skin/test07/model11.dat") {
             gSkinTestIsModel[scene->slot] = TRUE;
         }
-        hugeAnimStruct.poolObjects[scene->slot].file = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
+        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
         currentDrawingItem->state++;
         break;
-    case 3:
+    case SKIN_LOAD_READ:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            scene->state = 1;
+            scene->state = SKIN_LOAD_NEXT;
         }
         break;
-    case 8:
+    case SKIN_LOAD_DONE:
         scene->slot = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = skinTest_setupModels;
@@ -248,32 +258,32 @@ void skinTest_setupModels(void) {
     u32 i;
     u32 k;
     int anim;
-    SkinTestObject *slot;
+    CharacterModel *slot;
     ActorObjectEntry *entry;
 
     hugeAnimStruct.actorTables[0] = ActorObjectInitTable(PARTICLE_SLOT_COUNT);
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
         if (i < PARTICLE_SLOT_COUNT) {
-            file = hugeAnimStruct.poolObjects[i].file;
+            file = hugeAnimStruct.poolObjects[i].modelData;
             if (gSkinTestIsModel[i]) {
                 for (k = 0; k < 5; k++) {
                     if (k == 4) {
-                        hugeAnimStruct.poolObjects[i].anim = (u8 *)file + file[k];
-                        ANIMGet(hugeAnimStruct.poolObjects[i].anim);
+                        hugeAnimStruct.poolObjects[i].banks[0] = (ANIMBank *)((u8 *)file + file[k]);
+                        ANIMGet(hugeAnimStruct.poolObjects[i].banks[0]);
                     } else {
-                        hugeAnimStruct.poolObjects[i].file[k] = (u32)file + file[k];
+                        ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[k] = (u32)file + file[k];
                     }
                 }
             } else {
                 file[0] = (u32)file + file[0];
-                hugeAnimStruct.poolObjects[i].file[1] = (u32)file + file[1];
-                hugeAnimStruct.poolObjects[i].file[2] = (u32)file + file[2];
+                ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[1] = (u32)file + file[1];
+                ((u32 *)hugeAnimStruct.poolObjects[i].modelData)[2] = (u32)file + file[2];
             }
-            tex = (void *)hugeAnimStruct.poolObjects[i].file[0];
-            geo = (void *)hugeAnimStruct.poolObjects[i].file[1];
-            layout = (void *)hugeAnimStruct.poolObjects[i].file[2];
+            tex = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[0];
+            geo = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[1];
+            layout = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[2];
             if (gSkinTestIsModel[i]) {
-                skn = (void *)hugeAnimStruct.poolObjects[i].file[3];
+                skn = (void *)((u32 *)hugeAnimStruct.poolObjects[i].modelData)[3];
             } else {
                 skn = NULL;
             }
@@ -289,7 +299,7 @@ void skinTest_setupModels(void) {
             UpdateTexturePalettePointers(geo, tex);
         }
         if (gSkinTestIsModel[i]) {
-            anim = (int)hugeAnimStruct.poolObjects[i].anim;
+            anim = (int)hugeAnimStruct.poolObjects[i].banks[0];
         } else {
             anim = 0;
         }
@@ -308,12 +318,12 @@ void skinTest_setupModels(void) {
         } else {
             fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[i].actor, 1);
         }
-        slot->actor = hugeAnimStruct.actorTables[0]->entries[i].actor;
+        DEBUG_MODEL_ACTOR(slot) = hugeAnimStruct.actorTables[0]->entries[i].actor;
         slot->pos.x = 0.0f;
         slot->pos.y = 0.0f;
         slot->pos.z = 10.0f;
         slot->speed = 0.5f;
-        slot->isFirst = (i == 0);
+        slot->drawMode = (i == 0);
         hugeAnimStruct.actorTables[0]->entries[i].callback = skinTest_setActorLights;
     }
     currentDrawingItem->func = skinTest_update;
@@ -351,7 +361,7 @@ void skinTest_handleInput(void) {
     u16 proc;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(g_System.hi);
+        setMemoryStackLo((void *)g_System.heapLoAfterRel);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
         resetParticleSystem();
@@ -566,7 +576,7 @@ void skinTest_updateCamera(void) {
 
 // .text:0x0001B2C8 size:0x15C
 void skinTest_moveModel(void) {
-    SkinTestObject *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
+    CharacterModel *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
     Vec pos;
 
     pos.x = slot->pos.x;
@@ -581,9 +591,9 @@ void skinTest_moveModel(void) {
     slot->pos.x = pos.x;
     slot->pos.y = pos.y;
     slot->pos.z = pos.z;
-    slot->rot.x = gSkinTestModelRotation.x;
-    slot->rot.y = gSkinTestModelRotation.y;
-    slot->rot.z = gSkinTestModelRotation.z;
+    slot->rotation.x = gSkinTestModelRotation.x;
+    slot->rotation.y = gSkinTestModelRotation.y;
+    slot->rotation.z = gSkinTestModelRotation.z;
 }
 
 // .text:0x0001B0FC size:0x1CC
@@ -944,13 +954,13 @@ void skinTest_drawDisplayObject(struct DODisplayObj *obj, Mtx cam) {
 // .text:0x00019D1C size:0x44
 int getGXCompTypeSize(u8 fmt) {
     switch ((u8)(fmt >> 4)) {
-    case 0:
-    case 1:
+    case GX_U8:
+    case GX_S8:
         return 1;
-    case 2:
-    case 3:
+    case GX_U16:
+    case GX_S16:
         return 2;
-    case 4:
+    case GX_F32:
         return 4;
     default:
         return 0;

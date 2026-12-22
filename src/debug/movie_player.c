@@ -9,6 +9,7 @@
 #include "stl/mem.h"
 #include "main/file/assets.h"
 #include "main/movie/movie.h"
+#include "main/system/system_state.h"
 
 /* MoviePlayerScene.step in moviePlayer_play */
 enum MOVIE_STEP {
@@ -44,7 +45,6 @@ u32 movie1FileDescriptorDebug[][4] = {
 };
 // Zero-filled and never referenced by code; part of this file's .data.
 u32 lbl_1_data_112E8[6] = {0};
-extern MemoryStack g_System;
 
 MoviePlayer gMoviePlayer;
 
@@ -53,7 +53,7 @@ MoviePlayer gMoviePlayer;
 void moviePlayer_init(void) {
     MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
 
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     scene->step = MOVIE_STEP_ALLOC;
     scene->index = 0;
     currentDrawingItem->func = moviePlayer_select;
@@ -99,7 +99,7 @@ void moviePlayer_play(void) {
             size = movie_getWorkSize(st->decoder);
             st->scratch = _OSAllocFromHeap(0x20, size);
             movie_setWorkBuffer(st->decoder, st->scratch);
-            movie_play(st->decoder, 1);
+            movie_play(st->decoder, MOVIE_MODE_AUDIO);
             scene->step++;
         }
         break;
@@ -112,7 +112,7 @@ void moviePlayer_play(void) {
         if (movie_isStopped(st->decoder) != 0) {
             movie_close(st->decoder);
             movie_quit();
-            setMemoryStackLo(g_System.hi);
+            setMemoryStackLo((void *)g_System.heapLoAfterRel);
             scene->step = MOVIE_STEP_ALLOC;
             currentDrawingItem->func = moviePlayer_select;
         } else {
