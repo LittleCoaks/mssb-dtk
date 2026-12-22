@@ -10,6 +10,7 @@
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/stadium/stadium_framework.h"
 #include "game/camera/camera_script.h"
 #include "Dolphin/mtx.h"
 #include "game/camera/camera.h"
@@ -27,7 +28,6 @@ extern void processStreamCommandQueue(void);
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
 // Pan values for sndFXStartEx: 0 is left, 127 is right.
-#define SOUND_PAN_CENTER 0x3F
 #define SOUND_PAN_RIGHT 0x7F
 // Crowd and ball sound effects, named by the voice fields they start.
 #define SFX_CROWD_BUILD_UP 0x155
