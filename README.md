@@ -170,18 +170,31 @@ Changing the game
 The whole game is compiled from this source, so a fork can change any of it:
 
 ```
-python configure.py --non-matching
-ninja
+python build.py --disc "path/to/your/game.iso"
 ```
 
-`--non-matching` skips the check against the original game. It also builds any
-new `.c` file you add, linked after the original files of its module. The
-folder decides the module: `src/main` for `main.dol`, or `src/game`,
-`src/menus` or `src/debug` for that REL. Run `configure.py` again after adding
-or removing a file.
+This extracts what the build needs from your own copy of the USA release,
+compiles the game and writes a playable ISO to `build/GYQE01/mssb.iso`. It
+remembers where your disc image is, so after that run `python build.py` alone.
+Each build says whether the code still matches the original game. You need
+Python and ninja (`pip install ninja`).
 
-The build writes `main.dol` and the three RELs to `build/GYQE01`. It doesn't
-pack them into a disc image yet.
+- **Code:** edit any source file, or add new `.c` files. New files are linked
+  after the original files of their module. The folder decides the module:
+  `src/main` for `main.dol`, or `src/game`, `src/menus` or `src/debug` for that
+  REL. The game never loads `debug.rel`.
+- **Assets:** the game's models, textures, sounds and other files are in
+  `assets/`. Files you change there go into the ISO. Git ignores the folder,
+  because the files belong to the game: don't commit them.
+- **mssbtool:** this program, from
+  [MSSB-Editor](https://github.com/ProjectRio/MSSB-Editor), reads the disc and
+  writes the ISO. No MSSB-Editor release includes it yet. Until one does, build
+  it there with `cargo build --release -p mssbtool` and add `--mssbtool PATH` to
+  your first `build.py` command.
+
+`python build.py --no-iso` builds only the code, and `--check` fails if it
+differs from the original game. `python build.py --help` lists the other
+options. To work on matching, use `configure.py` and `ninja` as described above.
 
 Visual Studio Code
 ==================

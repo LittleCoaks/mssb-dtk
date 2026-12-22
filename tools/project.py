@@ -137,6 +137,7 @@ class ProjectConfig:
     def __init__(self) -> None:
         # Paths
         self.build_dir: Path = Path("build")  # Output build files
+        self.build_file: Path = Path("build.ninja")  # The ninja file to write
         self.src_dir: Path = Path("src")  # C/C++/asm source files
         self.tools_dir: Path = Path("tools")  # Python scripts
         self.asm_dir: Optional[Path] = Path(
@@ -1211,6 +1212,31 @@ def generate_build_ninja(
         write_custom_step("post-compile", "pre-compile")
 
         ###
+        # Keep what only new code in the RELs uses from the DOL
+        ###
+        if config.non_matching and len(link_steps) > 1:
+            dol_ldscript = config.tools_dir / "dol_ldscript.py"
+            dol_step = link_steps[0]
+            ldscript_path = build_path / "ldscript_non_matching.lcf"
+            n.rule(
+                name="dol_ldscript",
+                command=f"$python {dol_ldscript} {binutils / f'powerpc-eabi-nm{EXE}'} {dol_step.ldscript} $out $in",
+                description="LDSCRIPT $out",
+                restat=True,
+            )
+            n.build(
+                outputs=ldscript_path,
+                rule="dol_ldscript",
+                inputs=[
+                    build_path / step.name / f"{step.name}.preplf"
+                    for step in link_steps[1:]
+                ],
+                implicit=[dol_ldscript, dol_step.ldscript, binutils_implicit or binutils],
+            )
+            dol_step.ldscript = ldscript_path
+            n.newline()
+
+        ###
         # Link
         ###
         for step in link_steps:
@@ -1516,7 +1542,7 @@ def generate_build_ninja(
         description=f"RUN {configure_script}",
     )
     n.build(
-        outputs=["build.ninja", "objdiff.json"],
+        outputs=[config.build_file, "objdiff.json"],
         rule="configure",
         implicit=[
             build_config_path,
@@ -1543,7 +1569,8 @@ def generate_build_ninja(
         n.default(build_config_path)
 
     # Write build.ninja
-    with open("build.ninja", "w", encoding="utf-8") as f:
+    config.build_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(config.build_file, "w", encoding="utf-8") as f:
         f.write(out.getvalue())
     out.close()
 

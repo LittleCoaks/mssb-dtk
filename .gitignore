@@ -17,6 +17,7 @@ orig/*/*
 *.map
 *.MAP
 TestingFiles/*
+/assets*/
 
 # Build files
 build/

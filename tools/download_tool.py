@@ -88,10 +88,22 @@ def wibo_url(tag: str) -> str:
     return f"{repo}/releases/download/{tag}/wibo-{arch}"
 
 
+def mssbtool_url(tag: str) -> str:
+    system = platform.system().lower()
+    name = {
+        "windows": "windows-x86_64.exe",
+        "darwin": "macos-universal",
+    }.get(system, "linux-x86_64")
+
+    repo = "https://github.com/ProjectRio/MSSB-Editor"
+    return f"{repo}/releases/download/{tag}/mssbtool-{name}"
+
+
 TOOLS: Dict[str, Callable[[str], str]] = {
     "binutils": binutils_url,
     "compilers": compilers_url,
     "dtk": dtk_url,
+    "mssbtool": mssbtool_url,
     "objdiff-cli": objdiff_cli_url,
     "sjiswrap": sjiswrap_url,
     "wibo": wibo_url,
