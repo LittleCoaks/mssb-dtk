@@ -1,0 +1,23 @@
+# See config.example.yml for documentation.
+object: orig/GYQJ01/sys/main.dol
+hash: c469bd027c6ca18bf9f3dd38d7388570b559a90c
+mw_comment_version: 8
+
+symbols: config/GYQJ01/symbols.txt
+splits: config/GYQJ01/splits.txt
+
+modules:
+- object: orig/GYQJ01/files/game.rel
+  hash: 77e87cffa905e76b91ca07be1327756b55179f41
+  symbols: config/GYQJ01/game/symbols.txt
+  splits: config/GYQJ01/game/splits.txt
+
+- object: orig/GYQJ01/files/menus.rel
+  hash: fbd09840e2e4344108a5c0f84b3a80e8075efb58
+  symbols: config/GYQJ01/menus/symbols.txt
+  splits: config/GYQJ01/menus/splits.txt
+
+- object: orig/GYQJ01/files/debug.rel
+  hash: b2b9e7ef1101fb0a8ec6d1402659b6f6f7724a77
+  symbols: config/GYQJ01/debug/symbols.txt
+  splits: config/GYQJ01/debug/splits.txt

@@ -1,172 +1,44 @@
-from os.path import join, exists
+"""Extract the RELs from each game version's aaaa.dat.
 
-US_FILES:str = join("orig", "GYQE01", "files")
-US_INPUT_FILE:str = join(US_FILES, "aaaa.dat")
+    python decompress.py [VERSION ...]
 
-US_DEMO_FILES:str = join("orig", "US_DEMO", "files")
-US_DEMO_INPUT_FILE:str = join(US_DEMO_FILES, "aaaa.dat")
+For every version in orig/ (or the ones named), reads sys/main.dol and files/aaaa.dat and writes menus.rel, game.rel
+and debug.rel next to aaaa.dat. Files that already exist are kept.
+"""
 
-JP_DEMO_FILES:str = join("orig", "JP_DEMO", "files")
-JP_DEMO_INPUT_FILE:str = join(JP_DEMO_FILES, "aaaa.dat")
+import struct
+import sys
+from pathlib import Path
 
-EU_DEMO_FILES:str = join("orig", "EU_DEMO", "files")
-EU_DEMO_INPUT_FILE:str = join(EU_DEMO_FILES, "aaaa.dat")
+ORIG = Path("orig")
 
-def US_FILE(file_name:str) -> str:
-    return join(US_FILES, file_name)
+# The DOL has a table of three descriptors, one per REL in this order. Each is four big-endian words: the two bit
+# sizes, the compression flag and decompressed size, the offset in aaaa.dat and the compressed size.
+REL_NAMES = ["menus.rel", "game.rel", "debug.rel"]
+DESCRIPTOR = struct.Struct(">IIII")
+LOOKBACK_BITS = 0xB
+REPETITION_BITS = 0x4
+COMPRESSION_FLAG = 0x4
+FIRST_REL_OFFSET = 0x800
 
-def US_DEMO_FILE(file_name:str) -> str:
-    return join(US_DEMO_FILES, file_name)
 
-def JP_DEMO_FILE(file_name:str) -> str:
-    return join(JP_DEMO_FILES, file_name)
+def find_rels(dol: bytes, aaaa_size: int) -> list[tuple[int, int, int]]:
+    """Return (offset in aaaa.dat, compressed size, size) of each REL."""
+    bits = REPETITION_BITS << 8 | LOOKBACK_BITS
+    for at in range(0, len(dol) - DESCRIPTOR.size * len(REL_NAMES) + 1, 4):
+        rows = [DESCRIPTOR.unpack_from(dol, at + DESCRIPTOR.size * i) for i in range(len(REL_NAMES))]
+        if rows[0][2] != FIRST_REL_OFFSET:
+            continue
+        end = 0
+        for row_bits, flag_size, offset, compressed in rows:
+            if row_bits != bits or flag_size >> 28 != COMPRESSION_FLAG or offset < end:
+                break
+            end = offset + compressed
+        else:
+            if end <= aaaa_size:
+                return [(offset, compressed, flag_size & 0xFFFFFFF) for _, flag_size, offset, compressed in rows]
+    raise ValueError("no REL table found in main.dol")
 
-def EU_DEMO_FILE(file_name:str) -> str:
-    return join(EU_DEMO_FILES, file_name)
-
-KNOWN_AAAA_FILES = [
-    {
-        "Input": US_INPUT_FILE,
-        "Output": US_FILE('menus.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x1027E4,
-        "offset": 0x800,
-        "compressedSize": 0x5A818,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": US_INPUT_FILE,
-        "Output": US_FILE('game.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x2220F8,
-        "offset": 0x5B800,
-        "compressedSize": 0xF4450,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": US_INPUT_FILE,
-        "Output": US_FILE('debug.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x5912C,
-        "offset": 0x150000,
-        "compressedSize": 0x271C0,
-        "compressionFlag": 0x4,
-    },
-
-    {
-        "Input": US_DEMO_INPUT_FILE,
-        "Output": US_DEMO_FILE('menus.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x1007B4,
-        "offset": 0x800,
-        "compressedSize": 0x59570,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": US_DEMO_INPUT_FILE,
-        "Output": US_DEMO_FILE('game.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x21E770,
-        "offset": 0x5A000,
-        "compressedSize": 0xF20B0,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": US_DEMO_INPUT_FILE,
-        "Output": US_DEMO_FILE('debug.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x4F164,
-        "offset": 0x14C800,
-        "compressedSize": 0x23D30,
-        "compressionFlag": 0x4,
-    },
-
-    {
-        "Input": JP_DEMO_INPUT_FILE,
-        "Output": JP_DEMO_FILE('menus.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x1007B4,
-        "offset": 0x800,
-        "compressedSize": 0x595A8,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": JP_DEMO_INPUT_FILE,
-        "Output": JP_DEMO_FILE('game.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x21E8B0,
-        "offset": 0x5A000,
-        "compressedSize": 0xF2180,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": JP_DEMO_INPUT_FILE,
-        "Output": JP_DEMO_FILE('debug.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x4F164,
-        "offset": 0x14C800,
-        "compressedSize": 0x23D44,
-        "compressionFlag": 0x4,
-    },
-
-    {
-        "Input": EU_DEMO_INPUT_FILE,
-        "Output": EU_DEMO_FILE('menus.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x1007B4,
-        "offset": 0x800,
-        "compressedSize": 0x59570,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": EU_DEMO_INPUT_FILE,
-        "Output": EU_DEMO_FILE('game.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x21E770,
-        "offset": 0x5A000,
-        "compressedSize": 0xF20B0,
-        "compressionFlag": 0x4,
-    },
-    {
-        "Input": EU_DEMO_INPUT_FILE,
-        "Output": EU_DEMO_FILE('debug.rel'),
-        "lookbackBitSize": 0xb,
-        "repetitionBitSize": 0x4,
-        "size": 0x4F164,
-        "offset": 0x14C800,
-        "compressedSize": 0x23D30,
-        "compressionFlag": 0x4,
-    }
-]
-
-class FileCache:
-    def __init__(self) -> None:
-        self.__byte_cache__ = {}
-    
-    def __load_file(self, file_name:str):
-        assert(file_name not in self.__byte_cache__)
-
-        with open(file_name, "rb") as f:
-            self.__byte_cache__[file_name] = f.read()
-
-    def get_file_bytes(self, file_name:str)->bytes:
-        if file_name not in self.__byte_cache__:
-            self.__load_file(file_name)
-
-        return self.__byte_cache__[file_name]
-    
-file_cache = FileCache()
 
 class CompressionData:
     def __init__(self, flag:int=None, data:int=None, look_back:int=None, length:int=None) -> None:
@@ -337,23 +209,31 @@ class ArchiveDecompressor:
 
         return final_data
 
-def decompress(d) -> bytearray:
-    byte_data = file_cache.get_file_bytes(d["Input"])[d["offset"]: d["offset"] + d["compressedSize"]]
-    return ArchiveDecompressor(byte_data, d["lookbackBitSize"], d["repetitionBitSize"]).decompress()
-
-def main():
-    if not exists(US_INPUT_FILE):
-        print(f"Could not find input file: {US_INPUT_FILE}")
-        exit()
-
-    for rel in KNOWN_AAAA_FILES:
-        if not exists(rel["Input"]):
+def extract(version_dir: Path) -> None:
+    dol = (version_dir / "sys" / "main.dol").read_bytes()
+    aaaa = (version_dir / "files" / "aaaa.dat").read_bytes()
+    for name, (offset, compressed, size) in zip(REL_NAMES, find_rels(dol, len(aaaa))):
+        output = version_dir / "files" / name
+        if output.exists():
             continue
-        if exists(rel["Output"]):
-            continue
-        out_bytes = decompress(rel)
-        with open(rel["Output"], "wb") as f:
-            f.write(out_bytes)
+        data = ArchiveDecompressor(aaaa[offset : offset + compressed], LOOKBACK_BITS, REPETITION_BITS, size).decompress()
+        output.write_bytes(data[:size])
+        print(f"{output}: {size} bytes")
+
+
+def main() -> None:
+    names = sys.argv[1:] or sorted(p.name for p in ORIG.iterdir() if p.is_dir())
+    found = 0
+    for name in names:
+        version_dir = ORIG / name
+        if (version_dir / "sys" / "main.dol").exists() and (version_dir / "files" / "aaaa.dat").exists():
+            extract(version_dir)
+            found += 1
+        elif sys.argv[1:]:
+            sys.exit(f"{version_dir} needs sys/main.dol and files/aaaa.dat")
+    if not found:
+        sys.exit("No version in orig/ has both sys/main.dol and files/aaaa.dat")
+
 
 if __name__ == "__main__":
     main()

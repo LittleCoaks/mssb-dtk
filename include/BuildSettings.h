@@ -1,19 +1,16 @@
 #ifndef _BUILDSETTINGS_H
 #define _BUILDSETTINGS_H
 
-// TODO: These should probably go into a precompiled header or build flags or
-// something.
-// #define LOCALIZED true
-// #define MATCHING  true
+/* Game versions in build date order. configure.py passes the one being built as VERSION. Its list must match. */
+#define VERSION_US_DEMO 0 // 2005-06-07 21:39, the USA and Europe demo
+#define VERSION_JP_DEMO 1 // 2005-06-07 22:12
+#define VERSION_JP 2      // GYQJ01, 2005-06-22
+#define VERSION_US 3      // GYQE01, 2005-07-23
+#define VERSION_EU 4      // GYQP01, 2005-09-23
 
-// #define USADEMO1 1
-// #define USAFINAL 2
-
-// #if VERNUM == USAFINAL
-// #define BUILDTARGET USAFINAL
-// #elif VERNUM == USADEMO1
-// #define BUILDTARGET USADEMO1
-// #endif
+#ifndef VERSION
+#define VERSION VERSION_US
+#endif
 
 // The following are constants that mods might be interested in tweaking.
 // #define GENERATOR_CACHE_HEAP_SIZE 0xA000
