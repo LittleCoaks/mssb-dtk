@@ -2,6 +2,10 @@
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_camera
+// Angle limits of the replay shot sectors, in SANG units (4096 to a turn). An angle below the low
+// limit, or above SANG_ANG_270, is the left sector; above the high limit it is the right sector.
+#define REPLAY_SHOT_SECTOR_LOW_ANG 0x240
+#define REPLAY_SHOT_SECTOR_HIGH_ANG 0x5c0
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
@@ -692,7 +696,7 @@ void camera_match_setMovement(void) {
     for (i = 0; i < BALL_POS_HISTORY_COUNT; i++) {
         VEC_ADD(&average, &average, &g_pCamera->ballPosHistory[i]);
     }
-    VEC_SCALE(&average, &average, (1.f / 10));
+    VEC_SCALE(&average, &average, (1.f / BALL_POS_HISTORY_COUNT));
     VEC_SUB(&ballMove, &g_pCamera->ballPosHistory[0], &g_pCamera->ballPosHistory[1]);
     speed = VEC_LENGTH_XZ(&ballMove);
     if ((g_Ball.ballState == BALL_STATE_HIT && speed > 0.f) || (g_GameLogic.framesInLiveBallScene <= 0 && speed > 0.f)) {
@@ -1253,13 +1257,13 @@ void camera_replay_pickShot(void) {
             }
         } else {
             s16 ang = calculateAngleFromCoordinates(x, z);
-            if (ang < 0x240 || ang > SANG_ANG_270) {
+            if (ang < REPLAY_SHOT_SECTOR_LOW_ANG || ang > SANG_ANG_270) {
                 if (RandomInt_Sim(3) != 0) {
                     area = REPLAY_SHOT_AREA_LEFT;
                 } else {
                     area = REPLAY_SHOT_AREA_HOME;
                 }
-            } else if (ang > 0x5c0) {
+            } else if (ang > REPLAY_SHOT_SECTOR_HIGH_ANG) {
                 if (RandomInt_Sim(3) != 0) {
                     area = REPLAY_SHOT_AREA_RIGHT;
                 } else {
@@ -1310,12 +1314,12 @@ void camera_replay_pickShot(void) {
                 goto pick;
             } else {
                 s16 ang = calculateAngleFromCoordinates(x, z);
-                if (ang < 0x240 || ang > SANG_ANG_270) {
+                if (ang < REPLAY_SHOT_SECTOR_LOW_ANG || ang > SANG_ANG_270) {
                     if (liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_LEFT || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_HOME || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_RIGHT_OUTFIELD) {
                         return;
                     }
                     goto pick;
-                } else if (ang > 0x5c0) {
+                } else if (ang > REPLAY_SHOT_SECTOR_HIGH_ANG) {
                     if (liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_RIGHT || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_HOME || liveBallReplayShotAreas[shot] == REPLAY_SHOT_AREA_LEFT_OUTFIELD) {
                         return;
                     }
