@@ -133,7 +133,7 @@ typedef struct _InMemBatterType {
     /*0x92*/ E(u8, HIT_CONTACT_TYPE) contactType;
     /*0x93*/ u8 hitByPitch;
     /*0x94*/ E(u8, PREDICTED_HIT_OUTCOME) predictedHitOutcome;
-    /*0x95*/ u8 _95; // always0_cutHitPowerInHalf
+    /*0x95*/ u8 unused_checkSwingInd; // never set: a miss would not count as a swing, and a hit has half power
     /*0x96*/ u8 _96;
     /*0x97*/ u8 deadCenterContactInd; // perfect contact inside the narrower ContactPerfectThresholds band; picks its own contact word and sound
     /*0x98*/ u8 _98; // set to 0 and never read

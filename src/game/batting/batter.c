@@ -185,7 +185,7 @@ void setBatterContactConstants(void) {
         BatterReachStruct* hitbox = &BatterHitbox[g_Batter.charID];
         g_Batter._8C = 0;
         g_Batter.swingInd = 0;
-        g_Batter._95 = 0;
+        g_Batter.unused_checkSwingInd = 0;
         g_Batter._9C = 0;
         g_Batter.framesSinceStartOfSwing = 0;
         g_Batter.batterIsBeingCentredInd = 0;
@@ -699,7 +699,7 @@ void ifSwing(void) {
         if (g_Batter.framesSinceStartOfSwing >= g_Batter.frameDelay[g_Batter.hitGeneralType ? 1 : 0] &&
             g_Batter.noSwingAnimationInd) {
             g_Batter.swingInd = 0;
-            g_Batter._95 = 0;
+            g_Batter.unused_checkSwingInd = 0;
             g_Batter.framesSinceStartOfSwing = 0;
             g_Batter.chargeFrames = 0;
             g_Batter.chargeStatus = CHARGE_SWING_STAGE_NONE;
@@ -744,7 +744,7 @@ void ifSwing(void) {
             }
 
             if (g_Ball.pitchHangtimeCounter > 0) {
-                if (g_Batter.framesSinceStartOfSwing >= swingSoundFrame[0][1] && g_Batter._95 == 0) {
+                if (g_Batter.framesSinceStartOfSwing >= swingSoundFrame[0][1] && g_Batter.unused_checkSwingInd == 0) {
                     g_Batter.missSwingOrBunt = DID_SWING_TYPE_SWING;
                     g_Pitcher.strikeInd = 1;
                 }
@@ -903,9 +903,9 @@ void calculateIfHitBall(void) {
     }
 
     {
-        // BUG: this should interpolate x between the ball's position now and an earlier one, but the
-        // fraction is measured from now and applied from the earlier position, so the result is
-        // mirrored about the middle of the segment.
+        // BUG: this should interpolate x between the ball's position now and three frames ago, but the
+        // fraction is measured from now and applied from the old position. The ball has only just
+        // crossed, so the result is close to where it was three frames ago. Checked in the running game.
         f32 dX;
         f32 dZ;
         dZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[2].z;
@@ -1005,7 +1005,7 @@ void calculateHitVariables(void) {
         calculateBallHorizontalAngleHit();
         calculateVerticalAngle();
         calculateHorizontalPower();
-        if (g_Batter._95) {
+        if (g_Batter.unused_checkSwingInd) {
             g_Ball.Hit_HorizontalPower /= 2;
         } else if (!g_Batter.captainStarSwingActivated && g_Batter.contactType >= HIT_CONTACT_TYPE_RIGHT_NICE &&
                    g_Batter.contactType <= HIT_CONTACT_TYPE_LEFT_NICE && g_Batter.chargeUp >= BATTER_MAX_CHARGE) {

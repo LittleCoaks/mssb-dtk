@@ -11,6 +11,6 @@ void updatePitcherChargeEffect(void);
 void updateBatterChargeEffect(void);
 void updateBatterSwingTrailEffect(void);
 void stopAllEffects(void);
-void animateChargeSprites(void);
+void updateAtBatEffects(void);
 
 #endif // !__GAME_BATTING_STAR_HIT_SPRITES_H_

@@ -88,7 +88,7 @@ void batterAIControlled(void);
 void batterAITrackLastPitch(void);
 void batterAISwingEarlyOrLate(void);
 void batterAIGuessPitchType(void);
-void batterAIRNGValueSetting(void);
+void batterAIPlanNextPitch(void);
 void resetBatterPreAB(void);
 void resetLastPitchData(void);
 void resetBatterAIBoxPosition(void);

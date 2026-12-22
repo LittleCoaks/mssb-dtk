@@ -177,7 +177,7 @@ void graphicsFunction_minigames(void) {
         } else {
             mm_UpdateModels();
         }
-        animateChargeSprites();
+        updateAtBatEffects();
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

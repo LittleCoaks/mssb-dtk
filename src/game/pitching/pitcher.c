@@ -1658,7 +1658,7 @@ BOOL isPitchXInStrikeZone(f32 x) {
 
 // .text:0x000703EC size:0x294 mapped:0x806AF480
 void pitchCall(void) {
-    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingSoundFrame[0][1] && g_Batter._95 == 0) {
+    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingSoundFrame[0][1] && g_Batter.unused_checkSwingInd == 0) {
         return;
     }
     g_Pitcher.miniGameRelated = 1;

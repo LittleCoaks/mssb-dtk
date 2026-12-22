@@ -72,7 +72,7 @@ void resetBatterPreAB(void) {
 // .text:0x00020224 size:0x83C mapped:0x8065F2B8
 // Makes the CPU batter's random choices for the next pitch: swing type, bunt, steal, where to stand
 // and which pitch to expect.
-void batterAIRNGValueSetting(void) {
+void batterAIPlanNextPitch(void) {
     int situation;
     int roll;
     int pitchCount;
@@ -740,7 +740,7 @@ BOOL batterAIBuntDecision(void) {
 }
 
 // .text:0x0001E4B8 size:0x26C mapped:0x8065D54C
-// Never called; batterAIRNGValueSetting has the same steps written out.
+// Never called; batterAIPlanNextPitch has the same steps written out.
 void batterAIRollSteal(void) {
     int roll;
     u32 difficulty;
@@ -784,7 +784,7 @@ void batterAIRollSteal(void) {
 }
 
 // .text:0x0001E3EC size:0xCC mapped:0x8065D480
-// Never called; batterAIRNGValueSetting uses the inline copy.
+// Never called; batterAIPlanNextPitch uses the inline copy.
 void batterAIRollBuntIntent(void) {
     rollBuntIntent();
 }
