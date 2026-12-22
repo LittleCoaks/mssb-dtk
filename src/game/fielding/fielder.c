@@ -4706,7 +4706,7 @@ void fielding_reassignBaseCoverage(void) {
     }
 
     initCoverCandidates(slots, dist);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i <= FIELDING_POSITION_SHORTSTOP; i++) {
         if (g_Fielders[i].animatingActionInd == 0) {
             if (g_FieldingLogic.fielderAutoMovementCode[i] == FIELDER_MOVEMENT_CODE_NONE || g_FieldingLogic.fielderAutoMovementCode[i] == FIELDER_MOVEMENT_CODE_STOPPED ||
                 g_FieldingLogic.fielderAutoMovementCode[i] == FIELDER_MOVEMENT_CODE_INFIELD_SUPPORT ||
@@ -4734,7 +4734,7 @@ void fielding_reassignBaseCoverage(void) {
                 fielder->locationResponsibleForCovering = openBase;
                 g_FieldingLogic.fielderAssignedLocationIndex[openBase] = ballFielder;
                 fielder->coverRole = COVER_ROLE_BASE;
-                g_FieldingLogic.baseCoveredInd[openBase] = 1;
+                g_FieldingLogic.baseCoveredInd[openBase] = TRUE;
                 return;
             }
         }
@@ -4772,7 +4772,7 @@ void fielding_reassignBaseCoverage(void) {
     if (problemOutfieldBase >= 0) {
         int newFielder = -1;
 
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i <= FIELDING_POSITION_SHORTSTOP; i++) {
             u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
             if (movementCode == FIELDER_MOVEMENT_CODE_NONE || movementCode == FIELDER_MOVEMENT_CODE_STOPPED || movementCode == FIELDER_MOVEMENT_CODE_INFIELD_SUPPORT) {
                 if (g_Fielders[i].distanceToBases[problemOutfieldBase] < 20.0f) {
