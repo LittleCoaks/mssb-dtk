@@ -26,6 +26,60 @@ u32 playMenuSound(u32 id);
 
 #define MAP_NODES (challengeState->mapNodes)
 
+typedef enum ChallengeTimedPhase {
+    TIMED_PHASE_START = 0,
+    TIMED_PHASE_WAIT = 1,
+    TIMED_PHASE_FINISH = 2,
+} ChallengeTimedPhase;
+
+typedef enum ChallengeAnimPhase {
+    ANIM_PHASE_START = 0,
+    ANIM_PHASE_SET_STATE = 1,
+    ANIM_PHASE_WAIT = 2,
+    ANIM_PHASE_FINISH = 3,
+} ChallengeAnimPhase;
+
+typedef enum ChallengeCoinCountPhase {
+    COIN_COUNT_SETUP = 0,
+    COIN_COUNT_STEP = 1,
+    COIN_COUNT_SLOW = 2,
+    COIN_COUNT_HOLD = 4,
+    COIN_COUNT_END = 5,
+} ChallengeCoinCountPhase;
+
+typedef enum ChallengeBarrierPhase {
+    BARRIER_PHASE_SHOW = 0,
+    BARRIER_PHASE_BREAK = 1,
+    BARRIER_PHASE_PARTICLES = 2,
+    BARRIER_PHASE_FINISH = 3,
+} ChallengeBarrierPhase;
+
+typedef enum ChallengeOpenAreaPhase {
+    OPEN_AREA_PHASE_START = 0,
+    OPEN_AREA_PHASE_SHOW = 1,
+    OPEN_AREA_PHASE_WAIT = 2,
+    OPEN_AREA_PHASE_BARRIER = 3,
+    OPEN_AREA_PHASE_FINISH = 4,
+} ChallengeOpenAreaPhase;
+
+typedef enum ChallengeFinalCutscenePhase {
+    FINAL_CUTSCENE_START = 0,
+    FINAL_CUTSCENE_FADE_OUT = 1,
+    FINAL_CUTSCENE_HOLD_TARGET = 2,
+    FINAL_CUTSCENE_SHOW_RECORD = 3,
+    FINAL_CUTSCENE_WAIT_RECORD = 4,
+    FINAL_CUTSCENE_PAUSE = 5,
+    FINAL_CUTSCENE_PAUSE_WAIT = 6,
+    FINAL_CUTSCENE_BREAK_BARRIER = 7,
+    FINAL_CUTSCENE_BARRIER_PARTICLES = 8,
+    FINAL_CUTSCENE_OBJECT_ANIM = 9,
+    FINAL_CUTSCENE_WAIT_OBJECT = 10,
+    FINAL_CUTSCENE_FADE_IN = 11,
+    FINAL_CUTSCENE_CAMERA_PLAYER = 12,
+    FINAL_CUTSCENE_HOLD_PLAYER = 13,
+    FINAL_CUTSCENE_FINISH = 14,
+} ChallengeFinalCutscenePhase;
+
 static inline void openNodeOfAreas(s32 index, u8 first, u8 second) {
     if ((MAP_NODES[index].area == first && MAP_NODES[index].state == 1) ||
         (MAP_NODES[index].area == second && MAP_NODES[index].state == 1)) {
@@ -56,7 +110,7 @@ void mapEvent_raiseCaptainMarker(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
             MAP_NODES[challengeState->currentNode].state = 2;
@@ -65,20 +119,20 @@ void mapEvent_raiseCaptainMarker(void) {
             mapObject_placeOnMap(menuWork->beatenCaptain + 16);
             mapObject_setState(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_MARKER_APPEAR);
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
-            task->phase = 1;
+            task->phase = TIMED_PHASE_WAIT;
         } else {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (task->timer == 150) {
             playMenuSound(65);
         }
         if (task->timer-- == 0) {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -92,24 +146,24 @@ void mapEvent_markCaptainNode(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
             MAP_NODES[challengeState->currentNode].state = 2;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
             playMenuSound(3);
-            task->phase = 1;
+            task->phase = TIMED_PHASE_WAIT;
         } else {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         MAP_NODES[challengeState->currentNode].state = 3;
         finishTask(task);
         break;
@@ -126,7 +180,7 @@ void mapEvent_openNextArea(void) {
     s32 i;
 
     switch (task->phase) {
-    case 0:
+    case OPEN_AREA_PHASE_START:
         task->timer = 70;
         id = challengeAreaOrder[challengeState->captain][challengeState->stage + 1];
         menuWork->nextArea = -1;
@@ -167,39 +221,39 @@ void mapEvent_openNextArea(void) {
             }
             largeMenuTable->flags[MENU_REQUEST_RELOAD][15] = TRUE;
             playMenuSound(4);
-            task->phase = 1;
+            task->phase = OPEN_AREA_PHASE_SHOW;
         } else {
-            task->phase = 4;
+            task->phase = OPEN_AREA_PHASE_FINISH;
         }
         break;
-    case 1:
+    case OPEN_AREA_PHASE_SHOW:
         if (task->timer-- == 0) {
             mapObject_setState(menuWork->nextArea + MAP_OBJECT_AREA_FIRST, MAP_OBJECT_STATE_AREA_OPEN);
             if (menuWork->nextArea == CHALLENGE_CAPTAIN_WARIO) {
                 mapObject_setState(MAP_OBJECT_AREA_LAST, MAP_OBJECT_STATE_AREA_OPEN);
             }
             task->timer = 60;
-            task->phase = 2;
+            task->phase = OPEN_AREA_PHASE_WAIT;
         }
         break;
-    case 2:
+    case OPEN_AREA_PHASE_WAIT:
         if (task->timer-- == 0) {
             if (menuWork->nextArea == CHALLENGE_CAPTAIN_BOWSER) {
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][17] = TRUE;
                 task->timer = 16;
-                task->phase = 3;
+                task->phase = OPEN_AREA_PHASE_BARRIER;
             } else {
-                task->phase = 4;
+                task->phase = OPEN_AREA_PHASE_FINISH;
             }
         }
         break;
-    case 3:
+    case OPEN_AREA_PHASE_BARRIER:
         if (task->timer-- == 0) {
             challengeState->barrierBreakPending = 1;
-            task->phase = 4;
+            task->phase = OPEN_AREA_PHASE_FINISH;
         }
         break;
-    case 4:
+    case OPEN_AREA_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -213,15 +267,15 @@ void mapEvent_countCoinsUp(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case COIN_COUNT_SETUP:
         menuWork->coinCounterDone = 0;
         menuWork->coinCounterTarget = challengeState->coins;
         menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->previousCoins;
         menuWork->coinCounterStep = 0;
         menuWork->coinCounterMidpoint = menuWork->coinCounterTarget / 2;
-        task->phase = 1;
+        task->phase = COIN_COUNT_STEP;
         break;
-    case 1:
+    case COIN_COUNT_STEP:
         menuWork->coinCounterStep *= 2;
         if (menuWork->coinCounterStep == 0) {
             menuWork->coinCounterStep++;
@@ -237,17 +291,17 @@ void mapEvent_countCoinsUp(void) {
                     menuWork->coinCounterShown = 1;
                 }
             }
-            task->phase = 2;
+            task->phase = COIN_COUNT_SLOW;
         }
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         }
         break;
-    case 2:
+    case COIN_COUNT_SLOW:
         if (menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         } else {
             menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
             menuWork->coinCounterShown++;
@@ -255,17 +309,17 @@ void mapEvent_countCoinsUp(void) {
             menuWork->playingSound = playMenuSound(55);
             if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
                 menuWork->coinCounterShown = menuWork->coinCounterTarget;
-                task->phase = 4;
+                task->phase = COIN_COUNT_HOLD;
             }
         }
         break;
     case 3:
         break;
-    case 4:
+    case COIN_COUNT_HOLD:
         task->timer = 10;
-        task->phase = 5;
+        task->phase = COIN_COUNT_END;
         break;
-    case 5:
+    case COIN_COUNT_END:
         if (task->timer-- == 0) {
             menuWork->coinCounterDone = 1;
             menuWork->coinCounterRunning = 0;
@@ -283,15 +337,15 @@ void mapEvent_countCoinsDown(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case COIN_COUNT_SETUP:
         menuWork->coinCounterDone = 0;
         menuWork->coinCounterTarget = challengeState->coins;
         menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->previousCoins;
         menuWork->coinCounterStep = 0;
         menuWork->coinCounterMidpoint = menuWork->coinCounterTarget + (menuWork->coinCounterShown - menuWork->coinCounterTarget) / 2;
-        task->phase = 1;
+        task->phase = COIN_COUNT_STEP;
         break;
-    case 1:
+    case COIN_COUNT_STEP:
         menuWork->coinCounterStep *= 2;
         if (menuWork->coinCounterStep == 0) {
             menuWork->coinCounterStep++;
@@ -302,36 +356,36 @@ void mapEvent_countCoinsDown(void) {
         menuWork->playingSound = playMenuSound(55);
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         } else if (menuWork->coinCounterShown <= menuWork->coinCounterMidpoint) {
             menuWork->coinCounterShown = menuWork->coinCounterMidpoint;
-            task->phase = 2;
+            task->phase = COIN_COUNT_SLOW;
         }
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         }
         break;
-    case 2:
+    case COIN_COUNT_SLOW:
         menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
         menuWork->coinCounterShown--;
         menuWork->playingSound = playMenuSound(55);
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
         if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         } else if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
             menuWork->coinCounterShown = menuWork->coinCounterTarget;
-            task->phase = 4;
+            task->phase = COIN_COUNT_HOLD;
         }
         break;
     case 3:
         break;
-    case 4:
+    case COIN_COUNT_HOLD:
         task->timer = 10;
-        task->phase = 5;
+        task->phase = COIN_COUNT_END;
         break;
-    case 5:
+    case COIN_COUNT_END:
         if (task->timer-- == 0) {
             menuWork->coinCounterDone = 1;
             menuWork->coinCounterRunning = 0;
@@ -350,21 +404,21 @@ void mapEvent_playBowserJrCounterUpSound(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter < 5) {
             playMenuSound(7);
-            task->phase = 1;
+            task->phase = TIMED_PHASE_WAIT;
         } else {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -379,21 +433,21 @@ void mapEvent_playBowserJrCounterDownSound(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         task->timer = 40;
         if (challengeState->bowserJrCounter != 0) {
             playMenuSound(8);
-            task->phase = 1;
+            task->phase = TIMED_PHASE_WAIT;
         } else {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 2;
+            task->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -408,27 +462,27 @@ void mapEvent_breakBarrier(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case BARRIER_PHASE_SHOW:
         largeMenuTable->flags[MENU_REQUEST_REFRESH][17] = TRUE;
         task->timer = 10;
-        task->phase = 1;
+        task->phase = BARRIER_PHASE_BREAK;
         break;
-    case 1:
+    case BARRIER_PHASE_BREAK:
         if (task->timer-- == 0) {
             breakBarrier();
             task->timer = 80;
-            task->phase = 2;
+            task->phase = BARRIER_PHASE_PARTICLES;
         }
         break;
-    case 2:
+    case BARRIER_PHASE_PARTICLES:
         if (task->timer == 70) {
             challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
         }
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = BARRIER_PHASE_FINISH;
         }
         break;
-    case 3:
+    case BARRIER_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -443,23 +497,23 @@ void mapEvent_playerWinAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -474,33 +528,33 @@ void mapEvent_playerLoseAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = US_JP(80, 60);
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
 #if VERSION >= VERSION_US
         if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
              challengeState->currentNode == 11) ||
             (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
              challengeState->currentNode == 42)) {
             if (task->timer-- == 0) {
-                task->phase = 3;
+                task->phase = ANIM_PHASE_FINISH;
             }
         } else
 #endif
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -514,23 +568,23 @@ void mapEvent_playerTieAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -545,23 +599,23 @@ void mapEvent_playerWinAnimTimed(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -576,23 +630,23 @@ void mapEvent_playerLoseAnimTimed(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -607,23 +661,23 @@ void mapEvent_playerLoseAnimTimed2(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -638,24 +692,24 @@ void mapEvent_playerBeatsHostAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 360;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WIN);
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_LOSE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
             MAP_NODES[challengeState->currentNode].state = 3;
         }
@@ -673,24 +727,24 @@ void mapEvent_playerTiesHostAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_TIE);
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_TIE);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -705,24 +759,24 @@ void mapEvent_hostBeatsPlayerAnim(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case ANIM_PHASE_START:
         task->timer = 1;
-        task->phase = 1;
+        task->phase = ANIM_PHASE_SET_STATE;
         break;
-    case 1:
+    case ANIM_PHASE_SET_STATE:
         if (task->timer-- == 0) {
             task->timer = 60;
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
             mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_WIN);
-            task->phase = 2;
+            task->phase = ANIM_PHASE_WAIT;
         }
         break;
-    case 2:
+    case ANIM_PHASE_WAIT:
         if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER)) {
-            task->phase = 3;
+            task->phase = ANIM_PHASE_FINISH;
         }
         break;
-    case 3:
+    case ANIM_PHASE_FINISH:
         finishTask(task);
         break;
     }
@@ -743,89 +797,89 @@ void mapEvent_openFinalAreaCutscene(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case FINAL_CUTSCENE_START:
         challenge_hideMapHud();
         task->timer = 30;
         if (challengeState->stage >= 4 && challengeState->castleOpenShown == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
             challengeState->castleOpenShown = 1;
-            task->phase = 1;
+            task->phase = FINAL_CUTSCENE_FADE_OUT;
         } else {
-            task->phase = 14;
+            task->phase = FINAL_CUTSCENE_FINISH;
         }
         break;
-    case 1:
+    case FINAL_CUTSCENE_FADE_OUT:
         if ((u8)fadeOutStream(120, 0) == FALSE) {
             challengeState->screenMode = 4;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
-            task->phase = 2;
+            task->phase = FINAL_CUTSCENE_HOLD_TARGET;
             mapObject_setAnimStop(MAP_OBJECT_24, MAP_OBJECT_ANIM_STOP_AT_START);
         }
         break;
-    case 2:
+    case FINAL_CUTSCENE_HOLD_TARGET:
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = FINAL_CUTSCENE_SHOW_RECORD;
         }
         break;
-    case 3:
+    case FINAL_CUTSCENE_SHOW_RECORD:
         largeMenuTable->flags[MENU_REQUEST_SHOW][US_JP(47, 46)] = TRUE;
         task->timer = 200;
-        task->phase = 4;
+        task->phase = FINAL_CUTSCENE_WAIT_RECORD;
         break;
-    case 4:
+    case FINAL_CUTSCENE_WAIT_RECORD:
         if (task->timer-- == 0) {
-            task->phase = 5;
+            task->phase = FINAL_CUTSCENE_PAUSE;
         }
         break;
-    case 5:
+    case FINAL_CUTSCENE_PAUSE:
         task->timer = 8;
-        task->phase = 6;
+        task->phase = FINAL_CUTSCENE_PAUSE_WAIT;
         break;
-    case 6:
+    case FINAL_CUTSCENE_PAUSE_WAIT:
         if (task->timer-- == 0) {
-            task->phase = 7;
+            task->phase = FINAL_CUTSCENE_BREAK_BARRIER;
         }
         break;
-    case 7:
+    case FINAL_CUTSCENE_BREAK_BARRIER:
         breakBarrier();
         task->timer = 80;
-        task->phase = 8;
+        task->phase = FINAL_CUTSCENE_BARRIER_PARTICLES;
         break;
-    case 8:
+    case FINAL_CUTSCENE_BARRIER_PARTICLES:
         if (task->timer == 70) {
             challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
         }
         if (task->timer-- == 0) {
-            task->phase = 9;
+            task->phase = FINAL_CUTSCENE_OBJECT_ANIM;
         }
         break;
-    case 9:
+    case FINAL_CUTSCENE_OBJECT_ANIM:
         mapObject_setState(MAP_OBJECT_24, MAP_OBJECT_STATE_ANIM_AND_FADE_OUT);
         task->timer = 200;
-        task->phase = 10;
+        task->phase = FINAL_CUTSCENE_WAIT_OBJECT;
         break;
-    case 10:
+    case FINAL_CUTSCENE_WAIT_OBJECT:
         if (task->timer-- == 0) {
-            task->phase = 11;
+            task->phase = FINAL_CUTSCENE_FADE_IN;
         }
         break;
-    case 11:
+    case FINAL_CUTSCENE_FADE_IN:
         if ((u8)fadeInStream(120, 127) == FALSE) {
-            task->phase = 12;
+            task->phase = FINAL_CUTSCENE_CAMERA_PLAYER;
         }
         break;
-    case 12:
+    case FINAL_CUTSCENE_CAMERA_PLAYER:
         setMapSceneCamera(MAP_ACTOR_PLAYER);
         task->timer = 60;
-        task->phase = 13;
+        task->phase = FINAL_CUTSCENE_HOLD_PLAYER;
         break;
-    case 13:
+    case FINAL_CUTSCENE_HOLD_PLAYER:
         if (task->timer-- == 0) {
             challengeState->screenMode = 0;
-            task->phase = 14;
+            task->phase = FINAL_CUTSCENE_FINISH;
         }
         break;
-    case 14:
+    case FINAL_CUTSCENE_FINISH:
         challenge_showMapHud();
         finishTask(task);
         break;
@@ -851,52 +905,52 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case FINAL_CUTSCENE_START:
         challenge_hideMapHud();
         task->timer = 30;
         if (challengeState->stage >= 5 && challengeState->finalMatchOpenShown == 0 &&
             challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
             challengeState->finalMatchOpenShown = 1;
-            task->phase = 1;
+            task->phase = FINAL_CUTSCENE_FADE_OUT;
         } else {
-            task->phase = 14;
+            task->phase = FINAL_CUTSCENE_FINISH;
         }
         break;
-    case 1:
+    case FINAL_CUTSCENE_FADE_OUT:
         if ((u8)fadeOutStream(120, 0) == FALSE) {
             challengeState->screenMode = 4;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
-            task->phase = 2;
+            task->phase = FINAL_CUTSCENE_HOLD_TARGET;
         }
         break;
-    case 2:
+    case FINAL_CUTSCENE_HOLD_TARGET:
         if (task->timer-- == 0) {
-            task->phase = 3;
+            task->phase = FINAL_CUTSCENE_SHOW_RECORD;
         }
         break;
-    case 3:
+    case FINAL_CUTSCENE_SHOW_RECORD:
         largeMenuTable->flags[MENU_REQUEST_SHOW][US_JP(47, 46)] = TRUE;
         task->timer = 200;
-        task->phase = 4;
+        task->phase = FINAL_CUTSCENE_WAIT_RECORD;
         break;
-    case 4:
+    case FINAL_CUTSCENE_WAIT_RECORD:
         if (task->timer-- == 0) {
-            task->phase = 5;
+            task->phase = FINAL_CUTSCENE_PAUSE;
         }
         break;
-    case 5:
+    case FINAL_CUTSCENE_PAUSE:
         task->timer = 188;
-        task->phase = 6;
+        task->phase = FINAL_CUTSCENE_PAUSE_WAIT;
         break;
-    case 6:
+    case FINAL_CUTSCENE_PAUSE_WAIT:
         if (task->timer-- == 0) {
             task->phase = 7;
         }
         break;
     case 7:
         if ((u8)fadeInStream(120, 127) == FALSE) {
-            task->phase = 12;
+            task->phase = FINAL_CUTSCENE_CAMERA_PLAYER;
         }
         break;
     case 8:
@@ -904,18 +958,18 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
     case 10:
     case 11:
         break;
-    case 12:
+    case FINAL_CUTSCENE_CAMERA_PLAYER:
         setMapSceneCamera(MAP_ACTOR_PLAYER);
         task->timer = 60;
-        task->phase = 13;
+        task->phase = FINAL_CUTSCENE_HOLD_PLAYER;
         break;
-    case 13:
+    case FINAL_CUTSCENE_HOLD_PLAYER:
         if (task->timer-- == 0) {
             challengeState->screenMode = 0;
-            task->phase = 14;
+            task->phase = FINAL_CUTSCENE_FINISH;
         }
         break;
-    case 14:
+    case FINAL_CUTSCENE_FINISH:
         challenge_showMapHud();
         finishTask(task);
         break;
