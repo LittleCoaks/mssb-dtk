@@ -40,7 +40,7 @@ static u8 UITexture[0x96000] __attribute__((aligned(32)));
 UIBlurState screenBlurState;
 void captureFrameCallback(DrawCallbackNode* node);
 
-UITextureObj uiTextureObj = {UITexture, 0, 0x1C0, 0x280, 0x101, 0, 4, 0, 0};
+UITextureObj uiTextureObj = {UITexture, 0, GAME_SCREEN_HEIGHT, GAME_SCREEN_WIDTH, 0x101, 0, 4, 0, 0};
 
 struct {
     CaptureNode nodes[2];
@@ -53,8 +53,8 @@ struct {
 };
 
 static inline void captureFrame(u16 width, u16 height) {
-    GXSetTexCopySrc(0, 0, 0x280, 0x1C0);
-    GXSetTexCopyDst(width, height, GX_TF_RGB565, width != 0x280);
+    GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+    GXSetTexCopyDst(width, height, GX_TF_RGB565, width != GAME_SCREEN_WIDTH);
     GXCopyTex(UITexture, GX_FALSE);
     GXPixModeSync();
     uiTextureObj.width = width;
@@ -157,7 +157,7 @@ void drawBlurOverlay(void) {
                     screenBlurState.repeat -= (screenBlurState.repeat != 0);
                 } while (screenBlurState.repeat != 0);
             }
-            if (y1 >= (screenBlurState.textureHeight << 10) / 448) {
+            if (y1 >= (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT) {
                 break;
             }
         }
@@ -180,13 +180,13 @@ void drawBlurOverlay(void) {
         quad[1].pos.z = -screenBlurState.scale;
         quad[1].color = color;
         quad[1].s = 0;
-        quad[1].t = (screenBlurState.textureHeight << 10) / 448;
+        quad[1].t = (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT;
         quad[2].pos.x = halfW;
         quad[2].pos.y = quad[1].pos.y;
         quad[2].pos.z = -screenBlurState.scale;
         quad[2].color = color;
         quad[2].s = 0x400;
-        quad[2].t = (screenBlurState.textureHeight << 10) / 448;
+        quad[2].t = (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT;
         quad[3].pos.x = halfW;
         quad[3].pos.y = halfH;
         quad[3].pos.z = -screenBlurState.scale;
@@ -220,21 +220,21 @@ void captureFullFrame(void) {
     OSThread* thread = OSGetCurrentThread();
 
     if (GXGetCurrentGXThread() == thread) {
-        captureFrame(0x280, 0x1C0);
+        captureFrame(GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
     }
 }
 
 void blurOverlayTask(void) {
     if (screenBlurState.flags & UI_BLUR_HALF_RES) {
-        screenBlurState.width = 0x140;
-        screenBlurState.height = 0xE0;
-        uiTextureObj.width = 0x140;
-        uiTextureObj.height = 0xE0;
+        screenBlurState.width = (GAME_SCREEN_WIDTH / 2);
+        screenBlurState.height = (GAME_SCREEN_HEIGHT / 2);
+        uiTextureObj.width = (GAME_SCREEN_WIDTH / 2);
+        uiTextureObj.height = (GAME_SCREEN_HEIGHT / 2);
     } else {
-        screenBlurState.width = 0x280;
-        screenBlurState.height = 0x1C0;
-        uiTextureObj.width = 0x280;
-        uiTextureObj.height = 0x1C0;
+        screenBlurState.width = GAME_SCREEN_WIDTH;
+        screenBlurState.height = GAME_SCREEN_HEIGHT;
+        uiTextureObj.width = GAME_SCREEN_WIDTH;
+        uiTextureObj.height = GAME_SCREEN_HEIGHT;
     }
     if ((screenBlurState.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME)) == UI_BLUR_CAPTURE_ONCE) {
         captureCallbackNodes.nodes[drawBufferIndex].state = screenBlurState;
@@ -254,10 +254,10 @@ void initScreenBlur(void) {
     screenBlurState.scale = 30.0f;
     screenBlurState.jitterX = 1.0f;
     screenBlurState.jitterY = screenBlurState.jitterX;
-    screenBlurState.width = 0x140;
-    screenBlurState.height = 0xE0;
+    screenBlurState.width = (GAME_SCREEN_WIDTH / 2);
+    screenBlurState.height = (GAME_SCREEN_HEIGHT / 2);
     memset(UITexture, 0, 0x96000);
-    screenBlurState.textureHeight = 0x1C0;
+    screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
     screenBlurState.red = 0xFF;
     screenBlurState.green = 0xFF;
     screenBlurState.blue = 0xFF;

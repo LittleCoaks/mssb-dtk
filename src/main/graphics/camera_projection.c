@@ -17,6 +17,7 @@ camera_803c639c_s cameras[4];
 // cameras; mwld dead-strips it.
 static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC; }
 #include "main/graphics/look_at.h"
+#include "main/graphics/graphic.h"
 #include "main/model/character_model.h"
 #include "C3/control/frustum.h"
 #include "Dolphin/stl.h"
@@ -54,9 +55,9 @@ void setScissorAndProjection(int mode) {
     currentDrawView = mode;
     GXSetProjection((&cameras[2])[mode].proj, GX_PERSPECTIVE);
     if (scissorMode == 1) {
-        GXSetScissor(0, 0, 640, 448);
+        GXSetScissor(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
     } else if (scissorMode == 2) {
-        GXSetScissor(mode * 320, 0, 320, 448);
+        GXSetScissor(mode * (GAME_SCREEN_WIDTH / 2), 0, GAME_SCREEN_WIDTH / 2, GAME_SCREEN_HEIGHT);
     }
 }
 
