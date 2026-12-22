@@ -252,20 +252,19 @@ follows the result screen calls and the table references.
 
 ## practice/ — 10 files, 105 fns (91 named)
 
-Every practice function is now in a practice unit: menus, the three
-practice modes (batting/fielding, pitching, baserunning, free fielding),
+Every practice function is now in a practice unit: menus, the
+practice modes (batting, fielding, pitching, baserunning, free fielding),
 guided instructions and pause handling, and the scene/HUD code.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `baserunning_practice.c` | `rep_1C68` + unassigned `.text` | 6 (4) | 2,352 | Baserunning practice setup, control, level completion and transition helpers. The contiguous code and header table support this grouping; the original TU boundary is inferred. | med |
-| `batting_fielding_practice.c` | `rep_1AD0` + unassigned `.text` | 28 (27) | 7,920 | Batting and fielding practice state machines, AI input, play setup and completion tracking. | high |
+| `batting_practice.c` | `rep_1AD0` + unassigned `.text` | 12 (12) | 3,484 | Batting practice state machine, play setup, success tests and completion tracking. Owns `g_Practice`. | high |
+| `fielding_practice.c` | `rep_1B20` + unassigned `.text` | 16 (15) | 4,436 | Fielding practice state machine, the hit of each play, AI swing decision and completion tracking. | high |
 | `free_fielding_practice.c` | `rep_3A98` + tail of old `practice_scene.c` | 8 (8) | 2,568 | Free fielding practice: load, switcher, control, memory reset. | high |
-| `guided_practice.c` | `rep_1B20` + unassigned `.text` | 15 (15) | 7,580 | Guided instructions, practice pause/menu controls, input reset and CPU input playback. | high |
+| `guided_practice.c` | `rep_1B70` + unassigned `.text` | 28 (28) | 11,556 | Guided instructions, practice pause/menu controls, input reset and CPU input playback, `transitionToPlayerControl`, the per-frame dispatcher `practiceSimulation`, and practice screen, roster and character loading. | high |
 | `pitching_practice.c` | `rep_1C18` + unassigned `.text` | 14 (4) | 4,608 | Pitching practice ball control and state machine. | med |
-| `player_control_transition.c` | `rep_1B70` | 1 (1) | 292 | `transitionToPlayerControl`. | high |
-| `practice_menu.c` | `rep_1BC8` (second half) + unassigned `.text` | 9 (8) | 5,288 | Practice main/sub menu state handling, character-select menu and its cursor update, menu screen switching. Owns the three jump tables at `.data 0x10A30-0x10A90`. | med |
-| `practice_simulation.c` | `rep_1BC8` (first half) + unassigned `.text` | 12 (11) | 3,684 | Practice per-frame simulation dispatcher, practice screen load, roster/character loading, state-transition helpers. Owns `rep_1BC8`'s `.rodata` and the jump table at `.data 0x10A08` (plus the 4-byte linker pad). | med |
+| `practice_menu.c` | `rep_1BC8` + unassigned `.text` | 9 (8) | 5,288 | Practice main/sub menu state handling, character-select menu and its cursor update, menu screen switching. Owns the three jump tables at `.data 0x10A30-0x10A90`. | med |
 | `practice_model_load.c` | `data_only/rep_3E00` | 2 (2) | 616 | Practice-mode model load: `practiceModel_loadStep` (polled by the practice loading flow `loadPracticeFiles` in `match_loading.c`, which `match_main.c` installs only for `GAME_TYPE_PRACTICE`) ARAM-loads one packed file (actor layout, geometry, texture, animation) and `practiceModel_setup` unpacks it into a one-actor `hugeAnimStruct` model table. Which model it is has not been identified. | inferred |
 | `practice_scene.c` | `rep_3A48` + unassigned `.text` | 20 (20) | 12,140 | Practice instructions, goal HUD, menus' scene updates and HUD drawing. | high |
 
@@ -288,7 +287,7 @@ Every such unit has now been paired and moved out of this folder; the last four
 `match_main.c`, `match_end.c` and `match_flow.c` on 2026-10-18. Earlier pairings:
 `rep_3BD8` `stat_book.c`, `rep_1720` `match_scene.c`, `rep_1668`
 `toyfield_score_update.c`, `rep_1A80` `pause_menu.c`, `rep_1AD0`
-`batting_fielding_practice.c`, `rep_1B20` `guided_practice.c`, `rep_31A0`
+`batting_practice.c`, `rep_1B20` `fielding_practice.c`, `rep_1B70` `guided_practice.c`, `rep_31A0`
 `minigame_framework.c`, `rep_3A48` `practice_scene.c`, `rep_3A98`
 `free_fielding_practice.c`, `rep_1BC8` `practice_menu.c`, `rep_1C18`
 `pitching_practice.c`, `rep_1C68` `baserunning_practice.c`, `rep_9B0`
@@ -542,13 +541,12 @@ category sibling in this REL.
 | `model_state_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
 | `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `challenge_applyResultAndCheckCleared` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
-### captain_select/ — 4 files, 58 fns (18 named)
+### captain_select/ — 3 files, 58 fns (18 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `captain_select.c` | `rep_04B0` | 17 (10) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
 | `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `captainSelect_loadChallengeCaptainRoster`, `captainSelect_initState`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
-| `debug_unlocks.c` | generated `.text 0x13BA4-0x14574` | 6 (0) | 2,512 | `fn_2_14220` dispatches the debug root and four unlock pages. `captain_select.c` calls it. The five handlers use `capSelectState` to select pages and edit character unlocks, Star Player flags, access to Bowser's Castle and difficulty clears. | inferred |
 | `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`captainSelectLoad_loadQueuedModelsTask`/`captainSelectLoad_loadInitialModelsTask`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`captainSelectLoad_applyActorAnims`, `captainSelectLoad_applyVisibleActorAnims`, `fn_2_1937C`). | med |
 
 `captainSelect*` is a distinct symbol family from the much larger
@@ -577,9 +575,9 @@ in `.text` and `.rodata`. Its `.rodata` starts at `0x568`.
 Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `captainSelectLoad_updateModels` is
 the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `captainSelectLoad_checkModelAnimsSettled` itself.
 
-`debug_unlocks.c` is a descriptive name. All six symbols still have `fn_2_*`
-names. The call from `captain_select.c` and the shared state identify the
-screen. No separate `.rodata` table identifies the original file.
+`teamselect.c` also holds the debug menu that unlocks things (`debugUnlocks_update` and its five pages,
+`.text 0x13BA4-0x14574`), formerly `debug_unlocks.c`. In the European release its variables are inside
+`teamselect.c`'s `.bss`, with no 8-byte alignment between, so the two are one file.
 
 One further unit holds a `captainSelect*` symbol and would belong in this folder once its own evidence
 supports a name: whichever unit holds `captainSelect_updateLeaveAnim` at
