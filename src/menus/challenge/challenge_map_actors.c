@@ -21,7 +21,7 @@
 // menuWork->talkFacing: which way a host faces while it talks to the player.
 typedef enum TalkFacing {
     TALK_FACING_HOST_TOWARD = 0, // the host faces the player
-    TALK_FACING_OTHER = 1,
+    TALK_FACING_OTHER = 1, // the partner is not a patrolling host
     TALK_FACING_HOST_AWAY = 2, // the host faces away
 } TalkFacing;
 
@@ -172,6 +172,7 @@ static inline void playFootsteps(MapActor *actor) {
 
 // Sets work buffer 0x1978F1: 0 when a patrolling host faces the player, 2 when it faces away,
 // 1 for everyone else.
+// The caller's steps 0 and 1 are its own steps (START and WALK, or START and UPDATE).
 static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     MapActor *other = ACTOR((s8)actor->talkPartner);
     MapActor *self = ACTOR(idx);
@@ -553,6 +554,7 @@ void mapActor_stand_start(MapActor *actor) {
 }
 
 // .text:0x000704A0 size:0xC mapped:0x806AF534
+// Step 2 is past the end of mapActorStandSteps. The original does this too.
 void mapActor_stand_idle(MapActor *actor) {
     actor->step = 2;
 }

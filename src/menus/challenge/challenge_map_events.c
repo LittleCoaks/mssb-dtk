@@ -98,7 +98,7 @@ static inline void openNodeOfAreas(s32 index, u8 first, u8 second) {
 
 // Tells the parent task that this one is done, then removes it.
 static inline void finishTask(ChallengeTask *task) {
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
     task->phase = 0;
 }

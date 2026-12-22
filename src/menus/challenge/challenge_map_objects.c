@@ -31,7 +31,7 @@ typedef enum MapObjectFadeInFixedStep {
 
 typedef enum MapObjectFadeOutDrawStep {
     FADE_OUT_DRAW_START,
-    FADE_OUT_DRAW_BEGIN_FADE,
+    FADE_OUT_DRAW_BEGIN_FADE, // START falls through into this step
     FADE_OUT_DRAW_FADING,
     FADE_OUT_DRAW_DONE,
 } MapObjectFadeOutDrawStep;

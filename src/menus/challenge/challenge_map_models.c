@@ -70,7 +70,7 @@ typedef enum MapModelsLoadCupsPhase {
     LOAD_CUPS_WAIT_DISK,
     LOAD_CUPS_UNPACK = 5,
     LOAD_CUPS_CREATE_OBJECTS,
-    // 7 to 9 only move on one step each, so they stay numbers.
+    // 7 to 9 only move on one step each, so they stay numbers. Step 8 also sets hugeAnimStruct._307A = 3.
     LOAD_CUPS_FINISH = 10,
 } MapModelsLoadCupsPhase;
 
@@ -259,7 +259,7 @@ void storeActorDrawArgs(void *actor, int mode, ...);
 
 // Tells the parent task that this one is done, then removes it.
 static inline void finishTask(ChallengeTask *task) {
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
     task->phase = 0;
 }

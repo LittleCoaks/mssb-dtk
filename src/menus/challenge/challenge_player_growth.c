@@ -94,7 +94,7 @@ static inline void setStarListFlag(s32 row) {
 
 static inline void finishCancelledItem(ChallengeTask *item) {
     if (menuWork->skipEvent == TRUE) {
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         item->phase = 0;
     }

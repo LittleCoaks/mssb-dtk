@@ -42,13 +42,6 @@ typedef enum ChallengeEndingTextPhase {
     ENDING_TEXT_PHASE_WAIT_COVERED = 4,
 } ChallengeEndingTextPhase;
 
-// ChallengeTask.arg of menuMessage_hideBubblesTask: which window's bubble it hides.
-typedef enum HideBubblesTarget {
-    HIDE_BUBBLES_FIRST_WINDOW = 0,
-    HIDE_BUBBLES_SECOND_WINDOW = 1,
-    HIDE_BUBBLES_BOTH_WINDOWS = 2,
-} HideBubblesTarget;
-
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
 
 #define CUR_NODE() ((ChallengeTask *)currentDrawingItem)

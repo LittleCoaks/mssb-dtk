@@ -61,7 +61,7 @@ typedef enum ChallengeEndingTeamPhase {
     ENDING_TEAM_PHASE_SETUP,
     ENDING_TEAM_PHASE_SHOW_TEAM,
     ENDING_TEAM_PHASE_SHOW_OVERLAY,
-    ENDING_TEAM_PHASE_CAPTAIN_VOICE,
+    ENDING_TEAM_PHASE_OVERLAY_HOLD, // the captain's voice plays during this step
     // 4 and 5 are waits between the voice and the finish. Their jobs are not clear, so they stay numbers.
     ENDING_TEAM_PHASE_FINISH = 6,
 } ChallengeEndingTeamPhase;
@@ -324,10 +324,10 @@ void challenge_showEndingTeamTask(void) {
             largeMenuTable->flags[MENU_REQUEST_REFRESH][ENDING_GROUP_TEAM] = 1;
             smallMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
             item->timer = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain];
-            item->phase = ENDING_TEAM_PHASE_CAPTAIN_VOICE;
+            item->phase = ENDING_TEAM_PHASE_OVERLAY_HOLD;
         }
         break;
-    case ENDING_TEAM_PHASE_CAPTAIN_VOICE:
+    case ENDING_TEAM_PHASE_OVERLAY_HOLD:
         if (item->timer == 0x32) {
             playMenuSound(challengeCaptainWinVoices[challengeState->captain]);
         }

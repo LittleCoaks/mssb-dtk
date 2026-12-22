@@ -307,7 +307,7 @@ void challengeDebug_editStarMissionsTask(void) {
         }
         break;
     case DEBUG_MISSIONS_STATE_CLOSE:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         DRAW_STATE((removeCurrentDrawingItem(), node)) = DEBUG_MISSIONS_STATE_SETUP;
         break;
     }
@@ -649,7 +649,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_STEP_2;
         break;
     case SCREEN_WAIT_CHILD:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_STEP_2;
         }
         break;
@@ -682,7 +682,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_WAIT_ENDING_MOVIE;
         break;
     case SCREEN_WAIT_ENDING_MOVIE:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_START_CREDITS;
         }
         break;
@@ -701,7 +701,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_WAIT_CREDITS;
         break;
     case SCREEN_WAIT_CREDITS:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_UNLOAD_CREDITS;
         }
         break;
@@ -712,7 +712,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_WAIT_UNLOAD_CREDITS;
         break;
     case SCREEN_WAIT_UNLOAD_CREDITS:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_FILES;
         }
         break;
@@ -730,7 +730,7 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_WAIT_LOAD_FILES:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_SOUNDS;
         }
         break;
@@ -740,7 +740,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_WAIT_LOAD_SOUNDS;
         break;
     case SCREEN_WAIT_LOAD_SOUNDS:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_START_MODE;
         }
         break;
@@ -786,7 +786,7 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_WAIT_OPENING:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_GO_TO_BOARD;
         }
         break;
@@ -798,7 +798,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_WAIT_LOAD_MAP_MODELS;
         break;
     case SCREEN_WAIT_LOAD_MAP_MODELS:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             SCENE_STATE = SCREEN_LOAD_STAR_MODEL;
         }
         break;
@@ -809,7 +809,7 @@ void challengeModeScreen(void) {
         SCENE_STATE = SCREEN_GO_TO_BOARD;
         break;
     case SCREEN_GO_TO_BOARD:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             node->state = 0;
             currentDrawingItem->func = challenge_boardMain;
             SCENE_STATE = 0; // BOARD_INIT
@@ -833,7 +833,7 @@ void challenge_loadMapFilesTask(void) {
         DRAW_STATE(node) = LOAD_MAP_FILES_WAIT_TEXT;
         break;
     case LOAD_MAP_FILES_WAIT_TEXT:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             DRAW_STATE(node) = LOAD_MAP_FILES_TEXTURES;
         }
         break;
@@ -848,7 +848,7 @@ void challenge_loadMapFilesTask(void) {
         }
         break;
     case LOAD_MAP_FILES_FINISH:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         DRAW_STATE(node) = LOAD_MAP_FILES_START;
         break;
@@ -868,7 +868,7 @@ void challenge_loadScreenFilesTask(void) {
         DRAW_STATE(node) = LOAD_SCREEN_FILES_WAIT_TEXT;
         break;
     case LOAD_SCREEN_FILES_WAIT_TEXT:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             DRAW_STATE(node) = LOAD_SCREEN_FILES_TEXTURES;
         }
         break;
@@ -893,7 +893,7 @@ void challenge_loadScreenFilesTask(void) {
         }
         break;
     case LOAD_SCREEN_FILES_FINISH:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         DRAW_STATE(node) = LOAD_SCREEN_FILES_START;
         break;
@@ -914,7 +914,7 @@ void challenge_loadFontTask(void) {
         DRAW_STATE(node) = LOAD_FONT_FINISH;
         break;
     case LOAD_FONT_FINISH:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         DRAW_STATE(node) = LOAD_FONT_START;
         break;
@@ -936,7 +936,7 @@ void challenge_loadMapModelsTask(void) {
         DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_ACTORS;
         break;
     case LOAD_MAP_MODELS_WAIT_ACTORS:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             DRAW_STATE(node) = LOAD_MAP_MODELS_LOAD_MAP;
         }
         break;
@@ -947,7 +947,7 @@ void challenge_loadMapModelsTask(void) {
         DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_MAP;
         break;
     case LOAD_MAP_MODELS_WAIT_MAP:
-        if (node->state == 1) {
+        if (node->state == SCENE_STATE_DONE) {
             DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
         }
         break;
@@ -992,7 +992,7 @@ void challenge_loadMapModelsTask(void) {
         DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
         break;
     case LOAD_MAP_MODELS_FINISH:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         DRAW_STATE(node) = LOAD_MAP_MODELS_START;
         break;
@@ -1030,7 +1030,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = TEAM_STAR_FINISH;
         break;
     case TEAM_STAR_FINISH:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         DRAW_STATE(node) = TEAM_STAR_LOAD_START;
         break;
