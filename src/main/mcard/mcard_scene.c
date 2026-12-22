@@ -719,8 +719,8 @@ void writeSaveTask(void) {
 #else
     case 10:
         if (task->operation) {
-            task->step = 16;
-            task->result = 2;
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_FAILED;
             return;
         }
         mcardShowMessage(&cardCheck, task->slot, 13, 0, 0);
@@ -733,16 +733,16 @@ void writeSaveTask(void) {
                 switch (cardCheck.result) {
                 case 1:
                 case 2:
-                    task->step = 16;
-                    task->result = 2;
+                    task->step = WRITE_SAVE_FINISH;
+                    task->result = MCARD_RESULT_FAILED;
                     return;
                 }
             } else {
                 switch (cardCheck.result) {
                 case 1:
                 case 2:
-                    task->step = 16;
-                    task->result = 2;
+                    task->step = WRITE_SAVE_FINISH;
+                    task->result = MCARD_RESULT_FAILED;
                     return;
                 }
             }
@@ -750,16 +750,16 @@ void writeSaveTask(void) {
             switch (cardCheck.result) {
             case 1:
             case 2:
-                task->step = 16;
-                task->result = 2;
+                task->step = WRITE_SAVE_FINISH;
+                task->result = MCARD_RESULT_FAILED;
                 return;
             }
         }
         break;
     case 12:
         if (task->operation) {
-            task->step = 16;
-            task->result = 5;
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_IO_ERROR;
             return;
         }
         mcardShowMessage(&cardCheck, task->slot, 61, 0, 0);
@@ -770,8 +770,8 @@ void writeSaveTask(void) {
         switch (cardCheck.result) {
         case 1:
         case 2:
-            task->step = 16;
-            task->result = 2;
+            task->step = WRITE_SAVE_FINISH;
+            task->result = MCARD_RESULT_FAILED;
             return;
         }
         break;
@@ -954,15 +954,15 @@ void mcardFormatScene(void) {
                 case 1:
                 case 2:
                     node->result = 9;
-                    node->step = 6;
+                    node->step = FORMAT_FINISH;
                     break;
                 }
             } else {
                 switch (cardCheck.result) {
                 case 1:
                 case 2:
-                    node->result = 2;
-                    node->step = 6;
+                    node->result = MCARD_RESULT_FAILED;
+                    node->step = FORMAT_FINISH;
                     break;
                 }
             }
@@ -970,8 +970,8 @@ void mcardFormatScene(void) {
             switch (cardCheck.result) {
             case 1:
             case 2:
-                node->result = 2;
-                node->step = 6;
+                node->result = MCARD_RESULT_FAILED;
+                node->step = FORMAT_FINISH;
                 break;
             }
         }
