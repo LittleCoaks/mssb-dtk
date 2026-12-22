@@ -159,6 +159,51 @@ typedef enum _MATCH_LOAD_STEP {
     MATCH_LOAD_STEP_WAIT_FOR_SONG_TABLES = 18,
 } MATCH_LOAD_STEP;
 
+// Steps of loadMinigameFiles (g_SimulationControl.loadStep). Toy field loads UI 4 (step 16) and minigames skip it.
+typedef enum _MINIGAME_LOAD_STEP {
+    MINIGAME_LOAD_STEP_RESET = 0,
+    MINIGAME_LOAD_STEP_START_STADIUM_SOUND_GROUP = 1,
+    MINIGAME_LOAD_STEP_WAIT_FOR_STADIUM_SOUND_GROUP = 2,
+    MINIGAME_LOAD_STEP_START_SEQUENCED_SONGS = 3,
+    MINIGAME_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS = 4,
+    MINIGAME_LOAD_STEP_START_MODEL_INIT = 5,
+    MINIGAME_LOAD_STEP_WAIT_FOR_MODEL_INIT = 6,
+    MINIGAME_LOAD_STEP_REQUEST_SCENE_EFFECTS = 7,
+    MINIGAME_LOAD_STEP_WAIT_FOR_SCENE_EFFECTS = 8,
+    MINIGAME_LOAD_STEP_WAIT_FOR_COMMON_ARCHIVE = 9,
+    MINIGAME_LOAD_STEP_LOAD_CAMERA_MOTION = 10,
+    MINIGAME_LOAD_STEP_ALLOC_CAMERA_BUFFERS = 11,
+    MINIGAME_LOAD_STEP_LOAD_TEXT_BANK = 12,
+    MINIGAME_LOAD_STEP_RELOCATE_TEXT_BANK = 13,
+    MINIGAME_LOAD_STEP_LOAD_UI_0 = 14,
+    MINIGAME_LOAD_STEP_LOAD_UI_3 = 15,
+    MINIGAME_LOAD_STEP_LOAD_UI_4_TOY_FIELD = 16,
+    MINIGAME_LOAD_STEP_LOAD_UI_5 = 17,
+    MINIGAME_LOAD_STEP_START_SIMULATION = 18,
+} MINIGAME_LOAD_STEP;
+
+// Steps of loadPracticeFiles (g_SimulationControl.loadStep). Any later step starts the simulation.
+typedef enum _PRACTICE_LOAD_STEP {
+    PRACTICE_LOAD_STEP_START_PRACTICE_SOUND_GROUPS = 0,
+    PRACTICE_LOAD_STEP_WAIT_FOR_PRACTICE_SOUND_GROUPS = 1,
+    PRACTICE_LOAD_STEP_START_STADIUM_SOUND_GROUP = 2,
+    PRACTICE_LOAD_STEP_WAIT_FOR_STADIUM_SOUND_GROUP = 3,
+    PRACTICE_LOAD_STEP_START_LOADING_STATE = 4,
+    PRACTICE_LOAD_STEP_WAIT_FOR_LOADING_STATE = 5,
+    PRACTICE_LOAD_STEP_LOAD_UI_0 = 6,
+    PRACTICE_LOAD_STEP_LOAD_UI_14 = 7,
+    PRACTICE_LOAD_STEP_LOAD_UI_29 = 8,
+    PRACTICE_LOAD_STEP_START_SEQUENCED_SONGS = 9,
+    PRACTICE_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS = 10,
+    PRACTICE_LOAD_STEP_WAIT_FOR_MENU_SOUND_GROUP = 11,
+    PRACTICE_LOAD_STEP_START_MODEL_INIT = 12,
+    PRACTICE_LOAD_STEP_WAIT_FOR_MODEL_INIT = 13,
+    PRACTICE_LOAD_STEP_WAIT_FOR_PRACTICE_MODEL = 14,
+    PRACTICE_LOAD_STEP_LOAD_CAMERA_MOTION = 15,
+    PRACTICE_LOAD_STEP_ALLOC_CAMERA_BUFFERS = 16,
+} PRACTICE_LOAD_STEP;
+
+
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
 void loadMatchFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
@@ -277,12 +322,12 @@ void loadMinigameFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.loadStep) {
-    case 0:
+    case MINIGAME_LOAD_STEP_RESET:
         item->state = 0;
         g_MatchHudState[0xD8] = 0;
         g_SimulationControl.loadStep++;
         break;
-    case 1:
+    case MINIGAME_LOAD_STEP_START_STADIUM_SOUND_GROUP:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             startAudioFileLoaderTask(0x2D, soundBank_pushStadiumGroup);
         } else {
@@ -290,93 +335,93 @@ void loadMinigameFiles(void) {
         }
         g_SimulationControl.loadStep++;
         break;
-    case 2:
+    case MINIGAME_LOAD_STEP_WAIT_FOR_STADIUM_SOUND_GROUP:
         if (item->state != 0) {
             item->state = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 3:
+    case MINIGAME_LOAD_STEP_START_SEQUENCED_SONGS:
         sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 4:
+    case MINIGAME_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_SimulationControl.loadStep++;
         }
         break;
-    case 5:
+    case MINIGAME_LOAD_STEP_START_MODEL_INIT:
         setupStadiumAndPropLights();
         HUGE_ANIM_FLAG(0x2D7D) = 0;
         startMinigameModelInit();
         g_SimulationControl.loadStep++;
         break;
-    case 6:
+    case MINIGAME_LOAD_STEP_WAIT_FOR_MODEL_INIT:
         if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 7:
+    case MINIGAME_LOAD_STEP_REQUEST_SCENE_EFFECTS:
         if (sceneFx_requestEffectFile()) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 8:
+    case MINIGAME_LOAD_STEP_WAIT_FOR_SCENE_EFFECTS:
         if (g_SceneEffects[0x3B0] == 0) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 9:
+    case MINIGAME_LOAD_STEP_WAIT_FOR_COMMON_ARCHIVE:
         if (mm_LoadCommonArchiveStep()) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 10:
+    case MINIGAME_LOAD_STEP_LOAD_CAMERA_MOTION:
         camScript_loadMotionFile();
         g_SimulationControl.loadStep++;
         break;
-    case 11:
+    case MINIGAME_LOAD_STEP_ALLOC_CAMERA_BUFFERS:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             camScript_allocMotionBuffers();
             g_SimulationControl.loadStep++;
         }
         break;
-    case 12:
+    case MINIGAME_LOAD_STEP_LOAD_TEXT_BANK:
         screenTextArray.textBanks[TEXT_BANK_MATCH] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 13:
+    case MINIGAME_LOAD_STEP_RELOCATE_TEXT_BANK:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_SimulationControl.loadStep++;
         }
         break;
-    case 14:
+    case MINIGAME_LOAD_STEP_LOAD_UI_0:
         if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 15:
+    case MINIGAME_LOAD_STEP_LOAD_UI_3:
         if (loadUIContainer(&CommonUIFiles_inGame[3], 3)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                g_SimulationControl.loadStep = 0x10;
+                g_SimulationControl.loadStep = MINIGAME_LOAD_STEP_LOAD_UI_4_TOY_FIELD;
             } else {
-                g_SimulationControl.loadStep = 0x11;
+                g_SimulationControl.loadStep = MINIGAME_LOAD_STEP_LOAD_UI_5;
             }
         }
         break;
-    case 16:
+    case MINIGAME_LOAD_STEP_LOAD_UI_4_TOY_FIELD:
         if (loadUIContainer(&CommonUIFiles_inGame[4], 0xE)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 17:
+    case MINIGAME_LOAD_STEP_LOAD_UI_5:
         if (loadUIContainer(&CommonUIFiles_inGame[5], 0x14)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 18:
+    case MINIGAME_LOAD_STEP_START_SIMULATION:
         item->func = initMatchAndStartSimulation;
         break;
     }
@@ -387,70 +432,70 @@ void loadPracticeFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.loadStep) {
-    case 0:
+    case PRACTICE_LOAD_STEP_START_PRACTICE_SOUND_GROUPS:
         item->state = 0;
         startAudioFileLoaderTask(3, soundBank_pushPracticeGroups);
         g_SimulationControl.loadStep++;
         break;
-    case 1:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_PRACTICE_SOUND_GROUPS:
         if (item->state != 0) {
             item->state = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 2:
+    case PRACTICE_LOAD_STEP_START_STADIUM_SOUND_GROUP:
         startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_SimulationControl.loadStep++;
         break;
-    case 3:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_STADIUM_SOUND_GROUP:
         if (item->state != 0) {
             item->state = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 4:
+    case PRACTICE_LOAD_STEP_START_LOADING_STATE:
         FrameCountOfEntireGame.loadingDone = FALSE;
         insertSceneTask(manageLoadingState, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 5:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_LOADING_STATE:
         if (FrameCountOfEntireGame.loadingDone == TRUE) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 6:
+    case PRACTICE_LOAD_STEP_LOAD_UI_0:
         if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 7:
+    case PRACTICE_LOAD_STEP_LOAD_UI_14:
         if (loadUIContainer(&CommonUIFiles_inGame[14], 0xB)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 8:
+    case PRACTICE_LOAD_STEP_LOAD_UI_29:
         if (loadUIContainer(&CommonUIFiles_inGame[29], 9)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 9:
+    case PRACTICE_LOAD_STEP_START_SEQUENCED_SONGS:
         sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(&sequencedSongsPracticeFileDescriptor, 0, 0, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 10:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 11:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_MENU_SOUND_GROUP:
         if (soundBank_loadMenuGroupStep()) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 12:
+    case PRACTICE_LOAD_STEP_START_MODEL_INIT:
         setupStadiumAndPropLights();
         practice_loadCharacterData();
         initMatchModelMemory(2);
@@ -458,21 +503,21 @@ void loadPracticeFiles(void) {
         startMatchModelInit();
         g_SimulationControl.loadStep++;
         break;
-    case 13:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_MODEL_INIT:
         if (HUGE_ANIM_FLAG(0x2D7D) != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 14:
+    case PRACTICE_LOAD_STEP_WAIT_FOR_PRACTICE_MODEL:
         if (practiceModel_loadStep()) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 15:
+    case PRACTICE_LOAD_STEP_LOAD_CAMERA_MOTION:
         camScript_loadMotionFile();
         g_SimulationControl.loadStep++;
         break;
-    case 16:
+    case PRACTICE_LOAD_STEP_ALLOC_CAMERA_BUFFERS:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             camScript_allocMotionBuffers();
             g_SimulationControl.loadStep++;
