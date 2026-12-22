@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void dryBonesHitByPitch_start(s8 index);
+void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 void dryBonesHitByPitch_update(void);
 void dryBonesHitByPitch_stop(void);
 void animateStarHits_Pitches(void);

@@ -3,7 +3,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_star_hit_sprites
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation/scene_effects.h"
 #include "game/animation/scene_fx.h"
+#include "game/ball/ball_visuals.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/batting/charge_effects.h"
@@ -11,48 +13,19 @@
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "HugeAnimStruct.h"
 
-// A star-hit marker sprite owned by the hugeAnimStruct overlay entry.
-typedef struct _StarHitMarker {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ VecXYZ pos;
-    /*0x10*/ VecXYZ pos2;
-    /*0x1C*/ u8 _1C[0x26 - 0x1C];
-    /*0x26*/ E(u8, BOOL) active;
-    /*0x27*/ u8 _27;
-} StarHitMarker;
+// The four Dry Bones have a second model that replaces the character when a pitch hits them. It is
+// entry charId - CHAR_ID_DRYBONES_GRAY + FIRST_DRY_BONES_MODEL of both model tables.
+#define FIRST_DRY_BONES_MODEL 17
 
-typedef struct _StarHitOverlay {
-    /*0x000*/ u8 _000[0x2A8];
-    /*0x2A8*/ StarHitMarker markers[4];
-} StarHitOverlay;
-
-typedef struct _StarHitActor {
+typedef struct _AtBatActor {
     /*0x000*/ u8 _000[0x34];
     /*0x034*/ VecXYZ pos;
-    /*0x040*/ VecXYZ pos2;
+    /*0x040*/ VecXYZ rot;
     /*0x04C*/ u8 _04C[0x252 - 0x4C];
     /*0x252*/ E(s8, CHAR_ID) charId;
-} StarHitActor;
+} AtBatActor;
 
-typedef struct _StarSprite {
-    /*0x00*/ u8 _00[0x54];
-    /*0x54*/ f32 scaleA;
-    /*0x58*/ u8 _58;
-    /*0x59*/ u8 flagA;
-    /*0x5A*/ u8 flagB;
-    /*0x5B*/ u8 mode;
-    /*0x5C*/ f32 scaleB;
-    /*0x60*/ u8 _60[0x90 - 0x60];
-} StarSprite;
-
-typedef struct _StarSpriteTable {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ StarSprite sprites[1];
-} StarSpriteTable;
-
-#define ANIM_OBJ(i) ((StarHitActor*)hugeAnimStruct.objects[i])
-#define STAR_HIT_OVERLAY ((StarHitOverlay*)hugeAnimStruct.starAnimRelated)
-#define STAR_SPRITE_TABLE ((StarSpriteTable*)hugeAnimStruct.actorTables[1])
+#define ANIM_OBJ(i) ((AtBatActor*)hugeAnimStruct.objects[i])
 
 // Which captain star swing or star pitch effect is playing.
 typedef enum _CAPTAIN_STAR_EFFECT {
@@ -100,22 +73,12 @@ extern AtBatEffectState animRelated;
 extern BatterSwingAnimState lbl_3_common_bss_32220;
 extern CameraAngleState lbl_3_common_bss_3223C;
 
-extern void captainStarEffect_stop(void);
-extern void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL afterHit);
-extern void captainStarEffect_start(BOOL flag, f32 x, f32 y, f32 z);
-extern void setContactWordSprite(int type, f32 x, f32 y, f32 z);
-extern void pauseAnimations(void);
-extern void perfectPitchTrail_stopAll(void);
 extern void fn_80011578(void);
-extern void pitcherCharge_start(int actorIndex, int starType);
-extern void batterSwingTrail_fadeOut(void);
-extern void batterSwingTrail_stop(void);
-extern void batterSwingTrail_start(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void animateChargeSprites(void) {
-    VecXYZ* eye = (VecXYZ*)((u8*)&g_Camera + 0x2840);
-    VecXYZ* target = (VecXYZ*)((u8*)&g_Camera + 0x284C);
+    VecXYZ* eye = &g_Camera._2840;
+    VecXYZ* target = &g_Camera._284C;
     int type;
 
     lbl_3_common_bss_3223C.cameraYaw = game_atan2(target->z - eye->z, target->x - eye->x);
@@ -337,8 +300,8 @@ void dryBonesHitByPitch_stop(void) {
 
 // .text:0x0006A300 size:0x100 mapped:0x806A9394
 void dryBonesHitByPitch_update(void) {
-    StarHitActor* actor;
-    StarHitMarker* marker;
+    AtBatActor* actor;
+    BallModel* model;
 
     if (animRelated.dryBonesHitByPitchActive == FALSE) {
         return;
@@ -348,32 +311,33 @@ void dryBonesHitByPitch_update(void) {
         actor = ANIM_OBJ((s8)g_Minigame.rosterID);
     }
     if (actor->charId == CHAR_ID_DRYBONES_GRAY) {
-        marker = &STAR_HIT_OVERLAY->markers[0];
+        model = &BALL_MODELS[FIRST_DRY_BONES_MODEL + 0];
     } else if (actor->charId == CHAR_ID_DRYBONES_GREEN) {
-        marker = &STAR_HIT_OVERLAY->markers[1];
+        model = &BALL_MODELS[FIRST_DRY_BONES_MODEL + 1];
     } else if (actor->charId == CHAR_ID_DRYBONES_RED) {
-        marker = &STAR_HIT_OVERLAY->markers[2];
+        model = &BALL_MODELS[FIRST_DRY_BONES_MODEL + 2];
     } else {
-        marker = &STAR_HIT_OVERLAY->markers[3];
+        model = &BALL_MODELS[FIRST_DRY_BONES_MODEL + 3];
     }
-    marker->active = TRUE;
-    marker->pos.x = actor->pos.x;
-    marker->pos.y = -actor->pos.y;
-    marker->pos.z = actor->pos.z;
-    marker->pos2.x = actor->pos2.x;
-    marker->pos2.y = -actor->pos2.y;
-    marker->pos2.z = actor->pos2.z;
+    model->visible = TRUE;
+    model->pos.x = actor->pos.x;
+    model->pos.y = -actor->pos.y;
+    model->pos.z = actor->pos.z;
+    model->rot.x = actor->rot.x;
+    model->rot.y = -actor->rot.y;
+    model->rot.z = actor->rot.z;
 }
 
 // .text:0x0006A2A4 size:0x5C mapped:0x806A9338
-void dryBonesHitByPitch_start(s8 index) {
-    StarSprite* sprite;
+// Plays the animation of a Dry Bones hit by a pitch from its first frame.
+void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId) {
+    ActorObjectEntry* model =
+        &hugeAnimStruct.actorTables[1]->entries[charId - (CHAR_ID_DRYBONES_GRAY - FIRST_DRY_BONES_MODEL)];
 
-    sprite = &STAR_SPRITE_TABLE->sprites[index - 0x1F];
     animRelated.dryBonesHitByPitchActive = TRUE;
-    sprite->mode = 2;
-    sprite->scaleB = 0.0f;
-    sprite->flagA = 1;
-    sprite->scaleA = 1.0f;
-    sprite->flagB = 1;
+    model->boneParam = 2;
+    model->frame = 0.0f;
+    model->framePending = TRUE;
+    model->speed = 1.0f;
+    model->speedPending = TRUE;
 }
