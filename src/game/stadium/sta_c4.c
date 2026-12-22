@@ -720,7 +720,7 @@ void loadPeachGarden(void** files) {
             if (gardenCrowdAltSeats[i].frame >= GARDEN_CROWD_ALT_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowdAlt->fans[i].frame = gardenCrowdAltSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % GARDEN_CROWD_ALT_FRAMES_PER_LOOP;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % GARDEN_CROWD_FRAMES_PER_LOOP;
             }
             if (gardenCrowdAltSeats[i].phase >= GARDEN_CROWD_ALT_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowdAlt->fans[i].phase = gardenCrowdAltSeats[i].phase;
