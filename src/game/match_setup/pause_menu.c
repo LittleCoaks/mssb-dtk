@@ -40,7 +40,7 @@ typedef enum _CPU_SWAP_STEP {
     CPU_SWAP_STEP_MOVE_DOWN = 0,         // presses DOWN three times (pauseControl.cpuSwapStepCount)
     CPU_SWAP_STEP_PICK_UP = 1,           // presses A to pick up the first player
     CPU_SWAP_STEP_WAIT = 2,              // waits two presses, then moves on
-    CPU_SWAP_STEP_MOVE_TO_POSITION = 3,  // moves the cursor to the target position and places the player there
+    CPU_SWAP_STEP_MOVE_TO_POSITION = 3,  // only moves the cursor to the target position; CPU_SWAP_STEP_PLACE presses A
     CPU_SWAP_STEP_PLACE = 4,             // presses A to place the player
     CPU_SWAP_STEP_PRESS_B = 5,           // waits two presses, then presses B
     CPU_SWAP_STEP_FINISH_PITCHER_CHANGE = 6, // presses A and sets cpuPitcherChangeDone for the fielding team

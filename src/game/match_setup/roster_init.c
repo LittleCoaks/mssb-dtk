@@ -17,10 +17,11 @@ extern f32 fielderJoggingSpeeds[2][22];
 extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
 extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
-// Speed and throwing arm stats are capped at SPEED_AND_ARM_MAX here and in the same checks for runners.
+// Fielder speed and modifiedThrowingArm are capped at SPEED_AND_ARM_MAX here.
 #define SPEED_AND_ARM_MAX 200
 // Row NUM_CHOOSABLE_CHARACTERS of FielderHitboxConsts (character_constants.c) is not a character. It holds the
-// smallest value each hitbox size may take, and the floor checks in fielder setup below read it.
+// smallest value each hitbox size may take. The floor checks in fielder setup below read columns 0, 1, 3, 4 and 5
+// for hitboxes 0, 3, 6, 7 and 8, as in the original.
 #define FIELDER_HITBOX_FLOOR_ROW NUM_CHOOSABLE_CHARACTERS
 // The speed tables are indexed by speed / SPEED_TABLE_STEP, one entry per 10 points.
 #define SPEED_TABLE_STEP 10

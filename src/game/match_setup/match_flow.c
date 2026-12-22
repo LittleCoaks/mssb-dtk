@@ -74,12 +74,12 @@ extern u8 sceneTransition[];
 extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
-// Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 // Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
 #define AT_BAT_LOCKOUT_FRAMES 0x5A
 // A score in one inning or the total is capped here.
 #define MAX_SCORE 99
 
+// Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
     LOAD_GAME_STEP_STADIUM = 1, // draw the stadium

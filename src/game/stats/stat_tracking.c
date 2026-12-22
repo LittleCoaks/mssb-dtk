@@ -12,7 +12,8 @@
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
-// Lineup slot or position for a player who is not in the lineup (the bench). game_rel_entry.c writes the same value.
+// Lineup slot or position for a player who is not in the lineup. The lineup slot starts at 0. 0xA is set only on the
+// displaced pitcher's entry when a DH is in the lineup. game_rel_entry.c writes the same value.
 #define NOT_IN_LINEUP 0xA
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
@@ -150,7 +151,7 @@ void initializeStats(void) {
     StatsScreenScores.losingPitcher = -1;
     StatsScreenScores.savePitcher = -1;
     StatsScreenScores.inning = 0;
-    StatsScreenScores.noHitterKind = 0;
+    StatsScreenScores.noHitterKind = NO_HITTER_STATE_NONE;
     StatsScreenScores.goAheadRunPitcher = -1;
     StatsScreenScores.walkOffRunner = -1;
     StatsScreenScores.walkOffBatter = -1;
