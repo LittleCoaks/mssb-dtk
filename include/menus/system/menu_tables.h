@@ -2,6 +2,7 @@
 #define __MENUS_SYSTEM_MENU_TABLES_H_
 
 #include "mssbTypes.h"
+#include "menus/system/menu_work_buffer.h"
 
 typedef struct MenuTableTask {
     /* 0x00 */ u8 _00[0x0C];
@@ -9,7 +10,7 @@ typedef struct MenuTableTask {
     /* 0x10 */ s16 childState;
     /* 0x12 */ u8 _12[2];
     /* 0x14 */ u16 firstHandle;
-    /* 0x16 */ s16 _16;
+    /* 0x16 */ s16 _16; // UI tasks: the number of handles
     /* 0x18 */ s16 _18;
     /* 0x1A */ u8 _1A[2];
     /* 0x1C */ u16 state;
@@ -36,5 +37,17 @@ void fn_2_54844(void);
 void fn_2_54848(void);
 void fn_2_54874(void);
 void dictionary_openUI(void);
+
+// The UI record an entry controls. The file has to include File_0x80034e20.h.
+#define MENU_ENTRY_RECORD(scene, entry) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (entry)->handle].object)
+
+// Puts the entry in the state its group was asked for this frame, if any.
+static inline void takeRequestedState(MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
+
+    if (state != ENTRY_STATE_NONE) {
+        entry->state = state;
+    }
+}
 
 #endif // !__MENUS_SYSTEM_MENU_TABLES_H_

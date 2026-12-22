@@ -1539,10 +1539,6 @@ static inline u16 recordsButtons(void) {
     return g_PadInput[menuWork->activePort].trg;
 }
 
-static inline UIRecord *recordOf(TextScene *scene, MenuEntry *entry) {
-    return (UIRecord *)graphicsRelatedArray[scene->firstHandle + entry->handle].object;
-}
-
 static inline s16 selectedEntryPageCount(void) {
     return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
 }
@@ -1565,6 +1561,12 @@ static inline void copyRecordRankings(void) {
     copyToyFieldRanking();
 }
 
+enum {
+    RECORDS_DEBUG_START = 0,
+    RECORDS_DEBUG_MENU = 1,
+    RECORDS_DEBUG_END = 4,
+};
+
 // .text:0x000587F8 size:0xFA4 mapped:0x8069788C
 void records_debugMenuTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
@@ -1574,12 +1576,12 @@ void records_debugMenuTask(void) {
     u8 idx;
 
     switch (item->phase) {
-    case 0:
+    case RECORDS_DEBUG_START:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        item->phase = 1;
+        item->phase = RECORDS_DEBUG_MENU;
         break;
-    case 1:
+    case RECORDS_DEBUG_MENU:
         fn_2_1FFC4(8);
         for (i = 0; i < 8; i++) {
             fn_2_1FF10(i);
@@ -1587,7 +1589,7 @@ void records_debugMenuTask(void) {
             case 0:
                 if (menuWork->debugMenuCursor == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
-                        item->phase = 4;
+                        item->phase = RECORDS_DEBUG_END;
                     }
                 }
                 break;
@@ -1665,13 +1667,13 @@ void records_debugMenuTask(void) {
         }
 
         if ((recordsButtons() & INPUT_BUTTON_B) || g_PadInput[0].substickY > 50) {
-            item->phase = 4;
+            item->phase = RECORDS_DEBUG_END;
         }
         break;
-    case 4:
+    case RECORDS_DEBUG_END:
         item->parent->state = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = RECORDS_DEBUG_START;
         break;
     }
 }
@@ -1707,15 +1709,12 @@ void records_loadSelectedGrandPrixRecord(void) {
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
 void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
-    recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+    MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
 void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
         entry->state = ENTRY_STATE_IDLE;
@@ -1734,18 +1733,15 @@ void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00058328 size:0x148 mapped:0x806973BC
 void fn_2_58328(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1753,7 +1749,7 @@ void fn_2_58328(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1761,18 +1757,15 @@ void fn_2_58328(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000581E0 size:0x148 mapped:0x80697274
 void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1780,7 +1773,7 @@ void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1788,18 +1781,15 @@ void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00058098 size:0x148 mapped:0x8069712C
 void fn_2_58098(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1807,7 +1797,7 @@ void fn_2_58098(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1815,18 +1805,15 @@ void fn_2_58098(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00057F50 size:0x148 mapped:0x80696FE4
 void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
@@ -1834,7 +1821,7 @@ void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }
@@ -1842,34 +1829,31 @@ void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x00057BF8 size:0x358 mapped:0x80696C8C
 void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->frame = 0;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->frame = 0;
         fn_80036134(scene, 0x1E, entry->row, entry->row + 5);
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING: {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
-            if ((recordOf(scene, entry)->frame >> 16) >= 20) {
-                recordOf(scene, entry)->frame = 20 << 16;
-                recordOf(scene, entry)->playMode = UI_PLAY_STOP;
+            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
+                MENU_ENTRY_RECORD(scene, entry)->frame = 20 << 16;
+                MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
         } else {
-            if ((recordOf(scene, entry)->frame >> 16) >= 10) {
-                recordOf(scene, entry)->frame = 10 << 16;
-                recordOf(scene, entry)->playMode = UI_PLAY_STOP;
+            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 10) {
+                MENU_ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+                MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 entry->state = ENTRY_STATE_SHOWN;
             }
         }
@@ -1878,25 +1862,25 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWN: {
         s32 selected = menuWork->listCursorRow;
         if (selected == entry->row) {
-            recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
-            if ((recordOf(scene, entry)->frame >> 16) >= 20) {
-                recordOf(scene, entry)->frame = 20 << 16;
+            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
+                MENU_ENTRY_RECORD(scene, entry)->frame = 20 << 16;
             }
         } else {
-            recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
-            if ((recordOf(scene, entry)->frame >> 16) <= 10) {
-                recordOf(scene, entry)->frame = 10 << 16;
+            MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) <= 10) {
+                MENU_ENTRY_RECORD(scene, entry)->frame = 10 << 16;
             }
         }
         break;
     }
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((recordOf(scene, entry)->frame >> 16) == 0) {
-            recordOf(scene, entry)->frame = 0;
+        if ((MENU_ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            MENU_ENTRY_RECORD(scene, entry)->frame = 0;
         }
         break;
     }
@@ -1904,34 +1888,31 @@ void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
 
 // .text:0x000579B4 size:0x244 mapped:0x80696A48
 void dictionary_updateMultiPageMark(TextScene *scene, MenuEntry *entry) {
-    s16 result = largeMenuTable_getRequestedState(entry);
-    if (result != ENTRY_STATE_NONE) {
-        entry->state = result;
-    }
+    takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
-        recordOf(scene, entry)->playMode = UI_PLAY_FORWARD;
+        MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         if (selectedEntryPageCount() >= 2) {
-            recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_SHOWN:
         if (selectedEntryPageCount() >= 2) {
-            recordOf(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            MENU_ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
     case ENTRY_STATE_HIDE:
-        recordOf(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        MENU_ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_IDLE;
         break;
     }

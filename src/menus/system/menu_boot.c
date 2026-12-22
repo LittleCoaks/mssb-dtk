@@ -13,7 +13,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"
 
-extern Text00110Ctl *menuControlVariables;
+extern MenuControl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
@@ -35,7 +35,16 @@ void sndVolume(u8 volume, u16 time, u8 volGroup);
 
 AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
-#define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
+// The step of menuRel_bootStep, in its task's own scratch space.
+#define BOOT_STEP(node) (*(u16 *)&(node)->unk_14)
+
+enum {
+    BOOT_STEP_LOAD_SOUNDS = 0,
+    BOOT_STEP_WAIT_SOUNDS = 1,
+    BOOT_STEP_LOAD_ROSTERS = 2,
+    BOOT_STEP_WAIT_ROSTERS = 3,
+};
+
 #define CURSOR_WRAP(x) ((x) % STADIUM_REQUEST_COUNT)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
@@ -122,10 +131,12 @@ void menuRel_init(void) {
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
     menuControlVariables->rel = MENU_REL_STEP_INIT;
-    NODE_U16(node, 0x14) = 0;
+    BOOT_STEP(node) = BOOT_STEP_LOAD_SOUNDS;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
     currentDrawingItem->func = menuRel_bootStep;
 }
+
+#define PAD_OF_PLAYER(i) g_PadInput[Static_Stats_Tables.playerNumberByPort[i]]
 
 // .text:0x00000664 size:0xA4 mapped:0x8063F6F8
 void menuInput_updatePortInputs(void) {
@@ -137,9 +148,9 @@ void menuInput_updatePortInputs(void) {
             Static_Stats_Tables.controllerInputs[i].newInput = 0;
             Static_Stats_Tables.controllerInputs[i].processedInput = 0;
         } else {
-            Static_Stats_Tables.controllerInputs[i].currentHeldInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].hold;
-            Static_Stats_Tables.controllerInputs[i].newInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].trg;
-            Static_Stats_Tables.controllerInputs[i].processedInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].rep;
+            Static_Stats_Tables.controllerInputs[i].currentHeldInput = PAD_OF_PLAYER(i).hold;
+            Static_Stats_Tables.controllerInputs[i].newInput = PAD_OF_PLAYER(i).trg;
+            Static_Stats_Tables.controllerInputs[i].processedInput = PAD_OF_PLAYER(i).rep;
         }
     }
 }
@@ -147,27 +158,27 @@ void menuInput_updatePortInputs(void) {
 // .text:0x00000554 size:0x110 mapped:0x8063F5E8
 void menuRel_bootStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
-    u16 state = NODE_U16(node, 0x14);
+    u16 step = BOOT_STEP(node);
 
-    switch (state) {
-    case 0:
+    switch (step) {
+    case BOOT_STEP_LOAD_SOUNDS:
         menuRelBootStartTick = OSGetTick();
         startAudioFileLoaderTask(2, (void *)loadMenuAudioGroup);
-        NODE_U16(node, 0x14) = 1;
+        BOOT_STEP(node) = BOOT_STEP_WAIT_SOUNDS;
         /* fall through */
-    case 1:
+    case BOOT_STEP_WAIT_SOUNDS:
         if (currentDrawingItem->state != 0) {
             sndVolume(0x7F, 0xA, 0xFF);
-            NODE_U16(node, 0x14) = 2;
+            BOOT_STEP(node) = BOOT_STEP_LOAD_ROSTERS;
         } else {
             break;
         }
         /* fall through */
-    case 2:
+    case BOOT_STEP_LOAD_ROSTERS:
         ARAMTransfer(&rosterFileDescriptorMenus, (s32)&Static_Stats_Tables, 1, 0);
-        NODE_U16(node, 0x14) = 3;
+        BOOT_STEP(node) = BOOT_STEP_WAIT_ROSTERS;
         break;
-    case 3:
+    case BOOT_STEP_WAIT_ROSTERS:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             node->func = menuRel_mainStep;
             stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
@@ -286,9 +297,9 @@ s32 menuInput_getDirection(u8 port, u8 mode, u16 mask) {
 
 // .text:0x00000160 size:0x48 mapped:0x8063F1F4
 void menuInput_latchTriggers(void) {
-    Text00110Ctl *ctl = menuControlVariables;
+    MenuControl *control = menuControlVariables;
 
-    ctl->latchedTriggers[0] |= g_PadInput[0].trg;
+    control->latchedTriggers[0] |= g_PadInput[0].trg;
     menuControlVariables->latchedTriggers[1] |= g_PadInput[1].trg;
     menuControlVariables->latchedPortsRead = 0;
 }

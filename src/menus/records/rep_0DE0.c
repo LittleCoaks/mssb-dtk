@@ -25,7 +25,7 @@
 
 typedef struct {
     s16 frame;
-    u8 _02[0x20 - 2];
+    u8 _pad02[0x20 - 2];
 } TrophyTextureFrame;
 
 typedef struct {
@@ -180,11 +180,11 @@ static s16 trophyTextureFrames[5][8] = {
 };
 static s8 trophyModelCounts[4] = { 20, 24, 25, 30 };
 
-f32 trophyCameraPoses[4][6] = {
-    { 1.1f, -10.47f, -0.56f, 1.1f, -9.47f, -0.52f },
-    { 1.34f, -11.88f, -0.65f, 1.34f, -10.88f, -0.61f },
-    { 1.25f, -11.83f, -0.7f, 1.25f, -10.83f, -0.66f },
-    { 1.32f, -11.88f, -0.69f, 1.32f, -10.88f, -0.65f },
+TrophyCameraPose trophyCameraPoses[4] = {
+    { { 1.1f, -10.47f, -0.56f }, { 1.1f, -9.47f, -0.52f } },
+    { { 1.34f, -11.88f, -0.65f }, { 1.34f, -10.88f, -0.61f } },
+    { { 1.25f, -11.83f, -0.7f }, { 1.25f, -10.83f, -0.66f } },
+    { { 1.32f, -11.88f, -0.69f }, { 1.32f, -10.88f, -0.65f } },
 };
 
 MatchFileDescriptor mushroomCupFileDescriptor = { ASSET_PROP_MUSHROOM_CUP };
@@ -198,6 +198,12 @@ f32 trophyFirstModelRotation[3] = { 0.0f, 0.0f, 0.0f };
 Vec trophyFirstModelPrevPos = { 0.0f, 0.0f, 0.0f };
 f32 trophyModelRotation[3] = { -1.5707964f, 0.0f, 0.0f };
 Vec trophyModelPrevPos = { 0.0f, 0.0f, 0.0f };
+
+#define TROPHY_ENTRIES ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)
+
+// The camera angles are fractions of a turn: 0x10000 is 360 degrees.
+#define ANGLE16_TO_RAD 9.58738e-5f
+#define TROPHY_CAMERA_PITCH 0xC19F
 
 static inline void initLightColor(void *light, GXColor color) {
     LITInitColor(light, &color);
@@ -241,14 +247,14 @@ void recordsTrophy_initScene(void) {
 
     recordsTrophy_allocModels();
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].pos.x = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].pos.y = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].pos.z = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].rotation.x = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].rotation.y = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].rotation.z = 0.0f;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].unk26 = 0;
-        ((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i].beforeDraw = NULL;
+        TROPHY_ENTRIES[i].pos.x = 0.0f;
+        TROPHY_ENTRIES[i].pos.y = 0.0f;
+        TROPHY_ENTRIES[i].pos.z = 0.0f;
+        TROPHY_ENTRIES[i].rotation.x = 0.0f;
+        TROPHY_ENTRIES[i].rotation.y = 0.0f;
+        TROPHY_ENTRIES[i].rotation.z = 0.0f;
+        TROPHY_ENTRIES[i].unk26 = 0;
+        TROPHY_ENTRIES[i].beforeDraw = NULL;
         lbl_2_bss_340140->actorTables[2]->entries[i].applyControl = 0;
     }
 }
@@ -314,20 +320,20 @@ void recordsTrophy_drawModels(void) {
 void recordsTrophy_resetCamera(void) {
     Mtx44 proj;
 
-    trophyCameraMode = 0;
+    trophyCameraMode = TROPHY_CAMERA_FIXED;
     lbl_2_bss_B2A4 = 0;
-    menuCamera.eye.x = trophyCameraPoses[trophyModelLayout][0];
-    menuCamera.eye.y = trophyCameraPoses[trophyModelLayout][1];
-    menuCamera.eye.z = trophyCameraPoses[trophyModelLayout][2];
-    menuCamera.target.x = trophyCameraPoses[trophyModelLayout][3];
-    menuCamera.target.y = trophyCameraPoses[trophyModelLayout][4];
-    menuCamera.target.z = trophyCameraPoses[trophyModelLayout][5];
+    menuCamera.eye.x = trophyCameraPoses[trophyModelLayout].eye.x;
+    menuCamera.eye.y = trophyCameraPoses[trophyModelLayout].eye.y;
+    menuCamera.eye.z = trophyCameraPoses[trophyModelLayout].eye.z;
+    menuCamera.target.x = trophyCameraPoses[trophyModelLayout].target.x;
+    menuCamera.target.y = trophyCameraPoses[trophyModelLayout].target.y;
+    menuCamera.target.z = trophyCameraPoses[trophyModelLayout].target.z;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
     menuCamera._54 = 0;
     menuCamera.distance = 0.0f;
-    menuCamera.pitch = 0xC19F;
+    menuCamera.pitch = TROPHY_CAMERA_PITCH;
     menuCamera.yaw = 0;
 }
 
@@ -380,13 +386,13 @@ void recordsTrophy_resetPositions(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        MenuActorEntry *rec = &((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i];
-        rec->pos.x = 0.0f;
-        rec->pos.y = 0.0f;
-        rec->pos.z = 0.0f;
-        rec->rotation.x = 0.0f;
-        rec->rotation.y = 0.0f;
-        rec->rotation.z = 0.0f;
+        MenuActorEntry *entry = &TROPHY_ENTRIES[i];
+        entry->pos.x = 0.0f;
+        entry->pos.y = 0.0f;
+        entry->pos.z = 0.0f;
+        entry->rotation.x = 0.0f;
+        entry->rotation.y = 0.0f;
+        entry->rotation.z = 0.0f;
     }
 }
 
@@ -395,22 +401,22 @@ void recordsTrophy_resetPositions(void) {
 void recordsTrophy_updateFirstModelHeading(void) {
     Vec prev;
     Vec delta;
-    MenuActorEntry *rec = ((MenuActorEntry *)lbl_2_bss_340140->actorEntries);
+    MenuActorEntry *entry = TROPHY_ENTRIES;
 
-    memcpy(&prev, &rec->pos, sizeof(Vec));
+    memcpy(&prev, &entry->pos, sizeof(Vec));
     PSVECSubtract(&prev, &trophyFirstModelPrevPos, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (delta.x != 0.0f || delta.z != 0.0f) {
         trophyFirstModelHeading = atan2Safe(delta.z, delta.x);
     }
-    memcpy(&trophyFirstModelPrevPos, &rec->pos, sizeof(Vec));
-    rec->pos.x = prev.x;
-    rec->pos.y = prev.y;
-    rec->pos.z = prev.z;
-    rec->rotation.x = trophyFirstModelRotation[0];
-    rec->rotation.y = trophyFirstModelHeading;
-    rec->rotation.z = trophyFirstModelRotation[2];
+    memcpy(&trophyFirstModelPrevPos, &entry->pos, sizeof(Vec));
+    entry->pos.x = prev.x;
+    entry->pos.y = prev.y;
+    entry->pos.z = prev.z;
+    entry->rotation.x = trophyFirstModelRotation[0];
+    entry->rotation.y = trophyFirstModelHeading;
+    entry->rotation.z = trophyFirstModelRotation[2];
 }
 
 static inline void placeInGrid(s32 i, Vec *pos, s32 columns, f32 dx, f32 dz) {
@@ -425,24 +431,24 @@ void recordsTrophy_updateModels(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        MenuActorEntry *rec = &((MenuActorEntry *)lbl_2_bss_340140->actorEntries)[i];
+        MenuActorEntry *entry = &TROPHY_ENTRIES[i];
         Vec pos;
         Vec delta;
 
-        memcpy(&pos, &rec->pos, sizeof(Vec));
+        memcpy(&pos, &entry->pos, sizeof(Vec));
         PSVECSubtract(&pos, &trophyModelPrevPos, &delta);
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
             trophyModelHeading = atan2Safe(delta.z, delta.x);
         }
-        memcpy(&trophyModelPrevPos, &rec->pos, sizeof(Vec));
-        rec->pos.x = pos.x;
-        rec->pos.y = pos.y;
-        rec->pos.z = pos.z;
-        rec->rotation.x = trophyModelRotation[0];
-        rec->rotation.y = trophyModelRotation[1];
-        rec->rotation.z = trophyModelRotation[2];
+        memcpy(&trophyModelPrevPos, &entry->pos, sizeof(Vec));
+        entry->pos.x = pos.x;
+        entry->pos.y = pos.y;
+        entry->pos.z = pos.z;
+        entry->rotation.x = trophyModelRotation[0];
+        entry->rotation.y = trophyModelRotation[1];
+        entry->rotation.z = trophyModelRotation[2];
 
         if (trophyModelLayout == 0) {
             placeInGrid(i, &pos, 5, 0.79f, 0.614f);
@@ -465,17 +471,27 @@ void recordsTrophy_updateModels(void) {
 // .text:0x00085D6C size:0x704 mapped:0x806C4E00
 void recordsTrophy_updateCamera(TrophyCamera *camera) {
     switch (trophyCameraMode) {
-    case 0:
+    case TROPHY_CAMERA_FIXED:
         recordsTrophy_updateFixedCamera(camera);
         break;
-    case 1:
+    case TROPHY_CAMERA_DEBUG_FREE_LOOK:
         recordsTrophy_updateDebugFreeLook(camera);
         break;
-    case 2:
+    case TROPHY_CAMERA_DEBUG_ORBIT:
         recordsTrophy_updateDebugOrbit(camera);
         break;
     }
     applyYScale14Over15(camera, camera);
+}
+
+// Moves the eye by the camera's speeds along its heading, and the target, a direction until then,
+// in front of it.
+static inline void moveCamera(TrophyCamera *camera, f32 sinY, f32 cosY) {
+    camera->eye.x += camera->distance * sinY - camera->strafeSpeed * cosY;
+    camera->eye.z += camera->distance * cosY + camera->strafeSpeed * sinY;
+    camera->target.x += camera->eye.x;
+    camera->target.y += camera->eye.y;
+    camera->target.z += camera->eye.z;
 }
 
 // .text:0x00085AC0 size:0x2AC mapped:0x806C4B54
@@ -501,7 +517,7 @@ void recordsTrophy_updateDebugFreeLook(TrophyCamera *camera) {
     ang.x = camera->pitch;
     ang.y = camera->yaw;
     ang.z = 0.0f;
-    PSVECScale(&ang, 9.58738e-5f, &ang);
+    PSVECScale(&ang, ANGLE16_TO_RAD, &ang);
     PSMTXRotRad(rotX, 'X', ang.x);
     PSMTXRotRad(rotY, 'Y', ang.y);
     sinY = rotY[0][2];
@@ -510,11 +526,7 @@ void recordsTrophy_updateDebugFreeLook(TrophyCamera *camera) {
 
     PSMTXMultVec(rot, &fwd, &camera->target);
 
-    camera->eye.x += camera->distance * sinY - camera->strafeSpeed * cosY;
-    camera->eye.z += camera->distance * cosY + camera->strafeSpeed * sinY;
-    camera->target.x += camera->eye.x;
-    camera->target.y += camera->eye.y;
-    camera->target.z += camera->eye.z;
+    moveCamera(camera, sinY, cosY);
 
     makeLookAtMatrix(camera->view, &camera->eye, &up, &camera->target);
 }
@@ -539,7 +551,7 @@ void recordsTrophy_updateDebugOrbit(TrophyCamera *camera) {
     ang.x = camera->pitch;
     ang.y = camera->yaw;
     ang.z = 0.0f;
-    PSVECScale(&ang, 9.58738e-5f, &ang);
+    PSVECScale(&ang, ANGLE16_TO_RAD, &ang);
     PSMTXRotRad(rotX, 'X', ang.x);
     PSMTXRotRad(rotY, 'Y', ang.y);
     PSMTXConcat(rotX, rotY, rot);
@@ -563,7 +575,7 @@ void recordsTrophy_updateFixedCamera(TrophyCamera *camera) {
     f32 cosY;
     f32 sinY;
 
-    camera->pitch = 0xC19F;
+    camera->pitch = TROPHY_CAMERA_PITCH;
     camera->yaw = 0;
     camera->strafeSpeed = 0.0f;
     camera->distance = 0.0f;
@@ -571,7 +583,7 @@ void recordsTrophy_updateFixedCamera(TrophyCamera *camera) {
     ang.x = camera->pitch;
     ang.y = camera->yaw;
     ang.z = 0.0f;
-    PSVECScale(&ang, 9.58738e-5f, &ang);
+    PSVECScale(&ang, ANGLE16_TO_RAD, &ang);
     PSMTXRotRad(rotX, 'X', ang.x);
     PSMTXRotRad(rotY, 'Y', ang.y);
     sinY = rotY[0][2];
@@ -580,18 +592,14 @@ void recordsTrophy_updateFixedCamera(TrophyCamera *camera) {
 
     PSMTXMultVec(rot, &fwd, &camera->target);
 
-    camera->eye.x += camera->distance * sinY - camera->strafeSpeed * cosY;
-    camera->eye.z += camera->distance * cosY + camera->strafeSpeed * sinY;
-    camera->target.x += camera->eye.x;
-    camera->target.y += camera->eye.y;
-    camera->target.z += camera->eye.z;
+    moveCamera(camera, sinY, cosY);
 
-    camera->eye.x = trophyCameraPoses[trophyModelLayout][0];
-    camera->eye.y = trophyCameraPoses[trophyModelLayout][1];
-    camera->eye.z = trophyCameraPoses[trophyModelLayout][2];
-    camera->target.x = trophyCameraPoses[trophyModelLayout][3];
-    camera->target.y = trophyCameraPoses[trophyModelLayout][4];
-    camera->target.z = trophyCameraPoses[trophyModelLayout][5];
+    camera->eye.x = trophyCameraPoses[trophyModelLayout].eye.x;
+    camera->eye.y = trophyCameraPoses[trophyModelLayout].eye.y;
+    camera->eye.z = trophyCameraPoses[trophyModelLayout].eye.z;
+    camera->target.x = trophyCameraPoses[trophyModelLayout].target.x;
+    camera->target.y = trophyCameraPoses[trophyModelLayout].target.y;
+    camera->target.z = trophyCameraPoses[trophyModelLayout].target.z;
 
     makeLookAtMatrix(camera->view, &camera->eye, &up, &camera->target);
 }

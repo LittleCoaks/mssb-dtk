@@ -18,9 +18,9 @@ typedef struct {
     /* 0x0D0 */ char menuItems[5][0x20];
     /* 0x170 */ char portLabels[8][0x20];
     /* 0x270 */ u32 colors[8];
-    /* 0x290 */ u16 unk290[12];
-    /* 0x2A8 */ u8 unk2A8[12];
-    /* 0x2B4 */ u8 unk2B4[16];
+    /* 0x290 */ u16 _290[12];
+    /* 0x2A8 */ u8 _2A8[12];
+    /* 0x2B4 */ u8 _2B4[16];
 } DebugMenuText; // size: 0x2C4
 
 #endif // !__MENUS_SYSTEM_DEBUG_MENU_TEXT_H_

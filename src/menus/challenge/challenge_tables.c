@@ -182,7 +182,7 @@ CamPreset menuCameraPresets[20] = {
     { { 11.974852f, -27.851788f, -36.096367f }, { 11.974852f, -27.28859f, -35.270046f }, 59296.0f, 0.0f, 1.0f },
 };
 
-f32 menuCameraSpringParams[3][6] = {
+CamSpringParams menuCameraSpringParams[3] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
     { 8.0f, 2.0f, 0.001f, 8.0f, 2.0f, 0.001f },
     { 14.0f, 8.0f, 0.001f, 14.0f, 8.0f, 0.001f },

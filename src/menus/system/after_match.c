@@ -8,39 +8,40 @@
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/challenge/challenge_state.h"
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
 
-/* The drawing task that runs the challenge file-select screen; only the step
- * counter and the owning scene node are used. */
+// The scene task of afterMatch_drawTask.
 typedef struct {
-    /* 0x00 */ u8 _00[0xC];
+    /* 0x00 */ u8 _pad00[0xC];
     /* 0x0C */ DrawingSceneStruct *scene;
-    /* 0x10 */ u8 _10[0x28 - 0x10];
+    /* 0x10 */ u8 _pad10[0x28 - 0x10];
     /* 0x28 */ s8 step;
-} ChallengeFileTask;
+} AfterMatchTask;
 
 enum {
     AFTER_MATCH_STEP_RESET = 0,
     AFTER_MATCH_STEP_FADE_IN = 1,
+    AFTER_MATCH_STEP_UNUSED = 2,
     AFTER_MATCH_STEP_DONE = 4,
 };
 
 enum {
-    FILE_TASK_STEP_START = 0,
-    FILE_TASK_STEP_WAIT_SCENE = 1,
-    FILE_TASK_STEP_WAIT_A = 2,
-    FILE_TASK_STEP_WAIT_EXIT = 3,
-    FILE_TASK_STEP_FINISH = 4,
+    DRAW_STEP_START = 0,
+    DRAW_STEP_WAIT_SCENE = 1,
+    DRAW_STEP_WAIT_A = 2,
+    DRAW_STEP_WAIT_EXIT = 3,
+    DRAW_STEP_FINISH = 4,
 };
 
 static int afterMatchStep;
 extern MenuControl *menuControlPtr;
 extern MenuWorkBuffer *menuWork;
-extern u8 *challengeState;
-extern u8 lbl_8037169C[0x1C];
+extern ChallengeState *challengeState;
+extern SceneChangeState lbl_8037169C;
 
 void clearModelState(void);
 void changeScreenVariables(u16 screen);
@@ -65,59 +66,59 @@ GXColor afterMatchClearColor = { 0, 0, 0, 0 };
 
 // .text:0x0001A420 size:0xA8 mapped:0x806594B4
 BOOL challenge_applyResultAndCheckCleared(void) {
-    BOOL found = FALSE;
+    BOOL cleared = FALSE;
 
-    if (menuControlPtr->sceneMode == 3) {
+    if (menuControlPtr->sceneMode == 3) { // a match, not a minigame or toy field
         fn_2_4AB1C();
-        if (menuWork->eventResult == 0) {
-            if (challengeState[0x441C] == 5) {
+        if (menuWork->eventResult == 0) { // won
+            if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 if (fn_2_46D00() != 0) {
-                    found = TRUE;
+                    cleared = TRUE;
                 }
-            } else if (challengeState[0x4426] & 0x20) {
-                found = TRUE;
+            } else if (challengeState->_4423[0x4426 - 0x4423] & 0x20) {
+                cleared = TRUE;
             }
         }
     }
-    return (u8)(found != 0);
+    return (u8)(cleared != 0);
 }
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
 void afterMatch_drawTask(void) {
-    ChallengeFileTask *task = (ChallengeFileTask *)currentDrawingItem;
+    AfterMatchTask *task = (AfterMatchTask *)currentDrawingItem;
 
     switch (task->step) {
-    case FILE_TASK_STEP_START:
-        menuWork->aPressed = 0;
+    case DRAW_STEP_START:
+        menuWork->aPressed = FALSE;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        task->step = FILE_TASK_STEP_WAIT_SCENE;
+        task->step = DRAW_STEP_WAIT_SCENE;
         break;
-    case FILE_TASK_STEP_WAIT_SCENE:
-        if (lbl_8037169C[0x12] != 0) {
-            task->step = FILE_TASK_STEP_WAIT_A;
+    case DRAW_STEP_WAIT_SCENE:
+        if (lbl_8037169C.done != 0) {
+            task->step = DRAW_STEP_WAIT_A;
         }
         break;
-    case FILE_TASK_STEP_WAIT_A:
+    case DRAW_STEP_WAIT_A:
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            task->step = FILE_TASK_STEP_WAIT_EXIT;
+            task->step = DRAW_STEP_WAIT_EXIT;
         }
         break;
-    case FILE_TASK_STEP_WAIT_EXIT:
-        if (lbl_8037169C[0x13] != 0) {
-            task->step = FILE_TASK_STEP_FINISH;
+    case DRAW_STEP_WAIT_EXIT:
+        if (lbl_8037169C.covered != 0) {
+            task->step = DRAW_STEP_FINISH;
         }
         break;
-    case FILE_TASK_STEP_FINISH:
+    case DRAW_STEP_FINISH:
         task->scene->state = 1;
         removeCurrentDrawingItem();
-        task->step = FILE_TASK_STEP_START;
+        task->step = DRAW_STEP_START;
         break;
     }
     if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        task->step = FILE_TASK_STEP_START;
+        task->step = DRAW_STEP_START;
     }
 }
 
@@ -136,7 +137,7 @@ void afterMatchScreen(void) {
         sndVolume(0x7F, 0xA, 0xFF);
         afterMatchStep = AFTER_MATCH_STEP_DONE;
         break;
-    case 2:
+    case AFTER_MATCH_STEP_UNUSED: // nothing sets it
         afterMatchStep = AFTER_MATCH_STEP_DONE;
         break;
     case AFTER_MATCH_STEP_DONE:

@@ -19,8 +19,21 @@ typedef struct TrophyCamera {
     /* 0x3C */ Vec target;
     /* 0x48 */ Vec eye;
     /* 0x54 */ s32 _54;         // cleared on reset, never read
-    /* 0x58 */ s32 _58;
+    /* 0x58 */ s32 _pad58;
 } TrophyCamera; // size 0x5C
+
+// trophyCameraMode. Nothing sets it to a debug mode.
+enum {
+    TROPHY_CAMERA_FIXED = 0,
+    TROPHY_CAMERA_DEBUG_FREE_LOOK = 1,
+    TROPHY_CAMERA_DEBUG_ORBIT = 2,
+};
+
+// Where the fixed camera stands and what it looks at, one per trophyModelLayout.
+typedef struct TrophyCameraPose {
+    /* 0x00 */ Vec eye;
+    /* 0x0C */ Vec target;
+} TrophyCameraPose; // size 0x18
 
 extern HugeAnimStruct *lbl_2_bss_340140;
 extern TrophyCamera menuCamera;
@@ -28,7 +41,7 @@ extern u8 drawBufferIndex;
 extern Vec trophyFirstModelPrevPos;
 extern f32 trophyFirstModelHeading;
 extern f32 trophyFirstModelRotation[];
-extern f32 trophyCameraPoses[][6];
+extern TrophyCameraPose trophyCameraPoses[];
 extern Vec trophyModelPrevPos;
 extern f32 trophyModelRotation[];
 extern f32 trophyModelHeading;

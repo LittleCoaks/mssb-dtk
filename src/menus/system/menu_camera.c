@@ -39,12 +39,12 @@ void menuCamera_resetSpring(s32 preset) {
     f32 springOffset = 0.00002f;
     f32 prevOffset = 0.00001f;
 
-    menuWork->cameraEyeSpringK = menuCameraSpringParams[preset][0];
-    menuWork->cameraEyeSpringDamp = menuCameraSpringParams[preset][1];
-    menuWork->cameraEyeSpringRest = menuCameraSpringParams[preset][2];
-    menuWork->cameraTargetSpringK = menuCameraSpringParams[preset][3];
-    menuWork->cameraTargetSpringDamp = menuCameraSpringParams[preset][4];
-    menuWork->cameraTargetSpringRest = menuCameraSpringParams[preset][5];
+    menuWork->cameraEyeSpringK = menuCameraSpringParams[preset].eyeK;
+    menuWork->cameraEyeSpringDamp = menuCameraSpringParams[preset].eyeDamp;
+    menuWork->cameraEyeSpringRest = menuCameraSpringParams[preset].eyeRest;
+    menuWork->cameraTargetSpringK = menuCameraSpringParams[preset].targetK;
+    menuWork->cameraTargetSpringDamp = menuCameraSpringParams[preset].targetDamp;
+    menuWork->cameraTargetSpringRest = menuCameraSpringParams[preset].targetRest;
     menuWork->cameraEyePrev.x = menuCamera.eye.x;
     menuWork->cameraEyePrev.y = menuCamera.eye.y;
     menuWork->cameraEyePrev.z = menuCamera.eye.z;
@@ -61,12 +61,12 @@ void menuCamera_resetSpring(s32 preset) {
 
 // .text:0x00094634 size:0xA8 mapped:0x806D36C8
 void menuCamera_setSpringPreset(s32 preset) {
-    menuWork->cameraEyeSpringK = menuCameraSpringParams[preset][0];
-    menuWork->cameraEyeSpringDamp = menuCameraSpringParams[preset][1];
-    menuWork->cameraEyeSpringRest = menuCameraSpringParams[preset][2];
-    menuWork->cameraTargetSpringK = menuCameraSpringParams[preset][3];
-    menuWork->cameraTargetSpringDamp = menuCameraSpringParams[preset][4];
-    menuWork->cameraTargetSpringRest = menuCameraSpringParams[preset][5];
+    menuWork->cameraEyeSpringK = menuCameraSpringParams[preset].eyeK;
+    menuWork->cameraEyeSpringDamp = menuCameraSpringParams[preset].eyeDamp;
+    menuWork->cameraEyeSpringRest = menuCameraSpringParams[preset].eyeRest;
+    menuWork->cameraTargetSpringK = menuCameraSpringParams[preset].targetK;
+    menuWork->cameraTargetSpringDamp = menuCameraSpringParams[preset].targetDamp;
+    menuWork->cameraTargetSpringRest = menuCameraSpringParams[preset].targetRest;
     if (preset == 0) {
         menuWork->cameraSpringEnabled = 0;
     } else {
@@ -84,39 +84,74 @@ void menuCamera_setEyeFollowsSlot(u8 follow) {
     menuWork->cameraEyeFollowsSlot = follow;
 }
 
+// PSVECScale factor from a camera angle (0x10000 is 360 degrees) to radians.
+#define ANGLE16_TO_RAD 0.0000958738f
+
+// The part of the scene the camera may stand in and look at.
+#define EYE_MIN_X -10.0f
+#define EYE_MAX_X 11.0f
+#define EYE_MIN_Z -50.0f
+#define EYE_MAX_Z -22.0f
+#define TARGET_MIN_X -10.0f
+#define TARGET_MAX_X 11.0f
+#define TARGET_MIN_Z -24.0f
+#define TARGET_MAX_Z 8.0f
+
+static inline void clampEye(MenuCamera *camera) {
+    if (camera->eye.x <= EYE_MIN_X) {
+        camera->eye.x = EYE_MIN_X;
+    }
+    if (camera->eye.x >= EYE_MAX_X) {
+        camera->eye.x = EYE_MAX_X;
+    }
+    if (camera->eye.z <= EYE_MIN_Z) {
+        camera->eye.z = EYE_MIN_Z;
+    }
+    if (camera->eye.z >= EYE_MAX_Z) {
+        camera->eye.z = EYE_MAX_Z;
+    }
+}
+
+// Also keeps the last target coordinates that were in bounds.
+static inline void clampTarget(Vec *lookAt) {
+    if (lookAt->x <= TARGET_MIN_X) {
+        lookAt->x = TARGET_MIN_X;
+    } else if (lookAt->x >= TARGET_MAX_X) {
+        lookAt->x = TARGET_MAX_X;
+    } else {
+        menuWork->cameraInBoundsTarget.x = lookAt->x;
+    }
+    if (lookAt->z <= TARGET_MIN_Z) {
+        lookAt->z = TARGET_MIN_Z;
+    } else if (lookAt->z >= TARGET_MAX_Z) {
+        lookAt->z = TARGET_MAX_Z;
+    } else {
+        menuWork->cameraInBoundsTarget.z = lookAt->z;
+    }
+}
+
 // .text:0x00093C64 size:0x9A0 mapped:0x806D2CF8
 void menuCamera_snapToPreset(Mtx view) {
     MenuCamera *camera = &menuCamera;
     Mtx44 proj;
-    Vec ang;
+    Vec eye;
     Vec offset;
     Vec lookAt;
-    s32 idx;
+    s32 preset;
 
-    idx = menuWork->cameraPreset;
+    preset = menuWork->cameraPreset;
     if (menuWork->cameraEyeFollowsSlot == 1) {
-        memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
+        memcpy(&eye, &menuCameraPresets[preset].eye, sizeof(Vec));
         fn_2_68DE8(menuWork->cameraFollowSlot, &offset);
-        PSVECAdd(&offset, &ang, &ang);
-        memcpy(&camera->eye, &ang, sizeof(Vec));
+        PSVECAdd(&offset, &eye, &eye);
+        memcpy(&camera->eye, &eye, sizeof(Vec));
     } else {
-        memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
-        memcpy(&camera->eye, &ang, sizeof(Vec));
+        memcpy(&eye, &menuCameraPresets[preset].eye, sizeof(Vec));
+        memcpy(&camera->eye, &eye, sizeof(Vec));
     }
 
     if (menuWork->cameraUnbounded == 0) {
-        if (camera->eye.x <= -10.0f) {
-            camera->eye.x = -10.0f;
-        }
-        if (camera->eye.x >= 11.0f) {
-            camera->eye.x = 11.0f;
-        }
-        if (camera->eye.z <= -50.0f) {
-            camera->eye.z = -50.0f;
-        }
-        if (camera->eye.z >= -22.0f) {
-            camera->eye.z = -22.0f;
-        }
+        clampEye(camera);
         memcpy(&menuWork->cameraClampedEye, &camera->eye, sizeof(Vec));
     }
     memcpy(&menuWork->cameraEye, &camera->eye, sizeof(Vec));
@@ -128,28 +163,15 @@ void menuCamera_snapToPreset(Mtx view) {
     menuWork->cameraEyeSpring.y = 0.00001f + menuWork->cameraEye.y;
     menuWork->cameraEyeSpring.z = 0.00001f + menuWork->cameraEye.z;
 
-    if (menuWork->cameraFollowSlot != -1) {
+    if (menuWork->cameraFollowSlot != MENU_CAM_FOLLOW_NONE) {
         fn_2_68DE8(menuWork->cameraFollowSlot, &lookAt);
     } else {
-        memcpy(&lookAt, &menuCameraPresets[idx].target, sizeof(Vec));
+        memcpy(&lookAt, &menuCameraPresets[preset].target, sizeof(Vec));
     }
     memcpy(&menuWork->cameraInBoundsTarget, &lookAt, sizeof(Vec));
 
     if (menuWork->cameraUnbounded == 0) {
-        if (lookAt.x <= -10.0f) {
-            lookAt.x = -10.0f;
-        } else if (lookAt.x >= 11.0f) {
-            lookAt.x = 11.0f;
-        } else {
-            menuWork->cameraInBoundsTarget.x = lookAt.x;
-        }
-        if (lookAt.z <= -24.0f) {
-            lookAt.z = -24.0f;
-        } else if (lookAt.z >= 8.0f) {
-            lookAt.z = 8.0f;
-        } else {
-            menuWork->cameraInBoundsTarget.z = lookAt.z;
-        }
+        clampTarget(&lookAt);
     }
     memcpy(&menuWork->cameraTarget, &lookAt, sizeof(Vec));
 
@@ -168,15 +190,15 @@ void menuCamera_snapToPreset(Mtx view) {
     memcpy(&camera->target, &menuWork->cameraTarget, sizeof(Vec));
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
-    GXSetProjection(proj, 0);
+    GXSetProjection(proj, GX_PERSPECTIVE);
 
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
     camera->_58 = 0;
     camera->forwardSpeed = 0.0f;
-    camera->pitch = menuCameraPresets[idx].pitch;
-    camera->yaw = menuCameraPresets[idx].yaw;
-    camera->fov = menuCameraPresets[idx].fov;
+    camera->pitch = menuCameraPresets[preset].pitch;
+    camera->yaw = menuCameraPresets[preset].yaw;
+    camera->fov = menuCameraPresets[preset].fov;
 }
 
 // .text:0x00093BF8 size:0x6C mapped:0x806D2C8C
@@ -197,7 +219,7 @@ void menuCamera_updatePreset(Mtx view) {
     MenuCamera *camera = (MenuCamera *)view;
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec fwd = {0.0f, 0.0f, 1.0f};
-    Vec ang;
+    Vec tmp; // the view angles, then the eye
     Vec offset;
     Vec lookAt;
     Mtx rotX;
@@ -205,21 +227,21 @@ void menuCamera_updatePreset(Mtx view) {
     Mtx rot;
     f32 cosY;
     f32 sinY;
-    s32 idx;
+    s32 preset;
 
-    idx = menuWork->cameraPreset;
-    camera->pitch = menuCameraPresets[idx].pitch;
-    camera->yaw = menuCameraPresets[idx].yaw;
+    preset = menuWork->cameraPreset;
+    camera->pitch = menuCameraPresets[preset].pitch;
+    camera->yaw = menuCameraPresets[preset].yaw;
     camera->strafeSpeed = 0.0f;
     camera->forwardSpeed = 0.0f;
 
-    ang.x = camera->pitch;
-    ang.y = camera->yaw;
-    ang.z = 0.0f;
-    PSVECScale(&ang, 0.0000958738f, &ang);
+    tmp.x = camera->pitch;
+    tmp.y = camera->yaw;
+    tmp.z = 0.0f;
+    PSVECScale(&tmp, ANGLE16_TO_RAD, &tmp);
 
-    PSMTXRotRad(rotX, 'X', ang.x);
-    PSMTXRotRad(rotY, 'Y', ang.y);
+    PSMTXRotRad(rotX, 'X', tmp.x);
+    PSMTXRotRad(rotY, 'Y', tmp.y);
     sinY = rotY[0][2];
     cosY = rotY[0][0];
     PSMTXConcat(rotY, rotX, rot);
@@ -232,52 +254,28 @@ void menuCamera_updatePreset(Mtx view) {
     camera->target.z += camera->eye.z;
 
     if (menuWork->cameraEyeFollowsSlot == 1) {
-        memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
+        memcpy(&tmp, &menuCameraPresets[preset].eye, sizeof(Vec));
         fn_2_68DE8(menuWork->cameraFollowSlot, &offset);
-        PSVECAdd(&offset, &ang, &ang);
-        memcpy(&camera->eye, &ang, sizeof(Vec));
+        PSVECAdd(&offset, &tmp, &tmp);
+        memcpy(&camera->eye, &tmp, sizeof(Vec));
     } else {
-        memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
-        memcpy(&camera->eye, &ang, sizeof(Vec));
+        memcpy(&tmp, &menuCameraPresets[preset].eye, sizeof(Vec));
+        memcpy(&camera->eye, &tmp, sizeof(Vec));
     }
 
     if (menuWork->cameraUnbounded == 0) {
-        if (camera->eye.x <= -10.0f) {
-            camera->eye.x = -10.0f;
-        }
-        if (camera->eye.x >= 11.0f) {
-            camera->eye.x = 11.0f;
-        }
-        if (camera->eye.z <= -50.0f) {
-            camera->eye.z = -50.0f;
-        }
-        if (camera->eye.z >= -22.0f) {
-            camera->eye.z = -22.0f;
-        }
+        clampEye(camera);
     }
     memcpy(&menuWork->cameraEye, &camera->eye, sizeof(Vec));
 
-    if (menuWork->cameraFollowSlot != -1) {
+    if (menuWork->cameraFollowSlot != MENU_CAM_FOLLOW_NONE) {
         fn_2_68DE8(menuWork->cameraFollowSlot, &lookAt);
     } else {
-        memcpy(&lookAt, &menuCameraPresets[idx].target, sizeof(Vec));
+        memcpy(&lookAt, &menuCameraPresets[preset].target, sizeof(Vec));
     }
 
     if (menuWork->cameraUnbounded == 0) {
-        if (lookAt.x <= -10.0f) {
-            lookAt.x = -10.0f;
-        } else if (lookAt.x >= 11.0f) {
-            lookAt.x = 11.0f;
-        } else {
-            menuWork->cameraInBoundsTarget.x = lookAt.x;
-        }
-        if (lookAt.z <= -24.0f) {
-            lookAt.z = -24.0f;
-        } else if (lookAt.z >= 8.0f) {
-            lookAt.z = 8.0f;
-        } else {
-            menuWork->cameraInBoundsTarget.z = lookAt.z;
-        }
+        clampTarget(&lookAt);
     }
     memcpy(&menuWork->cameraTarget, &lookAt, sizeof(Vec));
 
@@ -287,12 +285,14 @@ void menuCamera_updatePreset(Mtx view) {
 
     memcpy(&camera->eye, &menuWork->cameraEye, sizeof(Vec));
     memcpy(&camera->target, &menuWork->cameraTarget, sizeof(Vec));
-    camera->fov = menuCameraPresets[idx].fov;
+    camera->fov = menuCameraPresets[preset].fov;
 
     makeLookAtMatrix(view, &camera->eye, &up, &camera->target);
 }
 
 // .text:0x00092F2C size:0x3B0 mapped:0x806D1FC0
+// Moving the lines shared with menuCamera_updatePreset into an inline makes this function small
+// enough for mwcc to inline it into menuCamera_update, so they are written out twice.
 void menuCamera_updateDebugFreeLook(Mtx view) {
     MenuCamera *camera = (MenuCamera *)view;
     Vec up = {0.0f, 1.0f, 0.0f};
@@ -322,7 +322,7 @@ void menuCamera_updateDebugFreeLook(Mtx view) {
     ang.x = camera->pitch;
     ang.y = camera->yaw;
     ang.z = 0.0f;
-    PSVECScale(&ang, 0.0000958738f, &ang);
+    PSVECScale(&ang, ANGLE16_TO_RAD, &ang);
 
     PSMTXRotRad(rotX, 'X', ang.x);
     PSMTXRotRad(rotY, 'Y', ang.y);

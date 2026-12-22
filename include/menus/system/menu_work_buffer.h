@@ -25,7 +25,8 @@ enum {
     MENU_REQUEST_COUNT = 13
 };
 
-// Entry states. A request puts an entry in the state of the same name.
+// Entry states. A request puts an entry in the state of the same name; the numbers after it are
+// that request's later steps. Many switches also list 1, 4 and 0x24 with nothing to do.
 enum {
     ENTRY_STATE_NONE = -1,
     ENTRY_STATE_INIT = 0,
@@ -35,10 +36,15 @@ enum {
     ENTRY_STATE_HIDING = 6,
     ENTRY_STATE_HIDDEN = 7,
     ENTRY_STATE_RELOAD = 0x08,
+    ENTRY_STATE_RELOADING = 0x09,
     ENTRY_STATE_REFRESH = 0x11,
     ENTRY_STATE_DECREASE = 0x14,
     ENTRY_STATE_PAGE_LEFT = 0x1E,
+    ENTRY_STATE_PAGE_LEFT_OUT = 0x1F, // the old page leaves
+    ENTRY_STATE_PAGE_LEFT_IN = 0x20,  // the new page comes in
     ENTRY_STATE_PAGE_RIGHT = 0x21,
+    ENTRY_STATE_PAGE_RIGHT_OUT = 0x22,
+    ENTRY_STATE_PAGE_RIGHT_IN = 0x23,
     ENTRY_STATE_SHOWN = 0x25,
     ENTRY_STATE_IDLE = 0x26
 };
@@ -116,6 +122,15 @@ typedef struct GrandPrixRecord {
     /* 0x14 */ E(u8, CHAR_ID) charID;
     /* 0x15 */ u8 _pad15;
 } GrandPrixRecord; // size: 0x16
+
+// menuWork->cameraMode
+enum {
+    MENU_CAM_MODE_PRESET = 0,
+    MENU_CAM_MODE_DEBUG_FREE_LOOK = 1
+};
+
+// menuWork->cameraFollowSlot
+enum { MENU_CAM_FOLLOW_NONE = -1 };
 
 typedef struct MenuWorkBuffer {
     /* 0x000000 */ LargeMenuTable large;

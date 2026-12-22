@@ -15,8 +15,9 @@ static inline s32 nextMenuRandom(void) {
 }
 
 // .text:0x000014F8 size:0x5C mapped:0x8064058C
+// Both ends are included.
 int randomRange(int a, int b) {
-    int lo;
+    int min;
     int value;
     int count;
 
@@ -24,15 +25,15 @@ int randomRange(int a, int b) {
         return a;
     }
     if (a <= b) {
-        lo = a;
+        min = a;
     } else {
-        lo = b;
+        min = b;
         b = a;
     }
     value = nextMenuRandom();
-    count = b - lo + 1;
+    count = b - min + 1;
     value %= count;
-    value += lo;
+    value += min;
     return value;
 }
 
@@ -46,7 +47,7 @@ int glyphStringWidth(u16 *s) {
         if (c & 0x4000) {
             switch (c & 0x3FFF) {
             case 0:
-                goto done;
+                goto done; // a return here adds a branch
             case 2:
                 width += 0xB;
                 break;
