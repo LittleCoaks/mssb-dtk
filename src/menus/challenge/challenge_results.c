@@ -71,7 +71,7 @@ void challenge_prepareMinigame(void) {
 
     pick = mapActor_getNearbyHost(0);
     challengeState->opponentCaptain = pick;
-    challengeState->minigameOpponent = pick - 2;
+    challengeState->minigameOpponent = pick - MAP_ACTOR_HOST_FIRST;
 
     saveScoutFlags();
     saveMissionProgress();
@@ -308,7 +308,7 @@ void challenge_updateBowserUnlocked(void) {
     s32 captain;
     s32 difficulty;
 
-    for (captain = 0; captain < 5; captain++) {
+    for (captain = 0; captain < CHALLENGE_CAPTAIN_BOWSER; captain++) {
         for (difficulty = 0; difficulty < 3; difficulty++) {
             if (superstarFlagsPtr->challengeCleared[captain][difficulty] == 0) {
                 allSet = FALSE;
