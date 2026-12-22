@@ -3,6 +3,46 @@
 
 #include "mssbTypes.h"
 
+// g_Minigame.winLossResult
+typedef enum _MINIGAME_RESULT {
+    MINIGAME_RESULT_NONE = 0,
+    MINIGAME_RESULT_WIN = 1,
+    MINIGAME_RESULT_LOSS = 2
+} MINIGAME_RESULT;
+
+// pauseControl._1D0: which menu is open. The solo and grand prix values pick the post-game menu's options.
+typedef enum _MINIGAME_MENU_TYPE {
+    MINIGAME_MENU_PAUSE = 9,
+    MINIGAME_MENU_POST_SOLO = 10,
+    MINIGAME_MENU_POST_SOLO_UNLOCKED = 11, // a new difficulty was unlocked
+    MINIGAME_MENU_POST_NO_DIFFICULTY = 12, // multiplayer, or no difficulty is unlocked yet
+    MINIGAME_MENU_PAUSE_GRAND_PRIX = 13,
+    MINIGAME_MENU_POST_GRAND_PRIX = 14,
+    MINIGAME_MENU_POST_GRAND_PRIX_LAST = 15, // after the last round
+    MINIGAME_MENU_PAUSE_CHALLENGE = 16,
+    TOY_FIELD_MENU_PAUSE = 17,
+    TOY_FIELD_MENU_POST = 18
+} MINIGAME_MENU_TYPE;
+
+#define GRAND_PRIX_ROUND_COUNT 6
+#define MINIGAME_SCORE_ROW_COUNT 5
+#define MINIGAME_CHAR_TAKEN (-3) // selectSlots[].charID: another slot has this character, pick again
+
+// Frame counters that stop at their maximum
+#define SATURATING_INCREMENT(counter) \
+    if ((counter) < 0x7FFE) {         \
+        (counter)++;                  \
+    } else {                          \
+        (counter) = 0x7FFF;           \
+    }
+
+#define SATURATING_INCREMENT_U16(counter) \
+    if ((counter) < 0xFFFE) {             \
+        (counter)++;                      \
+    } else {                              \
+        (counter) = 0xFFFF;               \
+    }
+
 // g_Minigame.helpMenuResult
 typedef enum _MINIGAME_HELP_RESULT {
     MINIGAME_HELP_RESULT_NONE = 0,

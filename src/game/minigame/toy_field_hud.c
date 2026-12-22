@@ -552,7 +552,7 @@ void toyFieldHud_ballResultBannerInit(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
     int element;
 
-    if (g_Minigame.toyField_turnResult == 0xB) {
+    if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_SLOT_MACHINE) {
         scene->func = toyFieldHud_slotMachine;
     } else {
         element = toyFieldBallResultBannerElements[g_Minigame.toyField_turnResult];
@@ -1009,7 +1009,6 @@ void minigameHud_atBatScores(void) {
     MinigameHudScene* scene = (MinigameHudScene*)node;
     u32 changed = FALSE;
     u32 i;
-    u32 count;
     int leader;
     u32 tied;
 
@@ -1163,7 +1162,7 @@ void minigameHud_atBatScores(void) {
     do {
         int slot =
             g_Minigame.playerSlots.playOrder[(scene->_1E + i) % g_Minigame.miniGameNumberOfParticipants];
-        int character = g_Minigame.minigameControlStruct[0].characterIndex[slot];
+        int character = g_Minigame.playerSlots.characterIndex[slot];
         u32 points;
 
         load_Icon(scene, 5 + i, 1, 0x65, character);
@@ -1236,7 +1235,7 @@ void toyField_updateScoreHud(void) {
             addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldScoreHudRecords);
             i = 0;
             do {
-                character = g_Minigame.minigameControlStruct[0].characterIndex[i];
+                character = g_Minigame.playerSlots.characterIndex[i];
 
                 load_Icon(scene, 9 + i, 1, 0x65, character);
                 OFFSCREEN_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][character].stats.CharID << 16;
@@ -1499,7 +1498,7 @@ void minigameHud_finalScores(void) {
                     participantCountElements[g_Minigame.miniGameNumberOfParticipants - 1];
                 i = 0;
                 do {
-                    s32 character = g_Minigame.minigameControlStruct[0].characterIndex[i];
+                    s32 character = g_Minigame.playerSlots.characterIndex[i];
 
                     OFFSCREEN_RECORD_AT(scene, 3, i)->frame = finalScorePanelFrames[g_Minigame.GameMode_MiniGame] << 16;
                     OFFSCREEN_RECORD_AT(scene, 7, i)->frame = character << 16;
@@ -1692,7 +1691,7 @@ void minigame_pointsTally(void) {
         case 0:
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsTallyRecords);
             if (scene->_18 != 0) {
-                if (g_Minigame.grandPrixRound >= 6) {
+                if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
                     OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x170;
                     callSfx(lbl_3_data_81FC[0x36]);
                 } else {
@@ -1891,7 +1890,7 @@ void minigame_pointsTally(void) {
                 switch (scene->_1E) {
                     case 0:
                         if (scene->_20 == 0) {
-                            if (g_Minigame.grandPrixRound >= 6) {
+                            if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
                                 scene->_1E = 1;
                             }
                             scene->_20 = 1;

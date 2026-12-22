@@ -106,7 +106,7 @@ void ccs_loadGame(void) {
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.ccs_timePhase = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
-        g_Minigame.winLossResult = 0;
+        g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         for (i = 0; i < CCS_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
@@ -349,9 +349,9 @@ void ccs_finishAfterFade(void) {
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD && !g_Minigame.multiPlayerInd) {
         if (g_Minigame.playerSlots.rank[g_Minigame.soloPlayerSlot] == 1 &&
             !g_Minigame.challenge_minigame_haven_tWonYetIndicator) {
-            g_Minigame.winLossResult = 1;
+            g_Minigame.winLossResult = MINIGAME_RESULT_WIN;
         } else {
-            g_Minigame.winLossResult = 2;
+            g_Minigame.winLossResult = MINIGAME_RESULT_LOSS;
         }
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);

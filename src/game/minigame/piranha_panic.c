@@ -46,12 +46,6 @@ extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
 extern void fn_80062BE4(Vec* pos);
 
-#define SATURATING_INCREMENT(counter) \
-    if ((counter) < S16_MAX - 1) {    \
-        (counter)++;                  \
-    } else {                          \
-        (counter) = S16_MAX;          \
-    }
 
 static u8 lbl_3_bss_B840[0x10];
 static u8 pP_pulseTexels[4 * 4 * 4] ATTRIBUTE_ALIGN(32);
@@ -116,7 +110,7 @@ void pP_LoadGame(void) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
-        g_Minigame.winLossResult = 0;
+        g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         for (i = 0; i < PP_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
@@ -320,9 +314,9 @@ void pP_Postgame(void) {
     minigameCalculateRankings();
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD && g_Minigame.multiPlayerInd == 0) {
         if (g_Minigame.playerSlots.rank[(s8)g_Minigame.soloPlayerSlot] == 1 && g_Minigame.challenge_minigame_haven_tWonYetIndicator == 0) {
-            g_Minigame.winLossResult = 1;
+            g_Minigame.winLossResult = MINIGAME_RESULT_WIN;
         } else {
-            g_Minigame.winLossResult = 2;
+            g_Minigame.winLossResult = MINIGAME_RESULT_LOSS;
         }
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
@@ -484,7 +478,7 @@ void pP_UpdateThrownBall(int p) {
                 fielder->zMovementDir = dir.z;
                 fielder->currentVelocity = pP_ballPhysicsConsts[15];
                 g_Minigame.hudPulseInd[victim] = TRUE;
-                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[victim], 2);
+                rumblePlayer(g_Minigame.playerSlots.characterIndex[victim], 2);
                 // BUG: a u8 is always below 0xFFFE, so the count wraps instead of stopping at 0xFF.
                 if (g_Minigame.pP_timesHit[victim] < 0xFFFE) {
                     g_Minigame.pP_timesHit[victim]++;
@@ -1189,7 +1183,7 @@ void pP_UpdateProjectile(int idx) {
             fielder->zMovementDir = dir.z;
             fielder->currentVelocity = pP_ballPhysicsConsts[15];
             g_Minigame.hudPulseInd[i] = TRUE;
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[i], 2);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[i], 2);
             // BUG: never false for a u8, as in pP_UpdateThrownBall.
             if (g_Minigame.pP_timesHit[i] < 0xFFFE) {
                 g_Minigame.pP_timesHit[i]++;

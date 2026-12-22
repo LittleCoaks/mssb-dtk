@@ -33,7 +33,6 @@
 #include "game/animation/scene_fx.h"
 
 #define MG_PLAYER_COUNT 4
-#define BB_BARREL_COUNT 15
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
 
@@ -2110,7 +2109,7 @@ void barrelBatter_placeExplosionFlash(MGParticle* p) {
     Vec* barrel = (Vec*)&g_Minigame.barrels[p->_45];
 
     p->origin.x = barrel->x;
-    p->origin.y = -(barrel->y + bB_barrelConsts[3] / 2.0f);
+    p->origin.y = -(barrel->y + bB_barrelConsts[BB_BARREL_CONST_HEIGHT] / 2.0f);
     p->origin.z = barrel->z;
     p->origin.x = p->origin.x + (rand() % 100 - 50) / 100.0;
     p->origin.y = p->origin.y + (rand() % 100 - 50) / 100.0;

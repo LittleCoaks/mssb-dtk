@@ -112,7 +112,7 @@ void wallBallInitializeValues(void) {
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.rosterID = -1;
         g_Minigame.minigameElapsedFrames = 0;
-        g_Minigame.winLossResult = 0;
+        g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         g_Minigame.miniGameTurnCounter = 0;
 
         if (g_Minigame.multiPlayerInd == 0) {
@@ -199,7 +199,7 @@ void wallBallStartRound(void) {
 
 // .text:0x00115AB4 size:0xA8
 void wallBallPrepareNextBatter(void) {
-    g_Minigame.minigamePlayerSelectedOrder = g_Minigame.minigameControlStruct[0].aIStrength[g_Minigame.turnNumberWithinRound + 4];
+    g_Minigame.minigamePlayerSelectedOrder = g_Minigame.playerSlots.playOrder[g_Minigame.turnNumberWithinRound];
     g_GameLogic.pre_PostMiniGameInd = TRUE;
     g_Minigame.miniGameLatestPoints[0] = 0;
     g_Minigame.miniGameLatestPoints[1] = 0;
@@ -272,11 +272,11 @@ void wallBallPostgame(void) {
     minigameCalculateRankings();
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD &&
         g_Minigame.multiPlayerInd == 0) {
-        if (g_Minigame.minigameControlStruct[0].aIStrength[(s8)g_Minigame.soloPlayerSlot + 12] == 1 &&
+        if (g_Minigame.playerSlots.rank[(s8)g_Minigame.soloPlayerSlot] == 1 &&
             g_Minigame.challenge_minigame_haven_tWonYetIndicator == 0) {
-            g_Minigame.winLossResult = 1;
+            g_Minigame.winLossResult = MINIGAME_RESULT_WIN;
         } else {
-            g_Minigame.winLossResult = 2;
+            g_Minigame.winLossResult = MINIGAME_RESULT_LOSS;
         }
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
@@ -529,7 +529,7 @@ void wallBallRotatePitchers(int force) {
     if (g_Minigame.wallBallPitcherRotationCounter >= wallBall_frameConsts[1]) {
         g_Minigame.wallBallRotatePitchersInd = FALSE;
         for (i = 0; i < 4; i++) {
-            if (g_Minigame.minigameControlStruct[0].characterIndex[i] >= 0) {
+            if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 g_Fielders[fielderIndex].currentVelocity = 0.0f;
             }
@@ -541,7 +541,7 @@ void wallBallRotatePitchers(int force) {
         f32 frames = (f32)(wallBall_frameConsts[1] - g_Minigame.wallBallPitcherRotationCounter);
         f32 factor = 1.0f / frames;
         for (i = 0; i < 4; i++) {
-            if (g_Minigame.minigameControlStruct[0].characterIndex[i] >= 0) {
+            if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 InMemFielder* fielder = &g_Fielders[fielderIndex];
                 f32 dx = g_Minigame.wallBallWaitingLocations[i].x - fielder->pos.x;
@@ -835,7 +835,7 @@ void wallBallHandleWallHit(void) {
                     if ((u8)--count == 0) break;
                 }
             }
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
         } else {
             wall->tiltAngle = 0.0f;
             wall->tiltVelocity = wallBall_wallMotionConsts[0];
@@ -995,7 +995,7 @@ void wallBallClearInputs(void) {
 void wallBallAIPitches(void) {
     MiniGameStruct* minigame = &g_Minigame;
     int i = 0;
-    u8 difficulty = minigame->minigameControlStruct[0].aIStrength[(s8)minigame->minigamePlayerSelectedOrder];
+    u8 difficulty = minigame->playerSlots.aiStrength[(s8)minigame->minigamePlayerSelectedOrder];
     s16 minimum = 0;
     s16 maximum = S16_MAX;
     int lastSpecial = 0;

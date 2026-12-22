@@ -21,6 +21,62 @@ typedef struct {
     u8 points;
 } CCSGemType;
 
+// Indexes of bOD_frameConsts
+typedef enum _BOD_FRAMES {
+    BOD_FRAMES_MISS_COUNTDOWN = 0,
+    BOD_FRAMES_GROUND_BALL_COUNTDOWN = 1,
+    BOD_FRAMES_DEAD_BALL_COUNTDOWN = 2,
+    BOD_FRAMES_PITCH_WAIT = 3,
+    BOD_FRAMES_WINDUP = 4,
+    BOD_FRAMES_FIREWORK_YAW_SPREAD = 5, // an angle, not frames
+    BOD_FRAMES_FIREWORK_PITCH_SPREAD = 6, // an angle, not frames
+    BOD_FRAMES_MAX_FIREWORK_BURSTS = 7, // a count, not frames
+    BOD_FRAMES_FIREWORK_RUMBLE_DELAY = 8,
+    BOD_FRAMES_GOAL_BANNER_DELAY = 9
+} BOD_FRAMES;
+
+// Indexes of bOD_scoreConsts
+typedef enum _BOD_SCORE {
+    BOD_SCORE_KING_BOMB_BONUS = 7,
+    BOD_SCORE_STREAK_BONUS = 8 // times the length of the streak
+} BOD_SCORE;
+
+// Indexes of bOD_bB_frameConsts
+typedef enum _BB_FRAMES {
+    BB_FRAMES_MISS_COUNTDOWN = 0,
+    BB_FRAMES_HIT_COUNTDOWN = 1,
+    BB_FRAMES_TURN_END_WAIT = 2,
+    BB_FRAMES_WIN_WAIT = 3,
+    BB_FRAMES_LIVE_BALL = 4,
+    BB_FRAMES_POINTS_PER_BARREL = 5, // points, not frames
+    BB_FRAMES_PITCH_WAIT = 6,
+    BB_FRAMES_WINDUP = 7,
+    BB_FRAMES_FIRST_PITCH_DELAY = 8,
+    BB_FRAMES_PITCH_SPEED = 9, // a speed, not frames
+    BB_FRAMES_GOAL_BANNER_DELAY = 10
+} BB_FRAMES;
+
+// Indexes of bB_turnConsts; 0 to 3 are the pitches per turn at each solo difficulty
+typedef enum _BB_TURN_CONST {
+    BB_TURN_CONST_MULTIPLAYER_PITCHES = 4,
+    BB_TURN_CONST_MULTIPLAYER_ROUNDS = 5,
+    BB_TURN_CONST_BOMB_BONUS_PITCHES = 6 // [6] solo, [7] multiplayer
+} BB_TURN_CONST;
+
+// Indexes of bB_barrelConsts
+typedef enum _BB_BARREL_CONST {
+    BB_BARREL_CONST_DROP_HEIGHT = 0,
+    BB_BARREL_CONST_FALL_VELOCITY = 1,
+    BB_BARREL_CONST_HALF_WIDTH = 2,
+    BB_BARREL_CONST_HEIGHT = 3,
+    BB_BARREL_CONST_BOUNCE_VELOCITY = 4,
+    BB_BARREL_CONST_GRAVITY = 5
+} BB_BARREL_CONST;
+
+#define BB_BARREL_COUNT 15
+#define BB_ROWS 3    // a barrel's index is column * BB_ROWS + row, with row 0 on the ground
+#define BB_COLUMNS 5
+
 // Tuning tables of all the minigames, defined in minigame_framework.c
 extern E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8];
 extern u8 lbl_3_data_21270[8];

@@ -252,12 +252,6 @@ s16 minigameTuningConstants[10] = {
 
 #define TOY_FIELD_COIN_COUNT 100
 
-#define SATURATING_INCREMENT(counter) \
-    if ((counter) < 0x7FFE) {         \
-        (counter)++;                  \
-    } else {                          \
-        (counter) = 0x7FFF;           \
-    }
 
 #define SATURATING_BYTE_INCREMENT(counter) \
     if ((counter) < 0xFE) {                 \
@@ -1199,13 +1193,13 @@ void toyFieldInningTransition(void) {
                 do {
                     g_Minigame.rosterID = RandomInt_Sim(4);
                     attempts++;
-                } while (attempts < 100 && g_Minigame.minigameControlStruct[0].aiControlledInd[(s8)g_Minigame.rosterID] != 0);
+                } while (attempts < 100 && g_Minigame.playerSlots.aiControlledInd[(s8)g_Minigame.rosterID] != 0);
             } else {
                 int attempts = 0;
                 do {
                     g_Minigame.rosterID = RandomInt_Sim(4);
                     attempts++;
-                } while (attempts < 100 && g_Minigame.minigameControlStruct[0].aiControlledInd[(s8)g_Minigame.rosterID] == 0);
+                } while (attempts < 100 && g_Minigame.playerSlots.aiControlledInd[(s8)g_Minigame.rosterID] == 0);
             }
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -1289,11 +1283,11 @@ void toyField_endOfGame(void) {
 void toyFieldCheckForPause(void) {
     int i;
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
-        s8 port = g_Minigame.minigameControlStruct[0].characterIndex[i];
-        if (port >= 0 && g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
+        s8 port = g_Minigame.playerSlots.characterIndex[i];
+        if (port >= 0 && g_Minigame.playerSlots.aiControlledInd[i] == 0 &&
             (g_Controls[port].newButtonInput & INPUT_BUTTON_START)) {
             pauseControl.isPaused = 1;
-            pauseControl.port = g_Minigame.minigameControlStruct[0].characterIndex[i];
+            pauseControl.port = g_Minigame.playerSlots.characterIndex[i];
             pauseMenu_setScreen(0);
             QueueTextToDisplay(14, 0);
             break;
@@ -1325,7 +1319,7 @@ void toyFieldPause(void) {
     case TOY_FIELD_PAUSE_STATE_INIT:
         pauseControl.cursor = 0;
         pauseControl.isPaused = 0;
-        pauseControl._1D0 = 0x11;
+        pauseControl._1D0 = TOY_FIELD_MENU_PAUSE;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPENING;
         break;
     case TOY_FIELD_PAUSE_STATE_OPENING:
@@ -1439,7 +1433,7 @@ void toyFieldPostMenu(void) {
     switch (pauseControl.state) {
     case TOY_FIELD_PAUSE_STATE_INIT:
         pauseControl.cursor = 0;
-        pauseControl._1D0 = 0x12;
+        pauseControl._1D0 = TOY_FIELD_MENU_POST;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPENING;
         break;
     case TOY_FIELD_PAUSE_STATE_OPENING:

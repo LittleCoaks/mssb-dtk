@@ -736,6 +736,9 @@ static inline u32 hudRecordFrame(MinigameHudScene* scene, u32 i) {
     return HUD_RECORD(scene, i)->frame >> 16;
 }
 
+// The pitch roulette's last slot, which picks one of the others at random
+#define BOD_ROULETTE_RANDOM_SLOT 5
+
 static inline u32 hudRecordFinished(UIRecord* rec) {
     return rec->unk69[0] == 2;
 }
@@ -1224,7 +1227,7 @@ void minigameHudSelectInfoUpdate(void) {
                 scene->state = 3;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
-            if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_6 && g_Minigame.charSelectOpponentSlot == 0x1F) {
+            if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_6 && g_Minigame.charSelectOpponentSlot == 0x1F) { // never true: the slot is -1 to 3
                 scene->state = 3;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_0x20) {
@@ -1585,16 +1588,8 @@ void minigameHudExtraOpponentUpdate(void) {
     UIRecord* rec;
     int i;
 
-    if (scene->_18 < 0xFFFE) {
-        scene->_18++;
-    } else {
-        scene->_18 = 0xFFFF;
-    }
-    if (scene->_1A < 0xFFFE) {
-        scene->_1A++;
-    } else {
-        scene->_1A = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->_18);
+    SATURATING_INCREMENT_U16(scene->_1A);
     if (scene->state == 0) {
         scene->state++;
     } else if (scene->state == 1) {
@@ -1668,16 +1663,8 @@ void minigameHudDifficultyUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int i;
 
-    if (scene->_18 < 0xFFFE) {
-        scene->_18++;
-    } else {
-        scene->_18 = 0xFFFF;
-    }
-    if (scene->_1A < 0xFFFE) {
-        scene->_1A++;
-    } else {
-        scene->_1A = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->_18);
+    SATURATING_INCREMENT_U16(scene->_1A);
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         goto remove;
     }
@@ -1745,16 +1732,8 @@ void minigameHudChallengeDifficultyUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int i;
 
-    if (scene->_18 < 0xFFFE) {
-        scene->_18++;
-    } else {
-        scene->_18 = 0xFFFF;
-    }
-    if (scene->_1A < 0xFFFE) {
-        scene->_1A++;
-    } else {
-        scene->_1A = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->_18);
+    SATURATING_INCREMENT_U16(scene->_1A);
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         goto remove;
     }
@@ -1916,6 +1895,7 @@ void minigameHudSelectMenuUpdate(void) {
             }
         }
     } else {
+        // BUG: an assignment where a comparison was meant, so it is always true
         if ((scene->_18 = 3) != 0) {
             for (i = 7; i < 14; i++) {
                 HUD_RECORD(scene, i)->playMode = UI_PLAY_BACKWARD;
@@ -2093,7 +2073,7 @@ void minigameHudResultBannerUpdate(void) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 HUD_RECORD(scene, count)->flags |= UI_FLAG_VISIBLE;
                 HUD_RECORD(scene, count)->playMode = UI_PLAY_FORWARD;
-                if (g_Minigame.winLossResult == 1) {
+                if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
                     HUD_RECORD(scene, count)->elementIndex = minigameHudResultBannerElements[0];
                 } else {
                     HUD_RECORD(scene, count)->elementIndex = minigameHudResultBannerElements[4];
@@ -2290,8 +2270,8 @@ void minigameHudResultsScene(void) {
         break;
     case 1:
         if (hudRecordFinished(HUD_RECORD(scene, 0)) != FALSE) {
-            if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
-                if (HUD_RECORD(scene, 3)->unk69[0] == 2) {
+            if (hudRecordFinished(HUD_RECORD(scene, 1))) {
+                if (hudRecordFinished(HUD_RECORD(scene, 3))) {
                     HUD_RECORD(scene, 28)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
                     callSfx(lbl_3_data_81FC[0x30]);
@@ -2308,7 +2288,7 @@ void minigameHudResultsScene(void) {
         }
         break;
     case 3:
-        if (HUD_RECORD(scene, 30)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 30))) {
             scene->state = 4;
         }
         break;
@@ -2755,7 +2735,7 @@ void minigameHudHelpUpdate(void) {
         scene->_1E = 1;
     } else if (scene->_1E == 1) {
         if (scene->state == 0) {
-            if (HUD_RECORD(scene, 7)->unk69[0] == 2) {
+            if (hudRecordFinished(HUD_RECORD(scene, 7))) {
                 scene->_1E = 2;
             }
         } else if (scene->_20 == 0) {
@@ -2893,11 +2873,7 @@ void minigameHudEventBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
     if (g_Minigame.minigameInactiveInd == 0) {
-        if (scene->_18 < 0xFFFE) {
-            scene->_18++;
-        } else {
-            scene->_18 = 0xFFFF;
-        }
+        SATURATING_INCREMENT_U16(scene->_18);
         if (scene->state == 0) {
             if (g_Minigame.hudEventType != MINIGAME_HUD_EVENT_NONE) {
                 g_Minigame.hudEventDelayFrames--;
@@ -2917,7 +2893,7 @@ void minigameHudEventBannerUpdate(void) {
                 }
             }
         } else {
-            if (HUD_RECORD(scene, 0)->unk69[0] == 2) {
+            if (hudRecordFinished(HUD_RECORD(scene, 0))) {
                 if (scene->state == 4) {
                     fn_800362F0((DrawingSceneStruct*)scene, 0);
                 }
@@ -2957,7 +2933,7 @@ void minigameHudStartMovie(void) {
         g_Minigame.startMovieHudInd = 1;
         addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudStartMovieRecords);
         HUD_RECORD(scene, 0)->elementIndex = minigameHudStartMovieElements[g_Minigame.GameMode_MiniGame];
-        if (g_Minigame.grandPrixInd != 0 && g_Minigame.grandPrixRound >= 6) {
+        if (g_Minigame.grandPrixInd != 0 && g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
             HUD_RECORD(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
         scene->state = 1;
@@ -2976,7 +2952,7 @@ u32 minigameHudAnyRecordPlaying(MinigameHudScene* scene) {
         rec = HUD_RECORD(scene, i);
 
         if (rec->playMode == UI_PLAY_FORWARD) {
-            if (rec->unk69[0] != 2) {
+            if (!hudRecordFinished(rec)) {
                 return 1;
             }
         } else if (rec->playMode == UI_PLAY_BACKWARD) {
@@ -3555,7 +3531,7 @@ void minigameHudBodKingBombBonus(void) {
                     HUD_RECORD(scene, 0)->elementIndex = 0x163;
                     HUD_RECORD(scene, 1)->anchorSub = 0;
                 }
-                total = bOD_scoreConsts[7];
+                total = bOD_scoreConsts[BOD_SCORE_KING_BOMB_BONUS];
                 if (total > 9999) {
                     total = 9999;
                 }
@@ -3634,7 +3610,7 @@ void minigameHudBodStreakBonus(void) {
                 load_Icon(scene, 1, 6, 0x166, 10);
             }
             load_Icon(scene, 1, 5, 0x166, streak % 10);
-            total = bOD_scoreConsts[8] * g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0];
+            total = bOD_scoreConsts[BOD_SCORE_STREAK_BONUS] * g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0];
             if (total > 9999) {
                 total = 9999;
             }
@@ -3722,11 +3698,7 @@ void minigameHudBodHomeRunPoints(void) {
         break;
     case 3:
         if (minigameHudSeekRecordFrame(scene, 0, 0x10)) {
-            if (scene->_18 < 0xFFFE) {
-                scene->_18++;
-            } else {
-                scene->_18 = 0xFFFF;
-            }
+            SATURATING_INCREMENT_U16(scene->_18);
             if (scene->_18 >= minigameHudBodHomeRunPointsDelays[scene->_1A]) {
                 scene->_18 = 0;
                 scene->_1A++;
@@ -3737,14 +3709,14 @@ void minigameHudBodHomeRunPoints(void) {
         }
         break;
     case 4:
-        if (hudRecordFinished(HUD_RECORD(scene, 4)) != FALSE && HUD_RECORD(scene, 3)->unk69[0] == 2
-            && HUD_RECORD(scene, 2)->unk69[0] == 2 && HUD_RECORD(scene, 1)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 4)) != FALSE && hudRecordFinished(HUD_RECORD(scene, 3))
+            && hudRecordFinished(HUD_RECORD(scene, 2)) && hudRecordFinished(HUD_RECORD(scene, 1))) {
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->state = 5;
         }
         break;
     case 5:
-        if (HUD_RECORD(scene, 0)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 0))) {
             scene->state = 1;
         }
         break;
@@ -3888,6 +3860,7 @@ void minigameHudBodPitchRoulette(void) {
         scene->_1E = RandomInt_Sim(6);
         scene->sndHandle = SND_ID_ERROR;
         scene->state = 1;
+        // fallthrough
     case 1:
         mg->bOD_pitchTypeReadyInd = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
@@ -3937,23 +3910,20 @@ void minigameHudBodPitchRoulette(void) {
         scene->_18 = 0;
         scene->_1A = 0;
         scene->state = 3;
+        // fallthrough
     case 3:
         playMode = g_Minigame.pauseInd == 0;
         HUD_RECORD(scene, 1)->playMode = playMode;
         HUD_RECORD(scene, 6)->playMode = playMode;
         if (hudRecordFinished(HUD_RECORD(scene, 6)) != FALSE) {
-            if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
+            if (hudRecordFinished(HUD_RECORD(scene, 1))) {
                 scene->sndHandle = callSfx(lbl_3_data_81FC[0x1C]);
                 scene->state = 4;
             }
         }
         break;
     case 4:
-        if (*timer < 0xFFFE) {
-            (*timer)++;
-        } else {
-            *timer = 0xFFFF;
-        }
+        SATURATING_INCREMENT_U16(*timer);
         if (g_Minigame.humanPlayerCount - (g_Minigame.playerSlots.aiControlledInd[g_Minigame.rosterID] == 0)) {
             if (*timer >= 0x6E) {
                 if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7] == scene->_20) {
@@ -4006,19 +3976,19 @@ void minigameHudBodPitchRoulette(void) {
         }
         break;
     case 6:
-        playMode = 4;
+        playMode = UI_PLAY_BACKWARD;
         if (g_Minigame.pauseInd != 0) {
-            playMode = 0;
+            playMode = UI_PLAY_STOP;
         }
         HUD_RECORD(scene, 1)->playMode = playMode;
         HUD_RECORD(scene, 6)->playMode = playMode;
         if ((HUD_RECORD(scene, 6)->frame >> 16) == 0 && (HUD_RECORD(scene, 1)->frame >> 16) == 0) {
             mg->bOD_pitchTypeReadyInd = 1;
             mg->bODPitchType = bOD_bB_pitchRouletteTypes[scene->_1E];
-            if (mg->bODPitchType == 5) {
+            if (mg->bODPitchType == BOD_ROULETTE_RANDOM_SLOT) {
                 do {
                     mg->bODPitchType = RandomInt_Sim(5);
-                } while (scene->_22 != 0 && mg->bODPitchType == 3);
+                } while (scene->_22 != 0 && mg->bODPitchType == BARREL_BATTER_PITCH_NUM_KING);
                 mg->bOD_randomPitchInd = 1;
             } else {
                 mg->bOD_randomPitchInd = 0;
@@ -4313,7 +4283,7 @@ void minigameHudWallBallPointsPopup(void) {
 // .text:0x0012026C size:0x630 mapped:0x8075F300
 void minigameHudWallBallBowserPenalty(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
-    s16* popup = (s16*)currentDrawingItem;
+    s16* popup = (s16*)currentDrawingItem; // popup[0x12 + i] is popupPoints[i]; the field changes the code
     u32 i;
     u32 k;
     s16 half;
@@ -4548,7 +4518,7 @@ void minigameHudBarrelBatterPoints(void) {
         }
         break;
     case 2:
-        if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 1))) {
             if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
                 scene->state = 1;
             }
@@ -4595,7 +4565,7 @@ void minigameHudBarrelBatterBarrelsHit(void) {
         }
         break;
     case 2:
-        if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 1))) {
             if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
                 scene->state = 1;
             }
@@ -4625,7 +4595,7 @@ void minigameHudBarrelBatterBombBarrel(void) {
         HUD_RECORD(scene, 1)->frame = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             if (g_Minigame.barrelBatter_scoreCalculatedInd != 0 && g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw != 0) {
-                n = bB_turnConsts[6];
+                n = bB_turnConsts[BB_TURN_CONST_BOMB_BONUS_PITCHES];
                 if (n > 9) {
                     n = 9;
                 }
@@ -4636,7 +4606,7 @@ void minigameHudBarrelBatterBombBarrel(void) {
         }
         break;
     case 2:
-        if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(scene, 1))) {
             if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
                 scene->state = 1;
             }
@@ -4804,7 +4774,7 @@ void minigameHudCcsTargetMarkers(void) {
     case 2:
         j = 0;
         do {
-            if (HUD_RECORD(scene, j)->playMode != UI_PLAY_STOP && HUD_RECORD(scene, j)->unk69[0] != 2) {
+            if (HUD_RECORD(scene, j)->playMode != UI_PLAY_STOP && !hudRecordFinished(HUD_RECORD(scene, j))) {
                 break;
             }
             j++;
@@ -5038,7 +5008,7 @@ void minigameHudGrandPrixRoulette(void) {
         scene->state = 5;
         break;
     case 5:
-        if (HUD_RECORD(task, 10)->unk69[0] == 2) {
+        if (hudRecordFinished(HUD_RECORD(task, 10))) {
             task->state = 6;
         }
         break;
@@ -5211,6 +5181,7 @@ void mm_DrawResultCode(void) {
         scene->_20 = RandomInt_Sim(0x100);
         scene->_22 = RandomInt_Sim(0x1A);
         scene->state = 1;
+        // fallthrough
     case 1:
         mm_EncodeResultCode(code, raw, scene->_20, scene->_22);
         for (i = 0; i < 16; i++) {

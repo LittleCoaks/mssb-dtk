@@ -388,7 +388,7 @@ void mm_LoadModels(void) {
 void mm_UnloadModels(void) {
     int i;
 
-    if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound >= 6) && g_Minigame.retryInd == 0) {
+    if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) && g_Minigame.retryInd == 0) {
         for (i = 0; i < 4; i++) {
             fn_80011B64(i);
         }
@@ -629,7 +629,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
-                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[6] + bOD_bB_frameConsts[7], (Vec*)mm_machinePos);
+                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[BB_FRAMES_PITCH_WAIT] + bOD_bB_frameConsts[BB_FRAMES_WINDUP], (Vec*)mm_machinePos);
                     callSfx(0x30E);
                 } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
                     v.x = bOD_bB_pitchBallPos.x;
@@ -922,7 +922,7 @@ void mm_UpdateBarrelBatterMachine(void) {
     fx->visible = TRUE;
     mm_PlacePitchingMachine(fx, 0x1F);
     if (PauseSimulation == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
-        g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[7]) {
+        g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[BB_FRAMES_WINDUP]) {
         mm_StartBarrelMachineAnim();
         callSfx(0x2E6);
     }

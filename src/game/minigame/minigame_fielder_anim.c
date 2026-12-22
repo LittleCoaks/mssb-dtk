@@ -193,7 +193,7 @@ void updateMinigameFielderAnimations(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        s8 ctrlByte = g_Minigame.minigameControlStruct[0].characterIndex[i];
+        s8 ctrlByte = g_Minigame.playerSlots.characterIndex[i];
         MinigameAnimSlot *animSlot;
         MinigameAnimObj *obj;
         InMemFielder *fielder;
@@ -549,7 +549,7 @@ void minigameUpdateResultsScene(void) {
             }
         } else {
             values[0] = g_Minigame.playerSlots.characterIndex[0];
-            if (g_Minigame.winLossResult == 1) {
+            if (g_Minigame.winLossResult == MINIGAME_RESULT_WIN) {
                 StatsScreenScores.mvpKind = 0;
                 count = 1;
             }
