@@ -68,13 +68,18 @@ typedef struct _StadiumLightInput {
     GXColor color;
 } StadiumLightInput;
 
+typedef struct StadiumLights {
+    /* 0x00 */ StadiumLightInput lights[4];
+    /* 0x40 */ u8 _40[4]; // no reader; StadiumLightParams has its ambient colour here
+} StadiumLights; // size: 0x44
+
 struct HandModelEntry;
 struct ModelSlotBlock;
 
 extern Mtx yScale15Over14Mtx;
 extern Mtx yScale14Over15Mtx;
 
-u8 lbl_80118220[0x520];
+static u8 lbl_80118220[0x520];
 
 /* .sbss is laid out in reverse declaration order. */
 u8 highLevelSimulationFlag[4];
@@ -215,7 +220,20 @@ typedef struct ModelLoadObject {
 
 int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
-extern StadiumLightInput lbl_80367318[4];
+/* Commons. The linker counts all three in the first one's slot:
+ * 0x44 + 0x204C + 0x3154 = 0x51E4. */
+StadiumLights lbl_80367318;
+u8 destAnimStructs[0x204C]; // copy of hugeAnimStruct.pool
+HugeAnimStruct hugeAnimStruct;
+
+// The linker lays out a file's commons in first-use order. This unreferenced
+// leaf uses the first two before any function uses hugeAnimStruct; mwld
+// dead-strips it.
+static void model_commonOrder(void) {
+    lbl_80367318.lights[0].color.r = 0;
+    destAnimStructs[0] = 0;
+}
+
 extern u8 lbl_803716B8[0x578];
 
 /* initShortsHandleCompressedDiskReads addresses its tables as offsets from the
@@ -618,7 +636,6 @@ static inline void enableStadiumShadows(void) {
 
 #undef lbl_80367318
 #undef hugeAnimStruct
-extern u8 destAnimStructs[0x204C];
 typedef u8 hugeAnimStruct_view_8001b2d0[0x3154];
 typedef struct CollisionObject {
     /*0x000*/ u8 _000[0x34];
@@ -760,12 +777,12 @@ static inline void applyStadiumLightParams(void) {
     g_d_GameSettings._54 = stadium;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(&params->lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&params->lights[i], &lbl_80367318.lights[i]);
     }
 
-    dir.x = lbl_80367318[0].pos.x;
-    dir.y = lbl_80367318[0].pos.y;
-    dir.z = lbl_80367318[0].pos.z;
+    dir.x = lbl_80367318.lights[0].pos.x;
+    dir.y = lbl_80367318.lights[0].pos.y;
+    dir.z = lbl_80367318.lights[0].pos.z;
     PSVECNormalize(&dir, &dir);
     updateVectorInArray(0, dir);
     LITClearAmbientOverride();
@@ -788,7 +805,7 @@ static inline void initStadiumLights(StadiumLightInput* light) {
     }
 }
 static inline void setupStadiumLighting(void) {
-    StadiumLightInput* light = lbl_80367318;
+    StadiumLightInput* light = lbl_80367318.lights;
     s32 i;
     GXColor color;
 
@@ -1408,7 +1425,6 @@ static inline u8 loadFirstHandItem(ModelOwner* owner, s32 itemKind) {
 
 extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
 extern void fn_8001FDD4(u8* obj);
-extern u8 destAnimStructs[0x204C];
 void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 void fn_800B2D5C(void* ptr);
 typedef struct MtxCopy {
@@ -4165,7 +4181,7 @@ void fn_800196D8(void) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void fn_80019A60(void) {
-    StadiumLightInput* light = lbl_80367318;
+    StadiumLightInput* light = lbl_80367318.lights;
     DrawingSceneStruct* task;
     s32 i;
 
@@ -4174,7 +4190,7 @@ void fn_80019A60(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318.lights[i]);
     }
 
     LITClearAmbientOverride();
@@ -4298,7 +4314,7 @@ void fn_80019C00(void) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void fn_8001A25C(void) {
-    StadiumLightInput* light = lbl_80367318;
+    StadiumLightInput* light = lbl_80367318.lights;
     DrawingSceneStruct* task;
     s32 i;
 
@@ -4307,7 +4323,7 @@ void fn_8001A25C(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318.lights[i]);
     }
 
     LITClearAmbientOverride();
@@ -5340,7 +5356,7 @@ void initStadiumLighting(void) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void fn_8001CCC8(void) {
-    StadiumLightInput* light = lbl_80367318;
+    StadiumLightInput* light = lbl_80367318.lights;
 
     applyStadiumLightParams();
     initStadiumLights(light);
@@ -5862,7 +5878,7 @@ static inline void applyStadiumLights(void) {
     StadiumLightInput* light;
     Vec dir;
 
-    light = lbl_80367318;
+    light = lbl_80367318.lights;
     if (*HA(0x3085) != 0) {
         adjustLightingParams(inputParams[g_d_GameSettings._54].ambient.a != 0, inputParams[g_d_GameSettings._54].ambient);
         for (i = 0; i < 4; i++) {

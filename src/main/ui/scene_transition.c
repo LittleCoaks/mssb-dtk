@@ -19,7 +19,7 @@
 // File_0x800204cc.c plus loadSceneTransitionTexture, loadStadiumUIFile, fn_8002059C, fn_80020624,
 // fn_800206FC and initSceneTransition, which have no C yet.
 
-extern SceneChangeState lbl_8037169C;
+SceneChangeState lbl_8037169C;
 extern int rand(void);
 extern void fn_8001FE00(DrawingSceneStruct* item);
 

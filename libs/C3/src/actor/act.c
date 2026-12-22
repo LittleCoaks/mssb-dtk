@@ -15,8 +15,6 @@
 #include "Dolphin/gx.h"
 #include "stl/math.h"
 
-extern s32 lbl_803CC1E8;
-
 Mtx lbl_80111640 = {
     {-1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 0.0f, 0.0f},

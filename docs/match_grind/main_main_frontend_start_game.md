@@ -3,7 +3,6 @@ Status: complete
 
 ## Open questions
 - gameSettings bytes 0x34, 0x35 (step), 0x3C..0x3F (read as s8) and the per-player option block at 0x45 + 4*i are unnamed; they go through the `GS` byte view. Naming them needs a GameSettingsScreenState layout shared with frontend/control_options_screen and frontend/game_settings_input.
-- lbl_803C5EE0 is u8[0x18] here and in frontend/game_settings_input.c but u16[11] in frontend/stadium_select_dol.c; no shared declaration.
 - g_MatchInfo bytes 0x0F and 0x11, and Static_Stats_Tables._48AF[0], have no named fields.
 - Enum-shaped literals with no enum: currentCharacterSelectProcess code 0x31, unregisterObjectByID ids 0xF/0x12/0x9/0x6, changeScene(0xF, 6), fn_80042D38 screens 4/0xB/0xC, menuNumber indices and the menu id 5.
 - MenuLabel is declared locally here and in two sibling units.

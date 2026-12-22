@@ -128,6 +128,13 @@ builds of the real units).
 - A common's alignment is its `st_value` in the object: 4 for arrays and
   structs (a `u8` array too), 2 for `u16`, 1 for `u8`, 8 for `double`.
   mwld places commons at that alignment.
+- In the DOL, mwld strips commons that nothing references, but still counts
+  them in the inflated slot. A tentative definition that a file never uses can
+  therefore add to its first common's slot and leave no other trace.
+- `config/US_DEMO` and `config/JP_DEMO` hold the symbol lists of two other
+  builds. An inflation formula has to hold there too, with that build's sizes.
+  That ruled out a wrong set of objects for `lbl_803C5144` that fitted retail
+  exactly, and gave the right one (docs/splits.md, "Fifth pass: main DOL").
 - objdiff counts no common symbols. Moving a matched ordinary `.bss` range
   into common takes its bytes out of both the data total and the matched
   data, so the matched figure drops without anything getting worse.

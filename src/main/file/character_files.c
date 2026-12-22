@@ -1987,7 +1987,15 @@ s8 handItemPatternBySlot[0x36] = {
 };
 
 u16 lbl_803CB7E0[4] = {0x36, 0x17A, 0x36, 0x1D};
-u8 lbl_8017E320[0x820];
+static u8 lbl_8017E320[0x820];
+HandItemQueue lbl_803716B8;
+
+/* Memory card sizes: calcSaveFileSize (mcard/save_data.c) sets them. This is
+ * the only file with code whose .sbss can sit here (docs/splits.md, "Fifth
+ * pass"). */
+u32 lbl_803CBC50; // icon data size
+u32 lbl_803CBC4C; // banner data size
+u32 lbl_803CBC48; // blocks the save file takes
 
 #define QUEUE_LEN 18
 

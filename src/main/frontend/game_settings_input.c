@@ -21,7 +21,6 @@ typedef struct MenuLabel {
 #define GS ((u8 *)&gameSettings)
 
 extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_803C5EE0[0x18];
 u32 lbl_803CBCF0;
 extern u8 menuNumber[0x28];
 extern u8 lbl_800EFBA4[];
@@ -122,7 +121,7 @@ void gameSettingsControllerInputs(u8 port) {
             GS[0x35] = 0;
         } else {
             ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
-            lbl_803C5EE0[0x15] = 1;
+            lbl_803C5EE0.removeRequested = TRUE;
             stopMenuMusic();
             maybeLoadsGameSoundFiles();
             GS[0x35] = 1;

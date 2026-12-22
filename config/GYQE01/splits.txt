@@ -14,18 +14,17 @@ Sections:
 	.sdata2     type:rodata align:4
 	.sbss2      type:bss align:32
 
-main/ui/ui_pools.c:
-	.bss        start:0x80371C30 end:0x803C5090 align:4 common
-
 main/team_management/character_tables.c:
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA4
+	.sdata      start:0x803CB740 end:0x803CB754
 
 main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
 	.text       start:0x80008E00 end:0x800096DC
 	.bss        start:0x801181A0 end:0x80118220
+	.bss        start:0x80366158 end:0x80366188 align:4 common
 	.sbss       start:0x803CBBA0 end:0x803CBBD0
 	.sbss2      start:0x803CD300 end:0x803CD308
 
@@ -58,6 +57,7 @@ main/ui/ui_draw.c:
 	extabindex  start:0x80006CF0 end:0x80006DA4
 	.text       start:0x8000BA3C end:0x8000F150
 	.rodata     start:0x800E65D0 end:0x800E6600
+	.bss        start:0x80366188 end:0x80366218 align:4 common
 	.sbss       start:0x803CBBD8 end:0x803CBBE8
 	.sdata2     start:0x803CC458 end:0x803CC490
 
@@ -69,7 +69,8 @@ main/text/text.c:
 	extabindex  start:0x80006DA4 end:0x80006E10
 	.text       start:0x8000F150 end:0x80010F2C
 	.data       start:0x800E8F60 end:0x800EE800 align:32
-	.sdata      start:0x803CB760 end:0x803CB790
+	.bss        start:0x80366218 end:0x80367318 align:4 common
+	.sdata      start:0x803CB760 end:0x803CB790 align:32
 	.sbss       start:0x803CBBE8 end:0x803CBBF0
 	.sdata2     start:0x803CC490 end:0x803CC4B8
 
@@ -88,6 +89,7 @@ main/model/model.c:
 	.rodata     start:0x800E6660 end:0x800E6698
 	.data       start:0x800EE800 end:0x800EEFD0
 	.bss        start:0x80118220 end:0x80118740
+	.bss        start:0x80367318 end:0x8037169C align:4 common
 	.sdata      start:0x803CB790 end:0x803CB7C8
 	.sbss       start:0x803CBBF0 end:0x803CBC40
 	.sdata2     start:0x803CC4B8 end:0x803CC530
@@ -109,6 +111,7 @@ main/ui/scene_transition.c:
 	extabindex  start:0x8000723C end:0x800072B4
 	.text       start:0x80020278 end:0x800211F0
 	.data       start:0x800EEFD0 end:0x800EF508
+	.bss        start:0x8037169C end:0x803716B8 align:4 common
 	.sdata      start:0x803CB7C8 end:0x803CB7D8
 
 main/sound/sound_setup.c:
@@ -127,7 +130,12 @@ main/file/character_files.c:
 	.text       start:0x80021AA0 end:0x80022DAC
 	.data       start:0x800EFBE8 end:0x800F7478
 	.bss        start:0x8017E320 end:0x8017EB40
+	.bss        start:0x803716B8 end:0x80371C30 align:4 common
 	.sdata      start:0x803CB7E0 end:0x803CB7E8
+	.sbss       start:0x803CBC48 end:0x803CBC58
+
+main/ui/ui_pools.c:
+	.bss        start:0x80371C30 end:0x803C5090 align:4 common
 
 main/model/stadium_lights.c:
 	.data       start:0x800F7478 end:0x800F76E0
@@ -250,15 +258,6 @@ main/mcard/save_data.c:
 	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
 	.sbss       start:0x803CBCC0 end:0x803CBCC8
 
-common_bss_803C5144.s:
-	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
-
-common_bss_803C5EA4.s:
-	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
-
-common_bss_803C5EE0.s:
-	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
-
 main/challenge/cap_application.c:
 	extab       start:0x80005FD8 end:0x80005FE0
 	extabindex  start:0x80007B24 end:0x80007B30
@@ -278,7 +277,8 @@ main/team_management/team_management.c:
 	extabindex  start:0x80007B84 end:0x80007BB4
 	.text       start:0x8004617C end:0x800486E0
 	.data       start:0x800FB488 end:0x800FB4C8
-	.sbss       start:0x803CBCC8 end:0x803CBCD8
+	.bss        start:0x803C5144 end:0x803C5EE0 align:4 common
+	.sbss       start:0x803CBCC8 end:0x803CBCE8
 
 main/team_management/create_team_management_ingame.c:
 	extab       start:0x80006038 end:0x80006040
@@ -304,6 +304,7 @@ main/frontend/start_game.c:
 	extabindex  start:0x80007BFC end:0x80007C08
 	.text       start:0x80048EB8 end:0x80049220
 	.rodata     start:0x800E6950 end:0x800E6970
+	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
 
 main/frontend/control_options_screen.c:
 	extab       start:0x80006070 end:0x80006078
@@ -529,21 +530,17 @@ main/model/bone_matrix.c:
 	.sdata2     start:0x803CC8D8 end:0x803CC8F0
 
 main/model/bone_callbacks.c:
-	extab       start:0x80006428 end:0x80006440
-	extabindex  start:0x8000819C end:0x800081C0
-	.text       start:0x80063718 end:0x80063958
+	extab       start:0x80006428 end:0x80006438
+	extabindex  start:0x8000819C end:0x800081B4
+	.text       start:0x80063718 end:0x800638CC
 	.sdata      start:0x803CB890 end:0x803CB898
 
-main/effects/fielder_terrain.c:
-	extab       start:0x80006440 end:0x80006448
-	extabindex  start:0x800081C0 end:0x800081CC
-	.text       start:0x80063958 end:0x800639BC
-
 main/effects/ball_water.c:
-	extab       start:0x80006448 end:0x80006468
-	extabindex  start:0x800081CC end:0x800081FC
-	.text       start:0x800639BC end:0x80064754
+	extab       start:0x80006438 end:0x80006468
+	extabindex  start:0x800081B4 end:0x800081FC
+	.text       start:0x800638CC end:0x80064754
 	.data       start:0x80108D30 end:0x80108DB8
+	.bss        start:0x802E4BC0 end:0x802E4CE8
 	.sdata      start:0x803CB898 end:0x803CB8D0
 	.sdata2     start:0x803CC8F0 end:0x803CC8F8
 
@@ -1426,7 +1423,7 @@ main/movie/movie.c:
 	extabindex  start:0x8000876C end:0x8000885C
 	.text       start:0x800AD070 end:0x800AFBF0
 	.rodata     start:0x800E7B50 end:0x800E7CB0
-	.data       start:0x801101C0 end:0x801112F0
+	.data       start:0x801101C0 end:0x801112F0 align:32
 	.bss        start:0x802F93A0 end:0x802FE8A0
 	.bss        start:0x803C78A4 end:0x803C78C4 align:4 common
 	.sdata      start:0x803CBAD8 end:0x803CBB10
@@ -1525,6 +1522,7 @@ C3/control/control.c:
 	extabindex  start:0x80008B5C end:0x80008BB0
 	.text       start:0x800B845C end:0x800B993C
 	.data       start:0x801116A0 end:0x80111700
+	.sbss       start:0x803CC1E8 end:0x803CC1F0
 	.sdata2     start:0x803CCFD8 end:0x803CCFF8
 
 C3/geoPalette/DisplayObject.c:
@@ -1757,12 +1755,6 @@ main/team_management/roster_data.c:
 
 main/mcard/save_state.c:
 	.bss        start:0x80354768 end:0x80366158 align:4
-
-main/text/text_pools.c:
-	.bss        start:0x80366218 end:0x80367318 align:4
-
-main/model/animation_pools.c:
-	.bss        start:0x8036E548 end:0x80371C30
 
 Dolphin/Runtime/__mem.c:
 	.init       start:0x8000540C end:0x80005544
