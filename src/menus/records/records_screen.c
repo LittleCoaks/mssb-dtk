@@ -1235,10 +1235,10 @@ void records_updateMvpProfileText(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING:
         if (entry->timer-- <= 0) {
             showRecord(scene, entry);
-            entry->state = 4;
+            entry->state = ENTRY_STATE_FADE_IN;
         }
         break;
-    case 4:
+    case ENTRY_STATE_FADE_IN:
         entry->alpha += (0xFF - entry->alpha) / 4;
         entry->alpha++;
         if (entry->alpha > 0xFF) {
