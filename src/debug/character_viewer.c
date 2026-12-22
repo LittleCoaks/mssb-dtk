@@ -132,8 +132,8 @@ static f32 gHighlightSize;
 static u8 gCharViewSlot;
 /* gCharViewCameraMode, read by charView_updateCamera and set by the camera page's MODE row. */
 enum CHAR_VIEW_CAMERA_MODE {
-    CHAR_VIEW_CAMERA_FREE,
-    CHAR_VIEW_CAMERA_FOLLOW,
+    CHAR_VIEW_CAMERA_MODE_FREE,
+    CHAR_VIEW_CAMERA_MODE_FOLLOW,
     CHAR_VIEW_CAMERA_MODE_COUNT,
 };
 
@@ -1348,7 +1348,8 @@ static u32 HandPoseEventSetFiles_debug[120] = {
     ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29,
 };
 
-static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 4] = {
+#define DEBUG_HAND_FILES_PER_CHARACTER 4 // hand models per character in DebugCharacterHandFiles
+static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * DEBUG_HAND_FILES_PER_CHARACTER] = {
     ASSET_HAND_DEBUG_VIEWER_MARIO,
     ASSET_HAND_DEBUG_VIEWER_LUIGI,
     ASSET_HAND_DEBUG_VIEWER_DONKEY_KONG,
@@ -2299,10 +2300,10 @@ static inline void dbgMoveActor(void) {
 // .text:0x000179CC size:0x190
 void charView_updateCamera(void) {
     switch (gCharViewCameraMode) {
-    case CHAR_VIEW_CAMERA_FREE:
+    case CHAR_VIEW_CAMERA_MODE_FREE:
         charView_freeCamera(&gCharViewCamera);
         break;
-    case CHAR_VIEW_CAMERA_FOLLOW:
+    case CHAR_VIEW_CAMERA_MODE_FOLLOW:
         charView_followCamera();
         break;
     }
@@ -2574,7 +2575,7 @@ void charView_loadCharacter(void) {
     case LOAD_HAND_FILES: {
         s16 v = gCharViewCharacterIds[gCharViewScene.characters[gCharViewSlot]];
         if (v >= 0) {
-            gHandFiles[gCharViewSlot] = ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, DISK_LOAD_DECOMPRESS, 0);
+            gHandFiles[gCharViewSlot] = ARAMTransfer(&DebugCharacterHandFiles[v * DEBUG_HAND_FILES_PER_CHARACTER], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         } else {
             currentDrawingItem->state = LOAD_NEXT_SLOT;
@@ -2613,7 +2614,7 @@ void charView_loadCharacter(void) {
             void *geo;
             void *layout;
             gAttachModels = ActorObjectInitTable(ATTACH_MODEL_COUNT);
-            for (i = 0; i < 15; i++) {
+            for (i = 0; i < ATTACH_MODEL_COUNT * 3; i++) {
                 if (((u32 *)gAttachModelData)[i] != 0) {
                     void *tex;
                     ((u32 *)gAttachModelData)[i] += (u32)gAttachModelData;
@@ -2885,7 +2886,7 @@ void charView_cameraPage(void) {
         case CAMERA_ROW_MODE:
             gCharViewCameraMode--;
             if (gCharViewCameraMode >= CHAR_VIEW_CAMERA_MODE_COUNT) {
-                gCharViewCameraMode = CHAR_VIEW_CAMERA_FOLLOW;
+                gCharViewCameraMode = CHAR_VIEW_CAMERA_MODE_FOLLOW;
             }
             break;
         case CAMERA_ROW_USE_CAMERA_LIGHT:
@@ -2910,7 +2911,7 @@ void charView_cameraPage(void) {
         case CAMERA_ROW_MODE:
             gCharViewCameraMode++;
             if (gCharViewCameraMode >= CHAR_VIEW_CAMERA_MODE_COUNT) {
-                gCharViewCameraMode = CHAR_VIEW_CAMERA_FREE;
+                gCharViewCameraMode = CHAR_VIEW_CAMERA_MODE_FREE;
             }
             break;
         case CAMERA_ROW_USE_CAMERA_LIGHT:
@@ -3420,7 +3421,7 @@ void charView_selectCharacter(void) {
     if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         s32 k;
         CharacterModel *a0 = hugeAnimStruct.poolObjects;
-        memset(a0, 0, 0x204C);
+        memset(a0, 0, HUGE_ANIM_OBJECT_COUNT * HUGE_ANIM_OBJECT_SIZE);
         for (k = 0; k < HUGE_ANIM_OBJECT_COUNT; k++) {
             hugeAnimStruct.objectPtrs[k] = a0;
         }

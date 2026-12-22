@@ -70,7 +70,7 @@ enum ROW_COLOR {
     ROW_COLOR_NORMAL = 0xFFFF,
 };
 
-/* CharViewCamera.orbit: which camera the free camera uses. */
+/* CharViewCamera.orbit: the free camera's style, fly or orbit. */
 enum CHAR_VIEW_CAMERA_STYLE {
     CHAR_VIEW_CAMERA_FLY,
     CHAR_VIEW_CAMERA_ORBIT,

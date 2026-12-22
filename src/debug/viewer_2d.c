@@ -31,8 +31,7 @@ enum TEXTURE_PAGE {
     TEXTURE_PAGE_COUNT,
 };
 
-/* Viewer2DScene.cursor on the texture viewer. ROW_SCALE changes lbl_1_data_B80, a 16.16 value
- * (0x10000 is 1.0). */
+/* Viewer2DScene.cursor on the texture viewer. The ROW_SCALE row changes lbl_1_data_B80, which nothing reads. */
 enum TEX_VIEWER_ROW {
     TEX_VIEWER_ROW_PAGE,
     TEX_VIEWER_ROW_SCALE,
@@ -61,7 +60,7 @@ enum VIEWER_2D_MENU {
     VIEWER_2D_MENU_COUNT,
 };
 
-/* Viewer2DState.screen. The menu is set up on its first frame, then runs. */
+/* Viewer2DState.screen. Setup only moves on to the menu, which then runs. */
 enum VIEWER_2D_SCREEN {
     VIEWER_2D_SCREEN_SETUP,
     VIEWER_2D_SCREEN_MENU,

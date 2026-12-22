@@ -274,7 +274,7 @@ static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics},
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 gHiddenActorsReset = HIDDEN_ACTORS_RESET_SHOW_ALL;
 static s32 gStadiumCount = NUM_STADIUMS;
-static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * 3 * 4] = {
+static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * STADIUM_VARIANT_COUNT * 4] = {
     ASSET_STADIUM_MARIO_STADIUM,
     ASSET_STADIUM_MARIO_STADIUM_MINIGAME,
     ASSET_STADIUM_MARIO_STADIUM_PRACTICE,
@@ -822,7 +822,7 @@ void stadiumView_update(void) {
                         gStadiumView.toolRunning = 1;
                         gStadiumView.menuOpen = 0;
                         break;
-                    case STADIUM_TOOL_4:
+                    case STADIUM_TOOL_UNUSED_TOGGLE:
                         gStadiumView._234 ^= 1;
                         break;
                     case STADIUM_TOOL_PERF_COUNTERS:
