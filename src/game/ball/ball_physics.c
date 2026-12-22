@@ -25,6 +25,9 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/File_0x80064344.h"
 
+// Low seven bits of a collision code: the collision kind.
+#define BALL_COLLISION_KIND_MASK 0x7F
+
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 static const f32 zeroCoord = 0.0f;
@@ -890,7 +893,7 @@ void estimateAndSetFutureCoords(int mode) {
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
                         xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
                         zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
-                        kind = g_Ball.collisionCode & 0x7F;
+                        kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                         gameMode = g_d_GameSettings.GameModeSelected;
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
@@ -904,7 +907,7 @@ void estimateAndSetFutureCoords(int mode) {
                             yVel = 0.0f;
                         }
                     } else {
-                        kind = g_Ball.collisionCode & 0x7F;
+                        kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                         gameMode = g_d_GameSettings.GameModeSelected;
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             if (framesOnGround == 0) {
@@ -940,7 +943,7 @@ void estimateAndSetFutureCoords(int mode) {
                         }
                     }
                 } else {
-                    kind = g_Ball.collisionCode & 0x7F;
+                    kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                     gameMode = g_d_GameSettings.GameModeSelected;
                     if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                         if (framesOnGround == 0) {
@@ -1949,7 +1952,7 @@ void calcHowFoulTheBallWillBe(void) {
 
 // .text:0x00009808 size:0x36C mapped:0x8064889C
 void processBallInAir_Landed(void) {
-    s32 collisionKind = g_Ball.collisionCode & 0x7F;
+    s32 collisionKind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
 
     if (g_Ball.knockoutProcessedFlag != 0) {
         g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
@@ -1998,7 +2001,7 @@ void processBallInAir_Landed(void) {
 
 // .text:0x00009508 size:0x300 mapped:0x8064859C
 void processLandedBallBouncing(void) {
-    s32 collisionKind = g_Ball.collisionCode & 0x7F;
+    s32 collisionKind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
     u8 isRolling = g_Ball.ballIsRollingIndicator;
 
     if (g_Ball.knockoutProcessedFlag != 0) {
@@ -2048,7 +2051,7 @@ void processLandedBallBouncing(void) {
 
 // .text:0x00009260 size:0x2A8 mapped:0x806482F4
 void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
-    s32 collKind = collType & 0x7F;
+    s32 collKind = collType & BALL_COLLISION_KIND_MASK;
 
     g_Ball.physicsSubstruct.velocity.x *= stadiumWallHitSpeedKept[g_d_GameSettings.StadiumID];
     g_Ball.physicsSubstruct.velocity.y *= stadiumWallHitSpeedKept[g_d_GameSettings.StadiumID];
@@ -2155,7 +2158,7 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
     f32 cx, cy;
     f32 bounceVelocity;
     int angleOffset;
-    s32 collisionKind = g_Ball.collisionCode & 0x7F;
+    s32 collisionKind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
 
     if ((g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_YOSHI || g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BIRDO) &&
         skipStarBounce == 0) {
@@ -2250,7 +2253,7 @@ void ballCollisionLogic(void) {
     if (collType != BALL_COLLISION_TYPE_NONE) {
         g_Ball.collisionCode = collType;
     }
-    if ((g_Ball.collisionCode & 0x7F) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
+    if ((g_Ball.collisionCode & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
         processBallFielderCollision(0);
     }
 
@@ -2285,7 +2288,7 @@ void ballCollisionLogic(void) {
         return;
     }
 
-    collKind = collType & 0x7F;
+    collKind = collType & BALL_COLLISION_KIND_MASK;
 
     if (g_Ball.ballState == BALL_STATE_THROWN) {
         if ((u32)(collKind - 0x10) <= 5 || collKind == 0x21 || collKind == 0x30 || collKind == 0x40 ||
@@ -2365,7 +2368,7 @@ void ballCollisionLogic(void) {
         g_Ball.physicsSubstruct.acceleration.z *= 0.5f;
 
         if (g_Ball.ballState == BALL_STATE_THROWN) {
-            s32 kind = g_Ball.collisionCode & 0x7F;
+            s32 kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
             u8 isRolling = g_Ball.ballIsRollingIndicator;
 
             if (g_Ball.knockoutProcessedFlag != 0) {
@@ -2401,7 +2404,7 @@ void ballCollisionLogic(void) {
             } else if (contactResult == BALL_RESULT_TYPE_LANDED) {
                 processLandedBallBouncing();
             } else if (contactResult == BALL_RESULT_TYPE_FOUL) {
-                s32 kind = g_Ball.collisionCode & 0x7F;
+                s32 kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                 u8 isRolling = g_Ball.ballIsRollingIndicator;
 
                 if (g_Ball.knockoutProcessedFlag != 0) {
@@ -2430,7 +2433,7 @@ void ballCollisionLogic(void) {
                     }
                 }
             } else {
-                s32 kind = g_Ball.collisionCode & 0x7F;
+                s32 kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                 u8 isRolling = g_Ball.ballIsRollingIndicator;
 
                 if (g_Ball.knockoutProcessedFlag != 0) {
@@ -2704,7 +2707,7 @@ void ballCollisionLogic(void) {
 
 // .text:0x00006694 size:0x5A4 mapped:0x80645728
 void checkForBallDead(void) {
-    int collType = g_Ball.collisionCode & 0x7F;
+    int collType = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
     BOOL isFoul = g_Ball.collisionCode & BALL_COLLISION_TYPE_FOUL;
 
     if (foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z) != 0) {
@@ -2728,7 +2731,7 @@ void checkForBallDead(void) {
             case BALL_RESULT_TYPE_LANDED:
                 if (g_Ball.ballInitialHitDoneInd == 0 && isFoul != 0) {
                     deadBallFoul();
-                } else if ((g_Ball.prevCollisionCode & 0x7F) == BALL_COLLISION_TYPE_STRUCTURE) {
+                } else if ((g_Ball.prevCollisionCode & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_STRUCTURE) {
                     deadBallGroundRuleDouble();
                 }
                 break;
