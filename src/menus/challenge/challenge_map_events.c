@@ -90,9 +90,9 @@ typedef enum ChallengeAsBowserCutscenePhase {
 } ChallengeAsBowserCutscenePhase;
 
 static inline void openNodeOfAreas(s32 index, u8 first, u8 second) {
-    if ((MAP_NODES[index].area == first && MAP_NODES[index].state == 1) ||
-        (MAP_NODES[index].area == second && MAP_NODES[index].state == 1)) {
-        MAP_NODES[index].state = 0;
+    if ((MAP_NODES[index].area == first && MAP_NODES[index].state == CHALLENGE_NODE_STATE_LOCKED) ||
+        (MAP_NODES[index].area == second && MAP_NODES[index].state == CHALLENGE_NODE_STATE_LOCKED)) {
+        MAP_NODES[index].state = CHALLENGE_NODE_STATE_OPEN;
     }
 }
 
@@ -122,7 +122,7 @@ void mapEvent_raiseCaptainMarker(void) {
     case TIMED_PHASE_START:
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
-            MAP_NODES[challengeState->currentNode].state = 2;
+            MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_BEATEN;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             mapObject_placeOnMap(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST);
             mapObject_placeOnMap(menuWork->beatenCaptain + 16);
@@ -158,7 +158,7 @@ void mapEvent_markCaptainNode(void) {
     case TIMED_PHASE_START:
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
-            MAP_NODES[challengeState->currentNode].state = 2;
+            MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_BEATEN;
             menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
             playMenuSound(3);
@@ -173,7 +173,7 @@ void mapEvent_markCaptainNode(void) {
         }
         break;
     case TIMED_PHASE_FINISH:
-        MAP_NODES[challengeState->currentNode].state = 3;
+        MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_DONE;
         finishTask(task);
         break;
     }
@@ -195,8 +195,8 @@ void mapEvent_openNextArea(void) {
         menuWork->nextArea = -1;
         if (challengeAreaOrder[challengeState->captain][challengeState->stage] != CHALLENGE_CAPTAIN_BOWSER) {
             for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
-                if (id == MAP_NODES[i].area && MAP_NODES[i].state == 1) {
-                    MAP_NODES[i].state = 0;
+                if (id == MAP_NODES[i].area && MAP_NODES[i].state == CHALLENGE_NODE_STATE_LOCKED) {
+                    MAP_NODES[i].state = CHALLENGE_NODE_STATE_OPEN;
                     menuWork->nextArea = id;
                 }
             }
@@ -721,7 +721,7 @@ void mapEvent_playerBeatsHostAnim(void) {
         break;
     case ANIM_PHASE_FINISH:
         if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-            MAP_NODES[challengeState->currentNode].state = 3;
+            MAP_NODES[challengeState->currentNode].state = CHALLENGE_NODE_STATE_DONE;
         }
         finishTask(task);
         break;

@@ -127,7 +127,7 @@ static inline void endIfSkipped(ChallengeTask *item) {
 static inline void setNextAreaIfOpen(s16 area, s32 node) {
     ChallengeMapNode *nodes = challengeState->mapNodes;
 
-    if (area == nodes[node].area && nodes[node].state == 1) {
+    if (area == nodes[node].area && nodes[node].state == CHALLENGE_NODE_STATE_LOCKED) {
         menuWork->nextArea = area;
     }
 }

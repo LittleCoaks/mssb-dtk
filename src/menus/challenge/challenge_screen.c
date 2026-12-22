@@ -322,24 +322,24 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
-        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+        if (idx == record->area && (record->state == CHALLENGE_NODE_STATE_LOCKED || record->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                    record->state = 3;
+                    record->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    record->state = 0;
+                    record->state = CHALLENGE_NODE_STATE_OPEN;
                 }
             } else {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
             record = challengeMapNode(i);
             if (record->eventKind == CHALLENGE_NODE_EMPTY) {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
-            record->state = 0;
+            record->state = CHALLENGE_NODE_STATE_OPEN;
             CHALLENGE->areaOpen[6] = TRUE;
             CHALLENGE->areaOpen[7] = TRUE;
             CHALLENGE->areaOpen[8] = TRUE;
@@ -368,24 +368,24 @@ void fn_2_1C5C8(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
-        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+        if (idx == record->area && (record->state == CHALLENGE_NODE_STATE_LOCKED || record->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                    record->state = 3;
+                    record->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    record->state = 2;
+                    record->state = CHALLENGE_NODE_STATE_BEATEN;
                 }
             } else {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
             record = challengeMapNode(i);
             if (record->eventKind == CHALLENGE_NODE_EMPTY) {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
-            record->state = 0;
+            record->state = CHALLENGE_NODE_STATE_OPEN;
             CHALLENGE->areaOpen[6] = TRUE;
             CHALLENGE->areaOpen[7] = TRUE;
             CHALLENGE->areaOpen[8] = TRUE;
@@ -411,15 +411,15 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         if (idx == challengeMapNode(i)->area &&
-            (challengeMapNode(i)->state == 1 || challengeMapNode(i)->state == 0)) {
+            (challengeMapNode(i)->state == CHALLENGE_NODE_STATE_LOCKED || challengeMapNode(i)->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 if (challengeMapNode(i)->eventKind == CHALLENGE_NODE_MINIGAME) {
-                    challengeMapNode(i)->state = 3;
+                    challengeMapNode(i)->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    challengeMapNode(i)->state = 0;
+                    challengeMapNode(i)->state = CHALLENGE_NODE_STATE_OPEN;
                 }
             } else {
-                challengeMapNode(i)->state = 0;
+                challengeMapNode(i)->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
     }
