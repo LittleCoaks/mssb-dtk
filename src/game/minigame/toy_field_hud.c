@@ -946,13 +946,13 @@ void toyFieldHud_slotMachine(void) {
                     }
                     switch (g_Minigame.toyField_reelHudStage[i]) {
                         case TOY_FIELD_REEL_HUD_STAGE_SPINNING:
-                            if (g_Minigame.toyField_reelState[i] >= 1) {
+                            if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_SLOWING) {
                                 OFFSCREEN_RECORD_AT(scene, 1, i)->elementIndex = 0x1F;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_SLOWING;
                             }
                             break;
                         case TOY_FIELD_REEL_HUD_STAGE_SLOWING:
-                            if (g_Minigame.toyField_reelState[i] >= 2 &&
+                            if (g_Minigame.toyField_reelState[i] >= TOY_FIELD_REEL_STOPPING &&
                                 g_Minigame.toyField_reelTarget[i] == toyField_reelSymbols[i][(g_Minigame.toyField_reelPos[i] + 1) % TOY_FIELD_REEL_SYMBOL_COUNT]) {
                                 OFFSCREEN_RECORD_AT(scene, 1, i)->elementIndex = 0x20;
                                 g_Minigame.toyField_reelHudStage[i] = TOY_FIELD_REEL_HUD_STAGE_STOPPING;
