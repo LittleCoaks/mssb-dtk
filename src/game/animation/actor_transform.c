@@ -105,8 +105,8 @@ static u16 actorFxOneShotBodyPart = 9;
 static u16 actorFxLoopBodyPart = 9;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
 
+extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 

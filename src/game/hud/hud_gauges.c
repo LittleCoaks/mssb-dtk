@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/hud/hud_gauges.h"
 #include "game/hud/match_hud_state.h"
+#include "game/match_setup/match_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hud_gauges
 #include "header_rep_data.h"
 #include "game/hud/hud_scoreboard.h"
@@ -42,7 +43,6 @@ extern u16 starGuageIconIDs[];
 extern u8 moonShotStarDrainFrames[];
 
 
-extern void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int digit);
 
 // The scene node's view of its record span in graphicsRelatedArray, and the
 // gauge-animation state the node's own func keeps between frames.

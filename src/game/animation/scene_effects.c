@@ -1,6 +1,24 @@
 #define SQRT2_LINKAGE static
 #include "game/animation/scene_effects.h"
 #include "game/animation/firework_point.h"
+#include "game/pitching/pitcher_fire_effect.h"
+#include "main/model/File_0x800bd478.h"
+#include "game/pitching/perfect_pitch_gfx.h"
+#include "game/batting/star_swing_bowser.h"
+#include "game/batting/star_swing_wario_waluigi.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/file/dvdsys.h"
+#include "game/stadium/sta_c4.h"
+#include "main/effects/particle_effects.h"
+#include "game/batting/charge_effects.h"
+#include "game/batting/star_swing_peach_daisy.h"
+#include "game/ball/ball_visuals.h"
+#include "main/graphics/texture_header.h"
+#include "game/minigame/minigame_winner_spotlight.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/system/memory_stack.h"
+#include "main/ui/File_0x800363d8.h"
+#include "game/math/spline.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sceneEffects
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -39,7 +57,6 @@ static inline f64 fabs(f64 x) {
 }
 
 SceneFx g_SceneEffects;
-extern u8 drawBufferIndex;
 typedef struct _SceneParticle {
     /*0x000*/ struct _SceneParticle* next;
     /*0x004*/ f32 x;
@@ -210,7 +227,6 @@ typedef struct _SceneAnimModel {
 
 typedef void (*SceneStarFn)(void* arg);
 
-extern void pitcherFire_initTexture(void* arg);
 
 static u8 stadiumFootprintsEnabled[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
@@ -1109,28 +1125,14 @@ static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
 };
 
+extern u8 drawBufferIndex;
 extern void setShadowBlobTexScale(int a, f32 x, f32 y);
 extern void drawActorObjectTable(void* model, int arg);
-extern void storeActorDrawArgs(void* model, int mode, ...);
 extern void fn_800BD8C4(void* model, int arg);
 extern void fn_8006C43C(void* fn);
 extern void fn_8006C3F0(void* fn);
-extern void perfectPitchTrail_stopAll(void);
-extern void fireStarSwing_spawnTrail(int mode);
-extern void bowserStarSwing_spawnTrail(void);
-extern void garlicStarSwing_start(int captain);
-extern void removeGraphicsElementFromScene(void* item);
-extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void castleFlame_spawnAll(void);
 extern void palaceFlame_spawnAll(void);
-extern void peachGarden_spawnFountainSpray(void);
-extern void minigamesSetSomePointers(void);
-extern void chargeEffect_stopAll(void);
-extern void peachDaisyStarEffect_setup(BOOL isDaisy);
-extern void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
-extern void freeParticleGroupsOfType(u8 arg);
-extern BOOL particleGroupTypeExists(u8 id);
-extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
 extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
 extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
@@ -1145,30 +1147,19 @@ extern void fn_80033B58(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void setEffectTexture(void* tex);
 extern void fn_80035750(void* a, void* b, int c);
-extern void ballTrail_initTextures(void* textures);
-extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void ANIMGet(void* anim);
 extern void UpdateTexturePalettePointers(void* geo, void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void projectPointsToScreen(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
-extern void minigameWinnerSpotlight_queue(int a, ...);
-extern void actorFx_queueFrameReset(void);
-extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
-extern void animatePitchersHandOnFire(void);
-extern s32 fn_8004ABE0(void);
-extern void* _OSAllocFromHeap(s32 heap, s32 size);
-extern void freeMemoryBlock(void* p);
 extern void insertionSort(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void selectSpriteRenderState(int a);
 extern void fn_800B27DC(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
-extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
 extern SceneAnimModel* getAnimObjectActor(AnimObject* actor);
-extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
 void sceneFx_clearPaused(void);
 void sceneFx_queueClearPaused(void);

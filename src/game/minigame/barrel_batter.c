@@ -3,6 +3,7 @@
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_barrelBatter
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
@@ -33,7 +34,6 @@ extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
-extern u8 g_MatchHudState[0x124];
 
 extern SimulationControl g_SimulationControl;
 

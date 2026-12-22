@@ -46,6 +46,14 @@
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/hud/match_hud_state.h"
+#include "game/camera/camera_script.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/challenge/star_missions.h"
+#include "game/match_setup/at_bat_setup.h"
+#include "main/graphics/File_0x80052f98.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/practice/guided_practice.h"
+#include "main/model/File_0x8001c588.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchFlow
 #include "header_rep_data.h"
 #include "game/stadium/stadium_draw.h"
@@ -62,37 +70,8 @@ extern void clearHudPopupQueue(void);
 extern int reloadFieldModelsStep(int arg0);
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern int camScript_isFinished(void);
-extern void camScript_stop(void);
-extern void camScript_releaseFov(void);
-extern int loadFieldingTeamGraphics(void);
-extern void recruitWholeTeamAfterMercy(void);
-extern void releaseRunnerActors(void);
-extern int loadRunnerActors(void);
-extern void betweenABSetPitcherBatter(void);
-extern void copyLineupsForPauseMenu(void);
-extern void setPausedTo0AndOtherStateVars(void);
-extern void drawStadium(void);
-extern void possiblyTransitionBlackScreen(void);
-extern void initializeAIConstants(void);
-extern void initializeAnimations(void);
-extern void pauseMenu_update(void);
 extern u8 starChanceProb;
-extern void soundBank_unloadCharacter(int);
-extern int soundBank_loadCharacterStep(int);
 extern void freeSceneTransitionTexture(void);
-extern void handleDVDCancelAndARQRemoval(void);
-extern int practice_checkForPause(void);
-extern void match_checkForPause(void);
-extern void transitionToPauseScreen(void);
-extern void ballPhysics(void);
-extern void fielderMainFunction(void);
-extern void scoutFlag_checkMissionSuccess(void);
-extern void resetScoutChanceTier(void);
-extern int loadFielderActors(int charID);
-extern BOOL checkForButtonPressToSkip(int a, int b);
-extern void playOverSounds(long frames);
-extern void challenge_leftoverTeammatesJoinBowserJr(void);
 
 // .text:0x0006011C size:0x64C mapped:0x8069F1B0
 void baseballMatchSimulation(void) {

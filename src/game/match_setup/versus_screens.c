@@ -5,6 +5,14 @@
 #include "game/challenge/star_mission_data.h"
 #include "game/hud/match_hud_state.h"
 #include "main/file/dvd_cancel.h"
+#include "game/match_setup/match_main.h"
+#include "game/animation/animation_dispatch.h"
+#include "game/sound/m_sound.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/minigame/minigame_effects.h"
+#include "game/hud/runner_items.h"
+#include "main/graphics/File_0x80052734.h"
+#include "game/challenge/star_missions.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_versus_screens
 #include "header_rep_data.h"
 
@@ -33,19 +41,7 @@
 
 #define CHARACTER_COUNT 55
 
-extern void SetGameStatus(GAME_STATUS status);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 extern void fn_8001D074(int index, int enable);
-extern void resetAndRunAnimations(int arg);
-extern void queueSceneMusic(int arg);
-extern int championshipScreen_loadCaptain(void);
-extern void minigameWinnerStars_stop(void);
-extern void homeRunTrot_shakeCameraOnFootsteps(void);
-extern void setScissorMode(int mode);
-extern void transitionToReplay(void);
-extern void replaceGameStructs_postReplay(int arg);
-extern u32 playCharacterSound(int charID, int soundCode);
-extern BOOL decideScoutFlagMission(void);
 
 extern u8 lbl_8037169C[0x1C];
 extern s16 celebrationVoiceFrames[][4];

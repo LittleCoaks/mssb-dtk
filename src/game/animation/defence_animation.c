@@ -1,4 +1,5 @@
 #include "game/animation/defence_animation.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_defenceAnimation
 #include "header_rep_data.h"
 #define SQRT2_LINKAGE static
@@ -22,7 +23,6 @@ typedef struct {
 extern FielderAnimSlot g_UnkAnimation_31EAC[9];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
-extern u8 g_MatchHudState[0x124];
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 

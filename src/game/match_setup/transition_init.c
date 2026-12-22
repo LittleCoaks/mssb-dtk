@@ -1,6 +1,14 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/transition_init.h"
 #include "game/hud/match_hud_state.h"
+#include "game/ball/ball_visuals.h"
+#include "game/animation/defence_animation.h"
+#include "game/animation/offence_animation.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/batting/star_hit_sprites.h"
+#include "game/practice/practice_scene.h"
+#include "game/match_setup/match_scene.h"
+#include "game/animation/animation_dispatch.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_transitionInit
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -15,22 +23,6 @@
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern f32 charSelectFielderPositions[3];
 
-extern void hideBallModels(void);
-extern void hideAllFielderModels(void);
-extern void hideAllRunnerModels(void);
-extern void hideBallModel4(void);
-extern void ballAnimations(void);
-extern void displayBallTrail(void);
-extern void animateDefence(void);
-extern void animateOffence(void);
-extern void emptyFunction(void);
-extern void animateShadows_nonBall(void);
-extern void updateAtBatEffects(void);
-extern void animatePracticeScene(void);
-extern void animateMatchScene(void);
-extern void ballVisuals_resetStarTypeAndTrail(void);
-extern void resetPlayAnimationStates(void);
-extern void initMatchHud(void);
 extern void fn_3_B93C8(int arg);
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C

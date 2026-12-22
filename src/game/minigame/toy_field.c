@@ -3,6 +3,8 @@
 #include "game/minigame/toy_field.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#include "game/stadium/stadium_framework.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -48,9 +50,6 @@
 extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 extern u8 coinSoundCooldownFrames;
 extern SimulationControl g_SimulationControl;
 
@@ -59,7 +58,6 @@ extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int fn_80016F7C(void);
 extern u8 us80893314[8];
-extern u8 g_MatchHudState[0x124];
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,

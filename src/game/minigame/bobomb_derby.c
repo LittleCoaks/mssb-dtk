@@ -2,6 +2,7 @@
 #include "game/minigame/bobomb_derby.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_bobombDerby
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -36,7 +37,6 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 g_MatchHudState[0x124];
 extern u8 g_BatterAnimState[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];

@@ -47,6 +47,15 @@
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/hud/match_hud_state.h"
+#include "game/camera/camera_script.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/match_setup/match_scene.h"
+#include "game/minigame/toy_field.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/challenge/star_missions.h"
+#include "game/match_setup/match_loading.h"
+#include "game/practice/practice_menu.h"
+#include "game/minigame/minigame_fielder_anim.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchMain
 #include "header_rep_data.h"
 #include "game/stadium/stadium_draw.h"
@@ -59,22 +68,6 @@ extern u8 highLevelSimulationFlag[4];
 CutsceneState cutsceneStateStorage;
 CutsceneState* g_pCutsceneState;
 
-extern void camScript_updateSimulationHold(void);
-extern void soundBank_unloadMinigamePlayers(void);
-extern void sound_stopAllForExit(void);
-extern void unregisterMatchHudObjects(void);
-extern void toyFieldInit(void);
-extern void minigames_init(void);
-extern void clearScoutState(void);
-extern void practice_postGraphicsUpdate(void);
-extern void loadPracticeFiles(void);
-extern void loadMinigameFiles(void);
-extern void loadMatchFiles(void);
-extern void UpdateRandomInts(void);
-extern void practiceSimulation(void);
-extern void toyfieldSimulation(void);
-extern void minigameSimulation(void);
-extern void graphicsFunction_minigames(void);
 
 // .text:0x0005B0C4 size:0x15C mapped:0x8069A158
 void gameSimulationFunction(void) {

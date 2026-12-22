@@ -6,10 +6,10 @@
 #include "game/hud/hud_scoreboard.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/scene_task_list.h"
+#include "game/minigame/toy_field_hud.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_toyfieldScoreUpdate
 #include "header_rep_data.h"
 
-extern void toyFieldHud_offScreenCharactersInit(void);
 
 // .text:0x0009143C size:0xE4 mapped:0x806D04D0
 void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {

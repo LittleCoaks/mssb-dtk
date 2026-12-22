@@ -1,4 +1,7 @@
 #include "game/animation/offence_animation.h"
+#include "game/hud/match_hud_state.h"
+#include "game/minigame/minigame_fielder_anim.h"
+#include "game/batting/star_hit_sprites.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_offenceAnimation
 #include "header_rep_data.h"
@@ -11,15 +14,9 @@
 
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 g_MatchHudState[0x124];
 extern u8 runnerHiddenAtBat[8];
-extern void hideBallModels17To20(void);
-extern void AnimBlr(void);
-extern void minigameUpdateResultsScene(void);
 extern BOOL fn_8004ACDC(BOOL flag);
 extern BOOL fn_8004ACC4(BOOL flag);
-extern void fn_3_6A254(void);
-extern void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {

@@ -4,6 +4,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "main/challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/text/text.h"
@@ -31,7 +32,6 @@
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
 
-extern u8 g_MatchHudState[0x124];
 extern u8 menuFxVolumes[];
 extern UIRecordDescriptor minigameHudEventBannerRecords[];
 extern UIRecordDescriptor minigameHudResultBannerRecords[];
@@ -41,20 +41,13 @@ extern UIRecordDescriptor minigameHudHelpRecords[];
 extern u16 minigameHudHelpGameElements[8][5];
 extern u16 minigameHudHelpParticipantElements[];
 extern s8 minigameHelpPageIDs[][3][5];
-extern struct {
-    u8 _0[8];
-    u16 label;
-    u8 _A[6];
-} menuHeaderScreens[];
+extern MenuScreenInfo menuHeaderScreens[];
 
 #define SET_MENU(id)                                              \
-    menuNumber[0] = (id);                                         \
-    menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);                                         \
+    menuNumber.prevLabel = menuNumber.label;                                \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[];
 
 extern void calcGrandPrixPoints(s16* out, u8* in);
 extern s16 sumGrandPrixPoints(s16* out);
@@ -75,7 +68,7 @@ static inline void toyPlaySound(int sfx) {
 
 extern u16 minigameHudResultBannerElements[];
 extern s16 barrelCollisionHitboxes[54];
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u16 minigameHudEventBannerElements[];
 extern void fn_800362F0(DrawingSceneStruct* node, int arg);
 extern struct {
@@ -789,7 +782,7 @@ void minigameHudSpawnScenes(void) {
             }
         }
         if (g_Minigame.pauseInd != 0) {
-            if (pauseControl.menuFrames == 1 && g_MatchHudState[0xAA] == 0) {
+            if (pauseControl.menuFrames == 1 && g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
             }
             if (pauseControl.state == MINIGAME_PAUSE_STATE_HELP_BANNER) {
@@ -800,7 +793,7 @@ void minigameHudSpawnScenes(void) {
                 if (pauseControl.minigameHelpState == MINIGAME_PAUSE_HELP_STAGE_SPAWN) {
                     insertSceneTask(minigameHudHelpInit, 2);
                 }
-            } else if (g_MatchHudState[0xAB] == 0) {
+            } else if (g_MatchHudState[MATCH_HUD_PAUSE_OPTIONS_OPEN] == 0) {
                 insertSceneTask(pauseOptionList_init, 2);
             }
         }
@@ -1088,7 +1081,7 @@ void minigameHudBannerUpdate(void) {
     u16 element;
     u8 status;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES
@@ -1137,7 +1130,7 @@ remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     g_MatchHudState[0xD9] = 0;
-    menuNumber[0x26] = 1;
+    menuNumber.removeNow = 1;
 }
 
 // .text:0x0012BFE8 size:0x1C4
@@ -1175,7 +1168,7 @@ void minigameHudSelectInfoUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 mode;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     mode = g_d_GameSettings.GameModeSelected;
@@ -1316,7 +1309,7 @@ void minigameHudCharSelectUpdate(void) {
 
     scene->_18++;
     scene->_1A++;
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     status = g_GameLogic.gameStatus;
@@ -1662,7 +1655,7 @@ void minigameHudDifficultyUpdate(void) {
 
     SATURATING_INCREMENT_U16(scene->_18);
     SATURATING_INCREMENT_U16(scene->_1A);
-    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         goto remove;
     }
     if (scene->state == 0) {
@@ -1731,7 +1724,7 @@ void minigameHudChallengeDifficultyUpdate(void) {
 
     SATURATING_INCREMENT_U16(scene->_18);
     SATURATING_INCREMENT_U16(scene->_1A);
-    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         goto remove;
     }
     if (scene->state == 0) {
@@ -1826,7 +1819,7 @@ void minigameHudSelectMenuUpdate(void) {
 
     scene = (MinigameHudScene*)currentDrawingItem;
     g_MatchHudState[0xBB] = 0;
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (scene->_18 == 1) {
@@ -1971,7 +1964,7 @@ void minigameHudResultBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u8 id;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -2084,7 +2077,7 @@ remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_Minigame.challengeModeInd != 0) {
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
     }
 }
 
@@ -2104,7 +2097,7 @@ void minigameHudPauseHelpBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     UIRecord* rec;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (scene->state == 1) {
@@ -2343,7 +2336,7 @@ void minigameHudHighScoreTable(void) {
     u32 i;
     s16 score;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
@@ -2638,7 +2631,7 @@ void minigameHudHelpUpdate(void) {
 
     scene = (MinigameHudScene*)currentDrawingItem;
     g_MatchHudState[0xC4] = 0;
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_0x29) {
@@ -2849,7 +2842,7 @@ remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_GameLogic.gameStatus == GAME_STATUS_0x29) {
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
     }
 }
 
@@ -2979,7 +2972,7 @@ u32 minigameHudSeekRecordFrame(MinigameHudScene* scene, int handle, u32 targetFr
 
 // .text:0x0012536C size:0xB8 mapped:0x80764400
 u32 minigameHudShouldRemove(void) {
-    if (g_MatchHudState[0x96] != 0 || g_MatchHudState[0xB7] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_MatchHudState[0xB7] != 0) {
         return TRUE;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME) {
@@ -5132,7 +5125,7 @@ void mm_DrawResultCode(void) {
     u8 code[16];
     u32 i;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;

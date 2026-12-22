@@ -7,6 +7,7 @@
 #include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"
+#include "game/stadium/stadium_framework.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumScoreboardDigits
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -41,7 +42,6 @@ f32 scoreboardDigitTexCoords[4][2] = {
     {0.0f, 1.0f},
 };
 extern void fn_80033B58(void*, int, int, int);
-extern u8 drawBufferIndex;
 DrawCallbackNode scoreboardDigitDraws[2] = {
     { 0, scoreboardDigits_draw },
     { 0, scoreboardDigits_draw },

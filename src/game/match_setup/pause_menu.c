@@ -18,6 +18,7 @@
 #include "game/hud/match_hud_state.h"
 #include "musyx/musyx.h"
 #include "main/ui/File_0x800204cc.h"
+#include "game/camera/camera_script.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_pauseMenu
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -46,10 +47,7 @@ void exitMenu_resetFrame(void);
 void initFielders(void);
 void setPitcherStatsToInMemPitcher(int arg0);
 void fn_80035B50(int arg0);
-extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern void QueueTextToDisplay(int code, int arg1);
-extern void camScript_stop(void);
-extern void camScript_releaseFov(void);
 
 void loadPauseMenu(void);
 void pauseMenu_updateFieldingTeamMenu(void);

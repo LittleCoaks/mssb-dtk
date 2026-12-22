@@ -49,6 +49,10 @@
 #include "game/match_setup/pause_menu.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
+#include "game/camera/camera_script.h"
+#include "main/frontend/File_0x8004ca6c.h"
+#include "main/frontend/File_0x8004cc18.h"
+#include "game/match_setup/match_transitions.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 
@@ -56,14 +60,9 @@ extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern void camScript_stop(void);
-extern void camScript_releaseFov(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
-extern int messageBox_handleInput(u16 buttons);
 extern void messageBox_close(void);
-extern void messageBox_open(int, int, int, int, int);
 extern void messageBox_setSubstrings(int, int, int, int);
-extern int loadMVPCharacter(void);
 extern u8 messageBox[];
 extern u8 menuFxVolumes[];
 extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);

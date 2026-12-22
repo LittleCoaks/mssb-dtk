@@ -10,9 +10,8 @@
 #include "main/ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_main.h"
 
-extern void SetGameStatus(int status);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one

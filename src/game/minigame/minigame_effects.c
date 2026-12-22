@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameEffects
 #include "game/minigame/minigame_effects.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -37,7 +38,6 @@
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
 
-extern u8 g_MatchHudState[0x124];
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
 extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);

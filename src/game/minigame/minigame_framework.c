@@ -4,6 +4,7 @@
 #include "main/challenge/unlocks.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/camera/camera.h"
@@ -82,7 +83,6 @@ MiniGameStruct g_Minigame;
 
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
 
-extern u8 g_MatchHudState[0x124];
 extern int charGrid_separateCursors(int, int);
 extern int getCursorCharacter(int);
 extern struct {

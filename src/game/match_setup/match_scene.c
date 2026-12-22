@@ -7,6 +7,10 @@
 #include "game/sound/m_sound.h"
 #include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/minigame/toy_field_hud.h"
+#include "main/frontend/File_0x8004cc18.h"
+#include "main/team_management/create_team_management_ingame.h"
+#include "main/ui/File_0x80035ca4.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchScene
 #include "header_rep_data.h"
 #include "game/hud/hud_scoreboard.h"
@@ -36,14 +40,8 @@ typedef struct PauseMenuScene {
     /* 0x20 */ u16 alpha;
 } PauseMenuScene;
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
-extern u8 menuNumber[0x28];
-extern MenuLabel menuHeaderScreens[];
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
 extern s16 hudEventTimings[][4];
 extern UIRecordDescriptor pauseOptionListRecords[];
 extern UIRecordDescriptor pauseSubPanelRecords[];
@@ -52,20 +50,16 @@ extern u16 pausePageIndicatorFrames[][3];
 extern UIRecordDescriptor pauseControlsMenuRecords[];
 extern u16 controlOptionLabelFrames[8];
 
-extern void toyFieldHud_turnCounterInit(void);
 extern void initMenuHeaderScene(void);
 extern void messageBox_init(void);
-extern void messageBox_open(int, int, int, int, int);
-extern void createTeamManagementScreen_inGame(int, s8, u8);
-extern void unregisterObjectByID(int id);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 #define SET_MENU(id)                                              \
-    menuNumber[0] = (id);                                         \
-    menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);                                         \
+    menuNumber.prevLabel = menuNumber.label;                                \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 // .text:0x00099064 size:0x344 mapped:0x806D80F8
 void animatePauseMenu(void) {
@@ -108,7 +102,7 @@ void pauseMenu_openTeamManagement(void) {
 
     if (pc->state == PAUSE_LINEUP_STATE_START_APPEAR) {
         insertSceneTask(initMenuHeaderScene, 2);
-        memset(menuNumber, 0, 0x28);
+        memset(&menuNumber, 0, sizeof(menuNumber));
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:
             SET_MENU(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_FIELDER_SWAP : MENU_HEADER_FIELDER_SWAP);
@@ -126,7 +120,7 @@ void pauseMenu_openTeamManagement(void) {
         createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
     }
     if (pc->state == 5) {
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
     }
 }
 
@@ -545,7 +539,7 @@ void pauseControlsMenu_update(void) {
         if (pauseControl.state == PAUSE_CONTROLS_STATE_START_LEAVE) {
             REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
             REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             scene->counter = 9;
         }
         if (scene->counter == 9) {

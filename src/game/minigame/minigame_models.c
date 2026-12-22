@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameModels
 #include "game/minigame/minigame_models.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -58,7 +59,6 @@
 #include "main/system/system_state.h"
 
 extern UIRecordDescriptor flameSpriteRecords[];
-extern u8 g_MatchHudState[0x124];
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
@@ -195,7 +195,6 @@ static u32 lbl_3_bss_B6B8;
 extern void fn_80035B50(int arg);
 extern void fn_80018B38(void);
 extern void fn_80011B64(int player);
-extern void DOClearTevSetupCallback(void);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;

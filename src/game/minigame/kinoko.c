@@ -94,9 +94,6 @@ typedef enum _RIBBON_BONE {
 } RIBBON_BONE;
 
 extern void fn_80011604(s8 index, u32 value);
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 
 #define RIBBON_STATE ribbonState
 

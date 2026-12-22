@@ -1,5 +1,6 @@
 #include "game/batting/charge_effects.h"
 #include "main/system/system_state.h"
+#include "main/model/actor_object.h"
 
 /* charge_effects.c never calls dolsqrtf2(), so keep it internal. With the
  * header's default `extern` linkage MWCC materialises the unused out-of-line
@@ -86,13 +87,12 @@ typedef struct _ChargeFadeNode {
 } ChargeFadeNode;
 
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
 
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern ChargeAnimActor* fn_80011570(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void setParticleGroupAlpha(u8 effectId, f32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 

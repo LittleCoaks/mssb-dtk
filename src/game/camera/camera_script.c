@@ -21,6 +21,7 @@
 #include "C3/actor/act.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -67,7 +68,6 @@ typedef struct CamTaskNode {
 } CamTaskNode;
 
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
-extern u8 g_MatchHudState[0x124];
 extern SceneChangeState lbl_8037169C;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the

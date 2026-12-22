@@ -8,6 +8,7 @@
 #include "game/ball/foul_detection.h"
 #include "game/sound/m_sound.h"
 #include "game/stats/stat_lookups.h"
+#include "game/match_setup/versus_screens.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_animationDispatch
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
@@ -177,7 +178,6 @@ extern PitchAnimState us80893310;
 extern s16 pitcherStaminaChangesAndPenalties[];
 extern u8 us80893314[6];
 extern u8 highLevelSimulationFlag[4];
-extern void versusScreen_emptyLoop(void);
 
 
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
@@ -619,7 +619,7 @@ void minigameAnimations(void) {
     }
 
     status = g_GameLogic.gameStatus;
-    if (status >= GAME_STATUS_0x1B && status <= 0x29) {
+    if (status >= GAME_STATUS_0x1B && status <= GAME_STATUS_0x29) {
         minigameIdleAnimations();
         return;
     }
