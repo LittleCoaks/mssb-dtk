@@ -46,9 +46,9 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_3FA14 = 34,         // wait for the child task
     CS_OP_START_3F66C = 35,        // start task mapEvent_countCoinsDown if challengeState->_43BE > 0
     CS_OP_WAIT_3F66C = 36,         // wait for the child task
-    CS_OP_START_3F55C = 37,        // start task fn_2_3F55C
+    CS_OP_START_3F55C = 37,        // start task mapEvent_playBowserJrCounterUpSound
     CS_OP_WAIT_3F55C = 38,         // wait for the child task
-    CS_OP_START_3F44C = 39,        // start task fn_2_3F44C
+    CS_OP_START_3F44C = 39,        // start task mapEvent_playBowserJrCounterDownSound
     CS_OP_WAIT_3F44C = 40,         // wait for the child task
     CS_OP_START_3F29C = 41,        // start task mapEvent_breakBarrier
     CS_OP_WAIT_3F29C = 42,         // wait for the child task

@@ -945,14 +945,14 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_3F55C:
-            startScriptChild(item, fn_2_3F55C);
+            startScriptChild(item, mapEvent_playBowserJrCounterUpSound);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3F55C:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3F44C:
-            startScriptChild(item, fn_2_3F44C);
+            startScriptChild(item, mapEvent_playBowserJrCounterDownSound);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3F44C:

@@ -357,7 +357,8 @@ void mapEvent_countCoinsDown(void) {
 }
 
 // .text:0x0003F55C size:0x110 mapped:0x8067E5F0
-void fn_2_3F55C(void) {
+// 0x4418 is the Bowser Jr. counter, 0 to 5. No script uses this event or the next one.
+void mapEvent_playBowserJrCounterUpSound(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
@@ -386,7 +387,7 @@ void fn_2_3F55C(void) {
 }
 
 // .text:0x0003F44C size:0x110 mapped:0x8067E4E0
-void fn_2_3F44C(void) {
+void mapEvent_playBowserJrCounterDownSound(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {

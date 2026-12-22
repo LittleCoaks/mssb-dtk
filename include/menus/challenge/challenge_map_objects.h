@@ -152,12 +152,12 @@ typedef struct ChallengeMapView {
     /* 0x441F */ u8 _441F[0x442F - 0x441F];
     /* 0x442F */ E(u8, BOOL) bowserJrOnMap;
     /* 0x4430 */ u8 _4430[0x4439 - 0x4430];
-    /* 0x4439 */ E(u8, BOOL) isBarrierClosed;
+    /* 0x4439 */ E(u8, BOOL) barrierStands;
     /* 0x443A */ u8 _443A[0x4448 - 0x443A];
-    /* 0x4448 */ s8 lastMoveDirection; // column of challengeMapNodeLinks
+    /* 0x4448 */ s8 walkDirection; // column of challengeMapNodeLinks
     /* 0x4449 */ u8 _4449[0x44F2 - 0x4449];
     /* 0x44F2 */ u8 screenMode; // 1-3 pause the map objects, 4 while a cutscene runs
-    /* 0x44F3 */ E(u8, BOOL) bowserJrContactDisabled;
+    /* 0x44F3 */ E(u8, BOOL) eventActive;
     /* 0x44F4 */ u8 _44F4[0x4508 - 0x44F4];
 } ChallengeMapView; // size: 0x4508
 

@@ -313,7 +313,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_WALK);
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         s32 nearby = mapActor_isTouching(idx, i);
-        if (nearby && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (nearby && i == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             actor->result = MAP_ACTOR_RESULT_MET;
             actor->touchedActor = (u8)i;
             setState(idx, MAP_ACTOR_STATE_STAND);
@@ -370,7 +370,7 @@ void mapActor_walkToNode_walk(MapActor *actor) {
     }
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         BOOL hit = mapActor_isTouching(idx, i);
-        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             actor->result = MAP_ACTOR_RESULT_MET;
             actor->touchedActor = i;
             setState(idx, MAP_ACTOR_STATE_STAND);
@@ -416,7 +416,7 @@ void mapActor_walkToNode_stop(MapActor *actor) {
         setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
     }
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
-        if (mapActor_isTouching(idx, i) && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (mapActor_isTouching(idx, i) && i == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             actor->result = MAP_ACTOR_RESULT_MET;
             actor->touchedActor = i;
             setState(idx, MAP_ACTOR_STATE_STAND);
@@ -468,7 +468,7 @@ void mapActor_standCheckContact_start(MapActor *actor) {
     }
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         BOOL hit = mapActor_isTouching(idx, i);
-        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             actor->result = MAP_ACTOR_RESULT_MET;
             actor->touchedActor = i;
             setState(idx, MAP_ACTOR_STATE_STAND);
@@ -493,7 +493,7 @@ void mapActor_standCheckContact_update(MapActor *actor) {
     }
     for (i = MAP_ACTOR_BOWSER_JR; i < MAP_ACTOR_CAMERA_TARGET_FIRST; i++) {
         BOOL hit = mapActor_isTouching(idx, i);
-        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (hit && i == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             actor->result = MAP_ACTOR_RESULT_MET;
             actor->touchedActor = i;
             setState(idx, MAP_ACTOR_STATE_STAND);
@@ -618,7 +618,7 @@ void mapActor_wander_pickNode(MapActor *actor) {
         }
     }
     if (mapActor_isTouching(idx, other)) {
-        if (idx == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             meetPlayer(actor, idx, 3);
             return;
         }
@@ -647,7 +647,7 @@ void mapActor_wander_walk(MapActor *actor) {
         }
     }
     if (mapActor_isTouching(idx, other)) {
-        if (idx == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             meetPlayer(actor, idx, 3);
             return;
         }
@@ -686,7 +686,7 @@ void mapActor_wander_pause(MapActor *actor) {
         }
     }
     if (mapActor_isTouching(idx, other)) {
-        if (idx == MAP_ACTOR_BOWSER_JR && MAP->bowserJrContactDisabled == 0) {
+        if (idx == MAP_ACTOR_BOWSER_JR && MAP->eventActive == 0) {
             meetPlayer(actor, idx, 3);
             return;
         }
@@ -1036,7 +1036,7 @@ void mapActor_walkBack_walk(MapActor *actor) {
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
         for (i = 0; i < 4; i++) {
             if (MAP->actors[MAP_ACTOR_PLAYER].targetNode == challengeMapNodeLinks[MAP->actors[MAP_ACTOR_PLAYER].currentNode][i]) {
-                MAP->lastMoveDirection = i;
+                MAP->walkDirection = i;
             }
         }
         MAP->actors[MAP_ACTOR_PLAYER].currentNode = MAP->actors[MAP_ACTOR_PLAYER].targetNode;
@@ -1111,7 +1111,7 @@ void mapActor_runAway_start(MapActor *actor) {
     s32 flag;
     mapActor_setVisible(actor->index, 1);
     actor->moveMode = MAP_ACTOR_MOVE_SPEED_120;
-    if (MAP->isBarrierClosed == 1) {
+    if (MAP->barrierStands == 1) {
         memcpy(&actor->nodePos, &challengeMapNodePositions[40], sizeof(Vec));
         flag = 1;
     } else if (actor->pos.x > challengeMapNodePositions[40].x &&
@@ -1144,7 +1144,7 @@ void mapActor_runAway_firstLeg(MapActor *actor) {
     s32 idx = actor->index;
     mapActor_updateMovement(idx);
     if (actor->targetDistance <= 0.0f) {
-        if (MAP->isBarrierClosed == 1) {
+        if (MAP->barrierStands == 1) {
             actor->moveMode = MAP_ACTOR_MOVE_STOP;
             actor->result = MAP_ACTOR_RESULT_ARRIVED;
             actor->step = 3;
