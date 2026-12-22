@@ -584,7 +584,7 @@ void initializeSounds(void) {
     sound_crowd_EffectsStruct._10 = -1;
     sound_crowd_EffectsStruct._14 = -1;
     sound_crowd_EffectsStruct._18 = -1;
-    sound_crowd_EffectsStruct._1C = -1;
+    sound_crowd_EffectsStruct.batterChargeVoice = -1;
     sound_crowd_EffectsStruct._28 = 0;
     sound_crowd_EffectsStruct._04 = -1;
     sound_crowd_EffectsStruct._08 = -1;
@@ -1576,8 +1576,8 @@ void handleGameSound(void) {
     }
 
     if (hugeAnimStruct._307D == 0) {
-        if (sound_crowd_EffectsStruct._2B != 0 && g_Ball.framesSinceHit == 2) {
-            sound_crowd_EffectsStruct._2B = 0;
+        if (sound_crowd_EffectsStruct.hitSoundPending != 0 && g_Ball.framesSinceHit == 2) {
+            sound_crowd_EffectsStruct.hitSoundPending = 0;
             sndFXKeyOff(lbl_3_bss_177C);
             if (g_Batter.isBunting != 0) {
                 playSoundEffect(0x153);
@@ -1632,7 +1632,7 @@ void handleGameSound(void) {
 
         if (g_Batter.chargeStatus == 1 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
             g_Batter.chargeFrames < g_Batter.frameChargeDownBegins && g_Batter.chargeFrames == 1) {
-            sound_crowd_EffectsStruct._1C = playCharacterSound(g_Batter.charID, 2);
+            sound_crowd_EffectsStruct.batterChargeVoice = playCharacterSound(g_Batter.charID, 2);
         }
     }
 

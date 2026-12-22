@@ -351,6 +351,22 @@ typedef enum {
     /* 0x7 */ PITCHER_ACTION_STATE_HIT_BY_PITCH,
 } PITCHER_ACTION_STATE;
 
+// g_Pitcher.TypeOfPitch
+typedef enum _PITCH_TYPE {
+    /* 0x00 */ PITCH_TYPE_CURVE,
+    /* 0x01 */ PITCH_TYPE_CHARGE,
+    /* 0x02 */ PITCH_TYPE_CHANGE_UP,
+    /* 0xFF */ PITCH_TYPE_NONE = 0xFF, // no pitch yet
+} PITCH_TYPE;
+
+// g_Pitcher.ChargePitchType
+typedef enum _CHARGE_PITCH_TYPE {
+    /* 0 */ CHARGE_PITCH_TYPE_NONE,
+    /* 1 */ CHARGE_PITCH_TYPE_CHARGING, // still 1 at the release if A was never let go
+    /* 2 */ CHARGE_PITCH_TYPE_SLIDER,
+    /* 3 */ CHARGE_PITCH_TYPE_PERFECT,
+} CHARGE_PITCH_TYPE;
+
 typedef enum _STRIKE_CHECK_PLANE {
     STRIKE_CHECK_ENTRY,
     STRIKE_CHECK_EXIT,
@@ -452,9 +468,9 @@ typedef struct _InMemPitcherType {
     /*0x15C*/ u8 _15C;
     /*0x15D*/ u8 _15D;
     /*0x15E*/ u8 pitchDeliveryAnimationPlaying;
-    /*0x15F*/ u8 ChargePitchType;
+    /*0x15F*/ E(u8, CHARGE_PITCH_TYPE) ChargePitchType;
     /*0x160*/ u8 framesAHeldForChargePitches;
-    /*0x161*/ u8 TypeOfPitch;
+    /*0x161*/ E(u8, PITCH_TYPE) TypeOfPitch;
     /*0x162*/ u8 ballHaloTrainInd_unused;
     /*0x163*/ u8 overChargeInd;
     /*0x164*/ u8 starPitchInd;
@@ -2066,7 +2082,7 @@ extern struct SoundCrowdEffects {
     /* 0x10 */ u32 _10;
     /* 0x14 */ u32 _14;
     /* 0x18 */ u32 _18;
-    /* 0x1C */ u32 _1C; // written to after sndFXStartEx
+    /* 0x1C */ u32 batterChargeVoice; // voice of the batter's charge-up shout
     /* 0x20 */ s16 _20;
     /* 0x22 */ s16 _22;
     /* 0x24 */ s16 _24;
@@ -2075,7 +2091,7 @@ extern struct SoundCrowdEffects {
     /* 0x28 */ u8 _28;
     /* 0x29 */ u8 _29;
     /* 0x2a */ u8 _2A;
-    /* 0x2b */ u8 _2B;
+    /* 0x2b */ u8 hitSoundPending; // play the sound of the hit two frames after contact
     /* 0x2c */ u8 _2C;
     /* 0x2d */ u8 _2D;
     /* 0x2e */ u8 _2E;
@@ -2214,9 +2230,19 @@ typedef struct {
     u8  bottom, low, mid, high, top;
 } trajZones;
 
+// trajOptions_s.options. The code subtracts g_Batter.easyBatting to get the easy batting entry.
+enum {
+    /* 0 */ HIT_OPTION_POWER_PERCENT_EASY,
+    /* 1 */ HIT_OPTION_POWER_PERCENT,
+    /* 2 */ HIT_OPTION_TRAJECTORY_FLAGS_EASY,
+    /* 3 */ HIT_OPTION_TRAJECTORY_FLAGS,
+    /* 4 */ HIT_OPTION_COUNT,
+};
+
+// One row of hitTrajOptions, indexed by HIT_TYPE.
 typedef struct {
-    u32 _0[4];
-    u32 _10;
+    /*0x00*/ u32 options[HIT_OPTION_COUNT];
+    /*0x10*/ u32 hudPopup; // 0 none, 1 and 2 show a contact pop-up on the scoreboard
 } trajOptions_s;
 
 typedef struct {

@@ -6,5 +6,6 @@
 
 // Defined in character_constants.c.
 extern BatterReachStruct BatterHitbox[54];
+extern u8 ChargePowerConstants[NUM_CHOOSABLE_CHARACTERS][2]; // charge frames: {fully charged, power starts to drop}
 
 #endif // !__GAME_MATCH_SETUP_CHARACTER_CONSTANTS_H_

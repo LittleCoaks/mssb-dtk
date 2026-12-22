@@ -60,11 +60,6 @@ extern void minigame_transferPoints(int toTeam, int fromTeam);
 extern void QueueTextToDisplay(int code, int arg1);
 
 extern s16 chemThresholds[4];
-extern struct {
-    /* 0x00 */ f32 chemBobbleMults[2];
-    /* 0x08 */ f32 chemMult[3];
-    /* 0x14 */ f32 chemBattingMult[3];
-} chemBobbleMults;
 extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
 extern f32 lbl_3_data_48C4;
 extern s16 bobbleAngleRanges[2][12];

@@ -25,75 +25,61 @@
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
 
-// probably in data
-extern f32 batPositionOffsets[3];
-
-extern sAng buntHorizontalAngles0OnRight[5][2][2];
-
-typedef struct {
-    s16 powerLower;
-    s16 powerUpper;
-    s16 addedGravity;
-} hitball_power_range;
-
-extern hitball_power_range BallHitArray[2][5];
-extern hitball_power_range ToyFieldExitVelocityContactArray[4][5];
-extern hitball_power_range BobOmbDerbyExitVelocityContactArray[4][5];
-extern hitball_power_range BarrelBatterExitVelocityContactArray[4][5];
-extern hitball_power_range CaptainStarSwingExitVelocityArray[12][5];
-extern hitball_power_range StarSwingExitVelocityArray[3][5];
 extern struct {
-    /* 0x00 */ f32 chemBobbleMults[2];
-    /* 0x08 */ f32 chemMult[3];
-    /* 0x14 */ f32 chemBattingMult[3];
-} chemBobbleMults;
-extern f32 cursedBallHitPowerMults[4][2];
-extern f32 hitPowerStatMultRange[2];
-extern struct {
-    f32 _00;
-    f32 _04;
-    f32 _08;
+    /*0x0*/ f32 _00;
+    /*0x4*/ f32 _04;
+    /*0x8*/ f32 perfectHitPowerMult;
 } bOD_ballConsts;
 extern s16 bODPowerThresholdsForVertAngles[5];
-extern s16 bODHitVertTraj[5][5][2];
 extern s16 bOD_hitVertAngleRanges[6][2];
-extern f32 horizTrajPowerMultipliers[3][5];
 
-extern u8 ChargePowerConstants[NUM_CHOOSABLE_CHARACTERS][2];
-extern s16 swingRecoveryFrames[4];
-extern s16 buntVerticalAngles[5][2][2][2];
 /* MWCC emits .bss statics in reverse declaration order: 0x30, 0x34, 0x38. */
-static u8 lbl_3_bss_38[8]; /* never referenced, but present in the original .bss layout */
+static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
-static int lbl_3_bss_30;   /* never referenced, but present in the original .bss layout */
+static int lbl_3_bss_30;   /* never referenced */
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
 
+// The batter's slot in hugeAnimStruct.objects outside the minigames
+#define BATTER_ACTOR_INDEX 9
+
+// framesBuntHeld counts up through the stages of a bunt; showing the bunt and drawing the bat back
+// each start from a fixed count.
 #define FRAME_COUNT_HOLD_FOR_BUNT 8
-// acts more like a flag than an actual timer
 #define FRAME_COUNT_BUNT_ACTIVE 100
-// acts more like a flag than an actual timer
 #define FRAME_COUNT_BEGIN_RETREATING 300
 #define FRAME_COUNT_BUNT_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 30)
-#define FRAME_COUNT_BUNT_LATE_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 12)
+#define FRAME_COUNT_BUNT_PULL_BACK (FRAME_COUNT_BEGIN_RETREATING + 12)
 
-// fabricated
+// The batting team's controller, or the input of a tutorial script or a minigame player.
+static inline InputStruct* selectBattingInput(void) {
+    InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+
+    if (ACTIVE_TUTORIAL()) {
+        inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
+    } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
+                   g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
+        inputs = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
+    } else if (g_d_GameSettings.minigamesEnabled) {
+        inputs = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
+    }
+    return inputs;
+}
+
 inline f32 inv_lerp(f32 low, f32 high, f32 value)
 {
     value = (value - low) / (high - low);
     return value;
 }
 
-// fabricated
 inline f32 inv_lerp2(f32 low, f32 high, f32 value)
 {
     value -= low;
     return value / (high - low);
 }
 
-// fabricated
 inline f32 flipped_inv_lerp(f32 low, f32 high, f32 value)
 {
     value = 1.0f - inv_lerp2(low, high, value);
@@ -103,31 +89,26 @@ inline f32 flipped_inv_lerp(f32 low, f32 high, f32 value)
 // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
 static void calculateBuntVerticalAngle_unused(void);
 
-// The target image contains this logic twice: once inlined into
-// calculateHitVariables() (this copy) and once as the standalone, never-called
-// calculateBuntVerticalAngle_unused() below. The two copies do not share a
-// register allocation -- the inlined one requires `ang0High` to be declared
-// before `ang0Low` and the standalone one requires the opposite -- so they
-// cannot be the same source function. Keep them separate and do NOT "tidy" the
-// declaration order of either; each one is load-bearing for its own match.
+// calculateHitVariables() uses this copy and calculateBuntVerticalAngle_unused() is a second one that
+// nothing calls. The two compile differently in the original, so they were two functions there; the
+// order of the declarations is part of that difference.
 static inline void calculateBuntVerticalAngle(void) {
-    // TODO this needs better variable names, probably better function name too
-    int rng, ang0High, ang0Low, ang1Low, ang1High, contactLow, contactHigh, contact;
-    rng = 0;
+    int variant, highAtSize0, lowAtSize0, lowAtSize100, highAtSize100, lowerAngle, upperAngle, contactType;
+    variant = 0;
     if (g_Ball.StaticRandomInt1 % 2) {
-        rng = 1;
+        variant = 1;
     }
 
-    contact = g_Batter.contactType;
-    ang0Low = buntVerticalAngles[contact][0][rng][0];
-    ang0High = buntVerticalAngles[contact][0][rng][1];
-    ang1Low = buntVerticalAngles[contact][1][rng][0];
-    ang1High = buntVerticalAngles[contact][1][rng][1];
+    contactType = g_Batter.contactType;
+    lowAtSize0 = buntVerticalAngles[contactType][0][variant][0];
+    highAtSize0 = buntVerticalAngles[contactType][0][variant][1];
+    lowAtSize100 = buntVerticalAngles[contactType][1][variant][0];
+    highAtSize100 = buntVerticalAngles[contactType][1][variant][1];
 
-    contactLow = ang0Low + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1Low - ang0Low)) / 100);
-    contactHigh = ang0High + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1High - ang0High)) / 100);
+    lowerAngle = lowAtSize0 + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (lowAtSize100 - lowAtSize0)) / 100);
+    upperAngle = highAtSize0 + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (highAtSize100 - highAtSize0)) / 100);
     
-    g_Ball.Hit_VerticalAngle = contactLow + (g_Ball.StaticRandomInt1 % (contactHigh - contactLow));
+    g_Ball.Hit_VerticalAngle = lowerAngle + (g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle));
 
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
@@ -152,17 +133,18 @@ void atBat_batter(void) {
     }
 
     if (g_GameLogic.frameCountdownAtBeginningOfAtBatLockout == 0 && g_Batter.beginningOfABAnimationOccuring == 0) {
-        BOOL chargeSwung; // = FALSE;
-        g_Batter.isBallInHittableZone = chargeSwung = 0;
+        BOOL isCharged;
+
+        g_Batter.isBallInHittableZone = isCharged = FALSE;
         g_Batter.predictedPitchXWhenBallReachesBatter =
             g_Pitcher.pitchRelease.x + ((g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x) *
                                         (g_Batter.batPosition.z - g_Pitcher.pitchRelease.z)) /
                                            (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
-            chargeSwung = TRUE;
+            isCharged = TRUE;
         }
-        if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < 15) {
-            if (hittableFrameInd[chargeSwung][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
+        if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
+            if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
             } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingSoundFrame[0][1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
@@ -194,17 +176,11 @@ void setBatterContactConstants(void) {
     setInMemBatterConstants(g_GameLogic.battingOrderAndPositionMapping
                                 [g_GameLogic.homeTeamBattingInd_fieldingTeam]
                                 [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0]);
-    // 1. Get the current batter's character ID first.
-    // 2. Declare local pointers to influence register allocation.
-    // The order can matter.
-    // Assuming BatterHitboxType
     g_Batter.hitGeneralType = BAT_CONTACT_TYPE_SLAP;
     g_Batter.boxPosition.x = initialBoxPosition.x;
     g_Batter.boxPosition.y = initialBoxPosition.y;
     g_Batter.boxPosition.z = initialBoxPosition.z;
-    // 3. Set simple properties
 
-    // possible inline
     {
         BatterReachStruct* hitbox = &BatterHitbox[g_Batter.charID];
         g_Batter._8C = 0;
@@ -213,13 +189,12 @@ void setBatterContactConstants(void) {
         g_Batter._9C = 0;
         g_Batter.framesSinceStartOfSwing = 0;
         g_Batter.batterIsBeingCentredInd = 0;
-        // 4. Use local pointers for position calculations
         g_Batter.boxPosition.x = initialBoxPosition.x;
         g_Batter.boxPosition.y = initialBoxPosition.y;
         g_Batter.boxPosition.z = initialBoxPosition.z;
         g_Batter.boxPosition.y = hitbox->PitchingHeight * charSizeMultipliers[g_Batter.charID][0];
 
-        // 5. Clamp the position
+        // Keep the spot inside the part of the box this character can reach.
         if (g_Batter.boxPosition.x < hitbox->HorizontalRangeNear) {
             g_Batter.boxPosition.x = hitbox->HorizontalRangeNear;
         }
@@ -233,7 +208,6 @@ void setBatterContactConstants(void) {
             g_Batter.boxPosition.z = hitbox->VerticalRangeBack;
         }
 
-        // 6. Set final derived positions
         g_Batter.batterPos.x = g_Batter.boxPosition.x + hitbox->batOffsetFromBatterX;
         g_Batter.batterPos.z = g_Batter.boxPosition.z + hitbox->batOffsetFromBatterZ;
 
@@ -281,12 +255,12 @@ void setDefaultInMemBatter(void) {
     g_Batter.isBallInHittableZone = BALL_HITTABLE_NONE;
     g_Batter.swungInHittableZoneInd = 0;
     g_Batter.nonCaptainStarSwingActivated = 0;
-    g_Batter.frameDelay[0] = swingRecoveryFrames[0];
-    g_Batter.frameDelay[1] = swingRecoveryFrames[1];
+    g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[0];
+    g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[1];
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-        g_Batter.frameDelay[0] = swingRecoveryFrames[2];
-        g_Batter.frameDelay[1] = swingRecoveryFrames[3];
+        g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[2];
+        g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[3];
     }
 
     g_Batter.batPosition.x = g_Batter.boxPosition.x - batPositionOffsets[2];
@@ -329,32 +303,33 @@ void setDefaultInMemBatter(void) {
         g_Batter.framesSinceStartOfSwing = 0;
     }
 
-    sound_crowd_EffectsStruct._2B = 0;
+    sound_crowd_EffectsStruct.hitSoundPending = 0;
 }
 
 // .text:0x00014388 size:0xCC mapped:0x8065341c
+// Returns TRUE once the batter's model and batting animations are ready.
 int loadBatterActor(void) {
-    int r = g_GameLogic.battingOrderAndPositionMapping
-                [g_GameLogic.homeTeamBattingInd_fieldingTeam]
-                [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0];
-    int r2;
-    int p2 = 9;
+    int rosterID = g_GameLogic.battingOrderAndPositionMapping
+                       [g_GameLogic.homeTeamBattingInd_fieldingTeam]
+                       [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0];
+    int charID;
+    int actorIndex = BATTER_ACTOR_INDEX;
+
     if (g_d_GameSettings.minigamesEnabled) {
-        p2 = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
-        r2 = inMemRoster[0][p2].stats.CharID;
+        actorIndex = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
+        charID = inMemRoster[0][actorIndex].stats.CharID;
     } else {
-        r2 = inMemRoster[g_GameLogic.teamBatting][r].stats.CharID;
+        charID = inMemRoster[g_GameLogic.teamBatting][rosterID].stats.CharID;
     }
-    if (loadAndAnimateCharacter(r2, p2) == 0) {
-        return 0;
+    if (loadAndAnimateCharacter(charID, actorIndex) == 0) {
+        return FALSE;
     } else {
-        return 1;
+        return TRUE;
     }
 }
 
 // .text:0x000142BC size:0xCC mapped:0x80653350
 void updateBallHittableZoneStatus(void) {
-    int frameCounter;
     BOOL isCharged;
     g_Batter.predictedPitchXWhenBallReachesBatter =
         g_Pitcher.pitchRelease.x + ((g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x) *
@@ -364,8 +339,7 @@ void updateBallHittableZoneStatus(void) {
     if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
         isCharged = true;
     }
-    frameCounter = g_Pitcher.pitchTotalTimeCounter;
-    if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < 15) {
+    if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
         if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
             g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
         } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingSoundFrame[0][1]) {
@@ -378,14 +352,14 @@ void updateBallHittableZoneStatus(void) {
 // .text:0x00013D94 size:0x528 mapped:0x80652e28
 void batterHumanControlled(void) {
     InputStruct* inputs;
-    BOOL r27 = FALSE;
-    BOOL r26 = FALSE;
-    BOOL r25 = FALSE;
+    BOOL startSwing = FALSE;
+    BOOL scriptedSwingNow = FALSE;
+    BOOL scriptedStarSwing = FALSE;
     inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
     if (ACTIVE_TUTORIAL()) {
         inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
         if (g_Practice.scriptedSwingMode != 0 && g_Pitcher.framesUntilBallReachesBatterZ == swingSoundFrame[0][1]) {
-            r26 = TRUE;
+            scriptedSwingNow = TRUE;
         }
     } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
                    g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
@@ -402,18 +376,19 @@ void batterHumanControlled(void) {
             ((g_Ball.pitchHangtimeCounter <= 0 || g_Batter.countUpUntilChargeEnables != 0) &&
              g_Batter.buntStatus == BUNT_STATUS_NONE)) {
 
-            // Both tutorial outcomes fall through into the regular A-held / A-released handling below.
+            // A tutorial script that charges a swing goes through the same steps as the A button:
+            // held until the swing frame, then let go.
             if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0) {
                 if (g_Practice.scriptedSwingMode == 2) {
-                    if (r26) {
+                    if (scriptedSwingNow) {
                         g_Practice.scriptedSwingMode = 0;
-                        goto _270;
+                        goto buttonReleased;
                     } else {
-                        goto _228;
+                        goto buttonHeld;
                     }
                 }
             } else if ((inputs->buttonInput & INPUT_BUTTON_A)) {
-            _228:
+            buttonHeld:
                 g_Batter.countUpUntilChargeEnables++;
                 if (g_Batter.countUpUntilChargeEnables >= g_hitShorts.framesUntilChargeIsEnabled) {
                     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE) {
@@ -422,9 +397,9 @@ void batterHumanControlled(void) {
                     g_Batter.countUpUntilChargeEnables = g_hitShorts.framesUntilChargeIsEnabled;
                 }
             } else {
-            _270:
+            buttonReleased:
                 if (g_Batter.countUpUntilChargeEnables) {
-                    r27 = TRUE;
+                    startSwing = TRUE;
                     g_Batter.countUpUntilChargeEnables = 0;
                 } else {
                     g_Batter.chargeStatus = CHARGE_SWING_STAGE_NONE;
@@ -432,31 +407,32 @@ void batterHumanControlled(void) {
             }
         }
 
-        if (!g_Batter.swingInd && g_Pitcher.pitcherActionState != 4 && g_Pitcher.pitcherActionState != 5 &&
+        if (!g_Batter.swingInd && g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT &&
+            g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
             g_Batter._9C == 0) {
             if (g_Batter.buntStatus == BUNT_STATUS_NONE) {
-                if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0 && r26) {
-                    r27 = TRUE;
+                if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0 && scriptedSwingNow) {
+                    startSwing = TRUE;
                     if (g_Practice.scriptedSwingMode == 3) {
-                        r25 = TRUE;
+                        scriptedStarSwing = TRUE;
                     }
                     g_Practice.scriptedSwingMode = 0;
                 }
                 if (inputs->newButtonInput & INPUT_BUTTON_A) {
                     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE && g_Batter.countUpUntilChargeEnables == 0) {
-                        r27 = TRUE;
+                        startSwing = TRUE;
                     }
                 } else if (!(inputs->buttonInput & INPUT_BUTTON_A)) {
                     if (g_Batter.chargeStatus) {
-                        r27 = TRUE;
+                        startSwing = TRUE;
                     }
                 }
-                if (r27) {
+                if (startSwing) {
                     g_Batter.swingInd = 1;
                     g_Batter.framesSinceStartOfSwing = 0;
                     g_Batter.isStarSwing = FALSE;
                     if (!g_d_GameSettings.minigamesEnabled) {
-                        if (inputs->buttonInput & PAD_TRIGGER_R || (ACTIVE_TUTORIAL() && r25)) {
+                        if (inputs->buttonInput & INPUT_TRIGGER_R || (ACTIVE_TUTORIAL() && scriptedStarSwing)) {
                             if (inningSetting.starSkillsSetting || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
                                 g_Batter.isStarSwing = TRUE;
                                 g_Batter.chargeUp = 0.0f;
@@ -466,10 +442,8 @@ void batterHumanControlled(void) {
                     }
                     if (g_Batter.chargeStatus) {
                         g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
-                        if (g_Batter.chargeUp >= 1.0f) {
-                            // do nothing
-                        } else {
-                            sndFXKeyOff(sound_crowd_EffectsStruct._1C);
+                        if (!(g_Batter.chargeUp >= BATTER_MAX_CHARGE)) {
+                            sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
                         }
                     } else {
                         g_Batter.hitGeneralType = BAT_CONTACT_TYPE_SLAP;
@@ -479,11 +453,11 @@ void batterHumanControlled(void) {
 
             if (!g_Batter.swingInd && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
                 g_Batter.buntStatus != BUNT_STATUS_STRIKE && g_Batter.buntStatus != BUNT_STATUS_UNUSED_6) {
-                BOOL b = FALSE;
+                BOOL buntHeld = FALSE;
                 if (inputs->buttonInput & INPUT_BUTTON_B) {
-                    b = TRUE;
+                    buntHeld = TRUE;
                 }
-                if (b) {
+                if (buntHeld) {
                     g_Batter.isBunting = TRUE;
                     if (g_Batter.buntStatus == BUNT_STATUS_NONE) {
                         g_Batter.buntStatus = BUNT_STATUS_STARTING;
@@ -598,7 +572,6 @@ void batterInBoxMovement(void) {
     }
 }
 
-// FABRICATED
 inline void batterSetChargeDown() {
     int d1 = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
     if (d1 > g_hitShorts.frameChargeDownEnds) {
@@ -636,7 +609,7 @@ void batterUpdateChargeAndSwing(void) {
                     g_Batter.isFullyCharged = true;
                 }
 
-                if (g_Pitcher.pitcherActionState >= 4) {
+                if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_NO_CONTACT) {
                     g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
                 }
             }
@@ -662,7 +635,6 @@ void batterUpdateChargeAndSwing(void) {
 
 // UNUSED .text:0x00013614 size:0x188 mapped:0x806526a8
 static void updateBatterChargeStatus(void) {
-    // TODO: pitcher enum and define for charging floats
     if (g_Batter.swingInd) {
         g_Batter.chargeStatus = CHARGE_SWING_STAGE_SWING;
     } else {
@@ -686,7 +658,7 @@ static void updateBatterChargeStatus(void) {
                 }
                 g_Batter.isFullyCharged = true;
             }
-            if (g_Pitcher.pitcherActionState >= 4) {
+            if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_NO_CONTACT) {
                 g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
             }
         }
@@ -716,12 +688,12 @@ void ifSwing(void) {
 
         g_Batter.framesSinceStartOfSwing++;
         g_Batter.Stored_Frame_SwingContact_SinceMiss = g_Batter.framesSinceStartOfSwing;
-        sndFXKeyOff(sound_crowd_EffectsStruct._1C);
+        sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
         if (g_Batter.framesSinceStartOfSwing == swingSoundFrame[g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
-                playSoundEffect(0x169);
+                playSoundEffect(0x169); // charge swing
             } else {
-                playSoundEffect(0x168);
+                playSoundEffect(0x168); // slap swing
             }
         }
 
@@ -737,7 +709,7 @@ void ifSwing(void) {
                 sndFXKeyOff(lbl_3_bss_34);
             }
         } else {
-            if (g_Batter.contactMadeInd == 0 && g_Batter.framesSinceStartOfSwing < 0xf) {
+            if (g_Batter.contactMadeInd == 0 && g_Batter.framesSinceStartOfSwing < FRAME_COUNT_HIT_WINDOW) {
                 calculateIfHitBall();
             }
 
@@ -787,10 +759,10 @@ void ifSwing(void) {
 
 // .text:0x00013008 size:0x254 mapped:0x80651e70
 void starSwingSpendStars(void) {
-    VecXYZ a;
+    VecXYZ effectPos;
     u8* pStars;
     u8 miniGamesEnabled = g_d_GameSettings.minigamesEnabled;
-    int c;
+    int actorIndex;
 
     if (!miniGamesEnabled && g_Batter.isStarSwing && !g_Batter.starSwing_starsHaveBeenSpent) {
         pStars = &g_GameLogic.TeamStars[g_GameLogic.teamBatting];
@@ -831,12 +803,12 @@ void starSwingSpendStars(void) {
                 g_AiLogic.batterAIABStrat = -1;
             }
 
-            c = 9;
+            actorIndex = BATTER_ACTOR_INDEX;
             if (g_d_GameSettings.minigamesEnabled) {
-                c = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
+                actorIndex = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
             }
-            getAnimRelatedCoordinates(c, 26, &a);
-            queueStarHitEffect(g_Batter.captainStarHitPitch, a.x, a.y, a.z);
+            getAnimRelatedCoordinates(actorIndex, 26, &effectPos);
+            queueStarHitEffect(g_Batter.captainStarHitPitch, effectPos.x, effectPos.y, effectPos.z);
         }
     }
 }
@@ -861,7 +833,7 @@ void ifBunt(void) {
                 g_Batter.buntStatus = BUNT_STATUS_SHOWING;
             }
         } else {
-            /* If released bunt within 8 frames if it starting */
+            // Let go before the bat was out.
             if (!g_Batter.isBunting) {
                 g_Batter.buntStatus = BUNT_STATUS_RETREATING;
                 g_Batter.framesBuntHeld = FRAME_COUNT_BEGIN_RETREATING;
@@ -900,19 +872,20 @@ void ifBunt(void) {
             g_Batter.buntStatus = BUNT_STATUS_NONE;
         }
     } else if (g_Batter.buntStatus == BUNT_STATUS_PULLED_BACK) {
-        if (g_Batter.framesBuntHeld > FRAME_COUNT_BUNT_LATE_RETREAT) {
+        if (g_Batter.framesBuntHeld > FRAME_COUNT_BUNT_PULL_BACK) {
             g_Batter.buntStatus = BUNT_STATUS_NONE;
         }
     }
 }
 
 // .text:0x00012CB4 size:0x128 mapped:0x80651d48
-// ifSwing() and ifBunt() both call this out of line; -inline auto would otherwise inline it into each.
+// Checks whether the bat meets the ball this frame: the ball has to cross the batter's z between the
+// last frame and this one, on a hittable frame of the swing, within reach of the bat.
 #pragma dont_inline on
 void calculateIfHitBall(void) {
     f32 batterZ;
-    f32 ballFuturePosition;
-    /* If HBP or pitch got to catcher. */
+    f32 ballX; // where the ball crosses the batter's z
+    // The pitch hit the batter or got to the catcher.
     if (g_Pitcher.pitchDidntResultInLiveBallInd) {
         return;
     }
@@ -920,43 +893,39 @@ void calculateIfHitBall(void) {
     if (g_Batter.isBunting) {
         batterZ = g_Batter.boxPosition.z;
     }
-    /* If this frame isn't allowed to make contact, then no contact. */
     else if (!hittableFrameInd[g_Batter.hitGeneralType != 0][g_Batter.framesSinceStartOfSwing]) {
         return;
     } else {
         batterZ = g_Batter.boxPosition.z;
     }
 
-    /* If ball is past hitter, then no contact. */
     if (batterZ >= g_Ball.pastCoordinates[0].z || batterZ < g_Ball.AtBat_Contact_BallPos.z) {
         return;
     }
 
-    /* calculate slope of where ball would intersect bat plane */
     {
+        // BUG: this should interpolate x between the ball's position now and an earlier one, but the
+        // fraction is measured from now and applied from the earlier position, so the result is
+        // mirrored about the middle of the segment.
         f32 dX;
         f32 dZ;
-        // BUG: maybe incorrect math?
-        // it looks like they had 2 XZ points and were trying to interpolate an X based on the Z
-        // if that's true, it should be
-        // ballFuturePosition = ((ballX - contactX) / (ballZ - contactZ)) * (batterZ - contactZ) + contactX;
         dZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[2].z;
         dZ = (g_Ball.AtBat_Contact_BallPos.z - batterZ) / dZ;
         dX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[2].x;
         dX *= dZ;
-        ballFuturePosition = dX + g_Ball.pastCoordinates[2].x;
+        ballX = dX + g_Ball.pastCoordinates[2].x;
     }
 
     if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-        ballFuturePosition = -ballFuturePosition;
+        ballX = -ballX;
     }
 
-    if (ballFuturePosition - g_Batter.boxPosition.x < batContactRange[g_Batter.trimmedBat].near ||
-        ballFuturePosition - g_Batter.boxPosition.x > batContactRange[g_Batter.trimmedBat].far) {
+    if (ballX - g_Batter.boxPosition.x < batContactRange[g_Batter.trimmedBat].near ||
+        ballX - g_Batter.boxPosition.x > batContactRange[g_Batter.trimmedBat].far) {
         return;
     }
 
-    g_Batter.hitContactPos.x = ballFuturePosition;
+    g_Batter.hitContactPos.x = ballX;
     g_Batter.hitContactPos.z = batterZ;
     g_Batter.hitContactPos.y = g_Batter.batPosition.y;
     g_Batter.contactMadeInd = true;
@@ -1010,7 +979,7 @@ void calculateHitVariables(void) {
                 }
             }
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR || g_Batter.didNonCaptainStarSwingConnect) {
-                playSoundEffect(0x19e);
+                playSoundEffect(0x19E); // star swing
                 g_Batter.captainStarSwingActivated = g_Batter.captainStarHitPitch;
                 g_Batter.lightFireballStunID = 0;
             }
@@ -1019,20 +988,20 @@ void calculateHitVariables(void) {
     calculateContactAndHitType();
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
         if (g_Practice._1EE) {
-            playSoundEffect(0x153);
-            g_Ball.buntInd = 1;
+            playSoundEffect(0x153); // bunt
+            g_Ball.buntInd = TRUE;
         } else {
-            playSoundEffect(0x183);
-            g_Ball.buntInd = 0;
+            playSoundEffect(0x183); // hit
+            g_Ball.buntInd = FALSE;
         }
         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
     } else if (g_Batter.isBunting) {
         calculateBuntHorizontalAngle();
         calculateBuntVerticalAngle();
         calculateBuntHorizontalPower();
-        g_Ball.buntInd = 1;
+        g_Ball.buntInd = TRUE;
         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
-        sound_crowd_EffectsStruct._2B = 1;
+        sound_crowd_EffectsStruct.hitSoundPending = 1;
     } else {
         calculateBallHorizontalAngleHit();
         calculateVerticalAngle();
@@ -1045,7 +1014,7 @@ void calculateHitVariables(void) {
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower;
             g_Ball.hardHitIndicator = TRUE;
         }
-        sound_crowd_EffectsStruct._2B = 1;
+        sound_crowd_EffectsStruct.hitSoundPending = 1;
     }
     calculateBallVelocityAcceleration();
 
@@ -1107,15 +1076,11 @@ static void applyNonCaptainStarSwing_unused(void) {
     }
 }
 
-extern u8 ballContactArray[2][5][2][2][4];
-extern f32 ContactPerfectThresholds[3][3];
-
 // .text:0x00011ED0 size:0x60C mapped:0x80650f64
 void calculateContactAndHitType(void) {
     f32 contactSize;
     f32 chargeUp;
-    // arr[0][x] is low threshold, arr[1][x] is high threshold
-    f32 arr[2][4];
+    f32 thresholds[2][4]; // [0] for a contact size of 0, [1] for 100
 
     f32 diff;
     f32 contactQualityAbsolute;
@@ -1136,9 +1101,9 @@ void calculateContactAndHitType(void) {
         contactSize *= chemBobbleMults.chemMult[g_Batter.chemLinksOnBase - 1];
     }
     
-    for (j = 0; j < ARRAY_SIZE(arr); j++) {
-        for (i = 0; i < ARRAY_SIZE(*arr); i++) {
-            arr[j][i] = ballContactArray[g_Batter.trimmedBat][g_Batter.hitGeneralType][g_Batter.easyBatting][j][i];
+    for (j = 0; j < ARRAY_SIZE(thresholds); j++) {
+        for (i = 0; i < ARRAY_SIZE(*thresholds); i++) {
+            thresholds[j][i] = ballContactArray[g_Batter.trimmedBat][g_Batter.hitGeneralType][g_Batter.easyBatting][j][i];
         }
     }
 
@@ -1163,8 +1128,8 @@ void calculateContactAndHitType(void) {
     }
     g_Batter.contactQualityAbsolute = contactQualityAbsolute;
     for (i = 0; i < ARRAY_SIZE(g_Batter.contactTypeThresholds); i++) {
-        diff = arr[1][i] - arr[0][i];
-        g_Batter.contactTypeThresholds[i] = arr[0][i] + (contactSize / 100.f) * diff;
+        diff = thresholds[1][i] - thresholds[0][i];
+        g_Batter.contactTypeThresholds[i] = thresholds[0][i] + (contactSize / 100.f) * diff;
     }
     for (i = 0; i < ARRAY_SIZE(g_Batter.contactTypeThresholds); i++) {
         if (g_Batter.contactTypeThresholds[i] > g_Batter.contactQualityAbsolute) {
@@ -1221,17 +1186,18 @@ void calculateContactAndHitType(void) {
             contactHitType = HIT_TYPE_SLAP_NICE;
         }
 
+        // BUG: always overwritten just below, so the star pitch row of hitTrajOptions is never used.
         if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
-            g_Batter.hitType = 0x12;
+            g_Batter.hitType = HIT_TYPE_STAR_PITCH;
         }
-        
-        if (g_Pitcher.ChargePitchType == 3) {
+
+        if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) {
                 g_Batter.hitType = contactHitType + HIT_TYPE_PERFECT_PITCH;
             } else {
                 g_Batter.hitType = contactHitType + HIT_TYPE_PERFECT_PITCH_CHARGE;
             }
-        } else if (g_Pitcher.TypeOfPitch == 0) {
+        } else if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CURVE) {
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) {
                 g_Batter.hitType = contactHitType + HIT_TYPE_SLAP;
             } else {
@@ -1247,23 +1213,30 @@ void calculateContactAndHitType(void) {
     }
 }
 
-extern s16 BattingAngleRanges[3][2][15][2];
-extern s16 BarrelBatterBattingAngleRanges[3][2][15][2];
-extern s16 ToyFieldBattingAngleRanges[3][2][15][2];
+// Up or down on the stick or D-pad at contact
+typedef enum _STICK_UP_DOWN_INPUT {
+    STICK_UP_DOWN_INPUT_NONE,
+    STICK_UP_DOWN_INPUT_UP,
+    STICK_UP_DOWN_INPUT_DOWN,
+} STICK_UP_DOWN_INPUT;
 
-static inline InputStruct* selectBattingInput(void) {
-    InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+// The five launch angle zones of a hit, the order of trajZones and of the vertical angle tables
+typedef enum _TRAJ_ZONE {
+    TRAJ_ZONE_BOTTOM,
+    TRAJ_ZONE_LOW,
+    TRAJ_ZONE_MID,
+    TRAJ_ZONE_HIGH,
+    TRAJ_ZONE_TOP,
+    TRAJ_ZONE_COUNT,
+} TRAJ_ZONE;
 
-    if (ACTIVE_TUTORIAL()) {
-        inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
-    } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
-                   g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
-        inputs = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
-    } else if (g_d_GameSettings.minigamesEnabled) {
-        inputs = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
-    }
-    return inputs;
-}
+// Rows of hitTrajOverrideVertAngleRanges, plus one. Both rows hold the same pop-up angles.
+enum {
+    TRAJ_OVERRIDE_NONE,
+    TRAJ_OVERRIDE_POPUP_A,
+    TRAJ_OVERRIDE_POPUP_B,
+};
+
 
 // .text:0x00011B9C size:0x334 mapped:0x80650c30
 void calculateBallHorizontalAngleHit(void) {
@@ -1316,7 +1289,7 @@ void calculateBallHorizontalAngleHit(void) {
         horizAngle = angleRangeLower;
     }
 
-    horizAngle += 0x400;
+    horizAngle += SANG_ANG_90; // the table measures from straight up the middle
 
     if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
         if (horizAngle <= SANG_ANG_180) {
@@ -1332,17 +1305,16 @@ void calculateBallHorizontalAngleHit(void) {
                g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
         g_Ball.Hit_HorizontalAngle = normalizeAngle(horizAngle);
     }
-    
 }
 
 // .text:0x00011468 size:0x734 mapped:0x806504fc
 void calculateVerticalAngle(void) {
     InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
-    int hitGeneral = g_Batter.hitGeneralType;
-    int trajOverrideCode = 0;
-    int upDown = 0;
+    int swingType = g_Batter.hitGeneralType;
+    int trajOverrideCode = TRAJ_OVERRIDE_NONE;
+    int stick = STICK_UP_DOWN_INPUT_NONE;
     int launchAngle;
-    int lowerRange, higherRange;
+    int lowerAngle, upperAngle;
 
     if (ACTIVE_TUTORIAL()) {
         inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
@@ -1354,17 +1326,17 @@ void calculateVerticalAngle(void) {
     }
 
     if (g_Batter.captainStarSwingActivated) {
-        lowerRange =
+        lowerAngle =
             CaptainStarSwingBattingVerticalAngleRanges[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType][0];
-        higherRange =
+        upperAngle =
             CaptainStarSwingBattingVerticalAngleRanges[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType][1];
     } else if (g_Batter.moonShotInd) {
-        lowerRange = HitVertTrajRanges[1][g_Batter.contactType][2][0];
-        higherRange = HitVertTrajRanges[1][g_Batter.contactType][2][1];
+        lowerAngle = HitVertTrajRanges[1][g_Batter.contactType][2][0];
+        upperAngle = HitVertTrajRanges[1][g_Batter.contactType][2][1];
     } else if (g_Batter.nonCaptainStarSwingActivated) {
-        lowerRange = NonCaptainStarSwingBattingVerticalAngleRanges[g_Batter.nonCaptainStarSwingActivated - 1]
+        lowerAngle = NonCaptainStarSwingBattingVerticalAngleRanges[g_Batter.nonCaptainStarSwingActivated - 1]
                                                                   [g_Batter.contactType][0];
-        higherRange = NonCaptainStarSwingBattingVerticalAngleRanges[g_Batter.nonCaptainStarSwingActivated - 1]
+        upperAngle = NonCaptainStarSwingBattingVerticalAngleRanges[g_Batter.nonCaptainStarSwingActivated - 1]
                                                                    [g_Batter.contactType][1];
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
         int ang = 0;
@@ -1378,126 +1350,132 @@ void calculateVerticalAngle(void) {
         } else {
             launchAngle = bB_launchAngles[1][ang];
         }
-        goto skipRandomLaunchAngles;
+        goto haveLaunchAngle;
     } else {
-        u8 sp8[5];
-        int color;
-        int trajOverrideIndicator;
-        int trajBitIndicators;
-        u8 r5;
+        u8 zoneWeights[TRAJ_ZONE_COUNT];
+        int hudPopup;
+        int forceHighFlags;
+        int zoneFlags;
+        u8 highLow;
         if (g_Batter.aiControlledInd == 0) {
             if (inputs->buttonInput & INPUT_BUTTON_UP) {
-                upDown = 1;
+                stick = STICK_UP_DOWN_INPUT_UP;
             } else if (inputs->buttonInput & INPUT_BUTTON_DOWN) {
-                upDown = 2;
+                stick = STICK_UP_DOWN_INPUT_DOWN;
             }
         } else {
             if (g_AiLogic.batterAIUpDownInput == 0) {
-                upDown = 2;
+                stick = STICK_UP_DOWN_INPUT_DOWN;
             } else if (g_AiLogic.batterAIUpDownInput == 2) {
-                upDown = 1;
+                stick = STICK_UP_DOWN_INPUT_UP;
             }
         }
-        r5 = g_Batter.trajectoryHighLow;
+        highLow = g_Batter.trajectoryHighLow;
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
             trajZones* t = &bODTrajProbabilities[g_Batter.contactType];
-            sp8[0] = t->bottom;
-            sp8[1] = t->low;
-            sp8[2] = t->mid;
-            sp8[3] = t->high;
-            sp8[4] = t->top;
+            zoneWeights[TRAJ_ZONE_BOTTOM] = t->bottom;
+            zoneWeights[TRAJ_ZONE_LOW] = t->low;
+            zoneWeights[TRAJ_ZONE_MID] = t->mid;
+            zoneWeights[TRAJ_ZONE_HIGH] = t->high;
+            zoneWeights[TRAJ_ZONE_TOP] = t->top;
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 trajZones* t =
-                    &ToyFieldBattingVerticalAngleRanges[r5][hitGeneral][g_Batter.easyBatting][g_Batter.contactType];
-                sp8[0] = t->bottom;
-                sp8[1] = t->low;
-                sp8[2] = t->mid;
-                sp8[3] = t->high;
-                sp8[4] = t->top;
+                    &ToyFieldBattingVerticalAngleRanges[highLow][swingType][g_Batter.easyBatting][g_Batter.contactType];
+                zoneWeights[TRAJ_ZONE_BOTTOM] = t->bottom;
+                zoneWeights[TRAJ_ZONE_LOW] = t->low;
+                zoneWeights[TRAJ_ZONE_MID] = t->mid;
+                zoneWeights[TRAJ_ZONE_HIGH] = t->high;
+                zoneWeights[TRAJ_ZONE_TOP] = t->top;
             } else {
                 trajZones* t =
-                    &BattingVerticalAngleRangeProbabilities[r5][hitGeneral][g_Batter.easyBatting][g_Batter.contactType];
-                sp8[0] = t->bottom;
-                sp8[1] = t->low;
-                sp8[2] = t->mid;
-                sp8[3] = t->high;
-                sp8[4] = t->top;
+                    &BattingVerticalAngleRangeProbabilities[highLow][swingType][g_Batter.easyBatting][g_Batter.contactType];
+                zoneWeights[TRAJ_ZONE_BOTTOM] = t->bottom;
+                zoneWeights[TRAJ_ZONE_LOW] = t->low;
+                zoneWeights[TRAJ_ZONE_MID] = t->mid;
+                zoneWeights[TRAJ_ZONE_HIGH] = t->high;
+                zoneWeights[TRAJ_ZONE_TOP] = t->top;
             }
-            trajOverrideIndicator = hitTrajOptions[g_Batter.hitType]._0[3 - g_Batter.easyBatting];
-            trajBitIndicators = hitTrajOptions[g_Batter.hitType]._0[3 - g_Batter.easyBatting];
-            color = hitTrajOptions[g_Batter.hitType]._10;
+            forceHighFlags = hitTrajOptions[g_Batter.hitType].options[HIT_OPTION_TRAJECTORY_FLAGS - g_Batter.easyBatting];
+            zoneFlags = hitTrajOptions[g_Batter.hitType].options[HIT_OPTION_TRAJECTORY_FLAGS - g_Batter.easyBatting];
+            hudPopup = hitTrajOptions[g_Batter.hitType].hudPopup;
 
-            if (trajOverrideIndicator & 0x0f000000) {
-                trajOverrideCode = 1;
-                if ((trajOverrideIndicator & 0x0f000000) == 0x2000000) {
-                    if (upDown == 2) {
-                        trajOverrideCode = 0;
-                        color = 2;
+            // The top and bottom digits of the flags can force a pop-up. A 2 there is cancelled by holding
+            // down, a 3 by holding up. The shipped table only uses 1, which can't be cancelled.
+            if (forceHighFlags & 0x0F000000) {
+                trajOverrideCode = TRAJ_OVERRIDE_POPUP_A;
+                if ((forceHighFlags & 0x0F000000) == 0x02000000) {
+                    if (stick == STICK_UP_DOWN_INPUT_DOWN) {
+                        trajOverrideCode = TRAJ_OVERRIDE_NONE;
+                        hudPopup = 2;
                     }
-                } else if (((trajOverrideIndicator & 0x0f000000) == 0x3000000) && (upDown == 1)) {
-                    trajOverrideCode = 0;
-                    color = 2;
+                } else if (((forceHighFlags & 0x0F000000) == 0x03000000) && (stick == STICK_UP_DOWN_INPUT_UP)) {
+                    trajOverrideCode = TRAJ_OVERRIDE_NONE;
+                    hudPopup = 2;
                 }
-            } else if (trajBitIndicators & 0xf) {
-                trajOverrideCode = 2;
-                if ((trajBitIndicators & 0xf) == 2) {
-                    if (upDown == 2) {
-                        trajOverrideCode = 0;
-                        color = 2;
+            } else if (zoneFlags & 0xF) {
+                trajOverrideCode = TRAJ_OVERRIDE_POPUP_B;
+                if ((zoneFlags & 0xF) == 2) {
+                    if (stick == STICK_UP_DOWN_INPUT_DOWN) {
+                        trajOverrideCode = TRAJ_OVERRIDE_NONE;
+                        hudPopup = 2;
                     }
-                } else if ((trajBitIndicators & 0xf) == 3 && (upDown == 1)) {
-                    trajOverrideCode = 0;
-                    color = 2;
+                } else if ((zoneFlags & 0xF) == 3 && (stick == STICK_UP_DOWN_INPUT_UP)) {
+                    trajOverrideCode = TRAJ_OVERRIDE_NONE;
+                    hudPopup = 2;
                 }
             }
 
-            if (color == 1) {
+            if (hudPopup == 1) {
                 g_UnkSound_32718.hudPopupCode = 2;
-            } else if (color == 2) {
+            } else if (hudPopup == 2) {
                 g_UnkSound_32718.hudPopupCode = 3;
             }
 
-            if (trajOverrideCode == 0) {
+            if (trajOverrideCode == TRAJ_OVERRIDE_NONE) {
                 int i;
-                for (i = 0; i < 5; i++) {
-                    if (!(trajBitIndicators & (0xf << (6 - (i + 1))))) {
-                        sp8[i] = 0;
+                // The five digits between them say which zones are allowed.
+                // BUG: the mask moves one bit per zone instead of one digit, so a cleared digit doesn't
+                // remove its zone.
+                for (i = 0; i < TRAJ_ZONE_COUNT; i++) {
+                    if (!(zoneFlags & (0xF << (6 - (i + 1))))) {
+                        zoneWeights[i] = 0;
                     }
                 }
 
-                if (upDown == 2) {
-                    sp8[4] += sp8[0];
-                    sp8[0] = 0;
-                } else if (upDown == 1) {
-                    sp8[0] += sp8[3] + sp8[4];
-                    sp8[3] = 0;
-                    sp8[4] = 0;
+                // Holding down lifts the ball, holding up keeps it on the ground.
+                if (stick == STICK_UP_DOWN_INPUT_DOWN) {
+                    zoneWeights[TRAJ_ZONE_TOP] += zoneWeights[TRAJ_ZONE_BOTTOM];
+                    zoneWeights[TRAJ_ZONE_BOTTOM] = 0;
+                } else if (stick == STICK_UP_DOWN_INPUT_UP) {
+                    zoneWeights[TRAJ_ZONE_BOTTOM] += zoneWeights[TRAJ_ZONE_HIGH] + zoneWeights[TRAJ_ZONE_TOP];
+                    zoneWeights[TRAJ_ZONE_HIGH] = 0;
+                    zoneWeights[TRAJ_ZONE_TOP] = 0;
                 }
             }
         }
 
         if (trajOverrideCode) {
-            lowerRange = hitTrajOverrideVertAngleRanges[trajOverrideCode - 1][0];
-            higherRange = hitTrajOverrideVertAngleRanges[trajOverrideCode - 1][1];
+            lowerAngle = hitTrajOverrideVertAngleRanges[trajOverrideCode - 1][0];
+            upperAngle = hitTrajOverrideVertAngleRanges[trajOverrideCode - 1][1];
         } else {
-            int weightedRand = RandomIndexFromWeights((u8*)&sp8, 5);
+            int zone = RandomIndexFromWeights(zoneWeights, TRAJ_ZONE_COUNT);
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                lowerRange = toyFieldHitVertTraj[hitGeneral][g_Batter.contactType][weightedRand][0];
-                higherRange = toyFieldHitVertTraj[hitGeneral][g_Batter.contactType][weightedRand][1];
+                lowerAngle = toyFieldHitVertTraj[swingType][g_Batter.contactType][zone][0];
+                upperAngle = toyFieldHitVertTraj[swingType][g_Batter.contactType][zone][1];
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-                lowerRange = bODHitVertTraj[g_Batter.contactType][weightedRand][0];
-                higherRange = bODHitVertTraj[g_Batter.contactType][weightedRand][1];
+                lowerAngle = bODHitVertTraj[g_Batter.contactType][zone][0];
+                upperAngle = bODHitVertTraj[g_Batter.contactType][zone][1];
             } else {
-                lowerRange = HitVertTrajRanges[hitGeneral][g_Batter.contactType][weightedRand][0];
-                higherRange = HitVertTrajRanges[hitGeneral][g_Batter.contactType][weightedRand][1];
+                lowerAngle = HitVertTrajRanges[swingType][g_Batter.contactType][zone][0];
+                upperAngle = HitVertTrajRanges[swingType][g_Batter.contactType][zone][1];
             }
         }
     }
 
-    launchAngle = lowerRange + g_Ball.StaticRandomInt1 % (higherRange - lowerRange);
+    launchAngle = lowerAngle + g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle);
     
-skipRandomLaunchAngles:
+haveLaunchAngle:
     if (ACTIVE_TUTORIAL())
     {
         g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
@@ -1519,7 +1497,7 @@ skipRandomLaunchAngles:
 // .text:0x00010D00 size:0x768 mapped:0x8064fd94
 void calculateHorizontalPower(void) {
     f32 charged = g_Batter.chargeUp;
-    hitball_power_range* contactArray = &BallHitArray[g_Batter.hitGeneralType][g_Batter.contactType];
+    HitPowerRange* contactArray = &BallHitArray[g_Batter.hitGeneralType][g_Batter.contactType];
     f32 lower, upper, calcedDistance, power;
     if (g_Batter.captainStarSwingActivated) {
         contactArray = &CaptainStarSwingExitVelocityArray[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType];
@@ -1549,34 +1527,29 @@ void calculateHorizontalPower(void) {
     if (g_Batter.captainStarSwingActivated) {
         power = 100.0f;
     } else if (charged > 0.0f) {
-        // issue here
-        // lbl_3_rodata_6E8 is 1.0f
-        // const_UintToDouble is int->float
-        f32 v;
-        f32 v2;
-        f32 v3;
-        f32 power1;
-        f32 power2;
+        // Charging past the peak brings the power back down towards the slap power.
+        f32 powerRange;
+        f32 lostPower;
 
         power = g_Batter.hitPower_capped[BAT_CONTACT_TYPE_CHARGE];
-        v = (g_Batter.hitPower_capped[BAT_CONTACT_TYPE_CHARGE] - g_Batter.hitPower_capped[BAT_CONTACT_TYPE_SLAP]);
-        power1 = v * g_hitFloats.overChargeLerpBtwnSlapAndChargePower;
-        power1 = power1 * (1.0f - g_Batter.chargeDown);
-        power -= power1;
+        powerRange = (g_Batter.hitPower_capped[BAT_CONTACT_TYPE_CHARGE] - g_Batter.hitPower_capped[BAT_CONTACT_TYPE_SLAP]);
+        lostPower = powerRange * g_hitFloats.overChargeLerpBtwnSlapAndChargePower;
+        lostPower = lostPower * (1.0f - g_Batter.chargeDown);
+        power -= lostPower;
     } else {
         power = (f32)g_Batter.hitPower_capped[BAT_CONTACT_TYPE_SLAP];
     }
 
     if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE &&
         g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
-        int contactQuality = 2;
+        int contactKind = 2; // 0 perfect, 1 nice, 2 sour
         if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
-            contactQuality = 1;
+            contactKind = 1;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            contactQuality = 0;
+            contactKind = 0;
         }
         power *= LinearInterpolateToNewRange(g_Pitcher.calced_cursedBall, 0.0f, 100.0f,
-                                             cursedBallHitPowerMults[contactQuality][0], cursedBallHitPowerMults[contactQuality][1]);
+                                             cursedBallHitPowerMults[contactKind][0], cursedBallHitPowerMults[contactKind][1]);
     }
 
     if (g_Batter.chemLinksOnBase != 0 && charged > 0.0f) {
@@ -1584,7 +1557,7 @@ void calculateHorizontalPower(void) {
     }
 
     if (g_Batter.hitType >= 0) {
-        power = power * (s32)hitTrajOptions[g_Batter.hitType]._0[1 - g_Batter.easyBatting] / 100.0f;
+        power = power * (s32)hitTrajOptions[g_Batter.hitType].options[HIT_OPTION_POWER_PERCENT - g_Batter.easyBatting] / 100.0f;
     }
 
     power = calcedDistance * (power / 100.0f * (hitPowerStatMultRange[1] - hitPowerStatMultRange[0]) + hitPowerStatMultRange[0]);
@@ -1597,7 +1570,7 @@ void calculateHorizontalPower(void) {
 
             g_Ball.bODQualifyingHitInd = 1;
             g_Minigame.bODAngleIndexBasedOnHitPower = 0;
-            power *= bOD_ballConsts._08;
+            power *= bOD_ballConsts.perfectHitPowerMult;
 
             for (; g_Minigame.bODAngleIndexBasedOnHitPower < 5; g_Minigame.bODAngleIndexBasedOnHitPower++) {
                 if (power < bODPowerThresholdsForVertAngles[g_Minigame.bODAngleIndexBasedOnHitPower]) {
@@ -1617,15 +1590,17 @@ void calculateHorizontalPower(void) {
     g_Ball.hittingAddedGravityFactor = contactArray->addedGravity * 1e-5f;
 
     if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE) {
-        int ballAngle1 = g_Ball.Hit_HorizontalAngle;
+        // Scale by the batter's push/pull power at this angle. ballAngle runs from the foul line on
+        // the batter's opposite side (0) to the one on his pull side (0x400).
+        int horizAngle = g_Ball.Hit_HorizontalAngle;
         int ballAngle;
         int zone;
-        if (ballAngle1 < 0x200) {
+        if (horizAngle < 0x200) {
             ballAngle = 0;
-        } else if (ballAngle1 > 0x600) {
+        } else if (horizAngle > 0x600) {
             ballAngle = 0x400;
         } else {
-            ballAngle = ballAngle1 - 0x200;
+            ballAngle = horizAngle - 0x200;
         }
 
         if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
@@ -1661,36 +1636,28 @@ void calculateHorizontalPower(void) {
     }
 }
 
-// UNUSED .text:0x00010A80 size:0x280 mapped:0x8064fb14
+// .text:0x00010A80 size:0x280 mapped:0x8064fb14
 void calculateBuntHorizontalAngle(void) {
     InputStruct* inputs;
     BOOL pullInd = FALSE;
-    int horizAngle, ang0Low, ang0High, ang1Low, ang1High, lowerBunt, upperBunt, size;
-    u8 contact;
+    int horizAngle, lowAtSize0, highAtSize0, lowAtSize100, highAtSize100, lowerAngle, upperAngle, contactSize;
+    u8 contactType;
 
-    inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
-    if (ACTIVE_TUTORIAL()) {
-        inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
-    } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
-                   g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
-        inputs = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
-    } else if (g_d_GameSettings.minigamesEnabled) {
-        inputs = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
-    }
+    inputs = selectBattingInput();
 
-    contact = g_Batter.contactType;
-    ang0Low = buntHorizontalAngles0OnRight[contact][0][0];
-    ang0High = buntHorizontalAngles0OnRight[contact][0][1];
-    ang1Low = buntHorizontalAngles0OnRight[contact][1][0];
-    ang1High = buntHorizontalAngles0OnRight[contact][1][1];
-    size = g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP];
+    contactType = g_Batter.contactType;
+    lowAtSize0 = buntHorizontalAngles0OnRight[contactType][0][0];
+    highAtSize0 = buntHorizontalAngles0OnRight[contactType][0][1];
+    lowAtSize100 = buntHorizontalAngles0OnRight[contactType][1][0];
+    highAtSize100 = buntHorizontalAngles0OnRight[contactType][1][1];
+    contactSize = g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP];
 
-    upperBunt = ang0High + (((ang1High - ang0High) * size) / 100);
-    lowerBunt = ang0Low + (((ang1Low - ang0Low) * size) / 100);
+    upperAngle = highAtSize0 + (((highAtSize100 - highAtSize0) * contactSize) / 100);
+    lowerAngle = lowAtSize0 + (((lowAtSize100 - lowAtSize0) * contactSize) / 100);
 
-    horizAngle = lowerBunt + (g_Ball.StaticRandomInt1 % (upperBunt - lowerBunt));
+    horizAngle = lowerAngle + (g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle));
 
-    if (contact >= HIT_CONTACT_TYPE_RIGHT_NICE && contact <= HIT_CONTACT_TYPE_LEFT_NICE) {
+    if (contactType >= HIT_CONTACT_TYPE_RIGHT_NICE && contactType <= HIT_CONTACT_TYPE_LEFT_NICE) {
         if (inputs->buttonInput & INPUT_BUTTON_LEFT) {
             if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
                 pullInd = TRUE;
@@ -1702,7 +1669,7 @@ void calculateBuntHorizontalAngle(void) {
         } else {
             pullInd = g_Ball.StaticRandomInt2 % 2;
         }
-    } else if (contact == HIT_CONTACT_TYPE_RIGHT_SOUR) {
+    } else if (contactType == HIT_CONTACT_TYPE_RIGHT_SOUR) {
         pullInd = TRUE;
     }
 
@@ -1722,26 +1689,24 @@ void calculateBuntHorizontalAngle(void) {
 }
 
 // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
-// Never called. See the note on calculateBuntVerticalAngle() near the top of
-// this file: the declaration order here differs from that copy on purpose.
+// Never called. See the note on calculateBuntVerticalAngle().
 static void calculateBuntVerticalAngle_unused(void) {
-    // TODO this needs better variable names, probably better function name too
-    int rng, ang0Low, ang0High, ang1Low, ang1High, contactLow, contactHigh, contact;
-    rng = 0;
+    int variant, lowAtSize0, highAtSize0, lowAtSize100, highAtSize100, lowerAngle, upperAngle, contactType;
+    variant = 0;
     if (g_Ball.StaticRandomInt1 % 2) {
-        rng = 1;
+        variant = 1;
     }
 
-    contact = g_Batter.contactType;
-    ang0Low = buntVerticalAngles[contact][0][rng][0];
-    ang0High = buntVerticalAngles[contact][0][rng][1];
-    ang1Low = buntVerticalAngles[contact][1][rng][0];
-    ang1High = buntVerticalAngles[contact][1][rng][1];
+    contactType = g_Batter.contactType;
+    lowAtSize0 = buntVerticalAngles[contactType][0][variant][0];
+    highAtSize0 = buntVerticalAngles[contactType][0][variant][1];
+    lowAtSize100 = buntVerticalAngles[contactType][1][variant][0];
+    highAtSize100 = buntVerticalAngles[contactType][1][variant][1];
 
-    contactLow = ang0Low + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1Low - ang0Low)) / 100);
-    contactHigh = ang0High + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1High - ang0High)) / 100);
+    lowerAngle = lowAtSize0 + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (lowAtSize100 - lowAtSize0)) / 100);
+    upperAngle = highAtSize0 + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (highAtSize100 - highAtSize0)) / 100);
     
-    g_Ball.Hit_VerticalAngle = contactLow + (g_Ball.StaticRandomInt1 % (contactHigh - contactLow));
+    g_Ball.Hit_VerticalAngle = lowerAngle + (g_Ball.StaticRandomInt1 % (upperAngle - lowerAngle));
 
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
@@ -1760,14 +1725,14 @@ static void calculateBuntVerticalAngle_unused(void) {
 
 // .text:0x0001087C size:0x7C mapped:0x8064f910
 void calculateBuntHorizontalPower(void) {
-    s32 min_power = buntPower[g_Batter.contactType][0];
-    s32 max_power = buntPower[g_Batter.contactType][1];
+    s32 minPower = buntPower[g_Batter.contactType][0];
+    s32 maxPower = buntPower[g_Batter.contactType][1];
 
-    s32 diff = max_power - min_power;
+    s32 diff = maxPower - minPower;
 
-    s32 horizontal_power = g_Ball.StaticRandomInt1 % diff;
-    horizontal_power += min_power;
-    g_Ball.Hit_HorizontalPower = horizontal_power;
+    s32 power = g_Ball.StaticRandomInt1 % diff;
+    power += minPower;
+    g_Ball.Hit_HorizontalPower = power;
 
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_HorizontalPower = g_Practice.practice_hitHorizontalPower;
@@ -1776,23 +1741,22 @@ void calculateBuntHorizontalPower(void) {
 
 // .text:0x00010470 size:0x40C mapped:0x8064f504
 void calculateBallVelocityAcceleration(void) {
-    f32 s_verticalAngle, power, s_horizontalAngle, c_horizontalAngle, c_verticalAngle, verticalAngle, horizontalAngle,
-        tmp_horizontalAngle, tmp_verticalAngle;
+    f32 sinVert, power, cosHoriz, sinHoriz, horizPower, x, z, horizAngle, vertAngle;
 
     power = g_Ball.Hit_HorizontalPower / 2.f;
-    tmp_horizontalAngle = shortAngleToRad_Capped(g_Ball.Hit_HorizontalAngle);
-    tmp_verticalAngle = shortAngleToRad_Capped(g_Ball.Hit_VerticalAngle);
-    s_verticalAngle = SINF(tmp_verticalAngle);
-    c_verticalAngle = COSF(tmp_verticalAngle) * power;
-    s_horizontalAngle = COSF(tmp_horizontalAngle);
-    c_horizontalAngle = SINF(tmp_horizontalAngle);
+    horizAngle = shortAngleToRad_Capped(g_Ball.Hit_HorizontalAngle);
+    vertAngle = shortAngleToRad_Capped(g_Ball.Hit_VerticalAngle);
+    sinVert = SINF(vertAngle);
+    horizPower = COSF(vertAngle) * power;
+    cosHoriz = COSF(horizAngle);
+    sinHoriz = SINF(horizAngle);
 
-    verticalAngle = s_horizontalAngle * c_verticalAngle;
-    horizontalAngle = c_horizontalAngle * c_verticalAngle;
+    x = cosHoriz * horizPower;
+    z = sinHoriz * horizPower;
 
-    g_Ball.physicsSubstruct.velocity.x = (verticalAngle) / 100.f;
-    g_Ball.physicsSubstruct.velocity.y = (power * s_verticalAngle) / 100.f;
-    g_Ball.physicsSubstruct.velocity.z = (horizontalAngle) / 100.f;
+    g_Ball.physicsSubstruct.velocity.x = (x) / 100.f;
+    g_Ball.physicsSubstruct.velocity.y = (power * sinVert) / 100.f;
+    g_Ball.physicsSubstruct.velocity.z = (z) / 100.f;
 
     g_Ball.physicsSubstruct.acceleration.x = 0.f;
     g_Ball.physicsSubstruct.acceleration.y = g_Ball.hittingAddedGravityFactor;
@@ -1853,16 +1817,16 @@ void calculateBallVelocityAcceleration(void) {
         power *= contactQual;
 
         if (power < 0.f) {
-            verticalAngle = -c_horizontalAngle;
-            horizontalAngle = s_horizontalAngle;
+            x = -sinHoriz;
+            z = cosHoriz;
             power = -power;
         } else if (contactQual > 0.f) {
-            verticalAngle = c_horizontalAngle;
-            horizontalAngle = -s_horizontalAngle;
+            x = sinHoriz;
+            z = -cosHoriz;
         }
 
-        g_Ball.physicsSubstruct.acceleration.x = verticalAngle * power * s_ballCurveData[hasSuperCurve].y;
-        g_Ball.physicsSubstruct.acceleration.z = horizontalAngle * power * s_ballCurveData[hasSuperCurve].z;
+        g_Ball.physicsSubstruct.acceleration.x = x * power * s_ballCurveData[hasSuperCurve].y;
+        g_Ball.physicsSubstruct.acceleration.z = z * power * s_ballCurveData[hasSuperCurve].z;
 
         if (g_Ball.physicsSubstruct.acceleration.z > 0.f) {
             g_Ball.physicsSubstruct.acceleration.z = -g_Ball.physicsSubstruct.acceleration.z;
