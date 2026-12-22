@@ -18,8 +18,8 @@ extern u8 challengeCaptainCharIDs[];
 extern u8 CharacterHandFiles[];
 extern u8 HandPoseEventSetFiles[];
 
-Vec lbl_2_data_12EA8 = {0.8f, 0.8f, 0.8f};
-Vec lbl_2_data_12EB4 = {0.8f, 0.8f, 0.8f};
+Vec menuActorScale = {0.8f, 0.8f, 0.8f};
+Vec menuActorScaleUnbounded = {0.8f, 0.8f, 0.8f};
 
 /*
  * A partial copy of CharacterCaptainSelectModelFiles (captain_model_load.c),
@@ -87,7 +87,7 @@ MatchFileDescriptor CharacterCaptainSelectModelFiles_text42BE8[NUM_CHOOSABLE_CHA
 void *lbl_2_data_13220 = CharacterHandFiles;
 void *lbl_2_data_13224 = HandPoseEventSetFiles;
 
-DrawCallbackNode lbl_2_data_13228[2] = {{2, drawMenuDebugGrid}, {2, drawMenuDebugGrid}};
+DrawCallbackNode menuDebugGridCallbacks[2] = {{2, drawMenuDebugGrid}, {2, drawMenuDebugGrid}};
 u16 fontGlyphWidths[2] = {22, 11};
 
 MatchFileDescriptor challengeMapTexturesFileDescriptorChallengeScript =
@@ -113,10 +113,10 @@ MatchFileDescriptor menuFontFileDescriptor =
     {ASSET_TEX_MENU_FONT_NINTENDO_LOGO_AND_FRAMES};
 
 
-Vec lbl_2_data_132EC = {0.0f, 0.0f, 0.0f};
-Vec lbl_2_data_132F8 = {0.0f, 0.0f, 0.0f};
-Vec lbl_2_data_13304 = {0.0f, 0.0f, 0.0f};
-Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
+Vec menuPreviewRotation = {0.0f, 0.0f, 0.0f};
+Vec menuPreviewPrevPos = {0.0f, 0.0f, 0.0f};
+Vec menuPreviewStickRotation = {0.0f, 0.0f, 0.0f};
+Vec menuPreviewStickPrevPos = {0.0f, 0.0f, 0.0f};
 DrawCallbackNode lbl_2_data_1331C = {2, drawMenuActorTable};
 ParticleBurstParams challengeParticleBurstParams = {
     NULL, 4, 20, 80000, 30000,

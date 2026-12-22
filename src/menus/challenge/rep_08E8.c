@@ -46,19 +46,19 @@ extern MenuWorkBuffer *menuWork;
 extern u8 menuCamera[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
-extern u8 lbl_2_data_13228[];
+extern u8 menuDebugGridCallbacks[];
 extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
 extern u32 *challengeParticleBurst;
 extern u8 *hugeAnimStructPtr;
 extern u8 lbl_800EFBA4[];
-extern Vec lbl_2_data_13304;
-extern Vec lbl_2_data_13310;
-extern Vec lbl_2_data_132EC;
-extern Vec lbl_2_data_132F8;
-extern u8 lbl_2_data_12EA8[];
-extern u8 lbl_2_data_12EB4[];
+extern Vec menuPreviewStickRotation;
+extern Vec menuPreviewStickPrevPos;
+extern Vec menuPreviewRotation;
+extern Vec menuPreviewPrevPos;
+extern u8 menuActorScale[];
+extern u8 menuActorScaleUnbounded[];
 extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 memoryUsedOrStorage[];
@@ -892,19 +892,19 @@ void menuPreview_updateFacing(void) {
     MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->position, sizeof(Vec));
-    PSVECSubtract(&pos, &lbl_2_data_132F8, &delta);
+    PSVECSubtract(&pos, &menuPreviewPrevPos, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         previewFacing = atan2Safe(delta.z, delta.x);
     }
-    memcpy(&lbl_2_data_132F8, &player->position, sizeof(Vec));
+    memcpy(&menuPreviewPrevPos, &player->position, sizeof(Vec));
     player->position.x = pos.x;
     player->position.y = pos.y;
     player->position.z = pos.z;
-    player->rotation.x = lbl_2_data_132EC.x;
+    player->rotation.x = menuPreviewRotation.x;
     player->rotation.y = previewFacing;
-    player->rotation.z = lbl_2_data_132EC.z;
+    player->rotation.z = menuPreviewRotation.z;
 }
 
 // .text:0x00048A1C size:0x1C4 mapped:0x80687AB0
@@ -914,7 +914,7 @@ void menuPreview_moveWithStick(void) {
     MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->position, sizeof(Vec));
-    PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
+    PSVECSubtract(&pos, &menuPreviewStickPrevPos, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     pos.x += g_PadInput[menuWork->activePort].stickX / 768.0f;
@@ -922,18 +922,18 @@ void menuPreview_moveWithStick(void) {
     if (0.0f != delta.x || 0.0f != delta.z) {
         stickMoveFacing = atan2Safe(delta.z, delta.x);
     }
-    memcpy(&lbl_2_data_13310, &player->position, sizeof(Vec));
+    memcpy(&menuPreviewStickPrevPos, &player->position, sizeof(Vec));
     player->position.x = pos.x;
     player->position.y = pos.y;
     player->position.z = pos.z;
-    player->rotation.x = lbl_2_data_13304.x;
+    player->rotation.x = menuPreviewStickRotation.x;
     player->rotation.y = stickMoveFacing;
-    player->rotation.z = lbl_2_data_13304.z;
+    player->rotation.z = menuPreviewStickRotation.z;
 }
 
 // .text:0x000489DC size:0x40 mapped:0x80687A70
 void addMenuDebugGridDrawCallback(void) {
-    addDrawCallback(12, lbl_2_data_13228 + drawBufferIndex * 8);
+    addDrawCallback(12, menuDebugGridCallbacks + drawBufferIndex * 8);
 }
 
 // .text:0x000487A0 size:0x23C mapped:0x80687834
@@ -1090,7 +1090,7 @@ void updateMenuSceneActors(void) {
                         rotScale * *(f32 *)(sub + 0x48));
 
         if (menuWork->cameraUnbounded == 0) {
-            memcpy(&tmp, lbl_2_data_12EA8, 12);
+            memcpy(&tmp, menuActorScale, 12);
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && i == 0) {
                 PSVECScale(&tmp, 0.8f, &tmp);
                 CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
@@ -1098,7 +1098,7 @@ void updateMenuSceneActors(void) {
                 CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
             }
         } else {
-            memcpy(&tmp, lbl_2_data_12EB4, 12);
+            memcpy(&tmp, menuActorScaleUnbounded, 12);
             CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
         }
         *(f32 *)(rec + 0x54) = one;

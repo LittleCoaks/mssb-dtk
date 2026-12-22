@@ -7081,7 +7081,7 @@ void *_OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void *block);
 
 extern ChallengeState *challengeState;
-extern u8 lbl_2_data_12EA8[];
+extern u8 menuActorScale[];
 extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
 extern u8 challengeCaptainCharIDs[];
 extern u8 menuFontFileDescriptor[];
@@ -7957,7 +7957,7 @@ BOOL loadChallengeTextures(void) {
 
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
 BOOL loadChallengeCaptainFiles(void) {
-    u8 *base = lbl_2_data_12EA8;
+    u8 *base = menuActorScale;
 
     switch (challengeState->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
