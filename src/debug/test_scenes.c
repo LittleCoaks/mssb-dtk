@@ -279,6 +279,13 @@ enum BODY_SIM_FORCE_ROW {
     BODY_SIM_FORCE_ROW_COUNT,
 };
 
+enum BODY_SIM_SPIN_ROW {
+    BODY_SIM_SPIN_ROW_X,
+    BODY_SIM_SPIN_ROW_Y,
+    BODY_SIM_SPIN_ROW_Z,
+    BODY_SIM_SPIN_ROW_COUNT,
+};
+
 enum {
     BODY_SIM_MENU = 1,
     BODY_SIM_DRAW_ROD = 2,
@@ -3692,31 +3699,31 @@ static inline void stepValue(f32 *p, u16 hold, BOOL negative, f32 min, f32 max) 
 
 // .text:0x0001E290 size:0x340
 s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
-    if ((s16)row < 0 || (s16)row >= 3) {
+    if ((s16)row < 0 || (s16)row >= BODY_SIM_SPIN_ROW_COUNT) {
         return row;
     }
 
     if (rep & INPUT_BUTTON_LEFT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
@@ -3920,7 +3927,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3931,7 +3938,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3953,7 +3960,7 @@ void tileAnim_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
         return;
     }
@@ -3978,7 +3985,7 @@ void tileAnim_update(void) {
 void tileAnim_draw(void *arg0) {
     TileAnimDrawNode *node = arg0;
 
-    if (node->copyTiles != 0) {
+    if (node->copyTiles != FALSE) {
         tileAnim_copyTiles(node->src, node->dst, node->map, 32, 64);
     }
 
