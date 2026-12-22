@@ -1154,6 +1154,7 @@ f32 particleSin(s32 angle) {
     return particleCosine[idx];
 }
 
+// Without the pragma MWCC inlines this into every spawner.
 #pragma dont_inline on
 void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth) {
     Vec axis;
@@ -3861,7 +3862,6 @@ void spawnChargeParticles(f32 scale, Vec* origin, Vec* target, ChargeParticlePar
     }
 }
 
-#pragma dont_inline on
 void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, ChargeParticleParams* params, f32 scale) {
     f32 step;
     f32 yaw;
@@ -3914,7 +3914,6 @@ void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, Charg
         node->rgba = params->color;
     } while ((node = node->next) != NULL);
 }
-#pragma dont_inline reset
 
 BOOL updateAndDrawChargeParticles(u8* group) {
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};

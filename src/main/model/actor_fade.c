@@ -2,6 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "C3/actor/actorAnim.h"
 #include "main/model/character_model.h"
+#include "main/model/File_0x800bdd74.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): the actor fade-alpha updater (updateBooFade) and the drawing-item task that
@@ -16,27 +17,40 @@ s16 actorFadeKeyframes[5][4] = {
     {36, 52, 0x7FFF, 0x7FFF},
 };
 
-/* The part of an animation entry the fade reads. */
-typedef struct FadeEntry {
-    /* 0x00 */ void* handle;
-    /* 0x04 */ u8 _04[0x55];
-    /* 0x59 */ u8 hasFrame;
-    /* 0x5A */ u8 _5A[2];
-    /* 0x5C */ f32 frame;
-} FadeEntry;
+/* Alpha at `frame` of keyframe row `idx`. */
+static inline s32 getFadeAlpha(s32 idx, f32 frame) {
+    s16* t = actorFadeKeyframes[idx];
+    s32 i;
 
-/* Sets the actor's alpha (byte +0x277) from the animation entry's current frame. */
-static inline void updateActorFade(CharacterModel* obj, FadeEntry* entry) {
+    if (t != NULL) {
+        for (i = 0; i < 4; i++) {
+            if (frame < t[i]) {
+                switch (i) {
+                case 2:
+                    return 0;
+                case 3:
+                    return (s32)(255.0f * (frame - actorFadeKeyframes[idx][i - 1]) /
+                                 (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
+                case 0:
+                    return 0xFF;
+                case 1:
+                    return (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
+                }
+            }
+        }
+    }
+    return 0xFF;
+}
+
+/* Sets the actor's alpha (shadowAlpha) from the animation entry's current frame. */
+static inline void updateActorFade(CharacterModel* obj, ActorObjectEntry* entry) {
     f32 frame;
     s32 idx;
-    s16* t;
-    s32 i;
-    s32 alpha;
 
-    if (entry->hasFrame) {
+    if (entry->framePending) {
         frame = entry->frame;
     } else {
-        frame = ACTGetAnimTime(entry->handle);
+        frame = ACTGetAnimTime(entry->actor);
     }
 
     switch (obj->animId) {
@@ -61,39 +75,15 @@ static inline void updateActorFade(CharacterModel* obj, FadeEntry* entry) {
         return;
     }
 
-    t = actorFadeKeyframes[idx];
-    if (t != NULL) {
-        for (i = 0; i < 4; i++) {
-            if (frame < t[i]) {
-                switch (i) {
-                case 2:
-                    alpha = 0;
-                    goto done;
-                case 3:
-                    alpha = (s32)(255.0f * (frame - actorFadeKeyframes[idx][i - 1]) /
-                                  (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
-                    goto done;
-                case 0:
-                    alpha = 0xFF;
-                    goto done;
-                case 1:
-                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
-                    goto done;
-                }
-            }
-        }
-    }
-    alpha = 0xFF;
-done:
-    obj->shadowAlpha = alpha;
+    obj->shadowAlpha = getFadeAlpha(idx, frame);
 }
 
 void actorFadeTask(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
-    CharacterModel* obj = *(CharacterModel**)((u8*)item + 0x18);
-    FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);
+    ActorFadeTask* task = (ActorFadeTask*)currentDrawingItem;
+    CharacterModel* obj = task->obj;
+    ActorObjectEntry* entry = task->entry;
 
-    if (obj->active == 0 || obj->charId != (s8)((u8*)item)[0x1C]) {
+    if (obj->active == 0 || obj->charId != task->charId) {
         removeCurrentDrawingItem();
         return;
     }
@@ -102,17 +92,14 @@ void actorFadeTask(void) {
 
 /* updateActorFade with a u16 row index: the game carries two copies of this
  * body, and updateBooFade's masks the index where the task's does not. */
-static inline void updateActorFadeU16(CharacterModel* obj, FadeEntry* entry) {
+static inline void updateActorFadeU16(CharacterModel* obj, ActorObjectEntry* entry) {
     f32 frame;
     u16 idx;
-    s16* t;
-    s32 i;
-    s32 alpha;
 
-    if (entry->hasFrame) {
+    if (entry->framePending) {
         frame = entry->frame;
     } else {
-        frame = ACTGetAnimTime(entry->handle);
+        frame = ACTGetAnimTime(entry->actor);
     }
 
     switch (obj->animId) {
@@ -137,33 +124,9 @@ static inline void updateActorFadeU16(CharacterModel* obj, FadeEntry* entry) {
         return;
     }
 
-    t = actorFadeKeyframes[idx];
-    if (t != NULL) {
-        for (i = 0; i < 4; i++) {
-            if (frame < t[i]) {
-                switch (i) {
-                case 2:
-                    alpha = 0;
-                    goto done;
-                case 3:
-                    alpha = (s32)(255.0f * (frame - actorFadeKeyframes[idx][i - 1]) /
-                                  (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
-                    goto done;
-                case 0:
-                    alpha = 0xFF;
-                    goto done;
-                case 1:
-                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
-                    goto done;
-                }
-            }
-        }
-    }
-    alpha = 0xFF;
-done:
-    obj->shadowAlpha = alpha;
+    obj->shadowAlpha = getFadeAlpha(idx, frame);
 }
 
-void updateBooFade(CharacterModel* obj, FadeEntry* entry) {
+void updateBooFade(CharacterModel* obj, ActorObjectEntry* entry) {
     updateActorFadeU16(obj, entry);
 }

@@ -356,14 +356,13 @@ enum {
         }                                   \
     } while (0)
 #define STADIUM_HOOK() (stadiumDrawHooks[drawBufferIndex == 0])
-#define CAMERA_VIEW(mode) ((MtxPtr)((u8*)getDrawCamera(mode) + 0x40))
 #define RUN_STADIUM_HOOK(mode, arg)                      \
     if (STADIUM_HOOK() != NULL) {                        \
-        STADIUM_HOOK()(CAMERA_VIEW(mode), (arg), 1);     \
+        STADIUM_HOOK()(getDrawCamera(mode)->view, (arg), 1);     \
     }
 #define RUN_AND_CLEAR_STADIUM_HOOK(mode)                 \
     if (STADIUM_HOOK() != NULL) {                        \
-        STADIUM_HOOK()(CAMERA_VIEW(mode), 1, 1);         \
+        STADIUM_HOOK()(getDrawCamera(mode)->view, 1, 1);         \
         STADIUM_HOOK() = NULL;                           \
     }
 #define DRAW_OVERLAY_TABLE(overlay)                                                                        \
@@ -379,7 +378,7 @@ enum {
                 if (effect->update != NULL) {                                                          \
                     effect->update(k);                                                                 \
                 }                                                                                      \
-                drawActorObjectEntry(overlay, CAMERA_VIEW(0));                                                   \
+                drawActorObjectEntry(overlay, getDrawCamera(0)->view);                                                   \
             }                                                                                          \
         }                                                                                              \
     } while (0)
@@ -2995,22 +2994,20 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 mode, void (*callbac
     }
 }
 
-void setupToyFieldSecondaryModel(u8* obj) {
-    s32 slot = (s8)obj[0x255] + 4;
-    u8* rec = HA(0) + slot * MODEL_RECORD_SIZE;
-    u8* p;
+void setupToyFieldSecondaryModel(CharacterModel* obj) {
+    s32 slot = obj->actorSlot + 4;
+    CharacterModel* p = &hugeAnimStruct.poolObjects[slot];
 
-    rec[MODEL_RECORD_BASE + 0x252] = obj[0x252];
-    p = rec + MODEL_RECORD_BASE;
-    p[0x254] = obj[0x254];
-    p[0x255] = slot;
-    p[0x25C] = 1;
-    p[0x25D] = 0;
-    *(u32*)(p + 0x30) = *(u32*)(obj + 0x30);
-    p[0x25A] = obj[0x25A];
-    p[0x25B] = obj[0x25B];
-    *(u32*)(p + 8) = *(u32*)(obj + 0xC);
-    setupCharacterModel((CharacterModel*)p, slot, 0, characterDrawCallback);
+    p->charId = obj->charId;
+    p->objIndex = obj->objIndex;
+    p->actorSlot = slot;
+    p->active = 1;
+    p->drawMode = 0;
+    p->handItems = obj->handItems;
+    p->fieldingArm = obj->fieldingArm;
+    p->battingStance = obj->battingStance;
+    p->modelData = obj->secondaryModelData;
+    setupCharacterModel(p, slot, 0, characterDrawCallback);
 }
 
 void fn_80017DBC(CharacterModel* obj, int slot) {
@@ -4135,7 +4132,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     }
 
     trackBlock = (u8*)hugeAnimStruct.actorTables[0];
-    actor = *(void**)(trackBlock + obj->actorSlot * 0x90 + 0x34);
+    actor = ((ActorObjectTable*)trackBlock)->entries[obj->actorSlot].actor;
     ACTTransformByBoneMtx(actor, (u16)bone, out);
 
     out->x = out->x + obj->pos.x;
@@ -4990,7 +4987,7 @@ void updateModelAnimations(void) {
                                     RAD2DEG * item->rot.y, RAD2DEG * item->rot.z);
                 }
             }
-            updateActorObjectTable(hugeAnimStruct.actorTables[1], (MtxPtr)((u8*)getDrawCamera(0) + 0x40));
+            updateActorObjectTable(hugeAnimStruct.actorTables[1], getDrawCamera(0)->view);
         }
         if (hugeAnimStruct.actorCount != 0) {
             for (i = 0; i < hugeAnimStruct.actorCount; i++) {
@@ -5003,10 +5000,10 @@ void updateModelAnimations(void) {
                                     RAD2DEG * item->rot.y, RAD2DEG * item->rot.z);
                 }
             }
-            updateActorObjectTable(hugeAnimStruct.actorTables[2], (MtxPtr)((u8*)getDrawCamera(0) + 0x40));
+            updateActorObjectTable(hugeAnimStruct.actorTables[2], getDrawCamera(0)->view);
         }
         if (hugeAnimStruct.hookA != NULL) {
-            ((void (*)(MtxPtr))hugeAnimStruct.hookA)((MtxPtr)((u8*)getDrawCamera(0) + 0x40));
+            ((void (*)(MtxPtr))hugeAnimStruct.hookA)(getDrawCamera(0)->view);
             hugeAnimStruct.hookA = NULL;
         }
     }
@@ -5184,7 +5181,7 @@ void drawActorsOffCenter(void) {
         y = obj->pos.y / 1280.0f;
         C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        drawActorEntry(entry, 0, CAMERA_VIEW(0));
+        drawActorEntry(entry, 0, getDrawCamera(0)->view);
     }
 }
 
@@ -5210,7 +5207,7 @@ static inline void applyStadiumLights(void) {
             dir.z = light[i].pos.z;
             PSVECNormalize(&dir, &dir);
             LITInitDir(hugeAnimStruct.lights[i], dir.x, dir.y, dir.z);
-            LITXForm(hugeAnimStruct.lights[i], CAMERA_VIEW(0));
+            LITXForm(hugeAnimStruct.lights[i], getDrawCamera(0)->view);
         }
     }
 }
@@ -5232,37 +5229,37 @@ void drawScene3D(void) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
                 if (hugeAnimStruct._307E != 0) {
-                    setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
+                    setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                     updateAndDrawParticles();
                 }
             } else if (hugeAnimStruct._307A == 5) {
                 drawActorsOffCenter();
             } else if (hugeAnimStruct._307A == 2) {
                 GXSetZCompLoc(0);
-                drawCharacterActors(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
+                drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
             } else if (hugeAnimStruct._307A == 4) {
-                drawCharacterActors(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
+                drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
                 if (hugeAnimStruct.actorCount != 0) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
-                setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
+                setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                 updateAndDrawParticles();
             } else if (hugeAnimStruct._307A != 0) {
                 RUN_STADIUM_HOOK(mode, 0);
                 if (hugeAnimStruct._307C != 0) {
-                    drawCharacterActors(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
-                    drawActorObjectTable(hugeAnimStruct.actorTables[1], CAMERA_VIEW(mode));
+                    drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
+                    drawActorObjectTable(hugeAnimStruct.actorTables[1], getDrawCamera(mode)->view);
                     if (hugeAnimStruct.actorCount != 0) {
                         DRAW_OVERLAY_TABLE(overlay);
                     }
                     if (hugeAnimStruct.hookB != NULL) {
-                        ((void (*)(MtxPtr))hugeAnimStruct.hookB)(CAMERA_VIEW(mode));
+                        ((void (*)(MtxPtr))hugeAnimStruct.hookB)(getDrawCamera(mode)->view);
                         hugeAnimStruct.hookB = NULL;
                     }
                 }
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
                 if (hugeAnimStruct._307E != 0) {
-                    setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
+                    setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
                     updateAndDrawParticles();
                 }
             }
@@ -5272,11 +5269,11 @@ void drawScene3D(void) {
         if (hugeAnimStruct._3088 != 0 && hugeAnimStruct._307E != 0) {
             RUN_STADIUM_HOOK(0, 0);
             if (STADIUM_HOOK() != NULL) {
-                STADIUM_HOOK()(CAMERA_VIEW(0), 1, 1);
+                STADIUM_HOOK()(getDrawCamera(0)->view, 1, 1);
                 STADIUM_HOOK() = NULL;
             }
         }
-        setParticleViewMtx(CAMERA_VIEW(getCurrentDrawView()));
+        setParticleViewMtx(getDrawCamera(getCurrentDrawView())->view);
         updateAndDrawParticles();
     }
 }

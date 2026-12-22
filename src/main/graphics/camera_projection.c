@@ -17,6 +17,7 @@ camera_803c639c_s cameras[4];
 // cameras; mwld dead-strips it.
 static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC; }
 #include "main/graphics/look_at.h"
+#include "main/model/character_model.h"
 #include "C3/control/frustum.h"
 #include "Dolphin/stl.h"
 #include "main/system/scene_task_list.h"
@@ -24,15 +25,14 @@ static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC
 void actorFadeTask(void);
 
 /* Starts the drawing-item task that fades the actor's alpha from its animation
- * entry; the task stops itself once obj[0x252] no longer matches the value
- * stored here. */
-DrawingSceneStruct* startActorFadeTask(u8* obj, void* entry) {
-    DrawingSceneStruct* task = insertSceneTask(actorFadeTask, 4);
+ * entry; the task ends once obj has another character. */
+DrawingSceneStruct* startActorFadeTask(CharacterModel* obj, struct ActorObjectEntry* entry) {
+    ActorFadeTask* task = (ActorFadeTask*)insertSceneTask(actorFadeTask, 4);
 
-    *(u8**)((u8*)task + 0x18) = obj;
-    *(void**)((u8*)task + 0x14) = entry;
-    ((u8*)task)[0x1C] = obj[0x252];
-    return task;
+    task->obj = obj;
+    task->entry = entry;
+    task->charId = obj->charId;
+    return (DrawingSceneStruct*)task;
 }
 
 int scissorMode = 1;

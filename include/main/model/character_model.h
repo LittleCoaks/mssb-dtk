@@ -122,4 +122,14 @@ typedef struct CharacterModel {
     /* 0x27B */ u8 _27B;
 } CharacterModel; // size: 0x27C
 
+struct ActorObjectEntry;
+
+/* Scratch of the scene task that fades a Boo with its animation (startActorFadeTask). */
+typedef struct ActorFadeTask {
+    /* 0x00 */ u8 _00[0x14];
+    /* 0x14 */ struct ActorObjectEntry* entry;
+    /* 0x18 */ CharacterModel* obj;
+    /* 0x1C */ E(s8, CHAR_ID) charId; // the task ends when obj has another character
+} ActorFadeTask;
+
 #endif // !__MODEL_CHARACTER_MODEL_H_
