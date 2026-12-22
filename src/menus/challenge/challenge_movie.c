@@ -279,32 +279,45 @@ void challenge_openingTask(void) {
     }
 }
 
+// item->phase of the movie tasks challenge_playMovie2Task and challenge_playMovie3Task.
+typedef enum ChallengeMoviePhase {
+    MOVIE_PHASE_SETUP = 0,
+    MOVIE_PHASE_OPEN = 1,
+    MOVIE_PHASE_START = 2,
+    MOVIE_PHASE_PLAY = 3,
+    MOVIE_PHASE_CLOSE = 4,
+    MOVIE_PHASE_FINISH = 5,
+} ChallengeMoviePhase;
+
+#define MOVIE_DECODER_SIZE 0x1C0
+#define MOVIE_BUFFER_SIZE 0x400000
+
 // .text:0x00037630 size:0x3A0 mapped:0x806766C4
 void challenge_playMovie2Task(void) {
     MovieWork *work = &movieWork;
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case MOVIE_PHASE_SETUP:
         menuWork->movieFrame = 0;
         menuWork->movieTicks = 0;
         menuWork->movieCueIndex = 0;
         menuWork->movieCueActive = FALSE;
         saveMenuHeapMarks();
-        work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
-        memset(work->decoder, 0, 0x1C0);
-        work->bufSize = 0x400000;
-        work->buf = _OSAllocFromHeap(0x20, 0x400000);
+        work->decoder = _OSAllocFromHeap(0x20, MOVIE_DECODER_SIZE);
+        memset(work->decoder, 0, MOVIE_DECODER_SIZE);
+        work->bufSize = MOVIE_BUFFER_SIZE;
+        work->buf = _OSAllocFromHeap(0x20, MOVIE_BUFFER_SIZE);
         movie_init(work->buf, work->bufSize);
         item->phase++;
         break;
-    case 1:
+    case MOVIE_PHASE_OPEN:
         if (movie_open(&movie2FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
         break;
-    case 2:
+    case MOVIE_PHASE_START:
         if (movie_isOpen()) {
             u32 size = movie_getWorkSize(work->decoder);
             work->unkC = _OSAllocFromHeap(0x20, size);
@@ -313,7 +326,7 @@ void challenge_playMovie2Task(void) {
             item->phase++;
         }
         break;
-    case 3: {
+    case MOVIE_PHASE_PLAY: {
         if (moviePressedButtons() & PAD_BUTTON_START) {
             work->skipped = TRUE;
             movie_stop(work->decoder);
@@ -341,7 +354,7 @@ void challenge_playMovie2Task(void) {
         }
         break;
     }
-    case 4:
+    case MOVIE_PHASE_CLOSE:
         if (movie_isStopped(work->decoder)) {
             setActiveDecoder(0);
             movie_close(work->decoder);
@@ -349,11 +362,11 @@ void challenge_playMovie2Task(void) {
             item->phase++;
         }
         break;
-    case 5:
+    case MOVIE_PHASE_FINISH:
         restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = MOVIE_PHASE_SETUP;
         break;
     }
 }
@@ -364,22 +377,22 @@ void challenge_playMovie3Task(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case MOVIE_PHASE_SETUP:
         saveMenuHeapMarks();
-        work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
-        memset(work->decoder, 0, 0x1C0);
-        work->bufSize = 0x400000;
-        work->buf = _OSAllocFromHeap(0x20, 0x400000);
+        work->decoder = _OSAllocFromHeap(0x20, MOVIE_DECODER_SIZE);
+        memset(work->decoder, 0, MOVIE_DECODER_SIZE);
+        work->bufSize = MOVIE_BUFFER_SIZE;
+        work->buf = _OSAllocFromHeap(0x20, MOVIE_BUFFER_SIZE);
         movie_init(work->buf, work->bufSize);
         item->phase++;
         break;
-    case 1:
+    case MOVIE_PHASE_OPEN:
         if (movie_open(&movie3FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
         break;
-    case 2:
+    case MOVIE_PHASE_START:
         if (movie_isOpen()) {
             u32 size = movie_getWorkSize(work->decoder);
             work->unkC = _OSAllocFromHeap(0x20, size);
@@ -388,13 +401,13 @@ void challenge_playMovie3Task(void) {
             item->phase++;
         }
         break;
-    case 3:
+    case MOVIE_PHASE_PLAY:
         movie_update();
         if (movie_isStopped(work->decoder)) {
             item->phase++;
         }
         break;
-    case 4:
+    case MOVIE_PHASE_CLOSE:
         if (movie_isStopped(work->decoder)) {
             setActiveDecoder(0);
             movie_close(work->decoder);
@@ -402,11 +415,11 @@ void challenge_playMovie3Task(void) {
             item->phase++;
         }
         break;
-    case 5:
+    case MOVIE_PHASE_FINISH:
         restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = MOVIE_PHASE_SETUP;
         break;
     }
 }
