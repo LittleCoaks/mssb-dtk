@@ -138,16 +138,37 @@ static inline s16 getRosterSlotCharID(u8 slot) {
     return inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
 }
 
+// Steps of loadMatchFiles (g_SimulationControl.loadStep).
+typedef enum _MATCH_LOAD_STEP {
+    MATCH_LOAD_STEP_PICK_LOADING_TIP = 0,
+    MATCH_LOAD_STEP_LOAD_TRANSITION_TEXTURE = 1,
+    MATCH_LOAD_STEP_START_SOUND_GROUPS = 2,
+    MATCH_LOAD_STEP_WAIT_FOR_SOUND_GROUPS = 3,
+    MATCH_LOAD_STEP_START_CHARACTER_BANK = 4,
+    MATCH_LOAD_STEP_WAIT_FOR_CHARACTER_BANK = 5,
+    MATCH_LOAD_STEP_START_STADIUM_BANK = 6,
+    MATCH_LOAD_STEP_WAIT_FOR_STADIUM_BANK = 7,
+    MATCH_LOAD_STEP_START_STADIUM_LOADING = 8,
+    MATCH_LOAD_STEP_WAIT_FOR_STADIUM_LOADING = 9,
+    MATCH_LOAD_STEP_LOAD_COMMON_UI = 10,
+    MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_0 = 11,
+    MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_1 = 12,
+    MATCH_LOAD_STEP_LOAD_TITLE_SCREEN = 13,
+    MATCH_LOAD_STEP_SETUP_LIGHTS_AND_MODELS = 14,
+    MATCH_LOAD_STEP_START_SEQUENCED_SONGS = 17,
+    MATCH_LOAD_STEP_WAIT_FOR_SONG_TABLES = 18,
+} MATCH_LOAD_STEP;
+
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
 void loadMatchFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.loadStep) {
-    case 0:
+    case MATCH_LOAD_STEP_PICK_LOADING_TIP:
         sceneTransition[0x1B] = pickLoadingTip();
         g_SimulationControl.loadStep++;
         // fallthrough
-    case 1:
+    case MATCH_LOAD_STEP_LOAD_TRANSITION_TEXTURE:
         g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
         if (isLoadingTransitionActive()) {
             if (loadSceneTransitionTexture(sceneTransition[0x1B])) {
@@ -158,28 +179,28 @@ void loadMatchFiles(void) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 2:
+    case MATCH_LOAD_STEP_START_SOUND_GROUPS:
         item->state = 0;
         startAudioFileLoaderTask(1, soundBank_pushMinigameGroups);
         g_SimulationControl.loadStep++;
         break;
-    case 3:
+    case MATCH_LOAD_STEP_WAIT_FOR_SOUND_GROUPS:
         if (item->state != 0) {
             item->state = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 4: {
+    case MATCH_LOAD_STEP_START_CHARACTER_BANK: {
         s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
         startAudioFileLoaderTask(charID + 5, soundBank_pushCharacterGroup);
         g_SimulationControl.loadStep++;
         break;
     }
-    case 5:
+    case MATCH_LOAD_STEP_WAIT_FOR_CHARACTER_BANK:
         if (item->state != 0) {
             if (audioFileDescriptors[0x39A] != 0x11) {
                 audioFileDescriptors[0x39A]++;
-                g_SimulationControl.loadStep = 4;
+                g_SimulationControl.loadStep = MATCH_LOAD_STEP_START_CHARACTER_BANK;
             } else {
                 audioFileDescriptors[0x39A] = 0;
                 item->state = 0;
@@ -187,42 +208,42 @@ void loadMatchFiles(void) {
             }
         }
         break;
-    case 6:
+    case MATCH_LOAD_STEP_START_STADIUM_BANK:
         startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_SimulationControl.loadStep++;
         break;
-    case 7:
+    case MATCH_LOAD_STEP_WAIT_FOR_STADIUM_BANK:
         if (item->state != 0) {
             item->state = 0;
             g_SimulationControl.loadStep++;
         }
         break;
-    case 8:
+    case MATCH_LOAD_STEP_START_STADIUM_LOADING:
         FrameCountOfEntireGame.loadingDone = FALSE;
         insertSceneTask(manageLoadingState, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 9:
+    case MATCH_LOAD_STEP_WAIT_FOR_STADIUM_LOADING:
         if (FrameCountOfEntireGame.loadingDone != 0) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 10:
+    case MATCH_LOAD_STEP_LOAD_COMMON_UI:
         if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 11:
+    case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_0:
         if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 12:
+    case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_1:
         if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
             g_SimulationControl.loadStep++;
         }
         break;
-    case 13:
+    case MATCH_LOAD_STEP_LOAD_TITLE_SCREEN:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
             if (loadTitleScreenTextures() == 0) {
                 break;
@@ -230,16 +251,16 @@ void loadMatchFiles(void) {
         }
         g_SimulationControl.loadStep++;
         // fallthrough
-    case 14:
+    case MATCH_LOAD_STEP_SETUP_LIGHTS_AND_MODELS:
         setupStadiumAndPropLights();
         initMatchModelMemory(0);
-        g_SimulationControl.loadStep = 0x11;
+        g_SimulationControl.loadStep = MATCH_LOAD_STEP_START_SEQUENCED_SONGS;
         break;
-    case 17:
+    case MATCH_LOAD_STEP_START_SEQUENCED_SONGS:
         sound_crowd_EffectsStruct.seqDataBase = (u32)ARAMTransfer(sequencedSongsFileDescriptor, 0, 0, 0);
         g_SimulationControl.loadStep++;
         break;
-    case 18:
+    case MATCH_LOAD_STEP_WAIT_FOR_SONG_TABLES:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_SimulationControl.loadStep++;
@@ -485,7 +506,7 @@ void loadToyFieldCharacterFiles(void) {
     int i;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             AnimObject* player = ANIM_PLAYER(i);
             queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (u32)player->secondaryModelData, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
         }
