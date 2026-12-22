@@ -3,6 +3,15 @@
 
 #include "mssbTypes.h"
 
+/* How a message box was answered. */
+typedef enum _MCARD_ANSWER {
+    MCARD_ANSWER_NONE,      // still open, or closed by closeRequested
+    MCARD_ANSWER_A_BUTTON,  // the box without choices
+    MCARD_ANSWER_YES,       // also the answer of an OK box
+    MCARD_ANSWER_UNUSED_3,  // handled like NO, never stored
+    MCARD_ANSWER_NO,
+} MCARD_ANSWER;
+
 /* The object a message box is opened for (cardCheck, or a menu's own copy);
  * only the fields this unit touches are named. */
 typedef struct MessageBoxOwner {
@@ -18,7 +27,7 @@ typedef struct MessageBoxOwner {
     /* 0x41 */ u8 callerCursor;
     /* 0x42 */ u8 _42[2];
     /* 0x44 */ u8 boxDone;
-    /* 0x45 */ u8 result;
+    /* 0x45 */ E(u8, MCARD_ANSWER) result;
     /* 0x46 */ u8 closeRequested;
     /* 0x47 */ u8 cardDeclined;
     /* 0x48 */ u8 closeWaitingMessage;

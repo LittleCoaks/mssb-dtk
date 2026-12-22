@@ -148,10 +148,10 @@ void mcardWriteTask(void);
 void mcardSetResult(s32 result);
 
 static inline int mcardStatusKind(void) {
-    if (mcardState.status == 0xF) {
+    if (mcardState.status == MCARD_STATUS_BUSY) {
         return 0;
     }
-    if (mcardState.status != 0x11) {
+    if (mcardState.status != MCARD_STATUS_READY) {
         return 2;
     }
     return 1;
@@ -165,10 +165,10 @@ static inline int mcardProbe(s32 chan) {
     mcardSetResult(CARDUnmount(chan));
     /* From here on chan holds the byte offset of the channel's entry. */
     mcardSetResult(mcardChannelAt(chan *= sizeof(McardChannel))->probeResult);
-    if (mcardState.status == 0xF) {
+    if (mcardState.status == MCARD_STATUS_BUSY) {
         return 0;
     }
-    if (mcardState.status != 0x11) {
+    if (mcardState.status != MCARD_STATUS_READY) {
         return 2;
     }
     mcardSetResult(mcardChannelAt(chan)->sectorSize == 0x2000 ? 0 : -0x81);
@@ -242,7 +242,7 @@ static inline int mcardFileExists(s32 chan, char* fileName) {
     result = CARDOpen(chan, fileName, &fileInfo);
     switch (result) {
     case CARD_RESULT_READY:
-        mcardState.status = 8;
+        mcardState.status = MCARD_STATUS_FILE_EXISTS;
         found = 0;
         CARDClose(&fileInfo);
         break;
@@ -290,7 +290,7 @@ static inline BOOL mcardSetAttributes(s32 chan, s32 fileNo, u8 attr, s32 async) 
 void mcardDelete(u8 chan, u8 async, u64 serialNo) {
     McardTask* task;
 
-    mcardState.operation = 6;
+    mcardState.operation = MCARD_JOB_DELETE;
     task = (McardTask*)insertSceneTask(mcardDeleteTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
@@ -324,11 +324,11 @@ void mcardDeleteTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -344,7 +344,7 @@ void mcardDeleteTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
         default:
             task->step = 5;
@@ -352,12 +352,12 @@ void mcardDeleteTask(void) {
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                     task->step = 6;
                 } else {
-                    mcardState.status = 0x10;
+                    mcardState.status = MCARD_STATUS_OTHER_CARD;
                     task->step = 9;
                 }
             }
@@ -386,12 +386,12 @@ void mcardDeleteTask(void) {
     case 8:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 10;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -435,13 +435,15 @@ void mcardDeleteFileTask(void) {
         break;
     case 1:
         mcardSetResult(CARDGetResultCode(parent->chan));
+        // BUG: tests this task's state, which is always 0, instead of mcardState.status, so an async
+        // delete is reported as failed at once. The game only deletes synchronously.
         switch (currentDrawingItem->state) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step += 1;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 3;
             break;
@@ -461,7 +463,7 @@ void mcardDeleteFileTask(void) {
 void mcardFormat(u8 chan, u8 async, u64 serialNo) {
     McardTask* task;
 
-    mcardState.operation = 4;
+    mcardState.operation = MCARD_JOB_FORMAT;
     task = (McardTask*)insertSceneTask(mcardFormatTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
@@ -494,11 +496,11 @@ void mcardFormatTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -514,7 +516,7 @@ void mcardFormatTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
         default:
             task->step = 5;
@@ -522,12 +524,12 @@ void mcardFormatTask(void) {
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                     task->step = 6;
                 } else {
-                    mcardState.status = 0x10;
+                    mcardState.status = MCARD_STATUS_OTHER_CARD;
                     task->step = 9;
                 }
             }
@@ -543,18 +545,18 @@ void mcardFormatTask(void) {
     case 7:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             mcardReadSerialNo(task->chan);
             task->step = 8;
             break;
-        case 3:
-            mcardState.status = 0xD;
+        case MCARD_STATUS_IO_ERROR:
+            mcardState.status = MCARD_STATUS_FORMAT_IO_ERROR;
             task->step = 9;
             break;
         default:
-            mcardState.status = 0xC;
+            mcardState.status = MCARD_STATUS_FORMAT_FAILED;
             task->step = 9;
             break;
         }
@@ -562,12 +564,12 @@ void mcardFormatTask(void) {
     case 8:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 10;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -587,7 +589,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 us
     char name[CARD_FILENAME_MAX + 1];
     McardFindTask* task;
 
-    mcardState.operation = 5;
+    mcardState.operation = MCARD_JOB_CHECK_FILE;
     strncpy(name, fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
@@ -629,11 +631,11 @@ void mcardCheckFileTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -649,19 +651,19 @@ void mcardCheckFileTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 5;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 8;
             break;
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo != 0) {
                     if (mcardSerialNo[task->chan] == 0) {
@@ -669,7 +671,7 @@ void mcardCheckFileTask(void) {
                     } else if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                         task->step = 6;
                     } else {
-                        mcardState.status = 0x10;
+                        mcardState.status = MCARD_STATUS_OTHER_CARD;
                         task->step = 8;
                     }
                 } else {
@@ -697,15 +699,15 @@ void mcardCheckFileTask(void) {
     case 7:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             if (task->found == 1) {
-                mcardState.status = 8;
+                mcardState.status = MCARD_STATUS_FILE_EXISTS;
             }
             task->step = 8;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 8;
             break;
@@ -771,11 +773,11 @@ void mcardLoadTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -791,29 +793,29 @@ void mcardLoadTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 5;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo != 0) {
                     if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                         task->step = 6;
                     } else {
-                        mcardState.status = 0x10;
+                        mcardState.status = MCARD_STATUS_OTHER_CARD;
                         task->step = 9;
                     }
                 } else {
-                    mcardState.status = 0x10;
+                    mcardState.status = MCARD_STATUS_OTHER_CARD;
                     task->step = 9;
                 }
             }
@@ -847,12 +849,12 @@ void mcardLoadTask(void) {
     case 8:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 9;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -872,7 +874,7 @@ void mcardSave(McardRequest* req, u64 serialNo) {
     if (req->size % CARD_READ_SIZE != 0) {
         OSPanic("mcard.c", 0x822, "MemoryCard SaveSize Error!!");
     }
-    mcardState.operation = 1;
+    mcardState.operation = MCARD_JOB_SAVE;
     task = (McardSaveTask*)insertSceneTask(mcardSaveTask, 0xFF);
     task->chan = req->chan;
     task->async = req->async;
@@ -964,11 +966,11 @@ void mcardSaveTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -984,29 +986,29 @@ void mcardSaveTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 5;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo != 0) {
                     if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                         task->step = 6;
                     } else {
-                        mcardState.status = 0x10;
+                        mcardState.status = MCARD_STATUS_OTHER_CARD;
                         task->step = 9;
                     }
                 } else {
-                    mcardState.status = 0x10;
+                    mcardState.status = MCARD_STATUS_OTHER_CARD;
                     task->step = 9;
                 }
             }
@@ -1041,12 +1043,12 @@ void mcardSaveTask(void) {
     case 8:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 9;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -1062,7 +1064,7 @@ void mcardSaveTask(void) {
 void mcardCheckSpace(u8 chan, u8 async, s16 blocksNeeded, const char* fileName, u64 serialNo) {
     McardSpaceTask* task;
 
-    mcardState.operation = 3;
+    mcardState.operation = MCARD_JOB_CHECK_SPACE;
     task = (McardSpaceTask*)insertSceneTask(mcardCheckSpaceTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
@@ -1101,11 +1103,11 @@ void mcardCheckSpaceTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
-        case 0x11:
+        case MCARD_STATUS_BROKEN:
+        case MCARD_STATUS_WRONG_ENCODING:
+        case MCARD_STATUS_READY:
             task->step = 3;
             break;
         default:
@@ -1121,29 +1123,29 @@ void mcardCheckSpaceTask(void) {
     case 4:
         mcardSetResult(CARDGetResultCode(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 5;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
         }
         break;
     case 5:
-        if (mcardState.status == 0x11) {
+        if (mcardState.status == MCARD_STATUS_READY) {
             if (mcardReadSerialNo(task->chan) != CARD_RESULT_BUSY) {
                 if (mcardState.chan[task->chan].serialNo != 0) {
                     if (mcardState.chan[task->chan].serialNo == mcardSerialNo[task->chan]) {
                         task->step = 6;
                     } else {
-                        mcardState.status = 0x10;
+                        mcardState.status = MCARD_STATUS_OTHER_CARD;
                         task->step = 9;
                     }
                 } else {
-                    mcardState.status = 0x10;
+                    mcardState.status = MCARD_STATUS_OTHER_CARD;
                     task->step = 9;
                 }
             }
@@ -1175,9 +1177,9 @@ void mcardCheckSpaceTask(void) {
         }
         mcardSetResult(result);
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             info = &mcardState.chan[task->chan];
             if (info->freeFiles == 0) {
                 task->result = 1;
@@ -1188,7 +1190,7 @@ void mcardCheckSpaceTask(void) {
             }
             task->step = 8;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -1197,20 +1199,20 @@ void mcardCheckSpaceTask(void) {
     case 8:
         mcardSetResult(CARDUnmount(task->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             switch (task->result) {
             case 1:
-                mcardState.status = 5;
+                mcardState.status = MCARD_STATUS_NO_FREE_FILES;
                 break;
             case 2:
-                mcardState.status = 6;
+                mcardState.status = MCARD_STATUS_NO_SPACE;
                 break;
             }
             task->step = 9;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 9;
             break;
@@ -1244,7 +1246,7 @@ static inline u16 mcardChecksum(s32 length, u8* data) {
 void mcardProbeTask(void) {
     int i;
 
-    if (mcardState.operation == 7) {
+    if (mcardState.operation == MCARD_JOB_STOP_PROBE) {
         removeCurrentDrawingItem();
     } else {
         for (i = 0; i < 2; i++) {
@@ -1275,7 +1277,7 @@ void mcardReadTask(void) {
         if (result == CARD_RESULT_READY) {
             if (stat->iconAddr == 0xFFFFFFFF || stat->commentAddr == 0xFFFFFFFF) {
                 mcardSetResult(CARD_RESULT_CANCELED);
-                mcardState.status = 0xB;
+                mcardState.status = MCARD_STATUS_BAD_DATA;
                 mcardEndTask(2);
                 break;
             }
@@ -1312,13 +1314,13 @@ void mcardReadTask(void) {
         mcardUpdateProgress(parent->chan, parent->size);
         mcardSetResult(CARDGetResultCode(parent->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             CARDClose(&parent->fileInfo);
             task->step++;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             CARDClose(&parent->fileInfo);
             mcardEndTask(2);
@@ -1329,7 +1331,7 @@ void mcardReadTask(void) {
         if (!(mcardRequestFlags & 1)) {
             buffer = parent->buffer;
             if (*(u16*)(buffer + 0x40) != mcardChecksum(parent->size - 0x44, buffer + 0x44)) {
-                mcardState.status = 0xB;
+                mcardState.status = MCARD_STATUS_BAD_DATA;
                 task->hdr.parent->state = 2;
                 removeCurrentDrawingItem();
                 break;
@@ -1407,12 +1409,12 @@ void mcardWriteTask(void) {
     case 2:
         mcardSetResult(CARDGetResultCode(parent->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step++;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             CARDClose(&parent->fileInfo);
             task->step = 10;
@@ -1446,13 +1448,13 @@ void mcardWriteTask(void) {
         mcardUpdateProgress(parent->chan, stat->length);
         mcardSetResult(CARDGetResultCode(parent->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             CARDClose(&parent->fileInfo);
             task->step++;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             CARDClose(&parent->fileInfo);
             task->step = 10;
@@ -1481,12 +1483,12 @@ void mcardWriteTask(void) {
     case 6:
         mcardSetResult(CARDGetResultCode(parent->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step++;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 10;
             break;
@@ -1500,12 +1502,12 @@ void mcardWriteTask(void) {
     case 8:
         mcardSetResult(CARDGetResultCode(parent->chan));
         switch (mcardState.status) {
-        case 0xF:
+        case MCARD_STATUS_BUSY:
             break;
-        case 0x11:
+        case MCARD_STATUS_READY:
             task->step = 9;
             break;
-        case 0x10:
+        case MCARD_STATUS_OTHER_CARD:
         default:
             task->step = 10;
             break;
@@ -1656,12 +1658,12 @@ int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize) {
 }
 
 void mcardStopProbe(void) {
-    mcardState.operation = 7;
+    mcardState.operation = MCARD_JOB_STOP_PROBE;
 }
 
 void mcardStartProbe(void) {
     memset(&mcardState, 0, sizeof(McardState));
-    mcardState.status = 0xF;
+    mcardState.status = MCARD_STATUS_BUSY;
     mcardState.chan[0].probeResult = CARD_RESULT_BUSY;
     mcardState.chan[1].probeResult = CARD_RESULT_BUSY;
     insertSceneTask(mcardProbeTask, 0xF0);
@@ -1675,57 +1677,57 @@ void mcardSetResult(s32 result) {
     mcardState.result = result;
     switch (result) {
     case CARD_RESULT_READY:
-        mcardState.status = 0x11;
+        mcardState.status = MCARD_STATUS_READY;
         break;
     case CARD_RESULT_BUSY:
-        mcardState.status = 0xF;
+        mcardState.status = MCARD_STATUS_BUSY;
         break;
     case CARD_RESULT_NOCARD:
-        mcardState.status = 0;
+        mcardState.status = MCARD_STATUS_NO_CARD;
         break;
     case CARD_RESULT_BROKEN:
-        mcardState.status = 1;
+        mcardState.status = MCARD_STATUS_BROKEN;
         break;
     case CARD_RESULT_ENCODING:
-        mcardState.status = 2;
+        mcardState.status = MCARD_STATUS_WRONG_ENCODING;
         break;
     case CARD_RESULT_IOERROR:
     case CARD_RESULT_FATAL_ERROR:
-        mcardState.status = 3;
+        mcardState.status = MCARD_STATUS_IO_ERROR;
         break;
     case CARD_RESULT_WRONGDEVICE:
-        mcardState.status = 4;
+        mcardState.status = MCARD_STATUS_WRONG_DEVICE;
         break;
     case CARD_RESULT_NOENT:
-        mcardState.status = 5;
+        mcardState.status = MCARD_STATUS_NO_FREE_FILES;
         break;
     case CARD_RESULT_INSSPACE:
-        mcardState.status = 6;
+        mcardState.status = MCARD_STATUS_NO_SPACE;
         break;
     case CARD_RESULT_EXIST:
-        mcardState.status = 8;
+        mcardState.status = MCARD_STATUS_FILE_EXISTS;
         break;
     case CARD_RESULT_NOPERM:
     case CARD_RESULT_LIMIT:
     case CARD_RESULT_CANCELED:
-        if (mcardState.operation == 1) {
-            mcardState.status = 9;
-        } else if (mcardState.operation == 2) {
-            mcardState.status = 0xA;
+        if (mcardState.operation == MCARD_JOB_SAVE) {
+            mcardState.status = MCARD_STATUS_SAVE_REFUSED;
+        } else if (mcardState.operation == MCARD_JOB_UNUSED_2) {
+            mcardState.status = MCARD_STATUS_UNUSED_10;
         }
         break;
     case CARD_RESULT_NOFILE:
-        if (mcardState.operation == 1) {
-            mcardState.status = 9;
-        } else if (mcardState.operation == 2) {
-            mcardState.status = 0xE;
+        if (mcardState.operation == MCARD_JOB_SAVE) {
+            mcardState.status = MCARD_STATUS_SAVE_REFUSED;
+        } else if (mcardState.operation == MCARD_JOB_UNUSED_2) {
+            mcardState.status = MCARD_STATUS_UNUSED_14;
         }
         break;
     case CARD_RESULT_NAMETOOLONG:
         OSPanic("mcard.c", 0xEC, "CARD_RESULT_NAMETOOLONG           \n");
         break;
     case -0x81:
-        mcardState.status = 7;
+        mcardState.status = MCARD_STATUS_WRONG_SECTOR_SIZE;
         break;
     }
 }

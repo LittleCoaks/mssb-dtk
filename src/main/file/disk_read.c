@@ -98,7 +98,7 @@ void DecompressDiskData(void)
         lis v, gDataDecompressorValues@ha
         addi v, v, gDataDecompressorValues@l
     }
-    do
+    while (1)
     {
         // returns 0 or 1
         if (ReadBits(LZSS_FLAG_SIZE))
@@ -122,7 +122,7 @@ void DecompressDiskData(void)
             dst = v->DataWriteBottom;
             if (bytesLeft < 0 | start < dst)
             {
-                goto bad;
+                break;
             }
             // byte by byte, so a copy can repeat its own output
             asm {
@@ -136,9 +136,11 @@ void DecompressDiskData(void)
             asm { bdnz loop } // repeat `repetition` times
             v->DataWriteTop = dst;
         }
-    } while (v->BytesToRead != 0);
-    return;
-bad:
+        if (v->BytesToRead == 0)
+        {
+            return;
+        }
+    }
     v->error = 1;
 }
 
