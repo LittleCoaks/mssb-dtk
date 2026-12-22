@@ -720,6 +720,7 @@ void loadPeachGarden(void** files) {
             if (gardenCrowdAltSeats[i].frame >= GARDEN_CROWD_ALT_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowdAlt->fans[i].frame = gardenCrowdAltSeats[i].frame;
             } else {
+                // The original takes this random frame from the main crowd's count, not the alt count.
                 stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % GARDEN_CROWD_FRAMES_PER_LOOP;
             }
             if (gardenCrowdAltSeats[i].phase >= GARDEN_CROWD_ALT_TICKS_PER_FRAME) {

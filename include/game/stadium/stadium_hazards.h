@@ -110,7 +110,8 @@ typedef enum _HIT_MARKER_STATE {
     HIT_MARKER_PLAYING = 2,
 } HIT_MARKER_STATE;
 
-// UIRecord.unk69[0] once a record's animation has played to its end.
+// UIRecord.animResult once a record's animation has played to its end (0 before the first end key,
+// else endAction + 1).
 #define UI_RECORD_ANIM_DONE 2
 
 #define HIT_MARKER_RECORD(scene, marker) \

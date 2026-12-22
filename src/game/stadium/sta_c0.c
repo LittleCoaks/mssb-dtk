@@ -46,7 +46,7 @@ typedef struct _MarioTreePlacement {
 } MarioTreePlacement; // size: 0x20
 
 #define MARIO_TREE_COUNT 10
-// StadiumObject slots: the boat, the sea, the trees, the optional light and the crowd-free padding.
+// StadiumObject slots the stadium allocates.
 #define MARIO_OBJECT_COUNT 20
 // Entries in the file list processed by loadMarioStadium (the table below has 16).
 #define MARIO_FILE_ENTRY_COUNT 9

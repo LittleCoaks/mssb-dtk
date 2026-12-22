@@ -105,7 +105,8 @@ typedef struct _ToyFieldObj {
 } ToyFieldObj;
 
 #define TOY_ANIM_TABLE (hugeAnimStruct.actorTables[3])
-#define TOY_PROP_COUNT 7 // also the number of wall panels
+#define TOY_PROP_COUNT 7
+#define TOY_PANEL_COUNT 7 // wall panels, in the same order as the wall panel types
 
 #define TOY_MODELS (TOY_ANIM_TABLE->entries)
 
@@ -264,7 +265,7 @@ static u8 toyFieldFileTypes[47] = {
 static s8 confirmedPanel = -1;
 static s8 touchedPanel = -1;
 static u8 lbl_3_data_19641 = 0xFF;
-static Vec wallPanelPositions[TOY_PROP_COUNT] = {
+static Vec wallPanelPositions[TOY_PANEL_COUNT] = {
     {48.443f, 0.1f, 66.104f},
     {35.956f, 0.1f, 80.987f},
     {19.132f, 0.1f, 90.701f},
@@ -273,8 +274,8 @@ static Vec wallPanelPositions[TOY_PROP_COUNT] = {
     {-35.956f, 0.1f, 80.987f},
     {-48.443f, 0.1f, 66.104f},
 };
-static f32 wallPanelAngles[TOY_PROP_COUNT] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
-static u8 wallPanelHit[TOY_PROP_COUNT] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static f32 wallPanelAngles[TOY_PANEL_COUNT] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
+static u8 wallPanelHit[TOY_PANEL_COUNT] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 static Vec propPositions[TOY_PROP_COUNT] = {
     {-54.758f, 0.0f, 69.75f},
     {-40.643f, 0.0f, 86.573f},
@@ -463,7 +464,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     done = FALSE;
     firstWallPanelObj = count;
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelTypes[i].type == TOY_TYPE_END) {
             done = TRUE;
         }
@@ -478,7 +479,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->slot = count;
         entry->type = wallPanelTypes[i].type;
         entry->wallIndex = i;
-        entry->prop = TOY_PROP_COUNT - 1 - i;
+        entry->prop = TOY_PANEL_COUNT - 1 - i;
         entry->extraModel = &TOY_MODELS[TOY_ACTOR_WALL_EXTRA];
         obj->model = &TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
@@ -980,7 +981,7 @@ void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
     Actor* actor = obj->model->actor;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelHit[i]) {
             actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
         } else {
@@ -994,7 +995,7 @@ void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
     Actor* actor = obj->model->actor;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
     }
 }
@@ -1310,12 +1311,12 @@ void toyField_loopAnim20To340(StadiumObject* obj) {
 BOOL toyField_areAllPanelsHit(void) {
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (!wallPanelHit[i]) {
             break;
         }
     }
-    if (i >= TOY_PROP_COUNT) {
+    if (i >= TOY_PANEL_COUNT) {
         return TRUE;
     }
     return FALSE;
@@ -1328,7 +1329,7 @@ int toyField_getOnlyHitPanel(void) {
     int panel;
     int i;
 
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
+    for (i = 0; i < TOY_PANEL_COUNT; i++) {
         if (wallPanelHit[i]) {
             panel = i;
             count++;

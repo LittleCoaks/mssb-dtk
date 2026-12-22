@@ -59,9 +59,11 @@
 #define PALACE_DUST_MAX 10
 // Each chomp has three Zzz models.
 #define PALACE_ZZZ_PER_CHOMP 3
-// Links between the eight points of a chain, the objects in one stadium, and the bounding box groups.
+// Links between the eight points of a chain.
 #define PALACE_CHAIN_SEGMENTS 7
+// Objects in one stadium.
 #define PALACE_OBJECT_COUNT 67
+// Bounding box groups.
 #define PALACE_BOX_GROUP_COUNT 5
 #define PALACE_NADO_BOX_GROUP_COUNT 3
 

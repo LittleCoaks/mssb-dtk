@@ -157,8 +157,7 @@ typedef struct _CastleLightningPos {
 } CastleLightningPos;
 
 #define CASTLE_PLACEMENT_COUNT 10
-// The placement tables hold one more entry than they use. The clearing loops that end a table write
-// CASTLE_OBJ_END through the last of them, so the extra slot is the end marker and is never read.
+// One slot more than the placements it holds; the clearing loops write the end marker to unused rows.
 #define CASTLE_PLACEMENT_SLOTS (CASTLE_PLACEMENT_COUNT + 1)
 #define CASTLE_HIT_MARKER_COUNT 8
 #define CASTLE_FILE_ENTRY_COUNT 16

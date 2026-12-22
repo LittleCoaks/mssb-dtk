@@ -115,10 +115,10 @@ typedef struct _YoshiPlantObj {
 #define PLANT_BONE_MTX(actor, bone) ((actor)->boneArray[bone]->forwardMtx)
 
 #define PARK_PLANT_SLOTS 10
-// Objects the park allocates: the plants, the moving prop, and spare slots.
+// StadiumObject slots the park allocates.
 #define YOSHI_PARK_OBJECT_COUNT 20
 
-// The placement table has one more entry than PARK_PLANT_SLOTS, for the PARK_OBJ_END that ends it.
+// One slot more than the placements it holds; the clearing loops write the end marker to unused rows.
 static YoshiPlantPlacement plantPlacements[PARK_PLANT_SLOTS + 1] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, PARK_OBJ_PLANT, 1, 1, 0, 0.0f, 360.0f },
     { { -35.0f, 0.0f, 35.0f }, 0.0f, PARK_OBJ_PLANT, 1, 2, 0, 315.0f, 180.0f },
