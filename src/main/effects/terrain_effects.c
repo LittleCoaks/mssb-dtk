@@ -16,6 +16,7 @@ typedef struct AnimObject {
 #define HUGE_ANIM_OBJECT_T AnimObject
 #include "HugeAnimStruct.h"
 #include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
 
@@ -24,11 +25,11 @@ typedef struct AnimObject {
 // 0x80062F38-0x80063028 joined by default rule (docs/splits.md, 2026-12-10): an actor
 // bone callback and its installer, next to the bone-flip setup in setShyGuyMirrorBones.
 
-ParticleBurstParams flareBurstParams = {
+RadialParticleParams flareBurstParams = {
     NULL, 24, 30, 25, 1,
-    {8, 10, 4000, 5000, 10000, 12000, 30000, 40000, 50000, 60000, 100},
-    100,
-    {50000, 50000, -1},
+    {8, 10}, {4000, 5000}, {10000, 12000},
+    {30000, 40000}, {50000, 60000}, {100, 100}, {50000, 50000},
+    0xFFFFFFFF,
 };
 
 // Bone ids to try for the burst position, in order of preference.
@@ -57,9 +58,9 @@ extern struct {
 } lbl_80366158;
 
 // The callee (particle_effects.c) reads only `pos`; this caller passes the burst record too.
-extern void spawnFlareBurst(Vec* pos, ParticleBurstParams* params);
+extern void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
 extern void spawnFadingFlare(Vec* pos);
-extern void spawnFlareBurstAtBone(u16 boneID, s32 objectIndex, s32 objectIndex2, ParticleBurstParams* params);
+extern void spawnFlareBurstAtBone(u16 boneID, s32 objectIndex, s32 objectIndex2, RadialParticleParams* params);
 extern void runAnimEffectOfType(s32 type, void* obj, s32 a, s32 b);
 extern void runAnimEventLoopHook(AnimObject* obj, s32 a, s32 b, f32 frame);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);

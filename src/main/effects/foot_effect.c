@@ -2,6 +2,7 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
@@ -9,21 +10,16 @@
 #include "main/model/File_0x800bdd74.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
-// 2026-11-21): the stadium-coloured foot/impact effect spawner for one actor.
+// 2026-11-21): the stadium-coloured dust of an actor that slides, dives or turns around.
 
-/* Second effect record of each impact kind (only its texture is patched here). */
-typedef struct ImpactAuxParams {
-    /* 0x00 */ void* texture;
-    /* 0x04 */ s32 params[20];
-} ImpactAuxParams; // size 0x54
-
-/* Burst and second-effect records of the three impact kinds: 0x32..0x34, 0x1A/0x1B and 0x30. */
-ParticleBurstParams slideDustParams = { NULL, 4, 2, 80000, 30000, { 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ParticleBurstParams diveDustParams = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ParticleBurstParams turnaroundDustParams = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ImpactAuxParams slideGrassParams = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
-ImpactAuxParams diveGrassParams = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
-ImpactAuxParams turnaroundGrassParams = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
+/* Dust, and grass on grass surfaces, for animations 0x32..0x34 (slides), 0x1A/0x1B (dives) and 0x30
+ * (turnaround). */
+ParticleBurstParams slideDustParams = { NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams diveDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams turnaroundDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+RotatingParticleParams slideGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams diveGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams turnaroundGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 
 /* Effect colours (RGB) by stadium surface (getStadiumSurface). */
 u8 surfaceDustColors[13][3] = {
@@ -84,8 +80,8 @@ extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
-extern void spawnRotatingParticles(Vec* pos, Vec* dir, u8* cfg);
-extern void spawnParticleBurst(Vec* pos, Vec* vec, void* params, s32 count);
+extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
+extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
     Vec pos;
@@ -94,7 +90,7 @@ void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
     f32 hi;
     s32 idx;
     ParticleBurstParams* burst;
-    ImpactAuxParams* aux;
+    RotatingParticleParams* grass;
     s32 ch;
 
     if (lbl_80366158._28 == 1) {
@@ -161,31 +157,31 @@ void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
         burst = &turnaroundDustParams;
         break;
     }
-    aux = NULL;
+    grass = NULL;
     switch (kind) {
     case 0x32:
     case 0x33:
     case 0x34:
-        aux = &slideGrassParams;
+        grass = &slideGrassParams;
         break;
     case 0x1A:
     case 0x1B:
-        aux = &diveGrassParams;
+        grass = &diveGrassParams;
         break;
     case 0x30:
-        aux = &turnaroundGrassParams;
+        grass = &turnaroundGrassParams;
         break;
     }
 
     burst->texture = effectTexture;
     burst->color = ((u8)surfaceDustColors[colorIndex][0] << 24) | ((u8)surfaceDustColors[colorIndex][1] << 16) |
                    ((u8)surfaceDustColors[colorIndex][2] << 8);
-    aux->texture = effectTexture;
+    grass->texture = effectTexture;
     switch (colorIndex) {
     case 1:
     case 3:
     case 7:
-        spawnRotatingParticles(&pos, &dir, (u8*)aux);
+        spawnRotatingParticles(&pos, &dir, grass);
         /* fall through */
     case 0:
     case 2:

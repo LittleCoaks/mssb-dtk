@@ -39,15 +39,17 @@ E(s8, CHAR_ID) lowSplashThresholdCharacters[10] = {
 };
 
 /* Effect template, scaled for each splash. */
-EffectSpawnParams splashParams = {
+WaterSplashParams splashParams = {
     NULL,
-    {9, 4, 30, 15},
-    {0.6f, 1.4f, 0.6f, 1.2f, 1.2f, 2.0f},
-    {0, 255, 0},
-    0.02f,
-    {0x00, 0x00, 0x00, 0x00, 0x43, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x5A, 0x00, 0x00, 0x00, 0x32},
-    {0.0f, 2.0f, 2.8f},
-    {0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0xC8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0E},
+    9, 4, 30, 15,
+    0.6f, 1.4f, 0.6f,
+    1.2f, 1.2f, 2.0f,
+    0, 255, 0,
+    0.02f, 0.0f, 360.0f,
+    8, 1, 90, 50,
+    0.0f, 2.0f, 2.8f,
+    255, 200, 0,
+    14,
 };
 
 /* Splash size, then height: default, large and small characters. */
@@ -122,22 +124,22 @@ void resetFielderSplashState(s8 fielderIndex) {
     resetFielderSplash(fielderIndex);
 }
 
-static inline void spawnPuff(Vec* pos, int count, f32 size, f32 height) {
-    EffectSpawnParams params;
+static inline void spawnPuff(Vec* pos, u8 withSpray, f32 size, f32 height) {
+    WaterSplashParams params;
 
     memcpy(&params, &splashParams, sizeof(params));
     params.texture = effectTexture;
-    params.unk14[0] *= height;
-    params.unk14[1] *= height;
-    params.unk14[2] *= height;
-    params.unk14[3] *= height;
-    params.unk14[4] *= height;
-    params.unk14[5] *= height;
-    params.unk38 *= height;
-    params.unk54[0] *= size;
-    params.unk54[1] *= size;
-    params.unk54[2] *= size;
-    spawnWaterSplash(pos, &params, count);
+    params.sprayHeight[0] *= height;
+    params.sprayHeight[1] *= height;
+    params.sprayHeight[2] *= height;
+    params.sprayWidth[0] *= height;
+    params.sprayWidth[1] *= height;
+    params.sprayWidth[2] *= height;
+    params.sprayRadius *= height;
+    params.rippleSize[0] *= size;
+    params.rippleSize[1] *= size;
+    params.rippleSize[2] *= size;
+    spawnWaterSplash(pos, &params, withSpray);
 }
 
 u8 updateFielderSplash(s8 index, Vec* currentPos, Vec* prevFramePos) {
@@ -254,8 +256,8 @@ void handleBallRollInWater(Vec* pos, Vec* vel) {
     spawnPuff(pos, 1, scale, scale);
 }
 
-void spawnScaledWaterSplash(Vec* pos, int count, f32 size, f32 height) {
-    spawnPuff(pos, count, size, height);
+void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height) {
+    spawnPuff(pos, withSpray, size, height);
 }
 
 /* Saved mini-game records (the layout minigame_framework.c declares). */

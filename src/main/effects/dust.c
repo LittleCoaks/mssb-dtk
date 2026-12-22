@@ -14,8 +14,8 @@ void spawnDust(Vec* pos) {
     if (pos != NULL) {
         memcpy(p, defaultDustParams, sizeof(ParticleBurstParams));
         p->texture = effectTexture;
-        p->unkC = 120000;
-        p->unk10 = 60000;
+        p->scale = 120000;
+        p->speed = 60000;
         spawnParticleRing(pos, p);
     }
 }
@@ -24,16 +24,16 @@ void spawnDust(Vec* pos) {
 /* The footprint-dust data: the default burst, four timing tables (fixed point, 1/100000 frame; entries 0 and 1
  * are the two feet of animation 0x12, entry 2 the single burst of its 0x48 variant) and three burst records. */
 ParticleBurstParams defaultDustParamsData = {
-    NULL, 4, 20, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 0xC35000, 0, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 },
+    NULL, 4, 20, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 0xC35000, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 s32 montyDustStart[3] = { 500000, 2050000, 200000 };   // phase
 s32 montyDustEnd[3] = { 1100000, 2300000, 500000 };  // end
 s32 montyDustPeriod[3] = { 450000, 400000, 400000 };    // period
 s32 montyDustLimit[3] = { 1100000, 2400000, 600000 };  // limit
 ParticleBurstParams montyDustParams[3] = {
-    { NULL, 4, 20, 60000, 20000, { 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } },
-    { NULL, 4, 20, 60000, 20000, { 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } },
-    { NULL, 4, 20, 60000, 20000, { 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } },
+    { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
+    { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
+    { NULL, 4, 20, 60000, 20000, 88000, 28, 4, 109000, 101000, 0, 128, 0x9A1D20, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0 },
 };
 
 ParticleBurstParams* defaultDustParams = &defaultDustParamsData;

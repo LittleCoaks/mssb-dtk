@@ -1,5 +1,7 @@
 #include "main/effects/hand_foot_effects.h"
 #include "main/effects/File_0x8004ac00.h"
+#include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "main/effects/File_0x8004ad54.h"
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtx.h"
@@ -10,14 +12,6 @@
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
 // and File_0x8004ad54.c plus takeDryBonesHitByPitch ... resetEffectState.
-
-/* Effect-spawn parameters the foot / hand effects patch before spawning. */
-typedef struct HandEffectParams {
-    /* 0x00 */ u32 texture;
-    /* 0x04 */ u32 _04[15];
-    /* 0x40 */ u32 color;
-    /* 0x44 */ u32 _44[3];
-} HandEffectParams; // size 0x50
 
 typedef void (*HandEffectFn)();
 
@@ -177,17 +171,14 @@ HandEffectFn animEffectHandlers[11] = {
     (HandEffectFn)pitcherIntroEffect,
 };
 
-u32 skidMarkParams[5] = {0, 5, 40000, 128, 64};
+SkidMarkParams skidMarkParams = {NULL, 5, 40000, 128, 64};
 
-HandEffectParams knockbackDustParamsData = {
-    0,
-    {4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0},
-    0xFFFFFF00,
-    {0, 75000, 0},
+ParticleBurstParams knockbackDustParamsData = {
+    NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 
 BOOL animEffectsEnabled = TRUE;
-HandEffectParams* knockbackDustParams = &knockbackDustParamsData;
+ParticleBurstParams* knockbackDustParams = &knockbackDustParamsData;
 __declspec(section ".sdata") s32 lbl_803CB850[4] = {45, 0, 0, -1};
 
 void* effectTexture;
@@ -239,8 +230,8 @@ void pitcherIntroEffect(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
 
 extern u8 surfaceDustColors[][3];
 extern void extendSkidMark(Vec* pos, s32 id);
-extern void spawnSkidMark(Vec* pos, s32 id, void* params);
-extern void spawnParticleBurst(Vec* pos, Vec* vec, void* params, s32 count);
+extern void spawnSkidMark(Vec* pos, s32 id, SkidMarkParams* params);
+extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 s32 takeDryBonesHitByPitch(BOOL clear) {
     s32 old = dryBonesHitByPitchPending;
@@ -390,19 +381,19 @@ void startKnockbackDust(s32 index) {
     u8* obj = (u8*)hugeAnimStruct.objects[index];
     Vec v;
 
-    knockbackDustParams->texture = (u32)effectTexture;
-    skidMarkParams[0] = (u32)effectTexture;
+    knockbackDustParams->texture = effectTexture;
+    skidMarkParams.texture = effectTexture;
     if ((s8)obj[0x252] == 0xE || (s8)obj[0x252] == 0x25) {
         return;
     }
     footEffect(index);
     if (obj[0x276] & 2) {
         getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
-        spawnSkidMark(&v, index * 2, skidMarkParams);
+        spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
     if (obj[0x276] & 4) {
         getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
-        spawnSkidMark(&v, index * 2 + 1, skidMarkParams);
+        spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
 }
 
