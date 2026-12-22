@@ -328,6 +328,7 @@ void cameraControl(void) {
         camera_resetForAtBat();
     }
 
+// A flag and an outer loop, or an inline helper called twice, compile to longer code.
 rescan:
     g_pCamera->viewport = returnScissorMode();
     if (g_pCamera->viewport > 2) {
@@ -1251,6 +1252,7 @@ void camera_replay_pickShot(void) {
         x = g_Ball.physicsSubstruct.futureCoordsAndDist[300].pos.x;
         z = g_Ball.physicsSubstruct.futureCoordsAndDist[300].pos.z;
         dist = g_Ball.physicsSubstruct.futureCoordsAndDist[300].dist;
+    // The compiled code keeps this block inside the first branch. Moving it after the if/else moves the code too.
     pick:
         if (z < -5.0f) {
             if (x < 0.0f) {
