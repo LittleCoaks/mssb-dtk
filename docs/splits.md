@@ -2877,7 +2877,7 @@ like the rest of that copy, but this was not tested.
 
 | Unit | Range | Evidence |
 |---|---|---|
-| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `lbl_2_bss_B2A5` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
+| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
 | (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
 | `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
 | `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`lbl_2_bss_20`) have the same `0x380` shape. |

@@ -12,7 +12,7 @@ void fn_2_581E0(TextScene *scene, TextHandleRec *rec);
 void fn_2_58328(TextScene *scene, TextHandleRec *rec);
 void fn_2_58470(TextScene *scene, TextHandleRec *rec);
 void fn_2_58510(TextScene *scene, TextHandleRec *rec);
-void fn_2_5853C(void);
-void fn_2_587F8(void);
+void records_loadSelectedGrandPrixRecord(void);
+void records_debugMenuTask(void);
 
 #endif // !__MENUS_RECORDS_TEXT_579B4_H_

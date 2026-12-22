@@ -30,34 +30,34 @@ typedef struct {
 extern HugeAnimStruct *lbl_2_bss_340140;
 extern Rep0DEMtxBlock menuCamera;
 extern u8 drawBufferIndex;
-extern Vec lbl_2_data_2E9D0;
-extern f32 lbl_2_bss_B29C;
-extern f32 lbl_2_data_2E9C4[];
-extern f32 lbl_2_data_2E944[][6];
-extern Vec lbl_2_data_2E9E8;
-extern f32 lbl_2_data_2E9DC[];
-extern f32 lbl_2_bss_B2A0;
+extern Vec trophyFirstModelPrevPos;
+extern f32 trophyFirstModelHeading;
+extern f32 trophyFirstModelRotation[];
+extern f32 trophyCameraPoses[][6];
+extern Vec trophyModelPrevPos;
+extern f32 trophyModelRotation[];
+extern f32 trophyModelHeading;
 extern u8 lbl_2_bss_B2A4;
-extern u8 lbl_2_bss_B2A5;
+extern u8 trophyCameraMode;
 
 void fn_2_190DC(void *table, void *view);
 
-void fn_2_8563C(Rep0DEMtxBlock *self);
-void fn_2_858A4(Rep0DEMtxBlock *self);
-void fn_2_85AC0(Rep0DEMtxBlock *self);
-void fn_2_85D6C(Rep0DEMtxBlock *self);
-void fn_2_86470(void);
-void fn_2_868C8(void);
-void fn_2_869B4(void);
-void fn_2_86A0C(void);
-void fn_2_86A80(void);
-void fn_2_86DCC(void);
-void fn_2_86F40(void);
-void fn_2_86FEC(void);
-void fn_2_870D4(f32 arg);
+void recordsTrophy_updateFixedCamera(Rep0DEMtxBlock *self);
+void recordsTrophy_updateDebugOrbit(Rep0DEMtxBlock *self);
+void recordsTrophy_updateDebugFreeLook(Rep0DEMtxBlock *self);
+void recordsTrophy_updateCamera(Rep0DEMtxBlock *self);
+void recordsTrophy_updateModels(void);
+void recordsTrophy_updateFirstModelHeading(void);
+void recordsTrophy_resetPositions(void);
+void recordsTrophy_transformLights(void);
+void recordsTrophy_initLights(void);
+void recordsTrophy_resetCamera(void);
+void recordsTrophy_drawModels(void);
+void recordsTrophy_drawScene(void);
+void recordsTrophy_setSceneActive(f32 arg);
 void fn_2_87114(void);
-void fn_2_87118(void);
-void fn_2_87350(void);
-void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin);
+void recordsTrophy_allocModels(void);
+void recordsTrophy_initScene(void);
+void recordsTrophy_createModels(void *unused, s32 start, s32 count, int animation, int skin);
 
 #endif // !__MENUS_RECORDS_REP_0DE0_H_

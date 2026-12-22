@@ -93,7 +93,7 @@ extern struct {
     u8 _F5[0xF8 - 0xF5];
 } *superstarFlagsPtr;
 extern SavedRecords *savedRecords;
-extern s16 lbl_2_data_20C48[];
+extern s16 recordsMinigameTabToScoreTable[];
 
 static inline void copyLastScore(s32 i, s32 j) {
     menuWork->rankings.groups[i][j].value = savedRecords->rankings.groups[6][j].value;
@@ -102,9 +102,9 @@ static inline void copyLastScore(s32 i, s32 j) {
 }
 
 static inline void copyMappedScore(s32 i, s32 j) {
-    menuWork->rankings.groups[i][j].value = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j].value;
-    menuWork->rankings.groups[i][j]._4 = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j]._4;
-    menuWork->rankings.groups[i][j].index = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j].index;
+    menuWork->rankings.groups[i][j].value = savedRecords->rankings.groups[recordsMinigameTabToScoreTable[i]][j].value;
+    menuWork->rankings.groups[i][j]._4 = savedRecords->rankings.groups[recordsMinigameTabToScoreTable[i]][j]._4;
+    menuWork->rankings.groups[i][j].index = savedRecords->rankings.groups[recordsMinigameTabToScoreTable[i]][j].index;
 }
 
 static inline void copyOverallRecords(void) {

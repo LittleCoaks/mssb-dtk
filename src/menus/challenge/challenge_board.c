@@ -2255,7 +2255,7 @@ int fn_2_686B0(int arg0);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void challenge_addStatCounter(s32 delta);
 void fn_2_683EC(void);
-void fn_2_68308(void);
+void challengeMap_resetSecondActorSlot(void);
 void fn_2_6832C(void);
 void fn_2_46C2C(s32 unused, Vec *pos);
 void fn_2_1C714(s32 idx);
@@ -10895,7 +10895,7 @@ void fn_2_1D440(void) {
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         fn_2_683EC();
                     } else if (pad & INPUT_BUTTON_X) {
-                        fn_2_68308();
+                        challengeMap_resetSecondActorSlot();
                     } else if (pad & INPUT_BUTTON_Y) {
                         fn_2_6832C();
                     }
