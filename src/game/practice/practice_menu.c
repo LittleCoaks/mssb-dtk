@@ -56,7 +56,7 @@ void practiceMenu(void) {
     if (g_Practice.returnToPracticeMenuState != 0) {
         switch (g_Practice.returnToPracticeMenuState) {
         case 1:
-            stadiumMusic(-1);
+            setStadiumSoundReverb(-1);
             g_Practice.returnToPracticeMenuState = 2;
             sound_crowd_EffectsStruct._2C = 0;
             sound_crowd_EffectsStruct._2A = 1;
@@ -107,7 +107,7 @@ void practiceMenu_setScreen(int screen) {
 void unused_MaybePractice(void) {
     switch (g_Practice.returnToPracticeMenuState) {
     case 1:
-        stadiumMusic(-1);
+        setStadiumSoundReverb(-1);
         g_Practice.returnToPracticeMenuState = 2;
         sound_crowd_EffectsStruct._2C = 0;
         sound_crowd_EffectsStruct._2A = 1;

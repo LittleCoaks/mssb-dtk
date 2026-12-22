@@ -204,7 +204,7 @@ f32 ModifiedSpeedArray[2][22] = {
     },
 };
 
-f32 ballDashEffect_1_5 = 1.5f;
+f32 ballDashSpeedMultiplier = 1.5f;
 
 f32 klaptrapSpeedMultiplier[1] = {
     0.699999988f,
@@ -408,7 +408,7 @@ f32 sprintMaxSpeedBonus[1] = {
     0.400000006f,
 };
 
-s16 initialSprintCharge_10[6] = {
+s16 sprintChargeConsts[6] = {
     10, 50, 15, 3, 30, 20,
 };
 

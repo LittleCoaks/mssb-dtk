@@ -919,7 +919,7 @@ void toyFieldStadiumLoad(void) {
 
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        stadiumMusic(-1);
+        setStadiumSoundReverb(-1);
         minigameCharSelectReset();
         sound_crowd_EffectsStruct._2C = 0;
         g_GameLogic._125++;

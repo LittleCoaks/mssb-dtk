@@ -58,7 +58,7 @@ static void* rosterFile[3];
 static u32 lbl_3_bss_0;
 
 void _prolog(void) {
-    insertSceneTask(transferSomeValuesOnMatchLoad, 1);
+    insertSceneTask(initMatchSettingsAndStartLoad, 1);
     sceneFx_queueClearPaused();
     rebalanceUIPassSizes(uiPassSizes, &uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
     fn_800B0D28(&uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
@@ -105,7 +105,7 @@ void debugStadiumPicker(void) {
     }
     if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 1) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
-        currentDrawingItem->func = maybeProcessTeamData;
+        currentDrawingItem->func = debugLoadRosters;
         return;
     }
     if (g_debugStadiumPicker.mode == 2) {
@@ -131,11 +131,11 @@ void debugStadiumPicker(void) {
     if (g_debugStadiumPicker.mode == 4) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
         g_d_GameSettings.p2_CPU_match_code = g_debugStadiumPicker.cursor;
-        currentDrawingItem->func = maybeProcessTeamData;
+        currentDrawingItem->func = debugLoadRosters;
     }
 }
 
-void maybeProcessTeamData(void) {
+void debugLoadRosters(void) {
     u8* lineup;
     int i;
     int slot;

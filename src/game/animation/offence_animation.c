@@ -128,6 +128,6 @@ void emptyFunction(void) {
 }
 
 // .text:0x0006C410 size:0x18
-void resetAnimRelatedPointer(void) {
+void clearStarPowerAnimFlag(void) {
     ((u8*)hugeAnimStruct.starAnimRelated)[0xC6] = FALSE;
 }

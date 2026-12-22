@@ -270,7 +270,7 @@ typedef struct VsFadeItem {
     /*0x00*/ u8 _00[0x1E];
     /*0x1E*/ u16 frame;
     /*0x20*/ u16 alpha;
-    /*0x22*/ s16 _22;
+    /*0x22*/ s16 shakeState; // homeRunTrot_shakeCameraOnFootsteps
 } VsFadeItem;
 
 typedef struct VsFadeParams {
@@ -594,7 +594,7 @@ void homeRunTrot(void) {
         g_pCutsceneState->footstepShakeActive = 1;
         item = (VsFadeItem *)insertSceneTask(homeRunTrot_shakeCameraOnFootsteps, 4);
         cur->state = 0;
-        item->_22 = 0;
+        item->shakeState = 0;
         item->frame = 0;
         g_GameLogic._125 = 3;
         break;
@@ -649,7 +649,7 @@ void homeRunTrot(void) {
 }
 
 // .text:0x000234BC size:0x3D4 mapped:0x80662550
-void starChanceVsScreenProcess(void) {
+void starChanceVsScreen(void) {
     GameInitVariables *settings = &g_d_GameSettings;
     s32 i;
 
@@ -844,7 +844,7 @@ void championshipScreen(void) {
 }
 
 // .text:0x00022C10 size:0x10 mapped:0x80661CA4
-void versusScreen_seemsToDoNothing(void) {
+void versusScreen_emptyLoop(void) {
     s32 i;
 
     for (i = 13; i != 0; i--) {
@@ -930,7 +930,7 @@ void fn_3_22944(void) {
 }
 
 // .text:0x00022850 size:0xF4 mapped:0x806618E4
-void resetSomethingRelatedToVersus(void) {
+void resetVsSituationsForInning(void) {
     s32 i;
 
     for (i = 0; i < VS_SITUATION_COUNT; i++) {

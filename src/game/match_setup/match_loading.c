@@ -509,7 +509,7 @@ void toyFieldCharacterFile_onLoaded(int arg0, int arg1, int arg2) {
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24
-void initializeSomethingDuringTransition(void) {
+void clearHudPopupQueue(void) {
     int i;
 
     for (i = 0; i < 5; i++) {

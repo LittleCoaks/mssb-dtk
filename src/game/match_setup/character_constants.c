@@ -1,7 +1,7 @@
 // Per-character / per-actor constant tables (.data 0x69C0-0x8088), mostly
 // indexed by CHAR_ID: BatterHitbox, ChargePowerConstants, hitByPitchHitboxes,
 // runnerCharConsts, FielderHitboxConsts, throwWindupReleaseFrames,
-// bodyCheckFrameRelatedConstants, barrelCollisionHitboxes, plus a few small
+// bodyCheckAnimFrames, barrelCollisionHitboxes, plus a few small
 // per-position flags and a minigame UIRecordDescriptor table. The users
 // (batter, batter_ai, pitcher, runner, fielder, fielder_ai, roster_init,
 // animation_dispatch, defence/offence_animation, versus_screens and the
@@ -394,7 +394,7 @@ u8 throwWindupReleaseFrames[0x110] = {
     0x00, 0x00,
 };
 
-u8 bodyCheckFrameRelatedConstants[54][4] = {
+u8 bodyCheckAnimFrames[54][4] = {
     { 0x0D, 0x1E, 0x78, 0x05 },
     { 0x0D, 0x08, 0x78, 0x05 },
     { 0x06, 0x08, 0x78, 0x05 },

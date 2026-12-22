@@ -5,9 +5,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
 
-struct _SceneQuad;
+struct _SceneParticle;
 
-typedef struct _SceneQuad SceneQuad;
 typedef struct _SceneParticle SceneParticle;
 #include "game/animation/anim_object.h"
 typedef struct _HudNode HudNode;
@@ -16,7 +15,7 @@ typedef struct _HudKey HudKey;
 typedef f32 (*HudEvalFn)(HudNode* node, int frame, Mtx out, f32 t);
 typedef struct _ContactWordBuf ContactWordBuf;
 typedef struct _SceneEffect SceneEffect;
-void screenParticles_drawQuad(SceneQuad* quad);
+void screenParticles_drawQuad(SceneParticle* quad);
 void screenParticles_setupColorGX(void);
 void screenParticles_setupTexturedGX(void);
 SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count);

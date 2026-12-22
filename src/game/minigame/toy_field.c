@@ -45,7 +45,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
 extern u8 coinSoundCooldownFrames;
 extern struct {
@@ -300,12 +300,12 @@ static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     SND_VOICEID voice = sndFXStartEx(
         stadiumHazardSoundIDs[stadium] + idOffset,
         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[fxOffset]
-                                                                 : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset],
+                                                                 : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],
         0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[fxOffset + 1]
-                  : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset + 1]);
+                  : stadiumHazardSoundMix[stadium * 0x1E + fxOffset + 1]);
 }
 
 static inline void toyFieldRecordPoints(void) {
@@ -867,7 +867,7 @@ void toyFieldAssignTurnRoles(void) {
 void initializeToyFieldSomething(void) {
     s32 i;
     initializeStgh2();
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
     g_Runners[0].unused_AIRelated = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;

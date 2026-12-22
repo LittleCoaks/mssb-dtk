@@ -28,7 +28,7 @@ extern int loadRunnerActors(void);
 extern BOOL practice_relatedToSettingCharacters(void);
 extern void practiceRelatedReset(void);
 extern void setTutorialState(int state);
-extern void initializeSomethingDuringTransition2(void);
+extern void clearVsMatchupFlag(void);
 
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {
@@ -216,7 +216,7 @@ void baseRunningPracticeRelated(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         break;
     case GAME_STATUS_LIVE_BALL:
         if (g_Practice.instructionNumber < 0 && practice_checkForPause() != 0) {
@@ -251,7 +251,7 @@ void baseRunningPracticeRelated(void) {
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         running_resetRunnersAfterFoulBall();
-        initializeSomethingDuringTransition2();
+        clearVsMatchupFlag();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
@@ -278,7 +278,7 @@ void baseRunningPracticeRelated(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         resetAndRunAnimations(0);
         break;
     }

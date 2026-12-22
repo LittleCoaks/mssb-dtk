@@ -15,7 +15,7 @@ extern MatchFileDescriptor sequencedSongsPracticeFileDescriptor;
 extern MatchFileDescriptor CommonUIFiles_inGame[0x3E];
 
 void QueueTextToDisplay(int arg0);
-void initializeSomethingDuringTransition(void);
+void clearHudPopupQueue(void);
 void toyFieldCharacterFile_onLoaded(int arg0, int arg1, int arg2);
 int updateToyFieldCharacterLoad(void);
 void loadToyFieldCharacterFiles(void);

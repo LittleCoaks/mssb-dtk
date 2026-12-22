@@ -152,7 +152,7 @@ extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
 
 static u8 lbl_3_data_19018[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
@@ -341,12 +341,12 @@ static inline void toyPlaySound(int sfx, int slot) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
-                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot],
+                                         : stadiumHazardSoundMix[stadiumID * 0x1E + slot],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[slot + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot + 1]);
+                  : stadiumHazardSoundMix[stadiumID * 0x1E + slot + 1]);
 }
 
 // .text:0x000E8B24 size:0x5F8 mapped:0x80727BB8

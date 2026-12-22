@@ -51,7 +51,7 @@ typedef struct HudGaugeScene {
     /*0x14*/ u16 firstHandle;
     /*0x16*/ u16 handleCount;
     /*0x18*/ u8 _18[0x4];
-    /*0x1C*/ u16 unk1C;
+    /*0x1C*/ u16 burstShown;
 } HudGaugeScene;
 
 #define HUD_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
@@ -68,7 +68,7 @@ typedef struct BallStrikeOutScene {
     /*0x1C*/ u16 shownStrikes;
     /*0x1E*/ u16 shownBalls;
     /*0x20*/ u16 shownOuts;
-    /*0x22*/ u16 unk22;
+    /*0x22*/ u16 hideOuts;
 } BallStrikeOutScene;
 
 // The score/inning node's scratch layout: the last-drawn team scores, so the
@@ -90,7 +90,7 @@ typedef struct StarGaugeScene {
     /*0x18*/ u16 frameCount;
     /*0x1A*/ u8 _1A[0x2];
     /*0x1C*/ u16 shownTeamStars[2];
-    /*0x20*/ u16 unk20;
+    /*0x20*/ u16 unused_20; // cleared, never read
 } StarGaugeScene;
 
 // .text:0x0009C578 size:0x21C mapped:0x806DB60C
@@ -148,20 +148,20 @@ void init_BallStrikeOutHud(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, ballStrikeOutHudRecords);
-    scene->unk22 = 0;
+    scene->hideOuts = 0;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        scene->unk22 = 1;
+        scene->hideOuts = 1;
         for (i = 0; i < 8; i++) {
             HUD_RECORD(scene, i)->pos.y = -30.0f;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {
-            scene->unk22 = 1;
+            scene->hideOuts = 1;
         }
     }
 
-    if (scene->unk22 != 0) {
+    if (scene->hideOuts != 0) {
         for (i = 1; i < 6; i++) {
             HUD_RECORD(scene, i)->elementIndex = 0x104;
         }
@@ -178,7 +178,7 @@ void init_BallStrikeOutHud(void) {
         HUD_RECORD(scene, i)->frame = (i - 1) << 16;
     }
 
-    maybe_updateBallStrikeOutUI((DrawingSceneStruct*)scene);
+    updateBallStrikeOutHud((DrawingSceneStruct*)scene);
     scene->frameCount = 0;
     currentDrawingItem->func = update_BallStrikeOutHud;
 }
@@ -195,7 +195,7 @@ void update_BallStrikeOutHud(void) {
     }
 
     scene->frameCount++;
-    maybe_updateBallStrikeOutUI((DrawingSceneStruct*)scene);
+    updateBallStrikeOutHud((DrawingSceneStruct*)scene);
 
     if (animRelated[0xA7] < 0xFF) {
         for (i = 0; i < 8; i++) {
@@ -209,7 +209,7 @@ void update_BallStrikeOutHud(void) {
 }
 
 // .text:0x0009BEE0 size:0x134 mapped:0x806DAF74
-void maybe_updateBallStrikeOutUI(DrawingSceneStruct* node) {
+void updateBallStrikeOutHud(DrawingSceneStruct* node) {
     int outs;
     int i;
     int state;
@@ -460,7 +460,7 @@ void draw_initStarGuageHud(void) {
     scene->frameCount = 0;
     scene->shownTeamStars[0] = g_GameLogic.TeamStars[0];
     scene->shownTeamStars[1] = g_GameLogic.TeamStars[1];
-    scene->unk20 = 0;
+    scene->unused_20 = 0;
     animRelated[0xA8] = 1;
     currentDrawingItem->func = draw_ongoingStarGuageHud;
 }
@@ -658,12 +658,12 @@ void minigameGaugeHud_init(void) {
     } else {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 2 << 16;
     }
-    ((HudGaugeScene*)node)->unk1C = 0;
-    currentDrawingItem->func = wallBallAnimationRelated;
+    ((HudGaugeScene*)node)->burstShown = 0;
+    currentDrawingItem->func = minigameGaugeHud_update;
 }
 
 // .text:0x00099818 size:0x3C4 mapped:0x806D88AC
-void wallBallAnimationRelated(void) {
+void minigameGaugeHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
     UIRecord* rec;
     int frame = 0;
@@ -728,16 +728,16 @@ void wallBallAnimationRelated(void) {
     }
 
     if (g_Pitcher.ChargePitchType >= 2) {
-        if (scene->unk1C == 0) {
+        if (scene->burstShown == 0) {
             HUD_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD(scene, 6)->frame = frame << 16;
             HUD_RECORD(scene, 7)->frame = 0;
             HUD_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
-            scene->unk1C = 1;
+            scene->burstShown = 1;
         }
     } else {
         HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
-        scene->unk1C = 0;
+        scene->burstShown = 0;
     }
     return;
 
@@ -756,7 +756,7 @@ void chargeGaugeHud_init(void) {
     } else {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 1 << 16;
     }
-    ((HudGaugeScene*)node)->unk1C = 0;
+    ((HudGaugeScene*)node)->burstShown = 0;
     currentDrawingItem->func = chargeGaugeHud_update;
 }
 
@@ -817,16 +817,16 @@ void chargeGaugeHud_update(void) {
         }
 
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE && g_Batter.swingInd != 0) {
-            if (scene->unk1C == 0) {
+            if (scene->burstShown == 0) {
                 HUD_RECORD(scene, 6)->flags |= UI_FLAG_VISIBLE;
                 HUD_RECORD(scene, 6)->frame = frame << 16;
                 HUD_RECORD(scene, 7)->frame = 0;
                 HUD_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
-                scene->unk1C = 1;
+                scene->burstShown = 1;
             }
         } else {
             HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
-            scene->unk1C = 0;
+            scene->burstShown = 0;
         }
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);

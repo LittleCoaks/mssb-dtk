@@ -10,7 +10,7 @@
 #include "main/system/memory_stack.h"
 #include "main/frontend/mb_subfunc.h"
 
-extern u8 unkCharacterArray[32];
+extern u8 characterSoundGroupIds[32];
 extern u8 stadiumSoundGroupIds[8];
 
 void popSoundGroupChecked(void);
@@ -52,7 +52,7 @@ int soundBank_pushCharacterGroup(void) {
 
     id = findCharacterID(charId);
     slot = id + 5;
-    pushSoundGroup(unkCharacterArray[id], audioFileDescriptors.files[slot]);
+    pushSoundGroup(characterSoundGroupIds[id], audioFileDescriptors.files[slot]);
     return 0;
 }
 

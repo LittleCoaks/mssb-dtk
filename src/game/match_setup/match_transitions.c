@@ -99,7 +99,7 @@ BOOL loadRunnerActors(void) {
 }
 
 // .text:0x0006B870 size:0x1F4
-void matchTransitionFunction2(void) {
+void releaseRunnerActors(void) {
     int i;
 
     if (g_BallsStrikesOuts.outs >= 3) {
@@ -206,7 +206,7 @@ void animateShadows_nonBall(void) {
 }
 
 // .text:0x0006B5D8 size:0x9C
-BOOL loadMVPMaybe(void) {
+BOOL loadMVPCharacter(void) {
     switch (animRelated[0x9A]) {
     case 0:
         HUGE_ANIM_FLAG(0x2D77) = 0;

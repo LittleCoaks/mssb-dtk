@@ -5,9 +5,9 @@
 
 void syncAnimObjectsToFieldersAndRunners(void);
 void practice_showOnlySelectedCharacter(void);
-void setDefaultPlayTrackingVariables2(void);
-void initializeSomethingDuringTransition2(void);
-void setInningEndingKIndTo0(void);
+void resetPlayAnimFlags(void);
+void clearVsMatchupFlag(void);
+void clearInningEndingKind(void);
 void initMatchAnimationState(void);
 void graphicsFunction_nonMiniGame(void);
 

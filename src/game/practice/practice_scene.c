@@ -58,7 +58,7 @@ extern void fn_8004D0F0(void);
 extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
 extern void initMenuHeaderScene(void);
-extern void matchTransitionFunction2(void);
+extern void releaseRunnerActors(void);
 extern void practiceRelatedReset(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
 extern BOOL practice_loadAllGraphics(int team);

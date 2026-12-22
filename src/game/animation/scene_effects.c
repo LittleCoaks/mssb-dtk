@@ -39,55 +39,40 @@ static inline f64 fabs(f64 x) {
 SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 extern u8 drawBufferIndex;
-typedef struct _SceneQuad {
-    /*0x000*/ u8 _000[0x4];
-    /*0x004*/ f32 x;
-    /*0x008*/ f32 y;
-    /*0x00C*/ f32 scale;
-    /*0x010*/ u8 _010[0xC];
-    /*0x01C*/ f32 rotX;
-    /*0x020*/ f32 rotY;
-    /*0x024*/ f32 rotZ;
-    /*0x028*/ u8 _028[0x10];
-    /*0x038*/ f32 width;
-    /*0x03C*/ f32 height;
-    /*0x040*/ u32 colorFront;
-    /*0x044*/ u32 colorBack;
-} SceneQuad; // size: 0x48
 typedef struct _SceneParticle {
     /*0x000*/ struct _SceneParticle* next;
     /*0x004*/ f32 x;
     /*0x008*/ f32 y;
-    /*0x00C*/ f32 size;
+    /*0x00C*/ f32 scale; // also the draw order: sceneParticle_sortByDepth
     /*0x010*/ f32 velX;
     /*0x014*/ f32 velY;
     /*0x018*/ f32 velZ;
-    /*0x01C*/ f32 _1C;
-    /*0x020*/ f32 _20;
-    /*0x024*/ f32 _24;
-    /*0x028*/ f32 _28;
-    /*0x02C*/ f32 _2C;
-    /*0x030*/ f32 _30;
+    /*0x01C*/ f32 rotX;
+    /*0x020*/ f32 rotY;
+    /*0x024*/ f32 rotZ;
+    /*0x028*/ f32 rotSpeedX;
+    /*0x02C*/ f32 rotSpeedY;
+    /*0x030*/ f32 rotSpeedZ;
     /*0x034*/ u8 _034[0x4];
-    /*0x038*/ f32 _38;
-    /*0x03C*/ f32 _3C;
-    /*0x040*/ u8 _040[0x1];
-    /*0x041*/ u8 _41;
-    /*0x042*/ u8 _42;
-    /*0x043*/ u8 _43;
-    /*0x044*/ u8 _44;
-    /*0x045*/ u8 _45;
-    /*0x046*/ u8 _46;
-    /*0x047*/ u8 _47;
-    /*0x048*/ s16 _48;
-    /*0x04A*/ s16 _4A;
+    /*0x038*/ f32 width;
+    /*0x03C*/ f32 height;
+    /*0x040*/ union {
+        u32 colorFront; // RGBA
+        u8 colorFrontRGBA[4];
+    };
+    /*0x044*/ union {
+        u32 colorBack; // RGBA
+        u8 colorBackRGBA[4];
+    };
+    /*0x048*/ s16 startDelay; // frames until it starts moving
+    /*0x04A*/ s16 index;
 } SceneParticle; // size: 0x4C
 typedef struct _SceneNode {
     /*0x000*/ u8 _000[0x14];
     /*0x014*/ u16 idxA;
     /*0x016*/ u16 idxB;
-    /*0x018*/ s16 _18;
-    /*0x01A*/ u8 _01A[0x26];
+    /*0x018*/ s16 frame;
+    /*0x01A*/ u8 _pad1A[0x26];
 } SceneNode; // size: 0x40
 
 
@@ -1773,7 +1758,7 @@ void contactWord_init(void) {
 
     g_SceneEffects.sceneItem = item;
     addGraphicsElementToScene(item, contactWordRecords);
-    ((SceneNode*)item)->_18 = 0;
+    ((SceneNode*)item)->frame = 0;
     currentDrawingItem->func = contactWord_update;
     g_SceneEffects.flags = 0;
 }
@@ -2772,12 +2757,12 @@ void screenParticles_init(SceneEffect* effect) {
     int n;
 
     do {
-        p->_4A = i;
-        p->_38 = (f32)screenParticleParams[3] / 100000.0f;
-        p->_3C = (f32)screenParticleParams[4] / 100000.0f;
+        p->index = i;
+        p->width = (f32)screenParticleParams[3] / 100000.0f;
+        p->height = (f32)screenParticleParams[4] / 100000.0f;
         screenParticles_respawn(p);
         n = screenParticleParams[0] / 5;
-        p->_48 = ((i % 5) * n + rand() % n) * 2;
+        p->startDelay = ((i % 5) * n + rand() % n) * 2;
         i++;
         p = p->next;
     } while (p != NULL);
@@ -2789,24 +2774,25 @@ void screenParticles_respawn(SceneParticle* p) {
     u8 range = 0xFF - screenParticleParams[5];
     f32 speed;
 
-    p->x = (f32)(p->_4A * 2) / (f32)screenParticleParams[0] - 1.0f;
+    p->x = (f32)(p->index * 2) / (f32)screenParticleParams[0] - 1.0f;
     p->y = -1.0f;
-    p->size = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
+    p->scale = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     screenParticles_setVelocity(p, 0.0f);
-    p->_24 = 0.0f;
-    p->_20 = 0.0f;
-    p->_1C = 0.0f;
+    p->rotZ = 0.0f;
+    p->rotY = 0.0f;
+    p->rotX = 0.0f;
     speed = (f32)screenParticleParams[2] / 100000.0f;
-    p->_28 = speed * ((f32)rand() / 32767.0f);
-    p->_2C = speed * ((f32)rand() / 32767.0f);
-    p->_30 = speed * ((f32)rand() / 32767.0f);
-    p->_47 = 0xFF;
-    p->_43 = 0xFF;
-    p->_41 = base + rand() % range;
-    p->_42 = base + rand() % range;
-    p->_44 = base + rand() % range;
-    p->_45 = base + rand() % range;
-    p->_46 = base + rand() % range;
+    p->rotSpeedX = speed * ((f32)rand() / 32767.0f);
+    p->rotSpeedY = speed * ((f32)rand() / 32767.0f);
+    p->rotSpeedZ = speed * ((f32)rand() / 32767.0f);
+    // The front colour's red is never set here, unlike the back colour's.
+    p->colorBackRGBA[3] = 0xFF;
+    p->colorFrontRGBA[3] = 0xFF;
+    p->colorFrontRGBA[1] = base + rand() % range;
+    p->colorFrontRGBA[2] = base + rand() % range;
+    p->colorBackRGBA[0] = base + rand() % range;
+    p->colorBackRGBA[1] = base + rand() % range;
+    p->colorBackRGBA[2] = base + rand() % range;
 }
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110
@@ -2841,10 +2827,10 @@ int screenParticles_draw(SceneEffect* effect) {
 
     p = head;
     do {
-        if (p->_48 <= 0) {
-            screenParticles_drawQuad((SceneQuad*)p);
+        if (p->startDelay <= 0) {
+            screenParticles_drawQuad(p);
             PSVECAdd((Vec*)&p->velX, (Vec*)&p->x, (Vec*)&p->x);
-            PSVECAdd((Vec*)&p->_28, (Vec*)&p->_1C, (Vec*)&p->_1C);
+            PSVECAdd((Vec*)&p->rotSpeedX, (Vec*)&p->rotX, (Vec*)&p->rotX);
             if (fabs(p->x) > 1.0) {
                 p->x = fabs(p->x) / p->x;
                 p->velX *= -1.0f;
@@ -2867,7 +2853,7 @@ int screenParticles_draw(SceneEffect* effect) {
                 screenParticles_respawn(p);
             }
         } else {
-            p->_48--;
+            p->startDelay--;
         }
         p = p->next;
     } while (p != NULL);
@@ -2877,7 +2863,7 @@ int screenParticles_draw(SceneEffect* effect) {
 }
 
 // .text:0x000BA538 size:0x2BC mapped:0x806F95CC
-void screenParticles_drawQuad(SceneQuad* quad) {
+void screenParticles_drawQuad(SceneParticle* quad) {
     Control ctrl;
     VecXYZ verts[4];
     Mtx mtx;
@@ -2975,7 +2961,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
     e = sorted;
     for (p = head; p != NULL; p = p->next) {
         e->p = p;
-        e->depth = p->size;
+        e->depth = p->scale;
         e++;
     }
     fn_800246D4(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);

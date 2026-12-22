@@ -234,7 +234,7 @@ void fieldingPracticeInitialization(void) {
         g_Practice.frames_sincePlayStart = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_AT_BAT);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         break;
     case GAME_STATUS_AT_BAT:
         if (g_Practice.instructionNumber < 0) {
@@ -268,8 +268,8 @@ void fieldingPracticeInitialization(void) {
         running_initRunner();
         initializeMiniGameCharacters();
         betweenABSetPitcherBatter();
-        initializeSomethingDuringTransition();
-        initializeSomethingDuringTransition2();
+        clearHudPopupQueue();
+        clearVsMatchupFlag();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         g_GameLogic._125 = 1;
@@ -303,7 +303,7 @@ void fieldingPracticeInitialization(void) {
         g_Practice.frames_sincePlayStart = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_AT_BAT);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         resetAndRunAnimations(0);
         break;
     default:
@@ -347,8 +347,8 @@ void fieldingPracticePrepareNextPlay(void) {
     running_initRunner();
     initializeMiniGameCharacters();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic._125 = 1;
@@ -382,7 +382,7 @@ void fieldingPracticePrepareNextPlay(void) {
         g_Practice.frames_sincePlayStart = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
     resetAndRunAnimations(0);
 }
 
@@ -415,7 +415,7 @@ void fieldingPracticeBeginPlay(void) {
         g_Practice.frames_sincePlayStart = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 void fieldingPracticeAtBat(void) {
@@ -799,8 +799,8 @@ void battingPracticeSomething(void) {
         running_initRunner();
         initializeMiniGameCharacters();
         betweenABSetPitcherBatter();
-        initializeSomethingDuringTransition();
-        initializeSomethingDuringTransition2();
+        clearHudPopupQueue();
+        clearVsMatchupFlag();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         g_GameLogic._125 = 1;
@@ -850,8 +850,8 @@ void battingPracticePrepareNextPlay(void) {
     running_initRunner();
     initializeMiniGameCharacters();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic._125 = 1;
@@ -892,7 +892,7 @@ void battingPracticeRelated(void) {
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
     if (sound_crowd_EffectsStruct._2A != 0) {
         sound_crowd_EffectsStruct._2A = 2;
         sound_crowd_EffectsStruct._24 = 0x78;

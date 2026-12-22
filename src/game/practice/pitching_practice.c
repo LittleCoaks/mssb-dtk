@@ -30,7 +30,7 @@ extern BOOL practice_loadAllGraphics(int teamFielding);
 // .text:0x000B6F6C size:0x110
 void fn_3_B6F6C(void) {
     running_resetRunnersAfterFoulBall();
-    initializeSomethingDuringTransition2();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
@@ -63,7 +63,7 @@ void fn_3_B6E98(void) {
     g_Practice._1ED = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 // .text:0x000B6D80 size:0x118
@@ -285,8 +285,8 @@ void fn_3_B61C0(void) {
     initializeMiniGameCharacters();
     setDefaultInMemFielder();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
@@ -324,7 +324,7 @@ void fn_3_B60F0(void) {
     g_Practice.guidedPracticeCompletionRelated2 = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 // .text:0x000B5F7C size:0x174

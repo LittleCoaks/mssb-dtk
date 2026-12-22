@@ -96,7 +96,7 @@ extern u8 drawBufferIndex;
 extern void fn_80011604(s8 index, u32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
 
 #define PauseSimulation lbl_80366158[0x28]
@@ -154,13 +154,13 @@ void gardenSFXRelated(u8 alt) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             vol = toyFieldHazardSoundMix[mode * 2];
         } else {
-            vol = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2];
+            vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
         }
         voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
-            ctrlValue = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2 + 1];
+            ctrlValue = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2 + 1];
         }
         sndFXCtrl(voice, SND_MIDICTRL_REVERB, ctrlValue);
     }

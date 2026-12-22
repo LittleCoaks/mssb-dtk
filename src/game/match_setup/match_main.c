@@ -119,7 +119,7 @@ graphics:
 }
 
 // .text:0x0005AE9C size:0x228 mapped:0x80699F30
-void transferSomeValuesOnMatchLoad(void) {
+void initMatchSettingsAndStartLoad(void) {
     changeScene(SCENE_TRANSITION_RANDOM_OUT, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
     g_UnkSimulation_31AC0._04 = 0;
@@ -172,7 +172,7 @@ void initMatchAndStartSimulation(void) {
     resetInputTrackers();
     g_UnkSimulation_31AC0._08 = 0;
     g_UnkSimulation_31AC0._07 = 0;
-    gameInitRelated();
+    initGameState();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         toyFieldInit();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
@@ -206,7 +206,7 @@ void simulate1FrameOfTheGame(void) {
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         ReplayRelatedCopying_storeDataBeforePlay();
     }
-    unsure_updateAnimations();
+    updateFielderAndBatterAnimState();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         practiceSimulation();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -231,7 +231,7 @@ void simulate1FrameOfTheGame(void) {
 }
 
 // .text:0x0005A87C size:0x424 mapped:0x80699910
-void gameInitRelated(void) {
+void initGameState(void) {
     int home;
     u32 mode;
     int i;

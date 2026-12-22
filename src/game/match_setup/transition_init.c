@@ -18,7 +18,7 @@ extern f32 charSelectFielderPositions[3];
 extern void clearAnimationRelatedPointers(void);
 extern void hideAllFielderModels(void);
 extern void hideAllRunnerModels(void);
-extern void resetAnimRelatedPointer(void);
+extern void clearStarPowerAnimFlag(void);
 extern void ballAnimations(void);
 extern void displayBallTrail(void);
 extern void animateDefence(void);
@@ -59,7 +59,7 @@ void graphicsFunction_nonMiniGame(void) {
             clearAnimationRelatedPointers();
             hideAllFielderModels();
             hideAllRunnerModels();
-            resetAnimRelatedPointer();
+            clearStarPowerAnimFlag();
             g_UnkSound_32718._07 = 0;
         } else {
             ballAnimations();
@@ -95,18 +95,18 @@ void initMatchAnimationState(void) {
 }
 
 // .text:0x0006C13C size:0x14 mapped:0x806AB1D0
-void setInningEndingKIndTo0(void) {
+void clearInningEndingKind(void) {
     g_Scores._C3 = 0;
 }
 
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
-void initializeSomethingDuringTransition2(void) {
+void clearVsMatchupFlag(void) {
     fn_3_B93C8(1);
     animRelated[0xAE] = 0;
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
-void setDefaultPlayTrackingVariables2(void) {
+void resetPlayAnimFlags(void) {
     *(s16*)&animRelated[0x90] = -1;
     *(s16*)&animRelated[0x92] = 0;
     animRelated[0xA9] = 0;

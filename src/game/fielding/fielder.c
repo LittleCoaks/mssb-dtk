@@ -32,7 +32,7 @@ extern VecXZ toyFieldFielderStartCoords[3];
 extern const u8 _0x18aArray[8];
 extern f32 fielderActionConstants[43];
 extern f32 fielderCollisionRadius_ByWeight[];
-extern f32 ballDashEffect_1_5;
+extern f32 ballDashSpeedMultiplier;
 extern f32 klaptrapSpeedMultiplier;
 extern f32 lbl_3_data_21A14[7];
 extern f32 selectionKeepFielderLandingSpotDist;
@@ -46,7 +46,7 @@ extern f32 runningCatch_CatchThrowDistances[10];
 extern u8 aiLockoutExtraFramesRange[2];
 extern u8 fielderLockout[2][9];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
 
 extern f32 ballDistCalculator(f32 x, f32 z);
@@ -294,7 +294,7 @@ extern void checkForBufferedThrow(void);
 extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 
 extern f32 sprintMaxSpeedBonus;
-extern s16 initialSprintCharge_10[6];
+extern s16 sprintChargeConsts[6];
 
 extern s16 slidingCatchArray[6];
 
@@ -2169,7 +2169,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
     int i;
 
     extern u16 stadiumHazardSoundIDs[16];
-    extern u8 stadiumHazardSoundFxRelated[0xB4];
+    extern u8 stadiumHazardSoundMix[0xB4];
     extern u8 toyFieldHazardSoundMix[0x3C];
     extern u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
     extern void maybeUpdateFielderTerrainStatus(s8 fielderIndex);
@@ -2213,20 +2213,20 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                     if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
                         vol = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xe]
-                                  : stadiumHazardSoundFxRelated[0x86];
+                                  : stadiumHazardSoundMix[0x86];
                         voiceID = sndFXStartEx(stadiumHazardSoundIDs[4] + 7, vol, 0x3f, 0);
                         val = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xf]
-                                  : stadiumHazardSoundFxRelated[0x87];
+                                  : stadiumHazardSoundMix[0x87];
                         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB, val);
                     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE) {
                         vol = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x18]
-                                  : stadiumHazardSoundFxRelated[0xae];
+                                  : stadiumHazardSoundMix[0xae];
                         voiceID = sndFXStartEx(stadiumHazardSoundIDs[5] + 0xc, vol, 0x3f, 0);
                         val = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x19]
-                                  : stadiumHazardSoundFxRelated[0xaf];
+                                  : stadiumHazardSoundMix[0xaf];
                         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB, val);
                     }
                 }
@@ -3286,10 +3286,10 @@ void updateSprintPointers(void) {
 
         if (g_FieldingLogic.dashPtr->framesSinceLastDashInput == 1) {
             g_FieldingLogic.dashPtr->numberOfDashInputs++;
-            g_FieldingLogic.dashPtr->chargeLevel += initialSprintCharge_10[0];
+            g_FieldingLogic.dashPtr->chargeLevel += sprintChargeConsts[0];
 
-            if (g_FieldingLogic.dashPtr->chargeLevel >= initialSprintCharge_10[1]) {
-                g_FieldingLogic.dashPtr->chargeLevel = initialSprintCharge_10[1];
+            if (g_FieldingLogic.dashPtr->chargeLevel >= sprintChargeConsts[1]) {
+                g_FieldingLogic.dashPtr->chargeLevel = sprintChargeConsts[1];
                 g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_SPRINTING;
 
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE ||
@@ -3298,24 +3298,24 @@ void updateSprintPointers(void) {
                     g_Practice.fieldingSprintMaxed = TRUE;
                 }
             }
-        } else if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= initialSprintCharge_10[2]) {
+        } else if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeConsts[2]) {
             fielder = &g_Fielders[g_FieldingLogic.dashPtr->dashingFielderIndex];
 
             if (fielder->movementAngle == -1) {
                 g_FieldingLogic.dashPtr->sprintingState = 4;
-                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = initialSprintCharge_10[4];
+                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeConsts[4];
                 *(f32*) &g_FieldingLogic.dashPtr->const0 = fielder->xMovementDir;
                 *(f32*) &g_FieldingLogic.dashPtr->const_00 = fielder->zMovementDir;
             } else {
                 g_FieldingLogic.dashPtr->sprintingState = 3;
-                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = initialSprintCharge_10[5];
+                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeConsts[5];
             }
 
             return;
         }
 
         {
-            f32 ratio = (f32) g_FieldingLogic.dashPtr->chargeLevel / (f32) initialSprintCharge_10[1];
+            f32 ratio = (f32) g_FieldingLogic.dashPtr->chargeLevel / (f32) sprintChargeConsts[1];
             g_FieldingLogic.dashPtr->sprintSpeedMultiplier = ratio * sprintMaxSpeedBonus + 1.0f;
         }
 
@@ -3345,7 +3345,7 @@ void updateSprintPointers(void) {
         g_FieldingLogic.dashPtr->sprintLengthInFrames = 0x7fff;
     }
 
-    if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= initialSprintCharge_10[2]) {
+    if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeConsts[2]) {
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
         g_FieldingLogic.dashPtr->sprintLengthInFrames = -1;
         g_FieldingLogic.dashPtr->dashingFielderIndex = -1;
@@ -3354,7 +3354,7 @@ void updateSprintPointers(void) {
             g_FieldingLogic.dashPtr->numberOfDashInputs++;
         }
 
-        if (g_FieldingLogic.dashPtr->numberOfDashInputs < initialSprintCharge_10[3]) {
+        if (g_FieldingLogic.dashPtr->numberOfDashInputs < sprintChargeConsts[3]) {
             return;
         }
 
@@ -3368,7 +3368,7 @@ void updateSprintPointers(void) {
         g_FieldingLogic.dashPtr->sprintingState = 1;
         g_FieldingLogic.dashPtr->sprintSpeedMultiplier = 1.0f;
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
-        g_FieldingLogic.dashPtr->chargeLevel = initialSprintCharge_10[0];
+        g_FieldingLogic.dashPtr->chargeLevel = sprintChargeConsts[0];
     }
 }
 
@@ -4388,7 +4388,7 @@ void bobbleDirection(int fielderIndex) {
         velocityScale = ballVelocity * ballEnergyAndBobbleConsts[5 + assistMode];
     }
 
-    baseAngle = normalizeAnglebetween_2048And2047(g_Ball.ballTravelAngle + 0x800);
+    baseAngle = normalizeAngleSigned(g_Ball.ballTravelAngle + 0x800);
 
     if (assistMode != 0) {
         f32 dx = g_Fielders[bestChemIdx].pos.x - fielder->pos.x;
@@ -4409,21 +4409,21 @@ void bobbleDirection(int fielderIndex) {
         if (fielder->catchCentreRightLeftOfBody == 0) {
             elevationAngle = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][0], bobbleAngleRanges[modeFlag][1]);
             randOffset = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][2], bobbleAngleRanges[modeFlag][3]);
-            horizAngle = normalizeAnglebetween_2048And2047(randOffset + baseAngle);
+            horizAngle = normalizeAngleSigned(randOffset + baseAngle);
         } else if (!lowVelocityInd) {
             elevationAngle = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][4], bobbleAngleRanges[modeFlag][5]);
             randOffset = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][6], bobbleAngleRanges[modeFlag][7]);
             if (fielder->catchCentreRightLeftOfBody == 1) {
                 randOffset = -randOffset;
             }
-            horizAngle = normalizeAnglebetween_2048And2047(randOffset + baseAngle);
+            horizAngle = normalizeAngleSigned(randOffset + baseAngle);
         } else {
             elevationAngle = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][8], bobbleAngleRanges[modeFlag][9]);
             randOffset = RandomInt_Game_Range(bobbleAngleRanges[modeFlag][10], bobbleAngleRanges[modeFlag][11]);
             if (fielder->catchCentreRightLeftOfBody == 1) {
                 randOffset = -randOffset;
             }
-            horizAngle = normalizeAnglebetween_2048And2047(randOffset + baseAngle);
+            horizAngle = normalizeAngleSigned(randOffset + baseAngle);
         }
     }
 
@@ -9199,7 +9199,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
             if (g_Ball.fielderWBallIndex == fielderIndex) {
                 if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                                        FIELDING_ABILITY_BALL_DASH)) {
-                    velo = velo * ballDashEffect_1_5;
+                    velo = velo * ballDashSpeedMultiplier;
                     ((u8*)hugeAnimStruct.objects[minigameIdx])[0x27A] = 1;
                     if (fielder->framesSinceStartedMoving == 1) {
                         starSparks_startForFieldingAbility(hugeAnimStruct.objects[minigameIdx], 0xb);
@@ -9305,7 +9305,7 @@ void setFielderVelocity_someSituation(int fielderIndex) {
     if (g_Ball.fielderWBallIndex == fielderIndex) {
         if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                               FIELDING_ABILITY_BALL_DASH)) {
-            fielder->currentVelocity = fielder->currentVelocity * ballDashEffect_1_5;
+            fielder->currentVelocity = fielder->currentVelocity * ballDashSpeedMultiplier;
             ((u8*)hugeAnimStruct.objects[idx])[0x27A] = 1;
             if (fielder->framesSinceStartedMoving == 1) {
                 starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 11);
@@ -15603,7 +15603,7 @@ void updateVariablesPostCatch(int fielderIndex) {
         starSparks_startMagikoopaBall();
     }
 
-    animateThrownBall(0x16c, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+    playSoundEffectAtPosition(0x16c, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -15611,12 +15611,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x16,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                                ? toyFieldHazardSoundMix[0x2c]
-                                               : stadiumHazardSoundFxRelated[stadiumID * 0x1e + 0x2c],
+                                               : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2c],
                                            0x3f, 0);
         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                       ? toyFieldHazardSoundMix[0x2d]
-                      : stadiumHazardSoundFxRelated[stadiumID * 0x1e + 0x2d]);
+                      : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2d]);
     }
 }
 

@@ -13,28 +13,12 @@
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/scene_fx.h"
-
-// One 0x50-byte spark record, copied from a .data template and handed to fn_80026998.
-typedef struct _StarSparkParams {
-    /*0x00*/ void* texture;
-    /*0x04*/ u32 _04[3];
-    /*0x10*/ Vec vel;
-    /*0x1C*/ f32 unk1C;
-    /*0x20*/ f32 unk20;
-    /*0x24*/ f32 unk24;
-    /*0x28*/ f32 unk28;
-    /*0x2C*/ f32 unk2C;
-    /*0x30*/ f32 scaleStart;
-    /*0x34*/ f32 scaleEnd;
-    /*0x38*/ u32 _38[2];
-    /*0x40*/ Vec pos;
-    /*0x4C*/ u8 color[3];
-    /*0x4F*/ u8 _4F;
-} StarSparkParams; // size: 0x50
+#include "game/ball/ball_visuals.h"
+#include "main/effects/particle_effects.h"
 
 // Spark template, copied into a local record before every spawn.
-static StarSparkParams starSparkTemplate = {
-    0, { 0x20, 0x1, 0x24 }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.25f, { 0xFF, 0 },
+static ParticleSpawnParams starSparkTemplate = {
+    0, 0x20, 1, 36, { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f, 1.0f, 0.25f, 0xFF, 0,
     { 0.0f, 0.0f, 0.0f }, { 0xFF, 0xFF, 0xFF }, 0,
 };
 // Bone node ids picked at random for the star-spark collision offset (23 entries + pad byte).
@@ -43,7 +27,6 @@ static u8 starSparkBodyParts[0x18] = {
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
 };
 extern void* lbl_803CBD0C;
-extern void fn_80026998(StarSparkParams* params);
 
 typedef struct _MagiDrawItem {
     /*0x00*/ u8 _00[0x14];
@@ -52,14 +35,6 @@ typedef struct _MagiDrawItem {
     /*0x1A*/ u8 _1A;
     /*0x1B*/ E(u8, BOOL) started;
 } MagiDrawItem;
-
-typedef struct _MagiBallModel {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ Vec pos;
-    /*0x10*/ u8 _10[0x28 - 0x10];
-} MagiBallModel; // size: 0x28
-
-#define BALL_MODELS ((MagiBallModel*)hugeAnimStruct.starAnimRelated)
 
 static struct {
     s8 count;
@@ -76,7 +51,7 @@ typedef struct _FieldingDrawItem {
 
 
 static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
-    StarSparkParams spark;
+    ParticleSpawnParams spark;
     s8 node;
     AnimObject *obj;
     Vec offset;
@@ -85,7 +60,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
-    spark.texture = lbl_803CBD0C;
+    spark.texture = (u32)lbl_803CBD0C;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
         getAnimationCollisionOffset(obj->objIndex, 4, &offset);
@@ -218,7 +193,7 @@ void starSparks_updateSuperCatch(void) {
     } else {
         s16 state = item->obj->animId;
         if ((state >= 8 && state <= 0xE) || (state >= 0x11 && state <= 0x1B)) {
-            StarSparkParams p;
+            ParticleSpawnParams p;
             Vec offset = { 0.0f, 0.0f, 0.0f };
             Vec v;
             f32 angle;
@@ -226,8 +201,8 @@ void starSparks_updateSuperCatch(void) {
 
             memcpy(&p, &starSparkTemplate, sizeof(p));
             for (i = 0; i < 1; i++) {
-                p.texture = lbl_803CBD0C;
-                p.scaleEnd = p.scaleStart;
+                p.texture = (u32)lbl_803CBD0C;
+                p.sizeEnd = p.sizeStart;
                 angle = 0.0f;
                 angle += 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
                 angle -= 57.29578f * item->obj->rotation.y;
@@ -241,11 +216,11 @@ void starSparks_updateSuperCatch(void) {
                 scale = 0.1f + 0.03f * (2.0 * (rand() / 32767.0f - 0.5));
                 v.y *= scale;
                 memcpy(&p.vel, &v, sizeof(Vec));
-                p.unk1C = 1.0f;
-                p.unk28 = 0.0f;
-                p.unk20 = 0.0f;
-                p.unk24 = 1.0f;
-                p.unk2C = -0.0044f;
+                p.velScale = 1.0f;
+                p.acc.z = 0.0f;
+                p.acc.x = 0.0f;
+                p.acc.y = 1.0f;
+                p.accScale = -0.0044f;
                 getAnimationCollisionOffset(item->obj->objIndex, (s8)starSparkBodyParts[rand() % (sizeof(starSparkBodyParts) - 1)], &offset);
                 memcpy(&p.pos, &offset, sizeof(Vec));
                 memset(&offset, 0, sizeof(Vec));
@@ -274,7 +249,7 @@ void starSparks_updateTongueCatch(void) {
         s16 state = item->obj->animId;
         if (state == 0x1B || state == 0x1A) {
             if (g_Ball.ballState == BALL_STATE_HIT) {
-                StarSparkParams p;
+                ParticleSpawnParams p;
                 Mtx mtx;
                 Vec offset = { 0.0f, 0.0f, 0.0f };
                 Vec vel;
@@ -288,7 +263,7 @@ void starSparks_updateTongueCatch(void) {
                 vel.y = vel.y * ((f32)item->frame / 10.0f);
                 PSVECAdd(&vel, &offset, &vel);
                 memcpy(&p, &starSparkTemplate, sizeof(p));
-                p.texture = lbl_803CBD0C;
+                p.texture = (u32)lbl_803CBD0C;
                 PSMTXInverse(getCameraByMode(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
                     tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
@@ -316,7 +291,7 @@ void starSparks_updateTongueCatch(void) {
 // .text:0x00167178 size:0x358 mapped:0x807A620C
 void starSparks_spawnBodyCheckRing(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
-    StarSparkParams p;
+    ParticleSpawnParams p;
     Mtx mtx;
     Vec offset = { 0.0f, 0.0f, 0.0f };
     Vec dir;
@@ -333,8 +308,8 @@ void starSparks_spawnBodyCheckRing(void) {
         PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
-        p.texture = lbl_803CBD0C;
-        p.scaleEnd = p.scaleStart;
+        p.texture = (u32)lbl_803CBD0C;
+        p.sizeEnd = p.sizeStart;
         for (i = 0; i < 20; i++) {
             angle = 18.0 * i;
             angle += 9.0 * (2.0 * (rand() / 32767.0f - 0.5));
@@ -345,7 +320,7 @@ void starSparks_spawnBodyCheckRing(void) {
             PSMTXMultVecSR(mtx, &dir, &dir);
             speed = 0.03f * (2.0 * (rand() / 32767.0f - 0.5)) + 0.1f;
             memcpy(&p.vel, &dir, sizeof(Vec));
-            p.unk1C = speed;
+            p.velScale = speed;
             p.color[0] = rand() % 256;
             p.color[1] = rand() % 256;
             p.color[2] = rand() % 256;
@@ -420,12 +395,12 @@ void starSparks_updateMagicalCatch(void) {
 
 // .text:0x00166C30 size:0x110 mapped:0x807A5CC4
 void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
-    StarSparkParams p;
+    ParticleSpawnParams p;
     Vec offset;
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = lbl_803CBD0C;
+    p.texture = (u32)lbl_803CBD0C;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
         getAnimationCollisionOffset(obj->objIndex, 4, &offset);
@@ -439,15 +414,15 @@ void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
 
 // .text:0x0016699C size:0x294 mapped:0x807A5A30
 void starSparks_spawnAtBall(void) {
-    StarSparkParams p;
+    ParticleSpawnParams p;
     Mtx mtx;
     Vec offset;
     Vec tmp;
-    MagiBallModel* model;
+    BallModel* model;
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = lbl_803CBD0C;
+    p.texture = (u32)lbl_803CBD0C;
     offset.x = 2.0f * (((f32)rand() / 32767.0f) - 0.5f);
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
     PSMTXInverse(getCameraByMode(0)->view, mtx);
@@ -509,19 +484,19 @@ void starSparks_updateMagikoopaBall(void) {
 
 // .text:0x001666B0 size:0x1EC mapped:0x807A5744
 void starSparks_spawnAtPos(Vec* pos) {
-    StarSparkParams p;
+    ParticleSpawnParams p;
     Vec v;
 
     if (++starSparkSpawnCounter.count >= 5) {
         memset(&p, 0, sizeof(p));
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&v, pos, sizeof(Vec));
-        p.scaleEnd = 0.2f * p.scaleStart;
+        p.sizeEnd = 0.2f * p.sizeStart;
         if (v.y > 0.0f) {
             v.y *= -1.0f;
         }
         starSparkSpawnCounter.count = 0;
-        p.texture = lbl_803CBD0C;
+        p.texture = (u32)lbl_803CBD0C;
         v.x += 5.0f * ((f32)rand() / 32767.0f - 0.5f);
         v.y -= 3.0f * ((f32)rand() / 32767.0f);
         v.z -= 0.45f;

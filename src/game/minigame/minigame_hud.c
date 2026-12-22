@@ -52,7 +52,7 @@ extern struct {
     menuNumber[8] = menuHeaderScreens[(id)].label
 
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[];
 
 extern void fn_8006C2B4(s16* out, u8* in);
@@ -64,12 +64,12 @@ static inline void toyPlaySound(int sfx) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[sfx * 2]
-                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
+                                         : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[sfx * 2 + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
+                  : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2 + 1]);
 }
 
 extern u16 minigameHudResultBannerElements[];

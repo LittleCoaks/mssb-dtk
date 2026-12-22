@@ -155,7 +155,7 @@ typedef struct StadiumEmitterDef {
 } StadiumEmitterDef; // size 0x3C
 
 // .data tables of this unit, in address order.
-u8 unkCharacterArray[32] = {
+u8 characterSoundGroupIds[32] = {
     27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12,
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
@@ -225,7 +225,7 @@ SoundEffectMix soundEffectMixes[102] = {
     {117, 0}, {127, 0}, {127, 0}, {115, 0}, {127, 0}, {127, 0},
 };
 
-u8 stadiumHazardSoundFxRelated[180] = {
+u8 stadiumHazardSoundMix[180] = {
     60, 0, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 127, 0, 127, 0, 127, 0,
@@ -396,12 +396,12 @@ static inline void playStadiumHazardSound(int sfx, int slot) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
-                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot],
+                                         : stadiumHazardSoundMix[stadiumID * 0x1E + slot],
                                      0x3F, 0);
     sndFXCtrl(voice, SND_MIDICTRL_REVERB,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[slot + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot + 1]);
+                  : stadiumHazardSoundMix[stadiumID * 0x1E + slot + 1]);
 }
 
 // The reverb bytes for a character's sound codes live 0x180 bytes after
@@ -556,7 +556,7 @@ SND_VOICEID callSfx(int soundId) {
 }
 
 // .text:0x0008FF5C size:0x108 mapped:0x806CEFF0
-SND_VOICEID animateThrownBall(int soundNumber, f32 x, f32 y, f32 z) {
+SND_VOICEID playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z) {
     SND_VOICEID vid;
     int screenX;
     int screenY;
@@ -673,7 +673,7 @@ void newAtBatPlaySound(void) {
 }
 
 // .text:0x0008F21C size:0x9F0 mapped:0x806CE2B0
-void soundFxRelated(void) {
+void updateCrowdSounds(void) {
     BOOL stopVoices = FALSE;
     BOOL crowdStadium;
     BOOL playHit;
@@ -904,13 +904,13 @@ void soundControl(void) {
     switch (g_d_GameSettings.GameModeSelected) {
     case GAME_TYPE_PRACTICE:
         if (g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == 0) {
-            stadiumMusic(g_d_GameSettings.StadiumID);
+            setStadiumSoundReverb(g_d_GameSettings.StadiumID);
         }
         break;
     default:
         if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE &&
             g_GameLogic.framesInGameStatus == 1) {
-            stadiumMusic(g_d_GameSettings.StadiumID);
+            setStadiumSoundReverb(g_d_GameSettings.StadiumID);
         }
         break;
     }
@@ -1677,43 +1677,43 @@ void makeSoundOfBallBouncing(void) {
 
         if (g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
             if (code == 8) {
-                animateThrownBall(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
             } else {
-                animateThrownBall(0x1A1, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A1, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
             }
             return;
         }
         if (g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK) {
             if (code == 1) {
-                animateThrownBall(0x1A4, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A4, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
                 return;
             }
         } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
             if (code == 6) {
-                animateThrownBall(0x1A1, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A1, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
                 return;
             } else if (code == 10) {
-                animateThrownBall(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
                 return;
             } else if (code == 9) {
-                animateThrownBall(0x1A0, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A0, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
                 return;
             }
         } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE) {
             if (code == 10) {
-                animateThrownBall(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+                playSoundEffectAtPosition(0x1A2, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                                   g_Ball.AtBat_Contact_BallPos.z);
                 return;
             }
         }
 
-        animateThrownBall(0x17E, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+        playSoundEffectAtPosition(0x17E, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                           g_Ball.AtBat_Contact_BallPos.z);
     }
 }
@@ -2019,7 +2019,7 @@ void sound_getCameraListenerVectors(Vec* pos, Vec* dir, Vec* lookDir) {
 }
 
 // .text:0x0008B318 size:0x400
-void stadiumMusic(int stadiumID) {
+void setStadiumSoundReverb(int stadiumID) {
     s32 i;
     u32 k;
 

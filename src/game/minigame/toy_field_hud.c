@@ -28,7 +28,7 @@ extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
 extern u8 toyFieldHazardSoundMix[];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 lbl_800EFBA4[];
 extern u8 lbl_8037169C[];
 extern s16 lbl_80109410[];
@@ -391,12 +391,12 @@ static inline SND_VOICEID toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + idOffset,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[fxOffset]
-                                         : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset],
+                                         : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[fxOffset + 1]
-                  : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset + 1]);
+                  : stadiumHazardSoundMix[stadium * 0x1E + fxOffset + 1]);
     return voice;
 }
 

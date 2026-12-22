@@ -4,9 +4,9 @@
 #include "mssbTypes.h"
 
 BOOL championshipScreen_loadCaptain(void);
-BOOL loadMVPMaybe(void);
+BOOL loadMVPCharacter(void);
 void animateShadows_nonBall(void);
-void matchTransitionFunction2(void);
+void releaseRunnerActors(void);
 BOOL loadRunnerActors(void);
 BOOL championshipScreenGraphics(void);
 

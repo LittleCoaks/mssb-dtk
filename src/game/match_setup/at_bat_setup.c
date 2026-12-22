@@ -28,7 +28,7 @@ void initializeAIConstants(void) {
 }
 
 // .text:0x0001E178 size:0x1B0 mapped:0x8065D20C
-void someRosterMemoryManagement(void) {
+void copyLineupsForPauseMenu(void) {
     s32 i;
     s32 team;
 

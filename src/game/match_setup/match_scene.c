@@ -709,7 +709,7 @@ void animateMatchScene(void) {
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
                 if (g_GameLogic._125 == 0) {
-                    insertSceneTask(relatedToAnimatingEndOfGame, 2);
+                    insertSceneTask(endOfGameHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
                 animatePauseMenu();
@@ -825,7 +825,7 @@ void manageEventStates(void) {
             }
         }
         if (hudEventTimings[g_UnkSound_32718._07][0] >= 0 && started) {
-            insertSceneTask(handleInGameEventsAndSoundEffects, 2);
+            insertSceneTask(inGameEventBanner_init, 2);
         }
     }
 }

@@ -202,7 +202,7 @@ void bOD_LoadGame(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
         int i;
 
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame.minigameElapsedFrames = 0;
 
@@ -594,7 +594,7 @@ void bOD_LiveBall(void) {
         g_Minigame.bOD_hitFinishedInd = TRUE;
     }
 
-    soundFxRelated();
+    updateCrowdSounds();
     bOD_LiveBallOutcome();
 }
 

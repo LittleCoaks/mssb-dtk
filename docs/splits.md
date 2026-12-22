@@ -181,7 +181,7 @@ function.
   Objects are defined in address order (`.data` keeps declaration order) and
   our object's offsets equal the target's.
 - `data_8D88.c` -> `hud_scoreboard.c` (`.data 0x8D88-0xF4A4`; `data_8D88.c`
-  removed). `handleInGameEventsAndSoundEffects` reaches `+0x30C8`-`+0x31A4`
+  removed). `inGameEventBanner_init` reaches `+0x30C8`-`+0x31A4`
   and `manageScoreboardGraphic` `+0x60D4`-`+0x66A8` off one `toyFieldBasesMiniMapRecords`
   base. The units between (`sound_bank_loading`, `outs_indicator`,
   `toyfield_score_update`) have no `.data`. The minigame, practice and HUD
@@ -303,13 +303,13 @@ several TUs. It is not:
   `SetGameStatus` (10) in `match_flow`, which needed `#pragma dont_inline` scaffolding.
   (The only other case is fielder's one-instruction `updateFielderValuesSubFunction3_empty`.)
   Their callers (`matchEndGameScreenFunction`, `inningChange`, `switchHalfInning`,
-  `initNewInning`, `exhibitionGameTransitionCalculations`, ...) are therefore in another TU.
+  `initNewInning`, `gameStartMovie_update`, ...) are therefore in another TU.
   *(b)* Inlined copies tie functions together: `configureTeamsForGame_Unused` (`0x5A6A0`)
-  is inlined into `gameInitRelated` (`0x5A87C`), so the first TU runs at least to `0x5ACA0`.
+  is inlined into `initGameState` (`0x5A87C`), so the first TU runs at least to `0x5ACA0`.
   `fn_3_5B220` and `fn_3_5B41C` are inlined into `matchEndGameScreenFunction`
   (`0x5BD40`), so its TU starts at `0x5B220` or earlier. `demo_checkForExit` is inlined into
   `baseballMatchSimulation`, and so are `settingGameStatus`, `fn_3_5D9F8`,
-  `freePracticeSomething` and `fn_3_5FE88`, so `0x5C418-0x60768` is one TU. *(c)* That
+  `simulateLiveBallCore` and `fn_3_5FE88`, so `0x5C418-0x60768` is one TU. *(c)* That
   makes four TUs with four tables. `gameplay_tables.c` gets none, like the other two
   shared-table blobs `ai_tables.c` and `character_constants.c` (then `data_1880.c` and `data_69C0.c`): every table in their stretches
   of `.rodata` belongs to a code unit. *(d)* The `.data` is consistent. A unit's
@@ -323,7 +323,7 @@ several TUs. It is not:
 |---|---|---|---|---|
 | `match_setup/match_loading.c` (+`rep_CC8`) | `0x59918-0x5A684` | `0xCC8-0xD18` | `0x3D60-0x4290` | next TU after fielder in every section; high |
 | `data_only/gameplay_tables.c` (unchanged) | — | — | `0x4290-0x6510` | no table (see (c)); medium |
-| `match_setup/match_main.c` (+`rep_D18`) | `0x5A684-0x5B220` | `0xD18-0xD68` | — | (a), (b): high that it is its own TU; the end could be anywhere in `0x5ACA0-0x5B220` (call chain `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl` and `fn_3_5AE0C` -> `gameInitRelated` keeps the whole top level together); medium |
+| `match_setup/match_main.c` (+`rep_D18`) | `0x5A684-0x5B220` | `0xD18-0xD68` | — | (a), (b): high that it is its own TU; the end could be anywhere in `0x5ACA0-0x5B220` (call chain `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl` and `fn_3_5AE0C` -> `initGameState` keeps the whole top level together); medium |
 | `match_setup/match_end.c` (+`rep_D68`) | `0x5B220-0x5C418` | `0xD68-0xDB8` | `0x6510-0x6540` | (a), (b) fix it as separate from `match_main`; its separation from `match_flow` rests on the table count (c) and the theme change; medium |
 | `match_setup/match_flow.c` (+`rep_DB8`) | `0x5C418-0x60768` | `0xDB8-0xE08` | `0x6540-0x65EC` | (b); high |
 

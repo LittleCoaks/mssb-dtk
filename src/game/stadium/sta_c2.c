@@ -91,7 +91,7 @@ typedef struct _PalaceAnimObject {
 
 extern u8 lbl_80366158[0x30];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
 
 typedef struct _PalaceActEffect {
@@ -286,13 +286,13 @@ static inline SND_VOICEID palacePlayHazardSfx(s32 sound) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         vol = toyFieldHazardSoundMix[sound * 2];
     } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
+        vol = stadiumHazardSoundMix[stadium * 0x1E + sound * 2];
     }
     voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         vol = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {
-        vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
+        vol = stadiumHazardSoundMix[stadium * 0x1E + sound * 2 + 1];
     }
     sndFXCtrl(voice, 91, vol);
     return voice;

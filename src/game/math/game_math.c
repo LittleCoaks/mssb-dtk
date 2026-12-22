@@ -144,7 +144,7 @@ s16 normalizeAndClampAngle90(s16 ang) {
 }
 
 // .text:0x0009FD28 size:0x44 mapped:0x806DEDBC
-s16 normalizeAnglebetween_2048And2047(s16 ang) {
+s16 normalizeAngleSigned(s16 ang) {
     if (ang < -SANG_ANG_180) {
         while (ang < -SANG_ANG_180) {
             ang += SANG_ANG_360;

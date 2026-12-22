@@ -204,7 +204,7 @@ void wallBallInitializeValues(void) {
     u8 strength;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
         for (i = 0; i < 4; i++) {

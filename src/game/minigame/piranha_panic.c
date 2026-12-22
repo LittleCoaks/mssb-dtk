@@ -152,7 +152,7 @@ void pP_LoadGame(void) {
     s32 k;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = 0;

@@ -9,17 +9,12 @@
 #include "game/minigame/minigame_models.h"
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
+#include "game/ball/ball_visuals.h"
 
 ScoutState scoutState;
 
 
-typedef struct AnimEntry {
-    /*0x00*/ u8 _00[0x26];
-    /*0x26*/ u8 _26;
-    /*0x27*/ u8 _27;
-} AnimEntry; // size: 0x28
-
-#define ANIM_ENTRIES ((AnimEntry*)hugeAnimStruct.actorEntries)
+#define ACTOR_ENTRIES ((BallModel*)hugeAnimStruct.actorEntries)
 
 extern u8 animRelated[0x124];
 
@@ -45,12 +40,12 @@ static inline void fillRosterCharIDs(s16* ids) {
 void practice_postGraphicsUpdate(void) {
     if (g_GameLogic.secondaryGameMode == 0xA || g_GameLogic.secondaryGameMode == 0x12) {
         if (hugeAnimStruct.actorCount != 0) {
-            AnimEntry* entry;
+            BallModel* entry;
             int i;
             for (i = 0; i < hugeAnimStruct.actorCount; i++) {
-                entry = &ANIM_ENTRIES[i];
+                entry = &ACTOR_ENTRIES[i];
                 if (entry != NULL) {
-                    entry->_26 = 0;
+                    entry->visible = 0;
                 }
             }
         }
@@ -265,7 +260,7 @@ void resetScoutChanceTier(void) {
 }
 
 // .text:0x00165978 size:0x14 mapped:0x807A4A0C
-void resetScoutChanceTier_2(void) {
+void resetScoutChanceTier_duplicate(void) {
     scoutState.chanceTier = 0;
 }
 

@@ -17,7 +17,7 @@ extern u8 constantList[0x1C];
 extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
-extern void matchTransitionFunction2(void);
+extern void releaseRunnerActors(void);
 extern void practiceRelatedReset(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
 extern BOOL practice_loadAllGraphics(int team);
@@ -212,7 +212,7 @@ void unused_matchSimulationRelated(void) {
         atBatScreen();
         break;
     case GAME_STATUS_LIVE_BALL:
-        freePracticeSomething();
+        simulateLiveBallCore();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         matchTransitionPrepareNextAB();
@@ -270,7 +270,7 @@ void practiceRelated(void) {
 #pragma dont_inline reset
 
 void freeFieldingPracticeTransition(void) {
-    matchTransitionFunction2();
+    releaseRunnerActors();
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {

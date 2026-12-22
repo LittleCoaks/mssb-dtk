@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 void animateOffence(void);
-void resetAnimRelatedPointer(void);
+void clearStarPowerAnimFlag(void);
 void emptyFunction(void);
 void fn_3_6C42C(void);
 void hideAllRunnerModels(void);

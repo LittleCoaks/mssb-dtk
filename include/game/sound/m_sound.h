@@ -6,7 +6,7 @@
 
 BOOL addToCircularBuffer(u8 arg1, u8 arg2, u8 arg3);
 void sound_startReplayQueue(void);
-void stadiumMusic(int stadiumID);
+void setStadiumSoundReverb(int stadiumID);
 void sound_getCameraListenerVectors(Vec* pos, Vec* dir, Vec* lookDir);
 void sound_removeListener(void);
 void sound_removeAllEmitters(void);
@@ -26,11 +26,11 @@ void handleGameSound(void);
 void sound_updateFrame(void);
 void soundControl(void);
 void sound_initMatchSound(void);
-void soundFxRelated(void);
+void updateCrowdSounds(void);
 void newAtBatPlaySound(void);
 void adjustBallSoundEffectBasedOnHeight(void);
 void initializeSounds(void);
-u32 animateThrownBall(int soundNumber, f32 x, f32 y, f32 z);
+u32 playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z);
 u32 callSfx(int soundId);
 u32 playCharacterSoundScaled(int charID, int soundCode);
 u32 playCharacterSound(int charID, int soundCode);

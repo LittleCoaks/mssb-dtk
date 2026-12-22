@@ -62,7 +62,7 @@ extern int exitMenu(u16 buttons);
 extern void set803c5f77(void);
 extern void messageBox_open(int, int, int, int, int);
 extern void fn_8004CA48(int, int, int, int);
-extern int loadMVPMaybe(void);
+extern int loadMVPCharacter(void);
 extern u8 lbl_803C5F74[];
 extern u8 lbl_800EFBA4[];
 extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
@@ -105,7 +105,7 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case 2:
-        if (loadMVPMaybe() != 0) {
+        if (loadMVPCharacter() != 0) {
             queueSceneMusic(-1);
             g_GameLogic._125 = 3;
         }

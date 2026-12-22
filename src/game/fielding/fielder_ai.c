@@ -32,7 +32,7 @@ typedef struct {
     s16 _4;
 } BodyCheckBallAngles;
 extern BodyCheckBallAngles bodyCheckBallAngles[4];
-extern u8 bodyCheckFrameRelatedConstants[54][4];
+extern u8 bodyCheckAnimFrames[54][4];
 extern f32 bodyCheckKnockbackConsts[2];
 extern s16 bodyCheckStatus2Frames;
 void fn_8004AFA8(int index);
@@ -240,10 +240,10 @@ void makeThrowVariables(int fielderIndex) {
     }
     liveBallHitPhysics(1);
     if (g_FieldingLogic.throwSpeedType <= 2 && g_FieldingLogic.smash0_normalThrow1 == 0) {
-        animateThrownBall(0x16e, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+        playSoundEffectAtPosition(0x16e, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                           g_Ball.AtBat_Contact_BallPos.z);
     } else {
-        animateThrownBall(0x16d, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
+        playSoundEffectAtPosition(0x16d, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
                           g_Ball.AtBat_Contact_BallPos.z);
     }
     pickoff_infieldThrow_related(fielderIndex);
@@ -945,7 +945,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckStatus2Frames;
             } else {
                 fielder->bodyCheckStatus = 3;
-                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckFrameRelatedConstants[fielder->CharID][2];
+                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
                 fielder->knockOutVelo = bodyCheckKnockbackConsts[0];
                 fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->baseOn2]._4;
             }
@@ -954,8 +954,8 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         int release;
 
         g_FieldingLogic.bodyCheckStageCountdown--;
-        release = bodyCheckFrameRelatedConstants[fielder->CharID][2] -
-                  bodyCheckFrameRelatedConstants[fielder->CharID][3];
+        release = bodyCheckAnimFrames[fielder->CharID][2] -
+                  bodyCheckAnimFrames[fielder->CharID][3];
         if (release == g_FieldingLogic.bodyCheckStageCountdown && status == 3) {
             knockBallLoose(fielderIndex, 0);
             g_FieldingLogic.knockoutFinished = 1;

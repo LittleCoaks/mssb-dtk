@@ -14,12 +14,12 @@ extern AnimScreenState* g_pCutsceneState;
 /* The drawing-script node in currentDrawingItem, with the fields this file uses. */
 typedef struct RunnerDrawingNode {
     /*0x00*/ u8 _00[0x0C];
-    /*0x0C*/ struct RunnerDrawingNode *currentDrawingItem;
-    /*0x10*/ s16 _10;
+    /*0x0C*/ struct RunnerDrawingNode *parent;
+    /*0x10*/ s16 done; // set on the parent when this node finishes
     /*0x12*/ u8 _12[0x18 - 0x12];
-    /*0x18*/ s16 _18;
+    /*0x18*/ s16 framesLeft;
     /*0x1A*/ u8 _1A[0x22 - 0x1A];
-    /*0x22*/ s16 _22;
+    /*0x22*/ s16 state;
 } RunnerDrawingNode;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
@@ -33,20 +33,20 @@ void cutscene_setActorDisplayState(int slot, int value) {
 void fn_3_21BDC(void) {
     RunnerDrawingNode *node = (RunnerDrawingNode *)currentDrawingItem;
 
-    switch (node->_22) {
+    switch (node->state) {
     case 0:
-        node->_22 = 1;
-        node->_18 = 0x5A;
+        node->state = 1;
+        node->framesLeft = 0x5A;
         break;
     case 1:
-        if (node->_18-- == 0) {
-            node->_22 = 2;
+        if (node->framesLeft-- == 0) {
+            node->state = 2;
         }
         break;
     case 2:
-        node->currentDrawingItem->_10 = 1;
+        node->parent->done = 1;
         removeCurrentDrawingItem();
-        node->_22 = 0;
+        node->state = 0;
         break;
     }
 }
@@ -57,17 +57,17 @@ void homeRunTrot_shakeCameraOnFootsteps(void) {
     InMemRunnerType *runner = &g_Runners[0];
     AnimObject *obj = ANIM_OBJ(9);
 
-    switch (node->_22) {
+    switch (node->state) {
     case 0:
         if (runner->charID == CHAR_ID_DK || runner->charID == CHAR_ID_BOWSER) {
-            node->_22 = 1;
+            node->state = 1;
         } else {
-            node->_22 = 3;
+            node->state = 3;
         }
         break;
     case 1:
-        if (node->_18-- == 0) {
-            node->_22 = 2;
+        if (node->framesLeft-- == 0) {
+            node->state = 2;
         }
         break;
     case 2:
@@ -75,15 +75,15 @@ void homeRunTrot_shakeCameraOnFootsteps(void) {
             camera_startShake();
         }
         if (g_pCutsceneState->footstepShakeActive == 0) {
-            node->_22 = 3;
+            node->state = 3;
         }
         break;
     case 3:
         camera_stopShake();
         g_pCutsceneState->footstepShakeActive = 0;
-        ((RunnerDrawingNode *)currentDrawingItem)->currentDrawingItem->_10 = 1;
+        ((RunnerDrawingNode *)currentDrawingItem)->parent->done = 1;
         removeCurrentDrawingItem();
-        node->_22 = 0;
+        node->state = 0;
         break;
     }
 }

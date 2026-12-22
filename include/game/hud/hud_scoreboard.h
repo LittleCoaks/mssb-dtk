@@ -39,7 +39,7 @@ void updateRBIScoreDigits(struct HudScene* scene);
 void graphics_ShowScoreUpdateOnRBI_ongoing(void);
 void graphics_ShowScoreUpdateOnRBI_initial(void);
 void endOfGameHud_update(void);
-void relatedToAnimatingEndOfGame(void);
+void endOfGameHud_init(void);
 void teamLogosHud_update(void);
 void teamLogosHud_init(void);
 void championshipHud_update(void);
@@ -64,6 +64,6 @@ void drawDiamondMiniMap_ongoing(void);
 void drawDiamondMiniMap_init(void);
 void toyfield_hud_turns_diamondMap(void);
 void inGameEventBanner_update(void);
-void handleInGameEventsAndSoundEffects(void);
+void inGameEventBanner_init(void);
 
 #endif // !__GAME_HUD_HUD_SCOREBOARD_H_
