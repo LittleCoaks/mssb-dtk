@@ -1618,10 +1618,12 @@ void handleBodyCheck2(int fielderIndex) {
         if (runner->runnerStatus != RUNNER_STATUS_ON_FIELD) {
             continue;
         }
+        // Skips a runner under any force (FORCE_OUT_TYPE_FORCED_TO_ADVANCE or FORCE_OUT_TYPE_OUT_ON_FORCE).
         if (runner->forceOutCd > FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE) {
             continue;
         }
         if (runner->baseRunningTowards != base) {
+
             continue;
         }
         if (runner->tagUpStatus != TAG_UP_TYPE_NONE) {
