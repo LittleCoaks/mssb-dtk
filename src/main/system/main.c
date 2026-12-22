@@ -3,6 +3,7 @@
 #include "main/graphics/graphic.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80035168.h"
+#include "main/system/system_state.h"
 
 /* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
  * all three for 30 frames requests a reset. */
@@ -69,7 +70,7 @@ extern s32 DVDCheckDisk(void);
 extern u8 g_PadInput[0x80];
 extern u8 g_Graphic[0x398];
 extern s8 g_DiskLoader[0x708];
-u8 g_System[0x30]; // the state of the REL loader and of the reset
+SystemState g_System;
 extern s32 OSGetResetButtonState(void);
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
@@ -123,15 +124,15 @@ static inline s32 resetRequested(u8 cur) {
     held = *(u16*)g_PadInput;
     if (resetEnabled != 0) {
         if ((held & RESET_COMBO) != RESET_COMBO) {
-            if (g_System[0x20] == 0 || g_System[0x23] == 0) {
+            if (g_System.resetAllowed == 0 || g_System.resetComboReleased == 0) {
                 if (resetComboReleasedFrames >= 5) {
-                    g_System[0x23] = 1;
+                    g_System.resetComboReleased = 1;
                 }
             }
             resetComboHeldFrames = 0;
             resetComboReleasedFrames = resetComboReleasedFrames + 1;
         } else {
-            if (g_System[0x20] != 0 && g_System[0x23] != 0) {
+            if (g_System.resetAllowed != 0 && g_System.resetComboReleased != 0) {
                 resetComboReleasedFrames = 0;
                 resetComboHeldFrames = resetComboHeldFrames + 1;
             }
@@ -141,12 +142,12 @@ static inline s32 resetRequested(u8 cur) {
         }
     }
 
-    if (g_System[0x21] != 0) {
+    if (g_System.consoleMenuRequested != 0) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
         if (OSGetResetButtonState() == 0 && !(cur != 0 && g_DiskLoader[0x722] == -1)) {
-            if (g_System[0x20] != 0) {
+            if (g_System.resetAllowed != 0) {
                 return 1;
             }
         }
@@ -224,14 +225,14 @@ void main(void) {
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-    g_System[0x20] = 0;
-    g_System[0x23] = 0;
-    g_System[0x21] = 0;
-    *(u32 *)(g_System + 0xC) = OSGetResetCode();
+    g_System.resetAllowed = 0;
+    g_System.resetComboReleased = 0;
+    g_System.consoleMenuRequested = 0;
+    g_System.resetCode = OSGetResetCode();
     minigamesSetSomePointers2();
     fn_8003A2EC();
     resetEffectState();
-    g_System[0x28] = 0;
+    g_System.animationsFrozen = 0;
     resetCharGridTransitions();
     fn_80064534();
 
@@ -328,7 +329,7 @@ void main(void) {
     VIWaitForRetrace();
     recalibrateControllers();
 
-    if (g_System[0x21] != 0) {
+    if (g_System.consoleMenuRequested != 0) {
         PADControlMotor(0, 2);
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);

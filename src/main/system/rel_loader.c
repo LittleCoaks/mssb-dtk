@@ -20,23 +20,8 @@
 #include "main/graphics/shadow_map.h"
 #include "main/file/dvdsys.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
-typedef struct {
-    /* 0x00 */ u32 unk00;
-    /* 0x04 */ u32 unk04;
-    /* 0x08 */ u32 unk08;
-    /* 0x0C */ u32 flags;
-    /* 0x10 */ u8 _10[0x1C - 0x10];
-    /* 0x1C */ u8 unk1C;
-    /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
-    /* 0x1E */ u8 _1E[0x25 - 0x1E];
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ u8 unk26;
-    /* 0x27 */ u8 _27[0x29 - 0x27];
-    /* 0x29 */ u8 unk29;
-} LoaderScratch;
-
-extern LoaderScratch g_System;
 extern s32 s32DataId;
 extern s32 s32ProgId;
 
@@ -158,7 +143,7 @@ void handleLoadingProcess(void) {
     switch (node->loaderState) {
     case 0:
         g_d_GameSettings._06 = 0;
-        setMemoryStackRange((int)g_System.unk00, (int)g_System.unk04);
+        setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         soundOrMusicRelated();
         g_DiskLoader.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
@@ -208,9 +193,9 @@ void handleLoadingProcess(void) {
         if (node->loaderFinished == 0) {
             break;
         }
-        g_System.unk00 = (u32)g_MemoryStack.lo;
-        if ((g_System.flags & 1) != 0 && (g_System.flags & 0x80000000) != 0) {
-            setProgressiveMode((g_System.flags >> 1) & 1);
+        g_System.heapLo = (u32)g_MemoryStack.lo;
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & 0x80000000) != 0) {
+            setProgressiveMode((g_System.resetCode >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
             setProgressiveModeFlag(0);
@@ -223,23 +208,23 @@ void handleLoadingProcess(void) {
             }
         }
         if (result) {
-            g_System.unk1D = MENU_ENTRY_PROGRESSIVE_SCAN;
+            g_System.menuEntry = MENU_ENTRY_PROGRESSIVE_SCAN;
         } else {
-            g_System.unk1D = MENU_ENTRY_BOOT;
+            g_System.menuEntry = MENU_ENTRY_BOOT;
         }
-        if ((g_System.flags & 1) != 0 && (g_System.flags & 0x80000000) != 0) {
-            g_System.unk29 = 1;
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & 0x80000000) != 0) {
+            g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
-            g_System.unk29 = 0;
+            g_System.bootEntry = BOOT_ENTRY_COLD;
         }
-        setMemoryStackHi((void*)g_System.unk04);
+        setMemoryStackHi((void*)g_System.heapHi);
         resetFileLoadQueue();
         initAramCharacterFileCache();
         registerBaseSceneTasks();
         /* fall through */
     case 8:
         g_d_GameSettings._06 = 1;
-        setMemoryStackLo((void*)g_System.unk00);
+        setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[0], 0, 0, 0);
         node->moduleSize = relFileTable[0]._4 & 0x0FFFFFFF;
@@ -252,7 +237,7 @@ void handleLoadingProcess(void) {
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            g_System.unk08 = (u32)g_MemoryStack.lo;
+            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
             node->loaderFinished = 0;
             OSReport("Call first function of the current dll.\n");
@@ -276,14 +261,14 @@ void handleLoadingProcess(void) {
         break;
     case 11:
         g_d_GameSettings._06 = 2;
-        setMemoryStackLo((void*)g_System.unk00);
+        setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[1];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
         node->moduleSize = entry->_4 & 0x0FFFFFFF;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = 12;
-        g_System.unk1C = 0;
+        g_System.matchExitCode = 0;
         break;
     case 12:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
@@ -291,7 +276,7 @@ void handleLoadingProcess(void) {
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            g_System.unk08 = (u32)g_MemoryStack.lo;
+            g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
             node->loaderFinished = 0;
             OSReport("Call first function of the current dll.\n");
@@ -299,14 +284,14 @@ void handleLoadingProcess(void) {
         }
         break;
     case 13:
-        if (g_System.unk1C != 0) {
+        if (g_System.matchExitCode != 0) {
             DrawShadows(0);
             sndSilence();
         }
         node->loaderState = 14;
         /* fall through */
     case 14:
-        if (g_System.unk1C != 0 && jukeboxTryCmd(3)) {
+        if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
             jukeboxGetCurrent();
             jukeboxRemoveTrack();
             maybeLoadsGameSoundFiles();
@@ -318,22 +303,22 @@ void handleLoadingProcess(void) {
             node->loaderState = 8;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-                g_System.unk1D = MENU_ENTRY_AFTER_DEMO;
-                g_System.unk29 = 2;
+                g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
+                g_System.bootEntry = BOOT_ENTRY_TITLE;
             } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 0) {
-                    g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
+                    g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
-            } else if (g_System.unk1C == 1) {
-                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
+            } else if (g_System.matchExitCode == 1) {
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
             } else {
-                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.menuEntry = MENU_ENTRY_AFTER_MATCH;
             }
         }
         break;

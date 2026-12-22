@@ -9,11 +9,11 @@
 #include "main/mcard/save.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
+#include "main/system/system_state.h"
 
 #define ROSTER_SLOT_EMPTY 0x36
 
 extern u8 g_MinigameRecords[0x454];
-extern u8 g_System[0x30];
 extern u32 saveFileBlocks;
 extern u32 saveBannerSize;
 extern u32 saveIconSize;
@@ -102,7 +102,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     if (mode & 5) {
         restoreSoundOutputMode(save->options.soundMode);
         audioFileDescriptors.enableMusic = save->options.enableMusic;
-        g_System[0x1F] = save->options.rumble;
+        g_System.rumbleOn = save->options.rumble;
         memcpy(superstarUnlocked, save->options.superstarUnlocked, sizeof(save->options.superstarUnlocked));
         memcpy(g_MinigameRecords, save->options._148, sizeof(save->options._148));
         g_d_GameSettings._12 = save->options.settings12;

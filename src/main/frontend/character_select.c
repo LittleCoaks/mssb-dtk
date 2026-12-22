@@ -22,6 +22,7 @@
 #include "main/ui/File_0x800363d8.h"
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
+#include "main/system/system_state.h"
 
 // 0x8004C9FC-0x80052188: the character-select (CSS) translation unit, one unit by
 // its .data/.sdata order (docs/splits.md, 2026-11-21): the former
@@ -36,7 +37,6 @@ CharSelectState charSelectStruct;
 extern u8 menuFxVolumes[0x10];
 extern u8 captainCharIDs[12];
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
-extern u8 g_System[0x30];
 
 UIRecordDescriptor charGridUIRecords[160] = {
     { 0, 6, { 0 }, 0xFFFFFFFF, 2, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
@@ -594,7 +594,7 @@ remove:
     messageBox.isOpen = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
-    g_System[0x20] = 1;
+    g_System.resetAllowed = 1;
 }
 
 #define CSS_TEXT_LAYOUT_ELEMENTS messageBoxLayoutElements

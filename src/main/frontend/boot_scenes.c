@@ -17,11 +17,11 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
-extern u8 g_System[0x30];
 extern u8 g_FileLoader[];
 
 /* Audio group load request (the layout requestAudioGroupLoad takes). */
@@ -162,7 +162,7 @@ BOOL loadTitleScreenTextures(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
         demoOverlayScene = insertSceneTask(demoOverlay_showWhenRunning, currentDrawingItem->priority);
         addGraphicsElementToScene(demoOverlayScene, demoOverlayUIRecords);
-        g_System[0x2A] = 0;
+        g_System.demoState = DEMO_STATE_NONE;
         return TRUE;
     }
     return FALSE;
@@ -534,7 +534,7 @@ void titleScreenUITask(void) {
         if (*(u16*)((u8*)&g_PadInput + 2) & 0x1100) {
             for (i = 0; i < 4; i++) {
                 if (*(u16*)((u8*)&g_PadInput + i * 0x20 + 2) & 0x1100) {
-                    g_System[0x27] = i;
+                    g_System.titlePort = i;
                     break;
                 }
             }
@@ -646,7 +646,7 @@ void bootScenes_updateLogos(void) {
     switch (state) {
     case 0:
         enableReset();
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
     case 3:
     case 6:
         if (++it[0x38] == 0x1E) {
@@ -720,7 +720,7 @@ void bootScenes_updateHealthWarning(void) {
     case 1:
         if ((*(u16*)(it + 0x36))-- == 0) {
             enableReset();
-            g_System[0x20] = 1;
+            g_System.resetAllowed = 1;
             *(u16*)(it + 0x36) = 0xD98;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
@@ -794,7 +794,7 @@ void bootScenes_load(void) {
         if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
-        if (g_System[0x29] == 0 || g_System[0x29] == 1) {
+        if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {
             setBlackScreenCallback((void (*)(void))setBootVideoMode);
         }
         titleSoundGroupRequest.status = currentDrawingItem;
@@ -805,7 +805,7 @@ void bootScenes_load(void) {
         *(s16*)(it + 0x34) = 0;
         it[0x38] = 0;
         it[0x39] = 0;
-        switch (g_System[0x29]) {
+        switch (g_System.bootEntry) {
         case 0:
             currentDrawingItem->func = bootScenes_updateHealthWarning;
             break;

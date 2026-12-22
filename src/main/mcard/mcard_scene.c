@@ -10,6 +10,7 @@
 #include "Dolphin/os.h"
 #include "string.h"
 #include "main/text/text.h"
+#include "main/system/system_state.h"
 
 /* Scene node used by the memory-card drawing script (currentDrawingItem). */
 typedef struct SceneNode {
@@ -35,7 +36,6 @@ typedef struct SceneNode {
     /* 0x21 */ u8 dialogKind;
 } SceneNode;
 
-extern u8 g_System[0x30];
 extern u8 g_MinigameRecords[0x454];
 
 extern u64 cardSerials[4];
@@ -411,7 +411,7 @@ void writeSaveTask(void) {
         } else {
             switch (cardCheck.result) {
             case 2:
-                g_System[0x21] = 1;
+                g_System.consoleMenuRequested = 1;
                 task->step = 4;
                 return;
             case 1:
@@ -708,7 +708,7 @@ static inline void startCardSave(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1
 static inline void fillSaveHeader(SaveImage* save) {
     save->options.soundMode = audioFileDescriptors._397;
     save->options.enableMusic = audioFileDescriptors.enableMusic;
-    save->options.rumble = g_System[0x1F];
+    save->options.rumble = g_System.rumbleOn;
     memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));
     memcpy(save->options._148, g_MinigameRecords, sizeof(save->options._148));
     save->options.settings12 = g_d_GameSettings._12;
@@ -765,7 +765,7 @@ static inline void createSave(SceneNode* task) {
     u8* challengeSlotUsed;
 
     initializeSaveFile();
-    g_System[0x20] = 0;
+    g_System.resetAllowed = 0;
     slot = task->challengeSlot;
     mask = task->blockMask;
     challengeSlotUsed = g_SaveImage.options.challengeSlotUsed;
@@ -843,7 +843,7 @@ void memoryCardTask(void) {
             return;
         }
         mcardStartProbe();
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         task->step = 1;
         return;
     case 1:
@@ -896,7 +896,7 @@ void memoryCardTask(void) {
         break;
     case 5:
         msg = 0;
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         if (task->operation == 4 && task->dialogKind != 4) {
             msg = 18;
         } else if (cardCheck.menuContext != 1) {
@@ -1081,7 +1081,7 @@ void memoryCardTask(void) {
         }
         break;
     case 12:
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         mcardShowMessage(&cardCheck, task->slot, 1, 0, 0);
         task->cardRemoved = 0;
         task->cardInserted = 0;
@@ -1204,7 +1204,7 @@ void memoryCardTask(void) {
             } else {
                 storeSaveSlots(task->blockMask, task->challengeSlot);
             }
-            g_System[0x20] = 0;
+            g_System.resetAllowed = 0;
             startCardSave(task->slot, task->port, task->chan, task->operation, task->blockMask);
             mcardShowMessage(&cardCheck, task->slot, 12, 0, 0);
             task->step++;
@@ -1376,7 +1376,7 @@ void memoryCardTask(void) {
         }
         break;
     case 31:
-        g_System[0x20] = 0;
+        g_System.resetAllowed = 0;
         if (task->cardRemoved) {
             if (task->operation != 5) {
                 mcardShowMessage(&cardCheck, task->slot, 23, 0, 0);
@@ -1516,7 +1516,7 @@ void memoryCardTask(void) {
         task->cardInserted = 0;
         task->step++;
     case 38:
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         if ((u16)tickMemoryCardTimer() == 0) {
             retryOrQuit(task);
         }
@@ -1560,7 +1560,7 @@ void memoryCardTask(void) {
             break;
         }
         setMemoryCardTimer(50);
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         task->step++;
         return;
     case 44:
@@ -1574,7 +1574,7 @@ void memoryCardTask(void) {
         task->step++;
         return;
     case 46:
-        g_System[0x20] = 1;
+        g_System.resetAllowed = 1;
         if (cardCheck.boxDone) {
             if (cardCheck.waitingMessageShown) {
                 cardCheck.closeWaitingMessage = 1;
@@ -1964,7 +1964,7 @@ void memoryCardCheckTask(void) {
             node->result = 1;
         } else {
             mcardStartProbe();
-            g_System[0x20] = 1;
+            g_System.resetAllowed = 1;
             node->step = 1;
         }
         break;
@@ -2099,7 +2099,7 @@ void memoryCardCheckTask(void) {
             switch (cardCheck.result) {
             case 1:
             case 2:
-                g_System[0x21] = 1;
+                g_System.consoleMenuRequested = 1;
                 node->step = 0xA;
                 break;
             case 3:
@@ -2151,7 +2151,7 @@ void memoryCardCheckTask(void) {
 
     case 13:
         if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
-            g_System[0x20] = 0;
+            g_System.resetAllowed = 0;
             initializeSaveFile();
             startCardSave(node->slot, node->port, node->chan, node->operation, node->blockMask);
             node->step++;
@@ -2182,7 +2182,7 @@ void memoryCardCheckTask(void) {
                 node->step = 5;
                 break;
             }
-            g_System[0x20] = 1;
+            g_System.resetAllowed = 1;
         }
         break;
 
