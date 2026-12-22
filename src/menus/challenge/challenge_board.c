@@ -5406,7 +5406,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
-            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
+            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
@@ -5419,7 +5419,7 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
-            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
+            } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
@@ -6627,7 +6627,7 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_REFRESH:
         flag = 0;
-        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             flag = 1;
         }
         if (flag != 0) {
@@ -6655,7 +6655,7 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
         flag = 0;
-        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             flag = 1;
         }
         if (flag != 0) {
@@ -8486,7 +8486,7 @@ void challenge_boardMain(void) {
         }
         break;
     case BOARD_HARDEST_CLEAR_NOTICE:
-        if (superstarFlagsPtr->clearedDifficulty[3] == 0 && challengeState->difficulty == 3) {
+        if (superstarFlagsPtr->clearedDifficulty[CHALLENGE_HARDEST_DIFFICULTY] == 0 && challengeState->difficulty == CHALLENGE_HARDEST_DIFFICULTY) {
             superstarFlagsPtr->bowserUnlocked = 1;
             START_CHILD(challenge_showHardestClearNoticeTask)
             SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
