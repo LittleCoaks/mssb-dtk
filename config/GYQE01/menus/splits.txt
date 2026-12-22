@@ -6,9 +6,6 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:8
 
-menus/menu_work_buffer.c:
-	.bss        start:0x0001034C end:0x0033FB4C align:4 common
-
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000010
@@ -33,12 +30,14 @@ menus/menu_boot.c:
 	.text       start:0x00000110 end:0x00000A70
 	.data       start:0x000000C8 end:0x00000128
 	.bss        start:0x00000000 end:0x00000018
+	.bss        start:0x0000B644 end:0x0000D958 align:4 common
 
 menus/menu_music.c:
 	.text       start:0x00000A70 end:0x000010FC
 	.rodata     start:0x000001A0 end:0x00000200
 	.data       start:0x00000128 end:0x00000138
 	.bss        start:0x00000018 end:0x00000020
+	.bss        start:0x0000D958 end:0x0000D988 align:4 common
 
 menus/yd_step.c:
 	.text       start:0x000010FC end:0x00001254
@@ -64,23 +63,27 @@ menus/main_menu.c:
 	.text       start:0x00001578 end:0x0000323C
 	.data       start:0x00000180 end:0x0000071C
 	.bss        start:0x00000020 end:0x000003A0
+	.bss        start:0x0000D988 end:0x0000DCE8 align:4 common
 
 menus/character_select/character_select.c:
 	.text       start:0x0000323C end:0x000112F4
 	.data       start:0x00000720 end:0x00001000
 	.bss        start:0x000003A0 end:0x00000758
+	.bss        start:0x0000DCE8 end:0x0000F468 align:4 common
 
 menus/stadium_select/stadium_select.c:
 	.text       start:0x000112F4 end:0x00012238
 	.rodata     start:0x000003E8 end:0x00000438
 	.data       start:0x00001000 end:0x000015C8
 	.bss        start:0x00000758 end:0x00000AE0
+	.bss        start:0x0000F468 end:0x000100B4 align:4 common
 
 menus/captain_select/teamselect.c:
 	.text       start:0x00012238 end:0x00013BA4
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E4
 	.bss        start:0x00000AE0 end:0x00001220
+	.bss        start:0x000100B4 end:0x0001010C align:4 common
 
 menus/captain_select/debug_unlocks.c:
 	.text       start:0x00013BA4 end:0x00014574
@@ -89,17 +92,23 @@ menus/captain_select/captain_select.c:
 	.text       start:0x00014574 end:0x00016870
 	.rodata     start:0x000004B0 end:0x00000568
 	.data       start:0x000019E8 end:0x00001E24
+	.bss        start:0x0001010C end:0x000101AC align:4 common
 
 menus/captain_select/captain_model_load.c:
 	.text       start:0x00016870 end:0x000194BC
 	.rodata     start:0x00000568 end:0x000005F0
 	.data       start:0x00001E28 end:0x00002798
 	.bss        start:0x00001220 end:0x00001598
+	.bss        start:0x000101AC end:0x0001033C align:4 common
 
 menus/options/options_screen.c:
 	.text       start:0x000194BC end:0x00019F2C
 	.rodata     start:0x000005F0 end:0x00000640
 	.data       start:0x00002798 end:0x00002B78
+	.bss        start:0x0001033C end:0x0001034C align:4 common
+
+menus/menu_work_buffer.c:
+	.bss        start:0x0001034C end:0x0033FB4C align:4 common
 
 menus/settings_reset.c:
 	.text       start:0x00019F2C end:0x0001A1B4
@@ -319,12 +328,6 @@ menus/challenge/challenge_map_objects.c:
 	.rodata     start:0x00001028 end:0x000010C0
 	.data       start:0x000307F0 end:0x00030918
 	.bss        start:0x0000B640 end:0x0000B644
-
-menus/character_select/grid_state.c:
-	.bss        start:0x0000F410 end:0x000100B4 align:4
-
-menus/captain_select/captain_state.c:
-	.bss        start:0x000100B8 end:0x0001034C align:4
 
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8

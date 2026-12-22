@@ -42,9 +42,8 @@ void assignPlayerPorts(void);
 void *fn_8001CB10(void *arg0, int arg1);
 void fn_8001CCC8(void *arg0);
 
-extern u8 lbl_2_bss_10164[0x48];
-
-extern lbl_2_bss_1010C_t lbl_2_bss_1010C;
+u8 lbl_2_bss_10164[0x48];
+lbl_2_bss_1010C_t lbl_2_bss_1010C;
 extern float lbl_2_data_20F8[];
 
 typedef struct CaptainPortState {
@@ -69,8 +68,10 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 lbl_803CBCD8[0x8];
-extern CssWork cssWork;
-extern u8 lbl_2_bss_100B4;
+/* Tentative: stadium_select.c's copy is the one that links. It comes first in
+ * this object's symbol table, so lbl_2_bss_1010C keeps its own size. */
+CssWork cssWork;
+extern CaptainLoadFlags lbl_2_bss_100B4;
 
 extern menuControlStruct *menuControlVariables;
 
@@ -660,7 +661,7 @@ void captainSelect_BPress(u8 port) {
         }
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
         g_TeamManagement.capSS_isRandomizingCursor[0] = FALSE;
-        lbl_2_bss_100B4 = 1;
+        lbl_2_bss_100B4.leaving = 1;
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             captainSelect_setModelVisible(i, 0);
         }

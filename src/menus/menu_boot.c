@@ -15,7 +15,10 @@ extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
-extern u32 lbl_2_bss_B644;
+/* Commons. The tick is the object's first common, so mwld gives it the size of
+ * both (4 + 0x1188) and puts the unreferenced block after that. */
+u8 lbl_2_bss_C7D0[0x1188];
+u32 lbl_2_bss_B644;
 static u8 lbl_2_bss_8[0x10];
 static DrawingSceneStruct *stadiumLoadQueue;
 static u8 lbl_2_bss_0[4];

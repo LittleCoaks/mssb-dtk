@@ -121,14 +121,14 @@ typedef struct {
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 extern CapSelectState capSelectState;
-extern u8 lbl_2_bss_100B4;
+extern CaptainLoadFlags lbl_2_bss_100B4;
 extern u8 lbl_2_bss_1010C[0x58];
 static u8 lbl_2_bss_1230[0x368];
 static u8 *lbl_2_bss_122C;
 static u8 *lbl_2_bss_1228;
 static CapLoadTask *lbl_2_bss_1224;
 static u8 lbl_2_bss_1220[4];
-extern CapBuffer lbl_2_bss_101AC[CAP_PORT_COUNT];
+CapBuffer lbl_2_bss_101AC[CAP_PORT_COUNT];
 
 extern ModelFileEntry CharacterHandFiles[];
 extern ModelFileEntry HandPoseEventSetFiles[];
@@ -458,7 +458,7 @@ void captainSelectLoad_drawTask(void) {
         task->stage++;
         break;
     case 2:
-        if (lbl_2_bss_100B4 != 0) {
+        if (lbl_2_bss_100B4.leaving != 0) {
             for (i = 0; i < capSelectState.modelSlotCount; i++) {
                 if (capSelectState.modelAnimSettled[i] == 0) {
                     goto notDone;
@@ -514,7 +514,7 @@ void fn_2_18748(void) {
             } else {
                 task->step = 0;
             }
-        } else if (lbl_2_bss_100B4 != 0) {
+        } else if (lbl_2_bss_100B4.leaving != 0) {
             task->index = 0;
             task->step = 0;
             removeCurrentDrawingItem();
@@ -598,7 +598,7 @@ void fn_2_18398(void) {
     }
     case 1:
         captainSelectLoad_transferModel(task);
-        if (lbl_2_bss_100B4 != 0 && CAP_SELECT_MODEL_LOADING == 0) {
+        if (lbl_2_bss_100B4.leaving != 0 && lbl_2_bss_100B4.loading == 0) {
             capSelectState.modelLoadDone = FALSE;
             capSelectState.modelLoaderIdle = TRUE;
             capSelectState.modelLoadBusy = FALSE;
@@ -624,7 +624,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->showOnLoad = capSelectState.showModelOnLoad[task->index];
         hugeAnimStruct.poolObjects[task->index].visible = 0;
         task->slot->_68 = -1;
-        CAP_SELECT_MODEL_LOADING = 1;
+        lbl_2_bss_100B4.loading = 1;
         task->loadStep++;
         break;
     case 1:
@@ -651,7 +651,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
             task->loadStep = 0;
             capSelectState._32 = 1;
             capSelectState.modelLoadDone = TRUE;
-            CAP_SELECT_MODEL_LOADING = 0;
+            lbl_2_bss_100B4.loading = 0;
             capSelectState.modelLoadQueued[task->index] = 0;
         }
         break;

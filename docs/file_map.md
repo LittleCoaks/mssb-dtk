@@ -959,5 +959,3 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 | `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
 | `menus/camera_presets.c` | high | Camera poses and spring values. |
 | `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
-| `menus/character_select/grid_state.c` | med | Grid cursors and character select state. |
-| `menus/captain_select/captain_state.c` | med | Captain selection, camera, per-port buffers and options. |

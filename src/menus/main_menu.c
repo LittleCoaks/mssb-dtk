@@ -16,7 +16,8 @@
 #include "main/system/memory_stack.h"
 #include "main/file/assets.h"
 
-u8 lbl_2_bss_20[0x380];
+static u8 lbl_2_bss_20[0x380];
+u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;
