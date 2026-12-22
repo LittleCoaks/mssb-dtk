@@ -40,7 +40,7 @@ static s32 enoughTimeToGetLeadRunnerAt2B;
 static s32 originalBaseOfRunnerInThisBaseline[NUM_BASES];
 static u32 runnersInStartingBaselineBits;
 static u32 hexMovementsInEachBaseline1for2back4stop;
-static u8 indBallNearBaselineWhereRunnerIs[4];
+static u8 indBallNearBaselineWhereRunnerIs[RUNNER_SLOT_COUNT];
 static s32 lbl_3_bss_17F8[1];
 
 static inline f32 distanceXZ(f32 x1, f32 z1, f32 x2, f32 z2) {
@@ -2527,7 +2527,7 @@ void fielderAIComputeBaselineMovements(void) {
     int i;
 
     hexMovementsInEachBaseline1for2back4stop = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if (originalBaseOfRunnerInThisBaseline[i] >= 0) {
             InMemRunnerType* runner = &g_Runners[originalBaseOfRunnerInThisBaseline[i]];
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
@@ -2565,7 +2565,7 @@ void fielderAICheckTimeForLeadRunnerAt2B(void) {
     InMemFielder* fielder;
     int frames;
 
-    if ((hexBaserunnerTracker & 0x11) != 0 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4) {
+    if ((hexBaserunnerTracker & 0x11) != 0 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4) {
         fielder = &g_Fielders[g_Ball.fielderWBallIndex];
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_SECOND].x,
                                                     base_MoundCoordinates[COVER_LOCATION_SECOND].z);
@@ -2580,7 +2580,7 @@ BOOL isBallNearOrBeyondSecondBase(void) {
     if (g_Ball.ballAngleFromHome < 0x398) {
         return 0;
     }
-    if (g_Ball.ballDistanceFromBase[2] < 5.0f) {
+    if (g_Ball.ballDistanceFromBase[BASE_SECOND] < 5.0f) {
         return 1;
     }
     if (g_Ball.ballAngleFromHome < ANGLE4K(90)) {
@@ -2634,10 +2634,10 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
             f32 maxDist = 69.0f;
 
             maxDist += 0.35f * (f32)fielder->throwingArm;
-            if (g_Ball.ballDistanceFromBase[0] >= 62.0f && g_Ball.ballDistanceFromBase[0] <= maxDist &&
+            if (g_Ball.ballDistanceFromBase[BASE_HOME] >= 62.0f && g_Ball.ballDistanceFromBase[BASE_HOME] <= maxDist &&
                 g_Runners[3].tagUpStatus == TAG_UP_TYPE_NONE) {
                 if (g_Runners[3].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
-                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                     return TRUE;
                 }
                 return TRUE;
@@ -2645,47 +2645,47 @@ BOOL fielderAIOutfieldPlayAttemptInd(void) {
         }
         if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0) {
             if (urgencyLevel == 3) {
-                if (g_Ball.ballDistanceFromBase[0] < 75.0f &&
-                    fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 7 &&
-                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                if (g_Ball.ballDistanceFromBase[BASE_HOME] < 75.0f &&
+                    fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 7 &&
+                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                     return TRUE;
                 }
                 return FALSE;
             } else if (urgencyLevel == 2) {
-                if (g_Ball.ballDistanceFromBase[0] < 75.0f &&
-                    fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 6 &&
-                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                if (g_Ball.ballDistanceFromBase[BASE_HOME] < 75.0f &&
+                    fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 6 &&
+                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                     return TRUE;
                 }
                 return FALSE;
-            } else if (g_Ball.ballDistanceFromBase[0] < 68.0f) {
+            } else if (g_Ball.ballDistanceFromBase[BASE_HOME] < 68.0f) {
                 if ((hexBaserunnerTracker & 0x110) != 0) {
                     return FALSE;
                 }
-                if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4 &&
-                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
+                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                     return TRUE;
                 }
             }
         }
     }
-    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[3] < 65.0f &&
+    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 65.0f &&
         (hexMovementsInEachBaseline1for2back4stop & 0x100) != 0) {
         if ((hexBaserunnerTracker & 0x10) == 0) {
-            if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 5 &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+            if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 5 &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
                 return TRUE;
             }
         } else if ((hexMovementsInEachBaseline1for2back4stop & 0x60) == 0 &&
-                   fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 4 &&
-                   fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+                   fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 4 &&
+                   fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
             return TRUE;
         }
     }
-    if ((hexBaserunnerTracker & 0x10) != 0 && g_Ball.ballDistanceFromBase[2] < 50.0f &&
+    if ((hexBaserunnerTracker & 0x10) != 0 && g_Ball.ballDistanceFromBase[BASE_SECOND] < 50.0f &&
         (hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 && (hexBaserunnerTracker & 0x1000) == 0 &&
-        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 5 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5 &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
         return TRUE;
     }
     return FALSE;
@@ -2697,12 +2697,12 @@ BOOL fielderAITarget_urgency3(void) {
         return 0;
     }
     if ((runnersInStartingBaselineBits & 0x1000) != 0 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
     if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
-        g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase >= 0.2f &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase >= 0.2f &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
     return 0;
@@ -2714,13 +2714,13 @@ BOOL fielderAITarget_urgency2(void) {
         return 0;
     }
     if ((runnersInStartingBaselineBits & 0x1000) != 0 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
     if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
-        g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase >= 0.2f &&
-        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 6 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase >= 0.2f &&
+        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 6 &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
         return 1;
     }
     return 0;
@@ -2730,36 +2730,36 @@ BOOL fielderAITarget_urgency2(void) {
 BOOL fielderAITarget_basesLoaded(void) {
     if (isBallInsideInfieldDiamond()) {
         if (urgencyLevel >= 1) {
-            if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4 &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+            if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                 return 1;
             }
-        } else if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 3 &&
-                   fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        } else if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 3 &&
+                   fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
     }
-    if (urgencyLevel <= 1 && g_Ball.ballDistanceFromBase[3] < 5.0f &&
-        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 2 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+    if (urgencyLevel <= 1 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 5.0f &&
+        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 2 &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
         return 1;
     }
-    if (g_Ball.ballDistanceFromBase[0] <= g_Ball.ballDistanceFromBase[2]) {
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+    if (g_Ball.ballDistanceFromBase[BASE_HOME] <= g_Ball.ballDistanceFromBase[BASE_SECOND]) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
             return 1;
         }
     } else {
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
             return 1;
         }
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
     }
@@ -2768,39 +2768,39 @@ BOOL fielderAITarget_basesLoaded(void) {
 
 // .text:0x000A2DDC size:0x1FC mapped:0x806E1E70
 BOOL fielderAITarget_firstAndThird(void) {
-    if (enoughTimeToGetLeadRunnerAt2B != 0 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+    if (enoughTimeToGetLeadRunnerAt2B != 0 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
         return 1;
     }
-    if (g_Ball.ballDistanceFromBase[0] <= g_Ball.ballDistanceFromBase[2]) {
+    if (g_Ball.ballDistanceFromBase[BASE_HOME] <= g_Ball.ballDistanceFromBase[BASE_SECOND]) {
         if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 3 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 3 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
         if ((hexMovementsInEachBaseline1for2back4stop & 0x6000) != 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4) {
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4) {
             if ((g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD] < 0 ||
                  g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD]].distanceToBases[COVER_LOCATION_THIRD] > 4.0f) &&
-                fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] == 3 &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+                fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] == 3 &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
                 return 1;
             }
-            if (fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+            if (fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                 return 1;
             }
         }
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
             return 1;
         }
     } else {
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
             return 1;
         }
         if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 3 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 3 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
     }
@@ -2809,21 +2809,21 @@ BOOL fielderAITarget_firstAndThird(void) {
 
 // .text:0x000A2C9C size:0x140 mapped:0x806E1D30
 BOOL fielderAITarget_runnerOnFirst(void) {
-    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[3] < 5.0f &&
-        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 2 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+    if ((hexBaserunnerTracker & 0x100) != 0 && g_Ball.ballDistanceFromBase[BASE_THIRD] < 5.0f &&
+        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 2 &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
         return 1;
     }
-    if (enoughTimeToGetLeadRunnerAt2B != 0 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+    if (enoughTimeToGetLeadRunnerAt2B != 0 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
         return 1;
     }
-    if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 4 && g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts) {
-        if (g_Ball.ballDistanceFromBase[1] < 2.5f &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 2 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
+    if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 4 && g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts) {
+        if (g_Ball.ballDistanceFromBase[BASE_FIRST] < 2.5f &&
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 2 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
             return 1;
         }
-        if (fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+        if (fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
             return 1;
         }
     }
@@ -2832,18 +2832,18 @@ BOOL fielderAITarget_runnerOnFirst(void) {
 
 // .text:0x000A2B6C size:0x130 mapped:0x806E1C00
 BOOL fielderAITarget_runnerOnThird(void) {
-    if (g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase >= 0.25f) {
-        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 3 &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+    if (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase >= 0.25f) {
+        if (fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 3 &&
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
         if ((hexMovementsInEachBaseline1for2back4stop & 0x6000) != 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 4 &&
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 4 &&
             g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD] >= 0 &&
             !(g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_THIRD]].distanceToBases[COVER_LOCATION_THIRD] > 4.0f) &&
-            !(g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase < 0.5f &&
+            !(g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase < 0.5f &&
               indBallNearBaselineWhereRunnerIs[3] == 0) &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
             return 1;
         }
     }
@@ -2852,28 +2852,28 @@ BOOL fielderAITarget_runnerOnThird(void) {
 
 // .text:0x000A295C size:0x210 mapped:0x806E19F0
 BOOL fielderAITarget_runnerOnSecond(void) {
-    InMemRunnerType* runner = &g_Runners[originalBaseOfRunnerInThisBaseline[2]];
+    InMemRunnerType* runner = &g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]];
     f32 pct = runner->percentTowardsNextBase;
     BOOL inRange;
 
-    if (pct > 0.2f && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] < 3 &&
+    if (pct > 0.2f && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] < 3 &&
         g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && pct <= 0.25f &&
         !(pct >= 0.25f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) && (hexBaserunnerTracker & 1) != 0 &&
         g_Ball.ballAngleFromHome > 0x1C0 && g_Ball.ballAngleFromHome < 0x300 && pct <= 0.3f &&
-        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[0]] <= 3 &&
-        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
+        fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_HOME]] <= 3 &&
+        fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
         return 1;
     }
     inRange = isBallOnLeftSideOfInfield();
-    if (inRange && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 4 &&
+    if (inRange && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 4 &&
         g_BallsStrikesOuts.outs == g_BallsStrikesOuts.storedOuts) {
         if (runner->percentTowardsNextBase > 0.2f &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
             return 1;
         }
         if ((hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 &&
             runner->percentTowardsNextBase > 0.15f &&
-            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+            fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
             return 1;
         }
     }
@@ -2885,58 +2885,58 @@ BOOL genericPlayOnRunnerOffBase(void) {
     int who;
 
     do {
-        if (originalBaseOfRunnerInThisBaseline[3] >= 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 5) {
-            if ((g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase > 0.2f ||
-                 (g_Runners[originalBaseOfRunnerInThisBaseline[3]].baseStandingOn == -1 &&
+        if (originalBaseOfRunnerInThisBaseline[BASE_THIRD] >= 0 &&
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 5) {
+            if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase > 0.2f ||
+                 (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].baseStandingOn == -1 &&
                   g_Ball.baseBallAndFielderAreOn == 3)) &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                 who = 3;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x1000) != 0 &&
-                g_Runners[originalBaseOfRunnerInThisBaseline[3]].percentTowardsNextBase > 0.15f &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) {
+                g_Runners[originalBaseOfRunnerInThisBaseline[BASE_THIRD]].percentTowardsNextBase > 0.15f &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) {
                 who = 3;
                 break;
             }
         }
-        if (originalBaseOfRunnerInThisBaseline[2] >= 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 5) {
-            if ((g_Runners[originalBaseOfRunnerInThisBaseline[2]].percentTowardsNextBase > 0.2f ||
-                 (g_Runners[originalBaseOfRunnerInThisBaseline[2]].baseStandingOn == -1 &&
+        if (originalBaseOfRunnerInThisBaseline[BASE_SECOND] >= 0 &&
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 5) {
+            if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].percentTowardsNextBase > 0.2f ||
+                 (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].baseStandingOn == -1 &&
                   g_Ball.baseBallAndFielderAreOn == 2)) &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
                 who = 2;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x100) != 0 &&
-                g_Runners[originalBaseOfRunnerInThisBaseline[2]].percentTowardsNextBase >= 0.15f &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) {
+                g_Runners[originalBaseOfRunnerInThisBaseline[BASE_SECOND]].percentTowardsNextBase >= 0.15f &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) {
                 who = 2;
                 break;
             }
         }
-        if (originalBaseOfRunnerInThisBaseline[1] >= 0 &&
-            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 5) {
-            if ((g_Runners[originalBaseOfRunnerInThisBaseline[1]].percentTowardsNextBase > 0.2f ||
-                 (g_Runners[originalBaseOfRunnerInThisBaseline[1]].baseStandingOn == -1 &&
+        if (originalBaseOfRunnerInThisBaseline[BASE_FIRST] >= 0 &&
+            fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5) {
+            if ((g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].percentTowardsNextBase > 0.2f ||
+                 (g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].baseStandingOn == -1 &&
                   g_Ball.baseBallAndFielderAreOn == 1)) &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
                 who = 1;
                 break;
             }
             if ((hexMovementsInEachBaseline1for2back4stop & 0x10) != 0 &&
-                g_Runners[originalBaseOfRunnerInThisBaseline[1]].percentTowardsNextBase > 0.15f &&
-                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+                g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].percentTowardsNextBase > 0.15f &&
+                fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
                 who = 1;
                 break;
             }
         }
         return 0;
     } while (0);
-    if (g_Ball.ballDistanceFromBase[0] < 3.0f && g_FieldingLogic.locationThrownTo == COVER_LOCATION_SECOND &&
-        originalBaseOfRunnerInThisBaseline[3] >= 0 && who == 1) {
+    if (g_Ball.ballDistanceFromBase[BASE_HOME] < 3.0f && g_FieldingLogic.locationThrownTo == COVER_LOCATION_SECOND &&
+        originalBaseOfRunnerInThisBaseline[BASE_THIRD] >= 0 && who == 1) {
         if (g_Runners[originalBaseOfRunnerInThisBaseline[who]].fractionalBasesRan <= 1.2f) {
             BOOL cutoffReady;
 
@@ -2973,12 +2973,12 @@ BOOL throwOutRunnerTaggingUpInd(void) {
     if (numRunnersOnField == 0) {
         return 0;
     }
-    if (g_Ball.ballDistanceFromBase[1] < g_Ball.ballDistanceFromBase[3]) {
-        if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[1]) {
+    if (g_Ball.ballDistanceFromBase[BASE_FIRST] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
+        if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_FIRST]) {
             order[0] = 2;
             order[1] = 1;
             order[2] = 3;
-        } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[3]) {
+        } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
             order[0] = 1;
             order[1] = 2;
             order[2] = 3;
@@ -2987,11 +2987,11 @@ BOOL throwOutRunnerTaggingUpInd(void) {
             order[1] = 3;
             order[2] = 2;
         }
-    } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[3]) {
+    } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
         order[0] = 2;
         order[1] = 3;
         order[2] = 1;
-    } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[1]) {
+    } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_FIRST]) {
         order[0] = 3;
         order[1] = 2;
         order[2] = 1;
@@ -3026,12 +3026,12 @@ BOOL canThrowOutRunnerWhoNeedsToTagUp(void) {
     if (numRunnersOnField == 0) {
         return 0;
     }
-    if (g_Ball.ballDistanceFromBase[1] < g_Ball.ballDistanceFromBase[3]) {
-        if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[1]) {
+    if (g_Ball.ballDistanceFromBase[BASE_FIRST] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
+        if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_FIRST]) {
             order[0] = 2;
             order[1] = 1;
             order[2] = 3;
-        } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[3]) {
+        } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
             order[0] = 1;
             order[1] = 2;
             order[2] = 3;
@@ -3040,11 +3040,11 @@ BOOL canThrowOutRunnerWhoNeedsToTagUp(void) {
             order[1] = 3;
             order[2] = 2;
         }
-    } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[3]) {
+    } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_THIRD]) {
         order[0] = 2;
         order[1] = 3;
         order[2] = 1;
-    } else if (g_Ball.ballDistanceFromBase[2] < g_Ball.ballDistanceFromBase[1]) {
+    } else if (g_Ball.ballDistanceFromBase[BASE_SECOND] < g_Ball.ballDistanceFromBase[BASE_FIRST]) {
         order[0] = 3;
         order[1] = 2;
         order[2] = 1;
@@ -3071,7 +3071,7 @@ BOOL fielderAI_throwAheadOfRunners(void) {
     int i;
     int flags = 0;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             if (g_Runners[i].fractionalBasesRan < 1.7f) {
                 flags |= 0x10;
@@ -3107,7 +3107,7 @@ BOOL fielderAI_throwAheadOfRunners(void) {
     }
     if (flags & 0x1000) {
         if (!(flags & 0x10) || (flags & 0x100)) {
-            fielderAI_runOrThrowToBase(0);
+            fielderAI_runOrThrowToBase(BASE_HOME);
             return 1;
         }
     } else if (flags & 0x100) {
@@ -3125,7 +3125,7 @@ BOOL fielderAI_playOnRunnerPastThird(void) {
     if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID) {
         return 0;
     }
-    base = originalBaseOfRunnerInThisBaseline[3];
+    base = originalBaseOfRunnerInThisBaseline[BASE_THIRD];
     if (base < 0 || base > BASE_THIRD) {
         return 0;
     }
@@ -3189,7 +3189,7 @@ int fielderAIGetFocusRunner(void) {
     int i;
     f32 best = -10.0f;
 
-    for (i = 3; i >= 0; i--) {
+    for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             f32 pos = g_Runners[i].fractionalBasesRan;
             f32 diff = pos - best;
@@ -3257,7 +3257,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
     numRunnersOnField = 0;
     runnersInStartingBaselineBits = 0;
     enoughTimeToGetLeadRunnerAt2B = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
             runnersInStartingBaselineBits |= 1 << (i * 4);
         }
@@ -3290,15 +3290,15 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                     if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[1] <= 0) {
                         highSkillLowDesperation = TRUE;
                     }
-                    if (isBallNearOrBeyondSecondBase() && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0) {
+                    if (isBallNearOrBeyondSecondBase() && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0) {
                         break;
                     }
                 }
-                if ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[0] <= 6) {
-                    if (fielderDesperationLevel[0] >= 4) {
+                if ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6) {
+                    if (fielderDesperationLevel[RUNNER_SLOT_BATTER] >= 4) {
                         int runnerIndex = 1;
                         InMemRunnerType* runner = &g_Runners[1];
-                        s32* base = &originalBaseOfRunnerInThisBaseline[1];
+                        s32* base = &originalBaseOfRunnerInThisBaseline[BASE_FIRST];
 
                         do {
                             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD &&
@@ -3312,20 +3312,20 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                             runnerIndex++;
                             runner++;
                             base++;
-                        } while (runnerIndex <= 3);
+                        } while (runnerIndex <= RUNNER_SLOT_COUNT - 1);
                     }
-                    if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[0] <= 0) {
+                    if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 0) {
                         highSkillLowDesperation = TRUE;
                     }
-                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]);
+                    fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]);
                     break;
                 }
             }
             if (hexBaserunnerTracker == 1) {
-                if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[0] <= 0) {
+                if (fielder->AILevel3Weak0Powerful <= 1 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 0) {
                     highSkillLowDesperation = TRUE;
                 }
-                if (fielderDesperationLevel[0] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
+                if (fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
                     break;
                 }
             }
@@ -3335,13 +3335,13 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             if (urgencyLevel == 2 && fielderAITarget_urgency2()) {
                 break;
             }
-            if ((hexBaserunnerTracker == 0x1000 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[3]] <= 6 &&
-                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[3]) != 0) ||
-                (hexBaserunnerTracker == 0x100 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[2]] <= 6 &&
-                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[2]) != 0) ||
-                (hexBaserunnerTracker == 0x10 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[1]] <= 5 &&
-                 g_Runners[originalBaseOfRunnerInThisBaseline[1]].overrunBaseStage == OVERRUN_STAGE_NONE &&
-                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[1]) != 0)) {
+            if ((hexBaserunnerTracker == 0x1000 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_THIRD]] <= 6 &&
+                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_THIRD]) != 0) ||
+                (hexBaserunnerTracker == 0x100 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_SECOND]] <= 6 &&
+                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_SECOND]) != 0) ||
+                (hexBaserunnerTracker == 0x10 && fielderDesperationLevel[originalBaseOfRunnerInThisBaseline[BASE_FIRST]] <= 5 &&
+                 g_Runners[originalBaseOfRunnerInThisBaseline[BASE_FIRST]].overrunBaseStage == OVERRUN_STAGE_NONE &&
+                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_FIRST]) != 0)) {
                 break;
             }
             if (hexBaserunnerTracker == 0x1111 && fielderAITarget_basesLoaded()) {
@@ -3361,16 +3361,16 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             }
             if ((hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
                 if (g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT) {
-                    if (fielderDesperationLevel[0] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
+                    if (fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
                         break;
                     }
-                } else if (fielderDesperationLevel[0] <= 4 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0) {
+                } else if (fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 4 && fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0) {
                     break;
                 }
             }
             if (throwOutRunnerTaggingUpInd() != 0 || genericPlayOnRunnerOffBase() != 0 ||
-                ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[0] <= 6 &&
-                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0)) {
+                ((hexBaserunnerTracker & 1) != 0 && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 6 &&
+                 fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[BASE_HOME]) != 0)) {
                 break;
             }
             if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerPastThird()) {
@@ -3384,7 +3384,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             } else {
                 InMemRunnerType* runner = &g_Runners[3];
 
-                for (i = 3; i >= 0; i--, runner--) {
+                for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--, runner--) {
                     if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD && runner->baseStandingOn < 0 &&
                         runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED) {
                         fielderAIMakePlay(i);
@@ -3407,7 +3407,7 @@ checkOverrideReasons:
     }
     if (g_RunningLogic.nOffensivePlayersAtStartOfPlay > 1 && g_BallsStrikesOuts.storedOuts <= 1 &&
         (hexBaserunnerTracker & 1) != 0 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballZoneWhenCaught <= BALL_ZONE_IF_DIRT &&
-        g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[0] <= 2) {
+        g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && fielderDesperationLevel[RUNNER_SLOT_BATTER] <= 2) {
         if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             (g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[2].runningDirectionCode == RUNNER_MOVEMENT_STOPPED) &&
             g_Runners[2].fractionalBasesRan <= 2.25f && g_Runners[2].baseStandingOn < 0) {
