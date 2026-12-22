@@ -412,7 +412,7 @@ void captainSelect_updateCursors(void) {
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         captainSelect_handleInputs(1);
     }
-    for (slot = 0; slot < 2; slot++) {
+    for (slot = 0; slot < TEAMS_PER_GAME; slot++) {
         while (captainSelect_requestModelLoadWhenCursorRests(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
                capSelectState.captainLocked[slot] != 0) {
             previous[slot] = menuCursors.captain[slot];
@@ -523,7 +523,7 @@ void captainSelect_initState(void) {
             capSelectState.captainLocked[1] = 0;
             capSelectState.playCaptainVoice[1] = 0;
         }
-        for (slot = 0; slot < 2; slot++) {
+        for (slot = 0; slot < TEAMS_PER_GAME; slot++) {
             for (cursor = 0; cursor < NUM_CAPTAINS; cursor++) {
                 if (Static_Stats_Tables.captainSelectedID[slot] == mapCaptainCursorPositionToCharID[cursor]) {
                     menuCursors.captain[slot] = cursor;

@@ -287,7 +287,7 @@ void selectStadiumScreen(void) {
         break;
 
     case STADIUM_SELECT_STATE_INPUT:
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
             stadiumSelectControls(i);
         }
         break;
@@ -504,9 +504,9 @@ void stadiumSelectControls(u8 port) {
 
         do {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] != 0) {
-                roll = randomRange(0, 5);
+                roll = randomRange(0, STADIUM_SELECT_CURSOR_COUNT - 1); // any cursor, Bowser's Castle included
             } else {
-                roll = randomRange(0, 4);
+                roll = randomRange(0, STADIUM_SELECT_CURSOR_COUNT - 2); // Bowser's Castle is locked: it is the last cursor
             }
         } while (current == roll);
 

@@ -322,7 +322,7 @@ void captainSelect_handleInputs(int port) {
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         captainGrid_setSlotTeam(0, mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN]], TRUE);
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
             s8 cIdx = Static_Stats_Tables.playerNumberByPort[i];
             switch (cIdx) {
             case 0:
@@ -711,7 +711,7 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     chosen[0] = captainIDOrderedOnCapSS[menuCursors[MENU_CURSOR_CAPTAIN]];
     chosen[1] = captainIDOrderedOnCapSS[menuCursors[MENU_CURSOR_CAPTAIN + 1]];
     do {
-        chosen[slot] = randomRange(0, 0x13);
+        chosen[slot] = randomRange(0, CHAR_ID_BOWSERJR); // every captain's CHAR_ID is at most this
         for (i = 0; i < NUM_CAPTAINS; i++) {
             if (captainIDOrderedOnCapSS[i] == chosen[slot]) {
                 break;

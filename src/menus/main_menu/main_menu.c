@@ -449,6 +449,8 @@ void mainMenuScreen(void) {
     }
 }
 
+// miniGameStadiumIndicator value for the practice stadium variant (0 game, 1 minigame, 2 practice: stadium_viewer.h).
+#define STADIUM_VARIANT_PRACTICE 2
 #define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], 0x3F, 0)
 
 #if VERSION >= VERSION_US
@@ -476,7 +478,7 @@ static inline void selectMode(void) {
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_OPTIONS:
@@ -793,7 +795,7 @@ void mainMenu_selectMode(void) {
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
