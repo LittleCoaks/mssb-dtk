@@ -510,7 +510,7 @@ void captainSelect_APress(u8 port) {
         capSelectState.playCaptainVoice[0] = TRUE;
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
         captainSelect_setModelAnim(0, 0);
-        menuControlVariables->currentState = 4;
+        menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
         return;
     }
 
@@ -669,7 +669,7 @@ void captainSelect_BPress(u8 port) {
         }
         cssWork.zMenuOpen[1] = 0;
         cssWork.zMenuOpen[0] = 0;
-        menuControlVariables->currentState = 8;
+        menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CANCEL_WAIT;
     }
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         captainSelect_setModelAnim(port, 1);
@@ -677,14 +677,16 @@ void captainSelect_BPress(u8 port) {
     cursorSndFx(INPUT_BUTTON_B);
 }
 
-// Waits until the cursor has stayed on one captain for 15 frames, then asks for that captain's model.
+// Frames the cursor must rest on one captain before its model is requested.
+#define CAPTAIN_CURSOR_REST_FRAMES 15
+// Waits until the cursor has stayed on one captain for CAPTAIN_CURSOR_REST_FRAMES frames, then asks for that captain's model.
 // Returns TRUE when it is not waiting.
 // .text:0x00015104 size:0xB8 mapped:0x80654198
 BOOL captainSelect_requestModelLoadWhenCursorRests(int cursor, int previousCursor, u8 slot, int showModel) {
     if (previousCursor != cursor) {
         capSelectState.modelLoadDelay[slot] = 1;
     } else if (capSelectState.modelLoadDelay[slot] != 0) {
-        if (++capSelectState.modelLoadDelay[slot] >= 0xF) {
+        if (++capSelectState.modelLoadDelay[slot] >= CAPTAIN_CURSOR_REST_FRAMES) {
             capSelectState.modelLoadRequested[slot] = TRUE;
             capSelectState.modelLoadDelay[slot] = 0;
             captainSelect_setShowModelOnLoad(slot, showModel);

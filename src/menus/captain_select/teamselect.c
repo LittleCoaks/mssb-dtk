@@ -43,19 +43,6 @@ CaptainLoadFlags captainLoadFlags;
 static u8 lbl_2_bss_AE4[0x73C];
 static u16 captainSelectFrameCounter;
 
-// menuControlVariables->currentState on the captain select screen.
-enum {
-    CAPTAIN_SELECT_STATE_INIT,
-    CAPTAIN_SELECT_STATE_START_SCREEN,
-    CAPTAIN_SELECT_STATE_INPUT,
-    CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED = 4, // both captains are locked: starts the exit
-    CAPTAIN_SELECT_STATE_LEAVE_WAIT = 5,      // waits for the grid to close
-    CAPTAIN_SELECT_STATE_LEAVE = 6,           // leaves for the next screen
-    CAPTAIN_SELECT_STATE_CANCEL_WAIT = 8,     // B: waits for the grid to close
-    CAPTAIN_SELECT_STATE_CANCEL = 9,          // B: goes back to the previous screen
-    CAPTAIN_SELECT_STATE_MESSAGE_OPEN = 10,
-    CAPTAIN_SELECT_STATE_MESSAGE = 11,
-};
 extern menuControlStruct* menuControlVariables;
 extern u8 captainIDOrderedOnCapSS[NUM_CAPTAINS];
 extern GameSetUpStep gameSetUpStep;
