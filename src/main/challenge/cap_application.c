@@ -3,6 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
+#include "main/team_management/orderchange.h"
 
 // The most a Challenge bonus raises a stat or chemistry byte to.
 #define STAT_CAP 100
@@ -13,8 +14,6 @@
 #define PITCH_SPEED_CHALLENGE_BONUS 10
 // Chemistry added per game played.
 #define CHEM_GAIN_PER_GAME 5
-// The highest value of a batting, pitching, running or fielding stat bar.
-#define STAT_BAR_MAX 10
 
 static inline u8 scaleStat(f32 scale, u8 value) {
     s32 scaled = scale * (f32)value;

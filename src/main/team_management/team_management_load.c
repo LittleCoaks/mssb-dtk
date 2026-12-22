@@ -94,7 +94,7 @@ void teamManagementGraphics_initialLoad(void) {
     g_TeamManagement.removeSceneRequested = FALSE;
     playerWho = g_TeamManagement.playerWhoPaused;
 
-    if (g_d_GameSettings._06 != 2) {
+    if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         addGraphicsElementToScene(scene, teamManagementUIRecords);
         frame = Static_Stats_Tables.playerNumberByPort[0];
         RECORD(16)->frame = frame << 16;

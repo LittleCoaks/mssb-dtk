@@ -487,7 +487,7 @@ void challengeSaveSelectScreen(void) {
         break;
     case SAVE_SELECT_START:
         insertSceneTask(saveSelect_update, 0x2000);
-        Static_Stats_Tables._472B = g_d_GameSettings._06;
+        Static_Stats_Tables._472B = g_d_GameSettings.activeRel;
         saveSelectWork.loadState++;
         break;
     case SAVE_SELECT_RUN:

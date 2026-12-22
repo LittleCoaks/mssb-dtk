@@ -134,7 +134,7 @@ void handleLoadingProcess(void) {
 
     switch (node->loaderState) {
     case REL_LOADER_START:
-        g_d_GameSettings._06 = 0;
+        g_d_GameSettings.activeRel = ACTIVE_REL_NONE;
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         initSoundHooksAndEffects();
         g_DiskLoader.entryNum = s32DataId;
@@ -222,7 +222,7 @@ void handleLoadingProcess(void) {
         registerBaseSceneTasks();
         /* fall through */
     case REL_LOADER_LOAD_MENU:
-        g_d_GameSettings._06 = 1;
+        g_d_GameSettings.activeRel = ACTIVE_REL_MENU;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, DISK_LOAD_DECOMPRESS, 0);
@@ -259,7 +259,7 @@ void handleLoadingProcess(void) {
         }
         break;
     case REL_LOADER_LOAD_GAME:
-        g_d_GameSettings._06 = 2;
+        g_d_GameSettings.activeRel = ACTIVE_REL_GAME;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[REL_FILE_GAME];

@@ -15,10 +15,17 @@ typedef enum _P2_CPU_CODE {
     /* 3 */ P2_CPU_CODE_CPU_VS_1_PLAYER, // team 0 (P1 side) is the CPU, the human plays team 1
 } P2_CPU_CODE;
 
+// Which REL is loaded. Set in rel_loader.c: none while the boot REL loads, menu, then game.
+typedef enum _ACTIVE_REL {
+    ACTIVE_REL_NONE,
+    ACTIVE_REL_MENU,
+    ACTIVE_REL_GAME, // InGame/Minigame/Practice/etc
+} ACTIVE_REL;
+
 typedef struct _GameInitVariables {
     /*0x00*/ u32 _00;
     /*0x04*/ u16 FrameCountWhileNotAtMainMenu;
-    /*0x06*/ u8 _06; // 1 Menu,2 InGame/Minigame/Practice/etc
+    /*0x06*/ E(u8, ACTIVE_REL) activeRel;
     /*0x07*/ E(u8, GAME_TYPE) GameModeSelected;
     /*0x08*/ bool exhibitionMatchInd;
     /*0x09*/ E(u8, STADIUM_ID) StadiumID;

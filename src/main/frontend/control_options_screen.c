@@ -88,7 +88,7 @@ void controlOptionsScreen(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, (u8)idx);
     } else if ((inputs.newInput & INPUT_TRIGGER_L) || (inputs.newInput & INPUT_BUTTON_B)) {
-        if (g_d_GameSettings._06 != 2 && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
             gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
             gameSettings.step = GAME_SETTINGS_STEP_SETTINGS_INPUT;
 

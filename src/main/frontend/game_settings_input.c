@@ -83,7 +83,7 @@ void gameSettingsControllerInputs(u8 port) {
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
         gameSettingsLeftRightPressed(1, 0);
     } else if (inputs.newInput & INPUT_TRIGGER_R) {
-        if (g_d_GameSettings._06 == 2) {
+        if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             return;
         }
 

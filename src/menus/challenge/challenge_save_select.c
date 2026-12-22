@@ -496,7 +496,7 @@ void fn_2_5268C(void) {
 
 void saveSelect_start(u32 priority) {
     insertSceneTask(saveSelect_update, priority);
-    Static_Stats_Tables._472B = g_d_GameSettings._06;
+    Static_Stats_Tables._472B = g_d_GameSettings.activeRel;
 }
 
 void saveSelect_chooseFile(void) {

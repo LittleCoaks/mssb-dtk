@@ -11,9 +11,6 @@
 #include "menus/system/yd_step.h"
 #include "main/frontend/process_code_update.h"
 
-/* The top of a stat bar in the team management stat views. */
-#define STAT_BAR_MAX 10
-
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
 u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
@@ -321,13 +318,13 @@ void starMenuCursor(void) {
     s8 variant;
 
     memset(&input, 0, sizeof(input));
-    input.currentHeldInput = g_d_GameSettings._06 == 2
+    input.currentHeldInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                                  ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].currentHeldInput
                                  : Static_Stats_Tables.controllerInputs[0].currentHeldInput;
-    input.newInput = g_d_GameSettings._06 == 2
+    input.newInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                          ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].newInput
                          : Static_Stats_Tables.controllerInputs[0].newInput;
-    input.processedInput = g_d_GameSettings._06 == 2
+    input.processedInput = g_d_GameSettings.activeRel == ACTIVE_REL_GAME
                                ? g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].processedInput
                                : Static_Stats_Tables.controllerInputs[0].processedInput;
 
@@ -418,10 +415,10 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
     if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
         return;
     }
-    if (g_d_GameSettings._06 == 2 && g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
+    if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME && g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
         return;
     }
-    if (g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT && g_d_GameSettings._06 != 2) {
+    if (g_TeamManagement.rosterView[team] != ROSTER_VIEW_DEFENSIVE_ALIGNMENT && g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
         return;
     }
 
@@ -464,7 +461,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             }
         }
     } else if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
-        if (g_d_GameSettings._06 != 2) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME) {
             g_TeamManagement.onFieldingAlignmentScreen2[team]++;
             if (g_TeamManagement.rosterView[team] > ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
                 g_TeamManagement.rosterView[team] = ROSTER_VIEW_DEFENSIVE_ALIGNMENT;

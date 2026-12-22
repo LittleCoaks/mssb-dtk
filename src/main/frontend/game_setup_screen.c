@@ -417,7 +417,7 @@ void gameSetup_startOpen(MenuScene *scene, int port) {
             for (i = 0; i < 3; i++) {
                 setupRecord(scene, i + 0x20)->playMode = UI_PLAY_FORWARD;
             }
-            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+            if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 setupRecord(scene, 87)->frame = 30 << 16;
                 setupRecord(scene, 87)->playMode = UI_PLAY_BACKWARD;
             }
@@ -450,7 +450,7 @@ static inline void finishSettingsOpen(MenuScene *scene, s32 port) {
                 want++;
                 done = stopUIRecordAtFrame(scene, 0x1A, 0x19) != FALSE;
             }
-            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+            if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 want++;
                 done += stopUIRecordAtFrame(scene, 0x57, 0x14) != FALSE;
             }
@@ -480,7 +480,7 @@ static inline void startSettingsExit(MenuScene *scene, s32 port) {
         setupRecord(scene, 0x1B)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 0x17)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 0x1C)->playMode = UI_PLAY_BACKWARD;
-        if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             setupRecord(scene, 0x57)->frame = 20 << 16;
             setupRecord(scene, 0x57)->playMode = UI_PLAY_FORWARD;
         }
@@ -507,7 +507,7 @@ static inline void finishSettingsExit(MenuScene *scene, s32 port) {
         }
         want++;
         done += stopUIRecordAtFrame(scene, 0x1B, 0) != FALSE;
-        if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (g_d_GameSettings.activeRel != ACTIVE_REL_GAME && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             want++;
             done += stopUIRecordAtFrame(scene, 0x57, 0x1E) != FALSE;
         }

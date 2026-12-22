@@ -4574,7 +4574,7 @@ void advanceCharacterAnimations(u32* changedMask) {
             if (next >= 0) {
                 frame = obj->nextStartFrame;
                 time = frame;
-                if (g_d_GameSettings.minigamesEnabled != 0 && g_d_GameSettings._06 == 2) {
+                if (g_d_GameSettings.minigamesEnabled != 0 && g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
                     applyOrClearCharacterAnimation(i, next, obj->nextLoop, obj->nextKeepRootMotion, frame, obj->nextMirrored, obj->nextBlendFrames);
                 } else {
                     applyCharacterAnimation(i, next, obj->nextLoop, obj->nextKeepRootMotion, frame, obj->nextMirrored, obj->nextBlendFrames);

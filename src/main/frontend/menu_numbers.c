@@ -11,7 +11,7 @@
     menuNumber.label = menuHeaderScreens[(id)].label
 
 void updateMenuNumbers(void) {
-    if (g_d_GameSettings._06 == 2) {
+    if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
         insertSceneTask(initMenuHeaderScene, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             SET_MENU(MENU_HEADER_CHALLENGE_CONTROL_SETTINGS);
