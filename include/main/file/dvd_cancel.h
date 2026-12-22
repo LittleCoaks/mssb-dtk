@@ -68,7 +68,7 @@ typedef struct {
         volatile s8 bytes[2];
     } loadStatus;
     /* 0x716 */ u8 _716;
-    /* 0x717 */ u8 loadType; // a DISK_LOAD_TYPE
+    /* 0x717 */ E(u8, DISK_LOAD_TYPE) loadType; // a DISK_LOAD_TYPE
     /* 0x718 */ s32 entryNum; // DVD entry number used by DVDFastOpen
     /* 0x71C */ struct AssetLoadInstructions* instr;
     /* 0x720 */ s16 compressionConstants;

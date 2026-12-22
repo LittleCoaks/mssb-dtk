@@ -85,8 +85,8 @@ typedef struct SkinTestScene {
     /*0x10*/ s16 state;
     /*0x12*/ u8 pad12[2];
     /*0x14*/ u8 slot;
-    /*0x15*/ u8 cursor; // enum SKIN_ROW
-    /*0x16*/ u8 boneMode; // enum SKIN_BONES
+    /*0x15*/ E(u8, SKIN_ROW) cursor;
+    /*0x16*/ E(u8, SKIN_BONES) boneMode;
     /*0x17*/ u8 moveModel; // the pad moves the model, not the camera
     /*0x18*/ u8 showTextures;
 } SkinTestScene;

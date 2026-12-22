@@ -21,7 +21,7 @@ typedef struct FireballPreset {
     /* 0x24 */ s32 trailTexIndex[8]; // one per ball
 } FireballPreset; // size: 0x44
 
-enum {
+enum PARTICLE_EDIT_FLAG {
     PARTICLE_EDIT_MENU = 1,
     PARTICLE_EDIT_EMIT = 2,
     PARTICLE_EDIT_LOOP = 4,  // emit every frame
@@ -42,7 +42,7 @@ typedef struct ParticleEditScene {
     /* 0x20 */ Vec pos;
     /* 0x2C */ f32 radius;
     /* 0x30 */ f32 scale;
-    /* 0x34 */ u16 flags; // PARTICLE_EDIT_*
+    /* 0x34 */ E(u16, PARTICLE_EDIT_FLAG) flags; // PARTICLE_EDIT_*
     /* 0x36 */ s8 mode;
     /* 0x37 */ s8 cursor;
 } ParticleEditScene;

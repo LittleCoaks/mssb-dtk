@@ -22,7 +22,7 @@ enum {
 };
 
 /* What happens when a track ends (jukeboxMode). */
-enum {
+enum JUKEBOX_MODE {
     JUKEBOX_MODE_STOP_AT_END,
     JUKEBOX_MODE_LOOP_LIST,
     JUKEBOX_MODE_REPEAT_TRACK,
@@ -31,8 +31,8 @@ enum {
 s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, JukeboxCallback callback);
 s32 jukeboxRemoveTrack(JukeboxTrack* node);
 void jukeboxClearQueue(u32 callback);
-void jukeboxSetMode(u32 mode);
-u32 jukeboxGetMode(void);
+void jukeboxSetMode(E(u32, JUKEBOX_MODE) mode);
+E(u32, JUKEBOX_MODE) jukeboxGetMode(void);
 u32 jukeboxGetState(void);
 JukeboxTrack* jukeboxGetCurrent(void);
 void jukeboxSetVolume(u8 left, u8 right);
