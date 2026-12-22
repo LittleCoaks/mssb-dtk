@@ -2034,9 +2034,9 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 8) {
-        ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, 3, g_FileLoader.tables[3][slot]);
+        ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[3][slot]);
     } else {
-        ARAMTransfer(&HandPoseEventSetFiles[slot], (s32)dest, 0, 0);
+        ARAMTransfer(&HandPoseEventSetFiles[slot], (s32)dest, DISK_LOAD_DECOMPRESS, 0);
     }
     return dest;
 }
@@ -2050,9 +2050,9 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (g_FileLoader.aramCachedTables & 2) {
-        ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, 3, g_FileLoader.tables[2][slot]);
+        ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[2][slot]);
     } else {
-        ARAMTransfer(&CharacterFiles[slot * CHARACTER_FILE_COUNT + 0xF], (s32)dest, 0, 0);
+        ARAMTransfer(&CharacterFiles[slot * CHARACTER_FILE_COUNT + 0xF], (s32)dest, DISK_LOAD_DECOMPRESS, 0);
     }
     return dest;
 }
@@ -2107,11 +2107,11 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     }
 
     if (g_FileLoader.aramCachedTables & 2) {
-        queueHandItemLoad(&AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS], dest, 3, g_FileLoader.tables[1][aramA],
+        queueHandItemLoad(&AramCharacterFiles[aramA + NUM_CHOOSABLE_CHARACTERS], dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[1][aramA],
                           queueHandItemSecondPart, (aramA << 16) | aramB);
     } else {
         charSlot = charSlot * HAND_FILES_PER_CHARACTER + part;
-        queueHandItemLoad(&CharacterHandFiles[charSlot], dest, 0, 0, clearFileLoadBusy, 0);
+        queueHandItemLoad(&CharacterHandFiles[charSlot], dest, DISK_LOAD_DECOMPRESS, 0, clearFileLoadBusy, 0);
     }
 
     g_FileLoader.loadPending = 1;
@@ -2138,12 +2138,12 @@ void* loadCharacterModelFile(s32 index, void* dest) {
         a = modelBaseAndVariantFiles[index][0];
         b = modelBaseAndVariantFiles[index][1];
         if (b == -1) {
-            queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], clearFileLoadBusy, 0);
+            queueHandItemLoad(&AramCharacterFiles[a], dest, DISK_LOAD_ARAM_DECOMPRESS, q->tables[0][a], clearFileLoadBusy, 0);
         } else {
-            queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], queueModelVariantPart, b);
+            queueHandItemLoad(&AramCharacterFiles[a], dest, DISK_LOAD_ARAM_DECOMPRESS, q->tables[0][a], queueModelVariantPart, b);
         }
     } else {
-        queueHandItemLoad(&CharacterFiles[index * CHARACTER_FILE_COUNT], dest, 0, 0, clearFileLoadBusy, 0);
+        queueHandItemLoad(&CharacterFiles[index * CHARACTER_FILE_COUNT], dest, DISK_LOAD_DECOMPRESS, 0, clearFileLoadBusy, 0);
     }
 
     g_FileLoader.loadPending = 1;
@@ -2159,14 +2159,14 @@ void queueHandItemSecondPart(void* src, void* dest, u32 key) {
 
     ((u32*)dest)[3] = size;
     dest = (void*)(size + (u32)dest);
-    queueHandItemLoad(&AramCharacterFiles[idx + NUM_CHOOSABLE_CHARACTERS], dest, 3, g_FileLoader.tables[1][idx], clearFileLoadBusy, 0);
+    queueHandItemLoad(&AramCharacterFiles[idx + NUM_CHOOSABLE_CHARACTERS], dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[1][idx], clearFileLoadBusy, 0);
 }
 
 void queueModelVariantPart(void* src, void* dest, u32 key) {
     HandItemQueue* q = &g_FileLoader;
     void* second = (u8*)dest + *(u32*)dest;
 
-    queueHandItemLoad(&AramCharacterFiles[key], second, 3, q->tables[0][key],
+    queueHandItemLoad(&AramCharacterFiles[key], second, DISK_LOAD_ARAM_DECOMPRESS, q->tables[0][key],
                       clearFileLoadBusy, 0);
 }
 
@@ -2208,7 +2208,7 @@ void initAramCharacterFileCache(void) {
             g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n]._8;
         }
     }
-    queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, 2, 0, markAramCharacterFilesCached, 0);
+    queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, DISK_LOAD_TO_ARAM, 0, markAramCharacterFilesCached, 0);
 }
 
 void cancelStadiumFileLoad(void) {
@@ -2240,7 +2240,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
         }
     }
     g_FileLoader.spare = NULL;
-    ARAMTransfer(&StadiumFiles[file * 3 + variant], (s32)q->active, 2, 0);
+    ARAMTransfer(&StadiumFiles[file * 3 + variant], (s32)q->active, DISK_LOAD_TO_ARAM, 0);
     insertSceneTask(waitForStadiumFile, (u16)(currentDrawingItem->priority + 1));
     return 1;
 }
