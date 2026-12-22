@@ -6,6 +6,9 @@
 #include "Dolphin/GX/GXTypes.h"
 #include "main/model/File_0x800bdd74.h"
 #include "main/system/scene_task_list.h"
+#include "debug/debug_camera.h"
+#include "C3/geoPalette.h"
+#include "main/ui/File_0x80034e20.h"
 
 typedef struct Particle {
     /*0x00*/ struct Particle *next;
@@ -28,6 +31,16 @@ typedef struct Particle {
     /*0x4A*/ s16 index;
 } Particle;
 
+/* Speed, spin and size are in units of 1/100000. */
+typedef struct SkinTestParticleParams {
+    s32 count;
+    s32 speed;
+    s32 spin;
+    s32 width;
+    s32 height;
+    s32 minColor; // lowest value of a random colour component
+} SkinTestParticleParams;
+
 typedef struct ParticleEffect {
     /*0x00*/ u8 pad00[0xC];
     /*0x0C*/ Particle *head;
@@ -40,20 +53,44 @@ typedef struct ParticleSortEntry {
     f32 depth;
 } ParticleSortEntry;
 
-typedef struct DbgScene {
+/* What is drawn, by the mode names in gSkinTestModeNames. */
+enum SKIN_BONES {
+    SKIN_BONES_MIX,
+    SKIN_BONES_BONE_ONLY,
+    SKIN_BONES_MODEL_ONLY,
+    SKIN_BONES_COUNT,
+};
+
+/* Rows of the test's menu. The colour rows need SKIN_ROW_OWN_DRAW to be on. */
+enum SKIN_ROW {
+    SKIN_ROW_MODEL,
+    SKIN_ROW_BONE_MODE,
+    SKIN_ROW_CONTROL, // the pad moves the camera or the model
+    SKIN_ROW_TEXTURES,
+    SKIN_ROW_FOG,
+    SKIN_ROW_PARTICLES,
+    SKIN_ROW_OWN_DRAW, // skinTest_drawActorTable in place of drawActorObjectTable
+    SKIN_ROW_RED,
+    SKIN_ROW_GREEN,
+    SKIN_ROW_BLUE,
+    SKIN_ROW_ALPHA,
+    SKIN_ROW_COUNT,
+};
+
+typedef struct SkinTestScene {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad04[8];
     /*0x0C*/ DrawingSceneStruct *parent;
     /*0x10*/ s16 state;
     /*0x12*/ u8 pad12[2];
     /*0x14*/ u8 slot;
-    /*0x15*/ u8 cursor;
-    /*0x16*/ u8 mode16;
-    /*0x17*/ u8 mode17;
-    /*0x18*/ u8 mode18;
-} DbgScene;
+    /*0x15*/ u8 cursor; // enum SKIN_ROW
+    /*0x16*/ u8 boneMode; // enum SKIN_BONES
+    /*0x17*/ u8 moveModel; // the pad moves the model, not the camera
+    /*0x18*/ u8 showTextures;
+} SkinTestScene;
 
-typedef struct DbgSlot {
+typedef struct SkinTestObject {
     /*0x000*/ u8 pad000[4];
     /*0x004*/ void *actor;
     /*0x008*/ u32 *file;
@@ -66,21 +103,10 @@ typedef struct DbgSlot {
     /*0x050*/ u8 pad050[0x20D];
     /*0x25D*/ u8 isFirst;
     /*0x25E*/ u8 pad25E[0x1E];
-} DbgSlot;
+} SkinTestObject;
 
-#define HUGE_ANIM_OBJECT_T DbgSlot
+#define HUGE_ANIM_OBJECT_T SkinTestObject
 #include "HugeAnimStruct.h"
-
-typedef struct DbgCamera {
-    /*0x00*/ Mtx view;
-    /*0x30*/ u16 yaw;
-    /*0x32*/ u16 pitch;
-    /*0x34*/ f32 strafe;
-    /*0x38*/ f32 forward;
-    /*0x3C*/ Vec target;
-    /*0x48*/ Vec eye;
-    /*0x54*/ u8 pad54[8];
-} DbgCamera;
 
 typedef struct DbgView {
     /*0x00*/ u8 pad00[0x10];
@@ -88,58 +114,6 @@ typedef struct DbgView {
     /*0x40*/ u8 visible[24];
     /*0x58*/ u8 pad58[0x40];
 } DbgView;
-
-typedef struct DbgTexEntry {
-    /*0x00*/ void *data;
-    /*0x04*/ void *clut;
-    /*0x08*/ u16 height;
-    /*0x0A*/ u16 width;
-    /*0x0C*/ u8 pad0C[0xB];
-    /*0x17*/ u8 format;
-    /*0x18*/ u16 clutCount;
-    /*0x1A*/ u8 clutFormat;
-    /*0x1B*/ u8 pad1B[5];
-} DbgTexEntry;
-
-typedef struct DbgTexHeader {
-    /*0x00*/ u16 count;
-    /*0x02*/ u8 pad02[0x1E];
-    /*0x20*/ u16 index;
-    /*0x22*/ u8 pad22[2];
-} DbgTexHeader;
-
-typedef struct DbgVtxArray {
-    /*0x00*/ void *data;
-    /*0x04*/ u8 pad04[2];
-    /*0x06*/ u8 format;
-    /*0x07*/ u8 stride;
-    /*0x08*/ u8 pad08[8];
-} DbgVtxArray;
-
-typedef struct DbgDrawListEntry {
-    /*0x00*/ u8 kind;
-    /*0x01*/ u8 pad01[3];
-    /*0x04*/ u32 vtxDescBits;
-    /*0x08*/ void *displayList;
-    /*0x0C*/ u32 displayListSize;
-} DbgDrawListEntry;
-
-typedef struct DbgDrawList {
-    /*0x00*/ u8 pad00[4];
-    /*0x04*/ DbgDrawListEntry *entries;
-    /*0x08*/ u16 count;
-} DbgDrawList;
-
-typedef struct DbgDispObj {
-    /*0x00*/ DbgVtxArray *vertices;
-    /*0x04*/ u8 pad04[4];
-    /*0x08*/ DbgVtxArray *texData;
-    /*0x0C*/ u8 pad0C[4];
-    /*0x10*/ DbgDrawList *drawList;
-    /*0x14*/ u8 numTex;
-    /*0x15*/ u8 pad15[3];
-    /*0x18*/ Mtx mtx;
-} DbgDispObj;
 
 typedef struct DbgDrawEntry {
     u32 tag;
@@ -150,7 +124,7 @@ int getGXCompTypeSize(u8 fmt);
 void skinTest_drawParticle(Particle *p);
 int compareParticleDepth(const void *a, const void *b);
 Particle *sortParticlesByDepth(Particle *head, u32 count);
-void fn_1_17FF0(void);
+void skinTest_restoreDrawState(void);
 void skinTest_setupParticleDraw(void);
 int skinTest_updateParticles(ParticleEffect *effect);
 void skinTest_setParticleVelocity(Particle *p, f32 angle);
@@ -158,7 +132,7 @@ void skinTest_respawnParticle(Particle *p);
 void skinTest_initParticles(ParticleEffect *effect);
 void skinTest_spawnParticles(void);
 void fn_1_1994C(void);
-void skinTest_drawDisplayObject(DbgDispObj *obj, Mtx cam);
+void skinTest_drawDisplayObject(struct DODisplayObj *obj, Mtx cam);
 void skinTest_drawActor(ActorObjectEntry *entry, Mtx cam);
 void skinTest_drawActorTable(ActorObjectTable *table, Mtx cam);
 void skinTest_drawTextures(void);
@@ -176,8 +150,8 @@ void skinTest_setupModels(void);
 void skinTest_loadModels(void);
 void skinTest_setActorLights(ActorObjectEntry *entry);
 void fn_1_1D10C(void);
-void fn_1_1D110(void);
-void fn_1_1D450(void);
+void skinTest_drawModels(void);
+void skinTest_loadModelsTask(void);
 void skinTest_initSlots(void);
 void skinTest_init(void);
 

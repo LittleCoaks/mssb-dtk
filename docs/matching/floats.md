@@ -99,7 +99,7 @@ seen: game/game/batting/batter, game/game/stadium/sta_c4, game/game/stadium/sta_
 seen: game/game/minigame/bobomb_derby, game/game/minigame/barrel_batter
 
 ### Int cast reused in several multiplies → write each product with its own cast
-`f32 d = (f32)x;` shared across two multiplies lost. The target converts `x` again per use. Three separate `S * (f32)x` moved fn_1_22874 84.3% to 99.55%. For a repeated constant global, caching helped (86.0% to 87.3%). For alpha converted at each use, an f32 local passed to GXColor4u8 matched.
+`f32 d = (f32)x;` shared across two multiplies lost. The target converts `x` again per use. Three separate `S * (f32)x` moved chainTest_editParams 84.3% to 99.55%. For a repeated constant global, caching helped (86.0% to 87.3%). For alpha converted at each use, an f32 local passed to GXColor4u8 matched.
 seen: debug/debug/test_scenes, main/main/frontend/boot_scenes
 
 ### Float literal operand commuted or loaded through addi → put the constant in an f32 local

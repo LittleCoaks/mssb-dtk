@@ -38,7 +38,7 @@ void sndTestLoadTrainingSe(void);
 void fn_1_A714(void);
 s32 sndTestPopGroups(void);
 s32 sndTestPushSeGroup2(void);
-s32 fn_1_A7B0(void);
+s32 sndTestPushGroup51(void);
 s32 sndTestPushSurroundGroup(void);
 s32 sndTestPushTrainingSeGroups(void);
 s32 sndTestPushSeGroup(void);

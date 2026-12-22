@@ -37,10 +37,7 @@
 #include "C3/actor.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
-
-#define BTN_HELD (((controllerInputStruct *)&g_PadInput)->currentHeldInput)
-#define BTN_PRESSED (((controllerInputStruct *)&g_PadInput)->newInput)
-#define BTN_REPEAT (((controllerInputStruct *)&g_PadInput)->processedInput)
+#include "main/ui/File_0x80034e20.h"
 
 extern MemoryStack g_System;
 
@@ -51,7 +48,6 @@ extern void fn_8002955C(Vec *pos, s32 arg, void *emitter);
 extern void fn_80031CA4(Vec *pos, void *params);
 extern void fn_80030D88(Vec *start, Vec *dir, void *slot, s32 arg);
 extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
-extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void fn_8004B208(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
@@ -86,7 +82,6 @@ extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
 extern void LITXForm(void *arg0, void *arg1);
 extern void adjustLightingParams(u8 enable, GXColor color);
 extern void LITInitColor(void *light, GXColor color);
-extern void fn_1_26B7C(void *slot);
 extern void setEffectTexture(void *p);
 extern void adjustInternalPointers(void *file);
 extern void ACTActorRelated(void *file, void *actor);
@@ -106,94 +101,95 @@ extern u32 fn_80062ED4(void *a, void *b);
 extern u8 lbl_800F787C[];
 
 static u8 gap_69EC[4];
-static u8 lbl_1_bss_6988[1][0x64];
-static DbgSel lbl_1_bss_6940[1];
-static DbgBuf68FC lbl_1_bss_68FC;
-static DbgBuf67E0 gCharViewCamera;
-static void *lbl_1_bss_67CC[5];
-static void *lbl_1_bss_67B8[5];
-static u8 lbl_1_bss_60EC[0x6CC];
-static u32 lbl_1_bss_60E8;
-static u32 lbl_1_bss_60E4;
-static DbgActorTbl *lbl_1_bss_60E0;
-static void *lbl_1_bss_60DC;
+static HandPoseState gHandPoseState[1];
+static MotionSelection gMotionSelection[1];
+static CharViewScene gCharViewScene;
+static CharViewCamera gCharViewCamera;
+static void *gHandAnims[HAND_TRACK_COUNT];
+static HandTrack *gHandTracks[HAND_TRACK_COUNT];
+static u32 lbl_1_bss_62B8[HAND_TRACK_COUNT][0x40]; // unread; the size of one gSequenceHandKeys row
+static HandAct gHandActs[HAND_TRACK_COUNT];
+static u32 gCharacterTask; // a task or 0; nothing reads it
+static TextureHeader *gGroundTexture;
+static ActorObjectTable *gAttachModels;
+static void *gAttachModelData;
 static u8 gap_60DB;
 static u8 gap_60DA;
-static u8 lbl_1_bss_60A4[NUM_CHOOSABLE_CHARACTERS];
-static u32 lbl_1_bss_60A0[1];
+static u8 gHasHandFiles[NUM_CHOOSABLE_CHARACTERS];
+static u32 *gHandFiles[1]; // offsets made pointers: 4 layout and geometry pairs, 4 anims, 4 tracks
 static u8 lbl_1_bss_5F88[0x118];
 static u8 gap_5F84[4];
 static void *lbl_1_bss_5F80;
-static DbgActorTbl *lbl_1_bss_5F7C;
+static ActorObjectTable *gHandModels;
 static u8 gap_5F7B;
 static u8 gap_5F7A;
 static u8 gap_5F79;
 static u8 lbl_1_bss_5F78;
 static f32 lbl_1_bss_5F74;
-static u8 lbl_1_bss_5F73;
-static u8 lbl_1_bss_5F72;
+static u8 gCharViewSlot;
+static u8 gCharViewCameraMode;
 static u8 gCharViewPage;
 static s8 gCharViewLightIndex;
-static u32 lbl_1_bss_5F6C;
+static u32 gSelectedBone;
 static u8 gap_5F6B;
 static u8 gap_5F6A;
-static u8 lbl_1_bss_5F69;
-static u8 lbl_1_bss_5F68;
-static f32 lbl_1_bss_5F64;
+static u8 gLeftHanded;
+static u8 gMotionPaused;
+static f32 gMotionStep;
 static u8 gap_5F63;
-static s8 lbl_1_bss_5F62;
-static u16 lbl_1_bss_5F60;
-static s32 lbl_1_bss_5F5C;
-static s32 lbl_1_bss_5F58;
-static u8 lbl_1_bss_3758[8][0x500];
-static DbgPtc lbl_1_bss_3258[8][5];
-static DbgSlotEnt lbl_1_bss_3218[8];
+static s8 gGroundTextureIndex;
+static u16 gGroundTextureRepeat;
+static s32 gMotionChangeState;
+static s32 gMotionLength;
+static u32 gSequenceHandKeys[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT][0x40];
+static HandTrack gSequenceHandTracks[MOTION_SEQUENCE_STEPS][HAND_TRACK_COUNT];
+static MotionSequenceStep gMotionSequence[MOTION_SEQUENCE_STEPS];
 static u8 gap_3217;
-static u8 lbl_1_bss_3216;
-static u8 lbl_1_bss_3215;
-static u8 lbl_1_bss_3214;
-static DbgBuf30C0 lbl_1_bss_30C0;
-static BOOL lbl_1_bss_30BC;
+static u8 gMotionEffectMode;
+static u8 gMotionAdvancing;
+static u8 gMotionEffectLoop;
+static RigidBody gRodBody;
+static BOOL gRodTestActive;
 static u8 gap_30BB;
 static u8 gap_30BA;
 static u8 gap_30B9;
-static u8 lbl_1_bss_30B8;
-static u8 lbl_1_bss_30B7;
-static u8 lbl_1_bss_30B6;
-static s16 lbl_1_bss_30B4;
-static u32 lbl_1_bss_30B0;
+static u8 gStopCharacterTask;
+static u8 gSequenceColumn;
+static u8 gSequenceRow;
+static s16 gTrackedBodyStartFrame;
+static u32 gTrackedBodyPageState;
 static u8 gap_30AC[4];
-static s32 lbl_1_bss_30A8;
+static s32 gFirePresetIndex;
 static u8 gap_30A7;
 static u8 gap_30A6;
-static u16 lbl_1_bss_30A4;
-static s32 lbl_1_bss_30A0;
-static s32 lbl_1_bss_309C;
-static u32 lbl_1_bss_3098;
-static u32 lbl_1_bss_3094;
+static u16 gMovingEffectId;
+static s32 gFireworkColorIndex;
+static s32 gFireworkShapeIndex;
+static u32 gStarTexture;
+static u32 *gStarFile;
 static u8 gap_3093;
 static u8 gap_3092;
 static u8 gap_3091;
-static u8 lbl_1_bss_3090;
-static BOOL lbl_1_bss_308C;
-static s32 lbl_1_bss_3088;
-static BOOL lbl_1_bss_3084;
+static u8 gBoneBlinkTimer;
+static BOOL gDumpBones;
+static s32 gBoneListTop;
+static BOOL gModelSetupDone;
 static u8 gap_3083;
 static u8 gap_3082;
-static u8 lbl_1_bss_3081;
-static u8 lbl_1_bss_3080;
+static u8 gLookAtCamera;
+static u8 gHideModel;
 static s32 gCharViewCursor;
 static u8 gap_307B;
 static u8 gap_307A;
 static u8 gap_3079;
-static u8 lbl_1_bss_3078;
-static u32 lbl_1_bss_3074;
+static u8 gShowSpotlight;
+static u32 gMotionFileSetOffset;
 static u8 gap_3073;
 static u8 gap_3072;
 static u8 gap_3071;
-static u8 lbl_1_bss_3070;
+static u8 gLoadHandPoses;
 
-static u16 lbl_1_data_1DC0[44] = {
+static u16 gMirrorPartPairs[44] = {
     0x0016, 0x0010, 0x0017, 0x0011, 0x0018, 0x0012, 0x0019, 0x0013,
     0x001A, 0x0014, 0x001B, 0x0015, 0x0020, 0x001C, 0x0021, 0x001D,
     0x0022, 0x001E, 0x0023, 0x001F, 0x0026, 0x0025, 0x0028, 0x0027,
@@ -202,28 +198,31 @@ static u16 lbl_1_data_1DC0[44] = {
     0x0033, 0x0038, 0xFFFF, 0x0000,
 };
 
-static u16 lbl_1_data_1E18[129] = {
+static u16 gShyGuyMirrorPartPairs[14] = {
     0x0041, 0x0047, 0x0042, 0x0048, 0x0043, 0x0049, 0x0044, 0x004A,
-    0x0045, 0x004B, 0x0046, 0x004C, 0xFFFF, 0x0000, 0x002F, 0x0034,
-    0xFFFF, 0x0000, 0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005,
-    0x0006, 0x0007, 0x0008, 0x0009, 0x000E, 0x000F, 0x000D, 0x000C,
-    0x000B, 0x000A, 0x0016, 0x0017, 0x0018, 0x0019, 0x001A, 0x001B,
-    0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0020, 0x0021,
-    0x0022, 0x0023, 0x001C, 0x001D, 0x001E, 0x001F, 0x0024, 0x0026,
-    0x0025, 0x0028, 0x0027, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D,
-    0x002E, 0x002F, 0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035,
-    0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003D, 0x003C,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0001, 0x0203, 0x0405, 0x0607, 0x0809, 0x0A0B, 0x0C0D, 0x000E,
-    0x0F10, 0x1112, 0x1314, 0x1516, 0x1700, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0100, 0x0000, 0x0000,
-    0x0100, 0x0000, 0x0101, 0x0101, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0001, 0x0000, 0x0000, 0x0101, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0101,
+    0x0045, 0x004B, 0x0046, 0x004C, 0xFFFF, 0x0000,
 };
 
-static u16 lbl_1_data_1F1A = 0x100;
-static const char *lbl_1_data_1F1C[54] = {
+static u16 lbl_1_data_1E34[115] = {
+    0x002F, 0x0034, 0xFFFF, 0x0000, 0x0000, 0x0001, 0x0002, 0x0003,
+    0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000E, 0x000F,
+    0x000D, 0x000C, 0x000B, 0x000A, 0x0016, 0x0017, 0x0018, 0x0019,
+    0x001A, 0x001B, 0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015,
+    0x0020, 0x0021, 0x0022, 0x0023, 0x001C, 0x001D, 0x001E, 0x001F,
+    0x0024, 0x0026, 0x0025, 0x0028, 0x0027, 0x0029, 0x002A, 0x002B,
+    0x002C, 0x002D, 0x002E, 0x002F, 0x0030, 0x0031, 0x0032, 0x0033,
+    0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B,
+    0x003D, 0x003C, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+    0x0000, 0x0000, 0x0001, 0x0203, 0x0405, 0x0607, 0x0809, 0x0A0B,
+    0x0C0D, 0x000E, 0x0F10, 0x1112, 0x1314, 0x1516, 0x1700, 0x0000,
+    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0100,
+    0x0000, 0x0000, 0x0100, 0x0000, 0x0101, 0x0101, 0x0000, 0x0000,
+    0x0000, 0x0000, 0x0001, 0x0000, 0x0000, 0x0101, 0x0000, 0x0000,
+    0x0000, 0x0000, 0x0101,
+};
+
+static u8 gShowCaptureCube = TRUE;
+static const char *gCharacterNames[54] = {
     "MARIO     ", "LUIJI     ", "DONKI     ", "DIDI      ",
     "PEACH     ", "DAISY     ", "YOSSI     ", "B_MARIO   ",
     "B_LUIJI   ", "KUPPA     ", "WARIO     ", "WALUIJI   ",
@@ -245,16 +244,16 @@ static char gFieldPositionNames[14][0x40] = {
     "RIGHT  ", "BATTER ", "RUNNER1", "RUNNER2",
     "RUNNER3", "",
 };
-static const char *gMotionCategoryNames[7] = {
+static const char *gMotionCategoryNames[MOTION_CATEGORY_COUNT] = {
     "Batter", "Runner", "Fielder", "Pitcher",
     "Catcher", "Dir", "Other",
 };
 
-static u8 lbl_1_data_2390[8] = {
+static u8 gMotionCategoryEnabled[8] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00,
 };
 
-static DbgFileEnt CharacterMotionFiles_debug[2052] = {
+static DbgFileEnt CharacterMotionFiles_debug[2 * NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT] = {
     {"char/nin00/model0.dat", 0x4001E0CC, 0x0, 0x12DE4}, {"char/nin00/model1.dat", 0x4000D740, 0x0, 0x9230},
     {"char/nin00/motb.dat", 0x400EA74C, 0x0, 0x8FEF4}, {"char/nin00/motr.dat", 0x400696D4, 0x0, 0x40DAC},
     {"char/nin00/motf.dat", 0x400ECCFC, 0x0, 0x892A8}, {"char/nin00/motp.dat", 0x4009DD04, 0x0, 0x656A0},
@@ -1378,18 +1377,15 @@ static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 4] = {
     ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO,
 };
 
-static u8 lbl_1_data_A938[8] = {
+static u8 gMotionCategoryBaseIds[8] = {
     0x4B, 0x2D, 0x00, 0x3F, 0x3D, 0x69, 0x00, 0x00,
 };
 
-static void * lbl_1_data_A940[4] = {
-    (void *)0x0, (void *)0x200, (void *)0x18AAF800, (void *)0x15450,
-};
+static u32 gGroundTextureFile[4] = {0x0, 0x200, 0x18AAF800, 0x15450};
 
-static void * lbl_1_data_A950[10] = {
-    (void *)0x40B, (void *)0x400204C0, (void *)0x191C1800, (void *)0x13FCC,
-    (void *)0x3030000, (void *)0x0, (void *)0x0, (void *)0x0, "HAND", "GLOVE",
-};
+static u32 gAttachModelFile[4] = {0x40B, 0x400204C0, 0x191C1800, 0x13FCC};
+static u8 lbl_1_data_A960[16] = {3, 3};
+static const char *gHandModelNames[2] = {"HAND", "GLOVE"};
 
 static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
     0, 1, 2, 3, 4, 5, 6, 7,
@@ -1401,76 +1397,76 @@ static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
     48, 49, 50, 51, 52, 53,
 };
 
-static DbgDrawRow lbl_1_data_A9E4[2] = {
-    {0, (void *)fn_1_11714},
-    {0, (void *)fn_1_11714},
+static DbgDrawRow gCaptureCubeDraw[2] = {
+    {0, charView_drawCaptureCube},
+    {0, charView_drawCaptureCube},
 };
 
-static DbgDrawRow lbl_1_data_AA54[2] = {
-    {2, (void *)fn_1_1125C},
-    {2, (void *)fn_1_1125C},
+static DbgDrawRow gGroundDraw[2] = {
+    {2, charView_drawGround},
+    {2, charView_drawGround},
 };
 
-static DbgDrawRow lbl_1_data_AAC4[2] = {
-    {2, (void *)fn_1_10CEC},
-    {2, (void *)fn_1_10CEC},
+static DbgDrawRow gBoneDraw[2] = {
+    {2, charView_drawBones},
+    {2, charView_drawBones},
 };
 
-static DbgDrawRow lbl_1_data_AB34[2] = {
-    {2, (void *)fn_1_C5AC},
-    {2, (void *)fn_1_C5AC},
+static DbgDrawRow gSpotlightDraw[2] = {
+    {2, charView_drawSpotlight},
+    {2, charView_drawSpotlight},
 };
 
-static f32 lbl_1_data_ABA4 = 0.5f;
+static f32 gMotionSpeed = 0.5f;
 
-static void * lbl_1_data_ABA8[3] = {
-    (void *)0x1000000, "MARIO CRAY", "MARIO GRASS",
+static u8 gHideBones = TRUE;
+
+static const char *gGroundNames[2] = {"MARIO CRAY", "MARIO GRASS"};
+
+static void (*gCharViewPages[CHAR_VIEW_PAGE_COUNT])(void) = {
+    charView_topPage, charView_mainPage, charView_editLights, charView_cameraPage, charView_motionPage, charView_bonePage, fn_1_151F8, charView_sequencePage, charView_trackedBodyPage,
+    charView_lookAtPage, charView_effectMenuPage, charView_arcEffectPage, charView_fireworkPage, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, fn_1_F040,
 };
 
-static void (*gCharViewPages[18])(void) = {
-    charView_topPage, charView_mainPage, charView_editLights, fn_1_15CE0, fn_1_15760, fn_1_1540C, fn_1_151F8, fn_1_E098, fn_1_EA20,
-    fn_1_106C4, fn_1_10458, fn_1_10044, fn_1_FB98, fn_1_F6E4, fn_1_F37C, fn_1_F2F8, fn_1_F0D0, fn_1_F040,
-};
+static char gCameraPageTitle[0x40] = "CAMERA";
 
-static char lbl_1_data_ABFC[0x40] = "CAMERA";
+static char gModelPageTitle[0x40] = "MODEL";
 
-static char lbl_1_data_AC3C[0x40] = "MODEL";
-
-static DbgCallRow lbl_1_data_AC7C[2] = {
+static DbgCallRow gNearProjectionDraw[2] = {
     {2, charView_setNearProjection},
     {2, charView_setNearProjection},
 };
 
 static f32 lbl_1_data_AC8C = -2.0f;
 
-static void * lbl_1_data_AC90[3] = {
-    (void *)0xFF0A0000, "raw", "reduct",
+static s8 gAttachModelIndex = -1; // entry in gAttachModels, -1 = none
+static u8 lbl_1_data_AC91 = 0xA;
+
+static const char *gModelVariantNames[2] = {"raw", "reduct"}; // model0.dat, model1.dat
+
+static DbgDrawRow gModelDraw[2] = {
+    {2, charView_drawModel},
+    {2, charView_drawModel},
 };
 
-static DbgDrawRow lbl_1_data_AC9C[2] = {
-    {2, (void *)charView_drawModel},
-    {2, (void *)charView_drawModel},
+static Vec gModelRotation = {0.0f, 0.0f, 0.0f};
+
+static Vec gFlyCamUp = {0.0f, 1.0f, 0.0f};
+
+static Vec gOrbitCamUp = {0.0f, 1.0f, 0.0f};
+
+static Vec gCubeVertices[8] = {
+    {-2.5f, -1.0f, 9.5f},
+    {-2.5f, -1.0f, 10.5f},
+    {-1.5f, -1.0f, 10.5f},
+    {-1.5f, -1.0f, 9.5f},
+    {-2.5f, 0.0f, 9.5f},
+    {-2.5f, 0.0f, 10.5f},
+    {-1.5f, 0.0f, 10.5f},
+    {-1.5f, 0.0f, 9.5f},
 };
 
-static f32 lbl_1_data_AD0C[3] = {
-    0.0f, 0.0f, 0.0f,
-};
-
-static f32 lbl_1_data_AD18[3] = {
-    0.0f, 1.0f, 0.0f,
-};
-
-static f32 lbl_1_data_AD24[3] = {
-    0.0f, 1.0f, 0.0f,
-};
-
-static f32 lbl_1_data_AD30[24] = {
-    -2.5f, -1.0f, 9.5f, -2.5f, -1.0f, 10.5f, -1.5f, -1.0f,
-    10.5f, -1.5f, -1.0f, 9.5f, -2.5f, 0.0f, 9.5f, -2.5f,
-    0.0f, 10.5f, -1.5f, 0.0f, 10.5f, -1.5f, 0.0f, 9.5f,
-};
-
-static u8 lbl_1_data_AD90[6][4] = {
+static u8 gCubeFaces[6][4] = {
     0x00, 0x03, 0x02, 0x01,
     0x04, 0x05, 0x06, 0x07,
     0x00, 0x04, 0x07, 0x03,
@@ -1479,7 +1475,7 @@ static u8 lbl_1_data_AD90[6][4] = {
     0x01, 0x05, 0x04, 0x00,
 };
 
-static u32 lbl_1_data_ADA8[6] = {
+static u32 gCubeFaceColors[6] = {
     0xFF0000FF, 0xFF00FF, 0xFFFF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFF,
 };
 
@@ -1493,648 +1489,695 @@ static u32 teamStarModelFileDescriptorDebug[4] = {
     ASSET_PROP_TEAM_STAR,
 };
 
-static u32 lbl_1_data_ADF0 = 0xFF000080;
-static s32 lbl_1_data_ADF4 = 0x400;
-static f32 lbl_1_data_ADF8 = 1.0f;
-static u32 lbl_1_data_ADFC = 0x3C;
-static f32 lbl_1_data_AE00 = 0.08f;
-static Vec lbl_1_data_AE04 = {0.0f, 0.0f, 10.0f};
-static s16 lbl_1_data_AE10 = 0x200;
-static s16 lbl_1_data_AE12 = 0xBF8;
-static Vec lbl_1_data_AE14 = {0.0f, -1.0f, 0.0f};
+static u32 gArcEffectColor = 0xFF000080;
+static s32 gArcEffectCount = 0x400;
+static f32 gArcEffectSpeed = 1.0f;
+static u32 gArcEffectSpawnFrames = 0x3C;
+static f32 gArcEffectSize = 0.08f;
+static Vec gArcEffectPos = {0.0f, 0.0f, 10.0f};
+static s16 gArcEffectPitch = 0x200;
+static s16 gArcEffectYaw = 0xBF8;
+static Vec gArcEffectDir = {0.0f, -1.0f, 0.0f};
 
-static u32 lbl_1_data_AE20[294] = {
-    0x80928000, 0x80008000, 0x4000, 0x40000D62, 0x6D45, 0x4000295D, 0x4DFD, 0x14F1295D,
-    0x1B60, 0x2564295D, 0x1B60, 0x5A9B295D, 0x4DFD, 0x6B0E295D, 0x649F, 0x256456A2,
-    0x3202, 0x14F156A2, 0x12BA, 0x400056A2, 0x3202, 0x6B0E56A2, 0x649F, 0x5A9B56A2,
-    0x4000, 0x4000729D, 0x5A9B, 0x400014F1, 0x4839, 0x26B114F1, 0x2A78, 0x305C14F1,
-    0x2A78, 0x4FA314F1, 0x4839, 0x594E14F1, 0x62D5, 0x26B12564, 0x32B2, 0x170D2564,
-    0x14F1, 0x40002564, 0x32B2, 0x68F22564, 0x62D5, 0x594E2564, 0x7023, 0x305C4000,
-    0x4000, 0xD624000, 0xFDC, 0x305C4000, 0x223F, 0x68F24000, 0x5DC0, 0x68F24000,
-    0x7023, 0x4FA34000, 0x5DC0, 0x170D4000, 0x223F, 0x170D4000, 0xFDC, 0x4FA34000,
-    0x4000, 0x729D4000, 0x4D4D, 0x170D5A9B, 0x1D2A, 0x26B15A9B, 0x1D2A, 0x594E5A9B,
-    0x4D4D, 0x68F25A9B, 0x6B0E, 0x40005A9B, 0x5587, 0x305C6B0E, 0x37C6, 0x26B16B0E,
-    0x2564, 0x40006B0E, 0x37C6, 0x594E6B0E, 0x5587, 0x4FA36B0E, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C, 0x24000, 0x4000186A,
-    0x26367, 0x40002E4C, 0x24AF0, 0x1E532E4C, 0x2235B, 0x2B302E4C, 0x2235B, 0x54CF2E4C,
-    0x24AF0, 0x61AC2E4C, 0x25CA4, 0x2B3051B3, 0x2350F, 0x1E5351B3, 0x21C98, 0x400051B3,
-    0x2350F, 0x61AC51B3, 0x25CA4, 0x54CF51B3, 0x24000, 0x40006795,
+/* Firework shapes, as in game/animation/scene_effects.c. Nothing in debug.rel reads them. */
+static FireworkPoint gFireworkPoints0[147] = {
+    {0x8092, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x0D62}, {0, 0x6D45, 0x4000, 0x295D}, {0, 0x4DFD, 0x14F1, 0x295D},
+    {0, 0x1B60, 0x2564, 0x295D}, {0, 0x1B60, 0x5A9B, 0x295D}, {0, 0x4DFD, 0x6B0E, 0x295D}, {0, 0x649F, 0x2564, 0x56A2},
+    {0, 0x3202, 0x14F1, 0x56A2}, {0, 0x12BA, 0x4000, 0x56A2}, {0, 0x3202, 0x6B0E, 0x56A2}, {0, 0x649F, 0x5A9B, 0x56A2},
+    {0, 0x4000, 0x4000, 0x729D}, {0, 0x5A9B, 0x4000, 0x14F1}, {0, 0x4839, 0x26B1, 0x14F1}, {0, 0x2A78, 0x305C, 0x14F1},
+    {0, 0x2A78, 0x4FA3, 0x14F1}, {0, 0x4839, 0x594E, 0x14F1}, {0, 0x62D5, 0x26B1, 0x2564}, {0, 0x32B2, 0x170D, 0x2564},
+    {0, 0x14F1, 0x4000, 0x2564}, {0, 0x32B2, 0x68F2, 0x2564}, {0, 0x62D5, 0x594E, 0x2564}, {0, 0x7023, 0x305C, 0x4000},
+    {0, 0x4000, 0x0D62, 0x4000}, {0, 0x0FDC, 0x305C, 0x4000}, {0, 0x223F, 0x68F2, 0x4000}, {0, 0x5DC0, 0x68F2, 0x4000},
+    {0, 0x7023, 0x4FA3, 0x4000}, {0, 0x5DC0, 0x170D, 0x4000}, {0, 0x223F, 0x170D, 0x4000}, {0, 0x0FDC, 0x4FA3, 0x4000},
+    {0, 0x4000, 0x729D, 0x4000}, {0, 0x4D4D, 0x170D, 0x5A9B}, {0, 0x1D2A, 0x26B1, 0x5A9B}, {0, 0x1D2A, 0x594E, 0x5A9B},
+    {0, 0x4D4D, 0x68F2, 0x5A9B}, {0, 0x6B0E, 0x4000, 0x5A9B}, {0, 0x5587, 0x305C, 0x6B0E}, {0, 0x37C6, 0x26B1, 0x6B0E},
+    {0, 0x2564, 0x4000, 0x6B0E}, {0, 0x37C6, 0x594E, 0x6B0E}, {0, 0x5587, 0x4FA3, 0x6B0E}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C}, {2, 0x4000, 0x4000, 0x186A},
+    {2, 0x6367, 0x4000, 0x2E4C}, {2, 0x4AF0, 0x1E53, 0x2E4C}, {2, 0x235B, 0x2B30, 0x2E4C}, {2, 0x235B, 0x54CF, 0x2E4C},
+    {2, 0x4AF0, 0x61AC, 0x2E4C}, {2, 0x5CA4, 0x2B30, 0x51B3}, {2, 0x350F, 0x1E53, 0x51B3}, {2, 0x1C98, 0x4000, 0x51B3},
+    {2, 0x350F, 0x61AC, 0x51B3}, {2, 0x5CA4, 0x54CF, 0x51B3}, {2, 0x4000, 0x4000, 0x6795},
 };
 
-static u32 lbl_1_data_B2B8[162] = {
-    0x80508000, 0x80008000, 0x5DAB, 0x53193E5A, 0x8000, 0x386E3E5A, 0x5772, 0x28ED3E5A,
-    0x48CC, 0x3E5A, 0x2D7F, 0x21DA3E5A, 0x223, 0x23353E5A, 0x19CA, 0x47A83E5A,
-    0xDAC, 0x71653E5A, 0x3791, 0x66183E5A, 0x5B76, 0x7E833E5A, 0x17D1, 0x22873E5A,
-    0xDF6, 0x356D3E5A, 0x5021, 0x14753E5A, 0x3B26, 0x10EB3E5A, 0x6ED5, 0x45C23E5A,
-    0x6BBA, 0x30AE3E5A, 0x4982, 0x724E3E5A, 0x5C92, 0x68CD3E5A, 0x13BA, 0x5C863E5A,
-    0x229E, 0x6BBD3E5A, 0x22AA, 0x222F3E5A, 0xCFC, 0x22DD3E5A, 0x13E1, 0x3E8A3E5A,
-    0x80C, 0x2C523E5A, 0x53C9, 0x1EB13E5A, 0x4C75, 0xA3C3E5A, 0x3451, 0x19643E5A,
-    0x41F7, 0x8753E5A, 0x6640, 0x4C6F3E5A, 0x776A, 0x3F183E5A, 0x6198, 0x2CCC3E5A,
-    0x75DD, 0x348C3E5A, 0x4089, 0x6C313E5A, 0x527A, 0x78673E5A, 0x5D1D, 0x5DF43E5A,
-    0x5C04, 0x73A83E5A, 0x10B3, 0x66F63E5A, 0x16C4, 0x52173E5A, 0x2D16, 0x68E93E5A,
-    0x1826, 0x6E913E5A, 0x150ED, 0x4C343E5A, 0x165A1, 0x3C1F3E5A, 0x14D2D, 0x32C33E5A,
-    0x14457, 0x1A143E5A, 0x133DF, 0x2E813E5A, 0x119B7, 0x2F513E5A, 0x127FC, 0x454E3E5A,
-    0x120AD, 0x5E7A3E5A, 0x139F0, 0x57A83E5A, 0x14F98, 0x66653E5A, 0x126CC, 0x2EE83E5A,
-    0x120DB, 0x3A4E3E5A, 0x148C1, 0x266C3E5A, 0x13C1A, 0x244B3E5A, 0x15B48, 0x44293E5A,
-    0x15966, 0x37713E5A, 0x144C3, 0x5F053E5A, 0x15043, 0x594C3E5A, 0x12453, 0x51E43E5A,
-    0x12D4F, 0x5B123E5A, 0x12D54, 0x2EB43E5A, 0x12042, 0x2F1D3E5A, 0x1246A, 0x3FCE3E5A,
-    0x11D49, 0x34D13E5A, 0x14AF8, 0x2C993E5A, 0x1468C, 0x20423E5A, 0x137FC, 0x29653E5A,
-    0x14037, 0x1F2E3E5A, 0x1561B, 0x48303E5A, 0x16073, 0x40233E5A, 0x1534A, 0x351A3E5A,
-    0x15F85, 0x39C83E5A, 0x13F59, 0x5B573E5A, 0x14A2F, 0x62B63E5A, 0x15098, 0x52C13E5A,
-    0x14FED, 0x5FD73E5A, 0x1227F, 0x58303E5A, 0x12628, 0x4B973E5A, 0x133A1, 0x595D3E5A,
-    0x126FD, 0x5CC83E5A,
+static FireworkPoint gFireworkPoints1[81] = {
+    {0x8050, 0x8000, 0x8000, 0x8000}, {0, 0x5DAB, 0x5319, 0x3E5A}, {0, 0x8000, 0x386E, 0x3E5A}, {0, 0x5772, 0x28ED, 0x3E5A},
+    {0, 0x48CC, 0x0000, 0x3E5A}, {0, 0x2D7F, 0x21DA, 0x3E5A}, {0, 0x0223, 0x2335, 0x3E5A}, {0, 0x19CA, 0x47A8, 0x3E5A},
+    {0, 0x0DAC, 0x7165, 0x3E5A}, {0, 0x3791, 0x6618, 0x3E5A}, {0, 0x5B76, 0x7E83, 0x3E5A}, {0, 0x17D1, 0x2287, 0x3E5A},
+    {0, 0x0DF6, 0x356D, 0x3E5A}, {0, 0x5021, 0x1475, 0x3E5A}, {0, 0x3B26, 0x10EB, 0x3E5A}, {0, 0x6ED5, 0x45C2, 0x3E5A},
+    {0, 0x6BBA, 0x30AE, 0x3E5A}, {0, 0x4982, 0x724E, 0x3E5A}, {0, 0x5C92, 0x68CD, 0x3E5A}, {0, 0x13BA, 0x5C86, 0x3E5A},
+    {0, 0x229E, 0x6BBD, 0x3E5A}, {0, 0x22AA, 0x222F, 0x3E5A}, {0, 0x0CFC, 0x22DD, 0x3E5A}, {0, 0x13E1, 0x3E8A, 0x3E5A},
+    {0, 0x080C, 0x2C52, 0x3E5A}, {0, 0x53C9, 0x1EB1, 0x3E5A}, {0, 0x4C75, 0x0A3C, 0x3E5A}, {0, 0x3451, 0x1964, 0x3E5A},
+    {0, 0x41F7, 0x0875, 0x3E5A}, {0, 0x6640, 0x4C6F, 0x3E5A}, {0, 0x776A, 0x3F18, 0x3E5A}, {0, 0x6198, 0x2CCC, 0x3E5A},
+    {0, 0x75DD, 0x348C, 0x3E5A}, {0, 0x4089, 0x6C31, 0x3E5A}, {0, 0x527A, 0x7867, 0x3E5A}, {0, 0x5D1D, 0x5DF4, 0x3E5A},
+    {0, 0x5C04, 0x73A8, 0x3E5A}, {0, 0x10B3, 0x66F6, 0x3E5A}, {0, 0x16C4, 0x5217, 0x3E5A}, {0, 0x2D16, 0x68E9, 0x3E5A},
+    {0, 0x1826, 0x6E91, 0x3E5A}, {1, 0x50ED, 0x4C34, 0x3E5A}, {1, 0x65A1, 0x3C1F, 0x3E5A}, {1, 0x4D2D, 0x32C3, 0x3E5A},
+    {1, 0x4457, 0x1A14, 0x3E5A}, {1, 0x33DF, 0x2E81, 0x3E5A}, {1, 0x19B7, 0x2F51, 0x3E5A}, {1, 0x27FC, 0x454E, 0x3E5A},
+    {1, 0x20AD, 0x5E7A, 0x3E5A}, {1, 0x39F0, 0x57A8, 0x3E5A}, {1, 0x4F98, 0x6665, 0x3E5A}, {1, 0x26CC, 0x2EE8, 0x3E5A},
+    {1, 0x20DB, 0x3A4E, 0x3E5A}, {1, 0x48C1, 0x266C, 0x3E5A}, {1, 0x3C1A, 0x244B, 0x3E5A}, {1, 0x5B48, 0x4429, 0x3E5A},
+    {1, 0x5966, 0x3771, 0x3E5A}, {1, 0x44C3, 0x5F05, 0x3E5A}, {1, 0x5043, 0x594C, 0x3E5A}, {1, 0x2453, 0x51E4, 0x3E5A},
+    {1, 0x2D4F, 0x5B12, 0x3E5A}, {1, 0x2D54, 0x2EB4, 0x3E5A}, {1, 0x2042, 0x2F1D, 0x3E5A}, {1, 0x246A, 0x3FCE, 0x3E5A},
+    {1, 0x1D49, 0x34D1, 0x3E5A}, {1, 0x4AF8, 0x2C99, 0x3E5A}, {1, 0x468C, 0x2042, 0x3E5A}, {1, 0x37FC, 0x2965, 0x3E5A},
+    {1, 0x4037, 0x1F2E, 0x3E5A}, {1, 0x561B, 0x4830, 0x3E5A}, {1, 0x6073, 0x4023, 0x3E5A}, {1, 0x534A, 0x351A, 0x3E5A},
+    {1, 0x5F85, 0x39C8, 0x3E5A}, {1, 0x3F59, 0x5B57, 0x3E5A}, {1, 0x4A2F, 0x62B6, 0x3E5A}, {1, 0x5098, 0x52C1, 0x3E5A},
+    {1, 0x4FED, 0x5FD7, 0x3E5A}, {1, 0x227F, 0x5830, 0x3E5A}, {1, 0x2628, 0x4B97, 0x3E5A}, {1, 0x33A1, 0x595D, 0x3E5A},
+    {1, 0x26FD, 0x5CC8, 0x3E5A},
 };
 
-static u32 lbl_1_data_B540[162] = {
-    0x80508000, 0x80008000, 0x6120, 0x38283C7E, 0x69EF, 0xF413C7E, 0x4273, 0x1CE83C7E,
-    0x1E50, 0x7CA3C7E, 0x1F20, 0x31A53C7E, 0x0, 0x4D7A3C7E, 0x27FC, 0x59B83C7E,
-    0x38E2, 0x7FFF3C7E, 0x50C6, 0x5DBE3C7E, 0x7A5A, 0x598A3C7E, 0xF90, 0x3F913C7E,
-    0x13FE, 0x539A3C7E, 0x3060, 0x12593C7E, 0x1EB8, 0x1CB93C7E, 0x6589, 0x23B43C7E,
-    0x562F, 0x16133C7E, 0x6591, 0x5BA43C7E, 0x6DBF, 0x48DA3C7E, 0x306E, 0x6CDC3C7E,
-    0x44D4, 0x6EDD3C7E, 0x1758, 0x389B3C7E, 0x7C8, 0x46843C7E, 0x1DFC, 0x56A83C7E,
-    0x9FD, 0x508A3C7E, 0x3968, 0x17A23C7E, 0x2758, 0xD133C7E, 0x1EEC, 0x272F3C7E,
-    0x1E84, 0x12403C7E, 0x6353, 0x2DEE3C7E, 0x67BC, 0x197A3C7E, 0x4C50, 0x197D3C7E,
-    0x600F, 0x12AB3C7E, 0x5B2C, 0x5CB03C7E, 0x6FF7, 0x5A983C7E, 0x6770, 0x40813C7E,
-    0x740E, 0x51313C7E, 0x34A8, 0x766F3C7E, 0x2C36, 0x634B3C7E, 0x4ACC, 0x664E3C7E,
-    0x3EDA, 0x77703C7E, 0x15377, 0x3AF43C7E, 0x158C7, 0x22493C7E, 0x140F4, 0x2A873C7E,
-    0x12B2B, 0x1DCB3C7E, 0x12BA8, 0x37093C7E, 0x118DF, 0x47D13C7E, 0x130FF, 0x4F343C7E,
-    0x13B30, 0x664B3C7E, 0x1499A, 0x51A13C7E, 0x162AD, 0x4F193C7E, 0x12244, 0x3F6D3C7E,
-    0x124EF, 0x4B833C7E, 0x1360E, 0x24273C7E, 0x12B69, 0x2A693C7E, 0x1561F, 0x2EA03C7E,
-    0x14CDE, 0x26683C7E, 0x15625, 0x505B3C7E, 0x15B13, 0x45083C7E, 0x13619, 0x5ABE3C7E,
-    0x14265, 0x5BF63C7E, 0x126F6, 0x3B3B3C7E, 0x11D91, 0x439F3C7E, 0x12AF7, 0x4D5B3C7E,
-    0x11EE7, 0x49AA3C7E, 0x13B82, 0x27563C7E, 0x1309C, 0x20F93C7E, 0x12B88, 0x30B83C7E,
-    0x12B49, 0x241A3C7E, 0x154C9, 0x34C93C7E, 0x15772, 0x28743C7E, 0x146E9, 0x28773C7E,
-    0x152D3, 0x24583C7E, 0x14FDE, 0x50FF3C7E, 0x15C69, 0x4FBA3C7E, 0x15743, 0x3FFE3C7E,
-    0x15EE0, 0x4A0F3C7E, 0x138A3, 0x60853C7E, 0x1338C, 0x54FB3C7E, 0x145FE, 0x56CB3C7E,
-    0x13EC9, 0x61203C7E,
+static FireworkPoint gFireworkPoints2[81] = {
+    {0x8050, 0x8000, 0x8000, 0x8000}, {0, 0x6120, 0x3828, 0x3C7E}, {0, 0x69EF, 0x0F41, 0x3C7E}, {0, 0x4273, 0x1CE8, 0x3C7E},
+    {0, 0x1E50, 0x07CA, 0x3C7E}, {0, 0x1F20, 0x31A5, 0x3C7E}, {0, 0x0000, 0x4D7A, 0x3C7E}, {0, 0x27FC, 0x59B8, 0x3C7E},
+    {0, 0x38E2, 0x7FFF, 0x3C7E}, {0, 0x50C6, 0x5DBE, 0x3C7E}, {0, 0x7A5A, 0x598A, 0x3C7E}, {0, 0x0F90, 0x3F91, 0x3C7E},
+    {0, 0x13FE, 0x539A, 0x3C7E}, {0, 0x3060, 0x1259, 0x3C7E}, {0, 0x1EB8, 0x1CB9, 0x3C7E}, {0, 0x6589, 0x23B4, 0x3C7E},
+    {0, 0x562F, 0x1613, 0x3C7E}, {0, 0x6591, 0x5BA4, 0x3C7E}, {0, 0x6DBF, 0x48DA, 0x3C7E}, {0, 0x306E, 0x6CDC, 0x3C7E},
+    {0, 0x44D4, 0x6EDD, 0x3C7E}, {0, 0x1758, 0x389B, 0x3C7E}, {0, 0x07C8, 0x4684, 0x3C7E}, {0, 0x1DFC, 0x56A8, 0x3C7E},
+    {0, 0x09FD, 0x508A, 0x3C7E}, {0, 0x3968, 0x17A2, 0x3C7E}, {0, 0x2758, 0x0D13, 0x3C7E}, {0, 0x1EEC, 0x272F, 0x3C7E},
+    {0, 0x1E84, 0x1240, 0x3C7E}, {0, 0x6353, 0x2DEE, 0x3C7E}, {0, 0x67BC, 0x197A, 0x3C7E}, {0, 0x4C50, 0x197D, 0x3C7E},
+    {0, 0x600F, 0x12AB, 0x3C7E}, {0, 0x5B2C, 0x5CB0, 0x3C7E}, {0, 0x6FF7, 0x5A98, 0x3C7E}, {0, 0x6770, 0x4081, 0x3C7E},
+    {0, 0x740E, 0x5131, 0x3C7E}, {0, 0x34A8, 0x766F, 0x3C7E}, {0, 0x2C36, 0x634B, 0x3C7E}, {0, 0x4ACC, 0x664E, 0x3C7E},
+    {0, 0x3EDA, 0x7770, 0x3C7E}, {1, 0x5377, 0x3AF4, 0x3C7E}, {1, 0x58C7, 0x2249, 0x3C7E}, {1, 0x40F4, 0x2A87, 0x3C7E},
+    {1, 0x2B2B, 0x1DCB, 0x3C7E}, {1, 0x2BA8, 0x3709, 0x3C7E}, {1, 0x18DF, 0x47D1, 0x3C7E}, {1, 0x30FF, 0x4F34, 0x3C7E},
+    {1, 0x3B30, 0x664B, 0x3C7E}, {1, 0x499A, 0x51A1, 0x3C7E}, {1, 0x62AD, 0x4F19, 0x3C7E}, {1, 0x2244, 0x3F6D, 0x3C7E},
+    {1, 0x24EF, 0x4B83, 0x3C7E}, {1, 0x360E, 0x2427, 0x3C7E}, {1, 0x2B69, 0x2A69, 0x3C7E}, {1, 0x561F, 0x2EA0, 0x3C7E},
+    {1, 0x4CDE, 0x2668, 0x3C7E}, {1, 0x5625, 0x505B, 0x3C7E}, {1, 0x5B13, 0x4508, 0x3C7E}, {1, 0x3619, 0x5ABE, 0x3C7E},
+    {1, 0x4265, 0x5BF6, 0x3C7E}, {1, 0x26F6, 0x3B3B, 0x3C7E}, {1, 0x1D91, 0x439F, 0x3C7E}, {1, 0x2AF7, 0x4D5B, 0x3C7E},
+    {1, 0x1EE7, 0x49AA, 0x3C7E}, {1, 0x3B82, 0x2756, 0x3C7E}, {1, 0x309C, 0x20F9, 0x3C7E}, {1, 0x2B88, 0x30B8, 0x3C7E},
+    {1, 0x2B49, 0x241A, 0x3C7E}, {1, 0x54C9, 0x34C9, 0x3C7E}, {1, 0x5772, 0x2874, 0x3C7E}, {1, 0x46E9, 0x2877, 0x3C7E},
+    {1, 0x52D3, 0x2458, 0x3C7E}, {1, 0x4FDE, 0x50FF, 0x3C7E}, {1, 0x5C69, 0x4FBA, 0x3C7E}, {1, 0x5743, 0x3FFE, 0x3C7E},
+    {1, 0x5EE0, 0x4A0F, 0x3C7E}, {1, 0x38A3, 0x6085, 0x3C7E}, {1, 0x338C, 0x54FB, 0x3C7E}, {1, 0x45FE, 0x56CB, 0x3C7E},
+    {1, 0x3EC9, 0x6120, 0x3C7E},
 };
 
-static u32 lbl_1_data_B7C8[162] = {
-    0x80508000, 0x80008000, 0x5C78, 0x29EB3AC7, 0x56B2, 0x3AC7, 0x35E3, 0x1AA43AC7,
-    0xC40, 0x13133AC7, 0x1B81, 0x3A903AC7, 0x78B, 0x5FC63AC7, 0x31C6, 0x5D953AC7,
-    0x4F13, 0x7C1D3AC7, 0x59EF, 0x534B3AC7, 0x8000, 0x40EC3AC7, 0x1185, 0x4D2C3AC7,
-    0x1CA9, 0x5EAF3AC7, 0x2110, 0x16DA3AC7, 0x13DF, 0x26D13AC7, 0x5994, 0x14F63AC7,
-    0x4649, 0xD523AC7, 0x6CF7, 0x4A1C3AC7, 0x6E3B, 0x356D3AC7, 0x406D, 0x6CD93AC7,
-    0x5481, 0x67B53AC7, 0x1682, 0x43DE3AC7, 0xC88, 0x567B3AC7, 0x2738, 0x5E223AC7,
-    0x121A, 0x5F393AC7, 0x2B7B, 0x18BE3AC7, 0x16A8, 0x14F63AC7, 0x17AF, 0x30B23AC7,
-    0x1010, 0x1CF13AC7, 0x5B06, 0x1F723AC7, 0x5824, 0xA7B3AC7, 0x3E18, 0x13FB3AC7,
-    0x4E7E, 0x6A93AC7, 0x6372, 0x4EB23AC7, 0x767A, 0x45823AC7, 0x655B, 0x2FAC3AC7,
-    0x771D, 0x3B2B3AC7, 0x47C1, 0x747B3AC7, 0x391B, 0x65373AC7, 0x5737, 0x5D7F3AC7,
-    0x51C9, 0x71E93AC7, 0x15075, 0x31503AC7, 0x14CF8, 0x18073AC7, 0x1392E, 0x28183AC7,
-    0x12012, 0x23873AC7, 0x12945, 0x3B5A3AC7, 0x11D3B, 0x51CB3AC7, 0x136B5, 0x50773AC7,
-    0x1485F, 0x62E23AC7, 0x14EEC, 0x4A453AC7, 0x165E2, 0x3F2F3AC7, 0x1233F, 0x46913AC7,
-    0x129F8, 0x51233AC7, 0x12CA0, 0x25D03AC7, 0x124AB, 0x2F6F3AC7, 0x14EB8, 0x24AB3AC7,
-    0x14315, 0x200F3AC7, 0x15A66, 0x44B93AC7, 0x15B2A, 0x383E3AC7, 0x13F8A, 0x59AD3AC7,
-    0x14BA7, 0x56943AC7, 0x12642, 0x40F73AC7, 0x1203C, 0x4C2E3AC7, 0x13057, 0x50CD3AC7,
-    0x1239A, 0x51763AC7, 0x132E9, 0x26F33AC7, 0x12658, 0x24AB3AC7, 0x126F8, 0x35643AC7,
-    0x1225F, 0x297C3AC7, 0x14F95, 0x2AFC3AC7, 0x14DD8, 0x1E583AC7, 0x13E20, 0x24133AC7,
-    0x14806, 0x1C0B3AC7, 0x154AA, 0x477F3AC7, 0x16024, 0x41F53AC7, 0x155CF, 0x34C73AC7,
-    0x16088, 0x3BB83AC7, 0x143F4, 0x5E493AC7, 0x13B20, 0x55133AC7, 0x14D48, 0x506C3AC7,
-    0x14A03, 0x5CBB3AC7,
+static FireworkPoint gFireworkPoints3[81] = {
+    {0x8050, 0x8000, 0x8000, 0x8000}, {0, 0x5C78, 0x29EB, 0x3AC7}, {0, 0x56B2, 0x0000, 0x3AC7}, {0, 0x35E3, 0x1AA4, 0x3AC7},
+    {0, 0x0C40, 0x1313, 0x3AC7}, {0, 0x1B81, 0x3A90, 0x3AC7}, {0, 0x078B, 0x5FC6, 0x3AC7}, {0, 0x31C6, 0x5D95, 0x3AC7},
+    {0, 0x4F13, 0x7C1D, 0x3AC7}, {0, 0x59EF, 0x534B, 0x3AC7}, {0, 0x8000, 0x40EC, 0x3AC7}, {0, 0x1185, 0x4D2C, 0x3AC7},
+    {0, 0x1CA9, 0x5EAF, 0x3AC7}, {0, 0x2110, 0x16DA, 0x3AC7}, {0, 0x13DF, 0x26D1, 0x3AC7}, {0, 0x5994, 0x14F6, 0x3AC7},
+    {0, 0x4649, 0x0D52, 0x3AC7}, {0, 0x6CF7, 0x4A1C, 0x3AC7}, {0, 0x6E3B, 0x356D, 0x3AC7}, {0, 0x406D, 0x6CD9, 0x3AC7},
+    {0, 0x5481, 0x67B5, 0x3AC7}, {0, 0x1682, 0x43DE, 0x3AC7}, {0, 0x0C88, 0x567B, 0x3AC7}, {0, 0x2738, 0x5E22, 0x3AC7},
+    {0, 0x121A, 0x5F39, 0x3AC7}, {0, 0x2B7B, 0x18BE, 0x3AC7}, {0, 0x16A8, 0x14F6, 0x3AC7}, {0, 0x17AF, 0x30B2, 0x3AC7},
+    {0, 0x1010, 0x1CF1, 0x3AC7}, {0, 0x5B06, 0x1F72, 0x3AC7}, {0, 0x5824, 0x0A7B, 0x3AC7}, {0, 0x3E18, 0x13FB, 0x3AC7},
+    {0, 0x4E7E, 0x06A9, 0x3AC7}, {0, 0x6372, 0x4EB2, 0x3AC7}, {0, 0x767A, 0x4582, 0x3AC7}, {0, 0x655B, 0x2FAC, 0x3AC7},
+    {0, 0x771D, 0x3B2B, 0x3AC7}, {0, 0x47C1, 0x747B, 0x3AC7}, {0, 0x391B, 0x6537, 0x3AC7}, {0, 0x5737, 0x5D7F, 0x3AC7},
+    {0, 0x51C9, 0x71E9, 0x3AC7}, {1, 0x5075, 0x3150, 0x3AC7}, {1, 0x4CF8, 0x1807, 0x3AC7}, {1, 0x392E, 0x2818, 0x3AC7},
+    {1, 0x2012, 0x2387, 0x3AC7}, {1, 0x2945, 0x3B5A, 0x3AC7}, {1, 0x1D3B, 0x51CB, 0x3AC7}, {1, 0x36B5, 0x5077, 0x3AC7},
+    {1, 0x485F, 0x62E2, 0x3AC7}, {1, 0x4EEC, 0x4A45, 0x3AC7}, {1, 0x65E2, 0x3F2F, 0x3AC7}, {1, 0x233F, 0x4691, 0x3AC7},
+    {1, 0x29F8, 0x5123, 0x3AC7}, {1, 0x2CA0, 0x25D0, 0x3AC7}, {1, 0x24AB, 0x2F6F, 0x3AC7}, {1, 0x4EB8, 0x24AB, 0x3AC7},
+    {1, 0x4315, 0x200F, 0x3AC7}, {1, 0x5A66, 0x44B9, 0x3AC7}, {1, 0x5B2A, 0x383E, 0x3AC7}, {1, 0x3F8A, 0x59AD, 0x3AC7},
+    {1, 0x4BA7, 0x5694, 0x3AC7}, {1, 0x2642, 0x40F7, 0x3AC7}, {1, 0x203C, 0x4C2E, 0x3AC7}, {1, 0x3057, 0x50CD, 0x3AC7},
+    {1, 0x239A, 0x5176, 0x3AC7}, {1, 0x32E9, 0x26F3, 0x3AC7}, {1, 0x2658, 0x24AB, 0x3AC7}, {1, 0x26F8, 0x3564, 0x3AC7},
+    {1, 0x225F, 0x297C, 0x3AC7}, {1, 0x4F95, 0x2AFC, 0x3AC7}, {1, 0x4DD8, 0x1E58, 0x3AC7}, {1, 0x3E20, 0x2413, 0x3AC7},
+    {1, 0x4806, 0x1C0B, 0x3AC7}, {1, 0x54AA, 0x477F, 0x3AC7}, {1, 0x6024, 0x41F5, 0x3AC7}, {1, 0x55CF, 0x34C7, 0x3AC7},
+    {1, 0x6088, 0x3BB8, 0x3AC7}, {1, 0x43F4, 0x5E49, 0x3AC7}, {1, 0x3B20, 0x5513, 0x3AC7}, {1, 0x4D48, 0x506C, 0x3AC7},
+    {1, 0x4A03, 0x5CBB, 0x3AC7},
 };
 
-static u32 lbl_1_data_BA50[134] = {
-    0x80428000, 0x80008000, 0x4154, 0x3EAB0104, 0x78D3, 0x5C744000, 0x5F1D, 0x72C4000,
-    0x9D5, 0x20E24000, 0x238B, 0x762A4000, 0x4154, 0x3EAB7EFB, 0x5691, 0x4A1105CF,
-    0x6892, 0x53BB1376, 0x7499, 0x5A3027E5, 0x4CBA, 0x296E05CF, 0x5664, 0x176D1376,
-    0x5CD9, 0xB6627E5, 0x2C17, 0x334505CF, 0x1A16, 0x299B1376, 0xE0E, 0x232627E5,
-    0x35EE, 0x53E805CF, 0x2C44, 0x65E91376, 0x25CF, 0x71F127E5, 0x5691, 0x4A117A30,
-    0x6892, 0x53BB6C89, 0x7499, 0x5A30581A, 0x4CBA, 0x296E7A30, 0x5664, 0x176D6C89,
-    0x5CD9, 0xB66581A, 0x2C17, 0x33457A30, 0x1A16, 0x299B6C89, 0xE0E, 0x2326581A,
-    0x35EE, 0x53E87A30, 0x2C44, 0x65E96C89, 0x25CF, 0x71F1581A, 0x8000, 0x44F34000,
-    0x7DA2, 0x2C7D4000, 0x7216, 0x16CC4000, 0x479C, 0x4000, 0x2F26, 0x25D4000,
-    0x1974, 0xDE94000, 0x2A8, 0x38634000, 0x506, 0x50D94000, 0x1092, 0x668B4000,
-    0x3B0C, 0x7D574000, 0x5382, 0x7AF94000, 0x6933, 0x6F6D4000, 0x6425, 0x342C0C92,
-    0x782D, 0x3D99210E, 0x6FA1, 0x213F210E, 0x36D5, 0x1BDA0C92, 0x4042, 0x7D2210E,
-    0x23E8, 0x105E210E, 0x1E83, 0x492A0C92, 0xA7B, 0x3FBD210E, 0x1307, 0x5C17210E,
-    0x4BD3, 0x617C0C92, 0x4266, 0x7584210E, 0x5EC0, 0x6CF8210E, 0x6425, 0x342C736D,
-    0x6FA1, 0x213F5EF1, 0x782D, 0x3D995EF1, 0x36D5, 0x1BDA736D, 0x23E8, 0x105E5EF1,
-    0x4042, 0x7D25EF1, 0x1E83, 0x492A736D, 0x1307, 0x5C175EF1, 0xA7B, 0x3FBD5EF1,
-    0x4BD3, 0x617C736D, 0x5EC0, 0x6CF85EF1, 0x4266, 0x75845EF1,
+static FireworkPoint gFireworkPoints4[67] = {
+    {0x8042, 0x8000, 0x8000, 0x8000}, {0, 0x4154, 0x3EAB, 0x0104}, {0, 0x78D3, 0x5C74, 0x4000}, {0, 0x5F1D, 0x072C, 0x4000},
+    {0, 0x09D5, 0x20E2, 0x4000}, {0, 0x238B, 0x762A, 0x4000}, {0, 0x4154, 0x3EAB, 0x7EFB}, {0, 0x5691, 0x4A11, 0x05CF},
+    {0, 0x6892, 0x53BB, 0x1376}, {0, 0x7499, 0x5A30, 0x27E5}, {0, 0x4CBA, 0x296E, 0x05CF}, {0, 0x5664, 0x176D, 0x1376},
+    {0, 0x5CD9, 0x0B66, 0x27E5}, {0, 0x2C17, 0x3345, 0x05CF}, {0, 0x1A16, 0x299B, 0x1376}, {0, 0x0E0E, 0x2326, 0x27E5},
+    {0, 0x35EE, 0x53E8, 0x05CF}, {0, 0x2C44, 0x65E9, 0x1376}, {0, 0x25CF, 0x71F1, 0x27E5}, {0, 0x5691, 0x4A11, 0x7A30},
+    {0, 0x6892, 0x53BB, 0x6C89}, {0, 0x7499, 0x5A30, 0x581A}, {0, 0x4CBA, 0x296E, 0x7A30}, {0, 0x5664, 0x176D, 0x6C89},
+    {0, 0x5CD9, 0x0B66, 0x581A}, {0, 0x2C17, 0x3345, 0x7A30}, {0, 0x1A16, 0x299B, 0x6C89}, {0, 0x0E0E, 0x2326, 0x581A},
+    {0, 0x35EE, 0x53E8, 0x7A30}, {0, 0x2C44, 0x65E9, 0x6C89}, {0, 0x25CF, 0x71F1, 0x581A}, {0, 0x8000, 0x44F3, 0x4000},
+    {0, 0x7DA2, 0x2C7D, 0x4000}, {0, 0x7216, 0x16CC, 0x4000}, {0, 0x479C, 0x0000, 0x4000}, {0, 0x2F26, 0x025D, 0x4000},
+    {0, 0x1974, 0x0DE9, 0x4000}, {0, 0x02A8, 0x3863, 0x4000}, {0, 0x0506, 0x50D9, 0x4000}, {0, 0x1092, 0x668B, 0x4000},
+    {0, 0x3B0C, 0x7D57, 0x4000}, {0, 0x5382, 0x7AF9, 0x4000}, {0, 0x6933, 0x6F6D, 0x4000}, {0, 0x6425, 0x342C, 0x0C92},
+    {0, 0x782D, 0x3D99, 0x210E}, {0, 0x6FA1, 0x213F, 0x210E}, {0, 0x36D5, 0x1BDA, 0x0C92}, {0, 0x4042, 0x07D2, 0x210E},
+    {0, 0x23E8, 0x105E, 0x210E}, {0, 0x1E83, 0x492A, 0x0C92}, {0, 0x0A7B, 0x3FBD, 0x210E}, {0, 0x1307, 0x5C17, 0x210E},
+    {0, 0x4BD3, 0x617C, 0x0C92}, {0, 0x4266, 0x7584, 0x210E}, {0, 0x5EC0, 0x6CF8, 0x210E}, {0, 0x6425, 0x342C, 0x736D},
+    {0, 0x6FA1, 0x213F, 0x5EF1}, {0, 0x782D, 0x3D99, 0x5EF1}, {0, 0x36D5, 0x1BDA, 0x736D}, {0, 0x23E8, 0x105E, 0x5EF1},
+    {0, 0x4042, 0x07D2, 0x5EF1}, {0, 0x1E83, 0x492A, 0x736D}, {0, 0x1307, 0x5C17, 0x5EF1}, {0, 0x0A7B, 0x3FBD, 0x5EF1},
+    {0, 0x4BD3, 0x617C, 0x736D}, {0, 0x5EC0, 0x6CF8, 0x5EF1}, {0, 0x4266, 0x7584, 0x5EF1},
 };
 
-static u32 lbl_1_data_BC68[86] = {
-    0x802A8000, 0x80008000, 0x4066, 0x3F9900B9, 0x6033, 0xC2553F9, 0xCF3, 0x2BF12085,
-    0x73DA, 0x2BF12085, 0x209A, 0xC2553F9, 0x209A, 0x730C53F9, 0x73DA, 0x53402085,
-    0xCF3, 0x53402085, 0x6033, 0x730C53F9, 0x2CBF, 0x5F6573C5, 0x8000, 0x3F994052,
-    0x2CBF, 0x1FCC73C5, 0x4066, 0x4052, 0xCF3, 0x5340601E, 0x2CBF, 0x1FCC0CDE,
-    0x2CBF, 0x5F650CDE, 0x6033, 0xC252CAB, 0x6033, 0x730C2CAB, 0x73DA, 0x5340601E,
-    0x209A, 0x730C2CAB, 0x4066, 0x3F997FEB, 0xCF3, 0x2BF1601E, 0x73DA, 0x2BF1601E,
-    0x209A, 0xC252CAB, 0x540E, 0x1FCC0CDE, 0xCD, 0x3F994052, 0x540E, 0x5F650CDE,
-    0x4066, 0x7F324052, 0x540E, 0x5F6573C5, 0x540E, 0x1FCC73C5, 0x4066, 0x23272EBE,
-    0x4066, 0x5C0A2EBE, 0x51FA, 0x3F995CC3, 0x23F5, 0x2E054052, 0x51FA, 0x3F9923E1,
-    0x4066, 0x5C0A51E6, 0x4066, 0x232751E6, 0x2ED2, 0x3F9923E1, 0x5CD8, 0x512D4052,
-    0x2ED2, 0x3F995CC3, 0x5CD8, 0x2E054052, 0x23F5, 0x512D4052,
+static FireworkPoint gFireworkPoints5[43] = {
+    {0x802A, 0x8000, 0x8000, 0x8000}, {0, 0x4066, 0x3F99, 0x00B9}, {0, 0x6033, 0x0C25, 0x53F9}, {0, 0x0CF3, 0x2BF1, 0x2085},
+    {0, 0x73DA, 0x2BF1, 0x2085}, {0, 0x209A, 0x0C25, 0x53F9}, {0, 0x209A, 0x730C, 0x53F9}, {0, 0x73DA, 0x5340, 0x2085},
+    {0, 0x0CF3, 0x5340, 0x2085}, {0, 0x6033, 0x730C, 0x53F9}, {0, 0x2CBF, 0x5F65, 0x73C5}, {0, 0x8000, 0x3F99, 0x4052},
+    {0, 0x2CBF, 0x1FCC, 0x73C5}, {0, 0x4066, 0x0000, 0x4052}, {0, 0x0CF3, 0x5340, 0x601E}, {0, 0x2CBF, 0x1FCC, 0x0CDE},
+    {0, 0x2CBF, 0x5F65, 0x0CDE}, {0, 0x6033, 0x0C25, 0x2CAB}, {0, 0x6033, 0x730C, 0x2CAB}, {0, 0x73DA, 0x5340, 0x601E},
+    {0, 0x209A, 0x730C, 0x2CAB}, {0, 0x4066, 0x3F99, 0x7FEB}, {0, 0x0CF3, 0x2BF1, 0x601E}, {0, 0x73DA, 0x2BF1, 0x601E},
+    {0, 0x209A, 0x0C25, 0x2CAB}, {0, 0x540E, 0x1FCC, 0x0CDE}, {0, 0x00CD, 0x3F99, 0x4052}, {0, 0x540E, 0x5F65, 0x0CDE},
+    {0, 0x4066, 0x7F32, 0x4052}, {0, 0x540E, 0x5F65, 0x73C5}, {0, 0x540E, 0x1FCC, 0x73C5}, {0, 0x4066, 0x2327, 0x2EBE},
+    {0, 0x4066, 0x5C0A, 0x2EBE}, {0, 0x51FA, 0x3F99, 0x5CC3}, {0, 0x23F5, 0x2E05, 0x4052}, {0, 0x51FA, 0x3F99, 0x23E1},
+    {0, 0x4066, 0x5C0A, 0x51E6}, {0, 0x4066, 0x2327, 0x51E6}, {0, 0x2ED2, 0x3F99, 0x23E1}, {0, 0x5CD8, 0x512D, 0x4052},
+    {0, 0x2ED2, 0x3F99, 0x5CC3}, {0, 0x5CD8, 0x2E05, 0x4052}, {0, 0x23F5, 0x512D, 0x4052},
 };
 
-static u32 lbl_1_data_BDC0[86] = {
-    0x802A8000, 0x80008000, 0x4316, 0x3D0E0354, 0x5BC9, 0x6E742576, 0x79B3, 0x34D52576,
-    0x4C24, 0x6932576, 0x1212, 0x239C2576, 0x1BBD, 0x63D02576, 0x741A, 0x56815CB1,
-    0x6A6F, 0x164D5CB1, 0x2A63, 0xBA95CB1, 0xC79, 0x45485CB1, 0x3A08, 0x738A5CB1,
-    0x4316, 0x3D0E7ED3, 0x519B, 0x5A180C8D, 0x6330, 0x38390C8D, 0x4868, 0x1D090C8D,
-    0x2646, 0x2E1A0C8D, 0x2BF5, 0x53D60C8D, 0x71B4, 0x5542209D, 0x6882, 0x1833209D,
-    0x2B99, 0xE14209D, 0xF26, 0x44E1209D, 0x3A7A, 0x70DF209D, 0x6E6A, 0x690C4114,
-    0x7A50, 0x21714114, 0x39E4, 0x4114, 0x62D, 0x32EF4114, 0x26A3, 0x73DC4114,
-    0x4C48, 0x7A1D4114, 0x8000, 0x472E4114, 0x5F89, 0x6414114, 0x17C2, 0x11114114,
-    0xBDC, 0x58AC4114, 0x7707, 0x353C618A, 0x4BB2, 0x93E618A, 0x1478, 0x24DB618A,
-    0x1DAA, 0x61EA618A, 0x5A94, 0x6C09618A, 0x5FE6, 0x4C03759A, 0x5A37, 0x2647759A,
-    0x3492, 0x2005759A, 0x22FC, 0x41E4759A, 0x3DC4, 0x5D14759A,
+static FireworkPoint gFireworkPoints6[43] = {
+    {0x802A, 0x8000, 0x8000, 0x8000}, {0, 0x4316, 0x3D0E, 0x0354}, {0, 0x5BC9, 0x6E74, 0x2576}, {0, 0x79B3, 0x34D5, 0x2576},
+    {0, 0x4C24, 0x0693, 0x2576}, {0, 0x1212, 0x239C, 0x2576}, {0, 0x1BBD, 0x63D0, 0x2576}, {0, 0x741A, 0x5681, 0x5CB1},
+    {0, 0x6A6F, 0x164D, 0x5CB1}, {0, 0x2A63, 0x0BA9, 0x5CB1}, {0, 0x0C79, 0x4548, 0x5CB1}, {0, 0x3A08, 0x738A, 0x5CB1},
+    {0, 0x4316, 0x3D0E, 0x7ED3}, {0, 0x519B, 0x5A18, 0x0C8D}, {0, 0x6330, 0x3839, 0x0C8D}, {0, 0x4868, 0x1D09, 0x0C8D},
+    {0, 0x2646, 0x2E1A, 0x0C8D}, {0, 0x2BF5, 0x53D6, 0x0C8D}, {0, 0x71B4, 0x5542, 0x209D}, {0, 0x6882, 0x1833, 0x209D},
+    {0, 0x2B99, 0x0E14, 0x209D}, {0, 0x0F26, 0x44E1, 0x209D}, {0, 0x3A7A, 0x70DF, 0x209D}, {0, 0x6E6A, 0x690C, 0x4114},
+    {0, 0x7A50, 0x2171, 0x4114}, {0, 0x39E4, 0x0000, 0x4114}, {0, 0x062D, 0x32EF, 0x4114}, {0, 0x26A3, 0x73DC, 0x4114},
+    {0, 0x4C48, 0x7A1D, 0x4114}, {0, 0x8000, 0x472E, 0x4114}, {0, 0x5F89, 0x0641, 0x4114}, {0, 0x17C2, 0x1111, 0x4114},
+    {0, 0x0BDC, 0x58AC, 0x4114}, {0, 0x7707, 0x353C, 0x618A}, {0, 0x4BB2, 0x093E, 0x618A}, {0, 0x1478, 0x24DB, 0x618A},
+    {0, 0x1DAA, 0x61EA, 0x618A}, {0, 0x5A94, 0x6C09, 0x618A}, {0, 0x5FE6, 0x4C03, 0x759A}, {0, 0x5A37, 0x2647, 0x759A},
+    {0, 0x3492, 0x2005, 0x759A}, {0, 0x22FC, 0x41E4, 0x759A}, {0, 0x3DC4, 0x5D14, 0x759A},
 };
 
-static u32 lbl_1_data_BF18[186] = {
-    0x805C8000, 0x80008000, 0x4205, 0x3DD30108, 0x7A46, 0x3DD323CC, 0x5367, 0x85323CC,
-    0x1483, 0x1CC223CC, 0x1483, 0x5EE323CC, 0x5367, 0x735223CC, 0x6F88, 0x1CC25C0C,
-    0x30A3, 0x8535C0C, 0x9C5, 0x3DD35C0C, 0x30A3, 0x73525C0C, 0x6F88, 0x5EE35C0C,
-    0x4205, 0x3DD37ED0, 0x58B5, 0x3DD30544, 0x6C57, 0x3DD31166, 0x4908, 0x283F0544,
-    0x4F19, 0x15931166, 0x2FAB, 0x307D0544, 0x1FC9, 0x24F31166, 0x2FAB, 0x4B280544,
-    0x1FC9, 0x56B21166, 0x4908, 0x53660544, 0x4F19, 0x66121166, 0x735A, 0x283F1F6B,
-    0x65C9, 0x15931F6B, 0x3CBE, 0x83D1F6B, 0x26CB, 0xF5F1F6B, 0xD6E, 0x32491F6B,
-    0xD6E, 0x495D1F6B, 0x26CB, 0x6C461F6B, 0x3CBE, 0x73681F6B, 0x65C9, 0x66121F6B,
-    0x735A, 0x53661F6B, 0x7EB2, 0x307D361B, 0x7AF2, 0x24F349BD, 0x4816, 0x361B,
-    0x3BF4, 0x49BD, 0x919, 0x24F3361B, 0x559, 0x307D49BD, 0x18C6, 0x6C46361B,
-    0x2297, 0x736849BD, 0x6174, 0x7368361B, 0x6B45, 0x6C4649BD, 0x7EB2, 0x4B28361B,
-    0x7AF2, 0x56B249BD, 0x6174, 0x83D361B, 0x6B45, 0xF5F49BD, 0x18C6, 0xF5F361B,
-    0x2297, 0x83D49BD, 0x919, 0x56B2361B, 0x559, 0x4B2849BD, 0x4816, 0x7BA6361B,
-    0x3BF4, 0x7BA649BD, 0x5D3F, 0xF5F606D, 0x474C, 0x83D606D, 0x1E42, 0x1593606D,
-    0x10B1, 0x283F606D, 0x10B1, 0x5366606D, 0x1E42, 0x6612606D, 0x474C, 0x7368606D,
-    0x5D3F, 0x6C46606D, 0x769D, 0x495D606D, 0x769D, 0x3248606D, 0x5460, 0x307D7A94,
-    0x6442, 0x24F36E72, 0x3B03, 0x283F7A94, 0x34F1, 0x15936E72, 0x2B55, 0x3DD37A94,
-    0x17B4, 0x3DD36E72, 0x3B03, 0x53667A94, 0x34F1, 0x66126E72, 0x5460, 0x4B287A94,
-    0x6442, 0x56B26E72, 0x602D, 0x27E90D44, 0x3680, 0x1A5F0D44, 0x1CBF, 0x3DD30D44,
-    0x3680, 0x61460D44, 0x602D, 0x53BC0D44, 0x8000, 0x3DD34A9C, 0x552C, 0x2E14A9C,
-    0xFE1, 0x19654A9C, 0xFE1, 0x62404A9C, 0x552C, 0x78C44A9C, 0x7429, 0x1965353C,
-    0x2EDE, 0x2E1353C, 0x40B, 0x3DD3353C, 0x2EDE, 0x78C4353C, 0x7429, 0x6240353C,
-    0x4D8A, 0x1A5F7294, 0x23DD, 0x27E97294, 0x23DD, 0x53BC7294, 0x4D8A, 0x61467294,
-    0x674C, 0x3DD37294,
+static FireworkPoint gFireworkPoints7[93] = {
+    {0x805C, 0x8000, 0x8000, 0x8000}, {0, 0x4205, 0x3DD3, 0x0108}, {0, 0x7A46, 0x3DD3, 0x23CC}, {0, 0x5367, 0x0853, 0x23CC},
+    {0, 0x1483, 0x1CC2, 0x23CC}, {0, 0x1483, 0x5EE3, 0x23CC}, {0, 0x5367, 0x7352, 0x23CC}, {0, 0x6F88, 0x1CC2, 0x5C0C},
+    {0, 0x30A3, 0x0853, 0x5C0C}, {0, 0x09C5, 0x3DD3, 0x5C0C}, {0, 0x30A3, 0x7352, 0x5C0C}, {0, 0x6F88, 0x5EE3, 0x5C0C},
+    {0, 0x4205, 0x3DD3, 0x7ED0}, {0, 0x58B5, 0x3DD3, 0x0544}, {0, 0x6C57, 0x3DD3, 0x1166}, {0, 0x4908, 0x283F, 0x0544},
+    {0, 0x4F19, 0x1593, 0x1166}, {0, 0x2FAB, 0x307D, 0x0544}, {0, 0x1FC9, 0x24F3, 0x1166}, {0, 0x2FAB, 0x4B28, 0x0544},
+    {0, 0x1FC9, 0x56B2, 0x1166}, {0, 0x4908, 0x5366, 0x0544}, {0, 0x4F19, 0x6612, 0x1166}, {0, 0x735A, 0x283F, 0x1F6B},
+    {0, 0x65C9, 0x1593, 0x1F6B}, {0, 0x3CBE, 0x083D, 0x1F6B}, {0, 0x26CB, 0x0F5F, 0x1F6B}, {0, 0x0D6E, 0x3249, 0x1F6B},
+    {0, 0x0D6E, 0x495D, 0x1F6B}, {0, 0x26CB, 0x6C46, 0x1F6B}, {0, 0x3CBE, 0x7368, 0x1F6B}, {0, 0x65C9, 0x6612, 0x1F6B},
+    {0, 0x735A, 0x5366, 0x1F6B}, {0, 0x7EB2, 0x307D, 0x361B}, {0, 0x7AF2, 0x24F3, 0x49BD}, {0, 0x4816, 0x0000, 0x361B},
+    {0, 0x3BF4, 0x0000, 0x49BD}, {0, 0x0919, 0x24F3, 0x361B}, {0, 0x0559, 0x307D, 0x49BD}, {0, 0x18C6, 0x6C46, 0x361B},
+    {0, 0x2297, 0x7368, 0x49BD}, {0, 0x6174, 0x7368, 0x361B}, {0, 0x6B45, 0x6C46, 0x49BD}, {0, 0x7EB2, 0x4B28, 0x361B},
+    {0, 0x7AF2, 0x56B2, 0x49BD}, {0, 0x6174, 0x083D, 0x361B}, {0, 0x6B45, 0x0F5F, 0x49BD}, {0, 0x18C6, 0x0F5F, 0x361B},
+    {0, 0x2297, 0x083D, 0x49BD}, {0, 0x0919, 0x56B2, 0x361B}, {0, 0x0559, 0x4B28, 0x49BD}, {0, 0x4816, 0x7BA6, 0x361B},
+    {0, 0x3BF4, 0x7BA6, 0x49BD}, {0, 0x5D3F, 0x0F5F, 0x606D}, {0, 0x474C, 0x083D, 0x606D}, {0, 0x1E42, 0x1593, 0x606D},
+    {0, 0x10B1, 0x283F, 0x606D}, {0, 0x10B1, 0x5366, 0x606D}, {0, 0x1E42, 0x6612, 0x606D}, {0, 0x474C, 0x7368, 0x606D},
+    {0, 0x5D3F, 0x6C46, 0x606D}, {0, 0x769D, 0x495D, 0x606D}, {0, 0x769D, 0x3248, 0x606D}, {0, 0x5460, 0x307D, 0x7A94},
+    {0, 0x6442, 0x24F3, 0x6E72}, {0, 0x3B03, 0x283F, 0x7A94}, {0, 0x34F1, 0x1593, 0x6E72}, {0, 0x2B55, 0x3DD3, 0x7A94},
+    {0, 0x17B4, 0x3DD3, 0x6E72}, {0, 0x3B03, 0x5366, 0x7A94}, {0, 0x34F1, 0x6612, 0x6E72}, {0, 0x5460, 0x4B28, 0x7A94},
+    {0, 0x6442, 0x56B2, 0x6E72}, {0, 0x602D, 0x27E9, 0x0D44}, {0, 0x3680, 0x1A5F, 0x0D44}, {0, 0x1CBF, 0x3DD3, 0x0D44},
+    {0, 0x3680, 0x6146, 0x0D44}, {0, 0x602D, 0x53BC, 0x0D44}, {0, 0x8000, 0x3DD3, 0x4A9C}, {0, 0x552C, 0x02E1, 0x4A9C},
+    {0, 0x0FE1, 0x1965, 0x4A9C}, {0, 0x0FE1, 0x6240, 0x4A9C}, {0, 0x552C, 0x78C4, 0x4A9C}, {0, 0x7429, 0x1965, 0x353C},
+    {0, 0x2EDE, 0x02E1, 0x353C}, {0, 0x040B, 0x3DD3, 0x353C}, {0, 0x2EDE, 0x78C4, 0x353C}, {0, 0x7429, 0x6240, 0x353C},
+    {0, 0x4D8A, 0x1A5F, 0x7294}, {0, 0x23DD, 0x27E9, 0x7294}, {0, 0x23DD, 0x53BC, 0x7294}, {0, 0x4D8A, 0x6146, 0x7294},
+    {0, 0x674C, 0x3DD3, 0x7294},
 };
 
-static u32 lbl_1_data_C200[270] = {
-    0x80868000, 0x80008000, 0x4000, 0x4000144B, 0x6717, 0x40002C74, 0x4C14, 0x1AD22C74,
-    0x2060, 0x29062C74, 0x2060, 0x56F92C74, 0x4C14, 0x652D2C74, 0x5F9F, 0x2906538B,
-    0x33EB, 0x1AD2538B, 0x18E8, 0x4000538B, 0x33EB, 0x652D538B, 0x5F9F, 0x56F9538B,
-    0x4000, 0x40006BB4, 0x56F9, 0x40001AD2, 0x4719, 0x2A251AD2, 0x2D69, 0x327E1AD2,
-    0x2D69, 0x4D811AD2, 0x4719, 0x55DA1AD2, 0x5E13, 0x2A252906, 0x3483, 0x1CA42906,
-    0x1AD2, 0x40002906, 0x3483, 0x635B2906, 0x5E13, 0x55DA2906, 0x6990, 0x327E4000,
-    0x4000, 0x144B4000, 0x166F, 0x327E4000, 0x264F, 0x635B4000, 0x59B0, 0x635B4000,
-    0x6990, 0x4D814000, 0x59B0, 0x1CA44000, 0x264F, 0x1CA44000, 0x166F, 0x4D814000,
-    0x4000, 0x6BB44000, 0x4B7C, 0x1CA456F9, 0x21EC, 0x2A2556F9, 0x21EC, 0x55DA56F9,
-    0x4B7C, 0x635B56F9, 0x652D, 0x400056F9, 0x5296, 0x327E652D, 0x38E6, 0x2A25652D,
-    0x2906, 0x4000652D, 0x38E6, 0x55DA652D, 0x5296, 0x4D81652D, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C,
+static FireworkPoint gFireworkPoints8[135] = {
+    {0x8086, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x144B}, {0, 0x6717, 0x4000, 0x2C74}, {0, 0x4C14, 0x1AD2, 0x2C74},
+    {0, 0x2060, 0x2906, 0x2C74}, {0, 0x2060, 0x56F9, 0x2C74}, {0, 0x4C14, 0x652D, 0x2C74}, {0, 0x5F9F, 0x2906, 0x538B},
+    {0, 0x33EB, 0x1AD2, 0x538B}, {0, 0x18E8, 0x4000, 0x538B}, {0, 0x33EB, 0x652D, 0x538B}, {0, 0x5F9F, 0x56F9, 0x538B},
+    {0, 0x4000, 0x4000, 0x6BB4}, {0, 0x56F9, 0x4000, 0x1AD2}, {0, 0x4719, 0x2A25, 0x1AD2}, {0, 0x2D69, 0x327E, 0x1AD2},
+    {0, 0x2D69, 0x4D81, 0x1AD2}, {0, 0x4719, 0x55DA, 0x1AD2}, {0, 0x5E13, 0x2A25, 0x2906}, {0, 0x3483, 0x1CA4, 0x2906},
+    {0, 0x1AD2, 0x4000, 0x2906}, {0, 0x3483, 0x635B, 0x2906}, {0, 0x5E13, 0x55DA, 0x2906}, {0, 0x6990, 0x327E, 0x4000},
+    {0, 0x4000, 0x144B, 0x4000}, {0, 0x166F, 0x327E, 0x4000}, {0, 0x264F, 0x635B, 0x4000}, {0, 0x59B0, 0x635B, 0x4000},
+    {0, 0x6990, 0x4D81, 0x4000}, {0, 0x59B0, 0x1CA4, 0x4000}, {0, 0x264F, 0x1CA4, 0x4000}, {0, 0x166F, 0x4D81, 0x4000},
+    {0, 0x4000, 0x6BB4, 0x4000}, {0, 0x4B7C, 0x1CA4, 0x56F9}, {0, 0x21EC, 0x2A25, 0x56F9}, {0, 0x21EC, 0x55DA, 0x56F9},
+    {0, 0x4B7C, 0x635B, 0x56F9}, {0, 0x652D, 0x4000, 0x56F9}, {0, 0x5296, 0x327E, 0x652D}, {0, 0x38E6, 0x2A25, 0x652D},
+    {0, 0x2906, 0x4000, 0x652D}, {0, 0x38E6, 0x55DA, 0x652D}, {0, 0x5296, 0x4D81, 0x652D}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C},
 };
 
-static u32 lbl_1_data_C638[270] = {
-    0x80868000, 0x80008000, 0x4000, 0x4000144B, 0x6717, 0x40002C74, 0x4C14, 0x1AD22C74,
-    0x2060, 0x29062C74, 0x2060, 0x56F92C74, 0x4C14, 0x652D2C74, 0x5F9F, 0x2906538B,
-    0x33EB, 0x1AD2538B, 0x18E8, 0x4000538B, 0x33EB, 0x652D538B, 0x5F9F, 0x56F9538B,
-    0x4000, 0x40006BB4, 0x56F9, 0x40001AD2, 0x4719, 0x2A251AD2, 0x2D69, 0x327E1AD2,
-    0x2D69, 0x4D811AD2, 0x4719, 0x55DA1AD2, 0x5E13, 0x2A252906, 0x3483, 0x1CA42906,
-    0x1AD2, 0x40002906, 0x3483, 0x635B2906, 0x5E13, 0x55DA2906, 0x6990, 0x327E4000,
-    0x4000, 0x144B4000, 0x166F, 0x327E4000, 0x264F, 0x635B4000, 0x59B0, 0x635B4000,
-    0x6990, 0x4D814000, 0x59B0, 0x1CA44000, 0x264F, 0x1CA44000, 0x166F, 0x4D814000,
-    0x4000, 0x6BB44000, 0x4B7C, 0x1CA456F9, 0x21EC, 0x2A2556F9, 0x21EC, 0x55DA56F9,
-    0x4B7C, 0x635B56F9, 0x652D, 0x400056F9, 0x5296, 0x327E652D, 0x38E6, 0x2A25652D,
-    0x2906, 0x4000652D, 0x38E6, 0x55DA652D, 0x5296, 0x4D81652D, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C,
+static FireworkPoint gFireworkPoints9[135] = {
+    {0x8086, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x144B}, {0, 0x6717, 0x4000, 0x2C74}, {0, 0x4C14, 0x1AD2, 0x2C74},
+    {0, 0x2060, 0x2906, 0x2C74}, {0, 0x2060, 0x56F9, 0x2C74}, {0, 0x4C14, 0x652D, 0x2C74}, {0, 0x5F9F, 0x2906, 0x538B},
+    {0, 0x33EB, 0x1AD2, 0x538B}, {0, 0x18E8, 0x4000, 0x538B}, {0, 0x33EB, 0x652D, 0x538B}, {0, 0x5F9F, 0x56F9, 0x538B},
+    {0, 0x4000, 0x4000, 0x6BB4}, {0, 0x56F9, 0x4000, 0x1AD2}, {0, 0x4719, 0x2A25, 0x1AD2}, {0, 0x2D69, 0x327E, 0x1AD2},
+    {0, 0x2D69, 0x4D81, 0x1AD2}, {0, 0x4719, 0x55DA, 0x1AD2}, {0, 0x5E13, 0x2A25, 0x2906}, {0, 0x3483, 0x1CA4, 0x2906},
+    {0, 0x1AD2, 0x4000, 0x2906}, {0, 0x3483, 0x635B, 0x2906}, {0, 0x5E13, 0x55DA, 0x2906}, {0, 0x6990, 0x327E, 0x4000},
+    {0, 0x4000, 0x144B, 0x4000}, {0, 0x166F, 0x327E, 0x4000}, {0, 0x264F, 0x635B, 0x4000}, {0, 0x59B0, 0x635B, 0x4000},
+    {0, 0x6990, 0x4D81, 0x4000}, {0, 0x59B0, 0x1CA4, 0x4000}, {0, 0x264F, 0x1CA4, 0x4000}, {0, 0x166F, 0x4D81, 0x4000},
+    {0, 0x4000, 0x6BB4, 0x4000}, {0, 0x4B7C, 0x1CA4, 0x56F9}, {0, 0x21EC, 0x2A25, 0x56F9}, {0, 0x21EC, 0x55DA, 0x56F9},
+    {0, 0x4B7C, 0x635B, 0x56F9}, {0, 0x652D, 0x4000, 0x56F9}, {0, 0x5296, 0x327E, 0x652D}, {0, 0x38E6, 0x2A25, 0x652D},
+    {0, 0x2906, 0x4000, 0x652D}, {0, 0x38E6, 0x55DA, 0x652D}, {0, 0x5296, 0x4D81, 0x652D}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C},
 };
 
-static u32 lbl_1_data_CA70[294] = {
-    0x80928000, 0x80008000, 0x4000, 0x40000D62, 0x6D45, 0x4000295D, 0x4DFD, 0x14F1295D,
-    0x1B60, 0x2564295D, 0x1B60, 0x5A9B295D, 0x4DFD, 0x6B0E295D, 0x649F, 0x256456A2,
-    0x3202, 0x14F156A2, 0x12BA, 0x400056A2, 0x3202, 0x6B0E56A2, 0x649F, 0x5A9B56A2,
-    0x4000, 0x4000729D, 0x5A9B, 0x400014F1, 0x4839, 0x26B114F1, 0x2A78, 0x305C14F1,
-    0x2A78, 0x4FA314F1, 0x4839, 0x594E14F1, 0x62D5, 0x26B12564, 0x32B2, 0x170D2564,
-    0x14F1, 0x40002564, 0x32B2, 0x68F22564, 0x62D5, 0x594E2564, 0x7023, 0x305C4000,
-    0x4000, 0xD624000, 0xFDC, 0x305C4000, 0x223F, 0x68F24000, 0x5DC0, 0x68F24000,
-    0x7023, 0x4FA34000, 0x5DC0, 0x170D4000, 0x223F, 0x170D4000, 0xFDC, 0x4FA34000,
-    0x4000, 0x729D4000, 0x4D4D, 0x170D5A9B, 0x1D2A, 0x26B15A9B, 0x1D2A, 0x594E5A9B,
-    0x4D4D, 0x68F25A9B, 0x6B0E, 0x40005A9B, 0x5587, 0x305C6B0E, 0x37C6, 0x26B16B0E,
-    0x2564, 0x40006B0E, 0x37C6, 0x594E6B0E, 0x5587, 0x4FA36B0E, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C, 0x24000, 0x4000186A,
-    0x26367, 0x40002E4C, 0x24AF0, 0x1E532E4C, 0x2235B, 0x2B302E4C, 0x2235B, 0x54CF2E4C,
-    0x24AF0, 0x61AC2E4C, 0x25CA4, 0x2B3051B3, 0x2350F, 0x1E5351B3, 0x21C98, 0x400051B3,
-    0x2350F, 0x61AC51B3, 0x25CA4, 0x54CF51B3, 0x24000, 0x40006795,
+static FireworkPoint gFireworkPoints10[147] = {
+    {0x8092, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x0D62}, {0, 0x6D45, 0x4000, 0x295D}, {0, 0x4DFD, 0x14F1, 0x295D},
+    {0, 0x1B60, 0x2564, 0x295D}, {0, 0x1B60, 0x5A9B, 0x295D}, {0, 0x4DFD, 0x6B0E, 0x295D}, {0, 0x649F, 0x2564, 0x56A2},
+    {0, 0x3202, 0x14F1, 0x56A2}, {0, 0x12BA, 0x4000, 0x56A2}, {0, 0x3202, 0x6B0E, 0x56A2}, {0, 0x649F, 0x5A9B, 0x56A2},
+    {0, 0x4000, 0x4000, 0x729D}, {0, 0x5A9B, 0x4000, 0x14F1}, {0, 0x4839, 0x26B1, 0x14F1}, {0, 0x2A78, 0x305C, 0x14F1},
+    {0, 0x2A78, 0x4FA3, 0x14F1}, {0, 0x4839, 0x594E, 0x14F1}, {0, 0x62D5, 0x26B1, 0x2564}, {0, 0x32B2, 0x170D, 0x2564},
+    {0, 0x14F1, 0x4000, 0x2564}, {0, 0x32B2, 0x68F2, 0x2564}, {0, 0x62D5, 0x594E, 0x2564}, {0, 0x7023, 0x305C, 0x4000},
+    {0, 0x4000, 0x0D62, 0x4000}, {0, 0x0FDC, 0x305C, 0x4000}, {0, 0x223F, 0x68F2, 0x4000}, {0, 0x5DC0, 0x68F2, 0x4000},
+    {0, 0x7023, 0x4FA3, 0x4000}, {0, 0x5DC0, 0x170D, 0x4000}, {0, 0x223F, 0x170D, 0x4000}, {0, 0x0FDC, 0x4FA3, 0x4000},
+    {0, 0x4000, 0x729D, 0x4000}, {0, 0x4D4D, 0x170D, 0x5A9B}, {0, 0x1D2A, 0x26B1, 0x5A9B}, {0, 0x1D2A, 0x594E, 0x5A9B},
+    {0, 0x4D4D, 0x68F2, 0x5A9B}, {0, 0x6B0E, 0x4000, 0x5A9B}, {0, 0x5587, 0x305C, 0x6B0E}, {0, 0x37C6, 0x26B1, 0x6B0E},
+    {0, 0x2564, 0x4000, 0x6B0E}, {0, 0x37C6, 0x594E, 0x6B0E}, {0, 0x5587, 0x4FA3, 0x6B0E}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C}, {2, 0x4000, 0x4000, 0x186A},
+    {2, 0x6367, 0x4000, 0x2E4C}, {2, 0x4AF0, 0x1E53, 0x2E4C}, {2, 0x235B, 0x2B30, 0x2E4C}, {2, 0x235B, 0x54CF, 0x2E4C},
+    {2, 0x4AF0, 0x61AC, 0x2E4C}, {2, 0x5CA4, 0x2B30, 0x51B3}, {2, 0x350F, 0x1E53, 0x51B3}, {2, 0x1C98, 0x4000, 0x51B3},
+    {2, 0x350F, 0x61AC, 0x51B3}, {2, 0x5CA4, 0x54CF, 0x51B3}, {2, 0x4000, 0x4000, 0x6795},
 };
 
-static u32 lbl_1_data_CF08[294] = {
-    0x80928000, 0x80008000, 0x4000, 0x40000D62, 0x6D45, 0x4000295D, 0x4DFD, 0x14F1295D,
-    0x1B60, 0x2564295D, 0x1B60, 0x5A9B295D, 0x4DFD, 0x6B0E295D, 0x649F, 0x256456A2,
-    0x3202, 0x14F156A2, 0x12BA, 0x400056A2, 0x3202, 0x6B0E56A2, 0x649F, 0x5A9B56A2,
-    0x4000, 0x4000729D, 0x5A9B, 0x400014F1, 0x4839, 0x26B114F1, 0x2A78, 0x305C14F1,
-    0x2A78, 0x4FA314F1, 0x4839, 0x594E14F1, 0x62D5, 0x26B12564, 0x32B2, 0x170D2564,
-    0x14F1, 0x40002564, 0x32B2, 0x68F22564, 0x62D5, 0x594E2564, 0x7023, 0x305C4000,
-    0x4000, 0xD624000, 0xFDC, 0x305C4000, 0x223F, 0x68F24000, 0x5DC0, 0x68F24000,
-    0x7023, 0x4FA34000, 0x5DC0, 0x170D4000, 0x223F, 0x170D4000, 0xFDC, 0x4FA34000,
-    0x4000, 0x729D4000, 0x4D4D, 0x170D5A9B, 0x1D2A, 0x26B15A9B, 0x1D2A, 0x594E5A9B,
-    0x4D4D, 0x68F25A9B, 0x6B0E, 0x40005A9B, 0x5587, 0x305C6B0E, 0x37C6, 0x26B16B0E,
-    0x2564, 0x40006B0E, 0x37C6, 0x594E6B0E, 0x5587, 0x4FA36B0E, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C, 0x24000, 0x4000186A,
-    0x26367, 0x40002E4C, 0x24AF0, 0x1E532E4C, 0x2235B, 0x2B302E4C, 0x2235B, 0x54CF2E4C,
-    0x24AF0, 0x61AC2E4C, 0x25CA4, 0x2B3051B3, 0x2350F, 0x1E5351B3, 0x21C98, 0x400051B3,
-    0x2350F, 0x61AC51B3, 0x25CA4, 0x54CF51B3, 0x24000, 0x40006795,
+static FireworkPoint gFireworkPoints11[147] = {
+    {0x8092, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x0D62}, {0, 0x6D45, 0x4000, 0x295D}, {0, 0x4DFD, 0x14F1, 0x295D},
+    {0, 0x1B60, 0x2564, 0x295D}, {0, 0x1B60, 0x5A9B, 0x295D}, {0, 0x4DFD, 0x6B0E, 0x295D}, {0, 0x649F, 0x2564, 0x56A2},
+    {0, 0x3202, 0x14F1, 0x56A2}, {0, 0x12BA, 0x4000, 0x56A2}, {0, 0x3202, 0x6B0E, 0x56A2}, {0, 0x649F, 0x5A9B, 0x56A2},
+    {0, 0x4000, 0x4000, 0x729D}, {0, 0x5A9B, 0x4000, 0x14F1}, {0, 0x4839, 0x26B1, 0x14F1}, {0, 0x2A78, 0x305C, 0x14F1},
+    {0, 0x2A78, 0x4FA3, 0x14F1}, {0, 0x4839, 0x594E, 0x14F1}, {0, 0x62D5, 0x26B1, 0x2564}, {0, 0x32B2, 0x170D, 0x2564},
+    {0, 0x14F1, 0x4000, 0x2564}, {0, 0x32B2, 0x68F2, 0x2564}, {0, 0x62D5, 0x594E, 0x2564}, {0, 0x7023, 0x305C, 0x4000},
+    {0, 0x4000, 0x0D62, 0x4000}, {0, 0x0FDC, 0x305C, 0x4000}, {0, 0x223F, 0x68F2, 0x4000}, {0, 0x5DC0, 0x68F2, 0x4000},
+    {0, 0x7023, 0x4FA3, 0x4000}, {0, 0x5DC0, 0x170D, 0x4000}, {0, 0x223F, 0x170D, 0x4000}, {0, 0x0FDC, 0x4FA3, 0x4000},
+    {0, 0x4000, 0x729D, 0x4000}, {0, 0x4D4D, 0x170D, 0x5A9B}, {0, 0x1D2A, 0x26B1, 0x5A9B}, {0, 0x1D2A, 0x594E, 0x5A9B},
+    {0, 0x4D4D, 0x68F2, 0x5A9B}, {0, 0x6B0E, 0x4000, 0x5A9B}, {0, 0x5587, 0x305C, 0x6B0E}, {0, 0x37C6, 0x26B1, 0x6B0E},
+    {0, 0x2564, 0x4000, 0x6B0E}, {0, 0x37C6, 0x594E, 0x6B0E}, {0, 0x5587, 0x4FA3, 0x6B0E}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C}, {2, 0x4000, 0x4000, 0x186A},
+    {2, 0x6367, 0x4000, 0x2E4C}, {2, 0x4AF0, 0x1E53, 0x2E4C}, {2, 0x235B, 0x2B30, 0x2E4C}, {2, 0x235B, 0x54CF, 0x2E4C},
+    {2, 0x4AF0, 0x61AC, 0x2E4C}, {2, 0x5CA4, 0x2B30, 0x51B3}, {2, 0x350F, 0x1E53, 0x51B3}, {2, 0x1C98, 0x4000, 0x51B3},
+    {2, 0x350F, 0x61AC, 0x51B3}, {2, 0x5CA4, 0x54CF, 0x51B3}, {2, 0x4000, 0x4000, 0x6795},
 };
 
-static u32 lbl_1_data_D3A0[294] = {
-    0x80928000, 0x80008000, 0x4000, 0x40000D62, 0x6D45, 0x4000295D, 0x4DFD, 0x14F1295D,
-    0x1B60, 0x2564295D, 0x1B60, 0x5A9B295D, 0x4DFD, 0x6B0E295D, 0x649F, 0x256456A2,
-    0x3202, 0x14F156A2, 0x12BA, 0x400056A2, 0x3202, 0x6B0E56A2, 0x649F, 0x5A9B56A2,
-    0x4000, 0x4000729D, 0x5A9B, 0x400014F1, 0x4839, 0x26B114F1, 0x2A78, 0x305C14F1,
-    0x2A78, 0x4FA314F1, 0x4839, 0x594E14F1, 0x62D5, 0x26B12564, 0x32B2, 0x170D2564,
-    0x14F1, 0x40002564, 0x32B2, 0x68F22564, 0x62D5, 0x594E2564, 0x7023, 0x305C4000,
-    0x4000, 0xD624000, 0xFDC, 0x305C4000, 0x223F, 0x68F24000, 0x5DC0, 0x68F24000,
-    0x7023, 0x4FA34000, 0x5DC0, 0x170D4000, 0x223F, 0x170D4000, 0xFDC, 0x4FA34000,
-    0x4000, 0x729D4000, 0x4D4D, 0x170D5A9B, 0x1D2A, 0x26B15A9B, 0x1D2A, 0x594E5A9B,
-    0x4D4D, 0x68F25A9B, 0x6B0E, 0x40005A9B, 0x5587, 0x305C6B0E, 0x37C6, 0x26B16B0E,
-    0x2564, 0x40006B0E, 0x37C6, 0x594E6B0E, 0x5587, 0x4FA36B0E, 0x14000, 0x40000000,
-    0x1793E, 0x40002360, 0x151B0, 0x98E2360, 0x111B0, 0x1E5A2360, 0x111B0, 0x61A52360,
-    0x151B0, 0x76712360, 0x16E4F, 0x1E5A5C9F, 0x12E4F, 0x98E5C9F, 0x106C1, 0x40005C9F,
-    0x12E4F, 0x76715C9F, 0x16E4F, 0x61A55C9F, 0x14000, 0x40008000, 0x15716, 0x4000044F,
-    0x16B10, 0x400010A7, 0x14722, 0x2A0B044F, 0x14D4E, 0x170B10A7, 0x12D52, 0x326E044F,
-    0x11D28, 0x26AF10A7, 0x12D52, 0x4D91044F, 0x11D28, 0x595010A7, 0x14722, 0x55F4044F,
-    0x14D4E, 0x68F410A7, 0x17232, 0x2A0B1EEC, 0x16464, 0x170B1EEC, 0x13AA1, 0x9791EEC,
-    0x1244B, 0x10BB1EEC, 0x10A7B, 0x34411EEC, 0x10A7B, 0x4BBE1EEC, 0x1244B, 0x6F441EEC,
-    0x13AA1, 0x76861EEC, 0x16464, 0x68F41EEC, 0x17232, 0x55F41EEC, 0x17DBD, 0x326E3602,
-    0x179ED, 0x26AF49FD, 0x1462C, 0x1163602, 0x139D3, 0x11649FD, 0x10612, 0x26AF3602,
-    0x10242, 0x326E49FD, 0x11606, 0x6F443602, 0x12003, 0x768649FD, 0x15FFC, 0x76863602,
-    0x169F9, 0x6F4449FD, 0x17DBD, 0x4D913602, 0x179ED, 0x595049FD, 0x15FFC, 0x9793602,
-    0x169F9, 0x10BB49FD, 0x11606, 0x10BB3602, 0x12003, 0x97949FD, 0x10612, 0x59503602,
-    0x10242, 0x4D9149FD, 0x1462C, 0x7EE93602, 0x139D3, 0x7EE949FD, 0x15BB4, 0x10BB6113,
-    0x1455E, 0x9796113, 0x11B9B, 0x170B6113, 0x10DCD, 0x2A0B6113, 0x10DCD, 0x55F46113,
-    0x11B9B, 0x68F46113, 0x1455E, 0x76866113, 0x15BB4, 0x6F446113, 0x17584, 0x4BBE6113,
-    0x17584, 0x34416113, 0x152AD, 0x326E7BB0, 0x162D7, 0x26AF6F58, 0x138DD, 0x2A0B7BB0,
-    0x132B1, 0x170B6F58, 0x128E9, 0x40007BB0, 0x114EF, 0x40006F58, 0x138DD, 0x55F47BB0,
-    0x132B1, 0x68F46F58, 0x152AD, 0x4D917BB0, 0x162D7, 0x59506F58, 0x15EB0, 0x29B40C73,
-    0x13447, 0x1BEC0C73, 0x11A11, 0x40000C73, 0x13447, 0x64130C73, 0x15EB0, 0x564B0C73,
-    0x17F11, 0x40004AE0, 0x1537D, 0x4044AE0, 0x10CF9, 0x1AED4AE0, 0x10CF9, 0x65124AE0,
-    0x1537D, 0x7BFB4AE0, 0x17306, 0x1AED351F, 0x12C82, 0x404351F, 0x100EE, 0x4000351F,
-    0x12C82, 0x7BFB351F, 0x17306, 0x6512351F, 0x14BB8, 0x1BEC738C, 0x1214F, 0x29B4738C,
-    0x1214F, 0x564B738C, 0x14BB8, 0x6413738C, 0x165EE, 0x4000738C, 0x24000, 0x4000186A,
-    0x26367, 0x40002E4C, 0x24AF0, 0x1E532E4C, 0x2235B, 0x2B302E4C, 0x2235B, 0x54CF2E4C,
-    0x24AF0, 0x61AC2E4C, 0x25CA4, 0x2B3051B3, 0x2350F, 0x1E5351B3, 0x21C98, 0x400051B3,
-    0x2350F, 0x61AC51B3, 0x25CA4, 0x54CF51B3, 0x24000, 0x40006795,
+static FireworkPoint gFireworkPoints12[147] = {
+    {0x8092, 0x8000, 0x8000, 0x8000}, {0, 0x4000, 0x4000, 0x0D62}, {0, 0x6D45, 0x4000, 0x295D}, {0, 0x4DFD, 0x14F1, 0x295D},
+    {0, 0x1B60, 0x2564, 0x295D}, {0, 0x1B60, 0x5A9B, 0x295D}, {0, 0x4DFD, 0x6B0E, 0x295D}, {0, 0x649F, 0x2564, 0x56A2},
+    {0, 0x3202, 0x14F1, 0x56A2}, {0, 0x12BA, 0x4000, 0x56A2}, {0, 0x3202, 0x6B0E, 0x56A2}, {0, 0x649F, 0x5A9B, 0x56A2},
+    {0, 0x4000, 0x4000, 0x729D}, {0, 0x5A9B, 0x4000, 0x14F1}, {0, 0x4839, 0x26B1, 0x14F1}, {0, 0x2A78, 0x305C, 0x14F1},
+    {0, 0x2A78, 0x4FA3, 0x14F1}, {0, 0x4839, 0x594E, 0x14F1}, {0, 0x62D5, 0x26B1, 0x2564}, {0, 0x32B2, 0x170D, 0x2564},
+    {0, 0x14F1, 0x4000, 0x2564}, {0, 0x32B2, 0x68F2, 0x2564}, {0, 0x62D5, 0x594E, 0x2564}, {0, 0x7023, 0x305C, 0x4000},
+    {0, 0x4000, 0x0D62, 0x4000}, {0, 0x0FDC, 0x305C, 0x4000}, {0, 0x223F, 0x68F2, 0x4000}, {0, 0x5DC0, 0x68F2, 0x4000},
+    {0, 0x7023, 0x4FA3, 0x4000}, {0, 0x5DC0, 0x170D, 0x4000}, {0, 0x223F, 0x170D, 0x4000}, {0, 0x0FDC, 0x4FA3, 0x4000},
+    {0, 0x4000, 0x729D, 0x4000}, {0, 0x4D4D, 0x170D, 0x5A9B}, {0, 0x1D2A, 0x26B1, 0x5A9B}, {0, 0x1D2A, 0x594E, 0x5A9B},
+    {0, 0x4D4D, 0x68F2, 0x5A9B}, {0, 0x6B0E, 0x4000, 0x5A9B}, {0, 0x5587, 0x305C, 0x6B0E}, {0, 0x37C6, 0x26B1, 0x6B0E},
+    {0, 0x2564, 0x4000, 0x6B0E}, {0, 0x37C6, 0x594E, 0x6B0E}, {0, 0x5587, 0x4FA3, 0x6B0E}, {1, 0x4000, 0x4000, 0x0000},
+    {1, 0x793E, 0x4000, 0x2360}, {1, 0x51B0, 0x098E, 0x2360}, {1, 0x11B0, 0x1E5A, 0x2360}, {1, 0x11B0, 0x61A5, 0x2360},
+    {1, 0x51B0, 0x7671, 0x2360}, {1, 0x6E4F, 0x1E5A, 0x5C9F}, {1, 0x2E4F, 0x098E, 0x5C9F}, {1, 0x06C1, 0x4000, 0x5C9F},
+    {1, 0x2E4F, 0x7671, 0x5C9F}, {1, 0x6E4F, 0x61A5, 0x5C9F}, {1, 0x4000, 0x4000, 0x8000}, {1, 0x5716, 0x4000, 0x044F},
+    {1, 0x6B10, 0x4000, 0x10A7}, {1, 0x4722, 0x2A0B, 0x044F}, {1, 0x4D4E, 0x170B, 0x10A7}, {1, 0x2D52, 0x326E, 0x044F},
+    {1, 0x1D28, 0x26AF, 0x10A7}, {1, 0x2D52, 0x4D91, 0x044F}, {1, 0x1D28, 0x5950, 0x10A7}, {1, 0x4722, 0x55F4, 0x044F},
+    {1, 0x4D4E, 0x68F4, 0x10A7}, {1, 0x7232, 0x2A0B, 0x1EEC}, {1, 0x6464, 0x170B, 0x1EEC}, {1, 0x3AA1, 0x0979, 0x1EEC},
+    {1, 0x244B, 0x10BB, 0x1EEC}, {1, 0x0A7B, 0x3441, 0x1EEC}, {1, 0x0A7B, 0x4BBE, 0x1EEC}, {1, 0x244B, 0x6F44, 0x1EEC},
+    {1, 0x3AA1, 0x7686, 0x1EEC}, {1, 0x6464, 0x68F4, 0x1EEC}, {1, 0x7232, 0x55F4, 0x1EEC}, {1, 0x7DBD, 0x326E, 0x3602},
+    {1, 0x79ED, 0x26AF, 0x49FD}, {1, 0x462C, 0x0116, 0x3602}, {1, 0x39D3, 0x0116, 0x49FD}, {1, 0x0612, 0x26AF, 0x3602},
+    {1, 0x0242, 0x326E, 0x49FD}, {1, 0x1606, 0x6F44, 0x3602}, {1, 0x2003, 0x7686, 0x49FD}, {1, 0x5FFC, 0x7686, 0x3602},
+    {1, 0x69F9, 0x6F44, 0x49FD}, {1, 0x7DBD, 0x4D91, 0x3602}, {1, 0x79ED, 0x5950, 0x49FD}, {1, 0x5FFC, 0x0979, 0x3602},
+    {1, 0x69F9, 0x10BB, 0x49FD}, {1, 0x1606, 0x10BB, 0x3602}, {1, 0x2003, 0x0979, 0x49FD}, {1, 0x0612, 0x5950, 0x3602},
+    {1, 0x0242, 0x4D91, 0x49FD}, {1, 0x462C, 0x7EE9, 0x3602}, {1, 0x39D3, 0x7EE9, 0x49FD}, {1, 0x5BB4, 0x10BB, 0x6113},
+    {1, 0x455E, 0x0979, 0x6113}, {1, 0x1B9B, 0x170B, 0x6113}, {1, 0x0DCD, 0x2A0B, 0x6113}, {1, 0x0DCD, 0x55F4, 0x6113},
+    {1, 0x1B9B, 0x68F4, 0x6113}, {1, 0x455E, 0x7686, 0x6113}, {1, 0x5BB4, 0x6F44, 0x6113}, {1, 0x7584, 0x4BBE, 0x6113},
+    {1, 0x7584, 0x3441, 0x6113}, {1, 0x52AD, 0x326E, 0x7BB0}, {1, 0x62D7, 0x26AF, 0x6F58}, {1, 0x38DD, 0x2A0B, 0x7BB0},
+    {1, 0x32B1, 0x170B, 0x6F58}, {1, 0x28E9, 0x4000, 0x7BB0}, {1, 0x14EF, 0x4000, 0x6F58}, {1, 0x38DD, 0x55F4, 0x7BB0},
+    {1, 0x32B1, 0x68F4, 0x6F58}, {1, 0x52AD, 0x4D91, 0x7BB0}, {1, 0x62D7, 0x5950, 0x6F58}, {1, 0x5EB0, 0x29B4, 0x0C73},
+    {1, 0x3447, 0x1BEC, 0x0C73}, {1, 0x1A11, 0x4000, 0x0C73}, {1, 0x3447, 0x6413, 0x0C73}, {1, 0x5EB0, 0x564B, 0x0C73},
+    {1, 0x7F11, 0x4000, 0x4AE0}, {1, 0x537D, 0x0404, 0x4AE0}, {1, 0x0CF9, 0x1AED, 0x4AE0}, {1, 0x0CF9, 0x6512, 0x4AE0},
+    {1, 0x537D, 0x7BFB, 0x4AE0}, {1, 0x7306, 0x1AED, 0x351F}, {1, 0x2C82, 0x0404, 0x351F}, {1, 0x00EE, 0x4000, 0x351F},
+    {1, 0x2C82, 0x7BFB, 0x351F}, {1, 0x7306, 0x6512, 0x351F}, {1, 0x4BB8, 0x1BEC, 0x738C}, {1, 0x214F, 0x29B4, 0x738C},
+    {1, 0x214F, 0x564B, 0x738C}, {1, 0x4BB8, 0x6413, 0x738C}, {1, 0x65EE, 0x4000, 0x738C}, {2, 0x4000, 0x4000, 0x186A},
+    {2, 0x6367, 0x4000, 0x2E4C}, {2, 0x4AF0, 0x1E53, 0x2E4C}, {2, 0x235B, 0x2B30, 0x2E4C}, {2, 0x235B, 0x54CF, 0x2E4C},
+    {2, 0x4AF0, 0x61AC, 0x2E4C}, {2, 0x5CA4, 0x2B30, 0x51B3}, {2, 0x350F, 0x1E53, 0x51B3}, {2, 0x1C98, 0x4000, 0x51B3},
+    {2, 0x350F, 0x61AC, 0x51B3}, {2, 0x5CA4, 0x54CF, 0x51B3}, {2, 0x4000, 0x4000, 0x6795},
 };
 
-static void *lbl_1_data_D838[1555] = {
-    (void *)0x82E68000, (void *)0x80008000, (void *)0x3FB7, (void *)0x3F6D26E7, (void *)0x563B, (void *)0x3F6D34D2, (void *)0x46AC, (void *)0x2A0434D2,
-    (void *)0x2D80, (void *)0x323134D2, (void *)0x2D80, (void *)0x4CA934D2, (void *)0x46AC, (void *)0x54D734D2, (void *)0x51EE, (void *)0x32314B55,
-    (void *)0x38C2, (void *)0x2A044B55, (void *)0x2933, (void *)0x3F6D4B55, (void *)0x38C2, (void *)0x54D74B55, (void *)0x51EE, (void *)0x4CA94B55,
-    (void *)0x3FB7, (void *)0x3F6D5940, (void *)0x13FB7, (void *)0x3F6D26E7, (void *)0x1563B, (void *)0x3F6D34D2, (void *)0x146AC, (void *)0x2A0434D2,
-    (void *)0x12D80, (void *)0x323134D2, (void *)0x12D80, (void *)0x4CA934D2, (void *)0x146AC, (void *)0x54D734D2, (void *)0x151EE, (void *)0x32314B55,
-    (void *)0x138C2, (void *)0x2A044B55, (void *)0x12933, (void *)0x3F6D4B55, (void *)0x138C2, (void *)0x54D74B55, (void *)0x151EE, (void *)0x4CA94B55,
-    (void *)0x13FB7, (void *)0x3F6D5940, (void *)0x148CC, (void *)0x3F6D2899, (void *)0x150A7, (void *)0x3F6D2D74, (void *)0x14285, (void *)0x36CA2899,
-    (void *)0x144F3, (void *)0x2F512D74, (void *)0x1385E, (void *)0x3A172899, (void *)0x13203, (void *)0x35792D74, (void *)0x1385E, (void *)0x44C42899,
-    (void *)0x13203, (void *)0x49622D74, (void *)0x14285, (void *)0x48102899, (void *)0x144F3, (void *)0x4F892D74, (void *)0x15376, (void *)0x36CA3311,
-    (void *)0x14E08, (void *)0x2F513311, (void *)0x13D9A, (void *)0x29FB3311, (void *)0x134D1, (void *)0x2CD63311, (void *)0x12AAA, (void *)0x3ACF3311,
-    (void *)0x12AAA, (void *)0x440C3311, (void *)0x134D1, (void *)0x52053311, (void *)0x13D9A, (void *)0x54E03311, (void *)0x14E08, (void *)0x4F893311,
-    (void *)0x15376, (void *)0x48103311, (void *)0x15800, (void *)0x3A173C26, (void *)0x15680, (void *)0x35794401, (void *)0x14225, (void *)0x26AE3C26,
-    (void *)0x13D49, (void *)0x26AE4401, (void *)0x128EE, (void *)0x35793C26, (void *)0x1276E, (void *)0x3A174401, (void *)0x12F35, (void *)0x52053C26,
-    (void *)0x13322, (void *)0x54E04401, (void *)0x14C4C, (void *)0x54E03C26, (void *)0x15039, (void *)0x52054401, (void *)0x15800, (void *)0x44C43C26,
-    (void *)0x15680, (void *)0x49624401, (void *)0x14C4C, (void *)0x29FB3C26, (void *)0x15039, (void *)0x2CD64401, (void *)0x12F35, (void *)0x2CD63C26,
-    (void *)0x13322, (void *)0x29FB4401, (void *)0x128EE, (void *)0x49623C26, (void *)0x1276E, (void *)0x44C44401, (void *)0x14225, (void *)0x582C3C26,
-    (void *)0x13D49, (void *)0x582C4401, (void *)0x14A9D, (void *)0x2CD64D16, (void *)0x141D4, (void *)0x29FB4D16, (void *)0x13166, (void *)0x2F514D16,
-    (void *)0x12BF8, (void *)0x36CA4D16, (void *)0x12BF8, (void *)0x48104D16, (void *)0x13166, (void *)0x4F894D16, (void *)0x141D4, (void *)0x54E04D16,
-    (void *)0x14A9D, (void *)0x52054D16, (void *)0x154C4, (void *)0x440C4D16, (void *)0x154C4, (void *)0x3ACF4D16, (void *)0x14710, (void *)0x3A17578E,
-    (void *)0x14D6B, (void *)0x357952B3, (void *)0x13CE9, (void *)0x36CA578E, (void *)0x13A7B, (void *)0x2F5152B3, (void *)0x136A2, (void *)0x3F6D578E,
-    (void *)0x12EC7, (void *)0x3F6D52B3, (void *)0x13CE9, (void *)0x4810578E, (void *)0x13A7B, (void *)0x4F8952B3, (void *)0x14710, (void *)0x44C4578E,
-    (void *)0x14D6B, (void *)0x496252B3, (void *)0x14BC9, (void *)0x36A82BCD, (void *)0x13B1B, (void *)0x313D2BCD, (void *)0x130CB, (void *)0x3F6D2BCD,
-    (void *)0x13B1B, (void *)0x4D9E2BCD, (void *)0x14BC9, (void *)0x48322BCD, (void *)0x15885, (void *)0x3F6D445B, (void *)0x14761, (void *)0x27D6445B,
-    (void *)0x12BA5, (void *)0x30D9445B, (void *)0x12BA5, (void *)0x4E02445B, (void *)0x14761, (void *)0x5705445B, (void *)0x153C9, (void *)0x30D93BCC,
-    (void *)0x1380D, (void *)0x27D63BCC, (void *)0x126E9, (void *)0x3F6D3BCC, (void *)0x1380D, (void *)0x57053BCC, (void *)0x153C9, (void *)0x4E023BCC,
-    (void *)0x14453, (void *)0x313D545A, (void *)0x133A5, (void *)0x36A8545A, (void *)0x133A5, (void *)0x4832545A, (void *)0x14453, (void *)0x4D9E545A,
-    (void *)0x14EA2, (void *)0x3F6D545A, (void *)0x24011, (void *)0x3F261D8A, (void *)0x25EF5, (void *)0x3F2630A1, (void *)0x2499D, (void *)0x21C530A1,
-    (void *)0x22713, (void *)0x2CFE30A1, (void *)0x22713, (void *)0x514E30A1, (void *)0x2499D, (void *)0x5C8730A1, (void *)0x2590F, (void *)0x2CFE4F86,
-    (void *)0x23685, (void *)0x21C54F86, (void *)0x2212D, (void *)0x3F264F86, (void *)0x23685, (void *)0x5C874F86, (void *)0x2590F, (void *)0x514E4F86,
-    (void *)0x24011, (void *)0x3F26629D, (void *)0x25239, (void *)0x3F2622B2, (void *)0x245AD, (void *)0x2DE122B2, (void *)0x23160, (void *)0x347A22B2,
-    (void *)0x23160, (void *)0x49D222B2, (void *)0x245AD, (void *)0x506B22B2, (void *)0x257D6, (void *)0x2DE12DEB, (void *)0x236FD, (void *)0x23352DEB,
-    (void *)0x222B0, (void *)0x3F262DEB, (void *)0x236FD, (void *)0x5B172DEB, (void *)0x257D6, (void *)0x506B2DEB, (void *)0x260EA, (void *)0x347A4013,
-    (void *)0x24011, (void *)0x1C9C4013, (void *)0x21F38, (void *)0x347A4013, (void *)0x22BC4, (void *)0x5B174013, (void *)0x2545E, (void *)0x5B174013,
-    (void *)0x260EA, (void *)0x49D24013, (void *)0x2545E, (void *)0x23354013, (void *)0x22BC4, (void *)0x23354013, (void *)0x21F38, (void *)0x49D24013,
-    (void *)0x24011, (void *)0x61B04013, (void *)0x24925, (void *)0x2335523C, (void *)0x2284C, (void *)0x2DE1523C, (void *)0x2284C, (void *)0x506B523C,
-    (void *)0x24925, (void *)0x5B17523C, (void *)0x25D72, (void *)0x3F26523C, (void *)0x24EC2, (void *)0x347A5D75, (void *)0x23A75, (void *)0x2DE15D75,
-    (void *)0x22DE9, (void *)0x3F265D75, (void *)0x23A75, (void *)0x506B5D75, (void *)0x24EC2, (void *)0x49D25D75, (void *)0x34585, (void *)0x4E5B1483,
-    (void *)0x36B7E, (void *)0x453E31C9, (void *)0x34FDB, (void *)0x20752180, (void *)0x32180, (void *)0x2FB3208B, (void *)0x3207D, (void *)0x5DE6303D,
-    (void *)0x34E38, (void *)0x6B373AE5, (void *)0x35EF1, (void *)0x20F44FE9, (void *)0x33136, (void *)0x13A44542, (void *)0x313F0, (void *)0x399D4E5E,
-    (void *)0x32F93, (void *)0x5E655EA7, (void *)0x35DEE, (void *)0x4F285F9B, (void *)0x339E9, (void *)0x30806BA4, (void *)0x355BD, (void *)0x4D00198A,
-    (void *)0x362FD, (void *)0x49D223C1, (void *)0x34A97, (void *)0x3E2B12F8, (void *)0x34E33, (void *)0x2E261781, (void *)0x337E6, (void *)0x44501296,
-    (void *)0x32B53, (void *)0x399D16C9, (void *)0x3377D, (void *)0x56F218EA, (void *)0x32A90, (void *)0x5C5F2298, (void *)0x349EE, (void *)0x5C511D36,
-    (void *)0x34CF7, (void *)0x66632A9C, (void *)0x36729, (void *)0x375028FE, (void *)0x35D83, (void *)0x2A79234F, (void *)0x33FAC, (void *)0x21C91C5B,
-    (void *)0x32F7F, (void *)0x271B1C06, (void *)0x31C64, (void *)0x3FE221F8, (void *)0x31C0A, (void *)0x50022772, (void *)0x32E12, (void *)0x68033213,
-    (void *)0x33E08, (void *)0x6CA835CB, (void *)0x35C48, (void *)0x62B7366A, (void *)0x3667F, (void *)0x5576333C, (void *)0x36D3E, (void *)0x37833BB6,
-    (void *)0x368DD, (void *)0x2AD9463A, (void *)0x34602, (void *)0x16782B2A, (void *)0x33B50, (void *)0x11FF37A4, (void *)0x31754, (void *)0x31402E1E,
-    (void *)0x31299, (void *)0x34B63E1C, (void *)0x321B7, (void *)0x62D7407F, (void *)0x326FA, (void *)0x630450B1, (void *)0x356D0, (void *)0x66B648E5,
-    (void *)0x35C4B, (void *)0x5CEB55B5, (void *)0x36CD5, (void *)0x4A25420B, (void *)0x3681A, (void *)0x4D9B5209, (void *)0x35874, (void *)0x1BD72F76,
-    (void *)0x35DB7, (void *)0x1C033FA8, (void *)0x32323, (void *)0x21EF2A72, (void *)0x3289E, (void *)0x18243742, (void *)0x31691, (void *)0x540239ED,
-    (void *)0x31230, (void *)0x47584471, (void *)0x3441E, (void *)0x6CDC4883, (void *)0x3396C, (void *)0x686254FD, (void *)0x3515C, (void *)0x16D84E14,
-    (void *)0x34166, (void *)0x12324A5C, (void *)0x32326, (void *)0x1C2449BD, (void *)0x318EF, (void *)0x29654CEB, (void *)0x31845, (void *)0x478B5729,
-    (void *)0x321EB, (void *)0x54615CD8, (void *)0x33FC2, (void *)0x5D1163CC, (void *)0x34FEF, (void *)0x57C06421, (void *)0x3630A, (void *)0x3EF85E2F,
-    (void *)0x36364, (void *)0x2ED858B5, (void *)0x347F1, (void *)0x27E8673D, (void *)0x354DE, (void *)0x227B5D8F, (void *)0x33580, (void *)0x228A62F1,
-    (void *)0x33277, (void *)0x1877558B, (void *)0x329B1, (void *)0x31DA669D, (void *)0x31C71, (void *)0x35085C66, (void *)0x334D7, (void *)0x40B06D2F,
-    (void *)0x3313B, (void *)0x50B468A6, (void *)0x34788, (void *)0x3A8A6D91, (void *)0x3541B, (void *)0x453D695E, (void *)0x35ACE, (void *)0x3BAE1A92,
-    (void *)0x33C80, (void *)0x32DB1383, (void *)0x3291A, (void *)0x4C05198C, (void *)0x33B6A, (void *)0x64652457, (void *)0x35A22, (void *)0x5A4C24F9,
-    (void *)0x36C1A, (void *)0x3BF14D33, (void *)0x34DA7, (void *)0x136A3B42, (void *)0x31A94, (void *)0x24353A34, (void *)0x31977, (void *)0x571C4B7F,
-    (void *)0x34BD9, (void *)0x65C7573D, (void *)0x365F7, (void *)0x27BF34A8, (void *)0x33395, (void *)0x191328EA, (void *)0x31354, (void *)0x42EA32F4,
-    (void *)0x331C7, (void *)0x6B7044E5, (void *)0x364DA, (void *)0x5AA645F2, (void *)0x34404, (void *)0x1A765BD0, (void *)0x3254C, (void *)0x248F5B2E,
-    (void *)0x324A0, (void *)0x432C6595, (void *)0x342EE, (void *)0x4BFF6CA4, (void *)0x35654, (void *)0x32D5669B, (void *)0x44962, (void *)0x52A90C16,
-    (void *)0x47557, (void *)0x46A331BD, (void *)0x454A5, (void *)0x1AB51B7A, (void *)0x41CC6, (void *)0x2DA417AA, (void *)0x41AF1, (void *)0x65452B92,
-    (void *)0x451AD, (void *)0x74B83BAF, (void *)0x463E5, (void *)0x1A2F5495, (void *)0x42D29, (void *)0xABD4478, (void *)0x40980, (void *)0x38D24E6A,
-    (void *)0x42A32, (void *)0x64C064AD, (void *)0x46210, (void *)0x51D1687D, (void *)0x43574, (void *)0x2CCC7411, (void *)0x45549, (void *)0x51D10F8B,
-    (void *)0x4601F, (void *)0x5016155F, (void *)0x4695B, (void *)0x4D8F1D49, (void *)0x4708C, (void *)0x4A5B26E6, (void *)0x44D42, (void *)0x47070A14,
-    (void *)0x45075, (void *)0x3B0A0AB5, (void *)0x452D2, (void *)0x2F480DF1, (void *)0x4543E, (void *)0x2453139F, (void *)0x43F8A, (void *)0x4BAE0924,
-    (void *)0x435B0, (void *)0x441D08E1, (void *)0x42C50, (void *)0x3C550B50, (void *)0x423DF, (void *)0x34B81052, (void *)0x43F17, (void *)0x59560E08,
-    (void *)0x434CF, (void *)0x5EC4126B, (void *)0x42B0D, (void *)0x62AD1908, (void *)0x42249, (void *)0x64E1218E, (void *)0x44C87, (void *)0x5D2111FD,
-    (void *)0x44F09, (void *)0x662A1A23, (void *)0x450C7, (void *)0x6D532424, (void *)0x451AC, (void *)0x72412F82, (void *)0x47350, (void *)0x3C9E2AAD,
-    (void *)0x46EC1, (void *)0x32C124A8, (void *)0x467E1, (void *)0x29851FFB, (void *)0x45F09, (void *)0x215F1CDE, (void *)0x44949, (void *)0x1B3C1677,
-    (void *)0x43D73, (void *)0x1D8C137C, (void *)0x431B5, (void *)0x218612AF, (void *)0x426A3, (void *)0x26FB141A, (void *)0x41878, (void *)0x394A180D,
-    (void *)0x41610, (void *)0x45401A65, (void *)0x415AE, (void *)0x50F11E94, (void *)0x41755, (void *)0x5BCA2466, (void *)0x42452, (void *)0x6D3E2D3E,
-    (void *)0x42F06, (void *)0x72FE2FD6, (void *)0x43A87, (void *)0x763D3339, (void *)0x44645, (void *)0x76D3373D, (void *)0x45C77, (void *)0x6F4D38C1,
-    (void *)0x465D6, (void *)0x6790362E, (void *)0x46D55, (void *)0x5DE13417, (void *)0x47295, (void *)0x52B83296, (void *)0x4770F, (void *)0x3C7D38B3,
-    (void *)0x4760F, (void *)0x32814005, (void *)0x47265, (void *)0x29294757, (void *)0x46C3D, (void *)0x20EC4E4F, (void *)0x44D4F, (void *)0x12AA2177,
-    (void *)0x4454D, (void *)0xCD328F4, (void *)0x43D01, (void *)0x9783191, (void *)0x434D3, (void *)0x8C33AE4, (void *)0x4142F, (void *)0x2E60209C,
-    (void *)0x40DB5, (void *)0x2FF42B17, (void *)0x409A8, (void *)0x324D3699, (void *)0x4083B, (void *)0x354F4291, (void *)0x41AA0, (void *)0x6953374F,
-    (void *)0x41C1B, (void *)0x6B58437A, (void *)0x41F50, (void *)0x6B3B4F7B, (void *)0x42416, (void *)0x69005ABB, (void *)0x457BC, (void *)0x720C4633,
-    (void *)0x45C9A, (void *)0x6CEB5069, (void *)0x4600C, (void *)0x659559D4, (void *)0x461E5, (void *)0x5C6661FD, (void *)0x4769B, (void *)0x4A263D96,
-    (void *)0x4752E, (void *)0x4D28498E, (void *)0x47121, (void *)0x4F815510, (void *)0x46AA7, (void *)0x51155F8B, (void *)0x45AC0, (void *)0x1675256C,
-    (void *)0x45F86, (void *)0x143930AC, (void *)0x462BB, (void *)0x141D3CAD, (void *)0x46436, (void *)0x162248D8, (void *)0x41CF1, (void *)0x230F1E2A,
-    (void *)0x41ECB, (void *)0x19E02653, (void *)0x4223C, (void *)0x128A2FBE, (void *)0x4271B, (void *)0xD6939F4, (void *)0x41299, (void *)0x5E8931D8,
-    (void *)0x40C71, (void *)0x564C38CF, (void *)0x408C7, (void *)0x4CF44022, (void *)0x407C8, (void *)0x42F74774, (void *)0x44A04, (void *)0x76B24543,
-    (void *)0x441D6, (void *)0x75FD4E96, (void *)0x43989, (void *)0x72A25733, (void *)0x43187, (void *)0x6CCB5EB0, (void *)0x45A84, (void *)0x123752E9,
-    (void *)0x44FD0, (void *)0xC775051, (void *)0x4444F, (void *)0x9374CEE, (void *)0x43891, (void *)0x8A248EA, (void *)0x4225F, (void *)0x10284766,
-    (void *)0x41900, (void *)0x17E549F9, (void *)0x41181, (void *)0x21944C10, (void *)0x40C41, (void *)0x2CBD4D91, (void *)0x40B86, (void *)0x42D7557A,
-    (void *)0x41016, (void *)0x4CB45B7F, (void *)0x416F5, (void *)0x55F0602C, (void *)0x41FCE, (void *)0x5E156349, (void *)0x4358D, (void *)0x643969B0,
-    (void *)0x44163, (void *)0x61E96CAB, (void *)0x44D21, (void *)0x5DEE6D78, (void *)0x45833, (void *)0x587A6C0D, (void *)0x4665F, (void *)0x462B681A,
-    (void *)0x468C6, (void *)0x3A3565C2, (void *)0x46929, (void *)0x2E846193, (void *)0x46782, (void *)0x23AA5BC1, (void *)0x43FC0, (void *)0x261E721F,
-    (void *)0x44A07, (void *)0x20B16DBC, (void *)0x453C9, (void *)0x1CC8671F, (void *)0x45C8D, (void *)0x1A935E99, (void *)0x4324F, (void *)0x22536E2A,
-    (void *)0x42FCE, (void *)0x194B6604, (void *)0x42E0F, (void *)0x12225C03, (void *)0x42D2A, (void *)0xD3450A5, (void *)0x4298D, (void *)0x2DA4709C,
-    (void *)0x41EB8, (void *)0x2F5F6AC8, (void *)0x4157B, (void *)0x31E662DE, (void *)0x40E4A, (void *)0x35195941, (void *)0x43195, (void *)0x386D7613,
-    (void *)0x42E62, (void *)0x446A7572, (void *)0x42C04, (void *)0x502D7236, (void *)0x42A99, (void *)0x5B216C88, (void *)0x43F4C, (void *)0x33C77703,
-    (void *)0x44926, (void *)0x3B587746, (void *)0x45286, (void *)0x432074D7, (void *)0x45AF7, (void *)0x4ABD6FD5, (void *)0x4591E, (void *)0x45C20E70,
-    (void *)0x463E9, (void *)0x437D1579, (void *)0x45C3E, (void *)0x392F1041, (void *)0x46CE3, (void *)0x405A1F04, (void *)0x466B3, (void *)0x364F18F9,
-    (void *)0x45E54, (void *)0x2CCB151B, (void *)0x44332, (void *)0x3F9207FC, (void *)0x44621, (void *)0x32F209BE, (void *)0x43907, (void *)0x376208D9,
-    (void *)0x4482F, (void *)0x268B0E96, (void *)0x43BA4, (void *)0x2A280C4C, (void *)0x42F4F, (void *)0x2EF90CE3, (void *)0x434E9, (void *)0x52070BF8,
-    (void *)0x42A9E, (void *)0x4A010CDE, (void *)0x42A30, (void *)0x570C1189, (void *)0x420E2, (void *)0x419E10E9, (void *)0x41F97, (void *)0x4E68141F,
-    (void *)0x42011, (void *)0x5A6319C6, (void *)0x44201, (void *)0x639F14E2, (void *)0x43766, (void *)0x68CC1A87, (void *)0x4443C, (void *)0x6C6B1E4F,
-    (void *)0x42D4B, (void *)0x6C2822C8, (void *)0x4394F, (void *)0x70F725A2, (void *)0x445AA, (void *)0x730929F5, (void *)0x45862, (void *)0x5C0A1669,
-    (void *)0x45ACE, (void *)0x64C51FD9, (void *)0x4632B, (void *)0x59F61D84, (void *)0x45C44, (void *)0x6B602B80, (void *)0x46542, (void *)0x621228A2,
-    (void *)0x46C25, (void *)0x56DB2712, (void *)0x4776D, (void *)0x3FD544F2, (void *)0x474CE, (void *)0x42A35173, (void *)0x4753C, (void *)0x35974CC8,
-    (void *)0x46F15, (void *)0x44C55D75, (void *)0x470DD, (void *)0x382D59BD, (void *)0x46FE6, (void *)0x2C005498, (void *)0x4530B, (void *)0xEF32C2C,
-    (void *)0x45759, (void *)0xD6F386E, (void *)0x44A83, (void *)0x9D034A7, (void *)0x459E8, (void *)0xE73459F, (void *)0x44E21, (void *)0x9814216,
-    (void *)0x44189, (void *)0x7933E72, (void *)0x414E1, (void *)0x240527EE, (void *)0x41771, (void *)0x1B1F312B, (void *)0x40F14, (void *)0x25ED3380,
-    (void *)0x41BF4, (void *)0x144F3BE1, (void *)0x412C6, (void *)0x1D9F3E09, (void *)0x40C13, (void *)0x28D4404F, (void *)0x412D6, (void *)0x61EC3E14,
-    (void *)0x40D67, (void *)0x58C745B2, (void *)0x41512, (void *)0x63154AEB, (void *)0x40AD8, (void *)0x4E3F4DB3, (void *)0x410D4, (void *)0x58B9532F,
-    (void *)0x41966, (void *)0x61CF579C, (void *)0x44FBF, (void *)0x731C5003, (void *)0x4471B, (void *)0x713359A6, (void *)0x45435, (void *)0x6CC35A8B,
-    (void *)0x43E38, (void *)0x6C336274, (void *)0x44AFA, (void *)0x6922644F, (void *)0x45718, (void *)0x63C46426, (void *)0x46C00, (void *)0x1D894213,
-    (void *)0x469C4, (void *)0x1C60353C, (void *)0x4716F, (void *)0x26AD3A75, (void *)0x46570, (void *)0x1DA6288B, (void *)0x46E03, (void *)0x26BC2CF7,
-    (void *)0x473FF, (void *)0x31363274, (void *)0x42F18, (void *)0xC593024, (void *)0x42AA1, (void *)0x12B2259C, (void *)0x437BB, (void *)0xE412681,
-    (void *)0x427BE, (void *)0x1BB11C01, (void *)0x433DC, (void *)0x16531BD8, (void *)0x4409E, (void *)0x13421DB3, (void *)0x40769, (void *)0x3FA03B35,
-    (void *)0x4099A, (void *)0x49DE335F, (void *)0x40A08, (void *)0x3CD22EB4, (void *)0x40EF0, (void *)0x53752B8F, (void *)0x40DF9, (void *)0x4748266A,
-    (void *)0x40FC1, (void *)0x3AB022B2, (void *)0x42BCB, (void *)0x708153FB, (void *)0x43453, (void *)0x75A54B80, (void *)0x4277D, (void *)0x720647B8,
-    (void *)0x43D4D, (void *)0x77E241B5, (void *)0x430B5, (void *)0x75F43E10, (void *)0x424EE, (void *)0x71023A88, (void *)0x469F6, (void *)0x5B705839,
-    (void *)0x46FC2, (void *)0x59884CA7, (void *)0x46765, (void *)0x64564EFC, (void *)0x472C3, (void *)0x56A13FD8, (void *)0x46C10, (void *)0x61D6421D,
-    (void *)0x462E2, (void *)0x6B264446, (void *)0x43CD5, (void *)0x1BD66B45, (void *)0x43A9A, (void *)0x130A61D8, (void *)0x44770, (void *)0x16A965A0,
-    (void *)0x4392C, (void *)0xC6C5632, (void *)0x44587, (void *)0xE7E5A85, (void *)0x4518B, (void *)0x134D5D5F, (void *)0x42675, (void *)0x236B69BE,
-    (void *)0x41BAB, (void *)0x257F62A3, (void *)0x42408, (void *)0x1AB0604E, (void *)0x412B1, (void *)0x289A5915, (void *)0x41995, (void *)0x1D635785,
-    (void *)0x42292, (void *)0x141554A7, (void *)0x425B9, (void *)0x39B371B7, (void *)0x42298, (void *)0x46456FE6, (void *)0x41AEE, (void *)0x3BF86AAE,
-    (void *)0x42082, (void *)0x52AA6B0C, (void *)0x41823, (void *)0x4926672E, (void *)0x411F3, (void *)0x3F1B6123, (void *)0x43BA5, (void *)0x3FE3782B,
-    (void *)0x445D0, (void *)0x4812774E, (void *)0x438B6, (void *)0x4C837669, (void *)0x44F87, (void *)0x507C7344, (void *)0x44332, (void *)0x554C73DB,
-    (void *)0x436A7, (void *)0x58EA7191, (void *)0x449ED, (void *)0x2D6E742F, (void *)0x454A6, (void *)0x28696E9E, (void *)0x45438, (void *)0x35747349,
-    (void *)0x45EC5, (void *)0x25126661, (void *)0x45F3F, (void *)0x310C6C08, (void *)0x45DF4, (void *)0x3DD76F3E, (void *)0x53FFD, (void *)0x3F870027,
-    (void *)0x57929, (void *)0x3F87237D, (void *)0x551A8, (void *)0x927237D, (void *)0x511BC, (void *)0x1DEC237D, (void *)0x511BC, (void *)0x6122237D,
-    (void *)0x551A8, (void *)0x75E7237D, (void *)0x56E3E, (void *)0x1DEC5CAA, (void *)0x52E52, (void *)0x9275CAA, (void *)0x506D0, (void *)0x3F875CAA,
-    (void *)0x52E52, (void *)0x75E75CAA, (void *)0x56E3E, (void *)0x61225CAA, (void *)0x53FFD, (void *)0x3F878000, (void *)0x54E07, (void *)0x3F8701B7,
-    (void *)0x55B61, (void *)0x3F870652, (void *)0x56765, (void *)0x3F870DBF, (void *)0x5717D, (void *)0x3F8717A1, (void *)0x54453, (void *)0x322D01B7,
-    (void *)0x54874, (void *)0x257A0652, (void *)0x54C2A, (void *)0x1A0D0DBF, (void *)0x54F49, (void *)0x107417A1, (void *)0x534A1, (void *)0x374701B7,
-    (void *)0x529D4, (void *)0x2F6E0652, (void *)0x5201B, (void *)0x285E0DBF, (void *)0x517F1, (void *)0x226F17A1, (void *)0x534A1, (void *)0x47C801B7,
-    (void *)0x529D4, (void *)0x4FA10652, (void *)0x5201B, (void *)0x56B10DBF, (void *)0x517F1, (void *)0x5CA017A1, (void *)0x54453, (void *)0x4CE101B7,
-    (void *)0x54874, (void *)0x59950652, (void *)0x54C2A, (void *)0x65020DBF, (void *)0x54F49, (void *)0x6E9B17A1, (void *)0x575D3, (void *)0x322D204F,
-    (void *)0x56FDC, (void *)0x257A1EAD, (void *)0x5678F, (void *)0x1A0D1EAD, (void *)0x55D53, (void *)0x1074204F, (void *)0x543ED, (void *)0x833204F,
-    (void *)0x53601, (void *)0x9F31EAD, (void *)0x52892, (void *)0xE501EAD, (void *)0x51C48, (void *)0x1515204F, (void *)0x50C96, (void *)0x2AB0204F,
-    (void *)0x509F2, (void *)0x38771EAD, (void *)0x509F2, (void *)0x46971EAD, (void *)0x50C96, (void *)0x545F204F, (void *)0x51C48, (void *)0x69FA204F,
-    (void *)0x52892, (void *)0x70BE1EAD, (void *)0x53601, (void *)0x751C1EAD, (void *)0x543ED, (void *)0x76DB204F, (void *)0x55D53, (void *)0x6E9B204F,
-    (void *)0x5678F, (void *)0x65021EAD, (void *)0x56FDC, (void *)0x59951EAD, (void *)0x575D3, (void *)0x4CE1204F, (void *)0x57CD8, (void *)0x37472E59,
-    (void *)0x57D8E, (void *)0x2F6E3A11, (void *)0x57B43, (void *)0x285E4615, (void *)0x57613, (void *)0x226F51CE, (void *)0x54AF2, (void *)0x31A2E59,
-    (void *)0x543B3, (void *)0x3A11, (void *)0x53C46, (void *)0x4615, (void *)0x53508, (void *)0x31A51CE, (void *)0x509E7, (void *)0x226F2E59,
-    (void *)0x504B7, (void *)0x285E3A11, (void *)0x5026B, (void *)0x2F6E4615, (void *)0x50321, (void *)0x374751CE, (void *)0x5139B, (void *)0x69FA2E59,
-    (void *)0x517A4, (void *)0x70BE3A11, (void *)0x51DA6, (void *)0x751C4615, (void *)0x52555, (void *)0x76DB51CE, (void *)0x55AA4, (void *)0x76DB2E59,
-    (void *)0x56254, (void *)0x751C3A11, (void *)0x56856, (void *)0x70BE4615, (void *)0x56C5F, (void *)0x69FA51CE, (void *)0x57CD8, (void *)0x47C82E59,
-    (void *)0x57D8E, (void *)0x4FA13A11, (void *)0x57B43, (void *)0x56B14615, (void *)0x57613, (void *)0x5CA051CE, (void *)0x55AA4, (void *)0x8332E59,
-    (void *)0x56254, (void *)0x9F33A11, (void *)0x56856, (void *)0xE504615, (void *)0x56C5F, (void *)0x151551CE, (void *)0x5139B, (void *)0x15152E59,
-    (void *)0x517A4, (void *)0xE503A11, (void *)0x51DA6, (void *)0x9F34615, (void *)0x52555, (void *)0x83351CE, (void *)0x509E7, (void *)0x5CA02E59,
-    (void *)0x504B7, (void *)0x56B13A11, (void *)0x5026B, (void *)0x4FA14615, (void *)0x50321, (void *)0x47C851CE, (void *)0x54AF2, (void *)0x7BF52E59,
-    (void *)0x543B3, (void *)0x7F0F3A11, (void *)0x53C46, (void *)0x7F0F4615, (void *)0x53508, (void *)0x7BF551CE, (void *)0x563B2, (void *)0x15155FD8,
-    (void *)0x55768, (void *)0xE50617A, (void *)0x549F9, (void *)0x9F3617A, (void *)0x53C0D, (void *)0x8335FD8, (void *)0x522A7, (void *)0x10745FD8,
-    (void *)0x5186B, (void *)0x1A0D617A, (void *)0x5101D, (void *)0x257A617A, (void *)0x50A26, (void *)0x322D5FD8, (void *)0x50A26, (void *)0x4CE15FD8,
-    (void *)0x5101D, (void *)0x5995617A, (void *)0x5186B, (void *)0x6502617A, (void *)0x522A7, (void *)0x6E9B5FD8, (void *)0x53C0D, (void *)0x76DB5FD8,
-    (void *)0x549F9, (void *)0x751C617A, (void *)0x55768, (void *)0x70BE617A, (void *)0x563B2, (void *)0x69FA5FD8, (void *)0x57364, (void *)0x545F5FD8,
-    (void *)0x57608, (void *)0x4697617A, (void *)0x57608, (void *)0x3877617A, (void *)0x57364, (void *)0x2AB05FD8, (void *)0x54B58, (void *)0x37477E70,
-    (void *)0x55626, (void *)0x2F6E79D5, (void *)0x55FDF, (void *)0x285E7268, (void *)0x56809, (void *)0x226F6886, (void *)0x53BA6, (void *)0x322D7E70,
-    (void *)0x53786, (void *)0x257A79D5, (void *)0x533CF, (void *)0x1A0D7268, (void *)0x530B1, (void *)0x10746886, (void *)0x531F3, (void *)0x3F877E70,
-    (void *)0x52498, (void *)0x3F8779D5, (void *)0x51894, (void *)0x3F877268, (void *)0x50E7D, (void *)0x3F876886, (void *)0x53BA6, (void *)0x4CE17E70,
-    (void *)0x53786, (void *)0x599579D5, (void *)0x533CF, (void *)0x65027268, (void *)0x530B1, (void *)0x6E9B6886, (void *)0x54B58, (void *)0x47C87E70,
-    (void *)0x55626, (void *)0x4FA179D5, (void *)0x55FDF, (void *)0x56B17268, (void *)0x56809, (void *)0x5CA06886, (void *)0x55283, (void *)0x32120465,
-    (void *)0x56015, (void *)0x31F40A7D, (void *)0x556D1, (void *)0x25330A7D, (void *)0x56C28, (void *)0x31EF13EA, (void *)0x56460, (void *)0x251812A7,
-    (void *)0x55A91, (void *)0x19B913EA, (void *)0x538E9, (void *)0x29C00465, (void *)0x53CFE, (void *)0x1CCF0A7D, (void *)0x52E01, (void *)0x21AE0A7D,
-    (void *)0x540B5, (void *)0x115213EA, (void *)0x53217, (void *)0x14C112A7, (void *)0x5243F, (void *)0x1A9113EA, (void *)0x52917, (void *)0x3F870465,
-    (void *)0x51E0B, (void *)0x37A60A7D, (void *)0x51E0B, (void *)0x47690A7D, (void *)0x51443, (void *)0x309113EA, (void *)0x51303, (void *)0x3F8712A7,
-    (void *)0x51443, (void *)0x4E7E13EA, (void *)0x538E9, (void *)0x554F0465, (void *)0x52E01, (void *)0x5D610A7D, (void *)0x53CFE, (void *)0x62400A7D,
-    (void *)0x5243F, (void *)0x647D13EA, (void *)0x53217, (void *)0x6A4D12A7, (void *)0x540B5, (void *)0x6DBD13EA, (void *)0x55283, (void *)0x4CFD0465,
-    (void *)0x556D1, (void *)0x59DB0A7D, (void *)0x56015, (void *)0x4D1B0A7D, (void *)0x55A91, (void *)0x655613EA, (void *)0x56460, (void *)0x59F712A7,
-    (void *)0x56C28, (void *)0x4D2013EA, (void *)0x57F9C, (void *)0x3F8739DE, (void *)0x57F19, (void *)0x47694679, (void *)0x57F19, (void *)0x37A64679,
-    (void *)0x57B0B, (void *)0x4E7E536F, (void *)0x57CBB, (void *)0x3F8753FD, (void *)0x57B0B, (void *)0x3091536F, (void *)0x553A6, (void *)0x30639DE,
-    (void *)0x55AFC, (void *)0x5F14679, (void *)0x54BFF, (void *)0x1124679, (void *)0x56078, (void *)0xBFD536F, (void *)0x552C2, (void *)0x5C353FD,
-    (void *)0x54401, (void *)0x2BE536F, (void *)0x50C85, (void *)0x1A2239DE, (void *)0x51190, (void *)0x140F4679, (void *)0x5084C, (void *)0x20CF4679,
-    (void *)0x51902, (void *)0x10B6536F, (void *)0x50ED9, (void *)0x1BD353FD, (void *)0x5076B, (void *)0x28EC536F, (void *)0x50C85, (void *)0x64EC39DE,
-    (void *)0x5084C, (void *)0x5E404679, (void *)0x51190, (void *)0x6B004679, (void *)0x5076B, (void *)0x5622536F, (void *)0x50ED9, (void *)0x633B53FD,
-    (void *)0x51902, (void *)0x6E58536F, (void *)0x553A6, (void *)0x7C0939DE, (void *)0x54BFF, (void *)0x7DFC4679, (void *)0x55AFC, (void *)0x791E4679,
-    (void *)0x54401, (void *)0x7C51536F, (void *)0x552C2, (void *)0x794C53FD, (void *)0x56078, (void *)0x7311536F, (void *)0x57375, (void *)0x1A224649,
-    (void *)0x56E6A, (void *)0x140F39AE, (void *)0x577AE, (void *)0x20CF39AE, (void *)0x566F8, (void *)0x10B62CB7, (void *)0x57121, (void *)0x1BD32C2A,
-    (void *)0x5788F, (void *)0x28EC2CB7, (void *)0x52C54, (void *)0x3064649, (void *)0x524FD, (void *)0x5F139AE, (void *)0x533FB, (void *)0x11239AE,
-    (void *)0x51F82, (void *)0xBFD2CB7, (void *)0x52D38, (void *)0x5C32C2A, (void *)0x53BF8, (void *)0x2BE2CB7, (void *)0x5005E, (void *)0x3F874649,
-    (void *)0x500E0, (void *)0x476939AE, (void *)0x500E0, (void *)0x37A639AE, (void *)0x504EF, (void *)0x4E7E2CB7, (void *)0x5033F, (void *)0x3F872C2A,
-    (void *)0x504EF, (void *)0x30912CB7, (void *)0x52C54, (void *)0x7C094649, (void *)0x533FB, (void *)0x7DFC39AE, (void *)0x524FD, (void *)0x791E39AE,
-    (void *)0x53BF8, (void *)0x7C512CB7, (void *)0x52D38, (void *)0x794C2C2A, (void *)0x51F82, (void *)0x73112CB7, (void *)0x57375, (void *)0x64EC4649,
-    (void *)0x577AE, (void *)0x5E4039AE, (void *)0x56E6A, (void *)0x6B0039AE, (void *)0x5788F, (void *)0x56222CB7, (void *)0x57121, (void *)0x633B2C2A,
-    (void *)0x566F8, (void *)0x6E582CB7, (void *)0x54710, (void *)0x29C07BC1, (void *)0x542FB, (void *)0x1CCF75AA, (void *)0x551F9, (void *)0x21AE75AA,
-    (void *)0x53F45, (void *)0x11526C3D, (void *)0x54DE3, (void *)0x14C16D80, (void *)0x55BBB, (void *)0x1A916C3D, (void *)0x52D76, (void *)0x32127BC1,
-    (void *)0x51FE5, (void *)0x31F475AA, (void *)0x52928, (void *)0x253375AA, (void *)0x513D1, (void *)0x31EF6C3D, (void *)0x51B9A, (void *)0x25186D80,
-    (void *)0x52569, (void *)0x19B96C3D, (void *)0x52D76, (void *)0x4CFD7BC1, (void *)0x52928, (void *)0x59DB75AA, (void *)0x51FE5, (void *)0x4D1B75AA,
-    (void *)0x52569, (void *)0x65566C3D, (void *)0x51B9A, (void *)0x59F76D80, (void *)0x513D1, (void *)0x4D206C3D, (void *)0x54710, (void *)0x554F7BC1,
-    (void *)0x551F9, (void *)0x5D6175AA, (void *)0x542FB, (void *)0x624075AA, (void *)0x55BBB, (void *)0x647D6C3D, (void *)0x54DE3, (void *)0x6A4D6D80,
-    (void *)0x53F45, (void *)0x6DBD6C3D, (void *)0x556E3, (void *)0x3F877BC1, (void *)0x561EF, (void *)0x37A675AA, (void *)0x561EF, (void *)0x476975AA,
-    (void *)0x56BB6, (void *)0x30916C3D, (void *)0x56CF6, (void *)0x3F876D80, (void *)0x56BB6, (void *)0x4E7E6C3D, &lbl_1_data_AE20, &lbl_1_data_B2B8,
-    &lbl_1_data_B540, &lbl_1_data_B7C8, &lbl_1_data_BA50, &lbl_1_data_BC68, &lbl_1_data_BDC0, &lbl_1_data_BF18, &lbl_1_data_C200, &lbl_1_data_C638,
-    &lbl_1_data_CA70, &lbl_1_data_CF08, &lbl_1_data_D3A0, &lbl_1_data_D838, (void *)0x2A, (void *)0x15, (void *)0x21, (void *)0x2A,
-    (void *)0x1E, (void *)0x21, (void *)0x24, (void *)0x27, (void *)0x27, (void *)0x27, (void *)0x24, (void *)0x2A,
-    (void *)0x27, (void *)0x36, (void *)0x8F5C0AFF, (void *)0xFF0000FF, (void *)0xF1DA95FF, (void *)0x0, (void *)0x0, (void *)0x0,
-    (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0, (void *)0x0,
-    (void *)0x0, (void *)0x0, (void *)0x0, (void *)0xFF4040FF, (void *)0x40FF40FF, (void *)0x4040FFFF, (void *)0xFFFF40FF, (void *)0xFF40FFFF,
-    (void *)0x40FFFFFF, (void *)0xFF6060FF, (void *)0x60FF60FF, (void *)0x6060FFFF, (void *)0xFFFF60FF, (void *)0xFF60FFFF, (void *)0x60FFFFFF, (void *)0xF5FFFAFF,
-    (void *)0x60FFFFFF, (void *)0xFFD700FF, (void *)0xFF60FFFF, (void *)0xFFFF60FF, (void *)0x98FB98FF, (void *)0x6060FFFF, (void *)0x7FFFD4FF, (void *)0x60FF60FF,
-    (void *)0xAFEEEEFF, (void *)0x40FFFFFF, (void *)0xFF6060FF,
+static FireworkPoint gFireworkPoints13[743] = {
+    {0x82E6, 0x8000, 0x8000, 0x8000}, {0, 0x3FB7, 0x3F6D, 0x26E7}, {0, 0x563B, 0x3F6D, 0x34D2}, {0, 0x46AC, 0x2A04, 0x34D2},
+    {0, 0x2D80, 0x3231, 0x34D2}, {0, 0x2D80, 0x4CA9, 0x34D2}, {0, 0x46AC, 0x54D7, 0x34D2}, {0, 0x51EE, 0x3231, 0x4B55},
+    {0, 0x38C2, 0x2A04, 0x4B55}, {0, 0x2933, 0x3F6D, 0x4B55}, {0, 0x38C2, 0x54D7, 0x4B55}, {0, 0x51EE, 0x4CA9, 0x4B55},
+    {0, 0x3FB7, 0x3F6D, 0x5940}, {1, 0x3FB7, 0x3F6D, 0x26E7}, {1, 0x563B, 0x3F6D, 0x34D2}, {1, 0x46AC, 0x2A04, 0x34D2},
+    {1, 0x2D80, 0x3231, 0x34D2}, {1, 0x2D80, 0x4CA9, 0x34D2}, {1, 0x46AC, 0x54D7, 0x34D2}, {1, 0x51EE, 0x3231, 0x4B55},
+    {1, 0x38C2, 0x2A04, 0x4B55}, {1, 0x2933, 0x3F6D, 0x4B55}, {1, 0x38C2, 0x54D7, 0x4B55}, {1, 0x51EE, 0x4CA9, 0x4B55},
+    {1, 0x3FB7, 0x3F6D, 0x5940}, {1, 0x48CC, 0x3F6D, 0x2899}, {1, 0x50A7, 0x3F6D, 0x2D74}, {1, 0x4285, 0x36CA, 0x2899},
+    {1, 0x44F3, 0x2F51, 0x2D74}, {1, 0x385E, 0x3A17, 0x2899}, {1, 0x3203, 0x3579, 0x2D74}, {1, 0x385E, 0x44C4, 0x2899},
+    {1, 0x3203, 0x4962, 0x2D74}, {1, 0x4285, 0x4810, 0x2899}, {1, 0x44F3, 0x4F89, 0x2D74}, {1, 0x5376, 0x36CA, 0x3311},
+    {1, 0x4E08, 0x2F51, 0x3311}, {1, 0x3D9A, 0x29FB, 0x3311}, {1, 0x34D1, 0x2CD6, 0x3311}, {1, 0x2AAA, 0x3ACF, 0x3311},
+    {1, 0x2AAA, 0x440C, 0x3311}, {1, 0x34D1, 0x5205, 0x3311}, {1, 0x3D9A, 0x54E0, 0x3311}, {1, 0x4E08, 0x4F89, 0x3311},
+    {1, 0x5376, 0x4810, 0x3311}, {1, 0x5800, 0x3A17, 0x3C26}, {1, 0x5680, 0x3579, 0x4401}, {1, 0x4225, 0x26AE, 0x3C26},
+    {1, 0x3D49, 0x26AE, 0x4401}, {1, 0x28EE, 0x3579, 0x3C26}, {1, 0x276E, 0x3A17, 0x4401}, {1, 0x2F35, 0x5205, 0x3C26},
+    {1, 0x3322, 0x54E0, 0x4401}, {1, 0x4C4C, 0x54E0, 0x3C26}, {1, 0x5039, 0x5205, 0x4401}, {1, 0x5800, 0x44C4, 0x3C26},
+    {1, 0x5680, 0x4962, 0x4401}, {1, 0x4C4C, 0x29FB, 0x3C26}, {1, 0x5039, 0x2CD6, 0x4401}, {1, 0x2F35, 0x2CD6, 0x3C26},
+    {1, 0x3322, 0x29FB, 0x4401}, {1, 0x28EE, 0x4962, 0x3C26}, {1, 0x276E, 0x44C4, 0x4401}, {1, 0x4225, 0x582C, 0x3C26},
+    {1, 0x3D49, 0x582C, 0x4401}, {1, 0x4A9D, 0x2CD6, 0x4D16}, {1, 0x41D4, 0x29FB, 0x4D16}, {1, 0x3166, 0x2F51, 0x4D16},
+    {1, 0x2BF8, 0x36CA, 0x4D16}, {1, 0x2BF8, 0x4810, 0x4D16}, {1, 0x3166, 0x4F89, 0x4D16}, {1, 0x41D4, 0x54E0, 0x4D16},
+    {1, 0x4A9D, 0x5205, 0x4D16}, {1, 0x54C4, 0x440C, 0x4D16}, {1, 0x54C4, 0x3ACF, 0x4D16}, {1, 0x4710, 0x3A17, 0x578E},
+    {1, 0x4D6B, 0x3579, 0x52B3}, {1, 0x3CE9, 0x36CA, 0x578E}, {1, 0x3A7B, 0x2F51, 0x52B3}, {1, 0x36A2, 0x3F6D, 0x578E},
+    {1, 0x2EC7, 0x3F6D, 0x52B3}, {1, 0x3CE9, 0x4810, 0x578E}, {1, 0x3A7B, 0x4F89, 0x52B3}, {1, 0x4710, 0x44C4, 0x578E},
+    {1, 0x4D6B, 0x4962, 0x52B3}, {1, 0x4BC9, 0x36A8, 0x2BCD}, {1, 0x3B1B, 0x313D, 0x2BCD}, {1, 0x30CB, 0x3F6D, 0x2BCD},
+    {1, 0x3B1B, 0x4D9E, 0x2BCD}, {1, 0x4BC9, 0x4832, 0x2BCD}, {1, 0x5885, 0x3F6D, 0x445B}, {1, 0x4761, 0x27D6, 0x445B},
+    {1, 0x2BA5, 0x30D9, 0x445B}, {1, 0x2BA5, 0x4E02, 0x445B}, {1, 0x4761, 0x5705, 0x445B}, {1, 0x53C9, 0x30D9, 0x3BCC},
+    {1, 0x380D, 0x27D6, 0x3BCC}, {1, 0x26E9, 0x3F6D, 0x3BCC}, {1, 0x380D, 0x5705, 0x3BCC}, {1, 0x53C9, 0x4E02, 0x3BCC},
+    {1, 0x4453, 0x313D, 0x545A}, {1, 0x33A5, 0x36A8, 0x545A}, {1, 0x33A5, 0x4832, 0x545A}, {1, 0x4453, 0x4D9E, 0x545A},
+    {1, 0x4EA2, 0x3F6D, 0x545A}, {2, 0x4011, 0x3F26, 0x1D8A}, {2, 0x5EF5, 0x3F26, 0x30A1}, {2, 0x499D, 0x21C5, 0x30A1},
+    {2, 0x2713, 0x2CFE, 0x30A1}, {2, 0x2713, 0x514E, 0x30A1}, {2, 0x499D, 0x5C87, 0x30A1}, {2, 0x590F, 0x2CFE, 0x4F86},
+    {2, 0x3685, 0x21C5, 0x4F86}, {2, 0x212D, 0x3F26, 0x4F86}, {2, 0x3685, 0x5C87, 0x4F86}, {2, 0x590F, 0x514E, 0x4F86},
+    {2, 0x4011, 0x3F26, 0x629D}, {2, 0x5239, 0x3F26, 0x22B2}, {2, 0x45AD, 0x2DE1, 0x22B2}, {2, 0x3160, 0x347A, 0x22B2},
+    {2, 0x3160, 0x49D2, 0x22B2}, {2, 0x45AD, 0x506B, 0x22B2}, {2, 0x57D6, 0x2DE1, 0x2DEB}, {2, 0x36FD, 0x2335, 0x2DEB},
+    {2, 0x22B0, 0x3F26, 0x2DEB}, {2, 0x36FD, 0x5B17, 0x2DEB}, {2, 0x57D6, 0x506B, 0x2DEB}, {2, 0x60EA, 0x347A, 0x4013},
+    {2, 0x4011, 0x1C9C, 0x4013}, {2, 0x1F38, 0x347A, 0x4013}, {2, 0x2BC4, 0x5B17, 0x4013}, {2, 0x545E, 0x5B17, 0x4013},
+    {2, 0x60EA, 0x49D2, 0x4013}, {2, 0x545E, 0x2335, 0x4013}, {2, 0x2BC4, 0x2335, 0x4013}, {2, 0x1F38, 0x49D2, 0x4013},
+    {2, 0x4011, 0x61B0, 0x4013}, {2, 0x4925, 0x2335, 0x523C}, {2, 0x284C, 0x2DE1, 0x523C}, {2, 0x284C, 0x506B, 0x523C},
+    {2, 0x4925, 0x5B17, 0x523C}, {2, 0x5D72, 0x3F26, 0x523C}, {2, 0x4EC2, 0x347A, 0x5D75}, {2, 0x3A75, 0x2DE1, 0x5D75},
+    {2, 0x2DE9, 0x3F26, 0x5D75}, {2, 0x3A75, 0x506B, 0x5D75}, {2, 0x4EC2, 0x49D2, 0x5D75}, {3, 0x4585, 0x4E5B, 0x1483},
+    {3, 0x6B7E, 0x453E, 0x31C9}, {3, 0x4FDB, 0x2075, 0x2180}, {3, 0x2180, 0x2FB3, 0x208B}, {3, 0x207D, 0x5DE6, 0x303D},
+    {3, 0x4E38, 0x6B37, 0x3AE5}, {3, 0x5EF1, 0x20F4, 0x4FE9}, {3, 0x3136, 0x13A4, 0x4542}, {3, 0x13F0, 0x399D, 0x4E5E},
+    {3, 0x2F93, 0x5E65, 0x5EA7}, {3, 0x5DEE, 0x4F28, 0x5F9B}, {3, 0x39E9, 0x3080, 0x6BA4}, {3, 0x55BD, 0x4D00, 0x198A},
+    {3, 0x62FD, 0x49D2, 0x23C1}, {3, 0x4A97, 0x3E2B, 0x12F8}, {3, 0x4E33, 0x2E26, 0x1781}, {3, 0x37E6, 0x4450, 0x1296},
+    {3, 0x2B53, 0x399D, 0x16C9}, {3, 0x377D, 0x56F2, 0x18EA}, {3, 0x2A90, 0x5C5F, 0x2298}, {3, 0x49EE, 0x5C51, 0x1D36},
+    {3, 0x4CF7, 0x6663, 0x2A9C}, {3, 0x6729, 0x3750, 0x28FE}, {3, 0x5D83, 0x2A79, 0x234F}, {3, 0x3FAC, 0x21C9, 0x1C5B},
+    {3, 0x2F7F, 0x271B, 0x1C06}, {3, 0x1C64, 0x3FE2, 0x21F8}, {3, 0x1C0A, 0x5002, 0x2772}, {3, 0x2E12, 0x6803, 0x3213},
+    {3, 0x3E08, 0x6CA8, 0x35CB}, {3, 0x5C48, 0x62B7, 0x366A}, {3, 0x667F, 0x5576, 0x333C}, {3, 0x6D3E, 0x3783, 0x3BB6},
+    {3, 0x68DD, 0x2AD9, 0x463A}, {3, 0x4602, 0x1678, 0x2B2A}, {3, 0x3B50, 0x11FF, 0x37A4}, {3, 0x1754, 0x3140, 0x2E1E},
+    {3, 0x1299, 0x34B6, 0x3E1C}, {3, 0x21B7, 0x62D7, 0x407F}, {3, 0x26FA, 0x6304, 0x50B1}, {3, 0x56D0, 0x66B6, 0x48E5},
+    {3, 0x5C4B, 0x5CEB, 0x55B5}, {3, 0x6CD5, 0x4A25, 0x420B}, {3, 0x681A, 0x4D9B, 0x5209}, {3, 0x5874, 0x1BD7, 0x2F76},
+    {3, 0x5DB7, 0x1C03, 0x3FA8}, {3, 0x2323, 0x21EF, 0x2A72}, {3, 0x289E, 0x1824, 0x3742}, {3, 0x1691, 0x5402, 0x39ED},
+    {3, 0x1230, 0x4758, 0x4471}, {3, 0x441E, 0x6CDC, 0x4883}, {3, 0x396C, 0x6862, 0x54FD}, {3, 0x515C, 0x16D8, 0x4E14},
+    {3, 0x4166, 0x1232, 0x4A5C}, {3, 0x2326, 0x1C24, 0x49BD}, {3, 0x18EF, 0x2965, 0x4CEB}, {3, 0x1845, 0x478B, 0x5729},
+    {3, 0x21EB, 0x5461, 0x5CD8}, {3, 0x3FC2, 0x5D11, 0x63CC}, {3, 0x4FEF, 0x57C0, 0x6421}, {3, 0x630A, 0x3EF8, 0x5E2F},
+    {3, 0x6364, 0x2ED8, 0x58B5}, {3, 0x47F1, 0x27E8, 0x673D}, {3, 0x54DE, 0x227B, 0x5D8F}, {3, 0x3580, 0x228A, 0x62F1},
+    {3, 0x3277, 0x1877, 0x558B}, {3, 0x29B1, 0x31DA, 0x669D}, {3, 0x1C71, 0x3508, 0x5C66}, {3, 0x34D7, 0x40B0, 0x6D2F},
+    {3, 0x313B, 0x50B4, 0x68A6}, {3, 0x4788, 0x3A8A, 0x6D91}, {3, 0x541B, 0x453D, 0x695E}, {3, 0x5ACE, 0x3BAE, 0x1A92},
+    {3, 0x3C80, 0x32DB, 0x1383}, {3, 0x291A, 0x4C05, 0x198C}, {3, 0x3B6A, 0x6465, 0x2457}, {3, 0x5A22, 0x5A4C, 0x24F9},
+    {3, 0x6C1A, 0x3BF1, 0x4D33}, {3, 0x4DA7, 0x136A, 0x3B42}, {3, 0x1A94, 0x2435, 0x3A34}, {3, 0x1977, 0x571C, 0x4B7F},
+    {3, 0x4BD9, 0x65C7, 0x573D}, {3, 0x65F7, 0x27BF, 0x34A8}, {3, 0x3395, 0x1913, 0x28EA}, {3, 0x1354, 0x42EA, 0x32F4},
+    {3, 0x31C7, 0x6B70, 0x44E5}, {3, 0x64DA, 0x5AA6, 0x45F2}, {3, 0x4404, 0x1A76, 0x5BD0}, {3, 0x254C, 0x248F, 0x5B2E},
+    {3, 0x24A0, 0x432C, 0x6595}, {3, 0x42EE, 0x4BFF, 0x6CA4}, {3, 0x5654, 0x32D5, 0x669B}, {4, 0x4962, 0x52A9, 0x0C16},
+    {4, 0x7557, 0x46A3, 0x31BD}, {4, 0x54A5, 0x1AB5, 0x1B7A}, {4, 0x1CC6, 0x2DA4, 0x17AA}, {4, 0x1AF1, 0x6545, 0x2B92},
+    {4, 0x51AD, 0x74B8, 0x3BAF}, {4, 0x63E5, 0x1A2F, 0x5495}, {4, 0x2D29, 0x0ABD, 0x4478}, {4, 0x0980, 0x38D2, 0x4E6A},
+    {4, 0x2A32, 0x64C0, 0x64AD}, {4, 0x6210, 0x51D1, 0x687D}, {4, 0x3574, 0x2CCC, 0x7411}, {4, 0x5549, 0x51D1, 0x0F8B},
+    {4, 0x601F, 0x5016, 0x155F}, {4, 0x695B, 0x4D8F, 0x1D49}, {4, 0x708C, 0x4A5B, 0x26E6}, {4, 0x4D42, 0x4707, 0x0A14},
+    {4, 0x5075, 0x3B0A, 0x0AB5}, {4, 0x52D2, 0x2F48, 0x0DF1}, {4, 0x543E, 0x2453, 0x139F}, {4, 0x3F8A, 0x4BAE, 0x0924},
+    {4, 0x35B0, 0x441D, 0x08E1}, {4, 0x2C50, 0x3C55, 0x0B50}, {4, 0x23DF, 0x34B8, 0x1052}, {4, 0x3F17, 0x5956, 0x0E08},
+    {4, 0x34CF, 0x5EC4, 0x126B}, {4, 0x2B0D, 0x62AD, 0x1908}, {4, 0x2249, 0x64E1, 0x218E}, {4, 0x4C87, 0x5D21, 0x11FD},
+    {4, 0x4F09, 0x662A, 0x1A23}, {4, 0x50C7, 0x6D53, 0x2424}, {4, 0x51AC, 0x7241, 0x2F82}, {4, 0x7350, 0x3C9E, 0x2AAD},
+    {4, 0x6EC1, 0x32C1, 0x24A8}, {4, 0x67E1, 0x2985, 0x1FFB}, {4, 0x5F09, 0x215F, 0x1CDE}, {4, 0x4949, 0x1B3C, 0x1677},
+    {4, 0x3D73, 0x1D8C, 0x137C}, {4, 0x31B5, 0x2186, 0x12AF}, {4, 0x26A3, 0x26FB, 0x141A}, {4, 0x1878, 0x394A, 0x180D},
+    {4, 0x1610, 0x4540, 0x1A65}, {4, 0x15AE, 0x50F1, 0x1E94}, {4, 0x1755, 0x5BCA, 0x2466}, {4, 0x2452, 0x6D3E, 0x2D3E},
+    {4, 0x2F06, 0x72FE, 0x2FD6}, {4, 0x3A87, 0x763D, 0x3339}, {4, 0x4645, 0x76D3, 0x373D}, {4, 0x5C77, 0x6F4D, 0x38C1},
+    {4, 0x65D6, 0x6790, 0x362E}, {4, 0x6D55, 0x5DE1, 0x3417}, {4, 0x7295, 0x52B8, 0x3296}, {4, 0x770F, 0x3C7D, 0x38B3},
+    {4, 0x760F, 0x3281, 0x4005}, {4, 0x7265, 0x2929, 0x4757}, {4, 0x6C3D, 0x20EC, 0x4E4F}, {4, 0x4D4F, 0x12AA, 0x2177},
+    {4, 0x454D, 0x0CD3, 0x28F4}, {4, 0x3D01, 0x0978, 0x3191}, {4, 0x34D3, 0x08C3, 0x3AE4}, {4, 0x142F, 0x2E60, 0x209C},
+    {4, 0x0DB5, 0x2FF4, 0x2B17}, {4, 0x09A8, 0x324D, 0x3699}, {4, 0x083B, 0x354F, 0x4291}, {4, 0x1AA0, 0x6953, 0x374F},
+    {4, 0x1C1B, 0x6B58, 0x437A}, {4, 0x1F50, 0x6B3B, 0x4F7B}, {4, 0x2416, 0x6900, 0x5ABB}, {4, 0x57BC, 0x720C, 0x4633},
+    {4, 0x5C9A, 0x6CEB, 0x5069}, {4, 0x600C, 0x6595, 0x59D4}, {4, 0x61E5, 0x5C66, 0x61FD}, {4, 0x769B, 0x4A26, 0x3D96},
+    {4, 0x752E, 0x4D28, 0x498E}, {4, 0x7121, 0x4F81, 0x5510}, {4, 0x6AA7, 0x5115, 0x5F8B}, {4, 0x5AC0, 0x1675, 0x256C},
+    {4, 0x5F86, 0x1439, 0x30AC}, {4, 0x62BB, 0x141D, 0x3CAD}, {4, 0x6436, 0x1622, 0x48D8}, {4, 0x1CF1, 0x230F, 0x1E2A},
+    {4, 0x1ECB, 0x19E0, 0x2653}, {4, 0x223C, 0x128A, 0x2FBE}, {4, 0x271B, 0x0D69, 0x39F4}, {4, 0x1299, 0x5E89, 0x31D8},
+    {4, 0x0C71, 0x564C, 0x38CF}, {4, 0x08C7, 0x4CF4, 0x4022}, {4, 0x07C8, 0x42F7, 0x4774}, {4, 0x4A04, 0x76B2, 0x4543},
+    {4, 0x41D6, 0x75FD, 0x4E96}, {4, 0x3989, 0x72A2, 0x5733}, {4, 0x3187, 0x6CCB, 0x5EB0}, {4, 0x5A84, 0x1237, 0x52E9},
+    {4, 0x4FD0, 0x0C77, 0x5051}, {4, 0x444F, 0x0937, 0x4CEE}, {4, 0x3891, 0x08A2, 0x48EA}, {4, 0x225F, 0x1028, 0x4766},
+    {4, 0x1900, 0x17E5, 0x49F9}, {4, 0x1181, 0x2194, 0x4C10}, {4, 0x0C41, 0x2CBD, 0x4D91}, {4, 0x0B86, 0x42D7, 0x557A},
+    {4, 0x1016, 0x4CB4, 0x5B7F}, {4, 0x16F5, 0x55F0, 0x602C}, {4, 0x1FCE, 0x5E15, 0x6349}, {4, 0x358D, 0x6439, 0x69B0},
+    {4, 0x4163, 0x61E9, 0x6CAB}, {4, 0x4D21, 0x5DEE, 0x6D78}, {4, 0x5833, 0x587A, 0x6C0D}, {4, 0x665F, 0x462B, 0x681A},
+    {4, 0x68C6, 0x3A35, 0x65C2}, {4, 0x6929, 0x2E84, 0x6193}, {4, 0x6782, 0x23AA, 0x5BC1}, {4, 0x3FC0, 0x261E, 0x721F},
+    {4, 0x4A07, 0x20B1, 0x6DBC}, {4, 0x53C9, 0x1CC8, 0x671F}, {4, 0x5C8D, 0x1A93, 0x5E99}, {4, 0x324F, 0x2253, 0x6E2A},
+    {4, 0x2FCE, 0x194B, 0x6604}, {4, 0x2E0F, 0x1222, 0x5C03}, {4, 0x2D2A, 0x0D34, 0x50A5}, {4, 0x298D, 0x2DA4, 0x709C},
+    {4, 0x1EB8, 0x2F5F, 0x6AC8}, {4, 0x157B, 0x31E6, 0x62DE}, {4, 0x0E4A, 0x3519, 0x5941}, {4, 0x3195, 0x386D, 0x7613},
+    {4, 0x2E62, 0x446A, 0x7572}, {4, 0x2C04, 0x502D, 0x7236}, {4, 0x2A99, 0x5B21, 0x6C88}, {4, 0x3F4C, 0x33C7, 0x7703},
+    {4, 0x4926, 0x3B58, 0x7746}, {4, 0x5286, 0x4320, 0x74D7}, {4, 0x5AF7, 0x4ABD, 0x6FD5}, {4, 0x591E, 0x45C2, 0x0E70},
+    {4, 0x63E9, 0x437D, 0x1579}, {4, 0x5C3E, 0x392F, 0x1041}, {4, 0x6CE3, 0x405A, 0x1F04}, {4, 0x66B3, 0x364F, 0x18F9},
+    {4, 0x5E54, 0x2CCB, 0x151B}, {4, 0x4332, 0x3F92, 0x07FC}, {4, 0x4621, 0x32F2, 0x09BE}, {4, 0x3907, 0x3762, 0x08D9},
+    {4, 0x482F, 0x268B, 0x0E96}, {4, 0x3BA4, 0x2A28, 0x0C4C}, {4, 0x2F4F, 0x2EF9, 0x0CE3}, {4, 0x34E9, 0x5207, 0x0BF8},
+    {4, 0x2A9E, 0x4A01, 0x0CDE}, {4, 0x2A30, 0x570C, 0x1189}, {4, 0x20E2, 0x419E, 0x10E9}, {4, 0x1F97, 0x4E68, 0x141F},
+    {4, 0x2011, 0x5A63, 0x19C6}, {4, 0x4201, 0x639F, 0x14E2}, {4, 0x3766, 0x68CC, 0x1A87}, {4, 0x443C, 0x6C6B, 0x1E4F},
+    {4, 0x2D4B, 0x6C28, 0x22C8}, {4, 0x394F, 0x70F7, 0x25A2}, {4, 0x45AA, 0x7309, 0x29F5}, {4, 0x5862, 0x5C0A, 0x1669},
+    {4, 0x5ACE, 0x64C5, 0x1FD9}, {4, 0x632B, 0x59F6, 0x1D84}, {4, 0x5C44, 0x6B60, 0x2B80}, {4, 0x6542, 0x6212, 0x28A2},
+    {4, 0x6C25, 0x56DB, 0x2712}, {4, 0x776D, 0x3FD5, 0x44F2}, {4, 0x74CE, 0x42A3, 0x5173}, {4, 0x753C, 0x3597, 0x4CC8},
+    {4, 0x6F15, 0x44C5, 0x5D75}, {4, 0x70DD, 0x382D, 0x59BD}, {4, 0x6FE6, 0x2C00, 0x5498}, {4, 0x530B, 0x0EF3, 0x2C2C},
+    {4, 0x5759, 0x0D6F, 0x386E}, {4, 0x4A83, 0x09D0, 0x34A7}, {4, 0x59E8, 0x0E73, 0x459F}, {4, 0x4E21, 0x0981, 0x4216},
+    {4, 0x4189, 0x0793, 0x3E72}, {4, 0x14E1, 0x2405, 0x27EE}, {4, 0x1771, 0x1B1F, 0x312B}, {4, 0x0F14, 0x25ED, 0x3380},
+    {4, 0x1BF4, 0x144F, 0x3BE1}, {4, 0x12C6, 0x1D9F, 0x3E09}, {4, 0x0C13, 0x28D4, 0x404F}, {4, 0x12D6, 0x61EC, 0x3E14},
+    {4, 0x0D67, 0x58C7, 0x45B2}, {4, 0x1512, 0x6315, 0x4AEB}, {4, 0x0AD8, 0x4E3F, 0x4DB3}, {4, 0x10D4, 0x58B9, 0x532F},
+    {4, 0x1966, 0x61CF, 0x579C}, {4, 0x4FBF, 0x731C, 0x5003}, {4, 0x471B, 0x7133, 0x59A6}, {4, 0x5435, 0x6CC3, 0x5A8B},
+    {4, 0x3E38, 0x6C33, 0x6274}, {4, 0x4AFA, 0x6922, 0x644F}, {4, 0x5718, 0x63C4, 0x6426}, {4, 0x6C00, 0x1D89, 0x4213},
+    {4, 0x69C4, 0x1C60, 0x353C}, {4, 0x716F, 0x26AD, 0x3A75}, {4, 0x6570, 0x1DA6, 0x288B}, {4, 0x6E03, 0x26BC, 0x2CF7},
+    {4, 0x73FF, 0x3136, 0x3274}, {4, 0x2F18, 0x0C59, 0x3024}, {4, 0x2AA1, 0x12B2, 0x259C}, {4, 0x37BB, 0x0E41, 0x2681},
+    {4, 0x27BE, 0x1BB1, 0x1C01}, {4, 0x33DC, 0x1653, 0x1BD8}, {4, 0x409E, 0x1342, 0x1DB3}, {4, 0x0769, 0x3FA0, 0x3B35},
+    {4, 0x099A, 0x49DE, 0x335F}, {4, 0x0A08, 0x3CD2, 0x2EB4}, {4, 0x0EF0, 0x5375, 0x2B8F}, {4, 0x0DF9, 0x4748, 0x266A},
+    {4, 0x0FC1, 0x3AB0, 0x22B2}, {4, 0x2BCB, 0x7081, 0x53FB}, {4, 0x3453, 0x75A5, 0x4B80}, {4, 0x277D, 0x7206, 0x47B8},
+    {4, 0x3D4D, 0x77E2, 0x41B5}, {4, 0x30B5, 0x75F4, 0x3E10}, {4, 0x24EE, 0x7102, 0x3A88}, {4, 0x69F6, 0x5B70, 0x5839},
+    {4, 0x6FC2, 0x5988, 0x4CA7}, {4, 0x6765, 0x6456, 0x4EFC}, {4, 0x72C3, 0x56A1, 0x3FD8}, {4, 0x6C10, 0x61D6, 0x421D},
+    {4, 0x62E2, 0x6B26, 0x4446}, {4, 0x3CD5, 0x1BD6, 0x6B45}, {4, 0x3A9A, 0x130A, 0x61D8}, {4, 0x4770, 0x16A9, 0x65A0},
+    {4, 0x392C, 0x0C6C, 0x5632}, {4, 0x4587, 0x0E7E, 0x5A85}, {4, 0x518B, 0x134D, 0x5D5F}, {4, 0x2675, 0x236B, 0x69BE},
+    {4, 0x1BAB, 0x257F, 0x62A3}, {4, 0x2408, 0x1AB0, 0x604E}, {4, 0x12B1, 0x289A, 0x5915}, {4, 0x1995, 0x1D63, 0x5785},
+    {4, 0x2292, 0x1415, 0x54A7}, {4, 0x25B9, 0x39B3, 0x71B7}, {4, 0x2298, 0x4645, 0x6FE6}, {4, 0x1AEE, 0x3BF8, 0x6AAE},
+    {4, 0x2082, 0x52AA, 0x6B0C}, {4, 0x1823, 0x4926, 0x672E}, {4, 0x11F3, 0x3F1B, 0x6123}, {4, 0x3BA5, 0x3FE3, 0x782B},
+    {4, 0x45D0, 0x4812, 0x774E}, {4, 0x38B6, 0x4C83, 0x7669}, {4, 0x4F87, 0x507C, 0x7344}, {4, 0x4332, 0x554C, 0x73DB},
+    {4, 0x36A7, 0x58EA, 0x7191}, {4, 0x49ED, 0x2D6E, 0x742F}, {4, 0x54A6, 0x2869, 0x6E9E}, {4, 0x5438, 0x3574, 0x7349},
+    {4, 0x5EC5, 0x2512, 0x6661}, {4, 0x5F3F, 0x310C, 0x6C08}, {4, 0x5DF4, 0x3DD7, 0x6F3E}, {5, 0x3FFD, 0x3F87, 0x0027},
+    {5, 0x7929, 0x3F87, 0x237D}, {5, 0x51A8, 0x0927, 0x237D}, {5, 0x11BC, 0x1DEC, 0x237D}, {5, 0x11BC, 0x6122, 0x237D},
+    {5, 0x51A8, 0x75E7, 0x237D}, {5, 0x6E3E, 0x1DEC, 0x5CAA}, {5, 0x2E52, 0x0927, 0x5CAA}, {5, 0x06D0, 0x3F87, 0x5CAA},
+    {5, 0x2E52, 0x75E7, 0x5CAA}, {5, 0x6E3E, 0x6122, 0x5CAA}, {5, 0x3FFD, 0x3F87, 0x8000}, {5, 0x4E07, 0x3F87, 0x01B7},
+    {5, 0x5B61, 0x3F87, 0x0652}, {5, 0x6765, 0x3F87, 0x0DBF}, {5, 0x717D, 0x3F87, 0x17A1}, {5, 0x4453, 0x322D, 0x01B7},
+    {5, 0x4874, 0x257A, 0x0652}, {5, 0x4C2A, 0x1A0D, 0x0DBF}, {5, 0x4F49, 0x1074, 0x17A1}, {5, 0x34A1, 0x3747, 0x01B7},
+    {5, 0x29D4, 0x2F6E, 0x0652}, {5, 0x201B, 0x285E, 0x0DBF}, {5, 0x17F1, 0x226F, 0x17A1}, {5, 0x34A1, 0x47C8, 0x01B7},
+    {5, 0x29D4, 0x4FA1, 0x0652}, {5, 0x201B, 0x56B1, 0x0DBF}, {5, 0x17F1, 0x5CA0, 0x17A1}, {5, 0x4453, 0x4CE1, 0x01B7},
+    {5, 0x4874, 0x5995, 0x0652}, {5, 0x4C2A, 0x6502, 0x0DBF}, {5, 0x4F49, 0x6E9B, 0x17A1}, {5, 0x75D3, 0x322D, 0x204F},
+    {5, 0x6FDC, 0x257A, 0x1EAD}, {5, 0x678F, 0x1A0D, 0x1EAD}, {5, 0x5D53, 0x1074, 0x204F}, {5, 0x43ED, 0x0833, 0x204F},
+    {5, 0x3601, 0x09F3, 0x1EAD}, {5, 0x2892, 0x0E50, 0x1EAD}, {5, 0x1C48, 0x1515, 0x204F}, {5, 0x0C96, 0x2AB0, 0x204F},
+    {5, 0x09F2, 0x3877, 0x1EAD}, {5, 0x09F2, 0x4697, 0x1EAD}, {5, 0x0C96, 0x545F, 0x204F}, {5, 0x1C48, 0x69FA, 0x204F},
+    {5, 0x2892, 0x70BE, 0x1EAD}, {5, 0x3601, 0x751C, 0x1EAD}, {5, 0x43ED, 0x76DB, 0x204F}, {5, 0x5D53, 0x6E9B, 0x204F},
+    {5, 0x678F, 0x6502, 0x1EAD}, {5, 0x6FDC, 0x5995, 0x1EAD}, {5, 0x75D3, 0x4CE1, 0x204F}, {5, 0x7CD8, 0x3747, 0x2E59},
+    {5, 0x7D8E, 0x2F6E, 0x3A11}, {5, 0x7B43, 0x285E, 0x4615}, {5, 0x7613, 0x226F, 0x51CE}, {5, 0x4AF2, 0x031A, 0x2E59},
+    {5, 0x43B3, 0x0000, 0x3A11}, {5, 0x3C46, 0x0000, 0x4615}, {5, 0x3508, 0x031A, 0x51CE}, {5, 0x09E7, 0x226F, 0x2E59},
+    {5, 0x04B7, 0x285E, 0x3A11}, {5, 0x026B, 0x2F6E, 0x4615}, {5, 0x0321, 0x3747, 0x51CE}, {5, 0x139B, 0x69FA, 0x2E59},
+    {5, 0x17A4, 0x70BE, 0x3A11}, {5, 0x1DA6, 0x751C, 0x4615}, {5, 0x2555, 0x76DB, 0x51CE}, {5, 0x5AA4, 0x76DB, 0x2E59},
+    {5, 0x6254, 0x751C, 0x3A11}, {5, 0x6856, 0x70BE, 0x4615}, {5, 0x6C5F, 0x69FA, 0x51CE}, {5, 0x7CD8, 0x47C8, 0x2E59},
+    {5, 0x7D8E, 0x4FA1, 0x3A11}, {5, 0x7B43, 0x56B1, 0x4615}, {5, 0x7613, 0x5CA0, 0x51CE}, {5, 0x5AA4, 0x0833, 0x2E59},
+    {5, 0x6254, 0x09F3, 0x3A11}, {5, 0x6856, 0x0E50, 0x4615}, {5, 0x6C5F, 0x1515, 0x51CE}, {5, 0x139B, 0x1515, 0x2E59},
+    {5, 0x17A4, 0x0E50, 0x3A11}, {5, 0x1DA6, 0x09F3, 0x4615}, {5, 0x2555, 0x0833, 0x51CE}, {5, 0x09E7, 0x5CA0, 0x2E59},
+    {5, 0x04B7, 0x56B1, 0x3A11}, {5, 0x026B, 0x4FA1, 0x4615}, {5, 0x0321, 0x47C8, 0x51CE}, {5, 0x4AF2, 0x7BF5, 0x2E59},
+    {5, 0x43B3, 0x7F0F, 0x3A11}, {5, 0x3C46, 0x7F0F, 0x4615}, {5, 0x3508, 0x7BF5, 0x51CE}, {5, 0x63B2, 0x1515, 0x5FD8},
+    {5, 0x5768, 0x0E50, 0x617A}, {5, 0x49F9, 0x09F3, 0x617A}, {5, 0x3C0D, 0x0833, 0x5FD8}, {5, 0x22A7, 0x1074, 0x5FD8},
+    {5, 0x186B, 0x1A0D, 0x617A}, {5, 0x101D, 0x257A, 0x617A}, {5, 0x0A26, 0x322D, 0x5FD8}, {5, 0x0A26, 0x4CE1, 0x5FD8},
+    {5, 0x101D, 0x5995, 0x617A}, {5, 0x186B, 0x6502, 0x617A}, {5, 0x22A7, 0x6E9B, 0x5FD8}, {5, 0x3C0D, 0x76DB, 0x5FD8},
+    {5, 0x49F9, 0x751C, 0x617A}, {5, 0x5768, 0x70BE, 0x617A}, {5, 0x63B2, 0x69FA, 0x5FD8}, {5, 0x7364, 0x545F, 0x5FD8},
+    {5, 0x7608, 0x4697, 0x617A}, {5, 0x7608, 0x3877, 0x617A}, {5, 0x7364, 0x2AB0, 0x5FD8}, {5, 0x4B58, 0x3747, 0x7E70},
+    {5, 0x5626, 0x2F6E, 0x79D5}, {5, 0x5FDF, 0x285E, 0x7268}, {5, 0x6809, 0x226F, 0x6886}, {5, 0x3BA6, 0x322D, 0x7E70},
+    {5, 0x3786, 0x257A, 0x79D5}, {5, 0x33CF, 0x1A0D, 0x7268}, {5, 0x30B1, 0x1074, 0x6886}, {5, 0x31F3, 0x3F87, 0x7E70},
+    {5, 0x2498, 0x3F87, 0x79D5}, {5, 0x1894, 0x3F87, 0x7268}, {5, 0x0E7D, 0x3F87, 0x6886}, {5, 0x3BA6, 0x4CE1, 0x7E70},
+    {5, 0x3786, 0x5995, 0x79D5}, {5, 0x33CF, 0x6502, 0x7268}, {5, 0x30B1, 0x6E9B, 0x6886}, {5, 0x4B58, 0x47C8, 0x7E70},
+    {5, 0x5626, 0x4FA1, 0x79D5}, {5, 0x5FDF, 0x56B1, 0x7268}, {5, 0x6809, 0x5CA0, 0x6886}, {5, 0x5283, 0x3212, 0x0465},
+    {5, 0x6015, 0x31F4, 0x0A7D}, {5, 0x56D1, 0x2533, 0x0A7D}, {5, 0x6C28, 0x31EF, 0x13EA}, {5, 0x6460, 0x2518, 0x12A7},
+    {5, 0x5A91, 0x19B9, 0x13EA}, {5, 0x38E9, 0x29C0, 0x0465}, {5, 0x3CFE, 0x1CCF, 0x0A7D}, {5, 0x2E01, 0x21AE, 0x0A7D},
+    {5, 0x40B5, 0x1152, 0x13EA}, {5, 0x3217, 0x14C1, 0x12A7}, {5, 0x243F, 0x1A91, 0x13EA}, {5, 0x2917, 0x3F87, 0x0465},
+    {5, 0x1E0B, 0x37A6, 0x0A7D}, {5, 0x1E0B, 0x4769, 0x0A7D}, {5, 0x1443, 0x3091, 0x13EA}, {5, 0x1303, 0x3F87, 0x12A7},
+    {5, 0x1443, 0x4E7E, 0x13EA}, {5, 0x38E9, 0x554F, 0x0465}, {5, 0x2E01, 0x5D61, 0x0A7D}, {5, 0x3CFE, 0x6240, 0x0A7D},
+    {5, 0x243F, 0x647D, 0x13EA}, {5, 0x3217, 0x6A4D, 0x12A7}, {5, 0x40B5, 0x6DBD, 0x13EA}, {5, 0x5283, 0x4CFD, 0x0465},
+    {5, 0x56D1, 0x59DB, 0x0A7D}, {5, 0x6015, 0x4D1B, 0x0A7D}, {5, 0x5A91, 0x6556, 0x13EA}, {5, 0x6460, 0x59F7, 0x12A7},
+    {5, 0x6C28, 0x4D20, 0x13EA}, {5, 0x7F9C, 0x3F87, 0x39DE}, {5, 0x7F19, 0x4769, 0x4679}, {5, 0x7F19, 0x37A6, 0x4679},
+    {5, 0x7B0B, 0x4E7E, 0x536F}, {5, 0x7CBB, 0x3F87, 0x53FD}, {5, 0x7B0B, 0x3091, 0x536F}, {5, 0x53A6, 0x0306, 0x39DE},
+    {5, 0x5AFC, 0x05F1, 0x4679}, {5, 0x4BFF, 0x0112, 0x4679}, {5, 0x6078, 0x0BFD, 0x536F}, {5, 0x52C2, 0x05C3, 0x53FD},
+    {5, 0x4401, 0x02BE, 0x536F}, {5, 0x0C85, 0x1A22, 0x39DE}, {5, 0x1190, 0x140F, 0x4679}, {5, 0x084C, 0x20CF, 0x4679},
+    {5, 0x1902, 0x10B6, 0x536F}, {5, 0x0ED9, 0x1BD3, 0x53FD}, {5, 0x076B, 0x28EC, 0x536F}, {5, 0x0C85, 0x64EC, 0x39DE},
+    {5, 0x084C, 0x5E40, 0x4679}, {5, 0x1190, 0x6B00, 0x4679}, {5, 0x076B, 0x5622, 0x536F}, {5, 0x0ED9, 0x633B, 0x53FD},
+    {5, 0x1902, 0x6E58, 0x536F}, {5, 0x53A6, 0x7C09, 0x39DE}, {5, 0x4BFF, 0x7DFC, 0x4679}, {5, 0x5AFC, 0x791E, 0x4679},
+    {5, 0x4401, 0x7C51, 0x536F}, {5, 0x52C2, 0x794C, 0x53FD}, {5, 0x6078, 0x7311, 0x536F}, {5, 0x7375, 0x1A22, 0x4649},
+    {5, 0x6E6A, 0x140F, 0x39AE}, {5, 0x77AE, 0x20CF, 0x39AE}, {5, 0x66F8, 0x10B6, 0x2CB7}, {5, 0x7121, 0x1BD3, 0x2C2A},
+    {5, 0x788F, 0x28EC, 0x2CB7}, {5, 0x2C54, 0x0306, 0x4649}, {5, 0x24FD, 0x05F1, 0x39AE}, {5, 0x33FB, 0x0112, 0x39AE},
+    {5, 0x1F82, 0x0BFD, 0x2CB7}, {5, 0x2D38, 0x05C3, 0x2C2A}, {5, 0x3BF8, 0x02BE, 0x2CB7}, {5, 0x005E, 0x3F87, 0x4649},
+    {5, 0x00E0, 0x4769, 0x39AE}, {5, 0x00E0, 0x37A6, 0x39AE}, {5, 0x04EF, 0x4E7E, 0x2CB7}, {5, 0x033F, 0x3F87, 0x2C2A},
+    {5, 0x04EF, 0x3091, 0x2CB7}, {5, 0x2C54, 0x7C09, 0x4649}, {5, 0x33FB, 0x7DFC, 0x39AE}, {5, 0x24FD, 0x791E, 0x39AE},
+    {5, 0x3BF8, 0x7C51, 0x2CB7}, {5, 0x2D38, 0x794C, 0x2C2A}, {5, 0x1F82, 0x7311, 0x2CB7}, {5, 0x7375, 0x64EC, 0x4649},
+    {5, 0x77AE, 0x5E40, 0x39AE}, {5, 0x6E6A, 0x6B00, 0x39AE}, {5, 0x788F, 0x5622, 0x2CB7}, {5, 0x7121, 0x633B, 0x2C2A},
+    {5, 0x66F8, 0x6E58, 0x2CB7}, {5, 0x4710, 0x29C0, 0x7BC1}, {5, 0x42FB, 0x1CCF, 0x75AA}, {5, 0x51F9, 0x21AE, 0x75AA},
+    {5, 0x3F45, 0x1152, 0x6C3D}, {5, 0x4DE3, 0x14C1, 0x6D80}, {5, 0x5BBB, 0x1A91, 0x6C3D}, {5, 0x2D76, 0x3212, 0x7BC1},
+    {5, 0x1FE5, 0x31F4, 0x75AA}, {5, 0x2928, 0x2533, 0x75AA}, {5, 0x13D1, 0x31EF, 0x6C3D}, {5, 0x1B9A, 0x2518, 0x6D80},
+    {5, 0x2569, 0x19B9, 0x6C3D}, {5, 0x2D76, 0x4CFD, 0x7BC1}, {5, 0x2928, 0x59DB, 0x75AA}, {5, 0x1FE5, 0x4D1B, 0x75AA},
+    {5, 0x2569, 0x6556, 0x6C3D}, {5, 0x1B9A, 0x59F7, 0x6D80}, {5, 0x13D1, 0x4D20, 0x6C3D}, {5, 0x4710, 0x554F, 0x7BC1},
+    {5, 0x51F9, 0x5D61, 0x75AA}, {5, 0x42FB, 0x6240, 0x75AA}, {5, 0x5BBB, 0x647D, 0x6C3D}, {5, 0x4DE3, 0x6A4D, 0x6D80},
+    {5, 0x3F45, 0x6DBD, 0x6C3D}, {5, 0x56E3, 0x3F87, 0x7BC1}, {5, 0x61EF, 0x37A6, 0x75AA}, {5, 0x61EF, 0x4769, 0x75AA},
+    {5, 0x6BB6, 0x3091, 0x6C3D}, {5, 0x6CF6, 0x3F87, 0x6D80}, {5, 0x6BB6, 0x4E7E, 0x6C3D},
 };
+
+static FireworkPoint *gFireworkShapes[14] = {
+    gFireworkPoints0, gFireworkPoints1, gFireworkPoints2, gFireworkPoints3,
+    gFireworkPoints4, gFireworkPoints5, gFireworkPoints6, gFireworkPoints7,
+    gFireworkPoints8, gFireworkPoints9, gFireworkPoints10, gFireworkPoints11,
+    gFireworkPoints12, gFireworkPoints13,
+};
+
+/* Speed of each shape. The game keeps the same numbers scaled by 10000 / 3. */
+static s32 gFireworkSpeedScales[14] = {
+    42, 21, 33, 42, 30, 33, 36, 39, 39, 39, 36, 42, 39, 54,
+};
+
+static u32 lbl_1_data_EFE0[3] = {
+    0x8F5C0AFF, 0xFF0000FF, 0xF1DA95FF,
+};
+
+/* A shape's own colours, or NULL for a part of gFireworkColors. */
+static u32 *gFireworkShapeColors[14] = {NULL};
+
+static u32 gFireworkColors[24] = {
+    0xFF4040FF, 0x40FF40FF, 0x4040FFFF, 0xFFFF40FF, 0xFF40FFFF, 0x40FFFFFF,
+    0xFF6060FF, 0x60FF60FF, 0x6060FFFF, 0xFFFF60FF, 0xFF60FFFF, 0x60FFFFFF,
+    0xF5FFFAFF, 0x60FFFFFF, 0xFFD700FF, 0xFF60FFFF, 0xFFFF60FF, 0x98FB98FF,
+    0x6060FFFF, 0x7FFFD4FF, 0x60FF60FF, 0xAFEEEEFF, 0x40FFFFFF, 0xFF6060FF,
+};
+
 static s32 lbl_1_data_F084 = 0x100;
 static s32 lbl_1_data_F088 = 2;
 static f32 lbl_1_data_F08C = 0.0003f;
 static f32 lbl_1_data_F090 = 0.0004f;
 static f32 lbl_1_data_F094 = 0.005f;
 static f32 lbl_1_data_F098 = 0.003f;
-static Vec lbl_1_data_F09C = {0.0f, -20.0f, 10.0f};
+static Vec gFireworkPos = {0.0f, -20.0f, 10.0f};
 
-static u8 lbl_1_data_F0A8[20] = {
-    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-    0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x14, 0x15, 0x16,
-    0x17, 0x18, 0x00, 0x00,
+/* Words of an effect's parameters. 1-16 are the fields of ParticlePreset (debug/particle_editor.h). */
+enum EFFECT_PARAM {
+    EFFECT_PARAM_TEX_INDEX = 1,
+    EFFECT_PARAM_NUM,
+    EFFECT_PARAM_SIZE,
+    EFFECT_PARAM_SPEED,
+    EFFECT_PARAM_SLOWDOWN,
+    EFFECT_PARAM_LIFE,
+    EFFECT_PARAM_LIFE_TURN,
+    EFFECT_PARAM_SCALE_UP,
+    EFFECT_PARAM_SCALE_DOWN,
+    EFFECT_PARAM_ADDITIVE,
+    EFFECT_PARAM_MAX_ALPHA,
+    EFFECT_PARAM_SP_ANGLE,
+    EFFECT_PARAM_H_ANG_MAX,
+    EFFECT_PARAM_V_ANG_MIN,
+    EFFECT_PARAM_V_ANG_MAX,
+    EFFECT_PARAM_COLOR,
+    EFFECT_PARAM_20 = 20,
+    EFFECT_PARAM_21,
+    EFFECT_PARAM_22,
+    EFFECT_PARAM_VELOCITY,
+    EFFECT_PARAM_ACCELERATION,
 };
 
-static s32 lbl_1_data_F0BC[20] = {
+static u8 gEffectParamMap[20] = {
+    EFFECT_PARAM_TEX_INDEX, EFFECT_PARAM_NUM, EFFECT_PARAM_SIZE,
+    EFFECT_PARAM_SPEED, EFFECT_PARAM_SLOWDOWN, EFFECT_PARAM_LIFE,
+    EFFECT_PARAM_LIFE_TURN, EFFECT_PARAM_SCALE_UP, EFFECT_PARAM_SCALE_DOWN,
+    EFFECT_PARAM_ADDITIVE, EFFECT_PARAM_MAX_ALPHA, EFFECT_PARAM_SP_ANGLE,
+    EFFECT_PARAM_H_ANG_MAX, EFFECT_PARAM_20, EFFECT_PARAM_21,
+    EFFECT_PARAM_22, EFFECT_PARAM_VELOCITY, EFFECT_PARAM_ACCELERATION,
+};
+
+static s32 gBurstEffectParams[20] = {
     0x0, 0x4, 0x14, 0x13880, 0x7530, 0x130B0, 0x3C, 0xA,
     0x1A9C8, 0x18A88, 0x0, 0x28, 0xC35000, 0x0, 0x0, 0x0,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F10C[26] = {
+static s32 gMovingEffectParams[26] = {
     0x0, 0x4, 0x2, 0x13880, 0x7530, 0x130B0, 0x32, 0x5,
     0x1A9C8, 0x18A88, 0x0, 0x28, 0xC35000, 0x7A1200, 0x0, 0x0,
     -256, 0x0, 0x0, 0x0, 0x0, 0x9C40, 0x80, 0x40,
     0xC350, -1000,
 };
 
-static s32 *lbl_1_data_F174[2] = {&lbl_1_data_F10C[18], (s32 *)lbl_800F787C};
+static s32 *gFootEffectParams[2] = {&gMovingEffectParams[18], (s32 *)lbl_800F787C};
 
-static u16 lbl_1_data_F17C[6] = {
+static u16 gFlareEffectPartIds[6] = {
     0x0007, 0x0008, 0x0004, 0x0005, 0x0006, 0xFFFF,
 };
 
-static s32 lbl_1_data_F188[20] = {
+static s32 gFirePreset[20] = {
     0x0, 0x7, 0x3, 0x186A0, 0x7530, 0x2710, 0xC, 0x8,
     0x1ADB0, 0xC350, 0x0, 0x3C, 0x44AA20, 0x1312D00, 0x0, 0x1E8480,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F1D8[20] = {
+static s32 gSubFirePreset[20] = {
     0x0, 0x7, 0xA, 0x4650, 0x4E20, 0xEA60, 0xC, 0x6,
     0x1A9C8, 0x18A88, 0x0, 0x3C, 0x44AA20, 0x8F6EC0, -1000000, 0x44AA20,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F228[20] = {
+static s32 gSmokePreset[20] = {
     0x0, 0x4, 0x1, 0xEA60, 0x2710, 0xC350, 0x1E, 0x8,
     0x19640, 0x19E0F, 0x0, 0x5A, 0xC35000, 0x989680, 0xF4240, 0x5B8D80,
     0x3C3C3C00, 0x0, 0x124F8, 0x0,
 };
 
-static s32 *lbl_1_data_F278[3] = {lbl_1_data_F188, lbl_1_data_F1D8, lbl_1_data_F228};
+static s32 *gFirePresets[3] = {gFirePreset, gSubFirePreset, gSmokePreset};
 
-static DbgRowTbl gMotionSetList;
+static MotionSetList gMotionSetList;
 
 // .text:0x00017D90 size:0x16C
 void charView_init(void) {
@@ -2142,8 +2185,8 @@ void charView_init(void) {
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_initSlots;
     charView_applyMotionSet(0);
-    while ((s8)gMotionSetList.tbl[gMotionSetList.cur].name[0] != 0) {
-        gMotionSetList.cur++;
+    while ((s8)gMotionSetList.sets[gMotionSetList.count].name[0] != 0) {
+        gMotionSetList.count++;
     }
 }
 
@@ -2151,38 +2194,38 @@ void charView_init(void) {
 void charView_initSlots(void) {
     s32 i;
     s32 first;
-    lbl_1_bss_5F62 = -1;
-    lbl_1_bss_5F60 = 4;
+    gGroundTextureIndex = -1;
+    gGroundTextureRepeat = 4;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_1_bss_60A4[i] = gCharViewCharacterIds[i] != -1;
+        gHasHandFiles[i] = gCharViewCharacterIds[i] != -1;
     }
     for (i = 0; i < 1; i++) {
-        for (first = 0; first < 7; first++) {
-            if (lbl_1_data_2390[i * 7 + first] != 0) {
+        for (first = 0; first < MOTION_CATEGORY_COUNT; first++) {
+            if (gMotionCategoryEnabled[i * MOTION_CATEGORY_COUNT + first] != 0) {
                 break;
             }
         }
-        lbl_1_bss_68FC.f40[i] = CHAR_ID_MARIO;
-        lbl_1_bss_6940[i].f44 = first;
-        lbl_1_bss_6940[i].f45 = 0;
-        lbl_1_bss_6940[i].f46 = 0;
+        gCharViewScene.characters[i] = CHAR_ID_MARIO;
+        gMotionSelection[i].category = first;
+        gMotionSelection[i].motion = 0;
+        gMotionSelection[i].reducedModel = 0;
     }
-    lbl_1_bss_5F5C = 0;
+    gMotionChangeState = MOTION_CHANGE_NONE;
     currentDrawingItem->func = charView_selectCharacterTask;
     fn_80052D70();
 }
 
-static inline void dbgSetFrame(DbgActorEnt *obj, f32 frame) {
+static inline void dbgSetFrame(ActorObjectEntry *obj, f32 frame) {
     obj->frame = frame;
     obj->framePending = TRUE;
 }
 
-static inline void dbgSetSpeed(DbgActorEnt *obj, f32 speed) {
+static inline void dbgSetSpeed(ActorObjectEntry *obj, f32 speed) {
     obj->speed = speed;
     obj->speedPending = TRUE;
 }
 
-static inline void dbgSetAnim(DbgActorEnt *obj, void *anim, u16 frame) {
+static inline void dbgSetAnim(ActorObjectEntry *obj, void *anim, u16 frame) {
     obj->anim = anim;
     obj->seqNum = frame;
     obj->frame = 0.0f;
@@ -2193,29 +2236,29 @@ static inline void dbgSetAnim(DbgActorEnt *obj, void *anim, u16 frame) {
 }
 
 static inline void dbgMoveActor(void) {
-    u8 *in = (u8 *)&g_PadInput;
-    DbgActor *a = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+    PadInput *pad = &g_PadInput[0];
+    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     f32 z, y, x;
     x = a->pos.x;
     y = a->pos.y;
     z = a->pos.z;
-    x += (s8)in[0x10] / 768.0f;
-    z += (s8)in[0x11] / 768.0f;
-    y += in[0x15] / 768.0f;
-    y -= in[0x14] / 768.0f;
-    lbl_1_data_AD0C[1] -= (s8)in[0x12] / 512.0f;
-    lbl_1_data_AD0C[0] -= (s8)in[0x13] / 512.0f;
+    x += pad->stickX / 768.0f;
+    z += pad->stickY / 768.0f;
+    y += pad->triggerR / 768.0f;
+    y -= pad->triggerL / 768.0f;
+    gModelRotation.y -= pad->substickX / 512.0f;
+    gModelRotation.x -= pad->substickY / 512.0f;
     a->pos.x = x;
     a->pos.y = y;
     a->pos.z = z;
-    a->rotX = lbl_1_data_AD0C[0];
-    a->rotY = lbl_1_data_AD0C[1];
-    a->rotZ = lbl_1_data_AD0C[2];
+    a->rotX = gModelRotation.x;
+    a->rotY = gModelRotation.y;
+    a->rotZ = gModelRotation.z;
 }
 
 // .text:0x000179CC size:0x190
 void charView_updateCamera(void) {
-    switch (lbl_1_bss_5F72) {
+    switch (gCharViewCameraMode) {
     case 0:
         charView_freeCamera(&gCharViewCamera);
         break;
@@ -2237,29 +2280,29 @@ void charView_update(void) {
     BOOL f;
     gCharViewPages[gCharViewPage]();
     f = FALSE;
-    if (gCharViewPage != 0) {
-        if (lbl_1_bss_5F68 == 0 || lbl_1_bss_5F64 != 0.0f) {
+    if (gCharViewPage != CHAR_VIEW_PAGE_TOP) {
+        if (gMotionPaused == 0 || gMotionStep != 0.0f) {
             f = TRUE;
         }
     }
-    lbl_1_bss_3215 = f;
-    if (lbl_1_bss_5F5C == 1) {
-        insertSceneTask(fn_1_107B8, 0xFF);
-        lbl_1_bss_5F5C = 2;
+    gMotionAdvancing = f;
+    if (gMotionChangeState == MOTION_CHANGE_REQUESTED) {
+        insertSceneTask(charView_applyMotionTask, 0xFF);
+        gMotionChangeState = MOTION_CHANGE_STARTED;
     }
     charView_updateCamera();
-    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
+    PSMTXCopy(gCharViewCamera.view, gCharViewScene.view);
     charView_updateModels();
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AAC4[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
-    if (lbl_1_bss_3078 != 0) {
-        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
+    PSMTXCopy(gCharViewScene.view, gBoneDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
+    if (gShowSpotlight != 0) {
+        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AA54[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
-    if (*(u8 *)&lbl_1_data_1F1A != 0) {
-        PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_A9E4[drawBufferIndex].mtx);
-        addDrawCallback(9, &lbl_1_data_A9E4[drawBufferIndex]);
+    PSMTXCopy(gCharViewScene.view, gGroundDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
+    if (gShowCaptureCube != 0) {
+        PSMTXCopy(gCharViewScene.view, gCaptureCubeDraw[drawBufferIndex].mtx);
+        addDrawCallback(9, &gCaptureCubeDraw[drawBufferIndex]);
     }
     lbl_803C5090.f1D = 1;
     lbl_803C5090.f0 = 1.0f;
@@ -2269,7 +2312,7 @@ void charView_update(void) {
     lbl_803C5090.fC = 0.0f;
     lbl_803C5090.h14 = 0x1C0;
     startScreenCaptureTask();
-    addDrawCallback(0, &lbl_1_data_AC7C[drawBufferIndex]);
+    addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
 
 // .text:0x000176EC size:0x20
@@ -2277,236 +2320,270 @@ void charView_selectCharacterTask(void) {
     charView_selectCharacter();
 }
 
+/* States of charView_loadCharacter. Nothing leads to LOAD_BALL or its two followers. */
+enum LOAD_STATE {
+    LOAD_STAR_TEXTURE,
+    LOAD_WAIT_STAR_TEXTURE,
+    LOAD_FIRST_SLOT,
+    LOAD_NEXT_SLOT,
+    LOAD_MODEL,
+    LOAD_WAIT_MODEL,
+    LOAD_BATTER,
+    LOAD_WAIT_BATTER,
+    LOAD_RUNNER,
+    LOAD_WAIT_RUNNER,
+    LOAD_FIELDER,
+    LOAD_WAIT_FIELDER,
+    LOAD_PITCHER,
+    LOAD_WAIT_PITCHER,
+    LOAD_CATCHER,
+    LOAD_WAIT_CATCHER,
+    LOAD_DIR,
+    LOAD_WAIT_DIR,
+    LOAD_OTHER,
+    LOAD_WAIT_OTHER,
+    LOAD_HAND_POSES,
+    LOAD_WAIT_HAND_POSES,
+    LOAD_HAND_FILES,
+    LOAD_WAIT_HAND_FILES,
+    LOAD_BALL,
+    LOAD_WAIT_BALL,
+    LOAD_BALL_POINTERS,
+    LOAD_ATTACH_MODELS,
+    LOAD_WAIT_ATTACH_MODELS,
+    LOAD_DONE,
+};
+
 // .text:0x00016978 size:0xD74
 void charView_loadCharacter(void) {
     s32 i;
     switch (currentDrawingItem->state) {
-    case 0: {
+    case LOAD_STAR_TEXTURE: {
         DbgScene *d;
-        lbl_1_bss_3098 = 0;
+        gStarTexture = 0;
         d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
         d->state = 0;
         currentDrawingItem->state++;
         break;
     }
-    case 1:
-        if (lbl_1_bss_3098 != 0) {
-            setEffectTexture((void *)lbl_1_bss_3098);
+    case LOAD_WAIT_STAR_TEXTURE:
+        if (gStarTexture != 0) {
+            setEffectTexture((void *)gStarTexture);
             currentDrawingItem->state++;
         }
         break;
-    case 2:
-        lbl_1_bss_5F73 = 0;
-        currentDrawingItem->state = 4;
+    case LOAD_FIRST_SLOT:
+        gCharViewSlot = 0;
+        currentDrawingItem->state = LOAD_MODEL;
         break;
-    case 3:
-        lbl_1_bss_5F73++;
-        if (lbl_1_bss_5F73 == 1) {
-            currentDrawingItem->state = 0x1B;
+    case LOAD_NEXT_SLOT:
+        gCharViewSlot++;
+        if (gCharViewSlot == 1) {
+            currentDrawingItem->state = LOAD_ATTACH_MODELS;
         } else {
-            currentDrawingItem->state = 4;
+            currentDrawingItem->state = LOAD_MODEL;
         }
         break;
-    case 4:
-        i = lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13;
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p8 =
-            ARAMTransfer(&CharacterMotionFiles_debug[lbl_1_bss_3074 + i + lbl_1_bss_6940[lbl_1_bss_5F73].f46], 0, 0, 0);
+    case LOAD_MODEL:
+        i = gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT;
+        hugeAnimStruct.poolObjects[gCharViewSlot].file =
+            ARAMTransfer(&CharacterMotionFiles_debug[gMotionFileSetOffset + i + gMotionSelection[gCharViewSlot].reducedModel], 0, 0, 0);
         currentDrawingItem->state++;
         break;
-    case 5:
+    case LOAD_WAIT_MODEL:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            currentDrawingItem->state = 6;
+            currentDrawingItem->state = LOAD_BATTER;
         }
         break;
-    case 6:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 0] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 2], 0, 0, 0);
+    case LOAD_BATTER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_BATTER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_BATTER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = NULL;
-            currentDrawingItem->state = 8;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER] = NULL;
+            currentDrawingItem->state = LOAD_RUNNER;
         }
         break;
-    case 7:
+    case LOAD_WAIT_BATTER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_BATTER]);
             currentDrawingItem->state++;
         }
         break;
-    case 8:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 1] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 3], 0, 0, 0);
+    case LOAD_RUNNER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_RUNNER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_RUNNER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = NULL;
-            currentDrawingItem->state = 10;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER] = NULL;
+            currentDrawingItem->state = LOAD_FIELDER;
         }
         break;
-    case 9:
+    case LOAD_WAIT_RUNNER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_RUNNER]);
             currentDrawingItem->state++;
         }
         break;
-    case 10:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 2] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 4], 0, 0, 0);
+    case LOAD_FIELDER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_FIELDER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_FIELDER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = NULL;
-            currentDrawingItem->state = 12;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER] = NULL;
+            currentDrawingItem->state = LOAD_PITCHER;
         }
         break;
-    case 11:
+    case LOAD_WAIT_FIELDER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_FIELDER]);
             currentDrawingItem->state++;
         }
         break;
-    case 12:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 3] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 5], 0, 0, 0);
+    case LOAD_PITCHER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_PITCHER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_PITCHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = NULL;
-            currentDrawingItem->state = 14;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER] = NULL;
+            currentDrawingItem->state = LOAD_CATCHER;
         }
         break;
-    case 13:
+    case LOAD_WAIT_PITCHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_PITCHER]);
             currentDrawingItem->state++;
         }
         break;
-    case 14:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 4] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 6], 0, 0, 0);
+    case LOAD_CATCHER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_CATCHER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_CATCHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = NULL;
-            currentDrawingItem->state = 18;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER] = NULL;
+            currentDrawingItem->state = LOAD_OTHER; // BUG: skips LOAD_DIR
         }
         break;
-    case 15:
+    case LOAD_WAIT_CATCHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_CATCHER]);
             currentDrawingItem->state++;
         }
         break;
-    case 16:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 5] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 7], 0, 0, 0);
+    case LOAD_DIR:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_DIR] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_DIR], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = NULL;
-            currentDrawingItem->state = 18;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR] = NULL;
+            currentDrawingItem->state = LOAD_OTHER;
         }
         break;
-    case 17:
+    case LOAD_WAIT_DIR:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_DIR]);
             currentDrawingItem->state++;
         }
         break;
-    case 18:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 8], 0, 0, 0);
+    case LOAD_OTHER:
+        if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.characters[gCharViewSlot] * CHARACTER_FILE_COUNT + CHARACTER_FILE_MOTIONS + MOTION_CATEGORY_OTHER], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER] = NULL;
             currentDrawingItem->state = currentDrawingItem->state + 1;
         }
         break;
-    case 19:
+    case LOAD_WAIT_OTHER:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
-                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6]);
+            if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
+                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_CATEGORY_OTHER]);
             }
             currentDrawingItem->state++;
         }
         break;
-    case 20:
-        if (lbl_1_bss_3070 == 0 || hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p8->f10 == 0) {
-            currentDrawingItem->state = 0x16;
+    case LOAD_HAND_POSES:
+        if (gLoadHandPoses == 0 || hugeAnimStruct.poolObjects[gCharViewSlot].file->handAnims == 0) {
+            currentDrawingItem->state = LOAD_HAND_FILES;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] = (void *)&lbl_1_bss_6988[lbl_1_bss_5F73];
-            switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE] = (void *)&gHandPoseState[gCharViewSlot];
+            switch (gCharViewScene.characters[gCharViewSlot]) {
             case CHAR_ID_MARIO:
-                *(void **)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
+                ((HandPoseState *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE])->file = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
                 currentDrawingItem->state++;
                 break;
             default:
-                lbl_1_bss_3070 = 0;
-                currentDrawingItem->state = 0x16;
+                gLoadHandPoses = 0;
+                currentDrawingItem->state = LOAD_HAND_FILES;
                 break;
             }
         }
         break;
-    case 21:
+    case LOAD_WAIT_HAND_POSES:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
-    case 22: {
-        s16 v = gCharViewCharacterIds[lbl_1_bss_68FC.f40[lbl_1_bss_5F73]];
+    case LOAD_HAND_FILES: {
+        s16 v = gCharViewCharacterIds[gCharViewScene.characters[gCharViewSlot]];
         if (v >= 0) {
-            lbl_1_bss_60A0[lbl_1_bss_5F73] = (u32)ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
+            gHandFiles[gCharViewSlot] = ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            currentDrawingItem->state = 3;
+            currentDrawingItem->state = LOAD_NEXT_SLOT;
         }
         break;
     }
-    case 23:
+    case LOAD_WAIT_HAND_FILES:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            currentDrawingItem->state = 3;
+            currentDrawingItem->state = LOAD_NEXT_SLOT;
         }
         break;
-    case 24:
+    case LOAD_BALL:
         hugeAnimStruct.actLayout = ARAMTransfer(DebugBallFiles, 0, 0, 0);
         currentDrawingItem->state++;
         break;
-    case 25:
+    case LOAD_WAIT_BALL:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
-    case 26: {
+    case LOAD_BALL_POINTERS: {
         u32 base = (u32)hugeAnimStruct.actLayout;
         charView_applyMotionSet(0);
         for (i = 0; i < 0x50; i++) {
             ((u32 *)hugeAnimStruct.actLayout)[i] = base + ((u32 *)base)[i];
         }
-        currentDrawingItem->state = 0x1B;
+        currentDrawingItem->state = LOAD_ATTACH_MODELS;
         break;
     }
-    case 27:
-        lbl_1_bss_60DC = ARAMTransfer(lbl_1_data_A950, 0, 0, 0);
-        currentDrawingItem->state = 0x1C;
+    case LOAD_ATTACH_MODELS:
+        gAttachModelData = ARAMTransfer(gAttachModelFile, 0, 0, 0);
+        currentDrawingItem->state = LOAD_WAIT_ATTACH_MODELS;
         break;
-    case 28:
+    case LOAD_WAIT_ATTACH_MODELS:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             void *geo;
             void *layout;
-            lbl_1_bss_60E0 = ActorObjectInitTable(5);
+            gAttachModels = ActorObjectInitTable(5);
             for (i = 0; i < 15; i++) {
-                if (((u32 *)lbl_1_bss_60DC)[i] != 0) {
+                if (((u32 *)gAttachModelData)[i] != 0) {
                     void *tex;
-                    ((u32 *)lbl_1_bss_60DC)[i] += (u32)lbl_1_bss_60DC;
+                    ((u32 *)gAttachModelData)[i] += (u32)gAttachModelData;
                     switch (i) {
                     case 0:
                     case 3:
                     case 6:
                     case 9:
                     case 12:
-                        layout = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        layout = (void *)((u32 *)gAttachModelData)[i];
                         LoadActorLayout(layout);
                         break;
                     case 1:
@@ -2514,7 +2591,7 @@ void charView_loadCharacter(void) {
                     case 7:
                     case 10:
                     case 13:
-                        geo = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        geo = (void *)((u32 *)gAttachModelData)[i];
                         convertGeometryAndSknHeader(geo, NULL);
                         haveActLayoutPointToGeoHeader(layout, geo);
                         break;
@@ -2523,19 +2600,19 @@ void charView_loadCharacter(void) {
                     case 8:
                     case 11:
                     case 14:
-                        tex = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        tex = (void *)((u32 *)gAttachModelData)[i];
                         convertTextureHeader(tex);
                         UpdateTexturePalettePointers(geo, tex);
-                        animateBallRelated(lbl_1_bss_60E0, i / 3, i / 3, layout, 0, 0);
+                        animateBallRelated(gAttachModels, i / 3, i / 3, layout, 0, 0);
                         break;
                     }
                 }
             }
-            currentDrawingItem->state = 0x1D;
+            currentDrawingItem->state = LOAD_DONE;
         }
         break;
-    case 29:
-        lbl_1_bss_5F73 = 0;
+    case LOAD_DONE:
+        gCharViewSlot = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_finishLoad;
         break;
@@ -2545,15 +2622,15 @@ void charView_loadCharacter(void) {
 // .text:0x000168C8 size:0xB0
 void charView_finishLoad(void) {
     DbgScene *s = (DbgScene *)currentDrawingItem;
-    if (!lbl_1_bss_3084) {
-        lbl_1_bss_3084 = TRUE;
+    if (!gModelSetupDone) {
+        gModelSetupDone = TRUE;
         s->tick = OSGetTick();
         charView_setupModel();
         s->tick = OSGetTick() - s->tick;
     } else {
-        lbl_1_bss_3084 = FALSE;
+        gModelSetupDone = FALSE;
         s->state = 0;
-        if (hugeAnimStruct.poolObjects[0].p8->f10 != 0) {
+        if (hugeAnimStruct.poolObjects[0].file->handAnims != 0) {
             currentDrawingItem->func = charView_update;
         } else {
             currentDrawingItem->func = charView_update;
@@ -2561,33 +2638,47 @@ void charView_finishLoad(void) {
     }
 }
 
+enum LIGHT_ROW {
+    LIGHT_ROW_LIGHT,
+    LIGHT_ROW_RED,
+    LIGHT_ROW_GREEN,
+    LIGHT_ROW_BLUE,
+    LIGHT_ROW_POSITION_X,
+    LIGHT_ROW_POSITION_Y,
+    LIGHT_ROW_POSITION_Z,
+    LIGHT_ROW_DIRECTION_X,
+    LIGHT_ROW_DIRECTION_Y,
+    LIGHT_ROW_DIRECTION_Z,
+    LIGHT_ROW_COUNT,
+};
+
 // .text:0x000165E0 size:0x2E8
 void charView_editLights(void) {
-    DbgLight *light = ((DbgLight*)hugeAnimStruct.lights[gCharViewLightIndex]);
+    DbgLight *light = hugeAnimStruct.lights[gCharViewLightIndex];
     s16 step = 0;
-    u16 b = BTN_REPEAT;
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_LEFT) {
         step = -1;
     } else if (b & INPUT_BUTTON_RIGHT) {
         step = 1;
     } else if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
-            gCharViewCursor = 9;
+            gCharViewCursor = LIGHT_ROW_COUNT - 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++gCharViewCursor >= 10) {
+        if (++gCharViewCursor >= LIGHT_ROW_COUNT) {
             gCharViewCursor = 0;
         }
-    } else if (BTN_PRESSED & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         gCharViewLightIndex = 0;
         gCharViewCursor = 0;
-        gCharViewPage = 1;
+        gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
-    if (BTN_HELD & INPUT_BUTTON_X) {
+    if (g_PadInput[0].hold & INPUT_BUTTON_X) {
         step *= 10;
     }
     switch (gCharViewCursor) {
-    case 0:
+    case LIGHT_ROW_LIGHT:
         gCharViewLightIndex += step;
         if (gCharViewLightIndex < 0) {
             gCharViewLightIndex = 2;
@@ -2595,75 +2686,75 @@ void charView_editLights(void) {
             gCharViewLightIndex = 0;
         }
         break;
-    case 1:
-        light->r += step;
-        if (light->r > 0xFF) {
-            light->r = 0;
+    case LIGHT_ROW_RED:
+        light->color.r += step;
+        if (light->color.r > 0xFF) {
+            light->color.r = 0;
         }
         break;
-    case 2:
-        light->g += step;
-        if (light->g > 0xFF) {
-            light->g = 0;
+    case LIGHT_ROW_GREEN:
+        light->color.g += step;
+        if (light->color.g > 0xFF) {
+            light->color.g = 0;
         }
         break;
-    case 3:
-        light->b += step;
-        if (light->b > 0xFF) {
-            light->b = 0;
+    case LIGHT_ROW_BLUE:
+        light->color.b += step;
+        if (light->color.b > 0xFF) {
+            light->color.b = 0;
         }
         break;
-    case 4:
-        light->f40 += step;
+    case LIGHT_ROW_POSITION_X:
+        light->position.x += step;
         break;
-    case 5:
-        light->f44 += step;
+    case LIGHT_ROW_POSITION_Y:
+        light->position.y += step;
         break;
-    case 6:
-        light->f48 += step;
+    case LIGHT_ROW_POSITION_Z:
+        light->position.z += step;
         break;
-    case 7:
-        light->f58 += step;
+    case LIGHT_ROW_DIRECTION_X:
+        light->direction.x += step;
         break;
-    case 8:
-        light->f5C += step;
+    case LIGHT_ROW_DIRECTION_Y:
+        light->direction.y += step;
         break;
-    case 9:
-        light->f60 += step;
+    case LIGHT_ROW_DIRECTION_Z:
+        light->direction.z += step;
         break;
     }
 }
 
-static inline DbgAnimTrack *dbgGetTrack(s32 anim, s32 track) {
-    return &hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[anim]->p4[track];
+static inline ANIMSequences *dbgGetMotion(s32 anim, s32 track) {
+    return &hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[anim]->animSequences[track];
 }
 
 // .text:0x00016590 size:0x50
-u32 fn_1_16590(void) {
-    return fn_1_16558(lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_6940[lbl_1_bss_5F73].f45);
+char *charView_getSelectedMotionName(void) {
+    return charView_getMotionName(gMotionSelection[gCharViewSlot].category, gMotionSelection[gCharViewSlot].motion);
 }
 
 // .text:0x00016558 size:0x38
-u32 fn_1_16558(s32 a, s32 b) {
-    return dbgGetTrack(a, b)->f0;
+char *charView_getMotionName(s32 a, s32 b) {
+    return dbgGetMotion(a, b)->sequenceName;
 }
 
 // .text:0x00001644C
-void fn_1_1644C(void) {
-    DbgActor *act = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73];
+void charView_toggleHandedness(void) {
+    DbgActor *act = hugeAnimStruct.objectPtrs[gCharViewSlot];
     s32 i;
-    lbl_1_bss_5F69 ^= 1;
+    gLeftHanded ^= 1;
     if (act != NULL) {
-        DbgActorEnt *e = &(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73];
-        if (lbl_1_bss_5F69 == 0) {
+        ActorObjectEntry *e = &hugeAnimStruct.actorTables[0]->entries[gCharViewSlot];
+        if (gLeftHanded == 0) {
             e->unk68 = 0;
         } else {
-            e->unk68 = (u32)((u8 *)act + 0x72);
+            e->unk68 = (u32)(act->mirrorPartIdx);
         }
-        fn_1_ECF8(lbl_1_bss_5F73, lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_5F69);
+        charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].category, gLeftHanded);
         for (i = 0; i < 4; i++) {
-            if (lbl_1_bss_67B8[i] != NULL) {
-                ((DbgGaugeLink *)lbl_1_bss_67B8[i])->mode = 3;
+            if (gHandTracks[i] != NULL) {
+                gHandTracks[i]->keyChanged = 3;
             }
         }
     }
@@ -2671,9 +2762,9 @@ void fn_1_1644C(void) {
 
 
 // .text:0x00016400 size:0x4C
-void fn_1_16400(s8 delta) {
-    u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-    lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n + delta) % n;
+void charView_stepSelectedBone(s8 delta) {
+    u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+    gSelectedBone = (gSelectedBone + n + delta) % n;
 }
 
 // .text:0x000163FC size:0x4
@@ -2681,7 +2772,7 @@ void fn_1_163FC(void) {
 }
 
 // .text:0x0001620C size:0x1F0
-void fn_1_1620C(void) {
+void charView_resetView(void) {
     s32 i = 0;
     do {
         hugeAnimStruct.poolObjects[i].pos.x = 0.0f;
@@ -2690,11 +2781,11 @@ void fn_1_1620C(void) {
         hugeAnimStruct.poolObjects[i].rotX = 0.0f;
         hugeAnimStruct.poolObjects[i].rotY = 0.0f;
         hugeAnimStruct.poolObjects[i].rotZ = 0.0f;
-        CTRLSetTranslation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[i].control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         i++;
     } while (i < 1);
-    fn_1_1347C();
+    charView_resetCamera();
 }
 
 // .text:0x000161D0 size:0x3C
@@ -2706,7 +2797,7 @@ void fn_1_161D0(void) {
 // .text:0x000160F8 size:0xD8
 void fn_1_160F8(s32 dir) {
     f32 step = 0.01f;
-    if (BTN_HELD & INPUT_BUTTON_X) {
+    if (g_PadInput[0].hold & INPUT_BUTTON_X) {
         step *= 10.0f;
     }
     step *= dir;
@@ -2721,354 +2812,386 @@ void fn_1_160F8(s32 dir) {
 }
 
 // .text:0x000160D8 size:0x20
-s32 fn_1_160D8(s8 a, s8 b) {
-    if (a == b) {
-        return 0xFF0F;
+s32 charView_getRowColor(s8 row, s8 cursor) {
+    if (row == cursor) {
+        return ROW_COLOR_SELECTED;
     }
-    return 0xFFFF;
+    return ROW_COLOR_NORMAL;
 }
 
+enum CAMERA_ROW {
+    CAMERA_ROW_MODE,
+    CAMERA_ROW_RESET_VIEW,
+    CAMERA_ROW_USE_CAMERA_LIGHT,
+    CAMERA_ROW_CAPTURE_CUBE,
+    CAMERA_ROW_GROUND_TEXTURE,
+    CAMERA_ROW_GROUND_REPEAT,
+    CAMERA_ROW_COUNT,
+};
+
 // .text:0x00015CE0 size:0x3F8
-void fn_1_15CE0(void) {
-    u16 b = BTN_REPEAT;
+void charView_cameraPage(void) {
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
-            gCharViewCursor = 5;
+            gCharViewCursor = CAMERA_ROW_COUNT - 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++gCharViewCursor >= 6) {
+        if (++gCharViewCursor >= CAMERA_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_bss_5F72--;
-            if (lbl_1_bss_5F72 >= 2) {
-                lbl_1_bss_5F72 = 1;
+        case CAMERA_ROW_MODE:
+            gCharViewCameraMode--;
+            if (gCharViewCameraMode >= 2) {
+                gCharViewCameraMode = 1;
             }
             break;
-        case 2:
-            gCharViewCamera.f118 ^= 1;
+        case CAMERA_ROW_USE_CAMERA_LIGHT:
+            gCharViewCamera.useCameraLight ^= 1;
             break;
-        case 3:
-            *(u8 *)&lbl_1_data_1F1A ^= 1;
+        case CAMERA_ROW_CAPTURE_CUBE:
+            gShowCaptureCube ^= 1;
             break;
-        case 4:
-            if (lbl_1_bss_5F62 >= 0) {
-                lbl_1_bss_5F62--;
+        case CAMERA_ROW_GROUND_TEXTURE:
+            if (gGroundTextureIndex >= 0) {
+                gGroundTextureIndex--;
             }
             break;
-        case 5:
-            if (lbl_1_bss_5F60 > 1) {
-                lbl_1_bss_5F60--;
+        case CAMERA_ROW_GROUND_REPEAT:
+            if (gGroundTextureRepeat > 1) {
+                gGroundTextureRepeat--;
             }
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_bss_5F72++;
-            if (lbl_1_bss_5F72 >= 2) {
-                lbl_1_bss_5F72 = 0;
+        case CAMERA_ROW_MODE:
+            gCharViewCameraMode++;
+            if (gCharViewCameraMode >= 2) {
+                gCharViewCameraMode = 0;
             }
             break;
-        case 2:
-            gCharViewCamera.f118 ^= 1;
+        case CAMERA_ROW_USE_CAMERA_LIGHT:
+            gCharViewCamera.useCameraLight ^= 1;
             break;
-        case 3:
-            *(u8 *)&lbl_1_data_1F1A ^= 1;
+        case CAMERA_ROW_CAPTURE_CUBE:
+            gShowCaptureCube ^= 1;
             break;
-        case 4:
-            if (lbl_1_bss_5F62 < 1) {
-                lbl_1_bss_5F62++;
+        case CAMERA_ROW_GROUND_TEXTURE:
+            if (gGroundTextureIndex < 1) {
+                gGroundTextureIndex++;
             }
             break;
-        case 5:
-            if (lbl_1_bss_5F60 < 16) {
-                lbl_1_bss_5F60++;
+        case CAMERA_ROW_GROUND_REPEAT:
+            if (gGroundTextureRepeat < 16) {
+                gGroundTextureRepeat++;
             }
             break;
         }
     } else if (b & INPUT_BUTTON_A) {
         switch (gCharViewCursor) {
-        case 1:
-            fn_1_1620C();
+        case CAMERA_ROW_RESET_VIEW:
+            charView_resetView();
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 1;
+        gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
 }
 
+enum MOTION_ROW {
+    MOTION_ROW_CATEGORY,
+    MOTION_ROW_MOTION,
+    MOTION_ROW_SPEED,
+    MOTION_ROW_LEFT_HANDED,
+    MOTION_ROW_LOOK_AT_CAMERA,
+    MOTION_ROW_EFFECT_MODE,
+    MOTION_ROW_PLAYBACK, // pause, or step a frame while paused
+    MOTION_ROW_7, // does nothing
+    MOTION_ROW_COUNT,
+};
+
 // .text:0x00015760 size:0x580
-void fn_1_15760(void) {
+void charView_motionPage(void) {
     s32 i;
-    i = lbl_1_bss_5F73 = 0;
-    if (lbl_1_bss_5F5C == 0) {
-        u16 b = BTN_REPEAT;
+    i = gCharViewSlot = 0;
+    if (gMotionChangeState == MOTION_CHANGE_NONE) {
+        u16 b = g_PadInput[0].rep;
         if (b & INPUT_BUTTON_UP) {
             if (--gCharViewCursor < 0) {
-                gCharViewCursor = 7;
+                gCharViewCursor = MOTION_ROW_COUNT - 1;
             }
         } else if (b & INPUT_BUTTON_DOWN) {
-            if (++gCharViewCursor >= 8) {
+            if (++gCharViewCursor >= MOTION_ROW_COUNT) {
                 gCharViewCursor = 0;
             }
         } else if (b & INPUT_BUTTON_LEFT) {
             switch (gCharViewCursor) {
-            case 0: {
-                s32 old = lbl_1_bss_6940[0].f44;
-                u8 k = lbl_1_bss_6940[0].f44;
+            case MOTION_ROW_CATEGORY: {
+                s32 old = gMotionSelection[0].category;
+                u8 k = gMotionSelection[0].category;
                 do {
                     if (k == 0) {
-                        k = 6;
+                        k = MOTION_CATEGORY_COUNT - 1;
                     } else {
                         k--;
                     }
-                } while (lbl_1_data_2390[k] == 0);
-                lbl_1_bss_6940[0].f44 = k;
+                } while (gMotionCategoryEnabled[k] == 0);
+                gMotionSelection[0].category = k;
                 if (old != k) {
-                    lbl_1_bss_6940[0].f45 = 0;
-                    lbl_1_bss_5F5C = 1;
+                    gMotionSelection[0].motion = 0;
+                    gMotionChangeState = MOTION_CHANGE_REQUESTED;
                 }
                 break;
             }
-            case 1: {
-                u16 n = hugeAnimStruct.poolObjects[0].tbl[lbl_1_bss_6940[0].f44]->count;
-                s32 old = lbl_1_bss_6940[0].f45;
-                if (lbl_1_bss_6940[0].f45 != 0) {
-                    lbl_1_bss_6940[0].f45 = old - 1;
+            case MOTION_ROW_MOTION: {
+                u16 n = hugeAnimStruct.poolObjects[0].motionBanks[gMotionSelection[0].category]->numSequences;
+                s32 old = gMotionSelection[0].motion;
+                if (gMotionSelection[0].motion != 0) {
+                    gMotionSelection[0].motion = old - 1;
                 } else {
-                    lbl_1_bss_6940[0].f45 = n - 1;
+                    gMotionSelection[0].motion = n - 1;
                 }
-                if (old != lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_5F5C = 1;
+                if (old != gMotionSelection[0].motion) {
+                    gMotionChangeState = MOTION_CHANGE_REQUESTED;
                 }
                 break;
             }
-            case 2:
-                lbl_1_data_ABA4 = lbl_1_data_ABA4 - 0.01f;
-                if (lbl_1_data_ABA4 < 0.0f) {
-                    lbl_1_data_ABA4 = 0.0f;
+            case MOTION_ROW_SPEED:
+                gMotionSpeed = gMotionSpeed - 0.01f;
+                if (gMotionSpeed < 0.0f) {
+                    gMotionSpeed = 0.0f;
                 }
                 break;
-            case 3:
-                fn_1_1644C();
+            case MOTION_ROW_LEFT_HANDED:
+                charView_toggleHandedness();
                 break;
-            case 4:
-                lbl_1_bss_3081 ^= 1;
+            case MOTION_ROW_LOOK_AT_CAMERA:
+                gLookAtCamera ^= 1;
                 break;
-            case 6:
-                lbl_1_bss_5F68 ^= 1;
-                if (lbl_1_bss_5F68 != 0) {
-                    dbgSetFrame((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e, 0.0f);
+            case MOTION_ROW_PLAYBACK:
+                gMotionPaused ^= 1;
+                if (gMotionPaused != 0) {
+                    dbgSetFrame(hugeAnimStruct.actorTables[0]->entries, 0.0f);
                 }
                 break;
-            case 5:
-                if (lbl_1_bss_3216 == 0) {
-                    lbl_1_bss_3216 = 3;
+            case MOTION_ROW_EFFECT_MODE:
+                if (gMotionEffectMode == MOTION_EFFECT_OFF) {
+                    gMotionEffectMode = MOTION_EFFECT_MODE_COUNT;
                 }
-                lbl_1_bss_3216--;
+                gMotionEffectMode--;
                 break;
             }
         } else if (b & INPUT_BUTTON_RIGHT) {
             switch (gCharViewCursor) {
-            case 0: {
+            case MOTION_ROW_CATEGORY: {
                 u8 k;
                 s32 old;
-                DbgSel *sel = &lbl_1_bss_6940[0];
-                old = sel->f44;
+                MotionSelection *sel = &gMotionSelection[0];
+                old = sel->category;
                 k = old;
                 do {
                     k++;
-                    if (k == 7) {
+                    if (k == MOTION_CATEGORY_COUNT) {
                         k = i; // i is 0 here; stands in for an unknown use that splits i's live range
                     }
-                } while (lbl_1_data_2390[k] == 0);
-                sel->f44 = k;
+                } while (gMotionCategoryEnabled[k] == 0);
+                sel->category = k;
                 if (old != k) {
-                    lbl_1_bss_6940[0].f45 = 0;
-                    lbl_1_bss_5F5C = 1;
+                    gMotionSelection[0].motion = 0;
+                    gMotionChangeState = MOTION_CHANGE_REQUESTED;
                 }
                 break;
             }
-            case 1: {
-                s32 old = lbl_1_bss_6940[0].f45;
-                u16 n = hugeAnimStruct.poolObjects[0].tbl[lbl_1_bss_6940[0].f44]->count;
-                lbl_1_bss_6940[0].f45 = old + 1;
-                if (n == lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_6940[0].f45 = 0;
+            case MOTION_ROW_MOTION: {
+                s32 old = gMotionSelection[0].motion;
+                u16 n = hugeAnimStruct.poolObjects[0].motionBanks[gMotionSelection[0].category]->numSequences;
+                gMotionSelection[0].motion = old + 1;
+                if (n == gMotionSelection[0].motion) {
+                    gMotionSelection[0].motion = 0;
                 }
-                if (old != lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_5F5C = 1;
+                if (old != gMotionSelection[0].motion) {
+                    gMotionChangeState = MOTION_CHANGE_REQUESTED;
                 }
                 break;
             }
-            case 2:
-                lbl_1_data_ABA4 += 0.01f;
+            case MOTION_ROW_SPEED:
+                gMotionSpeed += 0.01f;
                 break;
-            case 3:
-                fn_1_1644C();
+            case MOTION_ROW_LEFT_HANDED:
+                charView_toggleHandedness();
                 break;
-            case 4:
-                lbl_1_bss_3081 ^= 1;
+            case MOTION_ROW_LOOK_AT_CAMERA:
+                gLookAtCamera ^= 1;
                 break;
-            case 6:
-                lbl_1_bss_5F68 ^= 1;
-                if (lbl_1_bss_5F68 != 0) {
-                    dbgSetFrame((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e, 0.0f);
-                    for (i = 0; i < 5; i++) {
-                        if (lbl_1_bss_67B8[i] != NULL) {
-                            fn_1_26B7C(lbl_1_bss_67B8[i]);
+            case MOTION_ROW_PLAYBACK:
+                gMotionPaused ^= 1;
+                if (gMotionPaused != 0) {
+                    dbgSetFrame(hugeAnimStruct.actorTables[0]->entries, 0.0f);
+                    for (i = 0; i < HAND_TRACK_COUNT; i++) {
+                        if (gHandTracks[i] != NULL) {
+                            handTrack_reset(gHandTracks[i]);
                         }
                     }
                 }
                 break;
-            case 5:
-                lbl_1_bss_3216++;
-                if (lbl_1_bss_3216 == 3) {
-                    lbl_1_bss_3216 = 0;
+            case MOTION_ROW_EFFECT_MODE:
+                gMotionEffectMode++;
+                if (gMotionEffectMode == MOTION_EFFECT_MODE_COUNT) {
+                    gMotionEffectMode = MOTION_EFFECT_OFF;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_START) {
-            fn_1_CC24();
+            charView_startRodTest();
         } else if (b & INPUT_BUTTON_X) {
             switch (gCharViewCursor) {
-            case 6:
-                if ((b & INPUT_BUTTON_X) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = lbl_1_data_ABA4;
+            case MOTION_ROW_PLAYBACK:
+                if ((b & INPUT_BUTTON_X) && gMotionPaused != 0) {
+                    gMotionStep = gMotionSpeed;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_Y) {
             switch (gCharViewCursor) {
-            case 6:
-                if ((b & INPUT_BUTTON_Y) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = -lbl_1_data_ABA4;
+            case MOTION_ROW_PLAYBACK:
+                if ((b & INPUT_BUTTON_Y) && gMotionPaused != 0) {
+                    gMotionStep = -gMotionSpeed;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_A) {
             switch (gCharViewCursor) {
-            case 6:
-                if ((b & INPUT_BUTTON_A) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = 1.0f;
+            case MOTION_ROW_PLAYBACK:
+                if ((b & INPUT_BUTTON_A) && gMotionPaused != 0) {
+                    gMotionStep = 1.0f;
                 }
                 break;
-            case 5:
+            case MOTION_ROW_EFFECT_MODE:
                 if (b & INPUT_BUTTON_A) {
-                    lbl_1_bss_3214 = 1;
+                    gMotionEffectLoop = 1;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_B) {
             gCharViewCursor = 0;
-            gCharViewPage = 1;
+            gCharViewPage = CHAR_VIEW_PAGE_MAIN;
         }
     }
-    // fn_1_D71C(lbl_1_bss_5F73) written out with this function's i (result unused); the call form colours differently
+    // charView_getMotionFrame(gCharViewSlot) written out with this function's i (result unused); the call form colours differently
     {
-        DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
-        u16 n = m->count;
+        Actor *m = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
+        u16 n = m->totalBones;
         for (i = 0; i < n; i++) {
-            DbgPartData *d = m->parts[i]->data;
-            if (d != NULL && d->flag != 0) {
+            struct ANIMPipe *d = m->boneArray[i]->animPipe;
+            if (d != NULL && d->currentTrack != NULL) {
                 break;
             }
         }
     }
 }
 
+enum BONE_ROW {
+    BONE_ROW_HIDE_MODEL,
+    BONE_ROW_HIDE_BONES,
+    BONE_ROW_SELECTED_BONE,
+    BONE_ROW_3, // does nothing
+    BONE_ROW_ATTACH_MODEL,
+    BONE_ROW_LEFT_HANDED,
+    BONE_ROW_COUNT,
+};
+
 // .text:0x0001540C size:0x354
-void fn_1_1540C(void) {
+void charView_bonePage(void) {
     s32 top;
     s32 span = 0x14;
-    s32 base = lbl_1_bss_5F6C;
+    s32 base = gSelectedBone;
     char buf[32];
     u16 b;
-    if (lbl_1_bss_3088 > base) {
-        lbl_1_bss_3088 = base;
-    } else if (lbl_1_bss_3088 < base - 0x13) {
-        lbl_1_bss_3088 = base - 0x13;
+    if (gBoneListTop > base) {
+        gBoneListTop = base;
+    } else if (gBoneListTop < base - 0x13) {
+        gBoneListTop = base - 0x13;
     }
-    top = lbl_1_bss_3088;
-    charView_formatBoneTree((DbgTreeNode *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->parts[0], buf, 0, 0x13, 4, &base, &top, &span);
-    b = BTN_REPEAT;
+    top = gBoneListTop;
+    charView_formatBoneTree((DbgTreeNode *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor->boneArray[0], buf, 0, 0x13, 4, &base, &top, &span);
+    b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
-            gCharViewCursor = 5;
+            gCharViewCursor = BONE_ROW_COUNT - 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++gCharViewCursor >= 6) {
+        if (++gCharViewCursor >= BONE_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_bss_3080 ^= 1;
+        case BONE_ROW_HIDE_MODEL:
+            gHideModel ^= 1;
             break;
-        case 1:
-            *(u8 *)lbl_1_data_ABA8 ^= 1;
+        case BONE_ROW_HIDE_BONES:
+            gHideBones ^= 1;
             break;
-        case 2: {
-            u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-            lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n - 1) % n;
+        case BONE_ROW_SELECTED_BONE: {
+            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+            gSelectedBone = (gSelectedBone + n - 1) % n;
             break;
         }
-        case 3:
+        case BONE_ROW_3:
             break;
-        case 4:
-            if (*(s8 *)lbl_1_data_AC90 >= 0) {
-                (*(s8 *)lbl_1_data_AC90)--;
+        case BONE_ROW_ATTACH_MODEL:
+            if (gAttachModelIndex >= 0) {
+                gAttachModelIndex--;
             }
             break;
-        case 5:
-            fn_1_1644C();
+        case BONE_ROW_LEFT_HANDED:
+            charView_toggleHandedness();
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_bss_3080 ^= 1;
+        case BONE_ROW_HIDE_MODEL:
+            gHideModel ^= 1;
             break;
-        case 1:
-            *(u8 *)lbl_1_data_ABA8 ^= 1;
+        case BONE_ROW_HIDE_BONES:
+            gHideBones ^= 1;
             break;
-        case 2: {
-            u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-            lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n + 1) % n;
+        case BONE_ROW_SELECTED_BONE: {
+            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].actor->totalBones;
+            gSelectedBone = (gSelectedBone + n + 1) % n;
             break;
         }
-        case 3:
+        case BONE_ROW_3:
             break;
-        case 4:
-            if (*(s8 *)lbl_1_data_AC90 < 4) {
-                (*(s8 *)lbl_1_data_AC90)++;
+        case BONE_ROW_ATTACH_MODEL:
+            if (gAttachModelIndex < 4) {
+                gAttachModelIndex++;
             }
             break;
-        case 5:
-            fn_1_1644C();
+        case BONE_ROW_LEFT_HANDED:
+            charView_toggleHandedness();
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 1;
+        gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
     {
         u16 id = hugeAnimStruct.poolObjects[0].partIdx[36];
         if (id != 0xFFFF) {
-            if (*(s8 *)lbl_1_data_AC90 >= 0) {
-                DbgModel *m = lbl_1_bss_60E0->e[*(s8 *)lbl_1_data_AC90].model;
+            if (gAttachModelIndex >= 0) {
+                Actor *m = gAttachModels->entries[gAttachModelIndex].actor;
                 s32 j;
-                for (j = 0; j < m->count; j++) {
-                    if (m->parts[j]->f14 != 0) {
-                        ACTShareBoneDisplayObject((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, m, j);
+                for (j = 0; j < m->totalBones; j++) {
+                    if (m->boneArray[j]->dispObj != NULL) {
+                        ACTShareBoneDisplayObject(hugeAnimStruct.actorTables[0]->entries[0].actor, id, m, j);
                     }
                 }
             } else {
-                ACTShareBoneDisplayObject((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, 0, 0);
+                ACTShareBoneDisplayObject(hugeAnimStruct.actorTables[0]->entries[0].actor, id, 0, 0);
             }
         }
     }
@@ -3076,7 +3199,7 @@ void fn_1_1540C(void) {
 
 // .text:0x000151F8 size:0x214
 void fn_1_151F8(void) {
-    u16 b = BTN_REPEAT;
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
             gCharViewCursor = 1;
@@ -3105,204 +3228,217 @@ void fn_1_151F8(void) {
         }
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 1;
+        gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
 }
 
 // .text:0x00015170 size:0x88
 void charView_topPage(void) {
-    u16 b = BTN_REPEAT;
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_B) {
         setMemoryStackLo(g_System.hi);
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_selectCharacterTask;
-        lbl_1_bss_30B8 = TRUE;
+        gStopCharacterTask = TRUE;
     } else if (b & INPUT_BUTTON_A) {
-        gCharViewPage = 1;
+        gCharViewPage = CHAR_VIEW_PAGE_MAIN;
     }
 }
 
+enum MAIN_ROW {
+    MAIN_ROW_CAMERA,
+    MAIN_ROW_MOTION,
+    MAIN_ROW_BONES,
+    MAIN_ROW_6, // opens CHAR_VIEW_PAGE_6
+    MAIN_ROW_LIGHTS,
+    MAIN_ROW_TRACKED_BODY,
+    MAIN_ROW_SEQUENCE,
+    MAIN_ROW_LOOK_AT,
+    MAIN_ROW_EFFECT_MENU,
+    MAIN_ROW_COUNT,
+};
+
 // .text:0x00014FB8 size:0x1B8
 void charView_mainPage(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-    u16 b = BTN_REPEAT;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
-        if (s->b20 != 0) {
-            s->b20--;
+        if (s->cursor != 0) {
+            s->cursor--;
         } else {
-            s->b20 = 8;
+            s->cursor = MAIN_ROW_COUNT - 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        s->b20++;
-        if (s->b20 == 9) {
-            s->b20 = 0;
+        s->cursor++;
+        if (s->cursor == MAIN_ROW_COUNT) {
+            s->cursor = 0;
         }
-    } else if (BTN_HELD & INPUT_BUTTON_A) {
-        switch (s->b20) {
-        case 0:
+    } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
+        switch (s->cursor) {
+        case MAIN_ROW_CAMERA:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 3;
+                gCharViewPage = CHAR_VIEW_PAGE_CAMERA;
             }
             break;
-        case 1:
+        case MAIN_ROW_MOTION:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 4;
+                gCharViewPage = CHAR_VIEW_PAGE_MOTION;
             }
             break;
-        case 2:
+        case MAIN_ROW_BONES:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 5;
+                gCharViewPage = CHAR_VIEW_PAGE_BONES;
             }
             break;
-        case 3:
+        case MAIN_ROW_6:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 6;
+                gCharViewPage = CHAR_VIEW_PAGE_6;
             }
             break;
-        case 4:
-            if (BTN_PRESSED & INPUT_BUTTON_A) {
-                gCharViewPage = 2;
+        case MAIN_ROW_LIGHTS:
+            if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+                gCharViewPage = CHAR_VIEW_PAGE_LIGHTS;
             }
             break;
-        case 5:
-            if (BTN_PRESSED & INPUT_BUTTON_A) {
-                gCharViewPage = 8;
+        case MAIN_ROW_TRACKED_BODY:
+            if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+                gCharViewPage = CHAR_VIEW_PAGE_TRACKED_BODY;
             }
             break;
-        case 6:
-            if (BTN_PRESSED & INPUT_BUTTON_A) {
-                gCharViewPage = 7;
+        case MAIN_ROW_SEQUENCE:
+            if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+                gCharViewPage = CHAR_VIEW_PAGE_SEQUENCE;
             }
             break;
-        case 7:
+        case MAIN_ROW_LOOK_AT:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 9;
+                gCharViewPage = CHAR_VIEW_PAGE_LOOK_AT;
             }
             break;
-        case 8:
+        case MAIN_ROW_EFFECT_MENU:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = 10;
+                gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
             }
             break;
         }
-    } else if (BTN_PRESSED & INPUT_BUTTON_B) {
-        gCharViewPage = 0;
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
+        gCharViewPage = CHAR_VIEW_PAGE_TOP;
         minigamesSetSomePointers();
     }
 }
 
 // .text:0x0001496C size:0x64C
 void charView_selectCharacter(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     u16 b;
     // volatile read: the target keeps this dead load (only volatile accesses survive regalloc's dead-def deletion)
     // The exact spelling (u64 index) is a guess; it reproduces the target's evaluation order of base and offset.
-    ((volatile u8 *)lbl_1_bss_6940)[(u64)(lbl_1_bss_5F73 * sizeof(DbgSel) + 0x46)];
-    b = BTN_REPEAT;
-    lbl_1_bss_5F73 = 0;
+    ((volatile u8 *)gMotionSelection)[(u64)(gCharViewSlot * sizeof(MotionSelection) + 0x46)];
+    b = g_PadInput[0].rep;
+    gCharViewSlot = 0;
     if (b & INPUT_BUTTON_LEFT) {
-        if (lbl_1_bss_68FC.f40[lbl_1_bss_5F73] != 0) {
+        if (gCharViewScene.characters[gCharViewSlot] != 0) {
             do {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73]--;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gCharViewScene.characters[gCharViewSlot]--;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         } else {
             do {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73] = CHAR_ID_MAX;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gCharViewScene.characters[gCharViewSlot] = CHAR_ID_MAX;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         do {
-            lbl_1_bss_68FC.f40[lbl_1_bss_5F73]++;
-            if (lbl_1_bss_68FC.f40[lbl_1_bss_5F73] == NUM_CHOOSABLE_CHARACTERS) {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73] = CHAR_ID_MIN;
+            gCharViewScene.characters[gCharViewSlot]++;
+            if (gCharViewScene.characters[gCharViewSlot] == NUM_CHOOSABLE_CHARACTERS) {
+                gCharViewScene.characters[gCharViewSlot] = CHAR_ID_MIN;
             }
-            lbl_1_bss_5F73++;
-        } while (lbl_1_bss_5F73 < 1);
+            gCharViewSlot++;
+        } while (gCharViewSlot < 1);
     } else {
-        u16 p = BTN_PRESSED;
+        u16 p = g_PadInput[0].trg;
         if (p & INPUT_BUTTON_X) {
             do {
-                lbl_1_bss_6940[lbl_1_bss_5F73].f46 ^= 1;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gMotionSelection[gCharViewSlot].reducedModel ^= 1;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         } else if (p & INPUT_BUTTON_Y) {
-            lbl_1_bss_3074 = 0x402 - lbl_1_bss_3074;
+            gMotionFileSetOffset = NUM_CHOOSABLE_CHARACTERS * CHARACTER_FILE_COUNT - gMotionFileSetOffset;
         } else if (p & INPUT_TRIGGER_L) {
-            lbl_1_bss_3070 = 1;
+            gLoadHandPoses = 1;
         } else if (p & INPUT_TRIGGER_R) {
-            lbl_1_bss_3070 = 0;
+            gLoadHandPoses = 0;
         }
     }
-    if (BTN_PRESSED & INPUT_BUTTON_A) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         s32 k;
         DbgActor *a0 = hugeAnimStruct.poolObjects;
         memset(a0, 0, 0x204C);
         for (k = 0; k < 13; k++) {
             hugeAnimStruct.objectPtrs[k] = a0;
         }
-        hugeAnimStruct.objectPtrs[0]->f255 = 0;
-        hugeAnimStruct.objectPtrs[0]->f254 = 0;
-        fn_1_1347C();
+        hugeAnimStruct.objectPtrs[0]->actorIndex = 0;
+        hugeAnimStruct.objectPtrs[0]->objectIndex = 0;
+        charView_resetCamera();
         charView_initLights();
-        s->b20 = 0;
+        s->cursor = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_loadCharacter;
         currentDrawingItem->state = 0;
-        lbl_1_bss_5F68 = 0;
-        lbl_1_bss_5F64 = 0.0f;
-    } else if (BTN_PRESSED & INPUT_BUTTON_B) {
+        gMotionPaused = 0;
+        gMotionStep = 0.0f;
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         memset(&hugeAnimStruct, 0, 0x3154);
-        lbl_1_bss_3070 = 0;
+        gLoadHandPoses = 0;
         setMemoryStackLo(g_System.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
-void fn_1_14928(void) {
+void charView_exit(void) {
     setMemoryStackLo(g_System.hi);
     currentDrawingItem->currentDrawingItem->state = 1;
 }
 
 // .text:0x000148CC size:0x5C
-void fn_1_148CC(void) {
+void charView_returnToSelect(void) {
     setMemoryStackLo(g_System.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
-    lbl_1_bss_30B8 = TRUE;
+    gStopCharacterTask = TRUE;
 }
 
 // .text:0x00014888 size:0x44
-void fn_1_14888(DbgLightHolder *h) {
-    if (gCharViewCamera.f118 != 0) {
-        setLITLightPtr(gCharViewCamera.light30);
+void charView_setActorLight(ActorObjectEntry *entry) {
+    if (gCharViewCamera.useCameraLight != 0) {
+        setLITLightPtr(&gCharViewCamera.light);
     } else {
-        setLITLightPtr(h->light70);
+        setLITLightPtr((void *)entry->drawArgs[0]);
     }
 }
 
 // .text:0x00014710 size:0x178
-static inline void dbgSwapPair(DbgPairObj *o, u16 first, u16 second) {
+static inline void dbgSwapPair(DbgActor *o, u16 first, u16 second) {
     u16 b;
     u16 a;
 
-    a = o->b[first];
-    b = o->b[second];
+    a = o->partIdx[first];
+    b = o->partIdx[second];
     if (a != SHORT_TABLE_END && b != SHORT_TABLE_END) {
-        o->a[a] = b;
-        o->a[b] = a;
+        o->mirrorPartIdx[a] = b;
+        o->mirrorPartIdx[b] = a;
     }
 }
 
-static inline void dbgSwapPairs(DbgPairObj *o, u16 (*pairs)[2]) {
+static inline void dbgSwapPairs(DbgActor *o, u16 (*pairs)[2]) {
     for (; (*pairs)[0] != SHORT_TABLE_END; pairs++) {
         dbgSwapPair(o, (*pairs)[0], (*pairs)[1]);
     }
 }
 
-static inline void dbgSwapPairsNonEmpty(DbgPairObj *o, u16 (*pairs)[2]) {
+static inline void dbgSwapPairsNonEmpty(DbgActor *o, u16 (*pairs)[2]) {
     s32 i;
     u16(*p)[2];
 
@@ -3314,23 +3450,23 @@ static inline void dbgSwapPairsNonEmpty(DbgPairObj *o, u16 (*pairs)[2]) {
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
 
-void fn_1_14710(DbgPairObj *o) {
+void charView_buildMirrorPartTable(DbgActor *o) {
     s32 i;
     u16(*pairs)[2];
 
     for (i = 0; i < SHORT_TABLE_COUNT; i++) {
-        o->a[i] = i;
+        o->mirrorPartIdx[i] = i;
     }
 
-    dbgSwapPairsNonEmpty(o, (u16 (*)[2])lbl_1_data_1DC0);
+    dbgSwapPairsNonEmpty(o, (u16 (*)[2])gMirrorPartPairs);
 
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    switch (gCharViewScene.characters[gCharViewSlot]) {
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        pairs = (u16 (*)[2])lbl_1_data_1E18;
+        pairs = (u16 (*)[2])gShyGuyMirrorPartPairs;
         break;
     default:
         pairs = NULL;
@@ -3351,36 +3487,36 @@ void charView_setupModel(void) {
     void *anim;
     void *geo;
     void *layout;
-    u8 *entry0;
+    ActorObjectEntry *entry0;
     void *geoExtra;
     DbgActor *s0;
     u16 n;
     s32 id;
     initActorArray(13);
-    (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]) = ActorObjectInitTable(1);
+    hugeAnimStruct.actorTables[0] = ActorObjectInitTable(1);
     lbl_1_bss_5F80 = ActorObjectInitTable(1);
-    lbl_1_bss_5F7C = ActorObjectInitTable(5);
+    gHandModels = ActorObjectInitTable(5);
     j = 0;
     memset(lbl_1_bss_5F88, 0, 0x118);
     h = &hugeAnimStruct;
     s0 = &h->poolObjects[0];
-    s0->f252 = lbl_1_bss_68FC.f40[0];
+    s0->charId = gCharViewScene.characters[0];
     if (j < 1) {
         {
-            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].p8;
+            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].file;
             for (i = 0; i < 5; i++) {
                 if (p[i] != 0) {
-                    ((u32 *)hugeAnimStruct.poolObjects[j].p8)[i] = (u32)p + p[i];
+                    ((u32 *)hugeAnimStruct.poolObjects[j].file)[i] = (u32)p + p[i];
                 }
             }
         }
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
             for (i = 0; i < 16; i++) {
-                ((u32 *)lbl_1_bss_60A0[j])[i] += lbl_1_bss_60A0[j];
+                gHandFiles[j][i] += (u32)gHandFiles[j];
             }
         }
         {
-            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].p8;
+            u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].file;
             tex = (void *)p[0];
             layout = (void *)p[1];
             geo = (void *)p[2];
@@ -3391,194 +3527,194 @@ void charView_setupModel(void) {
             haveActLayoutPointToGeoHeader(layout, geo);
             UpdateTexturePalettePointers(geo, tex);
         }
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
             for (i = 0; i <= 7; i += 2) {
-                void *l2 = ((void **)lbl_1_bss_60A0[j])[i];
-                void *g2 = ((void **)lbl_1_bss_60A0[j])[i + 1];
+                void *l2 = (void *)gHandFiles[j][i];
+                void *g2 = (void *)gHandFiles[j][i + 1];
                 LoadActorLayout(l2);
                 convertGeometryAndSknHeader(g2, NULL);
                 haveActLayoutPointToGeoHeader(l2, g2);
                 UpdateTexturePalettePointers(g2, tex);
-                animateBallRelated(lbl_1_bss_5F7C, (u16)i / 2, (u16)i / 2, l2, 0, 0);
+                animateBallRelated(gHandModels, (u16)i / 2, (u16)i / 2, l2, 0, 0);
             }
-            for (i = 0; i < lbl_1_bss_5F7C->count; i++) {
-                lbl_1_bss_5F7C->e[i].applyControl = TRUE;
-                CTRLSetTranslation(&lbl_1_bss_5F7C->e[i].control, (f32)i, 0.0f, 0.0f);
-                CTRLSetRotation(&lbl_1_bss_5F7C->e[i].control, 0.0f, 0.0f, 0.0f);
+            for (i = 0; i < gHandModels->count; i++) {
+                gHandModels->entries[i].applyControl = TRUE;
+                CTRLSetTranslation(&gHandModels->entries[i].control, (f32)i, 0.0f, 0.0f);
+                CTRLSetRotation(&gHandModels->entries[i].control, 0.0f, 0.0f, 0.0f);
             }
         }
     }
     if (j < 1) {
-        if (hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44] == NULL) {
-            lbl_1_bss_6940[lbl_1_bss_5F73].f44 = 0;
-            while (lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 7) {
-                if (hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44] != NULL) {
+        if (hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category] == NULL) {
+            gMotionSelection[gCharViewSlot].category = 0;
+            while (gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_COUNT) {
+                if (hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category] != NULL) {
                     break;
                 }
-                lbl_1_bss_6940[lbl_1_bss_5F73].f44++;
+                gMotionSelection[gCharViewSlot].category++;
             }
         }
-        anim = hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44];
-        if (lbl_1_bss_6940[lbl_1_bss_5F73].f45 >= ((DbgAnimEntry *)anim)->count) {
-            lbl_1_bss_6940[lbl_1_bss_5F73].f45 = 0;
+        anim = hugeAnimStruct.poolObjects[j].motionBanks[gMotionSelection[gCharViewSlot].category];
+        if (gMotionSelection[gCharViewSlot].motion >= ((ANIMBank *)anim)->numSequences) {
+            gMotionSelection[gCharViewSlot].motion = 0;
         }
     }
-    characterAndBallDisplayRelated((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 0, 0, layout, anim, (int)geoExtra);
-    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-    lbl_1_bss_67CC[0] = (void *)hugeAnimStruct.poolObjects[0].p8->f10;
-    if (lbl_1_bss_67CC[0] != NULL && lbl_1_bss_6940[lbl_1_bss_5F73].f46 == 0) {
-        adjustInternalPointers(lbl_1_bss_67CC[0]);
-        ACTActorRelated(lbl_1_bss_67CC[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+    characterAndBallDisplayRelated(&hugeAnimStruct.actorTables[0]->entries[0], 0, 0, layout, anim, (int)geoExtra);
+    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+    gHandAnims[0] = (void *)hugeAnimStruct.poolObjects[0].file->handAnims;
+    if (gHandAnims[0] != NULL && gMotionSelection[gCharViewSlot].reducedModel == 0) {
+        adjustInternalPointers(gHandAnims[0]);
+        ACTActorRelated(gHandAnims[0], &hugeAnimStruct.actorTables[0]->entries[0]);
+        if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
             for (i = 0; i < 4; i++) {
-                lbl_1_bss_67CC[i + 1] = ((void **)lbl_1_bss_60A0[0])[8 + i];
-                adjustInternalPointers(lbl_1_bss_67CC[i + 1]);
-                ACTActorRelated(lbl_1_bss_67CC[i + 1], (u8 *)&lbl_1_bss_5F7C->e[i]);
+                gHandAnims[i + 1] = (void *)gHandFiles[0][8 + i];
+                adjustInternalPointers(gHandAnims[i + 1]);
+                ACTActorRelated(gHandAnims[i + 1], &gHandModels->entries[i]);
                 if (i + 1 == 4) {
-                    *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[15];
+                    gHandActs[i + 1].header = gHandFiles[0][15];
                 } else {
-                    *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[i + 13];
-                    actRelated(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[(i + 1) * 0x5C]);
-                    actorRelated(&lbl_1_bss_60EC[(i + 1) * 0x5C], 0, 0);
+                    gHandActs[i + 1].header = gHandFiles[0][i + 13];
+                    actRelated(gHandAnims[i + 1], &gHandActs[i + 1]);
+                    actorRelated(&gHandActs[i + 1], 0, 0);
                 }
-                lbl_1_bss_67B8[i + 1] = &lbl_1_bss_60EC[(i + 1) * 0x5C] + 0xC;
+                gHandTracks[i + 1] = &gHandActs[i + 1].track;
             }
-            fn_1_D300(s0);
+            charView_linkHands(s0);
         }
-        if (lbl_1_bss_3070 != 0) {
-            *(u32 *)lbl_1_bss_60EC = ((u32 *)lbl_1_bss_60A0[0])[12];
-            actRelated(lbl_1_bss_67CC[0], lbl_1_bss_60EC);
-            actorRelated(lbl_1_bss_60EC, 0, 0);
-            lbl_1_bss_67B8[0] = &lbl_1_bss_60EC[0xC];
+        if (gLoadHandPoses != 0) {
+            gHandActs[0].header = gHandFiles[0][12];
+            actRelated(gHandAnims[0], &gHandActs[0]);
+            actorRelated(&gHandActs[0], 0, 0);
+            gHandTracks[0] = &gHandActs[0].track;
         }
     } else {
-        lbl_1_bss_67B8[0] = NULL;
+        gHandTracks[0] = NULL;
     }
     {
-        DbgModel *mdl = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model;
-        n = mdl->count;
+        Actor *mdl = hugeAnimStruct.actorTables[0]->entries[0].actor;
+        n = mdl->totalBones;
         memset(h->poolObjects[0].partIdx, 0xFF, sizeof(h->poolObjects[0].partIdx));
         for (i = 0; i < n; i++) {
-            u16 id = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model->parts[i]->h0;
+            u16 id = hugeAnimStruct.actorTables[0]->entries[0].actor->boneArray[i]->boneID;
             if (id != 0xFFFF) {
                 hugeAnimStruct.poolObjects[0].partIdx[id] = i;
             }
         }
     }
-    storeActorDrawArgs((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 3, ((DbgLight*)hugeAnimStruct.lights[0]), ((DbgLight*)hugeAnimStruct.lights[1]), ((DbgLight*)hugeAnimStruct.lights[2]), ((DbgLight*)hugeAnimStruct.lights[3]));
+    storeActorDrawArgs(&hugeAnimStruct.actorTables[0]->entries[0], 3, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
     hugeAnimStruct.poolObjects[0].pos.x = hugeAnimStruct.poolObjects[0].pos.y = hugeAnimStruct.poolObjects[0].pos.z = 0.0f;
     hugeAnimStruct.poolObjects[0].rotX = hugeAnimStruct.poolObjects[0].rotY = hugeAnimStruct.poolObjects[0].rotZ = 0.0f;
-    CTRLSetTranslation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].control, 0.0f, 0.0f, 0.0f);
-    CTRLSetRotation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].control, 0.0f, 0.0f, 0.0f);
-    dbgSetSpeed(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 0.5f);
+    CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
+    dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], 0.5f);
     {
         id = s0->partIdx[3];
-        entry0 = (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0];
+        entry0 = &hugeAnimStruct.actorTables[0]->entries[0];
         if (id != 0xFFFF) {
-            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
-            ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
+            ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
+            entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
         id = s0->partIdx[2];
         if (id != 0xFFFF) {
-            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
-            ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
+            ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
+            entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
         id = s0->partIdx[1];
         if (id != 0xFFFF) {
-            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
-            ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
+            ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
+            entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
         id = s0->partIdx[36];
         if (id != 0xFFFF) {
-            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
         }
         id = s0->partIdx[46];
         if (id != 0xFFFF) {
-            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
-            ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
+            ACTShareBoneDisplayObject(entry0->actor, id, 0, 0);
+            entry0->actor->boneArray[(u16)id]->unk136 = 1;
         }
     }
-    fn_800B2C08((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, 4);
+    fn_800B2C08((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, 4);
     initShortsHandleCompressedDiskReads((ShortsTableOwner *)hugeAnimStruct.objectPtrs[j]);
-    s0->p4 = (void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model;
+    s0->actor = (void *)hugeAnimStruct.actorTables[0]->entries[0].actor;
     s0->pos.x = 0.0f;
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
-    *(f32 *)((u8 *)s0 + 0x4C) = 0.5f;
-    *((u8 *)s0 + 0x25D) = 1;
-    s0->f252 = lbl_1_bss_68FC.f40[0];
-    *((u8 *)s0 + 0x25C) = 1;
-    *((u8 *)s0 + 0x277) = 0xFF;
-    *(void **)((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0] + 0x8) = fn_1_14888;
-    if (lbl_1_bss_60A4[lbl_1_bss_68FC.f40[0]] != 0) {
-        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[19]);
-        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[25]);
-        fn_1_ECF8(lbl_1_bss_5F73, 0, 0);
-        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[36]);
+    s0->animSpeed = 0.5f;
+    s0->visible = 1;
+    s0->charId = gCharViewScene.characters[0];
+    s0->_25C = 1;
+    s0->alpha = 0xFF;
+    hugeAnimStruct.actorTables[0]->entries[0].callback = charView_setActorLight;
+    if (gHasHandFiles[gCharViewScene.characters[0]] != 0) {
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[PART_LEFT_HAND]);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[PART_RIGHT_HAND]);
+        charView_attachHands(gCharViewSlot, 0, 0);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partIdx[36]);
     }
-    switch (s0->f252) {
-    case 33:
-    case 34:
-    case 35:
-    case 36:
+    switch (s0->charId) {
+    case CHAR_ID_MAGIKOOPA_BLUE:
+    case CHAR_ID_MAGIKOOPA_RED:
+    case CHAR_ID_MAGIKOOPA_GREEN:
+    case CHAR_ID_MAGIKOOPA_YELLOW:
         fn_80063010(s0, entry0);
         break;
-    case 2:
-        lbl_1_bss_60E8 = fn_800638B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_DK:
+        gCharacterTask = fn_800638B4(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         break;
-    case 19:
-        lbl_1_bss_60E8 = fn_8004B7B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_BOWSERJR:
+        gCharacterTask = fn_8004B7B4(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         break;
-    case 20:
-    case 43:
-        lbl_1_bss_60E8 = fn_800637BC(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_PARATROOPA_RED:
+    case CHAR_ID_PARATROOPA_GREEN:
+        gCharacterTask = fn_800637BC(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         break;
-    case 38:
-        *((u8 *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)].model + 0x99) = 1;
-        fn_1_D13C();
-        fn_1_D300(s0);
+    case CHAR_ID_PETEY:
+        hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex].actor->unk99 = 1;
+        charView_startExtraHandTask();
+        charView_linkHands(s0);
         break;
-    case 41:
-        lbl_1_bss_60E8 = fn_800637D4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_PARAGOOMBA:
+        gCharacterTask = fn_800637D4(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         /* fallthrough */
-    case 18:
-    case 40:
-        fn_1_D13C();
-        fn_1_D300(s0);
+    case CHAR_ID_MONTY:
+    case CHAR_ID_GOOMBA:
+        charView_startExtraHandTask();
+        charView_linkHands(s0);
         break;
-    case 14:
-    case 37:
-        lbl_1_bss_60E8 = startActorFadeTask(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_BOO:
+    case CHAR_ID_KINGBOO:
+        gCharacterTask = startActorFadeTask(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         break;
-    case 16:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-        lbl_1_bss_60E8 = fn_80062ED4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
+        gCharacterTask = fn_80062ED4(s0, &hugeAnimStruct.actorTables[0]->entries[(s8)s0->actorIndex]);
         break;
     default:
-        lbl_1_bss_60E8 = 0;
+        gCharacterTask = 0;
         break;
     }
 }
 
 // .text:0x0001347C size:0x144
-void fn_1_1347C(void) {
+void charView_resetCamera(void) {
     Mtx44 m;
-    gCharViewCamera.f108 = 0.0f;
-    gCharViewCamera.f10C = -0.8f;
-    gCharViewCamera.f110 = 0.0f;
-    gCharViewCamera.fFC = 0.0f;
-    gCharViewCamera.f100 = 0.0f;
-    gCharViewCamera.f104 = 10.0f;
+    gCharViewCamera.eye.x = 0.0f;
+    gCharViewCamera.eye.y = -0.8f;
+    gCharViewCamera.eye.z = 0.0f;
+    gCharViewCamera.target.x = 0.0f;
+    gCharViewCamera.target.y = 0.0f;
+    gCharViewCamera.target.z = 10.0f;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
-    gCharViewCamera.f114 = 0;
-    gCharViewCamera.fF8 = 0.0f;
-    gCharViewCamera.fF0 = 0;
-    gCharViewCamera.fF2 = 0;
+    gCharViewCamera.orbit = 0;
+    gCharViewCamera.forward = 0.0f;
+    gCharViewCamera.pitch = 0;
+    gCharViewCamera.yaw = 0;
 }
 
 // .text:0x000131E4 size:0x298
@@ -3586,94 +3722,94 @@ void charView_initLights(void) {
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     GXColor blue = {0x00, 0x00, 0xFF, 0xFF};
     GXColor red = {0xFF, 0x00, 0x00, 0xFF};
-    LITAlloc((void **)&hugeAnimStruct.lights[0]);
-    LITAlloc((void **)&hugeAnimStruct.lights[1]);
-    LITAlloc((void **)&hugeAnimStruct.lights[2]);
-    LITAlloc((void **)&hugeAnimStruct.lights[3]);
-    LITInitAttn(((DbgLight*)hugeAnimStruct.lights[0]), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(((DbgLight*)hugeAnimStruct.lights[0]), 5.0f, -10.0f, 5.0f);
-    LITInitDir(((DbgLight*)hugeAnimStruct.lights[0]), 0.0f, 0.0f, 0.0f);
-    LITInitColor(((DbgLight*)hugeAnimStruct.lights[0]), white);
-    LITInitDir(((DbgLight*)hugeAnimStruct.lights[0]), -5.0f, 0.0f, -5.0f);
-    LITInitAttn(((DbgLight*)hugeAnimStruct.lights[1]), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(((DbgLight*)hugeAnimStruct.lights[1]), -5.0f, -10.0f, 0.0f);
-    LITInitDir(((DbgLight*)hugeAnimStruct.lights[1]), 0.0f, 0.0f, 0.0f);
-    LITInitColor(((DbgLight*)hugeAnimStruct.lights[1]), white);
-    LITInitAttn(((DbgLight*)hugeAnimStruct.lights[2]), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(((DbgLight*)hugeAnimStruct.lights[2]), 0.0f, -10.0f, 5.0f);
-    LITInitDir(((DbgLight*)hugeAnimStruct.lights[2]), 0.0f, 0.0f, 0.0f);
-    LITInitColor(((DbgLight*)hugeAnimStruct.lights[2]), white);
-    LITInitAttn(((DbgLight*)hugeAnimStruct.lights[3]), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(((DbgLight*)hugeAnimStruct.lights[3]), 0.0f, -10.0f, -5.0f);
-    LITInitDir(((DbgLight*)hugeAnimStruct.lights[3]), 0.0f, 0.0f, 0.0f);
-    LITInitColor(((DbgLight*)hugeAnimStruct.lights[3]), white);
+    LITAlloc(&hugeAnimStruct.lights[0]);
+    LITAlloc(&hugeAnimStruct.lights[1]);
+    LITAlloc(&hugeAnimStruct.lights[2]);
+    LITAlloc(&hugeAnimStruct.lights[3]);
+    LITInitAttn(hugeAnimStruct.lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[0], 5.0f, -10.0f, 5.0f);
+    LITInitDir(hugeAnimStruct.lights[0], 0.0f, 0.0f, 0.0f);
+    LITInitColor(hugeAnimStruct.lights[0], white);
+    LITInitDir(hugeAnimStruct.lights[0], -5.0f, 0.0f, -5.0f);
+    LITInitAttn(hugeAnimStruct.lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[1], -5.0f, -10.0f, 0.0f);
+    LITInitDir(hugeAnimStruct.lights[1], 0.0f, 0.0f, 0.0f);
+    LITInitColor(hugeAnimStruct.lights[1], white);
+    LITInitAttn(hugeAnimStruct.lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[2], 0.0f, -10.0f, 5.0f);
+    LITInitDir(hugeAnimStruct.lights[2], 0.0f, 0.0f, 0.0f);
+    LITInitColor(hugeAnimStruct.lights[2], white);
+    LITInitAttn(hugeAnimStruct.lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[3], 0.0f, -10.0f, -5.0f);
+    LITInitDir(hugeAnimStruct.lights[3], 0.0f, 0.0f, 0.0f);
+    LITInitColor(hugeAnimStruct.lights[3], white);
 }
 
 // .text:0x00012F8C size:0x258
-void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
+void charView_applyAnimation(ActorObjectTable *objs, Mtx cam) {
     u16 i;
     for (i = 0; i < objs->count; i++) {
-        DbgActorEnt *o = &objs->e[i];
-        if (o->model != NULL) {
-            DbgModel *model;
+        ActorObjectEntry *o = &objs->entries[i];
+        if (o->actor != NULL) {
+            Actor *model;
             Mtx t;
             s32 r;
             if (o->animPending != 0) {
-                ACTSetAnimation((Actor *)o->model, o->anim, NULL, o->seqNum, 0.0f, o->blendTime);
+                ACTSetAnimation((Actor *)o->actor, o->anim, NULL, o->seqNum, 0.0f, o->blendTime);
             }
             if (o->framePending != 0) {
-                setActorAnimFrame(o->model, o->frame);
+                setActorAnimFrame(o->actor, o->frame);
             }
             if (o->speedPending != 0) {
-                ACTSetSpeed((Actor *)o->model, o->speed);
+                ACTSetSpeed((Actor *)o->actor, o->speed);
             }
             if (o->boneParam & 2) {
-                updateBoneParam(o->model, (o->boneParam & 1) != 0);
+                updateBoneParam(o->actor, (o->boneParam & 1) != 0);
             }
-            Set_FUN_800b2b6c((void *)o->model, o->unk68);
-            if (objs->e[i].applyControl != 0) {
+            Set_FUN_800b2b6c((void *)o->actor, o->unk68);
+            if (objs->entries[i].applyControl != 0) {
                 fn_800BDA24(o);
-                if (lbl_1_bss_3081 != 0) {
+                if (gLookAtCamera != 0) {
                     Vec v;
-                    v.x = gCharViewCamera.f108 - hugeAnimStruct.poolObjects[i].pos.x;
-                    v.y = gCharViewCamera.f10C - hugeAnimStruct.poolObjects[i].pos.y;
-                    v.z = gCharViewCamera.f110 - hugeAnimStruct.poolObjects[i].pos.z;
+                    v.x = gCharViewCamera.eye.x - hugeAnimStruct.poolObjects[i].pos.x;
+                    v.y = gCharViewCamera.eye.y - hugeAnimStruct.poolObjects[i].pos.y;
+                    v.z = gCharViewCamera.eye.z - hugeAnimStruct.poolObjects[i].pos.z;
                     aimBoneAtTarget(0, &v);
                     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
                 }
-                if (lbl_1_bss_308C) {
-                    lbl_1_bss_308C = FALSE;
-                    for (i = 0; i < o->model->count; i++) {
-                        DbgPart *p = o->model->parts[i];
-                        OSReport("#%3d %f %f %f\n", p->h0, p->f64, p->f68, p->f6C);
+                if (gDumpBones) {
+                    gDumpBones = FALSE;
+                    for (i = 0; i < o->actor->totalBones; i++) {
+                        sBone *p = o->actor->boneArray[i];
+                        OSReport("#%3d %f %f %f\n", p->boneID, p->animationCtrl.controlParams.srt.s.x, p->animationCtrl.controlParams.srt.s.y, p->animationCtrl.controlParams.srt.s.z);
                     }
                 }
             }
             PSMTXTrans(t, hugeAnimStruct.poolObjects[i].pos.x, hugeAnimStruct.poolObjects[i].pos.y, hugeAnimStruct.poolObjects[i].pos.z);
             PSMTXConcat(cam, t, t);
-            model = o->model;
+            model = o->actor;
             r = fn_800B3C04(0, (void *)model, t);
-            model->f98 = (model->f98 & 0xFC) | r;
-            objs->e[i].animPending = FALSE;
-            objs->e[i].framePending = FALSE;
-            objs->e[i].speedPending = FALSE;
-            objs->e[i].boneParam &= 1;
+            model->unk98 = (model->unk98 & 0xFC) | r;
+            objs->entries[i].animPending = FALSE;
+            objs->entries[i].framePending = FALSE;
+            objs->entries[i].speedPending = FALSE;
+            objs->entries[i].boneParam &= 1;
         }
     }
 }
 
 // .text:0x00012F18 size:0x74
-void charView_drawModel(DbgBlob *s) {
-    fn_1_12820((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), s->mtx8);
-    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
-        drawActorObjectTable(lbl_1_bss_5F7C, s->mtx8);
+void charView_drawModel(DbgDrawRow *s) {
+    charView_drawActors(hugeAnimStruct.actorTables[0], s->mtx);
+    if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
+        drawActorObjectTable(gHandModels, s->mtx);
     }
 }
 
-static inline void dbgSetPlaySpeed(DbgActorEnt *obj, f32 speed) {
+static inline void dbgSetPlaySpeed(ActorObjectEntry *obj, f32 speed) {
     dbgSetSpeed(obj, speed);
-    if (lbl_1_bss_67B8[0] != NULL) {
-        ((DbgGaugeLink *)lbl_1_bss_67B8[0])->value = speed;
+    if (gHandTracks[0] != NULL) {
+        gHandTracks[0]->speed = speed;
     }
 }
 
@@ -3681,25 +3817,25 @@ static inline void dbgFeet(HugeAnimStruct *h) {
     DbgActor *a = h->poolObjects;
     if (a != NULL) {
         VecXYZ p;
-        a->flags = (s32)a->flags >> 1;
-        a->flags = (a->flags & 0x1F) << 3;
-        getAnimRelatedCoordinates(0, 0x1E, &p);
+        a->footFlags = (s32)a->footFlags >> 1;
+        a->footFlags = (a->footFlags & 0x1F) << 3;
+        getAnimRelatedCoordinates(0, PART_LEFT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
-            a->flags |= 2;
+            a->footFlags |= 2;
         }
-        getAnimRelatedCoordinates(0, 0x22, &p);
+        getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, &p);
         if (a->pos.y - p.y < 0.3f) {
-            a->flags |= 4;
+            a->footFlags |= 4;
         }
     }
-    h->objectPtrs[0]->flags |= 1;
+    h->objectPtrs[0]->footFlags |= 1;
 }
 
 // FLAGGED: duplicates charView_transformLights's loop on a caller-supplied base; 11C98 cannot share it without changing its own code.
 static inline void dbgLights(HugeAnimStruct *h) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        LITXForm(((DbgLight*)h->lights[i]), lbl_1_bss_68FC.mtx10);
+        LITXForm(h->lights[i], gCharViewScene.view);
     }
 }
 
@@ -3710,28 +3846,28 @@ static inline DbgActor *dbgUpdate(void) {
     return h->poolObjects;
 }
 
-// FLAGGED: guessed shape -- fn_1_D590's body with the recording flag passed in; D590 keeps its own copy for its early returns.
+// FLAGGED: guessed shape -- charView_playMotionEffect's body with the recording flag passed in; D590 keeps its own copy for its early returns.
 static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
-    if (!on || lbl_1_bss_3216 == 0) {
+    if (!on || gMotionEffectMode == MOTION_EFFECT_OFF) {
         return;
     }
-    if (lbl_1_bss_3216 == 2) {
+    if (gMotionEffectMode == MOTION_EFFECT_NEXT_LOOP) {
         if ((s32)v == 0) {
-            lbl_1_bss_3214 += (lbl_1_bss_3214 != 0);
+            gMotionEffectLoop += (gMotionEffectLoop != 0);
         }
-        if (lbl_1_bss_3214 == 3) {
-            lbl_1_bss_3214 = 0;
+        if (gMotionEffectLoop == 3) {
+            gMotionEffectLoop = 0;
         }
-        if (lbl_1_bss_3214 != 2) {
+        if (gMotionEffectLoop != 2) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    fn_8004B208(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x000129D0 size:0x548
 void charView_updateModels(void) {
-    DbgActorEnt *obj0;
+    ActorObjectEntry *obj0;
     DbgActor *s;
     f32 speed;
     f32 val;
@@ -3739,77 +3875,77 @@ void charView_updateModels(void) {
     s32 idx;
     s32 on;
     s = dbgUpdate();
-    obj0 = &(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0];
+    obj0 = &hugeAnimStruct.actorTables[0]->entries[0];
     for (k = 0; k < 1; k++) {
         CTRLSetTranslation(&obj0->control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&obj0->control, 57.295776f * s->rotX, 57.295776f * s->rotY, 57.295776f * s->rotZ);
-        if (lbl_1_bss_5F68 == 0) {
-            speed = lbl_1_data_ABA4;
+        if (gMotionPaused == 0) {
+            speed = gMotionSpeed;
             dbgSetPlaySpeed(obj0, speed);
         } else {
-            speed = lbl_1_bss_5F64;
+            speed = gMotionStep;
             dbgSetPlaySpeed(obj0, speed);
         }
         if (speed) {
-            on = fn_1_D660();
+            on = charView_isMotionAdvancing();
             if (on) {
-                val = fn_1_D71C(0);
-                idx = lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73].f44] + lbl_1_bss_6940[lbl_1_bss_5F73].f45;
+                val = charView_getMotionFrame(0);
+                idx = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
                 dbgRecordFrame(on, (s32)s, idx, val);
             }
         }
     }
-    lbl_1_bss_5F64 = 0.0f;
-    if (lbl_1_bss_5F5C == 0) {
+    gMotionStep = 0.0f;
+    if (gMotionChangeState == MOTION_CHANGE_NONE) {
         for (k = 0; k < 4; k++) {
-            if (lbl_1_bss_67CC[k] != NULL && lbl_1_bss_67B8[k] != NULL) {
+            if (gHandAnims[k] != NULL && gHandTracks[k] != NULL) {
                 void *mdl;
-                ((DbgGaugeLink *)lbl_1_bss_67B8[k])->value = speed;
-                if (fn_80024DB0(lbl_1_bss_67B8[k]) != 0 && lbl_1_bss_67B8[k] != NULL) {
-                    ((DbgGaugeLink *)lbl_1_bss_67B8[k])->mode = 3;
+                gHandTracks[k]->speed = speed;
+                if (fn_80024DB0(gHandTracks[k]) != 0 && gHandTracks[k] != NULL) {
+                    gHandTracks[k]->keyChanged = 3;
                 }
                 if (k == 0) {
-                    mdl = (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0];
+                    mdl = &hugeAnimStruct.actorTables[0]->entries[0];
                 } else if (k == 3) {
-                    mdl = (u8 *)&lbl_1_bss_5F7C->e[k];
+                    mdl = &gHandModels->entries[k];
                 } else {
-                    mdl = (u8 *)&lbl_1_bss_5F7C->e[(k - 1)];
+                    mdl = &gHandModels->entries[(k - 1)];
                 }
-                if (k == 0 || lbl_1_bss_5F69 == 0) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k], lbl_1_bss_67B8[k], -1);
+                if (k == 0 || gLeftHanded == 0) {
+                    fn_80024FA4(mdl, gHandAnims[k], gHandTracks[k], -1);
                 } else if (k == 2) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k - 1], lbl_1_bss_67B8[k], -1);
+                    fn_80024FA4(mdl, gHandAnims[k - 1], gHandTracks[k], -1);
                 } else {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k + 1], lbl_1_bss_67B8[k], -1);
+                    fn_80024FA4(mdl, gHandAnims[k + 1], gHandTracks[k], -1);
                 }
             }
         }
-        if (lbl_1_bss_67B8[0] != NULL) {
-            memcpy((u8 *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] + 0x10, lbl_1_bss_67B8[0], 0x20);
+        if (gHandTracks[0] != NULL) {
+            memcpy(&((HandPoseState *)hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[MOTION_BANK_HAND_POSE])->track, gHandTracks[0], sizeof(HandTrack));
         }
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AC9C[drawBufferIndex]);
-    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
-        fn_800BD8C4(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
+    PSMTXCopy(gCharViewScene.view, gModelDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gModelDraw[drawBufferIndex]);
+    if (gCharViewCharacterIds[gCharViewScene.characters[0]] >= 0) {
+        fn_800BD8C4(gHandModels, gCharViewScene.view);
     }
-    (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = TRUE;
-    charView_applyAnimation((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), lbl_1_bss_68FC.mtx10);
-    (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = (lbl_1_bss_3080 == 0) & (lbl_1_bss_5F73 == 0);
+    hugeAnimStruct.actorTables[0]->entries[0].applyControl = TRUE;
+    charView_applyAnimation(hugeAnimStruct.actorTables[0], gCharViewScene.view);
+    hugeAnimStruct.actorTables[0]->entries[0].applyControl = (gHideModel == 0) & (gCharViewSlot == 0);
     if (hugeAnimStruct._3083 != 0) {
-        fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
+        fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], &hugeAnimStruct.actorTables[0]->entries[hugeAnimStruct._3084], 0);
     }
-    fn_8003414C(gCharViewCamera.mtx0);
+    fn_8003414C(gCharViewCamera.view);
 }
 
 // .text:0x00012820 size:0x1B0
-void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
+void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
     Mtx t;
     Mtx44 proj;
     GXColor col = {0x64, 0x72, 0x6C, 0xFF};
     u16 i;
     DbgActor *a;
-    DbgActorEnt *o;
+    ActorObjectEntry *o;
     u8 lastLevel = 0xFF;
     C_MTXFrustum(proj, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
@@ -3819,11 +3955,11 @@ void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     for (i = 0; i < objs->count; i++) {
         a = &hugeAnimStruct.poolObjects[i];
-        o = &objs->e[i];
-        if (o->model != NULL) {
-            o->model->f98 = 0xFF;
-            if (objs->e[i].applyControl != 0) {
-                u8 level = a->f277;
+        o = &objs->entries[i];
+        if (o->actor != NULL) {
+            o->actor->unk98 = 0xFF;
+            if (objs->entries[i].applyControl != 0) {
+                u8 level = a->alpha;
                 if (lastLevel != level) {
                     lastLevel = level;
                     if (0xFF - level != 0) {
@@ -3839,7 +3975,7 @@ void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
                 }
                 PSMTXTrans(t, hugeAnimStruct.poolObjects[i].pos.x, hugeAnimStruct.poolObjects[i].pos.y, hugeAnimStruct.poolObjects[i].pos.z);
                 PSMTXConcat(cam, t, t);
-                sknRelated(&o->model, t);
+                sknRelated(&o->actor, t);
             }
         }
     }
@@ -3851,23 +3987,23 @@ void charView_followCamera(void) {
 }
 
 // .text:0x000121D4 size:0x4F8
-void charView_freeCamera(DbgBuf67E0 *p) {
-    switch (p->f114) {
+void charView_freeCamera(CharViewCamera *p) {
+    switch (p->orbit) {
     case 0:
-        fn_1_11F08(p);
+        charView_flyCamera(p);
         break;
     case 1:
-        fn_1_11D00(p);
+        charView_orbitCamera(p);
         break;
     }
     applyYScale14Over15(p, p);
-    PSVECSubtract((Vec *)&p->f108, (Vec *)&p->fFC, (Vec *)&p->light30[0x58]);
-    PSVECNormalize((Vec *)&p->light30[0x58], (Vec *)&p->light30[0x58]);
+    PSVECSubtract(&p->eye, &p->target, &p->light.direction);
+    PSVECNormalize(&p->light.direction, &p->light.direction);
     graphics_relatedToVsScreen();
 }
 
 // .text:0x00011F08 size:0x2CC
-void fn_1_11F08(DbgBuf67E0 *p) {
+void charView_flyCamera(CharViewCamera *p) {
     Vec a;
     Vec v = {0.0f, 0.0f, 100.0f};
     Mtx m1;
@@ -3876,17 +4012,17 @@ void fn_1_11F08(DbgBuf67E0 *p) {
     camera_803c639c_s *cam;
     f32 c;
     f32 s;
-    u8 *in = (u8 *)&g_PadInput;
-    if (!(BTN_HELD & INPUT_TRIGGER_Z)) {
-        p->fF0 -= (s8)in[0x13] * 4;
-        p->fF2 += (s8)in[0x12] * 4;
-        p->fF4 = (s8)in[0x10] / -256.0f;
-        p->fF8 = (s8)in[0x11] / 256.0f;
-        p->f10C += in[0x15] / 1024.0f;
-        p->f10C -= in[0x14] / 1024.0f;
+    PadInput *pad = &g_PadInput[0];
+    if (!(g_PadInput[0].hold & INPUT_TRIGGER_Z)) {
+        p->pitch -= pad->substickY * 4;
+        p->yaw += pad->substickX * 4;
+        p->strafe = pad->stickX / -256.0f;
+        p->forward = pad->stickY / 256.0f;
+        p->eye.y += pad->triggerR / 1024.0f;
+        p->eye.y -= pad->triggerL / 1024.0f;
     }
-    a.x = (u16)p->fF0;
-    a.y = (u16)p->fF2;
+    a.x = (u16)p->pitch;
+    a.y = (u16)p->yaw;
     a.z = 0.0f;
     PSVECScale(&a, 0.0000958738f, &a);
     PSMTXRotRad(m1, 'X', a.x);
@@ -3894,57 +4030,57 @@ void fn_1_11F08(DbgBuf67E0 *p) {
     s = m2[0][2];
     c = m2[0][0];
     PSMTXConcat(m2, m1, m3);
-    PSMTXMultVec(m3, &v, (Vec *)&p->fFC);
-    p->f108 = p->f108 + (p->fF8 * s - p->fF4 * c);
-    p->f110 = p->f110 + (p->fF8 * c + p->fF4 * s);
-    p->fFC = p->fFC + p->f108;
-    p->f100 = p->f100 + p->f10C;
-    p->f104 = p->f104 + p->f110;
-    makeLookAtMatrix((void *)p, (Vec *)&p->f108, (Vec *)lbl_1_data_AD18, (Vec *)&p->fFC);
+    PSMTXMultVec(m3, &v, &p->target);
+    p->eye.x = p->eye.x + (p->forward * s - p->strafe * c);
+    p->eye.z = p->eye.z + (p->forward * c + p->strafe * s);
+    p->target.x = p->target.x + p->eye.x;
+    p->target.y = p->target.y + p->eye.y;
+    p->target.z = p->target.z + p->eye.z;
+    makeLookAtMatrix(p->view, &p->eye, &gFlyCamUp, &p->target);
     cam = getCameraByMode(0);
-    memcpy(&cam->eye, &p->f108, sizeof(Vec));
-    memcpy(&cam->target, &p->fFC, sizeof(Vec));
+    memcpy(&cam->eye, &p->eye, sizeof(Vec));
+    memcpy(&cam->target, &p->target, sizeof(Vec));
 }
 
 // .text:0x00011D00 size:0x208
-void fn_1_11D00(DbgBuf67E0 *p) {
+void charView_orbitCamera(CharViewCamera *p) {
     Vec a;
     Vec v = {0.0f, 0.0f, 100.0f};
     Mtx m1;
     Mtx m2;
     Mtx m3;
-    u8 *in = (u8 *)&g_PadInput;
-    if (!(BTN_HELD & INPUT_TRIGGER_Z)) {
-        p->fF0 -= (s8)in[0x13] * 4;
-        p->fF2 += (s8)in[0x12] * 4;
-        p->fF8 += (s8)in[0x11] / 256.0f;
-        p->f100 += in[0x15] / 1024.0f;
-        p->f100 -= in[0x14] / 1024.0f;
+    PadInput *pad = &g_PadInput[0];
+    if (!(g_PadInput[0].hold & INPUT_TRIGGER_Z)) {
+        p->pitch -= pad->substickY * 4;
+        p->yaw += pad->substickX * 4;
+        p->forward += pad->stickY / 256.0f;
+        p->target.y += pad->triggerR / 1024.0f;
+        p->target.y -= pad->triggerL / 1024.0f;
     }
-    a.x = (u16)p->fF0;
-    a.y = (u16)p->fF2;
+    a.x = (u16)p->pitch;
+    a.y = (u16)p->yaw;
     a.z = 0.0f;
     PSVECScale(&a, 0.0000958738f, &a);
     PSMTXRotRad(m1, 'X', a.x);
     PSMTXRotRad(m2, 'Y', a.y);
     PSMTXConcat(m1, m2, m3);
-    v.z = -p->fF8;
+    v.z = -p->forward;
     PSMTXMultVec(m3, &v, &v);
-    PSVECAdd(&v, (Vec *)&p->fFC, (Vec *)&p->f108);
-    PSMTXMultVec(m3, (Vec *)lbl_1_data_AD24, &v);
-    makeLookAtMatrix((void *)p, (Vec *)&p->f108, &v, (Vec *)&p->fFC);
+    PSVECAdd(&v, &p->target, &p->eye);
+    PSMTXMultVec(m3, &gOrbitCamUp, &v);
+    makeLookAtMatrix(p->view, &p->eye, &v, &p->target);
 }
 
 // .text:0x00011C98 size:0x68
 void charView_transformLights(void) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        LITXForm(((DbgLight*)hugeAnimStruct.lights[i]), lbl_1_bss_68FC.mtx10);
+        LITXForm(hugeAnimStruct.lights[i], gCharViewScene.view);
     }
 }
 
 // .text:0x00011714 size:0x584
-void fn_1_11714(DbgBlob *blob) {
+void charView_drawCaptureCube(DbgDrawRow *blob) {
     Mtx44 proj2;
     f32 scr[8][2];
     Mtx44 proj;
@@ -3952,11 +4088,11 @@ void fn_1_11714(DbgBlob *blob) {
     s32 f;
     C_MTXFrustum(proj, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(blob->mtx8, GX_PNMTX0);
+    GXLoadPosMtxImm(blob->mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
     C_MTXFrustum(proj2, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
-    projectPointsToScreen((camera_803c639c_s *)proj2, lbl_1_bss_68FC.mtx10, (Vec *)lbl_1_data_AD30, &scr[0][0], 8, 1);
+    projectPointsToScreen((camera_803c639c_s *)proj2, gCharViewScene.view, gCubeVertices, &scr[0][0], 8, 1);
     SetDisplayStateTexture(returnTexture(), 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -3977,11 +4113,11 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     GXBegin(GX_QUADS, GX_VTXFMT0, 24);
     for (n = 0; n < 24; n++) {
-        s32 idx = lbl_1_data_AD90[n / 4][n % 4];
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].z;
-        GXColor1u32(lbl_1_data_ADA8[n / 4]);
+        s32 idx = gCubeFaces[n / 4][n % 4];
+        GXWGFifo.f32 = gCubeVertices[idx].x;
+        GXWGFifo.f32 = gCubeVertices[idx].y;
+        GXWGFifo.f32 = gCubeVertices[idx].z;
+        GXColor1u32(gCubeFaceColors[n / 4]);
         GXTexCoord2f32(scr[idx][0], scr[idx][1]);
     }
     GXClearVtxDesc();
@@ -3994,49 +4130,49 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     for (f = 0; f < 6; f++) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, 6);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][1]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][1]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][1]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][3]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][3]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][3]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][0]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].z;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].x;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].y;
+        GXWGFifo.f32 = gCubeVertices[gCubeFaces[f][2]].z;
         GXColor1u32(0xFFFFFFFF);
     }
 }
 
 // .text:0x000116EC size:0x28
-void fn_1_116EC(void *tex) {
+void charView_setTexture(void *tex) {
     SetDisplayStateTexture(tex, 0, 0);
 }
 
 // .text:0x0001125C size:0x490
-void fn_1_1125C(DbgBlob *blob) {
+void charView_drawGround(DbgDrawRow *blob) {
     Mtx44 proj;
     s32 i;
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     C_MTXFrustum(proj, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(blob->mtx8, GX_PNMTX0);
+    GXLoadPosMtxImm(blob->mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
-    if (lbl_1_bss_5F62 < 0) {
+    if (gGroundTextureIndex < 0) {
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -4063,7 +4199,7 @@ void fn_1_1125C(DbgBlob *blob) {
             GXColor4u8(0, 255, 0, 200);
         }
     } else {
-        SetDisplayStateTexture((void *)((u8 *)lbl_1_bss_60E4 + lbl_1_bss_5F62 * 32 + 4), 0, 0);
+        SetDisplayStateTexture((TextureBody *)&gGroundTexture->records[gGroundTextureIndex], 0, 0);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -4086,13 +4222,13 @@ void fn_1_1125C(DbgBlob *blob) {
         GXTexCoord2u16(0, 0);
         GXPosition3f32(-24.0f, 0.0f, 24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(0, lbl_1_bss_5F60);
+        GXTexCoord2u16(0, gGroundTextureRepeat);
         GXPosition3f32(24.0f, 0.0f, 24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(lbl_1_bss_5F60, lbl_1_bss_5F60);
+        GXTexCoord2u16(gGroundTextureRepeat, gGroundTextureRepeat);
         GXPosition3f32(24.0f, 0.0f, -24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(lbl_1_bss_5F60, 0);
+        GXTexCoord2u16(gGroundTextureRepeat, 0);
     }
 }
 
@@ -4102,7 +4238,7 @@ static inline void dbgVertex(const f32 x, const f32 y, const f32 z, const u32 c)
 }
 
 // .text:0x00010E2C size:0x430
-void fn_1_10E2C(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
+void charView_drawBoneAxes(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
     GXCullMode cull;
     Mtx cat;
     GXGetCullMode(&cull);
@@ -4155,21 +4291,21 @@ void fn_1_10E2C(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
 }
 
 // .text:0x00010CEC size:0x140
-void fn_1_10CEC(DbgBlob *blob) {
-    if (*(u8 *)lbl_1_data_ABA8 == 0) {
+void charView_drawBones(DbgDrawRow *blob) {
+    if (gHideBones == 0) {
         Mtx buf;
         Mtx m;
         s32 i;
-        PSMTXTrans(m, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.x, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.y, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.z);
-        PSMTXConcat(blob->mtx8, m, m);
-        for (i = 0; i < (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->count; i++) {
+        PSMTXTrans(m, hugeAnimStruct.poolObjects[gCharViewSlot].pos.x, hugeAnimStruct.poolObjects[gCharViewSlot].pos.y, hugeAnimStruct.poolObjects[gCharViewSlot].pos.z);
+        PSMTXConcat(blob->mtx, m, m);
+        for (i = 0; i < hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor->totalBones; i++) {
             u32 c0, c1, c2;
-            if (i != lbl_1_bss_5F6C) {
+            if (i != gSelectedBone) {
                 c0 = 0x80008080;
                 c1 = 0x80800080;
                 c2 = 0x00808080;
             } else {
-                u8 t = lbl_1_bss_3090++;
+                u8 t = gBoneBlinkTimer++;
                 if (t & 0x20) {
                     c0 = 0xFF8080FF;
                     c1 = 0x80FF80FF;
@@ -4180,14 +4316,14 @@ void fn_1_10CEC(DbgBlob *blob) {
                     c2 = 0xFFFFFFFF;
                 }
             }
-            ACTGetBoneMtx((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, i, buf);
-            fn_1_10E2C(buf, m, c0, c1, c2);
+            ACTGetBoneMtx(hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor, i, buf);
+            charView_drawBoneAxes(buf, m, c0, c1, c2);
         }
     }
 }
 
 // .text:0x00010ACC size:0x220
-void fn_1_10ACC(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
+void charView_drawDiagonalLine(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
     GXCullMode cull;
     GXGetCullMode(&cull);
     GXLoadPosMtxImm(m, GX_PNMTX0);
@@ -4219,58 +4355,58 @@ void fn_1_10ACC(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
 }
 
 // .text:0x00010AA4 size:0x28
-void fn_1_10AA4(DbgGauge *g, f32 v) {
-    g->value = v;
-    g->dirty = TRUE;
-    if (lbl_1_bss_67B8[0] != NULL) {
-        ((DbgGaugeLink *)lbl_1_bss_67B8[0])->value = v;
+void charView_setPlaySpeed(ActorObjectEntry *entry, f32 v) {
+    entry->speed = v;
+    entry->speedPending = TRUE;
+    if (gHandTracks[0] != NULL) {
+        gHandTracks[0]->speed = v;
     }
 }
 
 // .text:0x000107B8 size:0x2EC
-void fn_1_107B8(void) {
-    hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f278 = lbl_1_bss_6940[lbl_1_bss_5F73].f44 == 0;
-    switch (lbl_1_bss_6940[lbl_1_bss_5F73].f44) {
-    case 0:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 9;
+void charView_applyMotionTask(void) {
+    hugeAnimStruct.poolObjects[gCharViewSlot].isBatter = gMotionSelection[gCharViewSlot].category == MOTION_CATEGORY_BATTER;
+    switch (gMotionSelection[gCharViewSlot].category) {
+    case MOTION_CATEGORY_BATTER:
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 9;
         break;
-    case 1:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 10;
+    case MOTION_CATEGORY_RUNNER:
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 10;
         break;
-    case 2:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 2;
+    case MOTION_CATEGORY_FIELDER:
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 2;
         break;
-    case 3:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 0;
+    case MOTION_CATEGORY_PITCHER:
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 0;
         break;
-    case 4:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 1;
+    case MOTION_CATEGORY_CATCHER:
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 1;
         break;
     default:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].objectIndex = 9;
         break;
     }
-    hugeAnimStruct.poolObjects[lbl_1_bss_5F73].h62 = lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73].f44] + lbl_1_bss_6940[lbl_1_bss_5F73].f45;
-    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-    fn_1_ECF8(lbl_1_bss_5F73, lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_5F69);
-    lbl_1_bss_5F5C = 0;
-    fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+    hugeAnimStruct.poolObjects[gCharViewSlot].motionId = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].category] + gMotionSelection[gCharViewSlot].motion;
+    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+    charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].category, gLeftHanded);
+    gMotionChangeState = MOTION_CHANGE_NONE;
+    charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     removeCurrentDrawingItem();
 }
 
 // .text:0x0001073C size:0x7C
-void fn_1_1073C(DbgActor *a) {
+void charView_aimAtCamera(DbgActor *a) {
     Vec v;
-    v.x = gCharViewCamera.f108 - a->pos.x;
-    v.y = gCharViewCamera.f10C - a->pos.y;
-    v.z = gCharViewCamera.f110 - a->pos.z;
+    v.x = gCharViewCamera.eye.x - a->pos.x;
+    v.y = gCharViewCamera.eye.y - a->pos.y;
+    v.z = gCharViewCamera.eye.z - a->pos.z;
     aimBoneAtTarget(0, &v);
     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
 }
 
 // .text:0x000106C4 size:0x78
-void fn_1_106C4(void) {
-    u16 b = BTN_REPEAT;
+void charView_lookAtPage(void) {
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         return;
     }
@@ -4278,11 +4414,11 @@ void fn_1_106C4(void) {
         return;
     }
     if (b & INPUT_BUTTON_LEFT) {
-        lbl_1_bss_3081 ^= 1;
+        gLookAtCamera ^= 1;
         return;
     }
     if (b & INPUT_BUTTON_RIGHT) {
-        lbl_1_bss_3081 ^= 1;
+        gLookAtCamera ^= 1;
         return;
     }
     if (b & INPUT_BUTTON_A) {
@@ -4292,21 +4428,21 @@ void fn_1_106C4(void) {
         return;
     }
     gCharViewCursor = 0;
-    gCharViewPage = 1;
+    gCharViewPage = CHAR_VIEW_PAGE_MAIN;
 }
 
 // .text:0x000106B4 size:0x10
-void fn_1_106B4(void) {
-    lbl_1_bss_3098 = 0;
+void charView_clearStarTexture(void) {
+    gStarTexture = 0;
 }
 
 // .text:0x000106A4 size:0x10
-u32 fn_1_106A4(void) {
-    return lbl_1_bss_3098;
+u32 charView_getStarTexture(void) {
+    return gStarTexture;
 }
 
 // .text:0x00010670 size:0x34
-void fn_1_10670(void) {
+void charView_startStarLoad(void) {
     DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
     d->state = 0;
 }
@@ -4315,20 +4451,20 @@ void fn_1_10670(void) {
 void charView_loadStarModel(void) {
     switch (currentDrawingItem->state) {
     case 0:
-        lbl_1_bss_3094 = (u32)ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
+        gStarFile = ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
         currentDrawingItem->state = 1;
         break;
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            lbl_1_bss_3098 = lbl_1_bss_3094 + *(u32 *)lbl_1_bss_3094;
-            convertTextureHeader((void *)lbl_1_bss_3098);
-            lbl_1_bss_60E4 = (u32)ARAMTransfer(lbl_1_data_A940, 0, 1, 0);
+            gStarTexture = (u32)gStarFile + *gStarFile;
+            convertTextureHeader((void *)gStarTexture);
+            gGroundTexture = ARAMTransfer(gGroundTextureFile, 0, 1, 0);
             currentDrawingItem->state = 2;
         }
         break;
     case 2:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            convertTextureHeader((void *)lbl_1_bss_60E4);
+            convertTextureHeader(gGroundTexture);
             removeCurrentDrawingItem();
         }
         break;
@@ -4336,14 +4472,14 @@ void charView_loadStarModel(void) {
 }
 
 // .text:0x00010458 size:0x108
-void fn_1_10458(void) {
-    if (lbl_1_bss_3098 == 0) {
-        if (lbl_1_bss_3094 == 0) {
+void charView_effectMenuPage(void) {
+    if (gStarTexture == 0) {
+        if (gStarFile == NULL) {
             DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
             d->state = 0;
         }
     } else {
-        u16 b = BTN_REPEAT;
+        u16 b = g_PadInput[0].rep;
         if (b & INPUT_BUTTON_UP) {
             if (gCharViewCursor != 0) {
                 gCharViewCursor--;
@@ -4357,33 +4493,42 @@ void fn_1_10458(void) {
             }
         } else if (!(b & INPUT_BUTTON_LEFT) && !(b & INPUT_BUTTON_RIGHT)) {
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage += gCharViewCursor + 1;
+                gCharViewPage += gCharViewCursor + CHAR_VIEW_PAGE_ARC_EFFECT - CHAR_VIEW_PAGE_EFFECT_MENU;
                 gCharViewCursor = 0;
             } else if (b & INPUT_BUTTON_B) {
                 gCharViewCursor = 0;
-                gCharViewPage = 1;
+                gCharViewPage = CHAR_VIEW_PAGE_MAIN;
             }
         }
     }
 }
 
+enum ARC_ROW {
+    ARC_ROW_PARTICLES,
+    ARC_ROW_1, // does nothing
+    ARC_ROW_SPEED,
+    ARC_ROW_PITCH,
+    ARC_ROW_YAW,
+    ARC_ROW_COUNT,
+};
+
 // .text:0x00010044 size:0x414
-void fn_1_10044(void) {
-    u16 rep = BTN_REPEAT;
+void charView_arcEffectPage(void) {
+    u16 rep = g_PadInput[0].rep;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
         if (gCharViewCursor != 0) {
             gCharViewCursor--;
         } else {
-            gCharViewCursor = 4;
+            gCharViewCursor = ARC_ROW_COUNT - 1;
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
         gCharViewCursor++;
-        if (gCharViewCursor == 5) {
+        if (gCharViewCursor == ARC_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
-        u16 held = BTN_HELD;
+        u16 held = g_PadInput[0].hold;
         if (held & INPUT_BUTTON_X) {
             step = 10;
         } else if (held & INPUT_BUTTON_Y) {
@@ -4392,30 +4537,30 @@ void fn_1_10044(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_data_ADF4 -= step;
-            if (lbl_1_data_ADF4 < 0) {
-                lbl_1_data_ADF4 = 0;
+        case ARC_ROW_PARTICLES:
+            gArcEffectCount -= step;
+            if (gArcEffectCount < 0) {
+                gArcEffectCount = 0;
             }
             break;
-        case 2:
-            lbl_1_data_ADF8 -= 0.001f * step;
-            if (lbl_1_data_ADF8 < 0.001f) {
-                lbl_1_data_ADF8 = 0.001f;
+        case ARC_ROW_SPEED:
+            gArcEffectSpeed -= 0.001f * step;
+            if (gArcEffectSpeed < 0.001f) {
+                gArcEffectSpeed = 0.001f;
             }
             break;
-        case 3:
-            lbl_1_data_AE10 -= step;
-            if (lbl_1_data_AE10 < 1) {
-                lbl_1_data_AE10 = 1;
+        case ARC_ROW_PITCH:
+            gArcEffectPitch -= step;
+            if (gArcEffectPitch < 1) {
+                gArcEffectPitch = 1;
             }
             break;
-        case 4:
-            lbl_1_data_AE12 = (lbl_1_data_AE12 - step) & 0xFFF;
+        case ARC_ROW_YAW:
+            gArcEffectYaw = (gArcEffectYaw - step) & 0xFFF;
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
-        u16 held = BTN_HELD;
+        u16 held = g_PadInput[0].hold;
         if (held & INPUT_BUTTON_X) {
             step = 10;
         } else if (held & INPUT_BUTTON_Y) {
@@ -4424,65 +4569,77 @@ void fn_1_10044(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case 0:
-            lbl_1_data_ADF4 += step;
-            if (lbl_1_data_ADF4 >= 0x1400) {
-                lbl_1_data_ADF4 = 0x1400;
+        case ARC_ROW_PARTICLES:
+            gArcEffectCount += step;
+            if (gArcEffectCount >= 0x1400) {
+                gArcEffectCount = 0x1400;
             }
             break;
-        case 2:
-            lbl_1_data_ADF8 += 0.001f * step;
-            if (lbl_1_data_ADF8 > 10.0f) {
-                lbl_1_data_ADF8 = 10.0f;
+        case ARC_ROW_SPEED:
+            gArcEffectSpeed += 0.001f * step;
+            if (gArcEffectSpeed > 10.0f) {
+                gArcEffectSpeed = 10.0f;
             }
             break;
-        case 3:
-            lbl_1_data_AE10 += step;
-            if (lbl_1_data_AE10 > 0x200) {
-                lbl_1_data_AE10 = 0x200;
+        case ARC_ROW_PITCH:
+            gArcEffectPitch += step;
+            if (gArcEffectPitch > 0x200) {
+                gArcEffectPitch = 0x200;
             }
             break;
-        case 4:
-            lbl_1_data_AE12 = (lbl_1_data_AE12 + step) & 0xFFF;
+        case ARC_ROW_YAW:
+            gArcEffectYaw = (gArcEffectYaw + step) & 0xFFF;
             break;
         }
-    } else if (BTN_HELD & INPUT_BUTTON_A) {
-        if (BTN_PRESSED & INPUT_BUTTON_A) {
+    } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
+        if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             Mtx m1;
             Mtx m2;
-            lbl_1_data_AE14.x = 0.0f;
-            lbl_1_data_AE14.y = -1.0f;
-            lbl_1_data_AE14.z = 0.0f;
-            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * lbl_1_data_AE10 / 4096.0));
-            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * lbl_1_data_AE12 / 4096.0));
+            gArcEffectDir.x = 0.0f;
+            gArcEffectDir.y = -1.0f;
+            gArcEffectDir.z = 0.0f;
+            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * gArcEffectPitch / 4096.0));
+            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * gArcEffectYaw / 4096.0));
             PSMTXConcat(m2, m1, m1);
-            PSMTXMultVec(m1, &lbl_1_data_AE14, &lbl_1_data_AE14);
-            fn_800330CC(lbl_1_data_ADF4, lbl_1_data_ADF0, &lbl_1_data_AE04, &lbl_1_data_AE14,
-                        lbl_1_data_ADF8, lbl_1_data_ADFC, lbl_1_data_AE00, 0);
+            PSMTXMultVec(m1, &gArcEffectDir, &gArcEffectDir);
+            fn_800330CC(gArcEffectCount, gArcEffectColor, &gArcEffectPos, &gArcEffectDir,
+                        gArcEffectSpeed, gArcEffectSpawnFrames, gArcEffectSize, 0);
         }
     } else if (rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
+enum FIREWORK_ROW {
+    FIREWORK_ROW_SHAPE,
+    FIREWORK_ROW_POS_Y,
+    FIREWORK_ROW_2,
+    FIREWORK_ROW_3,
+    FIREWORK_ROW_4,
+    FIREWORK_ROW_5,
+    FIREWORK_ROW_6,
+    FIREWORK_ROW_7,
+    FIREWORK_ROW_COUNT,
+};
+
 // .text:0x0000FB98 size:0x4AC
-void fn_1_FB98(void) {
-    u16 rep = BTN_REPEAT;
+void charView_fireworkPage(void) {
+    u16 rep = g_PadInput[0].rep;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
         if (gCharViewCursor != 0) {
             gCharViewCursor--;
         } else {
-            gCharViewCursor = 7;
+            gCharViewCursor = FIREWORK_ROW_COUNT - 1;
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
         gCharViewCursor++;
-        if (gCharViewCursor == 8) {
+        if (gCharViewCursor == FIREWORK_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
-        u16 held = BTN_HELD;
+        u16 held = g_PadInput[0].hold;
         if (held & INPUT_BUTTON_X) {
             step = 10;
         } else if (held & INPUT_BUTTON_Y) {
@@ -4491,33 +4648,33 @@ void fn_1_FB98(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case 0:
-            if (--lbl_1_bss_309C < 0) {
-                lbl_1_bss_309C = 13;
+        case FIREWORK_ROW_SHAPE:
+            if (--gFireworkShapeIndex < 0) {
+                gFireworkShapeIndex = 13;
             }
             break;
-        case 1:
-            lbl_1_data_F09C.y -= 0.1 * step;
+        case FIREWORK_ROW_POS_Y:
+            gFireworkPos.y -= 0.1 * step;
             break;
-        case 2:
+        case FIREWORK_ROW_2:
             lbl_1_data_F08C -= 0.0001 * step;
             break;
-        case 3:
+        case FIREWORK_ROW_3:
             lbl_1_data_F090 -= 0.0001 * step;
             break;
-        case 4:
+        case FIREWORK_ROW_4:
             lbl_1_data_F094 -= 0.0001 * step;
             break;
-        case 5:
+        case FIREWORK_ROW_5:
             lbl_1_data_F098 -= 0.0001 * step;
             break;
-        case 6:
+        case FIREWORK_ROW_6:
             lbl_1_data_F084 -= step;
             if (lbl_1_data_F084 < 1) {
                 lbl_1_data_F084 = 1;
             }
             break;
-        case 7:
+        case FIREWORK_ROW_7:
             lbl_1_data_F088 -= step;
             if (lbl_1_data_F088 < 0) {
                 lbl_1_data_F088 = 0;
@@ -4525,7 +4682,7 @@ void fn_1_FB98(void) {
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
-        u16 held = BTN_HELD;
+        u16 held = g_PadInput[0].hold;
         if (held & INPUT_BUTTON_X) {
             step = 10;
         } else if (held & INPUT_BUTTON_Y) {
@@ -4534,66 +4691,66 @@ void fn_1_FB98(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case 0:
-            if (++lbl_1_bss_309C >= 14) {
-                lbl_1_bss_309C = 0;
+        case FIREWORK_ROW_SHAPE:
+            if (++gFireworkShapeIndex >= 14) {
+                gFireworkShapeIndex = 0;
             }
             break;
-        case 1:
-            lbl_1_data_F09C.y += 0.1 * step;
+        case FIREWORK_ROW_POS_Y:
+            gFireworkPos.y += 0.1 * step;
             break;
-        case 2:
+        case FIREWORK_ROW_2:
             lbl_1_data_F08C += 0.0001 * step;
             break;
-        case 3:
+        case FIREWORK_ROW_3:
             lbl_1_data_F090 += 0.0001 * step;
             break;
-        case 4:
+        case FIREWORK_ROW_4:
             lbl_1_data_F094 += 0.0001 * step;
             break;
-        case 5:
+        case FIREWORK_ROW_5:
             lbl_1_data_F098 += 0.0001 * step;
             break;
-        case 6:
+        case FIREWORK_ROW_6:
             lbl_1_data_F084 += step;
             break;
-        case 7:
+        case FIREWORK_ROW_7:
             lbl_1_data_F088 += step;
             if (lbl_1_data_F088 > 0xFF) {
                 lbl_1_data_F088 = 0xFF;
             }
             break;
         }
-    } else if (BTN_HELD & INPUT_BUTTON_A) {
-        if (BTN_PRESSED & INPUT_BUTTON_A) {
-            lbl_1_bss_30A0 = (lbl_1_bss_30A0 + 1) % 16;
+    } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
+        if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+            gFireworkColorIndex = (gFireworkColorIndex + 1) % 16;
         }
-    } else if (BTN_REPEAT & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
 // .text:0x0000F798 size:0x400
 void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
-    s32 s, m, l;
-    u16 held = BTN_HELD;
+    s32 small, medium, large;
+    u16 held = g_PadInput[0].hold;
     u16 rep;
     u8 v;
     if (held & INPUT_BUTTON_X) {
-        s = 10;
-        m = 100;
-        l = 10000;
+        small = 10;
+        medium = 100;
+        large = 10000;
     } else if (held & INPUT_BUTTON_Y) {
-        s = 20;
-        m = 10000;
-        l = 1000000;
+        small = 20;
+        medium = 10000;
+        large = 1000000;
     } else {
-        s = 1;
-        m = 1000;
-        l = 100000;
+        small = 1;
+        medium = 1000;
+        large = 100000;
     }
-    rep = BTN_REPEAT;
+    rep = g_PadInput[0].rep;
     if (rep & INPUT_BUTTON_UP) {
         if (gCharViewCursor != 0) {
             gCharViewCursor--;
@@ -4612,129 +4769,129 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
     if (rep & INPUT_BUTTON_LEFT) {
         v = map[gCharViewCursor];
         switch (v) {
-        case 1:
+        case EFFECT_PARAM_TEX_INDEX:
             vals[v] = (vals[v] + 0x29) % 0x2A;
             break;
-        case 2:
-            vals[2] -= s;
-            if (vals[2] < 1) {
-                vals[2] = 1;
+        case EFFECT_PARAM_NUM:
+            vals[EFFECT_PARAM_NUM] -= small;
+            if (vals[EFFECT_PARAM_NUM] < 1) {
+                vals[EFFECT_PARAM_NUM] = 1;
             }
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 8:
-        case 9:
-        case 20:
-            if (vals[v] - m > 0) {
-                vals[v] -= m;
+        case EFFECT_PARAM_SIZE:
+        case EFFECT_PARAM_SPEED:
+        case EFFECT_PARAM_SLOWDOWN:
+        case EFFECT_PARAM_SCALE_UP:
+        case EFFECT_PARAM_SCALE_DOWN:
+        case EFFECT_PARAM_20:
+            if (vals[v] - medium > 0) {
+                vals[v] -= medium;
             }
             break;
-        case 6:
-            vals[6] -= s;
-            if (vals[6] < 1) {
-                vals[6] = 1;
-                if (vals[7] > vals[6]) {
-                    vals[7] = vals[6];
+        case EFFECT_PARAM_LIFE:
+            vals[EFFECT_PARAM_LIFE] -= small;
+            if (vals[EFFECT_PARAM_LIFE] < 1) {
+                vals[EFFECT_PARAM_LIFE] = 1;
+                if (vals[EFFECT_PARAM_LIFE_TURN] > vals[EFFECT_PARAM_LIFE]) {
+                    vals[EFFECT_PARAM_LIFE_TURN] = vals[EFFECT_PARAM_LIFE];
                 }
             }
             break;
-        case 7:
-        case 11:
-        case 21:
-        case 22:
-            vals[v] -= s;
+        case EFFECT_PARAM_LIFE_TURN:
+        case EFFECT_PARAM_MAX_ALPHA:
+        case EFFECT_PARAM_21:
+        case EFFECT_PARAM_22:
+            vals[v] -= small;
             if (vals[map[gCharViewCursor]] < 0) {
                 vals[map[gCharViewCursor]] = 0;
             }
             break;
-        case 10:
+        case EFFECT_PARAM_ADDITIVE:
             vals[v] ^= 1;
             break;
-        case 12:
-        case 13:
-            vals[v] -= l;
+        case EFFECT_PARAM_SP_ANGLE:
+        case EFFECT_PARAM_H_ANG_MAX:
+            vals[v] -= large;
             if (vals[map[gCharViewCursor]] < 0) {
                 vals[map[gCharViewCursor]] = 0;
             }
             break;
-        case 23:
-        case 24:
-            vals[v] -= m;
+        case EFFECT_PARAM_VELOCITY:
+        case EFFECT_PARAM_ACCELERATION:
+            vals[v] -= medium;
             break;
-        case 14:
-        case 15:
-            vals[v] -= l;
-            /* fallthrough */
-        case 16: {
-            s32 c = (vals[16] >> 8) & 0xFF;
-            c -= s;
+        case EFFECT_PARAM_V_ANG_MIN:
+        case EFFECT_PARAM_V_ANG_MAX:
+            vals[v] -= large;
+            // BUG: no break, so lowering either angle also darkens the colour
+        case EFFECT_PARAM_COLOR: {
+            s32 c = (vals[EFFECT_PARAM_COLOR] >> 8) & 0xFF;
+            c -= small;
             if (c < 0) {
                 c = 0;
             }
-            vals[16] = c * 0x1010100;
+            vals[EFFECT_PARAM_COLOR] = c * 0x1010100;
             break;
         }
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         v = map[gCharViewCursor];
         switch (v) {
-        case 1:
+        case EFFECT_PARAM_TEX_INDEX:
             vals[v] = (vals[v] + 1) % 0x2A;
             break;
-        case 2:
-            vals[2] += s;
+        case EFFECT_PARAM_NUM:
+            vals[EFFECT_PARAM_NUM] += small;
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 8:
-        case 9:
-        case 20:
-            vals[v] += m;
+        case EFFECT_PARAM_SIZE:
+        case EFFECT_PARAM_SPEED:
+        case EFFECT_PARAM_SLOWDOWN:
+        case EFFECT_PARAM_SCALE_UP:
+        case EFFECT_PARAM_SCALE_DOWN:
+        case EFFECT_PARAM_20:
+            vals[v] += medium;
             break;
-        case 6:
-            vals[6] += s;
+        case EFFECT_PARAM_LIFE:
+            vals[EFFECT_PARAM_LIFE] += small;
             break;
-        case 7:
-            vals[7] += s;
-            if (vals[7] > vals[6]) {
-                vals[7] = vals[6];
+        case EFFECT_PARAM_LIFE_TURN:
+            vals[EFFECT_PARAM_LIFE_TURN] += small;
+            if (vals[EFFECT_PARAM_LIFE_TURN] > vals[EFFECT_PARAM_LIFE]) {
+                vals[EFFECT_PARAM_LIFE_TURN] = vals[EFFECT_PARAM_LIFE];
             }
             break;
-        case 11:
-        case 21:
-            vals[v] += s;
+        case EFFECT_PARAM_MAX_ALPHA:
+        case EFFECT_PARAM_21:
+            vals[v] += small;
             if (vals[map[gCharViewCursor]] > 0xFF) {
                 vals[map[gCharViewCursor]] = 0xFF;
             }
             break;
-        case 22:
-            vals[v] += s;
+        case EFFECT_PARAM_22:
+            vals[v] += small;
             break;
-        case 10:
+        case EFFECT_PARAM_ADDITIVE:
             vals[v] ^= 1;
             break;
-        case 12:
-        case 13:
-            vals[v] += l;
+        case EFFECT_PARAM_SP_ANGLE:
+        case EFFECT_PARAM_H_ANG_MAX:
+            vals[v] += large;
             break;
-        case 23:
-        case 24:
-            vals[v] += m;
+        case EFFECT_PARAM_VELOCITY:
+        case EFFECT_PARAM_ACCELERATION:
+            vals[v] += medium;
             break;
-        case 14:
-        case 15:
-            vals[v] += l;
+        case EFFECT_PARAM_V_ANG_MIN:
+        case EFFECT_PARAM_V_ANG_MAX:
+            vals[v] += large;
             break;
-        case 16: {
-            s32 c = (vals[16] >> 8) & 0xFF;
-            c += s;
+        case EFFECT_PARAM_COLOR: {
+            s32 c = (vals[EFFECT_PARAM_COLOR] >> 8) & 0xFF;
+            c += small;
             if (c > 0xFF) {
                 c = 0xFF;
             }
-            vals[16] = c * 0x1010100;
+            vals[EFFECT_PARAM_COLOR] = c * 0x1010100;
             break;
         }
         }
@@ -4742,24 +4899,27 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
 }
 
 // .text:0x0000F6E4 size:0xB4
-void fn_1_F6E4(void) {
-    s32 *p = lbl_1_data_F0BC;
+void charView_burstEffectPage(void) {
+    s32 *p = gBurstEffectParams;
     Vec v = {0.0f, 0.0f, 10.0f};
-    charView_editEffectParam(p, lbl_1_data_F0A8, 12);
-    if (BTN_REPEAT & INPUT_BUTTON_A) {
-        p[0] = lbl_1_bss_3098;
+    charView_editEffectParam(p, gEffectParamMap, 12);
+    if (g_PadInput[0].rep & INPUT_BUTTON_A) {
+        p[0] = gStarTexture;
         fn_80031CA4(&v, p);
-    } else if (BTN_REPEAT & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
 static struct {
     u8 map[16];
     const char *names[3];
-} lbl_1_data_F284 = {
-    {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10},
+} gFireParamMap = {
+    {EFFECT_PARAM_TEX_INDEX, EFFECT_PARAM_NUM, EFFECT_PARAM_SIZE, EFFECT_PARAM_SPEED,
+     EFFECT_PARAM_SLOWDOWN, EFFECT_PARAM_LIFE, EFFECT_PARAM_LIFE_TURN, EFFECT_PARAM_SCALE_UP,
+     EFFECT_PARAM_SCALE_DOWN, EFFECT_PARAM_ADDITIVE, EFFECT_PARAM_MAX_ALPHA, EFFECT_PARAM_SP_ANGLE,
+     EFFECT_PARAM_H_ANG_MAX, EFFECT_PARAM_V_ANG_MIN, EFFECT_PARAM_V_ANG_MAX, EFFECT_PARAM_COLOR},
     {"Fire", "Sub Fire", "Smoke"},
 };
 
@@ -4769,121 +4929,142 @@ static s32 lbl_1_data_F2A0[21] = {
     0x0, 0x0, 0x0, 0x0, 0x0,
 };
 
-static s32 gMotionSetRows[120] = {
-    0x54455354, 0x0, 0x0, 0x0, 0x1370000, 0x1BFFFE, 0x11E0000, 0xFFFE,
-    0x11E0000, 0xFFFE, 0x11E0000, 0xFFFE, 0x11E0000, 0xFFFE, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x54455354, 0x0, 0x0, 0x0,
-    0x11E0000, 0xFFFE, 0x1080000, 0x2FFFE, 0x1090000, 0x5FFFE, 0x1150000, 0x3FFFE,
-    0x11E0000, 0xFFFE, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x54455354, 0x0, 0x0, 0x0, 0x11E0000, 0xFFFE, 0x11E0000, 0x1FFFE,
-    0x1280000, 0xAFFFE, 0x1090000, 0x8FFFE, 0x1110000, 0x9FFFE, 0x10A0000, 0x4FFFE,
-    0x11E0000, 0xFFFE, 0x0, 0x0, 0x54455354, 0x0, 0x0, 0x0,
-    0x11E0000, 0xFFFE, 0x1050000, 0xBFFFE, 0x1280000, 0xCFFFE, 0x10F0000, 0xDFFFE,
-    0x11E0000, 0xFFFE, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x54455354, 0x0, 0x0, 0x0, 0x11E0000, 0xFFFE, 0x11A0000, 0x7FFFE,
-    0x11E0000, 0xFFFE, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+static MotionSet gMotionSetRows[6] = {
+    {"TEST", {
+        {1, 0x37, MOTION_CATEGORY_BATTER, 27, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+    }},
+    {"TEST", {
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x08, MOTION_CATEGORY_BATTER, 2, MOTION_SET_FULL_LENGTH},
+        {1, 0x09, MOTION_CATEGORY_BATTER, 5, MOTION_SET_FULL_LENGTH},
+        {1, 0x15, MOTION_CATEGORY_BATTER, 3, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+    }},
+    {"TEST", {
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 1, MOTION_SET_FULL_LENGTH},
+        {1, 0x28, MOTION_CATEGORY_BATTER, 10, MOTION_SET_FULL_LENGTH},
+        {1, 0x09, MOTION_CATEGORY_BATTER, 8, MOTION_SET_FULL_LENGTH},
+        {1, 0x11, MOTION_CATEGORY_BATTER, 9, MOTION_SET_FULL_LENGTH},
+        {1, 0x0A, MOTION_CATEGORY_BATTER, 4, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+    }},
+    {"TEST", {
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x05, MOTION_CATEGORY_BATTER, 11, MOTION_SET_FULL_LENGTH},
+        {1, 0x28, MOTION_CATEGORY_BATTER, 12, MOTION_SET_FULL_LENGTH},
+        {1, 0x0F, MOTION_CATEGORY_BATTER, 13, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+    }},
+    {"TEST", {
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+        {1, 0x1A, MOTION_CATEGORY_BATTER, 7, MOTION_SET_FULL_LENGTH},
+        {1, 0x1E, MOTION_CATEGORY_BATTER, 0, MOTION_SET_FULL_LENGTH},
+    }},
+    {""},
 };
 
-static DbgRowTbl gMotionSetList = {0, 0, (DbgRow *)gMotionSetRows};
+static MotionSetList gMotionSetList = {0, 0, gMotionSetRows};
 
 // .text:0x0000F50C size:0x1D8
-void fn_1_F50C(void) {
-    DbgSceneP *s = (DbgSceneP *)currentDrawingItem;
-    DbgActor *a = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+void charView_movingEffectTask(void) {
+    MovingEffectTask *s = (MovingEffectTask *)currentDrawingItem;
+    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     Vec p;
     if (a != NULL) {
         a->pos.x = s->pos.x;
         a->pos.y = s->pos.y;
         a->pos.z = s->pos.z;
     }
-    fn_80030D88(&s->pos, &s->vel, lbl_1_data_F10C, 5);
-    if (s->b3E != 0) {
-        s->b3E = FALSE;
-        if (s->b3F != 0) {
-            getAnimRelatedCoordinates(0, 0x1E, (VecXYZ *)&p);
+    fn_80030D88(&s->pos, &s->vel, gMovingEffectParams, 5);
+    if (s->first != 0) {
+        s->first = FALSE;
+        if (s->atFeet != 0) {
+            getAnimRelatedCoordinates(0, PART_LEFT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38, lbl_1_data_F174[0]);
-            getAnimRelatedCoordinates(0, 0x22, (VecXYZ *)&p);
+            fn_8002F258(&p, s->effectId, gFootEffectParams[0]);
+            getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38 + 1, lbl_1_data_F174[0]);
+            fn_8002F258(&p, s->effectId + 1, gFootEffectParams[0]);
         } else {
-            fn_8002F258(&s->pos, s->w38, lbl_1_data_F174[0]);
+            fn_8002F258(&s->pos, s->effectId, gFootEffectParams[0]);
         }
     } else {
-        if (s->b3F != 0) {
-            getAnimRelatedCoordinates(0, 0x1E, (VecXYZ *)&p);
+        if (s->atFeet != 0) {
+            getAnimRelatedCoordinates(0, PART_LEFT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F1AC(&p, s->w38);
-            getAnimRelatedCoordinates(0, 0x22, (VecXYZ *)&p);
+            fn_8002F1AC(&p, s->effectId);
+            getAnimRelatedCoordinates(0, PART_RIGHT_FOOT, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F1AC(&p, s->w38 + 1);
+            fn_8002F1AC(&p, s->effectId + 1);
         } else {
-            fn_8002F1AC(&s->pos, s->w38);
+            fn_8002F1AC(&s->pos, s->effectId);
         }
     }
     PSVECAdd(&s->vel, &s->acc, &s->vel);
     PSVECAdd(&s->vel, &s->pos, &s->pos);
-    s->h3C--;
-    if (s->h3C == 0) {
+    s->framesLeft--;
+    if (s->framesLeft == 0) {
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0000F37C size:0x190
-void fn_1_F37C(void) {
-    charView_editEffectParam(lbl_1_data_F10C, lbl_1_data_F0A8, 18);
-    if (BTN_REPEAT & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-        DbgSceneP *d;
-        u32 v = lbl_1_bss_3098;
-        lbl_1_data_F10C[0] = v;
-        lbl_1_data_F174[0][0] = v;
-        lbl_1_data_F174[0][1] = 5;
-        d = (DbgSceneP *)insertSceneTask(fn_1_F50C, (u16)(currentDrawingItem->priority + 1));
+void charView_movingEffectPage(void) {
+    charView_editEffectParam(gMovingEffectParams, gEffectParamMap, 18);
+    if (g_PadInput[0].rep & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+        MovingEffectTask *d;
+        u32 v = gStarTexture;
+        gMovingEffectParams[0] = v;
+        gFootEffectParams[0][0] = v;
+        gFootEffectParams[0][1] = 5;
+        d = (MovingEffectTask *)insertSceneTask(charView_movingEffectTask, (u16)(currentDrawingItem->priority + 1));
         d->pos.y = 0.0f;
         d->pos.x = 0.0f;
         d->pos.z = 10.0f;
         d->vel.x = 0.0f;
         d->vel.y = 0.0f;
-        d->vel.z = (s32)lbl_1_data_F10C[0x5C / 4] / 100000.0f;
+        d->vel.z = (s32)gMovingEffectParams[EFFECT_PARAM_VELOCITY] / 100000.0f;
         d->acc.x = 0.0f;
         d->acc.y = 0.0f;
-        d->acc.z = (s32)lbl_1_data_F10C[0x60 / 4] / 100000.0f;
-        d->h3C = 0x20;
-        d->b3E = TRUE;
-        d->w38 = lbl_1_bss_30A4;
-        lbl_1_bss_30A4 += 2;
-        d->b3F = (BTN_REPEAT & INPUT_BUTTON_START) != 0;
-    } else if (BTN_REPEAT & INPUT_BUTTON_B) {
+        d->acc.z = (s32)gMovingEffectParams[EFFECT_PARAM_ACCELERATION] / 100000.0f;
+        d->framesLeft = 0x20;
+        d->first = TRUE;
+        d->effectId = gMovingEffectId;
+        gMovingEffectId += 2;
+        d->atFeet = (g_PadInput[0].rep & INPUT_BUTTON_START) != 0;
+    } else if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
 // .text:0x0000F2F8 size:0x84
-void fn_1_F2F8(void) {
-    u16 b = BTN_REPEAT;
+void charView_flareEffectPage(void) {
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_A) {
-        lbl_80108B90[0] = lbl_1_bss_3098;
-        fn_800324EC(lbl_1_data_F17C[0], 0, -1, lbl_80108B90);
+        lbl_80108B90[0] = gStarTexture;
+        fn_800324EC(gFlareEffectPartIds[0], 0, -1, lbl_80108B90);
     } else if (b & INPUT_BUTTON_B) {
         lbl_80108B90[0] = 0;
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
 // .text:0x0000F1D8 size:0x120
-void fn_1_F1D8(void) {
-    DbgSceneT *s = (DbgSceneT *)currentDrawingItem;
-    DbgActor *a = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73];
+void charView_fireEffectTask(void) {
+    FireEffectTask *s = (FireEffectTask *)currentDrawingItem;
+    DbgActor *a = hugeAnimStruct.objectPtrs[gCharViewSlot];
     Vec p;
     Control ctl;
     Mtx m;
     Vec v;
-    getAnimRelatedCoordinates(0, s->w24, (VecXYZ *)&p);
+    getAnimRelatedCoordinates(0, s->partId, (VecXYZ *)&p);
     ctl.type = 0;
     CTRLSetRotation(&ctl, a->rotX, a->rotY, a->rotZ);
     CTRLBuildMatrix(&ctl, m);
@@ -4891,85 +5072,86 @@ void fn_1_F1D8(void) {
     v.y = 0.0f;
     v.z = 1.0f;
     PSMTXMultVec(m, &v, &v);
-    fn_80030D88(&p, &v, lbl_1_data_F278[0], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[1], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[2], 5);
-    if (--s->w20 == 0) {
+    fn_80030D88(&p, &v, gFirePresets[0], 5);
+    fn_80030D88(&p, &v, gFirePresets[1], 5);
+    fn_80030D88(&p, &v, gFirePresets[2], 5);
+    if (--s->framesLeft == 0) {
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0000F0D0 size:0x108
-void fn_1_F0D0(void) {
-    charView_editEffectParam(lbl_1_data_F278[lbl_1_bss_30A8], lbl_1_data_F284.map, 16);
-    if (BTN_REPEAT & INPUT_BUTTON_START) {
-        lbl_1_bss_30A8 = (lbl_1_bss_30A8 + 1) % 3;
-    } else if (BTN_HELD & INPUT_BUTTON_A) {
-        if (BTN_PRESSED & INPUT_BUTTON_A) {
-            u32 v = lbl_1_bss_3098;
-            DbgSceneT *d;
-            lbl_1_data_F278[2][0] = v;
-            lbl_1_data_F278[1][0] = v;
-            lbl_1_data_F278[0][0] = v;
-            d = (DbgSceneT *)insertSceneTask(fn_1_F1D8, 0);
-            d->w20 = 0xF0;
-            d->w24 = 4;
+void charView_fireEffectPage(void) {
+    charView_editEffectParam(gFirePresets[gFirePresetIndex], gFireParamMap.map, 16);
+    if (g_PadInput[0].rep & INPUT_BUTTON_START) {
+        gFirePresetIndex = (gFirePresetIndex + 1) % 3;
+    } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
+        if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+            u32 v = gStarTexture;
+            FireEffectTask *d;
+            gFirePresets[2][0] = v;
+            gFirePresets[1][0] = v;
+            gFirePresets[0][0] = v;
+            d = (FireEffectTask *)insertSceneTask(charView_fireEffectTask, 0);
+            d->framesLeft = 0xF0;
+            d->partId = 4;
         }
-    } else if (BTN_REPEAT & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
 // .text:0x0000F040 size:0x90
 void fn_1_F040(void) {
     Vec v = {0.0f, -5.0f, 0.0f};
-    u16 b = BTN_REPEAT;
+    u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_A) {
-        lbl_1_data_F2A0[0] = lbl_1_bss_3098;
+        lbl_1_data_F2A0[0] = gStarTexture;
         fn_8002955C(&v, 0, lbl_1_data_F2A0);
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
-        gCharViewPage = 10;
+        gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;
     }
 }
 
-static const char *lbl_1_data_F4DC[3] = {"OFF", "ON", "NEXT LOOP"};
+static const char *gMotionEffectModeNames[3] = {"OFF", "ON", "NEXT LOOP"};
 
-static u16 lbl_1_data_F4E8[8] = {
+static u16 gExtraHandParts[8] = {
     0x0014, 0x001A, 0x003C, 0x003D, 0x003C, 0x003D, 0x004A, 0x004B,
 };
 
-static DbgDrawRow lbl_1_data_F4F8[2] = {
-    {0, (void *)fn_1_C9E0},
-    {0, (void *)fn_1_C9E0},
+static DbgDrawRow gRodDraw[2] = {
+    {0, charView_drawRod},
+    {0, charView_drawRod},
 };
 
-static f32 lbl_1_data_F568 = 0.5f;
+static f32 gRodDrag = 0.5f;
 
-static u16 lbl_1_data_F56C = 0x14;
+static u16 gRodPartLeftHanded = 0x14;
 
-static u16 lbl_1_data_F56E = 0x1A;
+static u16 gRodPartRightHanded = 0x1A;
 
-static f32 lbl_1_data_F570 = 1.0f;
-static u32 lbl_1_data_F574 = 0x80;
-static f32 lbl_1_data_F578 = 16777216.0f;
-static f32 lbl_1_data_F57C = 16777215.0f;
-static u32 lbl_1_data_F580[2] = {0xFFFF00C0, 0xFFFF0000};
+static f32 gRodVectorScale = 1.0f;
+static u32 gSpotlightShade = 0x80;
+static f32 gSpotlightFarPlane = 16777216.0f;
+static f32 gSpotlightDepth = 16777215.0f;
+static u32 gSpotlightColors[2] = {0xFFFF00C0, 0xFFFF0000};
 
 // .text:0x0000ECF8 size:0x348
-void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
+void charView_attachHands(s32 idx, s32 kind, s32 flag) {
     s32 a, b;
     u16 fa, fb;
     s32 i;
-    if (lbl_1_bss_60A4[lbl_1_bss_68FC.f40[idx]] != 0) {
-        fa = hugeAnimStruct.poolObjects[idx].partIdx[19];
-        fb = hugeAnimStruct.poolObjects[idx].partIdx[25];
+    /* The casts of actorTables[0] below change the register allocation. */
+    if (gHasHandFiles[gCharViewScene.characters[idx]] != 0) {
+        fa = hugeAnimStruct.poolObjects[idx].partIdx[PART_LEFT_HAND];
+        fb = hugeAnimStruct.poolObjects[idx].partIdx[PART_RIGHT_HAND];
         switch (kind) {
-        case 0:
-        case 1:
-        case 5:
-        case 6:
+        case MOTION_CATEGORY_BATTER:
+        case MOTION_CATEGORY_RUNNER:
+        case MOTION_CATEGORY_DIR:
+        case MOTION_CATEGORY_OTHER:
             a = 1;
             b = 2;
             break;
@@ -4984,124 +5166,139 @@ void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
             break;
         }
         {
-            for (i = 0; i < lbl_1_bss_5F7C->e[a - 1].model->count; i++) {
-                if (lbl_1_bss_5F7C->e[a - 1].model->parts[i]->f14 != 0) {
-                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fa, lbl_1_bss_5F7C->e[a - 1].model, i);
+            for (i = 0; i < gHandModels->entries[a - 1].actor->totalBones; i++) {
+                if (gHandModels->entries[a - 1].actor->boneArray[i]->dispObj != NULL) {
+                    ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[idx].actor, fa, gHandModels->entries[a - 1].actor, i);
                     break;
                 }
             }
         }
         {
-            for (i = 0; i < lbl_1_bss_5F7C->e[b - 1].model->count; i++) {
-                if (lbl_1_bss_5F7C->e[b - 1].model->parts[i]->f14 != 0) {
-                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fb, lbl_1_bss_5F7C->e[b - 1].model, i);
+            for (i = 0; i < gHandModels->entries[b - 1].actor->totalBones; i++) {
+                if (gHandModels->entries[b - 1].actor->boneArray[i]->dispObj != NULL) {
+                    ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[idx].actor, fb, gHandModels->entries[b - 1].actor, i);
                     break;
                 }
             }
         }
-        fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+        charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     }
 }
 
 // .text:0x0000EA20 size:0x2D8
-void fn_1_EA20(void) {
-    switch (lbl_1_bss_30B0) {
+void charView_trackedBodyPage(void) {
+    switch (gTrackedBodyPageState) {
     case 0: {
         s32 anim;
         s32 frame;
         s32 i;
-        lbl_1_bss_5F68 = 1;
-        lbl_1_bss_5F64 = 0.0f;
-        dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], 0.0f);
-        lbl_1_bss_30B0 = 1;
-        lbl_1_bss_5F58 = 0;
-        anim = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
-        frame = lbl_1_bss_6940[lbl_1_bss_5F73].f45;
-        for (i = 0; i < dbgGetTrack(anim, frame)->count; i++) {
-            f32 f = dbgGetTrack(anim, frame)->keys[i * 4];
-            if ((f32)lbl_1_bss_5F58 < f) {
-                lbl_1_bss_5F58 = (s32)f;
+        gMotionPaused = 1;
+        gMotionStep = 0.0f;
+        dbgSetFrame(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], 0.0f);
+        gTrackedBodyPageState = 1;
+        gMotionLength = 0;
+        anim = gMotionSelection[gCharViewSlot].category;
+        frame = gMotionSelection[gCharViewSlot].motion;
+        for (i = 0; i < dbgGetMotion(anim, frame)->totalTracks; i++) {
+            f32 f = dbgGetMotion(anim, frame)->trackArray[i].animTime;
+            if ((f32)gMotionLength < f) {
+                gMotionLength = (s32)f;
             }
         }
         break;
     }
     case 1:
-        if (BTN_PRESSED & INPUT_BUTTON_B) {
-            lbl_1_bss_30B0 = 0;
-            gCharViewPage = 1;
-        } else if (BTN_REPEAT & INPUT_BUTTON_LEFT) {
-            lbl_1_bss_30B4--;
-            if (lbl_1_bss_30B4 < 0) {
-                lbl_1_bss_30B4 = lbl_1_bss_5F58 - 2;
+        if (g_PadInput[0].trg & INPUT_BUTTON_B) {
+            gTrackedBodyPageState = 0;
+            gCharViewPage = CHAR_VIEW_PAGE_MAIN;
+        } else if (g_PadInput[0].rep & INPUT_BUTTON_LEFT) {
+            gTrackedBodyStartFrame--;
+            if (gTrackedBodyStartFrame < 0) {
+                gTrackedBodyStartFrame = gMotionLength - 2;
             }
-        } else if (BTN_REPEAT & INPUT_BUTTON_RIGHT) {
-            lbl_1_bss_30B4++;
-            if (lbl_1_bss_30B4 > lbl_1_bss_5F58 - 2) {
-                lbl_1_bss_30B4 = 0;
+        } else if (g_PadInput[0].rep & INPUT_BUTTON_RIGHT) {
+            gTrackedBodyStartFrame++;
+            if (gTrackedBodyStartFrame > gMotionLength - 2) {
+                gTrackedBodyStartFrame = 0;
             }
-        } else if (BTN_REPEAT & INPUT_BUTTON_A) {
-            lbl_1_bss_5F68 = 0;
+        } else if (g_PadInput[0].rep & INPUT_BUTTON_A) {
+            gMotionPaused = 0;
             trackedBodyStop();
-            hugeAnimStruct._3084 = lbl_1_bss_5F73;
-            hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-            lbl_1_bss_30B0 = 2;
+            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
+            gTrackedBodyPageState = 2;
         }
         break;
     default:
-        if (lbl_1_bss_30B0 - 2 == lbl_1_bss_30B4 * 2) {
+        if (gTrackedBodyPageState - 2 == gTrackedBodyStartFrame * 2) {
             hugeAnimStruct._3083 = 1;
         }
-        lbl_1_bss_30B0++;
-        if (BTN_PRESSED & INPUT_BUTTON_B) {
-            lbl_1_bss_30B0 = 0;
+        gTrackedBodyPageState++;
+        if (g_PadInput[0].trg & INPUT_BUTTON_B) {
+            gTrackedBodyPageState = 0;
             hugeAnimStruct._3083 = 0;
-        } else if (BTN_PRESSED & INPUT_BUTTON_A) {
-            dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], 0.0f);
+        } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+            dbgSetFrame(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], 0.0f);
             trackedBodyStop();
-            hugeAnimStruct._3084 = lbl_1_bss_5F73;
-            hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-            lbl_1_bss_30B0 = 2;
+            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
+            gTrackedBodyPageState = 2;
         }
         break;
     }
 }
 
 // .text:0x0000E9F8 size:0x28
-void fn_1_E9F8(DbgModel *m, s32 start, s32 count) {
+void fn_1_E9F8(Actor *m, s32 start, s32 count) {
     s32 i;
     for (i = 0; i < count; i++) {
         start++;
-        if (start == m->count) {
+        if (start == m->totalBones) {
             start = 0;
         }
     }
 }
 
 // .text:0x0000E8D4 size:0x124
-void fn_1_E8D4(void) {
+void charView_initMotionSets(void) {
     charView_applyMotionSet(0);
-    while ((s8)gMotionSetList.tbl[gMotionSetList.cur].name[0] != 0) {
-        gMotionSetList.cur++;
+    while ((s8)gMotionSetList.sets[gMotionSetList.count].name[0] != 0) {
+        gMotionSetList.count++;
     }
 }
 
+enum SEQUENCE_ROW {
+    SEQUENCE_ROW_SET = MOTION_SEQUENCE_STEPS, // the rows before it are the steps
+    SEQUENCE_ROW_LOAD,
+    SEQUENCE_ROW_PLAY,
+    SEQUENCE_ROW_COUNT,
+};
+
+enum SEQUENCE_COLUMN {
+    SEQUENCE_COLUMN_END_FRAME,
+    SEQUENCE_COLUMN_CATEGORY,
+    SEQUENCE_COLUMN_MOTION,
+    SEQUENCE_COLUMN_KEEP_FRAME,
+    SEQUENCE_COLUMN_COUNT,
+};
+
 // .text:0x0000E098 size:0x83C
-void fn_1_E098(void) {
+void charView_sequencePage(void) {
     s32 i;
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < SEQUENCE_ROW_COUNT; i++) {
         switch (i) {
-        case 8:
-            if (i == lbl_1_bss_30B6) {
+        case SEQUENCE_ROW_SET:
+            if (i == gSequenceRow) {
                 s16 prev = gMotionSetList.sel;
-                u16 rep = BTN_REPEAT;
+                u16 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (prev == 0) {
-                        gMotionSetList.sel = gMotionSetList.cur;
+                        gMotionSetList.sel = gMotionSetList.count;
                     }
                     gMotionSetList.sel--;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
                     gMotionSetList.sel = prev + 1;
-                    if (gMotionSetList.sel == gMotionSetList.cur) {
+                    if (gMotionSetList.sel == gMotionSetList.count) {
                         gMotionSetList.sel = 0;
                     }
                 }
@@ -5110,36 +5307,36 @@ void fn_1_E098(void) {
                 }
             }
             break;
-        case 9:
-            if (i == lbl_1_bss_30B6) {
-                if (BTN_PRESSED & INPUT_BUTTON_A) {
-                    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-                    s->func = fn_1_DE1C;
-                    s->b14 = 0;
-                    s->b15 = 8;
+        case SEQUENCE_ROW_LOAD:
+            if (i == gSequenceRow) {
+                if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+                    CharViewTask *s = (CharViewTask *)currentDrawingItem;
+                    s->func = charView_startSequence;
+                    s->phase = 0;
+                    s->step = MOTION_SEQUENCE_STEPS;
                 }
             }
             break;
-        case 10:
-            if (i == lbl_1_bss_30B6) {
-                if (BTN_PRESSED & INPUT_BUTTON_A) {
-                    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+        case SEQUENCE_ROW_PLAY:
+            if (i == gSequenceRow) {
+                if (g_PadInput[0].trg & INPUT_BUTTON_A) {
+                    CharViewTask *s = (CharViewTask *)currentDrawingItem;
                     s32 k;
-                    currentDrawingItem->func = fn_1_DE1C;
-                    s->b15 = 0;
-                    lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[(s8)s->b15].f0;
-                    lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[(s8)s->b15].f2;
-                    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-                    k = 5;
+                    currentDrawingItem->func = charView_startSequence;
+                    s->step = 0;
+                    gMotionSelection[gCharViewSlot].category = gMotionSequence[(s8)s->step].category;
+                    gMotionSelection[gCharViewSlot].motion = gMotionSequence[(s8)s->step].motion;
+                    dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+                    k = HAND_TRACK_COUNT;
                     while (k-- != 0) {
-                        if (lbl_1_bss_3258[(s8)s->b15][k].h8 != 0) {
-                            lbl_1_bss_67B8[k] = &lbl_1_bss_3258[(s8)s->b15][i];
-                            ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = 0.0f;
+                        if (gSequenceHandTracks[(s8)s->step][k]._08 != 0) {
+                            gHandTracks[k] = &gSequenceHandTracks[(s8)s->step][i]; // BUG: i is 10 here, k is meant
+                            gHandTracks[k]->frame = 0.0f;
                         } else {
-                            lbl_1_bss_67B8[k] = NULL;
+                            gHandTracks[k] = NULL;
                         }
                     }
-                    fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+                    charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
                 }
             }
             break;
@@ -5147,73 +5344,73 @@ void fn_1_E098(void) {
             u16 rep;
             s32 row;
             s32 m;
-            DbgAnimEntry *tbl;
-            DbgAnimTrack *p;
-            if (lbl_1_bss_3218[i].f0 >= 0) {
-                tbl = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_3218[i].f0];
-                p = &tbl->p4[lbl_1_bss_3218[i].f2];
+            ANIMBank *tbl;
+            ANIMSequences *p;
+            if (gMotionSequence[i].category >= 0) {
+                tbl = hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSequence[i].category];
+                p = &tbl->animSequences[gMotionSequence[i].motion];
             } else {
                 tbl = NULL;
                 p = NULL;
             }
-            rep = BTN_REPEAT;
-            row = lbl_1_bss_30B6;
-            for (m = 0; m < 4; m++) {
+            rep = g_PadInput[0].rep;
+            row = gSequenceRow;
+            for (m = 0; m < SEQUENCE_COLUMN_COUNT; m++) {
                 u32 act;
-                if (i != row || m != lbl_1_bss_30B7) {
-                    act = 0xFFFF;
+                if (i != row || m != gSequenceColumn) {
+                    act = ROW_COLOR_NORMAL;
                 } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
-                    act = 0xF00F;
+                    act = ROW_COLOR_EDIT;
                 } else {
-                    act = 0xFF0F;
+                    act = ROW_COLOR_SELECTED;
                 }
                 switch (m) {
-                case 0:
-                    if ((u16)act == 0xF00F && tbl != NULL) {
+                case SEQUENCE_COLUMN_END_FRAME:
+                    if ((u16)act == ROW_COLOR_EDIT && tbl != NULL) {
                         if (rep & INPUT_BUTTON_LEFT) {
-                            if (lbl_1_bss_3218[i].f4 >= 0) {
-                                lbl_1_bss_3218[i].f4--;
+                            if (gMotionSequence[i].endFrame >= 0) {
+                                gMotionSequence[i].endFrame--;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
-                            if (lbl_1_bss_3218[i].f4 < (s16)(s32)*p->keys) {
-                                lbl_1_bss_3218[i].f4++;
+                            if (gMotionSequence[i].endFrame < (s16)(s32)p->trackArray->animTime) {
+                                gMotionSequence[i].endFrame++;
                             }
                         }
                     }
                     break;
-                case 1:
-                    if ((u16)act == 0xF00F) {
-                        s16 c = lbl_1_bss_3218[i].f0;
+                case SEQUENCE_COLUMN_CATEGORY:
+                    if ((u16)act == ROW_COLOR_EDIT) {
+                        s16 c = gMotionSequence[i].category;
                         if (rep & INPUT_BUTTON_LEFT) {
                             if (c >= 0) {
-                                lbl_1_bss_3218[i].f0 = c - 1;
+                                gMotionSequence[i].category = c - 1;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
-                            if (c < 6) {
-                                lbl_1_bss_3218[i].f0 = c + 1;
+                            if (c < MOTION_CATEGORY_COUNT - 1) {
+                                gMotionSequence[i].category = c + 1;
                             }
                         }
-                        if (c != lbl_1_bss_3218[i].f0) {
-                            lbl_1_bss_3218[i].f2 = 0;
+                        if (c != gMotionSequence[i].category) {
+                            gMotionSequence[i].motion = 0;
                         }
                     }
                     break;
-                case 2:
-                    if ((u16)act == 0xF00F && tbl != NULL) {
+                case SEQUENCE_COLUMN_MOTION:
+                    if ((u16)act == ROW_COLOR_EDIT && tbl != NULL) {
                         if (rep & INPUT_BUTTON_LEFT) {
-                            if (lbl_1_bss_3218[i].f2 > 0) {
-                                lbl_1_bss_3218[i].f2--;
+                            if (gMotionSequence[i].motion > 0) {
+                                gMotionSequence[i].motion--;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
-                            if (lbl_1_bss_3218[i].f2 < tbl->count - 1) {
-                                lbl_1_bss_3218[i].f2++;
+                            if (gMotionSequence[i].motion < tbl->numSequences - 1) {
+                                gMotionSequence[i].motion++;
                             }
                         }
                     }
                     break;
-                case 3:
-                    if ((u16)act == 0xF00F && tbl != NULL && (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT))) {
-                        lbl_1_bss_3218[i].f6 = lbl_1_bss_3218[i].f6 == 0;
+                case SEQUENCE_COLUMN_KEEP_FRAME:
+                    if ((u16)act == ROW_COLOR_EDIT && tbl != NULL && (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT))) {
+                        gMotionSequence[i].keepFrame = gMotionSequence[i].keepFrame == 0;
                     }
                     break;
                 }
@@ -5222,57 +5419,57 @@ void fn_1_E098(void) {
         }
         }
     }
-    if (!(BTN_HELD & INPUT_BUTTON_A)) {
-        u16 rep = BTN_REPEAT;
+    if (!(g_PadInput[0].hold & INPUT_BUTTON_A)) {
+        u16 rep = g_PadInput[0].rep;
         if (rep & INPUT_BUTTON_UP) {
-            if (lbl_1_bss_30B6 == 0) {
-                lbl_1_bss_30B6 = 11;
+            if (gSequenceRow == 0) {
+                gSequenceRow = SEQUENCE_ROW_COUNT;
             }
-            lbl_1_bss_30B6--;
+            gSequenceRow--;
         } else if (rep & INPUT_BUTTON_DOWN) {
-            lbl_1_bss_30B6++;
-            if (lbl_1_bss_30B6 == 11) {
-                lbl_1_bss_30B6 = 0;
+            gSequenceRow++;
+            if (gSequenceRow == SEQUENCE_ROW_COUNT) {
+                gSequenceRow = 0;
             }
         } else if (rep & INPUT_BUTTON_LEFT) {
-            if (lbl_1_bss_30B7 == 0) {
-                lbl_1_bss_30B7 = 4;
+            if (gSequenceColumn == 0) {
+                gSequenceColumn = SEQUENCE_COLUMN_COUNT;
             }
-            lbl_1_bss_30B7--;
+            gSequenceColumn--;
         } else if (rep & INPUT_BUTTON_RIGHT) {
-            lbl_1_bss_30B7++;
-            if (lbl_1_bss_30B7 == 4) {
-                lbl_1_bss_30B7 = 0;
+            gSequenceColumn++;
+            if (gSequenceColumn == SEQUENCE_COLUMN_COUNT) {
+                gSequenceColumn = 0;
             }
         } else if (rep & INPUT_BUTTON_B) {
-            gCharViewPage = 1;
+            gCharViewPage = CHAR_VIEW_PAGE_MAIN;
         }
     }
 }
 
 // .text:0x0000DF14 size:0x184
-void fn_1_DF14(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-    s32 row = s->b14;
+void charView_loadSequenceMotion(void) {
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
+    s32 row = s->phase;
     switch (s->state) {
     case 0:
-        lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[row].f0;
-        lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[row].f2;
-        insertSceneTask(fn_1_107B8, 0xFF);
-        lbl_1_bss_5F5C = 2;
+        gMotionSelection[gCharViewSlot].category = gMotionSequence[row].category;
+        gMotionSelection[gCharViewSlot].motion = gMotionSequence[row].motion;
+        insertSceneTask(charView_applyMotionTask, 0xFF);
+        gMotionChangeState = MOTION_CHANGE_STARTED;
         currentDrawingItem->state++;
         break;
     case 1:
-        if (lbl_1_bss_5F5C == 0) {
-            s32 k = 5;
+        if (gMotionChangeState == MOTION_CHANGE_NONE) {
+            s32 k = HAND_TRACK_COUNT;
             while (k-- != 0) {
-                if (lbl_1_bss_67B8[k] != NULL) {
-                    memcpy(&lbl_1_bss_3258[row][k], lbl_1_bss_67B8[k], sizeof(DbgPtc));
-                    lbl_1_bss_3258[row][k].p1C = &lbl_1_bss_3758[row][k * 0x100];
-                    memcpy(&lbl_1_bss_3758[row][k * 0x100], ((DbgPtc *)lbl_1_bss_67B8[k])->p1C,
-                           ((DbgPtc *)lbl_1_bss_67B8[k])->h1A * 4);
+                if (gHandTracks[k] != NULL) {
+                    memcpy(&gSequenceHandTracks[row][k], gHandTracks[k], sizeof(HandTrack));
+                    gSequenceHandTracks[row][k].keys = gSequenceHandKeys[row][k];
+                    memcpy(gSequenceHandKeys[row][k], gHandTracks[k]->keys,
+                           gHandTracks[k]->keyCount * 4);
                 } else {
-                    memset(&lbl_1_bss_3258[row][k], 0, sizeof(DbgPtc));
+                    memset(&gSequenceHandTracks[row][k], 0, sizeof(HandTrack));
                 }
             }
             currentDrawingItem->currentDrawingItem->state = 1;
@@ -5283,20 +5480,20 @@ void fn_1_DF14(void) {
 }
 
 // .text:0x0000DE1C size:0xF8
-void fn_1_DE1C(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-    switch (s->b14) {
+void charView_startSequence(void) {
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
+    switch (s->phase) {
     case 0:
-        if ((s8)s->b15 == 0) {
-            s->func = fn_1_D9B8;
+        if ((s8)s->step == 0) {
+            s->func = charView_playSequence;
         } else {
-            while ((s8)s->b15-- != 0) {
-                if (lbl_1_bss_3218[(s8)s->b15].f0 >= 0) {
-                    DbgSceneB *d = (DbgSceneB *)insertSceneTask(fn_1_DF14, (u16)(currentDrawingItem->priority + 1));
+            while ((s8)s->step-- != 0) {
+                if (gMotionSequence[(s8)s->step].category >= 0) {
+                    CharViewTask *d = (CharViewTask *)insertSceneTask(charView_loadSequenceMotion, (u16)(currentDrawingItem->priority + 1));
                     d->state = 0;
-                    d->b14 = s->b15;
+                    d->phase = s->step;
                     s->state = 0;
-                    s->b14++;
+                    s->phase++;
                     break;
                 }
             }
@@ -5304,223 +5501,223 @@ void fn_1_DE1C(void) {
         break;
     case 1:
         if (s->state != 0) {
-            s->b14 = 0;
+            s->phase = 0;
         }
         break;
     }
-    fn_1_D8A0();
+    charView_drawSequence();
 }
 
 // .text:0x0000D9B8 size:0x464
-void fn_1_D9B8(void) {
+void charView_playSequence(void) {
     s32 k;
-    DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-    u16 n = m->count;
+    Actor *m = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
+    u16 n = m->totalBones;
     s32 i;
     s32 fr;
     s16 f4;
     for (i = 0; i < n; i++) {
-        DbgPartData *d = m->parts[i]->data;
-        if (d != NULL && d->flag != 0) {
+        struct ANIMPipe *d = m->boneArray[i]->animPipe;
+        if (d != NULL && d->currentTrack != NULL) {
             break;
         }
     }
     if (i < n) {
-        fr = (s32)m->parts[i]->data->value;
+        fr = (s32)m->boneArray[i]->animPipe->time;
     }
-    f4 = lbl_1_bss_3218[(s8)s->b15].f4;
-    if ((f4 < 0 && (BTN_PRESSED & INPUT_BUTTON_A)) || (f4 >= 0 && fr >= f4)) {
+    f4 = gMotionSequence[(s8)s->step].endFrame;
+    if ((f4 < 0 && (g_PadInput[0].trg & INPUT_BUTTON_A)) || (f4 >= 0 && fr >= f4)) {
         f32 f2;
         do {
-            s->b15++;
-            if (s->b15 == 8) {
-                s->b15 = 0;
+            s->step++;
+            if (s->step == MOTION_SEQUENCE_STEPS) {
+                s->step = 0;
             }
-        } while (lbl_1_bss_3218[(s8)s->b15].f0 < 0);
-        lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[(s8)s->b15].f0;
-        lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[(s8)s->b15].f2;
-        dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-        k = 5;
-        f2 = ((DbgPtc *)lbl_1_bss_67B8[0])->f0;
+        } while (gMotionSequence[(s8)s->step].category < 0);
+        gMotionSelection[gCharViewSlot].category = gMotionSequence[(s8)s->step].category;
+        gMotionSelection[gCharViewSlot].motion = gMotionSequence[(s8)s->step].motion;
+        dbgSetAnim(&hugeAnimStruct.actorTables[0]->entries[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].motionBanks[gMotionSelection[gCharViewSlot].category], gMotionSelection[gCharViewSlot].motion);
+        k = HAND_TRACK_COUNT;
+        f2 = gHandTracks[0]->frame;
         while (k-- != 0) {
-            DbgPtc *p = &lbl_1_bss_3258[(s8)s->b15][k];
-            if (p->h8 != 0) {
-                u16 h = ((DbgPtc *)lbl_1_bss_67B8[0])->hC;
-                lbl_1_bss_67B8[k] = (void *)p;
-                if (lbl_1_bss_3218[(s8)s->b15].f6 != 0 && (f32)((DbgPtc *)lbl_1_bss_67B8[k])->h18 < f2) {
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = f2;
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->hC = h;
+            HandTrack *p = &gSequenceHandTracks[(s8)s->step][k];
+            if (p->_08 != 0) {
+                u16 h = gHandTracks[0]->keyIndex;
+                gHandTracks[k] = p;
+                if (gMotionSequence[(s8)s->step].keepFrame != 0 && (f32)gHandTracks[k]->duration < f2) {
+                    gHandTracks[k]->frame = f2;
+                    gHandTracks[k]->keyIndex = h;
                 } else {
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = 0.0f;
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->hC = 0;
+                    gHandTracks[k]->frame = 0.0f;
+                    gHandTracks[k]->keyIndex = 0;
                 }
             } else {
-                lbl_1_bss_67B8[k] = NULL;
+                gHandTracks[k] = NULL;
             }
         }
-        fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+        charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     }
-    if (BTN_REPEAT & INPUT_BUTTON_B) {
+    if (g_PadInput[0].rep & INPUT_BUTTON_B) {
         currentDrawingItem->func = charView_update;
     }
-    fn_1_D8A0();
+    charView_drawSequence();
 }
 
 // .text:0x0000D8A0 size:0x118
-void fn_1_D8A0(void) {
+void charView_drawSequence(void) {
     charView_setNearProjection();
     charView_updateCamera();
-    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
-    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
-    if (lbl_1_bss_3078 != 0) {
-        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
+    PSMTXCopy(gCharViewCamera.view, gCharViewScene.view);
+    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
+    if (gShowSpotlight != 0) {
+        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
     }
-    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
+    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
     charView_updateModels();
 }
 
 // .text:0x0000D7A4 size:0xFC
 void charView_applyMotionSet(s32 row) {
-    u8 idx = lbl_1_bss_5F73;
-    DbgRow *r = &gMotionSetList.tbl[row];
-    DbgAnimEntry *tb;
+    u8 idx = gCharViewSlot;
+    MotionSet *r = &gMotionSetList.sets[row];
+    ANIMBank *tb;
     s32 i;
-    i = 8;
+    i = MOTION_SEQUENCE_STEPS;
     while (i-- != 0) {
-        DbgRowEnt *s = &r->ent[i];
-        DbgSlotEnt *e = &lbl_1_bss_3218[i];
-        if ((s8)s->kind != 0) {
-            s16 a = s->a;
+        MotionSetStep *s = &r->steps[i];
+        MotionSequenceStep *e = &gMotionSequence[i];
+        if ((s8)s->used != 0) {
+            s16 a = s->category;
             s16 b;
-            e->f0 = a;
-            tb = hugeAnimStruct.poolObjects[idx].tbl[a];
-            b = s->b;
-            e->f2 = b;
-            e->f6 = (s8)s->c;
-            if (s->d == -2) {
+            e->category = a;
+            tb = hugeAnimStruct.poolObjects[idx].motionBanks[a];
+            b = s->motion;
+            e->motion = b;
+            e->keepFrame = (s8)s->keepFrame;
+            if (s->endFrame == MOTION_SET_FULL_LENGTH) {
                 if (tb != NULL) {
-                    e->f4 = *tb->p4[b].keys;
+                    e->endFrame = tb->animSequences[b].trackArray->animTime;
                 } else {
-                    e->f4 = 0;
+                    e->endFrame = 0;
                 }
             } else {
-                e->f4 = s->d;
+                e->endFrame = s->endFrame;
             }
         } else {
-            e->f0 = -1;
-            e->f6 = 0;
-            e->f4 = 0;
+            e->category = -1;
+            e->keepFrame = 0;
+            e->endFrame = 0;
         }
     }
 }
 
 // .text:0x0000D71C size:0x88
-f32 fn_1_D71C(s32 idx) {
+f32 charView_getMotionFrame(s32 idx) {
     s32 i;
-    DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[idx].model;
-    u16 n = m->count;
+    Actor *m = hugeAnimStruct.actorTables[0]->entries[idx].actor;
+    u16 n = m->totalBones;
     for (i = 0; i < n; i++) {
-        DbgPartData *d = m->parts[i]->data;
-        if (d != NULL && d->flag != 0) {
+        struct ANIMPipe *d = m->boneArray[i]->animPipe;
+        if (d != NULL && d->currentTrack != NULL) {
             break;
         }
     }
     if (i < n) {
-        return m->parts[i]->data->value;
+        return m->boneArray[i]->animPipe->time;
     }
     return 0.0f;
 }
 
-const char *fn_1_D6E4(void) {
-    s32 i = lbl_1_bss_3216;
+const char *charView_getMotionEffectModeName(void) {
+    s32 i = gMotionEffectMode;
     switch (i) {
     case 0:
     case 1:
     case 2:
-        return lbl_1_data_F4DC[(u8)i];
+        return gMotionEffectModeNames[(u8)i];
     default:
         return NULL;
     }
 }
 
 // .text:0x0000D6B4 size:0x30
-void fn_1_D6B4(void) {
-    if (lbl_1_bss_3216 == 0) {
-        lbl_1_bss_3216 = 3;
+void charView_prevMotionEffectMode(void) {
+    if (gMotionEffectMode == MOTION_EFFECT_OFF) {
+        gMotionEffectMode = MOTION_EFFECT_MODE_COUNT;
     }
-    lbl_1_bss_3216--;
+    gMotionEffectMode--;
 }
 
 // .text:0x0000D688 size:0x2C
-void fn_1_D688(void) {
-    lbl_1_bss_3216++;
-    if (lbl_1_bss_3216 == 3) {
-        lbl_1_bss_3216 = 0;
+void charView_nextMotionEffectMode(void) {
+    gMotionEffectMode++;
+    if (gMotionEffectMode == MOTION_EFFECT_MODE_COUNT) {
+        gMotionEffectMode = MOTION_EFFECT_OFF;
     }
 }
 
 // .text:0x0000D67C size:0xC
-void fn_1_D67C(u8 value) {
-    lbl_1_bss_3215 = value;
+void charView_setMotionAdvancing(u8 value) {
+    gMotionAdvancing = value;
 }
 
 // .text:0x0000D660 size:0x1C
-BOOL fn_1_D660(void) {
-    return lbl_1_bss_3215 ? TRUE : FALSE;
+BOOL charView_isMotionAdvancing(void) {
+    return gMotionAdvancing ? TRUE : FALSE;
 }
 
 // .text:0x0000D650 size:0x10
-void fn_1_D650(void) {
-    lbl_1_bss_3214 = TRUE;
+void charView_requestMotionEffect(void) {
+    gMotionEffectLoop = TRUE;
 }
 
 // .text:0x0000D638 size:0x18
-u8 fn_1_D638(void) {
-    u8 v = lbl_1_bss_3214;
-    lbl_1_bss_3214 = FALSE;
+u8 charView_takeMotionEffectRequest(void) {
+    u8 v = gMotionEffectLoop;
+    gMotionEffectLoop = FALSE;
     return v;
 }
 
 // .text:0x0000D590 size:0xA8
-void fn_1_D590(s32 a, s32 b, f32 v) {
-    if (lbl_1_bss_3215 == 0 || lbl_1_bss_3216 == 0) {
+void charView_playMotionEffect(s32 a, s32 b, f32 v) {
+    if (gMotionAdvancing == 0 || gMotionEffectMode == MOTION_EFFECT_OFF) {
         return;
     }
-    if (lbl_1_bss_3216 == 2) {
+    if (gMotionEffectMode == MOTION_EFFECT_NEXT_LOOP) {
         if ((s32)v == 0) {
-            lbl_1_bss_3214 += (lbl_1_bss_3214 != 0);
+            gMotionEffectLoop += (gMotionEffectLoop != 0);
         }
-        if (lbl_1_bss_3214 == 3) {
-            lbl_1_bss_3214 = 0;
+        if (gMotionEffectLoop == 3) {
+            gMotionEffectLoop = 0;
         }
-        if (lbl_1_bss_3214 != 2) {
+        if (gMotionEffectLoop != 2) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    fn_8004B208(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x0000D4BC size:0xD4
-void fn_1_D4BC(void) {
+void charView_updateFeetFlags(void) {
     HugeAnimStruct *h = &hugeAnimStruct;
     dbgFeet(h);
 }
 
 // .text:0x0000D300 size:0x1BC
-DbgActor *fn_1_D300(DbgActor *src) {
+DbgActor *charView_linkHands(DbgActor *src) {
     s32 a, b;
     DbgActor *act;
-    switch (lbl_1_bss_6940[lbl_1_bss_5F73].f44) {
-    case 0:
-    case 1:
+    switch (gMotionSelection[gCharViewSlot].category) {
+    case MOTION_CATEGORY_BATTER:
+    case MOTION_CATEGORY_RUNNER:
         a = 1;
         b = 2;
         break;
-    case 2:
-    case 3:
+    case MOTION_CATEGORY_FIELDER:
+    case MOTION_CATEGORY_PITCHER:
     default:
-        if (lbl_1_bss_5F69 != 0) {
+        if (gLeftHanded != 0) {
             a = 1;
             b = 4;
         } else {
@@ -5529,35 +5726,35 @@ DbgActor *fn_1_D300(DbgActor *src) {
         }
         break;
     }
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext = (DbgActorExt *)((u8 *)&hugeAnimStruct + lbl_1_bss_5F73 * 0xD4 + 0x140);
-    memcpy(hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->blk4, &lbl_1_bss_60EC[a * 0x5C], 0x5C);
-    memcpy(hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->blk68, &lbl_1_bss_60EC[b * 0x5C], 0x5C);
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->b60 = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bC4 = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->bCD = src->f25A;
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->bCE = src->f25B;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bCF = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bD0 = lbl_1_bss_5F73;
-    (act = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73])->model = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext = &hugeAnimStruct.recordObjects[gCharViewSlot];
+    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->hands[0].act, &gHandActs[a], sizeof(HandAct));
+    memcpy(&hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->hands[1].act, &gHandActs[b], sizeof(HandAct));
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->hands[0].owner = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->hands[1].owner = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->fieldingArm = src->fieldingArm;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->battingStance = src->battingStance;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->_CF = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->_D0 = gCharViewSlot;
+    (act = hugeAnimStruct.objectPtrs[gCharViewSlot])->boneActor = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
     return act;
 }
 
 // .text:0x0000D2F0 size:0x10
-void fn_1_D2F0(void) {
-    lbl_1_bss_30B8 = TRUE;
+void charView_stopCharacterTask(void) {
+    gStopCharacterTask = TRUE;
 }
 
 // .text:0x0000D13C size:0x1B4
-void fn_1_D13C(void) {
-    DbgActor *act = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+void charView_startExtraHandTask(void) {
+    DbgActor *act = &hugeAnimStruct.poolObjects[gCharViewSlot];
     DbgScene *d;
     s32 k;
     u16 ids[2];
     s32 i;
-    d = (DbgScene *)insertSceneTask(fn_1_CDC8, currentDrawingItem->priority + 1);
-    lbl_1_bss_60E8 = (u32)d;
-    d->state = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    d = (DbgScene *)insertSceneTask(charView_extraHandTask, currentDrawingItem->priority + 1);
+    gCharacterTask = (u32)d;
+    d->state = gMotionSelection[gCharViewSlot].category;
+    switch (gCharViewScene.characters[gCharViewSlot]) {
     case CHAR_ID_PETEY:
         k = 0;
         break;
@@ -5571,16 +5768,16 @@ void fn_1_D13C(void) {
         k = 2;
         break;
     }
-    act->f25A = ((lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 2) - (lbl_1_bss_5F69 == 0)) == 0;
-    ids[act->f25A] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[k * 2]];
-    ids[act->f25A == 0] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[k * 2 + 1]];
+    act->fieldingArm = ((gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_FIELDER) - (gLeftHanded == 0)) == 0;
+    ids[act->fieldingArm] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2]];
+    ids[act->fieldingArm == 0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2 + 1]];
     for (i = 0; i < 2; i++) {
-        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, ids[i]);
+        callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor, ids[i]);
     }
 }
 
 // .text:0x0000CDC8 size:0x374
-void fn_1_CDC8(void) {
+void charView_extraHandTask(void) {
     DbgActor *act;
     u16 fa, fb;
     s32 kind;
@@ -5590,17 +5787,18 @@ void fn_1_CDC8(void) {
     u16 ids[2];
     void *ptrsB[2];
     void *ptrsA[2];
-    if (lbl_1_bss_30B8 != 0) {
-        lbl_1_bss_30B8 = FALSE;
+    if (gStopCharacterTask != 0) {
+        gStopCharacterTask = FALSE;
         removeCurrentDrawingItem();
         return;
     }
-    fb = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[25];
-    fa = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[19];
-    act = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fa, 0, 0);
-    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fb, 0, 0);
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    fb = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[PART_RIGHT_HAND];
+    fa = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[PART_LEFT_HAND];
+    act = &hugeAnimStruct.poolObjects[gCharViewSlot];
+    /* The casts of actorTables[0] below change the register allocation. */
+    ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, fa, 0, 0);
+    ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, fb, 0, 0);
+    switch (gCharViewScene.characters[gCharViewSlot]) {
     case CHAR_ID_PETEY:
         i = 0;
         break;
@@ -5614,55 +5812,55 @@ void fn_1_CDC8(void) {
         i = 2;
         break;
     }
-    act->f25A = ((lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 2) - (lbl_1_bss_5F69 == 0)) == 0;
-    ids[0] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[i * 2 + 1]];
-    ids[1] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[i * 2]];
-    ptrsA[lbl_1_bss_5F69] = lbl_1_bss_67B8[2];
-    ptrsA[lbl_1_bss_5F69 == 0] = lbl_1_bss_67B8[1];
-    ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[1];
-    ptrsB[1] = (u8 *)&lbl_1_bss_5F7C->e[0];
+    act->fieldingArm = ((gMotionSelection[gCharViewSlot].category < MOTION_CATEGORY_FIELDER) - (gLeftHanded == 0)) == 0;
+    ids[0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2 + 1]];
+    ids[1] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2]];
+    ptrsA[gLeftHanded] = gHandTracks[2];
+    ptrsA[gLeftHanded == 0] = gHandTracks[1];
+    ptrsB[0] = &gHandModels->entries[1];
+    ptrsB[1] = &gHandModels->entries[0];
     i = 0;
-    kind = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
+    kind = gMotionSelection[gCharViewSlot].category;
     switch (kind) {
-    case 0:
-    case 1:
-    case 5:
-    case 6:
+    case MOTION_CATEGORY_BATTER:
+    case MOTION_CATEGORY_RUNNER:
+    case MOTION_CATEGORY_DIR:
+    case MOTION_CATEGORY_OTHER:
         flag = 1;
         break;
-    case 2:
-    case 3:
-    case 4:
+    case MOTION_CATEGORY_FIELDER:
+    case MOTION_CATEGORY_PITCHER:
+    case MOTION_CATEGORY_CATCHER:
         flag = 0;
         break;
     }
     do {
         if (ptrsA[i] != NULL) {
             if (getHandTrackFlags(ptrsA[i]) & 0x20000000) {
-                DbgModel *m = *(DbgModel **)ptrsB[i];
-                for (j = 0; j < m->count; j++) {
-                    if (m->parts[j]->f14 != 0) {
-                        ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+                Actor *m = *(Actor **)ptrsB[i];
+                for (j = 0; j < m->totalBones; j++) {
+                    if (m->boneArray[j]->dispObj != NULL) {
+                        ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, ids[i], m, j);
                         break;
                     }
                 }
             } else {
-                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], 0, 0);
+                ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, ids[i], 0, 0);
             }
         }
         i++;
-    } while ((flag != 0 || lbl_1_bss_68FC.f40[lbl_1_bss_5F73] == CHAR_ID_PETEY) && i < 2);
+    } while ((flag != 0 || gCharViewScene.characters[gCharViewSlot] == CHAR_ID_PETEY) && i < 2);
     if (i == 1) {
-        DbgModel *m;
-        if (lbl_1_bss_5F69 != 0) {
-            ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[2];
+        Actor *m;
+        if (gLeftHanded != 0) {
+            ptrsB[0] = &gHandModels->entries[2];
         } else {
-            ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[2];
+            ptrsB[0] = &gHandModels->entries[2];
         }
-        m = *(DbgModel **)ptrsB[0];
-        for (j = 0; j < m->count; j++) {
-            if ((*(DbgModel **)ptrsB[0])->parts[j]->f14 != 0) {
-                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+        m = *(Actor **)ptrsB[0];
+        for (j = 0; j < m->totalBones; j++) {
+            if ((*(Actor **)ptrsB[0])->boneArray[j]->dispObj != NULL) {
+                ACTShareBoneDisplayObject(((ActorObjectTable *)hugeAnimStruct.actorTables[0])->entries[gCharViewSlot].actor, ids[i], m, j);
                 break;
             }
         }
@@ -5670,79 +5868,79 @@ void fn_1_CDC8(void) {
 }
 
 // .text:0x0000CCC8 size:0x100
-void fn_1_CCC8(void) {
+void charView_waitRodRelease(void) {
     DbgScene *s = (DbgScene *)currentDrawingItem;
     f32 *fp = s->data;
     if (fp != NULL && fp[0] < fp[1]) {
-        if (lbl_1_bss_5F69 != 0) {
-            rodInitY(&lbl_1_bss_30C0, 1.0f, 0.5f, 0.1f, 1.0f);
+        if (gLeftHanded != 0) {
+            rodInitY(&gRodBody, 1.0f, 0.5f, 0.1f, 1.0f);
         } else {
-            rodInitY(&lbl_1_bss_30C0, -1.0f, 0.5f, 0.1f, 1.0f);
+            rodInitY(&gRodBody, -1.0f, 0.5f, 0.1f, 1.0f);
         }
-        lbl_1_bss_30C0.f50 = lbl_1_data_F568;
-        startBodyHoldTask(&lbl_1_bss_30C0, 0, fn_1_CB9C, s->count, s->data);
+        gRodBody.drag = gRodDrag;
+        startBodyHoldTask(&gRodBody, 0, charView_rodDrawCallback, s->count, s->data);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0000CC24 size:0xA4
-void fn_1_CC24(void) {
-    if (!lbl_1_bss_30BC) {
+void charView_startRodTest(void) {
+    if (!gRodTestActive) {
         DbgScene *d;
-        lbl_1_bss_30BC = TRUE;
-        d = (DbgScene *)insertSceneTask(fn_1_CCC8, (u16)(currentDrawingItem->priority + 1));
-        if (lbl_1_bss_5F69 != 0) {
-            d->data = lbl_1_bss_67B8[1];
-            d->count = lbl_1_data_F56C;
+        gRodTestActive = TRUE;
+        d = (DbgScene *)insertSceneTask(charView_waitRodRelease, (u16)(currentDrawingItem->priority + 1));
+        if (gLeftHanded != 0) {
+            d->data = gHandTracks[1];
+            d->count = gRodPartLeftHanded;
         } else {
-            d->data = lbl_1_bss_67B8[2];
-            d->count = lbl_1_data_F56E;
+            d->data = gHandTracks[2];
+            d->count = gRodPartRightHanded;
         }
     }
 }
 
 // .text:0x0000CB9C size:0x88
-void fn_1_CB9C(BOOL flag) {
+void charView_rodDrawCallback(BOOL flag) {
     if (flag) {
-        lbl_1_bss_30BC = FALSE;
+        gRodTestActive = FALSE;
     } else {
-        PSMTXCopy(lbl_1_bss_30C0.mtx58, lbl_1_data_F4F8[drawBufferIndex].mtx);
-        addDrawCallback(8, &lbl_1_data_F4F8[drawBufferIndex]);
+        PSMTXCopy(gRodBody.mtx, gRodDraw[drawBufferIndex].mtx);
+        addDrawCallback(8, &gRodDraw[drawBufferIndex]);
     }
 }
 
 // .text:0x0000C9E0 size:0x1BC
-void fn_1_C9E0(DbgBlob *blob) {
+void charView_drawRod(DbgDrawRow *blob) {
     Mtx m;
     Vec v;
     debugSetupVtxFormat(4, 0, 0);
-    PSMTXConcat(lbl_1_bss_68FC.mtx10, blob->mtx8, m);
+    PSMTXConcat(gCharViewScene.view, blob->mtx, m);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_LINES, GX_VTXFMT0, 6);
-    GXPosition3f32(lbl_1_bss_30C0.f0[3], lbl_1_bss_30C0.f0[4], lbl_1_bss_30C0.f0[5]);
+    GXPosition3f32(gRodBody.endB.x, gRodBody.endB.y, gRodBody.endB.z);
     GXColor1u32(0xFF0000FF);
-    GXPosition3f32(lbl_1_bss_30C0.f0[0], lbl_1_bss_30C0.f0[1], lbl_1_bss_30C0.f0[2]);
+    GXPosition3f32(gRodBody.endA.x, gRodBody.endA.y, gRodBody.endA.z);
     GXColor1u32(0x00FF00FF);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXColor1u32(0xFF);
-    PSVECScale(&lbl_1_bss_30C0.v128, lbl_1_data_F570, &v);
+    PSVECScale(&gRodBody.localVel, gRodVectorScale, &v);
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXColor1u32(0xFFFFFFFF);
-    PSVECScale(&lbl_1_bss_30C0.v140, lbl_1_data_F570, &v);
+    PSVECScale(&gRodBody.localSpin, gRodVectorScale, &v);
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFFFFFFFF);
 }
 
 // .text:0x0000C5AC size:0x434
-void fn_1_C5AC(void) {
+void charView_drawSpotlight(void) {
     Mtx44 proj;
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, lbl_1_data_F578);
+    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -5751,49 +5949,49 @@ void fn_1_C5AC(void) {
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(0.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
+    GXPosition3f32(0.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(330.0f, 0.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[0]);
+    GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(310.0f, 0.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[0]);
+    GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(220.0f, 336.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[1]);
+    GXColor1u32(gSpotlightColors[1]);
     GXPosition3f32(420.0f, 336.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[1]);
+    GXColor1u32(gSpotlightColors[1]);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 448.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(0.0f, 448.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_FALSE);
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(0.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
+    GXPosition3f32(0.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
 }
