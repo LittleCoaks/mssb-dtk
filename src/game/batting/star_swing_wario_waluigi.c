@@ -5,157 +5,124 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
+#include "game/animation/scene_fx.h"
+#include "main/effects/particle_effects.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/stl.h"
 
-typedef struct {
-    u8 _00[0x440];
-    VecXYZ position;
-    VecXYZ previousPosition;
-    u8 _458[0xC];
-    s16 active;
-    u8 _466[0x13];
-    u8 enabled;
-    u16 duration[2];
-} Rep3D50Shared;
-
+// Scratch of the scene task that runs garlicStarSwing_update.
 typedef struct {
     u8 _00[0x14];
-    u8 side;
-    u8 state;
+    u8 waluigiInd;
+    u8 stage;
     u8 delay;
-    u8 remaining;
-} Rep3D50Node;
+    u8 framesLeft;
+} GarlicStarSwingNode;
 
-extern Rep3D50Shared g_SceneEffects;
-extern u8 lbl_80366158[];
-u32 lbl_3_data_281F0[8][0x10] = {
-    {
-        0x00000000, 0x00000004, 0x00000003, 0x0001ADB0, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xFFFF0000, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x00000003, 0x0001ADB0, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xFFFF0000, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x0000000C, 0x00030D40, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xFFFF0000, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x00000001, 0x00015F90, 0x0001B198, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xFFFF0000, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x00000003, 0x0001ADB0, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xB559FF00, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x00000003, 0x0001ADB0, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xB559FF00, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x0000000C, 0x00030D40, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xB559FF00, 0x00000000, 0x0000C350, 0x00004E20,
-    },
-    {
-        0x00000000, 0x00000004, 0x00000001, 0x00011170, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
-        0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xB559FF00, 0x00000000, 0x0000C350, 0x00004E20,
-    },
+extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
+
+// Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
+// from there until the ball splits in two, the burst as it splits, and after that.
+BallTrailParams garlicStarSwingEmitters[8] = {
+    { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
+    { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
+    { 0, 4, 12, 200000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
+    { 0, 4, 1, 90000, 111000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
+    { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xB559FF00, { 0, 50000 }, 20000 },
+    { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xB559FF00, { 0, 50000 }, 20000 },
+    { 0, 4, 12, 200000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xB559FF00, { 0, 50000 }, 20000 },
+    { 0, 4, 1, 70000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xB559FF00, { 0, 50000 }, 20000 },
 };
-u32 lbl_3_data_283F0[8] = {
-    0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x00000001,
+
+// Frames between puffs; each puff shortens the wait for the next by one frame. Only [0] is read.
+u32 garlicStarSwingEmitDelays[2][4] = {
+    { 10, 10, 10, 10 },
+    { 10, 10, 10, 1 },
 };
-u32 lbl_3_data_28410[2] = {
-    0x00000028, 0x00000028,
-};
-extern void fn_8002C2D0(VecXYZ*, VecXYZ*, void*);
+
+// The decoy ball bursts once more when it is this many frames from the ground.
+u32 garlicStarSwingLandingBurstFrames[2] = { 40, 40 };
 
 struct {
-    Rep3D50Node* volatile node;
+    GarlicStarSwingNode* node;
     u8 _04[0x24];
 } garlicStarSwingState;
-static const f32 lbl_3_rodata_3DA0 = 0.0f;
 
-void garlicStarSwing_start(int side) {
-    Rep3D50Node* node;
-    Rep3D50Node* activeNode;
-    u16 priority;
-    int nodeSide;
-    u8 tableSide;
-    if (g_SceneEffects.active == 0) {
-        priority = currentDrawingItem->priority + 1;
-        node = (Rep3D50Node*)insertSceneTask(garlicStarSwing_update, priority);
-        garlicStarSwingState.node = node;
-        node->side = side == 4;
-        activeNode = garlicStarSwingState.node;
-        nodeSide = activeNode->side;
-        activeNode->state = 0;
-        garlicStarSwingState.node->delay = *(u32*)((u8*)lbl_3_data_283F0 + nodeSide * 0x10);
-        garlicStarSwingState.node->remaining = 0;
-        tableSide = garlicStarSwingState.node->side;
-        g_SceneEffects.duration[tableSide != 0] = *(u32*)((u8*)lbl_3_data_28410 + (tableSide << 2));
+// .text:0x00160814 size:0xDC
+void garlicStarSwing_start(int captain) {
+    int waluigiInd;
+
+    if (g_SceneEffects.starEffectFrames == 0) {
+        garlicStarSwingState.node = (GarlicStarSwingNode*)insertSceneTask(garlicStarSwing_update, (u16)(currentDrawingItem->priority + 1));
+        garlicStarSwingState.node->waluigiInd = captain == CAPTAIN_STAR_TYPE_WALUIGI;
+        waluigiInd = garlicStarSwingState.node->waluigiInd;
+        garlicStarSwingState.node->stage = 0;
+        garlicStarSwingState.node->delay = garlicStarSwingEmitDelays[waluigiInd][0];
+        garlicStarSwingState.node->framesLeft = 0;
+        g_SceneEffects.garlicLandingBurstFrames[garlicStarSwingState.node->waluigiInd != 0] =
+            garlicStarSwingLandingBurstFrames[garlicStarSwingState.node->waluigiInd];
     }
 }
 
+// .text:0x00160578 size:0x29C
 void garlicStarSwing_update(void) {
-    Rep3D50Node* node = (Rep3D50Node*)currentDrawingItem;
-    VecXYZ ballPosition;
+    GarlicStarSwingNode* node = (GarlicStarSwingNode*)currentDrawingItem;
+    VecXYZ decoyPos;
     VecXYZ delta;
     int effectIndex;
 
-    if (g_d_GameSettings._55 != 0 || g_SceneEffects.enabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
         return;
     }
-    if (*(u8*)((u8*)&g_SceneEffects + 0x466) == 0) {
-        garlicStarSwingState.node = 0;
+    if (g_SceneEffects.starEffectActive == FALSE) {
+        garlicStarSwingState.node = NULL;
         removeCurrentDrawingItem();
         return;
     }
-    if (lbl_80366158[0x28] != 0) {
+    if (lbl_80366158._28 != 0) {
         return;
     }
-    if (node->state == 0 && g_Ball.warioWaluGarlicIsActive != 0) {
-        node->state = 1;
-        node->remaining = 0;
+    if (node->stage == 0 && g_Ball.warioWaluGarlicIsActive != 0) {
+        node->stage = 1;
+        node->framesLeft = 0;
     }
-    if (node->remaining != 0) {
-        node->remaining--;
+    if (node->framesLeft != 0) {
+        node->framesLeft--;
         return;
     }
-    if (node->state == 0) {
+    if (node->stage == 0) {
         effectIndex = g_GameLogic.bOD_framesInLiveBallScene >= 0;
-    } else if (node->state == 1) {
-        node->state = 2;
+    } else if (node->stage == 1) {
+        node->stage = 2;
         effectIndex = 2;
     } else {
         effectIndex = 3;
     }
-    if (node->side != 0) {
+    if (node->waluigiInd != 0) {
         effectIndex += 4;
     }
-    PSVECSubtract((Vec*)&g_SceneEffects.previousPosition, (Vec*)&g_SceneEffects.position, (Vec*)&delta);
+    PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        *(u32*)((u8*)lbl_3_data_281F0 + effectIndex * 0x40) = *(u32*)((u8*)&g_SceneEffects + 4);
-        fn_8002C2D0(&g_SceneEffects.position, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
+        garlicStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
+        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
     }
-    ballPosition.x = *(f32*)((u8*)&g_Ball + 0x1A80);
-    ballPosition.y = -*(f32*)((u8*)&g_Ball + 0x1A84);
-    ballPosition.z = *(f32*)((u8*)&g_Ball + 0x1A88);
+    decoyPos.x = g_Ball.warioStarHitCoords[2].x;
+    decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
+    decoyPos.z = g_Ball.warioStarHitCoords[2].z;
     if (effectIndex % 4 == 3) {
-        PSVECSubtract((Vec*)&g_SceneEffects._458, (Vec*)&ballPosition, (Vec*)&delta);
+        PSVECSubtract((Vec*)&g_SceneEffects.garlicDecoyPrevPos, (Vec*)&decoyPos, (Vec*)&delta);
         if (PSVECMag((Vec*)&delta)) {
-            if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.duration[node->side != 0]) {
+            if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.garlicLandingBurstFrames[node->waluigiInd != 0]) {
                 effectIndex--;
             }
-            fn_8002C2D0(&ballPosition, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
+            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
         }
     }
-    if (node->state == 2) {
-        memcpy(g_SceneEffects._458, &ballPosition, sizeof(VecXYZ));
+    if (node->stage == 2) {
+        memcpy(&g_SceneEffects.garlicDecoyPrevPos, &decoyPos, sizeof(VecXYZ));
     }
-    node->remaining = node->delay;
+    node->framesLeft = node->delay;
     if (node->delay != 0) {
         node->delay--;
     }

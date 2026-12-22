@@ -236,7 +236,7 @@ baseline: 98.05% [REORDER/OPCODE]
   [sweep 5d52ea96] deinit: L15: `removedHead` initialiser -> assignment after the declarations -> 98.08% (same)
   [sweep 0aa56667] retbool: L105: return alive == 0 -> if/return 1/return 0 -> 98.08% (same)
 
-## fn_80027918 (2026-12-08): no improvement
+## setParticleGroupAlpha (2026-12-08): no improvement
 baseline: 87.50% [SIZE_DIFF]
   [sweep 185c6a7d] deinit: L1: `g` initialiser -> assignment after the declarations -> 87.50% (same)
 

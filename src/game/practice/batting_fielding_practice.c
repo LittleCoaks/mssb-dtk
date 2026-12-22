@@ -42,7 +42,7 @@ extern void practiceRelatedReset(void);
 extern void practiceRelatedInit(void);
 extern int loadRunnerActors(void);
 extern BOOL loadPitcherActor(void);
-extern int someAnimationIndFunction(void);
+extern int loadBatterActor(void);
 extern BOOL practice_relatedToSettingCharacters(void);
 extern void practiceLogicRelatedPause(void);
 extern int loadGuidedPractice(void);
@@ -122,7 +122,7 @@ void fieldingPracticeRelated(void) {
         }
         break;
     case PRACTICE_STATE_3:
-        if (someAnimationIndFunction() != 0) {
+        if (loadBatterActor() != 0) {
             updatePracticeTransitionState(PRACTICE_STATE_4);
         }
         break;
@@ -677,7 +677,7 @@ void battingPracticeSwitcher(void) {
         }
         break;
     case PRACTICE_STATE_3:
-        if (someAnimationIndFunction() != 0) {
+        if (loadBatterActor() != 0) {
             updatePracticeTransitionState(PRACTICE_STATE_4);
         }
         break;

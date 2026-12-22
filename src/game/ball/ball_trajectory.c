@@ -75,7 +75,7 @@ void categorizeBallTrajectory(void) {
         storedInningInfo.situation == 14 && g_Ball.framesSinceBallHitGroundOrWasCaught <= 240 &&
         g_BallsStrikesOuts.storedOuts < 2) {
         storedInningInfo.situation = 13;
-        storedInningInfo.abResultFinal = 0x11;
+        storedInningInfo.abResultFinal = DETAILED_RESULT_SAC_FLY;
     }
     if (storedInningInfo.situation == 14 &&
         (g_Runners[BATTER_RUNNER_INDEX].runningDirectionCode == RUNNER_MOVEMENT_STOPPED ||

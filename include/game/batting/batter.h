@@ -19,7 +19,7 @@ void ifSwing(void);
 void batterInBoxMovement(void);
 void batterHumanControlled(void);
 void updateBallHittableZoneStatus(void);
-int someAnimationIndFunction(void);
+int loadBatterActor(void);
 void setDefaultInMemBatter(void);
 void setBatterContactConstants(void);
 void initializeInMemBatter(void);

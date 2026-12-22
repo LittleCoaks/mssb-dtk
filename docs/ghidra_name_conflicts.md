@@ -20,10 +20,10 @@ are true same-offset disagreements rather than layout drift.
 | struct | offset | repo | ghidra |
 |---|---|---|---|
 | `AIStruct` | 0x005C | `batterAI_GuessedPitchLocZone` | `batterAI,GuessedPitchLocZone?` |
-| `AIStruct` | 0x0060 | `batterAIInd8_FrameBtwn10And16` | `batterAIInd8,FrameBtwn10And16` |
+| `AIStruct` | 0x0060 | `batterAIPitchReadFrame` | `batterAIInd8,FrameBtwn10And16` |
 | `AIStruct` | 0x0061 | `batterAILeftRightInput` | `batterLeftRightInput/AI?` |
 | `AIStruct` | 0x0062 | `batterAIUpDownInput` | `batterUpDownInput/AI?` |
-| `AIStruct` | 0x0065 | `aISwingDecisionRelated_noSwingOverride` | `aISwingDecisionRelated,noSwingOverride?` |
+| `AIStruct` | 0x0065 | `batterAIPulledBackBuntInd` | `aISwingDecisionRelated,noSwingOverride?` |
 | `GameControlsStruct` | 0x0000 | `homeTeamInd[2]` | `firstBattingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0004 | `teamBatting` | `battingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0008 | `teamFielding` | `fieldingTeam(P1/P2)` |
@@ -58,10 +58,10 @@ are true same-offset disagreements rather than layout drift.
 | `InMemBallType` | 0x1B88 | `unused_always_neg1` | `unused_always_-1` |
 | `InMemBallType` | 0x1B94 | `throwingFielder` | `throwingFielder?MaybeCutoffRelated` |
 | `InMemBallType` | 0x1B9E | `Hit_HorizontalPower` | `Hit_HorizontalPower/bODBasePoints` |
-| `InMemBallType` | 0x1BCF | `maybeBuntInd` | `isBuntedBall` |
-| `InMemBallType` | 0x1BD3 | `maybebuntOn2Strikes` | `isFoulBuntWith2Strikes` |
+| `InMemBallType` | 0x1BCF | `buntInd` | `isBuntedBall` |
+| `InMemBallType` | 0x1BD3 | `foulBuntStrikeoutInd` | `isFoulBuntWith2Strikes` |
 
-## Symbols (183: 130 functions, 53 data)
+## Symbols (182: 129 functions, 53 data)
 
 | address | kind | repo | ghidra |
 |---|---|---|---|
@@ -152,7 +152,6 @@ are true same-offset disagreements rather than layout drift.
 | `0x8064f1e0` | function | `ballPhysics` | `ballPhysicsMainFunction` |
 | `0x8064f98c` | function | `calculateBuntVerticalAngle_unused` | `(unused?)CalculateBallHorizontalAngle` |
 | `0x80652830` | function | `batterPreSwing_unused` | `unusedBatterPreSwing` |
-| `0x8065341c` | function | `someAnimationIndFunction` | `loadBatterActor` |
 | `0x80656b84` | function | `camera_matchLiveBall_regular_replay` | `camera_matchLiveBall_regular/replay` |
 | `0x80659ed8` | function | `camera_zoomInDuringFielderAction_slide_clamber_wallJump` | `camera_zoomInDuringFielderAction(slide/clamber/wallJump)` |
 | `0x80664cd4` | function | `mag_BirdoSlidingCatchSetCoordinates` | `mag/BirdoSlidingCatchSetCoordinates` |

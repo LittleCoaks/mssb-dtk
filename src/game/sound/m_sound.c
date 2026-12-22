@@ -584,7 +584,7 @@ void initializeSounds(void) {
     sound_crowd_EffectsStruct._10 = -1;
     sound_crowd_EffectsStruct._14 = -1;
     sound_crowd_EffectsStruct._18 = -1;
-    sound_crowd_EffectsStruct._1C = -1;
+    sound_crowd_EffectsStruct.batterChargeVoice = -1;
     sound_crowd_EffectsStruct._28 = 0;
     sound_crowd_EffectsStruct._04 = -1;
     sound_crowd_EffectsStruct._08 = -1;
@@ -835,15 +835,15 @@ void soundFxRelated(void) {
           g_Runners[3].fractionalBasesRan > 3.5f)) {
         playHit = FALSE;
         result = storedInningInfo.abResultTemporary;
-        if (result == 0x15 || result == 0x18 || result == 0x16) {
+        if (result == DETAILED_RESULT_GROUND_OUT || result == DETAILED_RESULT_GROUND_BALL_DOUBLE_PLAY || result == DETAILED_RESULT_GROUND_BALL_TRIPLE_PLAY) {
             playHit = TRUE;
         }
-        if (result == 0x12) {
+        if (result == DETAILED_RESULT_FLY_OUT) {
             if (g_Ball.ballZoneAwayFromHome <= 1 || foul_checkIfFoul(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
                 playHit = TRUE;
             }
         }
-        if (storedInningInfo.abResultTemporary == 0x13) {
+        if (storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT) {
             if (g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.Hit_HorizontalPower > 0xB4) {
                 playHit = TRUE;
             }
@@ -1576,8 +1576,8 @@ void handleGameSound(void) {
     }
 
     if (hugeAnimStruct._307D == 0) {
-        if (sound_crowd_EffectsStruct._2B != 0 && g_Ball.framesSinceHit == 2) {
-            sound_crowd_EffectsStruct._2B = 0;
+        if (sound_crowd_EffectsStruct.hitSoundPending != 0 && g_Ball.framesSinceHit == 2) {
+            sound_crowd_EffectsStruct.hitSoundPending = 0;
             sndFXKeyOff(lbl_3_bss_177C);
             if (g_Batter.isBunting != 0) {
                 playSoundEffect(0x153);
@@ -1616,7 +1616,7 @@ void handleGameSound(void) {
                 playSoundEffect(0x1AF);
             } else if (g_Batter.charID == CHAR_ID_PETEY) {
                 playSoundEffect(0x1B0);
-            } else if (g_Batter.displayContactSprite != 0) {
+            } else if (g_Batter.deadCenterContactInd != 0) {
                 playSoundEffect(0x184);
                 playSoundEffect(0x185);
             } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
@@ -1632,7 +1632,7 @@ void handleGameSound(void) {
 
         if (g_Batter.chargeStatus == 1 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
             g_Batter.chargeFrames < g_Batter.frameChargeDownBegins && g_Batter.chargeFrames == 1) {
-            sound_crowd_EffectsStruct._1C = playCharacterSound(g_Batter.charID, 2);
+            sound_crowd_EffectsStruct.batterChargeVoice = playCharacterSound(g_Batter.charID, 2);
         }
     }
 

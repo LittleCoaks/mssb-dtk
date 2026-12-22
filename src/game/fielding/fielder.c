@@ -60,11 +60,6 @@ extern void minigame_transferPoints(int toTeam, int fromTeam);
 extern void QueueTextToDisplay(int code, int arg1);
 
 extern s16 chemThresholds[4];
-extern struct {
-    /* 0x00 */ f32 chemBobbleMults[2];
-    /* 0x08 */ f32 chemMult[3];
-    /* 0x14 */ f32 chemBattingMult[3];
-} chemBobbleMults;
 extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
 extern f32 lbl_3_data_48C4;
 extern s16 bobbleAngleRanges[2][12];
@@ -1748,7 +1743,7 @@ void handleBodyCheck2(int fielderIndex) {
             fielder->bodyCheckRunnerNumber = i;
 
             if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
-                setCharacterAnimations(g_GameLogic.teamFielding, 2);
+                rumblePlayer(g_GameLogic.teamFielding, 2);
             }
         } else if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_FAILED) {
             fielder->bodyCheckResult = 1;
@@ -12975,11 +12970,11 @@ void wallSplat_setPosAndVelo(int fielderIndex) {
 
             if (g_d_GameSettings.minigamesEnabled) {
                 if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
-                    setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
+                    rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
                 }
             } else {
                 if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
-                    setCharacterAnimations(g_GameLogic.teamFielding, 2);
+                    rumblePlayer(g_GameLogic.teamFielding, 2);
                 }
             }
             playCharacterSound(fielder->CharID, 0xb);
@@ -15281,11 +15276,11 @@ void catchAnimationProgression(int fielderIndex) {
         bobbleDirection(fielderIndex);
         if (g_d_GameSettings.minigamesEnabled) {
             if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
-                setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
+                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
             if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
-                setCharacterAnimations(g_GameLogic.teamFielding, 0);
+                rumblePlayer(g_GameLogic.teamFielding, 0);
             }
         }
         return;
@@ -15296,11 +15291,11 @@ void catchAnimationProgression(int fielderIndex) {
     if (fielder->bobble == 0 || fielder->bobble == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
             if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
-                setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
+                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
             if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
-                setCharacterAnimations(g_GameLogic.teamFielding, 0);
+                rumblePlayer(g_GameLogic.teamFielding, 0);
             }
         }
     }
@@ -16024,11 +16019,11 @@ void fielderOnFirePosAndVelo(int fielderIndex) {
     if (g_d_GameSettings.minigamesEnabled) {
         idx = fielder->minigamePlayerSlot;
         if (g_Minigame.minigameControlStruct[0].battingHandedness[idx] == 0) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[idx], 0);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[idx], 0);
         }
     } else {
         if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
-            setCharacterAnimations(g_GameLogic.teamFielding, 0);
+            rumblePlayer(g_GameLogic.teamFielding, 0);
         }
     }
 }
@@ -16057,11 +16052,11 @@ int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
         }
     } else {
         if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
-            setCharacterAnimations(g_GameLogic.teamFielding, 2);
+            rumblePlayer(g_GameLogic.teamFielding, 2);
         }
     }
 

@@ -448,7 +448,7 @@ f32 batContactRange[2][2] = {
     { -0.349999994f, 0.349999994f },
 };
 
-f32 lbl_3_data_4C88[3] = {
+f32 batPositionOffsets[3] = {
     0.649999976f, 1.54999995f, 1.29999995f,
 };
 
@@ -1217,7 +1217,7 @@ s16 bB_launchAngles[2][3] = {
     { 0, 0, 0 },
 };
 
-s16 lbl_3_data_54F8[2][2] = {
+s16 hitTrajOverrideVertAngleRanges[2][2] = {
     { 500, 550 },
     { 500, 550 },
 };
@@ -1698,7 +1698,7 @@ u8 swingSoundFrame[2][4] = {
     { 5, 6, 7, 14 },
 };
 
-f32 lbl_3_data_5AF0[2] = {
+f32 hitPowerStatMultRange[2] = {
     0.800000012f, 1.0f,
 };
 
@@ -1729,7 +1729,7 @@ f32 s_ballCurveData[2][3] = {
     { 0.25f, 0.00600000005f, 0.00800000038f },
 };
 
-s16 lbl_3_data_5CD4[4] = {
+s16 swingRecoveryFrames[4] = {
     60, 90, 15, 45,
 };
 
@@ -1768,7 +1768,7 @@ f32 curveControlFrames_CursedBallMult[2] = {
     8.0f, 2.0f,
 };
 
-f32 lbl_3_data_5E80[6] = {
+f32 cursedBallHitPowerMults[6] = {
     1.0f, 1.0f, 1.0f, 0.800000012f, 1.0f, 0.5f,
 };
 

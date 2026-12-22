@@ -17,8 +17,8 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail);
 void perfectPitchTrail_update(void);
 void perfectPitchGraphicsRelated(void);
 void pitcherCharge_start(int actorIndex, int starType);
-void fn_3_CB1B0(int actorIndex, u8 pitch, int frame);
+void queueStarPitchEffect(int actorIndex, u8 pitch, int frame);
 void pitcherCharge_end(int actorIndex, BOOL immediate);
-void fn_3_CB284(int actorIndex, int frame, f32 charge);
+void pitcherCharge_update(int actorIndex, int frame, f32 charge);
 
 #endif // !__GAME_PITCHING_PERFECT_PITCH_GFX_H_

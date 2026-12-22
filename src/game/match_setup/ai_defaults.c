@@ -58,7 +58,7 @@ void setDefaultAIValues(void) {
     g_AiLogic.aIDifficultyMultiplierArray[1] = (f32)g_AiLogic._47 / 255.0f;
     setHighUrgencySituationTracker();
     pitcherAINewBatter();
-    batterAIRNGValueSetting();
+    batterAIPlanNextPitch();
 
     if (g_d_GameSettings.minigamesEnabled) {
         for (i = 0; i < 4; i++) {

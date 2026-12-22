@@ -816,7 +816,7 @@ void manageEventStates(void) {
                     g_UnkSound_32718.queue[4] = 0;
                     g_UnkSound_32718._00 = 0;
                 }
-                sndFXKeyOff(sound_crowd_EffectsStruct._1C);
+                sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
             }
         } else {
             g_UnkSound_32718._00++;

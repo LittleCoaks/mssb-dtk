@@ -752,11 +752,11 @@ void midPlay_trackStats(void) {
         g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_TBD) {
         if (g_FieldingLogic.processErrorCode == 0 || g_Ball.lineDriveThroughPitcherInd != 0 ||
             g_FieldingLogic.const_neg1 >= 0) {
-            g_BallsStrikesOuts.howRunnerReachedBase = 1;
+            g_BallsStrikesOuts.howRunnerReachedBase = REACHED_BASE_ON_HIT;
         }
     }
 
-    if (g_Ball.maybeBuntInd != 0) {
+    if (g_Ball.buntInd != 0) {
         runnerResultCd_bunt();
     } else if (g_BallsStrikesOuts.storedOuts != 2 && g_BallsStrikesOuts.outs < 3) {
         if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {

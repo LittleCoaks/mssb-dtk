@@ -284,7 +284,7 @@ void running_transferRunnerToNextIndex(void) {
         for (i = 3; i >= 0; i--) {
             running_transferRunnerIdentity(order[i], i);
         }
-    } else if (g_Ball.maybebuntOn2Strikes != 0) {
+    } else if (g_Ball.foulBuntStrikeoutInd != 0) {
         order[3] = 3;
         running_transferRunnerIdentity(3, 3);
         order[2] = 2;
@@ -624,7 +624,7 @@ void running_recordOut(int runnerIdx) {
             g_BallsStrikesOuts.outs++;
         }
 
-        if (g_Ball.maybeBuntInd != FALSE && g_BallsStrikesOuts.strikes >= 3) {
+        if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= 3) {
             QueueTextToDisplay(0x16, 0);
         } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
             QueueTextToDisplay(1, 1);
@@ -2125,7 +2125,7 @@ int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames) {
         if (g_Ball.Hit_HorizontalAngle > 0x3A0 && g_Ball.Hit_HorizontalAngle < 0x460 && g_Ball.framesSinceHit < 60 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
             return 0;
         }
-        if (g_Ball.maybeBuntInd != FALSE && g_Ball.framesSinceHit < 60) {
+        if (g_Ball.buntInd != FALSE && g_Ball.framesSinceHit < 60) {
             runner->aiCommittedBase = 3;
             return 1;
         }
@@ -3909,7 +3909,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
             } else {
                 runner->actionCode = RUNNER_ACTION_BODY_CHECK_FAILED;
                 if (g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == FALSE) {
-                    setCharacterAnimations(g_GameLogic.teamBatting, 2);
+                    rumblePlayer(g_GameLogic.teamBatting, 2);
                 }
             }
             fieldingRelatedAnimations(hugeAnimStruct.objects[runnerIdx + 9], 12);

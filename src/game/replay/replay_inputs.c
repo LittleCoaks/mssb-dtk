@@ -236,7 +236,7 @@ void determineIfReplayShouldPlay(void) {
         }
     } else if (g_Scores._C2 != 0) {
         result = storedInningInfo.abResultTemporary;
-        if (result >= 6 && result <= 10) {
+        if (result >= DETAILED_RESULT_RBI_TRIPLE && result <= DETAILED_RESULT_RBI_HIT_BASE_PENDING) {
             reason = 3;
             if (reason == 3) {
                 InMemRunnerType* runner = &g_Runners[0];
@@ -255,7 +255,7 @@ void determineIfReplayShouldPlay(void) {
                 reason = 1;
             }
         }
-        if (result == 0x11) {
+        if (result == DETAILED_RESULT_SAC_FLY) {
             if (g_Scores._A6 <= 1) {
                 reason = 5;
             } else if (g_Scores._A6 <= 1 && g_Scores._pad_AC >= 3) {
@@ -277,11 +277,11 @@ void determineIfReplayShouldPlay(void) {
         if (cam->_A50 >= 2) {
             if (gameEnding) {
                 if (cam->_A98 > 0 &&
-                    (storedInningInfo.abResultTemporary == 0x12 || storedInningInfo.abResultTemporary == 0x13 ||
-                     storedInningInfo.abResultTemporary == 0x1A)) {
+                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
+                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= 0x14 &&
-                           storedInningInfo.abResultTemporary <= 0x1B) {
+                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
             } else {
@@ -297,11 +297,11 @@ void determineIfReplayShouldPlay(void) {
                 }
                 if (g_Scores._A6 <= 4 && count == 3) {
                     if (cam->_A98 > 0 &&
-                    (storedInningInfo.abResultTemporary == 0x12 || storedInningInfo.abResultTemporary == 0x13 ||
-                     storedInningInfo.abResultTemporary == 0x1A)) {
+                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
+                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= 0x14 &&
-                           storedInningInfo.abResultTemporary <= 0x1B) {
+                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
                 }
@@ -314,18 +314,18 @@ void determineIfReplayShouldPlay(void) {
                 }
                 if (g_Scores._A6 <= count2 && count2 > 0) {
                     if (cam->_A98 > 0 &&
-                    (storedInningInfo.abResultTemporary == 0x12 || storedInningInfo.abResultTemporary == 0x13 ||
-                     storedInningInfo.abResultTemporary == 0x1A)) {
+                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
+                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
                     reason = 7;
-                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= 0x14 &&
-                           storedInningInfo.abResultTemporary <= 0x1B) {
+                } else if (cam->_A98 > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
                     reason = 8;
                 }
                 }
             }
         }
         result = storedInningInfo.abResultTemporary;
-        if (result >= 0x24 && result <= 0x26 && cam->_A50 == 2) {
+        if (result >= DETAILED_RESULT_STRIKEOUT_SWINGING && result <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && cam->_A50 == 2) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
                 reason = 6;
             } else {

@@ -980,7 +980,7 @@ void wallBallHandleWallHit(void) {
                     if ((u8)--count == 0) break;
                 }
             }
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
         } else {
             wall->_18 = 0.0f;
             wall->_1C = wallBall_wallMotionConsts[0];

@@ -78,17 +78,6 @@ typedef struct TrailDrawNode {
     /*0x18*/ Vec directionStorage;
 } TrailDrawNode;
 
-// One entry of the hugeAnimStruct ball model table at +0x2D90.
-typedef struct BallModel {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ Vec pos;
-    /*0x10*/ Vec rot;
-    /*0x1C*/ u8 _1C[0x26 - 0x1C];
-    /*0x26*/ E(u8, BOOL) visible;
-    /*0x27*/ u8 _27;
-} BallModel; // size 0x28
-
-#define BALL_MODELS ((BallModel*)hugeAnimStruct.starAnimRelated)
 #define BOMB_MODELS ((BallModel*)hugeAnimStruct.actorEntries)
 
 void ballTrail_draw(void* arg);
@@ -192,7 +181,7 @@ void spawnContactWordSprite(void) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
             type = 0;
-        } else if (g_Batter.displayContactSprite != 0) {
+        } else if (g_Batter.deadCenterContactInd != 0) {
             type = 3;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
             type = 2;

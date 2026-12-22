@@ -116,13 +116,13 @@ void pitcherCharge_start(int actorIndex, int starType) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        maybeConfigureChargeEffectGraphics(actorIndex);
+        chargeEffect_start(actorIndex);
     }
     g_SceneEffects.starHitPitch = starType;
 }
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
-void fn_3_CB284(int actorIndex, int frame, f32 charge) {
+void pitcherCharge_update(int actorIndex, int frame, f32 charge) {
     PerfectPitchActor* actor;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
@@ -149,7 +149,7 @@ void pitcherCharge_end(int actorIndex, BOOL immediate) {
 }
 
 // .text:0x000CB1B0 size:0x84 mapped:0x8070A244
-void fn_3_CB1B0(int actorIndex, u8 pitch, int frame) {
+void queueStarPitchEffect(int actorIndex, u8 pitch, int frame) {
     PerfectPitchActor* actor;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES

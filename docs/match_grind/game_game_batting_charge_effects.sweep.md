@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_3_C1004 (2026-12-19): no improvement
+## chargeEffect_updateFade (2026-12-19): no improvement
 baseline: 99.65% [REG:gs]
   [sweep 3b7a0ad4] decl: swap declarations `ChargeFadeNode* node = ...` / `ChargeAnimActor* actor ...` -> - (build failed)
   [sweep ad5679e1] decl: swap declarations `ChargeAnimActor* actor ...` / `int slot = findChargeSl...` -> 88.03% (worse)

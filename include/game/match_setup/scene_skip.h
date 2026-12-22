@@ -3,7 +3,8 @@
 
 #include "mssbTypes.h"
 
-void setCharacterAnimations(int player, int anim);
+// player is a team, or a character slot in minigames; a higher strength (0-4) rumbles for longer.
+void rumblePlayer(int player, int strength);
 BOOL checkForButtonPressToSkip(int inputKind, int mask);
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask);
 

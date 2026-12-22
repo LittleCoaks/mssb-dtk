@@ -5,7 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "game/ball/collision_primitives.h"
 
-int fn_3_E587C(void);
+int toyField_getOnlyHitPanel(void);
 BOOL fn_3_E5924(void);
 struct _StadiumObject;
 void fn_3_E59B4(struct _StadiumObject* obj);

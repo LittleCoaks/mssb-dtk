@@ -63,8 +63,8 @@ extern struct {
     f32 _04;
     f32 _08;
 } bOD_ballConsts;
-extern int peachDaisyStarSwingRelated(void);
-extern void peachDaisyStarSwingRelated2(void);
+extern int daisyStarSwing_getReappearFrame(void);
+extern void daisyStarSwing_end(void);
 
 // .text:0x0001014C size:0x17C
 void ballPhysics(void) {
@@ -380,8 +380,8 @@ void setDefaultInMemBall(void) {
     g_Ball.fielderWithBallIndexStored2 = -1;
     g_Ball.fielderWhoGotLastOut = -1;
     g_Ball.throwingFielder = -1;
-    g_Ball.maybeBuntInd = 0;
-    g_Ball.maybebuntOn2Strikes = 0;
+    g_Ball.buntInd = 0;
+    g_Ball.foulBuntStrikeoutInd = 0;
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = -1;
     g_Ball.groundRuleDoubleInd = 0;
@@ -642,7 +642,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     }
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_FieldingLogic.infieldFlyIndicator == 0 &&
-        g_Ball.currentStarSwing2 == 0 && g_Ball.maybeBuntInd == 0 && g_Ball.hangtimeOfHit >= 0x78 &&
+        g_Ball.currentStarSwing2 == 0 && g_Ball.buntInd == 0 && g_Ball.hangtimeOfHit >= 0x78 &&
         g_Ball.maxYOfHit > 10.0f && g_BallsStrikesOuts.storedOuts < 2 && g_Ball.howFoulTheBallWillBe < 3 &&
         g_Ball.framesSinceHit == 0x3C && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
         f32 dx = base_MoundCoordinates[COVER_LOCATION_MOUND].x - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
@@ -1300,7 +1300,7 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
     setHitClassification3();
 
     g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FAIR;
-    if (g_Ball.maybeBuntInd != 0) {
+    if (g_Ball.buntInd != 0) {
         g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FAIR_BUNT;
     }
 
@@ -1348,7 +1348,7 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
             (u8)(g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_YOSHI) > 1 &&
             (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - 5.0f ||
              g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < -g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - 5.0f)) {
-            if (g_Ball.maybeBuntInd != 0) {
+            if (g_Ball.buntInd != 0) {
                 if (g_Ball.Hit_HorizontalAngle < 0x1A0 || g_Ball.Hit_HorizontalAngle >= 0x660) {
                     g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FOUL_BUNT;
                 }
@@ -1457,8 +1457,8 @@ void checkFoulBallNearHome(void) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
         if (g_BallsStrikesOuts.strikes >= 3) {
-            if (g_Ball.maybeBuntInd != 0) {
-                g_Ball.maybebuntOn2Strikes = 1;
+            if (g_Ball.buntInd != 0) {
+                g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);
                 runnerWasOut = 1;
             } else {
@@ -1787,26 +1787,26 @@ void liveBallHitPhysics(int mode) {
             if (ballHandled || g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 g_Batter.invisibleBallForPeachStarHit = 0;
-                if (peachDaisyStarSwingRelated() != 0) {
-                    peachDaisyStarSwingRelated2();
+                if (daisyStarSwing_getReappearFrame() != 0) {
+                    daisyStarSwing_end();
                 }
             } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
-                int appearFrame = peachDaisyStarSwingRelated();
+                int appearFrame = daisyStarSwing_getReappearFrame();
 
                 if (g_Ball.framesSinceHit >= appearFrame) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.FrameWhenPeachHitAppearsAgain)[g_Ball.currentStarSwing -
+                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
             } else {
-                if (g_Ball.framesSinceHit >= (&g_hitShorts._16)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
+                if (g_Ball.framesSinceHit >= (&g_hitShorts.framePeachHitReappears)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.FrameWhenPeachHitAppearsAgain)[g_Ball.currentStarSwing -
+                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
@@ -2015,8 +2015,8 @@ void foulBall(void) {
         g_FieldingLogic.hasProcessedFoulBall = 1;
         g_BallsStrikesOuts.strikes++;
         if (g_BallsStrikesOuts.strikes >= 3) {
-            if (g_Ball.maybeBuntInd != 0) {
-                g_Ball.maybebuntOn2Strikes = 1;
+            if (g_Ball.buntInd != 0) {
+                g_Ball.foulBuntStrikeoutInd = 1;
                 running_recordOut(0);
                 runnerWasOut = 1;
             } else {
@@ -2045,8 +2045,8 @@ void setDeadBall_foulBall(void) {
             g_FieldingLogic.hasProcessedFoulBall = 1;
             g_BallsStrikesOuts.strikes++;
             if (g_BallsStrikesOuts.strikes >= 3) {
-                if (g_Ball.maybeBuntInd != 0) {
-                    g_Ball.maybebuntOn2Strikes = 1;
+                if (g_Ball.buntInd != 0) {
+                    g_Ball.foulBuntStrikeoutInd = 1;
                     running_recordOut(0);
                     runnerWasOut = 1;
                 } else {
@@ -2996,8 +2996,8 @@ void checkForBallDead(void) {
                         g_FieldingLogic.hasProcessedFoulBall = 1;
                         g_BallsStrikesOuts.strikes++;
                         if (g_BallsStrikesOuts.strikes >= 3) {
-                            if (g_Ball.maybeBuntInd != 0) {
-                                g_Ball.maybebuntOn2Strikes = 1;
+                            if (g_Ball.buntInd != 0) {
+                                g_Ball.foulBuntStrikeoutInd = 1;
                                 running_recordOut(0);
                                 runnerWasOut = TRUE;
                             } else {
@@ -3027,8 +3027,8 @@ void checkForBallDead(void) {
                                 g_FieldingLogic.hasProcessedFoulBall = 1;
                                 g_BallsStrikesOuts.strikes++;
                                 if (g_BallsStrikesOuts.strikes >= 3) {
-                                    if (g_Ball.maybeBuntInd != 0) {
-                                        g_Ball.maybebuntOn2Strikes = 1;
+                                    if (g_Ball.buntInd != 0) {
+                                        g_Ball.foulBuntStrikeoutInd = 1;
                                         running_recordOut(0);
                                         runnerWasOut = TRUE;
                                     } else {
@@ -3072,8 +3072,8 @@ void checkForBallDead(void) {
                             g_FieldingLogic.hasProcessedFoulBall = 1;
                             g_BallsStrikesOuts.strikes++;
                             if (g_BallsStrikesOuts.strikes >= 3) {
-                                if (g_Ball.maybeBuntInd != 0) {
-                                    g_Ball.maybebuntOn2Strikes = 1;
+                                if (g_Ball.buntInd != 0) {
+                                    g_Ball.foulBuntStrikeoutInd = 1;
                                     running_recordOut(0);
                                     runnerWasOut = TRUE;
                                 } else {
@@ -3146,8 +3146,8 @@ void checkForBallDead(void) {
                 g_FieldingLogic.hasProcessedFoulBall = 1;
                 g_BallsStrikesOuts.strikes++;
                 if (g_BallsStrikesOuts.strikes >= 3) {
-                    if (g_Ball.maybeBuntInd != 0) {
-                        g_Ball.maybebuntOn2Strikes = 1;
+                    if (g_Ball.buntInd != 0) {
+                        g_Ball.foulBuntStrikeoutInd = 1;
                         running_recordOut(0);
                         runnerWasOut = TRUE;
                     } else {

@@ -317,7 +317,7 @@ void bOD_PrepareNextBatter(void) {
         g_GameLogic._125++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
-        if (someAnimationIndFunction() != 0) {
+        if (loadBatterActor() != 0) {
             us80893314[1] = 1;
             g_GameLogic._125++;
         }
@@ -585,7 +585,7 @@ void bOD_LiveBall(void) {
         if (g_Minigame.bOD_celebrationAnimTimers[i] != 0) {
             g_Minigame.bOD_celebrationAnimTimers[i]--;
             if (g_Minigame.bOD_celebrationAnimTimers[i] == 0) {
-                setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
+                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
             }
         }
     }

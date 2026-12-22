@@ -19,6 +19,6 @@ int RandomIndexFromIntWeights(int* weights, int count);
 int RandomIndexFromWeights(u8* weights, int count);
 void iterateBatter(int team);
 BOOL isAnySuperstarAvailable(void);
-BOOL fn_3_9EA1C(int team);
+BOOL teamHasDesignatedHitter(int team);
 
 #endif // !__GAME_BATTING_AT_BAT_RESULTS_H_

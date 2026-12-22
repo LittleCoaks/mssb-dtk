@@ -1278,7 +1278,7 @@ void batterAnimations(void) {
                     AnimateCharacter(idx, 0x5B, 0, 1, 1, 0, hand, -1);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_LATE && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
                     AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xF);
-                } else if (g_Batter.buntStatus == BUNT_STATUS_RETREATING || g_Batter.buntStatus == BUNT_STATUS_7) {
+                } else if (g_Batter.buntStatus == BUNT_STATUS_RETREATING || g_Batter.buntStatus == BUNT_STATUS_PULLED_BACK) {
                     if (obj->animId != 0x4B) {
                         AnimateCharacter(idx, 0x5B, 0, 1, 1, 0, hand, -1);
                     }
@@ -1291,7 +1291,7 @@ void batterAnimations(void) {
         } else if (g_Batter.swingInd != 0) {
             lbl_3_common_bss_32220._0B = 0;
             if (g_Batter.framesSinceStartOfSwing == 1) {
-                if (g_Batter.swingMissThatWasHittable != 0) {
+                if (g_Batter.swungInHittableZoneInd != 0) {
                     lbl_3_common_bss_32220._0C = g_Pitcher.framesUntilBallReachesBatterZ - 6;
                 } else {
                     lbl_3_common_bss_32220._0C = 0;

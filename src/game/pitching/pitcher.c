@@ -1055,9 +1055,9 @@ void pitchBeingReleased(void) {
     if (g_Pitcher.AIInd == 0 && (g_Pitcher.ChargePitchType == 3 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0 ||
                                  g_Pitcher.starPitchType != 0)) {
         if (g_d_GameSettings.minigamesEnabled) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {
-            setCharacterAnimations(g_GameLogic.teamFielding, 2);
+            rumblePlayer(g_GameLogic.teamFielding, 2);
         }
     }
 }
@@ -1658,7 +1658,7 @@ BOOL isPitchXInStrikeZone(f32 x) {
 
 // .text:0x000703EC size:0x294 mapped:0x806AF480
 void pitchCall(void) {
-    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingSoundFrame[0][1] && g_Batter._95 == 0) {
+    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingSoundFrame[0][1] && g_Batter.unused_checkSwingInd == 0) {
         return;
     }
     g_Pitcher.miniGameRelated = 1;
@@ -1756,9 +1756,9 @@ void handleHitByPitch(void) {
     playSoundEffect(0x170);
     if (g_Batter.aiControlledInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
-            setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 2);
+            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 2);
         } else {
-            setCharacterAnimations(g_GameLogic.teamBatting, 2);
+            rumblePlayer(g_GameLogic.teamBatting, 2);
         }
     }
     postPitchStatUpdating(0);

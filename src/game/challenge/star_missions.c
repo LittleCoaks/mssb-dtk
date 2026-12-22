@@ -331,7 +331,7 @@ void scoutFlag_checkMissionSuccess(void) {
             } else {
                 scout->scoutResult = SCOUT_RESULT_PENDING;
             }
-        } else if (g_BallsStrikesOuts.howRunnerReachedBase == 1 || inning->batterResultBase >= 1) {
+        } else if (g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_ON_HIT || inning->batterResultBase >= 1) {
             if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE && storedInningInfo.runnersTargetedWhileBatterForceable <= 0) {
                 if (inning->tentativeBatterBase == 1) {
                     if (inning->rbisWaitingToBeAddedToScore == 1) {
@@ -482,7 +482,7 @@ void scoutFlag_checkMissionSuccess(void) {
     case SCOUT_MISSION_SQUEEZE_BUNT:
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0) {
             if (runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                if (g_Ball.maybeBuntInd != 0) {
+                if (g_Ball.buntInd != 0) {
                     flag = 1;
                 }
             }

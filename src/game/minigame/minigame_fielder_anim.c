@@ -177,7 +177,7 @@ void graphicsFunction_minigames(void) {
         } else {
             mm_UpdateModels();
         }
-        animateChargeSprites();
+        updateAtBatEffects();
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -357,7 +357,7 @@ void updateMinigameFielderAnimations(void) {
                 if (catchAnim == 0x30 || (u8)(catchAnim - 0x31) <= 1 || catchAnim == 0x33) {
                     runnerObj->_25D = 2;
                     if (fn_8004ACC4(TRUE)) {
-                        fn_3_6A2A4(runnerObj->_252);
+                        dryBonesHitByPitch_start(runnerObj->_252);
                     }
                 }
             }

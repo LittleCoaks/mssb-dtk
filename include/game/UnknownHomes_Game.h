@@ -89,7 +89,7 @@ typedef struct _InMemBatterType {
     /*0x08*/ VecXYZ batPosition; // with x offset
     artificial_padding(0x08, 0x24, VecXYZ);
     /*0x24*/ VecXYZ hitContactPos;
-    /*0x30*/ f32 rightNiceThreshold[4];
+    /*0x30*/ f32 contactTypeThresholds[4]; // contactQualityAbsolute bounds between the HIT_CONTACT_TYPEs, set at contact
     /*0x40*/ f32 contactQualityAbsolute;
     /*0x44*/ f32 contactQuality;
     /*0x48*/ f32 predictedPitchXWhenBallReachesBatter;
@@ -107,7 +107,7 @@ typedef struct _InMemBatterType {
     /*0x70*/ s16 frameFullyCharged;
     /*0x72*/ s16 frameChargeDownBegins;
     /*0x74*/ s16 chargeFrames;
-    /*0x76*/ s16 _76;
+    /*0x76*/ s16 _76; // set to 0 and never read
     /*0x78*/ u8 aiControlledInd;
     /*0x79*/ u8 aiLevel;
     /*0x7A*/ u8 easyBatting;
@@ -133,10 +133,10 @@ typedef struct _InMemBatterType {
     /*0x92*/ E(u8, HIT_CONTACT_TYPE) contactType;
     /*0x93*/ u8 hitByPitch;
     /*0x94*/ E(u8, PREDICTED_HIT_OUTCOME) predictedHitOutcome;
-    /*0x95*/ u8 _95; // always0_cutHitPowerInHalf
+    /*0x95*/ u8 unused_checkSwingInd; // never set: a miss would not count as a swing, and a hit has half power
     /*0x96*/ u8 _96;
-    /*0x97*/ u8 displayContactSprite; // displays nice/perfect on screen
-    /*0x98*/ u8 _98;
+    /*0x97*/ u8 deadCenterContactInd; // perfect contact inside the narrower ContactPerfectThresholds band; picks its own contact word and sound
+    /*0x98*/ u8 _98; // set to 0 and never read
     /*0x99*/ E(u8, DID_SWING_TYPE) missSwingOrBunt;
     /*0x9A*/ u8 noSwingAnimationInd;
     /*0x9B*/ u8 Stored_Frame_SwingContact_SinceMiss;
@@ -158,7 +158,7 @@ typedef struct _InMemBatterType {
     /*0xAB*/ u8 runnersOnBase;
     /*0xAC*/ E(s8, HIT_TYPE) hitType;
     /*0xAD*/ E(u8, BALL_HITTABLE) isBallInHittableZone;
-    /*0xAE*/ u8 swingMissThatWasHittable;
+    /*0xAE*/ u8 swungInHittableZoneInd; // the ball could be hit when the swing started, whether or not it was
     /*0xAF*/ E(u8, REGULAR_STAR_SWING) nonCaptainStarSwingActivated;
 } InMemBatterType; // size: 0xb0
 
@@ -298,11 +298,11 @@ typedef struct _InMemBallType {
     /*0x1BCC*/ u8 hitWallInd;
     /*0x1BCD*/ u8 homeRunClassification;
     /*0x1BCE*/ u8 lineDriveThroughPitcherInd;
-    /*0x1BCF*/ u8 maybeBuntInd;
+    /*0x1BCF*/ u8 buntInd;
     /*0x1BD0*/ u8 groundRuleDoubleInd; // unsure
     /*0x1BD1*/ E(u8, DEAD_BALL_REASON) deadBallReason;
     /*0x1BD2*/ u8 deadBallRBIsAddedInd;
-    /*0x1BD3*/ u8 maybebuntOn2Strikes;
+    /*0x1BD3*/ u8 foulBuntStrikeoutInd; // bunted foul for the third strike
     /*0x1BD4*/ u8 ballOnMoundInd;
     /*0x1BD5*/ u8 throwHasLastedEstimatedNOfFrames;
     /*0x1BD6*/ u8 framesOnGroundUntilPickedUp;
@@ -350,6 +350,22 @@ typedef enum {
     /* 0x6 */ PITCHER_ACTION_STATE_POST_HIT,
     /* 0x7 */ PITCHER_ACTION_STATE_HIT_BY_PITCH,
 } PITCHER_ACTION_STATE;
+
+// g_Pitcher.TypeOfPitch
+typedef enum _PITCH_TYPE {
+    /* 0x00 */ PITCH_TYPE_CURVE,
+    /* 0x01 */ PITCH_TYPE_CHARGE,
+    /* 0x02 */ PITCH_TYPE_CHANGE_UP,
+    /* 0xFF */ PITCH_TYPE_NONE = 0xFF, // no pitch yet
+} PITCH_TYPE;
+
+// g_Pitcher.ChargePitchType
+typedef enum _CHARGE_PITCH_TYPE {
+    /* 0 */ CHARGE_PITCH_TYPE_NONE,
+    /* 1 */ CHARGE_PITCH_TYPE_CHARGING, // still 1 at the release if A was never let go
+    /* 2 */ CHARGE_PITCH_TYPE_SLIDER,
+    /* 3 */ CHARGE_PITCH_TYPE_PERFECT,
+} CHARGE_PITCH_TYPE;
 
 typedef enum _STRIKE_CHECK_PLANE {
     STRIKE_CHECK_ENTRY,
@@ -452,9 +468,9 @@ typedef struct _InMemPitcherType {
     /*0x15C*/ u8 _15C;
     /*0x15D*/ u8 _15D;
     /*0x15E*/ u8 pitchDeliveryAnimationPlaying;
-    /*0x15F*/ u8 ChargePitchType;
+    /*0x15F*/ E(u8, CHARGE_PITCH_TYPE) ChargePitchType;
     /*0x160*/ u8 framesAHeldForChargePitches;
-    /*0x161*/ u8 TypeOfPitch;
+    /*0x161*/ E(u8, PITCH_TYPE) TypeOfPitch;
     /*0x162*/ u8 ballHaloTrainInd_unused;
     /*0x163*/ u8 overChargeInd;
     /*0x164*/ u8 starPitchInd;
@@ -549,17 +565,17 @@ typedef struct _HitFloats {
 typedef struct _HitShorts {
     /*0x00*/ s16 frameChargeDownEnds;
     /*0x02*/ s16 framesUntilChargeIsEnabled;
-    /*0x04*/ s16 _04;
+    /*0x04*/ s16 _04; // never read
     /*0x06*/ s16 framesOnGroundBeforeCheckingMinStarVelo;
     /*0x08*/ s16 fireballStunFrames;
     /*0x0A*/ s16 unused_alternateFireballStunFrames;
     /*0x0C*/ s16 NEggBounces;
-    /*0x0E*/ s16 _0C;
+    /*0x0E*/ s16 _0C; // never read
     /*0x10*/ s16 framesBeforeGroundWhenGarlicSplits;
-    /*0x12*/ s16 FrameWhenPeachHitAppearsAgain;
-    /*0x14*/ s16 FrameWhenDaisyHitAppearsAgain; // unsure
-    /*0x16*/ s16 _16;
-    /*0x18*/ s16 _18;
+    /*0x12*/ s16 framePeachHitDisappears;
+    /*0x14*/ s16 frameDaisyHitDisappears;
+    /*0x16*/ s16 framePeachHitReappears;
+    /*0x18*/ s16 _18; // Daisy's, but never read: her ball reappears when the effect ends
     /*0x1A*/ s16 regularHitGamePause;
     /*0x1C*/ s16 captainStarHitGamePause;
     /*0x1E*/ s16 moonshotGamePause;
@@ -576,9 +592,9 @@ typedef struct _HitShorts {
     2,   // NEggBounces
     30,  // _0C
     120, // framesBeforeGroundWhenGarlicSplits
-    1,   // FrameWhenPeachHitAppearsAgain
-    1,   // FrameWhenDaisyHitAppearsAgain
-    160, // _16
+    1,   // framePeachHitDisappears
+    1,   // frameDaisyHitDisappears
+    160, // framePeachHitReappears
     160, // _18
     1,   // regularHitGamePause
     50,  // captainStarHitGamePause
@@ -2066,7 +2082,7 @@ extern struct SoundCrowdEffects {
     /* 0x10 */ u32 _10;
     /* 0x14 */ u32 _14;
     /* 0x18 */ u32 _18;
-    /* 0x1C */ u32 _1C; // written to after sndFXStartEx
+    /* 0x1C */ u32 batterChargeVoice; // voice of the batter's charge-up shout
     /* 0x20 */ s16 _20;
     /* 0x22 */ s16 _22;
     /* 0x24 */ s16 _24;
@@ -2075,7 +2091,7 @@ extern struct SoundCrowdEffects {
     /* 0x28 */ u8 _28;
     /* 0x29 */ u8 _29;
     /* 0x2a */ u8 _2A;
-    /* 0x2b */ u8 _2B;
+    /* 0x2b */ u8 hitSoundPending; // play the sound of the hit two frames after contact
     /* 0x2c */ u8 _2C;
     /* 0x2d */ u8 _2D;
     /* 0x2e */ u8 _2E;
@@ -2100,11 +2116,47 @@ extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
 
 #include "game/match_setup/star_power_costs.h"
 
+// g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch: what the CPU batter will do with this
+// pitch if it offers at it. The first three match BAT_CONTACT_TYPE.
+typedef enum _BATTER_AI_SWING {
+    /* 0 */ BATTER_AI_SWING_SLAP,
+    /* 1 */ BATTER_AI_SWING_CHARGE,
+    /* 2 */ BATTER_AI_SWING_STAR,
+    /* 3 */ BATTER_AI_SWING_TAKE,
+} BATTER_AI_SWING;
+
+// The CPU splits pitches into five zones by x, counted from the batter's side: 0 and 4 miss the
+// plate, 1 and 3 are the edges and 2 the middle. The mound is split into five the same way.
+#define PITCH_ZONE_COUNT 5
+#define PITCH_ZONE_NONE 0xFF
+
+// g_AiLogic.batterAIBoxMoveState
+typedef enum _BATTER_AI_BOX_MOVE {
+    /* 0 */ BATTER_AI_BOX_MOVE_PICK_SPOT,
+    /* 1 */ BATTER_AI_BOX_MOVE_MOVING,
+    /* 2 */ BATTER_AI_BOX_MOVE_ARRIVED,
+    /* 3 */ BATTER_AI_BOX_MOVE_STAY,
+} BATTER_AI_BOX_MOVE;
+
+// g_AiLogic.aIBatterTrackingCode: how well the CPU batter follows this pitch in the box.
+typedef enum _BATTER_AI_TRACKING {
+    /* 0 */ BATTER_AI_TRACKING_NONE,
+    /* 1 */ BATTER_AI_TRACKING_MISREAD, // follows it with an offset
+    /* 2 */ BATTER_AI_TRACKING_READ,
+} BATTER_AI_TRACKING;
+
+// g_AiLogic.batterAISwingEarly1OrLate2: fooled by a pitch type it did not guess.
+typedef enum _BATTER_AI_TIMING {
+    /* 0 */ BATTER_AI_TIMING_OK,
+    /* 1 */ BATTER_AI_TIMING_EARLY,
+    /* 2 */ BATTER_AI_TIMING_LATE,
+} BATTER_AI_TIMING;
+
 typedef struct {
     /* 0x00 */ f32 aIDifficultyMultiplierArray[2];
     /* 0x08 */ f32 batterAIBoxPosXVelo;
     /* 0x0C */ f32 batterAIBoxPosZVelo;
-    /* 0x10 */ f32 _10;
+    /* 0x10 */ f32 _10; // _10 to _1C are set to 30 and 40 at the start of a game and never read
     /* 0x14 */ f32 _14;
     /* 0x18 */ f32 _18;
     /* 0x1C */ f32 _1C;
@@ -2135,35 +2187,35 @@ typedef struct {
     /* 0x53 */ u8 always0_AIPickoffRelated;
     /* 0x54 */ u8 pitcherAIPitchDownTheMiddleInd;
     /* 0x55 */ u8 aIBatterDifficulty;
-    /* 0x56 */ u8 batterAIPotentialSwingTypeForCurrentPitch;
-    /* 0x57 */ u8 batterAIBuntPossibility;
+    /* 0x56 */ E(u8, BATTER_AI_SWING) batterAIPotentialSwingTypeForCurrentPitch;
+    /* 0x57 */ u8 batterAIBuntRollPending; // set for a new batter, cleared once the bunt roll is made
     /* 0x58 */ u8 batterAIBuntInd;
     /* 0x59 */ u8 _59;
-    /* 0x5A */ u8 batterAIInd9PrincessStarHit;
+    /* 0x5A */ u8 batterAIStartingBoxSpot; // where to stand before the pitch: 0 inside, 1 middle, 2 outside
     /* 0x5B */ u8 batterAISwingInd;
     /* 0x5C */ u8 batterAI_GuessedPitchLocZone; // unsure
-    /* 0x5D */ u8 batterAIZPosition;            // unsure
+    /* 0x5D */ u8 batterAIDecisionFrame; // decide whether to offer at the pitch when it is this many frames from the batter
     /* 0x5E */ u8 batterAIPitchGuessed;
-    /* 0x5F */ u8 batterAISwingEarly1OrLate2;
-    /* 0x60 */ u8 batterAIInd8_FrameBtwn10And16;
+    /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
+    /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
     /* 0x61 */ u8 batterAILeftRightInput; // unsure
     /* 0x62 */ u8 batterAIUpDownInput;    // unsure
     /* 0x63 */ u8 frameToStartSwing;
-    /* 0x64 */ u8 someNotAISwingInd;                      // unsure
-    /* 0x65 */ u8 aISwingDecisionRelated_noSwingOverride; // unsure
-    /* 0x66 */ s8 batterAIABStrat;
-    /* 0x67 */ u8 _67;
-    /* 0x68 */ u8 aIBatterTrackingCode;
+    /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
+    /* 0x65 */ u8 batterAIPulledBackBuntInd; // decided not to bunt this pitch; also stops a swing at it
+    /* 0x66 */ s8 batterAIABStrat; // -1 not chosen yet, 0 normal, 1 look to use a star swing
+    /* 0x67 */ u8 nStarSwingsThisAB;
+    /* 0x68 */ E(u8, BATTER_AI_TRACKING) aIBatterTrackingCode;
     /* 0x69 */ u8 aIDesiredFrameToSwing;
-    /* 0x6A */ u8 batterAIInd10_relatedToBoxPosPrePitch;
-    /* 0x6B */ u8 _6B;
+    /* 0x6A */ E(u8, BATTER_AI_BOX_MOVE) batterAIBoxMoveState;
+    /* 0x6B */ u8 batterAIBoxWaitFrames; // a Speed batter stands still this long before shifting in the box again
     /* 0x6C */ u8 lastPitchFramesUntilPitchGetsToBatter;
     /* 0x6D */ u8 lastPitchType;
     /* 0x6E */ u8 lastPitchBallLocZone;
     /* 0x6F */ u8 lastPitchMoundZone;
-    /* 0x70 */ u8 batterAIInd2;
-    /* 0x71 */ u8 starRelated[2]; // star related
-    /* 0x73 */ u8 _73;
+    /* 0x70 */ u8 batterAIUseLastPitchTimingInd; // start a charge swing on the timing of the last pitch
+    /* 0x71 */ u8 aiUsedStarSwingInd[2]; // per team, cleared every half inning
+    /* 0x73 */ u8 batterAIGarlicPitchGuess; // 1 stands in for the real ball, 0 for the decoy
     /* 0x74 */ u8 _74;
     /* 0x75 */ u8 batterAIStealIndicator;
     /* 0x76 */ u8 batterAIStealingStartFrame;
@@ -2183,9 +2235,19 @@ typedef struct {
     u8  bottom, low, mid, high, top;
 } trajZones;
 
+// trajOptions_s.options. The code subtracts g_Batter.easyBatting to get the easy batting entry.
+enum {
+    /* 0 */ HIT_OPTION_POWER_PERCENT_EASY,
+    /* 1 */ HIT_OPTION_POWER_PERCENT,
+    /* 2 */ HIT_OPTION_TRAJECTORY_FLAGS_EASY,
+    /* 3 */ HIT_OPTION_TRAJECTORY_FLAGS,
+    /* 4 */ HIT_OPTION_COUNT,
+};
+
+// One row of hitTrajOptions, indexed by HIT_TYPE.
 typedef struct {
-    u32 _0[4];
-    u32 _10;
+    /*0x00*/ u32 options[HIT_OPTION_COUNT];
+    /*0x10*/ u32 hudPopup; // 0 none, 1 and 2 show a contact pop-up on the scoreboard
 } trajOptions_s;
 
 typedef struct {
@@ -2352,7 +2414,8 @@ typedef struct {
 // g_BallsStrikesOuts.howRunnerReachedBase
 typedef enum _REACHED_BASE {
     /* 0x0 */ REACHED_BASE_TBD,
-    /* 0x2 */ REACHED_BASE_ON_ERROR = 2,
+    /* 0x1 */ REACHED_BASE_ON_HIT,
+    /* 0x2 */ REACHED_BASE_ON_ERROR,
     /* 0x3 */ REACHED_BASE_FIELDERS_CHOICE_ERROR,
 } REACHED_BASE;
 
@@ -2375,6 +2438,54 @@ typedef enum _AT_BAT_RESULT {
     /* 0x0F */ AT_BAT_RESULT_DOUBLE_PLAY,
     /* 0x10 */ AT_BAT_RESULT_CAUGHT_FOUL,
 } AT_BAT_RESULT;
+
+// storedInningInfo.abResultFinal and abResultTemporary: the at-bat's result in more detail than
+// AT_BAT_RESULT, which is a separate set of codes.
+typedef enum _DETAILED_RESULT {
+    /* 0x00 */ DETAILED_RESULT_NONE,
+    /* 0x01 */ DETAILED_RESULT_GRAND_SLAM,
+    /* 0x02 */ DETAILED_RESULT_THREE_RUN_HOME_RUN,
+    /* 0x03 */ DETAILED_RESULT_TWO_RUN_HOME_RUN,
+    /* 0x04 */ DETAILED_RESULT_SOLO_HOME_RUN,
+    /* 0x05 */ DETAILED_RESULT_INSIDE_THE_PARK_HOME_RUN, // the ball stayed in the park and the batter scored
+    /* 0x06 */ DETAILED_RESULT_RBI_TRIPLE,
+    /* 0x07 */ DETAILED_RESULT_RBI_DOUBLE,
+    /* 0x08 */ DETAILED_RESULT_RBI_SINGLE,
+    /* 0x09 */ DETAILED_RESULT_RBI_INFIELD_SINGLE,
+    /* 0x0A */ DETAILED_RESULT_RBI_HIT_BASE_PENDING, // a hit; the base the batter earns is not settled yet
+    /* 0x0B */ DETAILED_RESULT_TRIPLE,
+    /* 0x0C */ DETAILED_RESULT_DOUBLE,
+    /* 0x0D */ DETAILED_RESULT_SINGLE,
+    /* 0x0E */ DETAILED_RESULT_INFIELD_SINGLE,
+    /* 0x0F */ DETAILED_RESULT_HIT_BASE_PENDING, // the same with no run in
+    /* 0x10 */ DETAILED_RESULT_FIELDERS_CHOICE_ERROR, // howRunnerReachedBase is REACHED_BASE_FIELDERS_CHOICE_ERROR
+    /* 0x11 */ DETAILED_RESULT_SAC_FLY,
+    /* 0x12 */ DETAILED_RESULT_FLY_OUT, // caught, launch angle above 0xA0 (14 degrees)
+    /* 0x13 */ DETAILED_RESULT_LINE_OUT, // caught, launch angle up to 0xA0
+    /* 0x14 */ DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE, // a runner was forced out, then the relay to first was too late
+    /* 0x15 */ DETAILED_RESULT_GROUND_OUT,
+    /* 0x16 */ DETAILED_RESULT_GROUND_BALL_TRIPLE_PLAY, // finished by the third or fourth fielder to hold the ball
+    /* 0x17 */ DETAILED_RESULT_TRIPLE_PLAY,
+    /* 0x18 */ DETAILED_RESULT_GROUND_BALL_DOUBLE_PLAY, // one out, then the relay to first for the second
+    /* 0x19 */ DETAILED_RESULT_DOUBLE_PLAY,
+    /* 0x1A */ DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY, // caught, and a runner was put out before getting back to his base
+    /* 0x1B */ DETAILED_RESULT_UNUSED_1B, // never set
+    /* 0x1C */ DETAILED_RESULT_BUNT_SINGLE, // bases empty or two outs
+    /* 0x1D */ DETAILED_RESULT_BUNT_OUT, // bases empty or two outs
+    /* 0x1E */ DETAILED_RESULT_SQUEEZE_BUNT_SCORED,
+    /* 0x1F */ DETAILED_RESULT_SQUEEZE_BUNT_OUT_AT_HOME,
+    /* 0x20 */ DETAILED_RESULT_SQUEEZE_BUNT_CAUGHT,
+    /* 0x21 */ DETAILED_RESULT_BUNT_RUNNER_ADVANCED,
+    /* 0x22 */ DETAILED_RESULT_BUNT_RUNNER_NOT_ADVANCED, // the bunt was caught, or a runner was out
+    /* 0x24 */ DETAILED_RESULT_STRIKEOUT_SWINGING = 0x24,
+    /* 0x25 */ DETAILED_RESULT_STRIKEOUT_LOOKING,
+    /* 0x26 */ DETAILED_RESULT_STRIKEOUT_MISSED_BUNT,
+    /* 0x27 */ DETAILED_RESULT_STRIKEOUT_FOUL_BUNT,
+    /* 0x28 */ DETAILED_RESULT_UNUSED_28, // set for PICKOFF_STEAL_CODE_UNUSED_4, which never happens
+    /* 0x2A */ DETAILED_RESULT_WALK = 0x2A,
+    /* 0x2B */ DETAILED_RESULT_HIT_BY_PITCH,
+    /* 0x2C */ DETAILED_RESULT_FOUL, // also a foul bunt with fewer than two strikes
+} DETAILED_RESULT;
 
 // g_Pitcher.strikeOutOrWalk
 typedef enum _AT_BAT_END {
@@ -2424,10 +2535,10 @@ typedef struct _PlayCatchRecord {
 } PlayCatchRecord; // size: 0x3
 
 typedef struct _StoredInningInfo {
-    /* 0x00 */ s16 abResultFinal;
-    /* 0x02 */ s16 abResultTemporary;
+    /* 0x00 */ E(s16, DETAILED_RESULT) abResultFinal;
+    /* 0x02 */ E(s16, DETAILED_RESULT) abResultTemporary; // may still change while the play goes on
     /* 0x04 */ s16 situation; // sac fly / area of the field the ball went to
-    /* 0x06 */ s16 _06[5];
+    /* 0x06 */ E(s16, DETAILED_RESULT) abResultFinalHistory[5]; // [0] = previous batter
     /* 0x10 */ PlayCatchRecord catches[5];
     /* 0x1F */ s8 fielderWithBallIndex;
     /* 0x20 */ s16 runnersTargetedWhileBatterForceable;

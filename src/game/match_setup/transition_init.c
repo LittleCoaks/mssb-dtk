@@ -45,7 +45,7 @@ extern void animateDefence(void);
 extern void animateOffence(void);
 extern void emptyFunction(void);
 extern void animateShadows_nonBall(void);
-extern void animateChargeSprites(void);
+extern void updateAtBatEffects(void);
 extern void animatePracticeScene(void);
 extern void animateMatchScene(void);
 extern void fn_3_6916C(void);
@@ -88,7 +88,7 @@ void graphicsFunction_nonMiniGame(void) {
             animateOffence();
             emptyFunction();
             animateShadows_nonBall();
-            animateChargeSprites();
+            updateAtBatEffects();
         }
     }
     if (settings->GameModeSelected == GAME_TYPE_PRACTICE) {

@@ -1347,7 +1347,8 @@ BOOL fn_3_E5924(void) {
 }
 
 // .text:0x000E587C size:0xA8 mapped:0x80724910
-int fn_3_E587C(void) {
+// The index of the Toy Field panel that has been hit if there is exactly one, else -1.
+int toyField_getOnlyHitPanel(void) {
     int count = 0;
     int last;
     int i;

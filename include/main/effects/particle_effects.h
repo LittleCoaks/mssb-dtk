@@ -80,6 +80,27 @@ typedef struct DriftParams {
     /* 0x40 */ s32 angle[2];
 } DriftParams; // size: 0x48
 
+// A puff of particles left behind the ball by the Bowser and Wario star swings, spread in a ring
+// around its direction of travel. Sizes, speeds, factors and angles are multiplied by 100000.
+typedef struct BallTrailParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count; // 1 puts the particle on the ball instead of on the ring
+    /* 0x0C */ s32 scale;
+    /* 0x10 */ s32 speed;
+    /* 0x14 */ s32 velocityFactor;
+    /* 0x18 */ s32 life;
+    /* 0x1C */ s32 fadeInFrames;
+    /* 0x20 */ s32 initialScaleFactor;
+    /* 0x24 */ s32 finalScaleFactor;
+    /* 0x28 */ s32 peakAlpha;
+    /* 0x2C */ s32 tiltSpread; // degrees
+    /* 0x30 */ u32 color;
+    /* 0x34 */ s32 spreadSpeed[2]; // {min, max} away from the ring's centre
+    /* 0x3C */ s32 ringRadius;
+} BallTrailParams; // size: 0x40
+
+void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* params); // BallTrailParams
 void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
 BOOL maybeTexOrSpriteRelated(u8* group);
 void fn_80026998(ParticleSpawnParams* src);

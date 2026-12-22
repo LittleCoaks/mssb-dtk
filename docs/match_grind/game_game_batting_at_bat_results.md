@@ -2,6 +2,5 @@
 Status: complete
 
 ## Open questions
-- Enum-shaped values with no enum: detailed abResultFinal and abResultTemporary codes (0x10 to 0x2C), reached-base code 1, infield-fly state 2, outType 4, base encoding, runner masks. The AT_BAT_RESULT enum is a different condensed code set.
-- Ghidra inventory lists an unpaired atBatResult enum.
-- Four functions keep placeholder names: fn_3_9D550, fn_3_9D594, fn_3_9E834, fn_3_9EA1C.
+- Enum-shaped values with no enum: infield-fly state 2 and the base numbers.
+- `DETAILED_RESULT` follows Ghidra's atBatResult except where the code says otherwise: 0xA and 0xF are hits whose base is not settled (Ghidra: fielder's choice), and 0x14 is a force at another base with the batter safe at first (Ghidra: ground ball, out on the batter).
