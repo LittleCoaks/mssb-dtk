@@ -1157,8 +1157,8 @@ extern void bowserStarSwing_spawnTrail(void);
 extern void garlicStarSwing_start(int captain);
 extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
-extern void bowserCastleSomething(void);
-extern void warioPalaceSomething(void);
+extern void castleFlame_spawnAll(void);
+extern void palaceFlame_spawnAll(void);
 extern void peachGarden_spawnFountainSpray(void);
 extern void minigamesSetSomePointers(void);
 extern void chargeEffect_stopAll(void);
@@ -1762,9 +1762,9 @@ void pauseAnimations(void) {
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
 void pauseStateOnStadiums(void) {
     if (g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
-        bowserCastleSomething();
+        castleFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE) {
-        warioPalaceSomething();
+        palaceFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
         peachGarden_spawnFountainSpray();
     }

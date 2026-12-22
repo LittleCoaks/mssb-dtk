@@ -716,7 +716,7 @@ void loadPeachGarden(void** files) {
                 ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].phase = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
             }
         }
-        setCrowdTextureSwapFunc((int)fanAnimationRelated);
+        setCrowdTextureSwapFunc((int)marioStadium_updateCrowdForCamera);
         swap = stadiumObjectCollision.crowdTextureSwap;
         swap->textureRecords = g_StadiumDetails._00;
         swap->rowCount = 2;

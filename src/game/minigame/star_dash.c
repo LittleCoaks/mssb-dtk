@@ -354,7 +354,7 @@ void sD_LoadGame(void) {
         minigamesSetSomePointers();
         minigamesGXStuff();
         minigamesSetSomePointers2();
-        bowserCastleSomething();
+        castleFlame_spawnAll();
         g_GameLogic._125++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);

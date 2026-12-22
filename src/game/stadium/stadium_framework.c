@@ -521,8 +521,8 @@ void cleanupStadium(void) {
             freeMemoryBlock(stadiumObjectCollision.stadiumData);
         }
         hugeAnimStruct._3088 = 0;
-        fn_3_C1964();
-        fn_3_16E328();
+        castleLightning_stop();
+        scoreboardDigits_stop();
         clearCameraShakeCallback();
         setNullPtrForStadiumObjs();
         indirectTexBufferInUse = 0;
@@ -726,7 +726,7 @@ void prepareStadiumObjectDraw(Mtx view) {
     }
     if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        processPalaceObjectCollisions(view, stadiumObjectCollision.drawOrder);
+        palace_sortObjectsByDepth(view, stadiumObjectCollision.drawOrder);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE &&
                g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         dkJungle_sortObjects(view, stadiumObjectCollision.drawOrder);

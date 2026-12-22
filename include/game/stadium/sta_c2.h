@@ -4,39 +4,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "game/stadium/stadium_framework.h"
+#include "main/model/actor_util.h"
 
-typedef struct _PalaceHazeParticle {
-    /*0x00*/ struct _PalaceHazeParticle* next;
-    /*0x04*/ Vec origin;
-    /*0x10*/ f32 velX;
-    /*0x14*/ f32 _14;
-    /*0x18*/ f32 velZ;
-    /*0x1C*/ f32 scale;
-    /*0x20*/ f32 _20;
-    /*0x24*/ f32 alpha;
-    /*0x28*/ u8 _28[0x38 - 0x28];
-    /*0x38*/ f32 _38;
-    /*0x3C*/ f32 _3C;
-    /*0x40*/ u8 _40[3];
-    /*0x43*/ u8 alphaByte;
-    /*0x44*/ u8 _44[4];
-    /*0x48*/ s16 _48;
-    /*0x4A*/ s16 _4A;
-    /*0x4C*/ u8 index;
-    /*0x4D*/ u8 _4D;
-    /*0x4E*/ u8 _4E;
-    /*0x4F*/ u8 _4F;
-} PalaceHazeParticle;
-
-typedef struct _PalaceHazeEmitter {
-    /*0x00*/ u8 _00[0x0C];
-    /*0x0C*/ PalaceHazeParticle* particles;
-    /*0x10*/ u32 _10;
-    /*0x14*/ u8 _14[4];
-    /*0x18*/ Vec origin;
-    /*0x24*/ u8 kind;
-    /*0x25*/ u8 _25;
-} PalaceHazeEmitter;
+struct _HazardParticle;
+struct _HazardParticleGroup;
 
 typedef struct _ChainChompPhysicsParams {
     /*0x00*/ f32 restLength;
@@ -45,20 +16,35 @@ typedef struct _ChainChompPhysicsParams {
     /*0x0C*/ f32 damping;
     /*0x10*/ f32 groundFriction;
     /*0x14*/ f32 dragCoefficient;
-    /*0x18*/ f32 externalForceScale;
-    /*0x1C*/ f32 dampingA;
-    /*0x20*/ s32 solverIterations;
-    /*0x24*/ f32 dampingB;
+    /*0x18*/ f32 timeStep; // in seconds
+    /*0x1C*/ f32 timeStepSquared;
+    /*0x20*/ s32 stepsPerFrame;
+    /*0x24*/ f32 halfInverseTimeStep; // 1 / (2 * timeStep)
 } ChainChompPhysicsParams;
+
+typedef enum _PALACE_OBJ_TYPE {
+    PALACE_OBJ_CHOMP = 0,
+    PALACE_OBJ_ZZZ = 1,
+    PALACE_OBJ_CHAIN_LINK = 2,
+    PALACE_OBJ_NADO = 3,
+    PALACE_OBJ_NADO_RING = 4,
+    PALACE_OBJ_NADO_SAND = 5,
+    PALACE_OBJ_UNUSED_HAZARD = 6,
+    PALACE_OBJ_TREE = 7,
+    PALACE_OBJ_SAND_STAR = 8, // 8 to 10, one per star
+    PALACE_OBJ_DUST = 11,
+    PALACE_OBJ_END = 13, // ends a placement table
+    PALACE_OBJ_NONE = 0xFF,
+} PALACE_OBJ_TYPE;
 
 typedef struct _PalaceChompPlacement {
     /*0x00*/ Vec position;
-    /*0x0C*/ u8 usedFlag;
+    /*0x0C*/ E(u8, PALACE_OBJ_TYPE) type;
     /*0x0D*/ u8 _0D[3];
     /*0x10*/ Vec awakeRotation;
     /*0x1C*/ Vec sleepRotation;
     /*0x28*/ f32 _28[2];
-    /*0x30*/ u8 sideSelector;
+    /*0x30*/ E(u8, BOOL) isRightSide;
     /*0x31*/ u8 _31[3];
 } PalaceChompPlacement; // size: 0x34
 
@@ -72,15 +58,18 @@ typedef enum _PalaceChompState {
 } PalaceChompState;
 
 typedef struct _PalaceChompObj {
-    /*0x00*/ u8 _00[0x8C];
+    /*0x00*/ u8 _00[0x74];
+    /*0x74*/ StadiumModel* model;
+    /*0x78*/ u8 _78[0x8C - 0x78];
     /*0x8C*/ StadiumObjectEffect* effect;
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
-    /*0x99*/ u8 flags;
+    /*0x99*/ u8 flags; // CHOMP_FLAG_x
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
+    /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
     /*0xA0*/ Vec pos;
     /*0xAC*/ Vec velo;
     /*0xB8*/ Vec* homePos;
@@ -88,250 +77,225 @@ typedef struct _PalaceChompObj {
     /*0xC0*/ f32 yaw;
     /*0xC4*/ StadiumLink* links;
     /*0xC8*/ s16 attacksRemaining;
-    /*0xCA*/ u8 state;
-    /*0xCB*/ u8 priorState;
+    /*0xCA*/ E(u8, PalaceChompState) state;
+    /*0xCB*/ E(u8, PalaceChompState) priorState;
     /*0xCC*/ u8 _CC;
-    /*0xCD*/ u8 _CD;
+    /*0xCD*/ E(u8, BOOL) resetThisInning;
     /*0xCE*/ u8 _CE[0xE8 - 0xCE];
 } PalaceChompObj; // size: 0xE8
 
+#define CHOMP_FLAG_WAKE_TRIED 2 // a fielder came close during this play, awake or not
+#define CHOMP_FLAG_4 4          // cleared when the chomp wakes; nothing sets it
+
 typedef struct _PalaceTornadoPlacement {
     /*0x00*/ Vec restPos;
-    /*0x0C*/ u8 usedFlag;
+    /*0x0C*/ E(u8, PALACE_OBJ_TYPE) type;
     /*0x0D*/ u8 _0D;
     /*0x0E*/ u8 group;
     /*0x0F*/ u8 _0F;
     /*0x10*/ f32 restYaw;
     /*0x14*/ f32 _14[3];
-    /*0x20*/ f32 rangeBaseA;
-    /*0x24*/ f32 rangeSpanA;
-    /*0x28*/ f32 rangeBaseB;
-    /*0x2C*/ f32 rangeSpanB;
-    /*0x30*/ f32 spinRate;
+    /*0x20*/ f32 releaseBaseForward; // release angles for spinDir 1, in degrees
+    /*0x24*/ f32 releaseSpanForward;
+    /*0x28*/ f32 releaseBaseBackward; // and for spinDir -1
+    /*0x2C*/ f32 releaseSpanBackward;
+    /*0x30*/ f32 spinSpeed; // degrees per frame
 } PalaceTornadoPlacement; // size: 0x34
 
-typedef struct _PalaceEffectParticle {
-    /*0x00*/ struct _PalaceEffectParticle* next;
-    /*0x04*/ Vec pos;
-    /*0x10*/ Vec vel;
-    /*0x1C*/ Vec prevPos;
-    /*0x28*/ u8 _28[0x38 - 0x28];
-    /*0x38*/ f32 sizeA;
-    /*0x3C*/ f32 sizeB;
-    /*0x40*/ u8 colorR;
-    /*0x41*/ u8 colorG;
-    /*0x42*/ u8 colorB;
-    /*0x43*/ u8 alpha;
-    /*0x44*/ u8 _44[4];
-    /*0x48*/ s16 age;
-    /*0x4A*/ s16 lifetime;
-    /*0x4C*/ u8 _4C;
-    /*0x4D*/ u8 kind;
-    /*0x4E*/ u8 _4E;
-    /*0x4F*/ u8 _4F;
-} PalaceEffectParticle; // size: 0x50
+typedef enum _PALACE_NADO_STATE {
+    PALACE_NADO_IDLE = 0,
+    PALACE_NADO_SPINNING = 1, // the ball is passing through it
+    PALACE_NADO_CARRYING = 2, // the ball circles it
+    PALACE_NADO_SLOWING = 3,
+} PALACE_NADO_STATE;
 
-typedef struct _PalaceEffect {
-    /*0x00*/ u8 _00[0x08];
-    /*0x08*/ void* link;
-    /*0x0C*/ PalaceEffectParticle* particles;
-    /*0x10*/ u32 _10;
-    /*0x14*/ u8 _14[4];
-    /*0x18*/ s32 _18;
-    /*0x1C*/ u8 _1C[4];
-    /*0x20*/ void* owner;
-} PalaceEffect;
+typedef struct _PalaceNadoObj {
+    /*0x00*/ u8 _00[0x74];
+    /*0x74*/ StadiumModel* model;
+    /*0x78*/ u8 _78[0x9C - 0x78];
+    /*0x9C*/ u8 index;
+    /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
+    /*0xA0*/ Vec pos;
+    /*0xAC*/ Quaternion quat; // the model's own rotation, which the spin is added to
+    /*0xBC*/ f32 spinSpeed;   // degrees per frame
+    /*0xC0*/ f32 yaw;
+    /*0xC4*/ f32 bobAngle; // radians
+    /*0xC8*/ f32 restHeight;
+    /*0xCC*/ f32 releaseAngle; // direction in which it throws the ball, in degrees
+    /*0xD0*/ s8 spinDir;       // 1 or -1
+    /*0xD1*/ E(u8, PALACE_NADO_STATE) state;
+    /*0xD2*/ u8 objIndex; // in stadiumObjectCollision.objects
+    /*0xD3*/ u8 _D3[0xE8 - 0xD3];
+} PalaceNadoObj; // size: 0xE8
 
-typedef struct _PalaceScaleSource {
-    /*0x00*/ u8 _00[0xBC];
-    /*0xBC*/ f32 scale;
-} PalaceScaleSource;
-
-typedef struct _PalaceHazeObj {
-    /*0x00*/ u8 _00[0x90];
-    /*0x90*/ u8 isVisible : 1;
-    /*0x90*/ u8 _90b : 7;
-    /*0x91*/ u8 _91;
-    /*0x92*/ u8 alpha;
-    /*0x93*/ u8 _93[0x0D];
-    /*0xA0*/ StadiumObject* source;
-    /*0xA4*/ PalaceScaleSource* scaleSrc;
-    /*0xA8*/ PalaceEffect* effect;
-} PalaceHazeObj;
-
+// The sandstorm model that jitters around the foot of a tornado.
 typedef struct _PalaceNadoRingObj {
     /*0x00*/ u8 _00[0x90];
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;
-    /*0x93*/ u8 _93[0x0D];
-    /*0xA0*/ StadiumObject* source;
-    /*0xA4*/ f32 baseX;
-    /*0xA8*/ u8 _A8[4];
-    /*0xAC*/ f32 baseZ;
+    /*0x93*/ u8 _93[0xA0 - 0x93];
+    /*0xA0*/ PalaceNadoObj* nado;
+    /*0xA4*/ Vec basePos;
     /*0xB0*/ f32 offsetX;
     /*0xB4*/ u8 _B4[4];
     /*0xB8*/ f32 offsetZ;
-    /*0xBC*/ f32 radius;
+    /*0xBC*/ f32 radius; // of the jitter; shrinks from 1 to 0 as the tornado stops
+    /*0xC0*/ u8 objIndex;
 } PalaceNadoRingObj;
 
-typedef struct _PalaceNadoObj {
-    /*0x00*/ u8 _00[0x74];
-    /*0x74*/ StadiumModel* model;
-    /*0x78*/ u8 _78[0x24];
-    /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
-    /*0xA0*/ Vec pos;
-    /*0xAC*/ Quaternion quat;
-    /*0xBC*/ f32 speed;
-    /*0xC0*/ f32 yaw;
-    /*0xC4*/ f32 _C4;
-    /*0xC8*/ f32 _C8;
-    /*0xCC*/ f32 spread;
-    /*0xD0*/ s8 dir;
-    /*0xD1*/ u8 state;
-    /*0xD2*/ u8 _D2[0x16];
-} PalaceNadoObj;
-
-typedef struct _PalaceSpinObj {
-    /*0x00*/ u8 _00[0x74];
-    /*0x74*/ ACTActor* model;
-    /*0x78*/ u8 _78[0x18];
-    /*0x90*/ u8 isVisible : 1;
-    /*0x90*/ u8 _90b : 7;
-    /*0x91*/ u8 _91[0x0B];
-    /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
-    /*0xA0*/ f32 frame;
-    /*0xA4*/ f32 rate;
-    /*0xA8*/ u8* stateFlag;
-    /*0xAC*/ u8 timer;
-    /*0xAD*/ u8 _AD;
-} PalaceSpinObj;
-
-typedef struct _PalaceSlotObject {
-    /*0x00*/ u8 _00[0xAC];
-    /*0xAC*/ u8 animPhase;
-} PalaceSlotObject;
-
-typedef struct _PalaceStarActor {
-    /*0x00*/ u8 _00[0x0C];
-    /*0x0C*/ f32 frame;
-    /*0x10*/ f32 rate;
-    /*0x14*/ u8 _14[0x1A - 0x14];
-    /*0x1A*/ s16 _1A;
-    /*0x1C*/ u8 _1C[0x24 - 0x1C];
-    /*0x24*/ u16 endFrame;
-    /*0x26*/ u8 _26[0x58 - 0x26];
-    /*0x58*/ s8 _58;
-} PalaceStarActor;
-
-typedef struct _PalaceStarObj {
-    /*0x00*/ u8 _00[0x8C];
-    /*0x8C*/ PalaceStarActor* actor;
+// The second sandstorm model, which also emits sand particles.
+typedef struct _PalaceNadoSandObj {
+    /*0x00*/ u8 _00[0x90];
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;
-    /*0x93*/ u8 _93[9];
+    /*0x93*/ u8 _93[0xA0 - 0x93];
+    /*0xA0*/ PalaceNadoObj* nado;
+    /*0xA4*/ PalaceNadoRingObj* ring;
+    /*0xA8*/ struct _HazardParticleGroup* particles;
+    /*0xAC*/ u8 objIndex;
+} PalaceNadoSandObj;
+
+// One of the three Zs over a sleeping chomp.
+typedef struct _PalaceZzzObj {
+    /*0x00*/ u8 _00[0x74];
+    /*0x74*/ ACTActor* model;
+    /*0x78*/ u8 _78[0x90 - 0x78];
+    /*0x90*/ u8 isVisible : 1;
+    /*0x90*/ u8 _90b : 7;
+    /*0x91*/ u8 _91[0x9C - 0x91];
     /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
-    /*0xA0*/ PalaceEffect* effect;
-    /*0xA4*/ u8 awarded;
+    /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
+    /*0xA0*/ f32 frame;
+    /*0xA4*/ f32 speed;
+    /*0xA8*/ u8* chompState;
+    /*0xAC*/ u8 delay; // frames until it is shown
+    /*0xAD*/ u8 _AD;
+} PalaceZzzObj;
+
+// A chain link model, drawn halfway between two points of the chain simulation.
+typedef struct _PalaceChainLinkObj {
+    /*0x00*/ u8 _00[0x9C];
+    /*0x9C*/ u8 index;
+    /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
+    /*0xA0*/ Vec pos;
+    /*0xAC*/ StadiumLink* from;
+    /*0xB0*/ StadiumLink* to;
+    /*0xB4*/ u8 framesSinceSound;
+} PalaceChainLinkObj;
+
+typedef struct _PalaceStarObj {
+    /*0x00*/ u8 _00[0x8C];
+    /*0x8C*/ ActRelatedEffect* morph; // NULL until the ball hits the star
+    /*0x90*/ u8 isVisible : 1;
+    /*0x90*/ u8 _90b : 7;
+    /*0x91*/ u8 _91;
+    /*0x92*/ u8 alpha;
+    /*0x93*/ u8 _93[0x9C - 0x93];
+    /*0x9C*/ u8 index;
+    /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
+    /*0xA0*/ struct _HazardParticleGroup* particles;
+    /*0xA4*/ E(u8, BOOL) awarded;
 } PalaceStarObj;
 
-void fn_3_CB8A8(StadiumObject* obj);
-void fn_3_CBA9C(StadiumObject* obj);
-void fn_3_CBAFC(StadiumObject* obj);
-void fn_3_CBC18(StadiumObject* obj);
-void palaceStadiumObjTransformationAndPhysics(StadiumObject* obj);
-void fn_3_CC1D4(void);
-void fn_3_CC354(StadiumLink* links);
-void fn_3_CC438(void);
-void mPalaceObjHandling(PalaceChompObj* obj);
-void maybeChainChompSprintCTRLRelated(void);
+void ccsChompModel_setAnimForState(PalaceChompObj* obj);
+void ccsChompModel_setEyeTexture(PalaceChompObj* obj);
+void ccsChompModel_updateChain(PalaceChompObj* obj);
+void ccsChompModel_update(PalaceChompObj* obj);
+void ccsChompModel_layOutChain(PalaceChompObj* obj);
+void ccsChompModel_resetZzz(void);
+void ccsChompModel_initLinks(StadiumLink* links);
+void ccsChompModel_initChain(void);
+void ccsChompModel_reset(PalaceChompObj* obj);
+void ccs_resetPalaceObjects(void);
 void palaceMinigameObjectLoading(void** files, u32* ids);
-void fn_3_CD958(void);
-E(u8, BOOL) fn_3_CD968(Vec pos, f32 width, f32 height);
+void palaceHitMarker_stop(void);
+E(u8, BOOL) palaceFlame_isOnScreen(Vec pos, f32 width, f32 height);
 void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 void fn_8003403C(f32 w, f32 h);
-void fn_3_CDB48(PalaceHazeParticle* p, PalaceHazeEmitter* emitter);
-void fn_3_CDD90(PalaceHazeParticle* p);
-BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter);
-void palaceHazeTextureMaybe(PalaceHazeEmitter* emitter, u8 kind);
-void warioPalaceSomething(void);
-void fn_3_CE954(void);
-void fn_3_CEBBC(Vec* p, int idx);
-void fn_3_CEC98(void);
+void palaceFlame_respawnParticle(struct _HazardParticle* p, struct _HazardParticleGroup* emitter);
+void palaceFlame_updateParticle(struct _HazardParticle* p);
+BOOL palaceFlame_update(struct _HazardParticleGroup* emitter);
+void palaceFlame_init(struct _HazardParticleGroup* emitter, u8 flameIndex);
+void palaceFlame_spawnAll(void);
+void palaceHitMarker_update(void);
+void palaceHitMarker_setScreenPos(Vec* p, int idx);
+void palaceHitMarker_queueSlot8(void);
 void fn_3_CED30(void);
 void fn_3_CED34(void);
-void fn_3_CED38(void);
-void fn_3_CED3C(void);
-void fn_3_CED40(PalaceEffectParticle* p, u32 arg);
-void fn_3_CEE5C(PalaceEffectParticle* p, u32 arg);
-BOOL fn_3_CEFA8(PalaceEffect* effect);
-void fn_3_CF278(PalaceStarObj* obj, Vec pos);
-void starHitAnimation(int idx);
-void fn_3_CF92C(void);
-void warioPalaceSandStarRelated(PalaceStarObj* obj);
-void fn_3_CFA88(void);
-void fn_3_CFA8C(StadiumObject* obj);
-void fn_3_CFAB4(PalaceEffectParticle* p, PalaceEffect* effect);
-BOOL fn_3_CFB44(PalaceEffect* effect);
-void fn_3_CFD58(PalaceHazeObj* obj);
-void fn_3_D00CC(void);
-void fn_3_D00D0(StadiumObject* o);
-void fn_3_D0280(void);
-void fn_3_D0284(StadiumObject* o);
-void fn_3_D0490(void);
-void fn_3_D0528(void);
+void palaceDust_preDraw(void);
+void palaceDust_update(void);
+void palaceSandStar_updateRingPuff(struct _HazardParticle* p, u32 arg);
+void palaceSandStar_updateImpactPuff(struct _HazardParticle* p, u32 arg);
+BOOL palaceSandStar_updateBurst(struct _HazardParticleGroup* effect);
+void palaceSandStar_initBurst(PalaceStarObj* obj, Vec pos);
+void palaceSandStar_ballHit(int idx);
+void palaceSandStar_preDraw(void);
+void palaceSandStar_update(PalaceStarObj* obj);
+void palaceTree_preDraw(void);
+void palaceTree_update(StadiumObject* obj);
+void palaceNadoSand_respawnParticle(struct _HazardParticle* p, struct _HazardParticleGroup* effect);
+BOOL palaceNadoSand_updateParticles(struct _HazardParticleGroup* effect);
+void palaceNadoSand_initParticles(PalaceNadoSandObj* obj);
+void palaceNadoSand_preDraw(void);
+void palaceNadoSand_update(StadiumObject* o);
+void palaceNadoRing_preDraw(void);
+void palaceNadoRing_update(StadiumObject* o);
+void palaceHitMarker_queueSlot2(void);
+void palaceNado_preDraw(void);
 int fn_3_D052C(void);
-void fn_3_D0534(PalaceNadoObj* obj);
-f32 fn_3_D0854(StadiumObject* obj);
-void palaceNadoLogic(StadiumObject* o);
-void fn_3_D1004(PalaceNadoObj* obj, f32 x, f32 y, f32 z, f32 restYaw, f32 yaw);
-void fn_3_D1110(PalaceNadoObj* obj);
-void fn_3_D127C(void);
-void maybePalaceCTRLRelated(StadiumObject* obj);
-void fn_3_D141C(StadiumObject* obj);
-void applyTransformationToPalaceObjs(StadiumObject* obj);
-void fn_3_D1848(PalaceSpinObj* obj);
-void fn_3_D196C(int idx);
-void fn_3_D1AC4(StadiumObject* obj);
-void chainChomp_colveSpringForces(ChainChompPhysicsParams* params, StadiumLink* links, int count, Vec* force);
+void palaceNado_carryBall(PalaceNadoObj* obj);
+f32 palaceNado_pickReleaseAngle(PalaceNadoObj* obj);
+void palaceNado_update(StadiumObject* o);
+void palaceNado_setPosition(PalaceNadoObj* obj, f32 x, f32 y, f32 z, f32 restYaw, f32 yaw);
+void palaceNado_reset(PalaceNadoObj* obj);
+void chainChomp_preDrawLink(void);
+void chainChomp_updateLink(PalaceChainLinkObj* obj);
+void chainChomp_orientLink(PalaceChainLinkObj* obj);
+void chompZzz_faceCamera(StadiumObject* obj);
+void chompZzz_update(PalaceZzzObj* obj);
+void chomp_ballHit(int idx);
+void chomp_setEyeTexture(PalaceChompObj* obj);
+void chainChomp_solveSpringForces(ChainChompPhysicsParams* params, StadiumLink* links, int count, Vec* force);
 void chainChomp_simulateAndCollide(ChainChompPhysicsParams* params, StadiumLink* links, int count, Vec* force,
-                                   StadiumObject* owner);
-void fn_3_D2220(StadiumObject* obj);
-struct _InMemBallType* fn_3_D233C(StadiumObject* obj);
-BOOL chomp_isChainStretched(StadiumObject* obj);
+                                   PalaceChompObj* owner);
+void chainChomp_updateChain(PalaceChompObj* obj);
+struct _InMemBallType* chomp_getBallInSight(PalaceChompObj* obj);
+BOOL chomp_isChainStretched(PalaceChompObj* obj);
 void chomp_knockOutFielder(PalaceChompObj* obj, s8 fielderIdx);
 s8 chomp_findTargetFielder(PalaceChompObj* obj);
-Vec* fn_3_D2684(StadiumObject* obj);
-void fn_3_D278C(PalaceChompObj* obj);
+Vec* chomp_findActorInRange(PalaceChompObj* obj);
+void chompState5_hopHome(PalaceChompObj* obj);
 void chomp_attack(PalaceChompObj* obj);
 void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj);
-void fn_3_D36B0(PalaceChompObj* obj);
+void chompState2_waking(PalaceChompObj* obj);
 void chompState1_awake(PalaceChompObj* obj);
-void chompState0(PalaceChompObj* obj);
+void chompState0_asleep(PalaceChompObj* obj);
 void palaceChainChompControl(StadiumObject* o);
-void fn_3_D4780(StadiumObject* obj);
-void someCTRLButNotCalled(PalaceChompObj* obj);
-void someCTRLButNotCalled2(PalaceChompObj* obj);
-void fn_3_D501C(StadiumLink* links);
-void fn_3_D511C(void);
+void chainChomp_layOutChain(PalaceChompObj* obj);
+void chomp_resetPosition(PalaceChompObj* obj);
+void chomp_resetForInning(PalaceChompObj* obj);
+void chainChomp_initLinks(StadiumLink* links);
+void chainChomp_initChains(void);
 int palace_findObjectIndexById(u8 id);
 int palace_compareU32(const u32* a, const u32* b);
 int palace_compareF32(const f32* a, const f32* b);
-void fn_3_D5494(Mtx view);
+void palace_fadeObjectsInFrontOfBall(Mtx view);
 struct _StadiumDrawOrder;
-void processPalaceObjectCollisions(Mtx view, struct _StadiumDrawOrder* order);
-void fn_3_D5B6C(s32* idx);
-void fn_3_D5C8C(s32* idx);
-void stadiumObjCollisionRelated_Palace(s32* idx);
-void fn_3_D60C0(s32* idx);
-void fn_3_D62F0(s32* idx);
-void fn_3_D6514(void);
+void palace_sortObjectsByDepth(Mtx view, struct _StadiumDrawOrder* order);
+void processPalaceSingleBoundingBox(s32* idx);
+void processPalaceSandStarBoundingBoxes(s32* idx);
+void processPalaceUnusedHazardBoundingBoxes(s32* idx);
+void processPalaceTornadoBoundingBoxes(s32* idx);
+void processPalaceChompBoundingBoxes(s32* idx);
+void initWarioPalaceCollisionBoxes(void);
 void loadWarioPalace(void** files);
 
 #endif // !__GAME_STADIUM_STA_C2_H_

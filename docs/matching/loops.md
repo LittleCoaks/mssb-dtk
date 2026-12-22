@@ -216,7 +216,7 @@ The backend's eliminateinductionvariables (gc2 LoopOptimization.c) deletes a reg
 seen: game/game/stadium/sta_c2
 
 ### Loop-bottom increments come out in the wrong order → put the increments after the last other statement
-Peephole forward (adjustforward in gc2 Peephole.c) moves an `addi rD, rD, imm` that has a non-addi instruction after it to the end of its block. Only increments that follow the block's last other instruction keep their source order. In loadWarioPalace's ring and haze loops, `entry = ++o; lbl_3_bss_A029++; n++;` gave the target's order; with `n++;` first the counter increment moved behind the global's.
+Peephole forward (adjustforward in gc2 Peephole.c) moves an `addi rD, rD, imm` that has a non-addi instruction after it to the end of its block. Only increments that follow the block's last other instruction keep their source order. In loadWarioPalace's ring and haze loops, `entry = ++o; palaceNadoRingCount++; n++;` gave the target's order; with `n++;` first the counter increment moved behind the global's.
 seen: game/game/stadium/sta_c2
 
 ### Element 0 of each row read through a pointer, elements 1 to 3 through `(i + n) << 2` and lwzx → hand-write the row with `i++` after each element
