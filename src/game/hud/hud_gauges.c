@@ -61,14 +61,6 @@ typedef struct HudGaugeScene {
 #define CHARGE_GAUGE_FULL_FRAME 106
 #define CHARGE_GAUGE_FULL_FRAME_F 106.0f
 
-// Texture state of one ball, strike or out light, passed to setUIPartTextureFromElement.
-typedef enum _BALL_STRIKE_OUT_LIGHT {
-    BALL_STRIKE_OUT_LIGHT_STRIKE_ON,
-    BALL_STRIKE_OUT_LIGHT_BALL_ON,
-    BALL_STRIKE_OUT_LIGHT_OUT_ON,
-    BALL_STRIKE_OUT_LIGHT_OFF
-} BALL_STRIKE_OUT_LIGHT;
-
 // The ball/strike/out indicator node's scratch layout: unlike HudGaugeScene,
 // it tracks the last-drawn count/frame state so it only pokes the indicator
 // records when something actually changed.

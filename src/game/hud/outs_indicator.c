@@ -1,4 +1,5 @@
 #include "game/hud/outs_indicator.h"
+#include "game/hud/hud_gauges.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "game/hud/match_hud_state.h"
@@ -43,12 +44,12 @@ void outsIndicator_init(void) {
         outs = g_Minigame.toyField_maxOuts - g_Minigame.toyField_outsRemaining;
     }
     for (i = 0; i < 2; i++) {
-        state = 3;
+        state = BALL_STRIKE_OUT_LIGHT_OFF;
         if (scene->shownOuts == outs) {
             continue;
         }
         if (outs >= i + 1) {
-            state = 2;
+            state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
         }
         setUIPartTextureFromElement((DrawingSceneStruct*)scene, i + 1, i + 1, US_JP(0x107, 0x101), state);
     }
@@ -81,11 +82,11 @@ void outsIndicator_update(void) {
             total = g_Minigame.toyField_maxOuts - g_Minigame.toyField_outsRemaining;
         }
         for (i = 0; i < 2; i++) {
-            s32 state = 3;
+            s32 state = BALL_STRIKE_OUT_LIGHT_OFF;
 
             if (((OutIndicatorScene*)cur)->shownOuts != total) {
                 if (total >= i + 1) {
-                    state = 2;
+                    state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
                 }
                 setUIPartTextureFromElement(cur, i + 1, i + 1, US_JP(0x107, 0x101), state);
             }
@@ -103,11 +104,11 @@ void outsIndicator_setLamps(DrawingSceneStruct *node) {
         total = g_Minigame.toyField_maxOuts - g_Minigame.toyField_outsRemaining;
     }
     for (i = 0; i < 2; i++) {
-        s32 state = 3;
+        s32 state = BALL_STRIKE_OUT_LIGHT_OFF;
 
         if (((OutIndicatorScene*)node)->shownOuts != total) {
             if (total >= i + 1) {
-                state = 2;
+                state = BALL_STRIKE_OUT_LIGHT_OUT_ON;
             }
             setUIPartTextureFromElement(node, i + 1, i + 1, US_JP(0x107, 0x101), state);
         }
