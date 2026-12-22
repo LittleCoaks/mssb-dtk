@@ -713,7 +713,7 @@ void fn_2_399C0(void) {
             cur->timer = 1;
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        fn_2_72054(0, 4);
+        challengeMapActor_setState(0, 4);
         cur->phase = 16;
         break;
     case 16:

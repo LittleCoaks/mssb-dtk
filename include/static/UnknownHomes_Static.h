@@ -358,7 +358,7 @@ extern StatsScreenScoresStruct StatsScreenScores;
 
 /* The original symbol table gave Static_Stats_Tables a size of 0x5240,
  * but its last 0x48 bytes (0x80353B98) are a separate global: the menus
- * REL's fn_2_B508 (src/menus/character_select/character_select.c) writes the identical field
+ * REL's css_clearCpuRoster (src/menus/character_select/character_select.c) writes the identical field
  * offsets (0x2a/0x2e/0x32/.../0x46) into both this object and the
  * unrelated lineUpInfoStruct just past it, which only produces the
  * target's distinct @ha/@l relocation if it is its own symbol. Split out

@@ -23,7 +23,7 @@ extern CssWork cssWork;
 extern int menuCursors[];
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern UIRecordDescriptor cssTeamPanelLayout[];
-void fn_2_CCE0(u8 channel);
+void css_moveToNextEmptySlot(u8 channel);
 void updateCharacterSelectProcessCode(int port, u8 process);
 
 #define STATS_U8(offset) (*(u8 *)((u8 *)&Static_Stats_Tables + (offset)))
@@ -162,7 +162,7 @@ static inline void finishCharacterPick(MenuScene *scene, s32 channel) {
         done = isAnimationDone(scene, 0x34 + current + channel * PLAYERS_PER_TEAM, 10);
         if (resetChemistryStars(scene, channel) && done == TRUE) {
             makeCursorMovable(channel);
-            fn_2_CCE0(channel);
+            css_moveToNextEmptySlot(channel);
         }
     }
 }

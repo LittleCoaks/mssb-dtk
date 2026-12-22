@@ -89,7 +89,7 @@ The addressing mode of each loop decides the source form. `*++p` gave lbzu (79.4
 seen: main/Unknown/File_0x8001fc4c, pitcher_fire_effect, main/main/frontend/set_menu_number, captainSelect_handleCursor, and 1 more
 
 ### Nested loops do not match → nest with the inner loop unrolled, or write the inner body longhand; measure a flat loop too
-Nested captain loops of 5 by 3 with the inner loop unrolled went 72.23 to 100 (challenge/challenge_results). A flat 15-check body unrolled differently. A nested 9 by 6 alloc loop scored below one 54-iteration loop (fn_2_477C0). Nested 4 by 4 loops stayed rolled under every counter form; writing the 16 pixels out gave 49 to 93.5 (fn_800E1708). Where the target's inner region has no bdnz, the inner body is straight-line code (fn_2_A288, 66.71 to 72.53).
+Nested captain loops of 5 by 3 with the inner loop unrolled went 72.23 to 100 (challenge/challenge_results). A flat 15-check body unrolled differently. A nested 9 by 6 alloc loop scored below one 54-iteration loop (fn_2_477C0). Nested 4 by 4 loops stayed rolled under every counter form; writing the 16 pixels out gave 49 to 93.5 (fn_800E1708). Where the target's inner region has no bdnz, the inner body is straight-line code (css_checkPresetsAgainstCaptain, 66.71 to 72.53).
 seen: menus/menus/challenge/challenge_results, menus/menus/character_select/character_select, main/HVQM4/hvqm4dec, main/main/model/model
 
 ### Short table walked by hand (2 to 4 entries) → write a `for` loop over the table; MWCC unrolls it

@@ -15,7 +15,7 @@ extern CssWork cssWork;
 BOOL maybeCheckAndResetGrapicsElement(MenuScene *scene, int handle, int frame);
 void updateCharacterSelectProcessCode(int port, u8 process);
 void captainSelect_setModelVisible(s32 port, s32 flag);
-void fn_2_CCE0(u8 channel);
+void css_moveToNextEmptySlot(u8 channel);
 extern CapSelectState capSelectState;
 extern int menuCursors[0x16];
 extern u8 lbl_2_data_2B3A4[];
@@ -302,7 +302,7 @@ void fn_2_7F714(MenuScene *scene, s32 channel) {
         ready = isAnimationDone(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 10);
         if (resetChemistryStars(scene, channel) && ready == TRUE) {
             makeCursorMovable(channel);
-            fn_2_CCE0((u8)channel);
+            css_moveToNextEmptySlot((u8)channel);
         }
     }
 }

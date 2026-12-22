@@ -84,7 +84,7 @@ In fn_800E2AB0 the plane width is u16. Test the type of the local that passes th
 seen: main/HVQM4/hvqm4dec, game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
-A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (fn_2_EC54 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
+A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (css_returnToCaptainSelect 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
 seen: debug/debug/sound_test, debug/debug/test_scenes, debug/debug/bat_sim, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
@@ -252,7 +252,7 @@ A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion 
 seen: menus/menus/challenge/challenge_results
 
 ### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
-fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
+css_fillSlotRandomly compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
 seen: menus/menus/character_select/character_select
 
 ### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
@@ -260,7 +260,7 @@ fn_3_19B3C is inlined twice into fn_3_19FA4. Strength reduction starts its `arg2
 seen: game/game/camera/camera
 
 ### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
-fn_2_C7DC stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
+css_fillSlotRandomly stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
 seen: menus/menus/character_select/character_select
 
 ### Packed pixels or fields differ only in registers and order → cast each packed value to its width in the packing macro

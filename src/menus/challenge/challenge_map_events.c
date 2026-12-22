@@ -505,7 +505,7 @@ void fn_2_3F188(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 9);
+            challengeMapActor_setState(0, 9);
             node->phase = 2;
         }
     } break;
@@ -540,7 +540,7 @@ void fn_2_3F004(void) {
     case 1:
         if (node->timer-- == 0) {
             node->timer = 80;
-            fn_2_72054(0, 10);
+            challengeMapActor_setState(0, 10);
             node->phase = 2;
         }
         break;
@@ -582,7 +582,7 @@ void fn_2_3EEF0(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 11);
+            challengeMapActor_setState(0, 11);
             node->phase = 2;
         }
     } break;
@@ -618,7 +618,7 @@ void fn_2_3EDD8(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 9);
+            challengeMapActor_setState(0, 9);
             node->phase = 2;
         }
     } break;
@@ -654,7 +654,7 @@ void fn_2_3ECC0(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 10);
+            challengeMapActor_setState(0, 10);
             node->phase = 2;
         }
     } break;
@@ -690,7 +690,7 @@ void fn_2_3EBA8(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 10);
+            challengeMapActor_setState(0, 10);
             node->phase = 2;
         }
     } break;
@@ -727,9 +727,9 @@ void fn_2_3EA44(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 360;
-            fn_2_72054(0, 9);
+            challengeMapActor_setState(0, 9);
             challenge = challengeState;
-            fn_2_72054(challenge->opponentCaptain, 10);
+            challengeMapActor_setState(challenge->opponentCaptain, 10);
             node->phase = 2;
         }
     } break;
@@ -770,9 +770,9 @@ void fn_2_3E918(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 11);
+            challengeMapActor_setState(0, 11);
             challenge = challengeState;
-            fn_2_72054(challenge->opponentCaptain, 11);
+            challengeMapActor_setState(challenge->opponentCaptain, 11);
             node->phase = 2;
         }
     } break;
@@ -809,9 +809,9 @@ void fn_2_3E7EC(void) {
     case 1: {
         if (node->timer-- == 0) {
             node->timer = 60;
-            fn_2_72054(0, 10);
+            challengeMapActor_setState(0, 10);
             challenge = challengeState;
-            fn_2_72054(challenge->opponentCaptain, 9);
+            challengeMapActor_setState(challenge->opponentCaptain, 9);
             node->phase = 2;
         }
     } break;

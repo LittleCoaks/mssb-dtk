@@ -35,7 +35,7 @@ s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
 s32 mainMenuCursorShown;
 
 s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
-s32 fn_2_8794(s32 arg0, s32 arg1);
+s32 css_getTeamLineupIndex(s32 arg0, s32 arg1);
 
 static char lbl_2_data_2B0F0[2][0x20] = { "BAT FIRST", "BAT LAST" };
 static char lbl_2_data_2B130[2][0x20] = { "FL", "PC" };
@@ -504,7 +504,7 @@ void fn_2_760CC(MenuScene *scene) {
 // .text:0x0007609C size:0x30 mapped:0x806B5130
 void fn_2_7609C(s32 unused, u8 value, u8 state) {
     if (state == 0) {
-        fn_2_8794(value, 0);
+        css_getTeamLineupIndex(value, 0);
     }
 }
 

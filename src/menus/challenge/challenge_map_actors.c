@@ -216,7 +216,7 @@ Rep0B08StateFn lbl_2_data_2A2E0[3] = {
 };
 
 Rep0B08StateFn lbl_2_data_2A2EC[21] = {
-    (Rep0B08StateFn)fn_2_71EFC, (Rep0B08StateFn)fn_2_71EC4, fn_2_71A38, fn_2_70588,
+    (Rep0B08StateFn)challengeMapActor_disable, (Rep0B08StateFn)challengeMapActor_runModeHandler, fn_2_71A38, fn_2_70588,
     fn_2_7045C, fn_2_6FE34, fn_2_6F6F4, fn_2_6E848,
     fn_2_6D840, fn_2_6D710, fn_2_6D4B0, fn_2_6D250,
     fn_2_6D040, fn_2_6CB78, checkForButtonPressToSkip_maybe, fn_2_6C28C,

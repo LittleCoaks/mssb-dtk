@@ -2985,7 +2985,7 @@ void recordsScreen(void) {
         WA(0x162604) = 1;
         WA(0x162605) = 1;
         fn_2_6ACF4();
-        insertSceneTask(fn_2_71F60, 2);
+        insertSceneTask(challengeMapActor_updateAllTask, 2);
         {
             f32 zero = 0.0f;
             Vec v;
@@ -2994,7 +2994,7 @@ void recordsScreen(void) {
             v.x = zero;
             fn_2_6AB3C(0, &v, 0.0f);
         }
-        fn_2_72054(0, 0);
+        challengeMapActor_setState(0, 0);
         fn_2_904A8();
         insertSceneTask(fn_2_9257C, 2);
         for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
@@ -4218,7 +4218,7 @@ void fn_2_5A224(void) {
         WCH(0x32) = 17;
         break;
     case 17:
-        if (WAH(0x162600) == 0x10) fn_2_72054(0, 0x11);
+        if (WAH(0x162600) == 0x10) challengeMapActor_setState(0, 0x11);
         if (WAH(0x162600)-- == 0) WCH(0x32) = 18;
         break;
     case 18:
@@ -4226,13 +4226,13 @@ void fn_2_5A224(void) {
         if (pad & INPUT_BUTTON_A) {
             WAH(0x162600) = 0x14;
             WA(0x16283E) = 1;
-            fn_2_72054(0, 0x12);
+            challengeMapActor_setState(0, 0x12);
             WCH(0x32) = 19;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
             WAH(0x162600) = 0x14;
             WA(0x16283E) = 1;
-            fn_2_72054(0, 0x12);
+            challengeMapActor_setState(0, 0x12);
             WCH(0x32) = 19;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }

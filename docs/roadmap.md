@@ -79,7 +79,7 @@ Version differences go behind `#if` in the shared file. `src/main/system/build_d
 ## 4. Naming
 
 - 1,989 of 6,472 functions still have placeholder names (`fn_80024FA4`), as do about 2,200 global variables.
-- Some names only hedge (`stadiumRandomRelated`, `..._maybe`). [naming.md](naming.md) calls these weak names. Replace them when there is evidence.
+- Some names only hedge (`cssLoadingRelated_1`, `..._maybe`). [naming.md](naming.md) calls these weak names. Replace them when there is evidence.
 - Names live in the shared source, so one good name serves every version.
 
 Work folder by folder, following [agents/label-symbols.md](agents/label-symbols.md). Start with the functions and structs that mods touch most: batting, pitching, fielding, baserunning and stats.

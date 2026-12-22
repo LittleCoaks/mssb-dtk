@@ -632,7 +632,7 @@ void fn_2_834F0(void) {
 
     addGraphicsElementToScene(node, lbl_2_data_2E02C);
     for (i = 0; i < 4; i++) {
-        if (cssWork.challengeStadiumMaxCursor < i) {
+        if (cssWork.challengeMaxDifficulty < i) {
             load_Icon(node, i + 3, 1, 0x6B, 4);
         } else {
             load_Icon(node, i + 3, 1, 0x6B, i);
@@ -693,7 +693,7 @@ void fn_2_82EC0(void) {
     case 0x5E:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
             stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
-            if (cssWork.challengeStadiumMaxCursor >= cursor) {
+            if (cssWork.challengeMaxDifficulty >= cursor) {
                 STADIUM_REC(scene, 12)->frame = cursor << 16;
                 if (superstarUnlocked[0xF4] != 0) {
                     STADIUM_REC(scene, 11)->frame = (cursor + 4) << 16;

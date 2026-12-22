@@ -469,7 +469,7 @@ table holds 40 bytes of indices. A shared reference does not establish
 that the two units came from one source file.
 
 `character_select/character_select.c` is still one unit for 56 KB. Its `.data` shows a single TU from `0x720` to `0x1000`
-(one debug-menu table, then the jump tables of `fn_2_3624`, `fn_2_57F0` and
+(one debug-menu table, then the jump tables of `css_updateLineupEditor`, `css_moveLineupCursor` and
 `teamSelectScreenMain`), but a TU that includes neither the debug-menu header nor a `switch`
 would leave no trace there.
 
@@ -850,7 +850,7 @@ What else is known about the menu REL:
 - **The decomp** — those names are already imported into
   `config/GYQE01/menus/symbols.txt` at matching offsets (`bPressOnStadSelectScreen`
   at Ghidra `0x8063F370` = REL offset `0x2DC`), covering `mainMenuScreen`,
-  `characterSelectScreenControlable`, `cssChangeScreens`, `cssUnloadScreen`,
+  `characterSelectScreenControlable`, `cssChangeScreens`, `css_loadScreen`,
   `stadiumRandomizer`, `loadDemoMatch` and the rest of the `css*` family.
 
 A consequence worth knowing when reading `src/game`: because no menu code is

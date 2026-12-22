@@ -28,7 +28,7 @@ An index table that maps into one of these says what it maps (`recordsCharacterT
 values with the enum.
 
 Many of these sit inside a compiler data pool: code loads the pool base and adds an immediate, so only the base
-carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x5F4]` for what is named
+carries a relocation. That is why C in `src/` may still write `debugBatOrder_characterSelect[0x5F4]` for what is named
 `MenuCommonTexFiles_text0323C` here, and why splitting the symbol does not change any match.
 
 ## main.dol
@@ -92,7 +92,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `recordsScreenTextFileDescriptor` | split from `lbl_2_data_20C00` | code, medium | single descriptor |
 | `cupModelsFileDescriptorChallengeMap` | split from `lbl_2_data_2FE58` | code, medium | single descriptor |
 | `MenuCommonTexFiles_mainMenu` | split from `lbl_2_data_180` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
-| `MenuCommonTexFiles_text0323C` | split from `lbl_2_data_720` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
+| `MenuCommonTexFiles_text0323C` | split from `debugBatOrder_characterSelect` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
 | `MenuCommonTexFiles_captainSelect` | split from `debugMenuText_captainSelect` | content, medium | same 16 slots as menuCommonTexFiles_* |
 | `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). fn_2_8E6A4 loads one for the records screen through `recordsCharacterToCharID_menus`. |
 | `recordsCharacterToCharID_menus` | `lbl_2_data_2FDC0` | code, high | index table, u32[32]: records screen character (`selectedCharacter`, one per character without colour variants) -> `CHAR_ID`. Same values as the DOL's `recordsCharacterToCharID`. |

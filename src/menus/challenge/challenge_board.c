@@ -2279,8 +2279,8 @@ void fn_2_1C860(void);
 
 extern u8 *lbl_2_bss_1A823C;
 void fn_2_6ACF4(void);
-void fn_2_71F60(void);
-void fn_2_72054(s32 index, s32 state);
+void challengeMapActor_updateAllTask(void);
+void challengeMapActor_setState(s32 index, s32 state);
 int fn_2_4C3D8(s32 index);
 void fn_2_6ABFC(s32 idx, s32 which);
 void fn_2_6AABC(s32 idx, Vec *src);
@@ -8725,11 +8725,11 @@ void fn_2_24800(void) {
     Vec pos;
 
     fn_2_6ACF4();
-    insertSceneTask(fn_2_71F60, 2);
+    insertSceneTask(challengeMapActor_updateAllTask, 2);
     if (SCENE_MODE == 5) {
-        fn_2_72054(0, 8);
+        challengeMapActor_setState(0, 8);
     } else {
-        fn_2_72054(0, 4);
+        challengeMapActor_setState(0, 4);
     }
     mode = SCENE_MODE;
     if (mode == 0) {
@@ -8746,7 +8746,7 @@ void fn_2_24800(void) {
         }
     }
     if (SCENE_MODE == 4) {
-        fn_2_72054(1, 3);
+        challengeMapActor_setState(1, 3);
     } else if (SCENE_MODE == 8 || SCENE_MODE == 1) {
         if (CHALLENGE_BYTE(0x442F) == 1) {
             int v = fn_2_689CC(1);
@@ -8754,11 +8754,11 @@ void fn_2_24800(void) {
             CHALLENGE_S16(0x1798) = v;
             CHALLENGE_S16(0x1796) = v;
             fn_2_6ABFC(1, (s16)v);
-            fn_2_72054(1, 6);
+            challengeMapActor_setState(1, 6);
             CHALLENGE_BYTE(0x442F) = 1;
         }
     } else if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        fn_2_72054(1, 0);
+        challengeMapActor_setState(1, 0);
     } else {
         int pick;
         s16 *table;
@@ -8773,7 +8773,7 @@ void fn_2_24800(void) {
             fn_2_6ABFC(1, table[pick]);
             CHALLENGE_S16(0x179A) = table[pick];
         }
-        fn_2_72054(1, 6);
+        challengeMapActor_setState(1, 6);
         CHALLENGE_BYTE(0x442F) = 1;
     }
     WORK_U8(0x782A) = 1;
@@ -8787,16 +8787,16 @@ void fn_2_24800(void) {
         }
         if (WORK_U8(0x782D + i) == 1) {
             if (SCENE_MODE == 5 && challengeState->_4420[0] == i) {
-                fn_2_72054(i + 2, 8);
+                challengeMapActor_setState(i + 2, 8);
                 if (challengeState->_16C2 == lbl_2_data_3EE0[i]) {
                     fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
-                fn_2_72054(i + 2, 7);
+                challengeMapActor_setState(i + 2, 7);
                 fn_2_686D0(i + 2, 0);
             }
         } else {
-            fn_2_72054(i + 2, 0);
+            challengeMapActor_setState(i + 2, 0);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -9304,7 +9304,7 @@ void challenge_boardMain(void) {
             CHALLENGE_BYTE(0x4448) = input;
             CHALLENGE_S16(0x16BE) = challengeState->_16C2;
             WORK_U8(0x783D) = 0;
-            fn_2_72054(0, 2);
+            challengeMapActor_setState(0, 2);
             fn_2_1C490();
             SCENE_STATE = 0x14;
             break;
@@ -9382,7 +9382,7 @@ void challenge_boardMain(void) {
     state19:
         CHALLENGE_S16(0x16BE) = challengeState->_16C2;
         WORK_U8(0x783D) = 0;
-        fn_2_72054(0, 2);
+        challengeMapActor_setState(0, 2);
         SCENE_STATE = 0x14;
         break;
     case 20:

@@ -55,8 +55,8 @@ extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
 extern void menuMusicTask(void);
-extern void fn_2_71F60(void);
-extern void fn_2_72054(s32 arg0, s32 arg1);
+extern void challengeMapActor_updateAllTask(void);
+extern void challengeMapActor_setState(s32 arg0, s32 arg1);
 extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
@@ -1056,10 +1056,10 @@ void dictionaryScreen(void) {
         insertSceneTask(menuMusicTask, 2);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_6ACF4();
-        insertSceneTask(fn_2_71F60, 2);
+        insertSceneTask(challengeMapActor_updateAllTask, 2);
         v.x = v.y = v.z = 0.0f;
         fn_2_6AB3C(0, &v, 0.0f);
-        fn_2_72054(0, 0);
+        challengeMapActor_setState(0, 0);
         WA(0x162992) = 0;
         menuNumber[0] = MENU_HEADER_DICTIONARY;
         menuNumber[9] = menuNumber[8];
@@ -1150,7 +1150,7 @@ void dictionaryScreen(void) {
         break;
 
     case 9:
-        fn_2_72054(0, 0x11);
+        challengeMapActor_setState(0, 0x11);
         WBH(0x19772E) = DICTIONARY_ENTRY_COUNT;
         WBH(0x1976FE) = WBH(0x197700) = lbl_2_data_1FF54[WBH(0x1976F4)];
         WBH(0x1976FC) = 0;
@@ -1219,7 +1219,7 @@ void dictionaryScreen(void) {
         WA(0x162837) = 1;
         WA(0x162839) = 1;
         WA(0x16283A) = 1;
-        fn_2_72054(0, 0x12);
+        challengeMapActor_setState(0, 0x12);
         WAH(0x162600) = 0x10;
         menuControlVariables->currentState = 0xE;
         break;

@@ -9,7 +9,7 @@
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
-extern void fn_2_72054(s32 arg0, s32 arg1);
+extern void challengeMapActor_setState(s32 arg0, s32 arg1);
 extern void fn_2_92654(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
 extern s32 fn_2_6AF9C(s32 arg0);
@@ -34,7 +34,7 @@ void fn_2_3BD88(void) {
             if (SCENE_TIMER(item)-- != 0) {
                 break;
             }
-            fn_2_72054(0, 0x13);
+            challengeMapActor_setState(0, 0x13);
             SCENE_TIMER(item) = 0x32;
             SCENE_STEP(item) = 2;
             break;
@@ -75,13 +75,13 @@ void fn_2_3BD88(void) {
             break;
         }
         case 5:
-            fn_2_72054(0, 0x14);
+            challengeMapActor_setState(0, 0x14);
             SCENE_STEP(item) = 6;
             break;
         case 6:
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
-                fn_2_72054(0, 4);
+                challengeMapActor_setState(0, 4);
                 if (challengeState->_16C0 == 0x30) {
                     challengeState->_16C2 = 0x32;
                     challengeState->_16C0 = 0x32;

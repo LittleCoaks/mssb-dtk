@@ -115,7 +115,7 @@ builds of the real units).
   earlier object already placed and commons that any object, earlier or
   later, defines for real. A real definition anywhere drops the common, and
   a duplicate common goes to the first object in link order. This explains
-  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
+  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `savedLineUpInfo`
   group, which `character_select` placed earlier.
 - Unreferenced commons count twice in the gap after an object's first
   common: once in the inflated slot, and once as the objects themselves. If

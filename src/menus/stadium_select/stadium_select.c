@@ -224,7 +224,7 @@ void selectStadiumScreen(void) {
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             stadiumSelect_startUiTasks();
-            cssWork.challengeStadiumMaxCursor = 0;
+            cssWork.challengeMaxDifficulty = 0;
 
             for (i = 0; i < 4; i++) {
                 if (superstarUnlocked[0xE4 + i] != 0 && best < i) {
@@ -233,9 +233,9 @@ void selectStadiumScreen(void) {
             }
 
             if (best != -1) {
-                cssWork.challengeStadiumMaxCursor = best + 1;
-                if (cssWork.challengeStadiumMaxCursor > 3) {
-                    cssWork.challengeStadiumMaxCursor = 3;
+                cssWork.challengeMaxDifficulty = best + 1;
+                if (cssWork.challengeMaxDifficulty > 3) {
+                    cssWork.challengeMaxDifficulty = 3;
                 }
             }
             menuControlVariables->currentState = 5;
@@ -313,7 +313,7 @@ void selectStadiumScreen(void) {
             cb = lbl_803CBBC4;
             cursor = &menuCursors.stadium;
             cb[1] = *cursor;
-            stepCursorLeftRight(cursor, 0, cssWork.challengeStadiumMaxCursor);
+            stepCursorLeftRight(cursor, 0, cssWork.challengeMaxDifficulty);
             Static_Stats_Tables._4711[0] = *cursor;
 
             if (cb[1] != Static_Stats_Tables._4711[0]) {

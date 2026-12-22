@@ -40,7 +40,7 @@ extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
 extern void initMenuHeaderScene(void);
 
-DebugMenuText lbl_2_data_2A3C0 = {
+DebugMenuText debugMenuText_characterSelectOverlay = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -54,35 +54,35 @@ DebugMenuText lbl_2_data_2A3C0 = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-char lbl_2_data_2A684[8][0x20] = {
+char debugPlayTypes_characterSelectOverlay[8][0x20] = {
     "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
 };
 
-char lbl_2_data_2A784[5][0x20] = {
+char debugInningCounts_characterSelectOverlay[5][0x20] = {
     "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
 };
 
-char lbl_2_data_2A824[2][0x20] = {
+char debugSettingOffOn_characterSelectOverlay[2][0x20] = {
     "OFF", "ON",
 };
 
-char lbl_2_data_2A864[2][0x20] = {
+char debugManualAuto_characterSelectOverlay[2][0x20] = {
     "MANUAL", "AUTO",
 };
 
-char lbl_2_data_2A8A4[2][0x20] = {
+char debugNoYes_characterSelectOverlay[2][0x20] = {
     "NO", "YES",
 };
 
-char lbl_2_data_2A8E4[2][0x20] = {
+char debugNormalEasy_characterSelectOverlay[2][0x20] = {
     "NORMAL", "EASY",
 };
 
-char lbl_2_data_2A924[2][0x8] = {
+char debugFirstLast_characterSelectOverlay[2][0x8] = {
     "FIRST", "LAST",
 };
 
-char lbl_2_data_2A934[4][0x20] = {
+char debugDifficulties_characterSelectOverlay[4][0x20] = {
     "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
 };
 
@@ -143,7 +143,7 @@ static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
 }
 
 // .text:0x0007265C size:0x1B8
-void cssCheckSomethingAboutCharacters(void) {
+void css_startMenuHeader(void) {
     s32 mode;
     s32 i;
     s32 found = FALSE;
@@ -284,7 +284,7 @@ void css_updateOverlay(void) {
 }
 
 // .text:0x00072054 size:0x28
-void fn_2_72054(int index, u8 state) {
+void challengeMapActor_setState(int index, u8 state) {
     CssSlot *slot = (CssSlot *)(challengeState + index * sizeof(CssSlot) + CSS_SLOT_BASE);
 
     slot->state = state;
@@ -297,7 +297,7 @@ void fn_2_72038(int index, s16 value) {
 }
 
 // .text:0x00071F60 size:0xD8
-void fn_2_71F60(void) {
+void challengeMapActor_updateAllTask(void) {
     s32 i;
 
     if (((ChallengeState *)challengeState)->_44F2 == 1 ||
@@ -306,7 +306,7 @@ void fn_2_71F60(void) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        fn_2_71F20(&((CssSlotTable *)challengeState)->slots[i]);
+        challengeMapActor_update(&((CssSlotTable *)challengeState)->slots[i]);
     }
     if (menuWork[0x1972BC] != 0) {
         menuWork[0x1972BC] = 0;
@@ -315,17 +315,17 @@ void fn_2_71F60(void) {
 }
 
 // .text:0x00071F20 size:0x40
-void fn_2_71F20(CssSlot *slot) {
+void challengeMapActor_update(CssSlot *slot) {
     slot->handler = lbl_2_data_2A2EC[slot->state];
     slot->handler(slot);
 }
 
 // .text:0x00071EFC size:0x24
-void fn_2_71EFC(CssSlot *slot) {
+void challengeMapActor_disable(CssSlot *slot) {
     *(u8 *)(challengeState + slot->index * sizeof(CssSlot) + 0x16D0) = 0;
 }
 
 // .text:0x00071EC4 size:0x38
-void fn_2_71EC4(CssSlot *slot) {
+void challengeMapActor_runModeHandler(CssSlot *slot) {
     lbl_2_data_2A1E8[slot->mode](slot);
 }
