@@ -25,24 +25,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
-
-// The fields this file uses of an animation object in hugeAnimStruct.
-typedef struct MinigameAnimObj {
-    u8 _00[0x34];
-    VecXYZ pos;
-    VecXYZ rot;
-    u8 _4C[0x252 - 0x4C];
-    s8 charId;
-    u8 _253[0x25A - 0x253];
-    u8 _25A;
-    u8 _25B;
-    u8 _25C;
-    u8 _25D;
-    u8 _25E[0x275 - 0x25E];
-    u8 _275;
-    u8 _276[0x278 - 0x276];
-    u8 _278;
-} MinigameAnimObj;
+#include "game/animation/anim_object.h"
 
 // One 0x28-byte record of the model table at hugeAnimStruct+0x2D94.
 typedef struct MinigameModelRec {
@@ -55,20 +38,10 @@ typedef struct MinigameModelRec {
     u8 _27;
 } MinigameModelRec;
 
-#define ANIM_OBJ(i) ((MinigameAnimObj*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_MODELS ((MinigameModelRec*)hugeAnimStruct.actorEntries)
 
-// This file's own local view of g_UnkAnimation_31EAC (AnimSlot[9] in
-// animation_dispatch.c); only these two fields are touched here.
-typedef struct MinigameAnimSlot {
-    u8 _00[0x28];
-    f32 yaw;
-    u8 _2C[0x42 - 0x2C];
-    u8 _42;
-    u8 _43[0x54 - 0x43];
-} MinigameAnimSlot;
-
-extern MinigameAnimSlot g_UnkAnimation_31EAC[9];
+extern AnimSlot g_UnkAnimation_31EAC[9];
 
 // .data:0x18D98, size 0x38.
 f32 toyFieldCoinModelConsts[14] = {
@@ -104,7 +77,7 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 // Engine-wide .dol function, not declared anywhere else in the repo yet
 // (same situation as barrel_batter.c's spawnColoredDust). Returns the same/a
 // different anim-object pointer depending on the BOOL argument.
-extern MinigameAnimObj *selectToyFieldActor(MinigameAnimObj *obj, BOOL flag);
+extern AnimObject *selectToyFieldActor(AnimObject *obj, BOOL flag);
 // Engine-wide .dol function, likewise undeclared elsewhere.
 extern BOOL takeDryBonesHitByPitch(BOOL flag);
 
@@ -124,7 +97,7 @@ void graphicsFunction_minigames(void) {
     if (hugeAnimStruct._307A == 0) {
         for (i = 0; i < 4; i++) {
             if (ANIM_OBJ(i) != NULL) {
-                ANIM_OBJ(i)->_25D = 0;
+                ANIM_OBJ(i)->displayState = 0;
             }
         }
         hideBallModels17To20();
@@ -178,7 +151,7 @@ void updateMinigameFielderAnimations(void) {
         !(g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY)) {
         for (i = 0; i < 4; i++) {
             if (ANIM_OBJ(i) != NULL) {
-                ANIM_OBJ(i)->_25D = 0;
+                ANIM_OBJ(i)->displayState = 0;
             }
         }
         hideBallModels17To20();
@@ -188,16 +161,16 @@ void updateMinigameFielderAnimations(void) {
 
     for (i = 0; i < 4; i++) {
         if (ANIM_OBJ(i) != NULL) {
-            ANIM_OBJ(i)->_25D = 0;
+            ANIM_OBJ(i)->displayState = 0;
         }
     }
 
     for (i = 0; i < 4; i++) {
         s8 ctrlByte = g_Minigame.playerSlots.characterIndex[i];
-        MinigameAnimSlot *animSlot;
-        MinigameAnimObj *obj;
+        AnimSlot *animSlot;
+        AnimObject *obj;
         InMemFielder *fielder;
-        MinigameAnimObj *runnerObj;
+        AnimObject *runnerObj;
         InMemRunnerType *runner;
         int runnerIdx;
         int fielderIdx;
@@ -209,10 +182,10 @@ void updateMinigameFielderAnimations(void) {
         }
 
         if ((curStatus = g_GameLogic.gameStatus) == GAME_STATUS_INNING_TRANSITION) {
-            MinigameAnimObj *idleObj = ANIM_OBJ(ctrlByte);
+            AnimObject *idleObj = ANIM_OBJ(ctrlByte);
 
             if (idleObj != NULL) {
-                idleObj->_25D = 0;
+                idleObj->displayState = 0;
             }
             continue;
         }
@@ -248,31 +221,31 @@ void updateMinigameFielderAnimations(void) {
                 }
             }
 
-            obj->_25D = 1;
-            obj->_278 = 0;
+            obj->displayState = 1;
+            obj->firstRunner = 0;
             animSlot = &g_UnkAnimation_31EAC[fielderSlot];
             fielder = &g_Fielders[fielderSlot];
-            if (animSlot->_42 == 0) {
+            if (animSlot->rootMotionActive == 0) {
                 obj->pos.x = fielder->pos.x;
                 obj->pos.y = -fielder->pos.y - fielder->actionYOffset;
                 obj->pos.z = fielder->pos.z;
             }
             {
                 f32 orientation = computeAdjustedFielderOrientation(fielderSlot);
-                obj->rot.y = orientation;
-                obj->rot.x = 0.0f;
-                obj->rot.z = 0.0f;
-                animSlot->yaw = orientation;
+                obj->rotation.y = orientation;
+                obj->rotation.x = 0.0f;
+                obj->rotation.z = 0.0f;
+                animSlot->orientation = orientation;
             }
-            obj->_275 = fielder->terrainUnderfoot;
+            obj->terrain = fielder->terrainUnderfoot;
 
             if (g_Fielders[i]._0263 != 0) {
-                obj->_25D = 2;
+                obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
                 if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == 3 &&
                     (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
-                    obj->_25D = 2;
+                    obj->displayState = 2;
                 }
             }
         } else {
@@ -305,23 +278,23 @@ void updateMinigameFielderAnimations(void) {
             }
 
             if ((s8)g_Minigame.rosterID == i) {
-                runnerObj->_278 = 1;
+                runnerObj->firstRunner = 1;
             }
 
-            runnerObj->_25D = 1;
+            runnerObj->displayState = 1;
             runner = &g_Runners[runnerIdx];
             runnerObj->pos.x = runner->position.x;
             runnerObj->pos.y = runner->position.y;
             runnerObj->pos.z = runner->position.z;
-            runnerObj->rot.x = 0.0f;
-            runnerObj->rot.y = runner->runningAngle;
-            runnerObj->rot.z = 0.0f;
+            runnerObj->rotation.x = 0.0f;
+            runnerObj->rotation.y = runner->runningAngle;
+            runnerObj->rotation.z = 0.0f;
 
             if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
                 runnerObj->pos.x += ccs_resultsRunnerOffsets[i][0];
                 runnerObj->pos.z += ccs_resultsRunnerOffsets[i][1];
                 if (g_Minigame.ccs.runnerChompHitState[i] == 3 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
-                    runnerObj->_25D = 2;
+                    runnerObj->displayState = 2;
                 }
             }
 
@@ -329,21 +302,21 @@ void updateMinigameFielderAnimations(void) {
                 g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
                 s8 catchAnim = runnerObj->charId;
                 if (catchAnim == 0x30 || (u8)(catchAnim - 0x31) <= 1 || catchAnim == 0x33) {
-                    runnerObj->_25D = 2;
+                    runnerObj->displayState = 2;
                     if (takeDryBonesHitByPitch(TRUE)) {
                         dryBonesHitByPitch_start(runnerObj->charId);
                     }
                 }
             }
 
-            runnerObj->_275 = runner->runnerTerrainUnderfoot;
+            runnerObj->terrain = runner->runnerTerrainUnderfoot;
         }
     }
 }
 
 // .text:0x000E1370 size:0x108 mapped:0x80720404
 void minigame_applySelectedHandedness(int mode) {
-    MinigameAnimObj *obj;
+    AnimObject *obj;
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -357,8 +330,8 @@ void minigame_applySelectedHandedness(int mode) {
                 }
             }
             if (obj != NULL) {
-                obj->_25A = g_Minigame.selectSlots[i].loadedHandedness / 2;
-                obj->_25B = g_Minigame.selectSlots[i].loadedHandedness % 2;
+                obj->fieldingArm = g_Minigame.selectSlots[i].loadedHandedness / 2;
+                obj->battingStance = g_Minigame.selectSlots[i].loadedHandedness % 2;
             }
         }
     }
@@ -370,7 +343,7 @@ void hideMinigameFielders(void) {
 
     for (i = 0; i < 4; i++) {
         if (ANIM_OBJ(i) != NULL) {
-            ANIM_OBJ(i)->_25D = 0;
+            ANIM_OBJ(i)->displayState = 0;
         }
     }
     hideBallModels17To20();
@@ -384,7 +357,7 @@ void charSelectPlaceFielders(void) {
     hugeAnimStruct._2D68 = -1;
 
     for (i = 0; i < 4; i++) {
-        MinigameAnimObj *obj = ANIM_OBJ(i);
+        AnimObject *obj = ANIM_OBJ(i);
         s8 loadedChar;
         s8 charReady;
         s8 slotState;
@@ -392,7 +365,7 @@ void charSelectPlaceFielders(void) {
         if (obj == NULL) {
             continue;
         }
-        obj->_25D = 0;
+        obj->displayState = 0;
 
         if (g_Minigame.charLoadPending[i] != 0) {
             continue;
@@ -421,19 +394,19 @@ void charSelectPlaceFielders(void) {
             }
         }
 
-        obj->_25D = 1;
+        obj->displayState = 1;
         obj->pos.x = charSelectFielderPositions[i][0];
         obj->pos.y = -charSelectFielderPositions[i][1];
         obj->pos.z = charSelectFielderPositions[i][2];
-        obj->rot.x = 0.0f;
-        obj->rot.y = 0.0f;
-        obj->rot.z = 0.0f;
+        obj->rotation.x = 0.0f;
+        obj->rotation.y = 0.0f;
+        obj->rotation.z = 0.0f;
     }
 }
 
 // .text:0x000E07DC size:0xA04
 void minigameUpdateResultsScene(void) {
-    MinigameAnimObj* obj;
+    AnimObject* obj;
     Vec v;
     s32 values[4];
     BOOL showWinners = FALSE;
@@ -461,7 +434,7 @@ void minigameUpdateResultsScene(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME || showWinners) {
         for (i = 0; i < 4; i++) {
             if (ANIM_OBJ(i) != NULL) {
-                ANIM_OBJ(i)->_25D = 0;
+                ANIM_OBJ(i)->displayState = 0;
             }
         }
         return;
@@ -598,20 +571,20 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (g_d_GameSettings.minigamesEnabled == 0) {
-        obj = (MinigameAnimObj*)hugeAnimStruct.pool[9];
+        obj = (AnimObject*)hugeAnimStruct.pool[9];
         for (idx = 0; idx < 6; idx++) {
             if (g_d_GameSettings.StadiumID == mapping_minigame_Stadium[idx]) {
                 break;
             }
         }
-        obj->_25D = 1;
+        obj->displayState = 1;
         rotate2DByAngle(resultsFielderMinigameOffsets[idx][3], resultsFielderMinigameOffsets[idx][0], resultsFielderMinigameOffsets[idx][2], &v.x, &v.z);
         v.y = resultsFielderMinigameOffsets[idx][1];
         obj->pos.x = v.x + resultsFielderOffsets[0][0][0];
         obj->pos.y = v.y + resultsFielderOffsets[0][0][1];
         obj->pos.z = v.z + resultsFielderOffsets[0][0][2];
         obj->pos.y = -obj->pos.y;
-        obj->rot.y = resultsFielderMinigameOffsets[idx][3];
+        obj->rotation.y = resultsFielderMinigameOffsets[idx][3];
         return;
     }
 
@@ -623,7 +596,7 @@ void minigameUpdateResultsScene(void) {
         if (obj == NULL) {
             continue;
         }
-        obj->_25D = 0;
+        obj->displayState = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU) {
             if (pauseControl.state == MINIGAME_PAUSE_STATE_EXIT) {
                 continue;
@@ -641,7 +614,7 @@ void minigameUpdateResultsScene(void) {
             }
             participants = 1;
         }
-        obj->_25D = 1;
+        obj->displayState = 1;
         rotate2DByAngle(resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][3], resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][0],
                                                 resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][2], &v.x, &v.z);
         v.y = resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][1];
@@ -649,7 +622,7 @@ void minigameUpdateResultsScene(void) {
         obj->pos.y = v.y + resultsFielderOffsets[participants - 1][k][1];
         obj->pos.z = v.z + resultsFielderOffsets[participants - 1][k][2];
         obj->pos.y = -obj->pos.y;
-        obj->rot.y = resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][3];
+        obj->rotation.y = resultsFielderMinigameOffsets[g_Minigame.GameMode_MiniGame][3];
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 || g_Minigame.grandPrixFinalInd != 0) {
             if (g_Minigame.grandPrixFinalHumanCount <= 1) {
             } else if (g_Minigame.playerSlots.rank[i] == 1) {

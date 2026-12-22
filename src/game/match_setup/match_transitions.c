@@ -7,13 +7,13 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
 #include "main/model/File_0x800bdd74.h"
+#include "game/practice/guided_practice.h"
+#include "main/model/File_0x8001594c.h"
+#include "main/graphics/shadow_map.h"
 
-extern u8 practiceLineupCharIDs[0x1C];
-extern BOOL practice_loadAllGraphics(int team);
 extern void releaseFielderObjects(void);
 extern void releaseRunnerObjects(void);
 extern void releaseAnimObject(int arg0);
-extern void setShadowDrawFlags(int arg0);
 extern ActorObjectEntry* getAnimObjectActor(void* obj);
 extern int loadSingleCharacter(int a, int b, int c, int d);
 extern int loadRunnerActor(int team, int idx, int slot);

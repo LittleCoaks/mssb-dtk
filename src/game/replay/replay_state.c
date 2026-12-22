@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/replay/replay_state.h"
+#include "game/animation/anim_object.h"
 #include "game/replay/replay_inputs.h"
 #include "game/stats/stat_tracking.h"
 #include "game/UnknownHomes_Game.h"
@@ -10,9 +11,8 @@
 #include "main/ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_main.h"
 
-extern void SetGameStatus(int status);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
@@ -26,13 +26,7 @@ u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
 extern SceneChangeState sceneTransition;
 
-// The part of an animated object this file reads.
-typedef struct ReplayAnimObject {
-    /*0x00*/ u8 _00[0x68];
-    /*0x68*/ s16 animFramesLeft;
-} ReplayAnimObject;
-
-#define BATTER_ANIM_OBJ ((ReplayAnimObject*)hugeAnimStruct.objects[9])
+#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
 
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
@@ -188,7 +182,7 @@ void initializeReplayState(void) {
     recordReplayInputs_init();
     copyAnimationStructures();
     if (BATTER_ANIM_OBJ != NULL) {
-        g_Stats._0034 = BATTER_ANIM_OBJ->animFramesLeft;
+        g_Stats._0034 = BATTER_ANIM_OBJ->framesLeft;
     }
     saveStadiumObjectsForReplay();
     camera_resetPlayMarks();

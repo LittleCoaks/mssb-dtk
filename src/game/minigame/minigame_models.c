@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameModels
 #include "game/minigame/minigame_models.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -55,9 +56,9 @@
 #include "main/graphics/texture_header.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
+#include "main/system/system_state.h"
 
 extern UIRecordDescriptor flameSpriteRecords[];
-extern u8 g_MatchHudState[0x124];
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
@@ -169,8 +170,6 @@ static inline void pmSetupQuadCamera(int sub) {
     loadParticleTexture(*(void**)(g_MatchHudState + 0x6C), sub, 0, 0);
 }
 
-extern u8 g_System[0x30];
-#define PauseSimulation g_System[0x28]
 
 extern void spawnPitchingMachineFlash(VecXYZ* pos);
 
@@ -196,7 +195,6 @@ static u32 lbl_3_bss_B6B8;
 extern void freeUIContainer(int arg);
 extern void freeMinigameAnimBanks(void);
 extern void releaseObjectParts(int player);
-extern void DOClearTevSetupCallback(void);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;
@@ -584,7 +582,7 @@ void mm_UpdatePitchingMachine(void) {
     if (fx != NULL) {
         fx->visible = TRUE;
         mm_PlacePitchingMachine(fx, idx);
-        if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_WINDUP && PauseSimulation == 0) {
+        if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_WINDUP && g_System.animationsFrozen == 0) {
             MorphTrackState* state = &PM_ASSETS.effects[0].ctl;
 
             if (state != NULL) {
@@ -921,7 +919,7 @@ void mm_UpdateBarrelBatterMachine(void) {
 
     fx->visible = TRUE;
     mm_PlacePitchingMachine(fx, 0x1F);
-    if (PauseSimulation == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
+    if (g_System.animationsFrozen == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
         g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[BB_FRAMES_WINDUP]) {
         mm_StartBarrelMachineAnim();
         callSfx(0x2E6);
@@ -1034,7 +1032,7 @@ void mm_UpdateChainChompItems(void) {
                     angle = 6.2831855f - angle;
                 }
                 e->rot.y = angle;
-            } else if (PauseSimulation == 0) {
+            } else if (g_System.animationsFrozen == 0) {
                 memcpy(&velocity, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
                 velocity.y = 0.0f;
                 e->rot.x += 0.05f * PSVECMag((Vec*)&velocity) / ccs_coinPhysicsConsts[3];
@@ -1108,7 +1106,7 @@ void mm_UpdatePiranhaBalls(void) {
             if (g_Minigame.pP_ballState[i] == PP_BALL_STATE_HELD) {
                 f32 scaleY = mm_piranhaBallScales[0] - g_Minigame.pP_heldBallScaleFrames[i] * (mm_piranhaBallScales[0] - mm_heldBallMinScale) / mm_heldBallScaleFrames;
 
-                if (PauseSimulation == 0) {
+                if (g_System.animationsFrozen == 0) {
                     applyNonUniformScaleToObject(mm_piranhaBallScales[0], scaleY, mm_piranhaBallScales[0], base + i);
                     step = g_Minigame.pP_heldBallScaleFrames[i] + (g_Minigame.pP_heldBallGrowingInd[i] * -2 + 1);
                     g_Minigame.pP_heldBallScaleFrames[i] = step;
@@ -1136,7 +1134,7 @@ void mm_UpdatePiranhaBalls(void) {
                     if (dir.x < 0.0f) {
                         angle = 6.2831855f - angle;
                     }
-                    if (PauseSimulation == 0) {
+                    if (g_System.animationsFrozen == 0) {
                         a->rot.y = angle;
                         a->rot.x += -0.17453292f;
                     }

@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera_script.h"
+#include "game/animation/anim_object.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/dvdsys.h"
 #include "main/system/memory_stack.h"
@@ -21,10 +22,12 @@
 #include "C3/actor/act.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -32,20 +35,6 @@
 static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
-
-// A tracked object in the 0x2C50 object table of hugeAnimStruct.
-typedef struct CamActor {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ VecXYZ pos;
-    /* 0x040 */ u8 _040[0x68 - 0x40];
-    /* 0x068 */ s16 animFramesLeft;
-    /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 bones[1]; // skeleton bone of each model part
-    /* 0x164 */ u8 _164[0x252 - 0x164];
-    /* 0x252 */ s8 charId;
-    /* 0x253 */ u8 _253[4];
-    /* 0x257 */ s8 rosterLoc;
-} CamActor;
 
 // A place CAM_CMD_WALK_TO sends a slot to (0x14 bytes).
 typedef struct CamWalkTarget {
@@ -65,9 +54,7 @@ typedef struct CamTaskNode {
     /* 0x22 */ s16 state;
 } CamTaskNode;
 
-#define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
-extern u8 g_MatchHudState[0x124];
-extern u8 g_System[0x30];
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern SceneChangeState sceneTransition;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
@@ -2135,7 +2122,7 @@ s32 camScene_splitRightHandedA[] = {
     CAM_CMD_WAIT, 1,
     CAM_CMD_END,
 };
-s32 camScene_championshipComeback[] = {
+s32 camScene_championshipWalkOff[] = {
     CAM_CMD_BEGIN,
     CAM_CMD_SET_MOTION_LOOP, 0,
     CAM_CMD_SET_SCENE_LENGTH, 2100,
@@ -2363,7 +2350,7 @@ s32 *camSceneScripts[] = {
     camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
     camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
     camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
-    camScene_splitRightHandedA, camScene_championshipComeback, camScene_championship, camScene_toyFieldTurnEnd,
+    camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship, camScene_toyFieldTurnEnd,
     camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
     camScene_unusedSplit, camScene_unused109,
 };
@@ -2712,12 +2699,12 @@ void camScript_getTargetPosition(VecXYZ* out) {
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
-    CamActor* actor = ANIM_OBJ(idx);
+    AnimObject* actor = ANIM_OBJ(idx);
     Vec bonePos;
     if (actor == NULL) {
         return FALSE;
     }
-    bone = actor->bones[bone];
+    bone = actor->partBones[bone];
     if (bone == U16_MAX) {
         out->x = 0.0f;
         out->y = 0.0f;
@@ -3925,10 +3912,10 @@ void camScript_updateView(void) {
 BOOL camScript_updateSimulationHold(void) {
     if (CTX->activeInd == 1) {
         if (CTX->holdSimulationFrames != 0) {
-            g_System[0x28] = 1;
+            g_System.animationsFrozen = 1;
             return FALSE;
         }
-        g_System[0x28] = 0;
+        g_System.animationsFrozen = 0;
         return TRUE;
     }
     return TRUE;
@@ -3952,7 +3939,7 @@ BOOL fn_3_100018(void) {
     return CTX->_09B6 == 1;
 }
 
-static inline CamActor* camActorAt(int slot) {
+static inline AnimObject* camActorAt(int slot) {
     return ANIM_OBJ(slot);
 }
 
@@ -3979,7 +3966,7 @@ BOOL camScript_runCommands(void) {
     int value;
     int idx;
     int i;
-    CamActor* captainActor;
+    AnimObject* captainActor;
     s32* table;
 
     g_pCamera->scripts[0].scriptFrame += 1;
@@ -4358,7 +4345,7 @@ BOOL camScript_runCommands(void) {
         }
         case CAM_CMD_WALK_TO_AT_CHARACTER_SPEED: {
             CamWalkTarget* entry;
-            CamActor* actor;
+            AnimObject* actor;
             u8 idx;
             g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_CHARACTER_SPEED;
             entry = &camWalkTargets[ctx->cmd[1]];
@@ -4373,7 +4360,7 @@ BOOL camScript_runCommands(void) {
         }
         case CAM_CMD_WALK_TO_DURING_ANIM: {
             CamWalkTarget* entry;
-            CamActor* actor;
+            AnimObject* actor;
             u8 idx;
             f32 frames;
             g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_DURING_ANIM;
@@ -4386,7 +4373,7 @@ BOOL camScript_runCommands(void) {
                 memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
                 g_pCutsceneState->walks[idx].dist =
                     0.3f + (f32)fabs(PSVECDistance((Vec*)&g_pCutsceneState->walks[idx].pos, (Vec*)&actor->pos));
-                frames = actor->animFramesLeft / 2;
+                frames = actor->framesLeft / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
                 }
@@ -4802,7 +4789,7 @@ void loadFielderModelsTask(void) {
         break;
     case 1: {
         u16 i = task->slot;
-        CamActor* actor = ANIM_OBJ(i);
+        AnimObject* actor = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
             if (i < 9) {
@@ -5075,7 +5062,7 @@ Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f3
 void camera_replay(void) {
     switch (g_Stats.replayReason) {
     case REPLAY_REASON_HOME_RUN:
-    case REPLAY_REASON_GO_AHEAD_HOME_RUN:
+    case REPLAY_REASON_WALK_OFF_HOME_RUN:
         camera_startReplayScene(REPLAY_SCENES_HOME_RUN);
         break;
     case REPLAY_REASON_RBI_HIT:
@@ -5084,7 +5071,7 @@ void camera_replay(void) {
         camera_startReplayScene(REPLAY_SCENES_RBI_HIT);
         break;
     case REPLAY_REASON_SAC_FLY:
-    case REPLAY_REASON_GO_AHEAD_SAC_FLY:
+    case REPLAY_REASON_WALK_OFF_SAC_FLY:
         camera_startReplayScene(REPLAY_SCENES_SAC_FLY);
         break;
     case REPLAY_REASON_STRIKEOUT:

@@ -8,10 +8,10 @@
 #include "game/math/game_math.h"
 #include "Dolphin/stl.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/camera/cutscene_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern AnimSetupEntry animSetupEntries[];
@@ -28,12 +28,12 @@ extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int 
 void initializeAnimations(void) {
     s32 i;
 
-    for (g_pCutsceneState->active = (i = 0); i < VS_SITUATION_COUNT; i++) {
+    for (g_pCutsceneState->activeInd = (i = 0); i < VS_SITUATION_COUNT; i++) {
         vsSituations[i].usedThisGame = 0;
         vsSituations[i].usedThisInning = 0;
         vsSituations[i].captainsUsed = 0;
     }
-    g_pCutsceneState->lastSituationPriority = 0;
+    g_pCutsceneState->lastSituationRank = 0;
 }
 
 // .text:0x00024F24 size:0x1D8
@@ -42,27 +42,27 @@ void animSetup_startScript(int scriptIndex) {
     s32 extraRoll = 0;
     s32 i;
 
-    for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        g_pCutsceneState->setupIndex[i] = -1;
+    for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
+        g_pCutsceneState->setupEntry[i] = -1;
     }
-    g_pCutsceneState->active = 1;
+    g_pCutsceneState->activeInd = 1;
     g_pCutsceneState->frame = 0;
-    g_pCutsceneState->skipped = 0;
-    g_pCutsceneState->mode = scriptIndex;
+    g_pCutsceneState->skippedInd = 0;
+    g_pCutsceneState->kind = scriptIndex;
     g_pCutsceneState->_25F = 1;
     g_pCutsceneState->_27D = 0;
-    g_pCutsceneState->footstepShakeActive = 0;
-    g_pCutsceneState->commandFrames = 0;
-    g_pCutsceneState->canSkip = 1;
+    g_pCutsceneState->shakeCameraInd = 0;
+    g_pCutsceneState->championshipPoseFrame = 0;
+    g_pCutsceneState->skipAllowedInd = 1;
 
     g_pCutsceneState->endFrame = *cursor * 10;
     if (*++cursor == 0xFD) {
         extraRoll = 2;
         cursor++;
     }
-    g_pCutsceneState->cameraScene = *cursor++;
+    g_pCutsceneState->_25E = *cursor++;
     if (extraRoll != 0) {
-        g_pCutsceneState->cameraScene += RandomInt_Sim(extraRoll);
+        g_pCutsceneState->_25E += RandomInt_Sim(extraRoll);
     }
     for (;;) {
         u8 index = *cursor;
@@ -70,7 +70,7 @@ void animSetup_startScript(int scriptIndex) {
             break;
         }
         cursor++;
-        g_pCutsceneState->setupIndex[animSetupScriptEntries[index].slot] = index;
+        g_pCutsceneState->setupEntry[animSetupScriptEntries[index].slot] = index;
     }
 }
 
@@ -82,10 +82,10 @@ void fn_3_24F20(void) {
 void animSetup_clearSlots(void) {
     int i;
 
-    for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        g_pCutsceneState->setupIndex[i] = -1;
-        memset(&g_pCutsceneState->actors[i], 0, sizeof(CutsceneActor));
-        g_pCutsceneState->displayState[i] = 0;
+    for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
+        g_pCutsceneState->setupEntry[i] = -1;
+        memset(&g_pCutsceneState->walks[i], 0, sizeof(CutsceneWalk));
+        g_pCutsceneState->visibleInd[i] = 0;
     }
 }
 
@@ -93,21 +93,21 @@ void animSetup_clearSlots(void) {
 void animSetup_resetState(int mode) {
     int i;
 
-    for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        g_pCutsceneState->setupIndex[i] = -1;
-        memset(&g_pCutsceneState->actors[i], 0, sizeof(CutsceneActor));
-        g_pCutsceneState->displayState[i] = 0;
+    for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
+        g_pCutsceneState->setupEntry[i] = -1;
+        memset(&g_pCutsceneState->walks[i], 0, sizeof(CutsceneWalk));
+        g_pCutsceneState->visibleInd[i] = 0;
     }
     resetAndRunAnimations(0);
-    g_pCutsceneState->active = 1;
+    g_pCutsceneState->activeInd = 1;
     g_pCutsceneState->frame = 0;
-    g_pCutsceneState->skipped = 0;
-    g_pCutsceneState->mode = mode;
+    g_pCutsceneState->skippedInd = 0;
+    g_pCutsceneState->kind = mode;
     g_pCutsceneState->_25F = 1;
     g_pCutsceneState->_27D = 0;
-    g_pCutsceneState->footstepShakeActive = 0;
-    g_pCutsceneState->commandFrames = 0;
-    g_pCutsceneState->canSkip = 1;
+    g_pCutsceneState->shakeCameraInd = 0;
+    g_pCutsceneState->championshipPoseFrame = 0;
+    g_pCutsceneState->skipAllowedInd = 1;
 }
 
 // .text:0x00024ADC size:0x2E0
@@ -121,7 +121,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
 
     entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
-    g_pCutsceneState->setupIndex[slot] = setupIndex;
+    g_pCutsceneState->setupEntry[slot] = setupIndex;
     if (slot <= 8) {
         obj = ANIM_OBJ(slot);
         if (entry->keepPosition == 0) {
@@ -131,7 +131,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             }
         }
         direction = entry->direction;
-        g_pCutsceneState->actors[slot].angle = direction;
+        g_pCutsceneState->walks[slot].angle = direction;
         g_Fielders[slot].desiredMovementDirection = direction;
         if (obj != NULL) {
             obj->rotation.y = entry->direction;
@@ -142,8 +142,8 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         } else {
             animFlag = g_Fielders[slot].throwingHandedness;
         }
-        g_pCutsceneState->displayState[slot] = 1;
-        g_pCutsceneState->isPosed[slot] = 1;
+        g_pCutsceneState->visibleInd[slot] = 1;
+        g_pCutsceneState->setupAppliedInd[slot] = 1;
     } else if (slot <= 12) {
         obj = ANIM_OBJ(slot);
         if (slot == 10) {
@@ -167,16 +167,16 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             }
         }
         direction = entry->direction;
-        g_pCutsceneState->actors[slot].angle = direction;
+        g_pCutsceneState->walks[slot].angle = direction;
         runner->runningAngle = direction;
         if (obj != NULL) {
             obj->rotation.y = entry->direction;
             obj->displayState = 1;
         }
-        g_pCutsceneState->displayState[slot] = 1;
-        g_pCutsceneState->isPosed[slot] = 1;
+        g_pCutsceneState->visibleInd[slot] = 1;
+        g_pCutsceneState->setupAppliedInd[slot] = 1;
         if (slot == 9) {
-            if (g_pCutsceneState->mode == CUTSCENE_MODE_STAR_CHANCE || g_pCutsceneState->mode == CUTSCENE_MODE_1) {
+            if (g_pCutsceneState->kind == CUTSCENE_KIND_STAR_CHANCE_VS || g_pCutsceneState->kind == CUTSCENE_KIND_1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
                 } else {
@@ -209,14 +209,14 @@ void animSetup_applyFielderEntry(int setupIndex) {
 
     for (i = 0; i < 9; i++) {
         if (slot == g_Fielders[i].rosterLocSkippingCap) {
-            g_pCutsceneState->setupIndex[i] = setupIndex;
+            g_pCutsceneState->setupEntry[i] = setupIndex;
             if (entry->keepPosition == 0) {
                 memcpy(&g_Fielders[i], entry, 0xC);
             }
             direction = entry->direction;
-            g_pCutsceneState->actors[i].angle = direction;
+            g_pCutsceneState->walks[i].angle = direction;
             g_Fielders[i].desiredMovementDirection = direction;
-            g_pCutsceneState->displayState[i] = 1;
+            g_pCutsceneState->visibleInd[i] = 1;
             AnimateCharacter(i, entry->animId, entry->loop, entry->startMode, entry->_18, entry->startFrame, 0, 0);
         }
     }

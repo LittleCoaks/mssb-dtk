@@ -7,7 +7,7 @@
 #include <math.h>
 
 /* The sprite being drawn, a UISprite. */
-u8 uiSpriteBuffer[0x90];
+u8 uiSprite[0x90];
 
 u8 uiDrawingWorldSpace;
 f32 uiPlaneDistance;
@@ -209,7 +209,7 @@ typedef struct UISprite {
     /* 0x8C */ u8 _8C[0x4];
 } UISprite; // size 0x90
 
-#define UI_SPRITE ((UISprite*)uiSpriteBuffer)
+#define UI_SPRITE ((UISprite*)uiSprite)
 
 int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint,
                              u32* keyPayload, s16* path) {
@@ -376,7 +376,7 @@ int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int element
                                 UI_SPRITE->attachPath = path;
                                 UI_SPRITE->attachMtx = &m1;
                                 UI_SPRITE->attachColor = block.colors[0].rgba;
-                                cb(uiSpriteBuffer, m1);
+                                cb(uiSprite, m1);
                             }
                         }
                         if (frames[0].mode == UI_KEYFRAME_ELEMENT) {
@@ -630,7 +630,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                             drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(uiSpriteBuffer);
+                            drawSpriteQuad(uiSprite);
                         }
                         break;
                     }
@@ -670,7 +670,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                             drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(uiSpriteBuffer, (void*)uiSpriteTexture);
+                            DrawSprite_TexObj(uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
                     case 3:
@@ -976,7 +976,7 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                             drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(uiSpriteBuffer);
+                            drawSpriteQuad(uiSprite);
                         }
                         break;
                     case UI_DRAW_DISC:
@@ -1013,7 +1013,7 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                             drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(uiSpriteBuffer, (void*)uiSpriteTexture);
+                            DrawSprite_TexObj(uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
                     case UI_DRAW_ELEMENT:

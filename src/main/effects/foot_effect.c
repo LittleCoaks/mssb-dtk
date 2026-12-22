@@ -17,11 +17,11 @@
 /* Dust, and grass on grass surfaces, for animations 0x32..0x34 (slides), 0x1A/0x1B (dives) and 0x30
  * (turnaround). */
 ParticleBurstParams slideDustParams = { NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
-ParticleBurstParams diveDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
-ParticleBurstParams turnaroundDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams slidingCatchDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams skidDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
 RotatingParticleParams slideGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
-RotatingParticleParams diveGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
-RotatingParticleParams turnaroundGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams slidingCatchGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams skidGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 
 /* Effect colours (RGB) by stadium surface (getStadiumSurface). */
 u8 surfaceDustColors[SURFACE_COUNT][3] = {
@@ -70,14 +70,14 @@ extern s16 baseSlideDustStartFrames[];
 extern s16 baseSlideDustEndFrames[];
 extern s16 bodyCheckSlideDustStartFrames[];
 extern s16 bodyCheckSlideDustEndFrames[];
-extern s16 homeSlideDustStartFrames[];
-extern s16 homeSlideDustEndFrames[];
-extern s16 diveThrowDustStartFrames[];
-extern s16 diveThrowDustEndFrames[];
-extern s16 divingCatchDustStartFrames[];
-extern s16 divingCatchDustEndFrames[];
-extern s16 turnaroundDustStartFrames[];
-extern s16 turnaroundDustEndFrames[];
+extern s16 homeOrBackSlideDustStartFrames[];
+extern s16 homeOrBackSlideDustEndFrames[];
+extern s16 slidingCatchThrowDustStartFrames[];
+extern s16 slidingCatchThrowDustEndFrames[];
+extern s16 slidingCatchDustStartFrames[];
+extern s16 slidingCatchDustEndFrames[];
+extern s16 skidDustStartFrames[];
+extern s16 skidDustEndFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
@@ -113,23 +113,23 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
         break;
     case 0x34:
         idx = 2;
-        hi = (f32)homeSlideDustEndFrames[obj->charId] - frame;
-        lo = frame - (f32)homeSlideDustStartFrames[obj->charId];
+        hi = (f32)homeOrBackSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)homeOrBackSlideDustStartFrames[obj->charId];
         break;
     case 0x1A:
         idx = 4;
-        hi = (f32)diveThrowDustEndFrames[obj->charId] - frame;
-        lo = frame - (f32)diveThrowDustStartFrames[obj->charId];
+        hi = (f32)slidingCatchThrowDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)slidingCatchThrowDustStartFrames[obj->charId];
         break;
     case 0x1B:
         idx = 5;
-        hi = (f32)divingCatchDustEndFrames[obj->charId] - frame;
-        lo = frame - (f32)divingCatchDustStartFrames[obj->charId];
+        hi = (f32)slidingCatchDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)slidingCatchDustStartFrames[obj->charId];
         break;
     case 0x30:
         idx = 6;
-        hi = (f32)turnaroundDustEndFrames[obj->charId] - frame;
-        lo = frame - (f32)turnaroundDustStartFrames[obj->charId];
+        hi = (f32)skidDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)skidDustStartFrames[obj->charId];
         break;
     }
 
@@ -153,10 +153,10 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
         break;
     case 0x1A:
     case 0x1B:
-        burst = &diveDustParams;
+        burst = &slidingCatchDustParams;
         break;
     case 0x30:
-        burst = &turnaroundDustParams;
+        burst = &skidDustParams;
         break;
     }
     grass = NULL;
@@ -168,10 +168,10 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
         break;
     case 0x1A:
     case 0x1B:
-        grass = &diveGrassParams;
+        grass = &slidingCatchGrassParams;
         break;
     case 0x30:
-        grass = &turnaroundGrassParams;
+        grass = &skidGrassParams;
         break;
     }
 

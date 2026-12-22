@@ -62,7 +62,7 @@ extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
-extern DbgFog screenBlurState;
+extern DbgBlurState screenBlurState;
 extern void startScreenCaptureTask(void);
 extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern void applyYScale14Over15(void *a, void *b);
@@ -124,8 +124,8 @@ static ActorObjectTable *gHandModels;
 static u8 gap_5F7B;
 static u8 gap_5F7A;
 static u8 gap_5F79;
-static u8 lbl_1_bss_5F78;
-static f32 lbl_1_bss_5F74;
+static u8 gOverrideHighlightSize;
+static f32 gHighlightSize;
 static u8 gCharViewSlot;
 static u8 gCharViewCameraMode;
 static u8 gCharViewPage;
@@ -203,7 +203,7 @@ static u16 gShyGuyMirrorPartPairs[14] = {
     0x0045, 0x004B, 0x0046, 0x004C, 0xFFFF, 0x0000,
 };
 
-static u16 lbl_1_data_1E34[115] = {
+static u16 gBirdoMirrorPartPairs[115] = {
     0x002F, 0x0034, 0xFFFF, 0x0000, 0x0000, 0x0001, 0x0002, 0x0003,
     0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000E, 0x000F,
     0x000D, 0x000C, 0x000B, 0x000A, 0x0016, 0x0017, 0x0018, 0x0019,
@@ -1424,8 +1424,8 @@ static u8 gHideBones = TRUE;
 static const char *gGroundNames[2] = {"MARIO CRAY", "MARIO GRASS"};
 
 static void (*gCharViewPages[CHAR_VIEW_PAGE_COUNT])(void) = {
-    charView_topPage, charView_mainPage, charView_editLights, charView_cameraPage, charView_motionPage, charView_bonePage, fn_1_151F8, charView_sequencePage, charView_trackedBodyPage,
-    charView_lookAtPage, charView_effectMenuPage, charView_arcEffectPage, charView_fireworkPage, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, fn_1_F040,
+    charView_topPage, charView_mainPage, charView_editLights, charView_cameraPage, charView_motionPage, charView_bonePage, charView_highlightPage, charView_sequencePage, charView_trackedBodyPage,
+    charView_lookAtPage, charView_effectMenuPage, charView_bouncingParticlesPage, charView_fireworkPage, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, charView_rotatingParticlesPage,
 };
 
 static char gCameraPageTitle[0x40] = "CAMERA";
@@ -1489,15 +1489,15 @@ static u32 teamStarModelFileDescriptorDebug[4] = {
     ASSET_PROP_TEAM_STAR,
 };
 
-static u32 gArcEffectColor = 0xFF000080;
-static s32 gArcEffectCount = 0x400;
-static f32 gArcEffectSpeed = 1.0f;
-static u32 gArcEffectSpawnFrames = 0x3C;
-static f32 gArcEffectSize = 0.08f;
-static Vec gArcEffectPos = {0.0f, 0.0f, 10.0f};
-static s16 gArcEffectPitch = 0x200;
-static s16 gArcEffectYaw = 0xBF8;
-static Vec gArcEffectDir = {0.0f, -1.0f, 0.0f};
+static u32 gBouncingColor = 0xFF000080;
+static s32 gBouncingCount = 0x400;
+static f32 gBouncingSpeed = 1.0f;
+static u32 gBouncingSpawnFrames = 0x3C;
+static f32 gBouncingSize = 0.08f;
+static Vec gBouncingPos = {0.0f, 0.0f, 10.0f};
+static s16 gBouncingPitch = 0x200;
+static s16 gBouncingYaw = 0xBF8;
+static Vec gBouncingDir = {0.0f, -1.0f, 0.0f};
 
 /* Firework shapes, as in game/animation/scene_effects.c. Nothing in debug.rel reads them. */
 static FireworkPoint gFireworkPoints0[147] = {
@@ -2122,9 +2122,9 @@ enum EFFECT_PARAM {
     EFFECT_PARAM_V_ANG_MIN,
     EFFECT_PARAM_V_ANG_MAX,
     EFFECT_PARAM_COLOR,
-    EFFECT_PARAM_20 = 20,
-    EFFECT_PARAM_21,
-    EFFECT_PARAM_22,
+    EFFECT_PARAM_SKID_WIDTH = 20,
+    EFFECT_PARAM_SKID_ALPHA,
+    EFFECT_PARAM_SKID_LIFE,
     EFFECT_PARAM_VELOCITY,
     EFFECT_PARAM_ACCELERATION,
 };
@@ -2134,8 +2134,8 @@ static u8 gEffectParamMap[20] = {
     EFFECT_PARAM_SPEED, EFFECT_PARAM_SLOWDOWN, EFFECT_PARAM_LIFE,
     EFFECT_PARAM_LIFE_TURN, EFFECT_PARAM_SCALE_UP, EFFECT_PARAM_SCALE_DOWN,
     EFFECT_PARAM_ADDITIVE, EFFECT_PARAM_MAX_ALPHA, EFFECT_PARAM_SP_ANGLE,
-    EFFECT_PARAM_H_ANG_MAX, EFFECT_PARAM_20, EFFECT_PARAM_21,
-    EFFECT_PARAM_22, EFFECT_PARAM_VELOCITY, EFFECT_PARAM_ACCELERATION,
+    EFFECT_PARAM_H_ANG_MAX, EFFECT_PARAM_SKID_WIDTH, EFFECT_PARAM_SKID_ALPHA,
+    EFFECT_PARAM_SKID_LIFE, EFFECT_PARAM_VELOCITY, EFFECT_PARAM_ACCELERATION,
 };
 
 static s32 gBurstEffectParams[20] = {
@@ -2304,13 +2304,13 @@ void charView_update(void) {
         PSMTXCopy(gCharViewScene.view, gCaptureCubeDraw[drawBufferIndex].mtx);
         addDrawCallback(9, &gCaptureCubeDraw[drawBufferIndex]);
     }
-    screenBlurState.f1D = 1;
-    screenBlurState.f0 = 1.0f;
+    screenBlurState.flags = 1;
+    screenBlurState.scale = 1.0f;
     screenBlurState.f4 = 1.0f;
-    screenBlurState.f17 = 0xFF;
-    screenBlurState.f8 = 0.0f;
-    screenBlurState.fC = 0.0f;
-    screenBlurState.h14 = 0x1C0;
+    screenBlurState.alpha = 0xFF;
+    screenBlurState.jitterX = 0.0f;
+    screenBlurState.jitterY = 0.0f;
+    screenBlurState.textureHeight = 0x1C0;
     startScreenCaptureTask();
     addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
@@ -2789,26 +2789,26 @@ void charView_resetView(void) {
 }
 
 // .text:0x000161D0 size:0x3C
-void fn_1_161D0(void) {
-    lbl_1_bss_5F78 ^= 1;
-    fn_800B9A9C((void *)lbl_1_bss_5F78, lbl_1_bss_5F74);
+void charView_toggleHighlightSize(void) {
+    gOverrideHighlightSize ^= 1;
+    fn_800B9A9C((void *)gOverrideHighlightSize, gHighlightSize);
 }
 
 // .text:0x000160F8 size:0xD8
-void fn_1_160F8(s32 dir) {
+void charView_stepHighlightSize(s32 dir) {
     f32 step = 0.01f;
     if (g_PadInput[0].hold & INPUT_BUTTON_X) {
         step *= 10.0f;
     }
     step *= dir;
-    lbl_1_bss_5F74 += step;
-    if (lbl_1_bss_5F74 > 1.0f) {
-        lbl_1_bss_5F74 = 0.0f;
+    gHighlightSize += step;
+    if (gHighlightSize > 1.0f) {
+        gHighlightSize = 0.0f;
     }
-    if (lbl_1_bss_5F74 < 0.0f) {
-        lbl_1_bss_5F74 = 1.0f;
+    if (gHighlightSize < 0.0f) {
+        gHighlightSize = 1.0f;
     }
-    fn_800B9A9C((void *)lbl_1_bss_5F78, lbl_1_bss_5F74);
+    fn_800B9A9C((void *)gOverrideHighlightSize, gHighlightSize);
 }
 
 // .text:0x000160D8 size:0x20
@@ -3198,7 +3198,7 @@ void charView_bonePage(void) {
 }
 
 // .text:0x000151F8 size:0x214
-void fn_1_151F8(void) {
+void charView_highlightPage(void) {
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
@@ -3211,19 +3211,19 @@ void fn_1_151F8(void) {
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
         case 0:
-            fn_1_161D0();
+            charView_toggleHighlightSize();
             break;
         case 1:
-            fn_1_160F8(-1);
+            charView_stepHighlightSize(-1);
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
         case 0:
-            fn_1_161D0();
+            charView_toggleHighlightSize();
             break;
         case 1:
-            fn_1_160F8(1);
+            charView_stepHighlightSize(1);
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
@@ -3249,7 +3249,7 @@ enum MAIN_ROW {
     MAIN_ROW_CAMERA,
     MAIN_ROW_MOTION,
     MAIN_ROW_BONES,
-    MAIN_ROW_6, // opens CHAR_VIEW_PAGE_6
+    MAIN_ROW_HIGHLIGHT, // opens CHAR_VIEW_PAGE_HIGHLIGHT
     MAIN_ROW_LIGHTS,
     MAIN_ROW_TRACKED_BODY,
     MAIN_ROW_SEQUENCE,
@@ -3290,9 +3290,9 @@ void charView_mainPage(void) {
                 gCharViewPage = CHAR_VIEW_PAGE_BONES;
             }
             break;
-        case MAIN_ROW_6:
+        case MAIN_ROW_HIGHLIGHT:
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage = CHAR_VIEW_PAGE_6;
+                gCharViewPage = CHAR_VIEW_PAGE_HIGHLIGHT;
             }
             break;
         case MAIN_ROW_LIGHTS:
@@ -4493,7 +4493,7 @@ void charView_effectMenuPage(void) {
             }
         } else if (!(b & INPUT_BUTTON_LEFT) && !(b & INPUT_BUTTON_RIGHT)) {
             if (b & INPUT_BUTTON_A) {
-                gCharViewPage += gCharViewCursor + CHAR_VIEW_PAGE_ARC_EFFECT - CHAR_VIEW_PAGE_EFFECT_MENU;
+                gCharViewPage += gCharViewCursor + CHAR_VIEW_PAGE_BOUNCING_PARTICLES - CHAR_VIEW_PAGE_EFFECT_MENU;
                 gCharViewCursor = 0;
             } else if (b & INPUT_BUTTON_B) {
                 gCharViewCursor = 0;
@@ -4504,27 +4504,27 @@ void charView_effectMenuPage(void) {
 }
 
 enum ARC_ROW {
-    ARC_ROW_PARTICLES,
+    BOUNCING_ROW_PARTICLES,
     ARC_ROW_1, // does nothing
-    ARC_ROW_SPEED,
-    ARC_ROW_PITCH,
-    ARC_ROW_YAW,
-    ARC_ROW_COUNT,
+    BOUNCING_ROW_SPEED,
+    BOUNCING_ROW_PITCH,
+    BOUNCING_ROW_YAW,
+    BOUNCING_ROW_COUNT,
 };
 
 // .text:0x00010044 size:0x414
-void charView_arcEffectPage(void) {
+void charView_bouncingParticlesPage(void) {
     u16 rep = g_PadInput[0].rep;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
         if (gCharViewCursor != 0) {
             gCharViewCursor--;
         } else {
-            gCharViewCursor = ARC_ROW_COUNT - 1;
+            gCharViewCursor = BOUNCING_ROW_COUNT - 1;
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
         gCharViewCursor++;
-        if (gCharViewCursor == ARC_ROW_COUNT) {
+        if (gCharViewCursor == BOUNCING_ROW_COUNT) {
             gCharViewCursor = 0;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
@@ -4537,26 +4537,26 @@ void charView_arcEffectPage(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case ARC_ROW_PARTICLES:
-            gArcEffectCount -= step;
-            if (gArcEffectCount < 0) {
-                gArcEffectCount = 0;
+        case BOUNCING_ROW_PARTICLES:
+            gBouncingCount -= step;
+            if (gBouncingCount < 0) {
+                gBouncingCount = 0;
             }
             break;
-        case ARC_ROW_SPEED:
-            gArcEffectSpeed -= 0.001f * step;
-            if (gArcEffectSpeed < 0.001f) {
-                gArcEffectSpeed = 0.001f;
+        case BOUNCING_ROW_SPEED:
+            gBouncingSpeed -= 0.001f * step;
+            if (gBouncingSpeed < 0.001f) {
+                gBouncingSpeed = 0.001f;
             }
             break;
-        case ARC_ROW_PITCH:
-            gArcEffectPitch -= step;
-            if (gArcEffectPitch < 1) {
-                gArcEffectPitch = 1;
+        case BOUNCING_ROW_PITCH:
+            gBouncingPitch -= step;
+            if (gBouncingPitch < 1) {
+                gBouncingPitch = 1;
             }
             break;
-        case ARC_ROW_YAW:
-            gArcEffectYaw = (gArcEffectYaw - step) & 0xFFF;
+        case BOUNCING_ROW_YAW:
+            gBouncingYaw = (gBouncingYaw - step) & 0xFFF;
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
@@ -4569,41 +4569,41 @@ void charView_arcEffectPage(void) {
             step = 1;
         }
         switch (gCharViewCursor) {
-        case ARC_ROW_PARTICLES:
-            gArcEffectCount += step;
-            if (gArcEffectCount >= 0x1400) {
-                gArcEffectCount = 0x1400;
+        case BOUNCING_ROW_PARTICLES:
+            gBouncingCount += step;
+            if (gBouncingCount >= 0x1400) {
+                gBouncingCount = 0x1400;
             }
             break;
-        case ARC_ROW_SPEED:
-            gArcEffectSpeed += 0.001f * step;
-            if (gArcEffectSpeed > 10.0f) {
-                gArcEffectSpeed = 10.0f;
+        case BOUNCING_ROW_SPEED:
+            gBouncingSpeed += 0.001f * step;
+            if (gBouncingSpeed > 10.0f) {
+                gBouncingSpeed = 10.0f;
             }
             break;
-        case ARC_ROW_PITCH:
-            gArcEffectPitch += step;
-            if (gArcEffectPitch > 0x200) {
-                gArcEffectPitch = 0x200;
+        case BOUNCING_ROW_PITCH:
+            gBouncingPitch += step;
+            if (gBouncingPitch > 0x200) {
+                gBouncingPitch = 0x200;
             }
             break;
-        case ARC_ROW_YAW:
-            gArcEffectYaw = (gArcEffectYaw + step) & 0xFFF;
+        case BOUNCING_ROW_YAW:
+            gBouncingYaw = (gBouncingYaw + step) & 0xFFF;
             break;
         }
     } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
         if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             Mtx m1;
             Mtx m2;
-            gArcEffectDir.x = 0.0f;
-            gArcEffectDir.y = -1.0f;
-            gArcEffectDir.z = 0.0f;
-            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * gArcEffectPitch / 4096.0));
-            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * gArcEffectYaw / 4096.0));
+            gBouncingDir.x = 0.0f;
+            gBouncingDir.y = -1.0f;
+            gBouncingDir.z = 0.0f;
+            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * gBouncingPitch / 4096.0));
+            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * gBouncingYaw / 4096.0));
             PSMTXConcat(m2, m1, m1);
-            PSMTXMultVec(m1, &gArcEffectDir, &gArcEffectDir);
-            spawnBouncingParticles(gArcEffectCount, gArcEffectColor, &gArcEffectPos, &gArcEffectDir,
-                        gArcEffectSpeed, gArcEffectSpawnFrames, gArcEffectSize, 0);
+            PSMTXMultVec(m1, &gBouncingDir, &gBouncingDir);
+            spawnBouncingParticles(gBouncingCount, gBouncingColor, &gBouncingPos, &gBouncingDir,
+                        gBouncingSpeed, gBouncingSpawnFrames, gBouncingSize, 0);
         }
     } else if (rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4783,7 +4783,7 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
         case EFFECT_PARAM_SLOWDOWN:
         case EFFECT_PARAM_SCALE_UP:
         case EFFECT_PARAM_SCALE_DOWN:
-        case EFFECT_PARAM_20:
+        case EFFECT_PARAM_SKID_WIDTH:
             if (vals[v] - medium > 0) {
                 vals[v] -= medium;
             }
@@ -4799,8 +4799,8 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
             break;
         case EFFECT_PARAM_LIFE_TURN:
         case EFFECT_PARAM_MAX_ALPHA:
-        case EFFECT_PARAM_21:
-        case EFFECT_PARAM_22:
+        case EFFECT_PARAM_SKID_ALPHA:
+        case EFFECT_PARAM_SKID_LIFE:
             vals[v] -= small;
             if (vals[map[gCharViewCursor]] < 0) {
                 vals[map[gCharViewCursor]] = 0;
@@ -4848,7 +4848,7 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
         case EFFECT_PARAM_SLOWDOWN:
         case EFFECT_PARAM_SCALE_UP:
         case EFFECT_PARAM_SCALE_DOWN:
-        case EFFECT_PARAM_20:
+        case EFFECT_PARAM_SKID_WIDTH:
             vals[v] += medium;
             break;
         case EFFECT_PARAM_LIFE:
@@ -4861,13 +4861,13 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
             }
             break;
         case EFFECT_PARAM_MAX_ALPHA:
-        case EFFECT_PARAM_21:
+        case EFFECT_PARAM_SKID_ALPHA:
             vals[v] += small;
             if (vals[map[gCharViewCursor]] > 0xFF) {
                 vals[map[gCharViewCursor]] = 0xFF;
             }
             break;
-        case EFFECT_PARAM_22:
+        case EFFECT_PARAM_SKID_LIFE:
             vals[v] += small;
             break;
         case EFFECT_PARAM_ADDITIVE:
@@ -4923,7 +4923,7 @@ static struct {
     {"Fire", "Sub Fire", "Smoke"},
 };
 
-static s32 lbl_1_data_F2A0[21] = {
+static s32 gRotatingParticleParams[21] = {
     0x0, 0x19, 0x64, 0x28, 0x3C, 0x4650, 0x4E20, -2000000,
     0x1E8480, 0x13880, 0x186A0, 0xC8, -1, 0x0, 0x0, 0x1,
     0x0, 0x0, 0x0, 0x0, 0x0,
@@ -5103,12 +5103,12 @@ void charView_fireEffectPage(void) {
 }
 
 // .text:0x0000F040 size:0x90
-void fn_1_F040(void) {
+void charView_rotatingParticlesPage(void) {
     Vec v = {0.0f, -5.0f, 0.0f};
     u16 b = g_PadInput[0].rep;
     if (b & INPUT_BUTTON_A) {
-        lbl_1_data_F2A0[0] = gStarTexture;
-        spawnRotatingParticles(&v, 0, lbl_1_data_F2A0);
+        gRotatingParticleParams[0] = gStarTexture;
+        spawnRotatingParticles(&v, 0, gRotatingParticleParams);
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
         gCharViewPage = CHAR_VIEW_PAGE_EFFECT_MENU;

@@ -12,7 +12,7 @@
 /* Dust for a walking step, a running step and the first frame of a run (obj+0x27A set). */
 ParticleBurstParams walkDustParams = { NULL, 4, 4, 40000, 10000, 10000, 60, 15, 110000, 102000, 0, 40, 12800000, 1000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
 ParticleBurstParams runDustParams = { NULL, 4, 7, 64999, 10000, 10000, 60, 15, 110000, 101000, 0, 40, 12800000, 3000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
-ParticleBurstParams runStartDustParams = { NULL, 4, 3, 64999, 0, 10000, 30, 5, 129999, 104999, 0, 60, 12800000, 6000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams ballDashDustParams = { NULL, 4, 3, 64999, 0, 10000, 30, 5, 129999, 104999, 0, 60, 12800000, 6000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
 /* Grass thrown up by a walking and a running step, on grass only. */
 RotatingParticleParams walkGrassParams = { NULL, 29, 10, { 10, 12 }, { 15000, 20000 }, { -3000000, 3000000 }, { 35000, 40000 }, 500, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 RotatingParticleParams runGrassParams = { NULL, 29, 15, { 10, 20 }, { 20000, 21000 }, { -3000000, 3000000 }, { 40000, 45000 }, 500, 0xFFFFFFFF, 5, 10, 0, { 1000000, 3000000 }, { 1000000, 4500000 }, 1 };
@@ -56,7 +56,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
     case SURFACE_YOSHI_GRASS:
         if (isRunning) {
             grass = &runGrassParams;
-            burst = obj->runStarted != 0 ? &runStartDustParams : &runDustParams;
+            burst = obj->runStarted != 0 ? &ballDashDustParams : &runDustParams;
             burst->texture = effectTexture;
             burst->color = SLIDE_COLOR(surface);
         } else {
@@ -106,7 +106,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         if (!isRunning) {
             burst = &walkDustParams;
         } else if (obj->runStarted != 0) {
-            burst = &runStartDustParams;
+            burst = &ballDashDustParams;
         } else {
             burst = &runDustParams;
         }

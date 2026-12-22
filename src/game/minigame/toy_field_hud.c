@@ -1,6 +1,8 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_toyFieldHud
 #include "game/minigame/toy_field_hud.h"
+#include "game/hud/match_hud_state.h"
+#include "game/stadium/stadium_framework.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -26,19 +28,11 @@
 #include "game/minigame/toy_field.h"
 
 extern u16 minigameSoundIDs[];
-extern u8 g_MatchHudState[0x124];
-extern u8 menuNumber[0x28];
-extern u8 toyFieldHazardSoundMix[];
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
+extern MenuNumber menuNumber;
 extern u8 menuFxVolumes[];
 extern u8 sceneTransition[];
 extern s16 minigameScoreCaps[];
-extern struct {
-    u8 _0[8];
-    u16 label;
-    u8 _A[6];
-} menuHeaderScreens[];
+extern MenuScreenInfo menuHeaderScreens[];
 extern s16 offScreenCharacterBounds[8];
 extern u16 offScreenArrowFrames[8];
 extern UIRecordDescriptor toyFieldBallResultBannerRecords[];
@@ -56,9 +50,9 @@ extern void charGrid_close(int arg0);
 extern void messageBox_init(void);
 
 #define SET_MENU(id)               \
-    menuNumber[0] = (id);          \
-    menuNumber[9] = menuNumber[8]; \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);          \
+    menuNumber.prevLabel = menuNumber.label; \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 #define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
     { 0, element, { 0 }, 0xFFFFFFFF, mode, layer, parent, tag, { 0 }, 1, anchorSub }
@@ -442,7 +436,7 @@ void toyfield_drawHud(void) {
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_HOW_TO_PLAY_SCREEN) {
-        if (pauseControl.state == 2) {
+        if (pauseControl.state == PAUSE_HELP_STATE_START_APPEAR) {
             insertSceneTask(minigameHudPauseHelpBannerInit, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
@@ -503,10 +497,10 @@ void toyFieldHud_updateMenus(void) {
 
 // .text:0x000ED818 size:0x224
 void toyField_hud_scores_BallsStrikesOuts(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[0xA5] == 0) {
-        g_MatchHudState[0xA5] = 1;
-        g_MatchHudState[0xA6] = 0;
-        g_MatchHudState[0xA7] = 0xFF;
+    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] == 0) {
+        g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 1;
+        g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] = 0;
+        g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xFF;
         insertSceneTask(init_BallStrikeOutHud, 2);
         ((MinigameHudScene*)insertSceneTask(toyFieldHud_pointsChange, 2))->_18 = 0;
         insertSceneTask(minigameHud_atBatScores, 2);
@@ -515,33 +509,33 @@ void toyField_hud_scores_BallsStrikesOuts(void) {
         g_Minigame.toyField_pointMultiplier > 1 && g_Pitcher.nPitchesThisAB == 0) {
         insertSceneTask(toyFieldHud_coinsX2Init, 2);
     }
-    if (g_MatchHudState[0xA5] != 0 && g_MatchHudState[0xA6] < 0xFF) {
-        if (g_MatchHudState[0xA6] < 0xF0) {
-            g_MatchHudState[0xA6] += 0x10;
+    if (g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] < 0xFF) {
+        if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] < 0xF0) {
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] += 0x10;
         } else {
-            g_MatchHudState[0xA6] = 0xFF;
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] = 0xFF;
         }
     }
-    if (g_MatchHudState[0xA7] != 0 && g_MatchHudState[0xA7] < 0xFF) {
-        if (g_MatchHudState[0xA7] <= 0x10) {
-            g_MatchHudState[0xA7] = 0;
-            g_MatchHudState[0xA5] = 0;
+    if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] < 0xFF) {
+        if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] <= 0x10) {
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
+            g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 0;
         } else {
-            g_MatchHudState[0xA7] -= 0x10;
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] -= 0x10;
         }
-    } else if (g_MatchHudState[0xA5] != 0) {
+    } else if (g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] != 0) {
         if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
-            g_MatchHudState[0xA7] = 0;
-            g_MatchHudState[0xA5] = 0;
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
+            g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 0;
         } else if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_DEFAULT &&
                    g_GameLogic.gameStatus != GAME_STATUS_PAUSED &&
                    g_GameLogic.gameStatus != GAME_STATUS_HOW_TO_PLAY_SCREEN) {
-            g_MatchHudState[0xA7] = 0xF0;
+            g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xF0;
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED && pauseControl.state == TOY_FIELD_PAUSE_STATE_OPENING) {
         insertSceneTask(pauseOptionList_init, 2);
-        if (g_MatchHudState[0xAA] == 0) {
+        if (g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] == 0) {
             insertSceneTask(pauseSubPanel_init, 2);
         }
     }
@@ -570,7 +564,7 @@ void toyFieldHud_ballResultBannerInit(void) {
 void toyFieldHud_ballResultBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2 ||
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2 ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         if (g_Minigame.toyField_runsScored != 0) {
             insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
@@ -605,7 +599,7 @@ void toyFieldHud_turnCounterInit(void) {
 void toyFieldHud_turnCounterUpdate(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
 
-    if (g_MatchHudState[0x96] != 0 || g_GameLogic.hudHiddenBetweenPlays != 0 ||
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.hudHiddenBetweenPlays != 0 ||
         g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         removeGraphicsElementFromScene(scene);
@@ -627,7 +621,7 @@ void toyFieldHud_coinsX2Init(void) {
 void toyFieldHud_coinsX2Update(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[0x96] == 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
         if (g_HudEventQueue.currentEvent == 0) {
             OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             if (scene->state == 0) {
@@ -658,7 +652,7 @@ void toyFieldHud_allPanelsBonusInit(void) {
 void toyFieldHud_allPanelsBonusUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -681,7 +675,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
     scene->_18++;
-    if (g_MatchHudState[0x96] != 0 ||
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 ||
         (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) ||
         OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -696,7 +690,7 @@ void toyFieldHud_stealFromAll(void) {
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -747,7 +741,7 @@ void toyFieldHud_swapPoints(void) {
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -784,7 +778,7 @@ void toyFieldHud_stealFromOne(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -828,7 +822,7 @@ void toyFieldHud_slotMachine(void) {
     u32 i;
     u32 count;
 
-    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || scene->state == 7) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || scene->state == 7) {
         if (scene->state != 0 && *sound != SND_ID_ERROR) {
             sndFXKeyOff(*sound);
             sndFXCtrl(*sound, 7, 0);
@@ -996,7 +990,7 @@ void toyFieldHud_slotMachine(void) {
 
 // .text:0x000EBFD4 size:0x40
 u32 minigameHud_shouldHideAtBatScores(void) {
-    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         return TRUE;
     }
@@ -1194,7 +1188,7 @@ void minigameHud_atBatScores(void) {
 
 // .text:0x000EB684 size:0x5C
 u32 toyFieldHud_shouldHideScore(void) {
-    if (g_MatchHudState[0x96] != 0 || g_MatchHudState[0xB7] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_MatchHudState[0xB7] != 0) {
         return TRUE;
     }
     if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL &&
@@ -1462,7 +1456,7 @@ void minigameHud_finalScores(void) {
     u32 j;
     s16 points;
 
-    if (g_MatchHudState[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && pauseControl.state == TOY_FIELD_PAUSE_STATE_POST_EXIT) {
@@ -1569,7 +1563,7 @@ void toyFieldHud_offScreenCharactersUpdate(void) {
     int dz;
     s8 slot;
 
-    if (g_MatchHudState[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_allPanelsBonusState == 0 &&
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_allPanelsBonusState == 0 &&
         g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         s16* bounds = offScreenCharacterBounds;
 
@@ -1651,7 +1645,7 @@ void toyFieldHud_offScreenCharactersUpdate(void) {
             OFFSCREEN_RECORD(scene, i)->frame = offScreenArrowFrames[dir] << 16;
         }
     } else {
-        g_MatchHudState[0x97] = 0;
+        g_MatchHudState[MATCH_HUD_LIVE_BALL_SHOWN] = 0;
         removeGraphicsElementFromScene(currentDrawingItem);
         removeCurrentDrawingItem();
     }
@@ -1677,12 +1671,12 @@ void minigame_pointsTally(void) {
     u32 i;
 
     if (scene->_18 != 0) {
-        if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
+        if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
             removeCurrentDrawingItem();
             return;
         }
-    } else if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
+    } else if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;

@@ -91,7 +91,7 @@ static inline void spawnBurstAtBone(CharacterModel* obj, int listIndex) {
     }
 }
 
-// Inline copy of spawnActorFlareBurst for knockoutEffect.
+// Inline copy of spawnActorFlareBurst for flareBurstEffect.
 static inline void spawnBoneBurst(CharacterModel* obj) {
     if (g_System._28 != 1) {
         int listIndex;
@@ -101,7 +101,7 @@ static inline void spawnBoneBurst(CharacterModel* obj) {
     }
 }
 
-void knockoutEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
+void flareBurstEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
     if (g_System._28 != 1) {
         if (frame == 0.5f) {
             spawnBoneBurst(obj);

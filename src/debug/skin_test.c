@@ -837,21 +837,22 @@ void skinTest_drawActorTable(ActorObjectTable *table, Mtx cam) {
 
 // .text:0x0001A1EC size:0xA4
 void skinTest_drawActor(ActorObjectEntry *entry, Mtx cam) {
-    StadiumModelNode *node = (StadiumModelNode *)entry->actor;
+    Actor *actor = entry->actor;
+    sBone *bone;
 
     if (entry->callback != NULL) {
         entry->callback(entry);
     }
-    if (node->dispObj != NULL) {
-        fn_800B2D5C(node);
+    if (actor->skinObject != NULL) {
+        fn_800B2D5C(actor);
         GXInvalidateVtxCache();
-        skinTest_drawDisplayObject(node->dispObj, cam);
+        skinTest_drawDisplayObject(actor->skinObject, cam);
     } else {
-        for (node = node->firstChild; node != NULL; node = node->nextSibling) {
-            if (node->dispObj != NULL) {
-                DOSetWorldMatrix(node->dispObj, node->worldMtx);
+        for (bone = (sBone *)actor->drawPriorityList.Head; bone != NULL; bone = (sBone *)bone->drawPriorityLink.Next) {
+            if (bone->dispObj != NULL) {
+                DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
             }
-            skinTest_drawDisplayObject(node->dispObj, cam);
+            skinTest_drawDisplayObject(bone->dispObj, cam);
         }
     }
 }

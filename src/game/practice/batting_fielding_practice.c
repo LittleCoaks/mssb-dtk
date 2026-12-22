@@ -666,12 +666,12 @@ void battingPracticeLiveBall(void) {
     battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {
         if (g_Practice.attemptCountedInd == 0) {
-            battingPracticeCountAttempt();
+            battingPracticeCountSuccess();
         }
     }
 }
 
-void battingPracticeCountAttempt(void) {
+void battingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }

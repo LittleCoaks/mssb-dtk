@@ -136,14 +136,14 @@ u8 handItemReadStarted;
 u32 handItemSetTexPalette;
 u8 handItemSetStep;
 u32 handItemTexPalette;
-u8 evenHandItemLoaded;
-u8 oddHandItemLoaded;
+u8 leftHandItemLoaded;
+u8 rightHandItemLoaded;
 u8 handItemLoadActive;
 u8 handPoseReadStarted;
 u8 handPoseSearchDone;
 u8 handPoseLoadCount;
 void (*afterShadowMapCallback)(void);
-s32 practiceLoadIndex;
+s32 characterLoadIndex;
 
 #include "main/model/character_model.h"
 
@@ -425,11 +425,11 @@ static inline u8 stepPracticeArms(void)
 {
     u8 ret;
 
-    if ((u8)loadHandItems(hugeAnimStruct.objectPtrs[practiceLoadIndex])) {
-        practiceLoadIndex = practiceLoadIndex + 1;
+    if ((u8)loadHandItems(hugeAnimStruct.objectPtrs[characterLoadIndex])) {
+        characterLoadIndex = characterLoadIndex + 1;
     }
-    if ((u32)practiceLoadIndex == 9) {
-        practiceLoadIndex = 0;
+    if ((u32)characterLoadIndex == 9) {
+        characterLoadIndex = 0;
         ret = TRUE;
     } else {
         ret = FALSE;
@@ -467,7 +467,7 @@ static inline void enableStadiumShadows(void) {
     hugeAnimStruct._3086 = 1;
     DrawShadows(1);
     setShadowLightDir(0, dir);
-    setShadowCallback(shadowMapBeginCallback);
+    setShadowBeginCallback(shadowMapBeginCallback);
     setShadowModelCallback(drawActorShadow);
     base = (u32)((u32*)hugeAnimStruct.actLayout);
     for (i = 0; i < 80; i++) {
@@ -936,7 +936,7 @@ static inline u8 loadFirstHandItem(HandItemSet* owner, s32 itemKind) {
     return finishHandItemLoad(tex);
 }
 
-extern void characterDrawCallback(ActorObjectEntry* entry);
+extern void setCharacterLight(ActorObjectEntry* entry);
 typedef struct MtxCopy {
     Mtx m;
 } MtxCopy;
@@ -1767,13 +1767,13 @@ BOOL loadHandItems(void* actorPtr) {
             actor->handItems->ready = TRUE;
             linkHandAttachBone(actor->objIndex, 0);
             linkHandAttachBone(actor->objIndex, 1);
-            evenHandItemLoaded = 0;
-            oddHandItemLoaded = 0;
+            leftHandItemLoaded = 0;
+            rightHandItemLoaded = 0;
             handItemLoadActive = 0;
             handItemTexPalette = 0;
             return TRUE;
         }
-        if (oddHandItemLoaded == 0 && evenHandItemLoaded == 0) {
+        if (rightHandItemLoaded == 0 && leftHandItemLoaded == 0) {
             for (i = 0; i < RECORD_COUNT; i++) {
                 if (hugeAnimStruct.recordObjects[i].objIndex == actor->objIndex &&
                     hugeAnimStruct.recordObjects[i].objIndex < 9) {
@@ -1828,32 +1828,32 @@ BOOL loadHandItems(void* actorPtr) {
         selSet = sel != 0;
 
         for (;;) {
-            if (oddHandItemLoaded == 0) {
+            if (rightHandItemLoaded == 0) {
                 ready = loadOddHandItem(part < 9, selSet);
                 if (!ready) {
                     break;
                 }
-                oddHandItemLoaded = 1;
+                rightHandItemLoaded = 1;
             } else {
-                if (evenHandItemLoaded == 0) {
+                if (leftHandItemLoaded == 0) {
                     ready = loadEvenHandItem(part < 9, selSet);
                     if (ready) {
-                        evenHandItemLoaded = 1;
+                        leftHandItemLoaded = 1;
                     }
                 }
                 break;
             }
         }
 
-        if (oddHandItemLoaded && evenHandItemLoaded) {
+        if (rightHandItemLoaded && leftHandItemLoaded) {
             actor->handItems = (HandItemSet*)handItemLoadOwner;
             linkHandAttachBone(actor->objIndex, 0);
             linkHandAttachBone(actor->objIndex, 1);
             actor->handItems->ready = TRUE;
             handItemLoadOwner = NULL;
             handItemLoadActive = 0;
-            evenHandItemLoaded = 0;
-            oddHandItemLoaded = 0;
+            leftHandItemLoaded = 0;
+            rightHandItemLoaded = 0;
             handItemTexPalette = 0;
             return TRUE;
         }
@@ -2265,14 +2265,14 @@ static inline u8 stepPracticeEffects(void) {
     if (handPoseLoadCount == 0) {
         ret = TRUE;
     } else {
-        CharacterModel* obj = hugeAnimStruct.objectPtrs[practiceLoadIndex + firstHandPoseIndex];
+        CharacterModel* obj = hugeAnimStruct.objectPtrs[characterLoadIndex + firstHandPoseIndex];
 
-        if (findOrLoadPracticeEffect(obj, hugeAnimStruct.objectPtrs[practiceLoadIndex + firstHandPoseIndex]->charId,
-                                     practiceLoadIndex + firstHandPoseIndex)) {
-            practiceLoadIndex = practiceLoadIndex + 1;
+        if (findOrLoadPracticeEffect(obj, hugeAnimStruct.objectPtrs[characterLoadIndex + firstHandPoseIndex]->charId,
+                                     characterLoadIndex + firstHandPoseIndex)) {
+            characterLoadIndex = characterLoadIndex + 1;
         }
-        if ((u32)handPoseLoadCount == (u32)practiceLoadIndex) {
-            practiceLoadIndex = 0;
+        if ((u32)handPoseLoadCount == (u32)characterLoadIndex) {
+            characterLoadIndex = 0;
             ret = TRUE;
         } else {
             ret = FALSE;
@@ -2797,7 +2797,7 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
     case 1:
         if (g_FileLoader[0x1E8] == 0 && MODEL_ANIM_READY) {
         finish:
-            setupCharacterModel(obj, obj->actorSlot, objIndex, characterDrawCallback);
+            setupCharacterModel(obj, obj->actorSlot, objIndex, setCharacterLight);
             return TRUE;
         }
         break;
@@ -3007,7 +3007,7 @@ void setupToyFieldSecondaryModel(CharacterModel* obj) {
     p->fieldingArm = obj->fieldingArm;
     p->battingStance = obj->battingStance;
     p->modelData = obj->secondaryModelData;
-    setupCharacterModel(p, slot, 0, characterDrawCallback);
+    setupCharacterModel(p, slot, 0, setCharacterLight);
 }
 
 void fn_80017DBC(CharacterModel* obj, int slot) {
@@ -3681,7 +3681,7 @@ void initMinigameModelsTask(void) {
     case 6:
         resetAnimObjects();
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            initToyFieldProps();
+            initToyFieldCoins();
         }
         (*itemState)++;
         break;
@@ -3833,7 +3833,7 @@ void startLineupModelLoad(void) {
     ((u8*)item)[0x14] = 0;
     item->currentDrawingItem->state = 0;
     hugeAnimStruct._3082 = 0;
-    practiceLoadIndex = 0;
+    characterLoadIndex = 0;
 }
 
 void shadowMapBeginCallback(ActorObjectTable** table, ShadowState* state) {
@@ -5374,7 +5374,7 @@ void resetAnimObjects(void) {
     hugeAnimStruct.actorCount = 0;
 }
 
-void initToyFieldProps(void) {
+void initToyFieldCoins(void) {
     enum { MODEL_COUNT = 1, EFFECT_COUNT = 30 };
     u32* archive;
     void* data;
@@ -5552,7 +5552,7 @@ void initMirrorBoneMap(MirrorBoneOwner* owner) {
     }
 }
 
-void characterDrawCallback(ActorObjectEntry* entry) {
+void setCharacterLight(ActorObjectEntry* entry) {
     if ((void*)entry->drawArgs[0] != NULL) {
         setLITLightPtr((void*)entry->drawArgs[0]);
     }

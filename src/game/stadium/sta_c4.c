@@ -155,11 +155,11 @@ typedef struct _GardenHitFxScene {
 
 typedef void (*GardenHitFn)(int idx, int collisionType, void* hit);
 
-extern UIRecordDescriptor peachGardenRecords[];
-extern void registerUIContainer(void* a, void* b, int c);
 extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void addDrawCallback(s32 arg0, void* arg1);
+extern UIRecordDescriptor peachGardenRecords[];
+extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _GardenCameraSlot {
     /*0x00*/ u32 _00;

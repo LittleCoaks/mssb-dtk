@@ -21,7 +21,7 @@ void spawnSlideDust();
 void spawnOnFireEffect();
 void hitByPitchEffect();
 void spawnFootstepDust();
-void knockoutEffect();
+void flareBurstEffect();
 void runCharacterAnimEffect();
 void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame);
 void runAnimEventOneShotHook();
@@ -60,7 +60,7 @@ s16 bodyCheckSlideDustEndFrames[54] = {
     32, 32, 32, 32, 20, 20,
 };
 
-s16 homeSlideDustStartFrames[54] = {
+s16 homeOrBackSlideDustStartFrames[54] = {
     18, 12, 30, 20, 7, 7, 20, 3, 3, 21, 4, 12,
     21, 21, 10, 23, 20, 20, 18, 1, 21, 9, 9, 9,
     9, 9, 9, 5, 29, 21, 21, 21, 21, 21, 21, 21,
@@ -68,7 +68,7 @@ s16 homeSlideDustStartFrames[54] = {
     20, 20, 20, 20, 5, 5,
 };
 
-s16 homeSlideDustEndFrames[54] = {
+s16 homeOrBackSlideDustEndFrames[54] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
@@ -76,7 +76,7 @@ s16 homeSlideDustEndFrames[54] = {
     26, 26, 26, 26, 20, 20,
 };
 
-s16 diveThrowDustStartFrames[54] = {
+s16 slidingCatchThrowDustStartFrames[54] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -84,7 +84,7 @@ s16 diveThrowDustStartFrames[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 diveThrowDustEndFrames[54] = {
+s16 slidingCatchThrowDustEndFrames[54] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -92,7 +92,7 @@ s16 diveThrowDustEndFrames[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 divingCatchDustStartFrames[54] = {
+s16 slidingCatchDustStartFrames[54] = {
     10, 10, 14, 13, 13, 13, 99, 10, 10, 3, 10, 10,
     11, 9, 99, 9, 10, 10, 10, 10, 11, 10, 10, 10,
     10, 10, 10, 10, 9, 9, 9, 9, 9, 99, 99, 99,
@@ -100,7 +100,7 @@ s16 divingCatchDustStartFrames[54] = {
     10, 10, 10, 10, 10, 10,
 };
 
-s16 divingCatchDustEndFrames[54] = {
+s16 slidingCatchDustEndFrames[54] = {
     30, 30, 28, 30, 30, 28, 25, 27, 27, 30, 28, 28,
     20, 25, 99, 25, 28, 23, 28, 28, 25, 30, 30, 30,
     30, 30, 30, 22, 25, 25, 25, 25, 25, 99, 99, 99,
@@ -108,7 +108,7 @@ s16 divingCatchDustEndFrames[54] = {
     30, 30, 30, 30, 22, 22,
 };
 
-s16 turnaroundDustStartFrames[54] = {
+s16 skidDustStartFrames[54] = {
     12, 14, 8, 9, 9, 14, 12, 15, 15, 13, 12, 10,
     17, 99, 21, 22, 21, 14, 13, 13, 15, 9, 9, 9,
     9, 9, 9, 6, 27, 21, 21, 21, 21, 13, 13, 13,
@@ -116,7 +116,7 @@ s16 turnaroundDustStartFrames[54] = {
     12, 12, 12, 12, 6, 6,
 };
 
-s16 turnaroundDustEndFrames[54] = {
+s16 skidDustEndFrames[54] = {
     15, 22, 13, 12, 13, 22, 15, 22, 22, 16, 19, 13,
     45, 99, 28, 22, 25, 27, 22, 21, 20, 10, 10, 10,
     14, 14, 14, 11, 30, 28, 28, 28, 28, 25, 25, 25,
@@ -164,13 +164,13 @@ HandEffectFn animEffectHandlers[11] = {
     spawnOnFireEffect,
     hitByPitchEffect,
     spawnFootstepDust,
-    knockoutEffect,
+    flareBurstEffect,
     runCharacterAnimEffect,
     (HandEffectFn)spawnMontyMoleDust,
     runAnimEventOneShotHook,
     runAnimEventLoopHook,
     (HandEffectFn)batterHitByPitchEffect,
-    (HandEffectFn)pitcherIntroEffect,
+    (HandEffectFn)pitcherTakesMoundEffect,
 };
 
 SkidMarkParams skidMarkParams = {NULL, 5, 40000, 128, 64};
@@ -212,7 +212,7 @@ extern struct {
 } g_System;
 
 
-void pitcherIntroEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
+void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     if (g_System._28 == 1) {
         return;
     }

@@ -212,7 +212,7 @@ extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, FireEmitte
 extern void spawnRotatingParticles(Vec* pos, int arg, void* emitter);
 
 // .text:0x000CB6EC size:0x4C
-void pitcherFire_spawnBurst(f32 x, f32 y, f32 z) {
+void fireEffect_spawnBurst(f32 x, f32 y, f32 z) {
     Vec pos;
 
     pos.x = x;
@@ -223,7 +223,7 @@ void pitcherFire_spawnBurst(f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000CB6B4 size:0x38
-void pitcherFire_initTexture(void* arg) {
+void fireEffect_initTexture(void* arg) {
     u32 texture;
 
     *(u32*)arg += (u32)arg;

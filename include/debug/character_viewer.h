@@ -21,18 +21,18 @@ enum CHAR_VIEW_PAGE {
     CHAR_VIEW_PAGE_CAMERA,
     CHAR_VIEW_PAGE_MOTION,
     CHAR_VIEW_PAGE_BONES,
-    CHAR_VIEW_PAGE_6,
+    CHAR_VIEW_PAGE_HIGHLIGHT,
     CHAR_VIEW_PAGE_SEQUENCE,
     CHAR_VIEW_PAGE_TRACKED_BODY,
     CHAR_VIEW_PAGE_LOOK_AT,
     CHAR_VIEW_PAGE_EFFECT_MENU, // its rows open the pages below, in order
-    CHAR_VIEW_PAGE_ARC_EFFECT,
+    CHAR_VIEW_PAGE_BOUNCING_PARTICLES,
     CHAR_VIEW_PAGE_FIREWORK,
     CHAR_VIEW_PAGE_BURST_EFFECT,
     CHAR_VIEW_PAGE_MOVING_EFFECT,
     CHAR_VIEW_PAGE_FLARE_EFFECT,
     CHAR_VIEW_PAGE_FIRE_EFFECT,
-    CHAR_VIEW_PAGE_17,
+    CHAR_VIEW_PAGE_ROTATING_PARTICLES,
     CHAR_VIEW_PAGE_COUNT,
 };
 
@@ -167,6 +167,7 @@ typedef struct HandPoseState {
 #define HUGE_ANIM_RECORD_T DbgActorExt
 #define HUGE_ANIM_OBJECT_T DbgActor
 #include "HugeAnimStruct.h"
+#include "game/animation/firework_point.h"
 
 
 typedef struct DbgScene {
@@ -295,18 +296,19 @@ typedef struct MovingEffectTask {
     /*0x3F*/ E(u8, BOOL) atFeet;
 } MovingEffectTask;
 
-typedef struct DbgFog {
-    /*0x00*/ f32 f0;
+/* UIBlurState of main/graphics/screen_capture.c. */
+typedef struct DbgBlurState {
+    /*0x00*/ f32 scale;
     /*0x04*/ f32 f4;
-    /*0x08*/ f32 f8;
-    /*0x0C*/ f32 fC;
+    /*0x08*/ f32 jitterX;
+    /*0x0C*/ f32 jitterY;
     /*0x10*/ u8 pad10[4];
-    /*0x14*/ u16 h14;
+    /*0x14*/ u16 textureHeight;
     /*0x16*/ u8 pad16;
-    /*0x17*/ u8 f17;
+    /*0x17*/ u8 alpha;
     /*0x18*/ u8 pad18[5];
-    /*0x1D*/ u8 f1D;
-} DbgFog;
+    /*0x1D*/ u8 flags;
+} DbgBlurState;
 
 typedef struct DbgTreeNode {
     /*0x00*/ u8 pad0[8];
@@ -314,15 +316,6 @@ typedef struct DbgTreeNode {
     /*0x0C*/ u8 padC[4];
     /*0x10*/ struct DbgTreeNode *child;
 } DbgTreeNode;
-
-/* As in main/effects/particle_effects.c. The first record of a shape is its header: color holds
- * 0x8000 (the points have a z) | the point count, x, y and z hold the range of the coordinates. */
-typedef struct FireworkPoint {
-    /*0x0*/ u16 color; // index into the colours
-    /*0x2*/ u16 x;
-    /*0x4*/ u16 y;
-    /*0x6*/ u16 z;
-} FireworkPoint;
 
 typedef struct DbgFileEnt {
     /*0x0*/ const char *name;
@@ -362,7 +355,7 @@ void charView_initMotionSets(void);
 void fn_1_E9F8(Actor *m, s32 start, s32 count);
 void charView_trackedBodyPage(void);
 void charView_attachHands(s32 idx, s32 kind, s32 flag);
-void fn_1_F040(void);
+void charView_rotatingParticlesPage(void);
 void charView_fireEffectPage(void);
 void charView_fireEffectTask(void);
 void charView_flareEffectPage(void);
@@ -371,7 +364,7 @@ void charView_movingEffectTask(void);
 void charView_burstEffectPage(void);
 void charView_editEffectParam(s32 *vals, u8 *map, s32 n);
 void charView_fireworkPage(void);
-void charView_arcEffectPage(void);
+void charView_bouncingParticlesPage(void);
 void charView_effectMenuPage(void);
 void charView_loadStarModel(void);
 void charView_startStarLoad(void);
@@ -406,13 +399,13 @@ void charView_exit(void);
 void charView_selectCharacter(void);
 void charView_mainPage(void);
 void charView_topPage(void);
-void fn_1_151F8(void);
+void charView_highlightPage(void);
 void charView_bonePage(void);
 void charView_motionPage(void);
 void charView_cameraPage(void);
 s32 charView_getRowColor(s8 row, s8 cursor);
-void fn_1_160F8(s32 dir);
-void fn_1_161D0(void);
+void charView_stepHighlightSize(s32 dir);
+void charView_toggleHighlightSize(void);
 void charView_resetView(void);
 void fn_1_163FC(void);
 void charView_stepSelectedBone(s8 delta);
