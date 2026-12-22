@@ -427,7 +427,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 charID = challengeCaptainSelect_returnsCharID(currentHeldInput, newInput, processedInput);
                 table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
                 val = charID;
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
                     if (charID == *table) {
                         val = i;
                         break;
@@ -772,7 +772,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
         table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
         val = charID;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
             if (charID == *table) {
                 val = i;
                 break;

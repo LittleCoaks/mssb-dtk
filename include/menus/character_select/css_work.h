@@ -209,7 +209,9 @@ typedef struct CaptainLoadFlags {
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
 
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6]; // [Bowser unlocked][menuCursors.captain[0]]
+// Challenge captains: 6 with Bowser unlocked, 5 without (the last entry is then unused).
+#define CHALLENGE_CAPTAIN_COUNT 6
+extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][CHALLENGE_CAPTAIN_COUNT]; // [Bowser unlocked][menuCursors.captain[0]]
 extern CssWork cssWork;
 extern CapSelectState capSelectState;
 extern CaptainLoadFlags captainLoadFlags;

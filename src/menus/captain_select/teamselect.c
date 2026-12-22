@@ -577,13 +577,13 @@ void captainSelect_loadChallengeCaptainRoster(void) {
     u8* choices = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
     s32 selected = choices[menuCursors.captain[0]];
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < CHALLENGE_CAPTAIN_COUNT; i++) {
         if (captainIDOrderedOnCapSS[i] == selected) {
             captain = i;
             break;
         }
     }
-    if (i == 6) {
+    if (i == CHALLENGE_CAPTAIN_COUNT) {
         OSPanic("teamselect.c", 0x459, " Captain Not Found ");
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
