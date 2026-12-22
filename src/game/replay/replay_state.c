@@ -12,6 +12,7 @@
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_main.h"
+#include "game/match_setup/match_flow.h"
 
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
@@ -49,16 +50,16 @@ void replay_update(void) {
             stats->always0_loopReplayInd = 2;
             stats->replayPending = 0xFF;
             replay_start(0);
-            stats->replayPending = 3;
+            stats->replayPending = REPLAY_PENDING_PLAYING;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             return;
         }
-        if (stats->replayPending == 4) {
+        if (stats->replayPending == REPLAY_PENDING_SKIP_FADE_OUT) {
             if (sceneTransition.covered != FALSE) {
                 stats->replayPending = 0;
                 replaceGameStructs_postReplay(1);
             }
-        } else if (stats->replayPending == 5) {
+        } else if (stats->replayPending == REPLAY_PENDING_END_FADE_OUT) {
             stats->playFrameCounter = stats->recordedFrames - 7;
             stats->replayPending = 0;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -74,7 +75,7 @@ void replay_update(void) {
                 skip = FALSE;
             }
             if (skip && settings->GameModeSelected != GAME_TYPE_DEMO) {
-                stats->replayPending = 4;
+                stats->replayPending = REPLAY_PENDING_SKIP_FADE_OUT;
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
@@ -89,10 +90,10 @@ void replay_update(void) {
     } else if (stats->atBatPitchThrown != 0) {
         recordReplayInputs();
         fn_3_7C190();
-    } else if (stats->replayPending == 2) {
+    } else if (stats->replayPending == REPLAY_PENDING_QUEUED) {
         replay_start(0);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        stats->replayPending = 3;
+        stats->replayPending = REPLAY_PENDING_PLAYING;
         camera_requestReplay();
     } else if (stats->snapshotState == 1) {
         initializeReplayState();

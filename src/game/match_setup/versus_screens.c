@@ -9,6 +9,7 @@
 #include "game/animation/animation_dispatch.h"
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_transitions.h"
+#include "game/match_setup/match_flow.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/hud/runner_items.h"
 #include "main/graphics/File_0x80052734.h"
@@ -99,7 +100,7 @@ typedef enum _CROSSFADE_STATE {
 
 // Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
 // and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
-#define CHARACTER_COUNT (NUM_CHOOSABLE_CHARACTERS + 1)
+#define CHARACTER_TABLE_LENGTH (NUM_CHOOSABLE_CHARACTERS + 1)
 
 extern void setCharacterCastsShadow(int index, int enable);
 
@@ -163,7 +164,7 @@ s32 vsSituationCameraScenes[VS_SITUATION_COUNT] = {
     CAM_SCENE_STAR_CHANCE_MATCHUP_SPLIT,
 };
 
-s32 homerun_cameraSceneIDs[CHARACTER_COUNT] = {
+s32 homerun_cameraSceneIDs[CHARACTER_TABLE_LENGTH] = {
     CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION,
     CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION,
     CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION, CAM_SCENE_HOME_RUN_CELEBRATION,
@@ -185,7 +186,7 @@ s32 homerun_cameraSceneIDs[CHARACTER_COUNT] = {
     CAM_SCENE_HOME_RUN_CELEBRATION,
 };
 
-s32 single_cameraSceneIDs[CHARACTER_COUNT] = {
+s32 single_cameraSceneIDs[CHARACTER_TABLE_LENGTH] = {
     CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION,
     CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION,
     CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION,
@@ -202,7 +203,7 @@ s32 single_cameraSceneIDs[CHARACTER_COUNT] = {
     CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION, CAM_SCENE_SINGLE_CELEBRATION,
 };
 
-s32 double_cameraSceneIDs[CHARACTER_COUNT] = {
+s32 double_cameraSceneIDs[CHARACTER_TABLE_LENGTH] = {
     CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION,
     CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION,
     CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION,
@@ -219,7 +220,7 @@ s32 double_cameraSceneIDs[CHARACTER_COUNT] = {
     CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION, CAM_SCENE_DOUBLE_CELEBRATION,
 };
 
-s32 triple_cameraSceneIDs[CHARACTER_COUNT] = {
+s32 triple_cameraSceneIDs[CHARACTER_TABLE_LENGTH] = {
     CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION,
     CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION,
     CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION, CAM_SCENE_TRIPLE_CELEBRATION,
@@ -282,7 +283,7 @@ VsSituation vsSituations[VS_SITUATION_COUNT] = {
     { 4, -1, -1, -1, -1, -1, -1, -1, 1, 0, 1, 1, 100, 0, 0, 0 },
 };
 
-u8 vsMatchupTable[CHARACTER_COUNT][CHARACTER_COUNT] = {
+u8 vsMatchupTable[CHARACTER_TABLE_LENGTH][CHARACTER_TABLE_LENGTH] = {
     { 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -340,7 +341,7 @@ u8 vsMatchupTable[CHARACTER_COUNT][CHARACTER_COUNT] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-s32 homeRunCameraMotionIDs[CHARACTER_COUNT] = {
+s32 homeRunCameraMotionIDs[CHARACTER_TABLE_LENGTH] = {
     56, 57, 58, 59, 60, 61, 62, 63,
     64, 65, 66, 67, 68, 69, 70, 71,
     72, 73, 74, 75, 76, 77, 77, 77,
@@ -350,7 +351,7 @@ s32 homeRunCameraMotionIDs[CHARACTER_COUNT] = {
     87, 87, 87, 87, 79, 79, 26,
 };
 
-s32 singleCameraMotionIDs[CHARACTER_COUNT] = {
+s32 singleCameraMotionIDs[CHARACTER_TABLE_LENGTH] = {
     120, 118, 118, 118, 118, 118, 118, 118,
     118, 118, 121, 118, 118, 118, 118, 118,
     118, 118, 118, 118, 118, 118, 118, 118,
@@ -360,7 +361,7 @@ s32 singleCameraMotionIDs[CHARACTER_COUNT] = {
     118, 118, 118, 118, 118, 118, 118,
 };
 
-s32 doubleCameraMotionIDs[CHARACTER_COUNT] = {
+s32 doubleCameraMotionIDs[CHARACTER_TABLE_LENGTH] = {
     120, 118, 118, 118, 118, 118, 118, 118,
     118, 118, 121, 118, 118, 118, 118, 118,
     118, 118, 118, 118, 118, 118, 118, 118,
@@ -379,7 +380,7 @@ typedef struct VsFadeItem {
     /*0x22*/ s16 shakeState; // homeRunTrot_shakeCameraOnFootsteps
 } VsFadeItem;
 
-s32 tripleCameraMotionIDs[CHARACTER_COUNT] = {
+s32 tripleCameraMotionIDs[CHARACTER_TABLE_LENGTH] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x79, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -729,10 +730,10 @@ void homeRunTrot(void) {
         stopStreamedMusic();
         if (g_pCutsceneState->skippedInd != 0) {
             SetGameStatus(g_GameLogic.gameStatus_prev);
-            g_Stats.replayPending = 2;
+            g_Stats.replayPending = REPLAY_PENDING_QUEUED;
         } else {
             SetGameStatus(g_GameLogic.gameStatus_prev);
-            g_Stats.replayPending = 2;
+            g_Stats.replayPending = REPLAY_PENDING_QUEUED;
         }
         break;
     }
@@ -1095,9 +1096,9 @@ BOOL chooseVsScreenSituation(void) {
         ok = TRUE;
 
         if (g_Scores.inningPhase != vsSituations[i].inningPhase) {
-            if (vsSituations[i].inningPhase == INNING_PHASE_EARLY && g_Scores.inningPhase != INNING_PHASE_EARLY && g_Scores.inningPhase != 0) {
+            if (vsSituations[i].inningPhase == INNING_PHASE_EARLY && g_Scores.inningPhase != INNING_PHASE_EARLY && g_Scores.inningPhase != INNING_PHASE_NONE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != INNING_PHASE_EARLY && (g_Scores.inningPhase == INNING_PHASE_EARLY || g_Scores.inningPhase == 0)) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_EARLY && (g_Scores.inningPhase == INNING_PHASE_EARLY || g_Scores.inningPhase == INNING_PHASE_NONE)) {
                 ok = FALSE;
             } else if (vsSituations[i].inningPhase == INNING_PHASE_MIDDLE && g_Scores.inningPhase != INNING_PHASE_MIDDLE) {
                 ok = FALSE;
