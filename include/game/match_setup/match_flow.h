@@ -5,7 +5,7 @@
 
 void demo_checkForExit(void);
 int evaluateInningCondition(int inning);
-void scoreAllActiveRunners_Unused(void);
+void scoreAllActiveRunners(void);
 void transitionToLiveBallWithoutContact(int isSteal);
 void processScoreChanges(int ignoreOuts);
 void loadRunnersThenStartPlay(void);

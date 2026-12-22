@@ -762,7 +762,7 @@ void checkIfPlayOver(void) {
             endFrame = 0x78;
             if (g_GameLogic.homeRunWordAnimationCompletedInd == 0 && g_FieldingLogic.playOverCounter == 0x76) {
                 g_GameLogic.homeRunWordAnimationCompletedInd = 1;
-                scoreAllActiveRunners_Unused();
+                scoreAllActiveRunners();
             }
         }
     } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_GameLogic.EventTriggers_EndOfGame == 0) {
@@ -1542,7 +1542,7 @@ void transitionToLiveBallWithoutContact(int isSteal) {
 }
 
 // .text:0x0005C5C8 size:0xD4 mapped:0x8069B65C
-void scoreAllActiveRunners_Unused(void) {
+void scoreAllActiveRunners(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
