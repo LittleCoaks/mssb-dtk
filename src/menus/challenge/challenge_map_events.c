@@ -26,12 +26,6 @@ u32 playMenuSound(u32 id);
 
 #define MAP_NODES (challengeState->mapNodes)
 
-typedef enum ChallengeTimedPhase {
-    TIMED_PHASE_START = 0,
-    TIMED_PHASE_WAIT = 1,
-    TIMED_PHASE_FINISH = 2,
-} ChallengeTimedPhase;
-
 typedef enum ChallengeAnimPhase {
     ANIM_PHASE_START = 0,
     ANIM_PHASE_SET_STATE = 1,

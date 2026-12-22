@@ -114,6 +114,12 @@ typedef enum ChallengeOpeningGroup {
 } ChallengeOpeningGroup;
 
 // A scene task as the Challenge tasks use it: DrawingSceneStruct with its spare words named.
+typedef enum ChallengeTimedPhase {
+    TIMED_PHASE_START = 0,
+    TIMED_PHASE_WAIT = 1,
+    TIMED_PHASE_FINISH = 2,
+} ChallengeTimedPhase;
+
 typedef struct ChallengeTask {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct ChallengeTask *prev;
