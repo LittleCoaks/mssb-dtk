@@ -5247,7 +5247,7 @@ void drawScene3D(void) {
             } else if (hugeAnimStruct._307A == 5) {
                 drawActorsOffCenter();
             } else if (hugeAnimStruct._307A == 2) {
-                GXSetZCompLoc(0);
+                GXSetZCompLoc(GX_FALSE);
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
             } else if (hugeAnimStruct._307A == 4) {
                 drawCharacterActors(hugeAnimStruct.actorTables[0], mode, getDrawCamera(mode)->view);
