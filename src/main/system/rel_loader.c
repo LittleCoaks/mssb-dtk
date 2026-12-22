@@ -290,7 +290,7 @@ void handleLoadingProcess(void) {
         node->loaderState = REL_LOADER_RUN_GAME;
         /* fall through */
     case REL_LOADER_RUN_GAME:
-        if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
+        if (g_System.matchExitCode != 0 && jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
             jukeboxRemoveTrack(jukeboxGetCurrent());
             popAllButCommonSoundGroup();
             resetAllDrawingStructs();
