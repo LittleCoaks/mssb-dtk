@@ -2062,22 +2062,6 @@ void minigames_pickOpponentsAndLoadStats(void) {
     }
 }
 
-// g_GameLogic.gameStatusStep in minigameReadySwitcher (before a minigame starts)
-typedef enum _MINIGAME_READY_STEP {
-    MINIGAME_READY_STEP_SETUP = 0,
-    MINIGAME_READY_STEP_LOAD_UI = 1,
-    MINIGAME_READY_STEP_LOAD_SOUND = 2, // a retry goes back to this step, then to HELP_RESULT
-    MINIGAME_READY_STEP_LOAD_STADIUM_SOUND = 3,
-    MINIGAME_READY_STEP_ALLOC_ANIM_BANKS = 4, // falls through to STADIUM_SETUP
-    MINIGAME_READY_STEP_STADIUM_SETUP = 5,
-    MINIGAME_READY_STEP_WAIT_STADIUM = 6,
-    MINIGAME_READY_STEP_LOAD_STADIUM_UI = 7,
-    MINIGAME_READY_STEP_HELP_RESULT = 8, // the help menu is open; waits for a START or BACK result
-    MINIGAME_READY_STEP_START_GAME = 9, // fade out done; starts the game
-    MINIGAME_READY_STEP_BACK_FADE_OUT = 10,
-    MINIGAME_READY_STEP_BACK_TO_CHAR_SELECT = 11,
-} MINIGAME_READY_STEP;
-
 void minigameReadySwitcher(void) {
     int i;
 
