@@ -55,7 +55,7 @@ extern void messageBox_init(void);
     menuNumber.label = menuHeaderScreens[(id)].label
 
 #define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
-    { 0, element, { 0 }, 0xFFFFFFFF, mode, layer, parent, tag, { 0 }, 1, anchorSub }
+    { 0, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchorSub }
 
 #define OFFSCREEN_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define OFFSCREEN_RECORD_AT(scene, base, i) \

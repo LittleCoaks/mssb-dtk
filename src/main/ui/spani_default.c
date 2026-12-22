@@ -176,15 +176,15 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
             rec->elementIndex = desc->elementIndex;
             rec->layer = desc->layer;
             rec->textureSlot = slot;
-            rec->pos.x = *(const f32*)&desc->pos[0];
-            rec->pos.y = *(const f32*)&desc->pos[4];
+            rec->pos.x = desc->pos.x;
+            rec->pos.y = desc->pos.y;
             rec->pos.z = 0.0f;
-            rec->worldScale = *(const f32*)&desc->worldScale[3];
-            rec->worldSpace = ((const u8*)&desc->worldSpaceZPreset)[0];
+            rec->worldScale = desc->worldScale;
+            rec->worldSpace = desc->worldSpace;
             rec->next = NULL;
             rec->firstChild = NULL;
             rec->anchorSub = desc->anchorSub;
-            rec->zPreset = ((const u8*)&desc->worldSpaceZPreset)[1];
+            rec->zPreset = desc->zPreset;
 
             if (desc->mode == 2) {
                 rec->playMode = UI_PLAY_STOP;

@@ -322,8 +322,6 @@ typedef struct LayoutPart {
 #define LAYOUT_ELEMENTS(slot) ((LayoutTable *)((UILayout *)textureContainerSlots[slot].layout)->elementTable)
 
 /* The position UIRecordDescriptor keeps in its unk4. */
-#define SPRITE_DESC_X (*(f32 *)&gSpriteViewDesc[0].pos[0])
-#define SPRITE_DESC_Y (*(f32 *)&gSpriteViewDesc[0].pos[4])
 
 /* What ropeTest_calcForces works on: RopeNode without its invMass. Nothing calls that function. */
 typedef struct RopeTestNode {
@@ -823,7 +821,7 @@ void spriteView_update(void) {
                 } else if (rep & INPUT_BUTTON_LEFT) {
                     item->x -= 8;
                 }
-                SPRITE_DESC_X = (f32)item->x;
+                gSpriteViewDesc[0].pos.x = (f32)item->x;
                 SPRITE_RECORD(item)->pos.x = (f32)item->x;
             }
             break;
@@ -839,7 +837,7 @@ void spriteView_update(void) {
                 } else if (rep & INPUT_BUTTON_LEFT) {
                     item->y -= 8;
                 }
-                SPRITE_DESC_Y = (f32)item->y;
+                gSpriteViewDesc[0].pos.y = (f32)item->y;
                 SPRITE_RECORD(item)->pos.y = (f32)item->y;
             }
             break;

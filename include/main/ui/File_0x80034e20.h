@@ -2,6 +2,7 @@
 #define __UI_FILE_0X80034E20_H_
 
 #include "mssbTypes.h"
+#include "main/ui/bezier.h"
 #include "Dolphin/mtx.h"
 #include "main/system/scene_task_list.h"
 
@@ -79,14 +80,15 @@ typedef struct UIRecord {
 typedef struct UIRecordDescriptor {
     /* 0x00 */ u16 type;                    // 3 = end of list
     /* 0x02 */ u16 elementIndex;
-    /* 0x04 */ u8 pos[0x8];                 // the bytes of a Vec2f
+    /* 0x04 */ Vec2f pos;
     /* 0x0C */ u32 rgba;                    // 0xFFFFFFFF
     /* 0x10 */ u8 mode;
     /* 0x11 */ u8 layer;
     /* 0x12 */ s16 parent;                  // 0xFF = none
     /* 0x14 */ u8 tag;
-    /* 0x15 */ u8 worldScale[0x7];          // three bytes of padding, then the bytes of an f32
-    /* 0x1C */ u16 worldSpaceZPreset;       // UIRecord.worldSpace in the high byte, zPreset in the low
+    /* 0x18 */ f32 worldScale;
+    /* 0x1C */ E(u8, BOOL) worldSpace;
+    /* 0x1D */ u8 zPreset;
     /* 0x1E */ s16 anchorSub;
 } UIRecordDescriptor; // size 0x20
 

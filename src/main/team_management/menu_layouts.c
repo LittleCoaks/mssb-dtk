@@ -1,7 +1,7 @@
 #include "main/ui/File_0x80034e20.h"
 
 #define ENTRY(type, element, mode, layer, parent, tag, anchor) \
-    { type, element, { 0 }, 0xFFFFFFFF, mode, layer, parent, tag, { 0 }, 1, anchor }
+    { type, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchor }
 
 #define ROW_OF_NINE(element, mode, layer, parent) \
     ENTRY(0, element, mode, layer, parent, 1, 8), \

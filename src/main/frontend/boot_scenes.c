@@ -58,14 +58,14 @@ MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
 UIRecordDescriptor titleScreenUIRecords[4] = {
-    { 0, 1, { 0 }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 3, 20, 0, 0x16, { 0 }, 1, 1 },
-    { 0, 2, { 0 }, 0xFFFFFFFF, 3, 2, 0, 0x16, { 0 }, 1, 1 },
+    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 20, 0, 0x16, 0.0f, 0, 1, 1 },
+    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 2, 0, 0x16, 0.0f, 0, 1, 1 },
     { UI_DESC_END },
 };
 
 UIRecordDescriptor demoOverlayUIRecords[2] = {
-    { 0, 3, { 0 }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, { 0 }, 0, 0 },
+    { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, 0.0f, 0, 0, 0 },
     { UI_DESC_END },
 };
 

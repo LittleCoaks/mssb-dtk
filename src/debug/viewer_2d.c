@@ -112,27 +112,27 @@ u32 lbl_1_data_B80 = 0x10000;
 s32 gCountdownValue = 0xBB8;
 
 UIRecordDescriptor gTexturePageDesc[2] = {
-    {0, 0, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
+    {0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 
 UIRecordDescriptor gCountdownDesc[5] = {
-    {0, 0, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
-    {0, 0, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
-    {0, 0, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
-    {0, 2, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
+    {0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
+    {0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
+    {0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
+    {0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 
 UIRecordDescriptor gPage0AnimDesc[3] = {
-    {0, 5, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
-    {0, 4, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
+    {0, 5, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
+    {0, 4, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 
 UIRecordDescriptor gPage10Desc[3] = {
-    {0, 8, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, {0}, 1, 0},
-    {0, 9, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, {0}, 1, 0},
+    {0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
+    {0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 char gViewer2DMenuText[TEXTURE_PAGE_COUNT][0x20] = {
