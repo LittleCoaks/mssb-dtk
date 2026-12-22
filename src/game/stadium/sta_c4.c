@@ -139,21 +139,6 @@ typedef struct _GardenHitFxScene {
     /*0x14*/ u16 firstHandle;
 } GardenHitFxScene;
 
-typedef struct _GardenGfxObject {
-    /*0x00*/ u8 _00[0x48];
-    /*0x48*/ Vec pos;
-    /*0x54*/ u32 flags;
-    /*0x58*/ u8 _58[4];
-    /*0x5C*/ u32 frameIndex;
-    /*0x60*/ u8 _60[9];
-    /*0x69*/ u8 scale;
-} GardenGfxObject;
-
-typedef struct _GardenHit {
-    /*0x00*/ Vec pos;
-    /*0x0C*/ Vec normal;
-} GardenHit;
-
 typedef struct _GardenActEffect {
     /*0x00*/ u32 file;
     /*0x04*/ u8 _04[0x58];
@@ -326,8 +311,8 @@ static inline void gardenActSetSpeed(ACTActor* act, f32 speed) {
     act->applySpeed = 1;
 }
 
-static inline BOOL gardenGfxFinished(GardenGfxObject* obj) {
-    return obj->scale == 2 ? TRUE : FALSE;
+static inline BOOL gardenGfxFinished(UIRecord* obj) {
+    return obj->unk69[0] == 2 ? TRUE : FALSE;
 }
 
 // .text:0x000FBCD0 size:0x88 mapped:0x8073AD64
@@ -962,7 +947,7 @@ void peachGarden_startBlockKnock(int idx, void* hit) {
     stadiumObjectCollision.hitBallPos.y = -stadiumObjectCollision.hitBallPos.y;
     stadiumObjectCollision.hitBallVel.y = -stadiumObjectCollision.hitBallVel.y;
     if (hit != NULL) {
-        PSVECScale(&((GardenHit*)hit)->normal, -1.0f, &node->normal);
+        PSVECScale(&((CollisionStruct*)hit)->normal, -1.0f, &node->normal);
     }
     memset(&node->displacement, 0, sizeof(Vec));
     node->objIndex = idx;
@@ -1071,9 +1056,9 @@ void peachGarden_placeHitFx(Vec* p, int idx) {
     s16 sy;
 
     worldToScreen(p->x, p->y, p->z, &sx, &sy);
-    ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.x = sx;
-    ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.y = sy;
-    ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.z = 0.0f;
+    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.x = sx;
+    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.y = sy;
+    ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.z = 0.0f;
 }
 
 // .text:0x000F8E20 size:0x268 mapped:0x80737EB4
@@ -1090,11 +1075,11 @@ void peachGarden_updateHitFx(void) {
             s16 sx;
 
             worldToScreen(v->x, v->y, v->z, &sx, &sy);
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
-            ((GardenGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->frameIndex = 0;
-            ((GardenGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->flags |= 2;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
+            ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->frame = 0;
+            ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->flags |= UI_FLAG_VISIBLE;
             *state = HIT_FX_PLAYING;
             break;
         }
@@ -1103,11 +1088,11 @@ void peachGarden_updateHitFx(void) {
             s16 sx;
 
             worldToScreen(v->x, v->y, v->z, &sx, &sy);
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
-            ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
-            if (gardenGfxFinished((GardenGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)) {
-                ((GardenGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->flags &= ~2;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
+            ((UIRecord*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
+            if (gardenGfxFinished((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)) {
+                ((UIRecord*)graphicsRelatedArray[item->firstHandle + i].object)->flags &= ~UI_FLAG_VISIBLE;
                 *state = HIT_FX_IDLE;
             }
             break;
