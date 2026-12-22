@@ -362,7 +362,7 @@ void fieldingPracticeEndPlay(void) {
 }
 
 void fieldingPracticeSetPitcherConstants(void) {
-    g_Pitcher.handedness = g_Fielders[0].throwingHandedness;
+    g_Pitcher.handedness = g_Fielders[FIELDING_POSITION_PITCHER].throwingHandedness;
     g_Pitcher.curveBallSpeed = 0x7D;
     g_Pitcher.fastBallSpeed = 0x91;
     g_Pitcher.cursedBallStat = 0x64;
@@ -660,8 +660,8 @@ void battingPracticeLiveBall(void) {
     ballPhysics();
     fielderMainFunction();
     if (g_Ball.framesSinceHit == 0x3C) {
-        g_Fielders[0].pos.x = g_Pitcher.pitcherCoord.x;
-        g_Fielders[0].pos.z = g_Pitcher.pitcherCoord.z;
+        g_Fielders[FIELDING_POSITION_PITCHER].pos.x = g_Pitcher.pitcherCoord.x;
+        g_Fielders[FIELDING_POSITION_PITCHER].pos.z = g_Pitcher.pitcherCoord.z;
     }
     battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {

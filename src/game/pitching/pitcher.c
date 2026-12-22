@@ -255,7 +255,7 @@ void resetPitcherValuesBetweenBatters(int flag) {
 void setDefaultInMemPitcher(void) {
     g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_TRANSITION;
     g_Pitcher.currentStateFrameCounter = 0;
-    g_Ball.fielderWBallIndex = 0;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_PITCHER;
     g_Pitcher.pitchSpeedScaler = pitchSpeedScaler[0];
     g_Pitcher.decelerationFactor = pitchSpeedScaler[1];
     g_Pitcher.centerOfStrikeZone.x = 0.5f * (strikeZone[0] + strikeZone[1]);
@@ -991,7 +991,7 @@ void pitchBeingReleased(void) {
     g_Ball.framesSinceHit = -1;
     g_Ball.pitchHangtimeCounter = 0;
     g_Ball.postPitchResultCounter = -1;
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Pitcher.pitchCurveAccelX = 0.0f;

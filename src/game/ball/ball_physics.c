@@ -162,7 +162,7 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.offsetWhilePickedUpHistory[0].z = 0.0f;
     g_Ball.physicsSubstruct.gravity = lbl_3_data_45FC;
     g_Ball.airResistance = lbl_3_data_4600;
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
     g_Ball.ballInitialHitDoneInd = 0;
@@ -218,7 +218,7 @@ void resetBallToMound(void) {
 void resetInMemBall(void) {
     resetBallToMound();
     updateBallStaticRandomIntsPrePitch();
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
 }
 
 // .text:0x0000F578 size:0x240 mapped:0x8064E60C
@@ -260,21 +260,21 @@ void setDefaultInMemBall(void) {
     g_Ball.unused_fairFoulOverride = 0;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.fielderAboutToGetBall_hasBall = -1;
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.maxYOfHit = 0.0f;
     g_Ball.deadBallReason = 0;
     g_Ball.wallClearanceLevel = 0;
     g_Ball.deadBallRBIsAddedInd = 0;
     g_Ball.baseBallAndFielderAreOn = -1;
-    g_Ball.fielderBeingThrownTo = -1;
+    g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
     g_Ball.homeRunClassification = 0;
     g_Ball.lineDriveThroughPitcherInd = 0;
     g_Ball.hitWallInd = 0;
     g_Ball.fielderWithBallIndexStored = -1;
     g_Ball.fielderWithBallIndexStored2 = -1;
-    g_Ball.fielderWhoGotLastOut = -1;
-    g_Ball.throwingFielder = -1;
+    g_Ball.fielderWhoGotLastOut = FIELDING_POSITION_NONE;
+    g_Ball.throwingFielder = FIELDING_POSITION_NONE;
     g_Ball.buntInd = 0;
     g_Ball.foulBuntStrikeoutInd = 0;
     g_Ball.timeSinceBallPickedUp = -1;
@@ -345,13 +345,13 @@ void setLiveBallVariablesAfterContact(void) {
     g_Ball.howFoulTheBallWillBe = 0;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.fielderAboutToGetBall_hasBall = -1;
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.maxYOfHit = 0.0f;
     g_Ball.deadBallReason = 0;
     g_Ball.wallClearanceLevel = 0;
     g_Ball.deadBallRBIsAddedInd = 0;
     g_Ball.baseBallAndFielderAreOn = -1;
-    g_Ball.fielderBeingThrownTo = -1;
+    g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
     g_Ball.homeRunClassification = 0;
     g_Ball.lineDriveThroughPitcherInd = 0;
@@ -527,7 +527,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     }
 
     if (g_Ball.ballState != BALL_STATE_HELD) {
-        g_Ball.fielderWBallIndex = -1;
+        g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
         g_Ball.unused_always_neg1 = -1;
         g_Ball.baseBallAndFielderAreOn = -1;
     }
@@ -1249,7 +1249,7 @@ void classifyHit(void) {
         g_Ball.Hit_HorizontalAngle >= 0x3D0 && g_Ball.maxYOfHit < 10.0f) {
         for (i = 10; i < 100; i += 5) {
             if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > 16.0f) {
-                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < 0.2f + g_Fielders[0].hitbox[3]) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < 0.2f + g_Fielders[FIELDING_POSITION_PITCHER].hitbox[3]) {
                     g_Ball.lineDriveThroughPitcherInd = 1;
                 }
                 break;

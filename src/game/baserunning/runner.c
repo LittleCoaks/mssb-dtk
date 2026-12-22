@@ -1988,21 +1988,21 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
                     return RUNNER_DIRECTION_REQUEST_ADVANCE;
                 }
                 if (g_Ball.maxYOfHit < 2.5f && g_Ball.ballVelocity > 0.5f) {
-                    if (g_Fielders[3].groundDistanceFromBall < g_Fielders[5].groundDistanceFromBall) {
-                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[3].distanceFromHomePlate &&
-                            g_Fielders[3].groundDistanceFromBall > 3.0f) {
+                    if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall < g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall) {
+                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
+                            g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 3.0f) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[3].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[3].groundDistanceFromBall > g_Fielders[3].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     } else {
-                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[5].distanceFromHomePlate) {
+                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[5].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[5].groundDistanceFromBall > g_Fielders[5].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     }
@@ -2035,9 +2035,9 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
             return RUNNER_DIRECTION_REQUEST_STOP;
         }
         if (0.8f + (f32)runner->startingBase_baseAchieved <= runner->fractionalBasesRan) {
-            if (dropChanceGrade >= 5 && g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[6].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[7].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[8].distanceFromHomePlate) {
+            if (dropChanceGrade >= 5 && g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_LEFT_FIELD].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_CENTER_FIELD].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_RIGHT_FIELD].distanceFromHomePlate) {
                 return RUNNER_DIRECTION_REQUEST_ADVANCE;
             }
             return RUNNER_DIRECTION_REQUEST_STOP;
@@ -4020,13 +4020,13 @@ int running_roundBaseDecision(int runnerIdx) {
         if (dontRound && g_Ball.ballState == BALL_STATE_HIT && g_Ball.ballZoneAwayFromHome >= BALL_ZONE_IF_DIRT &&
             g_Ball.ballVelocity > 0.35f && runner->percentTowardsNextBase >= 0.65f &&
             runner->percentTowardsNextBase <= 0.8f &&
-            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[2].distanceFromHomePlate &&
-            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[4].distanceFromHomePlate) {
-            if (g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[3].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[5].distanceFromHomePlate) {
+            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_FIRST_BASE].distanceFromHomePlate &&
+            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_THIRD_BASE].distanceFromHomePlate) {
+            if (g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                 dontRound = 0;
-            } else if (g_Fielders[3].groundDistanceFromBall > g_Fielders[3].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
-                       g_Fielders[5].groundDistanceFromBall > g_Fielders[5].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
+            } else if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
+                       g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
                 dontRound = 0;
             }
         }

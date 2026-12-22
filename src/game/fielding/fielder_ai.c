@@ -201,7 +201,7 @@ void makeThrowVariables(int fielderIndex) {
     }
     g_Ball.framesSinceThrowStarted = 0;
     g_Ball.ballState = BALL_STATE_THROWN;
-    g_Ball.fielderWBallIndex = -1;
+    g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.baseBallAndFielderAreOn = -1;
     g_Ball.ballIsLooseInd_unused = 0;
     g_Ball.fielderAboutToGetBall_hasBall = -1;
@@ -228,7 +228,7 @@ void makeThrowVariables(int fielderIndex) {
     g_Ball.throwDistance = distanceXZ(g_Ball.throwTarget.x, g_Ball.throwTarget.z, g_Ball.ballPosition.x,
                                       g_Ball.ballPosition.z);
     if (g_FieldingLogic.cutoffFielderIndex == fielderIndex) {
-        g_FieldingLogic.cutoffFielderIndex = -1;
+        g_FieldingLogic.cutoffFielderIndex = FIELDING_POSITION_NONE;
     }
     for (i = 0; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
@@ -371,7 +371,7 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
     }
     if (g_FieldingLogic.smashThrowInd != 0) {
         reduceGravity = lbl_3_data_4760[0];
-        if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_STEAL && g_Ball.fielderWBallIndex == 1 &&
+        if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_STEAL && g_Ball.fielderWBallIndex == FIELDING_POSITION_CATCHER &&
             g_Ball.framesSinceHit <= 130) {
             speed *= lbl_3_data_4760[1];
         }
@@ -547,7 +547,7 @@ void fielderAIGetMoundThrowTarget(f32* outX, f32* outZ) {
         *outX = base_MoundCoordinates[COVER_LOCATION_MOUND].x;
         *outZ = base_MoundCoordinates[COVER_LOCATION_MOUND].z;
         g_Ball.ballIsLooseInd_unused = 1;
-        g_Ball.fielderBeingThrownTo = -1;
+        g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
         return;
     }
     frames = estimatedThrowFramesFromBallHolder(g_Fielders[receiverIdx].pos.x, g_Fielders[receiverIdx].pos.z);
@@ -968,7 +968,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                 g_FieldingLogic.baseCoveredInd[fielder->locationResponsibleForCovering] = 0;
                 fielder->locationResponsibleForCovering = COVER_LOCATION_NONE;
                 fielder->coverRole = COVER_ROLE_NONE;
-                if (g_Ball.fielderWBallIndex == -1) {
+                if (g_Ball.fielderWBallIndex == FIELDING_POSITION_NONE) {
                     g_FieldingLogic.knockoutFinished = 1;
                 }
             }
@@ -1030,7 +1030,7 @@ void knockBallLoose(int fielderIndex, int knockOutCause) {
         g_Ball.physicsSubstruct.velocity.z = dirZ * groundVelocity;
         g_Ball.framesSinceThrowStarted = 0;
         g_Ball.ballState = BALL_STATE_LOOSE;
-        g_Ball.fielderWBallIndex = -1;
+        g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
         g_Ball.baseBallAndFielderAreOn = -1;
         g_Ball.ballIsLooseInd_unused = 0;
         g_Ball.fielderAboutToGetBall_hasBall = -1;
