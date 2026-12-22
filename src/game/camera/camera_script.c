@@ -4792,14 +4792,14 @@ void loadFielderModelsTask(void) {
         AnimObject* actor = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
-            if (i < 9) {
+            if (i < PLAYERS_PER_TEAM) {
                 task->slot = i + 1;
                 task->state = 0;
             } else {
                 task->state = 2;
             }
         } else if (actor == NULL || LoadModel(actor) != 0) {
-            if (task->slot < 9) {
+            if (task->slot < PLAYERS_PER_TEAM) {
                 task->slot = task->slot + 1;
                 task->state = 0;
             } else {
