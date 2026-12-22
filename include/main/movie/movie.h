@@ -65,6 +65,13 @@ typedef enum _MOVIE_MODE {
     MOVIE_MODE_LOOP = 1 << 1,
 } MOVIE_MODE;
 
+/* MovieDecoder.format and movie_open's format argument: the texture format of the decoded frames.
+ * movieTexFormats and yuv2rgbConverters are indexed by it. */
+typedef enum _MOVIE_FORMAT {
+    MOVIE_FORMAT_RGB565 = 0, // 2 bytes a pixel, YUV2RGB_
+    MOVIE_FORMAT_RGBA8 = 1,  // 4 bytes a pixel, YUV2RGB
+} MOVIE_FORMAT;
+
 /* movie_getStatus returns MOVIE_FLAG bits or one of these. */
 #define MOVIE_STATUS_DRIVE_ERROR 0x80000000 // with the drive status in the low bits
 #define MOVIE_STATUS_FATAL_ERROR 0xA0000000

@@ -92,7 +92,7 @@ void moviePlayer_play(void) {
         scene->step++;
         break;
     case MOVIE_STEP_OPEN:
-        movie_open((AssetLoadInstructions *)movie1FileDescriptorDebug[scene->index], st->decoder, 1, 0);
+        movie_open((AssetLoadInstructions *)movie1FileDescriptorDebug[scene->index], st->decoder, MOVIE_FORMAT_RGBA8, 0);
         scene->step++;
     case MOVIE_STEP_START:
         if (movie_isOpen() != 0) {
