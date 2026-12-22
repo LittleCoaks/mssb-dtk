@@ -918,7 +918,7 @@ void checkIfPlayOver(void) {
                 if (g_GameLogic.TeamStars[team] < MAX_TEAM_STARS && g_GameLogic.EventTriggers_EndOfGame == 0) {
                     g_GameLogic.TeamStars[team]++;
                     if (g_Stats.replayInd == 0) {
-                        playSoundEffect(0x19D);
+                        playSoundEffect(SFX_STAR_EARNED);
                     }
                 }
             }
