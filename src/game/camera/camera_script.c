@@ -4041,7 +4041,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_END:
             if (g_Stats.replayInd != 0) {
-                g_Stats.replayPending = 5;
+                g_Stats.replayPending = REPLAY_PENDING_END_FADE_OUT;
             } else if (g_pCutsceneState->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
                 int skipToFrame = g_pCutsceneState->endFrame - CAM_END_SKIP_FRAMES_CHAMPIONSHIP;
                 if (g_pCutsceneState->frame < skipToFrame) {

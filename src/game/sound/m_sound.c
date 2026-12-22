@@ -1227,7 +1227,7 @@ common:
     replay = g_Stats.replayInd;
     if (replay != 0) {
         track = MUSIC_TRACK_REPLAY;
-        if (g_Stats.replayPending == 4) {
+        if (g_Stats.replayPending == REPLAY_PENDING_SKIP_FADE_OUT) {
             track = MUSIC_TRACK_NONE;
             hold = TRUE;
         }

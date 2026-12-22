@@ -3,6 +3,10 @@
 
 #include "mssbTypes.h"
 #include "game/character_stats.h"   // TRAJ_PUSH_PULL, TRAJ_HIGH_LOW
+#include "game/minigame/ccs_time_phase.h" // CCS_TIME_PHASE
+#include "game/minigame/toy_field.h"       // TOY_FIELD_REEL_STATE, TOY_FIELD_REEL_HUD_STAGE
+#include "game/match_setup/match_flow.h"   // REPLAY_PENDING_STATE
+#include "game/match_setup/inning_phase.h" // INNING_PHASE
 #include "Dolphin/pad.h"
 
 /* Translation units that never call dolsqrtf2() can predefine SQRT2_LINKAGE
@@ -1685,11 +1689,11 @@ typedef struct _MiniGameStruct {
     /*0x1924*/ u8 runnerNum;
     /*0x1925*/ u8 _1925; // bases drawn on the diamond map, never read
     /*0x1926*/ u8 toyField_firstPanelHitCode;
-    /*0x1927*/ u8 toyField_reelState[3]; // slot machine reels: 0 spinning, 1 slowing, 2 stopping, 3 stopped
+    /*0x1927*/ E(u8, TOY_FIELD_REEL_STATE) toyField_reelState[3]; // slot machine reels: 0 spinning, 1 slowing, 2 stopping, 3 stopped
     /*0x192A*/ u8 toyField_reelPos[3]; // symbol index 0..6 shown on each reel
     /*0x192D*/ E(u8, TOY_FIELD_SLOT_EVENT) toyField_slotEvent; // event awarded by the slot machine
     /*0x192E*/ u8 toyField_reelTarget[3]; // symbol each reel stops on
-    /*0x1931*/ u8 toyField_reelHudStage[3];
+    /*0x1931*/ E(u8, TOY_FIELD_REEL_HUD_STAGE) toyField_reelHudStage[3];
     /*0x1934*/ u8 toyField_slotStage; // 0 spinning, 2 apply the event, 3 applied
     /*0x1935*/ union {
         struct {
@@ -1778,7 +1782,7 @@ typedef struct _MiniGameStruct {
     /*0x1A37*/ u8 winLossResult;
     /*0x1A38*/ u8 retryInd;
     /*0x1A39*/ u8 nextDifficultyInd;
-    /*0x1A3A*/ u8 ccs_timePhase;
+    /*0x1A3A*/ E(u8, CCS_TIME_PHASE) ccs_timePhase;
     /*0x1A3B*/ u8 pauseInd;
     /*0x1A3C*/ u8 grandPrixInd;
     /*0x1A3D*/ u8 grandPrixFinalHumanCount;
