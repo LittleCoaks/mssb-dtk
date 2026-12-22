@@ -59,7 +59,7 @@ void challengeMap_warpTask(void) {
             if (item->timer-- == 0) {
                 playMenuSound(0xb);
             }
-            if (mapActor_hasLanded(0) == 1) {
+            if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);
                 item->phase = WARP_PHASE_PAUSE;
             }
@@ -89,7 +89,7 @@ void challengeMap_warpTask(void) {
             item->phase = WARP_PHASE_WAIT_LANDED;
             break;
         case WARP_PHASE_WAIT_LANDED:
-            if (mapActor_hasLanded(0) == 1) {
+            if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);
                 mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
                 if (challengeState->targetNode == NODE_WARP_A) {
