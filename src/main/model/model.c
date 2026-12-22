@@ -4366,9 +4366,9 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMot
         selectHandItems(obj, kind, seq);
     }
     if (loop != 0) {
-        entry->loopAnim = 3;
+        entry->loopAnim = LOOP_ANIM_APPLY | LOOP_ANIM_LOOP;
     } else {
-        entry->loopAnim = 2;
+        entry->loopAnim = LOOP_ANIM_APPLY;
     }
     entry->frame = (f32)frame * obj->speed;
     entry->framePending = TRUE;
@@ -4460,9 +4460,9 @@ void applyCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMotion, s1
         selectMorphTrack(&obj->handItems->blocks[0].effect, kind, seq);
     }
     if (loop != 0) {
-        entry->loopAnim = 3;
+        entry->loopAnim = LOOP_ANIM_APPLY | LOOP_ANIM_LOOP;
     } else {
-        entry->loopAnim = 2;
+        entry->loopAnim = LOOP_ANIM_APPLY;
     }
     entry->frame = (f32)frame * obj->speed;
     entry->framePending = TRUE;
@@ -5093,8 +5093,8 @@ void updateCharacterActors(ActorObjectTable* table) {
                 if (entry->speedPending != 0) {
                     ACTSetSpeed(entry->actor, entry->speed);
                 }
-                if (entry->loopAnim & 2) {
-                    updateBoneParam(entry->actor, (u8)(entry->loopAnim & 1));
+                if (entry->loopAnim & LOOP_ANIM_APPLY) {
+                    updateBoneParam(entry->actor, (u8)(entry->loopAnim & LOOP_ANIM_LOOP));
                 }
                 Set_FUN_800b2b6c((UnkB2B4C*)entry->actor, entry->mirrorBones);
                 if (entry->applyControl != 0) {
@@ -5118,7 +5118,7 @@ void updateCharacterActors(ActorObjectTable* table) {
                 entry->animPending = 0;
                 entry->framePending = 0;
                 entry->speedPending = 0;
-                entry->loopAnim &= 1;
+                entry->loopAnim &= LOOP_ANIM_LOOP;
             }
         }
     }
