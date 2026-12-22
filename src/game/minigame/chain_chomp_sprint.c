@@ -348,7 +348,7 @@ void ccs_updateGameEnd(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
-            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
             clearAllActorTevCallbacks();

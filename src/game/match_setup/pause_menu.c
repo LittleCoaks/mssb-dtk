@@ -23,6 +23,7 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "game/sound/m_sound.h"
 
 // Common .bss owned by this TU (0x34C90-0x34EF4): the pause menu is the main
 // user of the block, between m_sound.c's commons and g_Practice's.
@@ -89,7 +90,7 @@ static inline void pauseMenu_applyTeamControlOptions(int i) {
 
 // Plays the pause menu's sound effect `sfx` with the table's per-entry volume byte.
 static inline void pauseMenu_playSound(int sfx, int tableIndex) {
-    sndFXStartEx(sfx, menuFxVolumes[tableIndex], 0x3F, 0);
+    sndFXStartEx(sfx, menuFxVolumes[tableIndex], SOUND_PAN_CENTER, 0);
 }
 
 // Injects `button` as the pause menu's simulated button input and restarts the input delay.

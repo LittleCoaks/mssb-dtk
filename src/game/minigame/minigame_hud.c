@@ -214,7 +214,7 @@ static inline void toyPlaySound(int sfx) {
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[sfx * 2]
                                          : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2],
-                                     0x3F, 0);
+                                     SOUND_PAN_CENTER, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[sfx * 2 + 1]
@@ -3067,7 +3067,7 @@ void minigameHudEventBannerUpdate(void) {
             }
             if (scene->state == MINIGAME_HUD_EVENT_START) {
                 if (scene->_18 == 0x46) {
-                    sndFXStartEx(0x1BD, menuFxVolumes[6], 0x3F, 0);
+                    sndFXStartEx(0x1BD, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
                 }
             } else if (scene->state == MINIGAME_HUD_EVENT_GOAL_REACHED) {
                 if (scene->_18 == 1 && audioFileDescriptors.enableMusic == 1) {
@@ -4266,7 +4266,7 @@ void minigameHudWallBallScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -4875,7 +4875,7 @@ void minigameHudCcsScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -5090,7 +5090,7 @@ void minigameHudPiranhaPanicScoreboard(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
     }
 }
 

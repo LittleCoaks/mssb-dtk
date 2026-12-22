@@ -18,6 +18,7 @@
 #include "game/stadium/sta_c5.h"
 #include "main/system/system_state.h"
 #include "game/stadium/stadium_framework.h"
+#include "game/sound/m_sound.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -153,7 +154,7 @@ void gardenSFXRelated(u8 alt) {
         } else {
             vol = stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + mode * 2];
         }
-        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, 0x3F, 0);
+        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, SOUND_PAN_CENTER, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {

@@ -203,7 +203,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void bB_TransitionToMinigameStart(void) {
-    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -465,7 +465,7 @@ void barrelBatterUpdateTurnOver(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
+            sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -530,7 +530,7 @@ void barrelBatterLiveBallSubFun(void) {
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == MINIGAME_RESULT_NONE && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
+        sndFXStartEx(0x1be, menuFxVolumes[7], SOUND_PAN_CENTER, 0);
     }
 }
 
