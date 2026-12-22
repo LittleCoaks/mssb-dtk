@@ -14,9 +14,6 @@ Sections:
 	.sdata2     type:rodata align:4
 	.sbss2      type:bss align:32
 
-main/ui/ui_pools.c:
-	.bss        start:0x80371C30 end:0x803C5090 align:4 common
-
 main/team_management/character_tables.c:
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA4
@@ -27,6 +24,7 @@ main/system/main.c:
 	extabindex  start:0x80006C60 end:0x80006CA8
 	.text       start:0x80008E00 end:0x800096DC
 	.bss        start:0x801181A0 end:0x80118220
+	.bss        start:0x80366158 end:0x80366188 align:4 common
 	.sbss       start:0x803CBBA0 end:0x803CBBD0
 	.sbss2      start:0x803CD300 end:0x803CD308
 
@@ -59,6 +57,7 @@ main/ui/ui_draw.c:
 	extabindex  start:0x80006CF0 end:0x80006DA4
 	.text       start:0x8000BA3C end:0x8000F150
 	.rodata     start:0x800E65D0 end:0x800E6600
+	.bss        start:0x80366188 end:0x80366218 align:4 common
 	.sbss       start:0x803CBBD8 end:0x803CBBE8
 	.sdata2     start:0x803CC458 end:0x803CC490
 
@@ -70,6 +69,7 @@ main/text/text.c:
 	extabindex  start:0x80006DA4 end:0x80006E10
 	.text       start:0x8000F150 end:0x80010F2C
 	.data       start:0x800E8F60 end:0x800EE800 align:32
+	.bss        start:0x80366218 end:0x80367318 align:4 common
 	.sdata      start:0x803CB760 end:0x803CB790 align:32
 	.sbss       start:0x803CBBE8 end:0x803CBBF0
 	.sdata2     start:0x803CC490 end:0x803CC4B8
@@ -89,6 +89,7 @@ main/model/model.c:
 	.rodata     start:0x800E6660 end:0x800E6698
 	.data       start:0x800EE800 end:0x800EEFD0
 	.bss        start:0x80118220 end:0x80118740
+	.bss        start:0x80367318 end:0x8037169C align:4 common
 	.sdata      start:0x803CB790 end:0x803CB7C8
 	.sbss       start:0x803CBBF0 end:0x803CBC40
 	.sdata2     start:0x803CC4B8 end:0x803CC530
@@ -110,6 +111,7 @@ main/ui/scene_transition.c:
 	extabindex  start:0x8000723C end:0x800072B4
 	.text       start:0x80020278 end:0x800211F0
 	.data       start:0x800EEFD0 end:0x800EF508
+	.bss        start:0x8037169C end:0x803716B8 align:4 common
 	.sdata      start:0x803CB7C8 end:0x803CB7D8
 
 main/sound/sound_setup.c:
@@ -128,8 +130,12 @@ main/file/character_files.c:
 	.text       start:0x80021AA0 end:0x80022DAC
 	.data       start:0x800EFBE8 end:0x800F7478
 	.bss        start:0x8017E320 end:0x8017EB40
+	.bss        start:0x803716B8 end:0x80371C30 align:4 common
 	.sdata      start:0x803CB7E0 end:0x803CB7E8
 	.sbss       start:0x803CBC48 end:0x803CBC58
+
+main/ui/ui_pools.c:
+	.bss        start:0x80371C30 end:0x803C5090 align:4 common
 
 main/model/stadium_lights.c:
 	.data       start:0x800F7478 end:0x800F76E0
@@ -1749,12 +1755,6 @@ main/team_management/roster_data.c:
 
 main/mcard/save_state.c:
 	.bss        start:0x80354768 end:0x80366158 align:4
-
-main/text/text_pools.c:
-	.bss        start:0x80366218 end:0x80367318 align:4
-
-main/model/animation_pools.c:
-	.bss        start:0x8036E548 end:0x80371C30
 
 Dolphin/Runtime/__mem.c:
 	.init       start:0x8000540C end:0x80005544

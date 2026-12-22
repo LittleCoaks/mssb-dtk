@@ -47,7 +47,15 @@ typedef struct TextScreenLayout {
 // Record flag: fade all four channels by the record's colour, not only alpha.
 #define TEXT_RECORD_FADE_RGBA 8
 
-extern u16 glyphRemapTable[];
+/* Both are commons, and the linker counts screenTextArray in glyphRemapTable's
+ * slot (0x900 = 0x100 + 0x800). */
+u16 glyphRemapTable[0x80];
+ScreenTextPool screenTextArray;
+
+// The linker lays out a file's commons in first-use order, and glyphRemapTable
+// comes first. This unreferenced leaf uses it before any function uses
+// screenTextArray; mwld dead-strips it.
+static u16* text_firstCommon(void) { return glyphRemapTable; }
 
 extern void playMenuSound(s32);
 

@@ -69,11 +69,11 @@ extern s32 DVDCheckDisk(void);
 extern u8 g_PadInput[0x80];
 extern u8 g_Graphic[0x398];
 extern s8 lbl_803C6CF8[0x708];
-extern u8 lbl_80366158[0x30];
+u8 lbl_80366158[0x30]; // the state of the REL loader and of the reset
 extern s32 OSGetResetButtonState(void);
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
-u8 drawCallbackLists[0x80];
+static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
 void* menuControlVariables;
