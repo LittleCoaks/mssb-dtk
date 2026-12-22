@@ -77,14 +77,15 @@ typedef struct CamAux {
     /* 0x280 */ u8 championshipSkipInd;
 } CamAux;
 
+// currentDrawingItem as the script scene and loadFielderModelsTask use it.
 typedef struct CamTaskNode {
     /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ struct CamTaskNode* _0C;
-    /* 0x10 */ s16 _10;
+    /* 0x0C */ struct CamTaskNode* parent; // the scene that inserted it
+    /* 0x10 */ s16 modelsLoadedInd;        // in the parent, for CAM_CMD_WAIT_FIELDER_MODELS
     /* 0x12 */ u8 _12[0xC];
-    /* 0x1E */ u16 _1E;
+    /* 0x1E */ u16 slot;
     /* 0x20 */ u8 _20[2];
-    /* 0x22 */ s16 _22;
+    /* 0x22 */ s16 state;
 } CamTaskNode;
 
 extern CamAux* lbl_3_common_bss_1323C;
@@ -2409,7 +2410,7 @@ extern s32 lbl_3_data_3964[];
 extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
-// Default camera attachment part per character. Bowser uses 78 and Petey uses 52. The rest use 9.
+// Model part the camera looks at, per character.
 extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
 
 void fn_3_21C90(void);
@@ -2434,24 +2435,11 @@ void fn_8001CA40(int);
 extern u8 LoadModel(void*);
 
 
-typedef struct CamGlobal {
-    u8 hdr[0x120];
-    CamScript scripts[2];
-} CamGlobal;
-
-#define CAMG ((CamGlobal*)&g_Camera)
-#define SPL(i) (&CAMG->scripts[i].spline)
-
 #define CAM_POINT_CAPACITY 1000
 // Value of an unused overlay point (x, y and z).
 #define CAM_POINT_UNUSED (-1000.0f)
 
 #define CTX (g_CamScriptContext.script)
-#define CAMF(type, off) (*(type*)((u8*)g_pCamera + (off)))
-#define CAMSCRIPT(i) ((*(CamGlobal**)&g_pCamera)->scripts[i])
-#define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
-#define CAM_LABEL(i) (camSceneScripts[i])
-#define CAM_SCRIPT_TABLE(i) (camMotionSets[i])
 
 #define CAM_FILTER_V_BODY(vp) \
     if (CTX->filterInd != 0) { \
@@ -2487,52 +2475,6 @@ typedef struct CamGlobal {
     CTX->eyeFilterPrevOut.x = 0.00001f + g_pCamera->eye.x; \
     CTX->eyeFilterPrevOut.y = 0.00001f + g_pCamera->eye.y; \
     CTX->eyeFilterPrevOut.z = 0.00001f + g_pCamera->eye.z
-
-#define CAM_INIT_V_FILTER() \
-    CTX->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x; \
-    CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->target.y; \
-    CTX->aimFilterPrevIn.z = 0.00001f + g_pCamera->target.z; \
-    CTX->aimFilterPrevOut.x = 0.00002f + g_pCamera->target.x; \
-    CTX->aimFilterPrevOut.y = 0.00002f + g_pCamera->target.y; \
-    CTX->aimFilterPrevOut.z = 0.00002f + g_pCamera->target.z
-
-#define CAM_INIT_ANGLE_FILTER(yaw, pitch) \
-    CTX->aimFilterPrevIn.x = yaw; \
-    CTX->aimFilterPrevIn.y = pitch; \
-    CTX->aimFilterPrevIn.z = 0.0f; \
-    CTX->aimFilterPrevOut.x = 0.00001f + yaw; \
-    CTX->aimFilterPrevOut.y = 0.00001f + pitch; \
-    CTX->aimFilterPrevOut.z = 0.0f
-
-#define CAM_COPY_POS() \
-    g_pCamera->eye.x = g_pCamera->viewEye.x; \
-    g_pCamera->eye.y = g_pCamera->viewEye.y; \
-    g_pCamera->eye.z = g_pCamera->viewEye.z; \
-    if (g_pCamera->eye.y < 0.1f) { \
-        g_pCamera->eye.y = 0.1f; \
-    }
-
-#define CAM_SET_VIEW_V() \
-    g_pCamera->target.x = v.x; \
-    g_pCamera->target.y = v.y; \
-    g_pCamera->target.z = v.z
-
-#define CAM_CLAMP_LOOKAT_Y() \
-    if (g_pCamera->target.y < 0.1f) { \
-        g_pCamera->target.y = 0.1f; \
-    }
-
-#define CAM_ROTATE_AROUND(px, py, pz, ang) \
-    PSMTXRotRad(rot, 'Y', ang); \
-    memcpy(&tmp, &g_pCamera->eye, sizeof(VecXYZ)); \
-    tmp.x = g_pCamera->eye.x - (px); \
-    tmp.y = g_pCamera->eye.y - (py); \
-    tmp.z = g_pCamera->eye.z - (pz); \
-    PSMTXMultVec(rot, (Vec*)&tmp, (Vec*)&tmp); \
-    tmp.x = tmp.x + (px); \
-    tmp.y = tmp.y + (py); \
-    tmp.z = tmp.z + (pz); \
-    memcpy(&g_pCamera->eye, &tmp, sizeof(VecXYZ))
 
 
 // Component c of the sample at t in segment i, times 6 (uniform cubic B-spline).
@@ -2601,8 +2543,8 @@ static inline void camSetView(void) {
 
 #define CAM_SCRIPT_START() \
     do { \
-        CTX->numMotions = camMotionTable_count(CAMF(u32*, 0x1B4)); \
-        memcpy(CTX->motion, camMotionTable_getEntry(CAMF(u32*, 0x1B4), CTX->motionId), 0x8000); \
+        CTX->numMotions = camMotionTable_count(g_pCamera->scripts[0].motionTable); \
+        memcpy(CTX->motion, camMotionTable_getEntry(g_pCamera->scripts[0].motionTable, CTX->motionId), 0x8000); \
         camScript_resetMotion(); \
         camMotion_relocate(CTX->motion); \
         camSetView(); \
@@ -2611,7 +2553,7 @@ static inline void camSetView(void) {
 // .text:0x00106E50 size:0x60
 BOOL camScript_loadMotionFile(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        *(void**)((u8*)&g_Camera + 0x1B4) = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
+        g_Camera.scripts[0].motionTable = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }
     return FALSE;
@@ -2619,48 +2561,48 @@ BOOL camScript_loadMotionFile(void) {
 
 // .text:0x00106DFC size:0x54
 void camScript_allocMotionBuffers(void) {
-    CAMSCRIPT_G(0).motion = _OSAllocFromHeap(4, 0x8000);
-    CAMSCRIPT_G(1).motion = _OSAllocFromHeap(4, 0x8000);
+    g_Camera.scripts[0].motion = _OSAllocFromHeap(4, 0x8000);
+    g_Camera.scripts[1].motion = _OSAllocFromHeap(4, 0x8000);
 }
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
 void camScript_initScripts(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        CAMG->scripts[i].numSplineKeys = 1;
-        CAMG->scripts[i].motionTime = 0;
-        CAMG->scripts[i].motionLength = 0;
-        CAMG->scripts[i].targetId = CAM_TARGET_NONE;
-        CAMG->scripts[i].runningInd = 0;
-        CAMG->scripts[i].motionLoopInd = 0;
-        CAMG->scripts[i]._09AF = 0;
-        CAMG->scripts[i]._09B0 = 0;
-        CAMG->scripts[i].sceneId = 0;
-        CAMG->scripts[i]._0928 = 0;
-        CAMG->scripts[i]._09B2 = 0;
-        CAMG->scripts[i].filterInd = 0;
-        CAMG->scripts[i]._09B3 = 0;
-        CAMG->scripts[i].followTargetInd = 0;
-        CAMG->scripts[i]._09B6 = 0;
-        CAMG->scripts[i].trackBoneInd = 0;
-        CAMG->scripts[i].aimFilterPrevOut.x = 0.0f;
-        CAMG->scripts[i].aimFilterPrevOut.y = 0.0f;
-        CAMG->scripts[i].aimFilterPrevOut.z = 0.0f;
-        CAMG->scripts[i].aimFilterPrevIn.x = 0.0f;
-        CAMG->scripts[i].aimFilterPrevIn.y = 0.0f;
-        CAMG->scripts[i].aimFilterPrevIn.z = 1.0f;
-        CAMG->scripts[i].lastTargetPos.x = 1.0f;
-        CAMG->scripts[i].lastTargetPos.y = 1.0f;
-        CAMG->scripts[i].lastTargetPos.z = 1.0f;
-        CAMG->scripts[i].eyeSpringStiffness = 7.0f;
-        CAMG->scripts[i].eyeSpringDamping = 2.0f;
-        CAMG->scripts[i].eyeSpringLength = 0.001f;
-        CAMG->scripts[i].aimSpringStiffness = 1.0f;
-        CAMG->scripts[i].aimSpringDamping = 2.0f;
-        CAMG->scripts[i].aimSpringLength = 0.001f;
-        CAMG->scripts[i]._094A = 0;
-        memset(CAMG->scripts[i].splineSegmentSteps, 0, sizeof(CAMG->scripts[i].splineSegmentSteps));
-        memcpy(&CAMG->scripts[i].eyeFilterPrevOut, &g_pCamera->target, sizeof(VecXYZ));
+        g_Camera.scripts[i].numSplineKeys = 1;
+        g_Camera.scripts[i].motionTime = 0;
+        g_Camera.scripts[i].motionLength = 0;
+        g_Camera.scripts[i].targetId = CAM_TARGET_NONE;
+        g_Camera.scripts[i].runningInd = 0;
+        g_Camera.scripts[i].motionLoopInd = 0;
+        g_Camera.scripts[i]._09AF = 0;
+        g_Camera.scripts[i]._09B0 = 0;
+        g_Camera.scripts[i].sceneId = 0;
+        g_Camera.scripts[i]._0928 = 0;
+        g_Camera.scripts[i]._09B2 = 0;
+        g_Camera.scripts[i].filterInd = 0;
+        g_Camera.scripts[i]._09B3 = 0;
+        g_Camera.scripts[i].followTargetInd = 0;
+        g_Camera.scripts[i]._09B6 = 0;
+        g_Camera.scripts[i].trackBoneInd = 0;
+        g_Camera.scripts[i].aimFilterPrevOut.x = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevOut.y = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevOut.z = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.x = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.y = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.z = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.x = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.y = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.z = 1.0f;
+        g_Camera.scripts[i].eyeSpringStiffness = 7.0f;
+        g_Camera.scripts[i].eyeSpringDamping = 2.0f;
+        g_Camera.scripts[i].eyeSpringLength = 0.001f;
+        g_Camera.scripts[i].aimSpringStiffness = 1.0f;
+        g_Camera.scripts[i].aimSpringDamping = 2.0f;
+        g_Camera.scripts[i].aimSpringLength = 0.001f;
+        g_Camera.scripts[i]._094A = 0;
+        memset(g_Camera.scripts[i].splineSegmentSteps, 0, sizeof(g_Camera.scripts[i].splineSegmentSteps));
+        memcpy(&g_Camera.scripts[i].eyeFilterPrevOut, &g_pCamera->target, sizeof(VecXYZ));
     }
     g_pCamera->splitScreenStarted = 0;
     camSpline_resetBoth();
@@ -2750,7 +2692,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
                 }
             }
         } else {
-            // Copies from the parameter slot itself rather than *out (original behaviour).
+            // BUG: copies the pointer and what follows it on the stack, not *out.
             memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
         }
         CTX->targetCharId = g_Fielders[sel].CharID;
@@ -2786,6 +2728,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
             }
             CTX->targetCharId = runner->charID;
         }
+        // BUG: the same as for the fielders.
         memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
     } else if (sel == CAM_TARGET_BALL) {
         memcpy(out, &g_Ball, sizeof(VecXYZ));
@@ -4156,17 +4099,17 @@ BOOL camScript_runCommands(void) {
     GameInitVariables* gs = &g_d_GameSettings;
     GameControlsStruct* gl = &g_GameLogic;
     u8* anim = animRelated;
-    int trackerB = g_Challenge.captain;
-    int trackerA = g_Challenge.difficulty;
+    int captain = g_Challenge.captain;
+    int difficulty = g_Challenge.difficulty;
     int value;
     int idx;
     int i;
     CamActor* captainActor;
     s32* table;
 
-    CAMF(s16, 0xA72) += 1;
-    if (CAMF(s16, 0xA72) == 10000) {
-        CAMF(s16, 0xA72) = 0;
+    g_pCamera->scripts[0].scriptFrame += 1;
+    if (g_pCamera->scripts[0].scriptFrame == 10000) {
+        g_pCamera->scripts[0].scriptFrame = 0;
     }
 
     if (ctx->waitFrames != 0) {
@@ -4184,30 +4127,30 @@ BOOL camScript_runCommands(void) {
         switch (ctx->cmd[0]) {
         case CAM_CMD_BEGIN:
             idx = g_pCamera->viewport;
-            ((CamGlobal*)g_pCamera)->scripts[idx].motionTime = 0;
-            CAMSCRIPT(idx).motionLength = 0;
-            CAMSCRIPT(idx).targetId = CAM_TARGET_NONE;
-            CAMSCRIPT(idx).eyeSpringStiffness = 9.0f;
-            CAMSCRIPT(idx).eyeSpringDamping = 2.0f;
-            CAMSCRIPT(idx).eyeSpringLength = 0.001f;
-            CAMSCRIPT(idx).aimSpringStiffness = 9.0f;
-            CAMSCRIPT(idx).aimSpringDamping = 2.0f;
-            CAMSCRIPT(idx).aimSpringLength = 0.001f;
-            CAMSCRIPT(idx).randomRoll = RandomInt_Sim(0x10000);
-            CAMSCRIPT(idx).crossfadeActive = 0;
-            CAMSCRIPT(idx)._09B2 = 0;
-            CAMSCRIPT(idx).filterInd = 0;
-            CAMSCRIPT(idx)._09B3 = 0;
-            CAMSCRIPT(idx).followTargetInd = 0;
-            CAMSCRIPT(idx).followHeadingInd = 0;
-            CAMSCRIPT(idx).ballCamActive = 0;
-            CAMSCRIPT(idx).targetBone = -1;
-            CAMSCRIPT(idx).prevTargetBone = CAMSCRIPT(idx).targetBone;
-            CAMSCRIPT(idx).targetOffsetIdx = 0;
-            CAMSCRIPT(idx).splitScreenInd = 0;
-            CAMSCRIPT(idx).trackBoneInd = 0;
-            CAMSCRIPT(idx).finishedInd = 0;
-            CAMF(s16, 0xA72) = 0;
+            g_pCamera->scripts[idx].motionTime = 0;
+            g_pCamera->scripts[idx].motionLength = 0;
+            g_pCamera->scripts[idx].targetId = CAM_TARGET_NONE;
+            g_pCamera->scripts[idx].eyeSpringStiffness = 9.0f;
+            g_pCamera->scripts[idx].eyeSpringDamping = 2.0f;
+            g_pCamera->scripts[idx].eyeSpringLength = 0.001f;
+            g_pCamera->scripts[idx].aimSpringStiffness = 9.0f;
+            g_pCamera->scripts[idx].aimSpringDamping = 2.0f;
+            g_pCamera->scripts[idx].aimSpringLength = 0.001f;
+            g_pCamera->scripts[idx].randomRoll = RandomInt_Sim(0x10000);
+            g_pCamera->scripts[idx].crossfadeActive = 0;
+            g_pCamera->scripts[idx]._09B2 = 0;
+            g_pCamera->scripts[idx].filterInd = 0;
+            g_pCamera->scripts[idx]._09B3 = 0;
+            g_pCamera->scripts[idx].followTargetInd = 0;
+            g_pCamera->scripts[idx].followHeadingInd = 0;
+            g_pCamera->scripts[idx].ballCamActive = 0;
+            g_pCamera->scripts[idx].targetBone = -1;
+            g_pCamera->scripts[idx].prevTargetBone = g_pCamera->scripts[idx].targetBone;
+            g_pCamera->scripts[idx].targetOffsetIdx = 0;
+            g_pCamera->scripts[idx].splitScreenInd = 0;
+            g_pCamera->scripts[idx].trackBoneInd = 0;
+            g_pCamera->scripts[idx].finishedInd = 0;
+            g_pCamera->scripts[0].scriptFrame = 0;
             ctx->cmd += 1;
             continue;
         case CAM_CMD_END:
@@ -4224,7 +4167,7 @@ BOOL camScript_runCommands(void) {
                     lbl_3_common_bss_1323C->frame = v;
                 }
             }
-            CAMSCRIPT(g_pCamera->viewport).splitScreenInd = 0;
+            g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
             setScissorMode(1);
             anim[0xAD] = 0;
             ctx->finishedInd = 1;
@@ -4326,7 +4269,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 4;
             continue;
         case CAM_CMD_SET_RANDOM_MOTION:
-            table = CAM_SCRIPT_TABLE(ctx->cmd[1]);
+            table = camMotionSets[ctx->cmd[1]];
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[2])];
             CTX->motionTime = 0;
             camScript_startMotion();
@@ -4334,9 +4277,9 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE:
             if (CTX->hitAngle > 1000) {
-                table = CAM_SCRIPT_TABLE(ctx->cmd[1]);
+                table = camMotionSets[ctx->cmd[1]];
             } else {
-                table = CAM_SCRIPT_TABLE(ctx->cmd[2]);
+                table = camMotionSets[ctx->cmd[2]];
             }
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
             CTX->motionTime = 0;
@@ -4345,9 +4288,9 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND:
             if (g_Batter.batterHand == BATTING_HAND_LEFT) {
-                table = CAM_SCRIPT_TABLE(ctx->cmd[1]);
+                table = camMotionSets[ctx->cmd[1]];
             } else {
-                table = CAM_SCRIPT_TABLE(ctx->cmd[2]);
+                table = camMotionSets[ctx->cmd[2]];
             }
             CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
             CTX->motionTime = 0;
@@ -4405,6 +4348,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_WAIT_RUNNER_ADVANCE:
             camScript_advanceTime();
+            // BUG: adds the offset to the flag instead of runnerAdvanceFrames. No script uses the command.
             if (g_Stats.playFrameCounter != CTX->runnerAdvancedInd[ctx->cmd[1]] + ctx->cmd[2]) {
                 break;
             }
@@ -4460,14 +4404,14 @@ BOOL camScript_runCommands(void) {
             break;
         case CAM_CMD_GOTO_IF_SCORER_FROM_THIRD:
             if (CTX->lastRunnerScored == 3) {
-                ctx->cmd = CAM_LABEL(ctx->cmd[1]);
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
             }
             continue;
         case CAM_CMD_GOTO_IF_BODY_CHECK:
             if (CTX->bodyCheckFrame != 0) {
-                ctx->cmd = CAM_LABEL(ctx->cmd[1]);
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
             }
@@ -4480,7 +4424,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_SCENE_LENGTH:
-            CAMF(s16, 0xA72) = 0;
+            g_pCamera->scripts[0].scriptFrame = 0;
             lbl_3_common_bss_1323C->endFrame = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
@@ -4506,9 +4450,9 @@ BOOL camScript_runCommands(void) {
             if (lbl_3_common_bss_1323C->endFrame - 1 != lbl_3_common_bss_1323C->frame) {
                 break;
             }
-            if (CAMF(u16, 0xAAA) == 0) {
-                CAMF(u16, 0xAAA) = 1;
-                CAMF(s16, 0xAAE) = 2;
+            if (g_pCamera->scripts[0].holdPictureActive == 0) {
+                g_pCamera->scripts[0].holdPictureActive = 1;
+                g_pCamera->scripts[0].holdPictureFrames = 2;
                 insertSceneTask(fn_3_21DE4, 6);
             }
             ctx->cmd += 1;
@@ -4556,7 +4500,7 @@ BOOL camScript_runCommands(void) {
             CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
-            f32 d;
+            f32 frames;
             lbl_3_common_bss_1323C->walkMode = 3;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
@@ -4567,19 +4511,19 @@ BOOL camScript_runCommands(void) {
                 memcpy(&lbl_3_common_bss_1323C->walks[idx], &entry->pos, sizeof(VecXYZ));
                 lbl_3_common_bss_1323C->walks[idx].dist =
                     0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->walks[idx], (Vec*)&actor->pos));
-                d = actor->animFramesLeft / 2;
-                if (d == 0.0f) {
-                    d = 1.0f;
+                frames = actor->animFramesLeft / 2;
+                if (frames == 0.0f) {
+                    frames = 1.0f;
                 }
-                lbl_3_common_bss_1323C->walks[idx].speed = lbl_3_common_bss_1323C->walks[idx].dist / d;
-                lbl_3_common_bss_1323C->walks[idx].walkFrames = d;
+                lbl_3_common_bss_1323C->walks[idx].speed = lbl_3_common_bss_1323C->walks[idx].dist / frames;
+                lbl_3_common_bss_1323C->walks[idx].walkFrames = frames;
                 lbl_3_common_bss_1323C->walks[idx].stopFrames = characterWalkStopFrames[actor->charId];
             }
             ctx->cmd += 2;
             continue;
         }
         case CAM_CMD_GOTO:
-            ctx->cmd = CAM_LABEL(ctx->cmd[1]);
+            ctx->cmd = camSceneScripts[ctx->cmd[1]];
             continue;
         case CAM_CMD_ROLL_RANDOM:
             CTX->randomRoll = RandomInt_Sim(0x10000);
@@ -4587,30 +4531,30 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_SET_MOTION_ROLLED:
             value = CTX->randomRoll % ctx->cmd[2];
-            CTX->motionId = CAM_SCRIPT_TABLE(ctx->cmd[1] + value)[ctx->cmd[3]];
+            CTX->motionId = camMotionSets[ctx->cmd[1] + value][ctx->cmd[3]];
             CTX->motionTime = 0;
             camScript_startMotion();
             ctx->cmd += 4;
             continue;
         case CAM_CMD_CROSSFADE:
-            if (CAMF(u16, 0xAA8) == 0) {
-                CAMF(u16, 0xAA8) = 1;
-                CAMF(s16, 0xAAC) = ctx->cmd[1];
+            if (g_pCamera->scripts[0].crossfadeActive == 0) {
+                g_pCamera->scripts[0].crossfadeActive = 1;
+                g_pCamera->scripts[0].crossfadeFrames = ctx->cmd[1];
                 insertSceneTask(fn_3_21C90, 6);
             }
             ctx->cmd += 2;
             continue;
         case CAM_CMD_HOLD_PICTURE:
-            if (CAMF(u16, 0xAAA) == 0) {
-                CAMF(u16, 0xAAA) = 1;
-                CAMF(s16, 0xAAE) = ctx->cmd[1];
+            if (g_pCamera->scripts[0].holdPictureActive == 0) {
+                g_pCamera->scripts[0].holdPictureActive = 1;
+                g_pCamera->scripts[0].holdPictureFrames = ctx->cmd[1];
                 insertSceneTask(fn_3_21DE4, 6);
             }
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_MOTION_ROLLED_BY_BATTER_HAND: {
-            int first = (g_Batter.batterHand == BATTING_HAND_LEFT) ? ctx->cmd[1] : ctx->cmd[2];
-            CTX->motionId = CAM_SCRIPT_TABLE(first + CTX->randomRoll % ctx->cmd[3])[ctx->cmd[4]];
+            int firstSet = (g_Batter.batterHand == BATTING_HAND_LEFT) ? ctx->cmd[1] : ctx->cmd[2];
+            CTX->motionId = camMotionSets[firstSet + CTX->randomRoll % ctx->cmd[3]][ctx->cmd[4]];
             CTX->motionTime = 0;
             camScript_startMotion();
             ctx->cmd += 5;
@@ -4694,11 +4638,11 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_TARGET_DEFAULT_BONE: {
-            int k = CTX->targetId;
-            if (k < CAM_TARGET_BATTER_RUNNER && k >= 0) {
-                CTX->targetBone = lbl_3_data_3B4C[g_Fielders[k].CharID];
-            } else if (k < CAM_TARGET_BALL && k >= 0) {
-                CTX->targetBone = lbl_3_data_3B4C[g_Runners[k - CAM_TARGET_BATTER_RUNNER].charID];
+            int target = CTX->targetId;
+            if (target < CAM_TARGET_BATTER_RUNNER && target >= 0) {
+                CTX->targetBone = lbl_3_data_3B4C[g_Fielders[target].CharID];
+            } else if (target < CAM_TARGET_BALL && target >= 0) {
+                CTX->targetBone = lbl_3_data_3B4C[g_Runners[target - CAM_TARGET_BATTER_RUNNER].charID];
             }
             ctx->cmd += 2;
             continue;
@@ -4720,8 +4664,8 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_START_SPLIT_SCREEN:
         case CAM_CMD_START_SPLIT_SCREEN_BY_BATTER_HAND: {
-            int a;
-            int b;
+            int scene;
+            int secondScene;
             CTX->splitScreenInd = 1;
             if (ctx->cmd[2] >= 0) {
                 setScissorMode(2);
@@ -4731,28 +4675,28 @@ BOOL camScript_runCommands(void) {
                 anim[0xAD] = 0;
             }
             if (ctx->cmd[0] == CAM_CMD_START_SPLIT_SCREEN) {
-                a = ctx->cmd[1];
-                b = ctx->cmd[2];
+                scene = ctx->cmd[1];
+                secondScene = ctx->cmd[2];
             } else if (g_Batter.batterHand == BATTING_HAND_LEFT) {
-                a = ctx->cmd[1];
-                b = ctx->cmd[2];
+                scene = ctx->cmd[1];
+                secondScene = ctx->cmd[2];
             } else {
-                a = ctx->cmd[3];
-                b = ctx->cmd[4];
+                scene = ctx->cmd[3];
+                secondScene = ctx->cmd[4];
             }
-            CAMSCRIPT(1).activeInd = 1;
-            CAMSCRIPT(1).useScriptFov = 1;
-            CAMSCRIPT(1)._09AF = 1;
-            CAMSCRIPT(1)._09B0 = 1;
-            CAMSCRIPT(1).finishedInd = 0;
-            CAMSCRIPT(1).waitFrames = 0;
-            CAMSCRIPT(1).holdSimulationFrames = 0;
-            CAMSCRIPT(1).sceneId = b;
-            CAMSCRIPT(1).runningInd = 1;
-            CAMSCRIPT(1).motionTime = 0;
-            CAMSCRIPT(1).updateState = 0;
-            CAMSCRIPT(1).cmd = CAM_LABEL(b);
-            CAMSCRIPT(0).cmd = CAM_LABEL(a);
+            g_pCamera->scripts[1].activeInd = 1;
+            g_pCamera->scripts[1].useScriptFov = 1;
+            g_pCamera->scripts[1]._09AF = 1;
+            g_pCamera->scripts[1]._09B0 = 1;
+            g_pCamera->scripts[1].finishedInd = 0;
+            g_pCamera->scripts[1].waitFrames = 0;
+            g_pCamera->scripts[1].holdSimulationFrames = 0;
+            g_pCamera->scripts[1].sceneId = secondScene;
+            g_pCamera->scripts[1].runningInd = 1;
+            g_pCamera->scripts[1].motionTime = 0;
+            g_pCamera->scripts[1].updateState = 0;
+            g_pCamera->scripts[1].cmd = camSceneScripts[secondScene];
+            g_pCamera->scripts[0].cmd = camSceneScripts[scene];
             g_pCamera->splitScreenStarted = 1;
             break;
         }
@@ -4789,7 +4733,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
             if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
-                ctx->cmd = CAM_LABEL(ctx->cmd[1]);
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
                 ctx->cmd += 2;
             }
@@ -4894,7 +4838,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_GIVE_CAPTAIN_CUP:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, trackerA);
+            fn_80011358(value, difficulty);
             ctx->cmd += 1;
             continue;
         case CAM_CMD_TAKE_CAPTAIN_CUP:
@@ -4908,14 +4852,14 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_LOAD_FIELDER_MODELS: {
             CamTaskNode* created = (CamTaskNode*)insertSceneTask(loadFielderModelsTask, 4);
-            item->_10 = 0;
-            created->_22 = 0;
-            created->_1E = 0;
+            item->modelsLoadedInd = 0;
+            created->state = 0;
+            created->slot = 0;
             ctx->cmd += 1;
             continue;
         }
         case CAM_CMD_WAIT_FIELDER_MODELS:
-            if (item->_10 == 1) {
+            if (item->modelsLoadedInd == 1) {
                 ctx->cmd += 1;
             }
             break;
@@ -4937,14 +4881,14 @@ BOOL camScript_runCommands(void) {
             }
             break;
         case CAM_CMD_SHOW_FIELDERS:
-            for (i = 0; i < 9; i++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 fn_3_21C7C(i, ctx->cmd[1]);
             }
             ctx->cmd += 2;
             break;
         case CAM_CMD_WAIT_SCRIPT_FRAME:
             camScript_advanceTime();
-            if (ctx->cmd[1] > CAMF(s16, 0xA72)) {
+            if (ctx->cmd[1] > g_pCamera->scripts[0].scriptFrame) {
                 break;
             }
             ctx->cmd += 2;
@@ -4952,7 +4896,7 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_WAIT_CHAMPIONSHIP_POSE:
             camScript_advanceTime();
             lbl_3_common_bss_1323C->championshipPoseFrame += 1;
-            if ((f32)lbl_3_common_bss_1323C->championshipPoseFrame >= 2.0f * championshipPoseFrames[trackerB]) {
+            if ((f32)lbl_3_common_bss_1323C->championshipPoseFrame >= 2.0f * championshipPoseFrames[captain]) {
                 ctx->cmd += 1;
                 continue;
             }
@@ -4977,35 +4921,35 @@ BOOL camScript_runCommands(void) {
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void loadFielderModelsTask(void) {
     CamTaskNode* item = (CamTaskNode*)currentDrawingItem;
-    switch (item->_22) {
+    switch (item->state) {
     case 0:
-        item->_22 = 1;
+        item->state = 1;
         break;
     case 1: {
-        u16 i = item->_1E;
+        u16 i = item->slot;
         CamActor* obj = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
             if (i < 9) {
-                item->_1E = i + 1;
-                item->_22 = 0;
+                item->slot = i + 1;
+                item->state = 0;
             } else {
-                item->_22 = 2;
+                item->state = 2;
             }
         } else if (obj == NULL || LoadModel(obj) != 0) {
-            if (item->_1E < 9) {
-                item->_1E = item->_1E + 1;
-                item->_22 = 0;
+            if (item->slot < 9) {
+                item->slot = item->slot + 1;
+                item->state = 0;
             } else {
-                item->_22 = 2;
+                item->state = 2;
             }
         }
         break;
     }
     case 2:
-        item->_0C->_10 = 1;
+        item->parent->modelsLoadedInd = 1;
         removeCurrentDrawingItem();
-        item->_22 = 0;
+        item->state = 0;
         break;
     }
 }
@@ -5055,7 +4999,7 @@ void camSpline_resetBoth(void) {
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     int i;
     for (i = 0; i < 2; i++) {
-        sp = SPL(i);
+        sp = &g_Camera.scripts[i].spline;
         sp->numPts = 0;
         sp->_08 = 0;
         sp->up = up;
@@ -5075,7 +5019,7 @@ void camSpline_resetBoth(void) {
 
 // .text:0x000FD51C size:0x8C mapped:0x8073C5B0
 void camSpline_reset(int idx) {
-    CamSpline* sp = SPL(idx);
+    CamSpline* sp = &g_Camera.scripts[idx].spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     sp->numPts = 0;
     sp->_08 = 0;
@@ -5204,30 +5148,29 @@ void camScript_startMotion(void) {
 void camScript_initMotions(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        g_CamScriptContext.script = &CAMSCRIPT_G(i);
+        g_CamScriptContext.script = &g_Camera.scripts[i];
         CAM_SCRIPT_START();
         camScript_snapView();
     }
 }
 
-#define CAM (g_CamScriptContext.script)
 
 
 static inline void camera_setScene(s32 scene) {
-    CamScript *cam = CAM;
+    CamScript *cam = CTX;
 
     cam->activeInd = TRUE;
-    CAM->useScriptFov = TRUE;
-    CAM->_09AF = TRUE;
-    CAM->_09B0 = TRUE;
+    CTX->useScriptFov = TRUE;
+    CTX->_09AF = TRUE;
+    CTX->_09B0 = TRUE;
     cam->finishedInd = 0;
     cam->waitFrames = 0;
     cam->holdSimulationFrames = 0;
-    CAM->sceneId = scene;
-    CAM->cmd = camSceneScripts[scene];
-    CAM->runningInd = TRUE;
-    CAM->motionTime = 0;
-    CAM->updateState = 0;
+    CTX->sceneId = scene;
+    CTX->cmd = camSceneScripts[scene];
+    CTX->runningInd = TRUE;
+    CTX->motionTime = 0;
+    CTX->updateState = 0;
 }
 
 static inline void camera_startReplayScene(int kind) {
@@ -5299,17 +5242,17 @@ void camera_switchScene(int scene) {
 
 // .text:0x000FBD70 size:0x3C
 void camScript_stop(void) {
-    CamScript *cam = CAM;
+    CamScript *cam = CTX;
 
     cam->_09AF = FALSE;
-    CAM->_09B0 = FALSE;
-    CAM->runningInd = FALSE;
-    CAM->activeInd = FALSE;
-    CAM->_09B6 = FALSE;
+    CTX->_09B0 = FALSE;
+    CTX->runningInd = FALSE;
+    CTX->activeInd = FALSE;
+    CTX->_09B6 = FALSE;
     cam->finishedInd = 0;
 }
 
 // .text:0x000FBD58 size:0x18
 void camScript_releaseFov(void) {
-    CAM->useScriptFov = FALSE;
+    CTX->useScriptFov = FALSE;
 }
