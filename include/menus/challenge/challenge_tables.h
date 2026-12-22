@@ -7,14 +7,15 @@
 #include "game/challenge/challenge_state.h"
 
 /* Challenge mode tables shared by the map, shop, minigame, records and movie
- * code. A [CHALLENGE_CAPTAIN_COUNT] index is a CHALLENGE_CAPTAIN, a [4] index
- * the difficulty and a [CHALLENGE_MINIGAME_OPPONENT_COUNT] index one of the
+ * code. A [CHALLENGE_CAPTAIN_COUNT] index is a CHALLENGE_CAPTAIN, a
+ * [CHALLENGE_DIFFICULTY_COUNT] index the difficulty and a [CHALLENGE_MINIGAME_OPPONENT_COUNT] index one of the
  * minigame opponents, unless noted. */
 
 #define CHALLENGE_CAPTAIN_COUNT 6 // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
 #define CHALLENGE_MAP_CAPTAIN_COUNT 7 // the six captains, then Bowser Jr. at index 6
 #define CHALLENGE_MAP_CAPTAIN_BOWSER_JR 6 // Bowser Jr.'s entry in the map captain tables
 #define CHALLENGE_MINIGAME_OPPONENT_COUNT 5 // the five minigame opponents, one per host on the map
+#define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
 
 #define CHALLENGE_MAP_NODE_COUNT 51
 
@@ -39,10 +40,10 @@ typedef struct MovieCue {
     s32 value;
 } MovieCue; // size: 0xC
 
-extern u8 challengeBowserJrCounterStart[4];         // starting value of ChallengeState 0x4418 and 0x4419
-extern s16 challengeRandomEncounterChances[4][4];     // percent chances, [difficulty][ChallengeState 0x442B]
+extern u8 challengeBowserJrCounterStart[CHALLENGE_DIFFICULTY_COUNT];         // starting value of ChallengeState 0x4418 and 0x4419
+extern s16 challengeRandomEncounterChances[CHALLENGE_DIFFICULTY_COUNT][4];     // percent chances, [difficulty][ChallengeState 0x442B]
 extern E(u8, MINI_GAME_ID) challengeMinigameIds[CHALLENGE_MINIGAME_OPPONENT_COUNT];
-extern s16 barrierBreakEventTimers[4];
+extern s16 barrierBreakEventTimers[CHALLENGE_DIFFICULTY_COUNT];
 extern s16 challengeCaptainStepCues[CHALLENGE_CAPTAIN_COUNT][3];     // animation length and the two sound cues, counted back from its end
 extern Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT];
 extern Vec challengeMapExtraActorPositions[6];        // start positions of map actors 7-12
@@ -53,7 +54,7 @@ extern ChallengeMapObjectPlacement recordsMapObjectPlacements[4];
 extern s16 challengeShopItemIsStarItem[CHALLENGE_SHOP_ITEM_COUNT]; // 1 for the captains' star items
 extern E(s16, CHAR_ID) challengeShopItemCharacters[CHALLENGE_SHOP_ITEM_COUNT];
 extern s16 challengeShopItemIsEquippable[CHALLENGE_SHOP_ITEM_COUNT]; // 1 for the items used one at a time
-extern s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4]; // [item][difficulty]
+extern s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][CHALLENGE_DIFFICULTY_COUNT]; // [item][difficulty]
 extern f32 challengeMinigameScoreCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3]; // coins per point after a win, [opponent][_3A]
 extern s32 challengeMinigameWinCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3];   // coins added to that
 extern s32 challengeMinigameLossCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3];  // coins after a loss

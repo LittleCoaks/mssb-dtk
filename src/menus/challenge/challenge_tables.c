@@ -9,8 +9,8 @@
  * minigame coins, movie cues and camera presets. Only other files read them.
  * The unreferenced ones carry the type their neighbours and values suggest. */
 
-u8 challengeBowserJrCounterStart[4] = { 5, 3, 2, 1 };
-s16 challengeRandomEncounterChances[4][4] = {
+u8 challengeBowserJrCounterStart[CHALLENGE_DIFFICULTY_COUNT] = { 5, 3, 2, 1 };
+s16 challengeRandomEncounterChances[CHALLENGE_DIFFICULTY_COUNT][4] = {
     { 0, 0, 0, 1 },
     { 20, 20, 10, 1 },
     { 30, 20, 10, 1 },
@@ -20,7 +20,7 @@ E(u8, MINI_GAME_ID) challengeMinigameIds[CHALLENGE_MINIGAME_OPPONENT_COUNT] = {
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT,
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_PIRANHA_PANIC,
 };
-s16 barrierBreakEventTimers[4] = { 80, 100, 120, 150 };
+s16 barrierBreakEventTimers[CHALLENGE_DIFFICULTY_COUNT] = { 80, 100, 120, 150 };
 s16 lbl_2_data_2E74[6] = { 14, 14, 14, 14, 14, 20 }; // unreferenced
 s16 challengeCaptainStepCues[CHALLENGE_CAPTAIN_COUNT][3] = {
     { 16, 7, 15 }, { 22, 8, 19 }, { 17, 8, 17 },
@@ -117,7 +117,7 @@ E(s16, CHAR_ID) challengeShopItemCharacters[CHALLENGE_SHOP_ITEM_COUNT] = {
 s16 challengeShopItemIsEquippable[CHALLENGE_SHOP_ITEM_COUNT] = {
     1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 };
-s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4] = {
+s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][CHALLENGE_DIFFICULTY_COUNT] = {
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_NICE_BAT
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_POWER_BAT
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_SUPER_BALL
