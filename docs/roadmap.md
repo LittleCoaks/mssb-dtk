@@ -53,7 +53,6 @@ What exists:
 To do:
 
 - Do the same for `GYQP01` and the demos: run the carry-over script and compile the shared source.
-- Decide whether the README badges count one version or show one set per version.
 
 ## 2. Organization
 
@@ -115,6 +114,5 @@ Naming and cleanup need the same reading of the code, so do both for a folder at
 
 ## Open questions
 
-- Which versions count toward the badges and the 100% claim?
 - How much `#if` is acceptable in one file before the versions should have separate files?
 - How far should cleanup go when the only form that matches is an odd one?

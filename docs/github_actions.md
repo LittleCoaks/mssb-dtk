@@ -47,9 +47,12 @@ request, forks included.
   secrets, so the container pull relies on the package's "Manage Actions
   access" Read grant for this repository; `GHCR_TOKEN` is not available to
   them.
-- **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
-  turns `report.json` into shields.io endpoint files, and
-  `tools/progress_history.py` adds the report to `history.json` and redraws
+- **Progress badges and chart:** on pushes to `main`, the `badges` job waits for
+  the `build` and `versions` jobs. `tools/progress_badges.py` turns the USA
+  `report.json` into shields.io endpoint files and writes one badge for each
+  version (`--version`): the share of its code linked from source. A version
+  with no report keeps its last badge.
+  `tools/progress_history.py` adds the USA report to `history.json` and redraws
   `progress.svg` and `progress_dark.svg`. All of these are force-pushed to the
   `badges` branch, which holds one commit; `history.json` is read back from it
   on the next run. The first run starts from `tools/progress_history_seed.json`,
