@@ -413,13 +413,13 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_RUN:
-        mainMenuRelated();
+        mainMenu_update();
         break;
     }
 }
 
 // .text:0x00001F30 size:0x8B0 mapped:0x80640FC4
-void mainMenuRelated(void) {
+void mainMenu_update(void) {
     u8 *p1;
     u8 *p2;
     controllerInputStruct input;

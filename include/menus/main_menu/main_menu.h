@@ -12,7 +12,7 @@ void mainMenu_resetSceneFlags(void);
 void moveCursorVertical(int *cursor, u8 port, int count);
 void fn_2_1DC4(void);
 void mainMenu_selectMode(void);
-void mainMenuRelated(void);
+void mainMenu_update(void);
 void mainMenuScreen(void);
 void setDemoRosterFromCaptain(void);
 void setDemoRosterWarioVsDK(void);
