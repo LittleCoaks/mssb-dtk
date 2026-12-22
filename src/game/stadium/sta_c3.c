@@ -147,7 +147,7 @@ static YoshiPlantPlacement parkPlantData[11] = {
 static u8 enumObjTypeInFile_ARRAY_807ca604[0x14] = { 1, 3, 4, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0 };
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 // MWCC lays these out in reverse declaration order, so they are declared from the
 // highest address (plantAnimationPointers, 0xAE18) down to lbl_3_bss_AE00.
@@ -169,13 +169,13 @@ static inline void playPlantSound(s32 sound) {
     u8 vol;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2];
+        vol = toyFieldHazardSoundMix[sound * 2];
     } else {
         vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
     }
     voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2 + 1];
+        vol = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {
         vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
     }

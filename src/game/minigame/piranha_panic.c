@@ -55,7 +55,7 @@ extern VecXYZ pP_spawnerPositions[][4];
 extern f32 fielderHitboxesForGarlicKnockout[];
 
 extern u8 lbl_800EFBA4[0x10];
-extern u16 lbl_3_data_81FC[0x30];
+extern u16 minigameSoundIDs[0x30];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 pP_timeLimitSeconds[8];
@@ -317,7 +317,7 @@ void piranhaPanicLiveBall(void) {
     if (PP.framesRemaining != 0) {
         PP.framesRemaining--;
         if (PP.framesRemaining < 600 && PP.framesRemaining != 0 && PP.framesRemaining % 60 == 0) {
-            callSfx(lbl_3_data_81FC[0x28]);
+            callSfx(minigameSoundIDs[0x28]);
         }
     }
     pP_UpdateBalls();

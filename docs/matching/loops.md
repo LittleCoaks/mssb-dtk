@@ -115,7 +115,7 @@ The bone-search loops in the target run once. The counter is 0 on entry, so the 
 seen: main/Unknown/File_0x80013680, main/Unknown/File_0x800127f8, debug/debug/character_viewer
 
 ### One-entry code folds a member offset, or a call's `lwz` takes r4 behind a pool constant → one-trip `for` on a counter
-fn_3_BD80C draws the only actor of a table built with `ActorObjectInitTable(1)`. As straight-line code it folded the star marker's 0x3E4 into every load and loaded the rotation call's table pointer into r4 (99.37). `for (i = 0; i < 1; i++) { star = &g_SceneEffects.starMarker + i; ... entries[i] ... }` matched.
+stadiumStar_setTransforms draws the only actor of a table built with `ActorObjectInitTable(1)`. As straight-line code it folded the star marker's 0x3E4 into every load and loaded the rotation call's table pointer into r4 (99.37). `for (i = 0; i < 1; i++) { star = &g_SceneEffects.starMarker + i; ... entries[i] ... }` matched.
 The tracer's stage listing shows two effects. Add propagation runs while the marker `addi` is still based on the loop's pointer and leaves it; the loop pass then removes the one-trip loop, and no later pass folds the `addi`. Constant propagation turns `entries[i]` into a dead `li r3, 0x44` before each `addi r3`. The dead `li` lasts until colouring, so the pre-allocation scheduler issues the table `lwz` after the pool constant's `lfs` and it gets r3; without it the `lwz` issues right after the constant's `lis`, lives across the constant's address registers and gets r4.
 A walking `star++`, fixed `[0]` indices inside the loop, a `HugeAnimStruct*` local and a base-pointer local indexed as `stars[i]` scored 94.98 to 99.31.
 seen: game/game/animation/scene_effects

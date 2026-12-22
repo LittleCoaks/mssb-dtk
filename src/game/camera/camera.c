@@ -59,7 +59,7 @@ static struct {
 } cameraShake;
 static u32 lbl_3_bss_40;
 extern u8 g_UnkSimulation_31AC0[];
-extern u8* lbl_3_common_bss_1323C;
+extern u8* g_pCutsceneState;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
@@ -1404,7 +1404,7 @@ void cameraRelated(void) {
     } else if (status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY || status == GAME_STATUS_PAUSED ||
                status == GAME_STATUS_0xC) {
         resetCameraScene();
-    } else if (lbl_3_common_bss_1323C[0x25C] != 0) {
+    } else if (g_pCutsceneState[0x25C] != 0) {
         camScript_update();
         resetCameraScene();
     } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC && g_Stats.replayReason != 1) {

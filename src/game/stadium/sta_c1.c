@@ -221,7 +221,7 @@ extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_800BDF70(StadiumModel* model);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 // Same DOL global other stadium files see as `extern u8 hugeAnimStruct[0x3154]`
 // (raw byte view; the struct's real layout is only partly known -- see
@@ -533,13 +533,13 @@ static inline void playCastleSound(s32 sound) {
     stadium = g_d_GameSettings.StadiumID;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2];
+        vol = toyFieldHazardSoundMix[sound * 2];
     } else {
         vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2];
     }
     voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, vol, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        vol = lbl_3_data_84B8[sound * 2 + 1];
+        vol = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {
         vol = stadiumHazardSoundFxRelated[stadium * 0x1E + sound * 2 + 1];
     }
@@ -1086,11 +1086,11 @@ void thwomp_bounceOffSoundAndVisualFx(void) {
     castleQueueHitMarker((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2);
 
     stadiumID = g_d_GameSettings.StadiumID;
-    vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[8]
+    vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[8]
                                                                     : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 8];
     voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 4, vol, 0x3f, 0);
     val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-              ? lbl_3_data_84B8[9]
+              ? toyFieldHazardSoundMix[9]
               : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 9];
     sndFXCtrl(voice, 0x5b, val);
 }

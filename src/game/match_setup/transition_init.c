@@ -31,13 +31,13 @@ typedef struct TransitionScreenState {
 } TransitionScreenState;
 
 #define ANIM_OBJ(i) ((TransitionObject*)hugeAnimStruct.objects[i])
-extern TransitionScreenState* lbl_3_common_bss_1323C;
+extern TransitionScreenState* g_pCutsceneState;
 extern u8 animRelated[0x124];
 extern f32 charSelectFielderPositions[3];
 
 extern void clearAnimationRelatedPointers(void);
-extern void resetAnimationFlags(void);
-extern void resetAnimationFlags2(void);
+extern void hideAllFielderModels(void);
+extern void hideAllRunnerModels(void);
 extern void resetAnimRelatedPointer(void);
 extern void ballAnimations(void);
 extern void displayBallTrail(void);
@@ -49,7 +49,7 @@ extern void updateAtBatEffects(void);
 extern void animatePracticeScene(void);
 extern void animateMatchScene(void);
 extern void fn_3_6916C(void);
-extern void fn_3_674E0(void);
+extern void resetPlayAnimationStates(void);
 extern void initAnimStruct(void);
 extern void fn_3_B93C8(int arg);
 
@@ -67,9 +67,9 @@ void graphicsFunction_nonMiniGame(void) {
     mode = settings->GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
         g_Practice.practiceType_1 == 6) {
-        fn_3_6C000();
+        practice_showOnlySelectedCharacter();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
-        if (lbl_3_common_bss_1323C->_25C != 0) {
+        if (g_pCutsceneState->_25C != 0) {
             syncAnimObjectsToFieldersAndRunners();
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
@@ -77,8 +77,8 @@ void graphicsFunction_nonMiniGame(void) {
                     (mode == GAME_TYPE_PRACTICE && g_Practice.tutorialState == 0)) &&
                    !(mode == GAME_TYPE_TOY_FIELD && status == GAME_STATUS_PAUSED)) {
             clearAnimationRelatedPointers();
-            resetAnimationFlags();
-            resetAnimationFlags2();
+            hideAllFielderModels();
+            hideAllRunnerModels();
             resetAnimRelatedPointer();
             g_UnkSound_32718._07 = 0;
         } else {
@@ -99,12 +99,12 @@ void graphicsFunction_nonMiniGame(void) {
 }
 
 // .text:0x0006C150 size:0x88 mapped:0x806AB1E4
-void fn_3_6C150(void) {
+void initMatchAnimationState(void) {
     *(s16*)&animRelated[0x9E] = -1;
     *(s16*)&animRelated[0xA0] = -1;
     *(s16*)&animRelated[0xA2] = -1;
     fn_3_6916C();
-    fn_3_674E0();
+    resetPlayAnimationStates();
     initAnimStruct();
     if (g_d_GameSettings.minigamesEnabled) {
         hugeAnimStruct._307E = 0;
@@ -135,7 +135,7 @@ void setDefaultPlayTrackingVariables2(void) {
 }
 
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094
-void fn_3_6C000(void) {
+void practice_showOnlySelectedCharacter(void) {
     int i;
     TransitionObject* obj;
 
@@ -167,20 +167,20 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     InMemRunnerType* runner;
 
     clearAnimationRelatedPointers();
-    resetAnimationFlags();
-    resetAnimationFlags2();
+    hideAllFielderModels();
+    hideAllRunnerModels();
     g_UnkSound_32718._07 = 0;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
-        if (lbl_3_common_bss_1323C->_240[i] < 0) {
+        if (g_pCutsceneState->_240[i] < 0) {
             continue;
         }
         obj = ANIM_OBJ(i);
         if (obj == NULL) {
             continue;
         }
-        obj->_25D = lbl_3_common_bss_1323C->_261[i];
+        obj->_25D = g_pCutsceneState->_261[i];
         if (i <= 8) {
-            lbl_3_common_bss_1323C->_26E[i] = 0;
+            g_pCutsceneState->_26E[i] = 0;
             if (g_Fielders[i].rosterLocation != -1) {
                 obj->x = g_Fielders[i].pos.x;
                 obj->y = g_Fielders[i].pos.y;
@@ -189,7 +189,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
             }
         } else if (i <= 12) {
             runner = &g_Runners[i - 9];
-            lbl_3_common_bss_1323C->_26E[i] = 0;
+            g_pCutsceneState->_26E[i] = 0;
             if (runner->rosterID != -1) {
                 obj->x = runner->position.x;
                 obj->y = runner->position.y;

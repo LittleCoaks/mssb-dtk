@@ -6,7 +6,7 @@
 
 #define ANIM_SLOT_COUNT 13
 
-/* One row of the setup tables (animSetupEntries, animSetupFielderEntries, lbl_3_data_1D28). */
+/* One row of the setup tables (animSetupEntries, animSetupFielderEntries, animSetupScriptEntries). */
 typedef struct AnimSetupEntry {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ f32 _0C;
@@ -43,7 +43,7 @@ typedef struct AnimObject {
     /*0x279*/ u8 _279;
 } AnimObject;
 
-/* The block pointed to by lbl_3_common_bss_1323C. */
+/* The block pointed to by g_pCutsceneState. */
 typedef struct AnimScreenState {
     /*0x000*/ AnimStateSlot slots[ANIM_SLOT_COUNT];
     /*0x23C*/ s16 _23C;

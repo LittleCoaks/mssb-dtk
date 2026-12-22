@@ -23,10 +23,10 @@
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
 
-extern u16 lbl_3_data_81FC[];
+extern u16 minigameSoundIDs[];
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
-extern u8 lbl_3_data_84B8[];
+extern u8 toyFieldHazardSoundMix[];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_800EFBA4[];
@@ -38,15 +38,15 @@ extern struct {
     u8 _A[6];
 } menuHeaderScreens[];
 extern s16 lbl_3_data_189C4[3][7];
-extern s16 lbl_3_data_D638[8];
-extern u16 lbl_3_data_91AC[8];
+extern s16 offScreenCharacterBounds[8];
+extern u16 offScreenArrowFrames[8];
 extern UIRecordDescriptor toyFieldBallResultBannerRecords[];
 extern s16 toyFieldBallResultBannerElements[];
 extern UIRecordDescriptor toyFieldMiniMapRecords[];
 extern u16 toyFieldRunsScoredBannerElements[];
 extern UIRecordDescriptor toyFieldCoinsX2Records[];
 extern UIRecordDescriptor toyFieldRunsScoredBannerRecords[];
-extern UIRecordDescriptor lbl_3_data_8FCC[];
+extern UIRecordDescriptor toyFieldTurnEndBannerRecords[];
 extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
 
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
@@ -390,12 +390,12 @@ static inline SND_VOICEID toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + idOffset,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                         ? lbl_3_data_84B8[fxOffset]
+                                         ? toyFieldHazardSoundMix[fxOffset]
                                          : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[fxOffset + 1]
+                  ? toyFieldHazardSoundMix[fxOffset + 1]
                   : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset + 1]);
     return voice;
 }
@@ -653,7 +653,7 @@ void fn_3_ED2F4(void) {
 
 // .text:0x000ED2A8 size:0x4C
 void fn_3_ED2A8(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_8FCC);
+    addGraphicsElementToScene(currentDrawingItem, toyFieldTurnEndBannerRecords);
     currentDrawingItem->func = fn_3_ED244;
 }
 
@@ -1575,7 +1575,7 @@ void toyfield_offScreenCharacterImage(void) {
 
     if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_turnEndState == 0 &&
         g_Minigame.turnOverStatus == 0) {
-        s16* bounds = lbl_3_data_D638;
+        s16* bounds = offScreenCharacterBounds;
 
         for (i = 0; i < 3; i++) {
             slot = g_Minigame.playerSlots.participantSlot[i];
@@ -1602,8 +1602,8 @@ void toyfield_offScreenCharacterImage(void) {
 
             if (sx <= (px = bounds[1])) {
                 dir = 2;
-                if (sx > lbl_3_data_D638[0]) {
-                    alphaX = 255.0f * (1.0f - (f32)(sx - lbl_3_data_D638[0]) / (f32)(px - lbl_3_data_D638[0]));
+                if (sx > offScreenCharacterBounds[0]) {
+                    alphaX = 255.0f * (1.0f - (f32)(sx - offScreenCharacterBounds[0]) / (f32)(px - offScreenCharacterBounds[0]));
                 }
             } else if (sx >= (px = bounds[3])) {
                 dir = 5;
@@ -1652,7 +1652,7 @@ void toyfield_offScreenCharacterImage(void) {
             } else {
                 OFFSCREEN_RECORD(scene, i)->rgba = alphaY | (OFFSCREEN_RECORD(scene, i)->rgba & ~0xFF);
             }
-            OFFSCREEN_RECORD(scene, i)->frame = lbl_3_data_91AC[dir] << 16;
+            OFFSCREEN_RECORD(scene, i)->frame = offScreenArrowFrames[dir] << 16;
         }
     } else {
         animRelated[0x97] = 0;
@@ -1697,10 +1697,10 @@ void minigame_pointsTally(void) {
             if (scene->_18 != 0) {
                 if (g_Minigame.grandPrixRound >= 6) {
                     OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x170;
-                    callSfx(lbl_3_data_81FC[0x36]);
+                    callSfx(minigameSoundIDs[0x36]);
                 } else {
                     OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x16F;
-                    callSfx(lbl_3_data_81FC[0x25]);
+                    callSfx(minigameSoundIDs[0x25]);
                 }
             } else {
                 if (g_Minigame.toyField_turnNumber == 0) {

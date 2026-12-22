@@ -20,12 +20,12 @@ typedef struct RunnerDrawingNode {
     /*0x22*/ s16 _22;
 } RunnerDrawingNode;
 
-extern AnimScreenState *lbl_3_common_bss_1323C;
+extern AnimScreenState *g_pCutsceneState;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 // .text:0x00021C7C size:0x14
-void fn_3_21C7C(int slot, int value) {
-    lbl_3_common_bss_1323C->_261[slot] = value;
+void cutscene_setActorDisplayState(int slot, int value) {
+    g_pCutsceneState->_261[slot] = value;
 }
 
 // .text:0x00021BDC size:0xA0
@@ -51,7 +51,7 @@ void fn_3_21BDC(void) {
 }
 
 // .text:0x00021AA8 size:0x134
-void fn_3_21AA8(void) {
+void homeRunTrot_shakeCameraOnFootsteps(void) {
     RunnerDrawingNode *node = (RunnerDrawingNode *)currentDrawingItem;
     InMemRunnerType *runner = &g_Runners[0];
     AnimObject *obj = ANIM_OBJ(9);
@@ -73,13 +73,13 @@ void fn_3_21AA8(void) {
         if ((obj->_279 & 2) || (obj->_279 & 1)) {
             camera_startShake();
         }
-        if (lbl_3_common_bss_1323C->_27E == 0) {
+        if (g_pCutsceneState->_27E == 0) {
             node->_22 = 3;
         }
         break;
     case 3:
         camera_stopShake();
-        lbl_3_common_bss_1323C->_27E = 0;
+        g_pCutsceneState->_27E = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->currentDrawingItem->_10 = 1;
         removeCurrentDrawingItem();
         node->_22 = 0;

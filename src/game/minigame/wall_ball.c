@@ -42,7 +42,7 @@ extern u32 wallBall_nCoinsToGenerate[];
 extern s8 wallBall_aiOffsetChance[4][7];
 extern s8 wallBall_aiOffsetRange[4][2];
 extern s8 wallBall_aiPerfectMissChance[];
-extern s16 lbl_3_data_5F3C[];
+extern s16 chargePitchFrames[];
 extern f32 wallBall_pitcherWaitingOffsets[];
 extern f32 fieldingStartingCoords_regular[];
 extern VecXYZ wallBall_wallPosTable[];
@@ -1248,7 +1248,7 @@ void wallBallMultiplayer_AIControl(void) {
             base->wallBallAISwitchVar = WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR;
             break;
         case WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR:
-            if (g_Pitcher.windupCountdownUntilBallReleased < lbl_3_data_5F3C[2]) {
+            if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[2]) {
                 base->wallBallAISwitchVar = WALL_BALL_AI_STATE_UNKNOWN_9;
             } else {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;

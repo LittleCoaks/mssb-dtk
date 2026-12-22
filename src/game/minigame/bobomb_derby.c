@@ -97,7 +97,7 @@ typedef struct {
 extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
-    maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
+    launchFirework((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
 
 static inline BOOL bOD_isCurrentRoster(s8 i) {
     return i == g_Minigame.rosterID;
@@ -181,7 +181,7 @@ void bOD_AmbientFireworks(void) {
             count = rand() % 4 + 4;
         }
 
-        maybeFireworks((int)&pos, (int)&cam->eye, count, 0);
+        launchFirework((int)&pos, (int)&cam->eye, count, 0);
         lbl_3_bss_B699 = !lbl_3_bss_B699;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;

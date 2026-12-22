@@ -44,13 +44,13 @@ extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callb
 extern void fn_8001AAA4(void);
 extern void fn_3_6AEC0(void);
 extern void startAudioFileLoaderTask(u8 id, void* callback);
-extern void fn_3_90764(void);
+extern void soundBank_pushMinigameStadiumGroup(void);
 extern void soundBank_pushStadiumGroup(void);
 extern void soundBank_pushCharacterGroup(void);
 extern void soundBank_pushMinigameGroups(void);
-extern void fn_3_91064(void);
+extern void soundBank_pushPracticeGroups(void);
 extern void sound_relocateSoundTables(void);
-extern int fn_3_90928(void);
+extern int soundBank_loadMenuGroupStep(void);
 extern void stadiumSetupRelated(void);
 extern void practice_loadCharacterData(void);
 extern void fn_8001A3FC(int);
@@ -59,7 +59,7 @@ extern void fn_8001A25C(void);
 extern int practiceModel_loadStep(void);
 extern void loadSomeDataFile(void);
 extern void someAllocFunction(void);
-extern int maybeLoadHUDObjectFromMemory(void);
+extern int sceneFx_requestEffectFile(void);
 extern int mm_LoadCommonArchiveStep(void);
 extern void relocateTextBank(TextBank* bank);
 extern int calledWhenStartingMatch(void);
@@ -149,7 +149,7 @@ static inline s16 getRosterSlotCharID(u8 slot) {
 }
 
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
-void fn_3_5A28C(void) {
+void loadMatchFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_UnkSimulation_31AC0.step) {
@@ -262,7 +262,7 @@ void fn_3_5A28C(void) {
 }
 
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
-void fn_3_59F40(void) {
+void loadMinigameFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_UnkSimulation_31AC0.step) {
@@ -275,7 +275,7 @@ void fn_3_59F40(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             startAudioFileLoaderTask(0x2D, soundBank_pushStadiumGroup);
         } else {
-            startAudioFileLoaderTask(0x2E, fn_3_90764);
+            startAudioFileLoaderTask(0x2E, soundBank_pushMinigameStadiumGroup);
         }
         g_UnkSimulation_31AC0.step++;
         break;
@@ -307,7 +307,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 7:
-        if (maybeLoadHUDObjectFromMemory()) {
+        if (sceneFx_requestEffectFile()) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -372,13 +372,13 @@ void fn_3_59F40(void) {
 }
 
 // .text:0x00059C2C size:0x314 mapped:0x80698CC0
-void fn_3_59C2C(void) {
+void loadPracticeFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_UnkSimulation_31AC0.step) {
     case 0:
         item->state = 0;
-        startAudioFileLoaderTask(3, fn_3_91064);
+        startAudioFileLoaderTask(3, soundBank_pushPracticeGroups);
         g_UnkSimulation_31AC0.step++;
         break;
     case 1:
@@ -434,7 +434,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 11:
-        if (fn_3_90928()) {
+        if (soundBank_loadMenuGroupStep()) {
             sound_crowd_EffectsStruct._2C = 0;
             g_UnkSimulation_31AC0.step++;
         }
@@ -474,7 +474,7 @@ void fn_3_59C2C(void) {
 }
 
 // .text:0x00059BCC size:0x60 mapped:0x80698C60
-int fn_3_59BCC(int arg0) {
+int reloadFieldModelsStep(int arg0) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     if (arg0 < 1) {
@@ -497,13 +497,13 @@ void loadToyFieldCharacterFiles(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < 4; i++) {
             HugeAnimPlayer* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())fn_3_59AC0, player);
+            queueFileLoad(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
         }
     }
 }
 
 // .text:0x00059AE4 size:0x3C mapped:0x80698B78
-int fn_3_59AE4(void) {
+int updateToyFieldCharacterLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         return updateFileLoadQueue();
     }
@@ -511,7 +511,7 @@ int fn_3_59AE4(void) {
 }
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
-void fn_3_59AC0(int arg0, int arg1, int arg2) {
+void toyFieldCharacterFile_onLoaded(int arg0, int arg1, int arg2) {
     fn_80017D28(arg2);
 }
 

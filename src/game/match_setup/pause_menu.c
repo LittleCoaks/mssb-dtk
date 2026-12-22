@@ -40,11 +40,11 @@ extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[2][9][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 lbl_800EFBA4[];
-extern u8 lbl_3_data_F918[];
+extern u8 pauseMenuOptions[];
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-void fn_3_AE900(void);
-void fn_3_ADEDC(void);
+void pauseMenu_handleBattingTeamInput(void);
+void pauseMenu_handleFieldingTeamInput(void);
 void exitMenu_resetFrame(void);
 void initFielders(void);
 void setPitcherStatsToInMemPitcher(int arg0);
@@ -55,13 +55,13 @@ extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 
 void loadPauseMenu(void);
-void fn_3_AE334(void);
+void pauseMenu_updateFieldingTeamMenu(void);
 void pauseMenu_resumeAfterLineupChange(void);
 void positionSwap(void);
 void controlOptionsMenu(void);
 void positionSwapScreenInputs(void);
 BOOL championshipScreenGraphics(void);
-void fn_3_AEC50(void);
+void pauseMenu_updateBattingTeamMenu(void);
 
 // Applies each human team's auto-run and auto-fielding options to the game logic.
 static inline void pauseMenu_applyTeamControlOptions(int i) {
@@ -239,7 +239,7 @@ void pauseMenu_update(void) {
         loadPauseMenu();
         break;
     case 2:
-        fn_3_AE334();
+        pauseMenu_updateFieldingTeamMenu();
         break;
     case 3:
         pauseMenu_resumeAfterLineupChange();
@@ -256,7 +256,7 @@ void pauseMenu_update(void) {
         howToPlayScreen();
         break;
     case 9:
-        fn_3_AEC50();
+        pauseMenu_updateBattingTeamMenu();
         break;
     case 10:
         pauseMenu_resumeMatch();
@@ -389,7 +389,7 @@ void pauseMenu_initPitcherCatcherSlots(void) {
     }
 }
 
-void fn_3_AEC50(void) {
+void pauseMenu_updateBattingTeamMenu(void) {
     BOOL flag;
     s32 i;
     int result;
@@ -413,7 +413,7 @@ void fn_3_AEC50(void) {
         }
         break;
     case 2:
-        fn_3_AE900();
+        pauseMenu_handleBattingTeamInput();
         pauseControl._12 = 0;
         break;
     case 3:
@@ -427,7 +427,7 @@ void fn_3_AEC50(void) {
         }
         break;
     case 4:
-        switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9]) {
+        switch (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 9]) {
         case 0:
             pauseMenu_setScreen(0xA);
             break;
@@ -440,7 +440,7 @@ void fn_3_AEC50(void) {
         }
         break;
     case 6:
-        result = lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9];
+        result = pauseMenuOptions[(flag << 4) + pauseControl.cursor + 9];
         switch (result) {
         case 3:
             pauseMenu_setScreen(0xB);
@@ -495,7 +495,7 @@ void fn_3_AEC50(void) {
     }
 }
 
-void fn_3_AE900(void) {
+void pauseMenu_handleBattingTeamInput(void) {
     int flag;
     int i;
 
@@ -505,7 +505,7 @@ void fn_3_AE900(void) {
     }
     if (pauseControl._004[1] & INPUT_BUTTON_START) {
         for (i = 1; i < 7; i++) {
-            if (lbl_3_data_F918[(flag << 4) + i + 8] == 0) {
+            if (pauseMenuOptions[(flag << 4) + i + 8] == 0) {
                 pauseControl.cursor = i - 1;
                 break;
             }
@@ -516,7 +516,7 @@ void fn_3_AE900(void) {
     }
 
     if (pauseControl._004[1] & INPUT_BUTTON_A) {
-        switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9]) {
+        switch (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 9]) {
         case 6:
             exitMenu_resetFrame();
             pauseControl.state = 7;
@@ -554,9 +554,9 @@ void fn_3_AE900(void) {
     }
 
     if (pauseControl._004[1] & INPUT_BUTTON_B) {
-        if (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9] != 0) {
+        if (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 9] != 0) {
             for (i = 1; i < 7; i++) {
-                if (lbl_3_data_F918[(flag << 4) + i + 8] == 0) {
+                if (pauseMenuOptions[(flag << 4) + i + 8] == 0) {
                     pauseControl.cursor = i - 1;
                     break;
                 }
@@ -570,7 +570,7 @@ void fn_3_AE900(void) {
 
     if (pauseControl._004[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor == 0) {
-            pauseControl.cursor = lbl_3_data_F918[(flag << 4) + 8] - 1;
+            pauseControl.cursor = pauseMenuOptions[(flag << 4) + 8] - 1;
         } else {
             pauseControl.cursor = pauseControl.cursor - 1;
         }
@@ -580,7 +580,7 @@ void fn_3_AE900(void) {
 
     if (pauseControl._004[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor = pauseControl.cursor + 1;
-        if (pauseControl.cursor >= lbl_3_data_F918[(flag << 4) + 8]) {
+        if (pauseControl.cursor >= pauseMenuOptions[(flag << 4) + 8]) {
             pauseControl.cursor = 0;
         }
         pauseMenu_playSound(0x1B7, 0);
@@ -607,7 +607,7 @@ void pauseMenu_resumeMatch(void) {
     SetGameStatus(GAME_STATUS_DEFAULT);
 }
 
-void fn_3_AE334(void) {
+void pauseMenu_updateFieldingTeamMenu(void) {
     BOOL flag;
     s32 i;
     int result;
@@ -635,7 +635,7 @@ void fn_3_AE334(void) {
         }
         break;
     case 2:
-        fn_3_ADEDC();
+        pauseMenu_handleFieldingTeamInput();
         pauseControl._12 = 0;
         break;
     case 3:
@@ -649,7 +649,7 @@ void fn_3_AE334(void) {
         }
         break;
     case 4:
-        switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1]) {
+        switch (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1]) {
         case 0:
             pauseMenu_setScreen(3);
             break;
@@ -662,7 +662,7 @@ void fn_3_AE334(void) {
         }
         break;
     case 6:
-        result = lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1];
+        result = pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1];
         switch (result) {
         case 3:
             pauseMenu_setScreen(4);
@@ -717,7 +717,7 @@ void fn_3_AE334(void) {
     }
 }
 
-void fn_3_ADEDC(void) {
+void pauseMenu_handleFieldingTeamInput(void) {
     int flag;
     int i;
 
@@ -727,7 +727,7 @@ void fn_3_ADEDC(void) {
     }
     if (pauseControl._201 != FALSE) {
         if (pauseControl._204[g_GameLogic.teamFielding] != FALSE) {
-            if (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1] == 0) {
+            if (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1] == 0) {
                 if (pauseControl._206 <= 0) {
                     pauseMenu_setStickMode(INPUT_BUTTON_A);
                 }
@@ -737,7 +737,7 @@ void fn_3_ADEDC(void) {
                 }
             }
         } else {
-            if (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1] == 3) {
+            if (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1] == 3) {
                 if (pauseControl._206 <= 0) {
                     pauseMenu_setStickMode(INPUT_BUTTON_A);
                 }
@@ -751,7 +751,7 @@ void fn_3_ADEDC(void) {
 
     if (pauseControl._004[1] & INPUT_BUTTON_START) {
         for (i = 1; i < 7; i++) {
-            if (lbl_3_data_F918[(flag << 4) + i] == 0) {
+            if (pauseMenuOptions[(flag << 4) + i] == 0) {
                 pauseControl.cursor = i - 1;
                 break;
             }
@@ -762,7 +762,7 @@ void fn_3_ADEDC(void) {
     }
 
     if (pauseControl._004[1] & INPUT_BUTTON_A) {
-        switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1]) {
+        switch (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1]) {
         case 6:
             exitMenu_resetFrame();
             pauseControl.state = 7;
@@ -801,9 +801,9 @@ void fn_3_ADEDC(void) {
     }
 
     if (pauseControl._004[1] & INPUT_BUTTON_B) {
-        if (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1] != 0) {
+        if (pauseMenuOptions[(flag << 4) + pauseControl.cursor + 1] != 0) {
             for (i = 1; i < 7; i++) {
-                if (lbl_3_data_F918[(flag << 4) + i] == 0) {
+                if (pauseMenuOptions[(flag << 4) + i] == 0) {
                     pauseControl.cursor = i - 1;
                     break;
                 }
@@ -817,7 +817,7 @@ void fn_3_ADEDC(void) {
 
     if (pauseControl._004[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor == 0) {
-            pauseControl.cursor = lbl_3_data_F918[(flag << 4)] - 1;
+            pauseControl.cursor = pauseMenuOptions[(flag << 4)] - 1;
         } else {
             pauseControl.cursor = pauseControl.cursor - 1;
         }
@@ -827,7 +827,7 @@ void fn_3_ADEDC(void) {
 
     if (pauseControl._004[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor = pauseControl.cursor + 1;
-        if (pauseControl.cursor >= lbl_3_data_F918[(flag << 4)]) {
+        if (pauseControl.cursor >= pauseMenuOptions[(flag << 4)]) {
             pauseControl.cursor = 0;
         }
         pauseMenu_playSound(0x1B7, 0);
@@ -1357,7 +1357,7 @@ u8 CommonUIFiles_pauseMenu[992] = {
     ASSET_BYTES(ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL),
 };
 
-u8 lbl_3_data_F918[32] = {
+u8 pauseMenuOptions[32] = {
     0x05, 0x00, 0x03, 0x04, 0x05, 0x06, 0x00, 0x00, 0x04, 0x00, 0x04, 0x05, 0x06, 0x00, 0x00, 0x00,
     0x07, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x06, 0x00, 0x01, 0x02, 0x04, 0x05, 0x06, 0x00,
 };

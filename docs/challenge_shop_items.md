@@ -37,7 +37,7 @@ Use `CHALLENGE_SHOP_ITEM` from `game/challenge/challenge_items.h` to index it.
   6..17 to specific captain Star Skill types. Its duplicate check of index 2
   is preserved; this naming pass does not change that existing logic.
 - `src/game/stats/stat_lookups.c` reads index 5 and adds element 10 of
-  `lbl_3_data_5FC4`: `50.0f`, also verified in the original game REL.
+  `shopItemStatMultipliers`: `50.0f`, also verified in the original game REL.
 - `src/game/fielding/fielder.c` reads index 3 or the former `_4F` for the
   fielding bonus.
 - The original menus function `fn_2_4C6A8` clears **20** bytes starting at

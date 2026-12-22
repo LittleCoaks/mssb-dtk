@@ -234,7 +234,7 @@ typedef void (*GardenHitFn)(int idx, int arg1, void* hit);
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 extern UIRecordDescriptor peachGardenRecords[];
 extern u8 lbl_3_data_10F7C[];
 extern u8 lbl_3_data_10F84[];
@@ -1102,12 +1102,12 @@ void fn_3_F9164(GardenBlockObj* obj) {
     stadiumID = g_d_GameSettings.StadiumID;
     voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                          g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                             ? lbl_3_data_84B8[sfx * 2]
+                             ? toyFieldHazardSoundMix[sfx * 2]
                              : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
                          0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[sfx * 2 + 1]
+                  ? toyFieldHazardSoundMix[sfx * 2 + 1]
                   : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
     hitFxState[slot] = HIT_FX_START;
     hitFxPos[slot].x = g_Ball.AtBat_Contact_BallPos.x;

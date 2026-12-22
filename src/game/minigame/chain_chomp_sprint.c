@@ -52,7 +52,7 @@ extern void chainChomp_spawnTrailEffect(s32 duration);
 extern void chainChomp_stopTrailEffect(void);
 
 extern u8 lbl_800EFBA4[];
-extern u16 lbl_3_data_81FC[];
+extern u16 minigameSoundIDs[];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[][5];
 extern VecXYZ ccs_chompStartPos;
@@ -332,7 +332,7 @@ void chainChompSpringMainFun(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-        callSfx(lbl_3_data_81FC[40]);
+        callSfx(minigameSoundIDs[40]);
     }
     ccsAI_update();
     ccs_running_main();

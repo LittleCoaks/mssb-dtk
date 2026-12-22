@@ -26,7 +26,7 @@ int soundBank_pushMinigameGroups(void) {
 }
 
 // .text:0x00091064 size:0x48
-int fn_3_91064(void) {
+int soundBank_pushPracticeGroups(void) {
     pushSoundGroup(0x1C, audioFileDescriptors.files[3]);
     pushSoundGroup(0x36, audioFileDescriptors.files[3]);
     return 0;
@@ -224,7 +224,7 @@ void soundBank_unloadStadium(void) {
 }
 
 // .text:0x00090928 size:0x88
-BOOL fn_3_90928(void) {
+BOOL soundBank_loadMenuGroupStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (sound_crowd_EffectsStruct._2C == 0) {
@@ -238,7 +238,7 @@ BOOL fn_3_90928(void) {
 }
 
 // .text:0x000908E8 size:0x40
-void fn_3_908E8(void) {
+void soundBank_unloadMenuGroup(void) {
     popSoundGroupChecked();
     freeMemoryBlock(audioFileDescriptors.files[0x25]);
     audioFileDescriptors.files[0x25] = NULL;
@@ -276,7 +276,7 @@ int soundBank_pushStadiumGroup(void) {
 }
 
 // .text:0x00090764 size:0x34
-int fn_3_90764(void) {
+int soundBank_pushMinigameStadiumGroup(void) {
     pushSoundGroup(0x33, audioFileDescriptors.files[0x2E]);
     return 0;
 }

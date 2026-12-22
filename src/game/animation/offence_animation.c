@@ -24,8 +24,8 @@ typedef struct OffenceAnimObject {
 
 #define ANIM_OBJ(i) ((OffenceAnimObject*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
-extern u8 lbl_3_data_6EF0[8];
-extern u8* lbl_3_common_bss_1323C;
+extern u8 runnerHiddenAtBat[8];
+extern u8* g_pCutsceneState;
 extern void resetAnimationRelatedPointers(void);
 extern void AnimBlr(void);
 extern void minigameUpdateResultsScene(void);
@@ -41,14 +41,14 @@ void animateOffence(void) {
     E(s8, CHAR_ID) charId;
 
     if (HUGE_ANIM_HIDE_RUNNERS != FALSE) {
-        resetAnimationFlags2();
+        hideAllRunnerModels();
         return;
     }
 
     if (g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
         g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_TRANSITION &&
         g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
-        resetAnimationFlags2();
+        hideAllRunnerModels();
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
             minigameUpdateResultsScene();
         }
@@ -56,7 +56,7 @@ void animateOffence(void) {
     }
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING) {
-        resetAnimationFlags2();
+        hideAllRunnerModels();
         return;
     }
 
@@ -102,8 +102,8 @@ void animateOffence(void) {
             runnerObj->zeroB = 0.0f;
         }
         if (g_Stats.replayInd != FALSE) {
-            runnerObj->displayState = lbl_3_common_bss_1323C[i + 0x261];
-        } else if (lbl_3_data_6EF0[i] != FALSE && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
+            runnerObj->displayState = g_pCutsceneState[i + 0x261];
+        } else if (runnerHiddenAtBat[i] != FALSE && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
                    g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING &&
                    (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                     g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
@@ -119,7 +119,7 @@ void fn_3_6C4CC(void) {
 }
 
 // .text:0x0006C454 size:0x78
-void resetAnimationFlags2(void) {
+void hideAllRunnerModels(void) {
     int i;
 
     for (i = 0; i < 4; i++) {

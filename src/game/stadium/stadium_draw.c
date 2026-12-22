@@ -485,7 +485,7 @@ void drawStadiumObjects(void) {
     }
     g_SceneEffects[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
     if (g_SceneEffects[0x3E0]) {
-        sunRelated(getCameraByMode(0)->view);
+        updateSunScreenPos(getCameraByMode(0)->view);
     }
     fn_3_B8C08(getCameraByMode(0)->view);
     STADIUM_DRAW_STATE->rotation += STADIUM_DRAW_STATE->rotationSpeed;

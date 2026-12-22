@@ -19,12 +19,12 @@ typedef struct AnimVsRow {
 
 #define VS_ROW_COUNT 33
 
-extern AnimScreenState *lbl_3_common_bss_1323C;
+extern AnimScreenState *g_pCutsceneState;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern AnimVsRow vsSituations[VS_ROW_COUNT];
 extern AnimSetupEntry animSetupEntries[];
 extern AnimSetupEntry animSetupFielderEntries[];
-extern AnimSetupEntry lbl_3_data_1D28[];
+extern AnimSetupEntry animSetupScriptEntries[];
 extern u8 *animSetupScripts[];
 
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
@@ -36,12 +36,12 @@ extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int 
 void initializeAnimations(void) {
     s32 i;
 
-    for (lbl_3_common_bss_1323C->_25C = (i = 0); i < VS_ROW_COUNT; i++) {
+    for (g_pCutsceneState->_25C = (i = 0); i < VS_ROW_COUNT; i++) {
         vsSituations[i]._34 = 0;
         vsSituations[i]._38 = 0;
         vsSituations[i]._3C = 0;
     }
-    lbl_3_common_bss_1323C->_27B = 0;
+    g_pCutsceneState->_27B = 0;
 }
 
 // .text:0x00024F24 size:0x1D8
@@ -51,26 +51,26 @@ void animSetup_startScript(int scriptIndex) {
     s32 i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        lbl_3_common_bss_1323C->_240[i] = -1;
+        g_pCutsceneState->_240[i] = -1;
     }
-    lbl_3_common_bss_1323C->_25C = 1;
-    lbl_3_common_bss_1323C->_23C = 0;
-    lbl_3_common_bss_1323C->_27C = 0;
-    lbl_3_common_bss_1323C->_25D = scriptIndex;
-    lbl_3_common_bss_1323C->_25F = 1;
-    lbl_3_common_bss_1323C->_27D = 0;
-    lbl_3_common_bss_1323C->_27E = 0;
-    lbl_3_common_bss_1323C->_25A = 0;
-    lbl_3_common_bss_1323C->_280 = 1;
+    g_pCutsceneState->_25C = 1;
+    g_pCutsceneState->_23C = 0;
+    g_pCutsceneState->_27C = 0;
+    g_pCutsceneState->_25D = scriptIndex;
+    g_pCutsceneState->_25F = 1;
+    g_pCutsceneState->_27D = 0;
+    g_pCutsceneState->_27E = 0;
+    g_pCutsceneState->_25A = 0;
+    g_pCutsceneState->_280 = 1;
 
-    lbl_3_common_bss_1323C->_23E = *cursor * 10;
+    g_pCutsceneState->_23E = *cursor * 10;
     if (*++cursor == 0xFD) {
         extraRoll = 2;
         cursor++;
     }
-    lbl_3_common_bss_1323C->_25E = *cursor++;
+    g_pCutsceneState->_25E = *cursor++;
     if (extraRoll != 0) {
-        lbl_3_common_bss_1323C->_25E += RandomInt_Sim(extraRoll);
+        g_pCutsceneState->_25E += RandomInt_Sim(extraRoll);
     }
     for (;;) {
         u8 index = *cursor;
@@ -78,7 +78,7 @@ void animSetup_startScript(int scriptIndex) {
             break;
         }
         cursor++;
-        lbl_3_common_bss_1323C->_240[lbl_3_data_1D28[index].slot] = index;
+        g_pCutsceneState->_240[animSetupScriptEntries[index].slot] = index;
     }
 }
 
@@ -91,9 +91,9 @@ void animSetup_clearSlots(void) {
     int i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        lbl_3_common_bss_1323C->_240[i] = -1;
-        memset(&lbl_3_common_bss_1323C->slots[i], 0, sizeof(AnimStateSlot));
-        lbl_3_common_bss_1323C->_261[i] = 0;
+        g_pCutsceneState->_240[i] = -1;
+        memset(&g_pCutsceneState->slots[i], 0, sizeof(AnimStateSlot));
+        g_pCutsceneState->_261[i] = 0;
     }
 }
 
@@ -102,20 +102,20 @@ void animSetup_resetState(int value) {
     int i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
-        lbl_3_common_bss_1323C->_240[i] = -1;
-        memset(&lbl_3_common_bss_1323C->slots[i], 0, sizeof(AnimStateSlot));
-        lbl_3_common_bss_1323C->_261[i] = 0;
+        g_pCutsceneState->_240[i] = -1;
+        memset(&g_pCutsceneState->slots[i], 0, sizeof(AnimStateSlot));
+        g_pCutsceneState->_261[i] = 0;
     }
     resetAndRunAnimations(0);
-    lbl_3_common_bss_1323C->_25C = 1;
-    lbl_3_common_bss_1323C->_23C = 0;
-    lbl_3_common_bss_1323C->_27C = 0;
-    lbl_3_common_bss_1323C->_25D = value;
-    lbl_3_common_bss_1323C->_25F = 1;
-    lbl_3_common_bss_1323C->_27D = 0;
-    lbl_3_common_bss_1323C->_27E = 0;
-    lbl_3_common_bss_1323C->_25A = 0;
-    lbl_3_common_bss_1323C->_280 = 1;
+    g_pCutsceneState->_25C = 1;
+    g_pCutsceneState->_23C = 0;
+    g_pCutsceneState->_27C = 0;
+    g_pCutsceneState->_25D = value;
+    g_pCutsceneState->_25F = 1;
+    g_pCutsceneState->_27D = 0;
+    g_pCutsceneState->_27E = 0;
+    g_pCutsceneState->_25A = 0;
+    g_pCutsceneState->_280 = 1;
 }
 
 // .text:0x00024ADC size:0x2E0
@@ -129,7 +129,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
 
     entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
-    lbl_3_common_bss_1323C->_240[slot] = setupIndex;
+    g_pCutsceneState->_240[slot] = setupIndex;
     if (slot <= 8) {
         obj = ANIM_OBJ(slot);
         if (entry->_19 == 0) {
@@ -139,7 +139,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             }
         }
         direction = entry->_0C;
-        lbl_3_common_bss_1323C->slots[slot]._0C = direction;
+        g_pCutsceneState->slots[slot]._0C = direction;
         g_Fielders[slot].desiredMovementDirection = direction;
         if (obj != NULL) {
             obj->_44 = entry->_0C;
@@ -150,8 +150,8 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         } else {
             animFlag = g_Fielders[slot].throwingHandedness;
         }
-        lbl_3_common_bss_1323C->_261[slot] = 1;
-        lbl_3_common_bss_1323C->_26E[slot] = 1;
+        g_pCutsceneState->_261[slot] = 1;
+        g_pCutsceneState->_26E[slot] = 1;
     } else if (slot <= 12) {
         obj = ANIM_OBJ(slot);
         if (slot == 10) {
@@ -175,16 +175,16 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             }
         }
         direction = entry->_0C;
-        lbl_3_common_bss_1323C->slots[slot]._0C = direction;
+        g_pCutsceneState->slots[slot]._0C = direction;
         runner->runningAngle = direction;
         if (obj != NULL) {
             obj->_44 = entry->_0C;
             obj->_25D = 1;
         }
-        lbl_3_common_bss_1323C->_261[slot] = 1;
-        lbl_3_common_bss_1323C->_26E[slot] = 1;
+        g_pCutsceneState->_261[slot] = 1;
+        g_pCutsceneState->_26E[slot] = 1;
         if (slot == 9) {
-            if (lbl_3_common_bss_1323C->_25D == 0 || lbl_3_common_bss_1323C->_25D == 1) {
+            if (g_pCutsceneState->_25D == 0 || g_pCutsceneState->_25D == 1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
                 } else {
@@ -217,14 +217,14 @@ void animSetup_applyFielderEntry(int setupIndex) {
 
     for (i = 0; i < 9; i++) {
         if (slot == g_Fielders[i].rosterLocSkippingCap) {
-            lbl_3_common_bss_1323C->_240[i] = setupIndex;
+            g_pCutsceneState->_240[i] = setupIndex;
             if (entry->_19 == 0) {
                 memcpy(&g_Fielders[i], entry, 0xC);
             }
             direction = entry->_0C;
-            lbl_3_common_bss_1323C->slots[i]._0C = direction;
+            g_pCutsceneState->slots[i]._0C = direction;
             g_Fielders[i].desiredMovementDirection = direction;
-            lbl_3_common_bss_1323C->_261[i] = 1;
+            g_pCutsceneState->_261[i] = 1;
             AnimateCharacter(i, entry->animId, entry->_16, entry->_17, entry->_18, entry->_12, 0, 0);
         }
     }

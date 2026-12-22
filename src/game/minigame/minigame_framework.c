@@ -123,7 +123,7 @@ extern int fn_80016F7C(void);
 extern int soundBank_loadMinigamePlayersStep(void);
 extern s8 minigameHelpPageIDs[8][3][5];
 extern void fn_80035B50(int arg0);
-extern void fn_3_908E8(void);
+extern void soundBank_unloadMenuGroup(void);
 extern void fn_800189B8(void);
 extern int loadStadiumUIFile(void);
 extern void fn_80018B74(void);
@@ -135,7 +135,7 @@ extern int soundBank_loadStadiumStep(void);
 
 extern void fn_8001CA40(int);
 extern void fn_80011BE4(int);
-extern int fn_3_90928(void);
+extern int soundBank_loadMenuGroupStep(void);
 extern void fn_800189E4(void);
 extern void minigamePause(void);
 extern void minigameSelectSwitcher(void);
@@ -925,7 +925,7 @@ void toyFieldStadiumLoad(void) {
         g_GameLogic._125++;
         // fallthrough
     case TRANSITION_CALCULATION_TYPE_1:
-        if (fn_3_90928()) {
+        if (soundBank_loadMenuGroupStep()) {
             g_GameLogic._125++;
         }
         break;
@@ -2063,7 +2063,7 @@ void minigameReadySwitcher(void) {
                 fn_80035B50(0x11);
             }
             fn_80035B50(9);
-            fn_3_908E8();
+            soundBank_unloadMenuGroup();
         }
         g_Minigame.menuMusicStartedInd = FALSE;
         g_Minigame.hudEventType = 0;
@@ -2162,7 +2162,7 @@ void minigameReadySwitcher(void) {
             } else {
                 SetGameStatus(GAME_STATUS_LOAD_GAME);
             }
-            fn_3_BF070();
+            footprints_init();
         }
         break;
     case TRANSITION_CALCULATION_TYPE_10:

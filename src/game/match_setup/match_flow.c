@@ -53,11 +53,11 @@
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
-extern void* lbl_3_common_bss_1323C[];
+extern void* g_pCutsceneState[];
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern void initializeSomethingDuringTransition(void);
-extern int fn_3_59BCC(int arg0);
+extern int reloadFieldModelsStep(int arg0);
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
 extern int camScript_isFinished(void);
@@ -75,7 +75,7 @@ extern void possiblyTransitionBlackScreen(void);
 extern void initializeAIConstants(void);
 extern void initializeAnimations(void);
 extern void pauseMenu_update(void);
-extern u8 lbl_3_data_60F0;
+extern u8 starChanceProb;
 extern void soundBank_unloadCharacter(int);
 extern int soundBank_loadCharacterStep(int);
 extern void freeSceneTransitionTexture(void);
@@ -107,7 +107,7 @@ void baseballMatchSimulation(void) {
         g_FieldingLogic.framesSince3rdOutWasMade++;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && g_GameLogic.gameStatus != GAME_STATUS_GAME_START_MOVIE) {
-        fn_3_5C418();
+        demo_checkForExit();
     }
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
@@ -138,7 +138,7 @@ void baseballMatchSimulation(void) {
         endOfMatch();
         break;
     case GAME_STATUS_0xA:
-        fn_3_5CD24();
+        loadRunnersThenStartPlay();
         break;
     case GAME_STATUS_PAUSED:
         pauseMenu_update();
@@ -320,7 +320,7 @@ void exhibitionGameTransitionCalculations(void) {
         HUGE_ANIM_FLAG(0x2D7C) = 0;
         break;
     case 1:
-        if (fn_3_59BCC(g_GameLogic.framesInGameStatus_copy) != 0) {
+        if (reloadFieldModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
             g_GameLogic._125 = 2;
             g_GameLogic.framesInGameStatus_copy = 0;
             HUGE_ANIM_FLAG(0x2D77) = 0;
@@ -381,7 +381,7 @@ void exhibitionGameTransitionCalculations(void) {
         }
         break;
     case 10:
-        ((u8*)lbl_3_common_bss_1323C[0])[0x25C] = 1;
+        ((u8*)g_pCutsceneState[0])[0x25C] = 1;
         camScript_stop();
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         break;
@@ -512,7 +512,7 @@ void matchTransitionPrepareNextAB(void) {
             if ((g_RunningLogic.runnersAtStartOfPlayMask & 0xFFF0) != 0) {
                 break;
             }
-            if (RandomInt_Sim(100) < lbl_3_data_60F0) {
+            if (RandomInt_Sim(100) < starChanceProb) {
                 g_GameLogic.IsStarChance = 1;
                 animRelated[0xAC] = 1;
             }
@@ -1393,7 +1393,7 @@ void endOfMatch(void) {
 }
 
 // .text:0x0005CD24 size:0x90 mapped:0x8069BDB8
-void fn_3_5CD24(void) {
+void loadRunnersThenStartPlay(void) {
     if (g_GameLogic._125 == 0) {
         animRelated[0x9A] = 0;
         running_initRunner();
@@ -1577,7 +1577,7 @@ int evaluateInningCondition(int inning) {
 }
 
 // .text:0x0005C418 size:0x118 mapped:0x8069B4AC
-void fn_3_5C418(void) {
+void demo_checkForExit(void) {
     int skippable = 0;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||

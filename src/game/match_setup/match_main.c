@@ -54,8 +54,8 @@ extern u8 lbl_80366158[0x30];
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
-u8 lbl_3_common_bss_134C4[0x284];
-void* lbl_3_common_bss_1323C[1];
+u8 cutsceneStateStorage[0x284];
+void* g_pCutsceneState[1];
 
 extern void unkPauseSimulationCheck(void);
 extern void soundBank_unloadMinigamePlayers(void);
@@ -65,9 +65,9 @@ extern void toyFieldInit(void);
 extern void minigames_init(void);
 extern void clearScoutState(void);
 extern void practice_postGraphicsUpdate(void);
-extern void fn_3_59C2C(void);
-extern void fn_3_59F40(void);
-extern void fn_3_5A28C(void);
+extern void loadPracticeFiles(void);
+extern void loadMinigameFiles(void);
+extern void loadMatchFiles(void);
 extern void UpdateRandomInts(void);
 extern void practiceSimulation(void);
 extern void toyfieldSimulation(void);
@@ -158,11 +158,11 @@ void transferSomeValuesOnMatchLoad(void) {
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         HUGE_ANIM_FLAG(0x2D7D) = 0;
         animRelated[0xD7] = 0;
-        currentDrawingItem->func = fn_3_59F40;
+        currentDrawingItem->func = loadMinigameFiles;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        currentDrawingItem->func = fn_3_59C2C;
+        currentDrawingItem->func = loadPracticeFiles;
     } else {
-        currentDrawingItem->func = fn_3_5A28C;
+        currentDrawingItem->func = loadMatchFiles;
     }
 }
 
@@ -178,7 +178,7 @@ void initMatchAndStartSimulation(void) {
         minigames_init();
     }
     g_Minigame._19AB = 0;
-    fn_3_6C150();
+    initMatchAnimationState();
     sound_initMatchSound();
     currentDrawingItem->func = gameSimulationFunction;
 }
@@ -220,7 +220,7 @@ void simulate1FrameOfTheGame(void) {
     } else {
         matchAnimations();
     }
-    spriteAnimations();
+    updateSceneEffects();
     if (hugeAnimStruct._3088 != 0) {
         hazardSimulationRelated();
     }
@@ -260,7 +260,7 @@ void gameInitRelated(void) {
     g_GameLogic.playOverFadeOutStarted = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
-    lbl_3_common_bss_1323C[0] = lbl_3_common_bss_134C4;
+    g_pCutsceneState[0] = cutsceneStateStorage;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_NONE;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN;

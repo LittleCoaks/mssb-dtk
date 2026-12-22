@@ -106,7 +106,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case 2:
         if (loadMVPMaybe() != 0) {
-            fn_3_8C104(-1);
+            queueSceneMusic(-1);
             g_GameLogic._125 = 3;
         }
         break;

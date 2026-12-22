@@ -13,7 +13,7 @@
 #include "main/file/assets.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
-// (fn_3_59C2C, installed by match_main only for GAME_TYPE_PRACTICE) polls
+// (loadPracticeFiles, installed by match_main only for GAME_TYPE_PRACTICE) polls
 // practiceModel_loadStep until it returns TRUE: it ARAM-loads one packed file
 // (actor layout, geometry, texture and an animation), and practiceModel_setup
 // unpacks it into a one-actor hugeAnimStruct model table. Which model this is

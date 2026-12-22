@@ -104,11 +104,11 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `actor_transform.c` | `rep_3F60` | 9 (2) | 3,432 | Actor transform/animation update, chemistry-link graphics. | med |
 | `animation_dispatch.c` | `rep_E08` | 29 (28) | 28,068 | Central dispatcher — per-role entry points for fielder, runner, batter, pitcher, minigame, match. | high |
 | `animation_init.c` | `rep_A78` | 7 (1) | 2,044 | `initializeAnimations` plus the helpers that apply animation setup-table entries; the camera-script VM calls them. | med |
-| `defence_animation.c` | `rep_FE0` | 4 (3) | 1,544 | `animateDefence` (writes `hugeAnimStruct` objects 0–8 for the fielders), `computeAdjustedFielderOrientation`, `resetAnimationFlags`. | high |
+| `defence_animation.c` | `rep_FE0` | 4 (3) | 1,544 | `animateDefence` (writes `hugeAnimStruct` objects 0–8 for the fielders), `computeAdjustedFielderOrientation`, `hideAllFielderModels`. | high |
 | `offence_animation.c` | `rep_1090` | 6 (4) | 1,092 | `animateOffence`: writes `hugeAnimStruct` objects 9–12 from `g_Runners`; called next to `animateDefence` in the per-frame chain. | high |
 | `keyframed_sprite_effect.c` | `hud/rep_21F8` | 3 (3) | 952 | A 16-frame keyframed sprite effect drawn through `scene_effects.c`'s sprite-animation player (`fn_3_BF8F8`) with its own node evaluator (scale, X translate, Y/Z rotation, alpha), the shared effects textures and a SRCALPHA/DSTALPHA blend. Nothing calls `keyframedSpriteEffect_draw`/`_stop` or writes its state, so it looks like leftover code; not a HUD element, hence `animation/`. What it showed is unknown. | inferred |
 | `scene_effects.c` | `rep_1E08` | 57 (13) | 26,372 | Sprites, dust clouds, sun, fireworks, contact-word sprites, pause-state visuals. | med |
-| `star_sparks.c` | `rep_3E58` | 16 (3) | 7,524 | Star-spark particle effects over a shared template: `fieldingSpawnSpark`/`fieldingRelatedAnimations` (used by fielders and runners), star-swing transforms (`applyStarRelatedTransformations`), and the Magikoopa catch animation. | med |
+| `star_sparks.c` | `rep_3E58` | 16 (3) | 7,524 | Star-spark particle effects over a shared template: `fieldingSpawnSpark`/`starSparks_startForFieldingAbility` (used by fielders and runners), star-swing transforms (`starSparks_spawnAtBall`), and the Magikoopa catch animation. | med |
 
 ## hud/ — 5 files, 66 fns (33 named)
 
@@ -266,7 +266,7 @@ guided instructions and pause handling, and the scene/HUD code.
 | `player_control_transition.c` | `rep_1B70` | 1 (1) | 292 | `transitionToPlayerControl`. | high |
 | `practice_menu.c` | `rep_1BC8` (second half) + unassigned `.text` | 9 (8) | 5,288 | Practice main/sub menu state handling, character-select menu and its cursor update, menu screen switching. Owns the three jump tables at `.data 0x10A30-0x10A90`. | med |
 | `practice_simulation.c` | `rep_1BC8` (first half) + unassigned `.text` | 12 (11) | 3,684 | Practice per-frame simulation dispatcher, practice screen load, roster/character loading, state-transition helpers. Owns `rep_1BC8`'s `.rodata` and the jump table at `.data 0x10A08` (plus the 4-byte linker pad). | med |
-| `practice_model_load.c` | `data_only/rep_3E00` | 2 (2) | 616 | Practice-mode model load: `practiceModel_loadStep` (polled by the practice loading flow `fn_3_59C2C` in `match_loading.c`, which `match_main.c` installs only for `GAME_TYPE_PRACTICE`) ARAM-loads one packed file (actor layout, geometry, texture, animation) and `practiceModel_setup` unpacks it into a one-actor `hugeAnimStruct` model table. Which model it is has not been identified. | inferred |
+| `practice_model_load.c` | `data_only/rep_3E00` | 2 (2) | 616 | Practice-mode model load: `practiceModel_loadStep` (polled by the practice loading flow `loadPracticeFiles` in `match_loading.c`, which `match_main.c` installs only for `GAME_TYPE_PRACTICE`) ARAM-loads one packed file (actor layout, geometry, texture, animation) and `practiceModel_setup` unpacks it into a one-actor `hugeAnimStruct` model table. Which model it is has not been identified. | inferred |
 | `practice_scene.c` | `rep_3A48` + unassigned `.text` | 20 (20) | 12,140 | Practice instructions, goal HUD, menus' scene updates and HUD drawing. | high |
 
 ## data_only/ — 1 file, 0 fns

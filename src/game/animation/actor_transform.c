@@ -107,7 +107,7 @@ static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -250000, -250000, -250000, -250000,
 };
 
-static s32 lbl_3_data_28680[18] = {
+static s32 actorFxParams[18] = {
     0, 50000, 0,
     0, 50000, 0,
     0, 50000, 0,
@@ -115,7 +115,7 @@ static s32 lbl_3_data_28680[18] = {
     0, 300000, 100000, 300000, 100000, 300000,
 };
 
-#define E_ { 0, mUpdateActorTransformAndAnimation }
+#define E_ { 0, actorFx_drawOneShot }
 static ActorTransformEntry sActorFxDrawEntries[9][2] = {
     { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ },
     { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ },
@@ -125,9 +125,9 @@ static ActorTransformEntry sActorFxDrawEntries[9][2] = {
 // Per-slot "already queued this frame" flags, cleared once per frame by actorFx_resetFrameFlags.
 static E(u8, BOOL) sActorFxDrawnThisFrame[9] = { FALSE };
 static u8 sActorFxLoopFlags[10] = { 0 };
-static u16 lbl_3_data_2891E = 9;
-static u16 lbl_3_data_28920 = 9;
-static u16 lbl_3_data_28922 = 9;
+static u16 chemistryFxBodyPart = 9;
+static u16 actorFxOneShotBodyPart = 9;
+static u16 actorFxLoopBodyPart = 9;
 
 #define ANIM_OBJ(i) ((ActorTransformActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
@@ -170,8 +170,8 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
         node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = fielder;
         node->frame = 0;
-        node->scale = lbl_3_data_28680[13] / 100000.0f;
-        getAnimRelatedCoordinates(fielder, lbl_3_data_2891E, &node->pos);
+        node->scale = actorFxParams[13] / 100000.0f;
+        getAnimRelatedCoordinates(fielder, chemistryFxBodyPart, &node->pos);
         if (anti) {
             node->offsetIndex = 1;
             node->modelIndex = 3;
@@ -198,7 +198,7 @@ void actorFx_updateOneShot(void) {
         sActorFxDrawnThisFrame[node->slot] = TRUE;
         actor = ANIM_OBJ(node->slot);
         entry = &sActorFxDrawEntries[node->slot][drawBufferIndex];
-        entry->draw = mUpdateActorTransformAndAnimation;
+        entry->draw = actorFx_drawOneShot;
         entry->frame = node->frame;
         entry->pos.x = node->pos.x;
         entry->pos.y = node->pos.y + sActorFxCharHeightOffsets[actor->charId] / 100000.0f;
@@ -222,12 +222,12 @@ void actorFx_onAnimEventOneShot(ActorTransformActor* actor, f32 value) {
     ActorTransformNode* node;
     int animIndex = actor->animIndex;
 
-    if (value == lbl_3_data_28680[14] / 100000.0f && actor != NULL) {
+    if (value == actorFxParams[14] / 100000.0f && actor != NULL) {
         node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = animIndex;
         node->frame = 0;
-        node->scale = lbl_3_data_28680[15] / 100000.0f;
-        getAnimRelatedCoordinates(animIndex, lbl_3_data_28920, &node->pos);
+        node->scale = actorFxParams[15] / 100000.0f;
+        getAnimRelatedCoordinates(animIndex, actorFxOneShotBodyPart, &node->pos);
         node->offsetIndex = 2;
         node->modelIndex = 4;
         node->slotA = 7;
@@ -235,7 +235,7 @@ void actorFx_onAnimEventOneShot(ActorTransformActor* actor, f32 value) {
 }
 
 // .text:0x00168A6C size:0x26C mapped:0x807A7B00
-void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
+void actorFx_drawOneShot(ActorTransformEntry* entry) {
     void* handle;
     ActorFxSlot* slot;
     ActorTransformModel* model;
@@ -248,9 +248,9 @@ void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
     handle = g_SceneEffects.slots[entry->slotA].handle;
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 1] / 100000.0f,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 2] / 100000.0f,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 3] / 100000.0f);
+               actorFxParams[entry->offsetIndex * 3 + 1] / 100000.0f,
+               actorFxParams[entry->offsetIndex * 3 + 2] / 100000.0f,
+               actorFxParams[entry->offsetIndex * 3 + 3] / 100000.0f);
     PSMTXInverse(view, rot);
     rot[2][3] = 0.0f;
     rot[1][3] = 0.0f;
@@ -280,14 +280,14 @@ void actorFx_onAnimEventLoop(ActorTransformActor* actor, f32 value, s16 arg) {
     ActorTransformNode* node;
     int animIndex = actor->animIndex;
 
-    if (value == lbl_3_data_28680[16] / 100000.0f) {
+    if (value == actorFxParams[16] / 100000.0f) {
         if ((sActorFxLoopFlags[animIndex] & 1) == 0) {
             sActorFxLoopFlags[animIndex] |= 1;
             if (actor != NULL) {
                 node = (ActorTransformNode*)insertSceneTask(actorFx_updateLoop, (u16)(currentDrawingItem->priority + 1));
                 node->slot = animIndex;
                 node->frame = 0;
-                node->scale = lbl_3_data_28680[17] / 100000.0f;
+                node->scale = actorFxParams[17] / 100000.0f;
                 node->arg = arg;
                 node->offsetIndex = 3;
                 node->modelIndex = 5;
@@ -321,9 +321,9 @@ void actorFx_updateLoop(void) {
         entry = &sActorFxDrawEntries[node->slot][drawBufferIndex];
         entry->draw = actorFx_drawLoop;
         entry->frame = node->frame;
-        getAnimRelatedCoordinates(node->slot, lbl_3_data_28922, &entry->pos);
+        getAnimRelatedCoordinates(node->slot, actorFxLoopBodyPart, &entry->pos);
         entry->pos.y += sActorFxCharHeightOffsets[actor->charId] / 100000.0f;
-        entry->scale = lbl_3_data_28680[13] / 100000.0f;
+        entry->scale = actorFxParams[13] / 100000.0f;
         entry->modelIndex = node->modelIndex;
         entry->slotA = node->slotA;
         entry->slotB = node->slotB;
@@ -355,9 +355,9 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
 
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 1] / 100000.0f,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 2] / 100000.0f,
-               lbl_3_data_28680[entry->offsetIndex * 3 + 3] / 100000.0f);
+               actorFxParams[entry->offsetIndex * 3 + 1] / 100000.0f,
+               actorFxParams[entry->offsetIndex * 3 + 2] / 100000.0f,
+               actorFxParams[entry->offsetIndex * 3 + 3] / 100000.0f);
     PSMTXScaleApply(mtx, mtx, entry->scale, entry->scale, entry->scale);
     PSMTXTransApply(mtx, mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(view, mtx, mtx);

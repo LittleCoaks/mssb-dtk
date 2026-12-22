@@ -224,7 +224,7 @@ void unused_matchSimulationRelated(void) {
         freeFieldingPracticeTransition();
         break;
     case GAME_STATUS_0xA:
-        fn_3_5CD24();
+        loadRunnersThenStartPlay();
         break;
     }
     if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {

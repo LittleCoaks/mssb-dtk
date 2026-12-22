@@ -223,7 +223,7 @@ BOOL loadMVPMaybe(void) {
 }
 
 // .text:0x0006B4C8 size:0x110
-BOOL fn_3_6B4C8(void) {
+BOOL championshipScreen_loadCaptain(void) {
     int i;
 
     if (animRelated[0x9A] == 0) {

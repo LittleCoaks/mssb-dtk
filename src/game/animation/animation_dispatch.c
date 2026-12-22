@@ -145,12 +145,12 @@ typedef struct RunnerAnimSlot {
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 #define ANIM_TRACK_BLOCK ((AnimTrackBlock*)hugeAnimStruct.actorTables[0])
 extern RunnerAnimSlot g_RunnerAnimSlots[4];
-extern s16 lbl_3_data_7870[][3];
+extern s16 runnerAnimFrames[][3];
 extern AnimSlot g_UnkAnimation_31EAC[9];
 extern AnimThrowState g_UnkThrowing_31ACC[4];
 extern u8 bodyCheckFrameRelatedConstants[][4];
 extern u8 throwWindupReleaseFrames[][5];
-extern u8 lbl_3_data_7F0C[];
+extern u8 wallJumpAnimLeadFrames[];
 extern f32 fielderCollisionRadius_ByWeight[];
 extern s16 barrelCollisionHitboxes[54];
 
@@ -173,7 +173,7 @@ typedef struct PitchAnimState {
 } PitchAnimState;
 
 extern PitchAnimState us80893310;
-extern s16 lbl_3_data_5EDC[];
+extern s16 staminaConsts[];
 extern u8 us80893314[6];
 extern u8 highLevelSimulationFlag[4];
 extern void versusScreen_seemsToDoNothing(void);
@@ -183,7 +183,7 @@ typedef struct ScreenState {
     /*0x25C*/ u8 _25C;
 } ScreenState;
 
-extern ScreenState* lbl_3_common_bss_1323C;
+extern ScreenState* g_pCutsceneState;
 
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
 #define MINIGAME_SELECTED_SLOT() (g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder])
@@ -193,7 +193,7 @@ static u8 lbl_3_data_65F0[0x10] = {
     0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04,
     0x04, 0x14, 0x05, 0x05, 0x05, 0x0F, 0x0F, 0x00,
 };
-static u8 lbl_3_data_6600 ATTRIBUTE_ALIGN(4) = 0x08;
+static u8 clamberCatchAnimFrames ATTRIBUTE_ALIGN(4) = 0x08;
 static u8 lbl_3_data_6604[0x2C] = {
     0x14, 0x14, 0x14, 0x3C,
     0x3C, 0x3C, 0x28, 0x28, 0x28, 0x28, 0x28, 0x28,
@@ -202,17 +202,17 @@ static u8 lbl_3_data_6604[0x2C] = {
     0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x00,
     0x05, 0x05, 0x05, 0x0F, 0x05, 0x05, 0x05, 0x00,
 };
-static u8 lbl_3_data_6630[2] = { 0x0A, 0x1E };
+static u8 slidingCatchThrowWindow[2] = { 0x0A, 0x1E };
 static s16 lbl_3_data_6634[8] = { 0x30, 0x32, 0x32, 0x50, 0x50, 0x19, 0x25, 0x25 };
-static s16 lbl_3_data_6644[3][3] = {
+static s16 catchAnimations[3][3] = {
     { 0x13, 0x12, 0x11 },
     { 0x19, 0x18, 0x17 },
     { 0x16, 0x15, 0x14 },
 };
-static u8 lbl_3_data_6658 ATTRIBUTE_ALIGN(4) = 0x14;
-static s16 lbl_3_data_665C[2] = { 0x05, 0x14 };
+static u8 catchAnimHoldFrames ATTRIBUTE_ALIGN(4) = 0x14;
+static s16 catchAnimContactFrames[2] = { 0x05, 0x14 };
 
-u16 lbl_3_data_6660[0xAE] = {
+u16 mirroredBodyPartPairs[0xAE] = {
     0x0016, 0x0010, 0x0017, 0x0011, 0x0018, 0x0012, 0x0019, 0x0013,
     0x001A, 0x0014, 0x001B, 0x0015, 0x0020, 0x001C, 0x0021, 0x001D,
     0x0022, 0x001E, 0x0023, 0x001F, 0x0026, 0x0025, 0x0028, 0x0027,
@@ -238,7 +238,7 @@ u16 lbl_3_data_6660[0xAE] = {
 };
 
 // .text:0x000674E0 size:0x2C
-void fn_3_674E0(void) {
+void resetPlayAnimationStates(void) {
     us80893314[0] = 0;
     us80893310.state = 0;
     us80893314[1] = 0;
@@ -586,7 +586,7 @@ void matchAnimations(void) {
         }
         return;
     }
-    if (lbl_3_common_bss_1323C->_25C != 0) {
+    if (g_pCutsceneState->_25C != 0) {
         versusScreen_seemsToDoNothing();
         return;
     }
@@ -921,11 +921,11 @@ void pitcherAnimation(void) {
             if (g_Pitcher.playStartOfGameAnimation != 0) {
                 g_Pitcher.playStartOfGameAnimation = 0;
                 stage = 1;
-                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
+                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < staminaConsts[3]) {
                     stage = 2;
                 }
             } else if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
-                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
+                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < staminaConsts[3]) {
                     stage = 2;
                 }
             }
@@ -1448,7 +1448,7 @@ void runnerAnimation_detailed(int runnerIdx) {
     } else if (runner->turnaroundCode != 0) {
         slot->state = 5;
     } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
-        if (runner->turningAroundInd != 0 && runner->framesSinceLastDirectionChange < lbl_3_data_7870[runner->charID][0]) {
+        if (runner->turningAroundInd != 0 && runner->framesSinceLastDirectionChange < runnerAnimFrames[runner->charID][0]) {
             slot->state = 7;
         } else {
             slot->state = 2;
@@ -1489,7 +1489,7 @@ void runnerAnimation_general(int runnerIdx) {
             }
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS && runner->framesToNextBase < 10 &&
                 g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT && flag) {
-                AnimateCharacter(idx, 0x2E, 0, 1, 0, lbl_3_data_7870[runner->charID][2] - 10, 0, -1);
+                AnimateCharacter(idx, 0x2E, 0, 1, 0, runnerAnimFrames[runner->charID][2] - 10, 0, -1);
             } else if (animId == 0x31) {
                 AnimateCharacter(idx, 0x2D, 1, 2, 0, 0, 0, -1);
             } else {
@@ -1565,7 +1565,7 @@ void runnerAnimation_general(int runnerIdx) {
             }
             break;
         case 15:
-            AnimateCharacter(idx, 0x35, 0, 1, 0, lbl_3_data_7870[runner->charID][1] - runner->leadOffTotalFrameCountDown, 0, -1);
+            AnimateCharacter(idx, 0x35, 0, 1, 0, runnerAnimFrames[runner->charID][1] - runner->leadOffTotalFrameCountDown, 0, -1);
             break;
         case 16:
             AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, 0);
@@ -2128,16 +2128,16 @@ BOOL animationsForFielding(int fielderIdx) {
             state = slot->_4C;
             if (state == 1 || state == 2) {
                 cd = slot->countdown;
-                lim = lbl_3_data_665C[0];
+                lim = catchAnimContactFrames[0];
                 if (cd <= lim) {
                     u8 side = fielder->catchCentreRightLeftOfBody;
                     if (side == 0) {
-                        anim = lbl_3_data_6644[0][slot->_4E];
+                        anim = catchAnimations[0][slot->_4E];
                     } else if ((side == 1 && fielder->throwingHandedness == 0) ||
                                (side == 2 && fielder->throwingHandedness != 0)) {
-                        anim = lbl_3_data_6644[1][slot->_4E];
+                        anim = catchAnimations[1][slot->_4E];
                     } else {
-                        anim = lbl_3_data_6644[2][slot->_4E];
+                        anim = catchAnimations[2][slot->_4E];
                     }
                     frames = lim - cd;
                 }
@@ -2164,13 +2164,13 @@ BOOL animationsForFielding(int fielderIdx) {
                 return TRUE;
             } else if (state == 3) {
                 cd = slot->countdown;
-                lim = lbl_3_data_665C[1];
+                lim = catchAnimContactFrames[1];
                 if (cd <= lim) {
                     frames = lim - cd;
                     anim = 0x1B;
                 }
             } else if (state == 4) {
-                AnimateCharacter(idx, 0x26, 0, 1, 0, lbl_3_data_7F0C[0] - fielder->wallJumpFramesTillTopOfWallContact,
+                AnimateCharacter(idx, 0x26, 0, 1, 0, wallJumpAnimLeadFrames[0] - fielder->wallJumpFramesTillTopOfWallContact,
                                  slot->_40, -1);
                 slot->_46 = 0x26;
                 slot->_4F = 1;
@@ -2178,14 +2178,14 @@ BOOL animationsForFielding(int fielderIdx) {
             } else if (state == 5) {
                 cd = slot->countdown;
                 anim = 0x29;
-                frames = lbl_3_data_6600 - cd;
+                frames = clamberCatchAnimFrames - cd;
             }
 
             if (anim >= 0 && frames >= 0) {
                 AnimateCharacter(idx, anim, 0, 1, 0, frames, slot->_40, -1);
                 slot->_46 = anim;
                 slot->_4F = 1;
-                slot->_50 = lbl_3_data_6658;
+                slot->_50 = catchAnimHoldFrames;
                 return TRUE;
             }
         }
@@ -2225,7 +2225,7 @@ BOOL animationsForFielding(int fielderIdx) {
                 }
                 if (obj->animId == 0x1B) {
                     s16 t = g_Ball.timeSinceBallPickedUp;
-                    if (t >= lbl_3_data_6630[0] && t <= lbl_3_data_6630[1] &&
+                    if (t >= slidingCatchThrowWindow[0] && t <= slidingCatchThrowWindow[1] &&
                         !checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_MAGICAL_CATCH) &&
                         !checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_TONGUE_CATCH) &&
                         !checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_SUCTION) &&

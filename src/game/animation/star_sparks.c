@@ -37,7 +37,7 @@ static StarSparkParams starSparkTemplate = {
     { 0.0f, 0.0f, 0.0f }, { 0xFF, 0xFF, 0xFF }, 0,
 };
 // Bone node ids picked at random for the star-spark collision offset (23 entries + pad byte).
-static u8 lbl_3_data_28558[0x18] = {
+static u8 starSparkBodyParts[0x18] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17,
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
 };
@@ -81,7 +81,7 @@ extern MagiSharedBlock g_SceneEffects;
 static struct {
     s8 count;
     u8 _pad[0x1F];
-} lbl_3_bss_B9E0;
+} starSparkSpawnCounter;
 
 typedef struct _FieldingAnimObj {
     /*0x00*/ u8 _00[0x62];
@@ -105,7 +105,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     FieldingAnimObj *obj;
     Vec offset;
 
-    node = (s8)lbl_3_data_28558[(u32)rand() % 23];
+    node = (s8)starSparkBodyParts[(u32)rand() % 23];
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
@@ -123,7 +123,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
 }
 
 // .text:0x001682AC size:0x168
-void fieldingRelatedAnimations(void *anim, s8 kind) {
+void starSparks_startForFieldingAbility(void *anim, s8 kind) {
     DrawingSceneStruct *item = NULL;
 
     if (anim == NULL) {
@@ -131,34 +131,34 @@ void fieldingRelatedAnimations(void *anim, s8 kind) {
     }
     switch (kind) {
     case 1:
-        item = insertSceneTask(fn_3_1680D4, 0xFFFA);
+        item = insertSceneTask(starSparks_updateWallJump, 0xFFFA);
         break;
     case 2:
-        item = insertSceneTask(fn_3_167F14, 0xFFFA);
+        item = insertSceneTask(starSparks_updateWallClamber, 0xFFFA);
         break;
     case 4:
-        item = insertSceneTask(fn_3_167CC4, 0xFFFA);
+        item = insertSceneTask(starSparks_updateLaserThrow, 0xFFFA);
         break;
     case 3:
-        item = insertSceneTask(fn_3_167D4C, 0xFFFA);
+        item = insertSceneTask(starSparks_updateSlidingCatch, 0xFFFA);
         break;
     case 10:
-        item = insertSceneTask(fn_3_1678A8, 0xFFFA);
+        item = insertSceneTask(starSparks_updateSuperCatch, 0xFFFA);
         break;
     case 8:
-        item = insertSceneTask(fn_3_1674D0, 0xFFFA);
+        item = insertSceneTask(starSparks_updateTongueCatch, 0xFFFA);
         break;
     case 6:
-        item = insertSceneTask(fn_3_166FCC, 0xFFFA);
+        item = insertSceneTask(starSparks_updateSuperJump, 0xFFFA);
         break;
     case 12:
-        item = insertSceneTask(fn_3_167178, 0xFFFA);
+        item = insertSceneTask(starSparks_spawnBodyCheckRing, 0xFFFA);
         break;
     case 11:
-        item = insertSceneTask(fn_3_166E04, 0xFFFA);
+        item = insertSceneTask(starSparks_updateBallDash, 0xFFFA);
         break;
     case 7:
-        item = insertSceneTask(fn_3_166D40, 0xFFFA);
+        item = insertSceneTask(starSparks_updateMagicalCatch, 0xFFFA);
         break;
     }
     if (item != NULL) {
@@ -172,7 +172,7 @@ void fieldingRelatedAnimations(void *anim, s8 kind) {
 }
 
 // .text:0x001680D4 size:0x1D8
-void fn_3_1680D4(void) {
+void starSparks_updateWallJump(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
@@ -188,7 +188,7 @@ void fn_3_1680D4(void) {
 }
 
 // .text:0x00167F14 size:0x1C0
-void fn_3_167F14(void) {
+void starSparks_updateWallClamber(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
@@ -203,7 +203,7 @@ void fn_3_167F14(void) {
 }
 
 // .text:0x00167D4C size:0x1C8
-void fn_3_167D4C(void) {
+void starSparks_updateSlidingCatch(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
@@ -218,20 +218,20 @@ void fn_3_167D4C(void) {
 }
 
 // .text:0x00167CC4 size:0x88
-void fn_3_167CC4(void) {
+void starSparks_updateLaserThrow(void) {
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else if (g_Ball.ballState == BALL_STATE_THROWN) {
-        applyStarRelatedTransformations();
+        starSparks_spawnAtBall();
     } else {
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x001678A8 size:0x41C mapped:0x807A693C
-void fn_3_1678A8(void) {
+void starSparks_updateSuperCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     int i;
 
@@ -270,7 +270,7 @@ void fn_3_1678A8(void) {
                 p.unk20 = 0.0f;
                 p.unk24 = 1.0f;
                 p.unk2C = -0.0044f;
-                getAnimationCollisionOffset(item->obj->charIdx, (s8)lbl_3_data_28558[rand() % (sizeof(lbl_3_data_28558) - 1)], &offset);
+                getAnimationCollisionOffset(item->obj->charIdx, (s8)starSparkBodyParts[rand() % (sizeof(starSparkBodyParts) - 1)], &offset);
                 memcpy(&p.pos, &offset, sizeof(Vec));
                 memset(&offset, 0, sizeof(Vec));
                 p.color[0] = rand() % 256;
@@ -286,7 +286,7 @@ void fn_3_1678A8(void) {
 }
 
 // .text:0x001674D0 size:0x3D8 mapped:0x807A6564
-void fn_3_1674D0(void) {
+void starSparks_updateTongueCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     u32 i;
 
@@ -338,7 +338,7 @@ void fn_3_1674D0(void) {
 }
 
 // .text:0x00167178 size:0x358 mapped:0x807A620C
-void fn_3_167178(void) {
+void starSparks_spawnBodyCheckRing(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     StarSparkParams p;
     Mtx mtx;
@@ -380,7 +380,7 @@ void fn_3_167178(void) {
 }
 
 // .text:0x00166FCC size:0x1AC mapped:0x807A6060
-void fn_3_166FCC(void) {
+void starSparks_updateSuperJump(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     s16 state;
     s8 node;
@@ -392,7 +392,7 @@ void fn_3_166FCC(void) {
     } else {
         state = item->obj->animId;
         if (state == 0x26 || state == 0x27) {
-            node = lbl_3_data_28558[(u32)rand() % 23];
+            node = starSparkBodyParts[(u32)rand() % 23];
             starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
@@ -401,7 +401,7 @@ void fn_3_166FCC(void) {
 }
 
 // .text:0x00166E04 size:0x1C8 mapped:0x807A5E98
-void fn_3_166E04(void) {
+void starSparks_updateBallDash(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     s16 state;
     s8 node;
@@ -413,7 +413,7 @@ void fn_3_166E04(void) {
     } else {
         state = item->obj->animId;
         if (state == 0x22 || (g_Ball.ballState == BALL_STATE_HELD && (state == 5 || state == 7))) {
-            node = lbl_3_data_28558[(u32)rand() % 23];
+            node = starSparkBodyParts[(u32)rand() % 23];
             starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
@@ -422,7 +422,7 @@ void fn_3_166E04(void) {
 }
 
 // .text:0x00166D40 size:0xC4 mapped:0x807A5DD4
-void fn_3_166D40(void) {
+void starSparks_updateMagicalCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     s16 state;
     s8 node;
@@ -434,7 +434,7 @@ void fn_3_166D40(void) {
     } else {
         state = item->obj->animId;
         if ((state == 0x1B || state == 0x1A) && g_Ball.ballState == BALL_STATE_HIT) {
-            applyStarRelatedTransformations();
+            starSparks_spawnAtBall();
             item->started = TRUE;
         } else if (item->started != FALSE) {
             removeCurrentDrawingItem();
@@ -462,7 +462,7 @@ void starSparks_spawnAtBone(MagiAnimObj* obj, s8 node) {
 }
 
 // .text:0x0016699C size:0x294 mapped:0x807A5A30
-void applyStarRelatedTransformations(void) {
+void starSparks_spawnAtBall(void) {
     StarSparkParams p;
     Mtx mtx;
     Vec offset;
@@ -511,12 +511,12 @@ void applyStarRelatedTransformations(void) {
 }
 
 // .text:0x0016696C size:0x30 mapped:0x807A5A00
-void magikoopaAnimationRelated(void) {
-    insertSceneTask(fn_3_16689C, 0xFFFA);
+void starSparks_startMagikoopaBall(void) {
+    insertSceneTask(starSparks_updateMagikoopaBall, 0xFFFA);
 }
 
 // .text:0x0016689C size:0xD0 mapped:0x807A5930
-void fn_3_16689C(void) {
+void starSparks_updateMagikoopaBall(void) {
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || g_GameLogic.framesOfExitingToMenu != 0 ||
@@ -527,7 +527,7 @@ void fn_3_16689C(void) {
     } else if (g_Ball.ballState != BALL_STATE_HELD) {
         removeCurrentDrawingItem();
     } else {
-        applyStarRelatedTransformations();
+        starSparks_spawnAtBall();
     }
 }
 
@@ -536,7 +536,7 @@ void starSparks_spawnAtPos(Vec* pos) {
     StarSparkParams p;
     Vec v;
 
-    if (++lbl_3_bss_B9E0.count >= 5) {
+    if (++starSparkSpawnCounter.count >= 5) {
         memset(&p, 0, sizeof(p));
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&v, pos, sizeof(Vec));
@@ -544,7 +544,7 @@ void starSparks_spawnAtPos(Vec* pos) {
         if (v.y > 0.0f) {
             v.y *= -1.0f;
         }
-        lbl_3_bss_B9E0.count = 0;
+        starSparkSpawnCounter.count = 0;
         p.texture = lbl_803CBD0C;
         v.x += 5.0f * ((f32)rand() / 32767.0f - 0.5f);
         v.y -= 3.0f * ((f32)rand() / 32767.0f);

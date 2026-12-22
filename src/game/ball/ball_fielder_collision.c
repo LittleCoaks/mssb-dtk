@@ -29,7 +29,7 @@ typedef struct _FielderAnimObject {
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 typedef struct _DustParticle {
     /*0x00*/ struct _DustParticle* next;
@@ -197,12 +197,12 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
         voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                 ? lbl_3_data_84B8[sfx * 2]
+                                 ? toyFieldHazardSoundMix[sfx * 2]
                                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
                              0x3F, 0);
         sndFXCtrl(voice, 0x5B,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[sfx * 2 + 1]
+                      ? toyFieldHazardSoundMix[sfx * 2 + 1]
                       : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
     }
 }

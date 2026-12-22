@@ -54,7 +54,7 @@ static inline f32 acosInline(f32 x) {
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 static u32 lbl_3_bss_B560[4];
 static ActorObjectEntry* lbl_3_bss_B55C;
@@ -182,10 +182,10 @@ static inline void dkPlayHazardSfxAt(int sfx, int* stadiumID) {
     SND_VOICEID voice;
 
     *stadiumID = g_d_GameSettings.StadiumID;
-    vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[sfx * 2]
+    vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[sfx * 2]
                                                                    : stadiumHazardSoundFxRelated[*stadiumID * 0x1E + sfx * 2];
     voice = sndFXStartEx(stadiumHazardSoundIDs[*stadiumID] + sfx, vol, 0x3F, 0);
-    val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[sfx * 2 + 1]
+    val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[sfx * 2 + 1]
                                                                    : stadiumHazardSoundFxRelated[*stadiumID * 0x1E + sfx * 2 + 1];
     sndFXCtrl(voice, 0x5B, val);
 }

@@ -18,7 +18,7 @@
 
 extern f32 overrunBaseDistance;
 extern u8 bodyCheckProbabiliities[][5];
-extern void fieldingRelatedAnimations(void* anim, int state);
+extern void starSparks_startForFieldingAbility(void* anim, int state);
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 chemThresholds[4];
 extern int calculateChemistry(int teamBatting, int charIdA, int charIdB);
@@ -3912,7 +3912,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                     rumblePlayer(g_GameLogic.teamBatting, 2);
                 }
             }
-            fieldingRelatedAnimations(hugeAnimStruct.objects[runnerIdx + 9], 12);
+            starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], 12);
             playCharacterSound(runner->charID, 10);
             playSoundEffect(0x19C);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,

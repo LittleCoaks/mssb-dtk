@@ -4,7 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_3_data_60E4[];
+extern u8 rumbleFramesByStrength[];
 extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
@@ -81,6 +81,6 @@ void rumblePlayer(int player, int strength) {
         } else {
             player = g_GameLogic.teams[player];
         }
-        startRumble(player, lbl_3_data_60E4[strength * 2], lbl_3_data_60E4[strength * 2 + 1]);
+        startRumble(player, rumbleFramesByStrength[strength * 2], rumbleFramesByStrength[strength * 2 + 1]);
     }
 }

@@ -46,8 +46,8 @@ extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
-extern u8 lbl_3_data_88DC;
+extern u8 toyFieldHazardSoundMix[0x3C];
+extern u8 coinSoundCooldownFrames;
 extern struct {
     u8 _00[5];
     u8 _05;
@@ -64,7 +64,7 @@ extern void minigameReadySwitcher(void);
 extern void minigameEndSwitcher(void);
 extern void minigameResultsSwitcher(void);
 extern void howToPlayScreen(void);
-extern int fn_3_59AE4(void);
+extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int fn_80016F7C(void);
 extern int soundBank_loadMinigamePlayersStep(void);
@@ -299,12 +299,12 @@ static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(
         stadiumHazardSoundIDs[stadium] + idOffset,
-        g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[fxOffset]
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[fxOffset]
                                                                  : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset],
         0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[fxOffset + 1]
+                  ? toyFieldHazardSoundMix[fxOffset + 1]
                   : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset + 1]);
 }
 
@@ -624,7 +624,7 @@ void toyFieldGameStartMovie(void) {
         }
         break;
     case 2:
-        if (fn_3_59AE4() == 0) {
+        if (updateToyFieldCharacterLoad() == 0) {
             break;
         }
         g_GameLogic._125 = 3;
@@ -1920,7 +1920,7 @@ void toyFieldUpdateCoins(void) {
                     }
                     if (sound_crowd_EffectsStruct._30 == 0) {
                         toyFieldPlayHazardSound(0xC, 0x18);
-                        sound_crowd_EffectsStruct._30 = lbl_3_data_88DC;
+                        sound_crowd_EffectsStruct._30 = coinSoundCooldownFrames;
                     }
                 }
             }

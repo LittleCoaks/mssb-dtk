@@ -36,13 +36,13 @@ f32 dugoutCoordinates[7][2][2] = {
     },
 };
 
-f32 lbl_3_data_4300[18] = {
+f32 dugoutExitFormationOffsets[18] = {
     0.0f, 3.0f, -3.0f, 2.5f, 3.0f, 2.5f, -2.0f, 5.0f,
     2.0f, 5.0f, -4.0f, 5.5f, -1.5f, 7.5f, 1.5f, 7.5f,
     4.0f, 5.5f,
 };
 
-f32 lbl_3_data_4348[7][2] = {
+f32 dugoutExitFormationAngles[7][2] = {
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
     { 0.600000024f, -0.600000024f },
@@ -70,7 +70,7 @@ f32 toyFieldPadBounceConstants[5] = {
     0.349999994f, 0.449999988f, 0.5f, 0.449999988f, 0.5f,
 };
 
-f32 lbl_3_data_4428[7] = {
+f32 stadiumWallHitSpeedKept[7] = {
     0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.300000012f, 0.75f,
 };
 
@@ -82,11 +82,11 @@ f32 base_MoundCoordinates[5][2] = {
     { 0.0f, 18.5f },
 };
 
-f32 lbl_3_data_446C[2] = {
+f32 pitcherMoundStartPos[2] = {
     0.0f, 18.3999996f,
 };
 
-f32 lbl_3_data_4474[4] = {
+f32 pitcherMoundMoveConsts[4] = {
     -0.400000006f, 0.400000006f, 0.0799999982f, 0.159999996f,
 };
 
@@ -159,23 +159,23 @@ f32 fielderStartingCoords_outfield[8] = {
     -34.0f, 60.0f, 0.0f, 76.0f, 34.0f, 60.0f, 0.0f, 0.0f,
 };
 
-f32 lbl_3_data_45F4[2] = {
+f32 bounceGroundHeights[2] = {
     0.150000006f, 0.349999994f,
 };
 
-f32 lbl_3_data_45FC[1] = {
+f32 defaultBallGravity[1] = {
     0.00274999999f,
 };
 
-u8 lbl_3_data_4600[1] = {
+u8 defaultBallAirResistance[1] = {
     40,
 };
 
-f32 lbl_3_data_4604[1] = {
+f32 rollStartMaxBounceVelocity[1] = {
     0.0799999982f,
 };
 
-u8 lbl_3_data_4608[1] = {
+u8 rollStartMinBounceFrames[1] = {
     2,
 };
 
@@ -206,7 +206,7 @@ f32 ModifiedSpeedArray[2][22] = {
 
 f32 ballDashEffect_1_5 = 1.5f;
 
-f32 lbl_3_data_46F4[1] = {
+f32 klaptrapSpeedMultiplier[1] = {
     0.699999988f,
 };
 
@@ -219,7 +219,7 @@ u8 aiLockoutExtraFramesRange[4] = {
     10, 30, 0, 0,
 };
 
-u8 lbl_3_data_4710[4] = {
+u8 fielderAIThrowDecisionFrames[4] = {
     4, 25, 0, 0,
 };
 
@@ -243,11 +243,11 @@ u8 throwSpeedArray[24] = {
     210, 220, 230, 240, 255, 255, 0, 0,
 };
 
-u8 lbl_3_data_475C[1] = {
+u8 bufferedThrowSmashMaxFrames[1] = {
     6,
 };
 
-f32 lbl_3_data_4760[3] = {
+f32 throwSpecialSpeedConsts[3] = {
     0.000500000024f, 1.22000003f, 1.29999995f,
 };
 
@@ -292,11 +292,11 @@ s16 bodyCheckBallAngles[4][3] = {
     { 3584, 5632, 2560 },
 };
 
-f32 lbl_3_data_4878[2] = {
+f32 bodyCheckKnockbackConsts[2] = {
     0.150000006f, 0.980000019f,
 };
 
-s16 lbl_3_data_4880[1] = {
+s16 bodyCheckStatus2Frames[1] = {
     30,
 };
 
@@ -309,7 +309,7 @@ u32 wallBounceAIConsts_ByAILevel[8] = {
     0x000A0014, 0x0019001E, 0x001E0014, 0x001E0028, 0x00320032, 0x003C004B, 0x005A0078, 0x00780000,
 };
 
-f32 lbl_3_data_48C4[1] = {
+f32 bobbleSlowBallMaxVelocity[1] = {
     0.5f,
 };
 
@@ -326,7 +326,7 @@ u8 throwWindUpFrames[8] = {
     6, 12, 10, 0, 0, 7, 0, 0,
 };
 
-u8 lbl_3_data_4908[4] = {
+u8 badChemistryThrowProb[4] = {
     20, 20, 0, 0,
 };
 
@@ -404,7 +404,7 @@ s16 perfectStealWindowFrames[4] = {
     1, 15, 15, 40,
 };
 
-f32 lbl_3_data_4B98[1] = {
+f32 sprintMaxSpeedBonus[1] = {
     0.400000006f,
 };
 
@@ -1733,7 +1733,7 @@ s16 swingRecoveryFrames[4] = {
     60, 90, 15, 45,
 };
 
-f32 lbl_3_data_5CDC[11] = {
+f32 ballEnergyAndBobbleConsts[11] = {
     50.0f, 0.996999979f, 0.850000024f, 0.300000012f, 0.5f, 0.400000006f, 0.5f, 0.400000006f,
     0.600000024f, 0.600000024f, 0.699999988f,
 };
@@ -1776,37 +1776,37 @@ f32 strikeZone[6] = {
     -0.529999971f, 0.529999971f, 1.04999995f, 0.5f, 0.699999988f, 0.0f,
 };
 
-f32 lbl_3_data_5EB0[2] = {
+f32 pitchTargetXRange[2] = {
     -0.400000006f, 0.400000006f,
 };
 
-f32 lbl_3_data_5EB8[3] = {
+f32 warioStarPitchConsts[3] = {
     0.400000006f, 17.0f, 3.0f,
 };
 
-f32 lbl_3_data_5EC4[3] = {
+f32 waluigiStarPitchConsts[3] = {
     0.400000006f, 17.0f, 3.0f,
 };
 
-f32 lbl_3_data_5ED0[3] = {
+f32 pitchInDirtBounceConsts[3] = {
     0.899999976f, 0.800000012f, 1.5f,
 };
 
-u32 lbl_3_data_5EDC[11] = {
+u32 staminaConsts[11] = {
     0x000AFFFF, 0xFFFF0004, 0x00010063, 0x00140064, 0x00640000, 0xFFFEFFF6, 0xFFECFFFB, 0xFFECFFCE,
     0xFFF6FFCE, 0xFF9CFFE2, 0xFF9CFF38,
 };
 
-f32 lbl_3_data_5F08[13] = {
+f32 pitchTypeStatMultipliers[13] = {
     0.0500000007f, 0.00999999978f, 0.0199999996f, 1.0f, 0.5f, 1.0f, 0.5f, 0.800000012f,
     1.0f, 0.850000024f, 1.04999995f, 0.5f, 0.800000012f,
 };
 
-u32 lbl_3_data_5F3C[2] = {
+u32 chargePitchFrames[2] = {
     0x0010000C, 0x000F0000,
 };
 
-u32 lbl_3_data_5F44[3] = {
+u32 pitchTypeByCaptainStarPitch[3] = {
     0x01010000, 0x00000101, 0x00000000,
 };
 
@@ -1818,7 +1818,7 @@ f32 eggConstants[8] = {
     0.349999994f, 7.0f, 9.0f, 1.0f, 3.0f, 5.0f, 1.0f, 0.300000012f,
 };
 
-u32 lbl_3_data_5F7C[5] = {
+u32 yoshiBirdoStarPitchRanges[5] = {
     0x00500050, 0x0037003C, 0x0046005A, 0x0023002D, 0x003C0064,
 };
 
@@ -1827,11 +1827,11 @@ f32 pitchSpeedScaler[12] = {
     0.0f, 0.0f, 0.99000001f, 0.99000001f,
 };
 
-s16 lbl_3_data_5FC0[2] = {
+s16 pitchReleaseFreezeFrames[2] = {
     0, 50,
 };
 
-f32 lbl_3_data_5FC4[12] = {
+f32 shopItemStatMultipliers[12] = {
     1.5f, 0.0f, 1.5f, 0.0f, 10.0f, 1.5f, 0.899999976f, 1.5f,
     1.5f, 0.0f, 50.0f, 0.0f,
 };
@@ -1897,9 +1897,9 @@ E(u8, CHAR_ID) challenge_minigames_opponentCharIDs[0x48] = {
     CHAR_ID_PARAGOOMBA, CHAR_ID_DK, CHAR_ID_PETEY, CHAR_ID_BOWSER, CHAR_ID_BOWSERJR, CHAR_ID_DRYBONES_GRAY,
 };
 
-u8 lbl_3_data_60E4[0xC] = { 0x04, 0x01, 0x09, 0x01, 0x0C, 0x01, 0x0F, 0x01, 0x14, 0x01, 0x00, 0x00 };
+u8 rumbleFramesByStrength[0xC] = { 0x04, 0x01, 0x09, 0x01, 0x0C, 0x01, 0x0F, 0x01, 0x14, 0x01, 0x00, 0x00 };
 
-u8 lbl_3_data_60F0 = 0x1E;
+u8 starChanceProb = 0x1E;
 
 StarPowerCosts starPowerCosts = { 5, 1, 2, 1 };
 
@@ -1907,7 +1907,7 @@ MVPPointWeights mvpPointWeights = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
 
 s8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
 
-f32 lbl_3_data_610C[6] = { 0.1f, 0.4f, 0.7f, 0.2f, 0.5f, 1.0f };
+f32 stadiumObjectHitSpeedKept[6] = { 0.1f, 0.4f, 0.7f, 0.2f, 0.5f, 1.0f };
 
 f32 lbl_3_data_6124[3] = { 0.75f, 0.5f, 0.0f };
 

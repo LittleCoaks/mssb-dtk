@@ -76,7 +76,7 @@ void manageLoadingState(void) {
         }
         break;
     case 4:
-        if (maybeLoadHUDObjectFromMemory()) {
+        if (sceneFx_requestEffectFile()) {
             node->state = 5;
         }
         break;

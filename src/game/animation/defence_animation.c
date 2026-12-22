@@ -30,9 +30,9 @@ typedef struct {
 
 extern FielderAnimSlot g_UnkAnimation_31EAC[9];
 #define ANIM_OBJ(i) ((FielderAnimObject*)hugeAnimStruct.objects[i])
-extern u8 lbl_3_data_69C0[];
+extern u8 fielderHiddenAtBat[];
 extern u8 animRelated[0x124];
-extern u8* lbl_3_common_bss_1323C;
+extern u8* g_pCutsceneState;
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 
@@ -105,7 +105,7 @@ void animateDefence(void) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {
-            model->displayState = lbl_3_common_bss_1323C[i + 0x261];
+            model->displayState = g_pCutsceneState[i + 0x261];
         } else if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
@@ -117,7 +117,7 @@ void animateDefence(void) {
             if (g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {
                 model->displayState = 1;
             }
-        } else if (lbl_3_data_69C0[i] != 0) {
+        } else if (fielderHiddenAtBat[i] != 0) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY ||
@@ -193,7 +193,7 @@ f32 computeAdjustedFielderOrientation(int fielderIndex) {
 }
 
 // .text:0x0006AEE0 size:0xBC
-void resetAnimationFlags(void) {
+void hideAllFielderModels(void) {
     int i;
 
     for (i = 0; i < 9; i++) {

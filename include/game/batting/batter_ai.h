@@ -69,8 +69,8 @@ extern f32 batterAIBatterClassMultOnStealing[6]; // [class], then [4] at three b
 
 // Other files
 extern s16 perfectStealWindowFrames[4];
-extern f32 lbl_3_data_4474[4];
-extern f32 lbl_3_data_5EB8[3];
+extern f32 pitcherMoundMoveConsts[4];
+extern f32 warioStarPitchConsts[3];
 extern int toyField_getOnlyHitPanel(void);
 extern int batterAI_buntForPractice(void);
 extern void fieldingPracticeAISwingDecision(void);

@@ -48,9 +48,9 @@ extern s16 hudEventTimings[][4];
 extern UIRecordDescriptor pauseOptionListRecords[];
 extern UIRecordDescriptor pauseSubPanelRecords[];
 extern UIRecordDescriptor pausePageIndicatorRecords[];
-extern u16 lbl_3_data_DA44[][3];
+extern u16 pausePageIndicatorFrames[][3];
 extern UIRecordDescriptor pauseControlsMenuRecords[];
-extern u16 lbl_3_data_E0D0[8];
+extern u16 controlOptionLabelFrames[8];
 
 extern void toyFieldDrawRelated_miniMap(void);
 extern void initMenuHeaderScene(void);
@@ -403,7 +403,7 @@ void pausePageIndicator_update(void) {
         x = 1;
     }
     if (scene->state == 0) {
-        REC(scene, 1)->frame = lbl_3_data_DA44[x][scene->rows] << 16;
+        REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
         if (scene->alpha == 0) {
             REC(scene, 0)->frame = 0;
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -437,7 +437,7 @@ void pausePageIndicator_update(void) {
             scene->state = 4;
         } else if (pauseControl._221 != scene->rows) {
             scene->rows = pauseControl._221;
-            REC(scene, 1)->frame = lbl_3_data_DA44[x][scene->rows] << 16;
+            REC(scene, 1)->frame = pausePageIndicatorFrames[x][scene->rows] << 16;
         }
     } else {
         animRelated[0xC3] = 1;
@@ -498,23 +498,23 @@ void pauseMenu_ControlsMenu(void) {
         } else {
             base = 0x21;
         }
-        load_Icon(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
-        load_Icon(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
+        load_Icon(scene, base, 1, 0x116, controlOptionLabelFrames[0]);
+        load_Icon(scene, base, 2, 0x116, controlOptionLabelFrames[1]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting) {
             REC(scene, base)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 1, 1, 0x116, lbl_3_data_E0D0[2]);
-        load_Icon(scene, base + 1, 2, 0x116, lbl_3_data_E0D0[3]);
+        load_Icon(scene, base + 1, 1, 0x116, controlOptionLabelFrames[2]);
+        load_Icon(scene, base + 1, 2, 0x116, controlOptionLabelFrames[3]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding) {
             REC(scene, base + 1)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 2, 1, 0x116, lbl_3_data_E0D0[4]);
-        load_Icon(scene, base + 2, 2, 0x116, lbl_3_data_E0D0[5]);
+        load_Icon(scene, base + 2, 1, 0x116, controlOptionLabelFrames[4]);
+        load_Icon(scene, base + 2, 2, 0x116, controlOptionLabelFrames[5]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning) {
             REC(scene, base + 2)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 3, 1, 0x116, lbl_3_data_E0D0[7]);
-        load_Icon(scene, base + 3, 2, 0x116, lbl_3_data_E0D0[6]);
+        load_Icon(scene, base + 3, 1, 0x116, controlOptionLabelFrames[7]);
+        load_Icon(scene, base + 3, 2, 0x116, controlOptionLabelFrames[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot) {
             REC(scene, base + 3)->frame = 0xA0000;
         }
@@ -738,12 +738,12 @@ void animateMatchScene(void) {
             }
             if (g_Stats.replayInd == 0 && g_Stats.replayPending != 0 && animRelated[0xB2] == 0 &&
                 g_GameLogic.playOver == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                insertSceneTask(fn_3_91B50, 2);
+                insertSceneTask(replayPendingHud_init, 2);
                 animRelated[0xB2] = 1;
             }
         }
         if (animRelated[0xB0] == 0 && animRelated[0xB1] != 0) {
-            insertSceneTask(fn_3_91C70, 2);
+            insertSceneTask(replayHud_init, 2);
         }
         animRelated[0x99] = 0;
     }

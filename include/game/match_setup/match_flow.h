@@ -3,12 +3,12 @@
 
 #include "mssbTypes.h"
 
-void fn_3_5C418(void);
+void demo_checkForExit(void);
 int evaluateInningCondition(int inning);
 void uncalledRunnerUpdateRelated(void);
 void transitionToLiveBallWithoutContact(int arg0);
 void processScoreChanges(int arg0);
-void fn_3_5CD24(void);
+void loadRunnersThenStartPlay(void);
 void endOfMatch(void);
 void challenge_onGameEnd(void);
 void endOfGameCheck(int arg0);

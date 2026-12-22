@@ -21,7 +21,7 @@ extern UIRecordDescriptor onBaseChemLinksRecords[];
 extern UIRecordDescriptor ballStrikeOutHudRecords[];
 extern UIRecordDescriptor scoreInningHudRecords[];
 extern UIRecordDescriptor starGaugeHudRecords[2][0x33];
-extern u8 lbl_3_data_F430[][2];
+extern u8 teamLogoElements[][2];
 u8 lbl_3_data_F4A8[0x28] = {
     0x02, 0x05, 0x04, 0x03,
     0x08, 0x03, 0x04, 0x05, 0x02, 0x06, 0x00, 0x01,
@@ -31,15 +31,15 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
-u8 lbl_3_data_F4D0[0x10] = {
+u8 inningOrdinalSuffixFrames[0x10] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
 
-extern s16 lbl_3_data_5F3C[];
-extern u16 lbl_3_data_D22C[];
+extern s16 chargePitchFrames[];
+extern u16 characterClassIconFrames[];
 extern u16 starGuageIconIDs[];
-extern u8 lbl_3_data_D250[];
+extern u8 moonShotStarDrainFrames[];
 
 
 extern void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int digit);
@@ -260,8 +260,8 @@ void draw_ScoreInningHud(void) {
     ScoreHudScene* scene = (ScoreHudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreInningHudRecords);
-    HUD_RECORD(scene, 5)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
-    HUD_RECORD(scene, 6)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
+    HUD_RECORD(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    HUD_RECORD(scene, 6)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
     HUD_RECORD(scene, 5)->frame = g_GameLogic.logo[0].variationID << 16;
     HUD_RECORD(scene, 6)->frame = g_GameLogic.logo[1].variationID << 16;
 
@@ -271,8 +271,8 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 3)->elementIndex = 0x116;
     }
 
-    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 1, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
-    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 3, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
+    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
 
     if (g_Scores.Inning >= 10) {
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
@@ -385,8 +385,8 @@ void draw_initStarGuageHud(void) {
     next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
     HUD_RECORD(scene, 6)->frame = inMemRoster[g_GameLogic.teamBatting][next].stats.CharID << 16;
 
-    load_Icon(scene, 13, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
-    load_Icon(scene, 14, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
+    load_Icon(scene, 13, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
+    load_Icon(scene, 14, 1, 0x2A, characterClassIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
 
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         HUD_RECORD(scene, 15)->frame = (g_GameLogic.teams[g_GameLogic.teamFielding] + 4) << 16;
@@ -526,7 +526,7 @@ void draw_ongoingStarGuageHud(void) {
             frame = HUD_RECORD(scene, slot)->frame >> 16;
             if (g_Batter.moonShotInd != 0 && g_Ball.framesSinceHit == 0 && team == g_GameLogic.teamBatting) {
                 for (stars = 0; stars < 5; stars++) {
-                    if (lbl_3_data_D250[stars] > g_GameLogic.PauseSimulationFrameCount) {
+                    if (moonShotStarDrainFrames[stars] > g_GameLogic.PauseSimulationFrameCount) {
                         break;
                     }
                 }
@@ -684,7 +684,7 @@ void wallBallAnimationRelated(void) {
     }
 
     if (g_Pitcher.ChargePitchType != 0) {
-        ratio = (f32)g_Pitcher.unknownFrameCounter / (f32)(g_Pitcher.pitchWindUpCountDown - lbl_3_data_5F3C[2]);
+        ratio = (f32)g_Pitcher.unknownFrameCounter / (f32)(g_Pitcher.pitchWindUpCountDown - chargePitchFrames[2]);
         if (ratio >= 1.0f) {
             ratio = 1.0f;
         }

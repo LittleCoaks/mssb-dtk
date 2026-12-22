@@ -107,7 +107,7 @@ Later on 2026-10-08:
   which also takes `.data 0x1C0A8-0x21268`. That data is only used by the
   camera functions and rep_3090, and sits between its neighbours' data, so
   both belong to one TU.
-- Gap `0x167CC4-0x168414` (`fieldingRelatedAnimations` and helpers) joined
+- Gap `0x167CC4-0x168414` (`starSparks_startForFieldingAbility` and helpers) joined
   `animation/magikoopa_star_anim.c` for the same data-contiguity reason
   (`.data 0x28508-0x285A8`). `fn_3_1665E4` (`0x1665E4-0x1666B0`) joined
   `data_only/rep_3E00.c` (now `practice/practice_model_load.c`) with `.data 0x284E8-0x28508`.
@@ -130,7 +130,7 @@ Data sections link in splits.txt order, so an unowned `.data` block belongs to
 a unit that sits between its neighbours in link order. Blocks used by exactly
 one unit went to that unit: `0x118-0x1D0` -> `rep_0.c`, `0x273E0-0x27C98` ->
 `stat_book.c`, `0x281F0-0x28418` -> `rep_3D50.c`, `0x17898-0x17B98` ->
-`rep_21F8.c` (now `animation/keyframed_sprite_effect.c`; one 0x300-byte `lbl_3_data_17898`; the seven sub-symbols were
+`rep_21F8.c` (now `animation/keyframed_sprite_effect.c`; one 0x300-byte `spriteFxKeys`; the seven sub-symbols were
 merged because `fn_3_C937C`'s codegen depends on the full size),
 `0x2A448-0x2A4A8` -> `rep_4138.c`, `0x10AB0-0x111A8` (per-stadium tables) ->
 `stadium_framework.c`, `0xF4A8-0xF4E0` -> `hud_gauges.c`, and `.bss
@@ -164,10 +164,10 @@ function.
 - `data_1880.c` -> `versus_screens.c` (`.data 0x1D28-0x3C40`).
   `chooseVsScreenSituation` reaches `+0x228`, `+0x670`, `+0xEB0` and
   `postReplayBatterCelebration` `+0x3AC`, `+0x488`, `+0x564` off one
-  `lbl_3_data_1D28` base, so `0x1D28` up to `versus_screens`'s old start
+  `animSetupScriptEntries` base, so `0x1D28` up to `versus_screens`'s old start
   `0x3A40` is its `.data`. The 0x37AC/0x3888/0x3964 tables are 0xDC `s32[55]`
   like 0x3A40. `animation_init.c` and `camera_script.c` reach
-  `lbl_3_data_1D28`, `lbl_3_data_1F40`, `vsSituations` and 0x37AC-0x3964 by
+  `animSetupScriptEntries`, `lbl_3_data_1F40`, `vsSituations` and 0x37AC-0x3964 by
   symbol, so those stay global. `0x1880-0x1D28` stays in `data_1880.c` (now
   `match_setup/ai_tables.c`): it is
   referenced only by symbol (no pooled base), from `pitcher_ai.c`
@@ -177,22 +177,22 @@ function.
   Blobs split at the pooled offsets: `homerun_cameraSceneIDs` (0x370) into four
   `s32[55]` (`0x1FF8`, `0x20D4`, `0x21B0`, `0x228C`); `vsSituations` (0x1414)
   into `VsSituation[33]` (0x840) and `u8 lbl_3_data_2BD8[55][55]`;
-  `lbl_3_data_1F40` (0x34) into `u8 *[4]` and `s8 lbl_3_data_1F50[33]`.
+  `lbl_3_data_1F40` (0x34) into `u8 *[4]` and `s8 vsSituationExhibitionOnly[33]`.
   Objects are defined in address order (`.data` keeps declaration order) and
   our object's offsets equal the target's.
 - `data_8D88.c` -> `hud_scoreboard.c` (`.data 0x8D88-0xF4A4`; `data_8D88.c`
   removed). `handleInGameEventsAndSoundEffects` reaches `+0x30C8`-`+0x31A4`
-  and `manageScoreboardGraphic` `+0x60D4`-`+0x66A8` off one `lbl_3_data_8D88`
+  and `manageScoreboardGraphic` `+0x60D4`-`+0x66A8` off one `toyFieldBasesMiniMapRecords`
   base. The units between (`sound_bank_loading`, `outs_indicator`,
   `toyfield_score_update`) have no `.data`. The minigame, practice and HUD
   tables in the range stay global: `minigame_hud.c`, `practice_scene.c`,
   `toy_field_hud.c`, `match_scene.c`, `hud_gauges.c`, `outs_indicator.c` and
   `stat_book.c` reach them by symbol. Blobs split at the pooled offsets:
   `lbl_3_data_BE50` (0x11C) into `HudEventTiming[25]` (0xC8),
-  `u16 lbl_3_data_BF18[10]` and `UIRecordDescriptor lbl_3_data_BF2C[2]`;
+  `u16 homeRunBannerElements[10]` and `UIRecordDescriptor hudEventBannerRecords[2]`;
   `lbl_3_data_EC1C` (0x5E4) into `UIRecordDescriptor[18]`,
-  `UIRecordDescriptor lbl_3_data_EE5C[29]` and `u16 lbl_3_data_F1FC[2]`;
-  `lbl_3_data_F200` (0x24) into `u8[12]` and `u8 lbl_3_data_F20C[24]`. The
+  `UIRecordDescriptor lbl_3_data_EE5C[29]` and `u16 scoreboardOneDigitElements[2]`;
+  `scoreboardColumnCloseFrames` (0x24) into `u8[12]` and `u8 wideScoreboardAnchorSubs[24]`. The
   `HudEventData` overlay is gone.
 
 ### Reorganisation after full `.text` ownership (2026-10-08)
@@ -307,7 +307,7 @@ several TUs. It is not:
   *(b)* Inlined copies tie functions together: `configureTeamsForGame_Unused` (`0x5A6A0`)
   is inlined into `gameInitRelated` (`0x5A87C`), so the first TU runs at least to `0x5ACA0`.
   `fn_3_5B220` and `fn_3_5B41C` are inlined into `matchEndGameScreenFunction`
-  (`0x5BD40`), so its TU starts at `0x5B220` or earlier. `fn_3_5C418` is inlined into
+  (`0x5BD40`), so its TU starts at `0x5B220` or earlier. `demo_checkForExit` is inlined into
   `baseballMatchSimulation`, and so are `settingGameStatus`, `fn_3_5D9F8`,
   `freePracticeSomething` and `fn_3_5FE88`, so `0x5C418-0x60768` is one TU. *(c)* That
   makes four TUs with four tables. `gameplay_tables.c` gets none, like the other two
@@ -3292,7 +3292,7 @@ splits entry has a `.bss ... common` line. The commits on
 | DOL `lbl_803CB49C` + `lbl_803CB5FC` | `C3/geoPalette/DisplayObject.c` | `0x160 = 0x60 + 0x100`; only reader |
 | menus `lbl_2_bss_34009C` | `challenge/challenge_save_select_ui.c` | only reader, between the neighbours' owners |
 | menus `titleScreenWork` | `title_screen.c` | only reader; last common |
-| game `lbl_3_common_bss_1323C` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
+| game `g_pCutsceneState` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
 | game `stadiumObjectCollision` | `stadium/stadium_framework.c` | only reader between `m_sound.c` and `scene_effects.c` |
 | debug `lbl_1_common_bss_4BC30` + `4C6F8` | `rep_7920.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
 

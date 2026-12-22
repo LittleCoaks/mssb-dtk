@@ -97,7 +97,7 @@ extern void fn_80011604(s8 index, u32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 #define PauseSimulation lbl_80366158[0x28]
 #define RIBBON_STATE ribbonState
@@ -152,13 +152,13 @@ void gardenSFXRelated(u8 alt) {
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            vol = lbl_3_data_84B8[mode * 2];
+            vol = toyFieldHazardSoundMix[mode * 2];
         } else {
             vol = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2];
         }
         voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            ctrlValue = lbl_3_data_84B8[mode * 2 + 1];
+            ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
             ctrlValue = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2 + 1];
         }

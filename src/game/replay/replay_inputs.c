@@ -20,7 +20,7 @@ extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern void setScissorMode(int mode);
 extern void fn_8001B224(void);
-extern void fn_3_21C7C(int a, int b);
+extern void cutscene_setActorDisplayState(int a, int b);
 
 extern u8 us80893314[];
 extern u8 us80893310[];
@@ -90,7 +90,7 @@ void CopyMoreStructs(int arg) {
     fn_8001B224();
     initStadiumObjectData();
     for (i = 0; i < 13; i++) {
-        fn_3_21C7C(i, 1);
+        cutscene_setActorDisplayState(i, 1);
     }
     sound_crowd_EffectsStruct._34 = 0;
 }

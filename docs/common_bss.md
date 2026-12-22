@@ -79,7 +79,7 @@ is `0x7C = 4 + 4 + 0x74`, so it and the next two symbols are one TU
 (`challenge_map_models.c`). The same check groups `lbl_803C50B0` +
 `lbl_803C50DC` (a `GXTexObj`, `0x2C = 0x20 + 0xC`),
 `framesUntilCursorMovable` + `gameSetUpStep` (`s32[4]`, `0x74 = 0x10 + 0x64`)
-and game.rel's `lbl_3_common_bss_1323C` + `134C4` (a pointer,
+and game.rel's `g_pCutsceneState` + `134C4` (a pointer,
 `0x288 = 4 + 0x284`). A symbol whose slot is exactly its own size shows
 nothing either way.
 

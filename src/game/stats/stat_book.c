@@ -107,7 +107,7 @@ struct {
     },
     0,
 };
-extern u8 lbl_3_data_F430[][2];
+extern u8 teamLogoElements[][2];
 
 void fn_800362F0(void* scene);
 void fn_8004D0F0(void);
@@ -226,8 +226,8 @@ void statBook_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, statBookRecords);
-    REC(scene, 55)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
-    REC(scene, 56)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
+    REC(scene, 55)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    REC(scene, 56)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
     REC(scene, 55)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 56)->frame = g_GameLogic.logo[1].variationID << 16;
     if (g_GameLogic.scoreBook_teamDisplayed == 0) {

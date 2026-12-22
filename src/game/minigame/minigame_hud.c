@@ -53,7 +53,7 @@ extern struct {
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[];
+extern u8 toyFieldHazardSoundMix[];
 
 extern void fn_8006C2B4(s16* out, u8* in);
 extern s16 fn_8006C268(s16* out);
@@ -63,12 +63,12 @@ static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                         ? lbl_3_data_84B8[sfx * 2]
+                                         ? toyFieldHazardSoundMix[sfx * 2]
                                          : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[sfx * 2 + 1]
+                  ? toyFieldHazardSoundMix[sfx * 2 + 1]
                   : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
 }
 
@@ -93,8 +93,8 @@ extern u16 minigameHudBodHomeRunPointsDelays[];
 extern u8 bOD_bB_pitchRouletteTypes[];
 extern u8 bOD_bB_pitchRouletteWeights[];
 extern u8 bOD_bB_pitchRouletteWeightsDefault[];
-extern u16 lbl_3_data_81FC[];
-extern u8 lbl_3_data_84F4[];
+extern u16 minigameSoundIDs[];
+extern u8 minigameSoundVolumes[];
 extern s16 bB_dropConsts[];
 extern u8 cost_15_bB_pitchesPerRound_solo[12];
 extern s16 wallBall_pitchPowerAndCoinTable[];
@@ -127,7 +127,7 @@ extern u16 minigameHudSelectMenuGameElements[];
 extern u8 minigameSelectMenuGameIDs[];
 extern u16 minigameHudCharSelectFrame[];
 extern u16 minigameHudCharSelectElement[];
-extern u8 lbl_3_data_9D50[][5];
+extern u8 characterVariantIconFrames[][5];
 extern u8 charSelect_handednessIconFrames[];
 
 extern u16 minigameHudSelectInfoPracticeFrames[][2];
@@ -1548,7 +1548,7 @@ void minigameHudCharSelectUpdate(void) {
             HUD_RECORD_AT(scene, 62, i)->frame = g_Minigame.selectSlots[i].charID << 16;
             HUD_RECORD_AT(scene, 54, i)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD_AT(scene, 54, i)->playMode = UI_PLAY_FORWARD;
-            last = lbl_3_data_9D50[characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup][characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantIndex];
+            last = characterVariantIconFrames[characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup][characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantIndex];
             HUD_RECORD_AT(scene, 58, i)->frame = last << 16;
         } else {
             HUD_RECORD_AT(scene, 42, i)->frame = 0;
@@ -2315,7 +2315,7 @@ void minigameHudResultsScene(void) {
                 if (HUD_RECORD(scene, 3)->unk69[0] == 2) {
                     HUD_RECORD(scene, 28)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
-                    callSfx(lbl_3_data_81FC[0x30]);
+                    callSfx(minigameSoundIDs[0x30]);
                     scene->state = 2;
                 }
             }
@@ -2324,7 +2324,7 @@ void minigameHudResultsScene(void) {
     case 2:
         if (hudRecordFinished(HUD_RECORD(scene, 29)) != FALSE) {
             HUD_RECORD(scene, 30)->playMode = UI_PLAY_FORWARD;
-            callSfx(lbl_3_data_81FC[0x31]);
+            callSfx(minigameSoundIDs[0x31]);
             scene->state = 3;
         }
         break;
@@ -2349,7 +2349,7 @@ void minigameHudResultsScene(void) {
     do {
         if (hudRecordFrame(scene, 3) >= hudResultThresholds[i]) {
             if ((HUD_RECORD(scene, 3)->frame >> 16) == hudResultThresholds[i]) {
-                callSfx(lbl_3_data_81FC[0x2F]);
+                callSfx(minigameSoundIDs[0x2F]);
             }
             if (i < 6) {
                 diff = out[in.bytes[i] - 1] - self->shownValues[i];
@@ -2461,7 +2461,7 @@ void minigameHudHighScoreTable(void) {
             }
             if ((HUD_RECORD(scene, 4)->frame >> 16) == hudHighScoreDelays[i]) {
                 if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
-                    callSfx(lbl_3_data_81FC[0x2F]);
+                    callSfx(minigameSoundIDs[0x2F]);
                 } else {
                     toyPlaySound(0x1D);
                 }
@@ -3900,7 +3900,7 @@ void minigameHudBodPitchRoulette(void) {
         return;
     }
     if (scene->sndHandle != SND_ID_ERROR) {
-        sndFXCtrl(scene->sndHandle, 7, g_Minigame.pauseInd != 0 ? 0 : lbl_3_data_84F4[0x1C]);
+        sndFXCtrl(scene->sndHandle, 7, g_Minigame.pauseInd != 0 ? 0 : minigameSoundVolumes[0x1C]);
     }
     switch (scene->state) {
     case 0:
@@ -3964,7 +3964,7 @@ void minigameHudBodPitchRoulette(void) {
         HUD_RECORD(scene, 6)->playMode = playMode;
         if (hudRecordFinished(HUD_RECORD(scene, 6)) != FALSE) {
             if (HUD_RECORD(scene, 1)->unk69[0] == 2) {
-                scene->sndHandle = callSfx(lbl_3_data_81FC[0x1C]);
+                scene->sndHandle = callSfx(minigameSoundIDs[0x1C]);
                 scene->state = 4;
             }
         }
@@ -4013,7 +4013,7 @@ void minigameHudBodPitchRoulette(void) {
                 sndFXKeyOff(scene->sndHandle);
                 sndFXCtrl(scene->sndHandle, 7, 0);
                 scene->sndHandle = SND_ID_ERROR;
-                callSfx(lbl_3_data_81FC[0x1D]);
+                callSfx(minigameSoundIDs[0x1D]);
                 scene->state = 5;
             }
         }
@@ -5023,7 +5023,7 @@ void minigameHud_updateResults(void) {
         do {
             HUD_RECORD_AT(scene, 4, i)->playMode = UI_PLAY_FORWARD;
         } while (++i < 6);
-        task->sndHandle = callSfx(lbl_3_data_81FC[0x23]);
+        task->sndHandle = callSfx(minigameSoundIDs[0x23]);
         scene->state = 3;
         break;
     case 3:
@@ -5054,7 +5054,7 @@ void minigameHud_updateResults(void) {
         sndFXKeyOff(task->sndHandle);
         sndFXCtrl(task->sndHandle, 7, 0);
         task->sndHandle = SND_ID_ERROR;
-        callSfx(lbl_3_data_81FC[0x24]);
+        callSfx(minigameSoundIDs[0x24]);
         HUD_RECORD(scene, 10)->playMode = UI_PLAY_FORWARD;
         scene->state = 5;
         break;

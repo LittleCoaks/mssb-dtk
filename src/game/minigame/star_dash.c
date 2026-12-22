@@ -71,7 +71,7 @@ extern void minigameQueueHudEvent(int a, int b);
 extern void fn_80011578(void);
 extern void fn_80011604(s8 index, u32 value);
 extern u8 lbl_800EFBA4[0x10];
-extern u16 lbl_3_data_81FC[0x30];
+extern u16 minigameSoundIDs[0x30];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 sD_timeLimitSeconds[5];
@@ -81,7 +81,7 @@ extern s16 sD_starTimings[6];
 extern f32 sD_powerupConsts[6];
 extern f32 lbl_3_data_21A64[9];
 extern s16 lbl_3_data_21A04[8];
-extern u8 lbl_3_data_88DC[2];
+extern u8 coinSoundCooldownFrames[2];
 extern s16 sD_thwompTimingRanges[4][4][2];
 extern s16 lbl_3_data_21AD0[4][4];
 extern u8 sD_powerupRollThreshold;
@@ -419,7 +419,7 @@ void starDashLiveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-        callSfx(lbl_3_data_81FC[40]);
+        callSfx(minigameSoundIDs[40]);
     }
     sD_UpdateAI();
     miniGameDash();
@@ -838,7 +838,7 @@ void sD_UpdateLooseCoins(void) {
                 g_Minigame.coinFrameCounter[i] = 0;
                 if (sound_crowd_EffectsStruct._30 == 0) {
                     callSfx(0x2E9);
-                    sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+                    sound_crowd_EffectsStruct._30 = coinSoundCooldownFrames[1];
                 }
             }
         }
@@ -993,7 +993,7 @@ void sD_UpdateCoinBag(void) {
             g_Minigame.coinFrameCounter[coin] = 0;
         }
         callSfx(0x30A);
-        sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+        sound_crowd_EffectsStruct._30 = coinSoundCooldownFrames[1];
         bag->active = FALSE;
     }
 }

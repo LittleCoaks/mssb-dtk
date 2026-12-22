@@ -21,8 +21,8 @@
 
 void fielderControl_classifyControlStickDirection(void);
 
-extern const f32 lbl_3_data_1C44[4];
-extern const s16 lbl_3_data_1C54[2];
+extern const f32 toyFieldCpuWanderPushDist[4];
+extern const s16 toyFieldCpuWanderDurationRange[2];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
 extern VecXZ presetFielderLocations[11];
@@ -33,7 +33,7 @@ extern const u8 _0x18aArray[8];
 extern f32 fielderActionConstants[43];
 extern f32 fielderCollisionRadius_ByWeight[];
 extern f32 ballDashEffect_1_5;
-extern f32 lbl_3_data_46F4;
+extern f32 klaptrapSpeedMultiplier;
 extern f32 lbl_3_data_21A14[7];
 extern f32 selectionKeepFielderLandingSpotDist;
 extern s16 fielderSelectionConsts[10];
@@ -41,13 +41,13 @@ extern s16 wallBounceAIConsts_ByAILevel[3][5];
 extern s16 barrelCollisionHitboxes[54];
 extern f32 jumpArray[2][4];
 extern u8 BobbleArray[2][4][6];
-extern f32 lbl_3_data_5FC4[12];
+extern f32 shopItemStatMultipliers[12];
 extern f32 runningCatch_CatchThrowDistances[10];
 extern u8 aiLockoutExtraFramesRange[2];
 extern u8 fielderLockout[2][9];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 extern f32 ballDistCalculator(f32 x, f32 z);
 extern u32 minigame_getAIDrivenInputInd(s8 player);
@@ -61,11 +61,11 @@ extern void QueueTextToDisplay(int code, int arg1);
 
 extern s16 chemThresholds[4];
 extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
-extern f32 lbl_3_data_48C4;
+extern f32 bobbleSlowBallMaxVelocity;
 extern s16 bobbleAngleRanges[2][12];
-extern f32 lbl_3_data_5CDC[11];
-extern VecXZ lbl_3_data_4300[9];
-extern f32 lbl_3_data_4348[7][2];
+extern f32 ballEnergyAndBobbleConsts[11];
+extern VecXZ dugoutExitFormationOffsets[9];
+extern f32 dugoutExitFormationAngles[7][2];
 extern struct {
     VecXZ team[2];
 } dugoutCoordinates[7];
@@ -285,7 +285,7 @@ extern int futureFrameForClosestBall(f32 playerX, f32 playerZ, f32* outPos, int 
 extern s16 slidingCatchArray[6];
 extern f32 slidingCatchMultipliers[6];
 
-extern s16 lbl_3_data_1C3C[2];
+extern s16 fielderReactionFrameOffsets[2];
 
 extern const u8 throwWindUpFrames[];
 
@@ -293,7 +293,7 @@ extern void checkForBufferedThrow(void);
 
 extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 
-extern f32 lbl_3_data_4B98;
+extern f32 sprintMaxSpeedBonus;
 extern s16 initialSprintCharge_10[6];
 
 extern s16 slidingCatchArray[6];
@@ -2170,7 +2170,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
 
     extern u16 stadiumHazardSoundIDs[16];
     extern u8 stadiumHazardSoundFxRelated[0xB4];
-    extern u8 lbl_3_data_84B8[0x3C];
+    extern u8 toyFieldHazardSoundMix[0x3C];
     extern u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
     extern void maybeUpdateFielderTerrainStatus(s8 fielderIndex);
     extern void processBallFielderCollision(u8 fielderIndex);
@@ -2212,20 +2212,20 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 if (fn_800639BC((s8)i, &currentPos, &prevPos) >= 2) {
                     if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
                         vol = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
-                                  ? lbl_3_data_84B8[0xe]
+                                  ? toyFieldHazardSoundMix[0xe]
                                   : stadiumHazardSoundFxRelated[0x86];
                         voiceID = sndFXStartEx(stadiumHazardSoundIDs[4] + 7, vol, 0x3f, 0);
                         val = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
-                                  ? lbl_3_data_84B8[0xf]
+                                  ? toyFieldHazardSoundMix[0xf]
                                   : stadiumHazardSoundFxRelated[0x87];
                         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB, val);
                     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE) {
                         vol = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
-                                  ? lbl_3_data_84B8[0x18]
+                                  ? toyFieldHazardSoundMix[0x18]
                                   : stadiumHazardSoundFxRelated[0xae];
                         voiceID = sndFXStartEx(stadiumHazardSoundIDs[5] + 0xc, vol, 0x3f, 0);
                         val = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
-                                  ? lbl_3_data_84B8[0x19]
+                                  ? toyFieldHazardSoundMix[0x19]
                                   : stadiumHazardSoundFxRelated[0xaf];
                         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB, val);
                     }
@@ -3316,7 +3316,7 @@ void updateSprintPointers(void) {
 
         {
             f32 ratio = (f32) g_FieldingLogic.dashPtr->chargeLevel / (f32) initialSprintCharge_10[1];
-            g_FieldingLogic.dashPtr->sprintSpeedMultiplier = ratio * lbl_3_data_4B98 + 1.0f;
+            g_FieldingLogic.dashPtr->sprintSpeedMultiplier = ratio * sprintMaxSpeedBonus + 1.0f;
         }
 
         return;
@@ -3600,7 +3600,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         step = 3;
-        delayFrames = lbl_3_data_1C3C[0];
+        delayFrames = fielderReactionFrameOffsets[0];
     } else {
         if (fielder->AILevel3Weak0Powerful == 0) {
             step = 2;
@@ -3615,7 +3615,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
             step = (g_Ball.StaticRandomInt1 % 4) + 8;
         }
 
-        delayFrames = lbl_3_data_1C3C[0];
+        delayFrames = fielderReactionFrameOffsets[0];
 
         if (fielderIndex >= FIELDING_POSITION_LEFT_FIELD) {
             threshold = fielder->hitbox[3] - 0.1f;
@@ -4375,7 +4375,7 @@ void bobbleDirection(int fielderIndex) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         modeFlag = 1;
     }
-    if (ballVelocity < lbl_3_data_48C4) {
+    if (ballVelocity < bobbleSlowBallMaxVelocity) {
         lowVelocityInd = TRUE;
     }
     if (ballVelocity > 0.5f) {
@@ -4383,9 +4383,9 @@ void bobbleDirection(int fielderIndex) {
     }
 
     if (g_Ball.hardHitIndicator != 0) {
-        velocityScale = ballVelocity * lbl_3_data_5CDC[8 + assistMode];
+        velocityScale = ballVelocity * ballEnergyAndBobbleConsts[8 + assistMode];
     } else {
-        velocityScale = ballVelocity * lbl_3_data_5CDC[5 + assistMode];
+        velocityScale = ballVelocity * ballEnergyAndBobbleConsts[5 + assistMode];
     }
 
     baseAngle = normalizeAnglebetween_2048And2047(g_Ball.ballTravelAngle + 0x800);
@@ -4445,7 +4445,7 @@ void bobbleDirection(int fielderIndex) {
     if (fielder->bobble == 4) {
         maybeCastleFireballBurn(fielderIndex, 0);
     } else {
-        fielder->hitKnockbackCountdown = (int)(g_Ball.ballEnergy * lbl_3_data_5CDC[4]);
+        fielder->hitKnockbackCountdown = (int)(g_Ball.ballEnergy * ballEnergyAndBobbleConsts[4]);
     }
 
     fielder->catchAnimation = CATCH_ANIMATION_NONE;
@@ -8307,9 +8307,9 @@ void autoMovement17_runningOffField(int fielderIndex) {
     z = dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.awayTeamBattingInd_battingTeam].z;
 
     if (fielder->rosterLocation != g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding]) {
-        rotate2DByAngle(lbl_3_data_4348[g_d_GameSettings.StadiumID][g_GameLogic.teamFielding],
-                                                 lbl_3_data_4300[fielderIndex].x,
-                                                 lbl_3_data_4300[fielderIndex].z, &outX, &outZ);
+        rotate2DByAngle(dugoutExitFormationAngles[g_d_GameSettings.StadiumID][g_GameLogic.teamFielding],
+                                                 dugoutExitFormationOffsets[fielderIndex].x,
+                                                 dugoutExitFormationOffsets[fielderIndex].z, &outX, &outZ);
         x += outX;
         z += outZ;
     }
@@ -9202,7 +9202,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                     velo = velo * ballDashEffect_1_5;
                     ((u8*)hugeAnimStruct.objects[minigameIdx])[0x27A] = 1;
                     if (fielder->framesSinceStartedMoving == 1) {
-                        fieldingRelatedAnimations(hugeAnimStruct.objects[minigameIdx], 0xb);
+                        starSparks_startForFieldingAbility(hugeAnimStruct.objects[minigameIdx], 0xb);
                     }
                 }
             }
@@ -9291,7 +9291,7 @@ void setFielderVelocity_someSituation(int fielderIndex) {
     }
 
     for (i = 0; i < fielder->attachedKlaptrapCount; i++) {
-        speed = speed * lbl_3_data_46F4;
+        speed = speed * klaptrapSpeedMultiplier;
     }
 
     if (fielder->currentVelocity > speed) {
@@ -9308,7 +9308,7 @@ void setFielderVelocity_someSituation(int fielderIndex) {
             fielder->currentVelocity = fielder->currentVelocity * ballDashEffect_1_5;
             ((u8*)hugeAnimStruct.objects[idx])[0x27A] = 1;
             if (fielder->framesSinceStartedMoving == 1) {
-                fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 11);
+                starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 11);
             }
         }
     }
@@ -13032,7 +13032,7 @@ void startFielderJump(int fielderIndex) {
     fielder->jumpCountUp = 0;
 
     if (hasSuperJump != 0) {
-        fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 6);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 6);
     }
 }
 
@@ -13442,7 +13442,7 @@ void toyFieldCpuWanderInput(void) {
         if (g_AiLogic.toyFieldCpuWanderPhase[playerIndex] == 0) {
             f32 pushDist;
 
-            pushDist = lbl_3_data_1C44[g_Batter.characterClass];
+            pushDist = toyFieldCpuWanderPushDist[g_Batter.characterClass];
             dist = fielderSqrt(fielder->pos.x * fielder->pos.x + fielder->pos.z * fielder->pos.z);
             dir.x = fielder->pos.x / dist;
             dir.z = fielder->pos.z / dist;
@@ -13481,7 +13481,7 @@ void toyFieldCpuWanderInput(void) {
         }
 
         g_AiLogic.toyFieldCpuWanderAngle[(u8)playerIndex] = normalizeAngle(g_AiLogic.toyFieldCpuWanderAngle[(u8)playerIndex]);
-        g_AiLogic.toyFieldCpuWanderDuration[(u8)playerIndex] = RandomInt_Game_Range(lbl_3_data_1C54[0], lbl_3_data_1C54[1]);
+        g_AiLogic.toyFieldCpuWanderDuration[(u8)playerIndex] = RandomInt_Game_Range(toyFieldCpuWanderDurationRange[0], toyFieldCpuWanderDurationRange[1]);
         g_AiLogic.toyFieldCpuWanderFrames[(u8)playerIndex] = 0;
         g_AiLogic.toyFieldCpuWanderPhase[playerIndex] = 1;
     }
@@ -13664,7 +13664,7 @@ int determineBestFrameForFielder(int fielderIndex) {
     int frame;
     int bestFrame = 0;
     BOOL found = FALSE;
-    int reactionFrames = lbl_3_data_1C3C[1];
+    int reactionFrames = fielderReactionFrameOffsets[1];
 
     for (frame = 0; frame < 360; ) {
         if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > 4.5f) {
@@ -13904,7 +13904,7 @@ void checkForCatchBallAction(int fielderIndex) {
             fielder->hitKnockbackCountdown = 0;
         } else {
             fielder->hitKnockbackCountdown =
-                (int)(g_Ball.ballEnergy * lbl_3_data_5CDC[3] * knockbackFrameMultiplier[fielder->Weight]);
+                (int)(g_Ball.ballEnergy * ballEnergyAndBobbleConsts[3] * knockbackFrameMultiplier[fielder->Weight]);
             if (fielder->hitKnockbackCountdown < 3) {
                 fielder->hitKnockbackCountdown = 3;
             }
@@ -13920,7 +13920,7 @@ void checkForCatchBallAction(int fielderIndex) {
     if (!checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_MAGICAL_CATCH)) {
         return;
     }
-    fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 7);
+    starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 7);
     playSoundEffect(SFX_FIELDING_ABILITY);
 }
 
@@ -14563,7 +14563,7 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
         if (fielder->wallActionAbility == 2) {
             if (wallJumpInitialization(fielderIndex) != 0) {
                 g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
-                fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 1);
+                starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 1);
                 return 1;
             }
         } else if (fielder->wallActionAbility == 1) {
@@ -14574,7 +14574,7 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
         } else if (fielder->wallActionAbility == 3) {
             if (clamberInitialization(fielderIndex) != 0) {
                 g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
-                fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 2);
+                starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 2);
                 return 1;
             }
         }
@@ -14819,14 +14819,14 @@ diveAtFrame:
     fielder->actionDirectionRadians = game_atan2(dx, dz);
 
     if (slidingCatchLevel != 0) {
-        fieldingRelatedAnimations(hugeAnimStruct.objects[animIndex], 3);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], 3);
         playSoundEffect(SFX_FIELDING_ABILITY);
     } else if (hasTongueCatch) {
-        fieldingRelatedAnimations(hugeAnimStruct.objects[animIndex], 8);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], 8);
         playSoundEffect(SFX_FIELDING_ABILITY);
     } else if (hasSuction) {
         fielder->suctionCatchInd = 1;
-        fieldingRelatedAnimations(hugeAnimStruct.objects[animIndex], 8);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[animIndex], 8);
         playSoundEffect(SFX_FIELDING_ABILITY);
     }
 
@@ -15600,7 +15600,7 @@ void updateVariablesPostCatch(int fielderIndex) {
     }
 
     if (characterStaticIndexes[fielder->CharID].requirementRow == 0x19) {
-        magikoopaAnimationRelated();
+        starSparks_startMagikoopaBall();
     }
 
     animateThrownBall(0x16c, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y,
@@ -15610,12 +15610,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         int stadiumID = g_d_GameSettings.StadiumID;
         SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x16,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                               ? lbl_3_data_84B8[0x2c]
+                                               ? toyFieldHazardSoundMix[0x2c]
                                                : stadiumHazardSoundFxRelated[stadiumID * 0x1e + 0x2c],
                                            0x3f, 0);
         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[0x2d]
+                      ? toyFieldHazardSoundMix[0x2d]
                       : stadiumHazardSoundFxRelated[stadiumID * 0x1e + 0x2d]);
     }
 }
@@ -15645,7 +15645,7 @@ void calculateBobble(int fielderIndex) {
 
     if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                            FIELDING_ABILITY_SUPER_CATCH)) {
-        fieldingRelatedAnimations(hugeAnimStruct.objects[idx], 10);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 10);
         playSoundEffect(SFX_FIELDING_ABILITY);
         return;
     }
@@ -15674,7 +15674,7 @@ void calculateBobble(int fielderIndex) {
         if (!g_d_GameSettings.exhibitionMatchInd &&
             g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || (s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0)) {
-            threshold = (int)((f32)threshold * lbl_3_data_5FC4[6]);
+            threshold = (int)((f32)threshold * shopItemStatMultipliers[6]);
         }
 
         if (RandomInt_Game(1000) < threshold) {
@@ -15698,7 +15698,7 @@ void calculateBobble(int fielderIndex) {
         if (!g_d_GameSettings.exhibitionMatchInd &&
             g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || (s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0)) {
-            threshold = (int)((f32)threshold * lbl_3_data_5FC4[6]);
+            threshold = (int)((f32)threshold * shopItemStatMultipliers[6]);
         }
 
         if (RandomInt_Game(1000) < threshold) {

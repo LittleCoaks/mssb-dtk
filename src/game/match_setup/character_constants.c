@@ -9,7 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/File_0x80034e20.h"
 
-u8 lbl_3_data_69C0[0x10] = {
+u8 fielderHiddenAtBat[0x10] = {
     0x00, 0x01, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00,
     0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
@@ -58,7 +58,7 @@ UIRecordDescriptor flameSpriteRecords[0x520 / sizeof(UIRecordDescriptor)] = {
     { 0x3, 0x0, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0, 0, 0, 0, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0, 0 },
 };
 
-u8 lbl_3_data_6EF0[8] = { 0, 1, 0, 1, 0, 0, 0, 0 };
+u8 runnerHiddenAtBat[8] = { 0, 1, 0, 1, 0, 0, 0, 0 };
 
 BatterReachStruct BatterHitbox[54] = {
     { -0.65f, 0.55f, -0.2f, 1.5f, -2.1f, -1.0f, 0.05f, 1.0f, 0.0f },
@@ -248,7 +248,7 @@ RunnerCharConstsTable runnerCharConsts = {
     { 0x00, 0x00 },
 };
 
-s16 lbl_3_data_7870[54][3] = {
+s16 runnerAnimFrames[54][3] = {
     { 25, 75, 42 },
     { 25, 75, 42 },
     { 25, 75, 42 },
@@ -451,7 +451,7 @@ u8 bodyCheckFrameRelatedConstants[54][4] = {
     { 0x0D, 0x08, 0x78, 0x05 },
 };
 
-u8 lbl_3_data_7F0C = 25;
+u8 wallJumpAnimLeadFrames = 25;
 
 s16 barrelCollisionHitboxes[54] __attribute__((aligned(8))) = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
@@ -461,7 +461,7 @@ s16 barrelCollisionHitboxes[54] __attribute__((aligned(8))) = {
     170, 170, 170, 170, 180, 180,
 };
 
-s16 lbl_3_data_7F7C[0x82] = {
+s16 celebrationVoiceFrames[0x82] = {
     116, 0, 80, 880, 116, 0, 10, 60,
     160, 0, 10, 1020, 128, 0, 10, 60,
     180, 0, 10, 1120, 134, 0, 10, 60,
@@ -481,4 +481,4 @@ s16 lbl_3_data_7F7C[0x82] = {
     0, 0,
 };
 
-s16 lbl_3_data_8080[4] = { 1, 100, 60, 0 };
+s16 pitcherWindupFrames[4] = { 1, 100, 60, 0 };

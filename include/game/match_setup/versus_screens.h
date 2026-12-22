@@ -3,16 +3,16 @@
 
 #include "mssbTypes.h"
 
-void fn_3_21C90(void);
-void fn_3_21DE4(void);
+void whiteScreen_fadeOut(void);
+void whiteScreen_hold(void);
 BOOL chooseVsScreenSituation(void);
-BOOL fn_3_2273C(void);
-BOOL fn_3_2281C(int index);
+BOOL isCaptainFielderAnimFinished(void);
+BOOL isActorAnimFinished(int index);
 void resetSomethingRelatedToVersus(void);
 void fn_3_22944(void);
 void resetVsSituations(void);
-BOOL fn_3_22A20(void);
-int fn_3_22ABC(void);
+BOOL vsScreen_isHumanTrailing(void);
+int vsScreen_getTyingRunThreat(void);
 void versusScreen_seemsToDoNothing(void);
 void championshipScreen(void);
 void fn_3_230D4(void);
@@ -22,6 +22,6 @@ void homeRunEnd(void);
 void postReplayBatterCelebration(void);
 void vsScreen_advanceAndFadeOut(void);
 void vsScreen_finish(void);
-void fn_3_24708(void);
+void cutscene_moveActorsToTargets(void);
 
 #endif // !__GAME_MATCH_SETUP_VERSUS_SCREENS_H_

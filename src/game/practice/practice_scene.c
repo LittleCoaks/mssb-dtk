@@ -50,7 +50,7 @@ extern u16 practiceMenu_typeIconFrames[];
 extern u16 practiceMenu_typeTitleElements[];
 extern u8 practiceMenu_typeIconOrder[];
 extern u8 charSelect_handednessIconFrames[];
-extern u8 lbl_3_data_9D50[][5];
+extern u8 characterVariantIconFrames[][5];
 extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
@@ -584,7 +584,7 @@ void practiceMenu_charSelect_update(void) {
         {
             CharStaticIndex* ci = &characterStaticIndexes[g_Minigame.selectSlots[0].charID];
 
-            PRACTICE_RECORD_RAW(scene, 0xC)->frame = lbl_3_data_9D50[ci->variantGroup][ci->variantIndex] << 16;
+            PRACTICE_RECORD_RAW(scene, 0xC)->frame = characterVariantIconFrames[ci->variantGroup][ci->variantIndex] << 16;
         }
     } else {
         for (i = 0; i < 2; i++) {

@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-BOOL fn_3_6B4C8(void);
+BOOL championshipScreen_loadCaptain(void);
 BOOL loadMVPMaybe(void);
 void animateShadows_nonBall(void);
 void matchTransitionFunction2(void);
