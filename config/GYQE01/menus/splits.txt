@@ -120,8 +120,8 @@ menus/challenge/challenge_file_select.c:
 	.data       start:0x00002B78 end:0x00002E40
 	.bss        start:0x00001598 end:0x000015A0
 
-menus/camera_presets.c:
-	.data       start:0x000038E0 end:0x00003BF8
+menus/challenge/challenge_tables.c:
+	.data       start:0x00002E40 end:0x00004B8C
 
 menus/rep_06E0.c:
 	.rodata     start:0x000006E0 end:0x00000730

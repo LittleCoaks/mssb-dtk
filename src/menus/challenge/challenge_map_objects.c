@@ -47,7 +47,7 @@ extern void playMenuSound(s32 arg0);
 void fn_2_3FA14(void);
 
 extern UnkRec14 lbl_2_data_369C[];
-extern UnkRec14 lbl_2_data_3198[];
+extern UnkRec14 challengeMapObjectPlacements[];
 
 
 void fn_2_8AC84(int idx, int val);
@@ -886,9 +886,9 @@ void fn_2_904A8(void) {
 // .text:0x00090428 size:0x80 mapped:0x806CF4BC
 void fn_2_90428(int idx) {
     UnkObjBC *o = &challengeState->objs[idx];
-    memcpy(o, &lbl_2_data_3198[idx], 0xC);
+    memcpy(o, &challengeMapObjectPlacements[idx], 0xC);
     o->unk30 = 0.0f;
-    o->unk28 = lbl_2_data_3198[idx].unkC;
+    o->unk28 = challengeMapObjectPlacements[idx].unkC;
 }
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C

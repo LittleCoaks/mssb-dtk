@@ -73,15 +73,15 @@ void fn_2_8AEE0(void);
 void fn_2_47FF8(void);
 void fn_2_47CFC(void);
 extern DrawingSceneStruct *currentDrawingItem;
-extern s16 lbl_2_data_3D30[][4];
+extern s16 challengeMapNodeLinks[][4];
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
-extern s16 lbl_2_data_3714[];
+extern s16 challengeShopItemCharacters[];
 extern u8 recordsCharacterToCharID[0x20];
 extern s16 lbl_2_data_38C0[];
 extern s16 lbl_2_data_373C[];
-extern u8 lbl_2_data_3764[];
+extern u8 challengeShopItemPrices[];
 extern u8 challengeCaptainCharIDs[];
 extern int determineIfMissionDescriptionIsShown(int charID);
 extern int countStarMissionsCompleted(int charID);
@@ -2171,9 +2171,9 @@ extern void fn_2_467FC(void);
 extern void fn_2_42EB0(void);
 extern void fn_2_432EC(void);
 extern u8 lbl_2_data_2E40[];
-extern s16 lbl_2_data_3EC8[];
+extern s16 challengeMapStartNodes[];
 extern u8 lbl_2_data_3F60[];
-extern u8 lbl_2_data_3F98[];
+extern u8 challengeMapNodes[];
 
 enum {
     MAP_NODE_STATE = 3,
@@ -2290,8 +2290,8 @@ void fn_2_1C860(void);
 #define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))
 
 extern u8 *lbl_2_bss_1A823C;
-extern u8 lbl_2_data_2EA4[];
-extern s16 lbl_2_data_3ED4[];
+extern u8 challengeMapNodePositions[];
+extern s16 challengeMapOpponentNodes[];
 extern s16 lbl_2_data_3EE0[];
 extern s16 lbl_2_data_3EEC[];
 extern s16 lbl_2_data_3EF0[];
@@ -3885,7 +3885,7 @@ void fn_2_3039C(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        s16 value = *(s16 *)(lbl_2_data_3764 + (*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]) * 8 + challengeState->difficulty * 2);
+        s16 value = *(s16 *)(challengeShopItemPrices + (*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]) * 8 + challengeState->difficulty * 2);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
@@ -3896,7 +3896,7 @@ void fn_2_3039C(void *arg0, void *arg1) {
     }
     case 8:
     case 0x11: {
-        s16 value = *(s16 *)(lbl_2_data_3764 + (*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]) * 8 + challengeState->difficulty * 2);
+        s16 value = *(s16 *)(challengeShopItemPrices + (*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]) * 8 + challengeState->difficulty * 2);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
@@ -7580,7 +7580,7 @@ void fn_2_27824(void *arg0, void *arg1) {
         s8 idx1 = menuWork[0x190000 + 0x78F0];
         s8 idx2 = menuWork[0x190000 + 0x78DB + idx1];
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, lbl_2_data_3714[idx2]);
+        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, challengeShopItemCharacters[idx2]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -8754,7 +8754,7 @@ void fn_2_24800(void) {
     } else if (mode != 4) {
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
             (sel = challengeState->_16C2) == 0xB && mode == 3) {
-            memcpy(&pos, lbl_2_data_2EA4 + sel * sizeof(Vec), sizeof(Vec));
+            memcpy(&pos, challengeMapNodePositions + sel * sizeof(Vec), sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
             fn_2_6AABC(0, &pos);
@@ -8799,14 +8799,14 @@ void fn_2_24800(void) {
     for (i = 0; i < 5; i++) {
         WORK_U8(0x782D + i) = 1;
         if (SCENE_MODE == 0) {
-            fn_2_6ABFC(i + 2, lbl_2_data_3ED4[i]);
-            *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = lbl_2_data_3ED4[i];
+            fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
+            *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = challengeMapOpponentNodes[i];
         }
         if (WORK_U8(0x782D + i) == 1) {
             if (SCENE_MODE == 5 && challengeState->_4420[0] == i) {
                 fn_2_72054(i + 2, 8);
                 if (challengeState->_16C2 == lbl_2_data_3EE0[i]) {
-                    fn_2_6ABFC(i + 2, lbl_2_data_3ED4[i]);
+                    fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
                 fn_2_72054(i + 2, 7);
@@ -10342,12 +10342,12 @@ void fn_2_207FC(void) {
     CHALLENGE_BYTE(0x4416) = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
-    memcpy(challengeState->_40EE, lbl_2_data_3F98 + challengeState->captain * 0x1FE, 0x1FE);
+    memcpy(challengeState->_40EE, challengeMapNodes + challengeState->captain * 0x1FE, 0x1FE);
     memcpy(challengeState->_440C, lbl_2_data_3F60 + challengeState->captain * 9, 9);
     fn_2_6AE08();
-    challengeState->_16C2 = lbl_2_data_3EC8[challengeState->captain];
-    challengeState->_16C0 = lbl_2_data_3EC8[challengeState->captain];
-    CHALLENGE_S16(0x16BE) = lbl_2_data_3EC8[challengeState->captain];
+    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
+    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
+    CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
     fn_2_90538();
@@ -10429,12 +10429,12 @@ void fn_2_20328(void) {
     CHALLENGE_BYTE(0x4416) = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
-    memcpy(challengeState->_40EE, lbl_2_data_3F98 + challengeState->captain * 0x1FE, 0x1FE);
+    memcpy(challengeState->_40EE, challengeMapNodes + challengeState->captain * 0x1FE, 0x1FE);
     memcpy(challengeState->_440C, lbl_2_data_3F60 + challengeState->captain * 9, 9);
     fn_2_6AE08();
-    challengeState->_16C2 = lbl_2_data_3EC8[challengeState->captain];
-    challengeState->_16C0 = lbl_2_data_3EC8[challengeState->captain];
-    CHALLENGE_S16(0x16BE) = lbl_2_data_3EC8[challengeState->captain];
+    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
+    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
+    CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
     fn_2_90538();
@@ -10546,7 +10546,7 @@ int fn_2_201E4(s16 row, s16 col) {
     if (col < 0) {
         return -1;
     }
-    return lbl_2_data_3D30[row][col];
+    return challengeMapNodeLinks[row][col];
 }
 
 #pragma dont_inline reset
@@ -10888,7 +10888,7 @@ void fn_2_1D440(void) {
                     if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         CHALLENGE_BYTE(0x441A) = 1;
                         CHALLENGE_BYTE(0x4439) = 0;
-                        CHALLENGE_S16(0x16C2) = lbl_2_data_3EC8[5];
+                        CHALLENGE_S16(0x16C2) = challengeMapStartNodes[5];
                         fn_2_6ABFC(0, CHALLENGE_S16(0x16C2));
                         for (j = 0; j < 5; j++) {
                             fn_2_1C714(j);

@@ -59,7 +59,7 @@ extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
 extern menuControlStruct *menuControlVariables;
 extern u8 *smallMenuTable;
-extern s32 lbl_2_data_35A0[];
+extern s32 recordsCharacterCameraPresets[];
 extern s16 lbl_2_data_296B8[];
 
 s16 fn_2_53BC8(void *arg0);
@@ -4106,7 +4106,7 @@ void fn_2_5A224(void) {
         menuWork->selectedCharacter = 0;
         menuWork->cursorColumn = 1;
         menuWork->cursorRow = 0;
-        menuCamera_setPreset(lbl_2_data_35A0[menuWork->selectedCharacter] + 2);
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
@@ -4215,7 +4215,7 @@ void fn_2_5A224(void) {
     case 16:
         WAH(0x162600) = 0x14;
         WA(0x162654) = 1;
-        menuCamera_setPreset(lbl_2_data_35A0[menuWork->selectedCharacter] + 2);
+        menuCamera_setPreset(recordsCharacterCameraPresets[menuWork->selectedCharacter] + 2);
         WCH(0x32) = 17;
         break;
     case 17:

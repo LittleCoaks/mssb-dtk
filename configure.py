@@ -1030,7 +1030,7 @@ config.libs = [
             Object(Matching, "menus/challenge/challenge_map_objects.c"),
             Object(Matching, "menus/text_92394.c"),
             Object(Matching, "menus/menu_camera.c"),
-            Object(Matching, "menus/camera_presets.c"),
+            Object(Matching, "menus/challenge/challenge_tables.c"),
             Object(Matching, "menus/rep_11C0.c"),
             Object(Matching, "menus/options/options_ui.c"),
             Object(Matching, "menus/records_flags.c", extra_cflags=["-common on"]),

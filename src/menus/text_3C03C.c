@@ -39,9 +39,9 @@ extern ChallengeShopWork *menuWork;
 extern u8 *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
-extern s16 lbl_2_data_3CE8[][6];
+extern s16 challengeAreaOrder[][6];
 extern s16 lbl_2_data_373C[];
-extern s16 lbl_2_data_3764[CHALLENGE_SHOP_ITEM_COUNT][4];
+extern s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4];
 extern s16 lbl_2_data_1056C[][6];
 extern u32 lbl_2_data_3C40[];
 extern u8 lbl_2_data_3CC8[];
@@ -434,7 +434,7 @@ void fn_2_3CD34(void) {
                     menuMessage_setScript(0x269, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else if (menuWork->slots[slot] == SHOP_SLOT_AVAILABLE &&
-                           lbl_2_data_3764[slot][challengeState[0x4415]] >
+                           challengeShopItemPrices[slot][challengeState[0x4415]] >
                                *(s16 *)(challengeState + 0x43BC)) {
                     menuMessage_setScript(0x268, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -493,7 +493,7 @@ void fn_2_3CD34(void) {
         }
         break;
     case 5:
-        challenge_addStatCounter(-lbl_2_data_3764[menuWork->selected][challengeState[0x4415]]);
+        challenge_addStatCounter(-challengeShopItemPrices[menuWork->selected][challengeState[0x4415]]);
         if (*(s16 *)(challengeState + 0x43BE) > 0) {
             TextItem *node = (TextItem *)insertSceneTask(fn_2_3F66C, 2);
 
@@ -744,11 +744,11 @@ void fn_2_3C168(void) {
         break;
     case 1:
         if (item->timer-- == 0) {
-            s16 value = lbl_2_data_3CE8[challengeState[0x441C]][challengeState[0x4422] + 1];
+            s16 value = challengeAreaOrder[challengeState[0x441C]][challengeState[0x4422] + 1];
             s32 k;
 
             WORK_S8(0x7851) = -1;
-            if (lbl_2_data_3CE8[challengeState[0x441C]][challengeState[0x4422]] != 5) {
+            if (challengeAreaOrder[challengeState[0x441C]][challengeState[0x4422]] != 5) {
                 for (k = 0; k < 0x33; k++) {
                     checkTableEntry(value, k * 10);
                 }

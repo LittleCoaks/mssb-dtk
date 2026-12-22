@@ -7,7 +7,7 @@
 
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
-extern u8 lbl_2_data_3198[0x348];
+extern u8 challengeMapObjectPlacements[0x348];
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_2_92654(s32 arg0, s32 arg1);
@@ -61,12 +61,12 @@ void fn_2_3BD88(void) {
             Vec vec;
 
             if (challengeState->_16C0 == 0x30) {
-                memcpy(&vec, &lbl_2_data_3198[0x208], sizeof(Vec));
+                memcpy(&vec, &challengeMapObjectPlacements[0x208], sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 fn_2_6AABC(0, &vec);
                 fn_2_92654(0x1a, 9);
             } else {
-                memcpy(&vec, &lbl_2_data_3198[0x1f4], sizeof(Vec));
+                memcpy(&vec, &challengeMapObjectPlacements[0x1f4], sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 fn_2_6AABC(0, &vec);
                 fn_2_92654(0x19, 9);

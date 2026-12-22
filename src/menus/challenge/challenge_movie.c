@@ -100,7 +100,7 @@ typedef struct MovieCue {
     s32 value;
 } MovieCue;
 
-extern MovieCue lbl_2_data_34E0[2][8];
+extern MovieCue challengeMovieCues[2][8];
 
 typedef struct MovieWork {
     /* 0x00 */ E(u8, BOOL) skipped;
@@ -122,7 +122,7 @@ MovieWork movieWork;
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
 #define CURRENT_MOVIE_CUE \
-    (lbl_2_data_34E0[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][MENU_WORK->movieCueIndex])
+    (challengeMovieCues[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][MENU_WORK->movieCueIndex])
 
 static inline u16 moviePressedButtons(void) {
     return g_PadInput[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]].trg;
