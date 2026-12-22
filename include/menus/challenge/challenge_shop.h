@@ -3,6 +3,12 @@
 
 #include "mssbTypes.h"
 
+typedef enum ShopSlotState {
+    SHOP_SLOT_AVAILABLE,
+    SHOP_SLOT_PURCHASED,
+    SHOP_SLOT_LOCKED,
+} ShopSlotState;
+
 void challenge_panToPlayerTask(void);
 void challenge_panToNextAreaTask(void);
 void challenge_meetMinigameOpponentTask(void);

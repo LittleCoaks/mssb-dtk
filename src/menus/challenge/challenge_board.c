@@ -16,6 +16,7 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/challenge/text_33E70.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_shop.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
@@ -3267,7 +3268,7 @@ void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry)
         s16 idx = menuWork->shopSelected;
         s8 flag = menuWork->shopSlots[entry->row + idx];
         int frame = 0x14;
-        if (flag != 2) {
+        if (flag != SHOP_SLOT_LOCKED) {
             frame = idx;
         }
         ENTRY_RECORD(scene, entry)->frame = frame << 16;
@@ -3402,14 +3403,14 @@ void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         index = entry->row + menuWork->shopScroll;
-        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != SHOP_SLOT_LOCKED ? index : 20);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_RELOAD:
     case ENTRY_STATE_REFRESH:
         index = entry->row + menuWork->shopScroll;
-        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != SHOP_SLOT_LOCKED ? index : 20);
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:

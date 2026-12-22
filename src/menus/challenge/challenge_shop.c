@@ -9,12 +9,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_text_3C03C
 #include "header_rep_data.h"
 
-typedef enum ShopSlotState {
-    SHOP_SLOT_AVAILABLE,
-    SHOP_SLOT_PURCHASED,
-    SHOP_SLOT_LOCKED,
-} ShopSlotState;
-
 typedef enum ChallengeNoticePhase {
     NOTICE_PHASE_SHOW,
     NOTICE_PHASE_TIMER,
