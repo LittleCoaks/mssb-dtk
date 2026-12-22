@@ -415,7 +415,7 @@ void mapEvent_playBowserJrCounterUpSound(void) {
     switch (task->phase) {
     case TIMED_PHASE_START:
         task->timer = 40;
-        if (challengeState->bowserJrCounter < 5) {
+        if (challengeState->bowserJrCounter < CHALLENGE_BOWSER_JR_COUNTER_MAX) {
             playMenuSound(7);
             task->phase = TIMED_PHASE_WAIT;
         } else {
@@ -551,9 +551,9 @@ void mapEvent_playerLoseAnim(void) {
     case ANIM_PHASE_WAIT:
 #if VERSION >= VERSION_US
         if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-             challengeState->currentNode == 11) ||
+             challengeState->currentNode == CHALLENGE_MAP_NODE_PEACH_CAPTAIN) ||
             (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
-             challengeState->currentNode == 42)) {
+             challengeState->currentNode == CHALLENGE_MAP_NODE_BOWSER_CAPTAIN)) {
             if (task->timer-- == 0) {
                 task->phase = ANIM_PHASE_FINISH;
             }

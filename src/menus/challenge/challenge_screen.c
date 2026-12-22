@@ -433,7 +433,7 @@ void challenge_assertStateValid(void) {
     if (p->captain >= CHALLENGE_CAPTAIN_COUNT) {
         while (TRUE) {}
     }
-    if (p->difficulty >= 4) {
+    if (p->difficulty >= CHALLENGE_DIFFICULTY_COUNT) {
         while (TRUE) {}
     }
     v = p->coins;

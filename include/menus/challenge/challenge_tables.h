@@ -19,6 +19,8 @@
 #define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
 
 #define CHALLENGE_MAP_NODE_COUNT 51
+#define CHALLENGE_MAP_NODE_PEACH_CAPTAIN 11 // the map node of the Peach captain
+#define CHALLENGE_MAP_NODE_BOWSER_CAPTAIN 42 // the map node of the Bowser captain
 
 /* A node of the Challenge map. ChallengeState.mapNodes holds the live copy. */
 typedef struct _ChallengeMapNode ChallengeMapNode;

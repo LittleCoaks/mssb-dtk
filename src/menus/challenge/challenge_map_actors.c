@@ -930,7 +930,7 @@ void mapActor_win_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainWinVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
         playMenuSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
@@ -964,7 +964,7 @@ void mapActor_lose_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainLossVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
         playMenuSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;

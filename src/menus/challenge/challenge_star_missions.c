@@ -136,6 +136,8 @@ static inline s32 savedLineupCountOf(s32 charID) {
 }
 
 #define STAR_SCRATCH_SENTINEL 0x2710
+// The slot of endingLargeCharacters that Petey always takes.
+#define ENDING_PETEY_SLOT 2
 
 int countCharacterStarMissions(int charIdx) {
     CharStaticIndex *cs = &characterStaticIndexes[charIdx];
@@ -247,11 +249,11 @@ void challenge_buildEndingTeamLists(void) {
             k++;
         }
     }
-    // Petey always takes slot 2 of endingLargeCharacters.
+    // Petey always takes ENDING_PETEY_SLOT of endingLargeCharacters.
     for (i = 0; i < ENDING_TEAM_SLOT_COUNT; i++) {
         if (menuWork->endingLargeCharacters[i] == CHAR_ID_PETEY) {
-            s16 tmp = menuWork->endingLargeCharacters[2];
-            menuWork->endingLargeCharacters[2] = menuWork->endingLargeCharacters[i];
+            s16 tmp = menuWork->endingLargeCharacters[ENDING_PETEY_SLOT];
+            menuWork->endingLargeCharacters[ENDING_PETEY_SLOT] = menuWork->endingLargeCharacters[i];
             menuWork->endingLargeCharacters[i] = tmp;
         }
     }

@@ -304,7 +304,7 @@ void challenge_playerGrowthTask(void) {
         break;
     case GROWTH_PHASE_OPEN_STAR_LIST: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challenge_starMissionListTask, 2);
-        child->phase = 0;
+        child->phase = STAR_LIST_PHASE_SHOW;
         item->childResult = 0;
         item->phase = GROWTH_PHASE_WAIT_STAR_LIST;
         break;
@@ -695,7 +695,7 @@ void challenge_showPostGameGrowthTask(void) {
         break;
     case POST_GAME_PHASE_OPEN_STAR_LIST:
         child = (ChallengeTask *)insertSceneTask(challenge_starMissionListTask, 2);
-        child->phase = 0;
+        child->phase = STAR_LIST_PHASE_SHOW;
         cur->childResult = 0;
         cur->phase = POST_GAME_PHASE_WAIT_STAR_LIST;
         break;

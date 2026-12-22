@@ -7124,7 +7124,7 @@ void challengeBoard_setup(void) {
     } else if (mode != CHALLENGE_SCENE_BOWSERJR) {
 #if VERSION >= VERSION_US
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-            (sel = challengeState->currentNode) == 0xB && mode == CHALLENGE_SCENE_MATCH) {
+            (sel = challengeState->currentNode) == CHALLENGE_MAP_NODE_PEACH_CAPTAIN && mode == CHALLENGE_SCENE_MATCH) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
@@ -7570,6 +7570,7 @@ typedef enum BoardMenuOption {
     BOARD_MENU_GROWTH = 1,
     BOARD_MENU_SAVE = 2,
     BOARD_MENU_QUIT = 3,
+    BOARD_MENU_COUNT = 4,
 } BoardMenuOption;
 
 // Each Bowser Jr. record count (meetings, wins, losses, draws) stops at this value.
@@ -7812,7 +7813,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
-        if (mapActor_getTouchedActor(0) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
@@ -7881,7 +7882,7 @@ void challenge_boardMain(void) {
                 break;
             }
         }
-        level = mapActor_findNearbyHost(0);
+        level = mapActor_findNearbyHost(MAP_ACTOR_PLAYER);
         if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
@@ -7915,14 +7916,14 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:
-        if (mapActor_getTouchedActor(0) == 1) {
+        if (mapActor_getTouchedActor(MAP_ACTOR_PLAYER) == 1) {
             mapActor_setResult(MAP_ACTOR_PLAYER, 0);
             challenge_showMapHud();
             menuWork->waitTimer = 10;
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
-        level = mapActor_findNearbyHost(0);
+        level = mapActor_findNearbyHost(MAP_ACTOR_PLAYER);
         if (level >= MAP_ACTOR_HOST_FIRST && level <= MAP_ACTOR_HOST_LAST && (PAD.trg & INPUT_BUTTON_A)) {
             mapActor_setTalking(MAP_ACTOR_PLAYER, 1);
             mapActor_setTalkPartner(0, level);
@@ -8083,7 +8084,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_MINIGAME_HOST:
     minigameHost: {
-        int k = mapActor_getNearbyHost(0) - MAP_ACTOR_HOST_FIRST;
+        int k = mapActor_getNearbyHost(MAP_ACTOR_PLAYER) - MAP_ACTOR_HOST_FIRST;
         switch (k) {
         case 0:
             challengeScript_load(challengeState->minigameLinesLeft[k] + 20);
@@ -8570,15 +8571,15 @@ void challenge_boardMain(void) {
     case BOARD_PAUSE: {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
-            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
-                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
-            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
-                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
@@ -9435,9 +9436,9 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
-                        challengeState->difficulty = (challengeState->difficulty + 3) % 4;
+                        challengeState->difficulty = (challengeState->difficulty + CHALLENGE_DIFFICULTY_COUNT - 1) % CHALLENGE_DIFFICULTY_COUNT;
                     } else if (pad & INPUT_BUTTON_RIGHT) {
-                        challengeState->difficulty = (challengeState->difficulty + 1) % 4;
+                        challengeState->difficulty = (challengeState->difficulty + 1) % CHALLENGE_DIFFICULTY_COUNT;
                     }
                 }
                 break;

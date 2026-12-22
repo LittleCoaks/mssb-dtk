@@ -310,7 +310,7 @@ void challenge_updateBowserUnlocked(void) {
     s32 difficulty;
 
     for (captain = 0; captain < CHALLENGE_CAPTAIN_BOWSER; captain++) {
-        for (difficulty = 0; difficulty < 3; difficulty++) {
+        for (difficulty = 0; difficulty < CHALLENGE_HARDEST_DIFFICULTY; difficulty++) {
             if (superstarFlagsPtr->challengeCleared[captain][difficulty] == 0) {
                 allSet = FALSE;
             }
