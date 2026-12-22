@@ -2411,31 +2411,31 @@ extern u8 LoadModel(void*);
 #define CAM_BALL_FOV 0.87266463f // 50 degrees
 #define CAM_TIME_FRAME 0x10000   // one frame of CamScript.motionTime
 
-#define CAM_FILTER_LOOK_AT(vp) \
+#define CAM_FILTER_LOOK_AT(target) \
     if (CTX->filterInd != 0) { \
         Vec _out; \
-        Vec _po; \
-        Vec _cur; \
-        Vec _pi; \
-        Vec _dead; \
-        memcpy(&_dead, (vp), sizeof(Vec)); \
-        _po.x = CTX->aimFilterPrevOut.x; \
-        _po.y = CTX->aimFilterPrevOut.y; \
-        _po.z = CTX->aimFilterPrevOut.z; \
-        memcpy(&_cur, (vp), sizeof(Vec)); \
-        _pi.x = CTX->aimFilterPrevIn.x; \
-        _pi.y = CTX->aimFilterPrevIn.y; \
-        _pi.z = CTX->aimFilterPrevIn.z; \
-        _out = camFilterStep(_po, _cur, _pi, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength); \
-        CTX->aimFilterPrevIn.x = (vp)->x; \
-        CTX->aimFilterPrevIn.y = (vp)->y; \
-        CTX->aimFilterPrevIn.z = (vp)->z; \
+        Vec _prevOut; \
+        Vec _in; \
+        Vec _prevIn; \
+        Vec _unused; \
+        memcpy(&_unused, (target), sizeof(Vec)); \
+        _prevOut.x = CTX->aimFilterPrevOut.x; \
+        _prevOut.y = CTX->aimFilterPrevOut.y; \
+        _prevOut.z = CTX->aimFilterPrevOut.z; \
+        memcpy(&_in, (target), sizeof(Vec)); \
+        _prevIn.x = CTX->aimFilterPrevIn.x; \
+        _prevIn.y = CTX->aimFilterPrevIn.y; \
+        _prevIn.z = CTX->aimFilterPrevIn.z; \
+        _out = camFilterStep(_prevOut, _in, _prevIn, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength); \
+        CTX->aimFilterPrevIn.x = (target)->x; \
+        CTX->aimFilterPrevIn.y = (target)->y; \
+        CTX->aimFilterPrevIn.z = (target)->z; \
         CTX->aimFilterPrevOut.x = _out.x; \
         CTX->aimFilterPrevOut.y = _out.y; \
         CTX->aimFilterPrevOut.z = _out.z; \
-        (vp)->x = _out.x; \
-        (vp)->y = _out.y; \
-        (vp)->z = _out.z; \
+        (target)->x = _out.x; \
+        (target)->y = _out.y; \
+        (target)->z = _out.z; \
     }
 
 #define CAM_INIT_POS_FILTER() \
@@ -2448,24 +2448,24 @@ extern u8 LoadModel(void*);
 
 // Component c of the sample at t in segment i, times 6 (uniform cubic B-spline).
 #define CAM_BSPLINE(c) \
-    ((-1.0f * t3 + 3.0f * t2 - 3.0f * t + 1.0f) * sp->pts[i].v[c] + \
-     (3.0f * t3 - 6.0f * t2 + 4.0f) * sp->pts[i + 1].v[c] + \
-     (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * sp->pts[i + 2].v[c] + t3 * sp->pts[i + 3].v[c])
+    ((-1.0f * t3 + 3.0f * t2 - 3.0f * t + 1.0f) * spline->pts[i].v[c] + \
+     (3.0f * t3 - 6.0f * t2 + 4.0f) * spline->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * spline->pts[i + 2].v[c] + t3 * spline->pts[i + 3].v[c])
 
 // The same, times 2, on a Catmull-Rom spline.
 #define CAM_CATMULL_ROM(c) \
-    ((-1.0f * t3 + 2.0f * t2 - t) * sp->pts[i].v[c] + \
-     (3.0f * t3 - 5.0f * t2 + 2.0f) * sp->pts[i + 1].v[c] + \
-     (-3.0f * t3 + 4.0f * t2 + t) * sp->pts[i + 2].v[c] + (t3 - t2) * sp->pts[i + 3].v[c])
+    ((-1.0f * t3 + 2.0f * t2 - t) * spline->pts[i].v[c] + \
+     (3.0f * t3 - 5.0f * t2 + 2.0f) * spline->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 4.0f * t2 + t) * spline->pts[i + 2].v[c] + (t3 - t2) * spline->pts[i + 3].v[c])
 
-#define CAM_EVAL_VIEW_BODY(script, time, a, b, outp) \
+#define CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, outp) \
         memset(&ev, 0, sizeof(ev)); \
         ev.m[3][3] = 1.0f; \
         ev.m[2][2] = 1.0f; \
         ev.m[1][1] = 1.0f; \
         ev.m[0][0] = 1.0f; \
         ev._40 = 1.0f; \
-        camMotion_evalTrack((script), (time), (a), (b), &ev); \
+        camMotion_evalTrack((script), (time), (trackIdx), (depth), &ev); \
         memcpy(&(outp)->pos, &ev.eye, sizeof(VecXYZ)); \
         memcpy(&(outp)->tgt, &ev.target, sizeof(VecXYZ)); \
         memcpy(&(outp)->scale, &ev.scale, sizeof(VecXYZ)); \
@@ -2482,11 +2482,11 @@ extern u8 LoadModel(void*);
         (outp)->pitch = ev.pitch; \
         (outp)->type = ev.type
 
-static inline void camEvalView(u8* script, u32 time, s16 a, u8 b, CamView* out) {
+static inline void camEvalView(u8* script, u32 time, s16 trackIdx, u8 depth, CamView* out) {
     CamEval ev;
     VecXYZ basisY;
     VecXYZ basisZ;
-    CAM_EVAL_VIEW_BODY(script, time, a, b, out);
+    CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, out);
 }
 
 static inline void camSetView(void) {
@@ -2597,12 +2597,12 @@ u8* camMotionTable_getEntry(u32* table, int idx) {
 
 // .text:0x0010698C size:0x24 mapped:0x80745A20
 int camMotionTable_count(u32* table) {
-    int n = 0;
+    int count = 0;
     while (*table != 0) {
         table++;
-        n++;
+        count++;
     }
-    return n;
+    return count;
 }
 
 static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
@@ -2616,96 +2616,96 @@ static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
 // .text:0x00106270 size:0x71C mapped:0x80745304
 void camScript_getTargetPosition(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
-    s16 sel = CTX->targetId;
-    VecXYZ loc;
+    s16 targetId = CTX->targetId;
+    VecXYZ bonePos;
     InMemRunnerType* runner;
 
-    if (sel < CAM_TARGET_BATTER_RUNNER && sel >= 0) {
-        memcpy(out, &g_Fielders[sel].pos, sizeof(VecXYZ));
-        if (g_Fielders[sel].rosterLocation != -1) {
-            if (ANIM_OBJ(sel) != NULL) {
+    if (targetId < CAM_TARGET_BATTER_RUNNER && targetId >= 0) {
+        memcpy(out, &g_Fielders[targetId].pos, sizeof(VecXYZ));
+        if (g_Fielders[targetId].rosterLocation != -1) {
+            if (ANIM_OBJ(targetId) != NULL) {
                 if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
                     memset(out, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, out);
+                    getAnimRelatedCoordinates(targetId, 4, out);
                 }
                 if (CTX->targetBone == -1) {
-                    CTX->targetBone = lbl_3_data_3B4C[g_Fielders[sel].CharID];
+                    CTX->targetBone = lbl_3_data_3B4C[g_Fielders[targetId].CharID];
                     CTX->boneSampleFrames = 0;
                 }
-                camGetActorPosition(sel, &loc);
+                camGetActorPosition(targetId, &bonePos);
                 if (CTX->trackBoneInd == 0) {
                     if (CTX->targetBone != CTX->prevTargetBone || CTX->prevTargetId != CTX->targetId || CTX->prevMotionId != CTX->motionId ||
-                        CTX->targetCharId != g_Fielders[sel].CharID) {
+                        CTX->targetCharId != g_Fielders[targetId].CharID) {
                         CTX->boneSampleFrames = 0;
                     }
                     if (CTX->boneSampleFrames < 1) {
-                        memcpy(&CTX->heldBonePos, &loc, sizeof(VecXYZ));
+                        memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
                         CTX->boneSampleFrames++;
                     } else {
-                        memcpy(&loc, &CTX->heldBonePos, sizeof(VecXYZ));
+                        memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
                         if (CTX->boneSampleFrames < 3) {
                             CTX->boneSampleFrames++;
                         }
                     }
                 } else {
-                    memcpy(&CTX->heldBonePos, &loc, sizeof(VecXYZ));
+                    memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
                 }
                 if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
-                    out->y = -1.0f * out->y + g_Fielders[sel].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->y = -1.0f * out->y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
                     out->x = out->x + camTargetOffsets[CTX->targetOffsetIdx].x;
                     out->z = out->z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 } else {
-                    out->y = -1.0f * loc.y + g_Fielders[sel].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
-                    out->x = loc.x + camTargetOffsets[CTX->targetOffsetIdx].x;
-                    out->z = loc.z + camTargetOffsets[CTX->targetOffsetIdx].z;
+                    out->y = -1.0f * bonePos.y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->x = bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                    out->z = bonePos.z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 }
             }
         } else {
             // BUG: copies the pointer and what follows it on the stack, not *out.
             memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
         }
-        CTX->targetCharId = g_Fielders[sel].CharID;
-    } else if (sel < CAM_TARGET_BALL && sel >= 0) {
-        runner = &g_Runners[sel - CAM_TARGET_BATTER_RUNNER];
+        CTX->targetCharId = g_Fielders[targetId].CharID;
+    } else if (targetId < CAM_TARGET_BALL && targetId >= 0) {
+        runner = &g_Runners[targetId - CAM_TARGET_BATTER_RUNNER];
         memcpy(out, &runner->position, sizeof(VecXYZ));
         if (runner->rosterID != -1) {
-            if (ANIM_OBJ(sel) != NULL) {
+            if (ANIM_OBJ(targetId) != NULL) {
                 if (CTX->targetBone == -1) {
                     CTX->targetBone = lbl_3_data_3B4C[runner->charID];
                     CTX->boneSampleFrames = 0;
                 }
-                camGetActorPosition(sel, &loc);
-                loc.x = loc.x - runner->position.x;
-                loc.y = loc.y - runner->position.y;
-                loc.z = loc.z - runner->position.z;
+                camGetActorPosition(targetId, &bonePos);
+                bonePos.x = bonePos.x - runner->position.x;
+                bonePos.y = bonePos.y - runner->position.y;
+                bonePos.z = bonePos.z - runner->position.z;
                 if (CTX->targetBone != CTX->prevTargetBone || CTX->prevTargetId != CTX->targetId || CTX->prevMotionId != CTX->motionId ||
                     CTX->targetCharId != runner->charID) {
                     CTX->boneSampleFrames = 0;
                 }
                 if (CTX->boneSampleFrames < 1) {
-                    memcpy(&CTX->heldBonePos, &loc, sizeof(VecXYZ));
+                    memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
                     CTX->boneSampleFrames++;
                 } else {
-                    memcpy(&loc, &CTX->heldBonePos, sizeof(VecXYZ));
+                    memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
                     if (CTX->boneSampleFrames < 3) {
                         CTX->boneSampleFrames++;
                     }
                 }
-                out->y = -1.0f * loc.y + out->y + camTargetOffsets[CTX->targetOffsetIdx].y;
-                out->x = out->x + loc.x + camTargetOffsets[CTX->targetOffsetIdx].x;
-                out->z = out->z + loc.z + camTargetOffsets[CTX->targetOffsetIdx].z;
+                out->y = -1.0f * bonePos.y + out->y + camTargetOffsets[CTX->targetOffsetIdx].y;
+                out->x = out->x + bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                out->z = out->z + bonePos.z + camTargetOffsets[CTX->targetOffsetIdx].z;
             }
             CTX->targetCharId = runner->charID;
         }
         // BUG: the same as for the fielders.
         memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
-    } else if (sel == CAM_TARGET_BALL) {
+    } else if (targetId == CAM_TARGET_BALL) {
         memcpy(out, &g_Ball, sizeof(VecXYZ));
         memcpy(&CTX->lastTargetPos, &g_Ball, sizeof(VecXYZ));
-    } else if (sel == CAM_TARGET_NONE) {
+    } else if (targetId == CAM_TARGET_NONE) {
         memcpy(out, out, sizeof(VecXYZ));
         memcpy(&CTX->lastTargetPos, out, sizeof(VecXYZ));
-    } else if (sel == CAM_TARGET_LAST_POSITION) {
+    } else if (targetId == CAM_TARGET_LAST_POSITION) {
         memcpy(out, &CTX->lastTargetPos, sizeof(VecXYZ));
     }
 }
@@ -2713,7 +2713,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
     CamActor* actor = ANIM_OBJ(idx);
-    Vec tmp;
+    Vec bonePos;
     if (actor == NULL) {
         return FALSE;
     }
@@ -2724,10 +2724,10 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    maybeTransformVectorByAnimationMatrix(*getAnimObjectActor(actor), bone, &tmp);
-    out->x = tmp.x;
-    out->y = tmp.y;
-    out->z = tmp.z;
+    maybeTransformVectorByAnimationMatrix(*getAnimObjectActor(actor), bone, &bonePos);
+    out->x = bonePos.x;
+    out->y = bonePos.y;
+    out->z = bonePos.z;
     out->x = out->x + actor->pos.x;
     out->y = out->y + actor->pos.y;
     out->z = out->z + actor->pos.z;
@@ -2736,36 +2736,36 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
 
 // .text:0x001060D8 size:0xA4 mapped:0x8074516C
 void camDebugPoints_clear(void) {
-    VecXYZ* pts = CTX->debugPoints;
+    VecXYZ* points = CTX->debugPoints;
     s32 i;
     camDebugPointCount = 0;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
-        pts[i].x = pts[i].y = pts[i].z = CAM_POINT_UNUSED;
+        points[i].x = points[i].y = points[i].z = CAM_POINT_UNUSED;
     }
 }
 
 // .text:0x00106014 size:0xC4 mapped:0x807450A8
 void camDebugPoints_add(f32 x, f32 y, f32 z) {
-    VecXYZ* pts = CTX->debugPoints;
+    VecXYZ* points = CTX->debugPoints;
     if (camDebugPointCount == 0) {
-        pts[camDebugPointCount].x = x;
-        pts[camDebugPointCount].y = y;
-        pts[camDebugPointCount].z = z;
+        points[camDebugPointCount].x = x;
+        points[camDebugPointCount].y = y;
+        points[camDebugPointCount].z = z;
         camDebugPointCount++;
         return;
     }
-    if (x == pts[camDebugPointCount - 1].x) {
+    if (x == points[camDebugPointCount - 1].x) {
         return;
     }
-    if (y == pts[camDebugPointCount - 1].y) {
+    if (y == points[camDebugPointCount - 1].y) {
         return;
     }
-    if (z == pts[camDebugPointCount - 1].z) {
+    if (z == points[camDebugPointCount - 1].z) {
         return;
     }
-    pts[camDebugPointCount].x = x;
-    pts[camDebugPointCount].y = y;
-    pts[camDebugPointCount].z = z;
+    points[camDebugPointCount].x = x;
+    points[camDebugPointCount].y = y;
+    points[camDebugPointCount].z = z;
     if (camDebugPointCount >= CAM_POINT_CAPACITY) {
         return;
     }
@@ -2812,15 +2812,15 @@ void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
 
 // .text:0x00105CDC size:0x124 mapped:0x80744D70
 void camDebugPoints_draw(void) {
-    VecXYZ* pts = CTX->debugPoints;
+    VecXYZ* points = CTX->debugPoints;
     int i;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
-        VecXYZ* p = &pts[i];
-        if ((double)CAM_POINT_UNUSED != p->x && (double)CAM_POINT_UNUSED != p->y && (double)CAM_POINT_UNUSED != p->z) {
-            int ix = (int)p->x;
-            int iz = (int)p->z;
-            int sx = ix * 320 + 320;
-            int sz = iz * 224 + 224;
+        VecXYZ* point = &points[i];
+        if ((double)CAM_POINT_UNUSED != point->x && (double)CAM_POINT_UNUSED != point->y && (double)CAM_POINT_UNUSED != point->z) {
+            int wholeX = (int)point->x;
+            int wholeZ = (int)point->z;
+            int screenX = wholeX * 320 + 320;
+            int screenY = wholeZ * 224 + 224;
             // No effect; breakpoint hooks.
             if (i == 0x87) {
                 i = 0x87;
@@ -2828,22 +2828,22 @@ void camDebugPoints_draw(void) {
             if (i == 5) {
                 i = 5;
             }
-            camDebug_drawRect(sx / 50 + 150, -sz / 50 + 400, 2, 2);
+            camDebug_drawRect(screenX / 50 + 150, -screenY / 50 + 400, 2, 2);
         }
     }
 }
 
 // .text:0x00105C84 size:0x58 mapped:0x80744D18
-void camMotion_relocate(u8* hdr) {
-    CamMotionHdr* script = (CamMotionHdr*)hdr;
-    u32* offsets = (u32*)script->streams;
+void camMotion_relocate(u8* data) {
+    CamMotionHdr* motion = (CamMotionHdr*)data;
+    u32* offsets = (u32*)motion->streams;
     s16 i;
 
-    offsets[0] += (u32)script;
-    for (i = 0; i < script->numTracks; i++) {
-        offsets[i + 1] += (u32)script;
+    offsets[0] += (u32)motion;
+    for (i = 0; i < motion->numTracks; i++) {
+        offsets[i + 1] += (u32)motion;
     }
-    CTX->motionLength = (u32)script->length << 16;
+    CTX->motionLength = (u32)motion->length << 16;
 }
 
 typedef struct CamTimeKey {
@@ -2888,13 +2888,13 @@ u32 camMotion_findTimeKey(u8* script, u32 time) {
 }
 
 // .text:0x00105BD8 size:0x50 mapped:0x80744C6C
-void camEval_reset(CamEval* e) {
-    memset(e, 0, sizeof(CamEval));
-    e->m[3][3] = 1.0f;
-    e->m[2][2] = 1.0f;
-    e->m[1][1] = 1.0f;
-    e->m[0][0] = 1.0f;
-    e->_40 = 1.0f;
+void camEval_reset(CamEval* eval) {
+    memset(eval, 0, sizeof(CamEval));
+    eval->m[3][3] = 1.0f;
+    eval->m[2][2] = 1.0f;
+    eval->m[1][1] = 1.0f;
+    eval->m[0][0] = 1.0f;
+    eval->_40 = 1.0f;
 }
 
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
@@ -2936,16 +2936,16 @@ void camQuatToMtx(f32* quat, Mtx out) {
 }
 
 // .text:0x00105A10 size:0xBC mapped:0x80744AA4
-void camVecLerp(Vec* out, Vec* a, Vec* b, f32 t) {
-    Quaternion vc;
-    Quaternion va;
-    Quaternion vb;
-    memcpy(&va, a, sizeof(VecXYZ));
-    memcpy(&vb, b, sizeof(VecXYZ));
-    vc.x = va.x * t + vb.x * (1.0f - t);
-    vc.y = va.y * t + vb.y * (1.0f - t);
-    vc.z = va.z * t + vb.z * (1.0f - t);
-    memcpy(out, &vc, sizeof(VecXYZ));
+void camVecLerp(Vec* out, Vec* to, Vec* from, f32 fraction) {
+    Quaternion result;
+    Quaternion toCopy;
+    Quaternion fromCopy;
+    memcpy(&toCopy, to, sizeof(VecXYZ));
+    memcpy(&fromCopy, from, sizeof(VecXYZ));
+    result.x = toCopy.x * fraction + fromCopy.x * (1.0f - fraction);
+    result.y = toCopy.y * fraction + fromCopy.y * (1.0f - fraction);
+    result.z = toCopy.z * fraction + fromCopy.z * (1.0f - fraction);
+    memcpy(out, &result, sizeof(VecXYZ));
 }
 
 typedef struct CamChannel {
@@ -3115,40 +3115,40 @@ static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const V
 }
 
 // .text:0x00104B3C size:0x990 mapped:0x80743BD0
-void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
+void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* view) {
     CamEvalScratch scratch;
-    Mtx44 base;
+    Mtx44 identity;
     Mtx44 trans;
     Mtx44 rot;
     Mtx44 scale;
-    Mtx44 tmp;
+    Mtx44 rollRot;
     Mtx44 rotX;
     Mtx44 rotY;
     Vec axes[3];
-    Vec pos;
+    Vec vec;
     Vec from;
     Vec to;
     Vec target;
-    CamMotionHdr* hdr = (CamMotionHdr*)script;
-    CamChannel* ch = (CamChannel*)hdr->streams[channel + 1];
-    u8* keys = ch->keys;
+    CamMotionHdr* motion = (CamMotionHdr*)script;
+    CamChannel* track = (CamChannel*)motion->streams[trackIdx + 1];
+    u8* keys = track->keys;
     CamTrackKey* key;
     CamTrackKey* next;
     u16 frame;
     u16 frac;
     s32 stride;
     u32 i;
-    f32 t;
+    f32 fraction;
     f32 angle;
 
-    if (ch->parent >= 0 && depth != 0) {
-        camMotion_evalTrack(script, time, ch->parent, depth - 1, view);
+    if (track->parent >= 0 && depth != 0) {
+        camMotion_evalTrack(script, time, track->parent, depth - 1, view);
     }
     frame = time >> 16;
-    stride = camTrackKeySizes[ch->type];
+    stride = camTrackKeySizes[track->type];
     frac = time;
-    key = (CamTrackKey*)(keys + (ch->count - 1) * stride);
-    if (ch->count != 1 && frame < key->frame) {
+    key = (CamTrackKey*)(keys + (track->count - 1) * stride);
+    if (track->count != 1 && frame < key->frame) {
         key = (CamTrackKey*)keys;
         next = (CamTrackKey*)(keys + stride);
         while (((u32)next->frame << 16) <= time) {
@@ -3156,28 +3156,28 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
             next = (CamTrackKey*)((u8*)next + stride);
         }
         if (key->frame != frame || frac != 0) {
-            t = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
+            fraction = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
             i = 0;
             do {
                 camVecLerp(&scratch.interp.values[i], &((CamKeyVectors*)next)->values[i],
-                           &((CamKeyVectors*)key)->values[i], t);
+                           &((CamKeyVectors*)key)->values[i], fraction);
                 i++;
-            } while (i < camTrackKeyVecCounts[ch->type]);
+            } while (i < camTrackKeyVecCounts[track->type]);
             key = &scratch.eval.key;
         }
     }
-    PSMTX44Identity(base);
-    switch (ch->type) {
+    PSMTX44Identity(identity);
+    switch (track->type) {
     case CAM_TRACK_OBJECT:
         view->type = CAM_TRACK_OBJECT;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
-        pos.x = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
-        pos.y = key->data.transform.angles.x - CAM_HALF_PI;
-        pos.z = key->data.transform.angles.z;
-        camChannelRotation(rot, rotX, rotY, &pos);
+        vec.x = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+        vec.y = key->data.transform.angles.x - CAM_HALF_PI;
+        vec.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &vec);
         camChannelScale(scale, view, &key->data.transform.scale);
-        if (ch->flags & 1) {
+        if (track->flags & 1) {
             view->_40 *= key->data.transform._28;
         } else {
             view->_40 = key->data.transform._28;
@@ -3207,10 +3207,10 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         view->type = CAM_TRACK_CAMERA;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
-        pos.x = key->data.transform.angles.x - CAM_HALF_PI;
-        pos.y = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
-        pos.z = key->data.transform.angles.z;
-        camChannelRotation(rot, rotX, rotY, &pos);
+        vec.x = key->data.transform.angles.x - CAM_HALF_PI;
+        vec.y = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+        vec.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &vec);
         camChannelScale(scale, view, &key->data.transform.scale);
         view->fov = key->data.transform._2C;
         view->_50 = key->data.transform._30;
@@ -3219,26 +3219,26 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
     case CAM_TRACK_AIMED_CAMERA:
         view->type = CAM_TRACK_AIMED_CAMERA;
         camChannelTranslation(trans, key);
-        pos.x = trans[3][0];
-        pos.y = trans[3][1];
-        pos.z = trans[3][2];
+        vec.x = trans[3][0];
+        vec.y = trans[3][1];
+        vec.z = trans[3][2];
         PSMTX44Identity(rot);
         camEval_reset(&scratch.eval.child);
-        camMotion_evalTrack(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
+        camMotion_evalTrack(script, time, track->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
         target.x = view->target.x = scratch.eval.child.eye.x;
         target.y = view->target.y = scratch.eval.child.eye.y;
         target.z = view->target.z = scratch.eval.child.eye.z;
         if (CTX->followTargetInd == 1) {
-            PSVECSubtract(&pos, &target, &pos);
+            PSVECSubtract(&vec, &target, &vec);
             camScript_getTargetPosition((VecXYZ*)&target);
-            PSVECAdd(&target, &pos, &pos);
-            memcpy(&view->eye, &pos, sizeof(Vec));
+            PSVECAdd(&target, &vec, &vec);
+            memcpy(&view->eye, &vec, sizeof(Vec));
         } else {
-            memcpy(&view->eye, &pos, sizeof(Vec));
+            memcpy(&view->eye, &vec, sizeof(Vec));
         }
-        PSVECSubtract((Vec*)&view->target, (Vec*)&view->eye, &pos);
-        view->yaw = atan2(-pos.x, -pos.z);
-        view->pitch = atan2(-pos.z, -pos.y);
+        PSVECSubtract((Vec*)&view->target, (Vec*)&view->eye, &vec);
+        view->yaw = atan2(-vec.x, -vec.z);
+        view->pitch = atan2(-vec.z, -vec.y);
         axes[1].x = rot[1][0];
         axes[1].y = rot[1][1];
         axes[1].z = rot[1][2];
@@ -3254,18 +3254,18 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
         rot[1][1] = axes[1].y;
         rot[1][2] = axes[1].z;
         if (rot[1][0] == 0.0f && rot[1][2] == 0.0f) {
-            pos.y = 0.0f;
-            pos.x = 0.0f;
-            pos.z = 1.0f;
+            vec.y = 0.0f;
+            vec.x = 0.0f;
+            vec.z = 1.0f;
         } else {
-            pos.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = -1.0f;
+            vec.z = 0.0f;
+            vec.x = 0.0f;
+            vec.y = -1.0f;
         }
         axes[0].x = rot[0][0];
         axes[0].y = rot[0][1];
         axes[0].z = rot[0][2];
-        PSVECCrossProduct(&axes[1], &pos, &axes[0]);
+        PSVECCrossProduct(&axes[1], &vec, &axes[0]);
         PSVECNormalize(&axes[0], &axes[0]);
         PSVECCrossProduct(&axes[0], &axes[1], &axes[2]);
         PSVECNormalize(&axes[2], &axes[2]);
@@ -3289,8 +3289,8 @@ void camMotion_evalTrack(u8* script, u32 time, s16 channel, u8 depth, CamEval* v
             }
         }
         PSMTX44RotRad(rotY, 'Y', -angle);
-        PSMTX44Concat(base, rotY, tmp);
-        PSMTX44Concat(rot, tmp, rot);
+        PSMTX44Concat(identity, rotY, rollRot);
+        PSMTX44Concat(rot, rollRot, rot);
         camChannelScale(scale, view, &key->data.aim.scale);
         view->fov = key->data.aim._24;
         view->_50 = key->data.aim._28;
@@ -3336,25 +3336,25 @@ void camMtx_getNegZAxis(Vec* out, Mtx44 m) {
 }
 
 // .text:0x001048E0 size:0x15C mapped:0x80743974
-void camEvalViewAtTime(u8* script, u32 time, s16 a, u8 b, CamView* out) {
+void camEvalViewAtTime(u8* script, u32 time, s16 trackIdx, u8 depth, CamView* out) {
     CamEval ev;
     VecXYZ basisY;
     VecXYZ basisZ;
-    CAM_EVAL_VIEW_BODY(script, time, a, b, out);
+    CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, out);
 }
 
 // .text:0x00104740 size:0x1A0 mapped:0x807437D4
 void camScript_initFilters(void) {
-    CamScript* c = CTX;
-    if (c->motionTrackType == CAM_TRACK_AIMED_CAMERA) {
-        c->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x;
+    CamScript* script = CTX;
+    if (script->motionTrackType == CAM_TRACK_AIMED_CAMERA) {
+        script->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x;
         CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->target.y;
         CTX->aimFilterPrevIn.z = 0.00001f + g_pCamera->target.z;
         CTX->aimFilterPrevOut.x = 0.00002f + g_pCamera->target.x;
         CTX->aimFilterPrevOut.y = 0.00002f + g_pCamera->target.y;
         CTX->aimFilterPrevOut.z = 0.00002f + g_pCamera->target.z;
     } else {
-        c->aimFilterPrevIn.x = 0.00001f + g_pCamera->viewYawRad;
+        script->aimFilterPrevIn.x = 0.00001f + g_pCamera->viewYawRad;
         CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->viewPitchRad;
         CTX->aimFilterPrevIn.z = 0.0f;
         CTX->aimFilterPrevOut.x = 0.00001f + g_pCamera->viewYawRad;
@@ -3366,31 +3366,31 @@ void camScript_initFilters(void) {
 
 // .text:0x001045A8 size:0x198 mapped:0x8074363C
 void camera_aimFromRadianAngles(void) {
-    f32 sp;
-    f32 cy;
+    f32 sinPitch;
+    f32 cosYaw;
     f32 yaw;
     f32 pitch;
-    f32 reach;
-    f32 sy;
-    f32 rx;
-    f32 ry;
-    f32 rz;
+    f32 radius;
+    f32 sinYaw;
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
     pitch = radianAngleReduction(g_pCamera->viewPitchRad);
-    reach = 20.0f * COSF(pitch);
-    sp = SINF(pitch);
+    radius = 20.0f * COSF(pitch);
+    sinPitch = SINF(pitch);
     yaw = radianAngleReduction(g_pCamera->viewYawRad);
-    cy = COSF(yaw);
-    sy = SINF(yaw);
-    rx = cy * reach;
-    ry = 20.0f * sp;
-    rz = sy * reach;
-    g_pCamera->viewEye.x = cy * g_pCamera->moveForward + g_pCamera->viewEye.x;
-    g_pCamera->viewEye.z = sy * g_pCamera->moveForward + g_pCamera->viewEye.z;
-    g_pCamera->viewEye.x = sy * g_pCamera->moveSideways + g_pCamera->viewEye.x;
-    g_pCamera->viewEye.z = g_pCamera->viewEye.z - cy * g_pCamera->moveSideways;
-    g_pCamera->target.x = rx + g_pCamera->viewEye.x;
-    g_pCamera->target.y = ry + g_pCamera->viewEye.y;
-    g_pCamera->target.z = rz + g_pCamera->viewEye.z;
+    cosYaw = COSF(yaw);
+    sinYaw = SINF(yaw);
+    offsetX = cosYaw * radius;
+    offsetY = 20.0f * sinPitch;
+    offsetZ = sinYaw * radius;
+    g_pCamera->viewEye.x = cosYaw * g_pCamera->moveForward + g_pCamera->viewEye.x;
+    g_pCamera->viewEye.z = sinYaw * g_pCamera->moveForward + g_pCamera->viewEye.z;
+    g_pCamera->viewEye.x = sinYaw * g_pCamera->moveSideways + g_pCamera->viewEye.x;
+    g_pCamera->viewEye.z = g_pCamera->viewEye.z - cosYaw * g_pCamera->moveSideways;
+    g_pCamera->target.x = offsetX + g_pCamera->viewEye.x;
+    g_pCamera->target.y = offsetY + g_pCamera->viewEye.y;
+    g_pCamera->target.z = offsetZ + g_pCamera->viewEye.z;
     g_pCamera->eye.x = g_pCamera->viewEye.x;
     g_pCamera->eye.y = g_pCamera->viewEye.y;
     g_pCamera->eye.z = g_pCamera->viewEye.z;
@@ -3406,21 +3406,21 @@ void camScript_loadMotionView(void) {
 // .text:0x001040D8 size:0x260 mapped:0x8074316C
 void camFilterPosition(void) {
     Vec result;
-    Vec from;
-    Vec anchor;
-    Vec target;
-    Vec prev;
+    Vec prevOut;
+    Vec in;
+    Vec prevIn;
+    Vec eye;
 
     if (CTX->filterInd != 0) {
-        VEC_COPY(&prev, &g_pCamera->eye);
-        VEC_COPY(&from, &CTX->eyeFilterPrevOut);
-        VEC_COPY(&anchor, &prev);
-        VEC_COPY(&target, &CTX->eyeFilterPrevIn);
-        result = camFilterStep(from, anchor, target, 0.01f, CTX->eyeSpringStiffness,
+        VEC_COPY(&eye, &g_pCamera->eye);
+        VEC_COPY(&prevOut, &CTX->eyeFilterPrevOut);
+        VEC_COPY(&in, &eye);
+        VEC_COPY(&prevIn, &CTX->eyeFilterPrevIn);
+        result = camFilterStep(prevOut, in, prevIn, 0.01f, CTX->eyeSpringStiffness,
                             CTX->eyeSpringDamping, CTX->eyeSpringLength);
         VEC_COPY(&g_pCamera->eye, &result);
         VEC_COPY(&CTX->eyeFilterPrevOut, &result);
-        VEC_COPY(&CTX->eyeFilterPrevIn, &prev);
+        VEC_COPY(&CTX->eyeFilterPrevIn, &eye);
     }
 }
 
@@ -3428,21 +3428,21 @@ void camFilterPosition(void) {
 void camFilterAngles(f32* angles) {
     if (CTX->filterInd != 0) {
         Vec out;
-        Vec po;
+        Vec prevOut;
         Vec in;
-        Vec pi;
+        Vec prevIn;
         angles[0] = radianAngleReduction(angles[0]);
         angles[1] = radianAngleReduction(angles[1]);
-        po.x = CTX->aimFilterPrevOut.x;
-        po.y = CTX->aimFilterPrevOut.y;
-        po.z = CTX->aimFilterPrevOut.z;
+        prevOut.x = CTX->aimFilterPrevOut.x;
+        prevOut.y = CTX->aimFilterPrevOut.y;
+        prevOut.z = CTX->aimFilterPrevOut.z;
         in.x = angles[0];
         in.y = angles[1];
         in.z = 0.0f;
-        pi.x = CTX->aimFilterPrevIn.x;
-        pi.y = CTX->aimFilterPrevIn.y;
-        pi.z = CTX->aimFilterPrevIn.z;
-        out = camFilterStep(po, in, pi, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength);
+        prevIn.x = CTX->aimFilterPrevIn.x;
+        prevIn.y = CTX->aimFilterPrevIn.y;
+        prevIn.z = CTX->aimFilterPrevIn.z;
+        out = camFilterStep(prevOut, in, prevIn, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength);
         CTX->aimFilterPrevIn.x = angles[0];
         CTX->aimFilterPrevIn.y = angles[1];
         CTX->aimFilterPrevIn.z = 0.0f;
@@ -3455,8 +3455,8 @@ void camFilterAngles(f32* angles) {
 }
 
 // .text:0x00103C30 size:0x24C mapped:0x80742CC4
-void camFilterLookAt(VecXYZ* v) {
-    CAM_FILTER_LOOK_AT(v);
+void camFilterLookAt(VecXYZ* target) {
+    CAM_FILTER_LOOK_AT(target);
 }
 
 static inline f32 camProjectionDepth(f32 cameraZ, f32 ballZ) {
@@ -3961,7 +3961,7 @@ static inline CamActor* camActorAt(int slot) {
         value = 0; \
         for (idx = 0; idx < PLAYERS_PER_TEAM; idx++) { \
             actor = ANIM_OBJ(idx); \
-            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == actor->rosterLoc) { \
+            if (gameLogic->Team_CaptainRosterLoc[settings->humanTeamNumber] == actor->rosterLoc) { \
                 value = (match); \
             } \
         } \
@@ -3969,10 +3969,10 @@ static inline CamActor* camActorAt(int slot) {
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
 BOOL camScript_runCommands(void) {
-    CamTaskNode* item = (CamTaskNode*)currentDrawingItem;
+    CamTaskNode* task = (CamTaskNode*)currentDrawingItem;
     CamScript* ctx = CTX;
-    GameInitVariables* gs = &g_d_GameSettings;
-    GameControlsStruct* gl = &g_GameLogic;
+    GameInitVariables* settings = &g_d_GameSettings;
+    GameControlsStruct* gameLogic = &g_GameLogic;
     u8* anim = animRelated;
     int captain = g_Challenge.captain;
     int difficulty = g_Challenge.difficulty;
@@ -4032,14 +4032,14 @@ BOOL camScript_runCommands(void) {
             if (g_Stats.replayInd != 0) {
                 g_Stats.replayPending = 5;
             } else if (lbl_3_common_bss_1323C->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
-                int v = lbl_3_common_bss_1323C->endFrame - 0x5C;
-                if (lbl_3_common_bss_1323C->frame < v) {
-                    lbl_3_common_bss_1323C->frame = v;
+                int skipToFrame = lbl_3_common_bss_1323C->endFrame - 0x5C;
+                if (lbl_3_common_bss_1323C->frame < skipToFrame) {
+                    lbl_3_common_bss_1323C->frame = skipToFrame;
                 }
             } else {
-                int v = lbl_3_common_bss_1323C->endFrame - 8;
-                if (lbl_3_common_bss_1323C->frame < v) {
-                    lbl_3_common_bss_1323C->frame = v;
+                int skipToFrame = lbl_3_common_bss_1323C->endFrame - 8;
+                if (lbl_3_common_bss_1323C->frame < skipToFrame) {
+                    lbl_3_common_bss_1323C->frame = skipToFrame;
                 }
             }
             g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
@@ -4235,16 +4235,16 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             break;
         case CAM_CMD_WAIT_SCORER_ON_THIRD: {
-            CamScript* v;
-            u8 slot;
+            CamScript* script;
+            u8 runner;
             camScript_advanceTime();
-            v = CTX;
-            slot = v->lastRunnerScored;
-            if (g_Stats.playFrameCounter == v->runnerOnThirdFrames[slot] + ctx->cmd[1]) {
+            script = CTX;
+            runner = script->lastRunnerScored;
+            if (g_Stats.playFrameCounter == script->runnerOnThirdFrames[runner] + ctx->cmd[1]) {
                 ctx->cmd += 2;
                 continue;
             }
-            if (slot != 3) {
+            if (runner != 3) {
                 break;
             }
             ctx->cmd += 2;
@@ -4614,7 +4614,7 @@ BOOL camScript_runCommands(void) {
             }
             continue;
         case CAM_CMD_ANIM_SETUP_BY_CAPTAIN:
-            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
+            if (gameLogic->Team_CaptainRosterLoc[settings->humanTeamNumber] ==
                 camActorAt(animSetupEntries[ctx->cmd[1]].slot)->rosterLoc) {
                 animSetup_applyEntry(ctx->cmd[1], 0);
                 ctx->cmd += 3;
@@ -4727,14 +4727,14 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_LOAD_FIELDER_MODELS: {
             CamTaskNode* created = (CamTaskNode*)insertSceneTask(loadFielderModelsTask, 4);
-            item->modelsLoadedInd = 0;
+            task->modelsLoadedInd = 0;
             created->state = 0;
             created->slot = 0;
             ctx->cmd += 1;
             continue;
         }
         case CAM_CMD_WAIT_FIELDER_MODELS:
-            if (item->modelsLoadedInd == 1) {
+            if (task->modelsLoadedInd == 1) {
                 ctx->cmd += 1;
             }
             break;
@@ -4795,36 +4795,36 @@ BOOL camScript_runCommands(void) {
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void loadFielderModelsTask(void) {
-    CamTaskNode* item = (CamTaskNode*)currentDrawingItem;
-    switch (item->state) {
+    CamTaskNode* task = (CamTaskNode*)currentDrawingItem;
+    switch (task->state) {
     case 0:
-        item->state = 1;
+        task->state = 1;
         break;
     case 1: {
-        u16 i = item->slot;
-        CamActor* obj = ANIM_OBJ(i);
+        u16 i = task->slot;
+        CamActor* actor = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
             if (i < 9) {
-                item->slot = i + 1;
-                item->state = 0;
+                task->slot = i + 1;
+                task->state = 0;
             } else {
-                item->state = 2;
+                task->state = 2;
             }
-        } else if (obj == NULL || LoadModel(obj) != 0) {
-            if (item->slot < 9) {
-                item->slot = item->slot + 1;
-                item->state = 0;
+        } else if (actor == NULL || LoadModel(actor) != 0) {
+            if (task->slot < 9) {
+                task->slot = task->slot + 1;
+                task->state = 0;
             } else {
-                item->state = 2;
+                task->state = 2;
             }
         }
         break;
     }
     case 2:
-        item->parent->modelsLoadedInd = 1;
+        task->parent->modelsLoadedInd = 1;
         removeCurrentDrawingItem();
-        item->state = 0;
+        task->state = 0;
         break;
     }
 }
@@ -4870,46 +4870,46 @@ void camScript_update(void) {
 
 // .text:0x000FD5A8 size:0xC8 mapped:0x8073C63C
 void camSpline_resetBoth(void) {
-    CamSpline* sp;
+    CamSpline* spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     int i;
     for (i = 0; i < 2; i++) {
-        sp = &g_Camera.scripts[i].spline;
-        sp->numPts = 0;
-        sp->_08 = 0;
-        sp->up = up;
-        sp->segmentSteps = 0;
-        sp->numSamples = 0;
-        sp->_24 = 0;
-        sp->curveType = 0;
-        sp->_2C = 0.0f;
-        sp->_30 = 0;
-        sp->_34 = 0;
-        sp->_38 = 0;
-        sp->_3C = 0;
-        sp->_40 = 0;
-        sp->_44 = 0.0f;
+        spline = &g_Camera.scripts[i].spline;
+        spline->numPts = 0;
+        spline->_08 = 0;
+        spline->up = up;
+        spline->segmentSteps = 0;
+        spline->numSamples = 0;
+        spline->_24 = 0;
+        spline->curveType = 0;
+        spline->_2C = 0.0f;
+        spline->_30 = 0;
+        spline->_34 = 0;
+        spline->_38 = 0;
+        spline->_3C = 0;
+        spline->_40 = 0;
+        spline->_44 = 0.0f;
     }
 }
 
 // .text:0x000FD51C size:0x8C mapped:0x8073C5B0
 void camSpline_reset(int idx) {
-    CamSpline* sp = &g_Camera.scripts[idx].spline;
+    CamSpline* spline = &g_Camera.scripts[idx].spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
-    sp->numPts = 0;
-    sp->_08 = 0;
-    sp->up = up;
-    sp->segmentSteps = 0;
-    sp->numSamples = 0;
-    sp->_24 = 0;
-    sp->curveType = 0;
-    sp->_2C = 0.0f;
-    sp->_30 = 0;
-    sp->_34 = 0;
-    sp->_38 = 0;
-    sp->_3C = 0;
-    sp->_40 = 0;
-    sp->_44 = 0.0f;
+    spline->numPts = 0;
+    spline->_08 = 0;
+    spline->up = up;
+    spline->segmentSteps = 0;
+    spline->numSamples = 0;
+    spline->_24 = 0;
+    spline->curveType = 0;
+    spline->_2C = 0.0f;
+    spline->_30 = 0;
+    spline->_34 = 0;
+    spline->_38 = 0;
+    spline->_3C = 0;
+    spline->_40 = 0;
+    spline->_44 = 0.0f;
 }
 
 // .text:0x000FD4DC size:0x40 mapped:0x8073C570
@@ -4922,15 +4922,15 @@ void camSpline_rebuild(void) {
 }
 
 // .text:0x000FD408 size:0xD4 mapped:0x8073C49C
-static inline void camSampleAt(CamSpline* sp, u32 idx, VecXYZ* outPos, f32* outExtra) {
-    if (sp->numSamples > idx) {
-        memcpy(outPos, &sp->samples[idx], sizeof(VecXYZ));
-        outExtra[0] = sp->samples[idx].v[3];
-        outExtra[1] = sp->samples[idx].v[4];
+static inline void camSampleAt(CamSpline* spline, u32 idx, VecXYZ* outPos, f32* outExtra) {
+    if (spline->numSamples > idx) {
+        memcpy(outPos, &spline->samples[idx], sizeof(VecXYZ));
+        outExtra[0] = spline->samples[idx].v[3];
+        outExtra[1] = spline->samples[idx].v[4];
     } else {
-        memcpy(outPos, &sp->samples[sp->numSamples - 1], sizeof(VecXYZ));
-        outExtra[0] = sp->samples[sp->numSamples - 1].v[3];
-        outExtra[1] = sp->samples[sp->numSamples - 1].v[4];
+        memcpy(outPos, &spline->samples[spline->numSamples - 1], sizeof(VecXYZ));
+        outExtra[0] = spline->samples[spline->numSamples - 1].v[3];
+        outExtra[1] = spline->samples[spline->numSamples - 1].v[4];
     }
 }
 
@@ -4940,74 +4940,74 @@ void camSpline_getSample(u32 idx, VecXYZ* outPos, f32* outExtra) {
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
 void camSpline_sampleCurve(void) {
-    CamSpline* sp = &CTX->spline;
+    CamSpline* spline = &CTX->spline;
     int j;
     int i;
     int k;
     int total = 0;
-    for (i = 0; i < sp->numPts - 3; i++) {
+    for (i = 0; i < spline->numPts - 3; i++) {
         for (k = 0; k < 4; k++) {
-            sp->pts[i + k].v[0] = CTX->splineKeys[i + k].pos[0];
-            sp->pts[i + k].v[1] = CTX->splineKeys[i + k].pos[1];
-            sp->pts[i + k].v[2] = CTX->splineKeys[i + k].pos[2];
-            sp->pts[i + k].v[3] = CTX->splineKeys[i + k].yaw;
-            sp->pts[i + k].v[4] = CTX->splineKeys[i + k].pitch;
+            spline->pts[i + k].v[0] = CTX->splineKeys[i + k].pos[0];
+            spline->pts[i + k].v[1] = CTX->splineKeys[i + k].pos[1];
+            spline->pts[i + k].v[2] = CTX->splineKeys[i + k].pos[2];
+            spline->pts[i + k].v[3] = CTX->splineKeys[i + k].yaw;
+            spline->pts[i + k].v[4] = CTX->splineKeys[i + k].pitch;
         }
-        sp->segmentSteps = CTX->splineSegmentSteps[i];
+        spline->segmentSteps = CTX->splineSegmentSteps[i];
         {
-            CamPoint* q = &sp->pts[i];
-            if (q[1].v[0] == q[2].v[0] && q[2].v[0] == q[3].v[0] && q[1].v[1] == q[2].v[1] &&
-                q[2].v[1] == q[3].v[1] && q[1].v[2] == q[2].v[2] && q[2].v[2] == q[3].v[2]) {
+            CamPoint* points = &spline->pts[i];
+            if (points[1].v[0] == points[2].v[0] && points[2].v[0] == points[3].v[0] && points[1].v[1] == points[2].v[1] &&
+                points[2].v[1] == points[3].v[1] && points[1].v[2] == points[2].v[2] && points[2].v[2] == points[3].v[2]) {
                 CTX->splineSegmentSteps[i] = 0;
-                sp->segmentSteps = 0;
+                spline->segmentSteps = 0;
             }
         }
-        for (j = 0; j < sp->segmentSteps; j++) {
-            f32 t = (f32)j / (f32)sp->segmentSteps;
+        for (j = 0; j < spline->segmentSteps; j++) {
+            f32 t = (f32)j / (f32)spline->segmentSteps;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            if (sp->curveType == 0) {
-                sp->samples[total].v[0] = CAM_BSPLINE(0) / 6.0f;
-                sp->samples[total].v[1] = CAM_BSPLINE(1) / 6.0f;
-                sp->samples[total].v[2] = CAM_BSPLINE(2) / 6.0f;
-                sp->samples[total].v[3] = CAM_BSPLINE(3) / 6.0f;
-                sp->samples[total].v[4] = CAM_BSPLINE(4) / 6.0f;
+            if (spline->curveType == 0) {
+                spline->samples[total].v[0] = CAM_BSPLINE(0) / 6.0f;
+                spline->samples[total].v[1] = CAM_BSPLINE(1) / 6.0f;
+                spline->samples[total].v[2] = CAM_BSPLINE(2) / 6.0f;
+                spline->samples[total].v[3] = CAM_BSPLINE(3) / 6.0f;
+                spline->samples[total].v[4] = CAM_BSPLINE(4) / 6.0f;
             } else {
-                sp->samples[total].v[0] = CAM_CATMULL_ROM(0) / 2.0f;
-                sp->samples[total].v[1] = CAM_CATMULL_ROM(1) / 2.0f;
-                sp->samples[total].v[2] = CAM_CATMULL_ROM(2) / 2.0f;
-                sp->samples[total].v[3] = CAM_CATMULL_ROM(3) / 2.0f;
-                sp->samples[total].v[4] = CAM_CATMULL_ROM(4) / 2.0f;
+                spline->samples[total].v[0] = CAM_CATMULL_ROM(0) / 2.0f;
+                spline->samples[total].v[1] = CAM_CATMULL_ROM(1) / 2.0f;
+                spline->samples[total].v[2] = CAM_CATMULL_ROM(2) / 2.0f;
+                spline->samples[total].v[3] = CAM_CATMULL_ROM(3) / 2.0f;
+                spline->samples[total].v[4] = CAM_CATMULL_ROM(4) / 2.0f;
             }
             total++;
         }
     }
-    sp->numSamples = total;
+    spline->numSamples = total;
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
-int camSpline_findDistance(f32 t) {
-    CamSpline* sp = &CTX->spline;
+int camSpline_findDistance(f32 dist) {
+    CamSpline* spline = &CTX->spline;
     int i = 0;
-    if (t < 0.0) {
+    if (dist < 0.0) {
         return -1;
     }
-    while (i < sp->numSamples && t > sp->samples[i].v[15]) {
+    while (i < spline->numSamples && dist > spline->samples[i].v[15]) {
         i++;
     }
-    if (i >= sp->numSamples) {
+    if (i >= spline->numSamples) {
         return -1;
     }
     return i;
 }
 
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
-int camSpline_findDistanceFrom(int idx, f32 t) {
-    CamSpline* sp = &CTX->spline;
-    while (idx < sp->numSamples && t > sp->samples[idx].v[15]) {
+int camSpline_findDistanceFrom(int idx, f32 dist) {
+    CamSpline* spline = &CTX->spline;
+    while (idx < spline->numSamples && dist > spline->samples[idx].v[15]) {
         idx++;
     }
-    while (idx > 0 && t <= sp->samples[idx - 1].v[15]) {
+    while (idx > 0 && dist <= spline->samples[idx - 1].v[15]) {
         idx--;
     }
     return idx;
