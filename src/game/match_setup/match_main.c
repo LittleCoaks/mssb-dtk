@@ -50,13 +50,14 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_matchMain
 #include "header_rep_data.h"
 #include "game/stadium/stadium_draw.h"
+#include "game/camera/cutscene_state.h"
 #include "HugeAnimStruct.h"
 
 extern u8 g_System[0x30];
 extern SimulationControl g_SimulationControl;
 extern u8 highLevelSimulationFlag[4];
-AnimScreenState cutsceneStateStorage;
-AnimScreenState* g_pCutsceneState;
+CutsceneState cutsceneStateStorage;
+CutsceneState* g_pCutsceneState;
 
 extern void camScript_updateSimulationHold(void);
 extern void soundBank_unloadMinigamePlayers(void);

@@ -162,8 +162,8 @@ typedef struct CamScript {
     // Pictures of the last frame drawn over the new shot (the tasks are in versus_screens.c).
     /* 0x988 */ u16 crossfadeActive;
     /* 0x98A */ u16 holdPictureActive;
-    /* 0x98C */ s16 crossfadeFrames;
-    /* 0x98E */ s16 holdPictureFrames;
+    /* 0x98C */ u16 crossfadeFrames;
+    /* 0x98E */ u16 holdPictureFrames;
     /* 0x990 */ u8* motion; // buffer with the current motion, a CamMotionHdr
     // The same events as flags, set while a replay plays.
     /* 0x994 */ u8 pitchReleasedInd;

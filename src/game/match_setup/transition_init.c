@@ -7,8 +7,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 #define TRANSITION_OBJECT_COUNT 13
 
@@ -49,7 +49,7 @@ void graphicsFunction_nonMiniGame(void) {
         g_Practice.practiceMenuScreen == 6) {
         practice_showOnlySelectedCharacter();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
-        if (g_pCutsceneState->active != 0) {
+        if (g_pCutsceneState->activeInd != 0) {
             syncAnimObjectsToFieldersAndRunners();
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
@@ -151,16 +151,16 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     hideAllRunnerModels();
     g_HudEventQueue.currentEvent = HUD_BANNER_NONE;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
-        if (g_pCutsceneState->setupIndex[i] < 0) {
+        if (g_pCutsceneState->setupEntry[i] < 0) {
             continue;
         }
         obj = ANIM_OBJ(i);
         if (obj == NULL) {
             continue;
         }
-        obj->displayState = g_pCutsceneState->displayState[i];
+        obj->displayState = g_pCutsceneState->visibleInd[i];
         if (i <= 8) {
-            g_pCutsceneState->isPosed[i] = 0;
+            g_pCutsceneState->setupAppliedInd[i] = 0;
             if (g_Fielders[i].rosterLocation != -1) {
                 obj->pos.x = g_Fielders[i].pos.x;
                 obj->pos.y = g_Fielders[i].pos.y;
@@ -169,7 +169,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
             }
         } else if (i <= 12) {
             runner = &g_Runners[i - 9];
-            g_pCutsceneState->isPosed[i] = 0;
+            g_pCutsceneState->setupAppliedInd[i] = 0;
             if (runner->rosterID != -1) {
                 obj->pos.x = runner->position.x;
                 obj->pos.y = runner->position.y;

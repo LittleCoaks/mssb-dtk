@@ -20,6 +20,7 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
 
 extern void processSoundReplayQueue(void);
 
@@ -75,7 +76,7 @@ typedef struct SoundEffectMix {
     u8 reverb;
 } SoundEffectMix;
 
-extern AnimScreenState cutsceneStateStorage;
+extern CutsceneState cutsceneStateStorage;
 bool32 sndSeqLoop(s32 unk, bool32 b);
 #define SOUND_EFFECT_MIX_FIRST_ID 0x151
 
@@ -1266,7 +1267,7 @@ common:
             sound_crowd_EffectsStruct.keepVsScreenTrack = 0;
         }
         track = MUSIC_TRACK_STAR_CHANCE_CUTSCENE;
-    } else if (cutsceneStateStorage.active != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
+    } else if (cutsceneStateStorage.activeInd != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
         g_CamScriptContext.script->sceneId != 0) {
         track = MUSIC_TRACK_CUTSCENE;
     } else {

@@ -8,8 +8,8 @@
 #include "game/math/game_math.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 typedef struct {
     u8 _00[0x28];
@@ -95,7 +95,7 @@ void animateDefence(void) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {
-            model->displayState = g_pCutsceneState->displayState[i];
+            model->displayState = g_pCutsceneState->visibleInd[i];
         } else if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||

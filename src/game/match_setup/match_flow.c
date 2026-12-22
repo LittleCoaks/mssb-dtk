@@ -54,8 +54,8 @@
 extern SimulationControl g_SimulationControl;
 extern u8 highLevelSimulationFlag[4];
 #include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern void clearHudPopupQueue(void);
@@ -383,7 +383,7 @@ void gameStartMovie_update(void) {
         }
         break;
     case 10:
-        g_pCutsceneState->active = 1;
+        g_pCutsceneState->activeInd = 1;
         camScript_stop();
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         break;

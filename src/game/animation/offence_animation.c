@@ -7,8 +7,8 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/ball/ball_visuals.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 g_MatchHudState[0x124];
@@ -89,7 +89,7 @@ void animateOffence(void) {
             runnerObj->rotation.z = 0.0f;
         }
         if (g_Stats.replayInd != FALSE) {
-            runnerObj->displayState = g_pCutsceneState->displayState[i];
+            runnerObj->displayState = g_pCutsceneState->visibleInd[i];
         } else if (runnerHiddenAtBat[i] != FALSE && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
                    g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING &&
                    (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||

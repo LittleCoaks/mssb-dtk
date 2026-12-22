@@ -12,8 +12,8 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
+#include "game/camera/cutscene_state.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 // Declared here instead of through game_math.h: callers in this file re-extend
 // each s16 result, which is what an int-returning declaration produces.
@@ -583,7 +583,7 @@ void matchAnimations(void) {
         }
         return;
     }
-    if (g_pCutsceneState->active != 0) {
+    if (g_pCutsceneState->activeInd != 0) {
         versusScreen_emptyLoop();
         return;
     }
