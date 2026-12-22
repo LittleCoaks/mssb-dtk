@@ -248,8 +248,8 @@ typedef struct _InMemFielder {
     /*0x10C*/ VecXYZ throwTarget;
     /*0x118*/ f32 storedPosX;
     /*0x11C*/ f32 storedPosZ;
-    /*0x120*/ f32 knockBackRelatedVeloX;
-    /*0x124*/ f32 knockbackRelatedVeloZ;
+    /*0x120*/ f32 knockbackVelocityX;
+    /*0x124*/ f32 knockbackVelocityZ;
     /*0x128*/ f32 wallActionLocationX;
     /*0x12C*/ f32 wallActionLocationY;
     /*0x130*/ f32 wallactionLocationZ;
@@ -289,7 +289,7 @@ typedef struct _InMemFielder {
     /*0x1A0*/ s16 framesSinceStartedMoving;
     /*0x1A2*/ s16 movingFramesCounter; // counts up while moving; when stopped, capped at 45 and counts down
     /*0x1A4*/ s16 unknown_writeOnly_always0;
-    /*0x1A6*/ s16 unused_rngValueRelatedToDugoutLocation;
+    /*0x1A6*/ s16 dugoutExitDelayFrames;
     /*0x1A8*/ s16 unused_thrownCatchLockoutFrames;
     /*0x1AA*/ s16 framesInTagAnim;
     /*0x1AC*/ s16 timeSinceThrowWasCaught;
@@ -549,15 +549,15 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 17 */ AUTO_MOVEMENT_RUN_OFF_FIELD, // autoMovement17_runningOffField
     /* 18 */ AUTO_MOVEMENT_GO_TO_BALL_AI, // autoMovement2_18_goTowardsBall_phase2 (AI counterpart of 15; sets code 1)
     /* 19 */ AUTO_MOVEMENT_STAY_STILL_ON_FOUL, // autoMovement19_foulBall (AI fielder on a foul: just stands still)
-    /* 20 */ AUTO_MOVEMENT_PITCHER_LINE_DRIVE, // autoMovement20_pitcherLinedriveRelated (pitcher waits until ready, then -> 18 or 0)
+    /* 20 */ AUTO_MOVEMENT_PITCHER_LINE_DRIVE, // autoMovement20_pitcherLineDrive (pitcher waits until ready, then -> 18 or 0)
     /* 21 */ AUTO_MOVEMENT_INITIAL_SELECTED_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (selectedFielder)
     /* 22 */ AUTO_MOVEMENT_INITIAL_SECONDARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (secondaryFielder)
     /* 23 */ AUTO_MOVEMENT_INITIAL_TERTIARY_FIELDER, // autoMovement21_23_humanControlInitialSelectedFielders (tertiaryFielder)
     /* 24 */ AUTO_MOVEMENT_GO_TO_HIT_BALL_HUMAN, // autoMovement24_goTowardsHitBall_humanTeam
     /* 25 */ AUTO_MOVEMENT_READY_TO_INTERCEPT_THROW, // autoMovement25_readyToInterceptThrownBall
-    /* 26 */ AUTO_MOVEMENT_MINIGAME_WAIT_FOR_HIT, // autoMovement26_minigameRelated1 (waits for hit + lockout, then -> 27)
-    /* 27 */ AUTO_MOVEMENT_MINIGAME_CHASE_BALL, // autoMovement27_minigameDashRelated2 (runs to ball until a panel is hit, then -> 28)
-    /* 28 */ AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT, // autoMovement28_minigameDashRelated3 (keeps moving to intended location)
+    /* 26 */ AUTO_MOVEMENT_MINIGAME_WAIT_FOR_HIT, // autoMovement26_minigameWaitForHit (waits for hit + lockout, then -> 27)
+    /* 27 */ AUTO_MOVEMENT_MINIGAME_CHASE_BALL, // autoMovement27_minigameChaseBall (runs to ball until a panel is hit, then -> 28)
+    /* 28 */ AUTO_MOVEMENT_MINIGAME_AFTER_PANEL_HIT, // autoMovement28_minigameAfterPanelHit (keeps moving to intended location)
     AUTO_MOVEMENT_COUNT
 } AUTO_MOVEMENT_FUNCTION_INDEX;
 

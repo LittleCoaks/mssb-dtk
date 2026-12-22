@@ -407,7 +407,7 @@ void setLiveBallVariablesAfterContact(void) {
             }
         }
         estimateAndSetFutureCoords(0);
-        classifyHitTrajectoryOrHitAnimRelated();
+        classifyHit();
         if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit != 0) {
             if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH) {
                 magnitude = RandomF32_Game_Range(fielderActionConstants[39], fielderActionConstants[40]);
@@ -998,7 +998,7 @@ void estimateAndSetFutureCoords(int mode) {
             }
         }
         if (mode == 2) {
-            classifyHitTrajectoryOrHitAnimRelated();
+            classifyHit();
         }
 
         if (g_Ball.warioWaluGarlicIsActive && g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit == 1) {
@@ -1077,7 +1077,7 @@ void updateFrameCountersAndBallPastCoordinatesWhenFielderHoldingBall(void) {
 }
 
 // .text:0x0000C034 size:0x9C0 mapped:0x8064B0C8
-void classifyHitTrajectoryOrHitAnimRelated(void) {
+void classifyHit(void) {
     int zone;
     u8 landingSpotVeryFoulInd = 0;
     int landingAngle;
@@ -1927,7 +1927,7 @@ void setDeadBall_homeRun(void) {
 }
 
 // .text:0x00009E84 size:0x120 mapped:0x80648F18
-void relatedToGroundRuleDouble(void) {
+void setDeadBall_groundRuleDoubleOrBallDead(void) {
     if (g_Ball.deadBallReason == 0) {
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
             setDeadBall_ballDead();

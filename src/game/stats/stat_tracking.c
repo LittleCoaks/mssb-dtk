@@ -366,7 +366,7 @@ void updatePitcherFieldingPositions(void) {
 }
 
 // .text:0x0007AB78 size:0x1F0 mapped:0x806B9C0C
-void postPitchStatRelated(int arg) {
+void stats_logCurrentPitcherAndCatcher(int arg) {
     s32 i;
     int pitcher;
     int catcher;
@@ -449,7 +449,7 @@ void postPitchStatUpdating(int arg) {
     PitcherStats_P1_P2[g_GameLogic.teamFielding]
                       [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]]
                           .wasPitcher = 1;
-    postPitchStatRelated(0);
+    stats_logCurrentPitcherAndCatcher(0);
 
     if (pitcherStats->maxPitchSpeed < g_Pitcher.pitchSpeed) {
         pitcherStats->maxPitchSpeed = g_Pitcher.pitchSpeed;

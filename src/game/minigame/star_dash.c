@@ -1943,7 +1943,7 @@ void sD_FireBarBurnPlayers(void) {
                     sD_DropCoins(p);
                     g_Minigame.starDashStunType[p] = 3;
                     SD.stunFrames[p] = 0;
-                    maybeCastleFireballBurn(g_Minigame.playerSlots.fielderIndex[p], 2);
+                    fielder_setOnFire(g_Minigame.playerSlots.fielderIndex[p], 2);
                     rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
                     break;
                 }

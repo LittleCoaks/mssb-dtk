@@ -163,7 +163,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x80677824` | function | `setNewSelectedFielder_determinePriorSelectedFielder_sAutoMovement` | `setNewSelectedFielder_determinePriorSelectedFielder'sAutoMovement` |
 | `0x80678e58` | function | `resetFielderSelection` | `unused?FUN_80678e58` |
 | `0x8067bd44` | function | `autoMovement9_OffBase_coverHome` | `autoMovement9_OffBase/coverHome?` |
-| `0x8067d724` | function | `knockoutRelated_Grounder_Liner` | `knockoutRelated-Grounder/Liner` |
+| `0x8067d724` | function | `fielding_reassignAfterKnockout_grounder` | `fielding_reassignAfterKnockout-Grounder/Liner` |
 | `0x80681110` | function | `decideWhenToLeaveFunction2_16_18` | `decideWhenToLeaveFunction2/16/18` |
 | `0x80684428` | function | `autoMovement2_18_goTowardsBall_phase2` | `autoMovement2/18_goTowardsBall_phase2` |
 | `0x8068a5a8` | function | `autoMovement7_8_outfiederNoCatch_Phase1` | `autoMovement7/8_outfiederNoCatch_Phase1` |
@@ -174,7 +174,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x806a94a8` | function | `animateStarHits_Pitches` | `animateStarHits/Pitches?` |
 | `0x806b55ec` | function | `endOfGameStats_MVP` | `endOfGameStats+MVP` |
 | `0x806b5b30` | function | `steal_pickoff_incrementSteal_runsStats` | `steal/pickoff_incrementSteal+runsStats` |
-| `0x806b7608` | function | `pickoff_infieldThrow_related` | `pickoff/infieldThrow_related` |
+| `0x806b7608` | function | `checkForLateThrowError` | `pickoff/infieldThrow_related` |
 | `0x806c375c` | function | `runnerAI_ballHeldDecision` | `runnerAI?2` |
 | `0x806c5f8c` | function | `running_atBatSteals_checkForPerfect` | `running_beginSteal,CheckForPerfect` |
 | `0x806c64b8` | function | `running_beginFrame` | `running_CheckForForceOuts,UpdateStamina,UpdateTagOutVars` |

@@ -245,7 +245,7 @@ void makeThrowVariables(int fielderIndex) {
         animateThrownBall(0x16d, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     }
-    pickoff_infieldThrow_related(fielderIndex);
+    checkForLateThrowError(fielderIndex);
     if (g_FieldingLogic.IsChemistryThrow != 0) {
         playCharacterSound(fielder->CharID, 0);
     } else if (g_Ball.IsAntichemistryThrow != 0) {
@@ -875,8 +875,8 @@ void fielderKnockback(int fielderIndex) {
         knock.x = g_Ball.pastCoordinates[2].x - g_Ball.pastCoordinates[3].x;
         knock.y = g_Ball.pastCoordinates[2].y - g_Ball.pastCoordinates[3].y;
         knock.z = g_Ball.pastCoordinates[2].z - g_Ball.pastCoordinates[3].z;
-        fielder->knockBackRelatedVeloX = 0.7f * knock.x;
-        fielder->knockbackRelatedVeloZ = 0.7f * knock.z;
+        fielder->knockbackVelocityX = 0.7f * knock.x;
+        fielder->knockbackVelocityZ = 0.7f * knock.z;
         fielder->knockedBackByBallInd = 1;
         if (g_d_GameSettings.minigamesEnabled) {
             fn_8004AFA8(fielder->minigamePlayerSlot);
@@ -885,8 +885,8 @@ void fielderKnockback(int fielderIndex) {
         }
     } else {
         ratio = (f32)(fielder->hitKnockbackCountdown - 1) / (f32)fielder->hitKnockbackCountdown;
-        fielder->knockBackRelatedVeloX = fielder->knockBackRelatedVeloX * ratio;
-        fielder->knockbackRelatedVeloZ = fielder->knockbackRelatedVeloZ * ratio;
+        fielder->knockbackVelocityX = fielder->knockbackVelocityX * ratio;
+        fielder->knockbackVelocityZ = fielder->knockbackVelocityZ * ratio;
         if (fielder->hitKnockbackCountdown <= 1) {
             fielder->knockedBackByBallInd = 0;
         }
@@ -898,16 +898,16 @@ void fielderKnockback(int fielderIndex) {
             }
         }
     }
-    fielder->velocityX = fielder->knockBackRelatedVeloX;
-    fielder->velocityZ = fielder->knockbackRelatedVeloZ;
+    fielder->velocityX = fielder->knockbackVelocityX;
+    fielder->velocityZ = fielder->knockbackVelocityZ;
     vx = fielder->velocityX;
     vz = fielder->velocityZ;
     vx = vx * vx;
     sqz = vz * vz;
     fielder->currentVelocity = dolsqrtf2(vx + sqz);
     if (updateFielderPosition_checkFielderCollision(fielderIndex, &knock) != 0) {
-        fielder->knockBackRelatedVeloX = 0.0f;
-        fielder->knockbackRelatedVeloZ = 0.0f;
+        fielder->knockbackVelocityX = 0.0f;
+        fielder->knockbackVelocityZ = 0.0f;
         fielder->velocityX = 0.0f;
         fielder->velocityZ = 0.0f;
         fielder->currentVelocity = 0.0f;

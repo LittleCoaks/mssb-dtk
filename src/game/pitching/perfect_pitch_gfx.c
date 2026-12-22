@@ -167,7 +167,7 @@ void queueStarPitchEffect(int actorIndex, u8 pitch, int frame) {
 }
 
 // .text:0x000CAF9C size:0x214 mapped:0x8070A030
-void perfectPitchGraphicsRelated(void) {
+void perfectPitchTrail_start(void) {
     VecXYZ pos;
     VecXYZ vel;
     VecXYZ accel;

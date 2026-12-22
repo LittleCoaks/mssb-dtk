@@ -11,7 +11,7 @@ void checkSaveSituation(void);
 void updatePitcherStatsOnScoreChange(void);
 void postPitchStatUpdating(int arg);
 void incrementPitchCount(void);
-void postPitchStatRelated(int arg);
+void stats_logCurrentPitcherAndCatcher(int arg);
 void updatePitcherFieldingPositions(void);
 int getBattingTeamAtBatIndex(void);
 void fn_3_7AEE8(void);

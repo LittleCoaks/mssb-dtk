@@ -457,7 +457,7 @@ void monitorForErrors(void) {
 }
 
 // .text:0x00078574 size:0x1BC mapped:0x806B7608
-void pickoff_infieldThrow_related(int throwingFielder) {
+void checkForLateThrowError(int throwingFielder) {
     int late = FALSE;
     int runner;
     int frames;

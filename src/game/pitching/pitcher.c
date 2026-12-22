@@ -628,7 +628,7 @@ void pitchingWindUpFunction(void) {
         pitchBeingReleased();
         if (g_Pitcher.ChargePitchType == 3) {
             g_HudEventQueue.hudPopupCode = 1;
-            perfectPitchGraphicsRelated();
+            perfectPitchTrail_start();
         }
         if (g_Pitcher.specialPitchTypeCode != 1 && g_Pitcher.specialPitchTypeCode != 2 && g_Pitcher.specialPitchTypeCode != 3 &&
             g_Pitcher.nonCaptainStarPitchTriggeredType == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {

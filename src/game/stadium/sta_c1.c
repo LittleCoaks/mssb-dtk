@@ -1347,7 +1347,7 @@ E(u8, BOOL) castleFireballMaybe(CastleFireObj* fire) {
         getAnimationCollisionOffset(i, 4, &off);
         PSVECSubtract(&off, &fire->pos, &diff);
         if (PSVECMag(&diff) <= 2.6f) {
-            maybeCastleFireballBurn(i, 1);
+            fielder_setOnFire(i, 1);
             return TRUE;
         }
     }
