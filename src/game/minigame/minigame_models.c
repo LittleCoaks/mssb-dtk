@@ -49,6 +49,10 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "game/animation/star_sparks.h"
+#include "game/stadium/stadium_draw.h"
+#include "game/sound/sound_bank_loading.h"
+#include "main/graphics/texture_header.h"
 
 extern f32 sD_thwompConsts[9];
 extern VecXYZ sD_fireBarCenter;
@@ -204,20 +208,15 @@ typedef struct {
 
 
 extern void wallBall_spawnWallHitPuff(Vec* pos, u8 flag);
-extern void starSparks_spawnAtPos(Vec* pos);
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 
 extern void fn_80035B50(int arg);
-extern void fn_3_5E60(void);
 extern void fn_80018B38(void);
-extern void soundBank_unloadStadium(void);
-extern void soundBank_unloadMinigame(void);
 extern void fn_80011B64(int player);
 extern void DOClearTevSetupCallback(void);
-extern void soundBank_unloadMinigamePlayers(void);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;
@@ -265,7 +264,6 @@ static inline void pmDisableWallBallEffects(void) {
     FX(0x110).visible = FALSE;
 }
 
-extern void convertTextureHeader(void* tex);
 
 static inline f32 pmLerp(f32 start, f32 end, f32 t) {
     return (1.0f - t) * start + end * t;

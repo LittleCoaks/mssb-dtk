@@ -27,6 +27,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_framework.h"
 
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
@@ -57,8 +58,6 @@ extern u16 lbl_3_data_81FC[0x30];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 pP_timeLimitSeconds[8];
-extern BOOL checkForPauses(void);
-extern void minigameQueueHudEvent(int a, int b);
 extern void minigameTrail_finish(void);
 extern void minigameTrail_alloc(int arg);
 extern void bobOmbFuseSpark_stopFollow(void);

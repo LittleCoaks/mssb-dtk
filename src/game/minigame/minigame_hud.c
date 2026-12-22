@@ -26,6 +26,8 @@
 #include "main/ui/File_0x8003649c.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/frontend/menu_header.h"
+#include "game/stadium/sta_c2.h"
+#include "game/minigame/toy_field_hud.h"
 
 extern u8 animRelated[0x124];
 extern u8 lbl_800EFBA4[];
@@ -105,16 +107,12 @@ typedef struct {
 } CCSGemType;
 extern CCSGemType ccs_itemGemCounts[];
 
-extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 
 extern void fn_8004D0F0(void);
-extern void minigame_pointsTally(void);
 extern u8 lbl_8037169C[];
 extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
-extern void minigameHud_finalScores(void);
-extern void minigameHud_atBatScores(void);
 extern UIRecordDescriptor minigameHudChallengeDifficultyRecords[];
 extern UIRecordDescriptor minigameHudDifficultyRecords[];
 extern UIRecordDescriptor minigameHudSelectInfoRecords[];

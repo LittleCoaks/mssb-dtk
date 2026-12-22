@@ -24,19 +24,17 @@
 #include "main/effects/dust.h"
 #include "game/minigame/minigame_effects.h"
 #include "main/system/sub.h"
+#include "game/camera/camera_script.h"
+#include "game/match_setup/scene_skip.h"
+#include "game/minigame/minigame_framework.h"
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
-extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
 extern u8 cost_15_bB_pitchesPerRound_solo[12];
 extern u8 animRelated[0x124];
-extern void minigames_shufflePlayOrder(void);
-extern void minigameQueueHudEvent(int a, int b);
 
 typedef struct {
     u8 _00[5];
@@ -70,8 +68,6 @@ typedef struct {
     s16 score;
 } BB_AICandidate;
 
-extern BOOL checkForPauses(void);
-extern void ballPhysics(void);
 extern u8 minigameAIStrengthTable[8][5];
 extern s16 bB_challengePointsRequired[4];
 

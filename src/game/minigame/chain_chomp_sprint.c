@@ -25,6 +25,9 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "musyx/musyx.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/toy_field.h"
+#include "game/minigame/minigame_hud.h"
 
 typedef struct {
     u8 count;
@@ -37,13 +40,8 @@ typedef struct {
     s8 pos;
 } CCSAITarget;
 
-extern BOOL checkForPauses(void);
 extern void fn_80011578(void);
 extern void fn_800115C8(u8 player);
-extern void minigameQueueHudEvent(int a, int b);
-extern void minigame_playItemSpawnSfx(void);
-extern void minigameCalculateRankings(void);
-extern void minigameHudCcsSyncDisplayedPoints(void);
 extern void chainChomp_spawnLaunchFlash(void);
 extern void chainChomp_stopItemSparkles(void);
 extern void chainChomp_flyItemSparklesToScore(u8 coin, u8 runner);

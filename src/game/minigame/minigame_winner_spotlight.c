@@ -16,6 +16,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "HugeAnimStruct.h"
+#include "game/stadium/sta_c5.h"
 
 // The minigame results spotlight: the screen dims to dimAlpha over fadeFrames,
 // then up to four light beams come down on the winners' actors (sized by
@@ -76,8 +77,6 @@ typedef struct {
 } SpotlightState;
 
 #define sState (*(SpotlightState*)g_SceneEffects)
-extern u8 drawBufferIndex;
-extern void addDrawCallback(s32, void*);
 
 // This unit's .data (0x27EC0-0x281F0). MWCC pools file-static data and
 // addresses each object as base+offset from a single register, so these must

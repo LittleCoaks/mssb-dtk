@@ -35,6 +35,8 @@
 #include "stl/math.h"
 #include "main/system/memory_stack.h"
 #include "musyx/musyx.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/stadium/sta_c5.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -64,8 +66,6 @@ extern VecXZ base_MoundCoordinates[5];
 extern f32 sD_stunPushFactors[2];
 extern VecXZ sD_fielderStartPositions[4];
 extern void fn_800115C8(s8 player);
-extern void minigame_playItemSpawnSfx(void);
-extern void minigameQueueHudEvent(int a, int b);
 extern void fn_80011578(void);
 extern void fn_80011604(s8 index, u32 value);
 extern u8 lbl_800EFBA4[0x10];
@@ -73,7 +73,6 @@ extern u16 lbl_3_data_81FC[0x30];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 sD_timeLimitSeconds[5];
-extern BOOL checkForPauses(void);
 extern f32 sD_starConsts[6];
 extern s16 sD_starTimings[6];
 extern f32 sD_powerupConsts[6];
@@ -86,7 +85,6 @@ extern u8 sD_powerupRollThreshold;
 extern s16 sD_powerupTimers[3];
 extern s16 sD_cameraShakeDuration;
 extern f32 sD_cameraShakeAmplitude;
-extern u8 drawBufferIndex;
 extern f32 sD_aiSprintThresholds[4];
 extern f32 sD_aiHolderChaseRadii[4];
 extern f32 sD_aiThwompAvoidRadii[4];

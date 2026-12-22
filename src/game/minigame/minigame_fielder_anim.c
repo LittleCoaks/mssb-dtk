@@ -16,6 +16,12 @@
 #include "Dolphin/rand.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "main/model/File_0x8001d0d0.h"
+#include "game/minigame/minigame_effects.h"
+#include "game/minigame/minigame_winner_spotlight.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/minigame/toy_field_hud.h"
+#include "game/minigame/minigame_hud.h"
 
 // The fields this file uses of an animation object in hugeAnimStruct.
 typedef struct MinigameAnimObj {
@@ -74,14 +80,6 @@ extern s16 toyField_coinLifetimeFrames[4];
 extern f32 resultsFielderMinigameOffsets[7][4];
 extern s16 minigameResultsFrames[2];
 
-extern void applyUniformScaleToObject(f32 scale, int model);
-extern void minigameWinnerStars_setWinners(s32 *values, int count);
-extern void minigameWinnerStars_spawn(void);
-extern void minigameWinnerSpotlight_start(int count, s32 *values);
-extern void minigameWinnerSpotlight_show(void);
-extern void animateShadows_nonBall(void);
-extern void toyfield_drawHud(void);
-extern void minigameGraphics(void);
 
 // .data:0x18D98, size 0x38.
 f32 toyFieldCoinModelConsts[14] = {
@@ -115,8 +113,6 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
 extern f32 ccs_resultsRunnerOffsets[4][2];
 
-extern void resetAnimationRelatedPointers(void);
-extern void AnimBlr(void);
 // Engine-wide .dol function, not declared anywhere else in the repo yet
 // (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
 // different anim-object pointer depending on the BOOL argument.

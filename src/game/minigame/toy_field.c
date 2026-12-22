@@ -39,6 +39,10 @@
 #include "main/graphics/File_0x80052f98.h"
 #include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_winner_spotlight.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/camera/camera_script.h"
 
 
 extern u8 lbl_800EFBA4[0x10];
@@ -55,28 +59,12 @@ extern struct {
 } g_UnkSimulation_31AC0;
 
 extern void QueueTextToDisplay(int code, int arg1);
-extern void ballPhysics(void);
-extern void minigameWinnerSpotlight_stop(void);
-extern void minigameCharLoadQueueUpdate(void);
-extern void toyFieldStadiumLoad(void);
-extern void toyFieldCharSelectSwitcher(void);
-extern void minigameReadySwitcher(void);
-extern void minigameEndSwitcher(void);
-extern void minigameResultsSwitcher(void);
-extern void howToPlayScreen(void);
 extern int fn_3_59AE4(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int fn_80016F7C(void);
-extern int soundBank_loadMinigamePlayersStep(void);
-extern int camScript_isFinished(void);
 extern u8 lbl_3_data_21270;
 extern u8 us80893314[8];
 extern u8 animRelated[0x124];
-extern void minigamePauseHelpUpdate(void);
-extern void minigame_rankPlayers(u8 (*order)[2], int mode);
-extern void pauseMenu_setScreen(int arg0);
-extern void fn_3_FBD58(void);
-extern void camScript_stop(void);
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,

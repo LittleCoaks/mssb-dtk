@@ -57,6 +57,11 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"
+#include "main/frontend/File_0x80050138.h"
+#include "main/frontend/File_0x80050760.h"
+#include "main/frontend/File_0x80050fe8.h"
+#include "game/match_setup/loading_state.h"
+#include "game/sound/sound_bank_loading.h"
 
 // Common .bss owned by this TU (0x355D4-0x37400): the only common between
 // scene_effects.c's and star_missions.c's, and its slot is its own size.
@@ -93,14 +98,10 @@ extern void set803c5f77(void);
 extern void messageBox_open(int, int, int, int, int);
 extern void fn_8004D0F0(void);
 extern s16 challenge_baseCoinsAwarded[];
-extern void starMissionsMinigamesTotalPoints(void);
 extern u8 lbl_8037169C[0x1C];
 extern SuperstarStatBonus superstarStatBonus;
 extern u8 lbl_800E854C[];
 extern u8 challenge_minigames_opponentCharIDs[];
-extern void cssLoadingRelated_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern s32 charGrid_moveCursor(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-extern void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void markCharacterUnavailable(int);
 extern void fn_80011B64(int);
 extern int fn_80016710(int charID, int arg1);
@@ -110,46 +111,23 @@ extern u8 mapping_minigame_Stadium[8];
 extern u8 minigameChallengeOpponentCounts[8];
 extern u8 minigameChallengeOpponentPools[44];
 extern u8 minigameChallengeAIStrength[8];
-extern void manageStadiumLoading(void);
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_3_data_18918[8];
 extern u8 minigamePauseMenuActions[20];
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 postMinigameMenuActions[16];
 extern u8 minigameParticipantCounts[36];
-extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
 extern int fn_80016F7C(void);
-extern int soundBank_loadMinigamePlayersStep(void);
 extern s8 minigameHelpPageIDs[8][3][5];
 extern void fn_80035B50(int arg0);
-extern void fn_3_908E8(void);
 extern void fn_800189B8(void);
 extern int loadStadiumUIFile(void);
 extern void fn_80018B74(void);
 extern void fn_80018B38(void);
-extern void soundBank_unloadStadium(void);
-extern void soundBank_unloadMinigame(void);
-extern int soundBank_loadMinigameStep(void);
-extern int soundBank_loadStadiumStep(void);
 
 extern void fn_8001CA40(int);
 extern void fn_80011BE4(int);
-extern int fn_3_90928(void);
 extern void fn_800189E4(void);
-extern void minigamePause(void);
-extern void minigameSelectSwitcher(void);
-extern void minigameStartSwitcher(void);
-extern void minigameEndSwitcher(void);
-extern void toyFieldCharSelectSwitcher(void);
-extern void minigameReadySwitcher(void);
-extern void minigameResultsSwitcher(void);
-extern void postMinigame(void);
-extern void minigames_0x26(void);
-extern void minigames_0x27(void);
-extern void minigames_0x28(void);
-extern void minigames_setupChallengeRoster(void);
-extern void minigames_pickOpponentsAndLoadStats(void);
 
 typedef struct {
     MinigameResultEntry scores[8][5];

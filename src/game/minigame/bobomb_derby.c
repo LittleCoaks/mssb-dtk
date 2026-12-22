@@ -28,21 +28,19 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtx.h"
+#include "game/match_setup/match_main.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/camera/camera_script.h"
+#include "game/match_setup/scene_skip.h"
+#include "game/batting/at_bat_results.h"
 
-extern void SetGameStatus(GAME_STATUS status);
 extern u8 lbl_800EFBA4[0x10];
-extern void minigames_shufflePlayOrder(void);
-extern void minigameQueueHudEvent(int a, int b);
 extern u8 animRelated[0x124];
 extern u8 lbl_3_common_bss_32220[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
-extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
-extern void ballPhysics(void);
 extern s16 bOD_frameConsts[10];
 extern s16 bOD_bB_frameConsts[12];
 extern u8 bOD_pitchSpeedWeights[0x30];
@@ -60,8 +58,6 @@ static u8 lbl_3_bss_B69C[0x1C];
 static u8 bOD_biggerFireworkNextInd;
 static u8 lbl_3_bss_B698;
 extern void fn_8003414C(Mtx m);
-extern BOOL checkForPauses(void);
-extern int RandomIndexFromIntWeights(int *weights, int count);
 extern u8 bOD_aiBaseWeights[8][3];
 extern s8 bOD_aiTimingOffsetRanges[4][6];
 extern s8 bOD_aiChargeWeightsPerStreak[4][3];
@@ -71,7 +67,6 @@ extern s8 bOD_aiTimingWeightsKingBomb[4][3];
 extern s8 bOD_aiChargeWeightsRandomPitch[4][3];
 extern s8 bOD_aiTimingWeightsRandomPitch[4][3];
 extern u8 bOD_fireworkTimerRanges[4];
-extern s16 calculateAngleFromCoordinates(f32 x, f32 z);
 extern struct {
     f32 _00;
     f32 _04;

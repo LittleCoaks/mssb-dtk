@@ -29,6 +29,8 @@
 #include "main/effects/particle_effects.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/effects/hand_foot_effects.h"
+#include "game/camera/camera_script.h"
+#include "game/minigame/minigame_framework.h"
 
 extern f32 wallBall_wallBounceConsts[];
 extern f32 wallBall_coinPhysicsConsts[];
@@ -56,10 +58,6 @@ extern u8 minigameAIStrengthTable[8][5];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 us80893314[8];
-extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
-extern void minigameQueueHudEvent(int a, int b);
-extern BOOL checkForPauses(void);
 
 typedef struct {
     u8 _00[5];
