@@ -2361,6 +2361,13 @@ void charView_selectCharacterTask(void) {
     charView_selectCharacter();
 }
 
+/* States of charView_loadStarModel. */
+enum STAR_MODEL_STATE {
+    STAR_MODEL_LOAD_FILE,
+    STAR_MODEL_WAIT_FILE,
+    STAR_MODEL_WAIT_GROUND_TEXTURE,
+};
+
 /* States of charView_loadCharacter. Nothing leads to LOAD_BALL or its two followers. */
 enum LOAD_STATE {
     LOAD_STAR_TEXTURE,
@@ -2403,7 +2410,7 @@ void charView_loadCharacter(void) {
         DbgScene *d;
         gStarTexture = 0;
         d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
-        d->state = 0;
+        d->state = STAR_MODEL_LOAD_FILE;
         currentDrawingItem->state++;
         break;
     }
@@ -2693,6 +2700,8 @@ enum LIGHT_ROW {
     LIGHT_ROW_COUNT,
 };
 
+#define CHAR_VIEW_EDIT_LIGHT_COUNT 3 // lights the light page cycles through, of HUGE_ANIM_LIGHT_COUNT
+
 // .text:0x000165E0 size:0x2E8
 void charView_editLights(void) {
     Light *light = hugeAnimStruct.lights[gCharViewLightIndex];
@@ -2722,8 +2731,8 @@ void charView_editLights(void) {
     case LIGHT_ROW_LIGHT:
         gCharViewLightIndex += step;
         if (gCharViewLightIndex < 0) {
-            gCharViewLightIndex = 2;
-        } else if (gCharViewLightIndex >= 3) {
+            gCharViewLightIndex = CHAR_VIEW_EDIT_LIGHT_COUNT - 1;
+        } else if (gCharViewLightIndex >= CHAR_VIEW_EDIT_LIGHT_COUNT) {
             gCharViewLightIndex = 0;
         }
         break;
@@ -4493,25 +4502,25 @@ u32 charView_getStarTexture(void) {
 // .text:0x00010670 size:0x34
 void charView_startStarLoad(void) {
     DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
-    d->state = 0;
+    d->state = STAR_MODEL_LOAD_FILE;
 }
 
 // .text:0x00010560 size:0x110
 void charView_loadStarModel(void) {
     switch (currentDrawingItem->state) {
-    case 0:
+    case STAR_MODEL_LOAD_FILE:
         gStarFile = ARAMTransfer(teamStarModelFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
-        currentDrawingItem->state = 1;
+        currentDrawingItem->state = STAR_MODEL_WAIT_FILE;
         break;
-    case 1:
+    case STAR_MODEL_WAIT_FILE:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             gStarTexture = (u32)gStarFile + *gStarFile;
             convertTextureHeader((void *)gStarTexture);
             gGroundTexture = ARAMTransfer(gGroundTextureFile, 0, DISK_LOAD_RAW, 0);
-            currentDrawingItem->state = 2;
+            currentDrawingItem->state = STAR_MODEL_WAIT_GROUND_TEXTURE;
         }
         break;
-    case 2:
+    case STAR_MODEL_WAIT_GROUND_TEXTURE:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             convertTextureHeader(gGroundTexture);
             removeCurrentDrawingItem();
@@ -4538,7 +4547,7 @@ void charView_effectMenuPage(void) {
     if (gStarTexture == 0) {
         if (gStarFile == NULL) {
             DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
-            d->state = 0;
+            d->state = STAR_MODEL_LOAD_FILE;
         }
     } else {
         u16 b = g_PadInput[0].rep;
@@ -5328,6 +5337,13 @@ void charView_initMotionSets(void) {
     }
 }
 
+/* CharViewTask.phase of a sequence playing task (charView_startSequence). A loader task
+ * stores its step index in the same field. */
+enum SEQUENCE_START_PHASE {
+    SEQUENCE_START_FIND_STEP,
+    SEQUENCE_START_WAIT_LOAD,
+};
+
 enum SEQUENCE_ROW {
     SEQUENCE_ROW_SET = MOTION_SEQUENCE_STEPS, // the rows before it are the steps
     SEQUENCE_ROW_LOAD,
@@ -5373,7 +5389,7 @@ void charView_sequencePage(void) {
                 if (g_PadInput[0].trg & INPUT_BUTTON_A) {
                     CharViewTask *s = (CharViewTask *)currentDrawingItem;
                     s->func = charView_startSequence;
-                    s->phase = 0;
+                    s->phase = SEQUENCE_START_FIND_STEP;
                     s->step = MOTION_SEQUENCE_STEPS;
                 }
             }
@@ -5550,14 +5566,14 @@ void charView_loadSequenceMotion(void) {
 void charView_startSequence(void) {
     CharViewTask *s = (CharViewTask *)currentDrawingItem;
     switch (s->phase) {
-    case 0:
+    case SEQUENCE_START_FIND_STEP:
         if ((s8)s->step == 0) {
             s->func = charView_playSequence;
         } else {
             while ((s8)s->step-- != 0) {
                 if (gMotionSequence[(s8)s->step].category >= 0) {
                     CharViewTask *d = (CharViewTask *)insertSceneTask(charView_loadSequenceMotion, (u16)(currentDrawingItem->priority + 1));
-                    d->state = 0;
+                    d->state = SEQUENCE_LOAD_START_MOTION;
                     d->phase = s->step;
                     s->state = 0;
                     s->phase++;
@@ -5566,9 +5582,9 @@ void charView_startSequence(void) {
             }
         }
         break;
-    case 1:
+    case SEQUENCE_START_WAIT_LOAD:
         if (s->state != 0) {
-            s->phase = 0;
+            s->phase = SEQUENCE_START_FIND_STEP;
         }
         break;
     }
