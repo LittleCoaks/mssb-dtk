@@ -100,7 +100,7 @@ typedef enum _MCARD_CONTEXT {
 /* MessageBoxOwner.boxState. fn_8004A328 claims a free owner, so no box can open on it until a message is shown. */
 typedef enum _MCARD_BOX_STATE {
     MCARD_BOX_STATE_FREE,
-    MCARD_BOX_STATE_OPEN,    // a message box is showing
+    MCARD_BOX_STATE_OPEN,    // set by mcardShowMessage; no code path sets the owner back to FREE
     MCARD_BOX_STATE_CLAIMED,
 } MCARD_BOX_STATE;
 

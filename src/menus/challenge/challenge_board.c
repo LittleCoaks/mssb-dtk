@@ -9035,11 +9035,11 @@ void challenge_initNewGameKeepItems(void) {
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
     if (challenge->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU) {
-        hugeAnimStruct._307A = 0;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
     } else if (menuWork->mapModelsLoaded != 0) {
-        hugeAnimStruct._307A = 4;
+        hugeAnimStruct._307A = HUGE_ANIM_DRAW_CHARACTERS_OVERLAY;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
+    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS_OVERLAY && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
         if (challenge->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
@@ -9400,7 +9400,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_FREE;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_PLAYER;
                         menuWork->debugCameraToggle = 0;
                         item->phase = DEBUG_PHASE_FREE_CAMERA;
                     }

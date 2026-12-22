@@ -423,7 +423,7 @@ void captainSelectLoad_drawTask(void) {
     CapLoadTask *t;
     s32 i;
 
-    hugeAnimStruct._307A = 0;
+    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
     hugeAnimStruct._307C = 0;
     switch (task->stage) {
     case CAP_LOAD_STAGE_SETUP:
@@ -1075,7 +1075,7 @@ void captainSelectLoad_updateModels(void) {
             capSelectState.modelLoadRequested[i] = FALSE;
         }
     }
-    hugeAnimStruct._307A = 5;
+    hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF_CENTER;
     hugeAnimStruct._307C = 1;
     captainSelect_updateCamera();
     PSMTXCopy(captainSelectCamera.viewMtx, getCameraByMode(0)->view);

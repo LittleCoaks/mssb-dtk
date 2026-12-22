@@ -143,8 +143,8 @@ enum { MENU_CAM_FOLLOW_NONE = -1 };
 
 // menuWork->debugCameraKind: which camera or debug update runs while debugCameraActive is set (updateMenuSceneCamera).
 typedef enum _DEBUG_CAMERA_KIND {
-    DEBUG_CAMERA_KIND_CAMERA = 0,     // menuCamera_update, the normal camera with the debug menu open
-    DEBUG_CAMERA_KIND_FREE = 1,       // free camera: mapActor_debugUpdatePlayer
+    DEBUG_CAMERA_KIND_CAMERA = 0,     // menuCamera_update, the menu camera in debug free look
+    DEBUG_CAMERA_KIND_MAP_PLAYER = 1, // mapActor_debugUpdatePlayer: moves the map player with the stick
     DEBUG_CAMERA_KIND_MAP_OBJECT = 2, // mapObject_debugUpdate
 } DEBUG_CAMERA_KIND;
 
