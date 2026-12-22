@@ -20,7 +20,6 @@ extern struct {
     u8 lineupChanged[TEAMS_PER_GAME];
 } pauseControl;
 
-extern s16 pitcherStaminaChangesAndPenalties[];
 
 typedef struct {
     int rosterID;

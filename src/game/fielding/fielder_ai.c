@@ -23,29 +23,11 @@
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
 #include "game/math/saturating_increment.h"
+#include "game/match_setup/ai_tables.h"
 
-extern u8 fielderAIThrowDecisionFrames[2];
-extern f32 smashStealLaserThrowModifiers[3];
-extern u8 fielderAINormalThrowProb[2];
-extern s16 fielderAIThrowFramesMargin;
-extern u8 bufferedThrowSmashMaxFrames;
-extern const u8 throwSpeedArray[];
-typedef struct {
-    s16 ballAngleLower;
-    s16 ballAngleUpper;
-    s16 _4;
-} BodyCheckBallAngles;
-extern BodyCheckBallAngles bodyCheckBallAngles[4];
 extern u8 bodyCheckAnimFrames[54][4];
-extern f32 bodyCheckKnockbackSpeedAndDecay[2];
-extern s16 bodyCheckStatus2Frames;
 void startKnockbackDust(int index);
 void updateKnockbackDust(int index);
-extern const u8 throwWindUpFrames[];
-extern VecXZ base_MoundCoordinates[5];
-extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
-extern u8 badChemistryThrowProb[2];
-extern s16 chemThresholds[4];
 
 static s32 fielderDesperationLevel[42];
 static s32 framesRunnerIsOutOfReach[4];
@@ -939,7 +921,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                 fielder->bodyCheckStatus = 3;
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
                 fielder->knockOutVelo = bodyCheckKnockbackSpeedAndDecay[0];
-                fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->lastBaseTouched]._4;
+                fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->lastBaseTouched].knockOutAngle;
             }
         }
     } else {

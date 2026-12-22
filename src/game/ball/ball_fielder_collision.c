@@ -28,9 +28,6 @@ typedef struct _FielderAnimObject {
 
 #define FIELDER_ANIM_OBJECTS ((FielderAnimObject**)&hugeAnimStruct.objects[0])
 
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 
 typedef struct _DustParticle {
     /*0x00*/ struct _DustParticle* next;

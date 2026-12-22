@@ -27,27 +27,17 @@
 #include "game/match_setup/match_end.h"
 #include "game/math/saturating_increment.h"
 #include "main/frontend/File_0x8004cc18.h"
+#include "game/hud/match_hud_state.h"
+#include "main/system/system_state.h"
 
 extern u8 menuFxVolumes[];
-extern u8 sceneTransition[];
-extern u8 g_System[];
+extern SceneChangeState sceneTransition;
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
-extern struct {
-    u8 _00[0xB9];
-    E(s8, PRACTICE_TYPE) selectedType;
-    u8 _BA;
-    u8 changingType;
-    u8 _BC;
-    u8 direction;
-} g_MatchHudState;
 extern u8 practiceMenu_baserunningPreviewChars[];
 extern u8 charSelectStruct[];
 extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
 extern int getCursorCharacter(int team);
-extern void exitMenu_resetFrame(void);
-extern void endGame_resetSaveStage(void);
-extern int endGame_memoryCardSaveStep(int onlyIfNewInd);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
@@ -158,7 +148,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_6:
-        if (g_MatchHudState.changingType != 0) {
+        if (g_MatchHudState[MATCH_HUD_MENU_CURSOR_MOVING] != 0) {
             break;
         }
         switch (g_Practice.selectedPracticeType) {
@@ -180,7 +170,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_7: {
-        int result = exitMenu_main(g_Controls[g_System[0x27]].newButtonInput);
+        int result = exitMenu_main(g_Controls[g_System.titlePort].newButtonInput);
 
         switch (result) {
         case 1:
@@ -207,7 +197,7 @@ void practice_mainMenu_stateHandling(void) {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
-        } else if (sceneTransition[0x13] != 0) {
+        } else if (sceneTransition.covered != 0) {
             stopMenuMusic();
             messageBox_forceClosed();
             switchSecondaryGameMode(SECONDARY_GAME_MODE_RETURN_TO_MENU);
@@ -229,7 +219,7 @@ void practice_mainMenu_stateHandling(void) {
 void practice_mainMenu_handleInput(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
 
-    if (g_MatchHudState.changingType == 0) {
+    if (g_MatchHudState[MATCH_HUD_MENU_CURSOR_MOVING] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
@@ -243,18 +233,18 @@ void practice_mainMenu_handleInput(void) {
             } else {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_FREEPLAY;
             }
-            g_MatchHudState.direction = 1;
+            g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 1;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if (++g_Practice.practiceTypeCursor >= 5) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
-            g_MatchHudState.direction = 2;
+            g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 2;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     g_Practice.selectedPracticeType = practiceMenu_typeIconOrder[g_Practice.practiceTypeCursor];
-    g_MatchHudState.selectedType = g_Practice.practiceTypeCursor;
+    *(s8*)&g_MatchHudState[MATCH_HUD_MENU_CURSOR] = g_Practice.practiceTypeCursor;
 }
 
 // .text:0x000B51E4 size:0x4B0
@@ -308,7 +298,7 @@ void practice_subMenu_stateHandling(void) {
             }
             break;
         }
-        if (sceneTransition[0x13] == 0 && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
+        if (sceneTransition.covered == 0 && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
             break;
         }
         switch (g_Practice.selectedPracticeType) {
@@ -459,7 +449,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_Practice.practiceState++;
         }
         break;

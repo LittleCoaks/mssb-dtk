@@ -10,7 +10,6 @@
 #include "game/math/saturating_increment.h"
 #include "static/UnknownHomes_Static.h"
 
-extern VecXZ base_MoundCoordinates[5];
 
 #define FIELDER_STATS(f) BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[f].rosterLocation]
 #define FIELDING_ORDER(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i]

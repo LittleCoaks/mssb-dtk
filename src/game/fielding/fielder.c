@@ -26,58 +26,22 @@
 #include "game/math/saturating_increment.h"
 #include "game/ball/ball_fielder_collision.h"
 #include "main/effects/File_0x80064344.h"
+#include "game/match_setup/ai_tables.h"
+#include "game/minigame/minigame_tables.h"
+#include "game/stadium/stadium_framework.h"
 
 void fielderControl_classifyControlStickDirection(void);
 
-extern const f32 toyFieldCpuWanderPushDist[4];
-extern const s16 toyFieldCpuWanderDurationRange[2];
-extern VecXZ base_MoundCoordinates[5];
-extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
-extern VecXZ presetFielderLocations[11];
-extern VecXZ extendedLocationCoordinates[6];
 extern VecXZ toyFieldFielderStartCoords[3];
-extern const u8 wallReboundStartFrames_ByAILevel[8];
-extern f32 fielderActionConstants[43];
-extern f32 fielderCollisionRadius_ByWeight[];
-extern f32 ballDashSpeedMultiplier;
-extern f32 klaptrapSpeedMultiplier;
-extern f32 sD_starConsts[7];
-extern f32 selectionKeepFielderLandingSpotDist;
-extern s16 fielderSelectionConsts[10];
-extern s16 wallBounceAIConsts_ByAILevel[3][5];
 extern s16 barrelCollisionHitboxes[54];
-extern f32 fielderJumpConsts[2][4];
-extern u8 bobbleChances_ByClass[2][4][6];
-extern f32 shopItemStatBoosts[12];
-extern f32 runningCatch_CatchThrowDistances[10];
-extern u8 aiLockoutExtraFramesRange[2];
-extern u8 fielderLockout[2][9];
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 
 extern void QueueTextToDisplay(int popupCode, int unused);
 
-extern s16 chemThresholds[4];
-extern f32 bobbleSlowBallMaxVelocity;
-extern s16 bobbleAngleRanges[2][12];
-extern f32 ballEnergyKnockbackBobbleFactors[11];
-extern VecXZ dugoutExitFormationOffsets[9];
-extern f32 dugoutExitFormationAngles[7][2];
 extern struct {
     VecXZ team[2];
 } dugoutCoordinates[7];
 extern VecXZ fieldingStartingCoords_regular[9];
 
-typedef struct {
-    /*0x00*/ f32 _0;
-    /*0x04*/ f32 _4;
-    /*0x08*/ f32 maxCatchDistance;
-    /*0x0C*/ f32 baseCoveringRangeModifier;
-    /*0x10*/ f32 diveStartOffset;
-} WeightsStruct;
-
-extern WeightsStruct modWeightBasedFactors[6];
 
 /* The default inline size cap is too small for setFieldersAutoCoordsToStartingPositions, which
  * fielding_prePitchAutomovement inlines. The cap applies to the whole file, so a few hosts need
@@ -269,19 +233,10 @@ extern const FielderHitboxConstsEntry FielderHitboxConsts[55];
 // int delayFrames here, u16 in camera.h: the calls do not match with the narrower type.
 extern void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 action, int delayFrames, f32 x, f32 y, f32 z);
 
-extern s16 slidingCatchFrames[6];
-extern f32 slidingCatchMultipliers[6];
 
-extern s16 fielderReactionFrameOffsets[2];
 
-extern const u8 throwWindUpFrames[];
 
-extern f32 sprintMaxSpeedBonus;
-extern s16 sprintChargeAndTimers[6];
 
-extern VecXZ fielderStartingCoords_bunt[4];
-extern VecXZ fielderStartingCoords_holdRunners[4][3];
-extern VecXZ fielderStartingCoords_outfield[4];
 
 /* fielder.c is one translation unit. Its functions are in reverse address order (the game
  * REL is built with -inline deferred, which emits them reversed), so the sections below run

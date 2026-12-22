@@ -32,17 +32,16 @@
 #include "main/file/dvdsys.h"
 #include "game/match_setup/match_main.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
+#include "main/system/system_state.h"
+#include "main/file/dvd_cancel.h"
 
-extern u8 g_DiskLoader[];
 extern u8 PracticeScreenFiles[];
-extern u8 g_System[];
-extern u8 g_MatchHudState[];
 extern u8 characterStaticIndexes[];
 extern u8 lineUpInfoStruct[2][9][4];
 extern void releaseAnimObject(int character);
 extern void relocateTextBank(void* arg);
 
-#define ANIM_HALF(offset) (*(s16*)&g_MatchHudState[(offset)])
 #define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]
 #define CHAR_STATIC_ROW(charID) characterStaticIndexes[(charID) * 6 + 2]
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
@@ -90,11 +89,11 @@ void practiceSimulation(void) {
 
     adjustBallSoundEffectBasedOnHeight();
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (ANIM_HALF(0x9E) >= 0 && preloadBatterSecondaryModel(ANIM_HALF(0x9E))) {
-            ANIM_HALF(0x9E) = -1;
+        if (MATCH_HUD_S16(MATCH_HUD_LOAD_BATTER_CHAR) >= 0 && preloadBatterSecondaryModel(MATCH_HUD_S16(MATCH_HUD_LOAD_BATTER_CHAR))) {
+            MATCH_HUD_S16(MATCH_HUD_LOAD_BATTER_CHAR) = -1;
         }
-        if (ANIM_HALF(0xA0) >= 0 && preloadBatterAnimBank(ANIM_HALF(0xA0))) {
-            ANIM_HALF(0xA0) = -1;
+        if (MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR) >= 0 && preloadBatterAnimBank(MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR))) {
+            MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR) = -1;
         }
     }
 }
@@ -135,7 +134,7 @@ void loadPracticeScreen(void) {
     switch (g_GameLogic.gameStatusStep) {
     case 0:
         practice_loadCharacterData();
-        team = g_System[0x27];
+        team = g_System.titlePort;
         g_Practice.playerPort = team;
         g_Practice.playerPortByte = team;
         g_GameLogic.homeTeamInd = 0;
@@ -154,7 +153,7 @@ void loadPracticeScreen(void) {
         g_GameLogic.gameStatusStep++;
         break;
     case 2:
-        if ((s8)g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_GameLogic.gameStatusStep++;

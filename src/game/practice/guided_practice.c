@@ -17,15 +17,15 @@
 #include "game/batting/star_hit_sprites.h"
 #include "main/effects/particle_effects.h"
 #include "game/practice/player_control_transition.h"
+#include "game/hud/match_hud_state.h"
+#include "main/system/system_state.h"
 
-extern u8 sceneTransition[0x1C];
-extern u8 g_System[0x30];
+extern SceneChangeState sceneTransition;
 extern u8 menuFxVolumes[0x10];
 extern void releaseRunnerObjects(void);
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void releaseAnimObject(int index);
 extern void freeUIContainer(int id);
-extern u8 g_MatchHudState[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];
 extern u8 practice_instructions_baserunning_level1[];
@@ -582,7 +582,7 @@ void practiceResetPauseMenuState(void) {
 }
 
 void practice_updateCompletionMenu(void) {
-    g_System[0x28] = 1;
+    g_System.animationsFrozen = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl.menuFrames);
@@ -618,7 +618,7 @@ void practice_updateCompletionMenu(void) {
         break;
     case 5:
     case 11:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_Practice.loadingGuidedPractice = 0;
             pauseControl.optionListExit = 2;
             g_Practice.pauseMenuActive = 0;
@@ -641,7 +641,7 @@ void practice_updateCompletionMenu(void) {
         pauseControl.state = 7;
         break;
     case 7:
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             g_Practice.loadingGuidedPractice = 0;
             pauseControl.optionListExit = 2;
             g_Practice.pauseMenuActive = 0;
@@ -681,7 +681,7 @@ void practice_updateCompletionMenu(void) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 g_Practice.progressNeedsSave = 0;
             }
-        } else if (sceneTransition[0x13] != 0) {
+        } else if (sceneTransition.covered != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl.optionListExit = 2;
             messageBox_forceClosed();
@@ -749,11 +749,11 @@ BOOL practice_checkForPause(void) {
     if (g_Practice.frames_sincePracticeCompleted != 0 || g_Practice.goalReachedInd != 0) {
         return FALSE;
     }
-    if (g_GameLogic.framesInGameStatus < 0x1E || sceneTransition[0x10] != SCENE_TRANSITION_NONE) {
+    if (g_GameLogic.framesInGameStatus < 0x1E || sceneTransition.state != SCENE_TRANSITION_NONE) {
         return FALSE;
     }
     if (g_Practice.pauseMenuLoading != 0) {
-        g_System[0x28] = 1;
+        g_System.animationsFrozen = 1;
         g_Practice.frames_sinceTimeCalled++;
         if (g_Practice.frames_sinceTimeCalled >= 0x3C) {
             practiceOpenPauseMenu();
@@ -764,7 +764,7 @@ BOOL practice_checkForPause(void) {
         return FALSE;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        g_System[0x28] = 1;
+        g_System.animationsFrozen = 1;
         QueueTextToDisplay(0xE, 0);
         g_Practice.pauseMenuLoading = 1;
         g_Practice.frames_sinceTimeCalled = 0;
@@ -779,7 +779,7 @@ void practiceOpenPauseMenu(void) {
 }
 
 void practice_updatePauseMenu(void) {
-    g_System[0x28] = 1;
+    g_System.animationsFrozen = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl.menuFrames);
@@ -821,7 +821,7 @@ void practice_updatePauseMenu(void) {
         break;
     case 6:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = 7;
         }
         break;
@@ -856,13 +856,13 @@ void practice_updatePauseMenu(void) {
     }
     case 8:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = 9;
         }
         break;
     case 10:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (sceneTransition[0x13] != 0) {
+        if (sceneTransition.covered != 0) {
             pauseControl.state = 0xB;
         }
         break;
@@ -899,7 +899,7 @@ void practice_updatePauseMenu(void) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 g_Practice.progressNeedsSave = 0;
             }
-        } else if (sceneTransition[0x13] != 0) {
+        } else if (sceneTransition.covered != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl.optionListExit = 2;
             messageBox_forceClosed();
@@ -1031,12 +1031,12 @@ void practicePause_updateInfoPages(void) {
         pauseControl.practiceHelpState = 4;
         break;
     case 4:
-        if (g_MatchHudState[0xC3] == 0) {
+        if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == 0) {
             pauseControl.practiceHelpState = 5;
         }
         break;
     case 5:
-        if (g_MatchHudState[0xC3] == 0) {
+        if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 pauseControl.practiceHelpState = 6;
                 sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
@@ -1055,7 +1055,7 @@ void practicePause_updateInfoPages(void) {
         pauseControl.practiceHelpState = 7;
         break;
     case 7:
-        if (g_MatchHudState[0xC3] == 0) {
+        if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == 0) {
             freeUIContainer(0x13);
             pauseControl.state = 0;
         }
@@ -1150,7 +1150,7 @@ int setUpPlayerTryingSkill(void) {
     u16 framesInTransition;
 
     if (g_Practice.transitioningIndicator == 0) {
-        g_System[0x28] = 1;
+        g_System.animationsFrozen = 1;
         switch (g_Practice.practiceState) {
         case PRACTICE_STATE_0:
             g_Practice.framesInCurrTransitionState = 0;
@@ -1164,7 +1164,7 @@ int setUpPlayerTryingSkill(void) {
             }
             break;
         case PRACTICE_STATE_2:
-            if (sceneTransition[0x13] != 0) {
+            if (sceneTransition.covered != 0) {
                 g_Practice.practiceState++;
             }
             break;
@@ -1221,7 +1221,7 @@ void playPracticeCPUInputs(void) {
             g_Practice.instructionNumber++;
         }
         if (g_Practice.instructionComplete_readyToAdvance == 1) {
-            g_System[0x28] = 1;
+            g_System.animationsFrozen = 1;
         }
         g_Practice.skipPracticeFrameInd = 1;
         return;
@@ -1230,7 +1230,7 @@ void playPracticeCPUInputs(void) {
     if (g_Practice.scriptPauseFrames != 0) {
         g_Practice.scriptPauseFrames--;
         if (g_Practice.scriptPauseFrames != 0) {
-            g_System[0x28] = 1;
+            g_System.animationsFrozen = 1;
             g_Practice.skipPracticeFrameInd = 1;
             return;
         }
@@ -1361,7 +1361,7 @@ void playPracticeCPUInputs(void) {
             break;
         case 0x7F00:
             g_Practice.allInstructionsComplete = 1;
-            g_System[0x28] = 1;
+            g_System.animationsFrozen = 1;
             return;
         default:
             break;

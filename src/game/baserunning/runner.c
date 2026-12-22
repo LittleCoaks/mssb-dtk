@@ -21,22 +21,11 @@
 #include "game/match_setup/roster_init.h"
 #include "game/match_setup/match_flow.h"
 #include "game/math/saturating_increment.h"
+#include "game/match_setup/ai_tables.h"
 
-extern f32 overrunBaseDistance;
-extern u8 bodyCheckProbabiliities[][5];
-extern s16 runnerAIDropGradeAdjust[];
-extern s16 chemThresholds[4];
-extern s16 runnerAIThrowFramesAdjust[];
-extern VecXZ base_MoundCoordinates[5];
-extern VecXZ overrun1BPathPoints[];
-extern f32 roundingStrengthPerFrame;
-extern f32 dugoutRunSpeed;
-extern s16 dugoutRunFrames;
 extern struct {
     VecXZ team[2];
 } dugoutCoordinates[7];
-extern VecXZ baseCoordsForRunning[];
-extern VecXZ baseRoundingPathPoints[][13];
 extern u32 minigame_getCcsAIControlledInd(int port);
 extern void QueueTextToDisplay(int popupCode, int unused);
 

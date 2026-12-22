@@ -35,16 +35,28 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_SCOUT_MISSION = 0xB3, // 1 open its HUD, 2 opened
     MATCH_HUD_SCOUT_RESULT = 0xB4, // 1 open the countdown, 2 opened
     MATCH_HUD_SCOUT_COUNTDOWN_SHOWN = 0xB5,
+    MATCH_HUD_MENU_CURSOR = 0xB9, // the minigame or PRACTICE_TYPE the select menu points at
+    MATCH_HUD_MENU_CURSOR_MOVING = 0xBB, // the select menu is animating to a new entry
+    MATCH_HUD_MENU_INFO_SHOWN = 0xBC, // the select menus' info panel
+    MATCH_HUD_MENU_CURSOR_DIRECTION = 0xBD, // practice menu: 1 previous, 2 next
+    MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN = 0xC0,
+    MATCH_HUD_PRACTICE_SUB_MENU_SHOWN = 0xC1,
+    MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED = 0xC2, // the submenu starts already open, for the character select
     MATCH_HUD_PAGE_INDICATOR_BUSY = 0xC3,
     MATCH_HUD_HOME_RUN_TICKER_SHOWN = 0xC5,
+    MATCH_HUD_PRACTICE_GOAL_SHOWN = 0xC6,
     MATCH_HUD_MINI_MAP_SHOWN = 0xC7,
+    MATCH_HUD_BALL_BURST_STYLE = 0xCA, // passed to ballCollisionBurst_spawn; only ever cleared
+    MATCH_HUD_BALL_STAR_TYPE = 0xCB, // CAPTAIN_STAR_TYPE; picks the ball model
+    MATCH_HUD_BALL_TRAIL_ACTIVE = 0xCC,
     MATCH_HUD_SCOREBOARD_REMOVE = 0xCD,
     MATCH_HUD_SCOREBOARD_CLOSE = 0xCE, // plays the closing animation, then removes it
     MATCH_HUD_SCOREBOARD_INNING = 0xCF,
     MATCH_HUD_SCOREBOARD_HALF_INNING = 0xD0,
     MATCH_HUD_END_FILES_LOADED = 0xD1, // the end-of-game UI files are registered
     MATCH_HUD_STAT_BOOK_BUSY = 0xD2,
-    MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED = 0xD3
+    MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED = 0xD3,
+    MATCH_HUD_MENU_BANNER_SHOWN = 0xD9 // the banner of the minigame, toy field and practice menus
 } MATCH_HUD;
 
 // Codes for QueueTextToDisplay. They index hudEventTimings, whose element is the banner that plays.

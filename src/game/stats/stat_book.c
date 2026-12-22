@@ -11,8 +11,8 @@
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 extern u8 lineUpInfoStruct[2][9][4];
 
 UIRecordDescriptor gameEndSceneRecords[2] = {
@@ -121,8 +121,8 @@ void manageScoreboardGraphic(void);
 void animateMVP_GameEnd(void) {
     if (g_GameLogic.gameStatusStep >= 3) {
         if (g_GameLogic.gameStatusStep == 3) {
-            g_MatchHudState[0xCF] = g_Scores.Inning;
-            g_MatchHudState[0xD0] = g_Scores.halfInning;
+            g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] = g_Scores.Inning;
+            g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] = g_Scores.halfInning;
             insertSceneTask(gameEndScene_init, 2);
         }
         if (g_GameLogic.gameStatusStep == 4 && g_GameLogic.framesInGameStatus_copy == 1) {
@@ -206,7 +206,7 @@ void mvpScoreboard_update(void) {
         }
         REC(scene, 2)->playMode = UI_PLAY_FORWARD;
     }
-    if (g_MatchHudState[0xCE] != 0) {
+    if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
         REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
         REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
         REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
@@ -251,7 +251,7 @@ void statBook_init(void) {
     } else {
         REC(scene, 53)->frame = 0x33 << 16;
     }
-    g_MatchHudState[0xD2] = 0;
+    g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 0;
     scene->timer = 0;
     scene->state = 0;
     scene->teamDisplayed = g_GameLogic.scoreBook_teamDisplayed;
@@ -272,16 +272,16 @@ void statBook_update(void) {
 
     SATURATING_INCREMENT_U16(scene->timer);
     transitionDone = FALSE;
-    g_MatchHudState[0xD2] = 0;
+    g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 0;
     if (g_GameLogic.gameStatusStep == 10) {
         goto remove;
     }
 
     if (scene->state == 0) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         scene->state++;
     } else if (scene->state == 1) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->statsDisplayed == 0) {
             sprite = REC(scene, 49);
             if ((sprite->frame >> 16) >= 10) {
@@ -311,24 +311,24 @@ void statBook_update(void) {
         }
     } else if (scene->state == 2) {
         if (scene->scrollIndex != g_GameLogic.scoreBook_scrollIndex) {
-            g_MatchHudState[0xD2] = 1;
+            g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = 7;
         } else if (scene->teamDisplayed != g_GameLogic.scoreBook_teamDisplayed) {
-            g_MatchHudState[0xD2] = 1;
+            g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = 3;
         } else if (scene->statsDisplayed != g_GameLogic.scoreBook_batter_pitcherStatsDisplayed) {
-            g_MatchHudState[0xD2] = 1;
+            g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = 5;
         } else if (g_GameLogic.gameStatusStep == 8) {
-            g_MatchHudState[0xD2] = 1;
+            g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
             scene->timer = 0;
             scene->state = 9;
         }
     } else if (scene->state == 3) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         transitionDone = FALSE;
         if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right == 0) {
             if (scene->timer == 1) {
@@ -357,7 +357,7 @@ void statBook_update(void) {
             scene->timer = 0;
         }
     } else if (scene->state == 4) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             int team;
 
@@ -406,7 +406,7 @@ void statBook_update(void) {
             scene->timer = 0;
         }
     } else if (scene->state == 5) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             for (i = 7; i <= 0x30; i++) {
                 REC(scene, i)->playMode = UI_PLAY_BACKWARD;
@@ -440,7 +440,7 @@ void statBook_update(void) {
             scene->timer = 0;
         }
     } else if (scene->state == 6) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             scene->statsDisplayed = g_GameLogic.scoreBook_batter_pitcherStatsDisplayed;
             for (i = 7; i <= 0x30; i++) {
@@ -461,7 +461,7 @@ void statBook_update(void) {
             scene->timer = 0;
         }
     } else if (scene->state == 7) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             for (i = 2; i <= 0x2A; i++) {
                 if (i != 0xC && i != 0x12 && i != 0x18 && i != 0x1E && i != 0x24 && i != 0x2A) {
@@ -474,7 +474,7 @@ void statBook_update(void) {
             scene->timer = 0;
         }
     } else if (scene->state == 8) {
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         if (scene->timer == 1) {
             scene->scrollIndex = g_GameLogic.scoreBook_scrollIndex;
             for (i = 2; i <= 0x2A; i++) {
@@ -489,7 +489,7 @@ void statBook_update(void) {
     } else {
         int frame;
 
-        g_MatchHudState[0xD2] = 1;
+        g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] = 1;
         REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
         frame = REC(scene, 0)->frame >> 16;
         if (frame == 10) {

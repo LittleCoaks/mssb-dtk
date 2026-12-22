@@ -8,6 +8,7 @@
 #include "main/effects/dust.h"
 #include "main/effects/File_0x80064344.h"
 #include "Dolphin/vec.h"
+#include "game/animation/scene_fx.h"
 
 typedef struct {
     void* texture;
@@ -21,7 +22,6 @@ typedef struct {
     s32 _04[20];
 } Rep3C80Emitter;
 
-extern struct { void* _00; void* texture; } g_SceneEffects;
 extern u8 surfaceDustColors[][3];
 extern void spawnRotatingParticles(VecXYZ*, int, void*);
 extern void spawnParticleBurst(VecXYZ*, VecXYZ*, void*, int);
@@ -55,8 +55,8 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
     if (animByte == 1) {
         speed = PSVECMag((Vec*)velocity);
         if (speed >= (f32)sSpeedThresholds[1] / 100000.0f) {
-            sEmitter0.texture = g_SceneEffects.texture;
-            sBurst1.texture = g_SceneEffects.texture;
+            sEmitter0.texture = (void*)g_SceneEffects.texture;
+            sBurst1.texture = (void*)g_SceneEffects.texture;
             spawnRotatingParticles(position, 0, &sEmitter0);
             spawnParticleBurst(position, velocity, &sBurst1, 5);
         }
@@ -67,7 +67,7 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
     speed = PSVECMag((Vec*)velocity);
     if (speed >= (f32)sSpeedThresholds[0] / 100000.0f) {
         Rep3C80Burst* burst = &sBurst0;
-        burst->texture = g_SceneEffects.texture;
+        burst->texture = (void*)g_SceneEffects.texture;
         burst->color = ((u32)surfaceDustColors[burstType][0] << 24) |
                        (((u32)surfaceDustColors[burstType][1] & 0xFF) << 16) |
                        ((u32)surfaceDustColors[burstType][2] << 8);
@@ -80,7 +80,7 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
         case 1:
         case 3:
         case 7:
-            sEmitter1.texture = g_SceneEffects.texture;
+            sEmitter1.texture = (void*)g_SceneEffects.texture;
             spawnRotatingParticles(position, 0, &sEmitter1);
             break;
         }

@@ -23,8 +23,8 @@
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001594c.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 
 // .text:0x000B6F6C size:0x110
 void baserunningPracticePrepareNextPlay(void) {
@@ -153,7 +153,7 @@ void pitchingPracticeSetup(void) {
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 1;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         g_Practice.characterLoadStarted = FALSE;

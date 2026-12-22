@@ -24,12 +24,12 @@
 #include "game/practice/player_control_transition.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
 // Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
 // after pause_menu.c and the main reader there.
 PracticeStruct g_Practice;
 
-extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 extern void releaseAnimObject(int index);
@@ -83,8 +83,8 @@ void fieldingPracticeSetup(void) {
         initializeInMemRunner(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        g_MatchHudState[0x9A] = 0;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.pitcherAIInd = TRUE;
         g_Practice.batterAIInd = 1;
@@ -469,8 +469,8 @@ void battingPracticeSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        g_MatchHudState[0x9A] = 0;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         releaseAnimObject(9);

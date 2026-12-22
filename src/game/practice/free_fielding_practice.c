@@ -16,8 +16,8 @@
 #include "game/practice/practice_menu.h"
 #include "game/math/saturating_increment.h"
 #include "main/model/File_0x8001594c.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 
 extern void releaseAnimObject(int index);
 
@@ -38,7 +38,7 @@ void freeFieldingPracticeSetup(void) {
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         g_Practice.characterLoadStarted = 0;
         g_Practice.completionMenuActive = 0;
         hugeAnimStruct._307D = 0;

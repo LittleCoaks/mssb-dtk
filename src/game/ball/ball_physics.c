@@ -21,14 +21,12 @@
 #include "game/ball/ball_fielder_collision.h"
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
 extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
-extern u8 g_MatchHudState[0x124];
-extern f32 stadiumObjectHitSpeedKept[6];
-extern f32 lbl_3_data_6124[3];
 static const f32 zeroCoord = 0.0f;
 static const f32 mediumHitMaxDistance = 10.0f;
 static const f32 deadBallSpeedKept = 0.3f;
@@ -39,26 +37,7 @@ static const f32 rollingBallStoppedSpeed = 0.003f;
 static const f32 verySlowHitMaxDistance = 3.5f;
 static const f32 slowHitMaxDistance = 8.0f;
 static const f32 reallyLargeConst = 100000000.0f;
-extern f32 bounceGroundHeights[2];
-extern f32 defaultBallGravity;
-extern u8 defaultBallAirResistance;
 extern VecXZ fieldingStartingCoords_regular[9];
-extern VecXZ base_MoundCoordinates[5];
-extern f32 ballEnergyKnockbackBobbleFactors[11];
-extern f32 fielderHitboxesForGarlicKnockout[5];
-typedef struct {
-    f32 y1stBounceSpeedKept;
-    f32 yOtherBouncesSpeedKept;
-    f32 x1stBounceSpeedKept;
-    f32 xOtherBouncesSpeedKept;
-    f32 rollingSpeedKept;
-} BallBounceConstants;
-extern BallBounceConstants ballBounceConstants[7];
-extern BallBounceConstants toyFieldPadBounceConstants;
-extern f32 rollStartMaxBounceVelocity;
-extern u8 rollStartMinBounceFrames;
-extern f32 stadiumWallHitSpeedKept[7];
-extern f32 fielderActionConstants[43];
 extern struct {
     f32 _00;
     f32 _04;
@@ -2413,7 +2392,7 @@ void ballCollisionLogic(void) {
         collKind == BALL_COLLISION_TYPE_ROUGH_TERRAIN || collKind == BALL_COLLISION_TYPE_WATER || collKind == 0x22 ||
         collKind == 0x32) {
         if (g_Ball.ballIsRollingIndicator == 0) {
-            ballCollisionBurst_spawn(collKind, g_MatchHudState[0xCA], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
+            ballCollisionBurst_spawn(collKind, g_MatchHudState[MATCH_HUD_BALL_BURST_STYLE], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
         } else if (collKind == BALL_COLLISION_TYPE_WATER) {
             handleBallRollInWater(&g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
         }

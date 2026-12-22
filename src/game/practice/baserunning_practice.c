@@ -15,8 +15,8 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
-extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 void baseRunningPracticeControl(void) {
@@ -67,7 +67,7 @@ void baserunningPracticeSetup(void) {
             g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
         }
         practiceSetupRunnerStatus();
-        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         updatePracticeTransitionState(PRACTICE_STATE_1);
