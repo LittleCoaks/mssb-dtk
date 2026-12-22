@@ -106,7 +106,7 @@ void baserunningPracticeRunFrame(void) {
     }
     if (g_Practice.instructionNumber >= 0) {
         practice_giveAndDemonstrateInstructions();
-        if (g_Practice.readyToMoveToNextInstruction != 0 || g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
+        if (g_Practice.skipPracticeFrameInd != 0 || g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
             return;
         }
     } else if (baserunningPracticeUpdateCompletion()) {

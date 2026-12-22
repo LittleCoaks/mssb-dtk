@@ -156,8 +156,8 @@ typedef struct _GardenHitFxScene {
 typedef void (*GardenHitFn)(int idx, int collisionType, void* hit);
 
 extern UIRecordDescriptor peachGardenRecords[];
-extern void fn_80035750(void* a, void* b, int c);
-extern void fn_8003403C(f32 w, f32 h);
+extern void registerUIContainer(void* a, void* b, int c);
+extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void addDrawCallback(s32 arg0, void* arg1);
 
@@ -292,7 +292,7 @@ static GardenHitFxScene* hitFxScene;
 static E(u8, HIT_FX_STATE) hitFxState[GARDEN_HIT_FX_COUNT];
 static Vec hitFxPos[GARDEN_HIT_FX_COUNT];
 static u8 hitFxTeardown;
-static ActRelatedEffect fountainEffect;
+static MorphEffect fountainEffect;
 static int emitterID;
 static u8 lbl_3_bss_B570;
 
@@ -307,7 +307,7 @@ static inline void gardenActSetSpeed(ActorObjectEntry* act, f32 speed) {
 }
 
 static inline BOOL gardenGfxFinished(UIRecord* obj) {
-    return obj->unk69[0] == 2 ? TRUE : FALSE;
+    return obj->animResult == 2 ? TRUE : FALSE;
 }
 
 // .text:0x000FBCD0 size:0x88 mapped:0x8073AD64
@@ -360,7 +360,7 @@ void peachGarden_drawFountainPool(void* view) {
     s32 j;
     s32 edgeB;
 
-    fn_8003A144();
+    captureFullFrame();
     pointUV = _OSAllocFromHeap(4, 420 * (2 * sizeof(f32) + sizeof(Vec)));
     points = (Vec*)(pointUV + 420 * 2);
     count = 0;
@@ -408,7 +408,7 @@ void peachGarden_drawFountainPool(void* view) {
         pointUV[i + 1] += maxY * (rand() % 256) / 256.0f - 0.0025f;
     }
 
-    texture = returnTexture();
+    texture = getUITextureObj();
     peachGarden_loadTexture(texture);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
@@ -483,23 +483,23 @@ void loadPeachGarden(void** files) {
     ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 17 * sizeof(u32));
     processStadiumFileObjects(gardenFileTypes, sizeof(gardenFileTypes), (u8*)files, ids);
     sprayTexture = (u32)files[0];
-    fn_80035750(files[ids[16]], files[ids[15]], 5);
+    registerUIContainer(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(peachGarden_updateHitFx, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(GARDEN_ACTOR_COUNT);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_BRICK, GARDEN_BLOCK_BRICK, files[ids[1]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_USED, GARDEN_BLOCK_USED, files[ids[3]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_NOTE, GARDEN_BLOCK_NOTE, files[ids[4]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_MYSTERY, GARDEN_BLOCK_MYSTERY, files[ids[5]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_SHADOW, GARDEN_BLOCK_SHADOW, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_BRICK, GARDEN_BLOCK_BRICK, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_USED, GARDEN_BLOCK_USED, files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_NOTE, GARDEN_BLOCK_NOTE, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_MYSTERY, GARDEN_BLOCK_MYSTERY, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_SHADOW, GARDEN_BLOCK_SHADOW, files[ids[6]], 0, 0);
     for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], i + GARDEN_ACTOR_FIRST_DEBRIS, i + GARDEN_ACTOR_FIRST_DEBRIS, files[ids[2]], (int)files[ids[2] + 2], 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], i + GARDEN_ACTOR_FIRST_DEBRIS, i + GARDEN_ACTOR_FIRST_DEBRIS, files[ids[2]], (int)files[ids[2] + 2], 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS], (u32)files[ids[2] + 2]);
         hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS].animPending = FALSE;
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN, GARDEN_ACTOR_FOUNTAIN, files[ids[7]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN_FX, GARDEN_ACTOR_FOUNTAIN_FX, files[ids[8]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN, GARDEN_ACTOR_FOUNTAIN, files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN_FX, GARDEN_ACTOR_FOUNTAIN_FX, files[ids[8]], 0, 0);
     stadiumObjectCollision.propCount = GARDEN_ACTOR_COUNT;
     for (i = 0; i < GARDEN_ACTOR_COUNT; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -507,11 +507,11 @@ void loadPeachGarden(void** files) {
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[13]] != NULL) {
-        adjustInternalPointers(files[ids[13]]);
-        ACTActorRelated(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX]);
+        relocateMorphFile(files[ids[13]]);
+        bindMorphTracksToActor(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX]);
         fountainEffect.header = files[ids[14]];
-        actRelated(files[ids[13]], &fountainEffect);
-        actorRelated(&fountainEffect, 0, 0);
+        bindMorphFile(files[ids[13]], &fountainEffect);
+        selectMorphTrack(&fountainEffect, 0, 0);
     }
 
     size = GARDEN_BLOCK_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.miniGameStadiumIndicator == 0 ? GARDEN_CROWD_SIZE : 0);
@@ -825,15 +825,15 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 debris->onHit = NULL;
                 debris->hasCollision = 0;
                 debris->isVisible = 1;
-                debris->model->boneParam = 2;
+                debris->model->loopAnim = 2;
                 gardenActSetFrame(debris->model, 0.0f);
                 gardenActSetSpeed(debris->model, 1.0f);
-                debris->model->unk68 = 0;
+                debris->model->mirrorBones = 0;
                 act = debris->model;
                 ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                 setActorAnimFrame(act->actor, act->frame);
                 ACTSetSpeed(act->actor, act->speed);
-                updateBoneParam(act->actor, act->boneParam & 1);
+                updateBoneParam(act->actor, act->loopAnim & 1);
                 ((GardenBlockObj*)debris)->debrisFrame = 0.0f;
                 ((Control*)debris)->type = 0;
                 CTRLSetTranslation((Control*)debris, blocks[idx].x, blocks[idx].y, blocks[idx].z);
@@ -1236,13 +1236,13 @@ BOOL peachGarden_updateFountainSpray(GardenSprayEmitter* emitter) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->age <= 0 && p->lifetime != 0) {
-            fn_8003403C(p->sizeA, p->sizeB);
-            fn_80033CC8(p, emitter->texture);
+            setParticleQuadSize(p->sizeA, p->sizeB);
+            drawParticleQuad(p, emitter->texture);
             if (-p->age < 64) {
                 p->alpha += -2.390625;
                 p->sizeA += 0.05078125;

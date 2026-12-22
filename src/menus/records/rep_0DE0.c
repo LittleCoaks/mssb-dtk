@@ -218,7 +218,7 @@ void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin) {
         file = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].file;
         row = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].row;
         animated = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].animated;
-        animateBallRelated(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[file].layout, animation, skin);
+        initActorObjectEntry(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[file].layout, animation, skin);
         storeActorDrawArgs(&lbl_2_bss_340140->actorTables[2]->entries[i], 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
                     lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
         CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -305,7 +305,7 @@ void fn_2_86F40(void) {
             if (((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0 != NULL) {
                 ((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0(i);
             }
-            sknRelated(entry, getCameraByMode(0)->view);
+            drawActorObjectEntry(entry, getCameraByMode(0)->view);
         }
     }
 }

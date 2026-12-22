@@ -278,11 +278,11 @@ void setFielderValues(int rosterID, int fielderIndex) {
     }
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        fielder->unused_missionRelated = CHAR_ID_NONE;
+        fielder->unused_scoutFlagCharIndex = CHAR_ID_NONE;
         for (index = 0; index < NUM_CHOOSABLE_CHARACTERS; index++) {
             if ((fielder->CharID == index) &&
                 (starMissions[index].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT)) {
-                fielder->unused_missionRelated = index;
+                fielder->unused_scoutFlagCharIndex = index;
                 break;
             }
         }

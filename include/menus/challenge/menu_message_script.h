@@ -119,7 +119,7 @@ typedef enum MenuMessageOp {
 #define MSG_SHOW_ARROW_1_2 MSG_OP_SHOW_ARROW_1_2
 #define MSG_HIDE_ARROWS MSG_OP_HIDE_ARROWS
 
-// MSG_OPEN_WINDOWS portrait: an icon id for load_Icon, or MSG_NO_PORTRAIT.
+// MSG_OPEN_WINDOWS portrait: an icon id for overrideUIPartTexture, or MSG_NO_PORTRAIT.
 #define MSG_NO_PORTRAIT 10
 
 #endif // !__MENUS_CHALLENGE_MENU_MESSAGE_SCRIPT_H_

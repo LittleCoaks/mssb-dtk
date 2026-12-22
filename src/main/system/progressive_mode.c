@@ -10,7 +10,7 @@ s32 progressiveModeOn;
 void setProgressiveMode(BOOL enable) {
     if (enable) {
         OSSetProgressiveMode(TRUE);
-        fn_800A7E00();
+        setNtsc480iMode();
     } else {
         OSSetProgressiveMode(FALSE);
     }

@@ -46,7 +46,7 @@ extern u8 *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 
 extern u32 lbl_803CB850[4];
 
@@ -200,7 +200,7 @@ void fn_2_379D0(void) {
         ITEM_STATE(item) = 3;
         break;
     case 3:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             DrawingSceneStruct *node = insertSceneTask(challenge_playMovie2Task, 2);
             ITEM_STATE(node) = 0;
             ITEM_S16(item, 0x10) = 0;
@@ -259,7 +259,7 @@ void fn_2_379D0(void) {
         }
         break;
     case 7:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             GXColor clear;
             jukeboxCmd(3);
             clear = lbl_2_data_12270;

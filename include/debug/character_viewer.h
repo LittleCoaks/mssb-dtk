@@ -133,7 +133,7 @@ typedef struct DbgActor {
     /*0x279*/ u8 _279[0x27C - 0x279];
 } DbgActor; // size 0x27C
 
-/* Same layout as ActRelatedEffect (main/model/actor_util.h). */
+/* Same layout as MorphEffect (main/model/actor_util.h). */
 typedef struct HandAct {
     /*0x00*/ u32 header;
     /*0x04*/ u8 _04[8];

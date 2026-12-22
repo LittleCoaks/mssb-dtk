@@ -159,8 +159,8 @@ void minigameWinnerSpotlight_draw(void* arg) {
     GXSetZCompLoc(FALSE);
     minigameWinnerSpotlight_clearDepth(FALSE);
 
-    mode = returnsCurrentMode();
-    camera = returnFloatFromModeIndex(mode);
+    mode = getCurrentDrawView();
+    camera = getDrawCamera(mode);
     setScissorAndProjection(mode);
     gOz_GXSetTexture(GX_MODULATE, 0, FALSE);
 

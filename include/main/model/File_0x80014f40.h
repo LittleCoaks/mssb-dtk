@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-BOOL loadBatterModelFromDisk(int index);
+BOOL preloadBatterSecondaryModel(int index);
 
 #endif // !__MODEL_FILE_0X80014F40_H_

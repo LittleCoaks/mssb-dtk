@@ -68,7 +68,7 @@ extern E(s16, CHAR_ID) variantPairs[][5];
 extern CssWork cssWork;
 extern CaptainLoadFlags lbl_2_bss_100B4;
 extern CapSelectState capSelectState;
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
 extern E(u8, CHAR_ID) randomTeammateCharIDs[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
@@ -86,7 +86,7 @@ void clearModelState(void);
 void stopMenuMusic(void);
 void css_startOverlayTask(void);
 void popAllButCommonSoundGroup(void);
-void unregisterObjectByID(s32 id);
+void unregisterUIContainer(s32 id);
 
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
@@ -224,7 +224,7 @@ void teamSelectScreenMain(void) {
         css_reload();
         break;
     case 2:
-        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? lbl_8037169C.done : 1) != 0) {
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? sceneTransition.done : 1) != 0) {
             characterSelectScreenControlable();
         }
         break;
@@ -2301,8 +2301,8 @@ s32 fn_2_8780(s32 arg0) {
 
 // .text:0x000086EC size:0x94 mapped:0x80647780
 void css_reload(void) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C.done == 0) {
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && sceneTransition.done == 0) {
+        changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
     }
     cssLoadingScreenRelated();
     cssResetRosterStruct();
@@ -2596,15 +2596,15 @@ void cssUnloadScreen(void) {
             return;
         }
         cssWork.challengeFileLoadDone[0] = TRUE;
-        if (cssWork.challengeFileLoadDone[1] == FALSE && diskReadRelated(MenuCommonTexFiles_text0323C, 6) == 0) {
+        if (cssWork.challengeFileLoadDone[1] == FALSE && loadUIContainer(MenuCommonTexFiles_text0323C, 6) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[1] = TRUE;
-        if (cssWork.challengeFileLoadDone[2] == FALSE && diskReadRelated(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
+        if (cssWork.challengeFileLoadDone[2] == FALSE && loadUIContainer(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[2] = TRUE;
-        if (cssWork.challengeFileLoadDone[3] == FALSE && diskReadRelated(TeamLogoFiles_characterSelect, 0xF) == 0) {
+        if (cssWork.challengeFileLoadDone[3] == FALSE && loadUIContainer(TeamLogoFiles_characterSelect, 0xF) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[3] = TRUE;
@@ -2851,10 +2851,10 @@ void cssChangeScreens(void) {
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
-            unregisterObjectByID(15);
-            unregisterObjectByID(18);
-            unregisterObjectByID(9);
-            unregisterObjectByID(6);
+            unregisterUIContainer(15);
+            unregisterUIContainer(18);
+            unregisterUIContainer(9);
+            unregisterUIContainer(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;

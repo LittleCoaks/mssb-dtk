@@ -831,7 +831,7 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     f32 tmp;
 
     colors[0] = color;
-    PSMTXCopy(returnFloatFromModeIndex(0)->view, m);
+    PSMTXCopy(getDrawCamera(0)->view, m);
     cur = 1;
     n = 0;
     vecRingPeekHead(list, &pts[0]);

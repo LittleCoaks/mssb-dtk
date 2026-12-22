@@ -44,7 +44,7 @@ extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
-extern void fn_80062BE4(Vec* pos);
+extern void spawnImpactFlare(Vec* pos);
 
 
 static u8 lbl_3_bss_B840[0x10];
@@ -219,9 +219,9 @@ void pP_LoadGame(void) {
         } else {
             g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[4][0], pP_bigPiranhaTimes[4][1]) * 60;
         }
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         for (j = 0; j < PP_PROJECTILE_COUNT; j++) {
             PP_PROJECTILE(j)->state = PP_PROJECTILE_STATE_FREE;
         }
@@ -520,7 +520,7 @@ void pP_UpdateThrownBall(int p) {
                     piranhaPanic_spawnBombExplosion((Vec*)&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
-                    fn_80062BE4((Vec*)&hitPos);
+                    spawnImpactFlare((Vec*)&hitPos);
                 }
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
                     callSfx(0x309);

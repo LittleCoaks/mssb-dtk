@@ -31,7 +31,7 @@ void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout
                 }
                 dispObj = entry->actor->boneArray[j]->dispObj;
                 if (dispObj != NULL) {
-                    updateMemoryLocation(dispObj, ShouldDrawShadows()->unk08);
+                    updateMemoryLocation(dispObj, getShadowState()->texObjs);
                 }
                 break;
             }
@@ -39,7 +39,7 @@ void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout
     }
 }
 
-// Stores the `count` variadic arguments that sknRelated later forwards to ACTRender.
+// Stores the `count` variadic arguments that drawActorObjectEntry later forwards to ACTRender.
 void storeActorDrawArgs(void* actor, int mode, ...) {
     ActorObjectEntry* entry = (ActorObjectEntry*)actor;
     u8 count = (u8)mode;
@@ -81,7 +81,7 @@ void storeActorDrawArgs(void* actor, int mode, ...) {
 }
 
 // Runs the entry's callback, then draws its actor with the stored draw arguments. The per-entry
-// counterpart sknRelated (model/actor_object.c) has the same body.
+// counterpart drawActorObjectEntry (model/actor_object.c) has the same body.
 static inline void drawActorObject(ActorObjectEntry* entry, Mtx cam) {
     Actor* actor = entry->actor;
 

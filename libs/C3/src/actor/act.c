@@ -29,7 +29,7 @@ void ProcessActorBonesForShadows(ActorLayoutFile* layout) {
     for (i = 0; i < layout->header.totalBones; i++) {
         if ((layout->bones[i].pad16 & 0x18) && layout->bones[i].geoFileID != 0xFFFF) {
             obj = (struct DODisplayObj*)pal->descriptorArray[layout->bones[i].geoFileID].layout;
-            updateMemoryLocation(obj, ShouldDrawShadows()->unk08);
+            updateMemoryLocation(obj, getShadowState()->texObjs);
         }
     }
 }
@@ -521,7 +521,7 @@ int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
         box[7].z = box[2].z;
         if (checkObjectVisibility(slot, box, m)) {
             if (actor->unk98 & 0x24) {
-                setVectors(pos);
+                addShadowBoundsPoint(pos);
             }
             return 3;
         }
@@ -577,7 +577,7 @@ int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
             if (checkObjectVisibility(slot, box, m)) {
                 if (actor->unk98 & 0x24) {
                     PSMTXMultVec(dispObj->worldMatrix, &pos, &pos);
-                    setVectors(pos);
+                    addShadowBoundsPoint(pos);
                 }
                 return 3;
             }
@@ -585,7 +585,7 @@ int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
     }
 
     if ((u8)result && (actor->unk98 & 4)) {
-        setVectors(pos);
+        addShadowBoundsPoint(pos);
     }
     return result;
 }

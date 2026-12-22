@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-BOOL loadSomethingFromDiskAtBeginningOfAB2(int index);
+BOOL preloadBatterModel(int index);
 
 #endif // !__MODEL_FILE_0X80014E50_H_

@@ -119,8 +119,8 @@ Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
 DrawCallbackNode lbl_2_data_1331C = {2, fn_2_481B8};
 ParticleBurstParams lbl_2_data_13324 = {
     NULL, 4, 20, 80000, 30000,
-    {78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0},
-    0xFFFFFF00, {0, 75000, 0}
+    78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0,
+    0xFFFFFF00, 0, 75000, 0
 };
 ParticleBurstParams *lbl_2_data_13374 = &lbl_2_data_13324;
 

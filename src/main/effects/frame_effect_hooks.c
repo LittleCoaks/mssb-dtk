@@ -11,26 +11,26 @@ extern struct {
     u8 _28;
 } g_System;
 
-EffectHook lbl_803CBD3C;
-EffectHook lbl_803CBD38;
+EffectHook animEventOneShotHook;
+EffectHook animEventLoopHook;
 
-void fn_8006C3F0(EffectHook hook) {
-    lbl_803CBD38 = hook;
+void setAnimEventLoopHook(EffectHook hook) {
+    animEventLoopHook = hook;
 }
 
-void fn_8006C3F8(u8* obj, s32 a, s32 b, f32 frame) {
-    if (g_System._28 != 1 && lbl_803CBD38 != NULL) {
-        lbl_803CBD38(obj, a, b, frame);
+void runAnimEventLoopHook(u8* obj, s32 a, s32 b, f32 frame) {
+    if (g_System._28 != 1 && animEventLoopHook != NULL) {
+        animEventLoopHook(obj, a, b, frame);
     }
 }
 
-void fn_8006C43C(EffectHook hook) {
-    lbl_803CBD3C = hook;
+void setAnimEventOneShotHook(EffectHook hook) {
+    animEventOneShotHook = hook;
 }
 
-void fn_8006C444(u8* obj, s32 a, s32 b, f32 frame) {
-    if (g_System._28 != 1 && lbl_803CBD3C != NULL) {
-        lbl_803CBD3C(obj, a, b, frame);
+void runAnimEventOneShotHook(u8* obj, s32 a, s32 b, f32 frame) {
+    if (g_System._28 != 1 && animEventOneShotHook != NULL) {
+        animEventOneShotHook(obj, a, b, frame);
     }
 }
 

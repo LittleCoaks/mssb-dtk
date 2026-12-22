@@ -46,7 +46,7 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundMix[0xB4];
@@ -57,7 +57,7 @@ extern SimulationControl g_SimulationControl;
 extern void QueueTextToDisplay(int code, int arg1);
 extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
-extern int fn_80016F7C(void);
+extern int loadAllMinigameAnimBanks(void);
 extern u8 us80893314[8];
 extern u8 g_MatchHudState[0x124];
 
@@ -446,7 +446,7 @@ void toyfieldSimulation(void) {
 void toyFieldInit(void) {
     int i;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_TOY_FIELD;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     g_d_GameSettings._33 = 0;
     g_Minigame.GameMode_MiniGame = 0;
@@ -579,7 +579,7 @@ void toyFieldGameStartMovie(void) {
     switch (g_GameLogic.gameStatusStep) {
     case 0:
         toyField_reloadLayout();
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
+        changeSceneWithPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[g_Minigame.toyField_inningOptions[0]];
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[5];
@@ -607,7 +607,7 @@ void toyFieldGameStartMovie(void) {
         }
         g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
     case 3:
-        if (fn_80016F7C() == 0) {
+        if (loadAllMinigameAnimBanks() == 0) {
             break;
         }
         if (g_Minigame.retryInd != 0) {
@@ -623,7 +623,7 @@ void toyFieldGameStartMovie(void) {
         }
         break;
     case 6:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
@@ -633,7 +633,7 @@ void toyFieldGameStartMovie(void) {
         break;
     case 7:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
@@ -717,7 +717,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
         resetPitcherValuesBetweenBatters(0);
         setBatterContactConstants();
         initializeMiniGameCharacters();
-        toyfieldRelated();
+        toyField_placeFielders();
         betweenABSetPitcherBatter();
         minigame_applySelectedHandedness(0);
         us80893314[1] = 1;
@@ -847,7 +847,7 @@ void toyField_prepareNextPitch(void) {
     toyField_resetPlayStructs();
     resetPlayAnimFlags();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
-    g_Runners[0].unused_AIRelated = 1;
+    g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
     g_Runners[0].batterStayInBattersBoxReason = 1;
     g_Runners[0].position.x = g_Batter.batterPos.x;
@@ -1042,7 +1042,7 @@ void toyField_resetPlayStructs(void) {
     setDefaultInMemFielder();
     setDefaultAIValues();
     pauseAnimations();
-    Set_803cb848(TRUE);
+    setAnimEffectsEnabled(TRUE);
     pauseStateOnStadiums();
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
@@ -1175,7 +1175,7 @@ void toyFieldFinishTurn(void) {
     g_GameLogic.hudHiddenBetweenPlays = 1;
     trackLastPitchInfo();
     if (g_Minigame.batterTurnOverInd == FALSE) {
-        toyfieldRelated();
+        toyField_placeFielders();
         SetGameStatus(GAME_STATUS_DEFAULT);
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION);
@@ -1221,7 +1221,7 @@ void toyFieldInningTransition(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -1264,7 +1264,7 @@ void toyField_endOfGame(void) {
         break;
     case 4:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
         }
         break;
@@ -1373,7 +1373,7 @@ void toyFieldPause(void) {
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl.optionListExit = 2;
             g_d_GameSettings._13 = 1;
             messageBox_forceClosed();
@@ -1453,7 +1453,7 @@ void toyFieldPostMenu(void) {
         if (pauseControl.stateFrames >= 20) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_EXIT;
         }
         break;
@@ -1498,7 +1498,7 @@ void toyFieldPostMenu(void) {
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl.optionListExit = 2;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
@@ -1537,7 +1537,7 @@ void toyFieldPostMenuInput(void) {
 
 // .text:0x000DC380 size:0x224 mapped:0x8071B414
 void processToyFieldBallState(void) {
-    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.ballBounceState != 3) {
+    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.wallBounceFrames != 3) {
         s32 code = g_Ball.collisionCode;
         if (code >= 0x80) {
             code -= 0x80;

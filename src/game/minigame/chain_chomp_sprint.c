@@ -37,8 +37,8 @@ typedef struct {
     s8 pos;
 } CCSAITarget;
 
-extern void fn_80011578(void);
-extern void fn_800115C8(u8 player);
+extern void clearAllActorTevCallbacks(void);
+extern void clearActorTevCallback(u8 player);
 
 extern u8 menuFxVolumes[];
 extern u16 minigameSoundIDs[];
@@ -173,9 +173,9 @@ void ccs_loadGame(void) {
                 }
             }
         }
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         g_Minigame.ccs.chompYaw = 0;
         g_Minigame.ccs.chompState = 0;
         g_Minigame.ccs.chompPos.x = ccs_chompStartPos.x;
@@ -278,7 +278,7 @@ void chainChompSprintEndGame(void) {
     }
     g_Minigame.ccs.specialItemCount = 0;
     g_Minigame.powerup.activeInd = FALSE;
-    fn_80011578();
+    clearAllActorTevCallbacks();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
 }
 
@@ -319,7 +319,7 @@ void ccs_updateGameEnd(void) {
             sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
-            fn_80011578();
+            clearAllActorTevCallbacks();
             g_Minigame.powerup.activeInd = FALSE;
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
         }
@@ -582,7 +582,7 @@ hit:
     ccs_runnerChompHit_initKnockback(g_Minigame.playerSlots.playerRunnerIndex[g_Minigame.ccs.chasedPlayer]);
     ccs_dropCoinsOnBite(g_Minigame.ccs.chasedPlayer);
     if (g_Minigame.playerIDWithPowerup[0] == g_Minigame.ccs.chasedPlayer) {
-        fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+        clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
         g_Minigame.playerIDWithPowerup[0] = -1;
     }
     g_Minigame.miniGameCurrentPoints[g_Minigame.ccs.chasedPlayer] /= 2;
@@ -1003,7 +1003,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             g_Minigame.powerupHoldFrames--;
         }
         if (g_Minigame.powerupHoldFrames <= 0) {
-            fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+            clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
             g_Minigame.playerIDWithPowerup[0] = -1;
         }
     } else {

@@ -102,11 +102,11 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
 
 // Engine-wide .dol function, not declared anywhere else in the repo yet
-// (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
+// (same situation as barrel_batter.c's spawnColoredDust). Returns the same/a
 // different anim-object pointer depending on the BOOL argument.
-extern MinigameAnimObj *fn_800111FC(MinigameAnimObj *obj, BOOL flag);
+extern MinigameAnimObj *selectToyFieldActor(MinigameAnimObj *obj, BOOL flag);
 // Engine-wide .dol function, likewise undeclared elsewhere.
-extern BOOL fn_8004ACC4(BOOL flag);
+extern BOOL takeDryBonesHitByPitch(BOOL flag);
 
 // .text:0x000E19E8 size:0x278
 void graphicsFunction_minigames(void) {
@@ -236,14 +236,14 @@ void updateMinigameFielderAnimations(void) {
                 case GAME_STATUS_AT_BAT:
                 case GAME_STATUS_LIVE_BALL:
                 case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
-                    obj = fn_800111FC(obj, TRUE);
+                    obj = selectToyFieldActor(obj, TRUE);
                     break;
                 case GAME_STATUS_PAUSED:
                 case GAME_STATUS_0xC:
                 case GAME_STATUS_HOW_TO_PLAY_SCREEN:
                     break;
                 default:
-                    obj = fn_800111FC(obj, FALSE);
+                    obj = selectToyFieldActor(obj, FALSE);
                     break;
                 }
             }
@@ -292,7 +292,7 @@ void updateMinigameFielderAnimations(void) {
             if (runnerObj == NULL) {
                 continue;
             }
-            runnerObj = fn_800111FC(runnerObj, FALSE);
+            runnerObj = selectToyFieldActor(runnerObj, FALSE);
 
             if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
                 u8 field33 = g_d_GameSettings._33;
@@ -330,7 +330,7 @@ void updateMinigameFielderAnimations(void) {
                 s8 catchAnim = runnerObj->charId;
                 if (catchAnim == 0x30 || (u8)(catchAnim - 0x31) <= 1 || catchAnim == 0x33) {
                     runnerObj->_25D = 2;
-                    if (fn_8004ACC4(TRUE)) {
+                    if (takeDryBonesHitByPitch(TRUE)) {
                         dryBonesHitByPitch_start(runnerObj->charId);
                     }
                 }

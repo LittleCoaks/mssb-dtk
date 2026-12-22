@@ -40,7 +40,7 @@ static int lbl_2_bss_1598;
 extern MenuControl *lbl_2_bss_1A823C;
 extern u8 *menuWork;
 extern u8 *challengeState;
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 
 void clearModelState(void);
 void changeScreenVariables(u16 screen);
@@ -95,7 +95,7 @@ void afterMatch_drawTask(void) {
         task->step = FILE_TASK_STEP_WAIT_SCENE;
         break;
     case FILE_TASK_STEP_WAIT_SCENE:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             task->step = FILE_TASK_STEP_WAIT_A;
         }
         break;
@@ -106,7 +106,7 @@ void afterMatch_drawTask(void) {
         }
         break;
     case FILE_TASK_STEP_WAIT_EXIT:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             task->step = FILE_TASK_STEP_FINISH;
         }
         break;

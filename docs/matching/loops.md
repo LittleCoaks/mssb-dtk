@@ -48,7 +48,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Element 0 of each row read through a pointer, elements 1 to 3 through `(i + n) << 2` and lwzx → hand-write the row with `i++` after each element
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
-In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
+In `getUIPartRecord`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
 seen: main/main/ui/ui_draw
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
@@ -60,13 +60,13 @@ The target has a compare-and-branch loop with no mtctr. A `for` with a constant 
 seen: game/game/ball/ball_visuals, game/game/batting/charge_effects, game/game/minigame/chain_chomp_sprint, game/game/minigame/bobomb_derby, and 9 more
 
 ### Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
-Indexed arrays won in fielder (g_Fielders[i] gained 0.30; a hoisted incrementing pointer cost 2.3), sta_c2 (a walk was catastrophic), sprt (98.16 against 90.79), frontend/character_select (96.42 against 95.78), and File_0x80033f64 (99.72 against 96.78). The pointer form won in minigame_fielder_anim (out pointer 99.66 against 98.27 for the index) and in a straight-line scan over consecutive indices (+8.5 and +3.1). A per-index record address beat a walking pointer in fn_800145F8 (99.70 against 77.7). In nested team/player loops, `row = &inMemRoster[team][player]` at the top of the inner loop gave the target's `mr rRow, rTeamBase` and register order, where `row = inMemRoster[team]` with `row++` did not (98.20 to 99.72).
+Indexed arrays won in fielder (g_Fielders[i] gained 0.30; a hoisted incrementing pointer cost 2.3), sta_c2 (a walk was catastrophic), sprt (98.16 against 90.79), frontend/character_select (96.42 against 95.78), and File_0x80033f64 (99.72 against 96.78). The pointer form won in minigame_fielder_anim (out pointer 99.66 against 98.27 for the index) and in a straight-line scan over consecutive indices (+8.5 and +3.1). A per-index record address beat a walking pointer in allocMatchHandItems (99.70 against 77.7). In nested team/player loops, `row = &inMemRoster[team][player]` at the top of the inner loop gave the target's `mr rRow, rTeamBase` and register order, where `row = inMemRoster[team]` with `row++` did not (98.20 to 99.72).
 This holds for a byte pointer stepped in only one branch. `debrisSlots[n] = 0xFF; n++;` still compiles to `stb; addi rP, rP, 1`, but MWCC builds the pointer itself, so it gets its register before the declared locals. In loadPeachGarden a declared `u8* slot` got the target's r17 only when declared first, and then the crowd walker in a later loop came out in r21. With the index form, and the crowd tables indexed as `seats[i].type`, both took r17. `debrisSlots[n++] = 0xFF` scored 99.14.
-In sprt fn_800B251C, `addDrawCallback(lbl_802FE8B8[i], ...)` in place of a `handle++` walk put the pointer's increment before the counter's, as in the target (99.14 to 99.88).
+In sprt flushSpriteLayers, `addDrawCallback(spriteLayerDrawPhases[i], ...)` in place of a `handle++` walk put the pointer's increment before the counter's, as in the target (99.14 to 99.88).
 seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/main/graphics/sprt, main/main/frontend/character_select, game/game/stadium/sta_c4, and 6 more
 
 ### Vestigial guard `li r0,0; cmpwi; bge` is missing before an unrolled loop → declare the counter `s32`, and measure `int`
-An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (fn_800362F0 94.83 to 100 with `int`) and in challenge/challenge_map_models's 57-word offset loop (fn_2_8C910 98.20 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
+An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (clearUITextureOverrides 94.83 to 100 with `int`) and in challenge/challenge_map_models's 57-word offset loop (fn_2_8C910 98.20 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
 In wallBallInitializeValues the guard on a partially unrolled 100-byte clear (`cmpwi rZero,100`, testing the CSE'd zero) came back with `s32 i`, and only scored up once the loop wrote through the real struct member (`g_Minigame.coinState[i]`) instead of a byte-offset macro (96.08 to 97.94).
 When the guard's `li r0,0` also feeds zero stores just before the loop and ours emits a second `li r0,0`, move the loop into a static inline helper with its own `s32` counter: fn_80053FE8 went 99.13 to 100 (a second counter in the caller gave 99.13; the same counter as the later loop gave 98.58).
 The same helper fixes a second `li r0,0` emitted inside the guarded block, where the target stores the guard's own register: frontend/process_code_update went 96.73 to 100. The helper's counter must be `s32` and its bound a plain literal (`int`, or an `ARRAY_COUNT` bound even cast to s32, drops the guard); with either one wrong the helper scores below the plain loop and looks like a dead end.
@@ -85,7 +85,7 @@ A deliberate `if (i == 45) { i = 45; }` stops MWCC from converting a search loop
 seen: game/game/match_setup/versus_screens, game/game/fielding/fielder, debug/debug/test_scenes, game/game/ball/ball_physics, and 1 more
 
 ### Target walks with lbzu or lhzu, ours does not → write `*++p`, or put the increment in the loop test
-The addressing mode of each loop decides the source form. `*++p` gave lbzu (79.42 against 75.38 for the `p++` form). `while (pairs[++i][0] != END)` removed the lhzu post-index walk that stayed at 90.8 to 92.3 (98.37). An addi-incremented pointer in the target means a pointer walk, and lbzx means an index. Post-incremented s16 pointer walks gained about 4 and 1 points in fn_80024FA4.
+The addressing mode of each loop decides the source form. `*++p` gave lbzu (79.42 against 75.38 for the `p++` form). `while (pairs[++i][0] != END)` removed the lhzu post-index walk that stayed at 90.8 to 92.3 (98.37). An addi-incremented pointer in the target means a pointer walk, and lbzx means an index. Post-incremented s16 pointer walks gained about 4 and 1 points in applyMorphTrack.
 seen: main/Unknown/File_0x8001fc4c, pitcher_fire_effect, main/main/frontend/set_menu_number, captainSelect_handleCursor, and 1 more
 
 ### Nested loops do not match → nest with the inner loop unrolled, or write the inner body longhand; measure a flat loop too
@@ -98,7 +98,7 @@ seen: game/game/fielding/fielder, main/main/frontend/character_select, main/main
 
 ### Loop setup has an extra `mr` or `addi r0` copy the target lacks → index the array, or use an integer index
 A user walking pointer left a phantom `mr rHome, r0` in about 40 variants of a copy loop. An integer index, `dst[i] = src[i]`, let MWCC build both pointers, and it matched at once (initTextRendering). Deleting a walking pointer and indexing the array removed an offset cascade of 4 (text_draw_conditional). Two strength-reduced pointers for one byte access got separate induction registers; writing both through the struct put them on one pointer (97.21 to 98.89).
-Check for a second counter that advances by a fixed multiple of the first. In fn_8002B400, the angle index advances by one and the delay advances by two. Write the delay as i * 2. MWCC generates the increment by two and reuses the zero from the preceding loop. A separate delay variable adds a load and swaps the two saved registers.
+Check for a second counter that advances by a fixed multiple of the first. In initWaterSplash, the angle index advances by one and the delay advances by two. Write the delay as i * 2. MWCC generates the increment by two and reuses the zero from the preceding loop. A separate delay variable adds a load and swaps the two saved registers.
 A pointer local set to a symbol address gets the `addi r0, rX, sym@l; mr rN, r0` copy only in the first loop that uses it. A later loop that sets the same local again gets a direct `addi rN, rX, sym@l`, and so does a walker MWCC builds from `a[i]`. A direct `addi` into a saved register in the target therefore points to an indexed array or a reused local, not a new pointer local. In loadPeachGarden a separate `u8* p` for the crowd walk added the copy (99.22).
 seen: main/main/effects/particle_effects, text/text_init, text/text_draw_conditional, game/game/minigame/minigame_fielder_anim, game/game/fielding/fielder, game/game/stadium/sta_c4
 
@@ -107,7 +107,7 @@ A fully looped version of the 13-entry pool loop gave 72.58. Four unrolled group
 seen: main/Unknown/File_0x8001f228, main/Unknown/File_0x80018270, game/game/stadium/sta_c5, main/Unknown/File_0x8003a688
 
 ### Target tests at the top of the loop, or enters it through `b test` → `for (;;)` with an early break, or `while`; measure both
-Both step loops written as `for (;;) { if (cond) break; ... }` went from 85.84 to 96.11 (fn_8001B35C). A loop the target enters through `b test` gained 12 points and 1.5 points from the while or for form (debug REL character_viewer). The loop keyword alone moved one function from 99.46 to 99.90 (`while (TRUE)` against `for (;;)`, collision_draw). A do-while matched a binding search with no pre-check (File_0x80024fa4), where the pre-checked form was worse.
+Both step loops written as `for (;;) { if (cond) break; ... }` went from 85.84 to 96.11 (countHalfUnitStepsToGround). A loop the target enters through `b test` gained 12 points and 1.5 points from the while or for form (debug REL character_viewer). The loop keyword alone moved one function from 99.46 to 99.90 (`while (TRUE)` against `for (;;)`, collision_draw). A do-while matched a binding search with no pre-check (File_0x80024fa4), where the pre-checked form was worse.
 seen: main/main/model/model, main/Unknown/File_0x80024fa4, debug/debug/character_viewer, debug/debug/stadium_viewer/collision_draw
 
 ### Loop runs once, or its counter is 0 on entry → write the body once, with no back edge
@@ -165,14 +165,14 @@ seen: main/main/challenge/cap_application
 seen: main/C3/actor/act
 
 ### A projected distance misses the next frame → check when the velocity changes
-In tagOutValues, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
+In fielder_tryStartTag, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
 seen: game/game/fielding/fielder_ai
 ### Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 The target loads a byte once, compares it in each unrolled pass, then stores the unmodified value back after the loop. The store is not in the source: MWCC keeps the global in a register across the unrolled loop and writes it back itself. `for (i = 0; i < 2; i++) if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[port]) isMine = TRUE;` gives exactly that (99.87 to 100). Imitating it by hand with `p = *port; ...; *port = p;` swaps the raw and sign-extended registers, and reading through a pointer local in the condition loses the store. Hand-unrolled compares that read the global directly do not produce it either, so test the direct read inside the loop.
 seen: main/main/frontend/game_settings_input, and the same loop in menus/menus/stadium_select/stadium_select (stadiumSelectControls)
 
 ### Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
-The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). triggerDefaultHUDAction went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
+The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). drawUIAnimElement went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
 seen: main/main/ui/ui_draw
 
 ### Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
@@ -180,11 +180,11 @@ checkPlaneIntersection's 12-edge `for` loop holds four hoisted stack addresses a
 seen: main/C3/control/frustum
 
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
-fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
+drawUIAnimDisc clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
 seen: main/main/ui/ui_draw
 
 ### Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
-gameSetup_init's slot loop passes `j + i * 4 + 0x33` to load_Icon. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
+gameSetup_init's slot loop passes `j + i * 4 + 0x33` to overrideUIPartTexture. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
 seen: main/main/frontend/game_setup_screen
 
 ### Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
@@ -200,7 +200,7 @@ MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in
 seen: game/game/stats/result_stats
 
 ### Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
-In `fn_8000D8A4` and `fn_8000DC9C`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
+In `drawUIRing` and `drawUIAnimRing`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
 seen: main/main/ui/ui_draw
 
 ### Unused clamps disappear → check for a discarded pass over both scores
@@ -224,5 +224,5 @@ Only the value an index has at the top of the loop becomes a strength-reduced po
 seen: main/HVQM4/hvqm4dec
 
 ### Target recomputes a loop-invariant select each pass (`subfic; cntlzw` in the loop), ours hoists it → write `c ? a : b` or if/else
-The IRO's loop-invariant motion moves `(type == GX_ORTHOGRAPHIC) + 2`, and the address built from it, out of the loop. A conditional expression is not a candidate for that motion, and the backend still emits the same branch-free `subfic; cntlzw; srwi; addi` for it, so it stays in the loop. The backend then hoists only what it can, such as the int-to-float `xoris` and `lis`, as the target does. In sprt's projection helper, `col = (type == GX_ORTHOGRAPHIC) ? 3 : 2` (or the if/else form) took fn_800B2854 from 84.7 to 95.9, and its callers outside loops kept identical code. oracle.trace's `views.cse` names such a temp as made by loop-invariant code motion.
+The IRO's loop-invariant motion moves `(type == GX_ORTHOGRAPHIC) + 2`, and the address built from it, out of the loop. A conditional expression is not a candidate for that motion, and the backend still emits the same branch-free `subfic; cntlzw; srwi; addi` for it, so it stays in the loop. The backend then hoists only what it can, such as the int-to-float `xoris` and `lis`, as the target does. In sprt's projection helper, `col = (type == GX_ORTHOGRAPHIC) ? 3 : 2` (or the if/else form) took initSpriteSystem from 84.7 to 95.9, and its callers outside loops kept identical code. oracle.trace's `views.cse` names such a temp as made by loop-invariant code motion.
 seen: main/main/graphics/sprt

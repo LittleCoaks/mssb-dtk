@@ -94,12 +94,12 @@ void initBootSequence(void);
 void popSoundGroupChecked(void);
 void freeAudioFile(s32 arg);
 void freeAlignedMemoryBlock(void* arg);
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern u8 menuFxVolumes[];
 void* allocateAlignedMemoryBlock(s32 align, s32 size);
 void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 void requestAudioGroupLoad(void* arg);
-void fn_80035750(void* buffer, void* textures, s32 id);
+void registerUIContainer(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
 void bootScenes_updateLogos(void);
 void bootScenes_updateHealthWarning(void);
@@ -194,7 +194,7 @@ typedef struct BootScene {
     } while (0)
 
 BOOL loadTitleScreenTextures(void) {
-    if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
+    if (loadUIContainer(&titleScreenTexturesFileDescriptor, 0x16)) {
         demoOverlayScene = insertSceneTask(demoOverlay_showWhenRunning, currentDrawingItem->priority);
         addGraphicsElementToScene(demoOverlayScene, demoOverlayUIRecords);
         g_System.demoState = DEMO_STATE_NONE;
@@ -548,7 +548,7 @@ void titleScreenUITask(void) {
             BOOT_REC(2)->flags |= UI_FLAG_VISIBLE;
             BOOT_REC(1)->playMode = UI_PLAY_STOP;
             BOOT_REC(2)->playMode = UI_PLAY_STOP;
-        } else if (lbl_8037169C[0x12] != 0) {
+        } else if (sceneTransition[0x12] != 0) {
             BOOT_REC(1)->playMode = UI_PLAY_FORWARD;
             BOOT_REC(2)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
@@ -608,7 +608,7 @@ void titleScreenUITask(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 freeAlignedMemoryBlock(scene->bootTextures);
-                unregisterObjectByID(0x16);
+                unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(scene->titleTextures);
                 freeAlignedMemoryBlock(scene->drawItems);
                 scene->result = BOOT_RESULT_START_PRESSED;
@@ -622,7 +622,7 @@ void titleScreenUITask(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x25);
                 freeAlignedMemoryBlock(scene->bootTextures);
-                unregisterObjectByID(0x16);
+                unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(scene->titleTextures);
                 freeAlignedMemoryBlock(scene->drawItems);
                 scene->result = BOOT_RESULT_DEMO_MATCH;
@@ -713,7 +713,7 @@ void bootScenes_updateLogos(void) {
     if (scene->step == 9) {
         scene->timer = 0;
         scene->step = 0;
-        setBlackScreenCallback((void (*)(void))fn_800A7F10);
+        setBlackScreenCallback((void (*)(void))applyRenderMode);
         currentDrawingItem->func = initBootSequence;
     } else {
         switch (scene->step) {
@@ -791,7 +791,7 @@ void bootScenes_load(void) {
 
     switch (scene->step) {
     case 0:
-        if ((scene->fadeInRequested = lbl_8037169C[0x13]) != 0) {
+        if ((scene->fadeInRequested = sceneTransition[0x13]) != 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         GXSetCopyClear(bootClearColor, 0xFFFFFF);
@@ -806,7 +806,7 @@ void bootScenes_load(void) {
             file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
             file = scene->titleTextures;
             file->layout = (void*)((u32)file->layout + (u32)file);
-            fn_80035750(scene->titleTextures->layout, scene->titleTextures->textures, 0x16);
+            registerUIContainer(scene->titleTextures->layout, scene->titleTextures->textures, 0x16);
             scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, (s32)scene->bootTextures, 0, 0);
             scene->step++;
@@ -817,7 +817,7 @@ void bootScenes_load(void) {
             scene->timer--;
             break;
         }
-        if (scene->fadeInRequested != 0 && lbl_8037169C[0x12] == 0) {
+        if (scene->fadeInRequested != 0 && sceneTransition[0x12] == 0) {
             break;
         }
         if (g_DiskLoader.loadStatus.bytes[1] != 1) {

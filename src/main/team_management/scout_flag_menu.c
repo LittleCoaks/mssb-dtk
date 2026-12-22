@@ -133,7 +133,7 @@ void scoutFlagMenu(void) {
             }
         }
         scoutPlayerRecord(scene, i, 5)->frame = i << 16;
-        load_Icon(scene, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
+        overrideUIPartTexture(scene, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
     }
 
     scoutRecord(scene, 4)->frame = 5 << 16;

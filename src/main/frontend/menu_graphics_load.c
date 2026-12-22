@@ -23,7 +23,7 @@ void scoutFlagHelp_update(void) {
         for (i = 0; i < 4; i++) {
             text_freeBlock(g_TeamManagement.scoutFlagHelpTextBlocks[i]);
         }
-        fn_8000F8F4(scene);
+        detachSceneText(scene);
         removeGraphicsElementFromScene(scene);
         removeCurrentDrawingItem();
     }

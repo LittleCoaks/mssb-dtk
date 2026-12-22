@@ -330,7 +330,7 @@ void cameraControl(void) {
 
 // A flag and an outer loop, or an inline helper called twice, compile to longer code.
 rescan:
-    g_pCamera->viewport = returnScissorMode();
+    g_pCamera->viewport = getScissorMode();
     if (g_pCamera->viewport > 2) {
         g_pCamera->viewport = 2;
     }

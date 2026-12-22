@@ -1110,9 +1110,9 @@ static s32 screenParticleParams[6] = {
 extern void setShadowBlobTexScale(int a, f32 x, f32 y);
 extern void drawActorObjectTable(void* model, int arg);
 extern void storeActorDrawArgs(void* model, int mode, ...);
-extern void fn_800BD8C4(void* model, int arg);
-extern void fn_8006C43C(void* fn);
-extern void fn_8006C3F0(void* fn);
+extern void updateActorObjectTable(void* model, int arg);
+extern void setAnimEventOneShotHook(void* fn);
+extern void setAnimEventLoopHook(void* fn);
 extern void perfectPitchTrail_stopAll(void);
 extern void fireStarSwing_spawnTrail(int mode);
 extern void bowserStarSwing_spawnTrail(void);
@@ -1122,7 +1122,7 @@ extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void castleFlame_spawnAll(void);
 extern void palaceFlame_spawnAll(void);
 extern void peachGarden_spawnFountainSpray(void);
-extern void minigamesSetSomePointers(void);
+extern void resetParticleSystem(void);
 extern void chargeEffect_stopAll(void);
 extern void peachDaisyStarEffect_setup(BOOL isDaisy);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
@@ -1132,17 +1132,17 @@ extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
 extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
 extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
-extern void fn_8003A6B0(int idx, void* arg, f32 a, f32 b);
+extern void setShadowBlobTexture(int idx, void* arg, f32 a, f32 b);
 extern void setShadowBlobColor(int a, int b, int c);
 extern void resetShadowBlobs(int a);
-extern void fn_80028628(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
+extern void spawnFirework(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
 extern u8 framesToSwitchCam[2];
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern u16 lbl_800F7860[8];
-extern void fn_80033B58(void* tex, int sub, int a, int b);
+extern u16 particleQuadTexCoords[8];
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void setEffectTexture(void* tex);
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 extern void ballTrail_initTextures(void* textures);
 extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
@@ -1155,16 +1155,16 @@ extern void minigameWinnerSpotlight_queue(int a, ...);
 extern void actorFx_queueFrameReset(void);
 extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
 extern void animatePitchersHandOnFire(void);
-extern s32 fn_8004ABE0(void);
+extern s32 getMarioHandFireStarted(void);
 extern void* _OSAllocFromHeap(s32 heap, s32 size);
 extern void freeMemoryBlock(void* p);
 extern void insertionSort(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void selectSpriteRenderState(int a);
-extern void fn_800B27DC(camera_803c639c_s* cam, int a);
+extern void setCurrentSpriteProjection(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
-extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
-extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
+extern void overrideUIPartTexture(void* scene, int handle, u32 part, u32 element, int frame);
+extern void setUIPartColorFromElement(void* scene, int handle, u32 part, u32 element, int frame);
 extern SceneAnimModel* getAnimObjectActor(AnimObject* actor);
 extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
@@ -1298,8 +1298,8 @@ int batterSwingTrail_draw(void) {
     if (batterSwingTrailPointCount >= 3) {
         spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], batterSwingTrailPointCount, batterSwingTrailPointCount * 3 + 1);
         spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], batterSwingTrailPointCount, batterSwingTrailPointCount * 3 + 1);
-        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
-        fn_80033B58((void*)g_SceneEffects.texture, 1, 0, 0);
+        GXLoadPosMtxImm(getDrawCamera(getCurrentDrawView())->view, GX_PNMTX0);
+        loadParticleTexture((void*)g_SceneEffects.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
@@ -1473,13 +1473,13 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
             quad[3].x = obj->nodes[i].x;
             quad[3].y = obj->nodes[i].y + obj->nodes[i].h;
             PSMTXConcat(inv, concat, concat);
-            fn_80033B58(obj->textures[obj->nodes[i].texture], obj->nodes[i].subTexture, 0, 0);
+            loadParticleTexture(obj->textures[obj->nodes[i].texture], obj->nodes[i].subTexture, 0, 0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             for (j = 0; j < 4; j++) {
                 PSMTXMultVec(concat, (Vec*)&quad[j], &out);
                 GXPosition3f32(origin->x + out.x, origin->y + out.y, origin->z + out.z);
                 GXColor1u32(0xFFFFFF00 | alpha);
-                GXTexCoord2f32((f32)lbl_800F7860[j * 2], (f32)lbl_800F7860[j * 2 + 1]);
+                GXTexCoord2f32((f32)particleQuadTexCoords[j * 2], (f32)particleQuadTexCoords[j * 2 + 1]);
             }
         }
     }
@@ -1507,9 +1507,9 @@ void sceneFx_initEffectFile(void) {
         processStadiumFileObjects(effectFileObjectTypes, 6, (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = ((u32*)g_SceneEffects.hudModel)[0];
         setEffectTexture((void*)g_SceneEffects.texture);
-        fn_80035750(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
+        registerUIContainer(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
-        animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
         resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
         setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
         hud = ((u8**)g_SceneEffects.hudModel)[6];
@@ -1517,9 +1517,9 @@ void sceneFx_initEffectFile(void) {
         for (i = 0; i < 13; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
-                fn_8003A6B0(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
+                setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
             } else {
-                fn_8003A6B0(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
+                setShadowBlobTexture(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
             }
         }
         ballTrail_initTextures((void*)g_SceneEffects.texture);
@@ -1537,7 +1537,7 @@ void contactWord_loadModels(void) {
     s32 actorCount;
     void* anim;
     ActorObjectEntry* act;
-    ActRelatedEffect* effect;
+    MorphEffect* effect;
 
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         actorCount = 0;
@@ -1583,7 +1583,7 @@ void contactWord_loadModels(void) {
                     ANIMGet(anim);
                     UpdateTexturePalettePointers(geo, tex);
                     haveActLayoutPointToGeoHeader(layout, geo);
-                    animateBallRelated(g_SceneEffects.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
+                    initActorObjectEntry(g_SceneEffects.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
                     act = &g_SceneEffects.actorList->entries[actorCount];
                     ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                     actorCount++;
@@ -1593,8 +1593,8 @@ void contactWord_loadModels(void) {
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 4];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[0]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[0]);
                     break;
                 case 12:
                 case 13:
@@ -1602,37 +1602,37 @@ void contactWord_loadModels(void) {
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 10];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[1]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[1]);
                     break;
                 case 22:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 17];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[2]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[2]);
                     break;
                 case 28:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 22];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[3]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[3]);
                     break;
                 case 34:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 27];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[4]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[4]);
                     break;
                 case 40:
                 case 41:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 32];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[5]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[5]);
                     break;
                 case 6:
                 case 7:
@@ -1640,8 +1640,8 @@ void contactWord_loadModels(void) {
                         int index = i - 6;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 15:
@@ -1651,8 +1651,8 @@ void contactWord_loadModels(void) {
                         int index = i - 13;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 23:
@@ -1660,8 +1660,8 @@ void contactWord_loadModels(void) {
                         int index = i - 18;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 29:
@@ -1669,8 +1669,8 @@ void contactWord_loadModels(void) {
                         int index = i - 23;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 35:
@@ -1678,8 +1678,8 @@ void contactWord_loadModels(void) {
                         int index = i - 28;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 42:
@@ -1688,8 +1688,8 @@ void contactWord_loadModels(void) {
                         int index = i - 34;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 }
@@ -1703,15 +1703,15 @@ void contactWord_loadModels(void) {
 
 // .text:0x000BF20C size:0x2C mapped:0x806FE2A0
 void sceneFx_clearAnimEventHooks(void) {
-    fn_8006C43C(0);
-    fn_8006C3F0(0);
+    setAnimEventOneShotHook(0);
+    setAnimEventLoopHook(0);
 }
 
 // .text:0x000BF1AC size:0x60 mapped:0x806FE240
 void pauseAnimations(void) {
     int i;
 
-    minigamesSetSomePointers();
+    resetParticleSystem();
     chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
     i = 12;
@@ -1745,9 +1745,9 @@ void footprints_init(void) {
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            fn_8003A6B0(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
+            setShadowBlobTexture(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
         } else {
-            fn_8003A6B0(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
+            setShadowBlobTexture(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
         }
     }
 }
@@ -1834,18 +1834,18 @@ void contactWord_update(void) {
             } else {
                 alpha = 0xFF;
             }
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             if (g_Stats.replayInd != 0) {
                 pos.y = 0.0f;
             }
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
+                overrideUIPartTexture(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH_START) {
                 g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
@@ -1892,15 +1892,15 @@ void contactWord_update(void) {
             UI_REC(6)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
         } else if (g_SceneEffects.starEffectCaptain != 0) {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
+                overrideUIPartTexture(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             UI_REC(5)->x = 320.0f;
             UI_REC(5)->y = 224.0f - pos.y;
@@ -1930,8 +1930,8 @@ void contactWord_update(void) {
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
         } else {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
-            PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
+            PSMTXMultVec(getDrawCamera(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
+            PSMTX44MultVec(getDrawCamera(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             UI_REC(4)->x = 320.0f + pos.x;
@@ -2162,7 +2162,7 @@ void stadiumStar_setTransforms(int tick) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[4], tick);
+    updateActorObjectTable(hugeAnimStruct.actorTables[4], tick);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
@@ -2393,7 +2393,7 @@ void drawSun(void) {
     if (g_SceneEffects.sunOnScreen != 0) {
         layers = g_SceneEffects.sunLayers;
         selectSpriteRenderState(10);
-        fn_800B27DC(getCameraByMode(0), 0);
+        setCurrentSpriteProjection(getCameraByMode(0), 0);
         setTextRenderingMode(2);
         toSun.x = sunViewPos[0].x;
         toSun.y = sunViewPos[0].y;
@@ -2415,7 +2415,7 @@ void drawSun(void) {
                 n++;
                 continue;
             }
-            fn_800B21A8(layer->zMode);
+            setSpriteZPreset(layer->zMode);
             PSVECScale((Vec*)&sunFlareAxis, layer->pos.x, &toSun);
             PSVECAdd((Vec*)&sunViewPos[0], &toSun, &toSun);
             size = g_SceneEffects.sunFlareSize * layer->pos.z / 100.0f;
@@ -2602,7 +2602,7 @@ void launchFirework(int from, int to, int pattern, int flash) {
     fireworkSwirlParams.word0 = fireworkParams.word0 = ((s32*)&g_StadiumDetails)[1];
     slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkPatternSizes[pattern % 14] / 100000.0f));
     arg = fireworkPatternColors[pattern] != NULL ? fireworkPatternColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
-    fn_80028628(from, to, &fireworkParams, fireworkPatterns[pattern % 14], arg, &fireworkSwirlParams, flash);
+    spawnFirework(from, to, &fireworkParams, fireworkPatterns[pattern % 14], arg, &fireworkSwirlParams, flash);
     fireworkColorSeed += rand();
     slot->wordC = savedWordC;
     if (pattern == 13) {
@@ -2722,11 +2722,11 @@ void updateSceneEffects(void) {
         minigameWinnerSpotlight_queue(g_SceneEffects.winnerSpotlightSlots[0], g_SceneEffects.winnerSpotlightSlots[1], g_SceneEffects.winnerSpotlightSlots[2], g_SceneEffects.winnerSpotlightSlots[3], g_SceneEffects.winnerSpotlightSlots[4]);
     }
     actorFx_queueFrameReset();
-    fn_8006C43C((void*)actorFx_onAnimEventOneShot);
-    fn_8006C3F0((void*)actorFx_onAnimEventLoop);
+    setAnimEventOneShotHook((void*)actorFx_onAnimEventOneShot);
+    setAnimEventLoopHook((void*)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
-        if (fn_8004ABE0()) {
+        if (getMarioHandFireStarted()) {
             playSoundEffect(0x1B6);
         }
     }

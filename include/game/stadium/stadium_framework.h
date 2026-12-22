@@ -68,8 +68,8 @@ typedef enum _STADIUM_FILE_TYPE {
     STADIUM_FILE_MODEL_ANIM_SKIN = 5,
     STADIUM_FILE_COLLISION = 6,
     STADIUM_FILE_ANIM = 7,
-    STADIUM_FILE_MORPH = 8,        // for adjustInternalPointers and ACTActorRelated
-    STADIUM_FILE_MORPH_TRACKS = 9, // the header of an ActRelatedEffect
+    STADIUM_FILE_MORPH = 8,        // for relocateMorphFile and bindMorphTracksToActor
+    STADIUM_FILE_MORPH_TRACKS = 9, // the header of an MorphEffect
 } STADIUM_FILE_TYPE;
 
 typedef struct _StadiumDrawOrder {
@@ -103,7 +103,7 @@ typedef struct _StadiumObject {
     /*0x80*/ int (*onHit)(int objIdx, int collisionType, void* hit);
     /*0x84*/ void (*preDraw)(struct _StadiumObject* obj);
     /*0x88*/ void (*postDraw)(struct _StadiumObject* obj);
-    /*0x8C*/ ActRelatedEffect* effect;
+    /*0x8C*/ MorphEffect* effect;
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 hasCollision : 1;
     /*0x90*/ u8 fadeByDepth : 1;
@@ -199,17 +199,17 @@ extern StadiumCrowdSeat gardenCrowdAltSeats[16];
 extern void (*stadiumLoadFuncs[7])(void**);
 
 void setCrowdTextureSwapFunc(int arg);
-void fn_8001B200(void);
-void fn_8001B214(void (*func)(void));
+void clearExtraShadowCallback(void);
+void setExtraShadowCallback(void (*func)(void));
 void fn_800B4278(void* arg);
 void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass));
 void fn_800B2BFC(StadiumModelNode* root, u16 a, u16 b);
 void fn_800B3F20(StadiumModelNode* root);
 void fn_800B313C(StadiumModelNode* root);
-void fn_800117CC(Mtx a, Mtx b, Mtx out);
-void fn_800116DC(StadiumModel* model, Mtx m, u16 idx);
-void fn_80024DB0(u8* state);
-void fn_80024FA4(StadiumModel* model, void* handle, u8* state, int arg);
+void makeBillboardMtx(Mtx a, Mtx b, Mtx out);
+void billboardModelBone(StadiumModel* model, Mtx m, u16 idx);
+void advanceMorphTrack(u8* state);
+void applyMorphTrack(StadiumModel* model, void* handle, u8* state, int arg);
 void castleLightning_stop(void);
 void scoreboardDigits_stop(void);
 void clearCameraShakeCallback(void);
@@ -218,7 +218,7 @@ extern f32 randomSoundAngles[5];
 int playStadiumSoundAtRandomAngle(int soundId, int arg);
 void setTextureAlphaShadowTev(void);
 void drawShadowedObjectModel(StadiumModel* model, Mtx m);
-void fn_8003A8A0(struct DODisplayObj* dispObj, Mtx m, int arg);
+void drawDisplayObjectFlat(struct DODisplayObj* dispObj, Mtx m, int arg);
 s32 getShadowedObject(void);
 void setShadowedObject(s32 value);
 void drawStadiumObjectShadows(void);
@@ -241,7 +241,7 @@ void updateGameStatusFlag(void);
 void fn_3_B93C4(void);
 void fn_3_B93C8(void);
 void updateStadiumObjects(void);
-void fn_800638CC(void);
+void resetAllFielderSplashes(void);
 void fn_3_B950C(void);
 void markIndirectTevStage(s32 stage);
 void releaseIndirectTexBuffer(void);
@@ -258,8 +258,8 @@ void setupStadium(int stadiumType, void* stadiumData);
 // Shared by every stadium unit; declared here once rather than duplicated in
 // each per-stadium header.
 s16 rng(s16 max);
-void fn_80033620(void* emitter);
-void fn_80033CC8(void* particle, int arg);
+void sortParticleGroupByDepth(void* emitter);
+void drawParticleQuad(void* particle, int arg);
 
 struct _VecXYZ;
 f32 vecDotProduct(struct _VecXYZ* a, struct _VecXYZ* b);

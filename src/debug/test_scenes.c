@@ -35,19 +35,19 @@
 
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void setGXPerfOverlayEnabled(s32 arg0);
-extern void fn_80048E00(s32 arg0, s32 arg1);
+extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern void setMemoryStackLo(void *arg0);
 extern s32 selectSpriteRenderState(s32 arg0);
-extern void fn_800B1188(void);
+extern void clearSpriteLayerZ(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern s32 diskReadRelated(void *arg0, s32 arg1);
-extern s32 fn_80035DD4(s32 arg0);
+extern s32 loadUIContainer(void *arg0, s32 arg1);
+extern s32 getUIContainerSlot(s32 arg0);
 
 extern MemoryStack g_System;
 extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
-extern void fn_80035A00(void);
-extern void fn_80048C1C(void);
+extern void unregisterTransientUIContainers(void);
+extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void readGXPerfMetrics(void);
 
@@ -58,13 +58,13 @@ extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
 extern void LITInitColor(void *light, GXColor *color);
 extern void LoadActorLayout(void *arg0);
 extern void convertGeometryAndSknHeader(void *arg0, s32 arg1);
-extern void animateBallRelated(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
+extern void initActorObjectEntry(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
 extern void fn_800B2C08(void *arg0, s32 arg1);
 extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 
 extern s32 getGXPerfCounter(s32 arg0);
-extern void fn_800BDA24(void *arg0);
+extern void applyActorControl(void *arg0);
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx view);
 // BUG: it works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
 // bytes, so the calls below read and write gRopeViewMtx and gRopeNodes past its end.
@@ -328,8 +328,8 @@ typedef struct LayoutPart {
 #define LAYOUT_ELEMENTS(slot) ((LayoutTable *)((UILayout *)textureContainerSlots[slot].layout)->elementTable)
 
 /* The position UIRecordDescriptor keeps in its unk4. */
-#define SPRITE_DESC_X (*(f32 *)&gSpriteViewDesc[0].unk4[0])
-#define SPRITE_DESC_Y (*(f32 *)&gSpriteViewDesc[0].unk4[4])
+#define SPRITE_DESC_X (*(f32 *)&gSpriteViewDesc[0].pos[0])
+#define SPRITE_DESC_Y (*(f32 *)&gSpriteViewDesc[0].pos[4])
 
 /* What ropeTest_calcForces works on: RopeNode without its invMass. Nothing calls that function. */
 typedef struct RopeTestNode {
@@ -627,7 +627,7 @@ void spriteView_init(void) {
     while (gSpriteViewFiles.files[item->fileCount][0] != 0) {
         item->fileCount += 1;
     }
-    fn_80035A00();
+    unregisterTransientUIContainers();
     currentDrawingItem->func = spriteView_selectFile;
 }
 
@@ -674,7 +674,7 @@ void spriteView_selectFile(void) {
     }
 
     selectSpriteRenderState(4);
-    fn_800B1188();
+    clearSpriteLayerZ();
 }
 
 // .text:0x000267F4 size:0x134
@@ -686,7 +686,7 @@ void spriteView_loadFile(void) {
         u8 idx = item->fileIndex;
         u32 *entry = gSpriteViewFiles.files[idx];
 
-        if (diskReadRelated(entry, 0) != 0) {
+        if (loadUIContainer(entry, 0) != 0) {
             item->loadState += 1;
         }
         break;
@@ -697,7 +697,7 @@ void spriteView_loadFile(void) {
         item->sprite = insertSceneTask(spriteView_spriteTask, 1);
         (item->sprite)->state = 0;
 
-        slot = fn_80035DD4(0);
+        slot = getUIContainerSlot(0);
         if (slot == -1) {
             OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
         }
@@ -796,7 +796,7 @@ void spriteView_update(void) {
                     item->keyIndex -= 1;
                 }
             }
-            fn_8000CEF0(textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout, item->spriteIndex, 0,
+            getUIPartRecord(textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout, item->spriteIndex, 0,
                 item->keyIndex, &info);
             break;
         }
@@ -868,7 +868,7 @@ void spriteView_update(void) {
         removeGraphicsElementFromScene(item->sprite);
         item->sprite->state = 1;
         currentDrawingItem->func = spriteView_selectFile;
-        fn_80035A00();
+        unregisterTransientUIContainers();
     }
 
     {
@@ -2350,7 +2350,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
             }
 
             CTRLSetScale(&link->control, gChainLinkScale[0], gChainLinkScale[1], gChainLinkScale[2]);
-            fn_800BDA24(link);
+            applyActorControl(link);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
@@ -2693,7 +2693,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
     haveActLayoutPointToGeoHeader(layout, geo);
 
     for (j = 0; j < 20; j++) {
-        animateBallRelated(gChainActors, j, j, layout, 0, 0);
+        initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
         fn_800B2C08(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
     }
@@ -2789,7 +2789,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
             }
 
             CTRLSetScale(&link->control, gChainLinkScale[0], gChainLinkScale[1], gChainLinkScale[2]);
-            fn_800BDA24(link);
+            applyActorControl(link);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
@@ -2819,8 +2819,8 @@ void texTest_setupProjection(void) {
     }
 
     setGXPerfOverlayEnabled(3);
-    fn_80048E00(0, 0x20);
-    fn_80048E00(1, 0);
+    setGXPerfCounter(0, 0x20);
+    setGXPerfCounter(1, 0);
 }
 
 // .text:0x000207D4 size:0xBC
@@ -2921,8 +2921,8 @@ void texTest_init(void) {
     }
 
     setGXPerfOverlayEnabled(3);
-    fn_80048E00(0, 0x20);
-    fn_80048E00(1, 0);
+    setGXPerfCounter(0, 0x20);
+    setGXPerfCounter(1, 0);
     setMemoryStackLo(g_System.hi);
     currentDrawingItem->func = texTest_load;
 }
@@ -2931,7 +2931,7 @@ void texTest_init(void) {
 void texTest_update(void) {
     TexTestScene *item = (TexTestScene *)currentDrawingItem;
 
-    fn_80048C1C();
+    drawGXPerfOverlay();
     gTexTestInputFuncs[item->mode](item);
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
@@ -3035,7 +3035,7 @@ void texTest_editTiles(TexTestScene *item) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(0, delta);
+                setGXPerfCounter(0, delta);
             }
             break;
         }
@@ -3050,7 +3050,7 @@ void texTest_editTiles(TexTestScene *item) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(1, delta);
+                setGXPerfCounter(1, delta);
             }
             break;
         }
@@ -3290,7 +3290,7 @@ void texTest_editFullScreen(TexTestScene *item) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(0, delta);
+                setGXPerfCounter(0, delta);
             }
             break;
         }
@@ -3305,7 +3305,7 @@ void texTest_editFullScreen(TexTestScene *item) {
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     delta += 1;
                 }
-                fn_80048E00(1, delta);
+                setGXPerfCounter(1, delta);
             }
             break;
         }

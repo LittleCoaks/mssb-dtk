@@ -73,8 +73,8 @@ static inline void setCaptainStarIcons(MenuScene *scene, s32 channel) {
     previousStar = Static_Stats_Tables.characterStats[previousCharacter / 9][previousCharacter % 9].stats.CaptainStarHitPitch;
     CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[cursorStar] << 16;
     CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[cursorStar] << 16;
-    load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[cursorStar]);
-    load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    overrideUIPartTexture(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[cursorStar]);
+    overrideUIPartTexture(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
 }
 
 static inline UIRecord *cpuRosterCursorRecord(MenuScene *scene, s32 position) {

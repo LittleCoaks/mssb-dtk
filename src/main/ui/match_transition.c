@@ -5,9 +5,9 @@
 #include "static/UnknownHomes_Static.h"
 
 extern s8 loadingScreenWeights[][3];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
-int calledWhenStartingMatch(void) {
+int pickLoadingTip(void) {
     s16 candidates[10][2];
     s32 count;
     s32 total;
@@ -27,7 +27,7 @@ int calledWhenStartingMatch(void) {
     for (i = 0, count = 0, total = 0; i < 0x11; i++) {
         s8 *entry = loadingScreenWeights[i];
 
-        if ((entry[0] < 0 || g_d_GameSettings.StadiumID == entry[0]) && lbl_8037169C.textureFileLast != i) {
+        if ((entry[0] < 0 || g_d_GameSettings.StadiumID == entry[0]) && sceneTransition.textureFileLast != i) {
             if (g_d_GameSettings._00 & (1 << i)) {
                 candidates[count][0] = entry[2];
             } else {
@@ -50,14 +50,14 @@ int calledWhenStartingMatch(void) {
     return 0;
 }
 
-BOOL fn_80020218(void) {
-    if (lbl_8037169C.state == SCENE_TRANSITION_LOADING_IN || lbl_8037169C.state == SCENE_TRANSITION_LOADING_HOLD ||
-        lbl_8037169C.state == SCENE_TRANSITION_LOADING_OUT) {
+BOOL isLoadingTransitionActive(void) {
+    if (sceneTransition.state == SCENE_TRANSITION_LOADING_IN || sceneTransition.state == SCENE_TRANSITION_LOADING_HOLD ||
+        sceneTransition.state == SCENE_TRANSITION_LOADING_OUT) {
         return TRUE;
     }
     return FALSE;
 }
 
 void freeSceneTransitionTexture(void) {
-    freeAlignedMemoryBlock(lbl_8037169C.texture);
+    freeAlignedMemoryBlock(sceneTransition.texture);
 }

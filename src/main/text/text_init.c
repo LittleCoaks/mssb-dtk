@@ -10,8 +10,8 @@ void initTextRendering(void) {
 
     screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED] = (TextBank*)screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
     screenTextArray.digitGlyphs = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[1];
-    screenTextArray.unk7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[2];
-    screenTextArray.unk7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
+    screenTextArray._7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[2];
+    screenTextArray._7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
     screenTextArray.glyphBase = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[5];
 
     src = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[6];

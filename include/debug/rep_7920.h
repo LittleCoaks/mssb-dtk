@@ -15,8 +15,8 @@ typedef struct HandTrackRef {
     /*0x04*/ void *keys; // points at HandTrackSource.keys, not at the keys
 } HandTrackRef;
 
-/* Playback of one hand track. Same layout as ActRelatedCtl (main/model/actor_util.h), whose
- * fn_80024DB0 advances it. */
+/* Playback of one hand track. Same layout as MorphTrackState (main/model/actor_util.h), whose
+ * advanceMorphTrack advances it. */
 typedef struct HandTrack {
     /*0x00*/ f32 frame;
     /*0x04*/ f32 speed;

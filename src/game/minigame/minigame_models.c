@@ -139,7 +139,7 @@ static inline PMMeshC* pmGetFirstMesh(int idx) {
     return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
-extern void fn_80033B58(void* tex, int sub, int a, int b);
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 static inline void pmSetupQuadState(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -163,16 +163,16 @@ static inline void pmSetupQuadState(void) {
 }
 
 static inline void pmSetupQuadCamera(int sub) {
-    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(getCurrentDrawView())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
-    fn_80033B58(*(void**)(g_MatchHudState + 0x6C), sub, 0, 0);
+    GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
+    loadParticleTexture(*(void**)(g_MatchHudState + 0x6C), sub, 0, 0);
 }
 
 extern u8 g_System[0x30];
 #define PauseSimulation g_System[0x28]
 
-extern void fn_80062C24(VecXYZ* pos);
+extern void spawnPitchingMachineFlash(VecXYZ* pos);
 
 #define PM_COMMON_MODEL_COUNT 27
 #define PM_PIRANHA_MODEL 17
@@ -181,7 +181,7 @@ extern void fn_80062C24(VecXYZ* pos);
 /* The first effect's controller starts at g_MatchHudState + 0x10. */
 typedef struct {
     /*0x00*/ void* files[1];
-    /*0x04*/ ActRelatedEffect effects[1];
+    /*0x04*/ MorphEffect effects[1];
     /*0x60*/ void* skin;
     /*0x64*/ void* textures[3];
     /*0x70*/ ANIMBank* animations[3];
@@ -193,9 +193,9 @@ static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 
-extern void fn_80035B50(int arg);
-extern void fn_80018B38(void);
-extern void fn_80011B64(int player);
+extern void freeUIContainer(int arg);
+extern void freeMinigameAnimBanks(void);
+extern void releaseObjectParts(int player);
 extern void DOClearTevSetupCallback(void);
 
 static inline void pmDisableWallBallEffects(void) {
@@ -290,7 +290,7 @@ void mm_ParseCommonArchive(void) {
     for (j = 0; j < (int)ARRAY_SIZE(PM_ASSETS.effects); j++) {
         entry = &file[i];
         PM_ASSETS.files[j] = (u8*)file + entry[0];
-        PM_ASSETS.effects[j].header = (ActRelatedHeader*)((u8*)file + entry[1]);
+        PM_ASSETS.effects[j].header = (MorphFileHeader*)((u8*)file + entry[1]);
         i += 2;
     }
     PM_ASSETS.skin = (u8*)file + file[i++];
@@ -323,11 +323,11 @@ void mm_ParseCommonArchive(void) {
         UpdateTexturePalettePointers(geo, tex);
     }
     for (i = 0; i < (int)ARRAY_SIZE(PM_ASSETS.effects); i++) {
-        adjustInternalPointers(PM_ASSETS.files[i]);
-        actRelated(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
-        actorRelated(&PM_ASSETS.effects[i], 0, 0);
+        relocateMorphFile(PM_ASSETS.files[i]);
+        bindMorphFile(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
+        selectMorphTrack(&PM_ASSETS.effects[i], 0, 0);
         if (i == 0) {
-            PM_ASSETS.effects[i].ctl.s0E = 1;
+            PM_ASSETS.effects[i].ctl.loopsLeft = 1;
         }
     }
     convertTextureHeader(PM_ASSETS.textures[0]);
@@ -340,7 +340,7 @@ void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin)
     int i;
 
     for (i = start; i < start + count; i++) {
-        animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
+        initActorObjectEntry(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
         storeActorDrawArgs(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -390,7 +390,7 @@ void mm_UnloadModels(void) {
 
     if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) && g_Minigame.retryInd == 0) {
         for (i = 0; i < 4; i++) {
-            fn_80011B64(i);
+            releaseObjectParts(i);
         }
     }
     for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
@@ -419,16 +419,16 @@ void mm_CleanupResources(void) {
         hugeAnimStruct.actorCount = 0;
     }
     hugeAnimStruct._307E = 0;
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
-    fn_80035B50(0xD);
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
+    freeUIContainer(0xD);
     cleanupStadium();
     freeStadiumFile();
-    fn_80018B38();
+    freeMinigameAnimBanks();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();
-    fn_80035B50(0x11);
+    freeUIContainer(0x11);
 }
 
 // .text:0x0011CD00 size:0x204 mapped:0x8075BD94
@@ -440,8 +440,8 @@ void mm_LoadBobombDerbyModels(void) {
     mm_LoadModelAsset(13, 0, 1, 0, 0);
     mm_LoadModelAsset(14, 1, 1, 0, 0);
     mm_LoadModelAsset(15, 2, 1, 0, 0);
-    PM_ASSETS.effects[0].ctl.f04 = 0.5f;
-    ACTActorRelated(PM_ASSETS.files[0], PM_MODEL(2));
+    PM_ASSETS.effects[0].ctl.speed = 0.5f;
+    bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
@@ -585,17 +585,17 @@ void mm_UpdatePitchingMachine(void) {
         fx->visible = TRUE;
         mm_PlacePitchingMachine(fx, idx);
         if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_WINDUP && PauseSimulation == 0) {
-            ActRelatedCtl* state = &PM_ASSETS.effects[0].ctl;
+            MorphTrackState* state = &PM_ASSETS.effects[0].ctl;
 
             if (state != NULL) {
                 PM_ASSETS.effects[0].ctl.active = 1;
             }
-            fn_80024DB0((u8*)state);
-            fn_80024FA4((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
+            advanceMorphTrack((u8*)state);
+            applyMorphTrack((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
         } else if (g_Pitcher.pitcherActionState < PITCHER_ACTION_STATE_WINDUP) {
-            if (PM_ASSETS.effects[0].ctl.s0E == FALSE) {
-                PM_ASSETS.effects[0].ctl.f00 = PM_ASSETS.effects[0].ctl.s0C = 0;
-                PM_ASSETS.effects[0].ctl.s0E = TRUE;
+            if (PM_ASSETS.effects[0].ctl.loopsLeft == FALSE) {
+                PM_ASSETS.effects[0].ctl.time = PM_ASSETS.effects[0].ctl.keyIndex = 0;
+                PM_ASSETS.effects[0].ctl.loopsLeft = TRUE;
             }
         }
     }
@@ -620,7 +620,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    fn_80062C24(&v);
+                    spawnPitchingMachineFlash(&v);
                     callSfx(0x2D6);
                 }
                 fx->pos.z += machineRecoil;
@@ -767,7 +767,7 @@ void mm_StartWallAnim(int idx, int kind) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x0011A350 size:0x3C mapped:0x807593E4
@@ -950,7 +950,7 @@ void mm_StartBarrelAnim(int idx) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x00119C34 size:0x74 mapped:0x80758CC8
@@ -970,7 +970,7 @@ void mm_StartBarrelMachineAnim(void) {
     obj->speedPending = 1;
     obj->frame = 0.0f;
     obj->framePending = 1;
-    obj->boneParam = 2;
+    obj->loopAnim = 2;
 }
 
 // .text:0x00119934 size:0x300 mapped:0x807589C8
@@ -1285,9 +1285,9 @@ void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
     obj->frame = frame + mm_piranhaAnimStartFrames[kind];
     obj->framePending = 1;
     if (flag) {
-        obj->boneParam = 3;
+        obj->loopAnim = 3;
     } else {
-        obj->boneParam = 2;
+        obj->loopAnim = 2;
     }
     sp->anim = kind;
     sp->animFrames = frame;

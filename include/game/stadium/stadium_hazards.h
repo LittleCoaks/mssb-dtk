@@ -124,7 +124,7 @@ typedef struct _StadiumLightInput {
     GXColor color;
 } StadiumLightInput;
 
-extern StadiumLightInput lbl_80367318[4];
+extern StadiumLightInput sceneLights[4];
 
 // State of the full-screen blur; the same struct as UIBlurState in main/graphics/screen_capture.c.
 typedef struct _StadiumBlurState {
@@ -146,7 +146,7 @@ typedef struct _StadiumBlurState {
     /*0x1E*/ u8 _1E[2];
 } StadiumBlurState; // size: 0x20
 
-extern StadiumBlurState lbl_803C5090;
+extern StadiumBlurState screenBlurState;
 
 // The state block in main/system/main.c, a plain u8[0x30] there.
 extern struct {

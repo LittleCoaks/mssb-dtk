@@ -52,7 +52,7 @@ extern u8 practiceMenu_typeIconOrder[];
 extern u8 charSelect_handednessIconFrames[];
 extern u8 characterVariantIconFrames[][5];
 
-extern void fn_80011BE4(int arg0);
+extern void releaseAnimObject(int arg0);
 extern void messageBox_init(void);
 extern void charGrid_close(int arg0);
 extern void charGrid_init(void);
@@ -84,7 +84,7 @@ typedef struct PracticeScene {
 #define PRACTICE_RECORD_AT(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 void animatePracticeScene(void) {
@@ -399,8 +399,8 @@ void practiceMenu_subMenu_init(void) {
     scene->_22 = 0xFFFF;
     i = 0;
     do {
-        load_Icon(scene, i + 2, 1, 0x77, i);
-        load_Icon(scene, i + 2, 2, 0x77, i + 4);
+        overrideUIPartTexture(scene, i + 2, 1, 0x77, i);
+        overrideUIPartTexture(scene, i + 2, 2, 0x77, i + 4);
         if (g_Practice.practiceMenuScreen == 5 || g_Practice.practiceMenuScreen == 6) {
             PRACTICE_RECORD_AT(scene, 0xA, i)->flags &= ~UI_FLAG_VISIBLE;
         } else if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][i] == 0) {
@@ -493,7 +493,7 @@ void practiceMenu_subMenu_update(void) {
                 text_freeBlock(scene->channels[i]);
             }
         }
-        fn_8000F8F4(scene);
+        detachSceneText(scene);
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -601,8 +601,8 @@ void practiceInstruction_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceInstruction_uiRecords);
     PRACTICE_RECORD(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
-    load_Icon(scene, 0xD, 1, 0xE, g_Practice.practiceLevel);
-    load_Icon(scene, 0xD, 2, 0xE, g_Practice.practiceLevel);
+    overrideUIPartTexture(scene, 0xD, 1, 0xE, g_Practice.practiceLevel);
+    overrideUIPartTexture(scene, 0xD, 2, 0xE, g_Practice.practiceLevel);
     g_Practice.laukituTextChannelIndex = -1;
     g_Practice.diagramTextChannelIndex = -1;
     scene->_18 = 0;
@@ -623,7 +623,7 @@ void practiceInstruction_update(void) {
             g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 9, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].justify = 0;
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].verticalAlign = 1;
-            practiceTextRelated(g_Practice.laukituTextChannelIndex, 2, 0);
+            text_startLetterReveal(g_Practice.laukituTextChannelIndex, 2, 0);
             g_Practice.diagramTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 10, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].justify = 1;
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].verticalAlign = 1;
@@ -640,7 +640,7 @@ void practiceInstruction_update(void) {
             if (g_Practice.diagramPanelShown != 0) {
                 if (frame <= 0xF) {
                     record->playMode = UI_PLAY_FORWARD;
-                } else if (record->unk69[0] == 2) {
+                } else if (record->animResult == 2) {
                     flag = TRUE;
                 }
             } else if (frame > 0xF) {
@@ -678,7 +678,7 @@ void practiceInstruction_update(void) {
             g_Practice.diagramTitleTextIndex = -1;
             text_setPtrToWhereCharsAreStored(g_Practice.diagramTextChannelIndex, TEXT_BANK_PRACTICE, g_Practice.diagramTitleTextIndex_stored);
         }
-        g_Practice.currentMessageDoneTyping = screenTextArray.blocks[g_Practice.laukituTextChannelIndex].unk34;
+        g_Practice.currentMessageDoneTyping = screenTextArray.blocks[g_Practice.laukituTextChannelIndex].doneTyping;
     } else {
         g_Practice.currentMessageDoneTyping = 1;
         if (g_Practice.laukituTextChannelIndex >= 0) {
@@ -688,7 +688,7 @@ void practiceInstruction_update(void) {
             text_freeBlock(g_Practice.diagramTextChannelIndex);
         }
         if (g_Practice.laukituTextChannelIndex >= 0 || g_Practice.diagramTextChannelIndex >= 0) {
-            fn_8000F8F4(scene);
+            detachSceneText(scene);
         }
         menuNumber[0x26] = 1;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -783,7 +783,7 @@ void practiceGoalHud_update(void) {
             }
         }
         if (freed) {
-            fn_8000F8F4(scene);
+            detachSceneText(scene);
         }
         g_MatchHudState[0xC6] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -794,11 +794,11 @@ void practiceGoalHud_update(void) {
 void practiceGoalHud_updateCounter(PracticeScene* scene) {
     int count = guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel];
 
-    load_Icon(scene, 1, 3, 0x32, count);
-    load_Icon(scene, 1, 4, 0x32, count);
+    overrideUIPartTexture(scene, 1, 3, 0x32, count);
+    overrideUIPartTexture(scene, 1, 4, 0x32, count);
     count = g_Practice.goalProgress;
-    load_Icon(scene, 1, 1, 0x32, count);
-    load_Icon(scene, 1, 2, 0x32, count);
+    overrideUIPartTexture(scene, 1, 1, 0x32, count);
+    overrideUIPartTexture(scene, 1, 2, 0x32, count);
     if (count != scene->_1A) {
         UIRecord* record = PRACTICE_RECORD(scene, 1);
 
@@ -868,7 +868,7 @@ void practiceGuidedMessage_update(void) {
         scene->_1E = text_initializeNewChannel((UnkText988Arg*)scene, 4, 0, TEXT_BANK_PRACTICE, 0, 0);
         screenTextArray.blocks[scene->_1E].justify = 0;
         screenTextArray.blocks[scene->_1E].verticalAlign = 1;
-        practiceTextRelated(scene->_1E, 2, 0);
+        text_startLetterReveal(scene->_1E, 2, 0);
         scene->_1C++;
     } else if (scene->_1C == 1) {
         UIRecord* record = PRACTICE_RECORD(scene, 0);
@@ -899,12 +899,12 @@ void practiceGuidedMessage_update(void) {
     if (g_Practice.frames_onGuidedMessage == 1) {
         text_setPtrToWhereCharsAreStored(scene->_1E, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
     }
-    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].unk34;
+    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].doneTyping;
     return;
 
 remove:
     text_freeBlock(scene->_1E);
-    fn_8000F8F4(scene);
+    detachSceneText(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }

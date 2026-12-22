@@ -7,10 +7,10 @@
 void initActorArray(int count) {
     int i;
 
-    lbl_8017EBB0[0] = _OSAllocFromHeap(0x20, count * ACTOR_BUFFER_SIZE);
+    actorBuffers[0] = _OSAllocFromHeap(0x20, count * ACTOR_BUFFER_SIZE);
     i = 1;
     do {
-        lbl_8017EBB0[i] = lbl_8017EBB0[i - 1] + ACTOR_BUFFER_SIZE;
+        actorBuffers[i] = actorBuffers[i - 1] + ACTOR_BUFFER_SIZE;
     } while (++i < count);
     actorSize = ACTOR_BUFFER_SIZE;
     hugeAnimStruct.actorTables[0] = ActorObjectInitTable(13);

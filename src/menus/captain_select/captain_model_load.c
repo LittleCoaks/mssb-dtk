@@ -264,12 +264,12 @@ extern GameSetUpStep gameSetUpStep;
 void *getAnimObjectActor(void *obj);
 void fn_800B2C08(void *actor, u16 arg1);
 void ACTShareBoneDisplayObject(void *actor, u16 boneIdx, s32 arg2, s32 arg3);
-void fn_800126EC(void *buf, void *tex, s32 *arg);
-void fn_80014990(s32 idx, void *file0, void *file1);
-void fn_800638B4(void *slot, void *entry);
-void fn_8004B7B4(void *slot, void *entry);
-void fn_80014204(s32 count);
-void *initObjectBuffers(void);
+void setupHandItemModel(void *buf, void *tex, s32 *arg);
+void bindObjectHandPose(s32 idx, void *file0, void *file1);
+void setDonkeyKongMirrorCallback(void *slot, void *entry);
+void hideBowserJrSpareHandPart(void *slot, void *entry);
+void allocHandItemSets(s32 count);
+void *initHandItemActorBuffers(void);
 
 void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam);
 void fn_2_19224(ActorObjectTable *table);
@@ -314,7 +314,7 @@ void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam) {
                 f32 h = obj->_38 / 1280.0f;
                 C_MTXFrustum(proj, -0.175f + h, 0.175f + h, 0.25f + w, -0.25f + w, 1.0f, 512.0f);
                 GXSetProjection(proj, GX_PERSPECTIVE);
-                sknRelated(e, cam);
+                drawActorObjectEntry(e, cam);
             }
         }
     }
@@ -339,19 +339,19 @@ void fn_2_19224(ActorObjectTable *table) {
                 if (e->speedPending != 0) {
                     ACTSetSpeed(e->actor, e->speed);
                 }
-                bp = e->boneParam;
+                bp = e->loopAnim;
                 if (bp & 2) {
                     updateBoneParam(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->unk68);
+                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
-                    fn_800BDA24(e);
+                    applyActorControl(e);
                 }
                 e->actor->unk98 = 1;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
-                e->boneParam &= 1;
+                e->loopAnim &= 1;
             }
         }
     }
@@ -377,19 +377,19 @@ void fn_2_190DC(ActorObjectTable *table) {
                 if (e->speedPending != 0) {
                     ACTSetSpeed(e->actor, e->speed);
                 }
-                bp = e->boneParam;
+                bp = e->loopAnim;
                 if (bp & 2) {
                     updateBoneParam(e->actor, (u8)(bp & 1));
                 }
-                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->unk68);
+                Set_FUN_800b2b6c((UnkB2B4C *)e->actor, e->mirrorBones);
                 if (e->applyControl != 0) {
-                    fn_800BDA24(e);
+                    applyActorControl(e);
                 }
                 e->actor->unk98 = 1;
                 e->animPending = 0;
                 e->framePending = 0;
                 e->speedPending = 0;
-                e->boneParam &= 1;
+                e->loopAnim &= 1;
             }
         }
     }
@@ -661,8 +661,8 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
 // .text:0x00017ED8 size:0x270 mapped:0x80656F6C
 void fn_2_17ED8(void) {
     fn_2_17C88();
-    fn_80014204(capSelectState.modelSlotCount);
-    hugeAnimStruct._013C = initObjectBuffers();
+    allocHandItemSets(capSelectState.modelSlotCount);
+    hugeAnimStruct._013C = initHandItemActorBuffers();
     initActorArray(4);
 }
 
@@ -798,7 +798,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     anim = slot->_10[5] = (void *)slot->files[4];
     ANIMGet(slot->_10[5]);
     entry = getAnimObjectActor(slot);
-    characterAndBallDisplayRelated(entry, idx, idx, layout, anim, (int)skn);
+    initCharacterActorEntry(entry, idx, idx, layout, anim, (int)skn);
 
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
     bank = slot->_10[5];
@@ -826,7 +826,7 @@ void captainSelectLoad_setupModel(u8 idx) {
     e->speedPending = 1;
     fn_800B2C08(hugeAnimStruct.actorTables[0]->entries[idx].actor,
                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->boneSlots[4] : BONE_SLOT_NONE);
-    initShortsHandleCompressedDiskReads((ShortsTableOwner *)hugeAnimStruct.objectPtrs[idx]);
+    initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[idx]);
     pos = (VecXYZ *)lbl_2_data_20F8[idx];
     slot->_34 = pos->x;
     slot->_38 = pos->y;
@@ -873,9 +873,9 @@ void captainSelectLoad_setupModel(u8 idx) {
     if (slot->files[5] != 0) {
         slot->entry = &hugeAnimStruct.recordObjects[idx];
         capEntry->bufs[0].buffer = slot->files;
-        fn_800126EC(capEntry, tex, &lbl_2_data_278C[0]);
+        setupHandItemModel(capEntry, tex, &lbl_2_data_278C[0]);
         capEntry->bufs[1].buffer = slot->files;
-        fn_800126EC(&capEntry->bufs[1], tex, &lbl_2_data_278C[1]);
+        setupHandItemModel(&capEntry->bufs[1], tex, &lbl_2_data_278C[1]);
     }
 
     if (isSpecialHandChar(slot->charID) & 1) {
@@ -904,21 +904,21 @@ void captainSelectLoad_setupModel(u8 idx) {
     if (file13 != NULL) {
         file14 = (void *)slot->files[14];
         if (file14 != NULL) {
-            adjustInternalPointers(file13);
-            fn_80014990(idx, file13, file14);
-            ACTActorRelated(file13, entry);
+            relocateMorphFile(file13);
+            bindObjectHandPose(idx, file13, file14);
+            bindMorphTracksToActor(file13, entry);
         }
     }
     slot->entry->_CC = 1;
-    slot->entry->bufs[1].effect.ctl.f04 = 0.5f;
-    slot->entry->bufs[0].effect.ctl.f04 = 0.5f;
+    slot->entry->bufs[1].effect.ctl.speed = 0.5f;
+    slot->entry->bufs[0].effect.ctl.speed = 0.5f;
     switch (slot->charID) {
     case CHAR_ID_DK:
-        fn_800638B4(slot, entry);
+        setDonkeyKongMirrorCallback(slot, entry);
         break;
     case CHAR_ID_BOWSERJR:
         slot->_25C = 1;
-        fn_8004B7B4(slot, entry);
+        hideBowserJrSpareHandPart(slot, entry);
         break;
     }
     fn_2_16A98(idx, 0, TRUE, 0, 0, 0, 0);
@@ -989,7 +989,7 @@ void fn_2_16CE0(void) {
     }
 }
 
-static inline void checkCaptainEffect(const ActRelatedEffect *effect) {
+static inline void checkCaptainEffect(const MorphEffect *effect) {
     if (effect == NULL) {
         return;
     }
@@ -1024,13 +1024,13 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
         }
         seq = lbl_2_data_2794[animIdx];
         if (obj->_2C != NULL) {
-            actorRelated(obj->_2C + 4, 5, seq);
+            selectMorphTrack(obj->_2C + 4, 5, seq);
         }
         if (obj->entry != NULL && obj->entry->_CC != 0) {
             checkCaptainEffect(&obj->entry->bufs[1].effect);
-            actorRelated(&obj->entry->bufs[1].effect, 5, seq);
+            selectMorphTrack(&obj->entry->bufs[1].effect, 5, seq);
             checkCaptainEffect(&obj->entry->bufs[0].effect);
-            actorRelated(&obj->entry->bufs[0].effect, 5, seq);
+            selectMorphTrack(&obj->entry->bufs[0].effect, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
             void *bank = obj->_10[boneKind];
@@ -1048,9 +1048,9 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             }
         }
         if (loop != 0) {
-            e->boneParam = 3;
+            e->loopAnim = 3;
         } else {
-            e->boneParam = 2;
+            e->loopAnim = 2;
         }
         e->frame = frameScale * obj->_4C;
         e->framePending = TRUE;

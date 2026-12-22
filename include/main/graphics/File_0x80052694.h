@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 extern int scissorMode;
-extern int currentMode;
+extern int currentDrawView;
 
 void setScissorAndProjection(int mode);
 

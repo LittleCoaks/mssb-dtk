@@ -268,7 +268,7 @@ typedef struct _InMemFielder {
     /*0x174*/ f32 knockOutVelo;
     /*0x178*/ s16 rosterLocation;
     /*0x17A*/ s16 CharID;
-    /*0x17C*/ s16 unused_missionRelated;
+    /*0x17C*/ s16 unused_scoutFlagCharIndex;
     /*0x17E*/ s16 numFramesToGetToAutoLocation;
     /*0x180*/ s16 playerAngleFromHome;
     /*0x182*/ s16 angleOfFieldersStartingPosition;
@@ -339,7 +339,7 @@ typedef struct _InMemFielder {
     /*0x1E4*/ u8 _01E4;
     /*0x1E5*/ u8 stanceCode;
     /*0x1E6*/ u8 terrainUnderfoot;
-    /*0x1E7*/ u8 always0_forcePlayRelated;
+    /*0x1E7*/ u8 always0_blocksForceOut;
     /*0x1E8*/ u8 unknown_Unused;
     /*0x1E9*/ u8 playerNeedsToMoveToCatchThrowInd;
     /*0x1EA*/ u8 unused_alwaysSetTo0;
@@ -348,7 +348,7 @@ typedef struct _InMemFielder {
     /*0x1ED*/ u8 animatingActionInd;
     /*0x1EE*/ u8 hitKnockbackCountdown;
     /*0x1EF*/ u8 stunFramesOnFireBall;
-    /*0x1F0*/ u8 unused_jumpActiveOrRunningCatchRelated;
+    /*0x1F0*/ u8 unused_movedThisFrame;
     /*0x1F1*/ u8 unused_initSomeDugoutBehaviour;
     /*0x1F2*/ u8 _01F2;
     /*0x1F3*/ u8 runningVsLookingAngleCode;

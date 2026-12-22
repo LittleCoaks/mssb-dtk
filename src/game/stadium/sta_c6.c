@@ -323,37 +323,37 @@ void loadToyField(void** files) {
     ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, sizeof(toyFieldFileTypes) * sizeof(u32));
     processStadiumFileObjects(toyFieldFileTypes, sizeof(toyFieldFileTypes), (u8*)files, ids);
     TOY_ANIM_TABLE = ActorObjectInitTable(TOY_ACTOR_COUNT);
-    animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        animateBallRelated(TOY_ANIM_TABLE, TOY_TYPE_PROP + i, TOY_TYPE_PROP + i, files[ids[i + 17]], 0, 0);
+        initActorObjectEntry(TOY_ANIM_TABLE, TOY_TYPE_PROP + i, TOY_TYPE_PROP + i, files[ids[i + 17]], 0, 0);
         actorSetAnimBank(&TOY_MODELS[TOY_TYPE_PROP + i], (u32)files[ids[i + 17] + 2]);
     }
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_GROUND_EXTRA, TOY_ACTOR_GROUND_EXTRA, files[ids[24]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_WALL_EXTRA, TOY_ACTOR_WALL_EXTRA, files[ids[25]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_PROP_OVERLAY, TOY_ACTOR_PROP_OVERLAY, files[ids[26]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_GROUND_EXTRA, TOY_ACTOR_GROUND_EXTRA, files[ids[24]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_WALL_EXTRA, TOY_ACTOR_WALL_EXTRA, files[ids[25]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_PROP_OVERLAY, TOY_ACTOR_PROP_OVERLAY, files[ids[26]], 0, 0);
     actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_PROP_OVERLAY], (u32)files[ids[26] + 2]);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_WALL_LIGHTS, TOY_ACTOR_WALL_LIGHTS, files[ids[27]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_BASE_LIGHTS, TOY_ACTOR_BASE_LIGHTS, files[ids[28]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_20_TO_340, TOY_ACTOR_ANIM_20_TO_340, files[ids[29]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_WALL_LIGHTS, TOY_ACTOR_WALL_LIGHTS, files[ids[27]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_BASE_LIGHTS, TOY_ACTOR_BASE_LIGHTS, files[ids[28]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_20_TO_340, TOY_ACTOR_ANIM_20_TO_340, files[ids[29]], 0, 0);
     actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340], (u32)files[ids[29] + 2]);
     toyActSetFrame(&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340], 20.0f);
     setActorAnimFrame(TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340].actor, TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340].frame);
-    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_60_TO_420, TOY_ACTOR_ANIM_60_TO_420, files[ids[30]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_60_TO_420, TOY_ACTOR_ANIM_60_TO_420, files[ids[30]], 0, 0);
     actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420], (u32)files[ids[30] + 2]);
     toyActSetFrame(&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420], 60.0f);
     setActorAnimFrame(TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420].actor, TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420].frame);
@@ -905,7 +905,7 @@ void toyField_drawPanel(StadiumObject* object) {
     toyField_writePanelColors(obj);
     toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
         obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->unk18;
     }
 }
@@ -918,7 +918,7 @@ void toyField_drawPanel_unused(StadiumObject* object) {
     toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
         toyField_writePanelColors(obj);
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_ballResult != 0 &&
         g_Minigame.toyField_ballResult == panelResults[obj->type] && confirmedPanel == obj->slot &&
@@ -954,10 +954,10 @@ void toyField_drawPropOverlay(StadiumObject* object) {
     if (obj->extraModel != NULL) {
         memcpy(&obj->extraModel->control, obj, sizeof(obj->extraModel->control));
         setActorAnimFrame(overlay, frame);
-        fn_800BDA24(obj->extraModel);
+        applyActorControl(obj->extraModel);
         obj->extraModel->actor->unk98 =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
-        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
 }
 
@@ -1280,10 +1280,10 @@ void toyField_updatePanelMatrices(ToyFieldObj* obj) {
             }
         }
         obj->extraModel->actor->unk98 =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, getDrawCamera(getCurrentDrawView())->view);
     }
     obj->model->actor->unk98 =
-        fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
+        fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, getDrawCamera(getCurrentDrawView())->view);
 }
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0

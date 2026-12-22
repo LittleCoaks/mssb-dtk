@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 #include "main/ui/scene_transition.h"
 
-void challenge_setTransitionScreenCharacterPortrait(E(u8, SCENE_TRANSITION) request, s8 charID);
+void changeSceneWithPortrait(E(u8, SCENE_TRANSITION) request, s8 charID);
 
 #endif // !__UI_FILE_0X800203E0_H_

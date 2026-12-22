@@ -24,7 +24,7 @@
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern u8 lineUpInfoStruct[0x48];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
 extern CaptainLoadFlags lbl_2_bss_100B4;
@@ -39,7 +39,7 @@ void stadiumSelect_startUiTasks(void);
 void stadiumSelect_startScene(void);
 s32 messageBox_handleInput(u16 arg0);
 void messageBox_close(void);
-void unregisterObjectByID(s32 id);
+void unregisterUIContainer(s32 id);
 void messageBox_init(void);
 void stopMenuMusic(void);
 
@@ -377,10 +377,10 @@ void selectStadiumScreen(void) {
             loadDemoMatch(0xC, 1, 1);
             ss = lbl_803CBCD8;
             ss[4] = 1;
-            unregisterObjectByID(0xF);
-            unregisterObjectByID(0x12);
-            unregisterObjectByID(9);
-            unregisterObjectByID(6);
+            unregisterUIContainer(0xF);
+            unregisterUIContainer(0x12);
+            unregisterUIContainer(9);
+            unregisterUIContainer(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;

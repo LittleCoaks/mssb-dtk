@@ -90,7 +90,7 @@ extern StadiumCrowdSeat marioCrowdAltSeats[16];
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
 static u8 lbl_3_bss_9FCC[0xC];
-static ActRelatedEffect marioSeaMorph;
+static MorphEffect marioSeaMorph;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;
 static u8* noiseTex;
@@ -133,37 +133,37 @@ void loadMarioStadium(void** files) {
     stadiumObjectCollision.propCount = treeCount + 3;
     MARIO_ACTORS = ActorObjectInitTable(treeCount + 3);
     slot = 0;
-    animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[1]], 0, 0);
+    initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[1]], 0, 0);
     slot++;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[4]], (int)files[ids[4] + 2], 0);
+        initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[4]], (int)files[ids[4] + 2], 0);
         actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[4] + 2]);
     } else {
-        animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[2]], (int)files[ids[2] + 2], 0);
+        initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[2]], (int)files[ids[2] + 2], 0);
         actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[2] + 2]);
     }
     slot++;
     for (i = 0; i < treeCount; slot++, i++) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
+            initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
             actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[5] + 2]);
         } else {
-            animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
+            initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
             actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[3] + 2]);
         }
     }
-    animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[6]], 0, 0);
+    initActorObjectEntry(MARIO_ACTORS, slot, slot, files[ids[6]], 0, 0);
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
         storeActorDrawArgs(&MARIO_ACTORS->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[7]] != NULL) {
-        adjustInternalPointers(files[ids[7]]);
-        ACTActorRelated(files[ids[7]], &MARIO_ACTORS->entries[0]);
+        relocateMorphFile(files[ids[7]]);
+        bindMorphTracksToActor(files[ids[7]], &MARIO_ACTORS->entries[0]);
         marioSeaMorph.header = files[ids[8]];
-        actRelated(files[ids[7]], &marioSeaMorph);
-        actorRelated(&marioSeaMorph, 0, 0);
+        bindMorphFile(files[ids[7]], &marioSeaMorph);
+        selectMorphTrack(&marioSeaMorph, 0, 0);
     }
 
     size = 20 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? MARIO_CROWD_DATA_SIZE : 0);
@@ -497,11 +497,11 @@ void marioStadium_updateCrowdForCamera(void) {
         return;
     }
     GXSetZCompLoc(GX_DISABLE);
-    mode = returnsCurrentMode();
+    mode = getCurrentDrawView();
     switch (g_GameLogic.gameStatus) {
     default:
         if (g_Stats.replayInd == 0) {
-            cam = returnFloatFromModeIndex(mode);
+            cam = getDrawCamera(mode);
             PSVECSubtract(&cam->target, &cam->eye, &view);
             view.y = 0.0f;
             reach = wave->cosAngle * PSVECMag(&view);

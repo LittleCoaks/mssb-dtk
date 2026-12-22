@@ -72,8 +72,8 @@ static u8 firstKlaptrapObj;
 static u8 lowerSurfaceObj;
 static u8 firstBarrelActor;
 static u8 brokenBarrelActor;
-static ActRelatedEffect lowerSurfaceEffect;
-static ActRelatedEffect upperSurfaceEffect;
+static MorphEffect lowerSurfaceEffect;
+static MorphEffect upperSurfaceEffect;
 static u8 ambientSoundPaused;
 static u32 klaptrapAnimBanks[2];
 static GXTexObj jungleIndTexObj;
@@ -257,30 +257,30 @@ void loadDKJungle(void** files) {
     actorIdx = 0;
     firstBarrelActor = firstActor = actorIdx;
     for (i = 0; i < barrelTotal; actorIdx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[1]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[1]], 0, 0);
         actorSetAnimBank(getJungleActor(actorIdx), (u32)files[ids[1] + 2]);
     }
     brokenBarrelActor = actorIdx;
     breakingBarrelActor = actorIdx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[2]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[2]], 0, 0);
     breakingBarrel = getJungleActor(actorIdx);
     actorSetAnimBank(breakingBarrel, (u32)files[ids[2] + 2]);
-    getJungleActor(actorIdx)->boneParam = 2;
-    updateBoneParam(getJungleActor(actorIdx)->actor, getJungleActor(actorIdx)->boneParam & 1);
+    getJungleActor(actorIdx)->loopAnim = 2;
+    updateBoneParam(getJungleActor(actorIdx)->actor, getJungleActor(actorIdx)->loopAnim & 1);
     cannonActor = actorIdx + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 1), (u8)(actorIdx + 1), files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 1), (u8)(actorIdx + 1), files[ids[3]], 0, 0);
     actorIdx += 2;
     firstKlaptrapActor = actorIdx;
     for (i = 0; i < klaptrapTotal; actorIdx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[4]], 0, (int)files[ids[4] + 2]);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[4]], 0, (int)files[ids[4] + 2]);
         allocStadiumBoneAnimPipes(getJungleActor(actorIdx));
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[5]], 0, 0);
     lowerSurfaceActor = actorIdx + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], lowerSurfaceActor, lowerSurfaceActor, files[ids[6]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 2), (u8)(actorIdx + 2), files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], lowerSurfaceActor, lowerSurfaceActor, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 2), (u8)(actorIdx + 2), files[ids[7]], 0, 0);
     distortionActor = getJungleActor(actorIdx + 2);
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 3), (u8)(actorIdx + 3), files[ids[8]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(actorIdx + 3), (u8)(actorIdx + 3), files[ids[8]], 0, 0);
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
     for (i = 0; i < (u8)(propCount + 4); i++) {
@@ -288,17 +288,17 @@ void loadDKJungle(void** files) {
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
-    adjustInternalPointers(files[ids[14]]);
-    ACTActorRelated(files[ids[14]], getJungleActor(lowerSurfaceActor));
+    relocateMorphFile(files[ids[14]]);
+    bindMorphTracksToActor(files[ids[14]], getJungleActor(lowerSurfaceActor));
     lowerSurfaceEffect.header = files[ids[15]];
-    actRelated(files[ids[14]], &lowerSurfaceEffect);
-    actorRelated(&lowerSurfaceEffect, 0, 0);
-    lowerSurfaceEffect.ctl.f04 = 0.3f;
-    adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], getJungleActor(actorIdx));
+    bindMorphFile(files[ids[14]], &lowerSurfaceEffect);
+    selectMorphTrack(&lowerSurfaceEffect, 0, 0);
+    lowerSurfaceEffect.ctl.speed = 0.3f;
+    relocateMorphFile(files[ids[12]]);
+    bindMorphTracksToActor(files[ids[12]], getJungleActor(actorIdx));
     upperSurfaceEffect.header = files[ids[13]];
-    actRelated(files[ids[12]], &upperSurfaceEffect);
-    actorRelated(&upperSurfaceEffect, 0, 0);
+    bindMorphFile(files[ids[12]], &upperSurfaceEffect);
+    selectMorphTrack(&upperSurfaceEffect, 0, 0);
 
     stadiumObjectCollision.objectCount = DK_OBJECT_COUNT;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, DK_OBJECT_COUNT * sizeof(StadiumObject));
@@ -1231,11 +1231,11 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
     int alive = 0;
 
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     do {
         if (p->startDelay <= 0 && p->framesLeft != 0) {
             setParticleXform(p->width, p->height, p->angle);
-            fn_80033CC8(p, emitter->texture);
+            drawParticleQuad(p, emitter->texture);
             if (-p->startDelay < 5) {
                 p->width += (p->burstSize - 10.0) / 5.0;
                 p->height = p->width;
@@ -1565,7 +1565,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->dustTimer++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     line.src.x = barrelDustOffset[0][0] * cosf_kludge(angle) + barrelDustOffset[0][1] * -sinf_kludge(angle);
     line.src.z = barrelDustOffset[0][0] * sinf_kludge(angle) + barrelDustOffset[0][1] * cosf_kludge(angle);
@@ -1580,7 +1580,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->dustTimer++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     line.src.x = barrelDustOffset[1][0] * cosf_kludge(angle) + barrelDustOffset[1][1] * -sinf_kludge(angle);
     line.src.z = barrelDustOffset[1][0] * sinf_kludge(angle) + barrelDustOffset[1][1] * cosf_kludge(angle);
@@ -1595,7 +1595,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->dustTimer++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     if (hitFront == BALL_COLLISION_TYPE_WATER) {
         if (hitLeft == BALL_COLLISION_TYPE_WATER) {
@@ -1604,14 +1604,14 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             mid0.x *= 0.5f;
             mid0.z *= 0.5f;
             PSVECAdd(&mid0, &front, &mid0);
-            spawnDustPuff(&mid0, 1, 0.0f, barrelDustHeight);
+            spawnScaledWaterSplash(&mid0, 1, 0.0f, barrelDustHeight);
         }
         if (hitRight == BALL_COLLISION_TYPE_WATER) {
             PSVECSubtract(&line.src, &front, &mid1);
             mid1.x *= 0.5f;
             mid1.z *= 0.5f;
             PSVECAdd(&mid1, &front, &mid1);
-            spawnDustPuff(&mid1, 1, 0.0f, barrelDustHeight);
+            spawnScaledWaterSplash(&mid1, 1, 0.0f, barrelDustHeight);
         }
     }
     barrel->dustTimer += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
@@ -2252,17 +2252,17 @@ void dkKlaptrapSpawnDust(DKJungleKlaptrap* obj) {
         switch (obj->state) {
         case DK_KLAPTRAP_TURNING:
             if (obj->timer % klaptrapDustInterval0 == 0) {
-                spawnDustPuff(&obj->pos, 0, klaptrapDustSize0, 0.0f);
+                spawnScaledWaterSplash(&obj->pos, 0, klaptrapDustSize0, 0.0f);
             }
             break;
         case DK_KLAPTRAP_WALKING:
             if (obj->timer % klaptrapDustInterval1 == 0) {
-                spawnDustPuff(&obj->pos, 0, klaptrapDustSize1, 0.0f);
+                spawnScaledWaterSplash(&obj->pos, 0, klaptrapDustSize1, 0.0f);
             }
             break;
         case DK_KLAPTRAP_CHASING:
             if (obj->timer % klaptrapDustInterval2 == 0) {
-                spawnDustPuff(&obj->pos, 1, klaptrapDustSize2, klaptrapDustHeight);
+                spawnScaledWaterSplash(&obj->pos, 1, klaptrapDustSize2, klaptrapDustHeight);
                 playStadiumHazardSound(8);
             }
             break;
@@ -2321,7 +2321,7 @@ void dkJungle_distortionTask(void) {
     if (hugeAnimStruct._3088 == 0) {
         removeCurrentDrawingItem();
     } else if (hugeAnimStruct._307E != 0) {
-        fn_800BDA24(distortionActor);
+        applyActorControl(distortionActor);
         dkJungle_updateDistortionSway();
         dkJungle_updateNoiseTexture();
         addDrawCallback(1, &distortionDrawTasks.entries[drawBufferIndex]);
@@ -2335,9 +2335,9 @@ void dkJungle_drawDistortion(void) {
     Vec pos;
     MtxPtr m;
 
-    lbl_803C5090.flags = 1;
-    fn_8003A144();
-    SetDisplayStateTexture(returnTexture(), 0, 0);
+    screenBlurState.flags = 1;
+    captureFullFrame();
+    SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (bone = (sBone*)actor->drawPriorityList.Head; bone != NULL;
@@ -2349,7 +2349,7 @@ void dkJungle_drawDistortion(void) {
         dkJungle_setupDistortionWarp(&pos);
         if (bone->dispObj != NULL) {
             DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
-            dkJungle_drawDistortionDispObj(bone->dispObj, returnFloatFromModeIndex(returnsCurrentMode())->view);
+            dkJungle_drawDistortionDispObj(bone->dispObj, getDrawCamera(getCurrentDrawView())->view);
         }
     }
 }
@@ -2431,7 +2431,7 @@ void dkJungle_setupDistortionWarp(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = getCameraByMode(returnsCurrentMode());
+    camera = getCameraByMode(getCurrentDrawView());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);
@@ -2603,7 +2603,7 @@ void dkJungle_setupScreenTexGen(struct DODisplayObj* dispObj, Mtx view) {
     camMtx[1][2] *= scale;
     PSMTXConcat(camMtx, model, model);
     PSMTXIdentity(tmp);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTX44Copy(cam->proj, proj);
     tmp[0][0] = proj[0][0];
     tmp[0][2] = proj[0][2];

@@ -38,7 +38,7 @@
 extern s16 chargePitchFrames[];
 extern f32 fieldingStartingCoords_regular[];
 extern u8 menuFxVolumes[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 us80893314[8];
 
 extern SimulationControl g_SimulationControl;
@@ -168,9 +168,9 @@ void wallBallInitializeValues(void) {
             g_Minigame.coinState[i] = FALSE;
         }
 
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         peachGarden_spawnFountainSpray();
         g_GameLogic.gameStatusStep++;
     } else {
@@ -252,7 +252,7 @@ void wallBallResetPlayState(void) {
     setDefaultInMemPitcher();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
-    Set_803cb848(TRUE);
+    setAnimEffectsEnabled(TRUE);
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
     g_SimulationControl.holdFrames = 4;
@@ -298,7 +298,7 @@ void wallBallRoundIntro(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
@@ -789,7 +789,7 @@ void wallBallDropInNewWalls(void) {
                 if (wall->pos.y <= wall->targetPos.y) {
                     wall->pos.y = wall->targetPos.y;
                     wall->state = WALL_BALL_WALL_STATE_STANDING;
-                    fn_8004C108((Vec*)&wall->targetPos.x, TRUE);
+                    spawnColoredDust((Vec*)&wall->targetPos.x, TRUE);
                     callSfx(0x2F4);
                 }
                 active++;

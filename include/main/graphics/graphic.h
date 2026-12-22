@@ -18,7 +18,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan);
 void addDrawCallback(s32 slot, DrawCallbackNode* node);
 void initDrawCallbackList(DrawCallbackNode* first, s32 count);
 void waitRetraceAndCopyDisp(void);
-void fn_800A7E00(void);
-void fn_800A7F10(s32 overscan);
+void setNtsc480iMode(void);
+void applyRenderMode(s32 overscan);
 
 #endif // !__GRAPHICS_GRAPHIC_H_

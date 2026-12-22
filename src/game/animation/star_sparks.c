@@ -27,7 +27,7 @@ static u8 starSparkBodyParts[0x18] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17,
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
 };
-extern void* lbl_803CBD0C;
+extern void* effectTexture;
 
 typedef struct _MagiDrawItem {
     /*0x00*/ u8 _00[0x14];
@@ -61,7 +61,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
-    spark.texture = (u32)lbl_803CBD0C;
+    spark.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
         getAnimationCollisionOffset(obj->objIndex, 4, &offset);
@@ -70,7 +70,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     spark.color[0] = (u8)(rand() % 256);
     spark.color[1] = (u8)(rand() % 256);
     spark.color[2] = (u8)(rand() % 256);
-    fn_80026998(&spark);
+    spawnSparkParticles(&spark);
     item->started = TRUE;
 }
 
@@ -202,7 +202,7 @@ void starSparks_updateSuperCatch(void) {
 
             memcpy(&p, &starSparkTemplate, sizeof(p));
             for (i = 0; i < 1; i++) {
-                p.texture = (u32)lbl_803CBD0C;
+                p.texture = (u32)effectTexture;
                 p.sizeEnd = p.sizeStart;
                 angle = 0.0f;
                 angle += 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
@@ -228,7 +228,7 @@ void starSparks_updateSuperCatch(void) {
                 p.color[0] = rand() % 256;
                 p.color[1] = rand() % 256;
                 p.color[2] = rand() % 256;
-                fn_80026998(&p);
+                spawnSparkParticles(&p);
             }
             item->started = TRUE;
         } else if (item->started != FALSE) {
@@ -264,7 +264,7 @@ void starSparks_updateTongueCatch(void) {
                 vel.y = vel.y * ((f32)item->frame / 10.0f);
                 PSVECAdd(&vel, &offset, &vel);
                 memcpy(&p, &starSparkTemplate, sizeof(p));
-                p.texture = (u32)lbl_803CBD0C;
+                p.texture = (u32)effectTexture;
                 PSMTXInverse(getCameraByMode(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
                     tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
@@ -276,7 +276,7 @@ void starSparks_updateTongueCatch(void) {
                     p.color[0] = rand() % 256;
                     p.color[1] = rand() % 256;
                     p.color[2] = rand() % 256;
-                    fn_80026998(&p);
+                    spawnSparkParticles(&p);
                 }
             } else {
                 removeCurrentDrawingItem();
@@ -309,7 +309,7 @@ void starSparks_spawnBodyCheckRing(void) {
         PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
-        p.texture = (u32)lbl_803CBD0C;
+        p.texture = (u32)effectTexture;
         p.sizeEnd = p.sizeStart;
         for (i = 0; i < 20; i++) {
             angle = 18.0 * i;
@@ -325,7 +325,7 @@ void starSparks_spawnBodyCheckRing(void) {
             p.color[0] = rand() % 256;
             p.color[1] = rand() % 256;
             p.color[2] = rand() % 256;
-            fn_80026998(&p);
+            spawnSparkParticles(&p);
         }
         removeCurrentDrawingItem();
     }
@@ -401,7 +401,7 @@ void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = (u32)lbl_803CBD0C;
+    p.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
         getAnimationCollisionOffset(obj->objIndex, 4, &offset);
@@ -410,7 +410,7 @@ void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
     p.color[0] = rand() % 256;
     p.color[1] = rand() % 256;
     p.color[2] = rand() % 256;
-    fn_80026998(&p);
+    spawnSparkParticles(&p);
 }
 
 // .text:0x0016699C size:0x294 mapped:0x807A5A30
@@ -423,7 +423,7 @@ void starSparks_spawnAtBall(void) {
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = (u32)lbl_803CBD0C;
+    p.texture = (u32)effectTexture;
     offset.x = 2.0f * (((f32)rand() / 32767.0f) - 0.5f);
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
     PSMTXInverse(getCameraByMode(0)->view, mtx);
@@ -459,7 +459,7 @@ void starSparks_spawnAtBall(void) {
     p.color[0] = rand() % 256;
     p.color[1] = rand() % 256;
     p.color[2] = rand() % 256;
-    fn_80026998(&p);
+    spawnSparkParticles(&p);
 }
 
 // .text:0x0016696C size:0x30 mapped:0x807A5A00
@@ -497,7 +497,7 @@ void starSparks_spawnAtPos(Vec* pos) {
             v.y *= -1.0f;
         }
         starSparkSpawnCounter.count = 0;
-        p.texture = (u32)lbl_803CBD0C;
+        p.texture = (u32)effectTexture;
         v.x += 5.0f * ((f32)rand() / 32767.0f - 0.5f);
         v.y -= 3.0f * ((f32)rand() / 32767.0f);
         v.z -= 0.45f;
@@ -505,6 +505,6 @@ void starSparks_spawnAtPos(Vec* pos) {
         p.color[0] = rand() % 256;
         p.color[1] = rand() % 256;
         p.color[2] = rand() % 256;
-        fn_80026998(&p);
+        spawnSparkParticles(&p);
     }
 }

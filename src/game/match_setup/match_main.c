@@ -363,7 +363,7 @@ void exitToMenuControl(void) {
         } else {
             cleanupStadium();
         }
-        setNullPtrForStadiumObjs();
+        clearStadiumDrawHooks();
         contactWord_removeSceneElement();
         unregisterMatchHudObjects();
         resetGameStadiumStateOnExit();

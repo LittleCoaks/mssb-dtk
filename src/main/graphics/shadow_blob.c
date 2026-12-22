@@ -9,20 +9,20 @@
 
 // 0x8003A37C-0x8003AE64: one translation unit by its .sbss/.sdata/.data order
 // (docs/splits.md, 2026-11-21): the shadow-texture capture/overlay pass
-// (appendShadowCaptureStage/captureShadowTexture/queueShadowBlob/fn_8003AE54/fn_8003AE5C) and the display-object
-// state setup (fn_8003A538 onwards).
+// (appendShadowCaptureStage/captureShadowTexture/queueShadowBlob/getShadowGreyLevel/setShadowGreyLevel) and the display-object
+// state setup (getShadowMapSuppressed onwards).
 
 static TexSlotTable g_ShadowBlobTable;
 
-u8 lbl_803CB828[3] = {0, 0, 0};
-f32 lbl_803CB82C = -0.001f;
+u8 shadowBlobColor[3] = {0, 0, 0};
+f32 shadowBlobYOffset = -0.001f;
 
-u8 lbl_803CBCB4;
-s32 lbl_803CBCB0;
+u8 shadowGreyLevel;
+s32 shadowMapSuppressed;
 u8 lbl_803CBCAC;
-void (*lbl_803CBCA8)(void);
+void (*flatDrawStateCallback)(void);
 
-u16 lbl_800F7AC0[16] = {
+u16 stadiumRampPalette[16] = {
     0x0000, 0x11FF, 0x22FF, 0x33FF, 0x44FF, 0x55FF, 0xFFFF, 0xFFFF,
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 };
@@ -31,14 +31,14 @@ u16 lbl_800F7AC0[16] = {
 extern void resetShadowBounds(void);
 
 // 0x800F7AE0: the 640x480 RGB565 texture the shadow pass copies the frame into.
-TextureBody lbl_800F7AE0 = {
+TextureBody shadowCaptureTexture = {
     NULL, NULL, 0x1E0, 0x280, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB565,
 };
 
 // Appends the capture texture as one more TEV stage of the shadow display list.
 void appendShadowCaptureStage(Mtx texMtx, int* tevStage, int* texCoord, int* texMap, u8* texGens, u8* mtxIndex) {
-    lbl_800F7AE0.pixels = GetUITexture();
-    SetDisplayStateTexture(&lbl_800F7AE0, *texMap, 0);
+    shadowCaptureTexture.pixels = GetUITexture();
+    SetDisplayStateTexture(&shadowCaptureTexture, *texMap, 0);
     GXSetTevOrder(*tevStage, *texCoord, *texMap, GX_COLOR0A0);
     GXSetTevColorIn(*tevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
     GXSetTevColorOp(*tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -66,24 +66,24 @@ void captureShadowTexture(void) {
     }
 }
 
-s32 fn_8003A538(void) {
-    return lbl_803CBCB0;
+s32 getShadowMapSuppressed(void) {
+    return shadowMapSuppressed;
 }
 
-void fn_8003A540(s32 value) {
-    lbl_803CBCB0 = value;
+void setShadowMapSuppressed(s32 value) {
+    shadowMapSuppressed = value;
 }
 
-void updateFunctionPtr(void (*func)(void)) {
-    lbl_803CBCA8 = func;
+void setFlatDrawStateCallback(void (*func)(void)) {
+    flatDrawStateCallback = func;
 }
 
 // Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
 void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
-    int head = g_ShadowBlobTable.unkA00;
+    int head = g_ShadowBlobTable.head;
     f32 z;
 
-    if (g_ShadowBlobTable.unkD38 != 0) {
+    if (g_ShadowBlobTable.enabled != 0) {
         g_ShadowBlobTable.slots[head].index = idx;
         g_ShadowBlobTable.slots[head].pos = *pos;
         PSVECNormalize(dir, &g_ShadowBlobTable.slots[head].dir);
@@ -92,24 +92,24 @@ void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
         g_ShadowBlobTable.slots[head].side.z = g_ShadowBlobTable.slots[head].side.x;
         g_ShadowBlobTable.slots[head].side.x = z;
         PSVECScale(&g_ShadowBlobTable.slots[head].dir, g_ShadowBlobTable.texScale[idx][1], &g_ShadowBlobTable.slots[head].dir);
-        g_ShadowBlobTable.slots[head].dir.y = lbl_803CB82C;
+        g_ShadowBlobTable.slots[head].dir.y = shadowBlobYOffset;
         g_ShadowBlobTable.slots[head].alpha = 0xFF;
         g_ShadowBlobTable.slots[head].flag = flag;
         head = (head + 1) % SHADOW_SLOT_COUNT;
-        g_ShadowBlobTable.unkA00 = head;
-        g_ShadowBlobTable.unkA02 = (g_ShadowBlobTable.unkA02 + ((u16)head == g_ShadowBlobTable.unkA02)) % SHADOW_SLOT_COUNT;
+        g_ShadowBlobTable.head = head;
+        g_ShadowBlobTable.tail = (g_ShadowBlobTable.tail + ((u16)head == g_ShadowBlobTable.tail)) % SHADOW_SLOT_COUNT;
     }
 }
 
-GXTexObj lbl_803C50B0;
-GXTlutObj lbl_803C50DC;
+GXTexObj stadiumRampTexObj;
+GXTlutObj stadiumRampTlutObj;
 
 void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT) {
     g_ShadowBlobTable.texScale[slot][0] = scaleS / 2;
     g_ShadowBlobTable.texScale[slot][1] = scaleT / 2;
 }
 
-void fn_8003A6B0(int slot, TextureBody* texture, f32 scaleS, f32 scaleT) {
+void setShadowBlobTexture(int slot, TextureBody* texture, f32 scaleS, f32 scaleT) {
     if (texture->tlut != NULL) {
         g_ShadowBlobTable.texKind[slot] = 2;
         GXInitTexObjCI(&g_ShadowBlobTable.texObj[slot], texture->pixels, texture->width, texture->height,
@@ -126,15 +126,15 @@ void fn_8003A6B0(int slot, TextureBody* texture, f32 scaleS, f32 scaleT) {
 }
 
 void setShadowBlobColor(u8 r, u8 g, u8 b) {
-    lbl_803CB828[0] = r;
-    lbl_803CB828[1] = g;
-    lbl_803CB828[2] = b;
+    shadowBlobColor[0] = r;
+    shadowBlobColor[1] = g;
+    shadowBlobColor[2] = b;
 }
 
-void resetShadowBlobs(u8 value) {
-    g_ShadowBlobTable.unkD38 = value;
-    g_ShadowBlobTable.unkA00 = 0;
-    g_ShadowBlobTable.unkA02 = 0;
+void resetShadowBlobs(u8 enabled) {
+    g_ShadowBlobTable.enabled = enabled;
+    g_ShadowBlobTable.head = 0;
+    g_ShadowBlobTable.tail = 0;
     memset(g_ShadowBlobTable.texKind, 0, sizeof(g_ShadowBlobTable.texKind));
 }
 
@@ -153,7 +153,7 @@ static inline u8 getCompSize(u8 compType) {
     }
 }
 
-void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag) {
+void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag) {
     Mtx mv;
     GXVtxDescList vcd[GX_VA_MAX_ATTR + 1];
     DisplayStateList* state;
@@ -222,8 +222,8 @@ void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag) {
             GXSetVtxDescv(vcd);
             break;
         case 3:
-            if (lbl_803CBCA8 != NULL) {
-                lbl_803CBCA8();
+            if (flatDrawStateCallback != NULL) {
+                flatDrawStateCallback();
             }
             break;
         case 4:
@@ -236,10 +236,10 @@ void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag) {
     }
 }
 
-void fn_8003AC90(void) {
+void setupFlatShadowTev(void) {
     GXColor color;
 
-    color.r = color.g = color.b = lbl_803CBCB4;
+    color.r = color.g = color.b = shadowGreyLevel;
     color.a = 0xFF;
     GXSetChanMatColor(GX_COLOR0A0, color);
     GXSetNumChans(1);
@@ -252,19 +252,19 @@ void fn_8003AC90(void) {
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-void GXTexObjRelated(TextureRecord* texture) {
-    GXInitTexObjCI(&lbl_803C50B0, texture->pixels, texture->width, texture->height, GX_TF_C4, texture->wrapS,
+void initStadiumRampTexObj(TextureRecord* texture) {
+    GXInitTexObjCI(&stadiumRampTexObj, texture->pixels, texture->width, texture->height, GX_TF_C4, texture->wrapS,
                    texture->wrapT, GX_FALSE, 0);
-    GXInitTlutObj(&lbl_803C50DC, lbl_800F7AC0, GX_TL_IA8, 16);
-    GXInitTexObjLOD(&lbl_803C50B0, texture->minFilter, texture->magFilter, texture->minLOD, texture->maxLOD,
+    GXInitTlutObj(&stadiumRampTlutObj, stadiumRampPalette, GX_TL_IA8, 16);
+    GXInitTexObjLOD(&stadiumRampTexObj, texture->minFilter, texture->magFilter, texture->minLOD, texture->maxLOD,
                     texture->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
     lbl_803CBCAC = TRUE;
 }
 
-u8 fn_8003AE54(void) {
-    return lbl_803CBCB4;
+u8 getShadowGreyLevel(void) {
+    return shadowGreyLevel;
 }
 
-void fn_8003AE5C(u8 value) {
-    lbl_803CBCB4 = value;
+void setShadowGreyLevel(u8 value) {
+    shadowGreyLevel = value;
 }

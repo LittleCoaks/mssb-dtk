@@ -279,12 +279,12 @@ void setupStadium(int stadiumType, void* stadiumData) {
     GXColor color;
     int i;
 
-    setNullPtrForStadiumObjs();
+    clearStadiumDrawHooks();
     memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
     setCrowdTextureSwapFunc(0);
     if (stadiumData != NULL) {
         for (i = 0; i < 4; i++) {
-            characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &input);
+            unpackLightParams(&inputParams[g_d_GameSettings._54].lights[i], &input);
             LITAlloc(&light);
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
@@ -297,7 +297,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
         stadiumObjectCollision.crowdAlt = NULL;
         stadiumLoadFuncs[stadiumType]((void**)stadiumData);
         stadiumObjectCollision.drawOrder = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount * sizeof(StadiumDrawOrder));
-        fn_8001B214(drawStadiumObjectShadows);
+        setExtraShadowCallback(drawStadiumObjectShadows);
         stadiumObjectCollision.rngState = rand();
         hugeAnimStruct._3088 = 1;
         stadiumCleanedUp = 0;
@@ -439,12 +439,12 @@ void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId) {
     act->framePending = animBankId != 0;
     act->speedPending = animBankId != 0;
     act->blendTime = 0.0f;
-    act->boneParam = 3;
+    act->loopAnim = 3;
     act->frame = 0.0f;
     act->framePending = TRUE;
     act->speed = 1.0f;
     act->speedPending = TRUE;
-    act->unk68 = 0;
+    act->mirrorBones = 0;
     act->animPending = TRUE;
     if (act->animPending) {
         ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
@@ -456,8 +456,8 @@ void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId) {
     if (act->speedPending) {
         ACTSetSpeed(act->actor, act->speed);
     }
-    if (act->boneParam & 1) {
-        updateBoneParam(act->actor, act->boneParam & 1);
+    if (act->loopAnim & 1) {
+        updateBoneParam(act->actor, act->loopAnim & 1);
     }
 }
 
@@ -472,15 +472,15 @@ void setStadiumCleanupFunc(void (*func)(void)) {
 void cleanupStadium(void) {
     u8 n;
 
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
     if (stadiumCleanupFunc[0] != NULL) {
         stadiumCleanupFunc[0]();
         stadiumCleanupFunc[0] = NULL;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_8001B200();
+        clearExtraShadowCallback();
         if (stadiumObjectCollision.drawOrder != NULL) {
             freeMemoryBlock(stadiumObjectCollision.drawOrder);
         }
@@ -515,7 +515,7 @@ void cleanupStadium(void) {
         castleLightning_stop();
         scoreboardDigits_stop();
         clearCameraShakeCallback();
-        setNullPtrForStadiumObjs();
+        clearStadiumDrawHooks();
         indirectTexBufferInUse = 0;
         memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
         stadiumCleanedUp = 1;
@@ -572,7 +572,7 @@ void updateStadiumObjects(void) {
             stadiumObjectCollision.updateFunc();
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-            fn_800638CC();
+            resetAllFielderSplashes();
         }
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             StadiumObject* obj = &stadiumObjectCollision.objects[i];
@@ -685,12 +685,12 @@ void prepareStadiumObjectDraw(Mtx view) {
         return;
     }
     queueStadiumObjectDraw(drawStadiumObjectModels);
-    fn_8001E460(drawStadiumObjectModels);
+    setStadiumDrawHook(drawStadiumObjectModels);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->isVisible && obj->model != NULL) {
             Actor* actor = obj->model->actor;
-            fn_800B2BFC((StadiumModelNode*)obj->model->actor, obj->model->unk64, obj->model->unk66);
+            fn_800B2BFC((StadiumModelNode*)obj->model->actor, obj->model->rootMotionStartBone, obj->model->rootMotionEndBone);
             fn_800B3F20((StadiumModelNode*)actor);
             fn_800B313C((StadiumModelNode*)actor);
             CTRLBuildMatrix((Control*)obj, local);
@@ -698,20 +698,20 @@ void prepareStadiumObjectDraw(Mtx view) {
             PSMTXConcat(view, obj->worldMtx, world);
             if (obj->facesCamera != 0) {
                 if (obj->cameraBone == -1) {
-                    fn_800117CC(obj->worldMtx, view, obj->worldMtx);
+                    makeBillboardMtx(obj->worldMtx, view, obj->worldMtx);
                 } else {
-                    fn_800116DC((StadiumModel*)obj->model, world, obj->cameraBone);
+                    billboardModelBone((StadiumModel*)obj->model, world, obj->cameraBone);
                 }
             }
             obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, world);
             if (obj->shadowEnabled != 0) {
                 Vec origin = {0.0f, 0.0f, 0.0f};
                 PSMTXMultVec(local, &origin, &origin);
-                setVectors(origin);
+                addShadowBoundsPoint(origin);
             }
             if (obj->effect != NULL && HAZARDS_ANIMATE && obj->nodeDrawFlags != 0) {
-                fn_80024DB0((u8*)&obj->effect->ctl);
-                fn_80024FA4((StadiumModel*)obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
+                advanceMorphTrack((u8*)&obj->effect->ctl);
+                applyMorphTrack((StadiumModel*)obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
             }
         }
     }
@@ -772,7 +772,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
 
     ambient = inputParams[g_d_GameSettings._54].ambient;
     restore = ambient;
-    light = lbl_80367318;
+    light = sceneLights;
     if (hugeAnimStruct._3088) {
         GXSetCullMode(GX_CULL_BACK);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -792,7 +792,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 }
             }
         }
-        GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+        GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             obj = &stadiumObjectCollision.objects[stadiumObjectCollision.drawOrder[i].index];
             if (obj->isVisible && obj->model != NULL && pass == obj->drawPass) {
@@ -825,7 +825,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 if (obj->preDraw != NULL) {
                     obj->preDraw(obj);
                 }
-                sknRelated(obj->model, world);
+                drawActorObjectEntry(obj->model, world);
                 for (j = 0; j < 16; j++) {
                     if (indirectTevStages[j] != 0) {
                         GXSetTevDirect((GXTevStageID)j);
@@ -996,14 +996,14 @@ void drawStadiumObjectShadows(void) {
 
     switch (g_d_GameSettings.StadiumID) {
     case STADIUM_ID_YOHSI_PARK:
-        updateFunctionPtr(setTextureAlphaShadowTev);
+        setFlatDrawStateCallback(setTextureAlphaShadowTev);
         break;
     }
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0) {
             shadowedObject = (s32)obj;
-            shadow = ShouldDrawShadows();
+            shadow = getShadowState();
             model = obj->model;
             view = shadow->camera->viewMtx;
             CTRLBuildMatrix((Control*)shadowedObject, local);
@@ -1015,7 +1015,7 @@ void drawStadiumObjectShadows(void) {
             bone = (sBone*)actor->drawPriorityList.Head;
             if (actor->skinObject != NULL) {
                 if (actor->skHeader != NULL) {
-                    fn_8003A8A0(actor->skinObject, world, 1);
+                    drawDisplayObjectFlat(actor->skinObject, world, 1);
                 } else {
                     DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                                    NULL);
@@ -1024,12 +1024,12 @@ void drawStadiumObjectShadows(void) {
             for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
                 if (bone->dispObj != NULL) {
                     DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
-                    fn_8003A8A0(bone->dispObj, world, 0);
+                    drawDisplayObjectFlat(bone->dispObj, world, 0);
                 }
             }
         }
     }
-    updateFunctionPtr(NULL);
+    setFlatDrawStateCallback(NULL);
 }
 
 // .text:0x000B828C size:0xC mapped:0x806F7320
@@ -1058,7 +1058,7 @@ void drawShadowedObjectModel(StadiumModel* model, Mtx m) {
     bone = (sBone*)actor->drawPriorityList.Head;
     if (actor->skinObject != NULL) {
         if (actor->skHeader != NULL) {
-            fn_8003A8A0(actor->skinObject, world, 1);
+            drawDisplayObjectFlat(actor->skinObject, world, 1);
         } else {
             DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                            NULL);
@@ -1067,7 +1067,7 @@ void drawShadowedObjectModel(StadiumModel* model, Mtx m) {
     for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
         if (bone->dispObj != NULL) {
             DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
-            fn_8003A8A0(bone->dispObj, world, 0);
+            drawDisplayObjectFlat(bone->dispObj, world, 0);
         }
     }
 }

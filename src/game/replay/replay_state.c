@@ -24,7 +24,7 @@ u8 g_BatterAnimState[0x10];
 u8 g_RunnerAnimSlots[0x80];
 u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
 // The part of an animated object this file reads.
 typedef struct ReplayAnimObject {
@@ -60,7 +60,7 @@ void replay_update(void) {
             return;
         }
         if (stats->replayPending == 4) {
-            if (lbl_8037169C.covered != FALSE) {
+            if (sceneTransition.covered != FALSE) {
                 stats->replayPending = 0;
                 replaceGameStructs_postReplay(1);
             }

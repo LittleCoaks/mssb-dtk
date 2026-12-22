@@ -52,7 +52,7 @@ seen: menus/menus/challenge/challenge_save_select, menus/menus/main_menu/main_me
 
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
-particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
+particle_effects spawnFlareBurstAtBone keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
 seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/challenge/rep_08E8, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
@@ -88,7 +88,7 @@ Every ternary in `applyChargeAnimationEffect` and `charge_effects` compiled to a
 seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/challenge/challenge_board
 
 ### Loop unroll shape differs → no lever yet
-The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `fn_80018DEC` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
+The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `allocMatchAnimBanks` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
 seen: debug/debug/skin_test, main/main/model/model, main/main/frontend/game_setup_screen
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
@@ -104,7 +104,7 @@ In `updateFielderMovementIfNoBall` (98.82%) the target has `blt` to the store bl
 seen: game/game/fielding/fielder
 
 ### Target divides by a constant with `divwu` against `li rN, k`, ours uses a magic multiply → no C spelling found
-In particle_effects fn_80027968 the target computes a hop count with `li r0,7; divwu`. `(u32)q / 7`, u32 locals, a `period = 7` local, and a `divCount(a, b)` helper called with 7 (static or static inline) all became `mulhw`/`mulhwu` under `-O4,p`, because the constant propagates. A divisor read from memory (a struct field or a non-const static) is untested.
+In particle_effects updateAndDrawFirework the target computes a hop count with `li r0,7; divwu`. `(u32)q / 7`, u32 locals, a `period = 7` local, and a `divCount(a, b)` helper called with 7 (static or static inline) all became `mulhw`/`mulhwu` under `-O4,p`, because the constant propagates. A divisor read from memory (a struct field or a non-const static) is untested.
 seen: main/main/effects/particle_effects
 
 ### Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet

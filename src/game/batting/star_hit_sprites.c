@@ -73,7 +73,7 @@ extern AtBatEffectState g_MatchHudState;
 extern BatterSwingAnimState g_BatterAnimState;
 extern CameraAngleState g_CameraYawWhenUpdated;
 
-extern void fn_80011578(void);
+extern void clearAllActorTevCallbacks(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void updateAtBatEffects(void) {
@@ -111,7 +111,7 @@ void updateAtBatEffects(void) {
 void stopAllEffects(void) {
     pauseAnimations();
     perfectPitchTrail_stopAll();
-    fn_80011578();
+    clearAllActorTevCallbacks();
 }
 
 // .text:0x0006AA98 size:0x98 mapped:0x806A9B2C
@@ -335,7 +335,7 @@ void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId) {
         &hugeAnimStruct.actorTables[1]->entries[charId - (CHAR_ID_DRYBONES_GRAY - FIRST_DRY_BONES_MODEL)];
 
     g_MatchHudState.dryBonesHitByPitchActive = TRUE;
-    model->boneParam = 2;
+    model->loopAnim = 2;
     model->frame = 0.0f;
     model->framePending = TRUE;
     model->speed = 1.0f;

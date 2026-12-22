@@ -68,16 +68,16 @@ typedef struct ActorBindTrack {
     /* 0x0C */ u32 unk0C;
 } ActorBindTrack; // size 0x10
 
-typedef struct ActorBindFile {
+typedef struct MorphFile {
     /* 0x00 */ u32 unk00;
     /* 0x04 */ u16 numTracks;
     /* 0x06 */ u16 unk06;
     /* 0x08 */ u32 unk08;
     /* 0x0C */ ActorBindTrack* tracks;
     /* 0x10 */ ActorBindActor* actor;
-} ActorBindFile;
+} MorphFile;
 
-void ACTActorRelated(void* file, void* actor);
+void bindMorphTracksToActor(void* file, void* actor);
 
 typedef struct RelocEntry {
     /*0x00*/ u8 _00[0xC];
@@ -107,9 +107,9 @@ typedef struct RelocFile {
     /*0x10*/ u32 _10;
 } RelocFile;
 
-/* One keyframe of an ActRelatedDesc track: 12-bit time, flags, blend weight
+/* One keyframe of an MorphTrack track: 12-bit time, flags, blend weight
  * in percent and the key data slot to use. */
-typedef struct ActRelatedKey {
+typedef struct MorphKey {
     /* 0x00 */ u16 hasWeight : 1;
     /* 0x00 */ u16 hold : 1;
     /* 0x00 */ u16 override : 1;
@@ -117,54 +117,54 @@ typedef struct ActRelatedKey {
     /* 0x00 */ u16 time : 12;
     /* 0x02 */ u8 weight;
     /* 0x03 */ u8 slot;
-} ActRelatedKey;
+} MorphKey;
 
 typedef struct EffectTrack {
     /*0x00*/ u16 duration;
     /*0x02*/ u16 keyCount;
-    /*0x04*/ ActRelatedKey keys[1];
+    /*0x04*/ MorphKey keys[1];
 } EffectTrack;
 
-typedef struct ActRelatedHeader {
+typedef struct MorphFileHeader {
     /*0x00*/ u32 trackCount;
     /*0x04*/ EffectTrack** tracks;
     /*0x08*/ s8** categories;
     /*0x0C*/ u32 categoryCount;
-} ActRelatedHeader;
+} MorphFileHeader;
 
-typedef struct ActRelatedDesc {
+typedef struct MorphTrack {
     /*0x00*/ u16 duration;
     /*0x02*/ u16 keyCount;
-    /*0x04*/ ActRelatedKey* keys;
-} ActRelatedDesc;
+    /*0x04*/ MorphKey* keys;
+} MorphTrack;
 
-typedef struct ActRelatedCtl {
-    /*0x00*/ f32 f00;
-    /*0x04*/ f32 f04;
+typedef struct MorphTrackState {
+    /*0x00*/ f32 time;
+    /*0x04*/ f32 speed; // added to time each step
     /*0x08*/ s16 s08;
-    /*0x0A*/ u16 s0A;
-    /*0x0C*/ u16 s0C;
-    /*0x0E*/ s16 s0E;
+    /*0x0A*/ u16 trackIndex;
+    /*0x0C*/ u16 keyIndex;
+    /*0x0E*/ s16 loopsLeft; // negative: forever
     /*0x10*/ u8 b10;
     /*0x11*/ u8 active : 1;
-    /*0x11*/ u8 flagMid : 2;
-    /*0x11*/ u8 flagLow : 2;
+    /*0x11*/ u8 dirtyBuffers : 2;  // draw buffers still to be written
+    /*0x11*/ u8 newKeyBuffers : 2; // the same, set only when the key changed
     /*0x11*/ u8 flagTail : 3;
     /*0x12*/ u8 _12[2];
     /*0x14*/ u32 w14;
-    /*0x18*/ ActRelatedDesc track;
-} ActRelatedCtl; // size 0x20
+    /*0x18*/ MorphTrack track;
+} MorphTrackState; // size 0x20
 
-typedef struct ActRelatedEffect {
-    /*0x00*/ ActRelatedHeader* header;
+typedef struct MorphEffect {
+    /*0x00*/ MorphFileHeader* header;
     /*0x04*/ EffectTrack** tracks;
     /*0x08*/ s8** categories;
-    /*0x0C*/ ActRelatedCtl ctl;
+    /*0x0C*/ MorphTrackState ctl;
     /*0x2C*/ void* file;
     /*0x30*/ s8* seqTables[10];
     /*0x58*/ s8 cur;
     /*0x59*/ u8 enabled;
-} ActRelatedEffect;
+} MorphEffect;
 
 /* A run of elements [start, start + count) in a morph target buffer; a list
  * ends at count == 0. */
@@ -212,9 +212,9 @@ typedef struct ActMorphSet {
     /* 0x0C */ ActMorphEntry* entries;
 } ActMorphSet;
 
-void adjustInternalPointers(void* file);
-void actorRelated(void* effect, int arg1, int arg2);
-void actRelated(void* file, void* effect);
+void relocateMorphFile(void* file);
+void selectMorphTrack(void* effect, int arg1, int arg2);
+void bindMorphFile(void* file, void* effect);
 void fn_80026130(void);
 
 #endif // !__MODEL_ACTOR_UTIL_H_

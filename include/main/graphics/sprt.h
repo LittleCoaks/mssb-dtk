@@ -15,7 +15,7 @@ void DrawSprite_TexObj(void* vtx, void* texObj);
 void DrawSprite(u32 flags, void* vtx, s32 count, void* texObj, u32 width, u32 height);
 
 void setTextRenderingMode(s32 mode);
-BOOL fn_800B216C(GXBool compareEnable, GXCompare func, GXBool updateEnable);
-void fn_800B21A8(int mode);
+BOOL setSpriteZMode(GXBool compareEnable, GXCompare func, GXBool updateEnable);
+void setSpriteZPreset(int mode);
 
 #endif // !__GRAPHICS_SPRT_H_

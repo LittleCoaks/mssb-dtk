@@ -143,12 +143,12 @@ void handleLoadingProcess(void) {
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         initSoundHooksAndEffects();
         g_DiskLoader.entryNum = s32DataId;
-        screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
+        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, 0, 0);
         node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
     case REL_LOADER_BUTTON_ICONS:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
+            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, 1, 0);
             node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
@@ -172,14 +172,14 @@ void handleLoadingProcess(void) {
         }
         break;
     case REL_LOADER_PORTRAITS:
-        result = diskReadRelated(&loaderFileTable[37], 0);
+        result = loadUIContainer(&loaderFileTable[37], 0);
         if (result) {
             setDrawingListHeadFunctions(initSceneTransition);
             node->loaderState = REL_LOADER_GLYPHS;
         }
         break;
     case REL_LOADER_GLYPHS:
-        result = diskReadRelated(&loaderFileTable[15], 1);
+        result = loadUIContainer(&loaderFileTable[15], 1);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
             node->childResult = 0;

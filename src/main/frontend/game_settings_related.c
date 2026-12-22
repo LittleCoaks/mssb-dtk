@@ -38,7 +38,7 @@ void updateGameSettingsScreen(void) {
         }
         break;
     case 4:
-        if (diskReadRelated(skyPanoramaFileDescriptor, 6) != 0) {
+        if (loadUIContainer(skyPanoramaFileDescriptor, 6) != 0) {
             gameSettings.unk32 = 1;
             settings->step = 0;
         }

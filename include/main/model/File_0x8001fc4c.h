@@ -11,8 +11,8 @@ typedef struct {
     /*0x072*/ u16 order[SHORT_TABLE_COUNT];
     /*0x162*/ u16 slot[SHORT_TABLE_COUNT];
     /*0x252*/ E(s8, CHAR_ID) charId;
-} ShortsTableOwner;
+} MirrorBoneOwner;
 
-void initShortsHandleCompressedDiskReads(ShortsTableOwner* owner);
+void initMirrorBoneMap(MirrorBoneOwner* owner);
 
 #endif // !__MODEL_FILE_0X8001FC4C_H_

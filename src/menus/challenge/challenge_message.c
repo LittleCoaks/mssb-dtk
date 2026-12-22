@@ -7165,8 +7165,8 @@ extern u32 g_MemoryStack[];
 
 void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void setMemoryStackRange(s32 lo, s32 hi);
-void fn_80035B50(s32 id);
-s32 diskReadRelated(void *arg0, s32 arg1);
+void freeUIContainer(s32 id);
+s32 loadUIContainer(void *arg0, s32 arg1);
 void removeGraphicsElementFromScene(void *node);
 void addGraphicsElementToScene(void *node, const void *descriptors);
 void fn_2_4C3EC(void);
@@ -7626,14 +7626,14 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_TEXT_NO_BUTTON_0);
             break;
         case MSG_OP_WAIT_TYPING:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = MSG_OP_WAIT_BUTTON;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 3;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
@@ -7641,7 +7641,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON_0:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 2;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
@@ -8010,22 +8010,22 @@ s16 menuMessage_step(void) {
 
 // .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
 BOOL fn_2_4EB64(void) {
-    return diskReadRelated(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
+    return loadUIContainer(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
 }
 
 // .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
 BOOL loadMenuBars(void) {
-    return diskReadRelated(menuBarsFileDescriptor, 0x15) != 0;
+    return loadUIContainer(menuBarsFileDescriptor, 0x15) != 0;
 }
 
 // .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
 BOOL loadStadiumPreviews(void) {
-    return diskReadRelated(stadiumPreviewsFileDescriptor, 0xC) != 0;
+    return loadUIContainer(stadiumPreviewsFileDescriptor, 0xC) != 0;
 }
 
 // .text:0x0004EABC size:0x38 mapped:0x8068DB50
 BOOL loadChallengeTextures(void) {
-    return diskReadRelated(ChallengeTexFiles, 0x17) != 0;
+    return loadUIContainer(ChallengeTexFiles, 0x17) != 0;
 }
 
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
@@ -8034,32 +8034,32 @@ BOOL loadChallengeCaptainFiles(void) {
 
     switch (((ChallengeState *)challengeState)->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
-            if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
+            if (loadUIContainer(base + 0x3D4, 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_PEACH:
-            if (diskReadRelated(base + 0x3E4, 0x18) == 0) {
+            if (loadUIContainer(base + 0x3E4, 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_WARIO:
-            if (diskReadRelated(base + 0x3F4, 0x18) == 0) {
+            if (loadUIContainer(base + 0x3F4, 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_DK:
-            if (diskReadRelated(base + 0x404, 0x18) == 0) {
+            if (loadUIContainer(base + 0x404, 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_YOSHI:
-            if (diskReadRelated(base + 0x414, 0x18) == 0) {
+            if (loadUIContainer(base + 0x414, 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_BOWSER:
-            if (diskReadRelated(base + 0x424, 0x18) == 0) {
+            if (loadUIContainer(base + 0x424, 0x18) == 0) {
                 return FALSE;
             }
             break;
@@ -8071,37 +8071,37 @@ BOOL loadChallengeCaptainFiles(void) {
 
 // .text:0x0004E970 size:0x38 mapped:0x8068DA04
 BOOL loadMenuFont(void) {
-    return diskReadRelated(menuFontFileDescriptor, 0x17) != 0;
+    return loadUIContainer(menuFontFileDescriptor, 0x17) != 0;
 }
 
 // .text:0x0004E94C size:0x24 mapped:0x8068D9E0
 void fn_2_4E94C(void) {
-    fn_80035B50(0x8);
+    freeUIContainer(0x8);
 }
 
 // .text:0x0004E928 size:0x24 mapped:0x8068D9BC
 void fn_2_4E928(void) {
-    fn_80035B50(0x15);
+    freeUIContainer(0x15);
 }
 
 // .text:0x0004E904 size:0x24 mapped:0x8068D998
 void fn_2_4E904(void) {
-    fn_80035B50(0xC);
+    freeUIContainer(0xC);
 }
 
 // .text:0x0004E8E0 size:0x24 mapped:0x8068D974
 void fn_2_4E8E0(void) {
-    fn_80035B50(0x17);
+    freeUIContainer(0x17);
 }
 
 // .text:0x0004E8BC size:0x24 mapped:0x8068D950
 void fn_2_4E8BC(void) {
-    fn_80035B50(0x18);
+    freeUIContainer(0x18);
 }
 
 // .text:0x0004E898 size:0x24 mapped:0x8068D92C
 void fn_2_4E898(void) {
-    fn_80035B50(0x17);
+    freeUIContainer(0x17);
 }
 
 // .text:0x0004E878 size:0x20 mapped:0x8068D90C

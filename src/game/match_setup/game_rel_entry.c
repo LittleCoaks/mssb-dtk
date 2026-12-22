@@ -61,13 +61,13 @@ void _prolog(void) {
     insertSceneTask(initMatchSettingsAndStartLoad, 1);
     sceneFx_queueClearPaused();
     rebalanceUIPassSizes(uiPassSizes, &uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
-    fn_800B0D28(&uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
+    setSpriteLayerSizes(&uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
     resetEffectState();
 }
 
 void _epilog(void) {
     g_d_GameSettings._55 = 0;
-    maybeUpdateFunctionPointer(NULL);
+    setShadowCopyCallback(NULL);
     sceneFx_clearAnimEventHooks();
 }
 

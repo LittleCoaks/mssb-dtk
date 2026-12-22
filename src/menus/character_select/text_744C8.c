@@ -26,7 +26,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
@@ -474,8 +474,8 @@ void fn_2_7630C(MenuScene *scene, u8 channel) {
     CHANNEL_RECORD(scene, slot, 0x87)->frame = 10 << 16;
     CHANNEL_RECORD(scene, slot, 0x85)->playMode = UI_PLAY_STOP;
     CHANNEL_RECORD(scene, slot, 0x87)->playMode = UI_PLAY_STOP;
-    load_Icon(scene, slot + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-    load_Icon(scene, slot + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    overrideUIPartTexture(scene, slot + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    overrideUIPartTexture(scene, slot + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
     CHANNEL_RECORD(scene, slot, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
     CHANNEL_RECORD(scene, slot, 0x1A)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, slot, 0x1A)->playMode = UI_PLAY_FORWARD;
@@ -716,9 +716,9 @@ void mainMenu_initButtonScene(void) {
 
     addGraphicsElementToScene(node = currentDrawingItem, mainMenuButtonLayout);
     for (i = 0; i < 7; i++) {
-        load_Icon(node, i + 0x18, 1, 0x36, i);
+        overrideUIPartTexture(node, i + 0x18, 1, 0x36, i);
     }
-    load_Icon(node, 0x20, 1, 0x32, 0);
+    overrideUIPartTexture(node, 0x20, 1, 0x32, 0);
     mainMenuCursorShown = menuCursors[0];
     currentDrawingItem->func = mainMenu_updateButtonScene;
 }
@@ -815,7 +815,7 @@ void fn_2_7463C(MenuScene *scene) {
                 CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
-        if (lbl_8037169C[0x10] != SCENE_TRANSITION_NONE) {
+        if (sceneTransition[0x10] != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         SCENE_RECORD(scene, 0x20)->frame = 0;
@@ -888,8 +888,8 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 }
                 SCENE_RECORD(scene, 0x20)->frame = 10 << 16;
                 SCENE_RECORD(scene, 0x21)->frame = 0;
-                load_Icon(scene, 0x20, 1, 0x32, current);
-                load_Icon(scene, 0x21, 1, 0x32, previous);
+                overrideUIPartTexture(scene, 0x20, 1, 0x32, current);
+                overrideUIPartTexture(scene, 0x21, 1, 0x32, previous);
                 SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_STOP;
                 SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_STOP;
             } else {
@@ -917,8 +917,8 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 }
                 SCENE_RECORD(scene, 0x20)->frame = 0;
                 SCENE_RECORD(scene, 0x21)->frame = 10 << 16;
-                load_Icon(scene, 0x20, 1, 0x32, current);
-                load_Icon(scene, 0x21, 1, 0x32, previous);
+                overrideUIPartTexture(scene, 0x20, 1, 0x32, current);
+                overrideUIPartTexture(scene, 0x21, 1, 0x32, previous);
                 SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
                 SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_FORWARD;
             }
@@ -1065,6 +1065,6 @@ void fn_2_73994(MenuScene *scene, s32 channel) {
     previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
     CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-    load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-    load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    overrideUIPartTexture(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    overrideUIPartTexture(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
 }

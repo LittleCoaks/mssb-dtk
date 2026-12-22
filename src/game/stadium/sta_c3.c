@@ -196,12 +196,12 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.propCount = actorCount;
     idx = 0;
     for (i = 0; i < plantCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
         allocStadiumBoneAnimPipes(&hugeAnimStruct.actorTables[3]->entries[i]);
     }
     propActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
         act = &hugeAnimStruct.actorTables[3]->entries[idx];
         act->frame = 180.0f;
@@ -823,7 +823,7 @@ void parkPlant_updateAnim(YoshiPlantObj* plant) {
     if (plant->animBank == 0) {
         return;
     }
-    if (!(act->boneParam & 1) && !scanBoneAttachmentData(act->actor)) {
+    if (!(act->loopAnim & 1) && !scanBoneAttachmentData(act->actor)) {
         switch (plant->curAnim) {
         case PLANT_ANIM_POP_UP:
             if (plant->state == PLANT_SHRINK || plant->state == PLANT_IDLE) {
@@ -862,8 +862,8 @@ void parkPlant_setAnim(YoshiPlantObj* plant, u32 anim) {
     plant->animBank = plantAnimationPointers[anim];
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != PLANT_ANIM_IDLE && anim != PLANT_ANIM_SWAY_BITER && anim != PLANT_ANIM_SWAY_STAR) {
-        plant->actor->boneParam = 2;
-        updateBoneParam(plant->actor->actor, (u8)(plant->actor->boneParam & 1));
+        plant->actor->loopAnim = 2;
+        updateBoneParam(plant->actor->actor, (u8)(plant->actor->loopAnim & 1));
     }
     plant->animFrame = plant->actor->frame;
     plant->curAnim = anim;
@@ -1031,7 +1031,7 @@ void parkPlant_drawShadows(void) {
     int i;
 
     setShadowModelCallback(drawShadowedObjectModel);
-    updateFunctionPtr(parkPlant_setupShadowTev);
+    setFlatDrawStateCallback(parkPlant_setupShadowTev);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         if (parkPlantData[i].type == PARK_OBJ_END) {
             break;
@@ -1040,10 +1040,10 @@ void parkPlant_drawShadows(void) {
         setShadowedObject((s32)obj);
         if (obj->model != NULL) {
             obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
-            fn_800BDF70((StadiumModel*)obj->model);
+            drawModelShadow((StadiumModel*)obj->model);
         }
     }
-    updateFunctionPtr(NULL);
+    setFlatDrawStateCallback(NULL);
 }
 
 // .text:0x000E1C60 size:0xA0

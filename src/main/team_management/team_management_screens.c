@@ -469,7 +469,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5))->flags &= ~UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7))->flags &= ~UI_FLAG_VISIBLE;
                     releaseStarTextBlocks();
-                    fn_8000F8F4(scene);
+                    detachSceneText(scene);
                     g_TeamManagement.starMenuActive = FALSE;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_NONE;
                     g_TeamManagement.starMenuStepStarted = FALSE;
@@ -504,7 +504,7 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
 
         position = lineUpInfoStruct[team][player][2];
         stats = &inMemRoster[team][player];
-        load_Icon(scene, 0x23 + position, 1, 0x83, stats->stats.CharID);
+        overrideUIPartTexture(scene, 0x23 + position, 1, 0x83, stats->stats.CharID);
         TEAM_MANAGEMENT_RECORD_C(scene, 0x11, player)->flags &= ~UI_FLAG_VISIBLE;
 
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -560,12 +560,12 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
         TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, player)->flags &= ~UI_FLAG_VISIBLE;
 
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_FIELDER_SWAP) {
-            load_Icon(scene, 0x63 + player, 1, 0x83, inMemRoster[team][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x63 + player, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0xAB, player)->frame = inMemRoster[team][player].stats.CharacterClass << 16;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x99, player)->frame = (inMemRoster[team][player].stats.BattingStance + inMemRoster[team][player].stats.FieldingArm * 2) << 16;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x134, player)->flags &= ~UI_FLAG_VISIBLE;
         } else {
-            load_Icon(scene, 0x63 + player, 1, 0x83, inMemRoster[1][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x63 + player, 1, 0x83, inMemRoster[1][player].stats.CharID);
             tracking = &g_Challenge.characters[inMemRoster[1][player].stats.CharID];
             requiredFlags = (s8)tracking->scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
             remainingFlags = teamManagementRemainingScoutFlags(requiredFlags, tracking);
@@ -666,7 +666,7 @@ void teamManagementGraphics_challengeInfo(MenuScene* scene) {
     for (team = 0; team < 2; team++) {
         for (player = 0; player < 9; player++) {
 
-            load_Icon(scene, 0x40 + player + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x40 + player + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0x2E, player + team * 9)->frame = player << 16;
             if (team == 0) {
                 BOOL isSuperstar;
@@ -718,7 +718,7 @@ void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene) {
         for (player = 0; player < 9; player++) {
             BOOL isSuperstar;
 
-            load_Icon(scene, 0x10A + lineUpInfoStruct[team][player][2] + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x10A + lineUpInfoStruct[team][player][2] + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, player + team * 9)->flags &= ~UI_FLAG_VISIBLE;
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -759,7 +759,7 @@ void teamManagementGraphics_battingOrderInfo(MenuScene* scene) {
         for (player = 0; player < 9; player++) {
             BOOL isSuperstar;
 
-            load_Icon(scene, 0x40 + player + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x40 + player + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0x2E, player + team * 9)->frame = player << 16;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xD0, player + team * 9)->frame = inMemRoster[team][player].stats.CharacterClass << 16;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, player + team * 9)->frame = (inMemRoster[team][player].stats.BattingStance + inMemRoster[team][player].stats.FieldingArm * 2) << 16;
@@ -918,8 +918,8 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, swapSelection + (port * 9))->playMode = UI_PLAY_BACKWARD;
         }
         TEAM_MANAGEMENT_RECORD_C(scene, 0x40, swapSelection + (port * 9))->playMode = UI_PLAY_BACKWARD;
-        load_Icon(scene, 0x40 + selection + (port * 9), 1, 0x83, inMemRoster[port][selection].stats.CharID);
-        load_Icon(scene, 0x40 + swapSelection + (port * 9), 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
+        overrideUIPartTexture(scene, 0x40 + selection + (port * 9), 1, 0x83, inMemRoster[port][selection].stats.CharID);
+        overrideUIPartTexture(scene, 0x40 + swapSelection + (port * 9), 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
         TEAM_MANAGEMENT_RECORD_C(scene, 0xD0, selection + (port * 9))->frame = inMemRoster[port][selection].stats.CharacterClass << 16;
         TEAM_MANAGEMENT_RECORD_C(scene, 0xD0, swapSelection + (port * 9))->frame = inMemRoster[port][swapSelection].stats.CharacterClass << 16;
         stanceOrMode = inMemRoster[port][selection].stats.BattingStance;
@@ -964,8 +964,8 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     } else {
         if (g_d_GameSettings._06 != 2) {
 
-            load_Icon(scene, 0x10A + swapPosition + (port * 9), 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
-            load_Icon(scene, 0x10A + position + (port * 9), 1, 0x83, inMemRoster[port][selection].stats.CharID);
+            overrideUIPartTexture(scene, 0x10A + swapPosition + (port * 9), 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
+            overrideUIPartTexture(scene, 0x10A + position + (port * 9), 1, 0x83, inMemRoster[port][selection].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, position + (port * 9))->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + (port * 9))->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, swapPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
@@ -1002,8 +1002,8 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, swapPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
         } else {
 
-            load_Icon(scene, 0x23 + swapPosition, 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
-            load_Icon(scene, 0x23 + position, 1, 0x83, inMemRoster[port][selection].stats.CharID);
+            overrideUIPartTexture(scene, 0x23 + swapPosition, 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
+            overrideUIPartTexture(scene, 0x23 + position, 1, 0x83, inMemRoster[port][selection].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, swapPosition)->playMode = UI_PLAY_FORWARD;

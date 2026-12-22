@@ -110,7 +110,7 @@ struct {
 };
 extern u8 teamLogoElements[][2];
 
-void fn_800362F0(void* scene);
+void clearUITextureOverrides(void* scene);
 void messageBox_init(void);
 void manageScoreboardGraphic(void);
 
@@ -238,12 +238,12 @@ void statBook_init(void) {
     }
     team = g_GameLogic.homeTeamInd ^ g_GameLogic.scoreBook_teamDisplayed;
     if (g_GameLogic.teamIsCPU[team] != 0) {
-        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
+        overrideUIPartTexture(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
     } else {
-        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
+        overrideUIPartTexture(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
     }
     for (i = 0; i < 6; i++) {
-        load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
+        overrideUIPartTexture(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
     }
     if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
         REC(scene, 53)->frame = 5 << 16;
@@ -369,9 +369,9 @@ void statBook_update(void) {
             }
             team = g_GameLogic.homeTeamInd ^ scene->teamDisplayed;
             if (g_GameLogic.teamIsCPU[team] != 0) {
-                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
+                overrideUIPartTexture(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
             } else {
-                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
+                overrideUIPartTexture(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
             }
             compileStatsForBook(scene);
         }
@@ -445,7 +445,7 @@ void statBook_update(void) {
                 REC(scene, i)->playMode = UI_PLAY_FORWARD;
             }
             for (i = 0; i < 6; i++) {
-                load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[scene->statsDisplayed][i]);
+                overrideUIPartTexture(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[scene->statsDisplayed][i]);
             }
             if (scene->statsDisplayed == 0) {
                 REC(scene, 53)->frame = 5 << 16;
@@ -579,7 +579,7 @@ void compileStatsForBook(StatBookScene* scene) {
         for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (i + scene->scrollIndex == (s8)lineUpInfoStruct[team][j][1]) {
                 order[i] = j;
-                load_Icon(scene, i + 2, 1, 0xD, inMemRoster[team][j].stats.CharID);
+                overrideUIPartTexture(scene, i + 2, 1, 0xD, inMemRoster[team][j].stats.CharID);
                 break;
             }
         }
@@ -720,44 +720,44 @@ void compileStatsForBook(StatBookScene* scene) {
 
 // .text:0x0015C6E4 size:0xAF4 mapped:0x8079B778
 void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
-    fn_800362F0(scene);
+    clearUITextureOverrides(scene);
     if (type == 0x15) {
         REC(scene, handle)->elementIndex = 0x10;
-        load_Icon(scene, handle, 1, 0x1A, 0xE);
-        load_Icon(scene, handle, 2, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 1, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 2, 0x1A, 0xE);
     } else if (type == 0x16) {
         REC(scene, handle)->elementIndex = 0x15;
-        load_Icon(scene, handle, 3, 0x1A, 0xE);
-        load_Icon(scene, handle, 2, 0x1A, 0xE);
-        load_Icon(scene, handle, 1, 0x1A, 0xE);
-        load_Icon(scene, handle, 6, 0x1A, 0xE);
-        load_Icon(scene, handle, 5, 0x1A, 0xE);
-        load_Icon(scene, handle, 4, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 3, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 2, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 1, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 6, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 5, 0x1A, 0xE);
+        overrideUIPartTexture(scene, handle, 4, 0x1A, 0xE);
     } else if (type == 10) {
         if (value >= 1000) {
             REC(scene, handle)->elementIndex = 0x18;
-            load_Icon(scene, handle, 1, 0x1A, 1);
-            load_Icon(scene, handle, 3, 0x1A, 0);
-            load_Icon(scene, handle, 4, 0x1A, 0);
-            load_Icon(scene, handle, 5, 0x1A, 0);
-            load_Icon(scene, handle, 6, 0x1A, 1);
-            load_Icon(scene, handle, 8, 0x1A, 0);
-            load_Icon(scene, handle, 9, 0x1A, 0);
-            load_Icon(scene, handle, 10, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, 1);
+            overrideUIPartTexture(scene, handle, 3, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 5, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 6, 0x1A, 1);
+            overrideUIPartTexture(scene, handle, 8, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 9, 0x1A, 0);
+            overrideUIPartTexture(scene, handle, 10, 0x1A, 0);
         } else {
             int hundreds;
             int tens;
 
             REC(scene, handle)->elementIndex = 0x19;
             hundreds = value / 100;
-            load_Icon(scene, handle, 2, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 2, 0x1A, hundreds);
             tens = value / 10 % 10;
-            load_Icon(scene, handle, 3, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 3, 0x1A, tens);
             value = value % 10;
-            load_Icon(scene, handle, 4, 0x1A, value);
-            load_Icon(scene, handle, 6, 0x1A, hundreds);
-            load_Icon(scene, handle, 7, 0x1A, tens);
-            load_Icon(scene, handle, 8, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 6, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 7, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 8, 0x1A, value);
         }
     } else if (type == 11) {
         if (value >= 1000) {
@@ -770,31 +770,31 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             }
             REC(scene, handle)->elementIndex = 0x17;
             thousands = value / 1000;
-            load_Icon(scene, handle, 1, 0x1A, thousands);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, thousands);
             hundreds = value / 100 % 10;
-            load_Icon(scene, handle, 2, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 2, 0x1A, hundreds);
             tens = value / 10 % 10;
-            load_Icon(scene, handle, 4, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, tens);
             value = value % 10;
-            load_Icon(scene, handle, 5, 0x1A, value);
-            load_Icon(scene, handle, 6, 0x1A, thousands);
-            load_Icon(scene, handle, 7, 0x1A, hundreds);
-            load_Icon(scene, handle, 9, 0x1A, tens);
-            load_Icon(scene, handle, 10, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 5, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 6, 0x1A, thousands);
+            overrideUIPartTexture(scene, handle, 7, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 9, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 10, 0x1A, value);
         } else {
             int hundreds;
             int tens;
 
             REC(scene, handle)->elementIndex = 0x16;
             hundreds = value / 100 % 10;
-            load_Icon(scene, handle, 1, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, hundreds);
             tens = value / 10 % 10;
-            load_Icon(scene, handle, 3, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 3, 0x1A, tens);
             value = value % 10;
-            load_Icon(scene, handle, 4, 0x1A, value);
-            load_Icon(scene, handle, 5, 0x1A, hundreds);
-            load_Icon(scene, handle, 7, 0x1A, tens);
-            load_Icon(scene, handle, 8, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 5, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 7, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 8, 0x1A, value);
         }
     } else {
         if (type == 12) {
@@ -803,8 +803,8 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
 
             if (value == 0) {
                 REC(scene, handle)->elementIndex = 0x11;
-                load_Icon(scene, handle, 1, 0x1A, 0xB);
-                load_Icon(scene, handle, 2, 0x1A, 0xB);
+                overrideUIPartTexture(scene, handle, 1, 0x1A, 0xB);
+                overrideUIPartTexture(scene, handle, 2, 0x1A, 0xB);
                 return;
             }
             if (rem != 0) {
@@ -814,23 +814,23 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
 
                     REC(scene, handle)->elementIndex = 0x14;
                     tens = whole / 10;
-                    load_Icon(scene, handle, 1, 0x1A, tens);
+                    overrideUIPartTexture(scene, handle, 1, 0x1A, tens);
                     ones = whole % 10;
-                    load_Icon(scene, handle, 2, 0x1A, ones);
-                    load_Icon(scene, handle, 3, 0x1A, rem + 0xB);
-                    load_Icon(scene, handle, 4, 0x1A, tens);
-                    load_Icon(scene, handle, 5, 0x1A, ones);
-                    load_Icon(scene, handle, 6, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 2, 0x1A, ones);
+                    overrideUIPartTexture(scene, handle, 3, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 4, 0x1A, tens);
+                    overrideUIPartTexture(scene, handle, 5, 0x1A, ones);
+                    overrideUIPartTexture(scene, handle, 6, 0x1A, rem + 0xB);
                 } else if (whole != 0) {
                     REC(scene, handle)->elementIndex = 0x12;
-                    load_Icon(scene, handle, 1, 0x1A, whole);
-                    load_Icon(scene, handle, 2, 0x1A, rem + 0xB);
-                    load_Icon(scene, handle, 3, 0x1A, whole);
-                    load_Icon(scene, handle, 4, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 1, 0x1A, whole);
+                    overrideUIPartTexture(scene, handle, 2, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 3, 0x1A, whole);
+                    overrideUIPartTexture(scene, handle, 4, 0x1A, rem + 0xB);
                 } else {
                     REC(scene, handle)->elementIndex = 0x11;
-                    load_Icon(scene, handle, 1, 0x1A, rem + 0xB);
-                    load_Icon(scene, handle, 2, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 1, 0x1A, rem + 0xB);
+                    overrideUIPartTexture(scene, handle, 2, 0x1A, rem + 0xB);
                 }
                 return;
             }
@@ -838,8 +838,8 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
         }
         if (value < 10) {
             REC(scene, handle)->elementIndex = 0x10;
-            load_Icon(scene, handle, 1, 0x1A, value);
-            load_Icon(scene, handle, 2, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, value);
+            overrideUIPartTexture(scene, handle, 2, 0x1A, value);
         } else if (type == 2 || value < 100) {
             int ones;
             int tens;
@@ -849,11 +849,11 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             }
             REC(scene, handle)->elementIndex = 0x13;
             ones = value % 10;
-            load_Icon(scene, handle, 2, 0x1A, ones);
+            overrideUIPartTexture(scene, handle, 2, 0x1A, ones);
             tens = value / 10;
-            load_Icon(scene, handle, 1, 0x1A, tens);
-            load_Icon(scene, handle, 4, 0x1A, ones);
-            load_Icon(scene, handle, 3, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, ones);
+            overrideUIPartTexture(scene, handle, 3, 0x1A, tens);
         } else {
             int ones;
             int tens;
@@ -864,14 +864,14 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
             }
             REC(scene, handle)->elementIndex = 0x15;
             ones = value % 10;
-            load_Icon(scene, handle, 3, 0x1A, ones);
+            overrideUIPartTexture(scene, handle, 3, 0x1A, ones);
             tens = value / 10 % 10;
-            load_Icon(scene, handle, 2, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 2, 0x1A, tens);
             hundreds = value / 100;
-            load_Icon(scene, handle, 1, 0x1A, hundreds);
-            load_Icon(scene, handle, 6, 0x1A, ones);
-            load_Icon(scene, handle, 5, 0x1A, tens);
-            load_Icon(scene, handle, 4, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 1, 0x1A, hundreds);
+            overrideUIPartTexture(scene, handle, 6, 0x1A, ones);
+            overrideUIPartTexture(scene, handle, 5, 0x1A, tens);
+            overrideUIPartTexture(scene, handle, 4, 0x1A, hundreds);
         }
     }
 }

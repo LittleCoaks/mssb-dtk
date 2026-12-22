@@ -108,12 +108,12 @@ void css_initTeamPanelsTask(void) {
         SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
         captain = homeCaptain = g_Challenge.captainCharID;
         star = Static_Stats_Tables.characterStats[captain / PLAYERS_PER_TEAM][captain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-        load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[star]);
-        load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[star]);
+        overrideUIPartTexture(scene, 0x89, 1, 3, lbl_2_data_2B3A4[star]);
+        overrideUIPartTexture(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[star]);
         captain = (s8)g_Challenge.opponentCaptainCharID;
         star = Static_Stats_Tables.characterStats[captain / PLAYERS_PER_TEAM][captain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-        load_Icon(scene, 0x8A, 1, 3, lbl_2_data_2B3A4[star]);
-        load_Icon(scene, 0x8C, 1, 3, lbl_2_data_2B3A4[star]);
+        overrideUIPartTexture(scene, 0x8A, 1, 3, lbl_2_data_2B3A4[star]);
+        overrideUIPartTexture(scene, 0x8C, 1, 3, lbl_2_data_2B3A4[star]);
     }
     for (j = 0; j < 10; j++) {
         ((UIRecord *)graphicsRelatedArray[0x6E + firstHandle(scene) + j].object)->frame = 0;

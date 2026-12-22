@@ -1591,7 +1591,7 @@ typedef struct HudDigitScene {
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 // .text:0x00096CA4 size:0x4A0 mapped:0x806D5D38
@@ -1747,7 +1747,7 @@ void inGameEventBanner_update(void) {
         goto remove;
     }
     if (scene->eventId == HUD_BANNER_HOME_RUN) {
-        if (REC(scene, 0)->unk69[0] == 2) {
+        if (REC(scene, 0)->animResult == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
@@ -1758,7 +1758,7 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == 2) {
-        if (REC(scene, 0)->unk69[0] == 2 ||
+        if (REC(scene, 0)->animResult == 2 ||
             g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
@@ -2124,7 +2124,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->unk69[0] == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2223,7 +2223,7 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->unk69[0] == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
         insertSceneTask(scoutMissionBanner_init, 2);
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2373,7 +2373,7 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->unk69[0] == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2392,8 +2392,8 @@ void teamLogosHud_init(void) {
     REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
     REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
-    load_Icon(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
-    load_Icon(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
+    overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
+    overrideUIPartTexture(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
     currentDrawingItem->func = teamLogosHud_update;
 }
 
@@ -2429,22 +2429,22 @@ void endOfGameHud_init(void) {
 
     if (g_Scores.scores[0].total < 10) {
         REC(scene, 10)->flags &= ~UI_FLAG_VISIBLE;
-        load_Icon(scene, 0xB, 1, 0xF6, g_Scores.scores[0].total);
+        overrideUIPartTexture(scene, 0xB, 1, 0xF6, g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
         if (score > 99) {
             score = 99;
         }
-        load_Icon(scene, 0xA, 1, 0xF6, score / 10);
-        load_Icon(scene, 0xB, 1, 0xF6, score % 10);
+        overrideUIPartTexture(scene, 0xA, 1, 0xF6, score / 10);
+        overrideUIPartTexture(scene, 0xB, 1, 0xF6, score % 10);
     }
 
     if (g_Scores.scores[1].total < 10) {
         if (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6) {
-            load_Icon(scene, 0xC, 1, 0xF6, g_Scores.scores[1].total);
-            load_Icon(scene, 0xD, 1, 0xF6, 10);
+            overrideUIPartTexture(scene, 0xC, 1, 0xF6, g_Scores.scores[1].total);
+            overrideUIPartTexture(scene, 0xD, 1, 0xF6, 10);
         } else {
-            load_Icon(scene, 0xC, 1, 0xF6, g_Scores.scores[1].total);
+            overrideUIPartTexture(scene, 0xC, 1, 0xF6, g_Scores.scores[1].total);
             REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
@@ -2452,8 +2452,8 @@ void endOfGameHud_init(void) {
         if (score > 99) {
             score = 99;
         }
-        load_Icon(scene, 0xC, 1, 0xF6, score / 10);
-        load_Icon(scene, 0xD, 1, 0xF6, score % 10);
+        overrideUIPartTexture(scene, 0xC, 1, 0xF6, score / 10);
+        overrideUIPartTexture(scene, 0xD, 1, 0xF6, score % 10);
     }
 
     if (g_Scores.winnerCd == 0) {
@@ -2552,13 +2552,13 @@ void updateRBIScoreDigits(HudScene* scene) {
         REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 6)->flags |= UI_FLAG_VISIBLE;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 5, 2, 0xF6, score / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 6, 3, 0xF6, score % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 5, 2, 0xF6, score / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 6, 3, 0xF6, score % 10);
     } else {
         REC(scene, 4)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 4, 1, 0xF6, g_Scores.scores[0].total);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 4, 1, 0xF6, g_Scores.scores[0].total);
     }
 
     score = g_Scores.scores[1].total;
@@ -2569,13 +2569,13 @@ void updateRBIScoreDigits(HudScene* scene) {
         REC(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 9)->flags |= UI_FLAG_VISIBLE;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 5, 0xF6, score / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 6, 0xF6, score % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, 0xF6, score / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 6, 0xF6, score % 10);
     } else {
         REC(scene, 7)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 9)->flags &= ~UI_FLAG_VISIBLE;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 4, 0xF6, g_Scores.scores[1].total);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 4, 0xF6, g_Scores.scores[1].total);
     }
 }
 
@@ -2669,13 +2669,13 @@ void scoreTicker_update(HudDigitScene* scene) {
                 REC_AT(scene, firstDigit, 1)->flags &= ~UI_FLAG_VISIBLE;
                 REC_AT(scene, firstDigit, 2)->flags &= ~UI_FLAG_VISIBLE;
                 REC(scene, firstDigit)->flags |= UI_FLAG_VISIBLE;
-                load_Icon(scene, firstDigit, 1, 0xF6, SHOWN(scene, t));
+                overrideUIPartTexture(scene, firstDigit, 1, 0xF6, SHOWN(scene, t));
             } else {
                 REC(scene, firstDigit)->flags &= ~UI_FLAG_VISIBLE;
                 REC_AT(scene, firstDigit, 1)->flags |= UI_FLAG_VISIBLE;
                 REC_AT(scene, firstDigit, 2)->flags |= UI_FLAG_VISIBLE;
-                load_Icon(scene, firstDigit + 1, 1, 0xF6, SHOWN(scene, t) / 10);
-                load_Icon(scene, firstDigit + 2, 1, 0xF6, SHOWN(scene, t) % 10);
+                overrideUIPartTexture(scene, firstDigit + 1, 1, 0xF6, SHOWN(scene, t) / 10);
+                overrideUIPartTexture(scene, firstDigit + 2, 1, 0xF6, SHOWN(scene, t) % 10);
             }
             for (i = 0; i < 3; i++) {
                 REC_AT(scene, firstDigit, i)->frame = 20 << 16;
@@ -2703,7 +2703,7 @@ void scoreTicker_update(HudDigitScene* scene) {
             if (TARGET(scene, t) < 10) {
                 REC(scene, secondDigit)->flags |= UI_FLAG_VISIBLE;
                 REC(scene, secondDigit)->playMode = UI_PLAY_FORWARD;
-                load_Icon(scene, secondDigit, 1, 0xF6, TARGET(scene, t));
+                overrideUIPartTexture(scene, secondDigit, 1, 0xF6, TARGET(scene, t));
                 if ((REC(scene, secondDigit)->frame >> 16) >= 70) {
                     REC(scene, secondDigit)->playMode = UI_PLAY_STOP;
                     done++;
@@ -2713,8 +2713,8 @@ void scoreTicker_update(HudDigitScene* scene) {
                 REC_AT(scene, secondDigit, 2)->flags |= UI_FLAG_VISIBLE;
                 REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_FORWARD;
                 REC_AT(scene, secondDigit, 2)->playMode = UI_PLAY_FORWARD;
-                load_Icon(scene, secondDigit + 1, 1, 0xF6, TARGET(scene, t) / 10);
-                load_Icon(scene, secondDigit + 2, 1, 0xF6, TARGET(scene, t) % 10);
+                overrideUIPartTexture(scene, secondDigit + 1, 1, 0xF6, TARGET(scene, t) / 10);
+                overrideUIPartTexture(scene, secondDigit + 2, 1, 0xF6, TARGET(scene, t) % 10);
                 if ((REC_AT(scene, secondDigit, 1)->frame >> 16) >= 70) {
                     done++;
                     REC_AT(scene, secondDigit, 1)->playMode = UI_PLAY_STOP;
@@ -2739,10 +2739,10 @@ void scoreTicker_update(HudDigitScene* scene) {
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
             REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                              \
-            load_Icon((scene), (col) + 5, 1, 0xC4, (runs));                                                 \
+            overrideUIPartTexture((scene), (col) + 5, 1, 0xC4, (runs));                                                 \
         } else {                                                                                            \
-            load_Icon((scene), (col) + 5, 2, 0xC4, (runs) % 10);                                            \
-            load_Icon((scene), (col) + 5, 1, 0xC4, (runs) / 10);                                            \
+            overrideUIPartTexture((scene), (col) + 5, 2, 0xC4, (runs) % 10);                                            \
+            overrideUIPartTexture((scene), (col) + 5, 1, 0xC4, (runs) / 10);                                            \
         }                                                                                                   \
         if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) {    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
@@ -2753,20 +2753,20 @@ void scoreTicker_update(HudDigitScene* scene) {
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
                     (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {             \
-                    load_Icon((scene), (col) + 0x10, 2, 0xC4, 0xB);                                         \
-                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                    overrideUIPartTexture((scene), (col) + 0x10, 2, 0xC4, 0xB);                                         \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
                 } else {                                                                                    \
                     REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
-                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                    overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
                 }                                                                                           \
             } else {                                                                                        \
-                load_Icon((scene), (col) + 0x10, 2, 0xC4, (runs) % 10);                                     \
-                load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs) / 10);                                     \
+                overrideUIPartTexture((scene), (col) + 0x10, 2, 0xC4, (runs) % 10);                                     \
+                overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, (runs) / 10);                                     \
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                           \
-            load_Icon((scene), (col) + 0x10, 1, 0xC4, 10);                                                  \
+            overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, 10);                                                  \
         }                                                                                                   \
     } while (0)
 
@@ -2820,10 +2820,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
-            load_Icon(scene, 0xF, 1, 0xC4, value);
+            overrideUIPartTexture(scene, 0xF, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0xF, 2, 0xC4, value % 10);
-            load_Icon(scene, 0xF, 1, 0xC4, value / 10);
+            overrideUIPartTexture(scene, 0xF, 2, 0xC4, value % 10);
+            overrideUIPartTexture(scene, 0xF, 1, 0xC4, value / 10);
         }
         value = g_Scores.hits[0].total;
         if (value >= 99) {
@@ -2831,10 +2831,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
-            load_Icon(scene, 0x10, 1, 0xC4, value);
+            overrideUIPartTexture(scene, 0x10, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x10, 2, 0xC4, value % 10);
-            load_Icon(scene, 0x10, 1, 0xC4, value / 10);
+            overrideUIPartTexture(scene, 0x10, 2, 0xC4, value % 10);
+            overrideUIPartTexture(scene, 0x10, 1, 0xC4, value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 2 || g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0) {
@@ -2846,10 +2846,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
-            load_Icon(scene, 0x1A, 1, 0xC4, value);
+            overrideUIPartTexture(scene, 0x1A, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x1A, 2, 0xC4, value % 10);
-            load_Icon(scene, 0x1A, 1, 0xC4, value / 10);
+            overrideUIPartTexture(scene, 0x1A, 2, 0xC4, value % 10);
+            overrideUIPartTexture(scene, 0x1A, 1, 0xC4, value / 10);
         }
         value = g_Scores.hits[1].total;
         if (value >= 99) {
@@ -2857,10 +2857,10 @@ void manageScoreboardGraphic(void) {
         }
         if (value < 10) {
             REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
-            load_Icon(scene, 0x1B, 1, 0xC4, value);
+            overrideUIPartTexture(scene, 0x1B, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x1B, 2, 0xC4, value % 10);
-            load_Icon(scene, 0x1B, 1, 0xC4, value / 10);
+            overrideUIPartTexture(scene, 0x1B, 2, 0xC4, value % 10);
+            overrideUIPartTexture(scene, 0x1B, 1, 0xC4, value / 10);
         }
     }
     if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 10) {
@@ -2947,7 +2947,7 @@ void upcomingBattersHud_init(void) {
                            .stats.CharID
             << 16;
     }
-    load_Icon(scene, 1, 4, 7, g_d_GameSettings.StadiumID);
+    overrideUIPartTexture(scene, 1, 4, 7, g_d_GameSettings.StadiumID);
     currentDrawingItem->func = upcomingBattersHud_update;
 }
 

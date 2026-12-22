@@ -61,7 +61,7 @@ typedef struct _PalaceChompObj {
     /*0x00*/ u8 _00[0x74];
     /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x8C - 0x78];
-    /*0x8C*/ ActRelatedEffect* effect;
+    /*0x8C*/ MorphEffect* effect;
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
@@ -192,7 +192,7 @@ typedef struct _PalaceChainLinkObj {
 
 typedef struct _PalaceStarObj {
     /*0x00*/ u8 _00[0x8C];
-    /*0x8C*/ ActRelatedEffect* morph; // NULL until the ball hits the star
+    /*0x8C*/ MorphEffect* morph; // NULL until the ball hits the star
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
@@ -219,7 +219,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids);
 void palaceHitMarker_stop(void);
 E(u8, BOOL) palaceFlame_isOnScreen(Vec pos, f32 width, f32 height);
 void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-void fn_8003403C(f32 w, f32 h);
+void setParticleQuadSize(f32 w, f32 h);
 void palaceFlame_respawnParticle(struct _HazardParticle* p, struct _HazardParticleGroup* emitter);
 void palaceFlame_updateParticle(struct _HazardParticle* p);
 BOOL palaceFlame_update(struct _HazardParticleGroup* emitter);

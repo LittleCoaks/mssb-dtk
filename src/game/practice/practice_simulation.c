@@ -39,7 +39,7 @@ extern u8 g_System[];
 extern u8 g_MatchHudState[];
 extern u8 characterStaticIndexes[];
 extern u8 lineUpInfoStruct[2][9][4];
-extern void fn_80011BE4(int character);
+extern void releaseAnimObject(int character);
 extern void relocateTextBank(void* arg);
 
 #define ANIM_HALF(offset) (*(s16*)&g_MatchHudState[(offset)])
@@ -49,7 +49,7 @@ extern void relocateTextBank(void* arg);
 
 // .text:0x000B482C size:0x1A8
 void practiceSimulation(void) {
-    g_Practice.readyToMoveToNextInstruction = FALSE;
+    g_Practice.skipPracticeFrameInd = FALSE;
     if (g_Practice.pauseMenuActive != 0) {
         practice_updatePauseMenu();
         adjustBallSoundEffectBasedOnHeight();
@@ -90,10 +90,10 @@ void practiceSimulation(void) {
 
     adjustBallSoundEffectBasedOnHeight();
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (ANIM_HALF(0x9E) >= 0 && loadBatterModelFromDisk(ANIM_HALF(0x9E))) {
+        if (ANIM_HALF(0x9E) >= 0 && preloadBatterSecondaryModel(ANIM_HALF(0x9E))) {
             ANIM_HALF(0x9E) = -1;
         }
-        if (ANIM_HALF(0xA0) >= 0 && loadSomethingFromDiskAtBeginningOfAB1(ANIM_HALF(0xA0))) {
+        if (ANIM_HALF(0xA0) >= 0 && preloadBatterAnimBank(ANIM_HALF(0xA0))) {
             ANIM_HALF(0xA0) = -1;
         }
     }
@@ -102,7 +102,7 @@ void practiceSimulation(void) {
 static inline void practiceResetForMenu(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
     g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
@@ -113,8 +113,8 @@ static inline void practiceResetForMenu(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
@@ -219,7 +219,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     lineUpInfoStruct[team][slot][1] = slot;
     lineUpInfoStruct[team][slot][2] = slot;
     if (slot >= 0 && slot <= PLAYERS_PER_TEAM - 1) {
-        fn_80011BE4(slot);
+        releaseAnimObject(slot);
     }
     memcpy(&inMemRoster[team][slot], &CHAR_STATS(character), sizeof(CharacterStats));
     if (handedness >= 0) {
@@ -239,7 +239,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
 void practice_initMenuState(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
     g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
@@ -250,8 +250,8 @@ void practice_initMenuState(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;

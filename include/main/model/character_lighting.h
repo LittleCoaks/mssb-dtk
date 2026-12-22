@@ -12,6 +12,6 @@ typedef struct {
     /* 0x8 */ u8 b;
 } LightParams;
 
-void characterLightingRelated(void* input, void* output);
+void unpackLightParams(void* input, void* output);
 
 #endif // !__MODEL_CHARACTER_LIGHTING_H_

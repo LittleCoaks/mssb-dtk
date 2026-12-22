@@ -85,7 +85,7 @@ typedef struct RopeParams {
 
 /* substeps comes last: batSim_init only matches when it is evaluated last. */
 void rodInit(RigidBody* obj, s32 axis, f32 length, f32 center, f32 radius, f32 mass, s32 substeps);
-f32 (*fn_800383BC(RigidBody* obj))[4];
+f32 (*rodUpdateMatrices(RigidBody* obj))[4];
 void rodInitY(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass);
 void rodApplyForce(RigidBody* obj, Vec* force, f32 unused);
 s32 rodStepGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);

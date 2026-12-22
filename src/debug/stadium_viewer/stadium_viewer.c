@@ -69,11 +69,11 @@ typedef struct CallbackRec {
 
 
 extern void readGXPerfMetrics(void);
-extern void fn_80048C1C(void);
+extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern s32 getGXPerfCounter(u8 arg0);
-extern void fn_80048E00(u8 arg0, s32 arg1);
+extern void setGXPerfCounter(u8 arg0, s32 arg1);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 // Common .bss owned by this TU (0x472B4-0x47674); the main reader.
 StadiumView gStadiumView;
@@ -457,10 +457,10 @@ void stadiumView_editPerfCounters(void) {
             gPerfCounterSel = !gPerfCounterSel;
             break;
         case INPUT_BUTTON_LEFT:
-            fn_80048E00(gPerfCounterSel, getGXPerfCounter(gPerfCounterSel) - 1);
+            setGXPerfCounter(gPerfCounterSel, getGXPerfCounter(gPerfCounterSel) - 1);
             break;
         case INPUT_BUTTON_RIGHT:
-            fn_80048E00(gPerfCounterSel, getGXPerfCounter(gPerfCounterSel) + 1);
+            setGXPerfCounter(gPerfCounterSel, getGXPerfCounter(gPerfCounterSel) + 1);
             break;
         case INPUT_BUTTON_A:
             gPerfOverlayEnabled = !gPerfOverlayEnabled;
@@ -566,7 +566,7 @@ void stadiumView_applyFog(void) {
 // .text:0x00007848 size:0x24
 void stadiumView_readPerfMetrics(void) {
     readGXPerfMetrics();
-    fn_80048C1C();
+    drawGXPerfOverlay();
 }
 
 // .text:0x000077EC size:0x5C

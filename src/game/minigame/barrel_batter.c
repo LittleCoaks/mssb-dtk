@@ -30,7 +30,7 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
 extern u8 g_MatchHudState[0x124];
@@ -307,7 +307,7 @@ void barrelBatterTransitionToMainFunction(void) {
         g_GameLogic.gameStatusStep++;
         break;
     case TRANSITION_CALCULATION_TYPE_3:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
                     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -362,7 +362,7 @@ void bB_inningTransition(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
@@ -591,10 +591,10 @@ void bB_dropBarrel(int barrelIndex) {
             pos.y = -pos.y;
             pos.z -= 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
-                fn_8004C108(&pos, TRUE);
+                spawnColoredDust(&pos, TRUE);
                 callSfx(0x2e4);
             } else {
-                fn_8004C108(&pos, FALSE);
+                spawnColoredDust(&pos, FALSE);
                 callSfx(0x2e5);
             }
         }
@@ -778,10 +778,10 @@ void bB_updateBarrelBounce(int barrelIndex) {
             pos.z -= 1.0f;
             pos.y = -barrel->bounceFloorY;
             if (0.0f == barrel->bounceFloorY) {
-                fn_8004C108(&pos, TRUE);
+                spawnColoredDust(&pos, TRUE);
                 callSfx(0x2e4);
             } else {
-                fn_8004C108(&pos, FALSE);
+                spawnColoredDust(&pos, FALSE);
                 callSfx(0x2e5);
             }
         }

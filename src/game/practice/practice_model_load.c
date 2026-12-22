@@ -96,9 +96,9 @@ void practiceModel_setup(void) {
     UpdateTexturePalettePointers(geometry, texture);
 
     for (j = 0; j < 1; j++) {
-        adjustInternalPointers(effect->animation);
-        actRelated(effect->animation, &effect->animationData);
-        actorRelated(&effect->animationData, 0, 0);
+        relocateMorphFile(effect->animation);
+        bindMorphFile(effect->animation, &effect->animationData);
+        selectMorphTrack(&effect->animationData, 0, 0);
         if (j == 0) {
             effect->active = TRUE;
         }
@@ -110,5 +110,5 @@ void practiceModel_setup(void) {
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
     g_MatchHudState.speed = practiceModelAnimSpeed;
-    ACTActorRelated(g_MatchHudState.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
+    bindMorphTracksToActor(g_MatchHudState.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
 }

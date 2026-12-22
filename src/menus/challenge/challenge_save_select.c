@@ -69,7 +69,7 @@ extern struct {
     u16 label;
     u8 _A[6];
 } menuHeaderScreens[];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
 extern void fn_2_51890(void);
 extern void fn_2_51C58(void);
@@ -82,7 +82,7 @@ extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
 extern void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void applyLoadedSaveData(s32, s32);
-extern void fn_80035B50(int arg0);
+extern void freeUIContainer(int arg0);
 extern void messageBox_close(void);
 extern s32 messageBox_handleInput(u16 input);
 extern void teamLogoDetermination(s32 team);
@@ -376,23 +376,23 @@ void fn_2_52690(void) {
         break;
     }
     case 10:
-        if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
+        if (B33(0x19) != 1 && sceneTransition.covered != 0) {
             lbl_2_bss_9E08 = 0xB;
         }
         break;
     case 11:
         if (FILE_MODE == 0) {
-            fn_80035B50(8);
+            freeUIContainer(8);
             switch ((s32)B33(6)) {
             case 0:
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
                 break;
             case 1:
                 stopMenuMusic();
-                fn_80035B50(0xF);
-                fn_80035B50(0x12);
-                fn_80035B50(9);
-                fn_80035B50(6);
+                freeUIContainer(0xF);
+                freeUIContainer(0x12);
+                freeUIContainer(9);
+                freeUIContainer(6);
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
@@ -404,8 +404,8 @@ void fn_2_52690(void) {
             B33(6) = 0;
             fn_2_52690_setScene(1);
         } else {
-            fn_80035B50(6);
-            fn_80035B50(8);
+            freeUIContainer(6);
+            freeUIContainer(8);
             if (g_MenuControl.sceneMode == 8) {
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
@@ -416,7 +416,7 @@ void fn_2_52690(void) {
         fn_2_52690_finish();
         break;
     case 14:
-        if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
+        if (B33(0x19) != 1 && sceneTransition.covered != 0) {
             lbl_2_bss_9E08 = 0xD;
         }
         break;
@@ -424,12 +424,12 @@ void fn_2_52690(void) {
         menuNumber[0x26] = 1;
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
-            fn_80035B50(8);
+            freeUIContainer(8);
             changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             fn_2_52690_setScene(1);
         } else {
-            fn_80035B50(6);
-            fn_80035B50(8);
+            freeUIContainer(6);
+            freeUIContainer(8);
             if (g_MenuControl.sceneMode != 10) {
                 fn_2_52690_setScene(8);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);

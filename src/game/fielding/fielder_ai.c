@@ -39,8 +39,8 @@ extern BodyCheckBallAngles bodyCheckBallAngles[4];
 extern u8 bodyCheckAnimFrames[54][4];
 extern f32 bodyCheckKnockbackSpeedAndDecay[2];
 extern s16 bodyCheckStatus2Frames;
-void fn_8004AFA8(int index);
-void fn_8004AE18(int index);
+void startKnockbackDust(int index);
+void updateKnockbackDust(int index);
 extern const u8 throwWindUpFrames[];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
@@ -207,7 +207,7 @@ void makeThrowVariables(int fielderIndex) {
     g_Ball.fielderAboutToGetBall_hasBall = -1;
     g_Ball.thrownBallHasHitGround = 0;
     g_Ball.throwingFielder = fielderIndex;
-    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = g_Ball.timeSinceBallPickedUp;
+    g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = g_Ball.timeSinceBallPickedUp;
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.ballZoneFromHomeAtStartOfThrow = g_Ball.ballZoneAwayFromHome;
     g_Ball.throwStartingLocation.x = g_Ball.ballPosition.x;
@@ -676,7 +676,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             g_FieldingLogic.bufferedThrowFrames = 0;
         } else {
             if (g_FieldingLogic.fielderTagType != FIELDER_TAG_NONE) {
-                tagRelated(fielderIndex);
+                fielder_continueTag(fielderIndex);
                 return;
             }
             if (fielder->fielderMadeThrow != 0) {
@@ -818,7 +818,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             }
         }
         if (g_Ball.fielderWBallIndex == fielderIndex && g_FieldingLogic.locationThrownTo < 0 && !tagOutRelated) {
-            tagOutValues(fielderIndex);
+            fielder_tryStartTag(fielderIndex);
         }
     }
     setStandingOnBaseVariables(fielderIndex);
@@ -879,9 +879,9 @@ void fielderKnockback(int fielderIndex) {
         fielder->knockbackVelocityZ = 0.7f * knock.z;
         fielder->knockedBackByBallInd = 1;
         if (g_d_GameSettings.minigamesEnabled) {
-            fn_8004AFA8(fielder->minigamePlayerSlot);
+            startKnockbackDust(fielder->minigamePlayerSlot);
         } else {
-            fn_8004AFA8(fielderIndex);
+            startKnockbackDust(fielderIndex);
         }
     } else {
         ratio = (f32)(fielder->hitKnockbackCountdown - 1) / (f32)fielder->hitKnockbackCountdown;
@@ -892,9 +892,9 @@ void fielderKnockback(int fielderIndex) {
         }
         if (fielder->timeSinceThrowWasCaught > 0) {
             if (g_d_GameSettings.minigamesEnabled) {
-                fn_8004AE18(fielder->minigamePlayerSlot);
+                updateKnockbackDust(fielder->minigamePlayerSlot);
             } else {
-                fn_8004AE18(fielderIndex);
+                updateKnockbackDust(fielderIndex);
             }
         }
     }
@@ -1035,7 +1035,7 @@ void knockBallLoose(int fielderIndex, int knockOutCause) {
         g_Ball.ballIsLooseInd_unused = 0;
         g_Ball.fielderAboutToGetBall_hasBall = -1;
         g_Ball.thrownBallHasHitGround = 0;
-        g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = g_Ball.timeSinceBallPickedUp;
+        g_Ball.matchFramesAndBallAngle.unused_framesHeldBeforeThrow = g_Ball.timeSinceBallPickedUp;
         g_Ball.timeSinceBallPickedUp = -1;
         g_Ball.ballIsRollingIndicator = 0;
         g_Ball.groundRuleDoubleInd = 0;
@@ -1580,7 +1580,7 @@ afterInput:
 }
 
 // .text:0x000A7040 size:0x674 mapped:0x806E60D4
-void tagOutValues(int fielderIndex) {
+void fielder_tryStartTag(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InMemRunnerType* runner;
     int base = -1;
@@ -1774,7 +1774,7 @@ tagFound:
 }
 
 // .text:0x000A6E98 size:0x1A8 mapped:0x806E5F2C
-void tagRelated(int fielderIndex) {
+void fielder_continueTag(int fielderIndex) {
     s8 baseOn;
 
     if (g_FieldingLogic.framesRunnerIsOutBy > 0) {
@@ -3076,7 +3076,7 @@ BOOL canThrowOutRunnerWhoNeedsToTagUp(void) {
 }
 
 // .text:0x000A2048 size:0x1E4 mapped:0x806E10DC
-BOOL fielderAIWeirdSituation(void) {
+BOOL fielderAI_throwAheadOfRunners(void) {
     int i;
     int flags = 0;
 
@@ -3127,7 +3127,7 @@ BOOL fielderAIWeirdSituation(void) {
 }
 
 // .text:0x000A1F3C size:0x10C mapped:0x806E0FD0
-BOOL fielderAI_playOnRunnerFromThird(void) {
+BOOL fielderAI_playOnRunnerPastThird(void) {
     int base;
     int i;
 
@@ -3381,10 +3381,10 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0)) {
                 break;
             }
-            if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerFromThird()) {
+            if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerPastThird()) {
                 break;
             }
-            if (g_Ball.ballZoneAwayFromHome >= 2 && fielderAIWeirdSituation() != 0) {
+            if (g_Ball.ballZoneAwayFromHome >= 2 && fielderAI_throwAheadOfRunners() != 0) {
                 break;
             }
             if (focusRunner >= 0) {

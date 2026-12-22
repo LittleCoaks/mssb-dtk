@@ -18,7 +18,7 @@
 #include "musyx/musyx.h"
 
 extern void setScissorMode(int mode);
-extern void fn_8001B224(void);
+extern void restoreAnimationStructures(void);
 extern void cutscene_setActorDisplayState(int a, int b);
 
 extern u8 us80893314[];
@@ -85,7 +85,7 @@ void replay_start(int alreadyReplayingInd) {
     camera_resetForAtBat();
     newAtBatPlaySound();
     g_MatchHudState[0xC8] = 0;
-    fn_8001B224();
+    restoreAnimationStructures();
     loadStadiumObjectsForReplay();
     for (i = 0; i < 13; i++) {
         cutscene_setActorDisplayState(i, 1);

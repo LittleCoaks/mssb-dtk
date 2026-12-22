@@ -134,7 +134,7 @@ typedef struct _CastlePlacement {
     /*0x13*/ u8 _13;
 } CastlePlacement; // size: 0x14
 
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef struct _CastleFireSpawner {
@@ -266,8 +266,8 @@ typedef struct _CastleLightning {
 } CastleLightning;
 
 static u32 castleTextures[5];
-static ActRelatedEffect castleFireballMorph;
-static ActRelatedEffect castleLavaMorph;
+static MorphEffect castleFireballMorph;
+static MorphEffect castleLavaMorph;
 static MenuScene* castleHitMarkerScene;
 static u8 castleHitMarkerStates[8];
 static Vec castleHitMarkerPositions[8];
@@ -313,7 +313,7 @@ static inline void castleHitMarker_queue(int slot) {
 }
 
 static inline BOOL castleHitMarker_isFinished(MenuScene* scene, s32 i) {
-    return HIT_MARKER_RECORD(scene, i)->unk69[0] == UI_RECORD_ANIM_DONE ? TRUE : FALSE;
+    return HIT_MARKER_RECORD(scene, i)->animResult == UI_RECORD_ANIM_DONE ? TRUE : FALSE;
 }
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
@@ -345,34 +345,34 @@ void loadBowserCastle(void** files) {
     actorCount = fireCount + 5;
     stadiumObjectCollision.propCount = actorCount;
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(actorCount);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 1, 1, files[ids[2]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 2, 2, files[ids[3]], 0, 0);
     for (actorIndex = 3, i = 0; i < fireCount; actorIndex++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], actorIndex, actorIndex, files[ids[4]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIndex, actorIndex, files[ids[4]], 0, 0);
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], actorIndex, actorIndex, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], actorIndex, actorIndex, files[ids[5]], 0, 0);
     groundPadActor = actorIndex + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], groundPadActor, groundPadActor, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], groundPadActor, groundPadActor, files[ids[6]], 0, 0);
     for (i = 0; i < actorCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
 
-    adjustInternalPointers(files[ids[10]]);
+    relocateMorphFile(files[ids[10]]);
     for (j = 0; j < fireCount; j++) {
-        ACTActorRelated(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[j + 3]);
+        bindMorphTracksToActor(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[j + 3]);
     }
     castleFireballMorph.header = files[ids[11]];
-    actRelated(files[ids[10]], &castleFireballMorph);
-    actorRelated(&castleFireballMorph, 0, 0);
-    adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[1]);
+    bindMorphFile(files[ids[10]], &castleFireballMorph);
+    selectMorphTrack(&castleFireballMorph, 0, 0);
+    relocateMorphFile(files[ids[12]]);
+    bindMorphTracksToActor(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[1]);
     castleLavaMorph.header = files[ids[13]];
-    actRelated(files[ids[12]], &castleLavaMorph);
-    actorRelated(&castleLavaMorph, 0, 0);
-    fn_80035750(files[ids[15]], files[ids[14]], 5);
+    bindMorphFile(files[ids[12]], &castleLavaMorph);
+    selectMorphTrack(&castleLavaMorph, 0, 0);
+    registerUIContainer(files[ids[15]], files[ids[14]], 5);
     castleHitMarkerScene = (MenuScene*)insertSceneTask(castleHitMarker_update, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)castleHitMarkerScene, bowserCastleRecords);
 
@@ -417,7 +417,7 @@ void loadBowserCastle(void** files) {
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
     o->fadeByDepth = 0;
     o->alpha = 0xFF;
-    o->effect = (ActRelatedEffect*)&castleLavaMorph;
+    o->effect = (MorphEffect*)&castleLavaMorph;
     o->preDraw = NULL;
     o->facesCamera = 0;
     o->cameraBone = -1;
@@ -507,7 +507,7 @@ void loadBowserCastle(void** files) {
             entry->pos.z = castleFireballSpawners[j].pos.z;
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
-            o->effect = (ActRelatedEffect*)&castleFireballMorph;
+            o->effect = (MorphEffect*)&castleFireballMorph;
             o->preDraw = castleFireball_preDraw;
             o->postDraw = castleFireball_postDraw;
             o->facesCamera = 1;
@@ -802,7 +802,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
     s32 fallCounter;
 
     fallCounter = -smoke->framesLeft;
-    fn_80033620(smoke);
+    sortParticleGroupByDepth(smoke);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = smoke->particles;
@@ -810,8 +810,8 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
         if (p->delay != 0) {
             p->delay -= HAZARDS_ANIMATE;
         } else if (p->life != 0) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, smoke->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, smoke->texture);
             if (HAZARDS_ANIMATE) {
                 if (p->sizeX < p->size) {
                     p->sizeX += p->size / thwompSmokeGrowFrames;
@@ -1127,7 +1127,7 @@ void castleFireball_preDraw(StadiumObject* obj) {
     HazardParticleGroup* handle;
     HazardParticle* p;
 
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(cam->view, &((CastleObj*)obj)->pos, &anchorView);
     handle = findParticleGroup(0, ((CastleObj*)obj)->index + PARTICLES_FIREBALL_TRAIL);
     if (handle == NULL) {
@@ -1136,7 +1136,7 @@ void castleFireball_preDraw(StadiumObject* obj) {
     for (p = handle->particles; p != NULL; p = p->next) {
         Vec pView;
 
-        cam = returnFloatFromModeIndex(returnsCurrentMode());
+        cam = getDrawCamera(getCurrentDrawView());
         PSMTXMultVec(cam->view, &p->pos, &pView);
         if (anchorView.z >= pView.z) {
             p->drawAfterModel = 0;
@@ -1179,15 +1179,15 @@ void castleFireball_postDraw(StadiumObject* obj) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXSetProjection(cam->proj, GX_PERSPECTIVE);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXLoadPosMtxImm(cam->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     while (p != NULL) {
         if (p->delay <= 0 && p->life > 0 && p->drawAfterModel == 1) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, handle->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, handle->texture);
         }
         p = p->next;
     }
@@ -1234,7 +1234,7 @@ BOOL castleFireball_updateTrail(HazardParticleGroup* handle) {
     f32 ang;
     f32 mag;
 
-    fn_80033620(handle);
+    sortParticleGroupByDepth(handle);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
@@ -1298,8 +1298,8 @@ void castleFireball_drawTrailLayer(HazardParticleGroup* emitter, u8 group) {
     castleFireball_setupTrailGX();
     while (p != NULL) {
         if (p->delay <= 0 && p->life > 0 && group == p->drawAfterModel) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, emitter->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, emitter->texture);
         }
         p = p->next;
     }
@@ -1326,9 +1326,9 @@ void castleFireball_setupTrailGX(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXSetProjection(cam->proj, GX_PERSPECTIVE);
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     GXLoadPosMtxImm(cam->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
@@ -1369,7 +1369,7 @@ BOOL castleFireball_updateExplosion(HazardParticleGroup* emitter) {
     HazardParticle* p = emitter->particles;
     u32 i = 0;
 
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -1379,8 +1379,8 @@ BOOL castleFireball_updateExplosion(HazardParticleGroup* emitter) {
             if (p->life == 0) {
                 continue;
             }
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, emitter->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, emitter->texture);
             if (HAZARDS_ANIMATE) {
                 p->pos.x += p->vel.x;
                 p->pos.y += p->vel.y;
@@ -1693,19 +1693,19 @@ BOOL castleFlame_update(HazardParticleGroup* emitter) {
             return FALSE;
         }
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
 
     do {
         if (p->delay <= 0 && p->life != 0) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, emitter->texture);
-            if (returnsCurrentMode() == 0) {
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, emitter->texture);
+            if (getCurrentDrawView() == 0) {
                 castleFlame_updateParticle(p);
             }
         }
-        p->delay -= (returnsCurrentMode() == 0);
+        p->delay -= (getCurrentDrawView() == 0);
         if (p->life == 0) {
             f32 ang = const_pi_or_180 * (f32)(rand() % 360);
             f32 alpha = 255.0f;
@@ -1794,7 +1794,7 @@ E(u8, BOOL) castleFlame_isOnScreen(Vec pos, f32 width, f32 height) {
     f32 bottom;
     f32 top;
 
-    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    camera = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(camera->view, &pos, &pos);
     if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;
@@ -1901,7 +1901,7 @@ void castleLightning_updateFlash(void) {
     currentDrawingItem->state--;
     if (currentDrawingItem->state == 0) {
         removeCurrentDrawingItem();
-        characterLightingRelated(inputParams[g_d_GameSettings._54].lights, lbl_80367318);
+        unpackLightParams(inputParams[g_d_GameSettings._54].lights, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = 2;
@@ -1912,23 +1912,23 @@ void castleLightning_updateFlash(void) {
         } else {
             brightness = 0x80;
         }
-        characterLightingRelated(castleLightningLight, lbl_80367318);
+        unpackLightParams(castleLightningLight, sceneLights);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = 3;
         }
-        lbl_803C5090.flags = 0xB; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT
-        lbl_803C5090.scale = 1.0f;
-        lbl_803C5090.textureHeight = 0x1C0;
-        lbl_803C5090.alpha = brightness;
-        lbl_803C5090.repeat = (u8)castleLightningBlurRepeat;
-        lbl_803C5090.textMode = 1;
+        screenBlurState.flags = 0xB; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT
+        screenBlurState.scale = 1.0f;
+        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.alpha = brightness;
+        screenBlurState.repeat = (u8)castleLightningBlurRepeat;
+        screenBlurState.textMode = 1;
     }
-    dir.x = -lbl_80367318[0].pos.x;
-    dir.y = -lbl_80367318[0].pos.y;
-    dir.z = -lbl_80367318[0].pos.z;
+    dir.x = -sceneLights[0].pos.x;
+    dir.y = -sceneLights[0].pos.y;
+    dir.z = -sceneLights[0].pos.z;
     PSVECNormalize(&dir, &dir);
-    updateVectorInArray(0, dir);
+    setShadowLightDir(0, dir);
 }
 
 // .text:0x000C23E0 size:0xC0 mapped:0x80701474
@@ -1945,7 +1945,7 @@ void bowserCastle_drawShadows(void) {
         if (i >= 1 && i < 11) {
             if (obj->isVisible && obj->model != NULL) {
                 obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
-                fn_800BDF70((StadiumModel*)obj->model);
+                drawModelShadow((StadiumModel*)obj->model);
             }
         }
     }
@@ -1965,7 +1965,7 @@ void bowserCastle_drawModelShadow(StadiumModel* model, Mtx m) {
     bone = (sBone*)actor->drawPriorityList.Head;
     if (actor->skinObject != NULL) {
         if (actor->skHeader != NULL) {
-            fn_8003A8A0(actor->skinObject, world, 1);
+            drawDisplayObjectFlat(actor->skinObject, world, 1);
         } else {
             DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                            NULL);
@@ -1974,7 +1974,7 @@ void bowserCastle_drawModelShadow(StadiumModel* model, Mtx m) {
     for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
         if (bone->dispObj != NULL) {
             DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
-            fn_8003A8A0(bone->dispObj, world, 0);
+            drawDisplayObjectFlat(bone->dispObj, world, 0);
         }
     }
 }

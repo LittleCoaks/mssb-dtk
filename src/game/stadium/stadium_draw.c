@@ -45,7 +45,7 @@ extern void GEOFreePaletteTextures(DODisplayDataPtr palette);
 static const GXColor fogBlack = {0, 0, 0, 0};
 extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
-extern void fn_8003AE5C(u8 mode);
+extern void setShadowGreyLevel(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
 #define STADIUM_EXTRA_VIEW_COUNT 0
 typedef struct {
@@ -119,7 +119,7 @@ typedef struct {
     /* 0x18 */ u8 _18[0x10];
     /* 0x28 */ u32 sunTextures;
     /* 0x2C */ u32 sunBlockers; // collision boxes that hide the sun, 0 when there are none
-    /* 0x30 */ u32 extraTexture; // passed to GXTexObjRelated, 0 when there is none
+    /* 0x30 */ u32 extraTexture; // passed to initStadiumRampTexObj, 0 when there is none
 } StadiumFileHeader;
 
 typedef struct {
@@ -442,7 +442,7 @@ void initStadiumFile(void* file) {
         stadiumDrawSettings[g_d_GameSettings.miniGameStadiumIndicator * NUM_STADIUMS + g_d_GameSettings.StadiumID];
     STADIUM_DRAW_STATE->textures = texture + 4;
     STADIUM_DRAW_STATE->isLiveBallScene = 0;
-    fn_8003AE5C(STADIUM_DRAW_STATE->settings.shadowLevel);
+    setShadowGreyLevel(STADIUM_DRAW_STATE->settings.shadowLevel);
 
     texture = bytes + header->sunTextures;
     convertTextureHeader(texture);
@@ -460,14 +460,14 @@ void initStadiumFile(void* file) {
     if (header->extraTexture != 0) {
         texture = bytes + header->extraTexture;
         convertTextureHeader(texture);
-        GXTexObjRelated((TextureRecord*)texture);
+        initStadiumRampTexObj((TextureRecord*)texture);
     }
-    maybeUpdateFunctionPointer(setStadiumCopyClear);
+    setShadowCopyCallback(setStadiumCopyClear);
 }
 
 void freeStadiumFile(void) {
     u8* bytes = (u8*)hugeAnimStruct.stadiumFileHeader;
-    unregisterObjectByID(5);
+    unregisterUIContainer(5);
     GEOFreePaletteTextures((DODisplayDataPtr)(bytes + ((StadiumFileHeader*)bytes)->skyGeometry));
     GEOFreePaletteTextures((DODisplayDataPtr)(bytes + ((StadiumFileHeader*)bytes)->stadiumGeometry));
     freeMemoryBlock(hugeAnimStruct.stadiumFileHeader);
@@ -581,32 +581,32 @@ void drawStadiumObjects(void) {
         STADIUM_DRAW_STATE->skyRotation -= 6.2831855f;
     }
 
-    if (returnScissorMode() >= 2) {
+    if (getScissorMode() >= 2) {
         task = &STADIUM_DRAW_STATE->stadiumTasksView1[drawBufferIndex];
         task->viewIndex = 1;
-        PSMTXCopy(returnFloatFromModeIndex(1)->view, task->view);
+        PSMTXCopy(getDrawCamera(1)->view, task->view);
         addDrawCallback(0, task);
         addDrawCallback(0, &fogDrawTasks[1][drawBufferIndex]);
         task = &STADIUM_DRAW_STATE->skyTasksView1[drawBufferIndex];
         task->viewIndex = 1;
         PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->skyRotation);
-        PSMTXCopy(returnFloatFromModeIndex(1)->view, task->view);
+        PSMTXCopy(getDrawCamera(1)->view, task->view);
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
             addDrawCallback(0, task);
         }
         addDrawCallback(0, &viewProjectionTasks[1][drawBufferIndex]);
     }
-    if (returnScissorMode() > 2) {
+    if (getScissorMode() > 2) {
         for (i = 0; i < STADIUM_EXTRA_VIEW_COUNT; i++) {
             task = &STADIUM_DRAW_STATE->stadiumTasksExtra[i][drawBufferIndex];
             task->viewIndex = i + 2;
-            PSMTXCopy(returnFloatFromModeIndex(i + 2)->view, task->view);
+            PSMTXCopy(getDrawCamera(i + 2)->view, task->view);
             addDrawCallback(0, task);
             addDrawCallback(0, &fogDrawTasks[i + 2][drawBufferIndex]);
             task = &STADIUM_DRAW_STATE->skyTasksExtra[i][drawBufferIndex];
             task->viewIndex = i + 2;
             PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->skyRotation);
-            PSMTXCopy(returnFloatFromModeIndex(i + 2)->view, task->view);
+            PSMTXCopy(getDrawCamera(i + 2)->view, task->view);
             if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
                 addDrawCallback(0, task);
             }
@@ -615,14 +615,14 @@ void drawStadiumObjects(void) {
     }
     task = &STADIUM_DRAW_STATE->stadiumTasks[drawBufferIndex];
     task->viewIndex = 0;
-    PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
+    PSMTXCopy(getDrawCamera(0)->view, task->view);
     addDrawCallback(0, task);
     addDrawCallback(0, &fogDrawTasks[0][drawBufferIndex]);
     addDrawCallback(0, &objectDrawTasks[drawBufferIndex]);
     task = &STADIUM_DRAW_STATE->skyTasks[drawBufferIndex];
     task->viewIndex = 0;
     PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->skyRotation);
-    PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
+    PSMTXCopy(getDrawCamera(0)->view, task->view);
     addDrawCallback(0, task);
     addDrawCallback(0, &viewProjectionTasks[0][drawBufferIndex]);
 
@@ -643,17 +643,17 @@ void drawStadiumObjects(void) {
     if (g_SceneEffects.sunActive != 0) {
         drawSun();
     }
-    lbl_803C5090.flags = blur->flags;
-    lbl_803C5090.scale = blur->scale;
-    lbl_803C5090.f4 = 1.0f / getCameraByMode(0)->zoom;
-    lbl_803C5090.alpha = blur->alpha;
-    lbl_803C5090.jitterX = blur->jitterX;
-    lbl_803C5090.jitterY = blur->jitterY;
-    lbl_803C5090.textureHeight = blur->textureHeight;
-    lbl_803C5090.textMode = 0;
-    lbl_803C5090.red = 0xFF;
-    lbl_803C5090.green = 0xFF;
-    lbl_803C5090.blue = 0xFF;
+    screenBlurState.flags = blur->flags;
+    screenBlurState.scale = blur->scale;
+    screenBlurState.f4 = 1.0f / getCameraByMode(0)->zoom;
+    screenBlurState.alpha = blur->alpha;
+    screenBlurState.jitterX = blur->jitterX;
+    screenBlurState.jitterY = blur->jitterY;
+    screenBlurState.textureHeight = blur->textureHeight;
+    screenBlurState.textMode = 0;
+    screenBlurState.red = 0xFF;
+    screenBlurState.green = 0xFF;
+    screenBlurState.blue = 0xFF;
     startScreenCaptureTask();
 }
 
@@ -1123,11 +1123,11 @@ void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass)) {
 void drawQueuedStadiumObjects(void) {
     int slot = !drawBufferIndex;
     if (queuedStadiumObjectDraw[slot] != 0) {
-        int mode = ((int (*)(void))returnScissorMode)() - 1;
+        int mode = ((int (*)(void))getScissorMode)() - 1;
         do {
             camera_803c639c_s* camera;
             setScissorAndProjection(mode);
-            camera = returnFloatFromModeIndex(mode);
+            camera = getDrawCamera(mode);
             queuedStadiumObjectDraw[!drawBufferIndex](camera->view, 0, 0);
         } while (mode-- != 0);
         queuedStadiumObjectDraw[!drawBufferIndex] = 0;

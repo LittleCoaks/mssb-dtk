@@ -584,7 +584,7 @@ void messageBox_draw(void) {
 remove:
     if (messageBox.textBank >= 0) {
         text_freeBlock(messageBox.textChannel);
-        fn_8000F8F4(item);
+        detachSceneText(item);
     }
     messageBox.state = 4;
     messageBox.isOpen = 0;
@@ -632,7 +632,7 @@ void messageBox_init(void) {
         CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        load_Icon(item, 4, 1, 0xCD, messageBox.cursor);
+        overrideUIPartTexture(item, 4, 1, 0xCD, messageBox.cursor);
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
@@ -900,7 +900,7 @@ void challengeCaptainGrid_update(void) {
                         }
                     }
                 }
-                load_Icon(item, r17, 1, 0x1A, charSelectStruct.slotTeam[i]);
+                overrideUIPartTexture(item, r17, 1, 0x1A, charSelectStruct.slotTeam[i]);
             } else {
                 if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) > 12) {
                     CSS_CAPTAIN_RECORD(r17)->playMode = UI_PLAY_BACKWARD;
@@ -987,15 +987,15 @@ void challengeCaptainGrid_init(void) {
         if (i == 5 && mode == 0) {
             continue;
         }
-        load_Icon(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
+        overrideUIPartTexture(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
         CSS_SCENE_RECORD_AT(11, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
         CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
         CSS_SCENE_RECORD_AT(17, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
-        load_Icon(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
+        overrideUIPartTexture(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
         CSS_SCENE_RECORD_AT(3, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = charSelectStruct.activePort << 16;
-    load_Icon(item, 23, 1, 0x1A, charSelectStruct.activePort);
+    overrideUIPartTexture(item, 23, 1, 0x1A, charSelectStruct.activePort);
     if (mode == 0) {
         CSS_CAPTAIN_RECORD(8)->flags &= ~UI_FLAG_VISIBLE;
         CSS_CAPTAIN_RECORD(16)->flags &= ~UI_FLAG_VISIBLE;
@@ -1316,9 +1316,9 @@ void captainGrid_update(void) {
                     }
                 }
                 if (charSelectStruct.markerVariant[charSelectStruct.slotTeam[i]] != 0) {
-                    load_Icon(item, rec35, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
+                    overrideUIPartTexture(item, rec35, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
                 } else {
-                    load_Icon(item, rec35, 1, 0x1A, charSelectStruct.slotTeam[i]);
+                    overrideUIPartTexture(item, rec35, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
                 if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) > 12) {
@@ -1363,9 +1363,9 @@ void captainGrid_update(void) {
     for (i = 0; i < 4; i++) {
         if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE == 1) {
             if (charSelectStruct.markerVariant[i] != 0) {
-                load_Icon(item, 47 + i, 1, 0x1A, i + 4);
+                overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
             } else {
-                load_Icon(item, 47 + i, 1, 0x1A, i);
+                overrideUIPartTexture(item, 47 + i, 1, 0x1A, i);
             }
             CSS_SCENE_RECORD_AT(i, 19)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 15)->flags |= UI_FLAG_VISIBLE;
@@ -1421,7 +1421,7 @@ void captainGrid_init(void) {
     }
 
     for (i = 0; i < 12; i++) {
-        load_Icon(item, 23 + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
+        overrideUIPartTexture(item, 23 + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
         CSS_SCENE_RECORD_AT(23, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.captainGridFromCharacters != 0) {
             for (j = 0; j < 12; j++) {
@@ -1445,9 +1445,9 @@ void captainGrid_init(void) {
             CSS_SCENE_RECORD_AT(35, i)->playMode = 0;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
-                load_Icon(item, 35 + i, 1, 0x1A, team + 4);
+                overrideUIPartTexture(item, 35 + i, 1, 0x1A, team + 4);
             } else {
-                load_Icon(item, 35 + i, 1, 0x1A, team);
+                overrideUIPartTexture(item, 35 + i, 1, 0x1A, team);
             }
         }
     }
@@ -1455,9 +1455,9 @@ void captainGrid_init(void) {
     for (i = 0; i < 4; i++) {
         CSS_SCENE_RECORD_AT(19, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
-            load_Icon(item, 47 + i, 1, 0x1A, i + 4);
+            overrideUIPartTexture(item, 47 + i, 1, 0x1A, i + 4);
         } else {
-            load_Icon(item, 47 + i, 1, 0x1A, i);
+            overrideUIPartTexture(item, 47 + i, 1, 0x1A, i);
         }
     }
 
@@ -1984,9 +1984,9 @@ void charGrid_update(void) {
                     }
                 }
                 if (charSelectStruct.markerVariant[charSelectStruct.slotTeam[i]] != 0) {
-                    load_Icon(item, rec119, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
+                    overrideUIPartTexture(item, rec119, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
                 } else {
-                    load_Icon(item, rec119, 1, 0x1A, charSelectStruct.slotTeam[i]);
+                    overrideUIPartTexture(item, rec119, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
                 if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) > 12) {
@@ -2037,9 +2037,9 @@ void charGrid_update(void) {
     for (i = 0; i < 4; i++) {
         if (charSelectStruct.cursorTimer[i] != 0 && CSS_CAPTAIN_SCENE_PHASE <= 1) {
             if (charSelectStruct.markerVariant[i] != 0) {
-                load_Icon(item, 155 + i, 1, 0x1A, i + 4);
+                overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
             } else {
-                load_Icon(item, 155 + i, 1, 0x1A, i);
+                overrideUIPartTexture(item, 155 + i, 1, 0x1A, i);
             }
             CSS_SCENE_RECORD_AT(i, 43)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 39)->flags |= UI_FLAG_VISIBLE;
@@ -2101,7 +2101,7 @@ void charGrid_init(void) {
             if (charSelectStruct.slotUnavailable[i] != 0) {
                 icon = 0x36;
             }
-            load_Icon(item, 47 + i, 1, 0x19, icon);
+            overrideUIPartTexture(item, 47 + i, 1, 0x19, icon);
             CSS_SCENE_RECORD_AT(47, i)->anchorSub = charGridAnchors[i];
             if (charSelectStruct.charGridFromCaptains == 1) {
                 for (j = 0; j < 12; j++) {
@@ -2134,9 +2134,9 @@ void charGrid_init(void) {
             CSS_SCENE_RECORD_AT(119, i)->playMode = 0;
             team = charSelectStruct.slotTeam[i];
             if (charSelectStruct.markerVariant[team] != 0) {
-                load_Icon(item, 119 + i, 1, 0x1A, team + 4);
+                overrideUIPartTexture(item, 119 + i, 1, 0x1A, team + 4);
             } else {
-                load_Icon(item, 119 + i, 1, 0x1A, team);
+                overrideUIPartTexture(item, 119 + i, 1, 0x1A, team);
             }
         }
     }
@@ -2144,9 +2144,9 @@ void charGrid_init(void) {
     for (i = 0; i < 4; i++) {
         CSS_SCENE_RECORD_AT(43, i)->frame = i << 16;
         if (charSelectStruct.markerVariant[i] != 0) {
-            load_Icon(item, 155 + i, 1, 0x1A, i + 4);
+            overrideUIPartTexture(item, 155 + i, 1, 0x1A, i + 4);
         } else {
-            load_Icon(item, 155 + i, 1, 0x1A, i);
+            overrideUIPartTexture(item, 155 + i, 1, 0x1A, i);
         }
     }
 

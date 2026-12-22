@@ -48,7 +48,7 @@ extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 menuFxVolumes[0x10];
 extern u8 menuHeaderScreens[0x5D0];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 
 extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 extern void menuCamera_setFollowSlot(s16 slot);
@@ -66,7 +66,7 @@ extern void fn_2_47CFC(void);
 extern void restoreMenuHeapMarks(void);
 extern void resetGameStadiumStateOnExit(void);
 extern void freeMemoryBlock(void *arg0);
-extern void fn_80035B50(int arg0);
+extern void freeUIContainer(int arg0);
 extern void changeScreenVariables(u16 screen);
 
 #define WA(off)  (largeMenuTable[(off)])
@@ -75,8 +75,8 @@ extern void changeScreenVariables(u16 screen);
 #define WBH(off) (*(s16 *)&menuWork[(off)])
 
 // Local prototypes and externs for symbols owned by other units.
-void fn_80036134(void *scene, s32 a, s32 b, s32 c);
-void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
+void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
+void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 DebugMenuText lbl_2_data_1F8F0 = {
@@ -372,13 +372,13 @@ void fn_2_5754C(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         nodeShow(nodeOf(scene, rec));
-        fn_80036134(scene, 0x1D, workS16(0x76FA), 0x0E);
+        moveUIRecordToPart(scene, 0x1D, workS16(0x76FA), 0x0E);
         nodeSetFrame(nodeOf(scene, rec), 0);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x1D, workS16(0x76FA), 0x0E);
+        moveUIRecordToPart(scene, 0x1D, workS16(0x76FA), 0x0E);
         break;
     case 5:
         nodeHide(nodeOf(scene, rec));
@@ -399,9 +399,9 @@ void fn_2_57294(TextScene *scene, TextHandleRec *rec) {
     switch (rec->state) {
     case 0:
         nodeHide(nodeOf(scene, rec));
-        fn_80036134(scene, 0x1B, rec->unkA, rec->unkA + 0xF);
+        moveUIRecordToPart(scene, 0x1B, rec->unkA, rec->unkA + 0xF);
         nodeSetFrame(nodeOf(scene, rec), 0);
-        load_Icon(scene, rec->handle, 1, 0x15, rec->unkA);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x15, rec->unkA);
         REC_S16(rec, 6) = rec->unkA;
         rec->state = 0x26;
         break;
@@ -458,12 +458,12 @@ void fn_2_570E4(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeSetFrame(nodeOf(scene, rec), 0);
         nodeShow(nodeOf(scene, rec));
-        fn_80036134(scene, 0x1C, workS16(0x76F4), 0x1A);
+        moveUIRecordToPart(scene, 0x1C, workS16(0x76F4), 0x1A);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x1C, workS16(0x76F4), 0x1A);
+        moveUIRecordToPart(scene, 0x1C, workS16(0x76F4), 0x1A);
         break;
     case 5:
         nodeHide(nodeOf(scene, rec));
@@ -954,7 +954,7 @@ void fn_2_55A40(void) {
     resetGameStadiumStateOnExit();
     popAllButCommonSoundGroup();
     freeMemoryBlock(audioFileDescriptors.files[4]);
-    fn_80035B50(10);
+    freeUIContainer(10);
     if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
         screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
@@ -1090,7 +1090,7 @@ void dictionaryScreen(void) {
         break;
 
     case 3:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             WA(0x16264A) = 1;
             WA(0x16264B) = 1;
             WA(0x16264C) = 1;
@@ -1246,7 +1246,7 @@ void dictionaryScreen(void) {
         break;
 
     case 17:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             hugeAnimStruct._307A = 0;
             WA(0x162992) = 1;
             smallMenuTable[0x32A86] = 1;
@@ -1260,7 +1260,7 @@ void dictionaryScreen(void) {
         resetGameStadiumStateOnExit();
         popAllButCommonSoundGroup();
         freeMemoryBlock(audioFileDescriptors.files[4]);
-        fn_80035B50(10);
+        freeUIContainer(10);
         if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
             freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
@@ -1312,7 +1312,7 @@ void dictionary_loadTask(void) {
         }
         break;
     case 2:
-        if (diskReadRelated(recordsBookTexturesFileDescriptor, 0xA) != 0) {
+        if (loadUIContainer(recordsBookTexturesFileDescriptor, 0xA) != 0) {
             item->phase = 3;
         }
         break;

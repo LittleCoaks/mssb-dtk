@@ -17,13 +17,13 @@
 #include "stl/mem.h"
 #include "main/file/assets.h"
 
-extern void fn_80030D88(Vec *start, Vec *dir, void *slot, int arg);
-extern void fn_8002F5F4(Vec *start, Vec *dir, void *header);
-extern void fn_80030470(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
+extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, int arg);
+extern void spawnFireball(Vec *start, Vec *dir, void *header);
+extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
 extern void setMemoryStackLo(void *arg0);
-extern void fn_8003414C(Mtx m);
+extern void setParticleViewMtx(Mtx m);
 extern void GXDrawSphere1(u8 subdivisions);
-extern void minigamesGXStuff(void);
+extern void updateAndDrawParticles(void);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
 extern MemoryStack g_System;
@@ -40,7 +40,7 @@ ParticlePreset gParticlePresets[3] = {
     {NULL, 0x0, 0x3, 0x15F90, 0x186A0, 0x2710, 0x14, 0xA, 0x19258, 0x19E0F,
      0x0, 0x3C, 0x989680, 0x112A880, 0xF4240, -0xF4240, 0x3C3C3C00, 0x0, 0x0, 0x0},
 };
-/* fn_8002F5F4's parameters; the menu labels give the names. */
+/* spawnFireball's parameters; the menu labels give the names. */
 FireballPreset gFireballPreset = {
     NULL, 20, 8, 7, 250000, 50000, 550000, 0, 0xFF, {12, 13, 14, 15, 16, 17, 18, 19},
 };
@@ -171,7 +171,7 @@ void particleEdit_update(void) {
     dbgCam_updateMatrices(item->cam);
 
     item = PARTICLE_SCENE;
-    fn_8003414C(item->cam->view);
+    setParticleViewMtx(item->cam->view);
     dbgCam_load(item->cam, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
     PSMTXScale(m, item->scale, item->scale, item->scale);
@@ -195,7 +195,7 @@ void particleEdit_update(void) {
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF0000FF);
     gParticleEditDrawFuncs[item->mode]();
-    minigamesGXStuff();
+    updateAndDrawParticles();
 }
 
 // .text:0x00027E50 size:0x48
@@ -228,7 +228,7 @@ void particleEdit_draw(void) {
     Mtx m;
     Vec v;
 
-    fn_8003414C(item->cam->view);
+    setParticleViewMtx(item->cam->view);
     dbgCam_load(item->cam, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
     PSMTXScale(m, item->scale, item->scale, item->scale);
@@ -252,7 +252,7 @@ void particleEdit_draw(void) {
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF0000FF);
     gParticleEditDrawFuncs[item->mode]();
-    minigamesGXStuff();
+    updateAndDrawParticles();
 }
 
 // .text:0x00027AD4 size:0xE4
@@ -373,11 +373,11 @@ void particleEdit_emitPreview(void) {
         dir.y = 0.0f;
         dir.z = item->radius;
         for (i = 1; i < 3; i++) {
-            fn_80030D88(&item->pos, &dir, &gParticlePresets[i], 5);
+            spawnParticleBurst(&item->pos, &dir, &gParticlePresets[i], 5);
         }
-        fn_8002F5F4(&item->pos, &dir, &gFireballPreset);
+        spawnFireball(&item->pos, &dir, &gFireballPreset);
         PSVECNormalize(&dir, &dir);
-        fn_80030470(&item->pos, &dir, &local, gParticlePresets, 5);
+        spawnAlignedParticleBurst(&item->pos, &dir, &local, gParticlePresets, 5);
         PARTICLE_SCENE->flags ^= PARTICLE_EDIT_EMIT;
     }
     if (PARTICLE_SCENE->flags & PARTICLE_EDIT_PRESET) {

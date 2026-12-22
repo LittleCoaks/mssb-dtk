@@ -35,7 +35,7 @@ extern AnimScreenState* g_pCutsceneState;
 
 extern void SetGameStatus(GAME_STATUS status);
 extern BOOL checkForButtonPressToSkip(int a, int b);
-extern void fn_8001D074(int index, int enable);
+extern void setCharacterCastsShadow(int index, int enable);
 extern void resetAndRunAnimations(int arg);
 extern void queueSceneMusic(int arg);
 extern int championshipScreen_loadCaptain(void);
@@ -49,7 +49,7 @@ extern void replaceGameStructs_postReplay(int arg);
 extern u32 playCharacterSound(int charID, int soundCode);
 extern BOOL decideScoutFlagMission(void);
 
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern s16 celebrationVoiceFrames[][4];
 
 AnimSetupEntry animSetupScriptEntries[18] = {
@@ -288,7 +288,7 @@ typedef struct VsFadeParams {
     /*0x1D*/ u8 _1D;
 } VsFadeParams;
 
-extern VsFadeParams lbl_803C5090;
+extern VsFadeParams screenBlurState;
 
 s32 tripleCameraMotionIDs[55] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -483,9 +483,9 @@ void postReplayBatterCelebration(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -495,7 +495,7 @@ void postReplayBatterCelebration(void) {
         camScript_releaseFov();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         break;
     }
@@ -544,9 +544,9 @@ void homeRunEnd(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -556,7 +556,7 @@ void homeRunEnd(void) {
         camScript_releaseFov();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         break;
     }
@@ -618,9 +618,9 @@ void homeRunTrot(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -635,7 +635,7 @@ void homeRunTrot(void) {
         break;
     case 6:
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         transitionToReplay();
         if (g_pCutsceneState->skipped != 0) {
@@ -692,7 +692,7 @@ void starChanceVsScreen(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
@@ -742,7 +742,7 @@ void fn_3_230D4(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
@@ -801,7 +801,7 @@ void championshipScreen(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x5B &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
@@ -821,7 +821,7 @@ void championshipScreen(void) {
         }
         break;
     case 4:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             vsScreen_finish();
             camScript_stop();
             camScript_releaseFov();
@@ -1145,27 +1145,27 @@ void whiteScreen_hold(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
+        screenBlurState._1D = 9;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = 0xFF;
         whiteScreenHoldState = whiteScreenHoldState + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = 0xFF;
+        screenBlurState._1D = 8;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = 0xFF;
         item->frame = item->frame + 1;
         if (*(u16 *)((u8 *)g_pCamera + 0xAAE) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 0;
@@ -1186,27 +1186,27 @@ void whiteScreen_fadeOut(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        lbl_803C5090._1D = 9;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
+        screenBlurState._1D = 9;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = item->alpha;
         whiteScreenFadeOut.state = whiteScreenFadeOut.state + 1;
         break;
     case 1:
-        lbl_803C5090._1D = 8;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._19 = 1;
-        lbl_803C5090._18 = 0;
-        lbl_803C5090._1A = 0xFF;
-        lbl_803C5090._1B = 0xFF;
-        lbl_803C5090._1C = 0xFF;
-        lbl_803C5090._17 = item->alpha;
+        screenBlurState._1D = 8;
+        screenBlurState._00 = 1.0f;
+        screenBlurState._14 = 0x1C0;
+        screenBlurState._19 = 1;
+        screenBlurState._18 = 0;
+        screenBlurState._1A = 0xFF;
+        screenBlurState._1B = 0xFF;
+        screenBlurState._1C = 0xFF;
+        screenBlurState._17 = item->alpha;
         item->frame = item->frame + 1;
         if (*(u16 *)((u8 *)g_pCamera + 0xAAC) <= item->frame) {
             *(s16 *)((u8 *)g_pCamera + 0xAA8) = 0;

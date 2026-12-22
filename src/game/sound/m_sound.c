@@ -1421,7 +1421,7 @@ void sound_updateFrame(void) {
     f32 mag;
 
     handleGameSound();
-    cam = returnFloatFromModeIndex(0);
+    cam = getDrawCamera(0);
 
     pos.x = cam->eye.x;
     pos.y = cam->eye.y;
@@ -1945,7 +1945,7 @@ void sound_removeListener(void) {
 
 // .text:0x0008B718 size:0xC4 mapped:0x806CA7AC
 void sound_getCameraListenerVectors(Vec* pos, Vec* dir, Vec* lookDir) {
-    camera_803c639c_s* cam = returnFloatFromModeIndex(0);
+    camera_803c639c_s* cam = getDrawCamera(0);
 
     if (pos != NULL) {
         pos->x = cam->eye.x;

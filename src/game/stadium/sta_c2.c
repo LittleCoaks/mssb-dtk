@@ -60,9 +60,9 @@ static MenuScene* palaceHitMarkerScene;
 static u8 palaceHitMarkerStates[12];
 static Vec palaceHitMarkerPositions[10];
 static u8 palaceHitMarkersStopped;
-static ActRelatedEffect chompMorphs[2];
-static ActRelatedEffect palaceDustMorphs[10];
-static ActRelatedEffect sandStarMorphs[10];
+static MorphEffect chompMorphs[2];
+static MorphEffect palaceDustMorphs[10];
+static MorphEffect sandStarMorphs[10];
 static f32 palaceNadoCarryAngle;
 static u8 palaceChompCount;
 static u8 palaceFirstChomp;
@@ -196,7 +196,7 @@ static u8 palaceFileTypes[26] = {
 f32 chompChainLinkWeight = 0.1f;
 
 extern UIRecordDescriptor warioPalaceRecords[];
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _PalaceTreeObj {
     /*0x00*/ u8 _00[0xA0];
@@ -234,7 +234,7 @@ void loadWarioPalace(void** files) {
     PalaceSandStarPlacement* dustCfg;
     u32 j;
     StadiumLink* chain;
-    ActRelatedEffect* effect;
+    MorphEffect* effect;
     u32* ids;
     u32 objCount;
     u32 idx;
@@ -326,38 +326,38 @@ void loadWarioPalace(void** files) {
 
     for (i = 0; i < chompCount; idx++, i++) {
         firstChompActor = 0;
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
     }
     firstZzzActor = idx;
     for (j = 0; j < zzzCount; idx++, j++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     linkActor = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     firstNadoActor = idx;
     for (i = 0; i < tornadoCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     }
     ringActor = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
     idx++;
     nadoSandActor = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
     idx++;
     firstTreeActor = idx;
     for (i = 0; i < treeCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     firstStarActor = idx;
     for (i = 0; i < starCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 9]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 9]], 0, 0);
     }
     firstDustActor = idx;
     for (i = 0; i < dustCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
     }
     for (i = 0; i < propCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -366,60 +366,60 @@ void loadWarioPalace(void** files) {
     }
 
     if (files[ids[15]] != NULL && files[ids[16]] != NULL && files[ids[17]] != NULL) {
-        adjustInternalPointers(files[ids[15]]);
-        adjustInternalPointers(files[ids[16]]);
+        relocateMorphFile(files[ids[15]]);
+        relocateMorphFile(files[ids[16]]);
         for (i = 0; i < chompCount; i++) {
-            ACTActorRelated(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[firstChompActor + i]);
+            bindMorphTracksToActor(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[firstChompActor + i]);
         }
         for (i = 0; i < chompCount; i++) {
             effect = &chompMorphs[i];
             if (i == 0) {
                 effect->header = files[ids[17]];
-                actRelated(files[ids[15]], effect);
+                bindMorphFile(files[ids[15]], effect);
             } else {
-                memcpy(effect, &chompMorphs[i - 1], sizeof(ActRelatedEffect));
+                memcpy(effect, &chompMorphs[i - 1], sizeof(MorphEffect));
                 effect->file = files[ids[i + 15]];
             }
-            actorRelated(effect, 0, 1);
+            selectMorphTrack(effect, 0, 1);
         }
     }
     if (files[ids[18]] != NULL && files[ids[19]] != NULL) {
-        adjustInternalPointers(files[ids[18]]);
+        relocateMorphFile(files[ids[18]]);
         for (i = 0; i < dustCount; i++) {
-            ACTActorRelated(files[ids[i + 18]], &hugeAnimStruct.actorTables[3]->entries[firstDustActor + i]);
+            bindMorphTracksToActor(files[ids[i + 18]], &hugeAnimStruct.actorTables[3]->entries[firstDustActor + i]);
         }
         for (i = 0; i < dustCount; i++) {
             effect = &palaceDustMorphs[i];
             if (i == 0) {
                 effect->header = files[ids[19]];
-                actRelated(files[ids[18]], effect);
+                bindMorphFile(files[ids[18]], effect);
             } else {
-                memcpy(effect, &palaceDustMorphs[i - 1], sizeof(ActRelatedEffect));
+                memcpy(effect, &palaceDustMorphs[i - 1], sizeof(MorphEffect));
                 effect->file = files[ids[i + 18]];
             }
-            actorRelated(effect, 0, 0);
+            selectMorphTrack(effect, 0, 0);
         }
     }
     if (files[ids[20]] != NULL && files[ids[21]] != NULL && files[ids[22]] != NULL && files[ids[23]] != NULL) {
-        adjustInternalPointers(files[ids[20]]);
-        adjustInternalPointers(files[ids[21]]);
-        adjustInternalPointers(files[ids[22]]);
+        relocateMorphFile(files[ids[20]]);
+        relocateMorphFile(files[ids[21]]);
+        relocateMorphFile(files[ids[22]]);
         for (i = 0; i < starCount; i++) {
-            ACTActorRelated(files[ids[i + 20]], &hugeAnimStruct.actorTables[3]->entries[firstStarActor + i]);
+            bindMorphTracksToActor(files[ids[i + 20]], &hugeAnimStruct.actorTables[3]->entries[firstStarActor + i]);
         }
         for (i = 0; i < starCount; i++) {
             effect = &sandStarMorphs[i];
             if (i == 0) {
                 effect->header = files[ids[23]];
-                actRelated(files[ids[20]], effect);
+                bindMorphFile(files[ids[20]], effect);
             } else {
-                memcpy(effect, &sandStarMorphs[i - 1], sizeof(ActRelatedEffect));
+                memcpy(effect, &sandStarMorphs[i - 1], sizeof(MorphEffect));
                 effect->file = files[ids[i + 20]];
             }
-            actorRelated(effect, 0, 0);
+            selectMorphTrack(effect, 0, 0);
         }
     }
-    fn_80035750(files[ids[25]], files[ids[24]], 5);
+    registerUIContainer(files[ids[25]], files[ids[24]], 5);
     palaceHitMarkerScene = (MenuScene*)insertSceneTask(palaceHitMarker_update, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)palaceHitMarkerScene, warioPalaceRecords);
     chainChomp_initChains();
@@ -459,7 +459,7 @@ void loadWarioPalace(void** files) {
         chomp->index = i;
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chomp_setEyeTexture;
-        o->effect = (ActRelatedEffect*)&chompMorphs[i];
+        o->effect = (MorphEffect*)&chompMorphs[i];
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;
@@ -745,7 +745,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = TRUE;
         o->alpha = 0xFF;
         objCount++;
-        o->effect = (ActRelatedEffect*)&palaceDustMorphs[i];
+        o->effect = (MorphEffect*)&palaceDustMorphs[i];
         o->preDraw = (StadiumObjectCallback)palaceDust_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
@@ -1177,10 +1177,10 @@ void chomp_resetForInning(PalaceChompObj* obj) {
     obj->state = rand() % 10;
     if (obj->state < 3) {
         obj->state = PALACE_CHOMP_ASLEEP;
-        actorRelated(obj->effect, 0, 2);
+        selectMorphTrack(obj->effect, 0, 2);
     } else {
         obj->state = PALACE_CHOMP_AWAKE;
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
     }
     obj->priorState = obj->state;
     obj->isVisible = TRUE;
@@ -1303,7 +1303,7 @@ void chomp_update(StadiumObject* o) {
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
             if (obj->state != PALACE_CHOMP_ASLEEP) {
                 obj->state = PALACE_CHOMP_AWAKE;
-                actorRelated(obj->effect, 0, 1);
+                selectMorphTrack(obj->effect, 0, 1);
             }
             chomp_resetPosition(obj);
             obj->attacksRemaining = 1;
@@ -1369,7 +1369,7 @@ void chomp_updateAsleep(PalaceChompObj* obj) {
                         obj->priorState = obj->state;
                         obj->state = PALACE_CHOMP_WAKING;
                         obj->velo.y = 0.5f;
-                        actorRelated(obj->effect, 0, 3);
+                        selectMorphTrack(obj->effect, 0, 3);
                     }
                     break;
                 }
@@ -1437,7 +1437,7 @@ void chomp_updateAwake(PalaceChompObj* obj) {
                     obj->state = PALACE_CHOMP_STALKING;
                     obj->velo.y = 0.4f;
                 }
-                actorRelated(obj->effect, 0, 4);
+                selectMorphTrack(obj->effect, 0, 4);
                 initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 4, &sndPos,
                                                &sndVel, 12);
             }
@@ -1456,7 +1456,7 @@ void chomp_updateWaking(PalaceChompObj* obj) {
         if ((obj->flags & CHOMP_FLAG_4) == 0) {
             obj->priorState = obj->state;
             obj->state = PALACE_CHOMP_AWAKE;
-            actorRelated(obj->effect, 0, 1);
+            selectMorphTrack(obj->effect, 0, 1);
         }
         obj->flags &= (u8)~CHOMP_FLAG_4;
         spawnDust(&obj->pos);
@@ -1530,7 +1530,7 @@ void chomp_updateStalking(PalaceChompObj* obj) {
         } else if (PSVECMag(&d) > 21.250000447034836) {
             obj->state = PALACE_CHOMP_AWAKE;
             obj->velo.y = 0.0f;
-            actorRelated(obj->effect, 0, 1);
+            selectMorphTrack(obj->effect, 0, 1);
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
@@ -1633,7 +1633,7 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
             ang *= -1.0f;
         }
         obj->yaw = ang;
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
     }
 }
 
@@ -1993,7 +1993,7 @@ void chomp_ballHit(int idx) {
             obj->priorState = obj->state;
             obj->state = PALACE_CHOMP_WAKING;
             obj->velo.y = 0.5f;
-            actorRelated(obj->effect, 0, 3);
+            selectMorphTrack(obj->effect, 0, 3);
         }
         memcpy(&v, &g_Ball, sizeof(Vec));
         v.y *= -1.0f;
@@ -2048,7 +2048,7 @@ void chompZzz_faceCamera(StadiumObject* obj) {
     u32 i;
     f32 ang = 3.1415927f;
 
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
+    cam = getDrawCamera(getCurrentDrawView());
     PSMTXInverse(cam->view, inv);
     PSMTXIdentity(rot);
     rot[0][0] = cos(ang);
@@ -2543,15 +2543,15 @@ BOOL palaceNadoSand_updateParticles(HazardParticleGroup* effect) {
     HazardParticle* p = effect->particles;
     PalaceNadoSandObj* owner = (PalaceNadoSandObj*)effect->owner;
 
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     do {
         if (p->delay <= 0 && p->life != 0) {
             int a;
 
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             p->sizeX += 0.1;
             if (p->sizeX < 0.0f) {
                 p->sizeX = 0.0f;
@@ -2610,15 +2610,15 @@ void palaceTree_preDraw(void) {
 
 // .text:0x000CF930 size:0x158 mapped:0x8070E9C4
 void palaceSandStar_update(PalaceStarObj* obj) {
-    ActRelatedEffect* morph = obj->morph;
+    MorphEffect* morph = obj->morph;
     u16 endFrame;
     f32 rate;
     f32 step;
 
     if (morph != NULL) {
         endFrame = morph->ctl.track.duration;
-        rate = morph->ctl.f04;
-        if (morph->ctl.f00 == (f32)endFrame) {
+        rate = morph->ctl.speed;
+        if (morph->ctl.time == (f32)endFrame) {
             CTRLSetTranslation((Control*)obj, sandStarPlacementConfig[obj->index].pos.x, 5.0f,
                                sandStarPlacementConfig[obj->index].pos.z);
             obj->morph = NULL;
@@ -2667,8 +2667,8 @@ void palaceSandStar_ballHit(int idx) {
             palaceSandStar_initBurst(obj, pos);
         }
         obj->morph = &sandStarMorphs[obj->index];
-        actorRelated(obj->morph, 0, 0);
-        obj->morph->ctl.s0E = 1;
+        selectMorphTrack(obj->morph, 0, 0);
+        obj->morph->ctl.loopsLeft = 1;
         obj->morph->cur = -1;
         playStadiumHazardSound(0);
     }
@@ -2733,7 +2733,7 @@ BOOL palaceSandStar_updateBurst(HazardParticleGroup* effect) {
     HazardParticle* p;
 
     p = effect->particles;
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     do {
         if (p->delay <= 0 && p->life != 0) {
             if (!p->isRingPuff) {
@@ -2752,8 +2752,8 @@ BOOL palaceSandStar_updateBurst(HazardParticleGroup* effect) {
 
 // .text:0x000CEE5C size:0x14C mapped:0x8070DEF0
 void palaceSandStar_updateImpactPuff(HazardParticle* p, u32 arg) {
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, arg);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, arg);
     if (HAZARDS_ANIMATE) {
         if (-p->delay < 5) {
             p->sizeX += 0.38;
@@ -2770,8 +2770,8 @@ void palaceSandStar_updateImpactPuff(HazardParticle* p, u32 arg) {
 
 // .text:0x000CED40 size:0x11C mapped:0x8070DDD4
 void palaceSandStar_updateRingPuff(HazardParticle* p, u32 arg) {
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, arg);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, arg);
     if (HAZARDS_ANIMATE) {
         if (-p->delay < 5) {
             p->sizeX += 0.38;
@@ -2860,7 +2860,7 @@ void palaceHitMarker_update(void) {
             HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.y = sy;
             HIT_MARKER_RECORD(palaceHitMarkerScene, i)->pos.z = 0.0f;
             {
-                int diff = UI_RECORD_ANIM_DONE - HIT_MARKER_RECORD(item, i)->unk69[0];
+                int diff = UI_RECORD_ANIM_DONE - HIT_MARKER_RECORD(item, i)->animResult;
                 BOOL isZero = diff ? 0 : 1;
                 if (isZero) {
                     HIT_MARKER_RECORD(item, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -2942,7 +2942,7 @@ BOOL palaceFlame_update(HazardParticleGroup* emitter) {
             return 0;
         }
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->delay <= 0 && p->life != 0) {
@@ -2953,13 +2953,13 @@ BOOL palaceFlame_update(HazardParticleGroup* emitter) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
                 palaceFlameColor = palaceFlameGlowColor;
             }
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, emitter->texture);
-            if ((u32)returnsCurrentMode() == 0) {
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, emitter->texture);
+            if ((u32)getCurrentDrawView() == 0) {
                 palaceFlame_updateParticle(p);
             }
         }
-        p->delay -= (returnsCurrentMode() == 0);
+        p->delay -= (getCurrentDrawView() == 0);
         if (p->life == 0) {
             palaceFlame_respawnParticle(p, emitter);
         }
@@ -3025,7 +3025,7 @@ E(u8, BOOL) palaceFlame_isOnScreen(Vec pos, f32 width, f32 height) {
     f32 bottom;
     f32 top;
 
-    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    camera = getDrawCamera(getCurrentDrawView());
     PSMTXMultVec(camera->view, &pos, &pos);
     if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;
@@ -3092,18 +3092,18 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(propCount);
 
     idx = 0;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
     idx++;
     for (i = 0; i < 3; i++, idx++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     linkActor = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     firstTreeActor = idx;
     for (i = 0; i < treeCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     for (i = 0; i < propCount; i++) {
@@ -3112,13 +3112,13 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[15]] != NULL && files[ids[17]] != NULL) {
-        adjustInternalPointers(files[ids[15]]);
-        ACTActorRelated(files[ids[15]], &hugeAnimStruct.actorTables[3]->entries[0]);
+        relocateMorphFile(files[ids[15]]);
+        bindMorphTracksToActor(files[ids[15]], &hugeAnimStruct.actorTables[3]->entries[0]);
         chompMorphs[0].header = files[ids[17]];
-        actRelated(files[ids[15]], &chompMorphs[0]);
-        actorRelated(&chompMorphs[0], 0, 1);
+        bindMorphFile(files[ids[15]], &chompMorphs[0]);
+        selectMorphTrack(&chompMorphs[0], 0, 1);
     }
-    fn_80035750(files[ids[25]], files[ids[24]], 5);
+    registerUIContainer(files[ids[25]], files[ids[24]], 5);
     palaceHitMarkerScene = (MenuScene*)insertSceneTask(palaceHitMarker_update, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)palaceHitMarkerScene, warioPalaceRecords);
     chainChomp_initChains();
@@ -3139,7 +3139,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     obj->index = 0;
     obj->alpha = 0xFF;
     obj->preDraw = (StadiumObjectCallback)ccsChompModel_setEyeTexture;
-    obj->effect = (ActRelatedEffect*)&chompMorphs[0];
+    obj->effect = (MorphEffect*)&chompMorphs[0];
     obj->facesCamera = 0;
     obj->cameraBone = -1;
     obj->drawPass = 1;
@@ -3277,7 +3277,7 @@ void ccs_resetPalaceObjects(void) {
 // .text:0x000CC5C4 size:0x258 mapped:0x8070B658
 void ccsChompModel_reset(PalaceChompObj* obj) {
     obj->state = g_Minigame.ccs.chompState;
-    actorRelated(obj->effect, 0, 2);
+    selectMorphTrack(obj->effect, 0, 2);
     obj->priorState = obj->state;
     obj->isVisible = TRUE;
     ((Control*)obj)->type = 0;
@@ -3462,18 +3462,18 @@ void ccsChompModel_setEyeTexture(PalaceChompObj* obj) {
 void ccsChompModel_setAnimForState(PalaceChompObj* obj) {
     switch (obj->state) {
     case 0:
-        actorRelated(obj->effect, 0, 2);
+        selectMorphTrack(obj->effect, 0, 2);
         ccsChompModel_resetZzz();
         break;
     case 3:
-        actorRelated(obj->effect, 0, 4);
+        selectMorphTrack(obj->effect, 0, 4);
         break;
     case 1:
-        actorRelated(obj->effect, 0, 3);
+        selectMorphTrack(obj->effect, 0, 3);
         break;
     case 2:
     default:
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
         break;
     }
 }

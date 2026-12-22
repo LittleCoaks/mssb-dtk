@@ -236,7 +236,7 @@ void batSim_step(void) {
             gBatSim.localSpin.z = (f32)gBatSimParams.spinZ / 100000.0f;
             PSMTXRotRad(m, 'X', ((f32)gBatSimParams.firstRot / 100000.0f) * 0.017453292f);
             C_QUATMtx(&gBatSim.quat, m);
-            fn_800383BC(&gBatSim);
+            rodUpdateMatrices(&gBatSim);
         }
         break;
     }

@@ -111,7 +111,7 @@ extern struct {
 } g_System;
 
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
+extern void applyActorControl(void* arg);
 
 // .text:0x00169150 size:0x2C
 void actorFx_queueFrameReset(void) {
@@ -211,7 +211,7 @@ void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
 // .text:0x00168A6C size:0x26C mapped:0x807A7B00
 void actorFx_drawOneShot(ActorTransformEntry* entry) {
     void* handle;
-    ActRelatedCtl* slot;
+    MorphTrackState* slot;
     ActorTransformModel* model;
     MtxPtr view;
     Mtx mtx;
@@ -220,7 +220,7 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     model = (ActorTransformModel*)&g_SceneEffects.actorList->entries[entry->modelIndex];
     slot = &g_SceneEffects.effects[entry->slotA].ctl;
     handle = g_SceneEffects.effects[entry->slotA].file;
-    view = returnFloatFromModeIndex(returnsCurrentMode())->view;
+    view = getDrawCamera(getCurrentDrawView())->view;
     PSMTXTrans(mtx,
                actorFxParams[entry->offsetIndex * 3 + 1] / 100000.0f,
                actorFxParams[entry->offsetIndex * 3 + 2] / 100000.0f,
@@ -235,18 +235,18 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     PSMTXConcat(rot, mtx, mtx);
     PSMTXTransApply(mtx, mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(view, mtx, mtx);
-    slot->f00 = 0.0f;
-    slot->s0C = 0;
-    slot->f04 = entry->frame;
-    fn_80024DB0((u8*)slot);
-    fn_80024FA4((StadiumModel*)model, handle, (u8*)slot, -1);
+    slot->time = 0.0f;
+    slot->keyIndex = 0;
+    slot->speed = entry->frame;
+    advanceMorphTrack((u8*)slot);
+    applyMorphTrack((StadiumModel*)model, handle, (u8*)slot, -1);
     model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
     model->root->drawFlags = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
@@ -314,7 +314,7 @@ void actorFx_updateLoop(void) {
 void actorFx_drawLoop(ActorTransformEntry* entry) {
     ActorTransformChild* child;
     void* handles[2];
-    ActRelatedCtl* slots[2];
+    MorphTrackState* slots[2];
     Mtx mtx;
     Mtx inv;
     ActorTransformModel* model;
@@ -327,7 +327,7 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     handles[0] = g_SceneEffects.effects[entry->slotA].file;
     handles[1] = g_SceneEffects.effects[entry->slotB].file;
 
-    view = returnFloatFromModeIndex(returnsCurrentMode())->view;
+    view = getDrawCamera(getCurrentDrawView())->view;
     PSMTXTrans(mtx,
                actorFxParams[entry->offsetIndex * 3 + 1] / 100000.0f,
                actorFxParams[entry->offsetIndex * 3 + 2] / 100000.0f,
@@ -337,18 +337,18 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     PSMTXConcat(view, mtx, mtx);
 
     for (i = 0; i < 2; i++) {
-        slots[i]->f00 = 0.0f;
-        slots[i]->s0C = 0;
-        slots[i]->f04 = entry->frame;
-        fn_80024DB0((u8*)slots[i]);
-        fn_80024FA4((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
+        slots[i]->time = 0.0f;
+        slots[i]->keyIndex = 0;
+        slots[i]->speed = entry->frame;
+        advanceMorphTrack((u8*)slots[i]);
+        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
     }
 
     model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame + 15);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
 
     for (i = 0; i < model->root->count; i++) {
         switch (i) {
@@ -368,5 +368,5 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     }
 
     model->root->drawFlags = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }

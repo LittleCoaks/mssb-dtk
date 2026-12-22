@@ -67,7 +67,7 @@ static inline s16 abs16(int v) {
     return v < 0 ? -v : v;
 }
 
-void fn_80036270(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
+void getUIPartPosition(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
 void fn_2_68E68(void);
 void fn_2_8FD14(void);
 void fn_2_8AEE0(void);
@@ -2229,7 +2229,7 @@ void setupChallengeTeams(void);
 void changeScreenVariables(u16 screen);
 void currentScreenFunctionChooser(void);
 extern void GXSetCopyClear(GXColor clearColor, u32 clearZ);
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern u8 menuFxVolumes[];
 void menuMessage_init(u8 arg0);
 void menuTables_reset(void);
@@ -2240,7 +2240,7 @@ void fn_2_1B314(void);
 void challenge_loadTeamStarModelTask(void);
 void playStream(u8 streamId);
 void changeScene(u8 request, u16 duration);
-void challenge_setTransitionScreenCharacterPortrait(u8 request, s8 charID);
+void changeSceneWithPortrait(u8 request, s8 charID);
 void fn_2_4358C(void);
 void fn_2_42BE8(void);
 void fn_2_432EC(void);
@@ -2343,12 +2343,12 @@ void fn_2_338D4(void *arg0, void *arg1) {
             break;
         }
         if (magnitude == 0x2710) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, 0x17);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, 0x17);
         } else {
             switch (*(s16 *)((u8 *)arg1 + 0xA)) {
             case 0: {
                 digit = magnitude % 10;
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, (which == 3) ? digit : (s16)(digit + 0xC));
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, (which == 3) ? digit : (s16)(digit + 0xC));
                 break;
             }
             case 1: {
@@ -2360,7 +2360,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     digit = digit + 0xC;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
                 break;
             }
             case 2: {
@@ -2372,7 +2372,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     digit = digit + 0xC;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
                 break;
             }
             case 3: {
@@ -2397,12 +2397,12 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     icon = 0x17;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, icon);
-                fn_80036270(arg0, 0x280, 0, 0, &x0, &y0);
-                fn_80036270(arg0, 0x280, 2, 0, &x0, &y0);
-                fn_80036270(arg0, 0x280, 1, 0, &x1, &y1);
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, icon);
+                getUIPartPosition(arg0, 0x280, 0, 0, &x0, &y0);
+                getUIPartPosition(arg0, 0x280, 2, 0, &x0, &y0);
+                getUIPartPosition(arg0, 0x280, 1, 0, &x1, &y1);
                 width = abs16(x1 - x0);
-                fn_80036270(arg0, 0x280, part, 0, &x0, &y0);
+                getUIPartPosition(arg0, 0x280, part, 0, &x0, &y0);
                 if (magnitude == 0) {
                     x0 = 0;
                 } else if (magnitude < 10) {
@@ -3157,7 +3157,7 @@ void fn_2_31D94(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, lbl_2_data_38C0[challengeState->captain]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, lbl_2_data_38C0[challengeState->captain]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -3394,7 +3394,7 @@ void fn_2_31538(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, ((s8 *)&WORK_U8(0x7868))[(s8)WORK_U8(0x7867)]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, ((s8 *)&WORK_U8(0x7868))[(s8)WORK_U8(0x7867)]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -3822,14 +3822,14 @@ void fn_2_306D8(void *sceneArg, void *recordArg) {
         break;
     case 2:
         index = rec->row + WORK_S16(0x772A);
-        load_Icon(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
         CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
         rec->state = 0x25;
         break;
     case 8:
     case 0x11:
         index = rec->row + WORK_S16(0x772A);
-        load_Icon(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
         rec->state = 0x25;
         break;
     case 5:
@@ -3869,9 +3869,9 @@ void fn_2_3039C(void *arg0, void *arg1) {
     case 2: {
         TextGraphicsObject *obj;
         s16 value = challengeShopItemPrices[*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]][challengeState->difficulty];
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         *state = 0x25;
@@ -3880,9 +3880,9 @@ void fn_2_3039C(void *arg0, void *arg1) {
     case 8:
     case 0x11: {
         s16 value = challengeShopItemPrices[*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]][challengeState->difficulty];
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
         *state = 0x25;
         break;
     }
@@ -4210,7 +4210,7 @@ void fn_2_2F8A4(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 6, challengeState->difficulty);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 6, challengeState->difficulty);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -4385,7 +4385,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
         *(s16 *)&menuWork[0x190000 + 0x7734] = CHALLENGE_S16(0x43BC);
         *(s16 *)&menuWork[0x190000 + 0x7736] = *(s16 *)&menuWork[0x190000 + 0x773C] = CHALLENGE_S16(0x43BC);
         SET_DIGIT(digit, *(s16 *)&menuWork[0x190000 + 0x7736], *(s16 *)((u8 *)arg1 + 0xA));
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
         *state = 3;
         break;
     }
@@ -4401,7 +4401,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
     }
     case 0x11: {
         if (*(s16 *)&menuWork[0x190000 + 0x7736] != *(s16 *)&menuWork[0x190000 + 0x773C]) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
             *state = 0x12;
         } else {
             *state = 0x25;
@@ -4414,7 +4414,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
     }
     case 0x14: {
         if (*(s16 *)&menuWork[0x190000 + 0x7736] != *(s16 *)&menuWork[0x190000 + 0x773C]) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
             *state = 0x15;
         } else {
             *state = 0x25;
@@ -4428,7 +4428,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
     case 0x1E:
     case 0x21: {
         SET_DIGIT(digit, CHALLENGE_S16(0x43BC), *(s16 *)((u8 *)arg1 + 0xA));
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
         *state = 0x25;
         break;
     }
@@ -4482,7 +4482,7 @@ void fn_2_2EBE4(void *arg0, void *arg1) {
             *state = 0x25;
             break;
         }
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, icon);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, icon);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -4503,7 +4503,7 @@ void fn_2_2EBE4(void *arg0, void *arg1) {
     }
     case 8: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, ((s8 *)challengeState->_4446)[5]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, ((s8 *)challengeState->_4446)[5]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -4984,7 +4984,7 @@ void fn_2_2DCA8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));
         if (challenge_isCharRecruited(recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
             obj = SCENE_RECORD(arg0, arg1);
             *(u32 *)((u8 *)obj + 0x5C) = 0;
@@ -5254,7 +5254,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
         ((UIRecord *)obj)->frame = 0x50000;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
         *state = 0x25;
         break;
     }
@@ -5270,7 +5270,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         obj = SCENE_RECORD(arg0, arg1);
         if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
             setRecordFrame(arg0, arg1, 0xA0000);
             obj = SCENE_RECORD(arg0, arg1);
             ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
@@ -5301,7 +5301,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         obj = SCENE_RECORD(arg0, arg1);
         if ((((UIRecord *)obj)->frame >> 16) >= 0xA) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
             setRecordFrame(arg0, arg1, 0);
             obj = SCENE_RECORD(arg0, arg1);
             ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
@@ -5322,7 +5322,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
     }
     case 8: {
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
         obj = SCENE_RECORD(arg0, arg1);
         ((UIRecord *)obj)->frame = 0x50000;
         *state = 0x26;
@@ -5607,7 +5607,7 @@ void fn_2_2C698(void *arg0, void *arg1) {
     case 2: {
         TextGraphicsObject *obj;
         if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x6C, *(s16 *)((u8 *)arg1 + 0xA));
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x6C, *(s16 *)((u8 *)arg1 + 0xA));
             setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);
             obj = SCENE_RECORD(arg0, arg1);
             obj->flags |= UI_FLAG_VISIBLE;
@@ -5912,12 +5912,12 @@ void fn_2_2BB34(void *arg0, void *arg1) {
         s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 1);
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 1);
             } else {
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
+                overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
             }
         } else {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
         }
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
@@ -6690,18 +6690,18 @@ void fn_2_29F18(void *arg0, void *arg1) {
         int flag = challengeState->flagField[RECRUIT_CHAR_ID];                                      \
         if (flag == 1) {                                                                             \
             ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2E;                             \
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
             setRecordFrame(arg0, arg1, 0);                                                           \
             setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);                                          \
         } else {                                                                                     \
             ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2D;                             \
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
             setRecordFrame(arg0, arg1, 0);                                                           \
             setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                             \
         }                                                                                            \
     } else {                                                                                         \
         ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2D;                                 \
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));          \
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));          \
         setRecordFrame(arg0, arg1, 0x10000);                                                         \
         setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                                 \
     }
@@ -7334,9 +7334,9 @@ void fn_2_28090(void *arg0, void *arg1) {
     case 8: {
         TextGraphicsObject *obj;
         if (menuWork[0x190000 + 0x78F6] == 0) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 7);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 7);
         } else {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 8);
+            overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 8);
         }
         setRecordFrame(arg0, arg1, 0x50000);
         obj = SCENE_RECORD(arg0, arg1);
@@ -7563,7 +7563,7 @@ void fn_2_27824(void *arg0, void *arg1) {
         s8 idx1 = menuWork[0x190000 + 0x78F0];
         s8 idx2 = menuWork[0x190000 + 0x78DB + idx1];
         TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, challengeShopItemCharacters[idx2]);
+        overrideUIPartTexture(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, challengeShopItemCharacters[idx2]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         obj = SCENE_RECORD(arg0, arg1);
@@ -7605,7 +7605,7 @@ void fn_2_27660(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
             (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
+        text_startLetterReveal(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A0] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
         break;
@@ -7651,7 +7651,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
             (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
+        text_startLetterReveal(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A2] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
         break;
@@ -8944,7 +8944,7 @@ void fn_2_24488(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -8969,7 +8969,7 @@ void fn_2_243BC(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -9041,7 +9041,7 @@ void fn_2_2416C(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -9068,7 +9068,7 @@ void fn_2_2416C(void) {
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
     } else {                                                                                       \
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
+        changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
         WORK_S16(0x76F2) = 0x78;                                                                   \
     }
 
@@ -9145,14 +9145,14 @@ void challenge_boardMain(void) {
             if (CHALLENGE_S8(0x4443) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
             }
             break;
         case 4:
             if (CHALLENGE_S8(0x443E) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
@@ -9160,7 +9160,7 @@ void challenge_boardMain(void) {
             if (CHALLENGE_S8(0x443C) == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
             break;
         case 6:
@@ -9184,7 +9184,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = 0xC;
         break;
     case 12:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             switch (SCENE_MODE) {
             case 0:
                 if (CHALLENGE_BYTE(0x4505) == 0) {
@@ -9477,7 +9477,7 @@ void challenge_boardMain(void) {
         break;
     case 26:
         if (CHALLENGE_S8(0x4443) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition[0x13] != 0) {
                 NEW_CHILD(fn_2_40B90)
                 SCENE_STATE = 0x1B;
             }
@@ -9528,7 +9528,7 @@ void challenge_boardMain(void) {
         break;
     case 36:
         if (CHALLENGE_S8(0x443E) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition[0x13] != 0) {
                 NEW_CHILD(fn_2_40B90)
                 SCENE_STATE = 0x25;
             }
@@ -9606,7 +9606,7 @@ void challenge_boardMain(void) {
         break;
     case 42:
         if (CHALLENGE_S8(0x443C) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition[0x13] != 0) {
                 NEW_CHILD(fn_2_40B90)
                 SCENE_STATE = 0x2C;
             }
@@ -9661,7 +9661,7 @@ void challenge_boardMain(void) {
         break;
     case 50:
         if (CHALLENGE_S8(0x4441) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition[0x13] != 0) {
                 NEW_CHILD(fn_2_40B90)
                 SCENE_STATE = 0x33;
             }
@@ -9813,7 +9813,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = 0x3D;
         break;
     case 61:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
             SCENE_STATE = 0x3E;
         }
@@ -10227,7 +10227,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 122:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             NEW_CHILD(fn_2_40B90)
             SCENE_STATE = 0x7B;
         }
@@ -10242,7 +10242,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 124:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             NEW_CHILD(fn_2_40B90)
             SCENE_STATE = 0x7D;
         }
@@ -10257,7 +10257,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 126:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             NEW_CHILD(fn_2_40B90)
             SCENE_STATE = 0x7F;
         }

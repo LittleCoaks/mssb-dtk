@@ -48,11 +48,11 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 
 ### Stack array sits below a matrix local in ours and above it in the target → two smaller arrays, not one
-fn_800BE498 used eight `Vec` values as four points and four directions. One `Vec pts[8]` was placed above the `Mtx` local whatever the declaration order, the target has the vectors at 0x30 to 0x90 and the matrix at 0x90. Two `Vec[4]` locals gave the target's layout and removed 16 bytes of frame (89.52 to 93.37).
+computeShadowBoundsFromFrustum used eight `Vec` values as four points and four directions. One `Vec pts[8]` was placed above the `Mtx` local whatever the declaration order, the target has the vectors at 0x30 to 0x90 and the matrix at 0x90. Two `Vec[4]` locals gave the target's layout and removed 16 bytes of frame (89.52 to 93.37).
 seen: main/main/graphics/shadow_map
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
-A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
+A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and setupStadiumAndPropLights (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
 seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/stadium/sta_c5, game/game/sound/m_sound and 7 more
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
@@ -70,7 +70,7 @@ seen: game/game/baserunning/runner, main/main/team_management/team_management_sc
 ### A float survives a call on the stack → check the fields of the next output object
 The target saves the angle at `0x14(r1)` across a cross product. The rotation call writes a quaternion at `0x08(r1)`.
 Use its `w` field at offset 12 for the angle. Pass that field by value to the rotation call.
-This removed the last float register difference in fn_800332B8. A separate local used f30.
+This removed the last float register difference in randomDirectionInRange. A separate local used f30.
 seen: main/main/effects/particle_effects
 
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
@@ -114,7 +114,7 @@ Two loops with their own locals reserve two sets of slots. Block scope gave the 
 seen: game/game/stadium/sta_c1, main/main/model/body_physics, main/main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
-A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
+A `hdr` local in bindMorphFile scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
 seen: main/main/model/actor_util, main/main/team_management/team_management_screens, main/main/team_management/challenge_star_menu1, main/main/frontend/start_game
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
@@ -178,7 +178,7 @@ seen: game/game/fielding/fielder, not recorded (in_game.types.txt cache)
 seen: debug/debug/test_scenes
 
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
-For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
+For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: loadParticleTexture 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
 The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (a u16 array member at 0x162) gives `add; lhz 0x162`, where `*(u16*)(obj + 0x162 + i * 2)` and every other cast gave `addi 0x162; lhzx` (model/body_physics, 97.75 to 99.90 for the whole function).
 seen: main/main/effects/particle_effects, model/body_physics
 
@@ -187,15 +187,15 @@ MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayou
 seen: main/C3/actor/act
 
 ### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
-`table->entries[a]->entries[b]` on `{u32 count; u32 unk; void *entries[]}` tables. Typed indexing, byte offsets, reused parameters and about 600 plain value or address getters all left 3 to 10 register differences in setIndicatorSlotState. `static inline void *getTableEntry(Table *table, int i) { void *entry = &table->entries[i]; entry = *(void **)entry; return entry; }`, used for both levels, matched it and fixed the same lookup in fn_8003656C and maybeProcessUIUpdates. The local must be assigned twice: `void **p = &...; return *p;` is folded and changes nothing. fn_8003656C also needed the call that fills a stack struct moved into a helper returning one field (`color = getFrameColor(slot, element, frame)`), which gives `lwzu r3; mr r30, r3` in place of `lwzu r30; mr r3, r30`.
+`table->entries[a]->entries[b]` on `{u32 count; u32 unk; void *entries[]}` tables. Typed indexing, byte offsets, reused parameters and about 600 plain value or address getters all left 3 to 10 register differences in setUIPartTextureFromElement. `static inline void *getTableEntry(Table *table, int i) { void *entry = &table->entries[i]; entry = *(void **)entry; return entry; }`, used for both levels, matched it and fixed the same lookup in setUIPartColorFromElement and updateAndDrawUIRecords. The local must be assigned twice: `void **p = &...; return *p;` is folded and changes nothing. setUIPartColorFromElement also needed the call that fills a stack struct moved into a helper returning one field (`color = getFrameColor(slot, element, frame)`), which gives `lwzu r3; mr r30, r3` in place of `lwzu r30; mr r3, r30`.
 seen: main/main/ui/spani_default
 
 ### Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
-fn_8003664C and fn_80035F20 look up an element by a record's index, then walk its parts down from the last. `n = rec->elementIndex; element = table->entries[n]; n = element->count; n--;` matched. An `index` local of its own is folded away, and an offset kept in the pointer local (`elem = (u8 *)(i * 4 + 8)`) gets the order but not the registers. `n--` as its own statement matters too. In fn_80035F20, the early-return branch also needed its own block-scope `part` and `count`.
+setUIPartTexture and getUIPartFrame look up an element by a record's index, then walk its parts down from the last. `n = rec->elementIndex; element = table->entries[n]; n = element->count; n--;` matched. An `index` local of its own is folded away, and an offset kept in the pointer local (`elem = (u8 *)(i * 4 + 8)`) gets the order but not the registers. `n--` as its own statement matters too. In getUIPartFrame, the early-return branch also needed its own block-scope `part` and `count`.
 seen: main/main/ui/spani_default
 
 ### Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
-maybeProcessUIUpdates picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
+updateAndDrawUIRecords picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
 seen: main/main/ui/spani_default
 
 ### Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
@@ -207,7 +207,7 @@ fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left 
 seen: main/main/model/body_physics
 
 ### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
-fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
+updateTextBlockFromRecord reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
 seen: main/main/text/text
 
 ### Menu descriptor reads use a larger stride than the asset table
@@ -230,7 +230,7 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 - In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
 - fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
 - Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
-- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls fn_800637D4 before initSpecialHandBones.
+- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls setParagoombaMirrorCallback before initSpecialHandBones.
 - fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
 
 #### Orientation

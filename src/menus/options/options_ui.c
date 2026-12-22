@@ -138,28 +138,28 @@ void fn_2_96AD4(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_30D04);
     for (i = 0; i < 3; i++) {
-        load_Icon(scene, i + 15, 1, 0, i);
-        load_Icon(scene, i + 15, 2, 0, i);
-        load_Icon(scene, i + 21, 1, 1, i);
-        load_Icon(scene, i + 21, 2, 1, i);
+        overrideUIPartTexture(scene, i + 15, 1, 0, i);
+        overrideUIPartTexture(scene, i + 15, 2, 0, i);
+        overrideUIPartTexture(scene, i + 21, 1, 1, i);
+        overrideUIPartTexture(scene, i + 21, 2, 1, i);
         switch (i) {
         case 0:
-            load_Icon(scene, 0x18, 1, 2, 0);
-            load_Icon(scene, 0x19, 1, 2, 1);
+            overrideUIPartTexture(scene, 0x18, 1, 2, 0);
+            overrideUIPartTexture(scene, 0x19, 1, 2, 1);
             break;
         case 1:
-            load_Icon(scene, 0x1A, 1, 2, 3);
-            load_Icon(scene, 0x1B, 1, 2, 2);
-            load_Icon(scene, 0x1C, 1, 2, 4);
+            overrideUIPartTexture(scene, 0x1A, 1, 2, 3);
+            overrideUIPartTexture(scene, 0x1B, 1, 2, 2);
+            overrideUIPartTexture(scene, 0x1C, 1, 2, 4);
             break;
         case 2:
-            load_Icon(scene, 0x1D, 1, 2, 0);
-            load_Icon(scene, 0x1E, 1, 2, 1);
+            overrideUIPartTexture(scene, 0x1D, 1, 2, 0);
+            overrideUIPartTexture(scene, 0x1E, 1, 2, 1);
             break;
         }
     }
-    load_Icon(scene, 4, 1, 3, 0);
-    load_Icon(scene, 3, 1, 4, 0);
+    overrideUIPartTexture(scene, 4, 1, 3, 0);
+    overrideUIPartTexture(scene, 3, 1, 4, 0);
     if (optionsWork.active == 0) {
         /* i is 3 here. The frame belongs to record 19. */
         GROUP_RECORD(scene, 16, i)->frame = 0;
@@ -377,10 +377,10 @@ void fn_2_95B78(MenuScene *scene) {
             }
         }
         SCENE_RECORD(scene, 3)->frame = 0;
-        load_Icon(scene, 3, 1, 4, optionsWork.selected);
+        overrideUIPartTexture(scene, 3, 1, 4, optionsWork.selected);
         SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 4)->frame = 0;
-        load_Icon(scene, 4, 1, 3, optionsWork.selected);
+        overrideUIPartTexture(scene, 4, 1, 3, optionsWork.selected);
         SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;

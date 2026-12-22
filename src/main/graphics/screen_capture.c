@@ -24,32 +24,6 @@ typedef struct UITextureObj {
     /* 0x1C */ u32 _1C;
 } UITextureObj; // size 0x20
 
-/* State of the overlay drawn by fn_80039AC0 (lbl_803C5090). */
-typedef struct UIBlurState {
-    /* 0x00 */ f32 scale;
-    /* 0x04 */ f32 f4;
-    /* 0x08 */ f32 jitterX;
-    /* 0x0C */ f32 jitterY;
-    /* 0x10 */ u16 width;
-    /* 0x12 */ u16 height;
-    /* 0x14 */ u16 textureHeight;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 alpha;
-    /* 0x18 */ u8 textMode;
-    /* 0x19 */ u8 repeat;
-    /* 0x1A */ u8 red;
-    /* 0x1B */ u8 green;
-    /* 0x1C */ u8 blue;
-    /* 0x1D */ u8 flags;
-    /* 0x1E */ u8 _1E[2];
-} UIBlurState; // size 0x20
-
-#define UI_BLUR_CAPTURE_ONCE 0x01
-#define UI_BLUR_HALF_RES 0x02
-#define UI_BLUR_JITTER 0x04
-#define UI_BLUR_TINT 0x08
-#define UI_BLUR_CAPTURE_EVERY_FRAME 0x10
-
 typedef struct CaptureNode {
     /* 0x00 */ DrawCallbackNode node;
     /* 0x08 */ UIBlurState state;
@@ -63,18 +37,18 @@ extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
 extern u8 drawBufferIndex;
 
 static u8 UITexture[0x96000] __attribute__((aligned(32)));
-UIBlurState lbl_803C5090;
-void fn_80039FF8(DrawCallbackNode* node);
+UIBlurState screenBlurState;
+void captureFrameCallback(DrawCallbackNode* node);
 
-UITextureObj lbl_800F7A40 = {UITexture, 0, 0x1C0, 0x280, 0x101, 0, 4, 0, 0};
+UITextureObj uiTextureObj = {UITexture, 0, 0x1C0, 0x280, 0x101, 0, 4, 0, 0};
 
 struct {
     CaptureNode nodes[2];
     u8 _50[0x10];
-} lbl_800F7A60 = {
+} captureCallbackNodes = {
     {
-        {{0, (void (*)(void))fn_80039FF8}},
-        {{0, (void (*)(void))fn_80039FF8}},
+        {{0, (void (*)(void))captureFrameCallback}},
+        {{0, (void (*)(void))captureFrameCallback}},
     },
 };
 
@@ -83,19 +57,19 @@ static inline void captureFrame(u16 width, u16 height) {
     GXSetTexCopyDst(width, height, GX_TF_RGB565, width != 0x280);
     GXCopyTex(UITexture, GX_FALSE);
     GXPixModeSync();
-    lbl_800F7A40.width = width;
-    lbl_800F7A40.height = height;
+    uiTextureObj.width = width;
+    uiTextureObj.height = height;
 }
 
 void* GetUITexture(void) {
     return UITexture;
 }
 
-void* returnTexture(void) {
-    return &lbl_800F7A40;
+void* getUITextureObj(void) {
+    return &uiTextureObj;
 }
 
-void fn_80039AC0(void) {
+void drawBlurOverlay(void) {
     SpriteVertex quad[4];
     f32 grid[9][9][2];
     s32 r;
@@ -109,20 +83,20 @@ void fn_80039AC0(void) {
     u16 x0;
     u16 y1;
 
-    if (lbl_803C5090.flags & UI_BLUR_TINT) {
-        color = (*(u32*)&lbl_803C5090.red & 0xFFFFFF00) | lbl_803C5090.alpha;
+    if (screenBlurState.flags & UI_BLUR_TINT) {
+        color = (*(u32*)&screenBlurState.red & 0xFFFFFF00) | screenBlurState.alpha;
     } else {
         color = 0xFFFFFF00;
     }
     selectSpriteRenderState(0xB);
-    fn_800B216C(1, 3, 0);
+    setSpriteZMode(1, 3, 0);
     mode = 1;
-    if (lbl_803C5090.textMode != 0) {
+    if (screenBlurState.textMode != 0) {
         mode = 2;
     }
     setTextRenderingMode(mode);
 
-    if (lbl_803C5090.flags & UI_BLUR_JITTER) {
+    if (screenBlurState.flags & UI_BLUR_JITTER) {
         for (i = 0; i <= 8; i++) {
             for (j = 0; j <= 8; j++) {
                 f32* pt = grid[i][j];
@@ -130,17 +104,17 @@ void fn_80039AC0(void) {
                 f32 h;
                 f32 rnd;
 
-                w = (640.0f * lbl_803C5090.scale) / 1280.0f;
+                w = (640.0f * screenBlurState.scale) / 1280.0f;
                 pt[0] = -w / 2.0f + w * (f32)j / 8.0f;
-                h = (448.0f * lbl_803C5090.scale) / 1280.0f;
+                h = (448.0f * screenBlurState.scale) / 1280.0f;
                 pt[1] = -h / 2.0f + h * (f32)i / 8.0f;
                 rnd = (f32)(rand() & 0xFF) / 255.0f;
-                pt[0] += lbl_803C5090.scale * (lbl_803C5090.jitterX / 2.0f - lbl_803C5090.jitterX * rnd) / 1280.0f;
+                pt[0] += screenBlurState.scale * (screenBlurState.jitterX / 2.0f - screenBlurState.jitterX * rnd) / 1280.0f;
                 if ((j == 0 && pt[0] > 0.0f) || (8 - j == 0 && pt[0] < 0.0f)) {
                     pt[0] *= -1.0f;
                 }
                 rnd = (f32)(rand() & 0xFF) / 255.0f;
-                pt[1] += lbl_803C5090.scale * (lbl_803C5090.jitterY / 2.0f - lbl_803C5090.jitterY * rnd) / 1280.0f;
+                pt[1] += screenBlurState.scale * (screenBlurState.jitterY / 2.0f - screenBlurState.jitterY * rnd) / 1280.0f;
                 if ((i == 0 && pt[1] > 0.0f) || (8 - i == 0 && pt[1] < 0.0f)) {
                     pt[1] *= -1.0f;
                 }
@@ -156,40 +130,40 @@ void fn_80039AC0(void) {
                 x1 = x0 + 0x80;
                 quad[0].pos.x = grid[r][c][0];
                 quad[0].pos.y = grid[r][c][1];
-                quad[0].pos.z = -lbl_803C5090.scale;
+                quad[0].pos.z = -screenBlurState.scale;
                 quad[0].color = color;
                 quad[0].s = x0;
                 quad[0].t = y0;
                 quad[1].pos.x = grid[r + 1][c][0];
                 quad[1].pos.y = grid[r + 1][c][1];
-                quad[1].pos.z = -lbl_803C5090.scale;
+                quad[1].pos.z = -screenBlurState.scale;
                 quad[1].color = color;
                 quad[1].s = x0;
                 quad[1].t = y1;
                 quad[2].pos.x = grid[r + 1][c + 1][0];
                 quad[2].pos.y = grid[r + 1][c + 1][1];
-                quad[2].pos.z = -lbl_803C5090.scale;
+                quad[2].pos.z = -screenBlurState.scale;
                 quad[2].color = color;
                 quad[2].s = x1;
                 quad[2].t = y1;
                 quad[3].pos.x = grid[r][c + 1][0];
                 quad[3].pos.y = grid[r][c + 1][1];
-                quad[3].pos.z = -lbl_803C5090.scale;
+                quad[3].pos.z = -screenBlurState.scale;
                 quad[3].color = color;
                 quad[3].s = x1;
                 quad[3].t = y0;
                 do {
-                    DrawSprite_TexObj(quad, &lbl_800F7A40);
-                    lbl_803C5090.repeat -= (lbl_803C5090.repeat != 0);
-                } while (lbl_803C5090.repeat != 0);
+                    DrawSprite_TexObj(quad, &uiTextureObj);
+                    screenBlurState.repeat -= (screenBlurState.repeat != 0);
+                } while (screenBlurState.repeat != 0);
             }
-            if (y1 >= (lbl_803C5090.textureHeight << 10) / 448) {
+            if (y1 >= (screenBlurState.textureHeight << 10) / 448) {
                 break;
             }
         }
     } else {
-        f32 w = (640.0f * lbl_803C5090.scale) / 1280.0f;
-        f32 h = (448.0f * lbl_803C5090.scale) / 1280.0f;
+        f32 w = (640.0f * screenBlurState.scale) / 1280.0f;
+        f32 h = (448.0f * screenBlurState.scale) / 1280.0f;
         f32 halfW;
         f32 halfH;
 
@@ -197,36 +171,36 @@ void fn_80039AC0(void) {
         halfH = -h / 2.0f;
         quad[0].pos.x = -w / 2.0f;
         quad[0].pos.y = halfH;
-        quad[0].pos.z = -lbl_803C5090.scale;
+        quad[0].pos.z = -screenBlurState.scale;
         quad[0].color = color;
         quad[0].s = 0;
         quad[0].t = 0;
         quad[1].pos.x = -w / 2.0f;
-        quad[1].pos.y = halfH + (f32)lbl_803C5090.textureHeight * lbl_803C5090.scale / 1280.0f;
-        quad[1].pos.z = -lbl_803C5090.scale;
+        quad[1].pos.y = halfH + (f32)screenBlurState.textureHeight * screenBlurState.scale / 1280.0f;
+        quad[1].pos.z = -screenBlurState.scale;
         quad[1].color = color;
         quad[1].s = 0;
-        quad[1].t = (lbl_803C5090.textureHeight << 10) / 448;
+        quad[1].t = (screenBlurState.textureHeight << 10) / 448;
         quad[2].pos.x = halfW;
         quad[2].pos.y = quad[1].pos.y;
-        quad[2].pos.z = -lbl_803C5090.scale;
+        quad[2].pos.z = -screenBlurState.scale;
         quad[2].color = color;
         quad[2].s = 0x400;
-        quad[2].t = (lbl_803C5090.textureHeight << 10) / 448;
+        quad[2].t = (screenBlurState.textureHeight << 10) / 448;
         quad[3].pos.x = halfW;
         quad[3].pos.y = halfH;
-        quad[3].pos.z = -lbl_803C5090.scale;
+        quad[3].pos.z = -screenBlurState.scale;
         quad[3].color = color;
         quad[3].s = 0x400;
         quad[3].t = 0;
         do {
-            DrawSprite_TexObj(quad, &lbl_800F7A40);
-            lbl_803C5090.repeat -= (lbl_803C5090.repeat != 0);
-        } while (lbl_803C5090.repeat != 0);
+            DrawSprite_TexObj(quad, &uiTextureObj);
+            screenBlurState.repeat -= (screenBlurState.repeat != 0);
+        } while (screenBlurState.repeat != 0);
     }
 }
 
-void fn_80039FF8(DrawCallbackNode* node) {
+void captureFrameCallback(DrawCallbackNode* node) {
     u8* n = (u8*)node;
 
     if (n[0x25] & 1) {
@@ -237,12 +211,12 @@ void fn_80039FF8(DrawCallbackNode* node) {
 void captureBlurFrame(void) {
     OSThread* thread = OSGetCurrentThread();
 
-    if (GXGetCurrentGXThread() == thread && (lbl_803C5090.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME))) {
-        captureFrame(lbl_803C5090.width, lbl_803C5090.height);
+    if (GXGetCurrentGXThread() == thread && (screenBlurState.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME))) {
+        captureFrame(screenBlurState.width, screenBlurState.height);
     }
 }
 
-void fn_8003A144(void) {
+void captureFullFrame(void) {
     OSThread* thread = OSGetCurrentThread();
 
     if (GXGetCurrentGXThread() == thread) {
@@ -250,41 +224,41 @@ void fn_8003A144(void) {
     }
 }
 
-void fn_8003A1D0(void) {
-    if (lbl_803C5090.flags & UI_BLUR_HALF_RES) {
-        lbl_803C5090.width = 0x140;
-        lbl_803C5090.height = 0xE0;
-        lbl_800F7A40.width = 0x140;
-        lbl_800F7A40.height = 0xE0;
+void blurOverlayTask(void) {
+    if (screenBlurState.flags & UI_BLUR_HALF_RES) {
+        screenBlurState.width = 0x140;
+        screenBlurState.height = 0xE0;
+        uiTextureObj.width = 0x140;
+        uiTextureObj.height = 0xE0;
     } else {
-        lbl_803C5090.width = 0x280;
-        lbl_803C5090.height = 0x1C0;
-        lbl_800F7A40.width = 0x280;
-        lbl_800F7A40.height = 0x1C0;
+        screenBlurState.width = 0x280;
+        screenBlurState.height = 0x1C0;
+        uiTextureObj.width = 0x280;
+        uiTextureObj.height = 0x1C0;
     }
-    if ((lbl_803C5090.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME)) == UI_BLUR_CAPTURE_ONCE) {
-        lbl_800F7A60.nodes[drawBufferIndex].state = lbl_803C5090;
-        addDrawCallback(8, &lbl_800F7A60.nodes[drawBufferIndex].node);
+    if ((screenBlurState.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME)) == UI_BLUR_CAPTURE_ONCE) {
+        captureCallbackNodes.nodes[drawBufferIndex].state = screenBlurState;
+        addDrawCallback(8, &captureCallbackNodes.nodes[drawBufferIndex].node);
     }
-    fn_80039AC0();
+    drawBlurOverlay();
     removeCurrentDrawingItem();
 }
 
 void startScreenCaptureTask(void) {
-    insertSceneTask(fn_8003A1D0, 0x6001);
+    insertSceneTask(blurOverlayTask, 0x6001);
 }
 
-void fn_8003A2EC(void) {
-    lbl_803C5090.flags = 1;
-    lbl_803C5090.alpha = 0x60;
-    lbl_803C5090.scale = 30.0f;
-    lbl_803C5090.jitterX = 1.0f;
-    lbl_803C5090.jitterY = lbl_803C5090.jitterX;
-    lbl_803C5090.width = 0x140;
-    lbl_803C5090.height = 0xE0;
+void initScreenBlur(void) {
+    screenBlurState.flags = 1;
+    screenBlurState.alpha = 0x60;
+    screenBlurState.scale = 30.0f;
+    screenBlurState.jitterX = 1.0f;
+    screenBlurState.jitterY = screenBlurState.jitterX;
+    screenBlurState.width = 0x140;
+    screenBlurState.height = 0xE0;
     memset(UITexture, 0, 0x96000);
-    lbl_803C5090.textureHeight = 0x1C0;
-    lbl_803C5090.red = 0xFF;
-    lbl_803C5090.green = 0xFF;
-    lbl_803C5090.blue = 0xFF;
+    screenBlurState.textureHeight = 0x1C0;
+    screenBlurState.red = 0xFF;
+    screenBlurState.green = 0xFF;
+    screenBlurState.blue = 0xFF;
 }

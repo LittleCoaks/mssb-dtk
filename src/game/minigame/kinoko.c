@@ -93,7 +93,7 @@ typedef enum _RIBBON_BONE {
 } RIBBON_BONE;
 
 extern u8 g_System[0x30];
-extern void fn_80011604(s8 index, u32 value);
+extern void setActorTevCallback(s8 index, u32 value);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 toyFieldHazardSoundMix[0x3C];
@@ -460,7 +460,7 @@ void kinoko_drawRibbons(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(getCameraByMode(returnsCurrentMode())->view, view);
+    PSMTXCopy(getCameraByMode(getCurrentDrawView())->view, view);
     front = 0;
     back = RIBBON_QUADS - 1;
     for (i = 0; i < RIBBON_QUADS; i++) {
@@ -518,9 +518,9 @@ void kinoko_setupRibbonGX(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
-    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(getCurrentDrawView())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694
@@ -580,7 +580,7 @@ void kinoko_startPulseGlow(s8 playerSlot, u8 alt) {
         curTex = texB;
         curTexObj = &texObjB;
     }
-    fn_80011604(playerSlot, (u32)kinoko_pulseTevCallback);
+    setActorTevCallback(playerSlot, (u32)kinoko_pulseTevCallback);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634

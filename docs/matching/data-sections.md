@@ -103,7 +103,7 @@ The code reads past the end of the symbol, so the access lands in the neighbour.
 seen: main/main/movie/movie, menus/menus/character_select/character_select
 
 ### Field or table type does not match the target's access width → retype it to the width the target uses
-lbl_80108B90 was typed u8[0x2C] and u8[0xC]. Retyping them to s32[11] and s32[3] let the record be initialised by word, with the same layout, and .data reached 100% (effects/terrain_effects). An incomplete outer dimension, `extern s16 variantPairs[][5];`, matched an over-merged table (character_select/character_select). A typed definition moved generated tables in challenge_window_ui, so that trial was dropped. Check the generated tables before typing the data.
+flareBurstParams was typed u8[0x2C] and u8[0xC]. Retyping them to s32[11] and s32[3] let the record be initialised by word, with the same layout, and .data reached 100% (effects/terrain_effects). An incomplete outer dimension, `extern s16 variantPairs[][5];`, matched an over-merged table (character_select/character_select). A typed definition moved generated tables in challenge_window_ui, so that trial was dropped. Check the generated tables before typing the data.
 seen: main/main/effects/terrain_effects, menus/menus/challenge/challenge_window_ui
 
 ### Gap between referenced .bss statics with nothing else touching it → the object before the gap is that much larger

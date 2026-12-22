@@ -13,7 +13,7 @@ typedef struct _SunLayer {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ s16 texture;
     /*0x0E*/ u8 kind;
-    /*0x0F*/ u8 zMode; // fn_800B21A8 mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
+    /*0x0F*/ u8 zMode; // setSpriteZPreset mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
 } SunLayer; // size: 0x10
 
 typedef struct _SceneStarMarker {
@@ -52,7 +52,7 @@ typedef struct _SceneFx {
     /*0x008*/ void* hudModel;
     /*0x00C*/ u32* contactWordFiles; // 44 offsets relative to the table before relocation
     /*0x010*/ ActorObjectTable* actorList;
-    /*0x014*/ ActRelatedEffect effects[10];
+    /*0x014*/ MorphEffect effects[10];
     /*0x3AC*/ u32 flags; // enum SCENE_FX_FLAG
     /*0x3B0*/ u8 hudLoaded;
     /*0x3B1*/ u8 _3B1;

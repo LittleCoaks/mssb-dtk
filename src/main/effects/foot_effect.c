@@ -2,6 +2,9 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "main/effects/dust.h"
+#include "main/effects/File_0x8004ad54.h"
+#include "main/model/character_model.h"
+#include "main/effects/particle_effects.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
@@ -9,31 +12,26 @@
 #include "main/model/File_0x800bdd74.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
-// 2026-11-21): the stadium-coloured foot/impact effect spawner for one actor.
+// 2026-11-21): the stadium-coloured dust of an actor that slides, dives or turns around.
 
-/* Second effect record of each impact kind (only its texture is patched here). */
-typedef struct ImpactAuxParams {
-    /* 0x00 */ void* texture;
-    /* 0x04 */ s32 params[20];
-} ImpactAuxParams; // size 0x54
+/* Dust, and grass on grass surfaces, for animations 0x32..0x34 (slides), 0x1A/0x1B (dives) and 0x30
+ * (turnaround). */
+ParticleBurstParams slideDustParams = { NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams diveDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+ParticleBurstParams turnaroundDustParams = { NULL, 4, 2, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
+RotatingParticleParams slideGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams diveGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
+RotatingParticleParams turnaroundGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 
-/* Burst and second-effect records of the three impact kinds: 0x32..0x34, 0x1A/0x1B and 0x30. */
-ParticleBurstParams lbl_800FBF10 = { NULL, 4, 2, 80000, 30000, { 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ParticleBurstParams lbl_800FBF60 = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ParticleBurstParams lbl_800FBFB0 = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
-ImpactAuxParams lbl_800FC000 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
-ImpactAuxParams lbl_800FC054 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
-ImpactAuxParams lbl_800FC0A8 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
-
-/* Effect colours (RGB) by stadium surface (stadiumCollisionRelated). */
-u8 lbl_800FC0FC[13][3] = {
+/* Effect colours (RGB) by stadium surface (getStadiumSurface). */
+u8 surfaceDustColors[SURFACE_COUNT][3] = {
     { 255, 182, 100 }, { 255, 204, 147 }, { 220, 170, 136 }, { 255, 204, 147 }, { 220, 170, 136 },
     { 128, 128, 128 }, { 255, 204, 147 }, { 255, 204, 147 }, { 152, 134, 109 }, { 152, 134, 109 },
     { 255, 226, 172 }, { 255, 232, 151 }, { 200, 210, 220 },
 };
 
 /* Animation node of the effect, by character and window slot (0..2 and 4..6). */
-u16 lbl_800FC124[32][7] = {
+u16 slideDustBones[32][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
     { 34, 4, 34, 4, 4, 4, 34 },
     { 34, 4, 34, 4, 4, 4, 34 },
@@ -68,33 +66,33 @@ u16 lbl_800FC124[32][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
 };
 
-extern s16 lbl_800FB798[];
-extern s16 lbl_800FB804[];
-extern s16 lbl_800FB870[];
-extern s16 lbl_800FB8DC[];
-extern s16 lbl_800FB948[];
-extern s16 lbl_800FB9B4[];
-extern s16 lbl_800FBA20[];
-extern s16 lbl_800FBA8C[];
-extern s16 lbl_800FBAF8[];
-extern s16 lbl_800FBB64[];
-extern s16 lbl_800FBBD0[];
-extern s16 lbl_800FBC3C[];
+extern s16 baseSlideDustStartFrames[];
+extern s16 baseSlideDustEndFrames[];
+extern s16 bodyCheckSlideDustStartFrames[];
+extern s16 bodyCheckSlideDustEndFrames[];
+extern s16 homeSlideDustStartFrames[];
+extern s16 homeSlideDustEndFrames[];
+extern s16 diveThrowDustStartFrames[];
+extern s16 diveThrowDustEndFrames[];
+extern s16 divingCatchDustStartFrames[];
+extern s16 divingCatchDustEndFrames[];
+extern s16 turnaroundDustStartFrames[];
+extern s16 turnaroundDustEndFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } g_System;
-extern void fn_8002955C(Vec* pos, Vec* dir, u8* cfg);
-extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
+extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
+extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
-void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
+void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     Vec pos;
     Vec dir;
     f32 lo;
     f32 hi;
     s32 idx;
     ParticleBurstParams* burst;
-    ImpactAuxParams* aux;
+    RotatingParticleParams* grass;
     s32 ch;
 
     if (g_System._28 == 1) {
@@ -105,45 +103,45 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     switch (kind) {
     case 0x32:
         idx = 0;
-        hi = (f32)lbl_800FB804[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FB798[(s8)obj[0x252]];
+        hi = (f32)baseSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)baseSlideDustStartFrames[obj->charId];
         break;
     case 0x33:
         idx = 1;
-        hi = (f32)lbl_800FB8DC[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FB870[(s8)obj[0x252]];
+        hi = (f32)bodyCheckSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)bodyCheckSlideDustStartFrames[obj->charId];
         break;
     case 0x34:
         idx = 2;
-        hi = (f32)lbl_800FB9B4[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FB948[(s8)obj[0x252]];
+        hi = (f32)homeSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)homeSlideDustStartFrames[obj->charId];
         break;
     case 0x1A:
         idx = 4;
-        hi = (f32)lbl_800FBA8C[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FBA20[(s8)obj[0x252]];
+        hi = (f32)diveThrowDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)diveThrowDustStartFrames[obj->charId];
         break;
     case 0x1B:
         idx = 5;
-        hi = (f32)lbl_800FBB64[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FBAF8[(s8)obj[0x252]];
+        hi = (f32)divingCatchDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)divingCatchDustStartFrames[obj->charId];
         break;
     case 0x30:
         idx = 6;
-        hi = (f32)lbl_800FBC3C[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)lbl_800FBBD0[(s8)obj[0x252]];
+        hi = (f32)turnaroundDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)turnaroundDustStartFrames[obj->charId];
         break;
     }
 
     if (lo < 0.0f || hi < 0.0f) {
         return;
     }
-    dir.x = (f32)-sin(*(f32*)(obj + 0x44));
-    dir.z = (f32)-cos(*(f32*)(obj + 0x44));
+    dir.x = (f32)-sin(obj->rotation.y);
+    dir.z = (f32)-cos(obj->rotation.y);
     dir.y = 0.0f;
-    ch = findCharacterID(((s8*)obj)[0x252]);
-    if (!getAnimRelatedCoordinates(((s8*)obj)[0x254], lbl_800FC124[ch][idx], (struct _VecXYZ*)&pos)) {
-        memcpy(&pos, obj + 0x34, sizeof(Vec));
+    ch = findCharacterID(obj->charId);
+    if (!getAnimRelatedCoordinates(obj->objIndex, slideDustBones[ch][idx], (struct _VecXYZ*)&pos)) {
+        memcpy(&pos, &obj->pos, sizeof(Vec));
     }
 
     burst = NULL;
@@ -151,51 +149,51 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     case 0x32:
     case 0x33:
     case 0x34:
-        burst = &lbl_800FBF10;
+        burst = &slideDustParams;
         break;
     case 0x1A:
     case 0x1B:
-        burst = &lbl_800FBF60;
+        burst = &diveDustParams;
         break;
     case 0x30:
-        burst = &lbl_800FBFB0;
+        burst = &turnaroundDustParams;
         break;
     }
-    aux = NULL;
+    grass = NULL;
     switch (kind) {
     case 0x32:
     case 0x33:
     case 0x34:
-        aux = &lbl_800FC000;
+        grass = &slideGrassParams;
         break;
     case 0x1A:
     case 0x1B:
-        aux = &lbl_800FC054;
+        grass = &diveGrassParams;
         break;
     case 0x30:
-        aux = &lbl_800FC0A8;
+        grass = &turnaroundGrassParams;
         break;
     }
 
-    burst->texture = lbl_803CBD0C;
-    burst->color = ((u8)lbl_800FC0FC[colorIndex][0] << 24) | ((u8)lbl_800FC0FC[colorIndex][1] << 16) |
-                   ((u8)lbl_800FC0FC[colorIndex][2] << 8);
-    aux->texture = lbl_803CBD0C;
-    switch (colorIndex) {
-    case 1:
-    case 3:
-    case 7:
-        fn_8002955C(&pos, &dir, (u8*)aux);
+    burst->texture = effectTexture;
+    burst->color = ((u8)surfaceDustColors[surface][0] << 24) | ((u8)surfaceDustColors[surface][1] << 16) |
+                   ((u8)surfaceDustColors[surface][2] << 8);
+    grass->texture = effectTexture;
+    switch (surface) {
+    case SURFACE_MARIO_GRASS:
+    case SURFACE_PEACH_GRASS:
+    case SURFACE_YOSHI_GRASS:
+        spawnRotatingParticles(&pos, &dir, grass);
         /* fall through */
-    case 0:
-    case 2:
-    case 5:
-    case 6:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-        fn_80030D88(&pos, &dir, burst, 5);
+    case SURFACE_MARIO_GROUND:
+    case SURFACE_PEACH_GROUND:
+    case SURFACE_CASTLE:
+    case SURFACE_YOSHI_GROUND:
+    case SURFACE_DK_GROUND:
+    case SURFACE_WARIO_GROUND:
+    case SURFACE_WARIO_GRASS:
+    case SURFACE_TOY_FIELD:
+        spawnParticleBurst(&pos, &dir, burst, 5);
         break;
     }
 }

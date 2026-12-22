@@ -54,7 +54,7 @@ OptionsState optionsWork;
 extern u8 g_System[0x30];
 extern u8 menuFxVolumes[0x10];
 extern u8 cardCheck[0x5C];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern int menuCursors[0x16];
@@ -86,7 +86,7 @@ static inline BOOL optionsDiffer(void) {
 void optionsScreen(void) {
     switch (OPTIONS.screen) {
     case OPTIONS_SCREEN_ENTER:
-        if (lbl_8037169C[0x13] == 0) {
+        if (sceneTransition[0x13] == 0) {
             break;
         }
         OPTIONS.screen = OPTIONS_SCREEN_SETUP;

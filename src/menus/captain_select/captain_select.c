@@ -39,8 +39,8 @@ int randomRange(int min, int max);
 void captainGrid_setSlotTeam(int team, int charID, BOOL add);
 
 void assignPlayerPorts(void);
-void *fn_8001CB10(void *arg0, int arg1);
-void fn_8001CCC8(void *arg0);
+void *setCustomLights(void *arg0, int arg1);
+void initLightsFromStadiumParams(void *arg0);
 
 u8 lbl_2_bss_10164[0x48];
 lbl_2_bss_1010C_t lbl_2_bss_1010C;
@@ -83,7 +83,7 @@ void challengeCaptainRelated(void);
 void challengeCaptainGrid_setSlotTeam(int team, int charID, BOOL add);
 
 
-void fn_80052D70(void);
+void initCameras(void);
 void makeLookAtMatrix(Mtx viewMtx, Vec *eye, Vec *up, Vec *at);
 
 extern float lbl_2_data_20EC[3];
@@ -169,7 +169,7 @@ void captainSelect_setupCameraProjection(void) {
 void fn_2_166CC(void) {
     E(u8, STADIUM_ID) savedStadium = g_d_GameSettings.StadiumID;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-    fn_8001CCC8(fn_8001CB10(lbl_2_data_1DD4, 4));
+    initLightsFromStadiumParams(setCustomLights(lbl_2_data_1DD4, 4));
     g_d_GameSettings.StadiumID = savedStadium;
 }
 
@@ -216,7 +216,7 @@ void fn_2_16460(void) {
     lbl_2_bss_1010C.unk40 += lbl_2_bss_1010C.unk4C;
     lbl_2_bss_1010C.unk44 += lbl_2_bss_1010C.unk50;
 
-    fn_80052D70();
+    initCameras();
 
     cam = getCameraByMode(0);
     cam->eye.x = captainSelect_cameraEye.x;
@@ -226,7 +226,7 @@ void fn_2_16460(void) {
     cam->target.y = captainSelect_cameraTarget.y;
     cam->target.z = captainSelect_cameraTarget.z;
 
-    graphics_relatedToVsScreen();
+    updateCameraMatrices();
 
     makeLookAtMatrix(lbl_2_bss_1010C.viewMtx, eye, &captainSelect_cameraUp, at);
 }

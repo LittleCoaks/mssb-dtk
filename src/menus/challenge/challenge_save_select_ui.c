@@ -323,13 +323,13 @@ void fn_2_8A008(DrawingSceneStruct *node) {
     for (i = 0; i < 3; i++) {
         if (lbl_80354768.occupied[i] != 0) {
             sceneRecord(node, 4, i)->elementIndex = 17;
-            load_Icon(node, i + 56, 1, 5, i);
+            overrideUIPartTexture(node, i + 56, 1, 5, i);
             if (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B == 0) {
                 sceneRecord(node, 59, i)->flags |= UI_FLAG_VISIBLE;
-                load_Icon(node, i + 59, 1, 4, lbl_80354768.files[i]._4416[0]);
+                overrideUIPartTexture(node, i + 59, 1, 4, lbl_80354768.files[i]._4416[0]);
                 sceneRecord(node, 59, i)->frame = 0;
                 sceneRecord(node, 59, i)->playMode = UI_PLAY_FORWARD;
-                load_Icon(node, i + 4, 1, 6, lbl_80354768.files[i]._4416[0]);
+                overrideUIPartTexture(node, i + 4, 1, 6, lbl_80354768.files[i]._4416[0]);
                 sceneRecord(node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
                 sceneRecord(node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
                 sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -350,13 +350,13 @@ void fn_2_8A008(DrawingSceneStruct *node) {
                     }
                 }
                 sceneRecord(node, 11, i)->frame = 0;
-                load_Icon(node, i + 11, 1, 84, captainPortrait);
+                overrideUIPartTexture(node, i + 11, 1, 84, captainPortrait);
                 sceneRecord(node, 11, i)->rgba = (sceneRecord(node, 11, i)->rgba & ~0xFF) | 0xFF;
                 sceneRecord(node, 11, i)->playMode = UI_PLAY_FORWARD;
                 if (lbl_80354768.files[i].currentShopItem != -1) {
                     sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                     sceneRecord(node, 50, i)->frame = 0;
-                    load_Icon(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
+                    overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
                     sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
                     sceneRecord(node, 53, i)->playMode = UI_PLAY_STOP;
@@ -365,7 +365,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
                     sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 50, i)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                load_Icon(node, i + 4, 1, 6, lbl_80354768.files[i].difficulty);
+                overrideUIPartTexture(node, i + 4, 1, 6, lbl_80354768.files[i].difficulty);
                 for (k = 0, n = 0; k < 9; k++) {
                     if (lbl_80354768.files[i].savedLineup[k].charID != lbl_80354768.files[i].captainCharID) {
                         playerRecord(node, i, n)->frame = lbl_80354768.files[i].savedLineup[k].charID << 16;
@@ -377,7 +377,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
             sceneRecord(node, 4, i)->elementIndex = 1;
             sceneRecord(node, 4, i)->frame = 0;
             sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
-            load_Icon(node, i + 4, 1, 6, 4);
+            overrideUIPartTexture(node, i + 4, 1, 6, 4);
             sceneRecord(node, 11, i)->flags &= ~UI_FLAG_VISIBLE;
             sceneRecord(node, 23, i)->flags &= ~UI_FLAG_VISIBLE;
             sceneRecord(node, 56, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -449,27 +449,27 @@ void fn_2_8975C(void) {
             sceneRecord(node, 1, 0)->playMode = UI_PLAY_FORWARD;
             switch (lbl_2_bss_33FBCC[0x05]) {
             case 0:
-                load_Icon(node, 3, 1, 0xCF, 0x13);
-                load_Icon(node, 4, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, 0xCF, 0x13);
+                overrideUIPartTexture(node, 4, 1, 0xCF, 0x18);
                 break;
             case 1:
-                load_Icon(node, 3, 1, 0xCF, 0x14);
-                load_Icon(node, 4, 1, 0xCF, 0x16);
-                load_Icon(node, 5, 1, 0xCF, 0x17);
-                load_Icon(node, 6, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, 0xCF, 0x14);
+                overrideUIPartTexture(node, 4, 1, 0xCF, 0x16);
+                overrideUIPartTexture(node, 5, 1, 0xCF, 0x17);
+                overrideUIPartTexture(node, 6, 1, 0xCF, 0x18);
                 break;
             case 2:
-                load_Icon(node, 3, 1, 0xCF, 0x15);
-                load_Icon(node, 4, 1, 0xCF, 0x16);
-                load_Icon(node, 5, 1, 0xCF, 0x17);
-                load_Icon(node, 6, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, 0xCF, 0x15);
+                overrideUIPartTexture(node, 4, 1, 0xCF, 0x16);
+                overrideUIPartTexture(node, 5, 1, 0xCF, 0x17);
+                overrideUIPartTexture(node, 6, 1, 0xCF, 0x18);
                 break;
             case 3:
-                load_Icon(node, 3, 1, 0xCF, 0x14);
-                load_Icon(node, 4, 1, 0xCF, 0x15);
-                load_Icon(node, 5, 1, 0xCF, 0x16);
-                load_Icon(node, 6, 1, 0xCF, 0x17);
-                load_Icon(node, 7, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, 0xCF, 0x14);
+                overrideUIPartTexture(node, 4, 1, 0xCF, 0x15);
+                overrideUIPartTexture(node, 5, 1, 0xCF, 0x16);
+                overrideUIPartTexture(node, 6, 1, 0xCF, 0x17);
+                overrideUIPartTexture(node, 7, 1, 0xCF, 0x18);
                 break;
             }
             for (k = 0; k < n; k++) {
@@ -639,7 +639,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
                 for (j = 0; j < 3; j++) {
                     digitRecord(node, i, j)->flags |= UI_FLAG_VISIBLE;
                     digitRecord(node, i, j)->frame = 0;
-                    load_Icon(node, 14 + i * 3 + j, 1, 13, digits[j]);
+                    overrideUIPartTexture(node, 14 + i * 3 + j, 1, 13, digits[j]);
                     digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                 }
                 if (*(s32 *)(menuCursors + 0x50) == i) {
@@ -658,7 +658,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
                         if (lbl_80354768.files[i].currentShopItem != -1) {
                             sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                             sceneRecord(node, 50, i)->frame = 0;
-                            load_Icon(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
+                            overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
                             sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
                         } else {
                             sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -777,7 +777,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
                     for (j = 0; j < 3; j++) {
                         digitRecord(node, i, j)->flags |= UI_FLAG_VISIBLE;
                         digitRecord(node, i, j)->frame = 0;
-                        load_Icon(node, 14 + i * 3 + j, 1, 13, digits[j]);
+                        overrideUIPartTexture(node, 14 + i * 3 + j, 1, 13, digits[j]);
                         digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                     }
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
@@ -794,7 +794,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
                 if (lbl_80354768.files[i].currentShopItem != -1) {
                     sceneRecord(node, 50, i)->flags |= UI_FLAG_VISIBLE;
                     sceneRecord(node, 50, i)->frame = 0;
-                    load_Icon(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
+                    overrideUIPartTexture(node, i + 50, 4, 100, lbl_80354768.files[i].currentShopItem);
                     sceneRecord(node, 50, i)->playMode = UI_PLAY_FORWARD;
                 } else {
                     sceneRecord(node, 53, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -992,7 +992,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
                     sceneRecord(node, 56, i)->flags |= UI_FLAG_VISIBLE;
-                    load_Icon(node, i + 56, 1, 5, i);
+                    overrideUIPartTexture(node, i + 56, 1, 5, i);
                     value = lbl_80354768.files[i]._43BC;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
@@ -1000,7 +1000,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
                     for (j = 0; j < 3; j++) {
                         digitRecord(node, i, j)->flags |= UI_FLAG_VISIBLE;
                         digitRecord(node, i, j)->frame = 0;
-                        load_Icon(node, 14 + i * 3 + j, 1, 13, digits[j]);
+                        overrideUIPartTexture(node, 14 + i * 3 + j, 1, 13, digits[j]);
                         digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                     }
                     sceneRecord(node, 11, i)->frame = 0;

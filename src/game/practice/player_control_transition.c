@@ -31,13 +31,13 @@ void transitionToPlayerControl(void) {
     g_GameLogic.autoRunningInd[1] = 0;
     switch (g_Practice.selectedPracticeType) {
     case PRACTICE_TYPE_BATTING:
-        g_Practice.aIEnabled = 1;
+        g_Practice.pitcherAIInd = 1;
         g_GameLogic.pitcherAIInd[1] = 1;
         g_GameLogic.pitcherAIInd[0] = 1;
         break;
     case PRACTICE_TYPE_FIELDING:
-        g_Practice.aIEnabled = 1;
-        g_Practice.practiceBatterHandedness = 1;
+        g_Practice.pitcherAIInd = 1;
+        g_Practice.batterAIInd = 1;
         g_GameLogic.pitcherAIInd[1] = 1;
         g_GameLogic.pitcherAIInd[0] = 1;
         g_GameLogic.batterAIInd[1] = 1;
@@ -47,14 +47,14 @@ void transitionToPlayerControl(void) {
         break;
     case PRACTICE_TYPE_FREEPLAY:
         if (g_Practice.practiceLevel == 4) {
-            g_Practice.aIEnabled = 1;
-            g_Practice.practiceBatterHandedness = 0;
-            g_Practice.aIEnabled = 1;
+            g_Practice.pitcherAIInd = 1;
+            g_Practice.batterAIInd = 0;
+            g_Practice.pitcherAIInd = 1;
             g_GameLogic.pitcherAIInd[1] = 1;
             g_GameLogic.pitcherAIInd[0] = 1;
         } else if (g_Practice.practiceLevel == 5) {
-            g_Practice.aIEnabled = 0;
-            g_Practice.practiceBatterHandedness = 1;
+            g_Practice.pitcherAIInd = 0;
+            g_Practice.batterAIInd = 1;
         }
         break;
     }

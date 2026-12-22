@@ -18,7 +18,7 @@
 #define REC_TICKER_SCROLL 10 // 10 + i scrolls ticker string i
 #define REC_TICKER_OPEN 21   // the ticker's open animation; parent of string 0's text
 #define REC_TICKER_TEXT 22   // 22 + i is the text record of ticker string i
-// Record 5 (layout element 0xF0) is the title: a texture, which load_Icon takes from
+// Record 5 (layout element 0xF0) is the title: a texture, which overrideUIPartTexture takes from
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
 extern MenuNumber menuNumber;
@@ -288,7 +288,7 @@ void menuHeader_update(void) {
             }
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
                 REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
-                load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+                overrideUIPartTexture(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
                 REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
                 REC(node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
                 REC(node, 1)->frame = 0;
@@ -378,7 +378,7 @@ void menuHeader_update(void) {
     for (i = 0; i < TICKER_MAX; i++) {
         text_freeBlock(menuNumber.textBlocks[i]);
     }
-    fn_8000F8F4(node);
+    detachSceneText(node);
     removeGraphicsElementFromScene(node);
     removeCurrentDrawingItem();
 }
@@ -403,7 +403,7 @@ void initMenuHeaderScene(void) {
     addGraphicsElementToScene(node, menuHeaderUIRecords);
     REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
     REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
-    load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+    overrideUIPartTexture(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
     REC(node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
     REC(node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     menuNumber.unk27 = 1;

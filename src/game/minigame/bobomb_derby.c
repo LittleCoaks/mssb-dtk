@@ -38,7 +38,7 @@
 extern u8 menuFxVolumes[0x10];
 extern u8 g_MatchHudState[0x124];
 extern u8 g_BatterAnimState[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
 /* MWCC lays .bss out in reverse declaration order: B698 (never referenced) comes
@@ -47,7 +47,7 @@ extern u8 us80893314[8];
 static u8 lbl_3_bss_B69C[0x1C];
 static u8 bOD_biggerFireworkNextInd;
 static u8 lbl_3_bss_B698;
-extern void fn_8003414C(Mtx m);
+extern void setParticleViewMtx(Mtx m);
 
 /* Never called. The original unit carries this unreferenced vector in .rodata
  * right after repHeaderData, ahead of the float literal pool; an uncalled
@@ -109,7 +109,7 @@ void bobOmbDerbySwitcher(void) {
 
 // .text:0x001128EC size:0x2EC mapped:0x80751980
 void bOD_AmbientFireworks(void) {
-    camera_803c639c_s *cam = returnFloatFromModeIndex(0);
+    camera_803c639c_s *cam = getDrawCamera(0);
 
     if (g_Minigame.bOD_fireworksTimer <= 0) {
         Vec eye = cam->eye;
@@ -154,7 +154,7 @@ void bOD_AmbientFireworks(void) {
         g_Minigame.bOD_fireworksTimer--;
     }
 
-    fn_8003414C(cam->view);
+    setParticleViewMtx(cam->view);
 }
 
 // .text:0x001128E8 size:0x4 mapped:0x8075197C
@@ -337,9 +337,9 @@ void bOD_PrepareNextPitch(void) {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2 + 1];
     }
 
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
     newAtBatPlaySound();
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
@@ -355,7 +355,7 @@ void bOD_ResetPlayState(void) {
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
     pauseAnimations();
-    Set_803cb848(1);
+    setAnimEffectsEnabled(1);
 
     g_FieldingLogic.playOverCounter = 0;
     g_SimulationControl.holdInd = 0;
@@ -392,9 +392,9 @@ void bOD_Postgame(void) {
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame.bOD_fireworksTimer = rand() % 30 + 15;
     bobOmbDerbyPitching();
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
 }
 
 // .text:0x00111F80 size:0xF0 mapped:0x80751014
@@ -413,7 +413,7 @@ void bOD_RoundIntro(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
@@ -634,7 +634,7 @@ void bOD_FinishPitch(void) {
     g_GameLogic.playersResetPending = TRUE;
     g_GameLogic.playersJustReset = TRUE;
     g_GameLogic.hudHiddenBetweenPlays = TRUE;
-    fn_8003A540(0);
+    setShadowMapSuppressed(0);
 
     if (g_Minigame.batterTurnOverInd == 1) {
         SetGameStatus(GAME_STATUS_TRANSITION);

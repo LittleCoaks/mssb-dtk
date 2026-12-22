@@ -37,7 +37,7 @@ seen: debug/debug/test_scenes, main/main/system/sub, main/Unknown/File_0x80024bb
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split
 MWCC gives string-only .rodata and .data 8-byte alignment. dtk warns `Alignment for <unit> .rodata expected 8`. A split can score 100% alone and still break sha1 when the Matching link moves its section.
-seen: main/Unknown/File_0x800b0938, DOGet, stadiumCollisionRelated, File_0x8006c9d8
+seen: main/Unknown/File_0x800b0938, DOGet, getStadiumSurface, File_0x8006c9d8
 
 ### Gap .text between split functions → give the gap to the unit whose data it uses
 Check which data each gap function uses before assigning it. A gap that touches the unit's data is split in and called as the real function. A static used by a gap function blocks the unit's flip until the gap joins that unit.

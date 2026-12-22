@@ -39,14 +39,14 @@
 extern u8 g_MatchHudState[0x124];
 extern u8 g_System[0x30];
 
-extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
-extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
-extern void fn_80030470(Vec* start, Vec* dir, Vec* end, MGFxSlot* slot, int arg);
+extern void spawnFireball(Vec* start, Vec* dir, void* header);
+extern void spawnParticleBurst(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
+extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, MGFxSlot* slot, int arg);
 
-extern MGParticle* fn_80031F34(MGParticle* particles, int count);
+extern MGParticle* sortParticleList(MGParticle* particles, int count);
 extern void selectSpriteRenderState(int arg);
-extern void fn_800B27DC(Mtx44 proj, int arg);
-extern void fn_800B1468(Vec* quad, int arg, void* texture);
+extern void setCurrentSpriteProjection(Mtx44 proj, int arg);
+extern void drawTexturedSpriteQuad(Vec* quad, int arg, void* texture);
 
 static f32 chainChomp_trailOffsets[2] = {0.45f, -0.4f};
 
@@ -174,7 +174,7 @@ static inline void mgInitHitParticle(MGParticle* p) {
 #define MG_TEX_RECORD(table, slot) \
     ((u8*)*(u8**)&g_MatchHudState[table] + 4 + *(u16*)((u8*)*(u8**)&g_MatchHudState[table] + 0x20 + (slot)*0x20) * 0x20)
 
-extern void fn_80033B58(void* tex, int sub, int a, int b);
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 // .text:0x157DB8 size:0x70
 // Spawns the trail effect that follows the chomp; it lives for `duration` frames.
@@ -204,8 +204,8 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     p->origin.x = g_Minigame.ccs.chompPos.x + offset.x + p->sizeX * chainChomp_trailOffsets[0];
     p->origin.y = g_Minigame.ccs.chompPos.y + offset.y + p->sizeY * chainChomp_trailOffsets[1];
     p->origin.z = g_Minigame.ccs.chompPos.z + offset.z;
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(effect->particles, *(s32*)&g_MatchHudState[0x64]);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(effect->particles, *(s32*)&g_MatchHudState[0x64]);
     if (g_System[0x28] == 0) {
         effect->frame++;
     }
@@ -274,13 +274,13 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                         ids = minigameFxEffectIds[obj->targetPlayer];
                         spitTrailSlots[0].effectId = ids[0];
                         spitTrailSlots[1].effectId = ids[1];
-                        fn_8002F5F4(&target, &dir, &spitTrailHeader);
+                        spawnFireball(&target, &dir, &spitTrailHeader);
                         if (g_System[0x28] == 0) {
-                            fn_80030D88(&target, &dir, &spitTrailSlots[1], 0x29);
-                            fn_80030D88(&target, &dir, &spitTrailSlots[2], 0x29);
+                            spawnParticleBurst(&target, &dir, &spitTrailSlots[1], 0x29);
+                            spawnParticleBurst(&target, &dir, &spitTrailSlots[2], 0x29);
                             PSVECNormalize(&dir, &dir);
                             PSVECSubtract(&target, point, &toTarget);
-                            fn_80030470(&target, &dir, &toTarget, &spitTrailSlots[0], 0x29);
+                            spawnAlignedParticleBurst(&target, &dir, &toTarget, &spitTrailSlots[0], 0x29);
                         }
                     }
                 }
@@ -348,9 +348,9 @@ void piranhaPanic_emitFielderHitFire(MGFxActor* actor) {
     effectId = minigameFxEffectIds[actor->slotIndex][1];
     minigameFxSlotPtrs[1]->effectId = effectId;
     minigameFxSlotPtrs[0]->effectId = effectId;
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[0], 0x29);
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[1], 0x29);
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[2], 0x29);
+    spawnParticleBurst(&offset, &dir, minigameFxSlotPtrs[0], 0x29);
+    spawnParticleBurst(&offset, &dir, minigameFxSlotPtrs[1], 0x29);
+    spawnParticleBurst(&offset, &dir, minigameFxSlotPtrs[2], 0x29);
 }
 
 // .text:0x15730C size:0xA0
@@ -392,11 +392,11 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         dir = screen;
         angle = (f64)(rand() % 15000) / 1000.0;
@@ -531,12 +531,12 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
-        fn_800B27DC(proj, 0);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        setCurrentSpriteProjection(proj, 0);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         setTextRenderingMode(2);
         i = 7;
@@ -566,7 +566,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[2].z = step.z;
                 quad[3].z = step.z;
                 setTextRenderingMode(3);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
                 if (i >= 4) {
                     g = 0.5f * (f32)(7 - i) / 4.0f + 0.5f;
                 } else {
@@ -582,7 +582,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].x = step.x + h;
                 quad[3].y = step.y - h;
                 setTextRenderingMode(2);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
                 break;
             }
         } while (i-- != 0);
@@ -660,7 +660,7 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
@@ -673,8 +673,8 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
         } else if (p->life != 0) {
             s32 alpha;
 
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             if (bobOmbFuseSpark_params[6] / p->life < 2) {
                 alpha = p->alphaByte;
                 alpha += bobOmbFuseSpark_params[5] / (bobOmbFuseSpark_params[6] / 2);
@@ -730,7 +730,7 @@ void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, bobOmbFuseSpark_params[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, bobOmbFuseSpark_params[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -785,7 +785,7 @@ int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
     if (effect->particles == NULL) {
         return 0;
     }
-    p = (MGFollowParticle*)(effect->particles = fn_80031F34(effect->particles, effect->count));
+    p = (MGFollowParticle*)(effect->particles = sortParticleList(effect->particles, effect->count));
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
     do {
@@ -797,8 +797,8 @@ int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
         } else if (p->life != 0) {
             s32 alpha;
 
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             if (bobOmbFuseSpark_params[6] / p->life < 2) {
                 alpha = p->alphaByte;
                 alpha += bobOmbFuseSpark_params[5] / (bobOmbFuseSpark_params[6] / 2);
@@ -952,7 +952,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
     case 1: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -986,7 +986,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 2: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1023,7 +1023,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 3: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1103,7 +1103,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->delay = 0;
                     p->_4F = 0xFF;
                     chainChomp_placeItemSparkle(p, TRUE);
-                    cam = returnFloatFromModeIndex(returnsCurrentMode());
+                    cam = getDrawCamera(getCurrentDrawView());
                     world.x = p->origin.x;
                     world.y = p->origin.y;
                     world.z = p->origin.z;
@@ -1171,7 +1171,7 @@ void chainChomp_initItemSparkleFly(MGParticle* p) {
 
 // .text:0x1524E8 size:0x2AC
 void chainChomp_placeItemSparkle(MGParticle* p, u8 randomize) {
-    camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
+    camera_803c639c_s* cam = getDrawCamera(getCurrentDrawView());
     f32 scale;
     Mtx rotMtx;
     Vec v;
@@ -1220,7 +1220,7 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     if (p->kind != 3) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -1265,8 +1265,8 @@ void chainChomp_updateItemSparkleLayer1(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
     f32 scale;
 
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     if (p->texIndex != 0) {
         scale = mm_GetItemScale(2);
     } else {
@@ -1302,8 +1302,8 @@ void chainChomp_updateItemSparkleLayer2(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
     f32 scale;
 
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     if (p->texIndex != 0) {
         scale = mm_GetItemScale(2);
     } else {
@@ -1390,7 +1390,7 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_80033B58((void*)effect->texture, p->texIndex, 0, 0);
+    loadParticleTexture((void*)effect->texture, p->texIndex, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(p->origin.x + corner[i][0], p->origin.y + corner[i][1], -1.0f);
@@ -1520,7 +1520,7 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     if (effect->ctx->active == 0) {
         return FALSE;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
@@ -1551,8 +1551,8 @@ void wallBall_updateNoteParticle(MGWeatherEffect* effect, MGParticle* p) {
         }
         return;
     }
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     duration = wallBall_noteBlockBurstParams[6];
     alpha = p->alphaByte;
     if (duration / p->life < 2) {
@@ -1584,7 +1584,7 @@ void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
         return;
     }
     setParticleXform(p->sizeX, p->sizeY, p->_1C);
-    fn_80033CC8(p, effect->texture);
+    drawParticleQuad(p, effect->texture);
     p->origin.x += p->velX;
     p->origin.y -= p->velY;
     p->origin.z += p->velZ;
@@ -1733,15 +1733,15 @@ int starDash_updateSparks(MGEffect* effect) {
     s32 alpha;
     f32 sizeStep;
 
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->life != 0) {
             if (p->delay <= 0) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 duration = starDash_sparkParams[7];
                 if (duration / p->life < 2) {
                     alpha = p->alphaByte;
@@ -1898,7 +1898,7 @@ void starDash_spawnDustEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, starDash_dustParams[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, starDash_dustParams[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -1956,15 +1956,15 @@ int starDash_updateDust(MGEffect* effect) {
     f32 sizeStep;
 
     alive = 0;
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->life != 0) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             p->origin.y = p->origin.y - p->velY;
             p->velY = p->velY - (f32)starDash_dustParams[10] / 100000.0f;
             duration = starDash_dustParams[2];
@@ -2132,7 +2132,7 @@ int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
@@ -2168,8 +2168,8 @@ void barrelBatter_updateExplosionFlash(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     alpha = p->alphaByte;
     if (-p->delay < barrelBatter_explosionParams[3]) {
         sizeStep = (f32)barrelBatter_explosionParams[5] / 100000.0f / (f32)barrelBatter_explosionParams[3];
@@ -2197,8 +2197,8 @@ void barrelBatter_updateExplosionEmber(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     alpha = p->alphaByte;
     if (-p->delay < barrelBatter_explosionParams[10]) {
         sizeStep = (f32)barrelBatter_explosionParams[12] / 100000.0f / (f32)barrelBatter_explosionParams[10];
@@ -2311,8 +2311,8 @@ int chainChomp_updateLaunchFlash(MGEffect* effect) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
         chainChomp_placeLaunchFlash(p);
-        fn_8003403C(p->sizeX, p->sizeY);
-        fn_80033CC8(p, effect->texture);
+        setParticleQuadSize(p->sizeX, p->sizeY);
+        drawParticleQuad(p, effect->texture);
         duration = chainChomp_launchFlashParams[3];
         remaining = chainChomp_launchFlashParams[2] - duration;
         alpha = p->alphaByte;
@@ -2422,7 +2422,7 @@ void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
     if (existing != NULL) {
         MGParticle* tail;
 
-        fresh = (MGEffect*)fn_800337CC(scratch, wallBall_wallHitPuffParams[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, wallBall_wallHitPuffParams[1], 1);
         wallBall_initWallHitPuff(fresh, pos, flag);
         tail = existing->particles;
         while (tail->next != NULL) {
@@ -2485,7 +2485,7 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     removedHead = NULL;
@@ -2500,8 +2500,8 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
             }
             duration = tbl[2];
             rampLength = tbl[3];
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             alpha = p->alphaByte;
             if (duration - p->life < rampLength) {
                 sizeStep = (f32)((tbl[5] - tbl[4]) / rampLength) / 100000.0f;
@@ -2673,7 +2673,7 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
@@ -2691,8 +2691,8 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
                     barrelBatter_respawnMachineSpark(effect, p);
                 }
             } else {
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
                 if (barrelBatter_machineSparkParams[1] / p->life < 2) {
                     sizeStep = mgFabs(sizeStep);
@@ -2795,7 +2795,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
     if (g_System[0x28] != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -2803,7 +2803,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
         if (p->life != 0) {
             alpha = p->alphaByte;
             setParticleXform(p->sizeX, p->sizeY, p->velX);
-            fn_80033CC8(p, effect->texture);
+            drawParticleQuad(p, effect->texture);
             if (barrelBatter_releaseRingParams[2] - p->life < barrelBatter_releaseRingParams[4]) {
                 sizeStep = (p->velZ - (f32)barrelBatter_releaseRingParams[5] / 100000.0f) / (f32)barrelBatter_releaseRingParams[4];
                 alphaStep = (barrelBatter_releaseRingParams[10] - barrelBatter_releaseRingParams[9]) / barrelBatter_releaseRingParams[4];
@@ -3109,7 +3109,7 @@ void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -3197,7 +3197,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
     f32 sizeStep;
     f32 scale;
 
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
@@ -3219,8 +3219,8 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 } else {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 }
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
                 if (p->kind == 1) {
                     scale = p->velX;

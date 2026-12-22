@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8004B284 (2026-12-03): no improvement
+## spawnSlideDust (2026-12-03): no improvement
 baseline: 99.73% [REG+reloc]
   [sweep ce95e280] perm: order dir,aux,lo,hi,ch,idx,burst,pos -> 99.70% (worse)
   [sweep 609c5ac5] perm: order ch,lo,burst,aux,dir,pos,idx,hi -> 99.70% (worse)

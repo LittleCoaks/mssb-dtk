@@ -89,7 +89,7 @@ seen: debug/debug/sound_test, debug/debug/test_scenes, debug/debug/bat_sim, game
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
 A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
-Check pointer types too. In `particle_effects.c`, the result of `fn_800337CC` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
+Check pointer types too. In `particle_effects.c`, the result of `allocParticleNodes` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
 seen: team_management/star_progression_menu, debug/debug/test_scenes, main/main/frontend/character_select, main/main/model/model, main/main/team_management/z_menu, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
@@ -194,7 +194,7 @@ Deleting a cached local and reading the field after the store took calculateHitV
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
-A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
+A table typed `s8` and read through an `s8 *` row matched runCharacterAnimEffect at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
 seen: game/game/minigame/barrel_batter, main/main/system/main, main/main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
@@ -218,7 +218,7 @@ seen: game/game/batting/at_bat_results, game/game/match_setup/versus_screens, ga
 seen: main/main/effects/dust_window_effect, debug REL
 
 ### Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
-A cast on a u8 read is a conversion on top of the load, so MWCC shares one `extsb` across all the tests and sets list pointers (`li rP, list`) before the byte load. A real s8 load sets them after it, and each loop over a list extends the byte again. fn_800639BC read `(s8)obj[0x252]` through a `u8*` and stayed at 97.93 through a permuter sweep and many loop, switch and local rewrites; an `s8 charId` member gave 100 at once, fixing the prologue, the loop setups and the registers together. `*(s8*)&obj[0x252]` also gives 100; a u8 member with the cast, or a u8 local with casts, does not (97.93, 97.70). Operand order counts too: `list[i] == obj->charId` gave 98.06. Before any register work, grep src/ for other structs that name the same offset: five files already had 0x252 as an s8 character id.
+A cast on a u8 read is a conversion on top of the load, so MWCC shares one `extsb` across all the tests and sets list pointers (`li rP, list`) before the byte load. A real s8 load sets them after it, and each loop over a list extends the byte again. updateFielderSplash read `(s8)obj[0x252]` through a `u8*` and stayed at 97.93 through a permuter sweep and many loop, switch and local rewrites; an `s8 charId` member gave 100 at once, fixing the prologue, the loop setups and the registers together. `*(s8*)&obj[0x252]` also gives 100; a u8 member with the cast, or a u8 local with casts, does not (97.93, 97.70). Operand order counts too: `list[i] == obj->charId` gave 98.06. Before any register work, grep src/ for other structs that name the same offset: five files already had 0x252 as an s8 character id.
 seen: main/main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff

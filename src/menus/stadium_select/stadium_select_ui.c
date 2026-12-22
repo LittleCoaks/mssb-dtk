@@ -285,7 +285,7 @@ void stadiumSelect_initSceneTask(void) {
         } else {
             icon = lbl_2_data_2DC84[i];
         }
-        load_Icon(node, i + 6, 2, 0x1E, icon);
+        overrideUIPartTexture(node, i + 6, 2, 0x1E, icon);
     }
     if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[menuCursors[0x11]] == STADIUM_ID_BOWSERS_CASTLE) {
         icon = 0x12;
@@ -293,7 +293,7 @@ void stadiumSelect_initSceneTask(void) {
         icon = lbl_2_data_2DC84[menuCursors[0x11]];
     }
     if (menuCursors[0x11] != 0) {
-        load_Icon(node, 0, 1, 0x20, icon);
+        overrideUIPartTexture(node, 0, 1, 0x20, icon);
     }
     lbl_803CBCD8[4] = 0;
     *(s16 *)((u8 *)node + 0x18) = 0;
@@ -343,8 +343,8 @@ void fn_2_845A8(void) {
         if (menuControlVariables->currentScreen != MENU_SCREEN_GAME_SETTINGS && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
             lbl_2_data_2E2ED == -1) {
             if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[current] == STADIUM_ID_BOWSERS_CASTLE) {
-                load_Icon(scene, 0, 1, 0x20, 0x12);
-                load_Icon(scene, 1, 1, 0x20, 0x12);
+                overrideUIPartTexture(scene, 0, 1, 0x20, 0x12);
+                overrideUIPartTexture(scene, 1, 1, 0x20, 0x12);
                 return;
             }
             for (i = 0; i < 3; i++) {
@@ -361,8 +361,8 @@ void fn_2_845A8(void) {
                     }
                     SCENE_RECORD(scene, 0)->frame = 0;
                     SCENE_RECORD(scene, 1)->frame = 10 << 16;
-                    load_Icon(scene, 0, 1, 0x20, first);
-                    load_Icon(scene, 1, 1, 0x20, icon);
+                    overrideUIPartTexture(scene, 0, 1, 0x20, first);
+                    overrideUIPartTexture(scene, 1, 1, 0x20, icon);
                     SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
                     SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
                     SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -466,11 +466,11 @@ void stadiumRandomRelated(TextScene *scene, s32 current) {
                 SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
                 SCENE_RECORD(scene, 0)->frame = 0;
                 SCENE_RECORD(scene, 1)->frame = 10 << 16;
-                load_Icon(scene, 0, 1, 0x20, lbl_2_data_2DC84[current]);
+                overrideUIPartTexture(scene, 0, 1, 0x20, lbl_2_data_2DC84[current]);
                 if (lbl_2_data_2E2EC == -1) {
-                    load_Icon(scene, 1, 1, 0x20, lbl_2_data_2DC84[current]);
+                    overrideUIPartTexture(scene, 1, 1, 0x20, lbl_2_data_2DC84[current]);
                 } else {
-                    load_Icon(scene, 1, 1, 0x20, lbl_2_data_2DC84[lbl_2_data_2E2EC]);
+                    overrideUIPartTexture(scene, 1, 1, 0x20, lbl_2_data_2DC84[lbl_2_data_2E2EC]);
                 }
                 SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
@@ -481,9 +481,9 @@ void stadiumRandomRelated(TextScene *scene, s32 current) {
             SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
             SCENE_RECORD(scene, 0)->frame = 0;
             SCENE_RECORD(scene, 1)->frame = 10 << 16;
-            load_Icon(scene, 0, 1, 0x20, stadiumPreviewIcon(current, 0x12));
+            overrideUIPartTexture(scene, 0, 1, 0x20, stadiumPreviewIcon(current, 0x12));
             if (lbl_2_data_2E2EC == -1) {
-                load_Icon(scene, 1, 1, 0x20, stadiumPreviewIcon(current, 0x12));
+                overrideUIPartTexture(scene, 1, 1, 0x20, stadiumPreviewIcon(current, 0x12));
             } else {
                 previousIcon = lbl_2_data_2DC84[lbl_2_data_2E2EC];
                 if (previousIcon == STADIUM_ID_BOWSERS_CASTLE && superstarUnlocked[0xF5] == 0) {
@@ -491,7 +491,7 @@ void stadiumRandomRelated(TextScene *scene, s32 current) {
                 } else {
                     icon = previousIcon;
                 }
-                load_Icon(scene, 1, 1, 0x20, icon);
+                overrideUIPartTexture(scene, 1, 1, 0x20, icon);
             }
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
@@ -500,11 +500,11 @@ void stadiumRandomRelated(TextScene *scene, s32 current) {
         CHANNEL_RECORD(scene, current, 6)->playMode = UI_PLAY_FORWARD;
         icon = stadiumPreviewIcon(current, 6);
         SCENE_RECORD(scene, 2)->frame = 0;
-        load_Icon(scene, 2, 1, 0x22, icon);
+        overrideUIPartTexture(scene, 2, 1, 0x22, icon);
         icon = stadiumPreviewIcon(current, 6);
         SCENE_RECORD(scene, 3)->frame = 0;
-        load_Icon(scene, 3, 1, 0x25, icon);
-        load_Icon(scene, 3, 3, 0x24, icon);
+        overrideUIPartTexture(scene, 3, 1, 0x25, icon);
+        overrideUIPartTexture(scene, 3, 3, 0x24, icon);
         SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
@@ -633,9 +633,9 @@ void fn_2_834F0(void) {
     addGraphicsElementToScene(node, lbl_2_data_2E02C);
     for (i = 0; i < 4; i++) {
         if (cssWork.challengeStadiumMaxCursor < i) {
-            load_Icon(node, i + 3, 1, 0x6B, 4);
+            overrideUIPartTexture(node, i + 3, 1, 0x6B, 4);
         } else {
-            load_Icon(node, i + 3, 1, 0x6B, i);
+            overrideUIPartTexture(node, i + 3, 1, 0x6B, i);
         }
     }
 
@@ -650,7 +650,7 @@ void fn_2_834F0(void) {
     if (superstarUnlocked[0xE4] != 0) {
         *(u32 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 9].object + 0x54) |= 2;
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 9].object)[0x68] = 1;
-        load_Icon(node, 9, 1, 0x27, 0);
+        overrideUIPartTexture(node, 9, 1, 0x27, 0);
     }
     currentDrawingItem->func = fn_2_82EC0;
 }
@@ -705,9 +705,9 @@ void fn_2_82EC0(void) {
                 STADIUM_REC(scene, 11)->frame = 0x80000;
             }
             if (superstarUnlocked[0xE4 + cursor] != 0) {
-                load_Icon(scene, 9, 1, 0x27, cursor);
+                overrideUIPartTexture(scene, 9, 1, 0x27, cursor);
             } else {
-                load_Icon(scene, 9, 1, 0x27, 4);
+                overrideUIPartTexture(scene, 9, 1, 0x27, 4);
             }
             if (arg != -1) {
                 stadiumSlotRec(scene, arg)->frame = 0;

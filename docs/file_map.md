@@ -14,7 +14,7 @@ Three kinds of evidence, in descending strength:
    `src/game` functions (37%) carry real names. Where most of a file is named
    and the names agree on a theme, the purpose is not really in doubt.
 2. **Call graph.** For files that are still mostly placeholders, what they call
-   is very diagnostic — 181 calls to `load_Icon` says "icon/HUD management"
+   is very diagnostic — 181 calls to `overrideUIPartTexture` says "icon/HUD management"
    regardless of what the functions are called.
 3. **Section layout.** A unit with `text=0` has no code at all and cannot be a
    gameplay file whatever its neighbours do.
@@ -116,7 +116,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 |---|---|---|---|---|---|
 | `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
 | `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
-| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
+| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setUIPartTextureFromElement`. | med |
 | `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
 | `toyfield_score_update.c` | `rep_1668` + `auto_00_0009143C` | 1 (1) | 228 | `hud_ScoreUpdate_ToyFieldOffScreenPlayers`: queues the off-screen-player and RBI score-update drawing functions. Matching. | high |
 
@@ -647,17 +647,17 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
 | `src/main/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
 | `src/main/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
-| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
+| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | computeBezierControlPoints, BezierInterpolate; used by the UI keyframe code |
 | `src/main/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
-| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
+| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | runUIElementAttachCallbacks, drawUIKeyframeElement, drawUIAnimElement, drawUIElement, SetSpriteRect |
 | `src/main/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
-| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
-| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
-| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
+| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, sceneTransition transition state); called only by the transition code |
+| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | pickLoadingTip + two sceneTransition helpers |
+| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, changeSceneWithPortrait, transition texture and overlay tasks |
 | `src/main/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
 | `src/main/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
-| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
-| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
+| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | unpackLightParams only (rotates light dirs) |
+| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, bindMorphTracksToActor, relocateMorphFile, selectMorphTrack, bindMorphFile |
 | `src/main/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
 | `src/main/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
 | `src/main/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
@@ -665,9 +665,9 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
 | `src/main/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
 | `src/main/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
-| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
+| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, setAnimEffectsEnabled, marioHandOnFire_endFireAnimation |
 | `src/main/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
-| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
+| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | updateGoombaBatAttach, updateSpecialBatAttach, initSpecialHandBones |
 | `src/main/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
 | `src/main/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
 | `src/main/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
@@ -676,15 +676,15 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
 | `src/main/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
 | `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks and their installers (file comment) |
-| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff, fn_800639BC (fielder splashes) and the resets of the per-fielder splash state |
+| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnScaledWaterSplash, updateFielderSplash (fielder splashes) and the resets of the per-fielder splash state |
 | `src/main/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
 | `src/main/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
 | `src/main/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
 | `src/main/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
 | `src/main/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
 | `src/main/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
-| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
-| `src/main/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
+| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | drawActorObjectEntry, initActorObjectEntry, ActorObjectInitTable |
+| `src/main/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | addShadowBoundsPoint, DrawShadows, GetDrawShadows, shadow projection and buffers |
 | `src/main/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
 | `src/main/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
 | `src/main/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
@@ -872,8 +872,8 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 
 | file | was | fns | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7644 | `somethingSetTexturePointer`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `practiceTextRelated`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
-| `text_draw_conditional.c` | `File_0x80010f2c.c` | 1 | 116 | `DrawTextOnCondition` — gating wrapper around the draw pass. | high |
+| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7644 | `initDiscErrorTexture`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `text_startLetterReveal`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
+| `text_draw_conditional.c` | `File_0x80010f2c.c` | 1 | 116 | `drawTextGroup` — gating wrapper around the draw pass. | high |
 | `text_init.c` | `File_0x80010fa0.c` | 1 | 96 | `initTextRendering`. | high |
 
 ## Outside `src/game`
@@ -890,11 +890,11 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `libs/C3/src/skinning`, `libs/C3/src/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
 | `libs/C3/src/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`fn_800B806C`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
 | `src/main/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
-| `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, the render-state and projection setters and the per-frame draw callback `fn_800B2240`; main.dol `.text` `0x800B0D28-0x800B2AC8`, 23 functions, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
+| `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, the render-state and projection setters and the per-frame draw callback `drawSpriteLayer`; main.dol `.text` `0x800B0D28-0x800B2AC8`, 23 functions, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
+| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`addShadowBoundsPoint`, `DrawShadows`/`GetDrawShadows`/`getShadowState`, `loadShadowTlut` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
 | `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initMirrorBoneMap`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
+| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
 The MetroTRK file traps are in `libs/TRK_MINNOW_DOLPHIN/src/targsupp.s`.
@@ -944,8 +944,8 @@ Measured against the `in_game` snapshot, the decomp is ahead, not behind:
 Of the 64 addresses Ghidra has that the decomp lacks, 40 are labels *inside*
 functions the decomp already has (`__DBVECTOR`, `__OSEVSetNumber` and `__OSEVEnd`
 inside `OSExceptionVector`, and so on) and the other 24 are all `FUN_*`
-placeholders. Exactly **two** real name upgrades exist — `fn_800111FC` →
-`stanceCode` and `fn_8001DB74` → `g_MatchHudState`. On the data side Ghidra has
+placeholders. Exactly **two** real name upgrades exist — `selectToyFieldActor` →
+`stanceCode` and `updateCharacterActors` → `g_MatchHudState`. On the data side Ghidra has
 786 hand-named DOL variables to the decomp's 605, and 377 of the 563-symbol
 difference are field-level labels inside objects the decomp already has, which
 belong in struct definitions rather than in `symbols.txt`.

@@ -100,7 +100,7 @@ BOOL captainGrid_close(s32 direction);
 void clearModelState(void);
 void fn_80021AC0(s32 port, s32 state);
 void fn_80021AC4(void);
-void fn_80035B50(s32 id);
+void freeUIContainer(s32 id);
 void messageBox_init(void);
 s32 messageBox_handleInput(u16 input);
 
@@ -207,10 +207,10 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
-            unregisterObjectByID(15);
-            unregisterObjectByID(18);
-            unregisterObjectByID(9);
-            unregisterObjectByID(6);
+            unregisterUIContainer(15);
+            unregisterUIContainer(18);
+            unregisterUIContainer(9);
+            unregisterUIContainer(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
@@ -252,10 +252,10 @@ void captainSelectScreen_manager(void) {
                 setMemoryStackLo(Static_Stats_Tables._46E8[0]);
                 clearModelState();
                 stopMenuMusic();
-                fn_80035B50(15);
-                fn_80035B50(18);
-                fn_80035B50(9);
-                fn_80035B50(6);
+                freeUIContainer(15);
+                freeUIContainer(18);
+                freeUIContainer(9);
+                freeUIContainer(6);
                 setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);

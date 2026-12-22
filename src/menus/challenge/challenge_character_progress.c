@@ -35,8 +35,8 @@ void fn_2_46C2C(s32 unused, Vec *pos) {
     v.x = pos->x;
     v.y = pos->y;
     v.z = pos->z;
-    lbl_2_data_13374->texture = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    lbl_2_data_13374->texture = effectTexture;
+    spawnParticleRing(&v, lbl_2_data_13374);
 }
 
 // .text:0x00046C24 size:0x8 mapped:0x80685CB8

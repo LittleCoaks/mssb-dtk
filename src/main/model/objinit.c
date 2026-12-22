@@ -7,16 +7,16 @@
 #include "Dolphin/OS/OSError.h"
 #include "string.h"
 
-/* Size of each actor buffer in lbl_8017EB40 (cf. ACTOR_BUFFER_SIZE for lbl_8017EBB0). */
+/* Size of each actor buffer in handItemActorBuffers (cf. ACTOR_BUFFER_SIZE for actorBuffers). */
 #define OBJ_BUFFER_SIZE 0x1BC0
 
-u8* lbl_8017EBB0[20];
-u8* lbl_8017EB40[28];
+u8* actorBuffers[20];
+u8* handItemActorBuffers[28];
 u32 actorSize;
 u32 lbl_803CBC58;
 
 void ACTSetSkinHeader(Actor* actor, int value);
-u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
+u8* f_InitDisplayObj(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
 
 #define OBJ_ALIGN32(size) (((size) + 0x1F) & ~0x1F)
 
@@ -39,7 +39,7 @@ static inline u8* getDisplayObj(struct DODisplayObj** obj, DODisplayDataPtr pal,
     layout = pal->descriptorArray[id].layout;
     *obj = (struct DODisplayObj*)cursor;
     *heap += OBJ_ALIGN32(sizeof(struct DODisplayObj));
-    *heap = fn_80023078(*obj, layout, *heap);
+    *heap = f_InitDisplayObj(*obj, layout, *heap);
     return *heap;
 }
 
@@ -113,7 +113,7 @@ u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* 
     return cursor;
 }
 
-u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor) {
+u8* f_InitDisplayObj(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor) {
     u8** heap = &cursor;
     u16 i;
     u32 count;
@@ -296,15 +296,15 @@ void BuildBoneSkinOrientationMatrix(sBone* node, MtxPtr out) {
     }
 }
 
-void fn_800238E0(ActorObjectTable* table, u16 index, u16 slot, ActorLayout* layout) {
-    memset(lbl_8017EB40[index], 0, lbl_803CBC58);
+void initHandItemActorEntry(ActorObjectTable* table, u16 index, u16 slot, ActorLayout* layout) {
+    memset(handItemActorBuffers[index], 0, lbl_803CBC58);
     layout->actorID = slot;
-    table->entries[index].actor = f_InitActorWithLayout(layout, lbl_8017EB40[index]);
+    table->entries[index].actor = f_InitActorWithLayout(layout, handItemActorBuffers[index]);
     table->entries[index].seqNum = 0;
     table->entries[index].speed = 1.0f;
-    table->entries[index].unk64 = 0;
-    table->entries[index].unk66 = 0;
-    table->entries[index].unk68 = 0;
+    table->entries[index].rootMotionStartBone = 0;
+    table->entries[index].rootMotionEndBone = 0;
+    table->entries[index].mirrorBones = 0;
     table->entries[index].drawArgCount = 0;
     table->entries[index].drawArgs[0] = 0;
     table->entries[index].drawArgs[1] = 0;
@@ -319,17 +319,17 @@ void fn_800238E0(ActorObjectTable* table, u16 index, u16 slot, ActorLayout* layo
     table->entries[index].callback = NULL;
 }
 
-void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim,
+void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim,
                                     int arg5) {
-    memset(lbl_8017EBB0[buffer], 0, actorSize);
+    memset(actorBuffers[buffer], 0, actorSize);
     layout->actorID = slot;
-    entry->actor = f_InitActorWithLayout(layout, lbl_8017EBB0[(u16)buffer]);
+    entry->actor = f_InitActorWithLayout(layout, actorBuffers[(u16)buffer]);
     ACTSetSkinHeader(entry->actor, arg5);
     entry->seqNum = 0;
     entry->speed = 1.0f;
-    entry->unk64 = 0;
-    entry->unk66 = 0;
-    entry->unk68 = 0;
+    entry->rootMotionStartBone = 0;
+    entry->rootMotionEndBone = 0;
+    entry->mirrorBones = 0;
     entry->drawArgCount = 0;
     entry->drawArgs[0] = 0;
     entry->drawArgs[1] = 0;
@@ -354,13 +354,13 @@ void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slo
     entry->callback = NULL;
 }
 
-void* initObjectBuffers(void) {
+void* initHandItemActorBuffers(void) {
     u32 i;
 
-    lbl_8017EB40[0] = _OSAllocFromHeap(0x20, ARRAY_COUNT(lbl_8017EB40) * OBJ_BUFFER_SIZE);
+    handItemActorBuffers[0] = _OSAllocFromHeap(0x20, ARRAY_COUNT(handItemActorBuffers) * OBJ_BUFFER_SIZE);
     i = 1;
     do {
-        lbl_8017EB40[i] = lbl_8017EB40[i - 1] + OBJ_BUFFER_SIZE;
-    } while (++i < ARRAY_COUNT(lbl_8017EB40));
-    return ActorObjectInitTable(ARRAY_COUNT(lbl_8017EB40));
+        handItemActorBuffers[i] = handItemActorBuffers[i - 1] + OBJ_BUFFER_SIZE;
+    } while (++i < ARRAY_COUNT(handItemActorBuffers));
+    return ActorObjectInitTable(ARRAY_COUNT(handItemActorBuffers));
 }

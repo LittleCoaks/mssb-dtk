@@ -193,7 +193,7 @@ static inline void loadPackedFile(PackedModelFile *file) {
     convertGeometryAndSknHeader((void *)file->geo, (void *)file->skn);
     haveActLayoutPointToGeoHeader((void *)file->layout, (void *)file->geo);
     if (file->extra != 0) {
-        adjustInternalPointers((void *)file->extra);
+        relocateMorphFile((void *)file->extra);
     }
 }
 

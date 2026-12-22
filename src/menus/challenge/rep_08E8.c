@@ -46,7 +46,7 @@ extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern u8 lbl_2_data_13228[];
 extern u16 fontGlyphWidths[];
 
-extern u32 lbl_803CBD0C;
+extern u32 effectTexture;
 extern u32 *lbl_2_data_13374;
 extern u8 *lbl_2_bss_340140;
 extern u8 menuFxVolumes[];
@@ -60,29 +60,29 @@ extern u8 *lbl_2_bss_1A823C;
 s32 playMenuSound(s32 arg);
 extern u8 *currentDrawingItem;
 extern u32 g_MemoryStack[];
-s32 fn_80016710(s32 character, s32 item);
+s32 loadMinigameCharacter(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
 void removeCurrentDrawingItem(void);
 void CTRLSetTranslation(void *ctrl, f32 x, f32 y, f32 z);
 void CTRLSetRotation(void *ctrl, f32 x, f32 y, f32 z);
 void CTRLSetScale(void *ctrl, f32 x, f32 y, f32 z);
-void fn_80024DB0(void *state);
-void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
+void advanceMorphTrack(void *state);
+void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
 void fn_2_8D024(void);
 void fn_2_4B2D0(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
-void fn_80014204(s32 arg);
-void *initObjectBuffers(void);
+void allocHandItemSets(s32 arg);
+void *initHandItemActorBuffers(void);
 void *getAnimObjectActor(void *anim);
 void ACTSetAnimation(void *actor, void *animBank, char *sequenceName, u16 seqNum, f32 startFrame, f32 time);
 void setActorAnimFrame(void *actor, f32 frame);
 void ACTSetSpeed(void *actor, f32 speed);
 void updateBoneParam(void *actor, s32 flag);
 void Set_FUN_800b2b6c(void *actor, s32 value);
-void fn_800BDA24(void *obj);
-void *returnFloatFromModeIndex(s32 mode);
-s32 returnScissorMode(void);
+void applyActorControl(void *obj);
+void *getDrawCamera(s32 mode);
+s32 getScissorMode(void);
 s32 fn_800B3C04(s32 arg, void *root, Mtx m);
 
 static u16 numberGlyphs[16];
@@ -107,7 +107,7 @@ static inline void addStatCounter(s32 delta) {
 void freeMemoryBlock(void *obj);
 s32 fn_2_68690(s32 idx);
 void fn_2_68DAC(void *self, Vec *out);
-void fn_80031CA4(Vec *v, u32 *dst);
+void spawnParticleRing(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void drawActorObjectTable(void *model, void *arg);
 void addDrawCallback(s32 phase, void *node);
@@ -115,7 +115,7 @@ void LITXForm(void *arg0, void *arg1);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
 void PSMTXCopy(const Mtx src, Mtx dest);
-void graphics_relatedToVsScreen(void);
+void updateCameraMatrices(void);
 void fn_2_6A87C(void);
 void menuCamera_update(void *arg);
 void fn_2_9007C(void);
@@ -1005,7 +1005,7 @@ void fn_2_481F4(void) {
         lbl_2_bss_55C0 = 1;
         break;
     case 1:
-        if (fn_80016710(character, *(s16 *)(cdi + 0x16)) != 0) {
+        if (loadMinigameCharacter(character, *(s16 *)(cdi + 0x16)) != 0) {
             *(s32 *)(menuWork + 0x19769C) = *(s16 *)(cdi + 0x16);
             fn_2_48D08();
             lbl_2_bss_55C0 = 0;
@@ -1048,7 +1048,7 @@ void fn_2_47FF8(void) {
     memcpy((u8 *)getCameraByMode(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
     *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
     PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(getCameraByMode(0)->view));
-    graphics_relatedToVsScreen();
+    updateCameraMatrices();
 }
 
 // .text:0x00047CFC size:0x2FC mapped:0x80686D90
@@ -1066,8 +1066,8 @@ static inline void applyAnimPose(u8 *sub, u8 *pose) {
     if (state != NULL) {
         ((AnimStateFlags *)(state + 0x11))->apply = 1;
     }
-    fn_80024DB0(state);
-    fn_80024FA4(pose, *(void **)(sub + 0x2C), sub + 0xC, -1);
+    advanceMorphTrack(state);
+    applyMorphTrack(pose, *(void **)(sub + 0x2C), sub + 0xC, -1);
 }
 
 void fn_2_47CFC(void) {
@@ -1155,10 +1155,10 @@ void fn_2_47B24(u16 *list) {
                 }
                 Set_FUN_800b2b6c(*(void **)obj, *(s32 *)(obj + 0x68));
                 if (obj[0x6C] != 0) {
-                    fn_800BDA24(obj);
+                    applyActorControl(obj);
                 }
-                for (k = 0; k < returnScissorMode(); k++) {
-                    cam = (u8 *)returnFloatFromModeIndex(k) + 0x40;
+                for (k = 0; k < getScissorMode(); k++) {
+                    cam = (u8 *)getDrawCamera(k) + 0x40;
                     PSMTXTrans(mtx, *(f32 *)(anim + 0x34), *(f32 *)(anim + 0x38), *(f32 *)(anim + 0x3C));
                     PSMTXConcat((f32 (*)[4])cam, mtx, mtx);
                     root = *(u8 **)obj;
@@ -1187,8 +1187,8 @@ void fn_2_478F4(void) {
     fn_2_477C0();
     fn_2_47540();
     initActorArray(HUGE_ANIM_OBJECT_COUNT);
-    fn_80014204(4);
-    hugeAnimStruct._013C = initObjectBuffers();
+    allocHandItemSets(4);
+    hugeAnimStruct._013C = initHandItemActorBuffers();
     for (i = 0; i < 4; i++) {
         hugeAnimStruct.poolObjects[i].index = i;
         hugeAnimStruct.objectPtrs[i] = NULL;
@@ -1566,6 +1566,6 @@ void fn_2_46C88(void *self) {
     fn_2_68690(0);
     fn_2_68DAC(self, &v);
     PSVECScale(&v, 2.0f, &v);
-    *lbl_2_data_13374 = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    *lbl_2_data_13374 = effectTexture;
+    spawnParticleRing(&v, lbl_2_data_13374);
 }

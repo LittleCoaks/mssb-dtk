@@ -18,8 +18,8 @@
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
-extern void fn_800BEC30(s32 a);
-extern void somethingSetTexturePointer(void);
+extern void initShadowMaps(s32 a);
+extern void initDiscErrorTexture(void);
 extern void initDebugFontTexture(void);
 extern void initializeDVDSystem(void);
 extern void setDiskReadTimeout(s32 a, s32 b);
@@ -28,31 +28,31 @@ extern void f_initSound(void);
 extern void initInputDevices(void);
 extern void resetAllDrawingStructs_tonop(void);
 extern void initMemoryCards(void);
-extern void fn_80036A3C(void);
-extern void fn_800356B8(void);
+extern void initUISystem(void);
+extern void resetUIRecords(void);
 extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 extern u32 OSGetResetCode(void);
-extern void minigamesSetSomePointers2(void);
-extern void fn_8003A2EC(void);
+extern void initParticleSystem(void);
+extern void initScreenBlur(void);
 extern void resetEffectState(void);
 extern void resetCharGridTransitions(void);
-extern void fn_80064534(void);
+extern void loadDefaultMinigameRecords(void);
 extern s32 OSWaitSemaphore(void *sem);
 extern void *GXSetCurrentGXThread(void);
 extern void GXFlush(void);
 extern void GXSetDrawSync(u16 token);
 extern u16 GXReadDrawSync(void);
 extern void wakeDrawThread(s32 a);
-extern void fn_8001F16C(void);
+extern void applyCharacterActorControls(void);
 extern void drawShadowMap(void);
-extern void setupStadiumLights(void);
+extern void drawScene3D(void);
 extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
 extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
-extern void fn_800B251C(void);
+extern void flushSpriteLayers(void);
 extern void captureBlurFrame(void);
 extern u8 GetDrawShadows(void);
 extern void DrawShadows(u8 enable);
@@ -178,7 +178,7 @@ u8 isDiscErrorActive(void) {
 }
 
 void uiDrawTask(void) {
-    maybeProcessUIUpdates();
+    updateAndDrawUIRecords();
 }
 
 void modelAnimationTask(void) {
@@ -202,8 +202,8 @@ void main(void) {
     u8 cur;
 
     initRenderMode(NULL, 0x40000, 0x10);
-    fn_800BEC30(1);
-    somethingSetTexturePointer();
+    initShadowMaps(1);
+    initDiscErrorTexture();
     initDebugFontTexture();
     initializeDVDSystem();
     setDiskReadTimeout(1, 0x438);
@@ -214,8 +214,8 @@ void main(void) {
     initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
     initMemoryCards();
     DrawShadows(0);
-    fn_80036A3C();
-    fn_800356B8();
+    initUISystem();
+    resetUIRecords();
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
@@ -223,24 +223,24 @@ void main(void) {
     g_System.resetComboReleased = 0;
     g_System.consoleMenuRequested = 0;
     g_System.resetCode = OSGetResetCode();
-    minigamesSetSomePointers2();
-    fn_8003A2EC();
+    initParticleSystem();
+    initScreenBlur();
     resetEffectState();
     g_System.animationsFrozen = 0;
     resetCharGridTransitions();
-    fn_80064534();
+    loadDefaultMinigameRecords();
 
     sem = &g_Graphic.doneSemaphore;
     do {
         if (mode == 0) {
-            fn_8001F16C();
+            applyCharacterActorControls();
             drawShadowMap();
         }
         wakeDrawThread(1);
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         if (mode == 0) {
-            setupStadiumLights();
+            drawScene3D();
         }
         wakeDrawThread(0);
         drawBufferIndex ^= 1;
@@ -277,7 +277,7 @@ void main(void) {
             setDiscErrorScreen(discErrorStatus);
         } else {
             runSceneTasks();
-            fn_800B251C();
+            flushSpriteLayers();
         }
 
         OSWaitSemaphore(sem);

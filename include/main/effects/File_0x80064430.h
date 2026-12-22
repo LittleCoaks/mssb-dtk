@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
-void spawnDustPuff(Vec* pos, int count, f32 size, f32 height);
+void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height);
 
 #endif // !__EFFECTS_FILE_0X80064430_H_

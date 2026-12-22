@@ -15,6 +15,7 @@
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/texture_header.h"
 
+/* The part of uiSpriteBuffer that runUIElementAttachCallbacks fills in. */
 typedef struct UIAnchorQuery {
     /* 0x00 */ u8 _00[0x64];
     /* 0x64 */ Mtx* matrix;
@@ -22,15 +23,7 @@ typedef struct UIAnchorQuery {
     /* 0x6C */ s16* key; // {parent element index, anchorSub}
 } UIAnchorQuery;
 
-/* A layout's element table lists its elements, and each element lists its parts, in the same form.
- * relocateUILayout turns the entries from offsets into pointers. */
-typedef struct UIPointerTable {
-    /* 0x0 */ u32 count;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ void* entries[1];
-} UIPointerTable;
-
-/* One part of an element and its frames, as fn_8000CEF0 fills them in. */
+/* One part of an element and its frames, as getUIPartRecord fills them in. */
 typedef struct UIPart {
     /* 0x0 */ u16 count;
     /* 0x2 */ u16 subSize;
@@ -46,9 +39,9 @@ static inline void* getTableEntry(UIPointerTable* table, int i) {
     return entry;
 }
 
-extern Mtx44 lbl_801F8640;
-extern Mtx44 lbl_801F8680;
-extern u8 lbl_801F86C0[0x45000];
+extern Mtx44 uiWorldProjection;
+extern Mtx44 uiProjection;
+extern u8 spriteBufferMemory[0x45000];
 
 /* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
 static Mtx uiProjIdentity = {
@@ -72,25 +65,25 @@ static Mtx uiProj256 = {
     { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f },
 };
 
-s32 lbl_803CB810 = -1;
+s32 loadingContainerTag = -1;
 u32 uiDrawLoopEnd = TEXTURE_TAG_COUNT;
 
-UIRecord* lbl_803CBC9C;
+UIRecord* currentUIRecord;
 u32 uiDrawLoopStart;
-void* lbl_803CBC94;
-u8 lbl_803CBC91;
-u8 diskReadState;
+void* loadingContainerFile;
+u8 loadingContainerSlot;
+u8 uiContainerLoadStep;
 
 int attachUIChildren(UIAnchorQuery* query) {
     UIRecord* child;
 
-    for (child = lbl_803CBC9C->firstChild; child != NULL; child = child->next) {
+    for (child = currentUIRecord->firstChild; child != NULL; child = child->next) {
         if (child->parent->elementIndex == query->key[0] && child->anchorSub == query->key[1]) {
             PSMTXCopy(*query->matrix, child->anchor);
-            child->unk74[0] = query->rgba[0] * ((u8*)&child->rgba)[0] / 255;
-            child->unk74[1] = query->rgba[1] * ((u8*)&child->rgba)[1] / 255;
-            child->unk74[2] = query->rgba[2] * ((u8*)&child->rgba)[2] / 255;
-            child->unk74[3] = query->rgba[3] * ((u8*)&child->rgba)[3] / 255;
+            child->drawColor.channels[0] = query->rgba[0] * ((u8*)&child->rgba)[0] / 255;
+            child->drawColor.channels[1] = query->rgba[1] * ((u8*)&child->rgba)[1] / 255;
+            child->drawColor.channels[2] = query->rgba[2] * ((u8*)&child->rgba)[2] / 255;
+            child->drawColor.channels[3] = query->rgba[3] * ((u8*)&child->rgba)[3] / 255;
             child->attachedThisFrame = TRUE;
         }
     }
@@ -113,14 +106,14 @@ void removeGraphicsElementFromScene(DrawingSceneStruct* node) {
     i += first;
     for (j = first; i < UI_RECORD_COUNT; i++, j++) {
         graphicsRelatedArray[j].object = graphicsRelatedArray[i].object;
-        graphicsRelatedArray[j].unk4 = graphicsRelatedArray[i].unk4;
-        if (graphicsRelatedArray[j].unk4 != 0) {
-            ((MenuScene*)graphicsRelatedArray[j].unk4)->firstHandle = j;
+        graphicsRelatedArray[j].scene = graphicsRelatedArray[i].scene;
+        if (graphicsRelatedArray[j].scene != 0) {
+            ((MenuScene*)graphicsRelatedArray[j].scene)->firstHandle = j;
         }
     }
     for (; j < UI_RECORD_COUNT; j++) {
         graphicsRelatedArray[j].object = NULL;
-        graphicsRelatedArray[j].unk4 = 0;
+        graphicsRelatedArray[j].scene = 0;
     }
 }
 
@@ -136,7 +129,7 @@ void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* des
         if (graphicsRelatedArray[i].object == NULL) {
             scene->firstHandle = i;
             first = &graphicsRelatedArray[i];
-            first->unk4 = (u32)node;
+            first->scene = (u32)node;
             break;
         }
     }
@@ -187,19 +180,19 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
             }
 
             rec->rgba = desc->rgba;
-            *(u32*)rec->unk74 = desc->rgba;
+            rec->drawColor.rgba = desc->rgba;
             rec->elementIndex = desc->elementIndex;
             rec->layer = desc->layer;
             rec->textureSlot = slot;
-            rec->pos.x = *(const f32*)&desc->unk4[0];
-            rec->pos.y = *(const f32*)&desc->unk4[4];
+            rec->pos.x = *(const f32*)&desc->pos[0];
+            rec->pos.y = *(const f32*)&desc->pos[4];
             rec->pos.z = 0.0f;
-            *(f32*)&rec->unk69[3] = *(const f32*)&desc->unk15[3];
-            rec->unk69[7] = ((const u8*)desc)[0x1C];
+            rec->worldScale = *(const f32*)&desc->worldScale[3];
+            rec->worldSpace = ((const u8*)&desc->worldSpaceZPreset)[0];
             rec->next = NULL;
             rec->firstChild = NULL;
             rec->anchorSub = desc->anchorSub;
-            rec->unk69[8] = ((const u8*)desc)[0x1D];
+            rec->zPreset = ((const u8*)&desc->worldSpaceZPreset)[1];
 
             if (desc->mode == 2) {
                 rec->playMode = UI_PLAY_STOP;
@@ -213,7 +206,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
             rec->frame = 0;
             rec->rate = 0x10000;
             rec->attachedThisFrame = FALSE;
-            PSMTXIdentity((void*)rec->unkC);
+            PSMTXIdentity(rec->localMtx);
 
             return rec;
         }
@@ -222,14 +215,14 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
     return NULL;
 }
 
-extern f32 lbl_803CBBE0;
-extern u8 lbl_803CBBE4;
+extern f32 uiPlaneDistance;
+extern u8 uiDrawingWorldSpace;
 
-void fn_8000F534(UIRecord* rec, s32 arg);
+void updateTextBlockFromRecord(UIRecord* rec, s32 arg);
 void selectSpriteRenderState(s32 arg);
-void fn_800B27DC(void* proj, s32 arg);
+void setCurrentSpriteProjection(void* proj, s32 arg);
 
-void maybeProcessUIUpdates(void) {
+void updateAndDrawUIRecords(void) {
     UIRecord* rec;
     s32 i;
     s32 j;
@@ -267,7 +260,7 @@ void maybeProcessUIUpdates(void) {
         }
     }
 
-    fn_8000A094((u32)attachUIChildren);
+    setUIAttachCallback((u32)attachUIChildren);
 
     rec = &menuGraphicsStructures[uiDrawLoopStart];
     i = (s32)uiDrawLoopStart;
@@ -278,38 +271,38 @@ void maybeProcessUIUpdates(void) {
         }
         if (!(rec->flags & UI_FLAG_VISIBLE)) {
             if (rec->flags & UI_FLAG_TEXT) {
-                fn_8000F534(rec, 0);
+                updateTextBlockFromRecord(rec, 0);
             }
             continue;
         }
         if (rec->parent != NULL && !rec->attachedThisFrame) {
             if (rec->flags & UI_FLAG_TEXT) {
-                fn_8000F534(rec, 0);
+                updateTextBlockFromRecord(rec, 0);
             }
             continue;
         }
 
         selectSpriteRenderState(rec->layer);
 
-        if (rec->unk69[7] != 0) {
-            fn_800B27DC(lbl_801F8640, 0);
+        if (rec->worldSpace != 0) {
+            setCurrentSpriteProjection(uiWorldProjection, 0);
             baseMtx = &uiProjIdentity;
-            fn_800B21A8(rec->unk69[8]);
+            setSpriteZPreset(rec->zPreset);
         } else {
-            fn_800B27DC(lbl_801F8680, 0);
+            setCurrentSpriteProjection(uiProjection, 0);
             if (rec->layer == 0x15) {
                 baseMtx = &uiProj256;
-                lbl_803CBBE0 = 256.5f;
-                fn_800B216C(GX_TRUE, GX_LEQUAL, GX_FALSE);
+                uiPlaneDistance = 256.5f;
+                setSpriteZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
             } else {
                 if (rec->layer >= 0xf && rec->layer <= 0x16) {
-                    lbl_803CBBE0 = 511.0f;
+                    uiPlaneDistance = 511.0f;
                     baseMtx = &uiProj511;
                 } else {
-                    lbl_803CBBE0 = 2.0f;
+                    uiPlaneDistance = 2.0f;
                     baseMtx = &uiProj2;
                 }
-                fn_800B21A8(rec->unk69[8]);
+                setSpriteZPreset(rec->zPreset);
             }
         }
 
@@ -317,66 +310,66 @@ void maybeProcessUIUpdates(void) {
         rec->trans.y = rec->pos.y;
         rec->trans.z = rec->pos.z;
 
-        if (rec->unk69[7] != 0) {
-            scale = *(f32*)&rec->unk69[3];
-            PSMTXScale((void*)rec->unkC, -scale, scale, 1.0f);
-            PSMTXInverse(returnFloatFromModeIndex(0)->view, mtxB);
+        if (rec->worldSpace != 0) {
+            scale = rec->worldScale;
+            PSMTXScale(rec->localMtx, -scale, scale, 1.0f);
+            PSMTXInverse(getDrawCamera(0)->view, mtxB);
             mtxB[2][3] = 0.0f;
             mtxB[1][3] = 0.0f;
             mtxB[0][3] = 0.0f;
-            PSMTXConcat(mtxB, (void*)rec->unkC, (void*)rec->unkC);
+            PSMTXConcat(mtxB, rec->localMtx, rec->localMtx);
             PSMTXTrans(mtxB, rec->trans.x, rec->trans.y, rec->trans.z);
-            PSMTXConcat(mtxB, (void*)rec->unkC, (void*)rec->unkC);
-            PSMTXConcat(returnFloatFromModeIndex(0)->view, (void*)rec->unkC, (void*)rec->unkC);
-            *(u32*)rec->unk74 = rec->rgba;
+            PSMTXConcat(mtxB, rec->localMtx, rec->localMtx);
+            PSMTXConcat(getDrawCamera(0)->view, rec->localMtx, rec->localMtx);
+            rec->drawColor.rgba = rec->rgba;
         } else {
             if (rec->parent == NULL) {
-                rec->trans.x = rec->trans.x - (f32)(s32)((u32)((u16*)textureContainerSlots[rec->textureSlot].layout)[0] >> 1);
-                rec->trans.y = rec->trans.y - (f32)(s32)((u32)((u16*)textureContainerSlots[rec->textureSlot].layout)[1] >> 1);
-                *(u32*)rec->unk74 = rec->rgba;
+                rec->trans.x = rec->trans.x - (f32)(s32)((u32)((UILayout*)textureContainerSlots[rec->textureSlot].layout)->width >> 1);
+                rec->trans.y = rec->trans.y - (f32)(s32)((u32)((UILayout*)textureContainerSlots[rec->textureSlot].layout)->height >> 1);
+                rec->drawColor.rgba = rec->rgba;
                 PSMTXIdentity(rec->anchor);
             }
             rec->trans.z = 0.0f;
-            PSMTXTrans((void*)rec->unkC, rec->trans.x, rec->trans.y, 0.0f);
-            PSMTXConcat(rec->anchor, (void*)rec->unkC, (void*)rec->unkC);
+            PSMTXTrans(rec->localMtx, rec->trans.x, rec->trans.y, 0.0f);
+            PSMTXConcat(rec->anchor, rec->localMtx, rec->localMtx);
         }
 
-        lbl_803CBBE4 = rec->unk69[7];
-        rgba = *(u32*)rec->unk74;
+        uiDrawingWorldSpace = rec->worldSpace;
+        rgba = rec->drawColor.rgba;
 
         for (j = 0; j < UI_OVERRIDE_COUNT; j++) {
             if (rec->textureOverride[j] != UI_NO_OVERRIDE) {
                 part = getTableEntry(getTableEntry(ELEMENT_TABLE(rec->textureSlot), rec->elementIndex), j);
                 frame = part->frames;
-                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, (u8*)part, &rec->textureOverride[j],
+                setUIPartField(textureContainerSlots[rec->textureSlot].layout, (u8*)part, &rec->textureOverride[j],
                             (u32)&frame->textureIndex - (u32)frame, sizeof(u16));
             }
         }
 
         if (rec->parent == NULL) {
-            PSMTXConcat(*baseMtx, (void*)rec->unkC, mtxA);
+            PSMTXConcat(*baseMtx, rec->localMtx, mtxA);
         } else {
-            PSMTXCopy((void*)rec->unkC, mtxA);
+            PSMTXCopy(rec->localMtx, mtxA);
         }
 
-        lbl_803CBC9C = rec;
+        currentUIRecord = rec;
         if (!(rec->flags & UI_FLAG_TEXT)) {
-            result = handleUIAction(&rec->frame, textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, mtxA, 0, rgba, &arg6,
+            result = drawUIElement(&rec->frame, textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, mtxA, 0, rgba, &arg6,
                                     textureContainerSlots[rec->textureSlot].textures);
-            rec->unk69[0] = result;
+            rec->animResult = result;
         }
 
         rec->attachedThisFrame = FALSE;
         if (rec->playMode == UI_PLAY_FORWARD) {
-            switch (rec->unk69[0]) {
-            case 0:
+            switch (rec->animResult) {
+            case UI_ANIM_PLAYING:
                 rec->frame += rec->rate;
                 break;
-            case 1:
+            case UI_ANIM_RESTARTED:
                 rec->frame = 0;
                 break;
-            case 2:
-            case 3:
+            case UI_ANIM_ENDED:
+            case UI_ANIM_LOOPED:
                 break;
             default:
                 rec->frame += rec->rate;
@@ -391,15 +384,15 @@ void maybeProcessUIUpdates(void) {
         }
 
         if (rec->flags & UI_FLAG_TEXT) {
-            fn_8000F534(rec, 1);
+            updateTextBlockFromRecord(rec, 1);
         }
     }
 
     k = 1;
     do {
         selectSpriteRenderState(k);
-        fn_800B21A8(0);
-        DrawTextOnCondition(k);
+        setSpriteZPreset(0);
+        drawTextGroup(k);
         k++;
     } while (k < 9);
     selectSpriteRenderState(2);
@@ -408,7 +401,7 @@ void maybeProcessUIUpdates(void) {
 void resetScreenTextBlocks(void);
 extern MessageBoxState messageBox;
 
-void fn_800356B8(void) {
+void resetUIRecords(void) {
     int i;
 
     for (i = 0; i < UI_RECORD_COUNT; i++) {
@@ -416,9 +409,9 @@ void fn_800356B8(void) {
         menuGraphicsStructures[i].next = NULL;
         menuGraphicsStructures[i].firstChild = NULL;
         menuGraphicsStructures[i].flags = 0;
-        PSMTXIdentity((MtxPtr)menuGraphicsStructures[i].unkC);
+        PSMTXIdentity(menuGraphicsStructures[i].localMtx);
         graphicsRelatedArray[i].object = NULL;
-        graphicsRelatedArray[i].unk4 = 0;
+        graphicsRelatedArray[i].scene = 0;
     }
     resetScreenTextBlocks();
     messageBox.isOpen = 0;
@@ -439,10 +432,11 @@ static inline s8 findEmptyTextureContainerSlot(void) {
     }
 }
 
-void fn_80035750(void* buffer, TextureHeader* textures, s32 id) {
+void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
     int slot = findEmptyTextureContainerSlot();
 
     if (slot == -1) {
+        // BUG: prints the slot (always -1), not the id.
         OSReport(" SabNo = %d not to add  \n", slot);
         OSPanic("spani_default.c", 0x49C, "gasSpani No Empty \n");
     }
@@ -454,27 +448,28 @@ void fn_80035750(void* buffer, TextureHeader* textures, s32 id) {
     relocateUILayout(textureContainerSlots[slot].layout);
 }
 
-s32 diskReadRelated(void *arg0, s32 arg1) {
+s32 loadUIContainer(void *arg0, s32 arg1) {
     u8 loaded = 0;
 
-    if (diskReadState == 2) {
-        diskReadState = 0;
-        lbl_803CBC94 = NULL;
-        lbl_803CB810 = -1;
+    if (uiContainerLoadStep == 2) {
+        uiContainerLoadStep = 0;
+        loadingContainerFile = NULL;
+        loadingContainerTag = -1;
     }
 
-    switch (diskReadState) {
+    switch (uiContainerLoadStep) {
     case 0:
-        lbl_803CBC91 = findEmptyTextureContainerSlot();
-        if (lbl_803CBC91 == -1) {
-            OSReport(" SabNo = %d not to add  \n", lbl_803CBC91);
+        loadingContainerSlot = findEmptyTextureContainerSlot();
+        // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
+        if (loadingContainerSlot == -1) {
+            OSReport(" SabNo = %d not to add  \n", loadingContainerSlot);
             OSPanic("spani_default.c", 0x45A, "gasSpani No Empty \n");
         }
-        textureContainerTags[lbl_803CBC91] = (u8)arg1;
-        textureContainerSlots[lbl_803CBC91].buffer = ARAMTransfer(arg0, 0, 0, 0);
-        lbl_803CBC94 = arg0;
-        lbl_803CB810 = (u8)arg1;
-        diskReadState += 1;
+        textureContainerTags[loadingContainerSlot] = (u8)arg1;
+        textureContainerSlots[loadingContainerSlot].buffer = ARAMTransfer(arg0, 0, 0, 0);
+        loadingContainerFile = arg0;
+        loadingContainerTag = (u8)arg1;
+        uiContainerLoadStep += 1;
         break;
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
@@ -482,7 +477,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
             u8 *buf;
             void **layout;
 
-            cur += lbl_803CBC91;
+            cur += loadingContainerSlot;
             buf = cur->buffer;
             layout = &cur->layout;
             cur->textures = (TextureHeader *)(buf + *(u32 *)buf);
@@ -490,7 +485,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
             convertTextureHeader(cur->textures);
             relocateUILayout(*layout);
             loaded = 1;
-            diskReadState = diskReadState + 1;
+            uiContainerLoadStep = uiContainerLoadStep + 1;
         }
         break;
     }
@@ -510,7 +505,7 @@ static inline int findTextureContainerSlot(int id) {
     return -1;
 }
 
-void fn_80035A00(void) {
+void unregisterTransientUIContainers(void) {
     int id;
     int slot;
 
@@ -528,7 +523,7 @@ void fn_80035A00(void) {
     }
 }
 
-void fn_80035B50(int id) {
+void freeUIContainer(int id) {
     int slot = findTextureContainerSlot(id);
 
     if (slot != -1) {
@@ -541,7 +536,7 @@ void fn_80035B50(int id) {
     }
 }
 
-void unregisterObjectByID(int id) {
+void unregisterUIContainer(int id) {
     int slot = findTextureContainerSlot(id);
 
     if (slot != -1) {
@@ -555,7 +550,7 @@ void unregisterObjectByID(int id) {
 
 #define ICON_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (i)].object)
 
-int fn_80035DD4(int id) {
+int getUIContainerSlot(int id) {
     int i;
 
     for (i = 0; i < TEXTURE_TAG_COUNT; i++) {
@@ -577,7 +572,7 @@ void clampUIRecordFrame(int frame, int handle) {
     }
 }
 
-LayoutFrameInfo* fn_80035F20(int id, int handle, u16 index, s16 partSel) {
+LayoutFrameInfo* getUIPartFrame(int id, int handle, u16 index, s16 partSel) {
     int slot = findTextureContainerSlot(id);
     u32 n;
     UIPart** partPtr;
@@ -625,11 +620,11 @@ found:
     return frame;
 }
 
-void fn_80036134(void* scene, int handle, u32 part, int handle2) {
+void moveUIRecordToPart(void* scene, int handle, u32 part, int handle2) {
     LayoutFrameInfo info;
     UIRecord* rec = ICON_RECORD(scene, handle);
 
-    fn_8000CEF0(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, rec->frame >> 16, &info);
+    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, rec->frame >> 16, &info);
     {
         s16 x = info.x;
         s16 y = info.y;
@@ -642,20 +637,20 @@ u32 getUIPartColor(void* scene, int handle, u32 part, int frame) {
     LayoutFrameInfo info;
     UIRecord* rec = ICON_RECORD(scene, handle);
 
-    fn_8000CEF0(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
+    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
     return info.color;
 }
 
-void fn_80036270(void* scene, int handle, u32 part, int frame, s16* outX, s16* outY) {
+void getUIPartPosition(void* scene, int handle, u32 part, int frame, s16* outX, s16* outY) {
     LayoutFrameInfo info;
     UIRecord* rec = ICON_RECORD(scene, handle);
 
-    fn_8000CEF0(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
+    getUIPartRecord(textureContainerSlots[rec->textureSlot].layout, rec->elementIndex, part, frame, &info);
     *outX = info.x;
     *outY = info.y;
 }
 
-void fn_800362F0(void* scene, int handle) {
+void clearUITextureOverrides(void* scene, int handle) {
     s32 i;
 
     for (i = 0; i < UI_OVERRIDE_COUNT; i++) {
@@ -666,13 +661,13 @@ void fn_800362F0(void* scene, int handle) {
 static inline u16 getFrameTexture(int slot, int element, int frame) {
     LayoutFrameInfo info;
 
-    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
+    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
         return info.textureIndex;
     }
     return 0;
 }
 
-void load_Icon(void* scene, int handle, u32 part, u32 element, int frame) {
+void overrideUIPartTexture(void* scene, int handle, u32 part, u32 element, int frame) {
     u16 texture;
     u16* overrides;
 
@@ -686,13 +681,13 @@ void load_Icon(void* scene, int handle, u32 part, u32 element, int frame) {
 static inline u32 getFrameColor(int slot, int element, int frame) {
     LayoutFrameInfo info;
 
-    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
+    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
         return info.color;
     }
     return 0;
 }
 
-void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
+void setUIPartTextureFromElement(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
     UIRecord* record;
     UIPart* part;
     u16 texture;
@@ -706,11 +701,11 @@ void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int e
     texture = getFrameTexture(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    fn_8000CC4C(textureContainerSlots[textureSlot].layout, (u8*)part, &texture, (u32)&frame->textureIndex - (u32)frame,
+    setUIPartField(textureContainerSlots[textureSlot].layout, (u8*)part, &texture, (u32)&frame->textureIndex - (u32)frame,
                 sizeof(texture));
 }
 
-void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
+void setUIPartColorFromElement(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
     UIRecord* record;
     UIPart* part;
     u32 color;
@@ -726,10 +721,10 @@ void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase
     color = getFrameColor(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    fn_8000CC4C(layout, (u8*)part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
+    setUIPartField(layout, (u8*)part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
 }
 
-void fn_8003664C(int id, int handle, u16 value, s32 partSel) {
+void setUIPartTexture(int id, int handle, u16 value, s32 partSel) {
     LayoutFrameInfo* frame;
     u32 n;
     int slot = findTextureContainerSlot(id);
@@ -754,14 +749,14 @@ void fn_8003664C(int id, int handle, u16 value, s32 partSel) {
         do {
             count--;
             frame--;
-            if (frame->unk4 != 0 && n == partSel) {
+            if (frame->mode != 0 && n == partSel) {
                 frame->textureIndex = value;
             }
         } while (count != 0);
     } while (--n != 0);
 }
 
-u16 fn_80036824(int id, int handle, u16 index) {
+u16 getUIElementFrameTexture(int id, int handle, u16 index) {
     int slot = findTextureContainerSlot(id);
     s32 n;
     UIPart** partPtr;
@@ -793,12 +788,12 @@ u16 fn_80036824(int id, int handle, u16 index) {
     return 0;
 }
 
-extern u8 lbl_80366188[];
+extern u8 uiSpriteBuffer[];
 
 /* .bss of this unit; defined here so MWCC emits them in address order. */
-Mtx44 lbl_801F8640;
-Mtx44 lbl_801F8680;
-u8 lbl_801F86C0[0x45000];
+Mtx44 uiWorldProjection;
+Mtx44 uiProjection;
+u8 spriteBufferMemory[0x45000];
 s16 textureContainerTags[TEXTURE_TAG_COUNT];
 
 void setUIFrustumScale(f32 scale) {
@@ -806,20 +801,20 @@ void setUIFrustumScale(f32 scale) {
 
     if (0.0f != scale) {
         inv = 1.0f / scale;
-        C_MTXFrustum((f32(*)[4])lbl_801F8640, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        C_MTXFrustum((f32(*)[4])uiWorldProjection, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     }
 }
 
-void fn_800B2854(void* a, s32 b, void* c, s32 d, s32 e, s32* f, s32 g);
-void fn_800B27A4(s32 a);
-void fn_800B0D38(s32 a, s32 b);
-extern f32 lbl_803CBBDC;
+void initSpriteSystem(void* a, s32 b, void* c, s32 d, s32 e, s32* f, s32 g);
+void setSpriteTexCoordShift(s32 a);
+void setSpriteLayerMode(s32 a, s32 b);
+extern f32 uiDesignDistance;
 
-void fn_80036A3C(void) {
+void initUISystem(void) {
     s32 arr[0x17];
     s32 i;
 
-    C_MTXFrustum((f32(*)[4])lbl_801F8680, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
+    C_MTXFrustum((f32(*)[4])uiProjection, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
     for (i = 0; i < 0x17; i++) {
         switch (i) {
         case 12:
@@ -841,20 +836,20 @@ void fn_80036A3C(void) {
             break;
         }
     }
-    fn_800B2854(lbl_801F86C0, 0x45000, lbl_801F8680, 0, 0x17, arr, 0);
-    fn_800B27A4(10);
+    initSpriteSystem(spriteBufferMemory, 0x45000, uiProjection, 0, 0x17, arr, 0);
+    setSpriteTexCoordShift(10);
     for (i = 0xD; i < 0x17; i++) {
-        fn_800B0D38(i, 2);
+        setSpriteLayerMode(i, 2);
     }
     for (i = 0; i < UI_RECORD_COUNT; i++) {
         textureContainerTags[i] = -1;
     }
-    lbl_803CBBE4 = 0;
-    lbl_803CBBE0 = 2.0f;
-    lbl_803CBBDC = 1280.0f;
+    uiDrawingWorldSpace = 0;
+    uiPlaneDistance = 2.0f;
+    uiDesignDistance = 1280.0f;
     memset(menuGraphicsStructures, 0, sizeof(menuGraphicsStructures));
-    *(u32*)(lbl_80366188 + 0x84) = 0;
-    *(u32*)(lbl_80366188 + 0x88) = 0;
+    *(u32*)(uiSpriteBuffer + 0x84) = 0;
+    *(u32*)(uiSpriteBuffer + 0x88) = 0;
 }
 
 /* Copies the 0x17 per-pass sizes from src to dst and rebalances dst so the passes

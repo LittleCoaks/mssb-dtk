@@ -315,7 +315,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.curvePitchWindupFrames = pitcherWindupFrames[2];
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.chargePitchWindupFrames;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        g_Pitcher.AIInd = g_Practice.aIEnabled;
+        g_Pitcher.AIInd = g_Practice.pitcherAIInd;
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
                g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
         g_Pitcher.AIInd = 1;
@@ -1331,8 +1331,8 @@ void pitchInAirFunction(void) {
             const f32* batterZ = &g_Batter.batPosition.z;
 
             g_Pitcher.framesUntilBallReachesBatterZ =
-                estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition, *batterZ, FALSE);
-            estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition2, *batterZ, TRUE);
+                estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXAtBatterNoCurve, *batterZ, FALSE);
+            estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXAtBatterWithCurve, *batterZ, TRUE);
         }
         if (g_Pitcher.framesUntilPitchGetsToBatter < 0) {
             g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;

@@ -18,18 +18,8 @@
 #define ROD_SAMPLES 10 // drag acts at the points 0..ROD_SAMPLES along a rod
 #define HAND_TRACK_RELEASE 0x10000000 // getHandTrackFlags: the hand has let go
 
-/* One animation object of hugeAnimStruct (the fields used here). */
-typedef struct AnimObject {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ Vec pos;
-    /* 0x040 */ u8 _040[0x162 - 0x40];
-    /* 0x162 */ u16 boneSlots[0x78]; // by bone id; BONE_NONE if the actor has no such bone
-    /* 0x252 */ u8 _252[0x255 - 0x252];
-    /* 0x255 */ s8 actorIndex; // entry in hugeAnimStruct.actorTables[0]
-    /* 0x256 */ u8 _256[0x27C - 0x256];
-} AnimObject; // size: 0x27C
-
-#define HUGE_ANIM_OBJECT_T AnimObject
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 
 // .text 0x80037054-0x80039AA8: one translation unit by its literal pool (docs/splits.md,
@@ -152,9 +142,9 @@ typedef struct TrackCapture {
     /* 0x84 */ s32 unk84;
 } TrackCapture; // size 0x88
 
-Vec lbl_800F79A0 = { 0.0f, 0.0f, 0.0f };
-Vec lbl_800F79AC = { 0.0f, 0.0f, 0.0f };
-TrackCapture lbl_800F79B8 = {
+Vec trackedBodyAddedVel = { 0.0f, 0.0f, 0.0f };
+Vec trackedBodyFixedVel = { 0.0f, 0.0f, 0.0f };
+TrackCapture trackedBody = {
     { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
@@ -168,19 +158,19 @@ TrackCapture lbl_800F79B8 = {
 };
 
 s16 lbl_803CB818 = -1;
-f32 lbl_803CB81C = 1.0f;
+f32 trackedBodyTimeScale = 1.0f;
 s32 lbl_803CB820 = -1;
-f32 lbl_803CB824 = 0.25f;
+f32 trackedBodyVelScale = 0.25f;
 
 /* .sbss is laid out in reverse declaration order. */
 u8 lbl_803CBCA2;
-u8 lbl_803CBCA1;
-u8 lbl_803CBCA0;
+u8 trackedBodyHasBounced;
+u8 trackedBodyUseFixedVel;
 
 s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);
 void rodSumForcesSampled(RigidBody* obj);
 void rodPlaceOnBone(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat);
-void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot);
+void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot);
 void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit);
 
 /* Advances a body one frame, with the ground as a spring (rodSumForcesGroundSpring). World y points up. */
@@ -369,14 +359,14 @@ void rodInit(RigidBody* obj, s32 axis, s32 substeps, f32 length, f32 center, f32
     obj->contactA = FALSE;
 }
 
-void fn_80037964(void) {
+void endBodyHoldTask(void) {
     removeCurrentDrawingItem();
 }
 
 /* Follows the bone until the hand track releases the body, then hands it the bone's motion. */
 void bodyHoldTask(void) {
     RigidBodyTask* task = (RigidBodyTask*)currentDrawingItem;
-    AnimObject* obj;
+    CharacterModel* obj;
     Actor* actor;
     u16 slot;
     Mtx mtx;
@@ -384,9 +374,9 @@ void bodyHoldTask(void) {
     Quaternion quat;
 
     obj = hugeAnimStruct.objectPtrs[task->objectIndex];
-    actor = hugeAnimStruct.actorTables[0]->entries[obj->actorIndex].actor;
+    actor = hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor;
     if (obj != NULL) {
-        slot = obj->boneSlots[task->bone];
+        slot = obj->partBones[task->bone];
     } else {
         slot = BONE_NONE;
     }
@@ -398,7 +388,7 @@ void bodyHoldTask(void) {
     getAnimRelatedCoordinates(task->objectIndex, task->bone, (struct _VecXYZ*)&pos);
     if (getHandTrackFlags(task->handTrack) & HAND_TRACK_RELEASE) {
         rodPlaceOnBone(task->body, &pos, &quat, &task->pos, &task->quat);
-        currentDrawingItem->func = fn_80037964;
+        currentDrawingItem->func = endBodyHoldTask;
     } else {
         memcpy(&task->pos, &pos, sizeof(Vec));
         memcpy(&task->quat, &quat, sizeof(Quaternion));
@@ -606,7 +596,7 @@ void rodSumForcesSampled(RigidBody* obj) {
 }
 
 /* Rebuilds the matrices from the position and rotation. */
-f32 (*fn_800383BC(RigidBody* obj))[4] {
+f32 (*rodUpdateMatrices(RigidBody* obj))[4] {
     PSMTXQuat(obj->rot, &obj->quat);
     PSMTXInverse(obj->rot, obj->invRot);
     PSMTXTransApply(obj->rot, obj->mtx, obj->pos.x, obj->pos.y, obj->pos.z);
@@ -883,19 +873,19 @@ void ropeSetDefaults(RopeParams* rope) {
     rope->velScale = 1.0f / (2.0f * rope->timeStep);
 }
 
-void fn_80038EC4(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
-    if (lbl_800F79B8.state < TRACK_STATE_START) {
-        lbl_800F79B8.state = TRACK_STATE_START;
+void startTrackedBody(CharacterModel* anim, ActorObjectEntry* entry, s32 slot) {
+    if (trackedBody.state < TRACK_STATE_START) {
+        trackedBody.state = TRACK_STATE_START;
     }
     trackedBodyUpdate(anim, entry->actor, (u8)slot);
 }
 
 #define TRACK_BODY_MASS 3.375f
 
-#define TRACK_BONE(obj, actor, bone) ((actor)->boneArray[(obj)->boneSlots[bone]])
+#define TRACK_BONE(obj, actor, bone) ((actor)->boneArray[(obj)->partBones[bone]])
 
 /* Places the output bone where the simulated body is. */
-static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* actor, Vec* pos) {
+static inline void writeTrackedBone(TrackCapture* S, CharacterModel* anim, Actor* actor, Vec* pos) {
     sBone* bone = TRACK_BONE(anim, actor, S->dstBone);
 
     PSMTXCopy(S->mtx, bone->forwardMtx);
@@ -907,14 +897,14 @@ static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* ac
 }
 
 /* Runs the tracked body: two frames that copy the bone and measure its motion, then the free simulation. */
-void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
-    TrackCapture* S = &lbl_800F79B8;
+void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot) {
+    TrackCapture* S = &trackedBody;
     sBone* srcBone;
     Vec pos;
     Vec prevPos;
     Mtx rotRate;
     Mtx m;
-    f32 dt = FRAME_TIME * lbl_803CB81C;
+    f32 dt = FRAME_TIME * trackedBodyTimeScale;
     s32 i;
 
     srcBone = TRACK_BONE(anim, actor, S->srcBone + slot);
@@ -935,12 +925,12 @@ void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
         prevPos.y = S->mtx[1][3];
         prevPos.z = S->mtx[2][3];
         PSVECSubtract(&pos, &prevPos, &S->vel);
-        if (lbl_803CBCA0 != 0) {
-            memcpy(&S->vel, &lbl_800F79AC, sizeof(Vec));
+        if (trackedBodyUseFixedVel != 0) {
+            memcpy(&S->vel, &trackedBodyFixedVel, sizeof(Vec));
         } else {
-            PSVECAdd(&S->vel, &lbl_800F79A0, &S->vel);
+            PSVECAdd(&S->vel, &trackedBodyAddedVel, &S->vel);
         }
-        PSVECScale(&S->vel, lbl_803CB824, &S->vel);
+        PSVECScale(&S->vel, trackedBodyVelScale, &S->vel);
         PSVECScale(&S->vel, 1.0f / dt, &S->vel);
         for (i = 0; i < 3; i++) {
             rotRate[i][0] = (srcBone->forwardMtx[i][0] - S->mtx[i][0]) / dt;
@@ -960,7 +950,7 @@ void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
         S->mtx[0][3] = pos.x;
         S->mtx[1][3] = pos.y;
         S->mtx[2][3] = pos.z;
-        PSVECScale(&S->spin, 0.5f * lbl_803CB824, &S->spin);
+        PSVECScale(&S->spin, 0.5f * trackedBodyVelScale, &S->spin);
         writeTrackedBone(S, anim, actor, &pos);
         S->state++;
     } else {
@@ -1000,7 +990,7 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
     f32 gravity = 20.0f;
     s32 i;
 
-    dt = FRAME_TIME * lbl_803CB81C;
+    dt = FRAME_TIME * trackedBodyTimeScale;
     invX = 1.0f / S->inertia.x;
     invY = 1.0f / S->inertia.y;
     invZ = 1.0f / S->inertia.z;
@@ -1093,7 +1083,7 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
             S->spin.y = v.y * invY;
             S->spin.z = v.z * invZ;
             S->mtx[1][3] -= height - ground;
-            lbl_803CBCA1 = TRUE;
+            trackedBodyHasBounced = TRUE;
         }
     }
 
@@ -1135,11 +1125,11 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
 
 /* Stops tracking. */
 void trackedBodyStop(void) {
-    lbl_800F79B8.state = TRACK_STATE_IDLE;
+    trackedBody.state = TRACK_STATE_IDLE;
     lbl_803CBCA2 = 0;
-    memset(&lbl_800F79A0, 0, sizeof(Vec));
+    memset(&trackedBodyAddedVel, 0, sizeof(Vec));
     lbl_803CB818 = -1;
     lbl_803CB820 = -1;
-    lbl_803CBCA1 = FALSE;
+    trackedBodyHasBounced = FALSE;
 }
 

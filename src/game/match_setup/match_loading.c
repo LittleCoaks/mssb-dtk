@@ -26,15 +26,15 @@ extern struct {
     u8 _05[7];
 } g_SimulationControl;
 
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
 
-extern void fn_80017D28(int);
+extern void setupToyFieldSecondaryModel(int);
 extern int updateFileLoadQueue(void);
 extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
-extern void fn_8001AAA4(void);
+extern void startLineupModelLoad(void);
 extern void fn_3_6AEC0(void);
 extern void startAudioFileLoaderTask(u8 id, void* callback);
 extern void soundBank_pushMinigameStadiumGroup(void);
@@ -44,19 +44,19 @@ extern void soundBank_pushMinigameGroups(void);
 extern void soundBank_pushPracticeGroups(void);
 extern void sound_relocateSoundTables(void);
 extern int soundBank_loadMenuGroupStep(void);
-extern void stadiumSetupRelated(void);
+extern void setupStadiumAndPropLights(void);
 extern void practice_loadCharacterData(void);
-extern void fn_8001A3FC(int);
-extern void fn_80019A60(void);
-extern void fn_8001A25C(void);
+extern void initMatchModelMemory(int);
+extern void startMatchModelInit(void);
+extern void startMinigameModelInit(void);
 extern int practiceModel_loadStep(void);
 extern void camScript_loadMotionFile(void);
 extern void camScript_allocMotionBuffers(void);
 extern int sceneFx_requestEffectFile(void);
 extern int mm_LoadCommonArchiveStep(void);
 extern void relocateTextBank(TextBank* bank);
-extern int calledWhenStartingMatch(void);
-extern int fn_80020218(void);
+extern int pickLoadingTip(void);
+extern int isLoadingTransitionActive(void);
 extern int loadSceneTransitionTexture(int);
 extern int loadTitleScreenTextures(void);
 
@@ -147,13 +147,13 @@ void loadMatchFiles(void) {
 
     switch (g_SimulationControl.step) {
     case 0:
-        lbl_8037169C[0x1B] = calledWhenStartingMatch();
+        sceneTransition[0x1B] = pickLoadingTip();
         g_SimulationControl.step++;
         // fallthrough
     case 1:
         g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
-        if (fn_80020218()) {
-            if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
+        if (isLoadingTransitionActive()) {
+            if (loadSceneTransitionTexture(sceneTransition[0x1B])) {
                 g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
                 g_SimulationControl.step++;
             }
@@ -211,17 +211,17 @@ void loadMatchFiles(void) {
         }
         break;
     case 10:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.step++;
         }
         break;
     case 11:
-        if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
             g_SimulationControl.step++;
         }
         break;
     case 12:
-        if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
             g_SimulationControl.step++;
         }
         break;
@@ -234,8 +234,8 @@ void loadMatchFiles(void) {
         g_SimulationControl.step++;
         // fallthrough
     case 14:
-        stadiumSetupRelated();
-        fn_8001A3FC(0);
+        setupStadiumAndPropLights();
+        initMatchModelMemory(0);
         g_SimulationControl.step = 0x11;
         break;
     case 17:
@@ -289,9 +289,9 @@ void loadMinigameFiles(void) {
         }
         break;
     case 5:
-        stadiumSetupRelated();
+        setupStadiumAndPropLights();
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        fn_8001A25C();
+        startMinigameModelInit();
         g_SimulationControl.step++;
         break;
     case 6:
@@ -335,12 +335,12 @@ void loadMinigameFiles(void) {
         }
         break;
     case 14:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.step++;
         }
         break;
     case 15:
-        if (diskReadRelated(&CommonUIFiles_inGame[3], 3)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[3], 3)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_SimulationControl.step = 0x10;
             } else {
@@ -349,12 +349,12 @@ void loadMinigameFiles(void) {
         }
         break;
     case 16:
-        if (diskReadRelated(&CommonUIFiles_inGame[4], 0xE)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[4], 0xE)) {
             g_SimulationControl.step++;
         }
         break;
     case 17:
-        if (diskReadRelated(&CommonUIFiles_inGame[5], 0x14)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[5], 0x14)) {
             g_SimulationControl.step++;
         }
         break;
@@ -401,17 +401,17 @@ void loadPracticeFiles(void) {
         }
         break;
     case 6:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_SimulationControl.step++;
         }
         break;
     case 7:
-        if (diskReadRelated(&CommonUIFiles_inGame[14], 0xB)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[14], 0xB)) {
             g_SimulationControl.step++;
         }
         break;
     case 8:
-        if (diskReadRelated(&CommonUIFiles_inGame[29], 9)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[29], 9)) {
             g_SimulationControl.step++;
         }
         break;
@@ -433,11 +433,11 @@ void loadPracticeFiles(void) {
         }
         break;
     case 12:
-        stadiumSetupRelated();
+        setupStadiumAndPropLights();
         practice_loadCharacterData();
-        fn_8001A3FC(2);
+        initMatchModelMemory(2);
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        fn_80019A60();
+        startMatchModelInit();
         g_SimulationControl.step++;
         break;
     case 13:
@@ -474,7 +474,7 @@ int reloadFieldModelsStep(int frame) {
         return 0;
     }
     if (frame == 1) {
-        fn_8001AAA4();
+        startLineupModelLoad();
     }
     if (item->state != 0) {
         fn_3_6AEC0();
@@ -505,7 +505,7 @@ int updateToyFieldCharacterLoad(void) {
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
 void toyFieldCharacterFile_onLoaded(int file, int dest, int player) {
-    fn_80017D28(player);
+    setupToyFieldSecondaryModel(player);
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24

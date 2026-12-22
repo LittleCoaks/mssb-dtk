@@ -68,7 +68,7 @@ typedef struct CamTaskNode {
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 g_MatchHudState[0x124];
 extern u8 g_System[0x30];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
 // switches in the camera script code are emitted by the compiler and not listed here.
@@ -2396,8 +2396,8 @@ extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
 static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
-void fn_80011358(int, int);
-void fn_8001CA40(int);
+void attachPropToBone36(int, int);
+void setLightsForStadium(int);
 extern u8 LoadModel(void*);
 
 #define CAM_POINT_CAPACITY 1000
@@ -4713,12 +4713,12 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_GIVE_CAPTAIN_CUP:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, difficulty);
+            attachPropToBone36(value, difficulty);
             ctx->cmd += 1;
             continue;
         case CAM_CMD_TAKE_CAPTAIN_CUP:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, 4);
+            attachPropToBone36(value, 4);
             ctx->cmd += 1;
             continue;
         case CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS:
@@ -4751,7 +4751,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 1;
             continue;
         case CAM_CMD_WAIT_SCREEN_COVERED:
-            if (lbl_8037169C.covered != 0) {
+            if (sceneTransition.covered != 0) {
                 ctx->cmd += 1;
             }
             break;
@@ -4781,7 +4781,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_STADIUM_LIGHTS:
-            fn_8001CA40(ctx->cmd[1]);
+            setLightsForStadium(ctx->cmd[1]);
             ctx->cmd += 2;
             continue;
         default:
