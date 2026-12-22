@@ -22,7 +22,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
 extern BOOL practice_loadAllGraphics(int teamFielding);
@@ -158,7 +158,7 @@ void pitchingPracticeRelated(void) {
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 1;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9C] = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         g_Practice.characterLoadStarted = FALSE;

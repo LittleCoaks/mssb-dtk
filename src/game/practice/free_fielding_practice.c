@@ -12,7 +12,7 @@
 #include "main/model/File_0x80014d4c.h"
 #include "HugeAnimStruct.h"
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 constantList[0x1C];
 extern s16 practiceFrameConsts;
 
@@ -42,7 +42,7 @@ void freeFieldingPracticeSwitcher(void) {
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9C] = 0;
         g_Practice.characterLoadStarted = 0;
         g_Practice.completionMenuActive = 0;
         hugeAnimStruct._307D = 0;

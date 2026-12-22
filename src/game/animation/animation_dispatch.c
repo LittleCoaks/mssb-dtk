@@ -174,7 +174,7 @@ typedef struct PitchAnimState {
 } PitchAnimState;
 
 extern PitchAnimState us80893310;
-extern s16 staminaConsts[];
+extern s16 pitcherStaminaChangesAndPenalties[];
 extern u8 us80893314[6];
 extern u8 highLevelSimulationFlag[4];
 extern void versusScreen_emptyLoop(void);
@@ -918,11 +918,11 @@ void pitcherAnimation(void) {
             if (g_Pitcher.playStartOfGameAnimation != 0) {
                 g_Pitcher.playStartOfGameAnimation = 0;
                 stage = 1;
-                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < staminaConsts[3]) {
+                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < pitcherStaminaChangesAndPenalties[3]) {
                     stage = 2;
                 }
             } else if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
-                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < staminaConsts[3]) {
+                if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < pitcherStaminaChangesAndPenalties[3]) {
                     stage = 2;
                 }
             }

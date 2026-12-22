@@ -213,9 +213,9 @@ chosen:
         }
         cs->scoutTargetTrackerIdx = idx;
         cs->scoutMissionPending = 1;
-        animRelated[MATCH_HUD_SCOUT_MISSION] = 1;
+        g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
         g_GameLogic.IsStarChance = 0;
-        animRelated[MATCH_HUD_STAR_CHANCE] = 0;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
         resetScoutChanceTier();
         return TRUE;
     }

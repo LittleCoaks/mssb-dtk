@@ -25,7 +25,7 @@ extern void fn_80011BE4(int arg0);
 extern void fn_80035B50(int arg0);
 extern void minigamesSetSomePointers(void);
 extern void transitionToPlayerControl(void);
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];
 extern u8 practice_instructions_baserunning_level1[];
@@ -1039,12 +1039,12 @@ void practice_pause_unloadPauseMenu(void) {
         pauseControl.practiceHelpState = 4;
         break;
     case 4:
-        if (animRelated[0xC3] == 0) {
+        if (g_MatchHudState[0xC3] == 0) {
             pauseControl.practiceHelpState = 5;
         }
         break;
     case 5:
-        if (animRelated[0xC3] == 0) {
+        if (g_MatchHudState[0xC3] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 pauseControl.practiceHelpState = 6;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -1063,7 +1063,7 @@ void practice_pause_unloadPauseMenu(void) {
         pauseControl.practiceHelpState = 7;
         break;
     case 7:
-        if (animRelated[0xC3] == 0) {
+        if (g_MatchHudState[0xC3] == 0) {
             fn_80035B50(0x13);
             pauseControl.state = 0;
         }

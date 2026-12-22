@@ -28,7 +28,7 @@ extern PracticeProgressView lbl_80354768;
 extern u8 lbl_803C6CF8[];
 extern u8 PracticeScreenFiles[];
 extern u8 lbl_80366158[];
-extern u8 animRelated[];
+extern u8 g_MatchHudState[];
 extern void pitchingPracticeControl(void);
 extern BOOL practice_loadAllGraphics(int arg);
 extern u8 characterStaticIndexes[];
@@ -52,7 +52,7 @@ extern BOOL soundBank_loadCharacterStep(int arg);
 extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 extern void SetGameStatus(int status);
 
-#define ANIM_HALF(offset) (*(s16*)&animRelated[(offset)])
+#define ANIM_HALF(offset) (*(s16*)&g_MatchHudState[(offset)])
 #define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]
 #define CHAR_STATIC_ROW(charID) characterStaticIndexes[(charID) * 6 + 2]
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])

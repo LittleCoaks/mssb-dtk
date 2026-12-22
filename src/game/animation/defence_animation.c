@@ -22,7 +22,7 @@ typedef struct {
 extern FielderAnimSlot g_UnkAnimation_31EAC[9];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 
@@ -196,10 +196,10 @@ void hideAllFielderModels(void) {
 
 // .text:0x0006AEC0 size:0x20
 void fn_3_6AEC0(void) {
-    animRelated[0xC8] = FALSE;
-    animRelated[0xC9] = FALSE;
-    animRelated[0xCA] = FALSE;
-    animRelated[0xD4] = FALSE;
+    g_MatchHudState[0xC8] = FALSE;
+    g_MatchHudState[0xC9] = FALSE;
+    g_MatchHudState[0xCA] = FALSE;
+    g_MatchHudState[0xD4] = FALSE;
 }
 
 const f32 lbl_3_rodata_1030 = 1.5707964f;

@@ -67,8 +67,8 @@ void outsIndicator_init(void) {
 void outsIndicator_update(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (animRelated[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        animRelated[MATCH_HUD_LIVE_BALL_SHOWN] = 0;
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        g_MatchHudState[MATCH_HUD_LIVE_BALL_SHOWN] = 0;
         removeGraphicsElementFromScene(cur);
         removeCurrentDrawingItem();
     } else {

@@ -41,7 +41,7 @@ extern s16 wallBounceAIConsts_ByAILevel[3][5];
 extern s16 barrelCollisionHitboxes[54];
 extern f32 jumpArray[2][4];
 extern u8 BobbleArray[2][4][6];
-extern f32 shopItemStatMultipliers[12];
+extern f32 shopItemStatBoosts[12];
 extern f32 runningCatch_CatchThrowDistances[10];
 extern u8 aiLockoutExtraFramesRange[2];
 extern u8 fielderLockout[2][9];
@@ -63,7 +63,7 @@ extern s16 chemThresholds[4];
 extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
 extern f32 bobbleSlowBallMaxVelocity;
 extern s16 bobbleAngleRanges[2][12];
-extern f32 ballEnergyAndBobbleConsts[11];
+extern f32 ballEnergyKnockbackBobbleFactors[11];
 extern VecXZ dugoutExitFormationOffsets[9];
 extern f32 dugoutExitFormationAngles[7][2];
 extern struct {
@@ -294,7 +294,7 @@ extern void checkForBufferedThrow(void);
 extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 
 extern f32 sprintMaxSpeedBonus;
-extern s16 sprintChargeConsts[6];
+extern s16 sprintChargeAndTimers[6];
 
 extern s16 slidingCatchArray[6];
 
@@ -3286,10 +3286,10 @@ void updateSprintPointers(void) {
 
         if (g_FieldingLogic.dashPtr->framesSinceLastDashInput == 1) {
             g_FieldingLogic.dashPtr->numberOfDashInputs++;
-            g_FieldingLogic.dashPtr->chargeLevel += sprintChargeConsts[0];
+            g_FieldingLogic.dashPtr->chargeLevel += sprintChargeAndTimers[0];
 
-            if (g_FieldingLogic.dashPtr->chargeLevel >= sprintChargeConsts[1]) {
-                g_FieldingLogic.dashPtr->chargeLevel = sprintChargeConsts[1];
+            if (g_FieldingLogic.dashPtr->chargeLevel >= sprintChargeAndTimers[1]) {
+                g_FieldingLogic.dashPtr->chargeLevel = sprintChargeAndTimers[1];
                 g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_SPRINTING;
 
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE ||
@@ -3298,24 +3298,24 @@ void updateSprintPointers(void) {
                     g_Practice.fieldingSprintMaxed = TRUE;
                 }
             }
-        } else if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeConsts[2]) {
+        } else if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeAndTimers[2]) {
             fielder = &g_Fielders[g_FieldingLogic.dashPtr->dashingFielderIndex];
 
             if (fielder->movementAngle == -1) {
                 g_FieldingLogic.dashPtr->sprintingState = 4;
-                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeConsts[4];
+                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeAndTimers[4];
                 *(f32*) &g_FieldingLogic.dashPtr->const0 = fielder->xMovementDir;
                 *(f32*) &g_FieldingLogic.dashPtr->const_00 = fielder->zMovementDir;
             } else {
                 g_FieldingLogic.dashPtr->sprintingState = 3;
-                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeConsts[5];
+                g_FieldingLogic.dashPtr->postSprintSlowdownTimer = sprintChargeAndTimers[5];
             }
 
             return;
         }
 
         {
-            f32 ratio = (f32) g_FieldingLogic.dashPtr->chargeLevel / (f32) sprintChargeConsts[1];
+            f32 ratio = (f32) g_FieldingLogic.dashPtr->chargeLevel / (f32) sprintChargeAndTimers[1];
             g_FieldingLogic.dashPtr->sprintSpeedMultiplier = ratio * sprintMaxSpeedBonus + 1.0f;
         }
 
@@ -3345,7 +3345,7 @@ void updateSprintPointers(void) {
         g_FieldingLogic.dashPtr->sprintLengthInFrames = 0x7fff;
     }
 
-    if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeConsts[2]) {
+    if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= sprintChargeAndTimers[2]) {
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
         g_FieldingLogic.dashPtr->sprintLengthInFrames = -1;
         g_FieldingLogic.dashPtr->dashingFielderIndex = -1;
@@ -3354,7 +3354,7 @@ void updateSprintPointers(void) {
             g_FieldingLogic.dashPtr->numberOfDashInputs++;
         }
 
-        if (g_FieldingLogic.dashPtr->numberOfDashInputs < sprintChargeConsts[3]) {
+        if (g_FieldingLogic.dashPtr->numberOfDashInputs < sprintChargeAndTimers[3]) {
             return;
         }
 
@@ -3368,7 +3368,7 @@ void updateSprintPointers(void) {
         g_FieldingLogic.dashPtr->sprintingState = 1;
         g_FieldingLogic.dashPtr->sprintSpeedMultiplier = 1.0f;
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
-        g_FieldingLogic.dashPtr->chargeLevel = sprintChargeConsts[0];
+        g_FieldingLogic.dashPtr->chargeLevel = sprintChargeAndTimers[0];
     }
 }
 
@@ -4383,9 +4383,9 @@ void bobbleDirection(int fielderIndex) {
     }
 
     if (g_Ball.hardHitIndicator != 0) {
-        velocityScale = ballVelocity * ballEnergyAndBobbleConsts[8 + assistMode];
+        velocityScale = ballVelocity * ballEnergyKnockbackBobbleFactors[8 + assistMode];
     } else {
-        velocityScale = ballVelocity * ballEnergyAndBobbleConsts[5 + assistMode];
+        velocityScale = ballVelocity * ballEnergyKnockbackBobbleFactors[5 + assistMode];
     }
 
     baseAngle = normalizeAngleSigned(g_Ball.ballTravelAngle + 0x800);
@@ -4445,7 +4445,7 @@ void bobbleDirection(int fielderIndex) {
     if (fielder->bobble == 4) {
         maybeCastleFireballBurn(fielderIndex, 0);
     } else {
-        fielder->hitKnockbackCountdown = (int)(g_Ball.ballEnergy * ballEnergyAndBobbleConsts[4]);
+        fielder->hitKnockbackCountdown = (int)(g_Ball.ballEnergy * ballEnergyKnockbackBobbleFactors[4]);
     }
 
     fielder->catchAnimation = CATCH_ANIMATION_NONE;
@@ -13904,7 +13904,7 @@ void checkForCatchBallAction(int fielderIndex) {
             fielder->hitKnockbackCountdown = 0;
         } else {
             fielder->hitKnockbackCountdown =
-                (int)(g_Ball.ballEnergy * ballEnergyAndBobbleConsts[3] * knockbackFrameMultiplier[fielder->Weight]);
+                (int)(g_Ball.ballEnergy * ballEnergyKnockbackBobbleFactors[3] * knockbackFrameMultiplier[fielder->Weight]);
             if (fielder->hitKnockbackCountdown < 3) {
                 fielder->hitKnockbackCountdown = 3;
             }
@@ -15674,7 +15674,7 @@ void calculateBobble(int fielderIndex) {
         if (!g_d_GameSettings.exhibitionMatchInd &&
             g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || (s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0)) {
-            threshold = (int)((f32)threshold * shopItemStatMultipliers[6]);
+            threshold = (int)((f32)threshold * shopItemStatBoosts[6]);
         }
 
         if (RandomInt_Game(1000) < threshold) {
@@ -15698,7 +15698,7 @@ void calculateBobble(int fielderIndex) {
         if (!g_d_GameSettings.exhibitionMatchInd &&
             g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || (s8)g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0)) {
-            threshold = (int)((f32)threshold * shopItemStatMultipliers[6]);
+            threshold = (int)((f32)threshold * shopItemStatBoosts[6]);
         }
 
         if (RandomInt_Game(1000) < threshold) {

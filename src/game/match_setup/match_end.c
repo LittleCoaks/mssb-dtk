@@ -99,8 +99,8 @@ void matchEndGameScreenFunction(void) {
         break;
     case 1:
         if (diskReadRelated(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
-            animRelated[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
-            animRelated[MATCH_HUD_END_FILES_LOADED] = 1;
+            g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+            g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
             g_GameLogic._125 = 2;
         }
         break;
@@ -192,7 +192,7 @@ void matchEndGameScreenFunction(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
             transitionToReplay();
             g_GameLogic._125 = 11;
-            animRelated[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
+            g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
         break;
     case 11:
@@ -216,7 +216,7 @@ void endOfGame_menuControl(void) {
                 g_GameLogic._125 = 9;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             } else {
-                animRelated[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
+                g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic._125 = 8;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
@@ -232,7 +232,7 @@ void endOfGame_menuControl(void) {
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         }
-    } else if (animRelated[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
+    } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 8;

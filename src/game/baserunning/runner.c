@@ -49,7 +49,7 @@ StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[2][9];
 u8 abResultList[0x1B0];
 InputStruct g_Controls[4];
-u8 animRelated[0x124];
+u8 g_MatchHudState[0x124];
 lbl_3_common_bss_32718_struct g_UnkSound_32718;
 u8 lbl_3_common_bss_3223C[0xD4];
 

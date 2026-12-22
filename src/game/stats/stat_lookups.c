@@ -3,7 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
-extern f32 shopItemStatMultipliers[12];
+extern f32 shopItemStatBoosts[12];
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
 int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charIdB) {
@@ -12,7 +12,7 @@ int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charId
 
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == team &&
         g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM] != 0) {
-        chem += (int)shopItemStatMultipliers[10];
+        chem += (int)shopItemStatBoosts[10];
     }
     if (chem > 100) {
         chem = 100;

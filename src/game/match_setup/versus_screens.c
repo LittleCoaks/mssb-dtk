@@ -605,13 +605,13 @@ void homeRunTrot(void) {
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x1F && settings->GameModeSelected != GAME_TYPE_DEMO &&
-                g_GameLogic.framesInGameStatus_copy > 0x3C && animRelated[MATCH_HUD_REPLAY_REQUESTED] == 0) {
+                g_GameLogic.framesInGameStatus_copy > 0x3C && g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
                 g_pCutsceneState->skipped = TRUE;
                 g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x1F;
             }
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 0x1F) {
-            animRelated[MATCH_HUD_REPLAY_REQUESTED] = 1;
+            g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
             g_GameLogic._125 = 5;
@@ -771,7 +771,7 @@ void championshipScreen(void) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
             minigameWinnerStars_stop();
-            animRelated[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+            g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic._125 = 1;
         }
         break;
@@ -1127,8 +1127,8 @@ BOOL chooseVsScreenSituation(void) {
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
                     vsSituations[state->situation].captainsUsed = 1;
                 }
-                animRelated[MATCH_HUD_VS_MATCHUP] = 1;
-                animRelated[MATCH_HUD_VS_MATCHUP_PITCHER] = g_Pitcher.rosterID;
+                g_MatchHudState[MATCH_HUD_VS_MATCHUP] = 1;
+                g_MatchHudState[MATCH_HUD_VS_MATCHUP_PITCHER] = g_Pitcher.rosterID;
             }
         }
         state->lastSituationPriority = vsSituations[state->situation].priority;

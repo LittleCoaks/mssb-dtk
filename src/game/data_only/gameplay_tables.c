@@ -86,7 +86,8 @@ f32 pitcherMoundStartPos[2] = {
     0.0f, 18.3999996f,
 };
 
-f32 pitcherMoundMoveConsts[4] = {
+// {least x, greatest x, step per frame, step per frame while returning to the centre}
+f32 pitcherMoundMoveLimitsAndSteps[4] = {
     -0.400000006f, 0.400000006f, 0.0799999982f, 0.159999996f,
 };
 
@@ -247,7 +248,8 @@ u8 bufferedThrowSmashMaxFrames[1] = {
     6,
 };
 
-f32 throwSpecialSpeedConsts[3] = {
+// {gravity cut of a smash throw, speed factor of the catcher's throw on a steal, speed factor of a laser throw}
+f32 smashStealLaserThrowModifiers[3] = {
     0.000500000024f, 1.22000003f, 1.29999995f,
 };
 
@@ -281,8 +283,8 @@ f32 selectionKeepFielderLandingSpotDist[1] = {
     2.5f,
 };
 
-u32 fielderSelectionConsts[5] = {
-    0x001400B4, 0x0300002D, 0x005A0024, 0x0037001E, 0x000F0000,
+s16 fielderSelectionConsts[10] = {
+    20, 180, 768, 45, 90, 36, 55, 30, 15, 0,
 };
 
 s16 bodyCheckBallAngles[4][3] = {
@@ -292,7 +294,8 @@ s16 bodyCheckBallAngles[4][3] = {
     { 3584, 5632, 2560 },
 };
 
-f32 bodyCheckKnockbackConsts[2] = {
+// {first speed, factor per frame}
+f32 bodyCheckKnockbackSpeedAndDecay[2] = {
     0.150000006f, 0.980000019f,
 };
 
@@ -305,17 +308,20 @@ f32 jumpArray[2][4] = {
     { 0.400000006f, 0.0199999996f, 0.75f, 12.0f },
 };
 
-u32 wallBounceAIConsts_ByAILevel[8] = {
-    0x000A0014, 0x0019001E, 0x001E0014, 0x001E0028, 0x00320032, 0x003C004B, 0x005A0078, 0x00780000,
+s16 wallBounceAIConsts_ByAILevel[16] = {
+    10, 20, 25, 30, 30,
+    20, 30, 40, 50, 50,
+    60, 75, 90, 120, 120,
+    0,
 };
 
 f32 bobbleSlowBallMaxVelocity[1] = {
     0.5f,
 };
 
-u32 bobbleAngleRanges[12] = {
-    0x030403C8, 0xFF000100, 0x01000200, 0x08C80938, 0x030003E4, 0xF80007FF, 0x030403C8, 0xFF000100,
-    0x01000200, 0x08C80938, 0x030003E4, 0xF80007FF,
+s16 bobbleAngleRanges[24] = {
+    772, 968, -256, 256, 256, 512, 2248, 2360, 768, 996, -2048, 2047,
+    772, 968, -256, 256, 256, 512, 2248, 2360, 768, 996, -2048, 2047,
 };
 
 u8 _0x18aArray[8] = {
@@ -408,7 +414,9 @@ f32 sprintMaxSpeedBonus[1] = {
     0.400000006f,
 };
 
-s16 sprintChargeConsts[6] = {
+// {charge per press, most charge, frames without a press that end the sprint, presses before it starts,
+// slowdown frames when standing still, when moving}
+s16 sprintChargeAndTimers[6] = {
     10, 50, 15, 3, 30, 20,
 };
 
@@ -1733,7 +1741,10 @@ s16 swingRecoveryFrames[4] = {
     60, 90, 15, 45,
 };
 
-f32 ballEnergyAndBobbleConsts[11] = {
+// [0] below this the ball has low energy, [1] energy kept per frame, [2] energy kept per bounce,
+// [3] knockback frames per energy on a catch, [4] on a bobble,
+// bobbled ball speed by assist mode: [5..7] normal, [8..10] a hard hit ball
+f32 ballEnergyKnockbackBobbleFactors[11] = {
     50.0f, 0.996999979f, 0.850000024f, 0.300000012f, 0.5f, 0.400000006f, 0.5f, 0.400000006f,
     0.600000024f, 0.600000024f, 0.699999988f,
 };
@@ -1752,16 +1763,27 @@ s16 g_hitShorts[16] = {
     160, 1, 50, 50,
 };
 
-u32 pitchConstantsArray[67] = {
-    0x00960000, 0x00000000, 0x00000000, 0x00000082, 0x00190032, 0x000F0014, 0x00050000, 0x00820008,
-    0x000AFFEC, 0x001EFFFE, 0x00000082, 0x0008000A, 0x001E0023, 0x00050000, 0x00C8000A, 0x00140000,
-    0x00000000, 0x000000C3, 0x000F0019, 0x00000000, 0x00000000, 0x005A0000, 0x0000000F, 0x00140000,
-    0x0000005A, 0x00000000, 0x000F0014, 0x00000000, 0x006E000A, 0x0014000F, 0x001E0005, 0xFFCE006E,
-    0x0005000A, 0x00050032, 0x0005FFE2, 0x00320003, 0x0008FFA6, 0x00370000, 0x00000032, 0x00030008,
-    0xFFCE0028, 0x00000000, 0x003C0000, 0x0000000F, 0x001E001E, 0x0000003C, 0x00000000, 0x0014001E,
-    0x001E0000, 0x00460003, 0x00080000, 0x00280000, 0x0000005A, 0x00030008, 0x00190028, 0x00000000,
-    0x00820019, 0x00410014, 0x00140005, 0x00000082, 0x0008000A, 0x000A001E, 0xFFFE0000, 0x00820008,
-    0x000A0032, 0x00320005, 0x00000000,
+s16 pitchConstantsArray[134] = {
+    150, 0, 0, 0, 0, 0, 0,
+    130, 25, 50, 15, 20, 5, 0,
+    130, 8, 10, -20, 30, -2, 0,
+    130, 8, 10, 30, 35, 5, 0,
+    200, 10, 20, 0, 0, 0, 0,
+    195, 15, 25, 0, 0, 0, 0,
+    90, 0, 0, 15, 20, 0, 0,
+    90, 0, 0, 15, 20, 0, 0,
+    110, 10, 20, 15, 30, 5, -50,
+    110, 5, 10, 5, 50, 5, -30,
+    50, 3, 8, -90, 55, 0, 0,
+    50, 3, 8, -50, 40, 0, 0,
+    60, 0, 0, 15, 30, 30, 0,
+    60, 0, 0, 20, 30, 30, 0,
+    70, 3, 8, 0, 40, 0, 0,
+    90, 3, 8, 25, 40, 0, 0,
+    130, 25, 65, 20, 20, 5, 0,
+    130, 8, 10, 10, 30, -2, 0,
+    130, 8, 10, 50, 50, 5, 0,
+    0,
 };
 
 f32 curveControlFrames_CursedBallMult[2] = {
@@ -1780,34 +1802,45 @@ f32 pitchTargetXRange[2] = {
     -0.400000006f, 0.400000006f,
 };
 
-f32 warioStarPitchConsts[3] = {
+// {sideways offset, z where the offset starts to grow, z where animation stage 2 starts}
+f32 warioStarPitchOffsetAndDistances[3] = {
     0.400000006f, 17.0f, 3.0f,
 };
 
-f32 waluigiStarPitchConsts[3] = {
+// {sideways offset, z where the offset starts to grow, z where animation stage 2 starts}
+f32 waluigiStarPitchOffsetAndDistances[3] = {
     0.400000006f, 17.0f, 3.0f,
 };
 
-f32 pitchInDirtBounceConsts[3] = {
+// [1] vertical speed kept. The others are not read.
+f32 pitchInDirtBounceFactors[3] = {
     0.899999976f, 0.800000012f, 1.5f,
 };
 
-u32 staminaConsts[11] = {
-    0x000AFFFF, 0xFFFF0004, 0x00010063, 0x00140064, 0x00640000, 0xFFFEFFF6, 0xFFECFFFB, 0xFFECFFCE,
-    0xFFF6FFCE, 0xFF9CFFE2, 0xFF9CFF38,
+// [0] stamina at the start, [1] change after a star pitch, [2] change per run, [3] tired below this,
+// [4] least stamina for a star pitch. Percent penalties when tired: [5] curve, [6] charge pitch speed,
+// [7] curve control, [8] cursed ball. The rest are not read.
+s16 pitcherStaminaChangesAndPenalties[22] = {
+    10, -1, -1, 4, 1, 99, 20, 100,
+    100, 0, -2, -10, -20, -5, -20, -50,
+    -10, -50, -100, -30, -100, -200,
 };
 
+// Factors by pitch {normal, unread, charge pitch or change-up}: curve [0..2], curve control [3..5], cursed ball [6..8].
+// [9] share of the speed lost by an incomplete charge, [10] perfect charge speed, [11..12] charge of an over-held pitch
 f32 pitchTypeStatMultipliers[13] = {
     0.0500000007f, 0.00999999978f, 0.0199999996f, 1.0f, 0.5f, 1.0f, 0.5f, 0.800000012f,
     1.0f, 0.850000024f, 1.04999995f, 0.5f, 0.800000012f,
 };
 
-u32 chargePitchFrames[2] = {
-    0x0010000C, 0x000F0000,
+// [0] frames A is held to start a charge pitch, [2] a release within this many frames of the end is perfect
+s16 chargePitchFrames[4] = {
+    16, 12, 15, 0,
 };
 
-u32 pitchTypeByCaptainStarPitch[3] = {
-    0x01010000, 0x00000101, 0x00000000,
+// [CAPTAIN_STAR_TYPE - 1]: TypeOfPitch
+u8 pitchTypeByCaptainStarPitch[12] = {
+    1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
 };
 
 u8 bulletBallConstants[12] = {
@@ -1818,8 +1851,10 @@ f32 eggConstants[8] = {
     0.349999994f, 7.0f, 9.0f, 1.0f, 3.0f, 5.0f, 1.0f, 0.300000012f,
 };
 
-u32 yoshiBirdoStarPitchRanges[5] = {
-    0x00500050, 0x0037003C, 0x0046005A, 0x0023002D, 0x003C0064,
+// {from, to} pairs: first speed, first launch velocity, speed after a bounce, launch velocity after a bounce
+s16 yoshiBirdoStarPitchRanges[10] = {
+    80, 80, 55, 60, 70, 90, 35, 45,
+    60, 100,
 };
 
 f32 pitchSpeedScaler[12] = {
@@ -1831,7 +1866,9 @@ s16 pitchReleaseFreezeFrames[2] = {
     0, 50,
 };
 
-f32 shopItemStatMultipliers[12] = {
+// Factors: [0] contact size, [2] power, [5] curve, [6] bobble chance, [7] throwing arm, [8] speed.
+// Added: [4] pitch speed, [10] chemistry
+f32 shopItemStatBoosts[12] = {
     1.5f, 0.0f, 1.5f, 0.0f, 10.0f, 1.5f, 0.899999976f, 1.5f,
     1.5f, 0.0f, 50.0f, 0.0f,
 };

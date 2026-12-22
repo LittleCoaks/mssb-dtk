@@ -135,7 +135,7 @@ void match_checkForPause(void) {
     if (hugeAnimStruct.loadSlots[2].state != FALSE) {
         return;
     }
-    if (g_d_GameSettings.exhibitionMatchInd == FALSE && animRelated[MATCH_HUD_SCOUT_MISSION] != FALSE) {
+    if (g_d_GameSettings.exhibitionMatchInd == FALSE && g_MatchHudState[MATCH_HUD_SCOUT_MISSION] != FALSE) {
         return;
     }
     if (g_Pitcher.pitchTotalTimeCounter > 0) {
@@ -288,7 +288,7 @@ void pauseMenu_loadChangedPitcherAndCatcher(void) {
             pauseControl.pendingPitcher = -1;
         } else if (pauseControl.loadingPitcher < 0) {
             pauseControl.loadingPitcher = pauseControl.pendingPitcher;
-            animRelated[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
+            g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
                 lineUpInfoStruct[pauseControl.port][pauseControl.pendingPitcher][0];
             loadPitcherActor();
@@ -846,7 +846,7 @@ void pauseMenu_resumeAfterLineupChange(void) {
     if (pauseControl.state == 0) {
         fn_80035B50(0x13);
         pauseMenu_applyFieldingPositions();
-        animRelated[MATCH_HUD_FIELDERS_LOAD_STEP] = 0;
+        g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] = 0;
         pauseControl.state = pauseControl.state + 1;
     } else if (pauseControl.state == 1) {
         if (pauseControl.lineupChanged == FALSE) {
@@ -1255,7 +1255,7 @@ void howToPlayScreen(void) {
         pauseControl.stateFrames = 0;
         break;
     case 5:
-        if (pauseControl.stateFrames > 0x14 && animRelated[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
+        if (pauseControl.stateFrames > 0x14 && g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
             pauseControl.state = 6;
         }
         break;
@@ -1275,7 +1275,7 @@ void howToPlayScreen(void) {
 }
 
 void howToPlay_handleInput(void) {
-    if (animRelated[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
+    if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == FALSE) {
         if (pauseControl.input[PAUSE_INPUT_NEW] & INPUT_BUTTON_B) {
             pauseControl.state = 5;
             pauseMenu_playSound(0x1B9, 2);

@@ -8,7 +8,7 @@
 #include "header_rep_data.h"
 
 extern u8 aIMoundLocationProbabilities[4][6];
-extern f32 pitcherMoundMoveConsts[4];
+extern f32 pitcherMoundMoveLimitsAndSteps[4];
 extern u8 aiPitchWeakCurveProbabilities[4];
 extern u8 pitchAIDelayPitchStartProbabilities[4][4];
 extern f32 aIPitchCurveEndingXConstants[7];
@@ -215,9 +215,9 @@ void pitcherAISelectMoundLocation(void) {
     idx = RandomIndexFromWeights(aIMoundLocationProbabilities[g_Pitcher.charClass], 6);
     if (idx != 5) {
         g_AiLogic.aIMoundLocationIndex = idx;
-        step = pitcherMoundMoveConsts[1] - pitcherMoundMoveConsts[0];
+        step = pitcherMoundMoveLimitsAndSteps[1] - pitcherMoundMoveLimitsAndSteps[0];
         step /= 5.0f;
-        g_AiLogic.aIMoundLocationX = step * idx + pitcherMoundMoveConsts[0];
+        g_AiLogic.aIMoundLocationX = step * idx + pitcherMoundMoveLimitsAndSteps[0];
     }
 }
 
@@ -233,16 +233,16 @@ void movePitcherOnMound(void) {
     }
     diff = g_AiLogic.aIMoundLocationX - g_Pitcher.pitcher.x;
     if (diff > 0.0f) {
-        if (diff <= pitcherMoundMoveConsts[2]) {
+        if (diff <= pitcherMoundMoveLimitsAndSteps[2]) {
             g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
         } else {
-            g_Pitcher.pitcher.x += pitcherMoundMoveConsts[2];
+            g_Pitcher.pitcher.x += pitcherMoundMoveLimitsAndSteps[2];
         }
     } else {
-        if (diff >= -pitcherMoundMoveConsts[2]) {
+        if (diff >= -pitcherMoundMoveLimitsAndSteps[2]) {
             g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
         } else {
-            g_Pitcher.pitcher.x -= pitcherMoundMoveConsts[2];
+            g_Pitcher.pitcher.x -= pitcherMoundMoveLimitsAndSteps[2];
         }
     }
 }

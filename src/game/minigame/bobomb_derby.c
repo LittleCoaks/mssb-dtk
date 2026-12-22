@@ -33,7 +33,7 @@ extern void SetGameStatus(GAME_STATUS status);
 extern u8 lbl_800EFBA4[0x10];
 extern void minigames_shufflePlayOrder(void);
 extern void minigameQueueHudEvent(int a, int b);
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 lbl_3_common_bss_32220[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
@@ -323,7 +323,7 @@ void bOD_PrepareNextBatter(void) {
         }
         break;
     default:
-        animRelated[0xB6] = 1;
+        g_MatchHudState[0xB6] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -409,7 +409,7 @@ void bOD_EndTurn(void) {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 
-    animRelated[0xB7] = 1;
+    g_MatchHudState[0xB7] = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174

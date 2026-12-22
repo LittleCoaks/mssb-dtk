@@ -24,7 +24,7 @@ extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
 extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
 extern void processBallFielderCollision(u8 fielderIndex);
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern f32 stadiumObjectHitSpeedKept[6];
 extern f32 lbl_3_data_6124[3];
 static const f32 lbl_3_rodata_590 = 0.0f;
@@ -42,7 +42,7 @@ extern f32 defaultBallGravity;
 extern u8 defaultBallAirResistance;
 extern VecXZ fieldingStartingCoords_regular[9];
 extern VecXZ base_MoundCoordinates[5];
-extern f32 ballEnergyAndBobbleConsts[11];
+extern f32 ballEnergyKnockbackBobbleFactors[11];
 extern f32 fielderHitboxesForGarlicKnockout[5];
 extern void makeSoundOfBallBouncing(void);
 typedef struct {
@@ -709,11 +709,11 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     fielding_setHeldBallOffset();
 
     if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) {
-        g_Ball.ballEnergy *= ballEnergyAndBobbleConsts[1];
+        g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[1];
         if (g_Ball.framesSinceLastBounce == 1) {
-            g_Ball.ballEnergy *= ballEnergyAndBobbleConsts[2];
+            g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[2];
         }
-        if (g_Ball.ballEnergy < ballEnergyAndBobbleConsts[0]) {
+        if (g_Ball.ballEnergy < ballEnergyKnockbackBobbleFactors[0]) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
             g_Ball.ballEnergy = 0.0f;
         }
@@ -2615,7 +2615,7 @@ void ballCollisionLogic(void) {
         collKind == BALL_COLLISION_TYPE_ROUGH_TERRAIN || collKind == BALL_COLLISION_TYPE_WATER || collKind == 0x22 ||
         collKind == 0x32) {
         if (g_Ball.ballIsRollingIndicator == 0) {
-            ballCollisionBurst_spawn(collKind, animRelated[0xCA], &g_Ball.AtBat_Contact_BallPos, &g_Ball.physicsSubstruct.velocity);
+            ballCollisionBurst_spawn(collKind, g_MatchHudState[0xCA], &g_Ball.AtBat_Contact_BallPos, &g_Ball.physicsSubstruct.velocity);
         } else if (collKind == BALL_COLLISION_TYPE_WATER) {
             handleBallRollInWater(&g_Ball.AtBat_Contact_BallPos, &g_Ball.physicsSubstruct.velocity);
         }

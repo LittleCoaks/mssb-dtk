@@ -1265,7 +1265,7 @@ common:
                 goto pick;
             }
         } else if (sound_crowd_EffectsStruct._32 == 2) {
-            if (animRelated[MATCH_HUD_SCOUT_MISSION] != 0) {
+            if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] != 0) {
                 sound_crowd_EffectsStruct._32 = 2;
                 track = 0x12;
                 goto pick;

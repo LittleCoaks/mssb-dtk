@@ -81,7 +81,7 @@ MiniGameStruct g_Minigame;
 
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern int fn_8004FDE8(int, int);
 extern int getCursorCharacter(int);
 extern struct {
@@ -784,7 +784,7 @@ void minigames_init(void) {
         g_Minigame.playerSlots.superstarBoostInd[i] = 0;
     }
     g_Minigame.charLoadStartedInd = 0;
-    animRelated[0xB9] = 0;
+    g_MatchHudState[0xB9] = 0;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
         g_Minigame.challengeModeInd = TRUE;
         g_Minigame.selectSlotState[g_d_GameSettings._35] = scoutState.humanTeam = g_d_GameSettings._35;
@@ -800,7 +800,7 @@ void minigames_init(void) {
 void minigames_0x1B(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        animRelated[0xD8] = 0;
+        g_MatchHudState[0xD8] = 0;
         sound_crowd_EffectsStruct._2C = 0;
         g_GameLogic._125++;
         break;
@@ -813,7 +813,7 @@ void minigames_0x25(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
         minigames_setupChallengeRoster();
-        animRelated[0xD8] = 0;
+        g_MatchHudState[0xD8] = 0;
         g_GameLogic._125++;
         break;
     }
@@ -973,7 +973,7 @@ void minigameSelectSwitcher(void) {
         g_GameLogic.framesInGameStatus_copy = 0;
         break;
     case TRANSITION_CALCULATION_TYPE_3:
-        if (animRelated[0xBB] == 0) {
+        if (g_MatchHudState[0xBB] == 0) {
             g_GameLogic._125++;
         }
         break;
@@ -1019,7 +1019,7 @@ void minigameSelectSwitcher(void) {
 void minigameSelectMenuUpdate(void) {
     InputStruct* input = &g_Controls[lbl_80366158[0x27]];
 
-    if (animRelated[0xBB] == 0) {
+    if (g_MatchHudState[0xBB] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             u8 id = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
 
@@ -1053,7 +1053,7 @@ void minigameSelectMenuUpdate(void) {
     } else {
         g_Minigame.grandPrixInd = FALSE;
     }
-    animRelated[0xB9] = g_Minigame.selectMenuCursor;
+    g_MatchHudState[0xB9] = g_Minigame.selectMenuCursor;
 }
 
 void toyFieldCharSelectSwitcher(void) {
@@ -2480,7 +2480,7 @@ void minigameEndSwitcher(void) {
 
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        animRelated[0xB8] = 0;
+        g_MatchHudState[0xB8] = 0;
         g_Minigame.endSequencePhase = 1;
         g_Minigame.newRecordInd = FALSE;
         g_Minigame.difficultyUnlockedInd = 0;
@@ -2545,7 +2545,7 @@ void minigameEndSwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
-            animRelated[0xB8] = 1;
+            g_MatchHudState[0xB8] = 1;
         }
         if (g_Minigame.difficultyUnlockedInd == 1) {
             if (g_GameLogic.framesInGameStatus > 300) {
@@ -3339,7 +3339,7 @@ void minigamePauseHelpUpdate(void) {
         }
         break;
     case 4:
-        if (animRelated[0xC4] == 0) {
+        if (g_MatchHudState[0xC4] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
                 pauseControl.stateFrames = 0;
@@ -3746,7 +3746,7 @@ void minigames_0x27(void) {
     case TRANSITION_CALCULATION_TYPE_0:
         g_Minigame.grandPrixFinalHumanCount = g_Minigame.humanPlayerCount;
         g_Minigame.grandPrixFinalInd = TRUE;
-        animRelated[0xB8] = 0;
+        g_MatchHudState[0xB8] = 0;
         if (g_Minigame.humanPlayerCount == 1) {
             minigameGrandPrixCheckWin();
         }
@@ -3756,7 +3756,7 @@ void minigames_0x27(void) {
     case TRANSITION_CALCULATION_TYPE_1:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
-            animRelated[0xB8] = 1;
+            g_MatchHudState[0xB8] = 1;
         }
         if (g_GameLogic.framesInGameStatus_copy > 300) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;

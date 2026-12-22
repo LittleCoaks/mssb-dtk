@@ -20,7 +20,7 @@ extern struct {
     u8 lineupChanged[TEAMS_PER_GAME];
 } pauseControl;
 
-extern s16 staminaConsts[];
+extern s16 pitcherStaminaChangesAndPenalties[];
 extern int getAdjustedPitcherStamina(int team, int rosterID, int flag);
 
 typedef struct {
@@ -117,11 +117,11 @@ BOOL staminaRelated(void) {
     int nDiff;
     int pos;
 
-    if (getAdjustedPitcherStamina(team, pitcher, 0) >= staminaConsts[3]) {
+    if (getAdjustedPitcherStamina(team, pitcher, 0) >= pitcherStaminaChangesAndPenalties[3]) {
         return 0;
     }
     for (i = 0, nCand = 0; i < 9; i++) {
-        if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) >= staminaConsts[3]) {
+        if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) >= pitcherStaminaChangesAndPenalties[3]) {
             cand[nCand].rosterID = i;
             nCand++;
         }

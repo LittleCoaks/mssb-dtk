@@ -20,7 +20,7 @@
 #include "HugeAnimStruct.h"
 
 extern u8 fielderAIThrowDecisionFrames[2];
-extern f32 throwSpecialSpeedConsts[3];
+extern f32 smashStealLaserThrowModifiers[3];
 extern void starSparks_startForFieldingAbility(void* anim, int state);
 extern u8 fielderAINormalThrowProb[2];
 extern s16 fielderAIThrowFramesMargin;
@@ -33,7 +33,7 @@ typedef struct {
 } BodyCheckBallAngles;
 extern BodyCheckBallAngles bodyCheckBallAngles[4];
 extern u8 bodyCheckAnimFrames[54][4];
-extern f32 bodyCheckKnockbackConsts[2];
+extern f32 bodyCheckKnockbackSpeedAndDecay[2];
 extern s16 bodyCheckStatus2Frames;
 void fn_8004AFA8(int index);
 void fn_8004AE18(int index);
@@ -371,14 +371,14 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
         break;
     }
     if (g_FieldingLogic.smashThrowInd != 0) {
-        reduceGravity = throwSpecialSpeedConsts[0];
+        reduceGravity = smashStealLaserThrowModifiers[0];
         if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_STEAL && g_Ball.fielderWBallIndex == 1 &&
             g_Ball.framesSinceHit <= 130) {
-            speed *= throwSpecialSpeedConsts[1];
+            speed *= smashStealLaserThrowModifiers[1];
         }
     }
     if (g_FieldingLogic.laserThrowInFlight != 0) {
-        speed *= throwSpecialSpeedConsts[2];
+        speed *= smashStealLaserThrowModifiers[2];
     }
     loopCounter = 0;
     groundY = 0.0f;
@@ -946,7 +946,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
             } else {
                 fielder->bodyCheckStatus = 3;
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
-                fielder->knockOutVelo = bodyCheckKnockbackConsts[0];
+                fielder->knockOutVelo = bodyCheckKnockbackSpeedAndDecay[0];
                 fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->baseOn2]._4;
             }
         }
@@ -963,7 +963,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         }
         if (fielder->bodyCheckStatus == 3) {
             getComponentsFromSAng(fielder->knockOutAngle, &compX, &compZ);
-            fielder->knockOutVelo = fielder->knockOutVelo * bodyCheckKnockbackConsts[1];
+            fielder->knockOutVelo = fielder->knockOutVelo * bodyCheckKnockbackSpeedAndDecay[1];
             fielder->velocityX = compX * fielder->knockOutVelo;
             fielder->velocityZ = compZ * fielder->knockOutVelo;
             fielder->currentVelocity = fielder->knockOutVelo;

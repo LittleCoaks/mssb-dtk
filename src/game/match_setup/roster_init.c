@@ -12,7 +12,7 @@ extern int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int
 extern u8 batterRunDelayFrames;
 extern s16 lbl_3_data_460C[6];
 extern s8 lineUpInfoStruct[2][9][4];
-extern f32 shopItemStatMultipliers[12];
+extern f32 shopItemStatBoosts[12];
 extern f32 ModifiedSpeedArray[2][22];
 extern const s16 FielderHitboxConsts[55][8];
 extern s16 barrelCollisionHitboxes[54];
@@ -58,24 +58,24 @@ void initRosterForMatch(void) {
     if (!g_d_GameSettings.exhibitionMatchInd) {
         for (i = 0; i < 9; i++) {
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_NICE_BAT] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).SlapContactSize *= shopItemStatMultipliers[0];
-                HUMAN_ROSTER_STATS(i).ChargeContactSize *= shopItemStatMultipliers[0];
+                HUMAN_ROSTER_STATS(i).SlapContactSize *= shopItemStatBoosts[0];
+                HUMAN_ROSTER_STATS(i).ChargeContactSize *= shopItemStatBoosts[0];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_POWER_BAT] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).SlapHitPower *= shopItemStatMultipliers[2];
-                HUMAN_ROSTER_STATS(i).ChargeHitPower *= shopItemStatMultipliers[2];
+                HUMAN_ROSTER_STATS(i).SlapHitPower *= shopItemStatBoosts[2];
+                HUMAN_ROSTER_STATS(i).ChargeHitPower *= shopItemStatBoosts[2];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPER_BALL] != 0 ||
                 g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPER_BALL] != 0) {
-                HUMAN_ROSTER_STATS(i).CurveBallSpeed += (u8)shopItemStatMultipliers[4];
-                HUMAN_ROSTER_STATS(i).FastBallSpeed += (u8)shopItemStatMultipliers[4];
-                HUMAN_ROSTER_STATS(i).Curve *= shopItemStatMultipliers[5];
+                HUMAN_ROSTER_STATS(i).CurveBallSpeed += (u8)shopItemStatBoosts[4];
+                HUMAN_ROSTER_STATS(i).FastBallSpeed += (u8)shopItemStatBoosts[4];
+                HUMAN_ROSTER_STATS(i).Curve *= shopItemStatBoosts[5];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).ThrowingArm *= shopItemStatMultipliers[7];
+                HUMAN_ROSTER_STATS(i).ThrowingArm *= shopItemStatBoosts[7];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_DASH_SPIKES] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).Speed *= shopItemStatMultipliers[8];
+                HUMAN_ROSTER_STATS(i).Speed *= shopItemStatBoosts[8];
             }
 
             if (HUMAN_ROSTER_STATS(i).CharID == CHAR_ID_MARIO) {

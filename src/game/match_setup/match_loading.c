@@ -151,10 +151,10 @@ void loadMatchFiles(void) {
         g_UnkSimulation_31AC0.step++;
         // fallthrough
     case 1:
-        animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
+        g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
         if (fn_80020218()) {
             if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
-                animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
+                g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
                 g_UnkSimulation_31AC0.step++;
             }
         } else {
@@ -261,7 +261,7 @@ void loadMinigameFiles(void) {
     switch (g_UnkSimulation_31AC0.step) {
     case 0:
         item->state = 0;
-        animRelated[0xD8] = 0;
+        g_MatchHudState[0xD8] = 0;
         g_UnkSimulation_31AC0.step++;
         break;
     case 1:
@@ -539,10 +539,10 @@ void QueueTextToDisplay(int banner) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && banner == HUD_BANNER_SIDE_OVER) {
-        if (animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
+        if (g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
             return;
         }
-        animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
+        g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
     }
     if (g_GameLogic.playOver != 0) {
         return;

@@ -18,7 +18,7 @@ extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
 extern u8 baserunningPractice_activeRunners[16];
 extern void *practice_instructions_baserunningPtrs[4];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern void practiceLogicRelatedPause(void);
 extern int loadGuidedPractice(void);
@@ -43,7 +43,7 @@ void baseRunningPracticeControl(void) {
             g_Practice.baserunningActiveRunners[2] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + 2];
             g_Practice.baserunningActiveRunners[3] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + 3];
             practiceSetupRunnerStatus();
-            animRelated[0x9A] = 0;
+            g_MatchHudState[0x9A] = 0;
             highLevelSimulationFlag[2] = 0;
             g_Practice.characterLoadStarted = FALSE;
             updatePracticeTransitionState(PRACTICE_STATE_1);
@@ -111,7 +111,7 @@ void practiceRel(void) {
             g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
         }
         practiceSetupRunnerStatus();
-        animRelated[0x9A] = 0;
+        g_MatchHudState[0x9A] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         updatePracticeTransitionState(PRACTICE_STATE_1);

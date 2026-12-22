@@ -80,9 +80,9 @@ void graphicsFunction_nonMiniGame(void) {
 
 // .text:0x0006C150 size:0x88 mapped:0x806AB1E4
 void initMatchAnimationState(void) {
-    *(s16*)&animRelated[MATCH_HUD_LOAD_BATTER_CHAR] = -1;
-    *(s16*)&animRelated[MATCH_HUD_LOAD_NEXT_BATTER_CHAR] = -1;
-    *(s16*)&animRelated[MATCH_HUD_LOAD_NEXT_BATTER_CHAR_2] = -1;
+    *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_BATTER_CHAR] = -1;
+    *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_NEXT_BATTER_CHAR] = -1;
+    *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_NEXT_BATTER_CHAR_2] = -1;
     fn_3_6916C();
     resetPlayAnimationStates();
     initMatchHud();
@@ -102,16 +102,16 @@ void clearInningOverBannerFlag(void) {
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
 void clearVsMatchupFlag(void) {
     fn_3_B93C8(1);
-    animRelated[MATCH_HUD_VS_MATCHUP] = 0;
+    g_MatchHudState[MATCH_HUD_VS_MATCHUP] = 0;
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
 void resetPlayAnimFlags(void) {
-    *(s16*)&animRelated[0x90] = -1;
-    *(s16*)&animRelated[0x92] = 0;
-    animRelated[MATCH_HUD_OUT_BANNERS] = 0;
-    animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 0;
-    animRelated[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
+    *(s16*)&g_MatchHudState[0x90] = -1;
+    *(s16*)&g_MatchHudState[0x92] = 0;
+    g_MatchHudState[MATCH_HUD_OUT_BANNERS] = 0;
+    g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 0;
+    g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
 }
 
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094

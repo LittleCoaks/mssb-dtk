@@ -89,7 +89,7 @@ typedef struct CamDrawItem {
 
 extern CamAux* g_pCutsceneState;
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 lbl_80366158[0x30];
 extern SceneChangeState lbl_8037169C;
 
@@ -2924,7 +2924,7 @@ BOOL fn_3_FDB30(void) {
     CamScript* ctx = CTX;
     GameInitVariables* gs = &g_d_GameSettings;
     GameControlsStruct* gl = &g_GameLogic;
-    u8* anim = animRelated;
+    u8* anim = g_MatchHudState;
     int trackerB = g_Challenge.captain;
     int trackerA = g_Challenge.difficulty;
     int value;

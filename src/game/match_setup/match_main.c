@@ -132,7 +132,7 @@ void initMatchSettingsAndStartLoad(void) {
     hugeAnimStruct.actorTables[3] = NULL;
     hugeAnimStruct._307C = 0;
     hugeAnimStruct._307D = 0;
-    animRelated[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
+    g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
     g_d_GameSettings._55 = 0;
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
@@ -158,7 +158,7 @@ void initMatchSettingsAndStartLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        animRelated[0xD7] = 0;
+        g_MatchHudState[0xD7] = 0;
         currentDrawingItem->func = loadMinigameFiles;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         currentDrawingItem->func = loadPracticeFiles;
@@ -354,7 +354,7 @@ void exitToMenuControl(void) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
         pauseAnimations();
-        animRelated[MATCH_HUD_REMOVE_ALL] = 1;
+        g_MatchHudState[MATCH_HUD_REMOVE_ALL] = 1;
         if (g_d_GameSettings.minigamesEnabled) {
             soundBank_unloadMinigamePlayers();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {

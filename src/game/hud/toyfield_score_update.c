@@ -13,8 +13,8 @@ extern void toyfield_offScreenCharacterImage_loadFn(void);
 
 // .text:0x0009143C size:0xE4 mapped:0x806D04D0
 void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && animRelated[MATCH_HUD_LIVE_BALL_SHOWN] == 0) {
-        animRelated[MATCH_HUD_LIVE_BALL_SHOWN] = 1;
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_MatchHudState[MATCH_HUD_LIVE_BALL_SHOWN] == 0) {
+        g_MatchHudState[MATCH_HUD_LIVE_BALL_SHOWN] = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             insertSceneTask(outsIndicator_init, 2);
         }
@@ -22,11 +22,11 @@ void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {
             insertSceneTask(toyfield_offScreenCharacterImage_loadFn, 2);
         }
     }
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && animRelated[MATCH_HUD_RUN_SCORED] != 0) {
-        if (animRelated[MATCH_HUD_SCORE_POPUP] == 0) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && g_MatchHudState[MATCH_HUD_RUN_SCORED] != 0) {
+        if (g_MatchHudState[MATCH_HUD_SCORE_POPUP] == 0) {
             insertSceneTask(graphics_ShowScoreUpdateOnRBI_initial, 2);
         } else {
-            animRelated[MATCH_HUD_SCORE_POPUP] = 2;
+            g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 2;
         }
     }
 }

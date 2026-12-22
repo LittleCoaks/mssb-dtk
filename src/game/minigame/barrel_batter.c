@@ -34,7 +34,7 @@ extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
 extern u8 cost_15_bB_pitchesPerRound_solo[12];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern void minigames_shufflePlayOrder(void);
 extern void minigameQueueHudEvent(int a, int b);
 
@@ -265,7 +265,7 @@ void bB_startTurn(void) {
         }
         break;
     default:
-        animRelated[0xB6] = 1;
+        g_MatchHudState[0xB6] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -339,7 +339,7 @@ void barrelBatterTransitionToMainFunction(void) {
                 bB_startDropAll();
             }
             barrelBatter_stopBarrelExplosions();
-            animRelated[0xB7] = 1;
+            g_MatchHudState[0xB7] = 1;
         }
         break;
     }

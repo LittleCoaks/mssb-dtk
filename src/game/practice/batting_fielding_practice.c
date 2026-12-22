@@ -24,7 +24,7 @@
 // after pause_menu.c and the main reader there.
 PracticeStruct g_Practice;
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern u8 lbl_80354768[];
 #define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
@@ -102,8 +102,8 @@ void fieldingPracticeRelated(void) {
         initializeInMemRunner(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        animRelated[0x9A] = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.aIEnabled = TRUE;
         g_Practice.practiceBatterHandedness = 1;
@@ -657,8 +657,8 @@ void battingPracticeSwitcher(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        animRelated[0x9A] = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         fn_80011BE4(9);

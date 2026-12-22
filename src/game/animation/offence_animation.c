@@ -11,7 +11,7 @@
 extern AnimScreenState* g_pCutsceneState;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 runnerHiddenAtBat[8];
 extern void resetAnimationRelatedPointers(void);
 extern void AnimBlr(void);
@@ -121,7 +121,7 @@ void hideAllRunnerModels(void) {
 // .text:0x0006C42C size:0x28
 void fn_3_6C42C(void) {
     BALL_MODELS[4].visible = FALSE;
-    *(s16*)&animRelated[0x90] = -1;
+    *(s16*)&g_MatchHudState[0x90] = -1;
 }
 
 // .text:0x0006C428 size:0x4

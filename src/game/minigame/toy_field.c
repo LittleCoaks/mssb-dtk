@@ -71,7 +71,7 @@ extern int soundBank_loadMinigamePlayersStep(void);
 extern int camScript_isFinished(void);
 extern u8 lbl_3_data_21270;
 extern u8 us80893314[8];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern void minigamePauseHelpUpdate(void);
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
 extern void pauseMenu_setScreen(int arg0);
@@ -681,7 +681,7 @@ void toyFieldTransitionToMinigameStart(void) {
     g_Scores._pad_AC = evaluateInningCondition(g_Scores.Inning);
     g_BallsStrikesOuts.outs = 0;
     g_BallsStrikesOuts.storedOuts = 0;
-    animRelated[0xD5] = 1;
+    g_MatchHudState[0xD5] = 1;
     g_Minigame.turnNumberWithinRound = 0;
     g_Minigame.toyField_maxOuts = 3;
     g_Minigame.panelHitInd = FALSE;

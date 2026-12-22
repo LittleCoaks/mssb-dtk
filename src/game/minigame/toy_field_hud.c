@@ -24,7 +24,7 @@
 #include "main/frontend/menu_header.h"
 
 extern u16 minigameSoundIDs[];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 menuNumber[0x28];
 extern u8 toyFieldHazardSoundMix[];
 extern u16 stadiumHazardSoundIDs[16];
@@ -408,7 +408,7 @@ void toyfield_drawHud(void) {
         fn_3_EDA3C();
         return;
     }
-    animRelated[0xDA] = 0;
+    g_MatchHudState[0xDA] = 0;
     manageEventStates();
     toyfield_hud_turns_diamondMap();
     toyField_hud_scores_BallsStrikesOuts();
@@ -416,7 +416,7 @@ void toyfield_drawHud(void) {
     if (g_Minigame.framesSincePanelHit == 1) {
         insertSceneTask(toyFieldHud_ballResultBannerInit, 2);
     }
-    if (g_Minigame.panelHitInd != 0 && animRelated[0xD6] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
+    if (g_Minigame.panelHitInd != 0 && g_MatchHudState[0xD6] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         ((MinigameHudScene*)insertSceneTask(fn_3_EA8FC, 2))->_18 = 1;
         insertSceneTask(toyField_updateScoreHud, 2);
     }
@@ -458,25 +458,25 @@ void toyfield_drawHud(void) {
 // .text:0x000EDA3C size:0x2D4
 void fn_3_EDA3C(void) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_MINIGAME_SELECT && g_GameLogic.gameStatus <= GAME_STATUS_0x20 &&
-        animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
+        g_MatchHudState[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
         insertSceneTask(initMenuHeaderScene, 2);
         SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
-            if (animRelated[0xDC] == 0) {
+            if (g_MatchHudState[0xDC] == 0) {
                 insertSceneTask(fn_80051D00, 2);
-                animRelated[0xDC] = 1;
+                g_MatchHudState[0xDC] = 1;
             }
-            if (animRelated[0xDA] != 1) {
+            if (g_MatchHudState[0xDA] != 1) {
                 insertSceneTask(minigameHudCharSelectInit, 2);
             }
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_2) {
-            if (animRelated[0xDC] == 0 && g_Minigame.charSelectState != 5 && g_Minigame.charSelectState != 8) {
+            if (g_MatchHudState[0xDC] == 0 && g_Minigame.charSelectState != 5 && g_Minigame.charSelectState != 8) {
                 insertSceneTask(fn_80051D00, 2);
-                animRelated[0xDC] = 1;
+                g_MatchHudState[0xDC] = 1;
             }
             if (g_Minigame.charSelectState == 1 && g_GameLogic.framesInGameStatus_copy == 1) {
                 insertSceneTask(minigameHudExtraOpponentInit, 2);
@@ -484,7 +484,7 @@ void fn_3_EDA3C(void) {
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_7) {
             fn_80050F78(1);
-            animRelated[0xDC] = 0;
+            g_MatchHudState[0xDC] = 0;
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_3 && g_GameLogic.framesInGameStatus_copy == 1) {
             messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
@@ -497,7 +497,7 @@ void fn_3_EDA3C(void) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_2 && g_GameLogic.framesInGameStatus_copy == 1) {
             insertSceneTask(minigameHudHelpInit, 2);
             SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
-            if (g_d_GameSettings.exhibitionMatchInd == 0 && animRelated[0xD9] == 0) {
+            if (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[0xD9] == 0) {
                 insertSceneTask(minigameHudBannerInit, 2);
             }
         }
@@ -506,10 +506,10 @@ void fn_3_EDA3C(void) {
 
 // .text:0x000ED818 size:0x224
 void toyField_hud_scores_BallsStrikesOuts(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && animRelated[0xA5] == 0) {
-        animRelated[0xA5] = 1;
-        animRelated[0xA6] = 0;
-        animRelated[0xA7] = 0xFF;
+    if (g_GameLogic.hudElementLoadingInd != 0 && g_MatchHudState[0xA5] == 0) {
+        g_MatchHudState[0xA5] = 1;
+        g_MatchHudState[0xA6] = 0;
+        g_MatchHudState[0xA7] = 0xFF;
         insertSceneTask(init_BallStrikeOutHud, 2);
         ((MinigameHudScene*)insertSceneTask(fn_3_EA8FC, 2))->_18 = 0;
         insertSceneTask(fn_3_EB6E0, 2);
@@ -518,33 +518,33 @@ void toyField_hud_scores_BallsStrikesOuts(void) {
         g_Minigame.toyField_pointMultiplier > 1 && g_Pitcher.nPitchesThisAB == 0) {
         insertSceneTask(toyField_draw_theCoinsBesideThe_CoinsX2_Graphic, 2);
     }
-    if (animRelated[0xA5] != 0 && animRelated[0xA6] < 0xFF) {
-        if (animRelated[0xA6] < 0xF0) {
-            animRelated[0xA6] += 0x10;
+    if (g_MatchHudState[0xA5] != 0 && g_MatchHudState[0xA6] < 0xFF) {
+        if (g_MatchHudState[0xA6] < 0xF0) {
+            g_MatchHudState[0xA6] += 0x10;
         } else {
-            animRelated[0xA6] = 0xFF;
+            g_MatchHudState[0xA6] = 0xFF;
         }
     }
-    if (animRelated[0xA7] != 0 && animRelated[0xA7] < 0xFF) {
-        if (animRelated[0xA7] <= 0x10) {
-            animRelated[0xA7] = 0;
-            animRelated[0xA5] = 0;
+    if (g_MatchHudState[0xA7] != 0 && g_MatchHudState[0xA7] < 0xFF) {
+        if (g_MatchHudState[0xA7] <= 0x10) {
+            g_MatchHudState[0xA7] = 0;
+            g_MatchHudState[0xA5] = 0;
         } else {
-            animRelated[0xA7] -= 0x10;
+            g_MatchHudState[0xA7] -= 0x10;
         }
-    } else if (animRelated[0xA5] != 0) {
+    } else if (g_MatchHudState[0xA5] != 0) {
         if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
-            animRelated[0xA7] = 0;
-            animRelated[0xA5] = 0;
+            g_MatchHudState[0xA7] = 0;
+            g_MatchHudState[0xA5] = 0;
         } else if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_DEFAULT &&
                    g_GameLogic.gameStatus != GAME_STATUS_PAUSED &&
                    g_GameLogic.gameStatus != GAME_STATUS_HOW_TO_PLAY_SCREEN) {
-            animRelated[0xA7] = 0xF0;
+            g_MatchHudState[0xA7] = 0xF0;
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED && pauseControl.state == 1) {
         insertSceneTask(pauseOptionList_init, 2);
-        if (animRelated[0xAA] == 0) {
+        if (g_MatchHudState[0xAA] == 0) {
             insertSceneTask(pauseSubPanel_init, 2);
         }
     }
@@ -573,7 +573,7 @@ void toyFieldHud_ballResultBannerInit(void) {
 void fn_3_ED6E0(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2 ||
+    if (g_MatchHudState[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2 ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         if (g_Minigame.toyField_runsScored != 0) {
             insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
@@ -608,7 +608,7 @@ void toyFieldDrawRelated_miniMap(void) {
 void fn_3_ED4FC(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.hudLoadingRelated != 0 ||
+    if (g_MatchHudState[0x96] != 0 || g_GameLogic.hudLoadingRelated != 0 ||
         g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         removeGraphicsElementFromScene(scene);
@@ -630,7 +630,7 @@ void toyField_draw_theCoinsBesideThe_CoinsX2_Graphic(void) {
 void fn_3_ED2F4(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] == 0) {
+    if (g_MatchHudState[0x96] == 0) {
         if (g_UnkSound_32718._07 == 0) {
             OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             if (scene->state == 0) {
@@ -661,7 +661,7 @@ void fn_3_ED2A8(void) {
 void fn_3_ED244(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
+    if (g_MatchHudState[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -684,7 +684,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
     scene->_18++;
-    if (animRelated[0x96] != 0 ||
+    if (g_MatchHudState[0x96] != 0 ||
         (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) ||
         OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -699,7 +699,7 @@ void fn_3_ECD48(void) {
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -750,7 +750,7 @@ void fn_3_ECBB0(void) {
     u8* flags = g_Minigame.hudPulseInd;
     u32 i;
 
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -787,7 +787,7 @@ void fn_3_EC804(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u8* flags = g_Minigame.hudPulseInd;
 
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
@@ -831,7 +831,7 @@ void fn_3_EC014(void) {
     u32 i;
     u32 count;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || scene->state == 7) {
+    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || scene->state == 7) {
         if (scene->state != 0 && *sound != SND_ID_ERROR) {
             sndFXKeyOff(*sound);
             sndFXCtrl(*sound, 7, 0);
@@ -999,7 +999,7 @@ void fn_3_EC014(void) {
 
 // .text:0x000EBFD4 size:0x40
 u32 fn_3_EBFD4(void) {
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
+    if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         return TRUE;
     }
@@ -1198,7 +1198,7 @@ void fn_3_EB6E0(void) {
 
 // .text:0x000EB684 size:0x5C
 u32 toyFieldHud_shouldHideScore(void) {
-    if (animRelated[0x96] != 0 || animRelated[0xB7] != 0) {
+    if (g_MatchHudState[0x96] != 0 || g_MatchHudState[0xB7] != 0) {
         return TRUE;
     }
     if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL &&
@@ -1223,7 +1223,7 @@ void toyField_updateScoreHud(void) {
     u32 i;
 
     if (toyFieldHud_shouldHideScore()) {
-        animRelated[0xD6] = 0;
+        g_MatchHudState[0xD6] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
@@ -1234,8 +1234,8 @@ void toyField_updateScoreHud(void) {
             do {
                 flags[i] = 0;
             } while (++i < 4);
-            animRelated[0xD6] = 1;
-            animRelated[0xB7] = 0;
+            g_MatchHudState[0xD6] = 1;
+            g_MatchHudState[0xB7] = 0;
             addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldScoreHudRecords);
             i = 0;
             do {
@@ -1374,13 +1374,13 @@ void fn_3_EA8FC(void) {
 
     if (scene->_18 != 0) {
         if (toyFieldHud_shouldHideScore()) {
-            animRelated[0xD6] = 0;
+            g_MatchHudState[0xD6] = 0;
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
             removeCurrentDrawingItem();
             return;
         }
     } else if (fn_3_EBFD4()) {
-        animRelated[0xD6] = 0;
+        g_MatchHudState[0xD6] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
@@ -1466,7 +1466,7 @@ void fn_3_EA454(void) {
     u32 j;
     s16 points;
 
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && pauseControl.state == 5) {
@@ -1573,7 +1573,7 @@ void toyfield_offScreenCharacterImage(void) {
     int dz;
     s8 slot;
 
-    if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_turnEndState == 0 &&
+    if (g_MatchHudState[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_turnEndState == 0 &&
         g_Minigame.turnOverStatus == 0) {
         s16* bounds = offScreenCharacterBounds;
 
@@ -1655,7 +1655,7 @@ void toyfield_offScreenCharacterImage(void) {
             OFFSCREEN_RECORD(scene, i)->frame = offScreenArrowFrames[dir] << 16;
         }
     } else {
-        animRelated[0x97] = 0;
+        g_MatchHudState[0x97] = 0;
         removeGraphicsElementFromScene(currentDrawingItem);
         removeCurrentDrawingItem();
     }
@@ -1681,12 +1681,12 @@ void minigame_pointsTally(void) {
     u32 i;
 
     if (scene->_18 != 0) {
-        if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
+        if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_0x26) {
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
             removeCurrentDrawingItem();
             return;
         }
-    } else if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
+    } else if (g_MatchHudState[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
