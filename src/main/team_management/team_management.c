@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/team_management.h"
 #include "main/challenge/unlocks.h"
 #include "main/team_management/File_0x80047ce0.h"
@@ -19,61 +18,6 @@
 #include "menus/system/menu_screen.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/menu_header.h"
-
-extern struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 swapSlots[2][2];
-    /* 0x001C */ u8 _001C[0xCF38 - 0x1C];
-    /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID;
-    /* 0xCF3A */ s8 teamThatPaused;
-    /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 charSelectedToBeSwappedCharID[2];
-    /* 0xCF40 */ u8 editingCpuTeam;
-    /* 0xCF41 */ u8 unkCF41;
-    /* 0xCF42 */ u8 onMainPauseMenu;
-    /* 0xCF43 */ u8 onePlayerEditingTeam;
-    /* 0xCF44 */ u8 _CF44;
-    /* 0xCF45 */ u8 removeSceneRequested;
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
-    /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
-    /* 0xCF4C */ u8 prevOnFieldingAlignmentScreen2[2];
-    /* 0xCF4E */ u8 teamConfirmed[2];
-    /* 0xCF50 */ u8 waitingForOtherTeam[2];
-    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
-    /* 0xCF54 */ E(u8, ROSTER_VIEW) prevRosterView[2];
-    /* 0xCF56 */ u8 swapCompleted[2];
-    /* 0xCF58 */ u8 stanceChangeRequested[2];
-    /* 0xCF5A */ u8 _CF5A[0xCF5F - 0xCF5A];
-    /* 0xCF5F */ u8 loadMatchRelInd;
-    /* 0xCF60 */ u8 _CF60;
-    /* 0xCF61 */ u8 zMenuOpen[2];
-    /* 0xCF63 */ u8 zMenuPageLoaded[2];
-    /* 0xCF65 */ u8 zMenuActive[2];
-    /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
-    /* 0xCF69 */ u8 _CF69[0xCF6B - 0xCF69];
-    /* 0xCF6B */ u8 scoutFlagHelpCloseRequested;
-    /* 0xCF6C */ u8 _CF6C[0xCF70 - 0xCF6C];
-    /* 0xCF70 */ u8 scoutFlagHelpOpen;
-    /* 0xCF71 */ u8 starMenuOpen;
-    /* 0xCF72 */ u8 starMenuActive;
-    /* 0xCF73 */ u8 starMenuStepStarted;
-    /* 0xCF74 */ E(u8, STAR_MENU_DRAW_STEP) starMenuDrawStep;
-    /* 0xCF75 */ u8 starMenuCursorPos;
-    /* 0xCF76 */ u8 starMenuPrevCursorPos;
-    /* 0xCF77 */ u8 _CF77;
-    /* 0xCF78 */ E(s16, CHAR_ID) starMenuCharID;
-    /* 0xCF7A */ u8 _CF7A[0xCF7D - 0xCF7A];
-    /* 0xCF7D */ E(u8, SCOUT_FLAG_MENU_STATE) scoutFlagMenuState;
-    /* 0xCF7E */ u8 _CF7E[0xCF92 - 0xCF7E];
-    /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
-    /* 0xCF93 */ u8 _CF93[0xCF9E - 0xCF93];
-    /* 0xCF9E */ u8 inProgress_superStarAPlayer[2];
-    /* 0xCFA0 */ u8 _CFA0;
-    /* 0xCFA1 */ u8 challengeLoadingNormalMatchInd;
-    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];
-} g_TeamManagement;
 
 extern GameSetUpStep gameSetUpStep;
 
@@ -579,7 +523,6 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
     return swapRosterSlot[team];
 }
 
-
 void initTeamManagementScreen(void) {
     s32 i;
     E(u8, TEAM_MENU_TYPE) menuType;
@@ -667,7 +610,6 @@ void initTeamManagementScreen(void) {
 #include "main/ui/File_0x80035ca4.h"
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80062a50.h"
-
 
 /* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
  * declaration at the top of this file. */

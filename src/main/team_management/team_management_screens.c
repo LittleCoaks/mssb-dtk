@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "main/team_management/team_management_screens.h"
 #include "main/challenge/unlocks.h"
@@ -11,49 +10,6 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/system/sub.h"
 #include "musyx/musyx.h"
-
-extern struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 _0018[0xCF3B - 0x0018];
-    /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 charSelectedToBeSwappedCharID[2];
-    /* 0xCF40 */ u8 _CF40[0xCF43 - 0xCF40];
-    /* 0xCF43 */ u8 onePlayerEditingTeam;
-    /* 0xCF44 */ u8 _CF44;
-    /* 0xCF45 */ E(u8, BOOL) removeSceneRequested;
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
-    /* 0xCF4A */ u8 _CF4A[0xCF50 - 0xCF4A];
-    /* 0xCF50 */ E(u8, BOOL) waitingForOtherTeam[2];
-    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
-    /* 0xCF54 */ E(u8, ROSTER_VIEW) prevRosterView[2];
-    /* 0xCF56 */ u8 _CF56[0xCF58 - 0xCF56];
-    /* 0xCF58 */ E(u8, BOOL) stanceChangeRequested[2];
-    /* 0xCF5A */ u8 _CF5A;
-    /* 0xCF5B */ E(u8, BOOL) entryAnimDone[2];
-    /* 0xCF5D */ u8 _CF5D[0xCF61 - 0xCF5D];
-    /* 0xCF61 */ E(u8, BOOL) zMenuOpen[2];
-    /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
-    /* 0xCF65 */ E(u8, BOOL) zMenuActive[2];
-    /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
-    /* 0xCF69 */ u8 _CF69[0xCF70 - 0xCF69];
-    /* 0xCF70 */ u8 scoutFlagHelpOpen;
-    /* 0xCF71 */ E(u8, BOOL) starMenuOpen;
-    /* 0xCF72 */ E(u8, BOOL) starMenuActive;
-    /* 0xCF73 */ E(u8, BOOL) starMenuStepStarted;
-    /* 0xCF74 */ E(u8, STAR_MENU_DRAW_STEP) starMenuDrawStep;
-    /* 0xCF75 */ s8 starMenuCursorPos;
-    /* 0xCF76 */ s8 starMenuPrevCursorPos;
-    /* 0xCF77 */ u8 _CF77;
-    /* 0xCF78 */ E(s16, CHAR_ID) starMenuCharID;
-    /* 0xCF7A */ u8 textBlocks[3];
-    /* 0xCF7D */ u8 _CF7D[0xCF9C - 0xCF7D];
-    /* 0xCF9C */ s16 playerIndexNoVariants;
-    /* 0xCF9E */ E(u8, BOOL) inProgress_superStarAPlayer[2];
-    /* 0xCFA0 */ u8 _CFA0[0xCFA2 - 0xCFA0];
-    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];
-} g_TeamManagement;
 
 extern GameSetUpStep gameSetUpStep;
 extern void makeCursorUnmovable(s32 port);
@@ -1104,7 +1060,6 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;
     gameSetUpStep.stepFlags[9][port] = SET_UP_STEP_DONE;
 }
-
 
 void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
     s8 selection;

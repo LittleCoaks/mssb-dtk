@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/z_menu.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -7,17 +6,6 @@
 #include "main/ui/File_0x80034e20.h"
 #include "main/team_management/team_management_screens.h"
 #include "main/frontend/mb_subfunc.h"
-
-// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
-// for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF3B];
-    /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 _CF3C[0xCF46 - 0xCF3C];
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ u8 _CF48[0xCF63 - 0xCF48];
-    /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
-} g_TeamManagement;
 
 #define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
 

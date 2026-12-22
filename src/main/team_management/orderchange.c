@@ -1,5 +1,4 @@
 #define SQRT2_LINKAGE static
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/orderchange.h"
 #include "main/challenge/unlocks.h"
 #include "main/team_management/roster_copy.h"
@@ -20,39 +19,6 @@ extern u32 menuRandomSeed;
 extern u8 menuFxVolumes[0x10];
 extern menuControlStruct* menuControlVariables;
 extern s16 starMenuSizes[];
-
-// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
-// for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 _0018[0xCF38 - 0x18];
-    /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID;
-    /* 0xCF3A */ u8 _CF3A[0xCF3C - 0xCF3A];
-    /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 _CF3E[0xCF46 - 0xCF3E];
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
-    /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
-    /* 0xCF4C */ u8 prevOnFieldingAlignmentScreen2[2];
-    /* 0xCF4E */ u8 _CF4E[0xCF52 - 0xCF4E];
-    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
-    /* 0xCF54 */ u8 _CF54[0xCF74 - 0xCF54];
-    /* 0xCF74 */ E(u8, STAR_MENU_DRAW_STEP) starMenuDrawStep;
-    /* 0xCF75 */ s8 starMenuCursorPos;
-    /* 0xCF76 */ s8 starMenuPrevCursorPos;
-    /* 0xCF77 */ u8 _CF77[0xCF92 - 0xCF77];
-    /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
-    /* 0xCF93 */ u8 challengeCheckStarsMenuLoadingInd;
-    /* 0xCF94 */ u8 _CF94;
-    /* 0xCF95 */ s8 checkStarsMenuPrevCharIndex;
-    /* 0xCF96 */ s8 checkStarsMenuCharIndex;
-    /* 0xCF97 */ s8 checkStarsMenuPrevStarIndex;
-    /* 0xCF98 */ s8 checkStarsMenuStarIndex;
-    /* 0xCF99 */ E(u8, BOOL) checkStarsMenuCharViewOpen;
-    /* 0xCF9A */ u8 numberOfChallengeStarsForPlayer;
-    /* 0xCF9B */ u8 _CF9B;
-    /* 0xCF9C */ s16 playerIndexNoVariants;
-} g_TeamManagement;
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 

@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/scout_flag_menu.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -9,15 +8,6 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF7D];
-    /* 0xCF7D */ E(u8, SCOUT_FLAG_MENU_STATE) scoutFlagMenuState;
-    /* 0xCF7E */ E(u8, BOOL) scoutFlagMenuStepStarted;
-    /* 0xCF7F */ E(u8, BOOL) scoutFlagMenuRemoveRequested;
-    /* 0xCF80 */ s8 scoutFlagsRequired[PLAYERS_PER_TEAM];
-    /* 0xCF89 */ s8 scoutFlagsAchieved[PLAYERS_PER_TEAM];
-} g_TeamManagement;
 
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;

@@ -1,19 +1,7 @@
 #include "main/team_management/create_team_management_ingame.h"
 #include "main/team_management/File_0x80047fe4.h"
 #include "main/system/scene_task_list.h"
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "static/UnknownHomes_Static.h"
-
-// Only the team-management/pause state this unit touches; see
-// TEAM_MANAGEMENT_LOCAL_VIEW for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF38];
-    /* 0xCF38 */ u16 teamManagementProcessID;
-    /* 0xCF3A */ s8 teamThatPaused;
-    /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 _CF3C[0xCF42 - 0xCF3C];
-    /* 0xCF42 */ u8 onMainPauseMenu;
-} g_TeamManagement;
 
 void createTeamManagementScreen_inGame(u32 priority, s8 team, u8 player) {
     insertSceneTask(updateTeamManagementProcess, priority);

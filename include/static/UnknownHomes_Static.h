@@ -581,7 +581,8 @@ typedef enum _ROSTER_VIEW {
 
 typedef struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4]; // indexed by Static_Stats_Tables.playerNumberByPort
-    /* 0x0018 */ u8 _0018[0xCF38 - 0x18];
+    /* 0x0018 */ u8 swapSlots[2][2];
+    /* 0x001C */ u8 _001C[0xCF38 - 0x1C];
     /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID; // 0x80336718
     /* 0xCF3A */ s8 teamThatPaused;                 // -1 before a team is chosen
     /* 0xCF3B */ u8 playerWhoPaused;
@@ -633,7 +634,7 @@ typedef struct {
     /* 0xCF89 */ s8 scoutFlagsAchieved[9];
     /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
     /* 0xCF93 */ u8 challengeCheckStarsMenuLoadingInd;
-    /* 0xCF94 */ u8 _CF94;
+    /* 0xCF94 */ E(u8, BOOL) checkStarsMenuRemoveRequested; // set when the close animation ends
     /* 0xCF95 */ s8 checkStarsMenuPrevCharIndex;
     /* 0xCF96 */ s8 checkStarsMenuCharIndex;
     /* 0xCF97 */ s8 checkStarsMenuPrevStarIndex;
@@ -646,12 +647,12 @@ typedef struct {
     /* 0xCFA0 */ u8 _CFA0;
     /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd; // challenge: set on resuming saved teams, cleared once copied back
     /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];   // per port
-    /* 0xCFA6 */ u8 _CFA6[0x24C98 - 0xCFA6];
-} TeamManagementState_s; // size: 0x24C98
+} TeamManagementState_s; // size: 0xCFA8
 
-// A unit may define TEAM_MANAGEMENT_LOCAL_VIEW and declare its own, smaller
-// view of this object: MWCC 2.6 only keeps loads of other globals ordered
-// after stores into an object whose declared size is below 0xFFFF bytes.
+// The object is 0x24C98 bytes and nothing is known to use the rest. The type
+// stops here because MWCC 2.6 only keeps loads of other globals ordered after
+// stores into an object whose declared size is below 0xFFFF bytes. A unit that
+// defines TEAM_MANAGEMENT_LOCAL_VIEW declares the object itself.
 #ifndef TEAM_MANAGEMENT_LOCAL_VIEW
 extern TeamManagementState_s g_TeamManagement;
 #endif

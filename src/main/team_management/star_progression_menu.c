@@ -1,5 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
-
 #include "main/team_management/star_progression_menu.h"
 #include "main/challenge/challenge_progress.h"
 
@@ -10,21 +8,6 @@
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-
-// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
-// for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF7A];
-    /* 0xCF7A */ u8 textBlocks[3];
-    /* 0xCF7D */ u8 _CF7D[0xCF92 - 0xCF7D];
-    /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
-    /* 0xCF93 */ u8 _CF93[0xCF96 - 0xCF93];
-    /* 0xCF96 */ s8 checkStarsMenuCharIndex;
-    /* 0xCF97 */ u8 _CF97[0xCF9A - 0xCF97];
-    /* 0xCF9A */ u8 numberOfChallengeStarsForPlayer;
-    /* 0xCF9B */ u8 _CF9B;
-    /* 0xCF9C */ s16 playerIndexNoVariants;
-} g_TeamManagement;
 
 #define REC(scene, k) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (k)].object)
 #define REC_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
