@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_star_missions.h"
 
 /*
@@ -415,5 +416,29 @@ typedef struct TeamStarTexture {
 
 extern TeamStarTexture teamStarTexture;
 extern MenuWorkBuffer menuWorkBuffer;
+
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
+
+extern MenuWorkBuffer *menuWork;       // &menuWorkBuffer
+extern LargeMenuTable *largeMenuTable; // &menuWorkBuffer.large
+extern SmallMenuTable *smallMenuTable; // &menuWorkBuffer.small
+
+// superstarUnlocked (main/challenge/unlocks.h), the unlock flags kept in the save options.
+typedef struct UnlockFlags {
+    /* 0x00 */ E(u8, BOOL) starUnlocked[NUM_CHOOSABLE_CHARACTERS]; // by CHAR_ID
+    /* 0x36 */ u8 _36[0xC6 - 0x36];
+    /* 0xC6 */ E(u8, BOOL) challengeCleared[6][4]; // [captain][difficulty]; the Records trophies
+    /* 0xDE */ u8 clearsByCaptain[6];
+    /* 0xE4 */ E(u8, BOOL) clearedDifficulty[4];
+    /* 0xE8 */ E(u8, BOOL) clearedCaptain[6];
+    /* 0xEE */ u8 _EE[0xF4 - 0xEE];
+    /* 0xF4 */ E(u8, BOOL) bowserUnlocked; // as a Challenge captain
+    /* 0xF5 */ E(u8, BOOL) bowsersCastleUnlocked;
+    /* 0xF6 */ u8 challengeFile; // Challenge save file last used
+    /* 0xF7 */ u8 _F7;
+} UnlockFlags; // size: 0xF8
+
+extern UnlockFlags *superstarFlagsPtr;
 
 #endif // !__MENUS_SYSTEM_MENU_WORK_BUFFER_H_

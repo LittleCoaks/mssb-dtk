@@ -23,6 +23,9 @@
 #include "main/mcard/save.h"
 #include "main/mcard/mcard_scene.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_work_buffer.h"
+
+extern MenuCursors menuCursors;
 
 DebugMenuText debugMenuText_saveSelect = {
     { "BAT FIRST", "BAT LAST" },
@@ -57,9 +60,7 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
 s16 saveSelectState;
 extern SaveSelectWork saveSelectWork;
 extern MessageBoxOwner saveSelectMessageBox;
-extern MenuCursors menuCursors;
 extern MenuControl *menuControlVariables;
-extern u8 menuNumber[];
 extern struct {
     u8 _0;
     u8 _1;
@@ -67,11 +68,6 @@ extern struct {
     u8 _3;
 } lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 menuFxVolumes[];
-extern struct {
-    u8 _0[8];
-    u16 label;
-    u8 _A[6];
-} menuHeaderScreens[];
 extern SceneChangeState sceneTransition;
 
 extern void saveSelect_initFileMenu(void);
@@ -185,7 +181,7 @@ void saveSelect_update(void) {
         } else {
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
-        menuCursors.challengeFileAction = superstarUnlocked[0xF6];
+        menuCursors.challengeFileAction = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
         break;
     case SAVE_SELECT_ASK_SAVE:
         v = g_MenuControl.sceneMode;
@@ -195,7 +191,7 @@ void saveSelect_update(void) {
             } else {
                 cardCheck.menuContext = 1;
             }
-            saveSelect_startSave(superstarUnlocked[0xF6], MCARD_DIALOG_SAVE);
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
         } else {
             mcardShowMessage(&cardCheck, 0, 0x34, 0, 0);
             cardCheck.menuContext = 2;
@@ -211,7 +207,7 @@ void saveSelect_update(void) {
             } else if (v == CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                 g_Challenge.coins = 0;
             }
-            saveSelect_startSave(superstarUnlocked[0xF6], MCARD_DIALOG_SAVE);
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
             break;
         case MCARD_ANSWER_UNUSED_3:
         case MCARD_ANSWER_NO:
@@ -349,7 +345,7 @@ void saveSelect_update(void) {
                 } else if (saveSelectWork.exitKind == SAVE_SELECT_EXIT_CONTINUE) {
                     saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
                     saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-                    menuNumber[0x26] = 1;
+                    menuNumber.removeNow = 1;
                     saveSelectWork.closeFileMenu = TRUE;
                     saveSelectState = SAVE_SELECT_CLOSE;
                 } else {
@@ -410,7 +406,7 @@ void saveSelect_update(void) {
             } else {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
         }
         saveSelect_finish();
         break;
@@ -420,7 +416,7 @@ void saveSelect_update(void) {
         }
         break;
     case SAVE_SELECT_GO_BACK:
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             freeUIContainer(8);
@@ -480,7 +476,7 @@ void saveSelect_update(void) {
             break;
         case MCARD_ANSWER_UNUSED_3:
         case MCARD_ANSWER_NO:
-            saveSelect_startSave(superstarUnlocked[0xF6], MCARD_DIALOG_SAVE);
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
             break;
         }
         break;
@@ -531,7 +527,7 @@ void saveSelect_chooseFile(void) {
         u8 mode = FILE_MODE;
 
         SELECTED_FILE = idx;
-        superstarUnlocked[0xF6] = idx;
+        superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
         if (mode == 0 && saveSelectWork.copySource == -1) {
             saveSelectWork.fileMenuState = FILE_MENU_INIT;
             menuCursors.challengeFileAction = FILE_OPTION_FIRST;
@@ -583,12 +579,12 @@ void saveSelect_insertSceneTasks(void) {
     if (FILE_MODE == 0) {
         screen = 0xB;
     } else {
-        menuNumber[3] = Static_Stats_Tables._4711[0];
+        menuNumber.unk3 = Static_Stats_Tables._4711[0];
         screen = 0x10;
     }
-    menuNumber[0] = screen;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[screen].label;
+    menuNumber.screen = screen;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[screen].label;
     insertSceneTask(saveSelect_initFileScene, 0x3000);
 }
 
@@ -645,7 +641,7 @@ void saveSelect_chooseFileOption(void) {
             // Everything kept from an earlier campaign, from carriedCharacters through fileCleared.
             memset(lbl_80354768.challenge[SELECTED_FILE].carriedCharacters, 0, 0xB10);
             memcpy(&g_Challenge, &lbl_80354768.challenge[SELECTED_FILE], sizeof(ChallengeState));
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
             saveSelectWork.fileMenuState = FILE_MENU_LEAVE;
             break;
@@ -653,9 +649,9 @@ void saveSelect_chooseFileOption(void) {
             applyLoadedSaveData(2, SELECTED_FILE);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             saveSelect_loadSavedTeam();
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_CONTINUE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectState = SAVE_SELECT_CLOSE;
@@ -666,7 +662,7 @@ void saveSelect_chooseFileOption(void) {
             } else {
                 mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
             }
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
             saveSelectState = SAVE_SELECT_WAIT_STRONG_FIRST;
             break;
@@ -782,7 +778,7 @@ void saveSelect_insertFileMenuTask(void) {
 }
 
 void saveSelect_initFileMenu(void) {
-    if (lbl_80354768.challenge[superstarUnlocked[0xF6]].fileCleared != 0) {
+    if (lbl_80354768.challenge[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
         if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;

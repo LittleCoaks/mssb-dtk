@@ -31,8 +31,10 @@
 #include "main/system/memory_stack.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_tables.h"
+
+extern MenuCursors menuCursors;
 
 void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
@@ -56,15 +58,11 @@ extern u8 lbl_803CBD24[];
 extern u8 aiDifficultyByCursor[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
-extern CssWork cssWork;
-extern CaptainLoadFlags captainLoadFlags;
-extern CapSelectState capSelectState;
 extern SceneChangeState sceneTransition;
 
 extern E(u8, CHAR_ID) randomTeammateCharIDs[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
-extern MenuNumber menuNumber;
 extern u8 menuFxVolumes[0x10];
 extern E(u8, CHAR_ID) mainCharArray[];
 void charGrid_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);

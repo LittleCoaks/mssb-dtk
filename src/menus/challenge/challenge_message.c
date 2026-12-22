@@ -12,11 +12,10 @@
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/mcard/mcard_scene.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
-extern MenuWorkBuffer *menuWork;
-extern LargeMenuTable *largeMenuTable;
 
 u16 menuMessageComposeBuffers[2][0x100];
 u16 menuMessageNumberBuffers[2][0x100];
@@ -7081,7 +7080,6 @@ void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void *block);
 
-extern ChallengeState *challengeState;
 extern u8 menuActorScale[];
 extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
 extern u8 challengeCaptainCharIDs[];

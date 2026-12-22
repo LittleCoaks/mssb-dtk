@@ -15,10 +15,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_work_buffer.h"
 
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern MenuWorkBuffer *menuWork;
 
 void menuCamera_setFollowSlot(s16 slot);
 void menuCamera_setEyeFollowsSlot(u8 follow);

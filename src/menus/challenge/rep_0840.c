@@ -1,4 +1,5 @@
 #include "menus/challenge/rep_0840.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0840
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
@@ -9,8 +10,6 @@
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_work.h"
 
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 
 extern void mapActor_setState(s32 arg0, s32 arg1);
 extern void mapObject_setState(s32 arg0, s32 arg1);

@@ -4,11 +4,12 @@
 #include "mssbTypes.h"
 #include "game/challenge/challenge_items.h"
 #include "main/system/scene_task_list.h"
+#include "static/menu_control.h"
+#include "game/challenge/challenge_state.h"
 #include "menus/challenge/challenge_star_missions.h"
 #include "menus/system/menu_work_buffer.h"
 
-// Shared by the Challenge mode menu files: the task node and the menu group flags. Other menus files declare menuWork and the menu table pointers with
-// other types, so each file declares them itself.
+// Shared by the Challenge mode menu files: the task node and the menu group flags.
 
 // Result of a match or minigame (MenuWorkBuffer.eventResult).
 typedef enum ChallengeResult {
@@ -126,5 +127,8 @@ typedef struct ChallengeTask {
     /* 0x1C */ u8 _1C[0x28 - 0x1C];
     /* 0x28 */ s8 phase;
 } ChallengeTask;
+
+extern ChallengeState *challengeState; // &g_Challenge
+extern MenuControl *menuControlPtr;    // &g_MenuControl
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WORK_H_

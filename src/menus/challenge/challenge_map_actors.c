@@ -1,5 +1,6 @@
 #include "menus/challenge/challenge_map_actors.h"
 #include "menus/character_select/character_select_overlay.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0B08
 #include "header_rep_data.h"
 #include "Dolphin/mtx.h"
@@ -21,14 +22,11 @@
 #define DEGREES(angle) (3.1415927f * (angle) / 180.0f)
 #define IS_HOST(actor) ((actor) >= MAP_ACTOR_HOST_FIRST && (actor) <= MAP_ACTOR_HOST_LAST)
 
-// The cast is needed for a match: declaring challengeState as a ChallengeState * gives other code.
-#define MAP ((ChallengeState *)challengeState)
+// The cast through u8 * is needed for a match: plain challengeState gives other code.
+#define MAP ((ChallengeState *)(u8 *)challengeState)
 #define ACTOR(idx) (&MAP->mapActors[idx])
 // Same array as MAP->mapActors, but indexed from its own address. Some functions only match this way.
 #define ACTORS ((MapActor *)MAP->mapActors)
-
-extern u8 *challengeState;
-extern MenuWorkBuffer *menuWork;
 
 MapActorFn mapActorWalkSlowSteps[3] = {
     mapActor_walkSlow_start, mapActor_walkSlow_walk, mapActor_walkSlow_stop,

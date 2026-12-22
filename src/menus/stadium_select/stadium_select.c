@@ -1,6 +1,7 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_screen.h"
+#include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -23,16 +24,15 @@
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
+extern MenuCursors menuCursors;
+
 extern GameSetUpStep gameSetUpStep;
-extern MenuNumber menuNumber;
 extern u8 lineUpInfoStruct[0x48];
 extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
-extern CaptainLoadFlags captainLoadFlags;
 extern u8 lbl_803CBCD8[0x8];
 extern u8 menuFxVolumes[0x10];
 extern u8 lbl_803CBBC4[8];
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 static u8 stadiumSelectLoadingMatch[0x388];
 
 void stadiumSelect_startUiTasks(void);

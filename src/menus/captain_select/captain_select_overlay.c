@@ -15,19 +15,17 @@
 #include "main/ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_screen.h"
-#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/yd_step.h"
+
+extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
 
 extern u8 lbl_803CBBC4[8];
-extern MenuNumber menuNumber;
 
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
-extern MenuCursors menuCursors;
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
 extern menuControlStruct *menuControlVariables;

@@ -33,21 +33,14 @@
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 #include "main/file/dvd_cancel.h"
+#include "menus/challenge/challenge_work.h"
 
 void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
 
-extern SmallMenuTable *smallMenuTable;
-extern LargeMenuTable *largeMenuTable;
-extern MenuControl *menuControlPtr;
-extern u8 *superstarFlagsPtr;
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
-extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 menuFxVolumes[0x10];
-extern MenuScreenInfo menuHeaderScreens[];
 extern SceneChangeState sceneTransition;
 
 extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
@@ -939,7 +932,7 @@ void dictionaryScreen(void) {
 
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
-    superstarFlagsPtr = superstarUnlocked;
+    superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
@@ -981,9 +974,9 @@ void dictionaryScreen(void) {
         mapActor_placeFacingCenter(0, &origin, 0.0f);
         mapActor_setState(0, 0);
         largeMenuTable->closeRequested = FALSE;
-        menuNumber[0] = MENU_HEADER_DICTIONARY;
-        menuNumber[9] = menuNumber[8];
-        menuNumber[8] = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
+        menuNumber.screen = MENU_HEADER_DICTIONARY;
+        menuNumber.prevLabel = menuNumber.label;
+        menuNumber.label = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
         insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
         task->state = 0;
@@ -1064,7 +1057,7 @@ void dictionaryScreen(void) {
         largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        menuNumber[5] = 1;
+        menuNumber.closeRequest = 1;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_HIDDEN;
         break;
 

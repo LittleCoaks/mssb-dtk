@@ -39,9 +39,6 @@ enum {
 };
 
 static int afterMatchStep;
-extern MenuControl *menuControlPtr;
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
 extern SceneChangeState sceneTransition;
 
 void clearModelState(void);

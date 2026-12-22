@@ -25,12 +25,9 @@
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
 #include "main/file/dvd_cancel.h"
+#include "menus/system/menu_work_buffer.h"
 
 
-extern LargeMenuTable *largeMenuTable;
-extern MenuControl *menuControlPtr;
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
@@ -41,9 +38,7 @@ GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
-extern SmallMenuTable *smallMenuTable;
 extern MapActor *mapActorsPtr;
-extern u8 *superstarFlagsPtr;
 extern HugeAnimStruct *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
 
@@ -561,7 +556,7 @@ void challengeModeScreen(void) {
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
     mapActorsPtr = g_Challenge.mapActors;
-    superstarFlagsPtr = superstarUnlocked;
+    superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;

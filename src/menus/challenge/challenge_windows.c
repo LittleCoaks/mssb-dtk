@@ -10,20 +10,10 @@
 #include "main/text/text.h"
 #include "main/file/disk_read.h"
 #include "main/file/assets.h"
+#include "menus/system/menu_work_buffer.h"
 
-typedef struct ChallengeClearRecords {
-    u8 _00[0xDE];
-    /*0xDE*/ u8 clearsByCaptain[6];
-    /*0xE4*/ E(u8, BOOL) clearedDifficulty[4];
-    /*0xE8*/ E(u8, BOOL) clearedCaptain[6];
-} ChallengeClearRecords;
-
-extern LargeMenuTable *largeMenuTable;
-extern ChallengeClearRecords *superstarFlagsPtr;
-extern ChallengeState *challengeState;
 extern SceneChangeState sceneTransition;
 BOOL fadeOutStream(u32 frames, u32 target);
-extern MenuWorkBuffer *menuWork;
 s32 playMenuSound(int sfx);
 extern u8 menuFxVolumes[];
 u32 sndFXStartEx(u16, u8, u8, u8);

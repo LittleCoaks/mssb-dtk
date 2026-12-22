@@ -25,12 +25,11 @@
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 
-extern GameSetUpStep gameSetUpStep;
 extern MenuCursors menuCursors;
+
+extern GameSetUpStep gameSetUpStep;
 extern SceneChangeState sceneTransition;
-extern CssWork cssWork;
 extern menuControlStruct *menuControlVariables;
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
 s32 mainMenuCursorShown;

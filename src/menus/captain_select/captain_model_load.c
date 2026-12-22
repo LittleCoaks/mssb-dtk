@@ -39,6 +39,8 @@
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
 
+extern MenuCursors menuCursors;
+
 #define CAP_MODEL_COUNT 13
 #define BONE_SLOT_NONE 0xFFFF
 
@@ -68,8 +70,6 @@ typedef struct {
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-extern CapSelectState capSelectState;
-extern CaptainLoadFlags captainLoadFlags;
 extern CaptainSelectCamera captainSelectCamera;
 static u8 lbl_2_bss_1230[0x368];
 static u8 *captainHandPoseFileBuffer;
@@ -213,9 +213,7 @@ ModelFileEntry *captainHandModelFiles = CharacterHandFiles;
 ModelFileEntry *captainHandPoseFiles[3] = { HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
 s32 captainHandPartFileIndexes[2] = { 0x0506090B, 0x07080A0C };
 u8 captainAnimHandSeqs[4] = { 0, 1, 2, 0 };
-extern MenuCursors menuCursors;
 extern menuControlStruct *menuControlVariables;
-extern u8 challengeCaptainCharIDArray[12];
 
 extern GameSetUpStep gameSetUpStep;
 
@@ -445,7 +443,7 @@ void captainSelectLoad_loadInitialModelsTask(void) {
     case 0:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors.captain[task->index]];
+                task->charIDs[i] = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[task->index]];
             } else {
                 task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors.captain[task->index]];
             }
@@ -532,7 +530,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         mode = Static_Stats_Tables._4744[0x11];
         if (mode == 0) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
-                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors.captain[(u8)task->index]];
+                task->charIDs[task->index] = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[(u8)task->index]];
             } else {
                 task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors.captain[(u8)task->index]];
             }

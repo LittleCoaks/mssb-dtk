@@ -22,15 +22,13 @@
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
+extern MenuCursors menuCursors;
+
 // Local prototypes and externs for symbols owned by other units.
 extern menuControlStruct *menuControlVariables;
-extern MenuWorkBuffer *menuWork;
 extern u8 saveSelectState[];
 extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
-extern MenuCursors menuCursors;
-extern u8 menuNumber[];
-extern MenuScreenInfo menuHeaderScreens[];
 static u8 dictionaryDebugDrawEnabled[0x358];
 
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
@@ -57,16 +55,14 @@ void addSceneElements(void *item, const void *data);
 void removeSceneElements(void *item);
 void detachSceneText(void *item);
 
-extern SmallMenuTable *smallMenuTable;
-extern LargeMenuTable *largeMenuTable;
 
 // .text:0x00054890 size:0x124 mapped:0x80693924
 void dictionary_openUI(void) {
     MenuTableTask *item;
 
-    menuNumber[0] = MENU_HEADER_DICTIONARY;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
+    menuNumber.screen = MENU_HEADER_DICTIONARY;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
     insertSceneTask(initMenuHeaderScene, 0);
     item = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
     item->state = 0;

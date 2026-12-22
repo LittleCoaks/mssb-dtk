@@ -4,12 +4,11 @@
 #include "main/ui/File_0x80034e20.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_tables.h"
+#include "menus/system/menu_work_buffer.h"
 
 void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
 extern s16 messageBubbleOpenFrames[];
 extern s16 messageBubbleCloseFrames[];
 

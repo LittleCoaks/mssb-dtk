@@ -2,6 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_tables.h"
@@ -14,10 +15,6 @@ typedef enum ShopSlotState {
     SHOP_SLOT_LOCKED,
 } ShopSlotState;
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
 extern s16 challengeEndingOverlayCloseFrames[][6];
 extern u8 menuFxVolumes[];
 

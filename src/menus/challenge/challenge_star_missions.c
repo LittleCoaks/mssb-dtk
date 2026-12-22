@@ -9,10 +9,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_work_buffer.h"
 
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
-extern MenuControl *menuControlPtr;
 extern u8 challengeCaptainCharIDs[];
 
 extern u8 CharacterHandFiles[];

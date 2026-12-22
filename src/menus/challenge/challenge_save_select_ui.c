@@ -20,18 +20,19 @@
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "menus/system/menu_work_buffer.h"
+
+extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
 #include "header_rep_data.h"
 
 extern SaveSelectWork saveSelectWork;
 extern MapObjectAnims *mapObjectAnimsPtr;
-extern MenuCursors menuCursors;
 u8 lbl_2_bss_34009C[0xA4];
 // Nothing in the shipped game reads this 0x400-byte buffer. It is this unit's
 // first common (emitted last-defined first), so mwld gives it a 0x4A4 slot:
 // 0x400 plus lbl_2_bss_34009C's 0xA4, which lands right after it.
 u8 lbl_2_bss_33FBF8[0x400];
-extern u8 menuNumber[];
 
 DebugMenuText debugMenuText_saveSelectUI = {
     { "BAT FIRST", "BAT LAST" },
@@ -226,7 +227,7 @@ static inline void setupScene(DrawingSceneStruct *node) {
 void saveSelect_initFileScene(void) {
     setupScene(currentDrawingItem);
     if (Static_Stats_Tables._4744[0x12] == 1) {
-        menuCursors.challengeSaveFile = superstarUnlocked[0xF6];
+        menuCursors.challengeSaveFile = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
     }
     currentDrawingItem->func = saveSelect_updateFileScene;
 }
@@ -301,7 +302,7 @@ void saveSelect_updateFileScene(void) {
         saveSelectWork.animRunning = FALSE;
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
-        menuNumber[3] = 0;
+        menuNumber.unk3 = 0;
     }
 }
 

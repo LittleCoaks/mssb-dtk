@@ -20,6 +20,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/file/dvd_cancel.h"
+#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 
 // Local prototypes and externs for symbols owned by other units.
 void challenge_showPostGameGrowthTask(void);
@@ -33,11 +35,6 @@ void challenge_unloadScreenFiles(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void *memcpy(void *dest, const void *src, u32 n);
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
-extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 
 s32 challengeScript0[44] = {
@@ -634,7 +631,6 @@ s32 challengeScriptBuffer[0x1000];
 
 void menuMessage_closeWindowsTask(void);
 void menuMessage_openWindowsTask(void);
-extern MenuControl *menuControlPtr;
 
 #define SCRIPT() (menuWork->eventPc)
 
@@ -1242,7 +1238,7 @@ void challenge_unloadScreenTask(void) {
         item->phase = 4;
         break;
     case 4:
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
         item->phase = 5;
         break;
     case 5:

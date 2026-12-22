@@ -1,5 +1,6 @@
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "main/challenge/unlocks.h"
+#include "menus/system/menu_work_buffer.h"
 
 #include "menus/system/yd_step.h"
 #include "main/text/text.h"
@@ -18,15 +19,13 @@
 #include "main/frontend/menu_header.h"
 #include "main/mcard/mcard_message_box.h"
 
+extern MenuCursors menuCursors;
+
 extern menuControlStruct *menuControlVariables;
-extern MenuNumber menuNumber;
 extern GameSetUpStep gameSetUpStep;
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor menuBackgroundLayout[];
-extern MenuCursors menuCursors;
 extern u8 menuFxVolumes[];
-extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
 void initMenuHeaderScene(void);

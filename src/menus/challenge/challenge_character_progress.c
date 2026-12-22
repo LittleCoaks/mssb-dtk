@@ -4,10 +4,8 @@
 #include "main/effects/dust.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/system/menu_work_buffer.h"
 
-extern ChallengeState *challengeState;
-extern u8 *superstarFlagsPtr;
-extern MenuWorkBuffer *menuWork;
 extern u8 challengeCaptainCharIDs[6];
 extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);
@@ -355,7 +353,7 @@ void challenge_applyNewSuperstars(void) {
 void challenge_unlockSuperstars(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        superstarFlagsPtr[i] |= challengeState->charIsSuperstar[i];
+        superstarFlagsPtr->starUnlocked[i] |= challengeState->charIsSuperstar[i];
     }
 }
 

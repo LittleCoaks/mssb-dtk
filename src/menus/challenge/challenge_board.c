@@ -23,6 +23,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/mcard/mcard_scene.h"
+#include "menus/system/menu_work_buffer.h"
 
 // Task that draws one menu table. The small table's tasks use the second state.
 typedef struct MenuUITask {
@@ -61,9 +62,6 @@ void mapModels_drawObjects(void);
 void updateMenuSceneCamera(void);
 void updateMenuSceneActors(void);
 extern DrawingSceneStruct *currentDrawingItem;
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern u8 *superstarFlagsPtr;
 extern u8 recordsCharacterToCharID[0x20];
 extern u8 challengeCaptainCharIDs[];
 extern int determineIfMissionDescriptionIsShown(int charID);
@@ -2129,8 +2127,6 @@ GXColor lbl_2_data_107C4 = { 0x11, 0x77, 0x55, 0x00 };
 
 GXColor challengeBlackClearColor = { 0x00, 0x00, 0x00, 0x00 };
 
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
 extern int rand(void);
 extern void *memcpy(void *dst, const void *src, u32 n);
 extern void challenge_initCharacterTrackers(void);
@@ -2208,7 +2204,6 @@ void challengeDebug_editStarMissionsTask(void);
 #define SCENE_MODE (menuControlPtr->sceneMode)
 #define PAD (g_PadInput[menuWork->activePort])
 
-extern MenuControl *menuControlPtr;
 void mapActors_updateTask(void);
 void mapActor_setState(s32 index, s32 state);
 int challenge_getStartNode(s32 index);
@@ -6627,7 +6622,7 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_REFRESH:
         flag = 0;
-        if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
         }
         if (flag != 0) {
@@ -6655,7 +6650,7 @@ void teamPicture_updateNextLevelText(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_HIDE:
         flag = 0;
-        if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
+        if (superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
         }
         if (flag != 0) {
@@ -8463,8 +8458,8 @@ void challenge_boardMain(void) {
         }
         break;
     case BOARD_FIRST_CLEAR_NOTICE:
-        if (superstarFlagsPtr[0xF5] == 0) {
-            superstarFlagsPtr[0xF5] = 1;
+        if (superstarFlagsPtr->bowsersCastleUnlocked == 0) {
+            superstarFlagsPtr->bowsersCastleUnlocked = 1;
             if (settings->_12 < 1) {
                 settings->_12 = 1;
             }
@@ -8481,8 +8476,8 @@ void challenge_boardMain(void) {
         }
         break;
     case BOARD_HARDEST_CLEAR_NOTICE:
-        if (superstarFlagsPtr[0xE7] == 0 && challengeState->difficulty == 3) {
-            superstarFlagsPtr[0xF4] = 1;
+        if (superstarFlagsPtr->clearedDifficulty[3] == 0 && challengeState->difficulty == 3) {
+            superstarFlagsPtr->bowserUnlocked = 1;
             START_CHILD(challenge_showHardestClearNoticeTask)
             SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
         } else {
@@ -8532,7 +8527,7 @@ void challenge_boardMain(void) {
         challenge_saveCarryOver();
         challenge_unlockSuperstars();
         setCurrentTaskState(0);
-        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, superstarUnlocked[0xF6], MCARD_DIALOG_SAVE);
+        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
         SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
     case BOARD_WAIT_SAVE_ENDING:

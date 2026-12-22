@@ -1,5 +1,9 @@
 #include "menus/options/options_screen.h"
 #include "menus/system/menu_screen.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/character_select/css_work.h"
+
+extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
@@ -50,8 +54,6 @@ OptionsState optionsWork;
 extern u8 menuFxVolumes[0x10];
 extern SceneChangeState sceneTransition;
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
-extern int menuCursors[0x16];
 
 void saveSoundSettings(void);
 void setSoundOutputMode(int mode);
@@ -84,8 +86,8 @@ void optionsScreen(void) {
         optionsWork.screen = OPTIONS_SCREEN_SETUP;
     case OPTIONS_SCREEN_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        menuCursors[2] = 0;
-        menuCursors[3] = 0;
+        menuCursors.options[0] = 0;
+        menuCursors.options[1] = 0;
         options_openUI();
         updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_OPEN);
         optionsWork.prevCursor = 0;
@@ -130,7 +132,7 @@ void optionsScreen(void) {
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
             optionsWork.closeOverlay = TRUE;
             optionsWork.screen = OPTIONS_SCREEN_ENTER;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;

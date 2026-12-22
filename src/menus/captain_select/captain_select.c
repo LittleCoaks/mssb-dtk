@@ -20,6 +20,10 @@
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+
+// menuCursors as an array of s32: with the MenuCursors struct, captainSelect_handleInputs gives other code.
+extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
+#define MENU_CURSOR_CAPTAIN 4 /* [4], per captain slot */
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
@@ -27,11 +31,8 @@
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
 
-extern CapSelectState capSelectState;
 extern u8 captainIDOrderedOnCapSS[12];
 /* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of captainSelect_handleInputs. */
-#define MENU_CURSOR_CAPTAIN 4 /* [4], per captain slot */
-extern int menuCursors[0x16];
 
 int randomRange(int min, int max);
 void captainGrid_setSlotTeam(int team, int charID, BOOL add);
@@ -55,7 +56,6 @@ extern union {
     s8 raw[0x94];
     CaptainPortState ports;
 } charSelectStruct;
-extern u8 challengeCaptainCharIDArray[0xC];
 extern u8 mapCaptainCursorPositionToCharID[12];
 
 int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16 processedInput);
@@ -69,12 +69,12 @@ extern u8 lbl_803CBCD8[0x8];
 /* Tentative: stadium_select.c's copy is the one that links. It comes first in
  * this object's symbol table, so captainSelectCamera keeps its own size. */
 CssWork cssWork;
-extern CaptainLoadFlags captainLoadFlags;
 
 extern menuControlStruct *menuControlVariables;
 
 void captainSelect_setModelVisible(int idx, int flag);
 void cursorSndFx(int arg0);
+
 
 void captainSelect_loadChallengeCaptainRoster(void);
 
@@ -320,7 +320,7 @@ void captainSelect_handleInputs(int port) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT &&
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        captainGrid_setSlotTeam(0, mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN + 0]], TRUE);
+        captainGrid_setSlotTeam(0, mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN]], TRUE);
         for (i = 0; i < 2; i++) {
             s8 cIdx = Static_Stats_Tables.playerNumberByPort[i];
             switch (cIdx) {
@@ -424,7 +424,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
             } else {
                 u8 *table;
                 charID = challengeCaptainSelect_returnsCharID(currentHeldInput, newInput, processedInput);
-                table = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
+                table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
                 val = charID;
                 for (i = 0; i < 6; i++) {
                     if (charID == *table) {
@@ -504,7 +504,7 @@ void captainSelect_APress(u8 port) {
         }
 
         Static_Stats_Tables.captainSelectedID[0] =
-            (&challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6])[menuCursors[MENU_CURSOR_CAPTAIN]];
+            challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors[MENU_CURSOR_CAPTAIN]];
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
@@ -769,7 +769,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
     } else {
         u8 *table;
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
-        table = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
+        table = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
         val = charID;
         for (i = 0; i < 6; i++) {
             if (charID == *table) {

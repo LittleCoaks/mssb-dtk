@@ -4,6 +4,7 @@
 #include "menus/system/menu_camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"
 #include "main/model/actor_array.h"
@@ -151,7 +152,6 @@ Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 // Position of the last object mapModels_updateObjects handled: one value for all of them.
 Vec lastMapObjectPos = { 0.0f, 0.0f, 0.0f };
 
-extern MenuWorkBuffer *menuWork;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
 void setLITLightPtr(void *light);
@@ -189,7 +189,6 @@ void setShyGuyMirrorBones(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
 void allocHandItemSets(s32 count);
 void *initHandItemActorBuffers(void);
-extern ChallengeState *challengeState;
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);

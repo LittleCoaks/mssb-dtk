@@ -1,5 +1,6 @@
 #include "menus/challenge/challenge_player_growth.h"
 #include "main/system/scene_task_list.h"
+#include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,9 +13,6 @@
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
 void mapObject_setState(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void challenge_setCoinResultLines(void);
@@ -26,12 +24,6 @@ extern s16 recordsGridToRecordsCharacter[];
 extern s16 growthGridToRecordsCharacter[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[];
 extern SceneChangeState sceneTransition;
-extern u8 menuNumber[];
-extern struct {
-    u8 unk0[8];
-    u16 label;
-    u8 unkA[6];
-} menuHeaderScreens[];
 void initMenuHeaderScene(void);
 
 
@@ -57,9 +49,9 @@ static inline u16 repeatButtons(void) {
 }
 
 static inline void setMenu(s32 menu) {
-    menuNumber[0] = menu;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[menu].label;
+    menuNumber.screen = menu;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[menu].label;
 }
 
 static inline void updateRecordGridCursor(void) {
@@ -199,9 +191,9 @@ void challenge_playerGrowthTask(void) {
         menuWork->gridRow = 0;
         SHOW_GROUP(49) = TRUE;
         SHOW_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
-        menuNumber[3] = challengeState->difficulty;
+        menuNumber.unk3 = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
-        menuNumber[0] = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
+        menuNumber.screen = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
         setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 3;
@@ -315,7 +307,7 @@ void challenge_playerGrowthTask(void) {
         break;
     case 16:
         challengeState->screenMode = 0;
-        menuNumber[0x26] = TRUE;
+        menuNumber.removeNow = TRUE;
         HIDE_GROUP(49) = TRUE;
         HIDE_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
         item->timer = 50;
@@ -484,7 +476,7 @@ void challenge_showPostGameGrowthTask(void) {
     case 4:
         cur->timer = 40;
         if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
-            menuNumber[3] = challengeState->difficulty;
+            menuNumber.unk3 = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneJoined == TRUE) {
                 if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
@@ -504,7 +496,7 @@ void challenge_showPostGameGrowthTask(void) {
             }
             menuWork->growthPage = FALSE;
         } else {
-            menuNumber[3] = challengeState->difficulty;
+            menuNumber.unk3 = challengeState->difficulty;
             insertSceneTask(initMenuHeaderScene, 0);
             if (menuWork->someoneEarnedStar == TRUE) {
                 setMenu(43);
@@ -682,7 +674,7 @@ void challenge_showPostGameGrowthTask(void) {
         }
         break;
     case 15:
-        menuNumber[0x26] = TRUE;
+        menuNumber.removeNow = TRUE;
         challengeState->screenMode = 0;
         if (challengeState->isEndingScene == 0) {
             HIDE_GROUP(55) = TRUE;

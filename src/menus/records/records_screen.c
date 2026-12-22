@@ -29,18 +29,14 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_work.h"
 
-extern ChallengeState *challengeState;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s16 recordsMinigameTabToRowFrame[];
 extern s16 recordsMinigameTabToIconFrame[];
-extern MenuControl *menuControlPtr;
 extern u8 recordsScreenTextFileDescriptor[];
 extern u8 menuBarsFileDescriptorRecordsScreen[];
-extern u8 menuNumber[0x28];
-extern LargeMenuTable *largeMenuTable;
 extern u8 recordsLayout[0x2E10];
-extern MenuScreenInfo menuHeaderScreens[];
 extern u8 menuFxVolumes[0x10];
 extern SceneChangeState sceneTransition;
 extern u8 recordsUIRecords[];
@@ -51,7 +47,6 @@ extern HugeAnimStruct *hugeAnimStructPtr; // &hugeAnimStruct
 extern MapObjectAnims *mapObjectAnimsPtr;
 extern MapObjectAnims mapObjectAnims;
 extern menuControlStruct *menuControlVariables;
-extern SmallMenuTable *smallMenuTable;
 extern s16 recordsGridToRecordsCharacter[];
 
 SND_VOICEID playMenuSound(int index);
@@ -2710,7 +2705,7 @@ void records_refreshTrophies(void) {
     }
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 5; j++) {
-            if (superstarFlagsPtr->challengeTrophies[j][i] != 0) {
+            if (superstarFlagsPtr->challengeCleared[j][i] != 0) {
                 flags[i] = TRUE;
             }
         }
@@ -2765,9 +2760,9 @@ void records_copyRankings(void) {
 #define RECORD_PAD (g_PadInput[menuWork->activePort])
 
 #define SET_MENU(id)                                  \
-    menuNumber[0] = (id);                             \
-    menuNumber[9] = menuNumber[8];                    \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);                             \
+    menuNumber.prevLabel = menuNumber.label;                    \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 static inline void updateRecordGridCursor(void) {
     E(u16, INPUT_BUTTON) buttons = RECORD_PAD.rep;
@@ -2872,7 +2867,7 @@ void recordsScreen(void) {
 
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
-    superstarFlagsPtr = (void *)superstarUnlocked;
+    superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
     savedRecords = (SavedRecords *)g_MinigameRecords;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
@@ -2909,7 +2904,7 @@ void recordsScreen(void) {
 
     case RECORDS_SCREEN_START:
         largeMenuTable->closeRequested = FALSE;
-        menuNumber[0] = MENU_HEADER_RECORDS;
+        menuNumber.screen = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(records_updateUITask, 0);
         task->state = 0;
@@ -2958,7 +2953,7 @@ void recordsScreen(void) {
 
     case RECORDS_SCREEN_RUN:
         if (item->state == 1) {
-            menuNumber[5] = 1;
+            menuNumber.closeRequest = 1;
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = TRUE;
             menuControlVariables->currentState = RECORDS_SCREEN_EXIT;
@@ -3982,7 +3977,7 @@ void records_minigamePageTask(void) {
 void records_openUI(void) {
     MenuTableTask *task;
 
-    menuNumber[0] = MENU_HEADER_RECORDS;
+    menuNumber.screen = MENU_HEADER_RECORDS;
     insertSceneTask(initMenuHeaderScene, 0);
     task = (MenuTableTask *)insertSceneTask(records_updateUITask, 0);
     task->state = 0;

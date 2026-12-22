@@ -27,13 +27,13 @@
 #include "static/menu_control.h"
 #include "menus/system/menu_camera.h"
 #include "main/graphics/graphic.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_work.h"
 
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern DrawCallbackNode menuDebugGridCallbacks[2];
@@ -49,7 +49,6 @@ extern Vec menuPreviewRotation;
 extern Vec menuPreviewPrevPos;
 extern Vec menuActorScale;
 extern Vec menuActorScaleUnbounded;
-extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 g_MemoryStack[];
 s32 loadMinigameCharacter(s32 character, s32 item);

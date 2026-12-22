@@ -24,11 +24,13 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+
+extern MenuCursors menuCursors;
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 
 CapSelectState capSelectState;
 CaptainLoadFlags captainLoadFlags;
@@ -40,7 +42,6 @@ CaptainLoadFlags captainLoadFlags;
 static u8 lbl_2_bss_AE4[0x73C];
 static u16 captainSelectFrameCounter;
 extern menuControlStruct* menuControlVariables;
-extern u8 challengeCaptainCharIDArray[12];
 extern u8 captainIDOrderedOnCapSS[12];
 extern GameSetUpStep gameSetUpStep;
 void challengeCaptainGrid_initValues(s32 port, s32 team, s32 challengeCaptain);
@@ -50,7 +51,6 @@ void css_startScreenTasks(void);
 void captainSelect_initOverlay(void);
 void captainGrid_initValues(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void captainGrid_setSlotTeam(s32 port, s32 characterID, s32 add);
-extern MenuNumber menuNumber;
 extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_803CBD24[0xC];
 DebugMenuText debugMenuText_teamSelect = {
@@ -559,7 +559,7 @@ void captainSelect_initState(void) {
 void captainSelect_loadChallengeCaptainRoster(void) {
     s32 captain;
     s32 i;
-    u8* choices = &challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER] * 6];
+    u8* choices = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]];
     s32 selected = choices[menuCursors.captain[0]];
 
     for (i = 0; i < 6; i++) {
