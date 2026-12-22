@@ -29,6 +29,10 @@ extern MenuCursors menuCursors;
 
 /* The Japanese release has the dictionary on the main menu, as option 5. */
 #define MAIN_MENU_OPTIONS US_JP(7, 8)
+/* gameSetUpStep.stepFlags row of the main menu cursor animations. */
+#define MAIN_MENU_STEP_ROW 1
+/* Chemistry stars shown per team: STAR_RECORD and css_chemistryStarsDone. */
+#define CHEM_STARS_PER_TEAM 5
 
 extern GameSetUpStep gameSetUpStep;
 extern SceneChangeState sceneTransition;
@@ -384,7 +388,7 @@ UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 4].object)
 
 #define STAR_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 5].object)
+    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * CHEM_STARS_PER_TEAM].object)
 
 /* Set while a held direction keeps moving the main menu cursor; those moves are not animated. */
 #define MAIN_MENU_MOVE_HELD (Static_Stats_Tables._4744[0xD])
@@ -392,7 +396,7 @@ UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
 #define MAIN_MENU_HOLD_ENDED (Static_Stats_Tables._4744[0xE])
 
 static inline BOOL cursorLockStateIs(u8 state) {
-    return (gameSetUpStep.stepFlags[1][0] == state) ? TRUE : FALSE;
+    return (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == state) ? TRUE : FALSE;
 }
 
 // .text:0x00076650 size:0x224 mapped:0x806B56E4
@@ -560,7 +564,7 @@ void teamSelectionSetChemStars(MenuScene *scene, s32 channel) {
         level = 1;
     }
     Static_Stats_Tables.startingChemStars[channel] = level;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CHEM_STARS_PER_TEAM; i++) {
         if (STAR_RECORD(scene, 0x6E, i, channel)->frame >> 16 == 30) {
             STAR_RECORD(scene, 0x6E, i, channel)->playMode = UI_PLAY_FORWARD;
         }
@@ -581,7 +585,7 @@ E(u8, BOOL) css_chemistryStarsDone(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < count; i++) {
         expected++;
-        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * 5, 30) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * CHEM_STARS_PER_TEAM, 30) != 0;
     }
     return ready == expected;
 }
@@ -717,7 +721,7 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_PARATROOPA_GREEN:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_DRYBONES_GREEN:
-        return UI_PLAY_BACKWARD;
+        return 4;
     case CHAR_ID_TOAD_PURPLE:
         return 5;
     case CHAR_ID_SHYGUY_BLACK:
@@ -772,11 +776,11 @@ void mainMenu_updateButtonScene(void) {
     case CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE:
@@ -788,9 +792,9 @@ void mainMenu_updateButtonScene(void) {
             handle = cursor + US_JP(0x11, 0x13);
             SCENE_RECORD(scene, handle)->frame = 14 << 16;
             SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && MAIN_MENU_MOVE_HELD != 0) {
                 MAIN_MENU_HOLD_ENDED = 1;
                 if (menuCursors.mainMenu != menuCursors.mainMenuPrev) {
@@ -812,12 +816,12 @@ void mainMenu_updateButtonScene(void) {
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = 55 << 16;
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (isAnimationDone(scene, cursor + US_JP(0x11, 0x13), 65) == TRUE) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             }
         }
         break;
@@ -845,12 +849,12 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
             }
         }
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
-            changeScene(SCENE_TRANSITION_FADE_IN, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         }
         SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
         SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -874,7 +878,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
         ready += isAnimationDone(scene, US_JP(0x20, 0x24), 10);
         if (ready == expected + 1) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
@@ -884,7 +888,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
 void mainMenu_startStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -892,7 +896,7 @@ void mainMenu_startStepWithoutAnim(void) {
 void mainMenu_endStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -966,7 +970,7 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
         if (MAIN_MENU_MOVE_HELD == 0) {
             makeCursorUnmovable(0);
         }
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -1019,7 +1023,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
             if (MAIN_MENU_MOVE_HELD == 0) {
                 makeCursorMovable(0);
             }
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
