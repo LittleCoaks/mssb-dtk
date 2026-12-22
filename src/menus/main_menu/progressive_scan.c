@@ -28,40 +28,54 @@ u8 lbl_2_data_2E5D0[2][13] = {
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
 };
 
+// The message box's answers.
+enum {
+    PROGRESSIVE_ANSWER_YES = 2,
+    PROGRESSIVE_ANSWER_NO = 4
+};
+
+enum {
+    PROGRESSIVE_STATE_ASK = 0,
+    PROGRESSIVE_STATE_WAIT_ANSWER = 2,
+    PROGRESSIVE_STATE_SAY_ON = 3,
+    PROGRESSIVE_STATE_SAY_OFF = 4,
+    PROGRESSIVE_STATE_WAIT_CLOSE = 6
+};
+
 // .text:0x000854B0 size:0x18C mapped:0x806C4544
 void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
-    case 0:
+    case PROGRESSIVE_STATE_ASK:
         fn_8004CA08(0x258);
         fn_8004A34C(&cardCheck, 0, 0x4A, 0, 0);
-        menuControlVariables->currentState = 2;
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_ANSWER;
         break;
-    case 2:
+    case PROGRESSIVE_STATE_WAIT_ANSWER:
         switch (cardCheck.result) {
-        case 2:
-        case 4: {
+        case PROGRESSIVE_ANSWER_YES:
+        case PROGRESSIVE_ANSWER_NO: {
             s32 next;
 
             fn_8004C9FC();
-            setProgressiveMode(cardCheck.result == 2);
-            next = 4;
-            if (cardCheck.result == 2) {
-                next = 3;
+            setProgressiveMode(cardCheck.result == PROGRESSIVE_ANSWER_YES);
+            next = PROGRESSIVE_STATE_SAY_OFF;
+            if (cardCheck.result == PROGRESSIVE_ANSWER_YES) {
+                next = PROGRESSIVE_STATE_SAY_ON;
             }
             menuControlVariables->currentState = next;
             break;
         }
         }
         break;
-    case 3:
+    case PROGRESSIVE_STATE_SAY_ON:
         fn_8004A34C(&cardCheck, 0, 0x4B, 0, 0);
-        menuControlVariables->currentState = 6;
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
-    case 4:
+    case PROGRESSIVE_STATE_SAY_OFF:
         fn_8004A34C(&cardCheck, 0, 0x4C, 0, 0);
-        menuControlVariables->currentState = 6;
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
-    case 6:
+    case PROGRESSIVE_STATE_WAIT_CLOSE:
         switch (cardCheck.result) {
         case 2:
             changeScreenVariables(MENU_SCREEN_TITLE);

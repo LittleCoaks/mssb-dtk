@@ -12,6 +12,20 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
 
+enum {
+    TITLE_STATE_LOAD = 0,
+    TITLE_STATE_WAIT = 1,
+    TITLE_STATE_CHECK_CARD = 2, // on to the main menu
+    TITLE_STATE_START_DEMO = 3
+};
+
+// What the title scene reports.
+enum {
+    TITLE_RESULT_NONE = 0,
+    TITLE_RESULT_START = 2,
+    TITLE_RESULT_DEMO = 3
+};
+
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
     u16 state;
@@ -118,32 +132,32 @@ void changeScene(u8 request, u16 duration);
 void titleScreen(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->state) {
-    case 0:
+    case TITLE_STATE_LOAD:
         if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
         titlePrompt = fn_8006C0D0();
-        work->state = 1;
+        work->state = TITLE_STATE_WAIT;
         break;
-    case 1:
+    case TITLE_STATE_WAIT:
         switch (titlePrompt->result) {
-        case 0:
+        case TITLE_RESULT_NONE:
         case 1:
             break;
-        case 2:
-            titlePrompt->result = 0;
-            work->state = 2;
+        case TITLE_RESULT_START:
+            titlePrompt->result = TITLE_RESULT_NONE;
+            work->state = TITLE_STATE_CHECK_CARD;
             break;
-        case 3:
-            titlePrompt->result = 0;
-            work->state = 3;
+        case TITLE_RESULT_DEMO:
+            titlePrompt->result = TITLE_RESULT_NONE;
+            work->state = TITLE_STATE_START_DEMO;
             break;
         }
         break;
-    case 2:
+    case TITLE_STATE_CHECK_CARD:
         title_checkMemoryCard();
         break;
-    case 3:
+    case TITLE_STATE_START_DEMO:
         title_setupDemoMatch();
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         changeScreenVariables(MENU_SCREEN_EXIT);
@@ -177,7 +191,7 @@ void title_checkMemoryCard(void) {
         // Fall through.
     case 2:
         work->cardStep = 0;
-        titleScreenWork.state = 0;
+        titleScreenWork.state = TITLE_STATE_LOAD;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
     }
