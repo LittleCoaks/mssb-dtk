@@ -14,6 +14,7 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/practice/practice_menu.h"
+#include "game/math/saturating_increment.h"
 #include "main/model/File_0x8001594c.h"
 
 extern u8 animRelated[0x124];
@@ -189,16 +190,8 @@ void fieldingPractice_resetMem(void) {
 void freeFieldingPracticeRunFrame(void) {
     g_GameLogic.hudElementLoadingInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
-    }
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xFFFF;
-    }
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
         newPitch();
@@ -227,7 +220,6 @@ void freeFieldingPracticeRunFrame(void) {
     }
 }
 
-#pragma dont_inline on
 void freePractice_resetBetweenPlays(void) {
     int slots[4];
     int i;
@@ -262,7 +254,6 @@ void freePractice_resetBetweenPlays(void) {
     }
     g_Practice.goalReachedInd = 0;
 }
-#pragma dont_inline reset
 
 void freeFieldingPracticeTransition(void) {
     matchTransitionFunction2();

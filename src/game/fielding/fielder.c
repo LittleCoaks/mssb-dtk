@@ -23,6 +23,7 @@
 #include "game/minigame/star_dash.h"
 #include "game/match_setup/roster_init.h"
 #include "game/fielding/fielder_ai.h"
+#include "game/math/saturating_increment.h"
 
 void fielderControl_classifyControlStickDirection(void);
 
@@ -894,7 +895,6 @@ void fielderResetAndStoreValuesEachFrame(void) {
 }
 
 // .text:0x000583B8 size:0x2D0 mapped:0x8069744C
-#pragma dont_inline on
 void liveBallFielderControlAITeam(void) {
     int i;
 
@@ -924,7 +924,6 @@ void liveBallFielderControlAITeam(void) {
 
     fielding_updateAllFieldersPostMovement();
 }
-#pragma dont_inline reset
 
 // .text:0x00057BB4 size:0x804 mapped:0x80696C48
 void updateFielderMovementAndPosition(void) {
@@ -1328,11 +1327,7 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
         fielder->velocityZ = 0.0f;
     }
 
-    if (fielder->timeSinceThrowWasCaught < 0x7ffe) {
-        fielder->timeSinceThrowWasCaught++;
-    } else {
-        fielder->timeSinceThrowWasCaught = 0x7fff;
-    }
+    SATURATING_INCREMENT(fielder->timeSinceThrowWasCaught);
 
     if (fielder->unused_thrownCatchLockoutFrames != 0) {
         fielder->unused_thrownCatchLockoutFrames--;
@@ -1350,11 +1345,7 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
         fielder->unused_keepVelocityFrames--;
     }
     if (fielder->framesSinceWallReboundChosen != 0) {
-        if (fielder->framesSinceWallReboundChosen < 0x7ffe) {
-            fielder->framesSinceWallReboundChosen++;
-        } else {
-            fielder->framesSinceWallReboundChosen = 0x7fff;
-        }
+        SATURATING_INCREMENT(fielder->framesSinceWallReboundChosen);
     }
 
     if (fielderIndex == FIELDING_POSITION_PITCHER) {
@@ -1538,11 +1529,7 @@ void fielderUpdateChasingRunnerValues(int fielderIndex) {
         fielder->framesSinceStartedMoving = 0;
     } else {
         fielder->runningAngle = radToShortAngle(fielder->desiredMovementDirection2);
-        if (fielder->framesSinceStartedMoving < 0x7ffe) {
-            fielder->framesSinceStartedMoving += 1;
-        } else {
-            fielder->framesSinceStartedMoving = 0x7fff;
-        }
+        SATURATING_INCREMENT(fielder->framesSinceStartedMoving);
     }
 
     if (g_FieldingLogic.runnerChasingAfter >= 0 && fielder->autoFielderInd == 0 &&
@@ -1639,11 +1626,7 @@ void fielder_endOfInning_deadball_updateCounters(void) {
     }
 
     if (g_FieldingLogic.humanSelectedPlaceToThrow >= 0) {
-        if (g_FieldingLogic.bufferedThrowFrames < 0x7ffe) {
-            g_FieldingLogic.bufferedThrowFrames++;
-        } else {
-            g_FieldingLogic.bufferedThrowFrames = 0x7fff;
-        }
+        SATURATING_INCREMENT(g_FieldingLogic.bufferedThrowFrames);
         if (g_FieldingLogic.bufferedThrowFrames > 30) {
             g_FieldingLogic.humanSelectedPlaceToThrow = COVER_LOCATION_NONE;
             g_FieldingLogic.bufferedThrowFrames = 0;
@@ -1653,11 +1636,7 @@ void fielder_endOfInning_deadball_updateCounters(void) {
     if (g_FieldingLogic.locationThrownTo >= 0) {
         if (g_Ball.ballState == BALL_STATE_THROWN) {
             g_FieldingLogic.throwWindupFrames = 0;
-        } else if (g_FieldingLogic.throwWindupFrames < 0x7ffe) {
-            g_FieldingLogic.throwWindupFrames++;
-        } else {
-            g_FieldingLogic.throwWindupFrames = 0x7fff;
-        }
+        } else SATURATING_INCREMENT(g_FieldingLogic.throwWindupFrames);
     } else {
         g_FieldingLogic.throwWindupFrames = 0;
     }
@@ -2009,13 +1988,9 @@ void updateFielderDirectionFacing(int fielderIndex) {
             }
         } else {
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
-                // g_Minigame+0x18F2 and the s16 array based at g_Minigame+0x1B34 are not yet
-                // labelled fields in MiniGameStruct; accessed by raw offset like other
-                // Piranha Panic bookkeeping elsewhere in this file.
-                s8 val = *((s8*)&g_Minigame + 0x18f2 + fielderIndex);
-                s16 check = *((s16*)((u8*)&g_Minigame + 0x1b34) + val);
+                s8 slot = g_Minigame.playerSlots.participantSlot[fielderIndex - FIELDING_POSITION_FIRST_BASE];
 
-                if (check >= 0) {
+                if (g_Minigame.pP_swingFrames[slot] >= 0) {
                     fielder->desiredMovementDirection = ATAN2F(fielder->throwTarget.z - fielder->pos.z,
                                                                  fielder->throwTarget.x - fielder->pos.x);
                     fielder->_01F2 = 0;
@@ -2346,8 +2321,8 @@ void minigameFieldingRelated_collisions(void) {
             nz /= dist;
 
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-                outerIdx = *((s8*)&g_Minigame + 0x18f2 + i);
-                innerIdx = *((s8*)&g_Minigame + 0x18f2 + j);
+                outerIdx = g_Minigame.playerSlots.participantSlot[i - FIELDING_POSITION_FIRST_BASE];
+                innerIdx = g_Minigame.playerSlots.participantSlot[j - FIELDING_POSITION_FIRST_BASE];
                 if (g_Minigame.starDashStunType[outerIdx] != 0) {
                     continue;
                 }
@@ -2520,7 +2495,7 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
     void* animPtr = hugeAnimStruct.objects[9];
 
     if (g_d_GameSettings.minigamesEnabled) {
-        idx = (s8)g_Minigame.minigameControlStruct[1].aIStrength[fielderIndex];
+        idx = (s8)g_Minigame.playerSlots.participantSlot[fielderIndex - FIELDING_POSITION_FIRST_BASE];
         animPtr = hugeAnimStruct.objects[idx];
     }
 
@@ -2781,11 +2756,7 @@ void setFielderVelocity(int fielderIndex) {
             } else {
                 fielder->standingStillInd = FALSE;
                 fielder->_01E4 = FALSE;
-                if (fielder->movingFramesCounter < 0x7ffe) {
-                    fielder->movingFramesCounter++;
-                } else {
-                    fielder->movingFramesCounter = 0x7fff;
-                }
+                SATURATING_INCREMENT(fielder->movingFramesCounter);
             }
         }
     } else {
@@ -3242,17 +3213,9 @@ void updateSprintPointers(void) {
     InMemFielder* fielder;
 
     if (g_FieldingLogic.dashPtr->sprintingState != 0) {
-        if (g_FieldingLogic.dashPtr->framesSinceLastDashInput < 0x7ffe) {
-            g_FieldingLogic.dashPtr->framesSinceLastDashInput++;
-        } else {
-            g_FieldingLogic.dashPtr->framesSinceLastDashInput = 0x7fff;
-        }
+        SATURATING_INCREMENT(g_FieldingLogic.dashPtr->framesSinceLastDashInput);
 
-        if (g_FieldingLogic.dashPtr->sprintLengthInFrames < 0x7ffe) {
-            g_FieldingLogic.dashPtr->sprintLengthInFrames++;
-        } else {
-            g_FieldingLogic.dashPtr->sprintLengthInFrames = 0x7fff;
-        }
+        SATURATING_INCREMENT(g_FieldingLogic.dashPtr->sprintLengthInFrames);
 
         g_FieldingLogic.dashPtr->sprintLengthInFramesStored++;
 
@@ -3295,8 +3258,8 @@ void updateSprintPointers(void) {
             if (fielder->movementAngle == -1) {
                 g_FieldingLogic.dashPtr->sprintingState = 4;
                 g_FieldingLogic.dashPtr->postSprintSlowdownTimer = initialSprintCharge_10[4];
-                *(f32*) &g_FieldingLogic.dashPtr->const0 = fielder->xMovementDir;
-                *(f32*) &g_FieldingLogic.dashPtr->const_00 = fielder->zMovementDir;
+                g_FieldingLogic.dashPtr->dirX = fielder->xMovementDir;
+                g_FieldingLogic.dashPtr->dirZ = fielder->zMovementDir;
             } else {
                 g_FieldingLogic.dashPtr->sprintingState = 3;
                 g_FieldingLogic.dashPtr->postSprintSlowdownTimer = initialSprintCharge_10[5];
@@ -3324,17 +3287,9 @@ void updateSprintPointers(void) {
         g_FieldingLogic.dashPtr->numberOfDashInputs = 0;
     }
 
-    if (g_FieldingLogic.dashPtr->framesSinceLastDashInput < 0x7ffe) {
-        g_FieldingLogic.dashPtr->framesSinceLastDashInput++;
-    } else {
-        g_FieldingLogic.dashPtr->framesSinceLastDashInput = 0x7fff;
-    }
+    SATURATING_INCREMENT(g_FieldingLogic.dashPtr->framesSinceLastDashInput);
 
-    if (g_FieldingLogic.dashPtr->sprintLengthInFrames < 0x7ffe) {
-        g_FieldingLogic.dashPtr->sprintLengthInFrames++;
-    } else {
-        g_FieldingLogic.dashPtr->sprintLengthInFrames = 0x7fff;
-    }
+    SATURATING_INCREMENT(g_FieldingLogic.dashPtr->sprintLengthInFrames);
 
     if (g_FieldingLogic.dashPtr->framesSinceLastDashInput >= initialSprintCharge_10[2]) {
         g_FieldingLogic.dashPtr->framesSinceLastDashInput = -1;
@@ -6510,11 +6465,7 @@ void autoMovement2_18_goTowardsBall_phase2(int fielderIndex) {
     }
 
     if (fielder->fielderMadeThrow) {
-        if (fielder->framesSinceThrowWasMade < 0x7ffe) {
-            fielder->framesSinceThrowWasMade++;
-        } else {
-            fielder->framesSinceThrowWasMade = 0x7fff;
-        }
+        SATURATING_INCREMENT(fielder->framesSinceThrowWasMade);
 
         if (fielder->framesSinceThrowWasMade < fielder->const_60) {
             if (g_Ball.ballState == BALL_STATE_HELD) {
@@ -9129,18 +9080,14 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
         if (g_FieldingLogic.dashPtr->sprintingState == 4 &&
             g_FieldingLogic.dashPtr->dashingFielderIndex == fielderIndex) {
             fielder->currentVelocity = g_FieldingLogic.dashPtr->sprintSpeedMultiplier * fielder->joggingSpeed;
-            fielder->velocityX = *(f32*)&g_FieldingLogic.dashPtr->const0 * fielder->currentVelocity;
-            fielder->velocityZ = *(f32*)&g_FieldingLogic.dashPtr->const_00 * fielder->currentVelocity;
+            fielder->velocityX = g_FieldingLogic.dashPtr->dirX * fielder->currentVelocity;
+            fielder->velocityZ = g_FieldingLogic.dashPtr->dirZ * fielder->currentVelocity;
         } else {
             if (movementAngle < 0) {
                 if (g_FieldingLogic.dashPtr->dashingFielderIndex == fielderIndex) {
                     fielder->currentVelocity =
                         g_FieldingLogic.dashPtr->sprintSpeedMultiplier * fielder->joggingSpeed;
-                    if (fielder->movingFramesCounter < 0x7ffe) {
-                        fielder->movingFramesCounter++;
-                    } else {
-                        fielder->movingFramesCounter = 0x7fff;
-                    }
+                    SATURATING_INCREMENT(fielder->movingFramesCounter);
                 } else {
                     if (fielder->unused_keepVelocityFrames != 0) {
                         fielder->currentVelocity = fielder->lastFrameVelocityUpToBase;
@@ -9154,11 +9101,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                     }
                 }
             } else {
-                if (fielder->movingFramesCounter < 0x7ffe) {
-                    fielder->movingFramesCounter++;
-                } else {
-                    fielder->movingFramesCounter = 0x7fff;
-                }
+                SATURATING_INCREMENT(fielder->movingFramesCounter);
 
                 if (g_Ball.fielderWBallIndex == fielderIndex &&
                     fielder->movingFramesCounter <=
@@ -9310,7 +9253,7 @@ void setFielderVelocity_someSituation(int fielderIndex) {
         }
         if ((s8)g_Minigame.playerIDWithPowerup[0] == fielder->minigamePlayerSlot) {
             fielder->currentVelocity =
-                fielder->currentVelocity * **(f32**)((u8*)&g_Minigame + 0x1D4C);
+                fielder->currentVelocity * **(f32**)&g_Minigame.starDashRelated_0_5Or1_5;
         }
     }
 }
@@ -12961,7 +12904,7 @@ void wallSplat_setPosAndVelo(int fielderIndex) {
 
             if (g_d_GameSettings.minigamesEnabled) {
                 if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
-                    rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
+                    rumblePlayer(g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot], 2);
                 }
             } else {
                 if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
@@ -13095,7 +13038,7 @@ void miniGameDash(void) {
                 }
             }
 
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0) {
+            if (g_Minigame.playerSlots.aiControlledInd[i] == 0) {
                 minigameDashUpdateFieldingVariables(i);
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
                 minigameDashUpdateFieldingVariables(i);
@@ -13197,7 +13140,7 @@ void minigameCpuFielderUpdate(int minigameFielderSlot) {
     int i;
     int fielderIndex;
 
-    fielderIndex = ((s8*)g_Minigame.minigameFielderIndex)[minigameFielderSlot];
+    fielderIndex = g_Minigame.playerSlots.fielderIndex[minigameFielderSlot];
     fielder = &g_Fielders[fielderIndex];
 
     for (i = 19; i >= 1; i--) {
@@ -13423,11 +13366,7 @@ void toyFieldCpuWanderInput(void) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InputStruct* control = &g_Controls[(u8)playerIndex];
 
-    if (g_AiLogic.toyFieldCpuWanderFrames[(u8)playerIndex] < 0x7ffe) {
-        g_AiLogic.toyFieldCpuWanderFrames[(u8)playerIndex]++;
-    } else {
-        g_AiLogic.toyFieldCpuWanderFrames[(u8)playerIndex] = 0x7fff;
-    }
+    SATURATING_INCREMENT(g_AiLogic.toyFieldCpuWanderFrames[(u8)playerIndex]);
 
     if (g_AiLogic.toyFieldCpuWanderMode[playerIndex] == 0) {
         if (g_AiLogic.toyFieldCpuWanderPhase[playerIndex] == 0) {
@@ -13718,7 +13657,7 @@ BOOL minigameDashUpdateFieldingVals(int minigameFielderSlot) {
     int i;
     int fielderIndex;
 
-    fielderIndex = ((s8*)g_Minigame.minigameFielderIndex)[minigameFielderSlot];
+    fielderIndex = g_Minigame.playerSlots.fielderIndex[minigameFielderSlot];
     fielder = &g_Fielders[fielderIndex];
     g_Minigame.activeFielderSlot = minigameFielderSlot;
     g_Minigame.minigameRelatedIndex = fielderIndex;
@@ -15266,8 +15205,8 @@ void catchAnimationProgression(int fielderIndex) {
     if (fielder->bobble == 2 || fielder->bobble == 3) {
         bobbleDirection(fielderIndex);
         if (g_d_GameSettings.minigamesEnabled) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
-                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
+            if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
+                rumblePlayer(g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
             if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
@@ -15281,8 +15220,8 @@ void catchAnimationProgression(int fielderIndex) {
 
     if (fielder->bobble == 0 || fielder->bobble == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[fielder->minigamePlayerSlot] == 0) {
-                rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 0);
+            if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
+                rumblePlayer(g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot], 0);
             }
         } else {
             if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
@@ -16009,8 +15948,8 @@ void fielderOnFirePosAndVelo(int fielderIndex) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         idx = fielder->minigamePlayerSlot;
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[idx] == 0) {
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[idx], 0);
+        if (g_Minigame.playerSlots.aiControlledInd[idx] == 0) {
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[idx], 0);
         }
     } else {
         if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] == 0) {
@@ -16043,7 +15982,7 @@ int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         if (g_Minigame.playerSlots.aiControlledInd[fielder->minigamePlayerSlot] == 0) {
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[fielder->minigamePlayerSlot], 2);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot], 2);
         }
     } else {
         if (!g_GameLogic.teamIsCPU[g_GameLogic.teamFielding]) {
@@ -16078,11 +16017,7 @@ void knockOut_setPosAndVelo(int fielderIndex) {
     VecXYZ scratch;
     int collided;
 
-    if (fielder->knockOutCountUp < 0x7ffe) {
-        fielder->knockOutCountUp++;
-    } else {
-        fielder->knockOutCountUp = 0x7fff;
-    }
+    SATURATING_INCREMENT(fielder->knockOutCountUp);
 
     fielder->knockOutCountDown--;
 

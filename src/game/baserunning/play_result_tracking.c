@@ -7,6 +7,7 @@
 
 #include "game/stats/result_stats.h"
 #include "game/challenge/star_missions.h"
+#include "game/math/saturating_increment.h"
 #include "static/UnknownHomes_Static.h"
 
 extern VecXZ base_MoundCoordinates[5];
@@ -767,11 +768,7 @@ void postPlayTrackStats(void) {
     } else {
         storedInningInfo.consecutiveABsWithOuts[g_GameLogic.battingTeamIsHome] = 0;
     }
-    if (storedInningInfo.pitching[g_GameLogic.fieldingTeamIsHome].nABs < 0x7FFE) {
-        storedInningInfo.pitching[g_GameLogic.fieldingTeamIsHome].nABs++;
-    } else {
-        storedInningInfo.pitching[g_GameLogic.fieldingTeamIsHome].nABs = 0x7FFF;
-    }
+    SATURATING_INCREMENT(storedInningInfo.pitching[g_GameLogic.fieldingTeamIsHome].nABs);
     updateStatsBasedOnABResult(g_Batter.rosterID, result, fielder, rbis);
     g_Stats.prevAtBatResult = result;
     if (g_RunningLogic.runnersInScoringPosition != 0) {

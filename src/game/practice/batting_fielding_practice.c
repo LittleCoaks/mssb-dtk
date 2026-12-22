@@ -23,6 +23,7 @@
 #include "game/practice/practice_menu.h"
 #include "game/practice/player_control_transition.h"
 #include "game/match_setup/match_transitions.h"
+#include "game/math/saturating_increment.h"
 
 // Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
 // after pause_menu.c and the main reader there.
@@ -128,11 +129,7 @@ void fieldingPracticeSetup(void) {
 void fieldingPracticeRunFrame(void) {
     g_GameLogic.hudElementLoadingInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
     if (g_Practice.completionMenuActive != 0) {
         practice_updateCompletionMenu();
         return;
@@ -152,11 +149,7 @@ void fieldingPracticeRunFrame(void) {
         return;
     }
 
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
 
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
@@ -348,11 +341,7 @@ void fieldingPracticeCheckPlayEnd(void) {
         }
     }
 
-    if (g_FieldingLogic.playOverCounter < 0x7FFE) {
-        g_FieldingLogic.playOverCounter += 1;
-    } else {
-        g_FieldingLogic.playOverCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
     if (g_Practice.goalReachedInd != 0) {
         return;
     }
@@ -431,11 +420,7 @@ void fieldingPractice_setHitVariables(void) {
         g_Ball.Hit_HorizontalAngle = hitVarsForFieldingPractice_level3[idx][2];
     }
     g_Practice.hitVariablesSetIndicator = TRUE;
-    if (g_Practice.unused_playCounts[0] < 0x7FFE) {
-        g_Practice.unused_playCounts[0]++;
-    } else {
-        g_Practice.unused_playCounts[0] = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Practice.unused_playCounts[0]);
 }
 
 void battingPracticeControl(void) {
@@ -553,16 +538,8 @@ void battingPracticeRunFrame(void) {
         return;
     }
 
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
-    }
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xFFFF;
-    }
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
 
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
@@ -781,11 +758,7 @@ void battingPracticeCheckPlayEnd(void) {
         }
     }
 
-    if (g_FieldingLogic.playOverCounter < 0x7FFE) {
-        g_FieldingLogic.playOverCounter += 1;
-    } else {
-        g_FieldingLogic.playOverCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
     if (g_GameLogic.framePlayEnd > frames) {
         if (g_FieldingLogic.playOverCounter > frames - 0x5A) {
             g_FieldingLogic.playOverCounter = 0;

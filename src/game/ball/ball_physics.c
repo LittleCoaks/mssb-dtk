@@ -20,6 +20,7 @@
 #include "game/stadium/stadium_draw.h"
 #include "game/ball/ball_fielder_collision.h"
 #include "game/batting/star_swing_peach_daisy.h"
+#include "game/math/saturating_increment.h"
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
@@ -67,32 +68,16 @@ extern struct {
 // .text:0x0001014C size:0x17C
 void ballPhysics(void) {
     if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames != 0) {
-        if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.ballOverWallFrames++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.ballOverWallFrames);
     }
     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-        if (g_Ball.framesSincePickOff < 0x7FFE) {
-            g_Ball.framesSincePickOff++;
-        } else {
-            g_Ball.framesSincePickOff = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.framesSincePickOff);
     }
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
-        if (g_Ball.matchFramesAndBallAngle.framesSinceFoulCalled < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.framesSinceFoulCalled++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.framesSinceFoulCalled = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesSinceFoulCalled);
     }
     if (g_Ball.framesSinceBallHitWall != 0) {
-        if (g_Ball.framesSinceBallHitWall < 0x7FFE) {
-            g_Ball.framesSinceBallHitWall++;
-        } else {
-            g_Ball.framesSinceBallHitWall = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.framesSinceBallHitWall);
     }
     if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.frameCountdownAfterLeavingPlant != 0) {
         g_Ball.frameCountdownAfterLeavingPlant--;
@@ -670,11 +655,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     }
 
     if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow != 0) {
-        if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow);
         if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow >= 0x78 ||
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED ||
             g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
@@ -695,11 +676,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     }
 
     if (g_Ball.baseBallAndFielderAreOn >= 0) {
-        if (g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames);
     } else {
         g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames = 0;
     }
@@ -1128,23 +1105,11 @@ void updateFrameCountersAndBallPastCoordinatesWhenFielderHoldingBall(void) {
     s32 i;
     s16 fielderIdx;
 
-    if (g_Ball.framesSinceHit < 0x7FFE) {
-        g_Ball.framesSinceHit++;
-    } else {
-        g_Ball.framesSinceHit = 0x7FFF;
-    }
-    if (g_Ball.timeSinceBallPickedUp < 0x7FFE) {
-        g_Ball.timeSinceBallPickedUp++;
-    } else {
-        g_Ball.timeSinceBallPickedUp = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.framesSinceHit);
+    SATURATING_INCREMENT(g_Ball.timeSinceBallPickedUp);
     if (g_Ball.framesSinceBallHitGroundOrWasCaught == -1) {
         g_Ball.framesSinceBallHitGroundOrWasCaught = 1;
-    } else if (g_Ball.framesSinceBallHitGroundOrWasCaught < 0x7FFE) {
-        g_Ball.framesSinceBallHitGroundOrWasCaught++;
-    } else {
-        g_Ball.framesSinceBallHitGroundOrWasCaught = 0x7FFF;
-    }
+    } else SATURATING_INCREMENT(g_Ball.framesSinceBallHitGroundOrWasCaught);
 
     for (i = 59; i > 0; i--) {
         g_Ball.pastCoordinates[i].x = g_Ball.pastCoordinates[i - 1].x;
@@ -1512,8 +1477,7 @@ void fielding_setHeldBallOffset(void) {
         fielder = &g_Fielders[fielderIdx];
 
         if (g_d_GameSettings.minigamesEnabled) {
-            character = g_Minigame.minigameControlStruct[0]
-                            .characterIndex[(s8)g_Minigame.minigameControlStruct[1].aIStrength[fielderIdx]];
+            character = g_Minigame.playerSlots.characterIndex[g_Minigame.playerSlots.participantSlot[fielderIdx - FIELDING_POSITION_FIRST_BASE]];
         }
 
         if (fielder->CharID == CHAR_ID_BIRDO && g_FieldingLogic.birdoFarThrowInd_forAnimation != 0) {
@@ -1647,28 +1611,16 @@ void estimateTimeForThrowToReachTarget(void) {
 // .text:0x0000A970 size:0xAD0 mapped:0x80649A04
 void liveBallHitPhysics(int mode) {
     if (mode != 1) {
-        if (g_Ball.framesSinceHit < 0x7FFE) {
-            g_Ball.framesSinceHit++;
-        } else {
-            g_Ball.framesSinceHit = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.framesSinceHit);
 
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
             if (g_Ball.framesSinceBallHitGroundOrWasCaught == -1) {
                 g_Ball.framesSinceBallHitGroundOrWasCaught = 1;
-            } else if (g_Ball.framesSinceBallHitGroundOrWasCaught < 0x7FFE) {
-                g_Ball.framesSinceBallHitGroundOrWasCaught++;
-            } else {
-                g_Ball.framesSinceBallHitGroundOrWasCaught = 0x7FFF;
-            }
+            } else SATURATING_INCREMENT(g_Ball.framesSinceBallHitGroundOrWasCaught);
         }
 
         if (g_Ball.framesSinceLastBounce >= 0) {
-            if (g_Ball.framesSinceLastBounce < 0x7FFE) {
-                g_Ball.framesSinceLastBounce++;
-            } else {
-                g_Ball.framesSinceLastBounce = 0x7FFF;
-            }
+            SATURATING_INCREMENT(g_Ball.framesSinceLastBounce);
         }
 
         if (g_Ball.ballBounceState != 0) {
@@ -1676,11 +1628,7 @@ void liveBallHitPhysics(int mode) {
         }
 
         if (g_Ball.ballState == BALL_STATE_THROWN) {
-            if (g_Ball.framesSinceThrowStarted < 0x7FFE) {
-                g_Ball.framesSinceThrowStarted++;
-            } else {
-                g_Ball.framesSinceThrowStarted = 0x7FFF;
-            }
+            SATURATING_INCREMENT(g_Ball.framesSinceThrowStarted);
             if (g_Ball.framesSinceThrowStarted == 2) {
                 estimateTimeForThrowToReachTarget();
             } else {
@@ -1695,11 +1643,7 @@ void liveBallHitPhysics(int mode) {
     updatePastHitBallCoords();
 
     if (g_Ball.pauseBallMovementWhenInPlant != 0) {
-        if (g_Ball.matchFramesAndBallAngle.framesInsidePlant < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.framesInsidePlant++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.framesInsidePlant = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesInsidePlant);
         return;
     }
 
@@ -1989,11 +1933,7 @@ void warioWaluStarHit(void) {
             }
         }
 
-        if (g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit < 0x7FFE) {
-            g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit++;
-        } else {
-            g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit);
 
         if (g_Ball.warioWaluGarlicIsActive == 0) {
             playSoundEffect(0x1B3);
@@ -2567,11 +2507,7 @@ void ballCollisionLogic(void) {
         return;
     }
 
-    if (g_Ball.matchFramesAndBallAngle.framesOnGround < 0x7FFE) {
-        g_Ball.matchFramesAndBallAngle.framesOnGround++;
-    } else {
-        g_Ball.matchFramesAndBallAngle.framesOnGround = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesOnGround);
 
     frac = probe.src.y - probe.dst.y;
     if (0.0f == frac) {
@@ -3195,11 +3131,7 @@ void setBallInactiveVariables(void) {
 
 // .text:0x000065C8 size:0x2C mapped:0x8064565C
 void incrementBallFramesInsidePlant(void) {
-    if (g_Ball.matchFramesAndBallAngle.framesInsidePlant < 0x7FFE) {
-        g_Ball.matchFramesAndBallAngle.framesInsidePlant++;
-    } else {
-        g_Ball.matchFramesAndBallAngle.framesInsidePlant = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.matchFramesAndBallAngle.framesInsidePlant);
 }
 
 // .text:0x000065A8 size:0x20 mapped:0x8064563C

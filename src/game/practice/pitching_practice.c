@@ -19,6 +19,7 @@
 #include "game/fielding/fielder.h"
 #include "game/match_setup/roster_init.h"
 #include "game/practice/player_control_transition.h"
+#include "game/math/saturating_increment.h"
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001594c.h"
@@ -88,11 +89,7 @@ void practiceRunning_checkPlayEnd(void) {
         }
         return;
     }
-    if (g_FieldingLogic.playOverCounter < 0x7ffe) {
-        g_FieldingLogic.playOverCounter++;
-    } else {
-        g_FieldingLogic.playOverCounter = 0x7fff;
-    }
+    SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
     if (g_FieldingLogic.playOverCounter >= 0x3c) {
         practice_endPlay();
     } else if (g_FieldingLogic.playOverCounter == 0x36) {
@@ -218,16 +215,8 @@ void pitchingPractice_BaseballControl(void) {
     } else if (pitchingPracticeUpdateCompletion()) {
         return;
     }
-    if (g_Ball.totalFramesAtPlay < 0x7ffe) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7fff;
-    }
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xfffe) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xffff;
-    }
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
         pitchingPracticeBeginPlay();

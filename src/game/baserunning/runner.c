@@ -20,6 +20,7 @@
 #include "game/batting/batter_ai.h"
 #include "game/match_setup/roster_init.h"
 #include "game/match_setup/match_flow.h"
+#include "game/math/saturating_increment.h"
 
 extern f32 overrunBaseDistance;
 extern u8 bodyCheckProbabiliities[][5];
@@ -825,11 +826,7 @@ void running_checkForOuts(void) {
 
     for (i = 0; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
-            if (g_Runners[i].framesSinceOut < 0x7FFE) {
-                g_Runners[i].framesSinceOut++;
-            } else {
-                g_Runners[i].framesSinceOut = 0x7FFF;
-            }
+            SATURATING_INCREMENT(g_Runners[i].framesSinceOut);
         }
     }
 }
@@ -1039,11 +1036,7 @@ void running_updateBasesEarned(void) {
             runner->runnerStatus = RUNNER_STATUS_SCORED_DEAD_BALL;
         }
         if (runner->baseStandingOn >= 0) {
-            if (runner->timeStandingOnBase < 0x7FFE) {
-                runner->timeStandingOnBase++;
-            } else {
-                runner->timeStandingOnBase = 0x7FFF;
-            }
+            SATURATING_INCREMENT(runner->timeStandingOnBase);
         } else {
             runner->timeStandingOnBase = 0;
         }
@@ -1245,11 +1238,7 @@ void running_atBatSteals_checkForPerfect(void) {
                     }
                 }
                 if (runner->steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                    if (runner->framesSinceStealStarted < 0x7FFE) {
-                        runner->framesSinceStealStarted++;
-                    } else {
-                        runner->framesSinceStealStarted = 0x7FFF;
-                    }
+                    SATURATING_INCREMENT(runner->framesSinceStealStarted);
                 }
             }
         }
@@ -2783,11 +2772,7 @@ void running_calcSpeedVariables(int runnerIdx) {
         }
         runner->acceleration = 0.0f;
         runner->turnaroundCode = 0;
-        if (runner->framesSinceLastDirectionChange < 0x7FFE) {
-            runner->framesSinceLastDirectionChange++;
-        } else {
-            runner->framesSinceLastDirectionChange = 0x7FFF;
-        }
+        SATURATING_INCREMENT(runner->framesSinceLastDirectionChange);
 
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_FORWARDS) {
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
@@ -3159,11 +3144,7 @@ int running_overrunBaseControl(int runnerIdx) {
 void running_updateLeadoff(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
 
-    if (runner->leadoffDurationFrames < 0x7FFE) {
-        runner->leadoffDurationFrames++;
-    } else {
-        runner->leadoffDurationFrames = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->leadoffDurationFrames);
 
     if (runner->leadOffTotalFrameCountDown <= 0) {
         runner->leadOffStatus = LEADOFF_STATUS_AT_FULL_LEAD;
@@ -4533,11 +4514,7 @@ void ccs_runnerChompHit_updateKnockback(int runnerIdx) {
     } else {
         g_Minigame.ccs.runnerChompHitState[g_Minigame.playerSlots.runnerPlayerIndex[runnerIdx]] = 2;
     }
-    if (runner->runningToDugoutFrameCounter < 0x7FFE) {
-        runner->runningToDugoutFrameCounter++;
-    } else {
-        runner->runningToDugoutFrameCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->runningToDugoutFrameCounter);
 }
 
 // .text:0x0007D79C size:0x184 mapped:0x806BC830
@@ -4549,11 +4526,7 @@ void ccs_runnerChompHit_recover(int runnerIdx) {
         runner->velocity.x = 0.0f;
         runner->velocity.z = 0.0f;
     }
-    if (runner->runningToDugoutFrameCounter < 0x7FFE) {
-        runner->runningToDugoutFrameCounter++;
-    } else {
-        runner->runningToDugoutFrameCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->runningToDugoutFrameCounter);
     if (runner->runningToDugoutFrameCounter >= ccs_timingConsts.hitRecoverFrames) {
         g_Minigame.ccs.runnerChompHitState[g_Minigame.playerSlots.runnerPlayerIndex[runnerIdx]] = 0;
     }

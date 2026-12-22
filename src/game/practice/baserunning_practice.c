@@ -14,6 +14,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
@@ -94,11 +95,7 @@ void baserunningPracticeSetup(void) {
 
 void baserunningPracticeRunFrame(void) {
     g_GameLogic.hudElementLoadingInd = FALSE;
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
     if (g_Practice.completionMenuActive != 0) {
         practice_updateCompletionMenu();
         return;
@@ -116,11 +113,7 @@ void baserunningPracticeRunFrame(void) {
         return;
     }
 
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
 
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
@@ -163,11 +156,7 @@ void baserunningPracticeRunFrame(void) {
             }
             break;
         }
-        if (g_FieldingLogic.playOverCounter < 0x7FFE) {
-            g_FieldingLogic.playOverCounter++;
-        } else {
-            g_FieldingLogic.playOverCounter = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
         if (g_FieldingLogic.playOverCounter >= 60) {
             g_Practice.allowPlayToEndIndicator = FALSE;
             g_GameLogic.playersResetPending = TRUE;

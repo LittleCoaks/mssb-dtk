@@ -10,8 +10,8 @@
 #include "mssbTypes.h"
 
 typedef struct {
-    /*0x00*/ s32 const0;
-    /*0x04*/ s32 const_00;
+    /*0x00*/ f32 dirX; // unit vector the fielder was running along when the dash began
+    /*0x04*/ f32 dirZ;
     /*0x08*/ f32 sprintSpeedMultiplier;
     /*0x0c*/ s16 framesSinceLastDashInput;
     /*0x0e*/ s16 sprintLengthInFrames;

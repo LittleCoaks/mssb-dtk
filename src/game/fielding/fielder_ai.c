@@ -22,6 +22,7 @@
 #include "game/match_setup/roster_init.h"
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 lbl_3_data_4710[2];
 extern f32 lbl_3_data_4760[3];
@@ -679,11 +680,7 @@ void autoMovement10_HasBall(int fielderIndex) {
                 return;
             }
             if (fielder->fielderMadeThrow != 0) {
-                if (fielder->framesSinceThrowWasMade < 0x7ffe) {
-                    fielder->framesSinceThrowWasMade++;
-                } else {
-                    fielder->framesSinceThrowWasMade = 0x7fff;
-                }
+                SATURATING_INCREMENT(fielder->framesSinceThrowWasMade);
                 if (fielder->framesSinceThrowWasMade < fielder->const_60) {
                     if (g_Ball.ballState == BALL_STATE_HELD) {
                         fielder->framesSinceThrowWasMade = fielder->const_60;
@@ -833,11 +830,7 @@ void autoMovement10_HasBall(int fielderIndex) {
         }
     }
     if (fielder->fielderMadeThrow != 0) {
-        if (fielder->framesSinceThrowWasMade < 0x7ffe) {
-            fielder->framesSinceThrowWasMade++;
-        } else {
-            fielder->framesSinceThrowWasMade = 0x7fff;
-        }
+        SATURATING_INCREMENT(fielder->framesSinceThrowWasMade);
         if (fielder->framesSinceThrowWasMade < fielder->const_60) {
             if (g_Ball.ballState == BALL_STATE_HELD) {
                 fielder->framesSinceThrowWasMade = fielder->const_60;
@@ -1347,7 +1340,7 @@ void fielderControl_classifyControlStickDirection(void) {
     if (ACTIVE_TUTORIAL()) {
         input = &g_Practice.inputs[g_GameLogic.teamFielding];
     } else if (g_d_GameSettings.minigamesEnabled) {
-        input = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.activeFielderSlot]];
+        input = &g_Controls[g_Minigame.playerSlots.characterIndex[g_Minigame.activeFielderSlot]];
     }
     priorClassification = g_FieldingLogic.stickAngleClassification;
     if (input->controlStickAngle >= 0xe00) {
@@ -1391,7 +1384,7 @@ void checkForBufferedThrow(void) {
     if (ACTIVE_TUTORIAL()) {
         input = &g_Practice.inputs[g_GameLogic.teamFielding];
     } else if (g_d_GameSettings.minigamesEnabled) {
-        input = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.activeFielderSlot]];
+        input = &g_Controls[g_Minigame.playerSlots.characterIndex[g_Minigame.activeFielderSlot]];
     }
     if (!(input->buttonInput & INPUT_BUTTON_A)) {
         g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
@@ -1475,7 +1468,7 @@ void fielderHasBall(void) {
             controls = &g_Practice.inputs[g_GameLogic.teamFielding];
         } else if (g_d_GameSettings.minigamesEnabled) {
             fielderIndex = g_Minigame.minigameRelatedIndex;
-            controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.activeFielderSlot]];
+            controls = &g_Controls[g_Minigame.playerSlots.characterIndex[g_Minigame.activeFielderSlot]];
         }
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             if (!(controls->buttonInput & INPUT_BUTTON_A)) {

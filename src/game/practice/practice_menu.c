@@ -25,6 +25,7 @@
 #include "main/sound/File_0x800628d4.h"
 #include "main/sound/File_0x80062a50.h"
 #include "game/match_setup/match_end.h"
+#include "game/math/saturating_increment.h"
 #include "main/frontend/File_0x8004cc18.h"
 
 extern u8 lbl_800EFBA4[];
@@ -71,11 +72,7 @@ void practiceMenu(void) {
             break;
         }
     } else {
-        if (g_Practice.practiceMenu_framesOnCurrMenuScreen < 0xFFFE) {
-            g_Practice.practiceMenu_framesOnCurrMenuScreen++;
-        } else {
-            g_Practice.practiceMenu_framesOnCurrMenuScreen = 0xFFFF;
-        }
+        SATURATING_INCREMENT_U16(g_Practice.practiceMenu_framesOnCurrMenuScreen);
         switch (g_Practice.practiceMenuScreen) {
         case 0:
             practice_mainMenu_stateHandling();
@@ -505,11 +502,7 @@ void practiceMenu_updateCharacterSelect(void) {
         if (i != g_Practice.playerPort) {
             continue;
         }
-        if (g_Minigame.charChangeFrames[i] < 0xFFFE) {
-            g_Minigame.charChangeFrames[i]++;
-        } else {
-            g_Minigame.charChangeFrames[i] = 0xFFFF;
-        }
+        SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
         input = &g_Controls[i];
 
         if ((input->newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&

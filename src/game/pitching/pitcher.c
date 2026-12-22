@@ -34,6 +34,7 @@
 #include "game/practice/free_fielding_practice.h"
 #include "game/replay/replay_state.h"
 #include "game/challenge/star_missions.h"
+#include "game/math/saturating_increment.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file
  * reads it through a signed-byte lvalue; a plain (s8) cast of the u8 field
@@ -169,14 +170,10 @@ static inline void updatePitchYParabola(void) {
 
 // .text:0x00075560 size:0x45C mapped:0x806B45F4
 void atBat_Pitcher(void) {
-    if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
+    if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
         g_Pitcher.AIInd = 0;
     }
-    if (g_Pitcher.currentStateFrameCounter < 0x7FFE) {
-        g_Pitcher.currentStateFrameCounter++;
-    } else {
-        g_Pitcher.currentStateFrameCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Pitcher.currentStateFrameCounter);
     updatePastHitBallCoords();
     switch (g_Pitcher.pitcherActionState) {
     case PITCHER_ACTION_STATE_TRANSITION:
@@ -324,7 +321,7 @@ void setDefaultInMemPitcher(void) {
         g_Pitcher.AIInd = 1;
     } else if (g_d_GameSettings.minigamesEnabled) {
         g_Pitcher.AIInd =
-            g_Minigame.minigameControlStruct[0].battingHandedness[MINIGAME_SELECTED_ORDER];
+            g_Minigame.playerSlots.aiControlledInd[MINIGAME_SELECTED_ORDER];
     } else {
         g_Pitcher.AIInd = g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome];
     }
@@ -418,9 +415,9 @@ void waitingForPitch(void) {
             bOD_bB_Pitcher_waitingForPitch();
             return;
         }
-        controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
-        if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
-            controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+        controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
+        if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
+            controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
         }
         if (g_Pitcher.AIInd != 0) {
             pitcherAI_prePitchSetConstants();
@@ -466,11 +463,11 @@ void pitcherMovementOnMound(void) {
     movement = 0.0f;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
         controls = &g_Practice.inputs[g_GameLogic.teamFielding];
-    } else if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) !=
+    } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) !=
                0) {
-        controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+        controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
     } else if (g_d_GameSettings.minigamesEnabled) {
-        controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+        controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
     }
     if (controls->buttonInput & INPUT_TRIGGER_L) {
         g_Pitcher.pitcherOffCenter = 1;
@@ -506,11 +503,11 @@ void pitchingWindUpFunction(void) {
     controls = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamFielding]];
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
         controls = &g_Practice.inputs[g_GameLogic.teamFielding];
-    } else if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
-        controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+    } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
+        controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
     } else if (g_d_GameSettings.minigamesEnabled) {
         if (MINIGAME_SELECTED_ORDER >= 0) {
-            controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+            controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
         }
     }
     if (g_Pitcher.framesAHeldForChargePitches != 0) {
@@ -527,11 +524,7 @@ void pitchingWindUpFunction(void) {
             return;
         }
     }
-    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
-        g_Pitcher.pitchTotalTimeCounter++;
-    } else {
-        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
     if (g_Pitcher.pitchTotalTimeCounter == 1) {
         if (g_Pitcher.starPitchInd != 0 && !g_d_GameSettings.minigamesEnabled &&
             g_GameLogic.TeamStars[g_GameLogic.teamFielding] != 0 &&
@@ -696,32 +689,16 @@ void initPitchStartCurve(void) {
 
 // .text:0x00073F2C size:0x80 mapped:0x806B2FC0
 void pitch_updateInFlight(void) {
-    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
-        g_Pitcher.pitchTotalTimeCounter++;
-    } else {
-        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
-    }
-    if (g_Ball.pitchHangtimeCounter < 0x7FFE) {
-        g_Ball.pitchHangtimeCounter++;
-    } else {
-        g_Ball.pitchHangtimeCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
+    SATURATING_INCREMENT(g_Ball.pitchHangtimeCounter);
     g_Pitcher.warioWaluStarAnimationStage = 0;
     pitchInAirFunction();
 }
 
 // .text:0x00073DE8 size:0x144 mapped:0x806B2E7C
 void pitch_updateAfterPassingBatter(void) {
-    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
-        g_Pitcher.pitchTotalTimeCounter++;
-    } else {
-        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
-    }
-    if (g_Ball.postPitchResultCounter < 0x7FFE) {
-        g_Ball.postPitchResultCounter++;
-    } else {
-        g_Ball.postPitchResultCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
+    SATURATING_INCREMENT(g_Ball.postPitchResultCounter);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
          g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL ||
@@ -749,16 +726,8 @@ void pitch_updateAfterPassingBatter(void) {
 void endAtBatNonHit(void) {
     int transitionFrames = 0x78;
     int frame;
-    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
-        g_Pitcher.pitchTotalTimeCounter++;
-    } else {
-        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
-    }
-    if (g_Pitcher.framesSinceAtBatEnded < 0x7FFE) {
-        g_Pitcher.framesSinceAtBatEnded++;
-    } else {
-        g_Pitcher.framesSinceAtBatEnded = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
+    SATURATING_INCREMENT(g_Pitcher.framesSinceAtBatEnded);
     if (g_d_GameSettings.minigamesEnabled) {
         return;
     }
@@ -767,11 +736,7 @@ void endAtBatNonHit(void) {
     } else if (g_Batter.hitByPitch != 0) {
         transitionFrames = 0x5A;
     } else {
-        if (g_Ball.postPitchResultCounter < 0x7FFE) {
-            g_Ball.postPitchResultCounter++;
-        } else {
-            g_Ball.postPitchResultCounter = 0x7FFF;
-        }
+        SATURATING_INCREMENT(g_Ball.postPitchResultCounter);
         if (runnerStealing_TransitionToLiveViewIndicator() != 0) {
             return;
         }
@@ -993,7 +958,7 @@ void pitchBeingReleased(void) {
         ballCoords.y = -ballCoords.y;
     } else {
         if (g_d_GameSettings.minigamesEnabled) {
-            character = g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER];
+            character = g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER];
         }
         if (g_Pitcher.charID == CHAR_ID_PETEY) {
             getAnimRelatedCoordinates(character, 9, &ballCoords);
@@ -1051,7 +1016,7 @@ void pitchBeingReleased(void) {
     if (g_Pitcher.AIInd == 0 && (g_Pitcher.ChargePitchType == 3 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0 ||
                                  g_Pitcher.starPitchType != 0)) {
         if (g_d_GameSettings.minigamesEnabled) {
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER], 2);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER], 2);
         } else {
             rumblePlayer(g_GameLogic.teamFielding, 2);
         }
@@ -1155,10 +1120,10 @@ void pitchSetPhysicsConstants(void) {
     f32 dz;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
         controls = &g_Practice.inputs[g_GameLogic.teamFielding];
-    } else if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
-        controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+    } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) != 0) {
+        controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
     } else if (g_d_GameSettings.minigamesEnabled && MINIGAME_SELECTED_ORDER >= 0) {
-        controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+        controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
     }
     pc = pitchConstantsArray[g_Pitcher.specialPitchTypeCode];
     dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
@@ -1457,11 +1422,11 @@ void pitchCurve(void) {
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
                 controls = &g_Practice.inputs[g_GameLogic.teamFielding];
-            } else if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) !=
+            } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) !=
                        0) {
-                controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+                controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
             } else if (g_d_GameSettings.minigamesEnabled) {
-                controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+                controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
             }
             if (controls->buttonInput & INPUT_BUTTON_LEFT) {
                 dir = -1;
@@ -1752,7 +1717,7 @@ void handleHitByPitch(void) {
     playSoundEffect(0x170);
     if (g_Batter.aiControlledInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
-            rumblePlayer(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 2);
+            rumblePlayer(g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID], 2);
         } else {
             rumblePlayer(g_GameLogic.teamBatting, 2);
         }
@@ -1801,16 +1766,8 @@ void pitch_updateAfterHitByPitch(void) {
 // .text:0x0006FA28 size:0x170 mapped:0x806AEABC
 void pitch_moveDeflectedBall(void) {
     int stadium;
-    if (g_Ball.pitchHangtimeCounter < 0x7FFE) {
-        g_Ball.pitchHangtimeCounter++;
-    } else {
-        g_Ball.pitchHangtimeCounter = 0x7FFF;
-    }
-    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
-        g_Pitcher.pitchTotalTimeCounter++;
-    } else {
-        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(g_Ball.pitchHangtimeCounter);
+    SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
     g_Ball.pastCoordinates[0].x = g_Ball.ballPosition.x;
     g_Ball.pastCoordinates[0].y = g_Ball.ballPosition.y;
     g_Ball.pastCoordinates[0].z = g_Ball.ballPosition.z;
@@ -1847,11 +1804,11 @@ BOOL waitingForPitch_checkForPickoffs(void) {
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
                 controls = &g_Practice.inputs[g_GameLogic.teamFielding];
-            } else if (AI_getPort(g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]) !=
+            } else if (AI_getPort(g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]) !=
                        0) {
-                controls = &g_Minigame.aiInputs[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+                controls = &g_Minigame.aiInputs[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
             } else if (g_d_GameSettings.minigamesEnabled && MINIGAME_SELECTED_ORDER >= 0) {
-                controls = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[MINIGAME_SELECTED_ORDER]];
+                controls = &g_Controls[g_Minigame.playerSlots.characterIndex[MINIGAME_SELECTED_ORDER]];
             }
             if (g_GameLogic.framesInGameStatus < 90) {
                 return 0;

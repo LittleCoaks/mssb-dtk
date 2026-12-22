@@ -30,6 +30,7 @@
 #include "HugeAnimStruct.h"
 #include "main/frontend/menu_header.h"
 #include "game/practice/guided_practice.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
@@ -512,11 +513,7 @@ void practiceMenu_charSelect_update(void) {
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
     int i;
 
-    if (scene->_1A < 0xFFFE) {
-        scene->_1A++;
-    } else {
-        scene->_1A = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->_1A);
     if (animRelated[0x96] != 0 || g_Practice.practiceMenuScreen != 6) {
         goto remove;
     }

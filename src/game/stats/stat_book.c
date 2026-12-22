@@ -10,6 +10,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_statBook
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 animRelated[0x124];
 extern u8 lineUpInfoStruct[2][9][4];
@@ -267,11 +268,7 @@ void statBook_update(void) {
     int j;
     UIRecord* sprite;
 
-    if (scene->timer < 0xFFFE) {
-        scene->timer++;
-    } else {
-        scene->timer = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->timer);
     transitionDone = FALSE;
     animRelated[0xD2] = 0;
     if (g_GameLogic.gameStatusStep == 10) {

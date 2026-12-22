@@ -31,6 +31,7 @@
 #include "main/model/File_0x80014d4c.h"
 #include "main/file/dvdsys.h"
 #include "game/match_setup/match_main.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 lbl_803C6CF8[];
 extern u8 PracticeScreenFiles[];
@@ -55,21 +56,9 @@ void practiceSimulation(void) {
         return;
     }
 
-    if (g_Practice.framesInCurrTransitionState < 0xFFFE) {
-        g_Practice.framesInCurrTransitionState++;
-    } else {
-        g_Practice.framesInCurrTransitionState = 0xFFFF;
-    }
-    if (g_Practice.framesSincePracticeMenuDefaultTransition < 0xFFFE) {
-        g_Practice.framesSincePracticeMenuDefaultTransition++;
-    } else {
-        g_Practice.framesSincePracticeMenuDefaultTransition = 0xFFFF;
-    }
-    if (g_Practice.totalFrames < 0xFFFE) {
-        g_Practice.totalFrames++;
-    } else {
-        g_Practice.totalFrames = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(g_Practice.framesInCurrTransitionState);
+    SATURATING_INCREMENT_U16(g_Practice.framesSincePracticeMenuDefaultTransition);
+    SATURATING_INCREMENT_U16(g_Practice.totalFrames);
 
     switch (g_GameLogic.secondaryGameMode) {
     case SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN:
