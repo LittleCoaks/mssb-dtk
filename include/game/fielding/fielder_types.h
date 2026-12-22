@@ -314,6 +314,13 @@ typedef enum _BOBBLE {
     /* 4 */ BOBBLE_STAR_SWING = 4,   // bobble from a star swing (set when g_Ball.currentStarSwing is 1 or 2)
 } BOBBLE;
 
+// InMemFielder.knockoutStatus: the knockout after a hit to the fielder (processFielderKnockout).
+typedef enum _KNOCKOUT_STATUS {
+    /* 0 */ KNOCKOUT_STATUS_NONE,
+    /* 1 */ KNOCKOUT_STATUS_SLIDING, // sliding back at knockOutVelo along knockOutAngle (knockOutStage1Frames)
+    /* 2 */ KNOCKOUT_STATUS_DOWN,    // lying down, no movement (knockOutStage2Frames)
+} KNOCKOUT_STATUS;
+
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
     /*0x000*/ VecXYZ pos;
@@ -496,7 +503,7 @@ typedef struct _InMemFielder {
     /*0x20D*/ u8 minigamePlayerSlot; // index into the g_Minigame per-player arrays
     /*0x20E*/ u8 wallReboundApproachStarted;
     /*0x20F*/ u8 onFire;
-    /*0x210*/ u8 knockoutStatus;
+    /*0x210*/ E(u8, KNOCKOUT_STATUS) knockoutStatus;
     /*0x211*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x212*/ E(u8, BODY_CHECK_STATUS) bodyCheckStatus;
     /*0x213*/ u8 bodyCheckRunnerNumber;

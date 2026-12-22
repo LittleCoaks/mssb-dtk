@@ -645,7 +645,7 @@ void autoMovement10_HasBall(int fielderIndex) {
         fielderOnFirePosAndVelo(fielderIndex);
         return;
     }
-    if (fielder->knockoutStatus != 0) {
+    if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
         knockOut_setPosAndVelo(fielderIndex);
         fielder->hitKnockbackCountdown = 0;
         return;
@@ -3433,7 +3433,7 @@ checkOverrideReasons:
         g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
         s16 covering = g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.locationThrownTo];
 
-        if (covering >= 0 && (g_Fielders[covering].onFire != 0 || g_Fielders[covering].knockoutStatus != 0 ||
+        if (covering >= 0 && (g_Fielders[covering].onFire != 0 || g_Fielders[covering].knockoutStatus != KNOCKOUT_STATUS_NONE ||
                               g_Fielders[covering].bodyCheckResult != 0)) {
             g_FieldingLogic.ballHolderTargetBase = g_FieldingLogic.locationThrownTo;
             g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;

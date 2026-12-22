@@ -630,7 +630,7 @@ void setDefaultInMemFielder(void) {
         fielder->anim0FPlayingInd = 0;
         fielder->throwWindUpFrames = 0;
         fielder->needToMoveToCatchThrownBall = 0;
-        fielder->knockoutStatus = 0;
+        fielder->knockoutStatus = KNOCKOUT_STATUS_NONE;
         fielder->bodyCheckResult = BODY_CHECK_RESULT_NONE;
         fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
         fielder->always0 = 0;
@@ -1858,7 +1858,7 @@ void updateFielderDirectionFacing(int fielderIndex) {
             return;
         }
 
-        if (fielder->knockoutStatus != 0) {
+        if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
             fielder->desiredMovementDirection = shortAngleToRad_Capped((s16)(fielder->knockOutAngle + ANGLE4K(180)));
             return;
         }
@@ -7776,7 +7776,7 @@ void fielding_reassignAfterKnockout_grounder(void) {
             fielder->locationResponsibleForCovering <= COVER_LOCATION_THIRD) {
             priority += 30;
         }
-        if (fielder->knockoutStatus != 0) {
+        if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
             priority += fielder->knockOutCountDown;
         } else if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             priority += 90;
@@ -8091,7 +8091,7 @@ void autoMovement17_runningOffField(int fielderIndex) {
         return;
     }
 
-    if (fielder->knockoutStatus != 0) {
+    if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
         knockOut_setPosAndVelo(fielderIndex);
         fielder->hitKnockbackCountdown = 0;
         return;
@@ -10191,7 +10191,7 @@ void selectClosestFielderBasedOnFutureCoord(int frame) {
         dist = f->distanceFromBall;
 
         if (dist < 5.0f && f->onFire == 0 && dist < bestDist) {
-            if (f->knockoutStatus != 0) {
+            if (f->knockoutStatus != KNOCKOUT_STATUS_NONE) {
                 f32 knockOutTimeDiff = (f32)f->knockOutCountDown;
                 f32 adjustedDist = 0.05f * knockOutTimeDiff + dist;
                 if (adjustedDist > bestDist) {
@@ -13354,7 +13354,7 @@ void checkForCatchBallAction(int fielderIndex) {
     if (g_Ball.ballState == BALL_STATE_HELD) {
         return;
     }
-    if (fielder->knockoutStatus != 0) {
+    if (fielder->knockoutStatus != KNOCKOUT_STATUS_NONE) {
         return;
     }
 
@@ -15561,7 +15561,7 @@ int processFielderKnockout(int fielderIndex, sAng knockOutAngle) {
     }
 
     fielder->knockOutAngle = knockOutAngle;
-    fielder->knockoutStatus = 1;
+    fielder->knockoutStatus = KNOCKOUT_STATUS_SLIDING;
     fielder->knockOutCountUp = 0;
     fielder->knockOutCountDown = specialFielderActionConstants.knockOutStage1Frames;
     fielder->knockOutVelo = fielderActionConstants[34];
@@ -15615,9 +15615,9 @@ void knockOut_setPosAndVelo(int fielderIndex) {
 
     fielder->knockOutCountDown--;
 
-    if (fielder->knockoutStatus == 1) {
+    if (fielder->knockoutStatus == KNOCKOUT_STATUS_SLIDING) {
         if (fielder->knockOutCountDown <= 0) {
-            fielder->knockoutStatus = 2;
+            fielder->knockoutStatus = KNOCKOUT_STATUS_DOWN;
             fielder->knockOutCountUp = 0;
             fielder->knockOutCountDown = specialFielderActionConstants.knockOutStage2Frames;
             return;
@@ -15650,7 +15650,7 @@ void knockOut_setPosAndVelo(int fielderIndex) {
         fielder->IntendedLocation.x = fielder->pos.x;
         fielder->IntendedLocation.z = fielder->pos.z;
     } else if (fielder->knockOutCountDown <= 0) {
-        fielder->knockoutStatus = 0;
+        fielder->knockoutStatus = KNOCKOUT_STATUS_NONE;
     }
 }
 
