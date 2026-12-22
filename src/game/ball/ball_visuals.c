@@ -730,7 +730,7 @@ void displayBallTrail(void) {
             }
         } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_NONE && g_Pitcher.ballHaloTrainInd_unused) {
             setupBallTrailEffect(10, 45);
-        } else if (g_Pitcher.ChargePitchType == 3) {
+        } else if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
             setupBallTrailEffect(2, 45);
         } else if (g_Pitcher.ChargePitchType != 0) {
             setupBallTrailEffect(1, 45);

@@ -124,7 +124,7 @@ void pitcherAISelectPitch(void) {
         g_AiLogic.aIPitchType = 1;
         if (RandomInt_Game(100) < changeUpProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak]) {
             g_AiLogic.aIPitchType = 3;
-            g_Pitcher.TypeOfPitch = 2;
+            g_Pitcher.TypeOfPitch = PITCH_TYPE_CHANGE_UP;
         } else {
             prob = perfectPitchProb[g_BallsStrikesOuts.strikes][g_AiLogic.aIDifficultyInverse0Weak];
             if (RandomInt_Game(100) < prob) {

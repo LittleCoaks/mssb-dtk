@@ -521,7 +521,7 @@ void QueueTextToDisplay(int banner) {
     if (g_Stats.replayInd != 0) {
         return;
     }
-    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.deadBallReason != 2) {
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.deadBallReason != DEAD_BALL_REASON_FOUL_BALL) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
