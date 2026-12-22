@@ -127,8 +127,8 @@ void pitchingPracticeControl(void) {
         pitchingPractice_BaseballControl();
         break;
     }
-    g_GameLogic.TeamStars[1] = 5;
-    g_GameLogic.TeamStars[0] = 5;
+    g_GameLogic.TeamStars[1] = MAX_TEAM_STARS;
+    g_GameLogic.TeamStars[0] = MAX_TEAM_STARS;
 }
 
 // .text:0x000B6B70 size:0x34
