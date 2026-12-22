@@ -66,6 +66,32 @@ typedef struct {
     /* 0x21 */ u8 loadStep;
 } CapLoadTask;
 
+// CapLoadTask.stage in captainSelectLoad_drawTask
+enum {
+    CAP_LOAD_STAGE_SETUP,
+    CAP_LOAD_STAGE_START_INITIAL_LOADS,
+    CAP_LOAD_STAGE_UPDATE,
+};
+
+// CapLoadTask.step in captainSelectLoad_loadInitialModelsTask and captainSelectLoad_loadQueuedModelsTask
+enum {
+    CAP_LOAD_STEP_PREPARE,
+    CAP_LOAD_STEP_TRANSFER,
+};
+
+// CapLoadTask.loadStep in captainSelectLoad_transferModel
+enum {
+    CAP_TRANSFER_STEP_START,
+    CAP_TRANSFER_STEP_REQUEST_ARAM,
+    CAP_TRANSFER_STEP_WAIT_DISK,
+};
+
+// mode in captainSelectLoad_loadQueuedModelsTask (Static_Stats_Tables._4744[0x11])
+enum {
+    CAP_LOAD_SOURCE_CAPTAIN,
+    CAP_LOAD_SOURCE_ROSTER,
+};
+
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
@@ -367,12 +393,12 @@ void captainSelectLoadScreen(void) {
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             capSelectState.loadingSlot[i] = -1;
         }
-        ((CapLoadTask *)task)->stage = 0;
+        ((CapLoadTask *)task)->stage = CAP_LOAD_STAGE_SETUP;
     } else {
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             capSelectState.modelLoadRequested[i] = FALSE;
         }
-        ((CapLoadTask *)task)->stage = 0;
+        ((CapLoadTask *)task)->stage = CAP_LOAD_STAGE_SETUP;
     }
     capSelectState.loadQueueHead = 0;
     capSelectState.loadQueueTail = 0;
@@ -399,21 +425,21 @@ void captainSelectLoad_drawTask(void) {
     hugeAnimStruct._307A = 0;
     hugeAnimStruct._307C = 0;
     switch (task->stage) {
-    case 0:
+    case CAP_LOAD_STAGE_SETUP:
         captainSelect_loadLights();
         captainSelect_setupCameraProjection();
         captainSelectLoad_initModelBuffers();
         captainSelectLoad_resetModelSlots();
         task->stage++;
         break;
-    case 1:
+    case CAP_LOAD_STAGE_START_INITIAL_LOADS:
         t = (CapLoadTask *)insertSceneTask(captainSelectLoad_loadInitialModelsTask, 0);
-        t->step = 0;
+        t->step = CAP_LOAD_STEP_PREPARE;
         t->_1F = 0;
         t->index = 0;
         task->stage++;
         break;
-    case 2:
+    case CAP_LOAD_STAGE_UPDATE:
         if (captainLoadFlags.leaving != 0) {
             for (i = 0; i < capSelectState.modelSlotCount; i++) {
                 if (capSelectState.modelAnimSettled[i] == 0) {
@@ -440,7 +466,7 @@ void captainSelectLoad_loadInitialModelsTask(void) {
     int i;
 
     switch (task->step) {
-    case 0:
+    case CAP_LOAD_STEP_PREPARE:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 task->charIDs[i] = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[task->index]];
@@ -452,27 +478,27 @@ void captainSelectLoad_loadInitialModelsTask(void) {
             }
         }
         task->_10 = 0;
-        task->loadStep = 0;
+        task->loadStep = CAP_TRANSFER_STEP_START;
         task->step++;
-    case 1:
+    case CAP_LOAD_STEP_TRANSFER:
         captainSelectLoad_transferModel(task);
         if (capSelectState.modelLoadDone != 0) {
             capSelectState.modelLoadDone = FALSE;
             capSelectState._32 = 0;
-            task->loadStep = 0;
+            task->loadStep = CAP_TRANSFER_STEP_START;
             task->_10 = 0;
             task->index++;
             if (task->index >= capSelectState.modelSlotCount) {
                 task->index = 0;
-                task->step = 0;
+                task->step = CAP_LOAD_STEP_PREPARE;
                 capSelectState.initialModelsLoaded = 1;
                 removeCurrentDrawingItem();
             } else {
-                task->step = 0;
+                task->step = CAP_LOAD_STEP_PREPARE;
             }
         } else if (captainLoadFlags.leaving != 0) {
             task->index = 0;
-            task->step = 0;
+            task->step = CAP_LOAD_STEP_PREPARE;
             removeCurrentDrawingItem();
         }
         break;
@@ -486,8 +512,8 @@ BOOL captainSelectLoad_queuePort(s32 port) {
     if (head != (s8)capSelectState.loadQueueTail) {
         if (captainLoadQueueTask == NULL) {
             if ((captainLoadQueueTask = (CapLoadTask *)insertSceneTask(captainSelectLoad_loadQueuedModelsTask, 0xFFFF)) != NULL) {
-                captainLoadQueueTask->stage = 0;
-                captainLoadQueueTask->step = 0;
+                captainLoadQueueTask->stage = CAP_LOAD_STAGE_SETUP;
+                captainLoadQueueTask->step = CAP_LOAD_STEP_PREPARE;
             } else {
                 return FALSE;
             }
@@ -507,7 +533,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
     u8 mode;
 
     switch (task->step) {
-    case 0: {
+    case CAP_LOAD_STEP_PREPARE: {
         s8 port = capSelectState.loadQueue[(s8)capSelectState.loadQueueTail];
         if (port == -1) {
             capSelectState.modelLoadDone = FALSE;
@@ -524,11 +550,11 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         capSelectState.modelLoadBusy = TRUE;
         capSelectState.modelLoaderIdle = FALSE;
         capSelectState.loadingSlot[task->index] = task->index;
-        task->step = 1;
+        task->step = CAP_LOAD_STEP_TRANSFER;
         task->_10 = 0;
         gameMode = g_d_GameSettings.GameModeSelected;
         mode = Static_Stats_Tables._4744[0x11];
-        if (mode == 0) {
+        if (mode == CAP_LOAD_SOURCE_CAPTAIN) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
                 task->charIDs[task->index] = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[(u8)task->index]];
             } else {
@@ -537,7 +563,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
             if (task->index == 2) {
                 task->index = 0;
             }
-        } else if (mode == 1) {
+        } else if (mode == CAP_LOAD_SOURCE_ROSTER) {
             int idx = task->index;
 
             switch (idx) {
@@ -552,7 +578,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
             }
         }
     }
-    case 1:
+    case CAP_LOAD_STEP_TRANSFER:
         captainSelectLoad_transferModel(task);
         if (captainLoadFlags.leaving != 0 && captainLoadFlags.loading == 0) {
             capSelectState.modelLoadDone = FALSE;
@@ -560,12 +586,12 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
             capSelectState.modelLoadBusy = FALSE;
             capSelectState._32 = 0;
             captainLoadQueueTask = NULL;
-            task->step = 0;
+            task->step = CAP_LOAD_STEP_PREPARE;
             removeCurrentDrawingItem();
         } else if (capSelectState.modelLoadDone != 0) {
             capSelectState.modelLoadDone = FALSE;
             capSelectState.modelLoadBusy = FALSE;
-            task->step = 0;
+            task->step = CAP_LOAD_STEP_PREPARE;
         }
         break;
     }
@@ -574,7 +600,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
 // .text:0x00018148 size:0x250 mapped:0x806571DC
 void captainSelectLoad_transferModel(CapLoadTask *task) {
     switch (task->loadStep) {
-    case 0:
+    case CAP_TRANSFER_STEP_START:
         task->slot = &hugeAnimStruct.poolObjects[task->index];
         task->slot->charId = task->charIDs[task->index];
         task->showOnLoad = capSelectState.showModelOnLoad[task->index];
@@ -583,11 +609,11 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         captainLoadFlags.loading = 1;
         task->loadStep++;
         break;
-    case 1:
+    case CAP_TRANSFER_STEP_REQUEST_ARAM:
         ARAMTransfer(&CharacterCaptainSelectModelFiles[(s8)task->charIDs[task->index]], (s32)task->slot->modelData, 0, 0);
         task->loadStep++;
         break;
-    case 2:
+    case CAP_TRANSFER_STEP_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             u8 cpuCode;
 
@@ -604,7 +630,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
             } else if (capSelectState.captainLocked[0] != 0) {
                 captainSelect_setModelAnim(task->index, task->index != 0);
             }
-            task->loadStep = 0;
+            task->loadStep = CAP_TRANSFER_STEP_START;
             capSelectState._32 = 1;
             capSelectState.modelLoadDone = TRUE;
             captainLoadFlags.loading = 0;
