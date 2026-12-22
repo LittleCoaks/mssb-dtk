@@ -2091,7 +2091,7 @@ void toyField_applySlotEvent(void) {
             toyFieldPlayHazardSound(1, 2);
             break;
         }
-        case 3: {
+        case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE: {
             int points = toyFieldScoreTable[13].batter * g_Minigame.toyField_pointMultiplier;
             if (g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim] < points) {
                 points = g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim];
@@ -2101,7 +2101,7 @@ void toyField_applySlotEvent(void) {
             toyFieldPlayHazardSound(1, 2);
             break;
         }
-        case 4: {
+        case TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER: {
             int points = toyFieldScoreTable[14].batter * g_Minigame.toyField_pointMultiplier;
             if (g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim] < points) {
                 points = g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim];
@@ -2111,7 +2111,7 @@ void toyField_applySlotEvent(void) {
             toyFieldPlayHazardSound(1, 2);
             break;
         }
-        case 5: {
+        case TOY_FIELD_SLOT_EVENT_SWAP_POINTS: {
             s16 temp = g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventActor];
             g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventActor] = g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim];
             g_Minigame.miniGameCurrentPoints[g_Minigame.toyField_eventVictim] = temp;
