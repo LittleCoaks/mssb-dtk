@@ -8,6 +8,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "C3/light/light.h"
 #include "HugeAnimStruct.h"
+#include "menus/challenge/challenge_tables.h"
 
 // One of the character slots stored back to back at challengeState + 0x1610
 // (stride 0xD8); the same layout as CssSlot, with every accessed field spelled out.
@@ -123,13 +124,6 @@ typedef struct {
     /* 0x1978F1 */ u8 unk1978F1;
 } Rep0B08Anim;
 
-typedef struct {
-    /* 0x0 */ s16 anim;
-    /* 0x2 */ s16 arg4;
-    /* 0x4 */ u8 arg2;
-    /* 0x5 */ u8 _5;
-} Rep0B08AnimEntry;
-
 #define ANIM menuWork
 #define REP_SLOT(idx) (&MENU->slots[idx])
 #define SLOTS ((Rep0B08Slot *)(challengeState + 0x1610))
@@ -138,22 +132,6 @@ typedef struct {
 extern u8 *challengeState;
 extern Rep0B08Anim *menuWork;
 extern u8 inputParams[0x268];
-extern u8 lbl_2_data_2EA4[];
-extern u8 lbl_2_data_3150[];
-extern u8 lbl_2_data_3C84[];
-extern s16 lbl_2_data_2E80[][3];
-extern u8 lbl_2_data_3198[];
-extern s16 lbl_2_data_3C20[];
-extern s16 lbl_2_data_3ED4[];
-extern f32 lbl_2_data_3F44[];
-extern s16 *lbl_2_data_3C2C[];
-extern f32 lbl_2_data_3EF4[];
-extern f32 lbl_2_data_3F0C[];
-extern f32 lbl_2_data_3F2C[];
-extern f32 lbl_2_data_3F5C;
-extern s16 lbl_2_data_3D30[][4];
-extern s32 lbl_2_data_3C40[];
-extern s32 lbl_2_data_3C5C[];
 
 Rep0B08StateFn lbl_2_data_2A1E8[3] = {
     fn_2_71C6C, fn_2_71B80, fn_2_71A70,
@@ -328,7 +306,7 @@ static inline u8 rep0B08FacingTarget(s32 idx, s32 other) {
     Vec target;
     f32 h;
     h = atan2(-(o->pos.x - self->pos.x), -(o->pos.z - self->pos.z));
-    memcpy(&target, lbl_2_data_2EA4 + point * 12, 12);
+    memcpy(&target, &challengeMapNodePositions[point], 12);
     h -= (f32)atan2(-(target.x - self->pos.x), -(target.z - self->pos.z));
     if (h < 1.2217305898666382f && h > -1.2217305898666382f) {
         return TRUE;
@@ -343,7 +321,7 @@ void fn_2_71C6C(Rep0B08Slot *obj) {
     f32 dx;
     f32 dz;
     rep0B08EnableSlot(idx);
-    memcpy(&obj->unk74, lbl_2_data_2EA4 + MENU->slots[0].unkB0 * 0xC, 12);
+    memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
     fn_2_68FBC(idx, 0);
@@ -383,7 +361,7 @@ void fn_2_71098(Rep0B08Slot *obj) {
     BOOL flag = FALSE;
     s32 i;
     rep0B08EnableObj(obj);
-    memcpy(&obj->unk74, lbl_2_data_2EA4 + MENU->slots[0].unkB0 * 12, 12);
+    memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xC;
     for (i = 1; i < 7; i++) {
@@ -721,7 +699,7 @@ void fn_2_6F104(Rep0B08Slot *obj) {
     idx = obj->index;
     rep0B08EnableObj(obj);
     for (j = 0; j < 4; j++) {
-        id = lbl_2_data_3D30[MENU->slots[idx].unkB2][j];
+        id = challengeMapNodeLinks[MENU->slots[idx].unkB2][j];
         if (id != -1 && MENU->candidates[id]._6 == 0 &&
             MENU->candidates[id].kind != 7 && MENU->candidates[id].kind != 8) {
             candidates[count] = id;
@@ -730,7 +708,7 @@ void fn_2_6F104(Rep0B08Slot *obj) {
     }
     pick = rand() % count;
     SLOTS[idx].unkB0 = candidates[pick];
-    memcpy(&obj->unk74, lbl_2_data_2EA4 + SLOTS[idx].unkB0 * 12, 12);
+    memcpy(&obj->unk74, &challengeMapNodePositions[SLOTS[idx].unkB0], 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
     fn_2_69E1C(idx);
@@ -921,7 +899,7 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
     }
     chosen = row[pick];
     SLOTS[idx].unkB0 = chosen;
-    memcpy(&obj->unk74, lbl_2_data_2EA4 + SLOTS[idx].unkB0 * 12, 12);
+    memcpy(&obj->unk74, &challengeMapNodePositions[SLOTS[idx].unkB0], 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
     fn_2_69E1C(idx);
@@ -948,7 +926,7 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
             Rep0B08Menu **menu = (Rep0B08Menu **)&challengeState;
 
             if (((*menu)->slots[idx].unkB2 == chosen && (*menu)->slots[idx].unkB0 == chosen) ||
-                ((*menu)->slots[idx].unkB2 == lbl_2_data_3ED4[idx - 2] && (*menu)->slots[idx].unkB0 == lbl_2_data_3ED4[idx - 2])) {
+                ((*menu)->slots[idx].unkB2 == challengeMapOpponentNodes[idx - 2] && (*menu)->slots[idx].unkB0 == challengeMapOpponentNodes[idx - 2])) {
                 if (obj->unk50 <= 0.01f) {
                     obj->unkA2 = 120;
                     fn_2_68FBC(idx, 1);
@@ -1226,7 +1204,7 @@ void fn_2_6D040(Rep0B08Slot *obj) {
 void fn_2_6CDD4(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     rep0B08EnableObj(obj);
-    memcpy(&obj->unk74, lbl_2_data_2EA4 + MENU->slots[0].unkB0 * 0xC, 12);
+    memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xC;
     fn_2_69E1C(idx);
@@ -1242,7 +1220,7 @@ void fn_2_6CCB8(Rep0B08Slot *obj) {
         obj->unkBA = 4;
         obj->unkC4 = 1;
         for (i = 0; i < 4; i++) {
-            if (MENU->slots[0].unkB0 == lbl_2_data_3D30[MENU->slots[0].unkB2][i]) {
+            if (MENU->slots[0].unkB0 == challengeMapNodeLinks[MENU->slots[0].unkB2][i]) {
                 challengeState[0x4448] = i;
             }
         }
@@ -1276,8 +1254,8 @@ void fn_2_6C988(Rep0B08Slot *obj) {
     Rep0B08Menu *menu;
     rep0B08EnableSlot(idx);
     menu = MENU;
-    PSVECSubtract((Vec *)(lbl_2_data_2EA4 + menu->slots[0].unkB0 * 0xC),
-                  (Vec *)(lbl_2_data_2EA4 + menu->slots[0].unkAE * 0xC),
+    PSVECSubtract(&challengeMapNodePositions[menu->slots[0].unkB0],
+                  &challengeMapNodePositions[menu->slots[0].unkAE],
                   (Vec *)tmp);
     PSVECScale((Vec *)tmp, 0.5f, (Vec *)tmp);
     PSMTXRotRad(mtx, 'Y', menu->slots[0].unk4C);
@@ -1286,7 +1264,7 @@ void fn_2_6C988(Rep0B08Slot *obj) {
     v[2] = -1.2000000476837158f;
     PSMTXMultVec(mtx, (Vec *)v, (Vec *)v);
     PSVECAdd((Vec *)tmp, (Vec *)v, (Vec *)tmp);
-    memcpy(obj, lbl_2_data_2EA4 + MENU->slots[0].unkAE * 0xC, 12);
+    memcpy(obj, &challengeMapNodePositions[MENU->slots[0].unkAE], 12);
     PSVECAdd((Vec *)obj, (Vec *)tmp, (Vec *)obj);
     fn_2_68FBC(obj->index, 1);
     r = (f32)atan2(-(menu->slots[0].pos.x - obj->pos.x),
@@ -1320,14 +1298,14 @@ void fn_2_6C5E0(Rep0B08Slot *obj) {
     rep0B08EnableSlot(idx);
     obj->unkBA = 0xB;
     if (challengeState[0x4439] == 1) {
-        memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x1E0, 12);
+        memcpy(&obj->unk74, &challengeMapNodePositions[40], 12);
         flag = 1;
-    } else if (obj->pos.x > *(f32 *)(lbl_2_data_2EA4 + 0x1E0) &&
-               obj->pos.z > *(f32 *)(lbl_2_data_2EA4 + 0x1E8)) {
-        memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x1F8, 12);
+    } else if (obj->pos.x > challengeMapNodePositions[40].x &&
+               obj->pos.z > challengeMapNodePositions[40].z) {
+        memcpy(&obj->unk74, &challengeMapNodePositions[42], 12);
         flag = 0;
     } else {
-        memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x1E0, 12);
+        memcpy(&obj->unk74, &challengeMapNodePositions[40], 12);
         flag = 1;
     }
     slot = REP_SLOT(idx);
@@ -1358,7 +1336,7 @@ void fn_2_6C348(Rep0B08Slot *obj) {
             obj->unkC4 = 1;
             obj->mode = 3;
         } else {
-            memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x1F8, 12);
+            memcpy(&obj->unk74, &challengeMapNodePositions[42], 12);
             fn_2_6A450(idx, 0.2f + obj->unk74, 0.5f + obj->unk7C);
             fn_2_68FBC(idx, 0);
             obj->mode = 2;
@@ -1554,11 +1532,11 @@ void fn_2_6B744(Rep0B08Slot *obj) {
     obj->unk90 = 0.0f;
     obj->pos.y = 0.0f;
     if (SLOTS[idx].unkB0 == 0x30) {
-        memcpy(&tmp, lbl_2_data_3198 + 0x1F4, 12);
+        memcpy(&tmp, &challengeMapObjectPlacements[25].pos, 12);
         PSVECScale(&tmp, 0.5f, &tmp);
         memcpy(&obj->unk74, &tmp, 12);
     } else {
-        memcpy(&tmp, lbl_2_data_3198 + 0x208, 12);
+        memcpy(&tmp, &challengeMapObjectPlacements[26].pos, 12);
         PSVECScale(&tmp, 0.5f, &tmp);
         memcpy(&obj->unk74, &tmp, 12);
     }
@@ -1602,9 +1580,9 @@ void fn_2_6B238(Rep0B08Slot *obj) {
     obj->unk90 = 0.0f;
     obj->pos.y = 0.0f;
     if (SLOTS[idx].unkB0 == 0x30) {
-        memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x258, 12);
+        memcpy(&obj->unk74, &challengeMapNodePositions[50], 12);
     } else {
-        memcpy(&obj->unk74, lbl_2_data_2EA4 + 0xD8, 12);
+        memcpy(&obj->unk74, &challengeMapNodePositions[18], 12);
     }
     fn_2_6A450(idx, obj->unk74, obj->unk7C);
     fn_2_68FBC(idx, 8);
@@ -1736,11 +1714,11 @@ void fn_2_6ACF0(void) {
 void fn_2_6ABFC(s32 idx, s32 which) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (idx < 2) {
-        memcpy(slot, lbl_2_data_2EA4 + which * 0xC, 12);
+        memcpy(slot, &challengeMapNodePositions[which], 12);
     } else if (idx >= 2 && idx <= 6) {
-        memcpy(slot, lbl_2_data_2EA4 + which * 0xC, 12);
+        memcpy(slot, &challengeMapNodePositions[which], 12);
     } else {
-        memcpy(slot, lbl_2_data_3150 + (idx - 7) * 0xC, 12);
+        memcpy(slot, &lbl_2_data_3150[idx - 7], 12);
     }
     slot->unk0C = 0.0f;
     slot->unk10 = 0.0f;
@@ -2291,7 +2269,7 @@ f32 fn_2_69070(s32 idx, f32 x, f32 z) {
 // .text:0x00068FBC size:0xB4 mapped:0x806A8050
 void fn_2_68FBC(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
-    Rep0B08AnimEntry *ent = &((Rep0B08AnimEntry *)lbl_2_data_3C84)[val];
+    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
     if (ANIM->curAnim[slot->index] != val) {
         fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
         ANIM->curAnim[slot->index] = val;
@@ -2301,7 +2279,7 @@ void fn_2_68FBC(s32 idx, s32 val) {
 // .text:0x00068F24 size:0x98 mapped:0x806A7FB8
 void fn_2_68F24(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
-    Rep0B08AnimEntry *ent = &((Rep0B08AnimEntry *)lbl_2_data_3C84)[val];
+    ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
     fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
     ANIM->curAnim[slot->index] = val;
 }
@@ -2418,7 +2396,7 @@ s16 fn_2_689CC(s32 idx) {
     memcpy(&a, REP_SLOT(idx), 12);
     for (i = 0; i < 0x33; i++) {
         f32 dist;
-        memcpy(&b, lbl_2_data_2EA4 + i * 0xC, 12);
+        memcpy(&b, &challengeMapNodePositions[i], 12);
         dist = PSVECDistance(&a, &b);
         if (dist < best) {
             best = dist;
@@ -2441,7 +2419,7 @@ f32 fn_2_68940(s32 idxA, s32 idxB) {
 f32 fn_2_688A4(s32 idx, s32 which) {
     f32 tmp[3];
     Rep0B08Slot *a = REP_SLOT(idx);
-    memcpy(tmp, lbl_2_data_2EA4 + which * 0xC, 12);
+    memcpy(tmp, &challengeMapNodePositions[which], 12);
     return wrapAngleRad(a->unk4C) -
            (f32)atan2(-(tmp[0] - a->pos.x),
                       -(tmp[2] - a->pos.z));
@@ -2456,7 +2434,7 @@ BOOL fn_2_687A4(s32 idxA, s32 idxB, s32 which) {
     f32 angleTmp;
     angleB = (f32)atan2(-(b->pos.x - a->pos.x),
                         -(b->pos.z - a->pos.z));
-    memcpy(tmp, lbl_2_data_2EA4 + which * 0xC, 12);
+    memcpy(tmp, &challengeMapNodePositions[which], 12);
     angleTmp = (f32)atan2(-(tmp[0] - a->pos.x),
                           -(tmp[2] - a->pos.z));
     angleB -= angleTmp;
@@ -2533,7 +2511,7 @@ void fn_2_683EC(void) {
     menu->slots[1].pos.y = menu->slots[0].pos.y;
     menu->slots[1].pos.z = menu->slots[0].pos.z;
     s1 = REP_SLOT(1);
-    memcpy(s1, lbl_2_data_2EA4 + MENU->slots[0].unkB2 * 0xC, 12);
+    memcpy(s1, &challengeMapNodePositions[MENU->slots[0].unkB2], 12);
     s1->unk0C = 0.0f;
     s1->unk10 = 0.0f;
     s1->unk14 = 0.0f;
@@ -2557,7 +2535,7 @@ void fn_2_683EC(void) {
 // .text:0x0006832C size:0xC0 mapped:0x806A73C0
 void fn_2_6832C(void) {
     Rep0B08Slot *slot = REP_SLOT(1);
-    memcpy(slot, lbl_2_data_2EA4 + 0x3C, 12);
+    memcpy(slot, &challengeMapNodePositions[5], 12);
     slot->unk0C = 0.0f;
     slot->unk10 = 0.0f;
     slot->unk14 = 0.0f;

@@ -64,7 +64,7 @@ seen: main/main/ui/scene_transition, main/main/graphics/gx_perf_overlay, main/ma
 
 ### Section short or long by alignment padding at a split start or end → move the splits.txt start or end; do not declare the padding
 The target's .rodata-0 was 0xA0 bytes and ours 0x9C. The extra 4 bytes are alignment before an 8-aligned object, and dtk gives them to the previous split. Do not declare them (batter). Start a .data split at the pool base symbol, since the base offsets depend on it (stadium_draw: FrameCountOfEntireGame at 0x228, 0x14 bytes before the old start). A split that starts 4-aligned can link late: moving the start from 0x428C to 0x4290 linked byte-identically (data_428C). A unit that ends 0x1C bytes early may have its zero bytes taken by the next unit's `align:32` .data (system/rel_loader). Widen a .data split to its real end when the region belongs to this unit (sta_c2, 0x182C0 to 0x188E4).
-In Bob-omb Derby, the two bytes at .bss+0xB698 and +0xB699 need a split through 0xB6A0. Leave the next 0x18 bytes in the generated object until a reference identifies the owner. All four hashes pass.
+Before you call a gap an object, check it against the demo builds: `config/US_DEMO` and `config/JP_DEMO` list the referenced addresses in their `symbols.txt`. A gap that changes size with the units before it is alignment (debug collision_draw's 32-aligned colour table: 0x10 bytes in retail, 0x1C in the demos).
 seen: game/game/minigame/bobomb_derby, game/game/batting/batter, stadium_draw, system/rel_loader, bat_sim, and 2 more
 
 ### const, static or extern on a data object changes its section or the load scheduling → match the target's storage class

@@ -231,7 +231,7 @@ Toy 6), which leaves exactly 1 and 3 for these two. They were previously
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `barrel_batter.c` | `rep_34B0` | 39 (19) | 21,384 | Barrel selection/replacement, hit scoring. | high |
-| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6A0` holds an unused byte and the firework toggle, then padding. `0xB6A0-0xB6B8` has no known owner. | high |
+| `bobomb_derby.c` | `rep_31F0` + 2 fns from `minigame_framework.c` | 28 (28) | 12,016 | Scoring, batter AI (incl. its clear-AI and AI-input routines at `0x1104A8`), pitch transitions, load. `.bss 0xB698-0xB6B8` holds an unused byte, the firework toggle and an unreferenced block that could also belong to a neighbour. | high |
 | `chain_chomp_sprint.c` | `rep_36D8` | 37 (37) | 21,684 | Chain Chomp Sprint. | med |
 | `kinoko.c` | `stadium/kinoko.c` | 15 (14) | 13,260 | The power-up ribbon effect: six colour-cycling ribbons trail from a powered-up minigame player's hands, torso, head and feet, plus a pulsing TEV glow layer. Called only by Star Dash and Chain Chomp Sprint. | high |
 | `minigame_effects.c` | *(unchanged)* | 125 (125) | 68,304 | Shared effects and pitching-machine animation: 187 `rand`, `allocParticleEffect`, `GXSetBlendMode`/`ZMode`, `sin`/`cos`, 17 calls to `pitchingMachinePitching`. Named functions span Barrel Batter, Wall Ball and Bob-omb Derby, so this is common effect code rather than one minigame. | inferred |
@@ -638,9 +638,8 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/camera_projection.c` | `Unknown/File_0x8005268c.c` | med | getCamera, setScissorAndProjection, isWorldPosOnScreen, worldToScreen, camera shake callback |
 | `src/main/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
 | `src/main/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
-| `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks, installers, fielder terrain reset (file comment) |
-| `src/main/effects/fielder_terrain.c` | `Unknown/File_0x80063958.c` | inferred | maybeUpdateFielderTerrainStatus only |
-| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff and fn_800639BC (fielder collision effects) |
+| `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks and their installers (file comment) |
+| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff, fn_800639BC (fielder splashes) and the resets of the per-fielder splash state |
 | `src/main/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
 | `src/main/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
 | `src/main/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
@@ -736,7 +735,7 @@ for the exception tables and common symbol layout.
 `team_management/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
 buffer starts at `0x802E4B00` and the chemistry buffer at `0x802E4B14`.
 `team_management/team_management.c` uses both during swaps. It retains its own
-`.sbss 0x803CBCC8-0x803CBCD8`.
+`.sbss 0x803CBCC8-0x803CBCE8`.
 
 `Musyx/snd3d.c` owns `.bss 0x8031E3D0-0x8031F620`. The temporary emitter
 `tmp_em` and the `startGroup`, `runList` and `startList` arrays fill this
@@ -939,8 +938,6 @@ map as much as it would advance the decomp.
 | `team_management/team_state.c` | med | Team management state. The physical range includes linker space. |
 | `team_management/roster_data.c` | high | Static and runtime stats, lineups and scores. |
 | `mcard/save_state.c` | high | Save mirror, records, unlocks and active Challenge state. |
-| `text/text_pools.c` | med | Glyph remap capacity and text channels. |
-| `model/animation_pools.c` | high | Shared actor and animation state. |
 | `ui/ui_pools.c` | high | Handles, UI records and texture slots. |
 
 ### Character and viewer data (2026-12-19)
@@ -950,14 +947,11 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 
 | File | Confidence | Use |
 |---|---|---|
-| `main/team_management/character_tables.c` | high | Character scales and indices, game defaults, audio stream descriptors and initial records. |
+| `main/team_management/character_tables.c` | high | Character scales and indices, game defaults, audio stream descriptors, initial records and the random number state. |
 | `main/model/y_scale.c` | low | Two 3-by-4 scale matrices at 0x800E6600. The data matches. The original file boundary is uncertain. |
 | `main/model/stadium_lights.c` | high | Four lights and one ambient color per set. |
 | `main/frontend/menu_header.c` | high | Title and ticker descriptors for 93 screens. |
 | `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |
-| `main/model/animation_pools.c` | med | Also holds the scene state and hand item queue. |
 | `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
-| `menus/camera_presets.c` | high | Camera poses and spring values. |
+| `menus/challenge/challenge_tables.c` | high | The Challenge mode's tables: map nodes, shop prices, minigame coins, movie cues and camera presets (was `menus/camera_presets.c`). |
 | `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
-| `menus/character_select/grid_state.c` | med | Grid cursors and character select state. |
-| `menus/captain_select/captain_state.c` | med | Captain selection, camera, per-port buffers and options. |

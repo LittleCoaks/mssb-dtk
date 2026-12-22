@@ -11,12 +11,6 @@
 #include "main/frontend/menu_header.h"
 
 extern GameSetUpStep gameSetUpStep;
-extern struct {
-    /* 0x00 */ s16 selected[4];
-    /* 0x08 */ u8 _08[0x15 - 0x08];
-    /* 0x15 */ E(u8, BOOL) removeRequested;
-    /* 0x16 */ u8 _16[2];
-} lbl_803C5EE0;
 u8 lbl_802E4BB0[0x10];
 UIRecordDescriptor lbl_800FF540[90] = {
     { 0, 0x10E, { 0 }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 1, { 0 }, 1, 0 },

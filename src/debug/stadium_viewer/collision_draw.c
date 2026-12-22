@@ -14,8 +14,7 @@ extern DbgGfxState gStadiumView;
 f32 gCollisionRay[6] = {0.21f, -3.f, 17.26f, 0.21f, 3.f, 17.26f};
 static Vec gRayUp = {0.f, 1.f, 0.f};
 static Vec gRayHitLocal = {0.f, 0.f, 0.f};
-static f32 lbl_1_data_230[4] = {0.f, 0.f, 0.f, 0.f};
-static GXColor gCollisionColors[21] = {
+static GXColor gCollisionColors[21] ATTRIBUTE_ALIGN(32) = {
     {0x00, 0xC0, 0x00, 0xFF},
     {0x00, 0x70, 0x00, 0xFF},
     {0x00, 0x00, 0xC0, 0xFF},

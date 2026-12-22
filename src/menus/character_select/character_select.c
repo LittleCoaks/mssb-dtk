@@ -18,6 +18,7 @@
 #include "main/ui/File_0x80035838.h"
 #include "main/frontend/process_code_update.h"
 #include "menus/css_work.h"
+#include "menus/character_select/css_globals.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
 #include "main/frontend/mb_subfunc.h"
@@ -31,6 +32,7 @@
 #include "main/system/memory_stack.h"
 #include "menus/menu_screen.h"
 #include "main/file/assets.h"
+#include "menus/challenge/challenge_tables.h"
 
 void addOrRemoveCharacterToTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
@@ -56,8 +58,6 @@ extern struct {
     /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd;
 } g_TeamManagement;
 
-extern CharacterStats lbl_2_bss_E8CC[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
 extern E(u8, CHAR_ID) characterIconsOnCSS[];
 extern GameSetUpStep gameSetUpStep;
@@ -65,11 +65,9 @@ extern u8 lbl_803CBD24[];
 extern u8 lbl_803CB8D0[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
-extern CharacterGridCursors menuCursors;
 extern CssWork cssWork;
-extern u8 lbl_2_bss_100B4;
+extern CaptainLoadFlags lbl_2_bss_100B4;
 extern CapSelectState capSelectState;
-extern u8 lbl_2_data_3CE0[0x8];
 extern SceneChangeState lbl_8037169C;
 
 extern E(u8, CHAR_ID) lbl_80109038[10];
@@ -93,7 +91,6 @@ void unregisterObjectByID(s32 id);
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
 
-extern LineUpInfo lbl_2_bss_DCE8[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct {
@@ -256,7 +253,7 @@ void teamSelectScreenMain(void) {
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             cssWork._4F = 0;
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4 = 1;
+            lbl_2_bss_100B4.leaving = 1;
             menuControlVariables->currentState = 8;
         } else {
             cssWork.exitDelayTimer--;
@@ -891,7 +888,7 @@ void fn_2_EC54(s32 port) {
     }
     fn_2_EC34();
     cssWork.returnToCaptainSelect = TRUE;
-    lbl_2_bss_100B4 = 1;
+    lbl_2_bss_100B4.leaving = 1;
     menuControlVariables->currentState = 8;
 }
 
@@ -2243,7 +2240,7 @@ void fn_2_893C(void) {
 
 // .text:0x000087A8 size:0x194 mapped:0x8064783C
 void css_moveDifficultyCursor(void) {
-    s32 v = *(s32 *)&((u8 *)&menuCursors)[0x4C];
+    s32 v = menuCursors.cpuDifficulty;
     s32 port;
 
     if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
@@ -2252,20 +2249,20 @@ void css_moveDifficultyCursor(void) {
 
     port = (s8)Static_Stats_Tables.playerNumberByPort[0];
     if (g_PadInput[port].rep & PAD_BUTTON_UP) {
-        *(s32 *)&((u8 *)&menuCursors)[0x4C] = v - 1;
-        if (*(s32 *)&((u8 *)&menuCursors)[0x4C] < 0) {
-            *(s32 *)&((u8 *)&menuCursors)[0x4C] = 3;
+        menuCursors.cpuDifficulty = v - 1;
+        if (menuCursors.cpuDifficulty < 0) {
+            menuCursors.cpuDifficulty = 3;
         }
-        if (v != *(s32 *)&((u8 *)&menuCursors)[0x4C]) {
+        if (v != menuCursors.cpuDifficulty) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
         cursorSndFx(PAD_BUTTON_UP);
     } else if (g_PadInput[port].rep & PAD_BUTTON_DOWN) {
-        *(s32 *)&((u8 *)&menuCursors)[0x4C] = v + 1;
-        if (*(s32 *)&((u8 *)&menuCursors)[0x4C] == 4) {
-            *(s32 *)&((u8 *)&menuCursors)[0x4C] = 0;
+        menuCursors.cpuDifficulty = v + 1;
+        if (menuCursors.cpuDifficulty == 4) {
+            menuCursors.cpuDifficulty = 0;
         }
-        if (v != *(s32 *)&((u8 *)&menuCursors)[0x4C]) {
+        if (v != menuCursors.cpuDifficulty) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
         cursorSndFx(PAD_BUTTON_DOWN);
@@ -2803,7 +2800,7 @@ void cssSelectCPUDifficulty(void) {
         ((u8 *)&Static_Stats_Tables)[0x472A] = 1;
         if (cssWork.cpuDifficultyCancelled == 0) {
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4 = 1;
+            lbl_2_bss_100B4.leaving = 1;
             menuControlVariables->currentState = 8;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
@@ -2907,7 +2904,7 @@ void css_leaveScreen(void) {
     updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
     cssWork._4F = 0;
     cssWork.returnToCaptainSelect = FALSE;
-    lbl_2_bss_100B4 = 1;
+    lbl_2_bss_100B4.leaving = 1;
     menuControlVariables->currentState = 8;
 }
 
@@ -3199,7 +3196,7 @@ void teamReady1(u8 port) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
         cssWork.returnToCaptainSelect = FALSE;
-        lbl_2_bss_100B4 = 1;
+        lbl_2_bss_100B4.leaving = 1;
         menuControlVariables->currentState = 8;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && capSelectState.teamConfirmed[0] != 0) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_READY);
@@ -3645,7 +3642,7 @@ void fn_2_3624(u8 port) {
                     g_Challenge.savedLineup[i].signedFieldingPosition = lineUpInfoStruct[0][i].fieldingPosition = cursorPositions.roster.signedPositionSwapMapping[0][i];
                 }
                 cssWork.returnToCaptainSelect = FALSE;
-                lbl_2_bss_100B4 = 1;
+                lbl_2_bss_100B4.leaving = 1;
                 menuControlVariables->currentState = 8;
             } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 if (team != 0) {
@@ -3821,7 +3818,7 @@ void cssTransitionToNewScreen_maybe(void) {
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             lbl_2_bss_3A0[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4 = 1;
+            lbl_2_bss_100B4.leaving = 1;
             menuControlVariables->currentState = 8;
             break;
         case 2:

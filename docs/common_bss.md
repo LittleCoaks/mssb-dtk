@@ -117,9 +117,24 @@ builds of the real units).
   a duplicate common goes to the first object in link order. This explains
   menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
   group, which `character_select` placed earlier.
+- Unreferenced commons count twice in the gap after an object's first
+  common: once in the inflated slot, and once as the objects themselves. If
+  the first common really takes `R` bytes and nothing after it is
+  referenced, the gap to the next object is `R + 2 * P`. menus
+  `lbl_2_bss_B644` is `4 + 2 * 0x1188 = 0x2314`.
+- The demo builds' symbol lists (`config/US_DEMO`, `config/JP_DEMO`) test an
+  inflation formula without a disc: where a type changed size between
+  builds, the right formula holds in all of them.
 - A common's alignment is its `st_value` in the object: 4 for arrays and
   structs (a `u8` array too), 2 for `u16`, 1 for `u8`, 8 for `double`.
   mwld places commons at that alignment.
+- In the DOL, mwld strips commons that nothing references, but still counts
+  them in the inflated slot. A tentative definition that a file never uses can
+  therefore add to its first common's slot and leave no other trace.
+- `config/US_DEMO` and `config/JP_DEMO` hold the symbol lists of two other
+  builds. An inflation formula has to hold there too, with that build's sizes.
+  That ruled out a wrong set of objects for `lbl_803C5144` that fitted retail
+  exactly, and gave the right one (docs/splits.md, "Fifth pass: main DOL").
 - objdiff counts no common symbols. Moving a matched ordinary `.bss` range
   into common takes its bytes out of both the data total and the matched
   data, so the matched figure drops without anything getting worse.

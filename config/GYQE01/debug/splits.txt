@@ -15,7 +15,7 @@ debug/debug_menu.c:
 debug/stadium_viewer/collision_draw.c:
 	.text       start:0x0000196C end:0x00004DD8
 	.rodata     start:0x000000B0 end:0x00000138
-	.data       start:0x00000200 end:0x000002A8
+	.data       start:0x00000200 end:0x000002A8 align:32
 	.bss        start:0x00000060 end:0x000000C0
 
 debug/stadium_viewer/stadium_viewer.c:

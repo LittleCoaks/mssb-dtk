@@ -41,6 +41,9 @@ extract:
   header: card/sCardTitle.inc
   header_type: raw
 
+# Nothing reads the build date (main/system/build_date.c), so the linker would strip it.
+force_active: [buildDate]
+
 modules:
 - object: orig/GYQE01/files/game.rel
   hash: 24a9d049c5620aa1dbc76aad7d3ed89ac06e01ac

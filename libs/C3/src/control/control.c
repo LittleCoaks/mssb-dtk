@@ -539,7 +539,9 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
     }
 }
 
-extern s32 lbl_803CC1E8;
+/* Whether fn_800B84AC also blends scale. fn_800B313C (actor/act.c) sets it from
+ * the actor before it builds the bones. */
+s32 lbl_803CC1E8;
 
 void fn_800B84AC(Control *control, Control *a, Control *b, f32 t) {
     Quaternion tmp;

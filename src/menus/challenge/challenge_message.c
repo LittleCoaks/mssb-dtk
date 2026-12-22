@@ -10,6 +10,7 @@
 #include "menus/rep_08E8.h"
 #include "menus/menu_work.h"
 #include "menus/text_50898.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef struct MenuScriptState {
     /* 0x000000 */ u8 _000000[0x195424];
@@ -7144,7 +7145,6 @@ u32 lbl_2_data_1F3E0[2] = {
 u32 lbl_2_data_1F3E8[2] = {
     0x23, 0x115,
 };
-extern s16 lbl_2_data_38CC[];
 extern u8 lbl_800EFBA4[];
 
 void *memcpy(void *destination, const void *source, u32 size);

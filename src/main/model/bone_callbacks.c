@@ -1,13 +1,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "Dolphin/stl.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
-#include "main/effects/fielder_terrain.h"
 
-// 0x80063718-0x80063958: two actor bone callbacks with their installers, and the
-// reset of the per-fielder terrain state, with the .sdata word that only
-// fn_80063718 reads (docs/splits.md, round 4).
+// 0x80063718-0x800638CC: two actor bone callbacks with their installers, and the
+// .sdata word that only fn_80063718 reads (docs/splits.md, round 4).
 
 // model/bone_matrix.c; Control has the same layout as the BoneXform it takes there.
 extern void buildBoneMtxSeparateTrans(Control* bone, Mtx out, u32 flipAxes);
@@ -61,22 +58,4 @@ s32 fn_800637DC(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
 int fn_800638B4(void* obj, Actor** actor) {
     (*actor)->unk94 = fn_800637DC;
     return 0;
-}
-
-// Same body as maybeUpdateFielderTerrainStatus (effects/fielder_terrain.c).
-static inline void resetFielderTerrainState(s8 fielderIndex) {
-    FielderTerrainState* state = &lbl_802E4BC0[fielderIndex];
-
-    memset(&state->pos0, 0, sizeof(Vec));
-    memset(&state->pos1, 0, sizeof(Vec));
-    state->unk18 = 0;
-    state->unk1C = 0;
-}
-
-void fn_800638CC(void) {
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(lbl_802E4BC0); i++) {
-        resetFielderTerrainState(i);
-    }
 }

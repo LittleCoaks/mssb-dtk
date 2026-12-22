@@ -5,16 +5,12 @@
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/challenge/challenge_tables.h"
 
 extern u8 *menuWork;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
-extern s16 lbl_2_data_3ED4[];
-extern s16 lbl_2_data_3EC8[];
-extern s16 lbl_2_data_373C[];
-extern u8 lbl_2_data_2E64[];
-extern u8 lbl_2_data_3CC0[];
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
 #define WORK_BASE() (menuWork + 0x190000)
@@ -112,7 +108,7 @@ void fn_2_4D194(void) {
         settings->home_AwaySetting = 0;
         settings->StadiumID = STADIUM_ID_BOWSERS_CASTLE;
     } else {
-        settings->StadiumID = lbl_2_data_3CC0[challenge->opponentCaptain];
+        settings->StadiumID = challengeCaptainStadiums[challenge->opponentCaptain];
         settings->home_AwaySetting = 0;
     }
 
@@ -165,7 +161,7 @@ void fn_2_4CEE0(void) {
             settings->miniGameStadiumIndicator = 0;
         }
     } else {
-        settings->StadiumID = lbl_2_data_3CC0[a];
+        settings->StadiumID = challengeCaptainStadiums[a];
         settings->miniGameStadiumIndicator = 0;
     }
 }
@@ -205,7 +201,7 @@ void fn_2_4C9C4(void) {
 
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
     g_d_GameSettings.exhibitionMatchInd = FALSE;
-    g_d_GameSettings._33 = lbl_2_data_2E64[challenge->_4420[0]];
+    g_d_GameSettings._33 = challengeMinigameIds[challenge->_4420[0]];
     g_d_GameSettings._35 = 0;
     g_d_GameSettings._36 = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
@@ -285,12 +281,12 @@ void fn_2_4C3EC(void) {
 
 // .text:0x0004C3D8 size:0x14 mapped:0x8068B46C
 s16 fn_2_4C3D8(s32 index) {
-    return lbl_2_data_3EC8[index];
+    return challengeMapStartNodes[index];
 }
 
 // .text:0x0004C3C4 size:0x14 mapped:0x8068B458
 s16 fn_2_4C3C4(s32 index) {
-    return lbl_2_data_3ED4[index];
+    return challengeMapOpponentNodes[index];
 }
 
 // .text:0x0004C36C size:0x58 mapped:0x8068B400

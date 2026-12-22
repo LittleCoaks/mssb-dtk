@@ -22,10 +22,10 @@ typedef struct {
 #define HUGE_ANIM_OBJECT_T FielderAnimObject
 #include "HugeAnimStruct.h"
 
-// 0x800639BC-0x80064534: one translation unit by its literal pool and .data
-// (docs/splits.md, 2026-11-21): fn_800639BC plus the former
-// File_0x80064344.c and File_0x80064430.c. fn_80064534 (to 0x80064754) was
-// placed here by default (docs/splits.md, 2026-12-10).
+// 0x800638CC-0x80064754: one translation unit. fn_800638CC and
+// maybeUpdateFielderTerrainStatus reset the static lbl_802E4BC0 that
+// fn_800639BC uses (docs/splits.md, "Fifth pass"). fn_80064534 was placed here
+// by default (docs/splits.md, 2026-12-10).
 
 /* Small characters: smaller splashes. */
 E(s8, CHAR_ID) lbl_80108D30[10] = {
@@ -94,7 +94,33 @@ typedef struct {
     /* 0x1D */ u8 _1D[3];
 } FielderSplash; // size 0x20
 
-extern FielderSplash lbl_802E4BC0[];
+/* The 8 bytes after the nine fielders have no reader. They are not an object
+ * of their own, because MWCC puts objects of 8 bytes or less in .sbss. */
+static struct {
+    /* 0x000 */ FielderSplash fielders[9];
+    /* 0x120 */ u8 _120[8];
+} lbl_802E4BC0;
+
+static inline void resetFielderSplash(s8 fielderIndex) {
+    FielderSplash* splash = &lbl_802E4BC0.fielders[fielderIndex];
+
+    memset(&splash->footA, 0, sizeof(splash->footA));
+    memset(&splash->footB, 0, sizeof(splash->footB));
+    splash->counter = 0;
+    splash->footFlags = 0;
+}
+
+void fn_800638CC(void) {
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(lbl_802E4BC0.fielders); i++) {
+        resetFielderSplash(i);
+    }
+}
+
+void maybeUpdateFielderTerrainStatus(s8 fielderIndex) {
+    resetFielderSplash(fielderIndex);
+}
 
 static inline void spawnPuff(Vec* pos, int count, f32 size, f32 height) {
     EffectSpawnParams params;
@@ -116,7 +142,7 @@ static inline void spawnPuff(Vec* pos, int count, f32 size, f32 height) {
 
 u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
     int fielderIndex = index;
-    FielderSplash* splash = &lbl_802E4BC0[fielderIndex];
+    FielderSplash* splash = &lbl_802E4BC0.fielders[fielderIndex];
     u8 ret = SPLASH_NONE;
     FielderAnimObject* obj = hugeAnimStruct.objectPtrs[fielderIndex];
     f32 sizeScale;

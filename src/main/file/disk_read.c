@@ -52,7 +52,7 @@ void SetReadParameters(AssetLoadInstructions *instructions, void *pCompressedDat
 
 /*================================================================================*/
 
-u8 lbl_802E9F80[0x1000];
+static u8 lbl_802E9F80[0x1000];
 
 void StartThreadForReadingFromDisk()
 {
@@ -81,74 +81,64 @@ void *ReadDataFromDisk(void *)
 
 /*================================================================================*/
 
-#pragma opt_unroll_factor_limit 
+// Decompresses the game's LZSS stream until BytesToRead reaches 0. A copy that starts before the output buffer,
+// or runs past the original size, sets `error` instead.
 void DecompressDiskData(void)
 {
-    u32 dataFlag;
-    u32 register repetition;
-    u32 lookBack;
-    u32 i;
-    u8 *tP;
-    DataVars *v = &gDataDecompressorValues;
+    register DataVars *v;
+    register s32 bytesLeft;
+    register u8 *dst; // also the start of the output buffer in the bounds check
+    register u8 *src; // also the literal's address and the old BytesToRead
+    register u32 repetition;
+    register u32 lookBack; // how far back a copy starts, at least 1
+    u32 byte;
+    u8 *start;  // where the copy starts
 
-
-    while (TRUE)
+    asm {
+        lis v, gDataDecompressorValues@ha
+        addi v, v, gDataDecompressorValues@l
+    }
+    do
     {
         // returns 0 or 1
-        dataFlag = ReadBits(LZSS_FLAG_SIZE);
-        // if 1, it's original data
-        if (dataFlag)
+        if (ReadBits(LZSS_FLAG_SIZE))
         {
-            // read new byte
-            *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
+            // a literal byte
+            byte = ReadBits(LZSS_BYTE_SIZE);
+            src = v->DataWriteTop;
+            v->DataWriteTop = src + 1;
+            *src = byte;
             v->BytesToRead--;
         }
-        // else it's repeated data
         else
         {
-
-            // how far back the repeated data starts
-            // `+ 1` because a lookback of 0 means we want to read the data at the top of the DataWrite, which is DataWriteTop[-1]
+            // a copy of earlier output
             lookBack = ReadBits(v->LookBackSize) + 1;
-            // how long the string of repeated data is
-            repetition = ReadBits(v->RepetitionSize);
-            repetition += LZSS_MINIMUM_REPETITION_SIZE;
-
-            v->BytesToRead -= repetition;
-
-            // someone forgot a |?
-            // If the repetition algorithm requests data that is before the beginning of the array or requests more bytes than the original size, flag it
-            if (v->BytesToRead < 0 | &v->DataWriteTop[-lookBack] < v->DataWriteBottom)
-                break;
-
-            // assume repetition is always > 0
-            // while repetition != 0, copy the byte that was `lookback` bytes ago
-            // ERROR: should load pointer instead or mr-ing previous load
-            // ERROR: should be mtctr, but not unroll
+            repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
+            src = (u8 *)v->BytesToRead;
+            asm { subf bytesLeft, repetition, src } // bytesLeft = src - repetition
+            v->BytesToRead = bytesLeft;
+            start = v->DataWriteTop - lookBack;
+            dst = v->DataWriteBottom;
+            if (bytesLeft < 0 | start < dst)
+            {
+                goto bad;
+            }
+            // byte by byte, so a copy can repeat its own output
             asm {
+                mr r27, lookBack
                 mtctr repetition
-            };
-            tP = v->DataWriteTop;
-            asm {
-                loop:
-            };
-            *tP++ = tP[-lookBack];
-            asm {
-                bdnz loop
-                li r30, 0
-                li r29, 0
-                li r28, 0
-            };
-
-            // update array pointer
-            v->DataWriteTop = tP;
+            }
+            dst = v->DataWriteTop;
+        loop:
+            asm { subf src, r27, dst } // src = dst - lookBack
+            *dst++ = *src;
+            asm { bdnz loop } // repeat `repetition` times
+            v->DataWriteTop = dst;
         }
-
-        // if we read all the bytes we wanted, return
-        if (!v->BytesToRead)
-            return;
-    }
-
+    } while (v->BytesToRead != 0);
+    return;
+bad:
     v->error = 1;
 }
 

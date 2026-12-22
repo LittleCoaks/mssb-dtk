@@ -2462,6 +2462,8 @@ symbol at its true size. The original layout shows the same bug:
 
 - `lbl_80367318` is `StadiumLightInput[4]`, 0x40 bytes, but takes 0x51E4. That
   is 0x40 + `destAnimStructs` (0x204C), aligned to 8, + `hugeAnimStruct` (0x3154).
+  (Corrected in the 2026-12-20 fifth pass: the object is 0x44 bytes and there
+  is no alignment.)
   The three are one TU; `model.c` is their only common reader.
 - `g_TeamManagement` is listed at 0x24C98. The 15 objects after it, up to
   `g_Challenge`, add up to 0x17CE0, which leaves 0xCFB8 for the struct. Its
@@ -2629,8 +2631,8 @@ start at the beginning of each section.
 | `match_setup/pause_menu.c` | `.data 0xF510-0xFA68` | The first 40-byte table starts on an eight-byte boundary. `CommonUIFiles_pauseMenu` follows at `0xF538`. Leave `0xF50C-0xF510` unassigned. |
 | `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
 | `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
-| `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6A0` | The unused byte at `0xB698` and firework toggle at `0xB699` take eight bytes with alignment. Leave `0xB6A0-0xB6B8` in a generated object until its owner is known. |
-| `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB788` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`, but dtk refuses an auto split at the 2-aligned `0xB782`, so the split ends at the 8-aligned `0xB788`. Leave `0xB788-0xB790` in a generated object: nothing references it, and it may end this unit or start `chain_chomp_sprint.c`. `align:16` on `chain_chomp_sprint.c` satisfies dtk but fails the sha1 check, because the compiled object's `.bss` stays 8-aligned and links at `0xB788`. |
+| `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6B8` | The unused byte at `0xB698` and firework toggle at `0xB699` come first. The unreferenced rest was added in the fifth pass (2026-12-20). |
+| `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB790` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last referenced `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`. The unreferenced rest up to `chain_chomp_sprint.c` was added in the fifth pass (2026-12-20). |
 | `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
 | `stats/stat_book.c` | `.data 0x273E0-0x27C98` | The first UI record starts at `0x273E0`. An explicit four-byte pad in this unit shifts every record. Leave `0x273DC-0x273E0` unassigned so both compiled sections match. |
 
@@ -2756,12 +2758,9 @@ either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
 part of the same object: with only the descriptor, `bat_sim`'s `.data` linked
 at `0x112E8` and debug.rel failed, so they are not alignment padding.
 
-Still unowned: `.data 0x1F0-0x200` (16 zero bytes, no references) and the common
-`.bss` from `0x472B0`. The 16 bytes are not `debug_menu.c`'s tail (a zero array
-defined at the end of the file is emitted before its jump tables, while the
-target has it after them) and not `collision_draw.c`'s head (`fn_1_19AC` addresses its
-data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
-`collision_draw` `align:32` instead fails the link. It may be a data-only unit.
+The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
+`collision_draw.c` (2026-12-20, fifth pass). The attempt here to give that split
+`align:32` failed because the colour table in the source was not aligned.
 
 ## 2026-12-13: menus.rel `.data` owners
 
@@ -3056,6 +3055,7 @@ stripped function that used `readThreadStack` (see `docs/match_grind/main_main_f
   `synth_vsamples.c` and `s_data.c`. It needs a new unit.
 - `.bss 0x802E4BC0` (`lbl_802E4BC0`, `0x128`): read by `model/bone_callbacks.c`,
   `effects/fielder_terrain.c` and `effects/ball_water.c`. No reader proves the owner.
+  (Settled in the 2026-12-20 fifth pass: the three readers are one TU.)
 - `graphics/camera_projection.c`: every function is at 100%, but its `.sdata2`
   pool is in a different order. The target order probably comes from a
   dead-stripped function.
@@ -3127,6 +3127,10 @@ light and animation group still needs evidence. A trial with four
 `StadiumLightInput` entries, the 0x204C-byte animation copy and
 `hugeAnimStruct` produced a first symbol of 0x51E0. Retail needs 0x51E4.
 Keep the first two symbols generated until the four bytes are explained.
+
+The [fifth pass](#fifth-pass-main-dol) supersedes this section and the
+`text_pools.c` and `animation_pools.c` rows above: commons start at 0x80366158,
+and the four bytes belong to the light object, which is 0x44 bytes.
 
 ## 2026-12-19: Reproduce the menus common allocation
 
@@ -3207,16 +3211,16 @@ bytes from the report total.
 
 | Source | Range | Evidence |
 |---|---|---|
-| `menus/camera_presets.c` | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
+| `menus/camera_presets.c` (now part of `menus/challenge/challenge_tables.c`) | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
 | `menus/main_menu.c` | `.bss 0x20–0x3A0` | The screen advances a state byte. The existing allocation covers 0x380 bytes. |
 | `menus/text_744C8.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
-| `menus/character_select/grid_state.c` | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
-| `menus/captain_select/captain_state.c` | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
+| `menus/character_select/grid_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
+| `menus/captain_select/captain_state.c` (removed 2026-12-21, see the fifth pass below) | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
 | `debug/viewer_state.c` (removed 2026-12-20: these are `sound_test.c`'s commons, see the third pass below) | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
 
 This updates the earlier instruction to leave 0xB644–0x1034C generated.
-Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
-extents do not establish the original common groups.
+The generated ranges 0xB644–0xF410 and 0x100B4–0x100B8 were folded on
+2026-12-21 (fifth pass below).
 
 ## 2026-12-20 — MetroTRK file traps
 
@@ -3374,7 +3378,8 @@ the same link slot, the rule picks the owner and the binary does not.
 | `.data 0x12298-0x122A8` | `text_37F04.c` | tie-break: it shows `TEXT_BANK_CHALLENGE` text, the bank this descriptor loads, and `text_3A8FC` never does |
 | `.data 0x122A8-0x122B8` | `text_3A8FC.c` | only reader; a TU's file data come before its jump tables |
 
-Left in menus:
+Left in menus (all folded in the fifth pass below, which corrects the
+`0x2310` and `0xBE4` readings):
 
 - `.bss 0x758-0xAE0`. `stadium_select` is the only reader of the flag at
   `0x758`, and the `0x384` bytes after it go with it by the rule. Another
@@ -3437,54 +3442,234 @@ So the conversion waits for `character_select.c` and `stadium_select.c`
 (being matched by others in round 6) and for an explanation of
 `lbl_2_bss_B644`'s `0x2310`.
 
+### Fifth pass: game and debug
+
+The last three placeholders in game.rel and debug.rel are gone, and both
+modules have no generated objects left.
+
+| Range | Now | Evidence |
+|---|---|---|
+| debug `.data 0x1F0-0x200` | padding before `stadium_viewer/collision_draw.c` | its GX colour table `gCollisionColors` (`0x240`, passed to `GXSetArray`) is `ATTRIBUTE_ALIGN(32)`; see below |
+| game `.bss 0xB6A0-0xB6B8` | `minigame/bobomb_derby.c`, as part of a `0x1C`-byte block at `0xB69C` | the rule and the layout habit below; the binary does not decide |
+| game `.bss 0xB788-0xB790` | `minigame/star_dash.c`, as part of a `0xC`-byte block at `0xB784` | the same |
+
+**debug `0x1F0`.** `collision_draw.c` had an unreferenced 16-byte zero array at
+`0x230`, just before the colour table. Aligning the table to 32 bytes replaces
+both blocks of zeros: the compiler pads `0x230-0x240`, and the linker pads
+`0x1F0-0x200` because the section is now 32-aligned. The demo builds confirm
+it. Their `debug_menu.c` data end at `0xE4` (a `0x38`-byte jump table at
+`0xAC`) and `collision_draw.c`'s start at `0x100`, a gap of `0x1C`, which
+8-byte alignment cannot give. One object of fixed size cannot fill both gaps
+either (9 to 16 bytes in retail, 21 to 28 in the demos). A function-local
+`static` array is ruled out: MWCC emits it with the file's other data, before
+the jump tables.
+
+**game `0xB6A0` and `0xB788`.** Nothing references these bytes, and several
+layouts link the same game.rel. All of these were built and pass the sha1:
+
+- `0xB6A0`: a block of `0x15`-`0x1C` bytes declared first in `bobomb_derby.c`
+  (it starts at `0xB69C`, since MWCC aligns arrays to 4); `0x11`-`0x18` bytes
+  as `wall_ball.c`'s only `.bss`; `0x1C` bytes declared last in
+  `minigame_models.c` (which must own at least `0xB6B8`, because
+  `machineRecoil` at `0xB6BC` is 4 mod 8); or `0xC` bytes in each of the first
+  two.
+- `0xB788`: `5`-`0xC` bytes declared first in `star_dash.c` (from `0xB784`), or
+  8 bytes declared last in `chain_chomp_sprint.c`.
+
+Two things favour the unit before the gap. "The rule" of the fourth pass gives
+it the block. And unreferenced bytes sit at the end of a unit's `.bss`, not at
+the start. Of the 34 game units with their own `.bss`, none starts with more
+than 4 unreferenced bytes. Besides these two, 11 end in an unreferenced block
+of 5 bytes or more, and in 13 more the code uses only the first part of the
+last object. No unit is known whose `.bss` is wholly unreferenced, as
+`wall_ball.c`'s would be. The block sizes are upper bounds: each block runs to
+the next unit's start.
+
+Ruled out:
+
+- Alignment before `minigame_models.c`. Its unreferenced `0x40` bytes at
+  `0xB6C0` look like the 32-aligned 4x4 textures of `star_dash.c`,
+  `piranha_panic.c` and `kinoko.c`, which would start the section at `0xB6A0`.
+  In both demos `machineRecoil` is at `0xB6B4` and the block at `0xB6B8`, so
+  the section is only 8-aligned.
+- Alignment before `chain_chomp_sprint.c`. A 32-aligned object moves the unit
+  to `0xB7A0`. A 16-aligned one links, but nothing in the game uses that
+  alignment.
+- `machineRecoil` as the last member of a larger struct or array: the code
+  for `mm_PlacePitchingMachine` changes.
+
+A shared header with a `static` object is neither shown nor excluded. The test
+was whether every unit that uses a file's functions or data has room for the
+same 9 to 12 bytes at the end of its `.bss`. No file that `bobomb_derby.c` uses
+passes it. `stadium/sta_c4.c` passes for `wall_ball.c`, and `kinoko.c` and
+`stadium/sta_c1.c` pass for `star_dash.c`, but so do about 20 others, mostly
+graphics files, so passing means little.
+
+Lesson: `config/US_DEMO/*/symbols.txt` and `config/JP_DEMO/*/symbols.txt` list
+the referenced addresses of two other builds, and no disc is needed to read
+them. Where the units before a gap changed size, the gap's size in the demos
+shows whether it is alignment or an object.
+
+### Fifth pass: menus
+
+The last four generated menus ranges are folded, so menus.rel has no
+data-only gap left. The common area `0xB644-0x1034C` is built as commons, and
+`menus/character_select/grid_state.c`, `menus/captain_select/captain_state.c`
+and `menus/camera_presets.c` are gone. "Demos" below are the symbol lists in
+`config/US_DEMO` and `config/JP_DEMO`, which agree with each other in every
+case here.
+
+| Range | Owner | Evidence |
+|---|---|---|
+| common `.bss 0xB644-0xD958` | `menu_boot.c` | `lbl_2_bss_B644` is a `u32` that takes `0x2314 = 4 + 0x1188 + 0x1188`: its own size plus the unreferenced `0x1188` bytes as inflation, then those bytes themselves |
+| common `.bss 0xD958-0xD988` | `menu_music.c` | `0x1C = 8 + 0x10 + 4`; only reader of all three |
+| common `.bss 0xD988-0xDCE8` | `main_menu.c` | unreferenced `0x360`. It cannot be `menu_music.c`'s, whose inflation counts only its three. `main_menu.c` is the only unit in the slot with any uninitialised data. The binary doesn't pick, so this is a tie-break |
+| common `.bss 0xDCE8-0xF468` | `character_select/character_select.c` | `0xBE4 = 0x48 + 0xB40 + 4 + 0x58`; only reader of the first two |
+| common `.bss 0xF468-0x100B4` | `stadium_select/stadium_select.c` | `cssWork` takes `0xC4C = 0x68 + 0xBE4`; first reader linked after `character_select.c` |
+| common `.bss 0x100B4-0x1010C` | `captain_select/teamselect.c` | first and main reader of `lbl_2_bss_100B4` and `capSelectState` in the slot (tie-break) |
+| common `.bss 0x1010C-0x101AC` | `captain_select/captain_select.c` | only reader of `lbl_2_bss_10164`, main reader of `lbl_2_bss_1010C` |
+| common `.bss 0x101AC-0x1033C` | `captain_select/captain_model_load.c` | only reader |
+| common `.bss 0x1033C-0x1034C` | `options/options_screen.c` | main reader; `options_ui.c` links much later |
+| `.data 0x2E40-0x4B8C` | `challenge/challenge_tables.c`, a data-only file | see below |
+
+**The unreferenced `0x1188` bytes.** The fourth pass looked for `0x2310` bytes
+of tentative definitions that are defined elsewhere. Half of that is enough,
+because an object's other commons are placed after the inflated first one, so
+unreferenced commons count twice. `0x1188` is exact only if none of
+`menu_boot.c`'s commons is also defined for real in another file. What the
+block holds is unknown. No header group was found that adds up to it, and
+the demos have the same `0x2314`.
+
+**The team-select globals.** `character_select/css_globals.h` defines
+`menuCursors`, `lbl_2_bss_F40C`, `lbl_2_bss_E8CC` and `lbl_2_bss_DCE8` without
+`extern`. `character_select.c`'s copy links, and `stadium_select.c`'s copy
+gives `cssWork` its `0xC4C`. The demos confirm it. There the group is `0xBE8`
+(`menuCursors`' slot is `0x5C`) and `cssWork` takes `0xC44 = 0x5C + 0xBE8`.
+`teamselect.c` also includes the header, after its own two commons.
+`captain_select.c` has a tentative `cssWork`. Both need an object's first
+common to be one that an earlier object placed, because `lbl_2_bss_100B4` and
+`lbl_2_bss_1010C` are not inflated. The 4 bytes at `0xF40C` have no reader.
+They could also be the end of `lbl_2_bss_E8CC`.
+
+**The Challenge tables.** The three ranges `0x2E40-0x38E0`, the camera presets
+and `0x3BF8-0x4B8C` are one object:
+
+- In the demos `menuCameraPresets` starts at `0x392C` and the table after the
+  camera data at `0x3C44`. Both are 4 mod 8, and an object's `.data` starts
+  8-aligned, so neither can be a boundary.
+- In retail the last table ends at `0x4B8C` (six captains times 51 map nodes
+  times 10 bytes). The 4 bytes up to `challenge_screen.c`'s data at `0x4B90`
+  are alignment padding, so the tables are not the head of that file.
+- The start is weaker. `challenge_file_select.c`'s data ends at an 8-aligned
+  address in all three builds, so the tables could link as its tail. It reads
+  none of them, and neither does any other unit in the slot, so they stay in
+  a file of their own.
+
+`challenge/challenge_tables.h` has the types. They come from how the readers
+index each table, and all 15 readers match with that one header. The map
+positions have three decimals up to node 50 and two after it, which puts the
+end of that table at 51 entries. The unreferenced tables have the types their
+values suggest.
+
+**A lead for the DOL.** `team_management.c`'s extra `0xBE4` is not the
+team-select group. In the demos it is `0xBDC` while the group is `0xBE8`. It
+does equal `lineUpInfoStruct` + `inMemRoster` + `cardCheck` in all three
+builds: `0x48 + 0xB40 + 0x5C` in retail and `0x48 + 0xB40 + 0x54` in the
+demos, where `cardCheck` is `0x54`.
+
 ### What is left, and why
 
 Commons still generated:
 
-- DOL `lbl_803C5144` + `g_MatchInfo` + `lbl_803C5EE0`. `team_management.c`
-  uses `lbl_803C5144` as `CharacterStats[2]` (`0x140`, stride `0xA0`), not
-  `CharacterStats[21]`. Its slot `0xD60` is `0x140` + `g_MatchInfo`
-  (`0x3C`) + `0xBE4`, and `0xBE4` is the same extra that inflates menus
-  `cssWork` (the `lbl_2_bss_DCE8` group). So `team_management.c` probably
-  owns both and also has `0xBE4` bytes of tentative definitions of
-  globals defined elsewhere. They must come after `lbl_803C5144` in its
-  symbol table (docs/common_bss.md), which rules out `inMemRoster`; which
-  globals they are is unknown. `lbl_803C5EE0` (lone, read by `start_game.c`
-  and `game_settings_input.c`) waits for this, since `g_MatchInfo` might
-  instead be `start_game.c`'s.
+None in the DOL. The fifth pass below folded the last three.
 
 Generated objects with no provable owner:
 
-- `.data6 0x800E6380`: a build-date string in its own DOL section, no
-  references.
-- `.sdata 0x803CB740`: the first `.sdata`; it belongs to some TU linked
-  before `text.c`, and its readers (`sub.c`, `orderchange.c`, game, menus)
-  are not candidates.
-- `.sbss 0x803CBC48` (read by `mcard_scene`/`save_data`, slot after
-  `sound_setup.c`), `.sbss 0x803CBCD8` (read only by menus code; slot holds
-  `create_team_management_ingame/pregame.c`), `.bss 0x802E4BC0` (three
-  readers, none decides): no reader in the slot.
-- `.sbss 0x803CC1E8` (an `s32` plus 4 bytes of alignment): both readers sit
-  in the slot (`act.c` stores `actor->unk99` just before calling
-  `CTRLBuildMatrix`, `control.c` tests it there), and nothing picks one.
-- `.data 0x801101B0`: 16 zero bytes before `movie.c`. They would be
-  alignment padding if `movie.c`'s `.data` were 32-aligned, but nothing in
-  it shows that.
-- `.bss 0x80366158`, `0x80367318`: inside the old common block that still
-  links as ordinary `.bss`.
-- debug `.data 0x1F0` (see 2026-12-13). Untested idea: a function-local
-  `static` array is emitted when its function is compiled, after the
-  file-level data, so it could follow `debug_menu.c`'s jump tables; but
-  nothing reads these bytes.
-- game `.bss 0xB6A0` (24 unreferenced bytes between `bobomb_derby` and
-  `minigame_models`). `minigame_models.c` already has two unreferenced
-  statics there (`lbl_3_bss_B6B8`, `lbl_3_bss_B6C0`), so this could be a
-  third one declared last; it could also be `wall_ball.c`'s only `.bss`
-  or an 8-aligned tail of `bobomb_derby.c`'s. Revisit when
-  `minigame_models.c` is matched.
-- menus `.bss 0x758-0xAE0` (`stadium_select.c`'s, left for its matcher),
-  `0xB644-0xF410` and `0x100B4` (the common area), `.data 0x2E40` and
-  `0x3BF8` (shared tables, left on 2026-12-13). See the fourth pass above.
+- Nothing. See the fifth passes, and "The build date" below.
+
+### Fifth pass: main DOL
+
+The 12 DOL placeholders are gone. The commits on
+`splits/dol-placeholders` give the evidence per fold. "Demos" are the symbol
+lists in `config/US_DEMO` and `config/JP_DEMO`. They agree with each other in
+every case here.
+
+| Range | Now in | Evidence |
+|---|---|---|
+| common `0x803C5144-0x803C5EE0` | `team_management/team_management.c` | inflation, see below |
+| common `0x803C5EE0-0x803C5EF8` | `frontend/start_game.c` | lone common; first of its two readers in the slot (tie-break, `game_settings_input.c` is the other). `stadiumSelect` clears `0x16` bytes, which is its size |
+| common `0x80366158-0x80366188` | `system/main.c` | lone common, `0x28` in the demos; first reader, and it initialises the block. `loader_files.c` and `rel_loader.c` would link the same |
+| common `0x80366188-0x80366218` | `ui/ui_draw.c` | lone common; main reader. `bezier.c`, the other reader in the slot, only sets one word |
+| common `0x80366218-0x80367318` | `text/text.c` | `glyphRemapTable` takes `0x900 = 0x100 + 0x800`. The demos have no such table and `screenTextArray` alone at `0x800` |
+| common `0x80367318-0x8037169C` | `model/model.c` | `lbl_80367318` takes `0x51E4 = 0x44 + 0x204C + 0x3154`, and `0x517C = 0x44 + 0x2018 + 0x3120` in the demos |
+| common `0x8037169C-0x803716B8` | `ui/scene_transition.c` | lone common; main reader. `transition_portrait_draw.c` and `match_transition.c` would link the same |
+| common `0x803716B8-0x80371C30` | `file/character_files.c` | lone common; main reader and the only one in the slot |
+| `.bss 0x802E4BC0-0x802E4CE8` | `effects/ball_water.c` | a file static, see below |
+| `.sdata 0x803CB740-0x803CB754` | `team_management/character_tables.c` | it owns the first `.data` and the first `.rodata`, so the first `.sdata` is its too |
+| `.sdata 0x803CB754-0x803CB760` | padding before `text.c` | `text.c` hands `lbl_803CB780` to `GXSetArray`, like the two arrays it already aligns to 32 |
+| `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `lbl_801112C0` to `GXCallDisplayList`, which needs 32-byte alignment |
+| `.sbss 0x803CBC48-0x803CBC58` | `file/character_files.c` | `sound_setup.c`'s `.sbss` ends at `0x803CBC44`, so a new TU starts at `0x803CBC48`; the same check rules out `objinit.c`. `character_files.c` is the only other file with code in the slot |
+| `.sbss 0x803CBCD8-0x803CBCE8` | `team_management/team_management.c` | tie-break only: read by menus alone, so it goes to the unit whose objects come before it. `create_team_management_ingame.c` and `_pregame.c` would link the same |
+| `.sbss 0x803CC1E8-0x803CC1F0` | `C3/control/control.c` | tie-break: the only file that reads it. `act.c` stores it, as `geoPalette.c` stores `DisplayObject.c`'s `lbl_803CC20C`. Both files compile the same with the definition |
+
+The ranges from `0x80366158` had to move together, because commons follow all
+ordinary `.bss`. That removed the data-only `text/text_pools.c` and
+`model/animation_pools.c`. objdiff doesn't count commons, so their `18408`
+bytes leave both the matched and the total data.
+
+**`lbl_803C5144`.** Its slot is `0xD60 = 0x140 + 0x3C + 0xB40 + 0x48 + 0x5C`:
+itself, `g_MatchInfo`, and tentative definitions of `inMemRoster`,
+`lineUpInfoStruct` and `cardCheck`, which other files own. In the demos
+`cardCheck` is `0x54` and the slot is `0xD58`. The fourth pass's idea that the
+extra `0xBE4` is the menus team-select group is wrong. That group is `0xBE8`
+in the demos, which would give `0xD64`.
+
+**`lbl_802E4BC0`.** In the DOL's game code every ordinary `.bss` object is
+read only by its own unit, with four exceptions, and each of those is shared
+only by units next to each other. So the DOL was built with `-common on`, and
+ordinary `.bss` holds file statics. The four are one-TU evidence:
+
+| Object | Units that are one TU |
+|---|---|
+| `lbl_802E4BC0` | `fn_800638CC`, `fielder_terrain.c`, `ball_water.c`: merged into `ball_water.c` |
+| `lbl_8017EBB0` | `model/objinit.c`, `model/actor_array.c` |
+| `g_SaveImage` | `mcard/mcard_scene.c`, `mcard/save_data.c` |
+| `lbl_802E4B00`, `lbl_802E4B14` | `team_management/orderchange.c`, `team_management/team_management.c` |
+
+`model/bone_callbacks.c` now ends at `0x800638CC`. Its `.sdata` word is
+followed by 4 bytes of alignment, not by `ball_water.c`'s next float, so a TU
+ends there. The array has nine elements (`0x120` bytes) in a `0x128` slot. The
+last 8 bytes have no reader. They can't be an object of their own, because
+MWCC puts objects of 8 bytes or less in `.sbss`, so they are kept as the tail
+of this one.
+
+**The build date.** `system/build_date.c` holds the stamp as a string in
+`.BINARY`. `mwldeppc` 1.3.2 has a built-in section of that name, so the
+original was probably a raw file that the build passed to the linker, not
+source. The command-line driver ignores raw files, and `INCLUDE` in a linker
+script doesn't take one. The string is fixed text, like the SDK's version
+strings, because a real build time would never match. `#pragma section` only
+declares the section, and `force_active` in config.yml keeps the string, which
+nothing reads.
+
+**Leads.**
+
+- The game code was probably built with `-inline deferred` throughout. No new
+  flag but `-common on` was allowed in this pass, so nothing here uses it.
+  With it, commons come out in reverse definition order, and
+  `team_management.c`, `text.c` and `model.c` all have the order that gives:
+  the file's own objects first, then the ones from headers. Without it each
+  needs an unreferenced ordering leaf, as `camera_projection.c`,
+  `movie_stream.c` and `DisplayObject.c` do. `ball_water.c` also matches with
+  the flag and its functions reversed, and then both `static inline` helpers
+  go away: callers inline `maybeUpdateFielderTerrainStatus` and
+  `spawnDustPuff`, which follow them in `.text`.
+- `0x803297E0-0x80366158` is one TU's commons (`g_TeamManagement`'s slot
+  counts all 16 objects). It is the first TU in link order, which fits
+  `character_tables.c`: 16 definitions there with `-common on` would replace
+  `team_state.c`, `menu_state.c`, `roster_data.c` and `save_state.c`.
+  `g_TeamManagement` would then be `0xCFB8` bytes. Likewise `ui/ui_pools.c`
+  would fold into `ui/spani_default.c`. Not tried.
 
 ## 2026-12-20 GYQE01 section and relocation checks
 
@@ -3497,8 +3682,8 @@ The destination is the first instruction of `glyphStringEquals` at
 0x145C. Both instructions belong to the same function. Block relocation
 inference for this instruction only. Keep the original branch displacement.
 
-The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 use the
-original objects. Register them as NonMatching until their owners are known.
+The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 have owners
+since the fifth pass (`team_management.c` and `start_game.c`).
 
 ### Model Y scale matrices
 

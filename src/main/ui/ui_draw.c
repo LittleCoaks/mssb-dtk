@@ -8,7 +8,7 @@
 
 /* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
-extern u8 lbl_80366188[];
+u8 lbl_80366188[0x90];
 
 u8 lbl_803CBBE4;
 f32 lbl_803CBBE0;
