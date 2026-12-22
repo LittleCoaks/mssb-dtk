@@ -640,7 +640,8 @@ void saveSelect_chooseFileOption(void) {
         switch (state) {
         case FILE_OPTION_FIRST:
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
-            memset((u8 *)&lbl_80354768.challenge[SELECTED_FILE] + 0xAF8, 0, 0xB10);
+            // Everything kept from an earlier campaign, from carriedCharacters through fileCleared.
+            memset(lbl_80354768.challenge[SELECTED_FILE].carriedCharacters, 0, 0xB10);
             memcpy(&g_Challenge, &lbl_80354768.challenge[SELECTED_FILE], sizeof(ChallengeState));
             superstarUnlocked[0xF6] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;

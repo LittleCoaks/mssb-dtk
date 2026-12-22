@@ -7,8 +7,7 @@
 #include "menus/challenge/challenge_star_missions.h"
 #include "menus/system/menu_work_buffer.h"
 
-// Shared by the Challenge mode menu files: the task node
-// and the menu group flags. Other menus files declare menuWork and the menu table pointers with
+// Shared by the Challenge mode menu files: the task node and the menu group flags. Other menus files declare menuWork and the menu table pointers with
 // other types, so each file declares them itself.
 
 // Result of a match or minigame (MenuWorkBuffer.eventResult).
@@ -89,7 +88,7 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_CHOICE_TEXT = 63
 } ChallengeMapGroup;
 
-// Menu groups of the ending screen (ChallengeState 0x44F4 is set). The message window groups are
+// Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are
 // the same as on the map, except where these replace them.
 typedef enum ChallengeEndingGroup {
     ENDING_GROUP_HARDEST_CLEAR_NOTICE = 1,

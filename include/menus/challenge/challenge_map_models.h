@@ -30,7 +30,7 @@ typedef struct MapModel {
     u8 _0C[0x10 - 0xC];
     ANIMBank *banks[5]; // [0] is the one the map uses
     u8 _24[0x2C - 0x24];
-    void *_2C;
+    MapModelHand *_2C; // always NULL here; its use matches one hand
     MapModelHands *animState;
     Vec pos;
     Vec rotation;

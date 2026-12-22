@@ -2,6 +2,7 @@
 #include "menus/challenge/rep_08E8.h"
 #include "menus/system/menu_actor.h"
 #include "menus/system/menu_camera.h"
+#include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"
@@ -194,7 +195,6 @@ void menuCamera_setEyeFollowsSlot(s32 a);
 void menuCamera_setSpringPreset(s32 a);
 void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
-u8 *getCameraByMode(s32 idx);
 void captainSelectLoad_applyActorAnims(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
 f32 getActorBoneAnimTime(void *actor, u16 bone);
@@ -887,7 +887,7 @@ void mapModels_startActorAnim(int slot, int sequence, u8 boneParam, u8 alternate
         entry->actor->unk8C = 0.0f;
     }
     if (obj->_2C != NULL) {
-        actorRelated((u8 *)obj->_2C + 4, tableA, tableB);
+        actorRelated(&obj->_2C->effect, tableA, tableB);
     }
     if (obj->animState != NULL && obj->animState->active) {
         actorRelated(&obj->animState->parts[1].effect, tableA, tableB);
@@ -1128,8 +1128,8 @@ void mapModels_setObjectsDrawn(f32 x) {
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
 void mapModels_drawObjects(void) {
     mapModels_updateObjects();
-    PSMTXCopy(menuCamera.view, (MtxPtr)(getCameraByMode(0) + 0x40));
-    captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], getCameraByMode(0) + 0x40);
+    PSMTXCopy(menuCamera.view, getCameraByMode(0)->view);
+    captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], getCameraByMode(0)->view);
 }
 
 // .text:0x0008ACE0 size:0x200 mapped:0x806C9D74

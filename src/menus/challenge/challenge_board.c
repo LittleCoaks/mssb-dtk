@@ -33,9 +33,9 @@ typedef struct MenuUITask {
     /* 0x1E */ u16 smallState;
 } MenuUITask;
 
-/* characters[idx].inGameMissionTracker, reached by byte offset (+0x9). */
+/* The cast keeps the compiler from adding the array offset separately. */
 #define MISSION_TRACKER(idx) \
-    ((starMissionTrackingPair *)((u8 *)&challengeState->characters[idx] + 9))
+    ((starMissionTrackingPair *)challengeState->characters[idx].inGameMissionTracker)
 
 #define SET_DIGIT(digit, value, place)   \
     switch (place) {                     \
