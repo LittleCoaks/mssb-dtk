@@ -315,8 +315,8 @@ void setupStadium(int stadiumType, void* stadiumData) {
 
 // .text:0x000B9D68 size:0x250 mapped:0x806F8DFC
 void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices) {
-    void* tex = NULL;
-    void* skn = NULL;
+    void* textures = NULL;
+    void* skin = NULL;
     int entry = 0;
     int i = 0;
 
@@ -326,26 +326,26 @@ void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices
         }
         switch (types[i]) {
         case STADIUM_FILE_TEXTURES:
-            tex = file + ((u32*)file)[entry++];
-            convertTextureHeader(tex);
+            textures = file + ((u32*)file)[entry++];
+            convertTextureHeader(textures);
             break;
         case STADIUM_FILE_MODEL:
         case STADIUM_FILE_MODEL_SKIN:
         case STADIUM_FILE_MODEL_ANIM:
         case STADIUM_FILE_MODEL_ANIM_SKIN: {
             u8* layout = file + ((u32*)file)[entry++];
-            u8* geo = file + ((u32*)file)[entry++];
+            u8* geometry = file + ((u32*)file)[entry++];
             if ((u8)(types[i] - STADIUM_FILE_MODEL) > 1) {
                 ANIMGet((ANIMBank *)(file + ((u32*)file)[entry++]));
             }
             if (types[i] == STADIUM_FILE_MODEL_SKIN || types[i] == STADIUM_FILE_MODEL_ANIM_SKIN) {
-                skn = file + ((u32*)file)[entry++];
+                skin = file + ((u32*)file)[entry++];
             }
             LoadActorLayout(layout);
-            convertGeometryAndSknHeader(geo, skn);
-            skn = NULL;
-            UpdateTexturePalettePointers((UnkTexPalGeo*)geo, tex);
-            haveActLayoutPointToGeoHeader(layout, geo);
+            convertGeometryAndSknHeader(geometry, skin);
+            skin = NULL;
+            UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, textures);
+            haveActLayoutPointToGeoHeader(layout, geometry);
             break;
         }
         case STADIUM_FILE_COLLISION: {
@@ -418,11 +418,11 @@ void waitForStadiumProps(void) {
 }
 
 // .text:0x000B98E8 size:0xFC mapped:0x806F897C
-void allocStadiumBoneAnimPipes(StadiumAnimData* d) {
+void allocStadiumBoneAnimPipes(StadiumAnimData* data) {
     u32 i;
 
-    for (i = 0; i < d->actor->totalBones; i++) {
-        sBone* bone = d->actor->boneArray[i];
+    for (i = 0; i < data->actor->totalBones; i++) {
+        sBone* bone = data->actor->boneArray[i];
         bone->animPipe = _OSAllocFromHeap(0x20, sizeof(struct ANIMPipe));
         bone->animPipe->time = 0.0f;
         bone->animPipe->unk04 = 0.0f;
@@ -532,13 +532,13 @@ void cleanupStadium(void) {
 }
 
 // .text:0x000B9534 size:0xB8 mapped:0x806F85C8
-void* acquireIndirectTexBuffer(int w, int h, GXTexObj* obj) {
-    if (indirectTexBufferInUse != 0 || obj == NULL) {
+void* acquireIndirectTexBuffer(int width, int height, GXTexObj* texture) {
+    if (indirectTexBufferInUse != 0 || texture == NULL) {
         return NULL;
     }
     indirectTexBufferInUse = 1;
-    GXInitTexObj(obj, indirectTexBuffer, w, h, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
-    GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObj(texture, indirectTexBuffer, width, height, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     return indirectTexBuffer;
 }
 
@@ -548,8 +548,8 @@ void releaseIndirectTexBuffer(void) {
 }
 
 // .text:0x000B9510 size:0x14 mapped:0x806F85A4
-void markIndirectTevStage(s32 idx) {
-    indirectTevStages[idx] = 1;
+void markIndirectTevStage(s32 stage) {
+    indirectTevStages[stage] = 1;
 }
 
 // .text:0x000B950C size:0x4 mapped:0x806F85A0
@@ -608,45 +608,45 @@ void updateGameStatusFlag(void) {
 }
 
 // .text:0x000B91C8 size:0x1D4 mapped:0x806F825C
-TriangleGroup* getStadiumHazardTriangles(int stadiumId, int offset, Mtx m) {
+TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx) {
     if (stadiumId == STADIUM_ID_BOWSERS_CASTLE) {
-        return bowserCastle_getHazardTriangles(offset, m);
+        return bowserCastle_getHazardTriangles(objIdx, mtx);
     } else if (stadiumId == STADIUM_ID_WARIO_PALACE) {
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             return NULL;
         }
-        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[offset], m);
-        return stadiumObjectCollision.objects[offset].triangles;
+        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[objIdx], mtx);
+        return stadiumObjectCollision.objects[objIdx].triangles;
     } else if (stadiumId == STADIUM_ID_YOHSI_PARK) {
         if ((g_Ball.currentStarSwing2 == 11) | (g_Ball.currentStarSwing2 == 12)) {
             return NULL;
         }
-        return yoshiPark_getHazardTriangles(offset, m);
+        return yoshiPark_getHazardTriangles(objIdx, mtx);
     } else if (stadiumId == STADIUM_ID_PEACH_GARDEN) {
         if ((g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) | (g_Ball.currentStarSwing2 == 11) |
             (g_Ball.currentStarSwing2 == 12)) {
             return NULL;
         }
-        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[offset], m);
-        return stadiumObjectCollision.objects[offset].triangles;
+        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[objIdx], mtx);
+        return stadiumObjectCollision.objects[objIdx].triangles;
     } else if (stadiumId == STADIUM_ID_DK_JUNGLE) {
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             return NULL;
         }
-        return dkJungle_getHazardTriangles(offset, m);
+        return dkJungle_getHazardTriangles(objIdx, mtx);
     } else if (stadiumId == STADIUM_ID_TOY_FIELD) {
-        return toyField_getHazardTriangles(offset, m);
+        return toyField_getHazardTriangles(objIdx, mtx);
     } else {
-        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[offset], m);
-        return stadiumObjectCollision.objects[offset].triangles;
+        CTRLBuildMatrix((Control*)&stadiumObjectCollision.objects[objIdx], mtx);
+        return stadiumObjectCollision.objects[objIdx].triangles;
     }
 }
 
 // .text:0x000B916C size:0x5C mapped:0x806F8200
-void callStadiumObjectHitFunc(int stadiumId, int idx, int arg2, void* arg3) {
-    if (idx < stadiumObjectCollision.objectCount) {
-        if (stadiumObjectCollision.objects[idx].func != NULL) {
-            stadiumObjectCollision.objects[idx].func(idx, arg2, arg3);
+void callStadiumObjectHitFunc(int stadiumId, int objIdx, int arg2, void* hit) {
+    if (objIdx < stadiumObjectCollision.objectCount) {
+        if (stadiumObjectCollision.objects[objIdx].func != NULL) {
+            stadiumObjectCollision.objects[objIdx].func(objIdx, arg2, hit);
         }
     }
 }
@@ -735,21 +735,21 @@ void prepareStadiumObjectDraw(Mtx view) {
     } else {
         stadium_sortObjectsByDepth(view, stadiumObjectCollision.drawOrder);
         if (stadiumObjectCollision.gameStatusIsLiveBall) {
-            Vec v;
+            Vec ballPos;
             if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                 farObjectFade = 0.25f;
             } else {
                 farObjectFade = 0.0f;
             }
-            memcpy(&v, &g_Ball, sizeof(Vec));
-            PSMTXMultVec(view, &v, &v);
+            memcpy(&ballPos, &g_Ball, sizeof(Vec));
+            PSMTXMultVec(view, &ballPos, &ballPos);
             for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
                 entry = &stadiumObjectCollision.drawOrder[i];
                 if (stadiumObjectCollision.objects[entry->index].isVisible) {
-                    nearZ = 2.0f + v.z;
+                    nearZ = 2.0f + ballPos.z;
                     if (entry->depth < nearZ) {
                         entry->depth = 1.0f;
-                    } else if (entry->depth > 22.0f + v.z) {
+                    } else if (entry->depth > 22.0f + ballPos.z) {
                         entry->depth = 1.0 - (1.0f - farObjectFade);
                     } else {
                         entry->depth = 1.0 - (1.0f - farObjectFade) * ((entry->depth - nearZ) / 20.0f);
@@ -777,23 +777,23 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
     int j;
     f32 mag;
     StadiumObject* obj;
-    StadiumLightInput* input;
+    StadiumLightInput* light;
 
     ambient = inputParams[g_d_GameSettings._54].ambient;
     restore = ambient;
-    input = lbl_80367318;
+    light = lbl_80367318;
     if (hugeAnimStruct._3088) {
         GXSetCullMode(GX_CULL_BACK);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
         for (i = 0; i < 4; i++) {
             if (stadiumObjectCollision.lights[i] != NULL) {
                 LITInitAttn(stadiumObjectCollision.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-                LITInitPos(stadiumObjectCollision.lights[i], input[i].pos.x, input[i].pos.y, input[i].pos.z);
-                lightColor = input[i].color;
+                LITInitPos(stadiumObjectCollision.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
+                lightColor = light[i].color;
                 LITInitColor(stadiumObjectCollision.lights[i], &lightColor);
-                dir.x = input[i].pos.x;
-                dir.y = input[i].pos.y;
-                dir.z = input[i].pos.z;
+                dir.x = light[i].pos.x;
+                dir.y = light[i].pos.y;
+                dir.z = light[i].pos.z;
                 mag = PSVECMag(&dir);
                 if (mag) {
                     PSVECNormalize(&dir, &dir);
@@ -854,29 +854,29 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
 // .text:0x000B867C size:0x1AC mapped:0x806F7710
 void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
     Vec pos;
-    StadiumDrawOrder* p;
+    StadiumDrawOrder* entry;
     StadiumDrawOrder* sorted;
-    int remaining;
+    int firstFading;
     StadiumObject* obj;
     int i;
-    int count;
+    int notFadingCount;
 
     if (stadiumObjectCollision.gameStatusIsLiveBall) {
-        count = 0;
-        p = order;
+        notFadingCount = 0;
+        entry = order;
         obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
         i = stadiumObjectCollision.objectCount - 1;
         do {
             if (!obj->isVisible) {
-                p->depth = -512.0f;
-                count++;
-                p->index = i;
-                p++;
+                entry->depth = -512.0f;
+                notFadingCount++;
+                entry->index = i;
+                entry++;
             }
             obj--;
         } while (i-- != 0);
 
-        remaining = stadiumObjectCollision.objectCount;
+        firstFading = stadiumObjectCollision.objectCount;
         i = stadiumObjectCollision.objectCount - 1;
         obj = &stadiumObjectCollision.objects[i];
         do {
@@ -884,27 +884,27 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
                 if (obj->fadeByDepth) {
                     CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
                     PSMTXMultVec(view, &pos, &pos);
-                    remaining--;
-                    order[remaining].depth = pos.z;
-                    order[remaining].index = i;
+                    firstFading--;
+                    order[firstFading].depth = pos.z;
+                    order[firstFading].index = i;
                 } else {
-                    order[count].depth = -512.0f;
-                    order[count].index = i;
-                    count++;
+                    order[notFadingCount].depth = -512.0f;
+                    order[notFadingCount].index = i;
+                    notFadingCount++;
                 }
             }
             obj--;
         } while (i-- != 0);
 
-        sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        mergeSort(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
+        sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - firstFading) * sizeof(StadiumDrawOrder));
+        mergeSort(order + firstFading, sorted, stadiumObjectCollision.objectCount - firstFading, sizeof(StadiumDrawOrder),
                     stadium_compareDrawDepth);
         freeAlignedMemoryBlock(sorted);
     } else {
-        p = order;
+        entry = order;
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-            p->index = i;
-            p++;
+            entry->index = i;
+            entry++;
         }
     }
 }
@@ -945,41 +945,41 @@ void initBoundingBoxLimits(void) {
 // .text:0x000B8464 size:0x110 mapped:0x806F74F8
 void transformVectorsUpdateBoundingBox(Mtx m, StadiumMeshData* mesh) {
     int count;
-    StadiumVertexGroup* p = mesh->groups;
-    Vec out;
+    StadiumVertexGroup* group = mesh->groups;
+    Vec pos;
     u32 n;
 
     while (TRUE) {
-        n = p->vertexCount;
+        n = group->vertexCount;
         if (n == 0) {
             break;
         }
-        if (p->isTriangleStrip != 0) {
+        if (group->isTriangleStrip != 0) {
             count = n + 2;
         } else {
             count = n * 3;
         }
-        p = (StadiumVertexGroup*)p->vertices;
+        group = (StadiumVertexGroup*)group->vertices;
         do {
-            PSMTXMultVec(m, (Vec*)p, &out);
-            p = (StadiumVertexGroup*)((StadiumVertex*)p + 1);
-            if (meshBounds.min.x > out.x) {
-                meshBounds.min.x = out.x;
+            PSMTXMultVec(m, (Vec*)group, &pos);
+            group = (StadiumVertexGroup*)((StadiumVertex*)group + 1);
+            if (meshBounds.min.x > pos.x) {
+                meshBounds.min.x = pos.x;
             }
-            if (meshBounds.min.y > out.y) {
-                meshBounds.min.y = out.y;
+            if (meshBounds.min.y > pos.y) {
+                meshBounds.min.y = pos.y;
             }
-            if (meshBounds.min.z > out.z) {
-                meshBounds.min.z = out.z;
+            if (meshBounds.min.z > pos.z) {
+                meshBounds.min.z = pos.z;
             }
-            if (meshBounds.max.x < out.x) {
-                meshBounds.max.x = out.x;
+            if (meshBounds.max.x < pos.x) {
+                meshBounds.max.x = pos.x;
             }
-            if (meshBounds.max.y < out.y) {
-                meshBounds.max.y = out.y;
+            if (meshBounds.max.y < pos.y) {
+                meshBounds.max.y = pos.y;
             }
-            if (meshBounds.max.z < out.z) {
-                meshBounds.max.z = out.z;
+            if (meshBounds.max.z < pos.z) {
+                meshBounds.max.z = pos.z;
             }
         } while (--count != 0);
     }

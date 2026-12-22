@@ -519,12 +519,12 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     {
         u32 model;
         u32 slot;
-        u32 state;
+        u32 type;
 
-        for (slot = count, state = TOY_TYPE_PROP, model = 0; state < TOY_TYPE_PROP + TOY_PROP_COUNT;
-             state++, slot++, model++) {
+        for (slot = count, type = TOY_TYPE_PROP, model = 0; type < TOY_TYPE_PROP + TOY_PROP_COUNT;
+             type++, slot++, model++) {
             entry->slot = slot;
-            entry->type = state;
+            entry->type = type;
             entry->extraModel = &TOY_MODELS[TOY_ACTOR_PROP_OVERLAY];
             obj->model = (StadiumModel*)&TOY_MODELS[TOY_TYPE_PROP + model];
             obj->triangles = NULL;
@@ -709,7 +709,7 @@ void toyField_buildBoundingBoxes(void) {
     Control ctrl;
     Mtx m;
     StadiumObject* obj;
-    int off;
+    int slot;
     int j;
     int group;
     s32 count;
@@ -728,7 +728,7 @@ void toyField_buildBoundingBoxes(void) {
     for (group = 0; group < 10; group++) {
         // BUG: reads element -1 of both arrays for the first box. Harmless: those are the ends of
         // the zeroed boxObjectIndices and hazardBoxes.
-        off = stadiumObjectCollision.boxObjectStarts[count] =
+        slot = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         // Leftover controller checks: holding Y or X on pad 1 skips groups.
@@ -745,8 +745,8 @@ void toyField_buildBoundingBoxes(void) {
             }
             obj = &stadiumObjectCollision.objects[j];
             if (obj->hasCollision && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j;
-                off++;
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = j;
+                slot++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
                 ctrl.type = 0;
                 obj = &stadiumObjectCollision.objects[j];
@@ -763,7 +763,7 @@ void toyField_buildBoundingBoxes(void) {
         }
     }
     for (group = 0; group < 10; group++) {
-        off = stadiumObjectCollision.boxObjectStarts[count] =
+        slot = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         for (j = 0; j < TOY_PROP_COUNT; j++) {
@@ -774,8 +774,8 @@ void toyField_buildBoundingBoxes(void) {
             }
             obj = &stadiumObjectCollision.objects[j];
             if (obj->hasCollision && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + firstWallPanelObj;
-                off++;
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = j + firstWallPanelObj;
+                slot++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
                 obj = &stadiumObjectCollision.objects[j + firstWallPanelObj];
                 ctrl.type = 0;
@@ -795,21 +795,21 @@ void toyField_buildBoundingBoxes(void) {
 }
 
 // .text:0x000E751C size:0x120 mapped:0x807265B0
-TriangleGroup* toyField_getHazardTriangles(int idx, Mtx m) {
+TriangleGroup* toyField_getHazardTriangles(int objIdx, Mtx mtx) {
     Control ctrl;
     ToyFieldObj* obj;
 
     ctrl.type = 0;
-    obj = (ToyFieldObj*)&stadiumObjectCollision.objects[idx];
+    obj = (ToyFieldObj*)&stadiumObjectCollision.objects[objIdx];
     if (obj->type <= TOY_TYPE_WALL - 1) {
-        CTRLSetTranslation(&ctrl, toyPlacements[idx].pos.x, -0.04f, toyPlacements[idx].pos.z);
-        CTRLSetRotation(&ctrl, 0.0f, toyPlacements[idx].rotY, 0.0f);
+        CTRLSetTranslation(&ctrl, toyPlacements[objIdx].pos.x, -0.04f, toyPlacements[objIdx].pos.z);
+        CTRLSetRotation(&ctrl, 0.0f, toyPlacements[objIdx].rotY, 0.0f);
     } else {
         CTRLSetTranslation(&ctrl, wallPanelPositions[obj->wallIndex].x, -0.04f,
                            wallPanelPositions[obj->wallIndex].z);
         CTRLSetRotation(&ctrl, 0.0f, wallPanelAngles[obj->wallIndex], 0.0f);
     }
-    CTRLBuildMatrix(&ctrl, m);
+    CTRLBuildMatrix(&ctrl, mtx);
     return ((StadiumObject*)obj)->triangles;
 }
 
@@ -837,7 +837,7 @@ void toyField_preUpdate(void) {
 void toyField_orderObjects(Mtx view, StadiumDrawOrder* order) {
     StadiumObject* obj;
     StadiumDrawOrder* entry;
-    StadiumObject* shadow;
+    StadiumObject* visible;
     int i;
 
     obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
@@ -850,16 +850,16 @@ void toyField_orderObjects(Mtx view, StadiumDrawOrder* order) {
         }
         obj--;
     } while (i-- != 0);
-    shadow = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
+    visible = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
     entry = order + stadiumObjectCollision.objectCount;
     i = stadiumObjectCollision.objectCount - 1;
     do {
-        if (shadow->isVisible) {
+        if (visible->isVisible) {
             entry--;
             entry->index = i;
             entry->depth = 1.0f;
         }
-        shadow--;
+        visible--;
     } while (i-- != 0);
 }
 
@@ -959,7 +959,7 @@ void toyField_updateProp(ToyFieldObj* obj) {
 // .text:0x000E68A8 size:0xE4 mapped:0x8072593C
 void toyField_drawPropOverlay(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
-    Actor* extraRoot = obj->extraModel->actor;
+    Actor* overlay = obj->extraModel->actor;
     f32 frame = ACTGetAnimTime(obj->model->actor) - obj->model->speed;
 
     if (frame < 0.0f) {
@@ -967,7 +967,7 @@ void toyField_drawPropOverlay(StadiumObject* object) {
     }
     if (obj->extraModel != NULL) {
         memcpy(&obj->extraModel->control, obj, sizeof(obj->extraModel->control));
-        setActorAnimFrame(extraRoot, frame);
+        setActorAnimFrame(overlay, frame);
         fn_800BDA24(obj->extraModel);
         obj->extraModel->actor->unk98 =
             fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
@@ -991,25 +991,25 @@ void toyField_resetHitPanels(void) {
 
 // .text:0x000E6798 size:0x5C mapped:0x8072582C
 void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
-    Actor* root = obj->model->actor;
+    Actor* actor = obj->model->actor;
     int i;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
         if (wallPanelHit[i]) {
-            root->boneArray[i]->dispObj = root->boneArray[i]->unk18;
+            actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
         } else {
-            root->boneArray[i]->dispObj = NULL;
+            actor->boneArray[i]->dispObj = NULL;
         }
     }
 }
 
 // .text:0x000E671C size:0x7C mapped:0x807257B0
 void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
-    Actor* root = obj->model->actor;
+    Actor* actor = obj->model->actor;
     int i;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        root->boneArray[i]->dispObj = root->boneArray[i]->unk18;
+        actor->boneArray[i]->dispObj = actor->boneArray[i]->unk18;
     }
 }
 
@@ -1339,17 +1339,17 @@ BOOL toyField_areAllPanelsHit(void) {
 // The index of the Toy Field panel that has been hit if there is exactly one, else -1.
 int toyField_getOnlyHitPanel(void) {
     int count = 0;
-    int last;
+    int panel;
     int i;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
         if (wallPanelHit[i]) {
-            last = i;
+            panel = i;
             count++;
         }
     }
     if (count != 1) {
         return -1;
     }
-    return last;
+    return panel;
 }
