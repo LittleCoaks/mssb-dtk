@@ -33,6 +33,7 @@ typedef enum _STADIUM_LOAD_STATE {
     STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS = 5,
     STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION = 7,
     STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION = 8,
+    STADIUM_LOAD_STATE_LOAD_FAILED_FINISH = 4,   // manageStadiumLoading only: a failed object load ends the task (the default case)
     STADIUM_LOAD_STATE_DONE = 9,                 // manageLoadingState only: the default case removes the task
 } STADIUM_LOAD_STATE;
 
@@ -144,7 +145,7 @@ void manageStadiumLoading(void) {
             node->state = STADIUM_LOAD_STATE_WAIT_FOR_OBJECTS;
             break;
         case -1:
-            node->state = 4;
+            node->state = STADIUM_LOAD_STATE_LOAD_FAILED_FINISH;
             break;
         }
         break;

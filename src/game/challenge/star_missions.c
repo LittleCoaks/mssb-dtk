@@ -218,7 +218,7 @@ chosen:
         cs->scoutMissionPending = 1;
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
         g_GameLogic.starChanceState = STAR_CHANCE_STATE_NONE;
-        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_CLOSED;
         resetScoutChanceTier();
         return TRUE;
     }

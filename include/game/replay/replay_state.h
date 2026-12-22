@@ -9,6 +9,8 @@
 // A replay can be skipped from this play frame on, and not in the last REPLAY_SKIP_LAST_FRAMES frames.
 #define REPLAY_SKIP_FIRST_FRAME 0x5A
 #define REPLAY_SKIP_LAST_FRAMES 0x3C
+// The replay fades out this many frames before its last recorded frame (the fade itself is 6 frames)
+#define REPLAY_FADE_OUT_LEAD_FRAMES 7
 
 // One controller's state for a single recorded frame.
 typedef struct _ReplayPadFrame {

@@ -16,6 +16,7 @@ typedef enum _WINNER_SLOT {
 
 // storedInningInfo.noHitterTracker for the fielding team: a no-hitter in progress, and the kind it ends as
 typedef enum _NO_HITTER_STATE {
+    NO_HITTER_STATE_NONE = 0,           // no no-hitter in progress
     NO_HITTER_STATE_PERFECT = 1,        // no batter has reached base
     NO_HITTER_STATE_RUNNER_ALLOWED = 2, // a walk, hit batter, error or fielder's choice, but no hit
 } NO_HITTER_STATE;

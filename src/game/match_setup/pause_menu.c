@@ -179,6 +179,9 @@ void match_checkForPause(void) {
     sound_crowd_EffectsStruct.musicFadeFrames = 0x3B;
 }
 
+// Frames the pause counter runs before the pause screen opens (60 frames, one second at 60 fps)
+#define PAUSE_SCREEN_OPEN_FRAMES 0x3C
+
 void transitionToPauseScreen(void) {
     if (pauseControl.counter < (S16_MAX - 1)) {
         pauseControl.counter = pauseControl.counter + 1;
@@ -187,7 +190,7 @@ void transitionToPauseScreen(void) {
     }
 
     highLevelSimulationFlag[0] = TRUE;
-    if (pauseControl.counter > 0x3C) {
+    if (pauseControl.counter > PAUSE_SCREEN_OPEN_FRAMES) {
         if (pauseControl.side == FALSE) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 pauseControl.optionSet = PAUSE_OPTION_SET_CHALLENGE_FIELDING;

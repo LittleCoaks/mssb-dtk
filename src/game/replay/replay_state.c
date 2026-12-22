@@ -61,7 +61,7 @@ void replay_update(void) {
                 replaceGameStructs_postReplay(1);
             }
         } else if (stats->replayPending == REPLAY_PENDING_END_FADE_OUT) {
-            stats->playFrameCounter = stats->recordedFrames - 7;
+            stats->playFrameCounter = stats->recordedFrames - REPLAY_FADE_OUT_LEAD_FRAMES;
             stats->replayPending = 0;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
