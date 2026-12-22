@@ -103,6 +103,19 @@ typedef struct MovieWork {
 
 MovieWork movieWork;
 
+// Steps of challenge_openingTask.
+typedef enum ChallengeOpeningPhase {
+    OPENING_PHASE_LOAD_TEXTURES = 0,
+    OPENING_PHASE_START = 1,
+    OPENING_PHASE_IDLE = 2,
+    OPENING_PHASE_WAIT_SCENE = 3,
+    OPENING_PHASE_MOVIE = 4,
+    OPENING_PHASE_SCRIPT = 5,
+    OPENING_PHASE_FADE_OUT_STREAM = 6,
+    OPENING_PHASE_WAIT_TRANSITION = 7,
+    OPENING_PHASE_FINISH = 8,
+} ChallengeOpeningPhase;
+
 #define CURRENT_MOVIE_CUE \
     (challengeMovieCues[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][menuWork->movieCueIndex])
 
@@ -165,12 +178,12 @@ void challenge_openingTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-    case 0:
+    case OPENING_PHASE_LOAD_TEXTURES:
         if (loadChallengeTextures() == TRUE) {
-            item->phase = 1;
+            item->phase = OPENING_PHASE_START;
         }
         break;
-    case 1: {
+    case OPENING_PHASE_START: {
         GXColor clear = challengeOpeningCopyClearColor;
         GXSetCopyClear(clear, 0x00FFFFFF);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -181,21 +194,21 @@ void challenge_openingTask(void) {
         challengeMovie_startUI();
         menuWork->eventTimer = 0x168;
         movieWork.skipped = FALSE;
-        item->phase = 2;
+        item->phase = OPENING_PHASE_IDLE;
         break;
     }
-    case 2:
-        item->phase = 3;
+    case OPENING_PHASE_IDLE:
+        item->phase = OPENING_PHASE_WAIT_SCENE;
         break;
-    case 3:
+    case OPENING_PHASE_WAIT_SCENE:
         if (sceneTransition[0x12] != 0) {
             ChallengeTask *node = (ChallengeTask *)insertSceneTask(challenge_playMovie2Task, 2);
             node->phase = 0;
             item->childResult = 0;
-            item->phase = 4;
+            item->phase = OPENING_PHASE_MOVIE;
         }
         break;
-    case 4:
+    case OPENING_PHASE_MOVIE:
         if (item->childResult != 0) {
             if (movieWork.skipped) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -203,7 +216,7 @@ void challenge_openingTask(void) {
                 HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
                 HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
                 HIDE_GROUP(3) = TRUE;
-                item->phase = 7;
+                item->phase = OPENING_PHASE_WAIT_TRANSITION;
             } else {
                 playStream(0xB);
                 if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -216,11 +229,11 @@ void challenge_openingTask(void) {
                     node->phase = 0;
                 }
                 item->childResult = 0;
-                item->phase = 5;
+                item->phase = OPENING_PHASE_SCRIPT;
             }
         }
         break;
-    case 5: {
+    case OPENING_PHASE_SCRIPT: {
         BOOL result = fadeInStream(0x78, 0x7F);
 
         if (item->childResult == 1) {
@@ -230,7 +243,7 @@ void challenge_openingTask(void) {
             HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
             HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
             HIDE_GROUP(3) = TRUE;
-            item->phase = 6;
+            item->phase = OPENING_PHASE_FADE_OUT_STREAM;
         }
         {
             if (moviePressedButtons() & PAD_BUTTON_START) {
@@ -241,12 +254,12 @@ void challenge_openingTask(void) {
         }
         break;
     }
-    case 6:
+    case OPENING_PHASE_FADE_OUT_STREAM:
         if ((u8)fadeOutStream(0x78, 0) == 0) {
-            item->phase = 7;
+            item->phase = OPENING_PHASE_WAIT_TRANSITION;
         }
         break;
-    case 7:
+    case OPENING_PHASE_WAIT_TRANSITION:
         if (sceneTransition[0x13] != 0) {
             GXColor clear;
             jukeboxCmd(3);
@@ -254,14 +267,14 @@ void challenge_openingTask(void) {
             GXSetCopyClear(clear, 0x00FFFFFF);
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = 1;
-            item->phase = 8;
+            item->phase = OPENING_PHASE_FINISH;
         }
         break;
-    case 8:
+    case OPENING_PHASE_FINISH:
         freeChallengeTextures();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = OPENING_PHASE_LOAD_TEXTURES;
         break;
     }
 }
