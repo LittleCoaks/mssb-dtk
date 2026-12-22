@@ -285,7 +285,7 @@ static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
 
 static inline void toyFieldRecordPoints(void) {
     int i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.miniGameLatestPoints[i] != 0) {
             g_Minigame.minigamePoints_current_Latest[i][0] = g_Minigame.miniGameCurrentPoints[i];
             g_Minigame.minigamePoints_current_Latest[i][1] = g_Minigame.miniGameLatestPoints[i];
@@ -425,7 +425,7 @@ void toyfieldSimulation(void) {
         toyFieldRecordPoints();
         g_Minigame.toyField_runsAwardState = 2;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.miniGameCurrentPoints[i] += g_Minigame.miniGameLatestPoints[i];
         if (g_Minigame.miniGameCurrentPoints[i] > 999) {
             g_Minigame.miniGameCurrentPoints[i] = 999;
@@ -458,7 +458,7 @@ void toyFieldInit(void) {
     g_Minigame.retryInd = 0;
     g_Minigame.nextDifficultyInd = 0;
     g_Minigame.menuMusicStartedInd = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.selectSlotState[i] = -1;
         g_Minigame.selectSlots[i].charID = CHAR_ID_NONE;
         g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
@@ -467,7 +467,7 @@ void toyFieldInit(void) {
         g_Minigame.charChangeFrames[i] = 20;
         g_Minigame.charLoadPending[i] = 0;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.playerSlots.characterIndex[i] = -1;
         g_Minigame.playerSlots.aiControlledInd[i] = FALSE;
     }
@@ -485,7 +485,7 @@ void toyFieldInit(void) {
 // .text:0x000DF8D4 size:0x14C mapped:0x8071E968
 void initializeMinigameData(void) {
     int i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.miniGameCurrentPoints[i] = minigameTuningConstants[0];
         g_Minigame.playerSlots.rank[i] = 0;
         g_Minigame.playerSlots.participantSlot[i] = -1;
@@ -527,7 +527,7 @@ void initializeMinigameData(void) {
 void toyFieldWaitForCharacterLoad(void) {
     int i;
     minigameCharLoadQueueUpdate();
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.selectSlots[i].charID != g_Minigame.selectSlots[i].loadedCharID) {
             break;
         }
@@ -560,7 +560,7 @@ void toyFieldSetupOpponents(void) {
 
     g_Minigame.selectSlotState[g_d_GameSettings._35] = 0;
     opponent = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_d_GameSettings._35 != i) {
             g_Minigame.playerSlots.aiStrength[i] = toyField_challengeAIStrength[opponent];
             opponent++;
@@ -764,7 +764,7 @@ void toyFieldAssignTurnRoles(void) {
         int skip;
         g_Minigame.toyField_newBatterInd = TRUE;
         skip = RandomInt_Sim(3);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.rosterID != i) {
                 if (skip == 0) {
                     g_Minigame.minigamePlayerSelectedOrder = i;
@@ -774,7 +774,7 @@ void toyFieldAssignTurnRoles(void) {
             }
         }
         nextSlot = 1;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.rosterID != i && TOY_FIELD_PITCHER_SLOT != i) {
                 g_Minigame.playerSlots.participantSlot[nextSlot] = i;
                 nextSlot++;
@@ -802,7 +802,7 @@ void toyFieldAssignTurnRoles(void) {
         {
             s8 j;
             nextSlot = 1;
-            for (j = 0; j < 4; j++) {
+            for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                 if (j != TOY_FIELD_PITCHER_SLOT && j != g_Minigame.rosterID) {
                     g_Minigame.playerSlots.participantSlot[nextSlot] = j;
                     nextSlot++;
@@ -823,7 +823,7 @@ void toyFieldAssignTurnRoles(void) {
     g_Minigame.playerSlots.batterInd[g_Minigame.playerSlots.participantSlot[2]] = FALSE;
     g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[2]] = 4;
     g_Fielders[g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[2]]].minigamePlayerSlot = g_Minigame.playerSlots.participantSlot[2];
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (g_Minigame.playerSlots.participantSlot[0] == i) {
             toyFieldTrackRole(i, 0);
         } else if (g_Minigame.rosterID == i) {
@@ -885,7 +885,7 @@ void toyField_prepareNextPitch(void) {
         toyField_resetHitPanels();
     }
     g_Minigame.toyField_allPanelsBonusState = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.minigamePoints_current_Latest[i][0] = g_Minigame.miniGameCurrentPoints[i];
         g_Minigame.minigamePoints_current_Latest[i][1] = 0;
         g_Minigame.toyField_eventPlayers[i] = -1;
@@ -953,7 +953,7 @@ void minigameCalculateRankings(void) {
     int j;
     int firstTied;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         g_Minigame.playerSlots.rank[i] = 0;
         g_Minigame.playerSlots.rankCopy[i] = 0;
     }
@@ -968,7 +968,7 @@ void minigameCalculateRankings(void) {
         g_Minigame.playerSlots.rank[i] = rank;
         g_Minigame.playerSlots.rankCopy[i] = rank;
     }
-    for (firstTied = 0; firstTied < 4; firstTied++) {
+    for (firstTied = 0; firstTied < MINIGAME_PLAYER_COUNT; firstTied++) {
         if (g_Minigame.playerSlots.rank[firstTied] > 1) {
             break;
         }

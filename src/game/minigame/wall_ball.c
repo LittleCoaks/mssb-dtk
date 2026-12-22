@@ -95,7 +95,7 @@ void wallBallInitializeValues(void) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
             g_Minigame.minigamePoints_current_Latest[i][0] = 0;
@@ -118,20 +118,20 @@ void wallBallInitializeValues(void) {
         if (g_Minigame.multiPlayerInd == 0) {
             g_Scores.inningLimit = wallBall_inningLimits[g_Minigame.soloMinigameDifficulty];
             strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 g_Minigame.playerSlots.aiStrength[i] = strength;
             }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
                 strength = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     g_Minigame.playerSlots.aiStrength[i] = strength;
                 }
             }
             g_Scores.inningLimit = wallBall_inningLimits[4];
         }
 
-        for (i = 0, slot = 0; i < 4; i++) {
+        for (i = 0, slot = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 g_Minigame.playerSlots.participantSlot[slot] = i;
                 fielderIndex = slot + FIELDING_POSITION_FIRST_BASE;
@@ -398,7 +398,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
                 half = g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] / 2;
 
                 g_Minigame.miniGameCurrentPoints[(s8)g_Minigame.minigamePlayerSelectedOrder] -= half;
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (i != (s8)g_Minigame.minigamePlayerSelectedOrder) {
                         g_Minigame.miniGameCurrentPoints[i] += half / 3;
                     }
@@ -502,7 +502,7 @@ void wallBallRotatePitchers(int force) {
         }
 
         base = &g_Minigame;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             s8 character = g_Minigame.playerSlots.characterIndex[i];
             int relative;
             if (character < 0) continue;
@@ -528,7 +528,7 @@ void wallBallRotatePitchers(int force) {
     }
     if (g_Minigame.wallBallPitcherRotationCounter >= wallBall_frameConsts[1]) {
         g_Minigame.wallBallRotatePitchersInd = FALSE;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 g_Fielders[fielderIndex].currentVelocity = 0.0f;
@@ -540,7 +540,7 @@ void wallBallRotatePitchers(int force) {
     {
         f32 frames = (f32)(wallBall_frameConsts[1] - g_Minigame.wallBallPitcherRotationCounter);
         f32 factor = 1.0f / frames;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 s8 fielderIndex = g_Minigame.minigameFielderIndex[i];
                 InMemFielder* fielder = &g_Fielders[fielderIndex];
