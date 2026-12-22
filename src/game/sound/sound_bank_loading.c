@@ -55,7 +55,7 @@ int soundBank_pushCharacterGroup(void) {
         charId = sound_crowd_EffectsStruct.characterBankCharID;
     } else {
         slot = audioFileDescriptors._399[1];
-        charId = inMemRoster[slot / 9][slot % 9].stats.CharID;
+        charId = inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
     }
 
     id = findCharacterID(charId);
