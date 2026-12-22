@@ -131,6 +131,9 @@ static MatchFileDescriptor MinigameCommonFiles_matchLoading[5] = {
     { ASSET_PROP_PITCHING_MACHINE },
 };
 
+// Number of slots in g_HudEventQueue.queue.
+#define HUD_EVENT_QUEUE_SIZE 5
+
 static inline s16 getRosterSlotCharID(u8 slot) {
     return inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
 }
@@ -506,7 +509,7 @@ void toyFieldCharacterFile_onLoaded(int file, int dest, int player) {
 void clearHudPopupQueue(void) {
     int i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_EVENT_QUEUE_SIZE; i++) {
         g_HudEventQueue.queue[i] = 0;
     }
     g_HudEventQueue.framesInCurrentEvent = 0;
@@ -557,7 +560,7 @@ void QueueTextToDisplay(int banner) {
         g_Scores.gameEndBannerQueued = 1;
         g_GameLogic.gameOverInd = 1;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_EVENT_QUEUE_SIZE; i++) {
         if (g_HudEventQueue.queue[i] == 0) {
             g_HudEventQueue.queue[i] = banner;
             return;
