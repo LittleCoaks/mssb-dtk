@@ -528,7 +528,7 @@ void initBootSequence(void) {
         scene->step++;
         break;
     case BOOT_MOVIE_STEP_OPEN:
-        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, 0, 0)) {
+        if (movie_open((AssetLoadInstructions*)BootSequenceFiles, scene->movie, MOVIE_FORMAT_RGB565, 0)) {
             setActiveDecoder(scene->movie);
             scene->step++;
         }

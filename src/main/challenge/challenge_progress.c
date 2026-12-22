@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "main/challenge/challenge_progress.h"
+#include "menus/challenge/challenge_tables.h"
 #include "main/system/sub.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -950,7 +951,7 @@ BOOL challenge_isCharRecruited(int charID) {
     return (s8)t->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED;
 }
 
-u8 challengeCaptainCharIDs[6] = {
+u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER,
 };
 
