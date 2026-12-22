@@ -65,7 +65,7 @@ typedef struct TeamStarTexture {
     u8 _0C[0x510 - 0xC]; // Common group remainder. Only the first 0xC bytes have known users.
 } TeamStarTexture;
 
-extern TeamStarTexture lbl_2_bss_1034C;
+extern TeamStarTexture teamStarTexture;
 extern MenuWorkBuffer menuWorkBuffer;
 
 #endif // !__MENUS_SYSTEM_MENU_WORK_BUFFER_H_

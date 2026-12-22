@@ -14,7 +14,7 @@
 #include "header_rep_data.h"
 
 extern u8 *menuWork;
-DebugMenuText lbl_2_data_30918 = {
+DebugMenuText optionsUIDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

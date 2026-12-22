@@ -19,22 +19,22 @@ typedef struct MenuTableTask {
 } MenuTableTask;
 
 void challengeSaveSelectScreen(void);
-void fn_2_535B0(void);
-void fn_2_5389C(void);
-s16 fn_2_53AA4(void *arg);
-s16 fn_2_53BC8(void *arg);
-void fn_2_53CEC(void *arg);
-void fn_2_53DF8(void *arg);
-void fn_2_53F04(void *arg);
-void fn_2_53F88(void *arg);
-void fn_2_5400C(void);
-void fn_2_54120(void);
+void dictionary_debugMenuTask(void);
+void dictionary_updateUITask(void);
+s16 smallMenuTable_getRequestedState(void *arg);
+s16 largeMenuTable_getRequestedState(void *arg);
+void smallMenuTable_hideEntries(void *arg);
+void largeMenuTable_hideEntries(void *arg);
+void smallMenuTable_updateEntries(void *arg);
+void largeMenuTable_updateEntries(void *arg);
+void smallMenuTable_clearFlags(void);
+void largeMenuTable_clearFlags(void);
 void smallMenuTable_addEntries(void *src, s32 count);
 void largeMenuTable_addEntries(void *src, s32 count);
 void menuTables_reset(void);
 void fn_2_54844(void);
 void fn_2_54848(void);
 void fn_2_54874(void);
-void fn_2_54890(void);
+void dictionary_openUI(void);
 
 #endif // !__MENUS_SYSTEM_MENU_TABLES_H_

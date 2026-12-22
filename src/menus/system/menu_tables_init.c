@@ -9,7 +9,7 @@ extern u8 *menuWork;
 extern void *memset(void *dest, int val, size_t count);
 
 // .text:0x0001A4C8 size:0xCF4 mapped:0x8065955C
-void fn_2_1A4C8(void) {
+void menuWork_reset(void) {
     MenuEntry *rec;
     s32 outer;
     s32 j;

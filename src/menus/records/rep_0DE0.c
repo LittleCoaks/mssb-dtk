@@ -284,9 +284,9 @@ void fn_2_86FEC(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_2_48D54();
     fn_2_86470();
-    fn_2_85D6C(&lbl_2_bss_1A81D4);
+    fn_2_85D6C(&menuCamera);
     cam = getCameraByMode(0);
-    PSMTXCopy(lbl_2_bss_1A81D4.mtx, cam->view);
+    PSMTXCopy(menuCamera.mtx, cam->view);
     addDrawCallback(0, &lbl_2_data_2E9B4[drawBufferIndex]);
     cam = getCameraByMode(0);
     fn_2_190DC(lbl_2_bss_340140->actorTables[2], cam->view);
@@ -316,19 +316,19 @@ void fn_2_86DCC(void) {
 
     lbl_2_bss_B2A5 = 0;
     lbl_2_bss_B2A4 = 0;
-    lbl_2_bss_1A81D4.unk48.x = lbl_2_data_2E944[lbl_2_bss_33FBF5][0];
-    lbl_2_bss_1A81D4.unk48.y = lbl_2_data_2E944[lbl_2_bss_33FBF5][1];
-    lbl_2_bss_1A81D4.unk48.z = lbl_2_data_2E944[lbl_2_bss_33FBF5][2];
-    lbl_2_bss_1A81D4.unk3C.x = lbl_2_data_2E944[lbl_2_bss_33FBF5][3];
-    lbl_2_bss_1A81D4.unk3C.y = lbl_2_data_2E944[lbl_2_bss_33FBF5][4];
-    lbl_2_bss_1A81D4.unk3C.z = lbl_2_data_2E944[lbl_2_bss_33FBF5][5];
+    menuCamera.unk48.x = lbl_2_data_2E944[lbl_2_bss_33FBF5][0];
+    menuCamera.unk48.y = lbl_2_data_2E944[lbl_2_bss_33FBF5][1];
+    menuCamera.unk48.z = lbl_2_data_2E944[lbl_2_bss_33FBF5][2];
+    menuCamera.unk3C.x = lbl_2_data_2E944[lbl_2_bss_33FBF5][3];
+    menuCamera.unk3C.y = lbl_2_data_2E944[lbl_2_bss_33FBF5][4];
+    menuCamera.unk3C.z = lbl_2_data_2E944[lbl_2_bss_33FBF5][5];
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
-    lbl_2_bss_1A81D4.unk54 = 0;
-    lbl_2_bss_1A81D4.unk38 = 0.0f;
-    lbl_2_bss_1A81D4.unk30 = 0xC19F;
-    lbl_2_bss_1A81D4.unk32 = 0;
+    menuCamera.unk54 = 0;
+    menuCamera.unk38 = 0.0f;
+    menuCamera.unk30 = 0xC19F;
+    menuCamera.unk32 = 0;
 }
 
 // .text:0x00086A80 size:0x34C mapped:0x806C5B14

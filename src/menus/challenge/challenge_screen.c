@@ -26,7 +26,7 @@
 
 
 extern u8 *largeMenuTable;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
@@ -35,13 +35,13 @@ extern u8 lbl_803C6CF8[];
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
 };
-TeamStarTexture *lbl_2_data_4BA0 = &lbl_2_bss_1034C;
+TeamStarTexture *lbl_2_data_4BA0 = &teamStarTexture;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 lbl_2_data_4BA8[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
 extern u8 *smallMenuTable;
-extern u8 *lbl_2_bss_1A8238;
+extern u8 *challengeActorSlotsPtr;
 extern u8 *superstarFlagsPtr;
 extern u8 *lbl_2_bss_340140;
 extern u8 challengeCaptainCharIDs[];
@@ -78,7 +78,7 @@ void fn_2_8AEE0(void);
 void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
-#define SCENE_STATE (((MenuControl *)lbl_2_bss_1A823C)->sceneState)
+#define SCENE_STATE (((MenuControl *)menuControlPtr)->sceneState)
 
 typedef struct ChallengeSelectionTask {
     u8 _00[0x0C];
@@ -462,7 +462,7 @@ void fn_2_1C33C(void) {
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode != 5) {
+    if (((MenuControl *)menuControlPtr)->sceneMode != 5) {
         return;
     }
     if (p->_4420[0] >= 5) {
@@ -504,7 +504,7 @@ void challenge_initWork(void) {
     Static_MSSB_Data *stats = &Static_Stats_Tables;
     s32 i;
 
-    lbl_2_bss_1A823C[0x34] = 1;
+    menuControlPtr[0x34] = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
         ((s16 *)(menuWork + 0x197756))[i] = -1;
@@ -546,7 +546,7 @@ void fn_2_1BFD0(void) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] = NULL;
     }
-    lbl_2_bss_1A823C[0x34] = 0;
+    menuControlPtr[0x34] = 0;
 }
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
@@ -557,13 +557,13 @@ void fn_2_1BF50(void) {
     *(s16 *)&menuWork[0x1976D6] = 0;
     CHALLENGE->_44F2 = 0;
     fn_2_4E898();
-    lbl_2_bss_1A823C[0x34] = 0;
+    menuControlPtr[0x34] = 0;
 }
 
 static inline BOOL shouldChangeChallengeScene(void) {
     BOOL change = FALSE;
 
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode == 3) {
+    if (((MenuControl *)menuControlPtr)->sceneMode == 3) {
         fn_2_4AB1C();
         if ((s8)menuWork[0x197843] == 0) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -590,9 +590,9 @@ void challengeModeScreen(void) {
     stats = &Static_Stats_Tables;
     menuWork = (u8 *)&menuWorkBuffer;
     challengeState = &g_Challenge;
-    lbl_2_bss_1A8238 = (u8 *)&g_Challenge + 0x1610;
+    challengeActorSlotsPtr = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;
-    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    menuControlPtr = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;
     lbl_2_bss_340140 = HUGE_ANIM_BYTES;
@@ -701,7 +701,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 18:
-        switch (((MenuControl *)lbl_2_bss_1A823C)->sceneMode) {
+        switch (((MenuControl *)menuControlPtr)->sceneMode) {
         case 0:
             CHALLENGE->captain = fn_2_20CB0(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
@@ -964,7 +964,7 @@ void challenge_loadTeamStarModelTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        lbl_2_data_4BA0 = &lbl_2_bss_1034C;
+        lbl_2_data_4BA0 = &teamStarTexture;
         lbl_2_data_4BA0->file = ARAMTransfer(teamStarModelFileDescriptorMenus, 0, 0, 0);
         DRAW_STATE(node) = 1;
         break;

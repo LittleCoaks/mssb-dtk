@@ -10,7 +10,7 @@
 #include "header_rep_data.h"
 
 extern u8 *menuWork;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
@@ -346,7 +346,7 @@ void fn_2_4B2D0(void) {
     } else {
         result = 2;
     }
-    kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
+    kind = *(s16 *)(menuControlPtr + 0x30);
     if (kind == 3) {
         if (settings->_13 != 0) {
             *(s8 *)(WORK_BASE() + 0x7843) = 1;

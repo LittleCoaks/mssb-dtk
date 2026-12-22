@@ -26,7 +26,7 @@ struct {
     s32 requested[23];
     s32 allocated[23];
     u8 _padB8[8];
-} lbl_2_data_0 = {
+} menuRelUIPassSizes = {
     {0xA40, 0, 0, 0, 0x900, 0x5E60, 0x4DE0, 0x2700, 0, 0, 0, 0, 0, 0x400, 0x8C0, 0x20, 0x6A0},
 };
 
@@ -40,8 +40,8 @@ void _prolog(void) {
     insertSceneTask(menuRel_init, 0x8000);
     resetCursorFramesTillMovable();
     setNullPtrForStadiumObjs();
-    rebalanceUIPassSizes(lbl_2_data_0.requested, lbl_2_data_0.allocated);
-    fn_800B0D28(lbl_2_data_0.allocated);
+    rebalanceUIPassSizes(menuRelUIPassSizes.requested, menuRelUIPassSizes.allocated);
+    fn_800B0D28(menuRelUIPassSizes.allocated);
 }
 
 // .text:0x00000068 size:0x20

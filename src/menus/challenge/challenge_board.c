@@ -87,8 +87,8 @@ extern s32 challenge_isCharRecruited(u8 arg0);
 
 void largeMenuTable_addEntries(void *arg0, int count);
 void smallMenuTable_addEntries(void *arg0, int count);
-s16 fn_2_53BC8(void *arg0);
-s16 fn_2_53AA4(void *arg0);
+s16 largeMenuTable_getRequestedState(void *arg0);
+s16 smallMenuTable_getRequestedState(void *arg0);
 typedef void (*MenuRowFunc)(void *arg0, void *arg1);
 
 typedef struct {
@@ -2179,14 +2179,14 @@ enum {
 #define CHALLENGE_BYTE(offset) (((u8 *)challengeState)[offset])
 #define CHALLENGE_S8(offset) (((s8 *)challengeState)[offset])
 #define CHALLENGE_S16(offset) (*(s16 *)((u8 *)challengeState + (offset)))
-void fn_2_53F04(void *arg0);
-void fn_2_5400C(void);
-void fn_2_53CEC(void *arg0);
+void smallMenuTable_updateEntries(void *arg0);
+void smallMenuTable_clearFlags(void);
+void smallMenuTable_hideEntries(void *arg0);
 
 void addSceneElements(void *arg0, void *arg1);
-void fn_2_53F88(void *arg0);
-void fn_2_54120(void);
-void fn_2_53DF8(void *arg0);
+void largeMenuTable_updateEntries(void *arg0);
+void largeMenuTable_clearFlags(void);
+void largeMenuTable_hideEntries(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
 void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
@@ -2263,7 +2263,7 @@ void fn_2_3FA14(void);
 void fn_2_3F66C(void);
 void fn_2_1CF94(void);
 void fn_2_1C860(void);
-#define SCENE_MODE (*(s16 *)&lbl_2_bss_1A823C[0x30])
+#define SCENE_MODE (*(s16 *)&menuControlPtr[0x30])
 #define WORK_S8(off) (*(s8 *)&menuWork[0x190000 + (off)])
 #define WORK_U8(off) (menuWork[0x190000 + (off)])
 #define WORK_S16(off) (*(s16 *)&menuWork[0x190000 + (off)])
@@ -2277,7 +2277,7 @@ void fn_2_1C860(void);
 #define PAD_STICK_Y() (*(s8 *)(PAD_PTR() + 0x13))
 #define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))
 
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 void fn_2_6ACF4(void);
 void fn_2_71F60(void);
 void fn_2_72054(s32 index, s32 state);
@@ -2308,7 +2308,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
     s16 result;
     s16 digit;
     state = (s16 *)((u8 *)arg1 + 4);
-    result = fn_2_53BC8(arg1);
+    result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2446,7 +2446,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
 // .text:0x00033720 size:0x1B4 mapped:0x806727B4
 void fn_2_33720(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2496,7 +2496,7 @@ void fn_2_33720(void *arg0, void *arg1) {
 // .text:0x00033614 size:0x10C mapped:0x806726A8
 void fn_2_33614(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2529,7 +2529,7 @@ void fn_2_33614(void *arg0, void *arg1) {
 void fn_2_331C8(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
 
     if (state != -1) {
         rec->state = state;
@@ -2616,7 +2616,7 @@ void fn_2_331C8(void *sceneArg, void *recordArg) {
 // .text:0x00032F08 size:0x2C0 mapped:0x80671F9C
 void fn_2_32F08(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2694,7 +2694,7 @@ void fn_2_32F08(void *arg0, void *arg1) {
 // .text:0x00032D54 size:0x1B4 mapped:0x80671DE8
 void fn_2_32D54(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2744,7 +2744,7 @@ void fn_2_32D54(void *arg0, void *arg1) {
 // .text:0x00032C64 size:0xF0 mapped:0x80671CF8
 void fn_2_32C64(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2774,7 +2774,7 @@ void fn_2_32C64(void *arg0, void *arg1) {
 // .text:0x00032A78 size:0x1EC mapped:0x80671B0C
 void fn_2_32A78(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2824,7 +2824,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
 // .text:0x000328C4 size:0x1B4 mapped:0x80671958
 void fn_2_328C4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2874,7 +2874,7 @@ void fn_2_328C4(void *arg0, void *arg1) {
 // .text:0x000327D4 size:0xF0 mapped:0x80671868
 void fn_2_327D4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2904,7 +2904,7 @@ void fn_2_327D4(void *arg0, void *arg1) {
 // .text:0x000325E8 size:0x1EC mapped:0x8067167C
 void fn_2_325E8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -2954,7 +2954,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
 // .text:0x00032434 size:0x1B4 mapped:0x806714C8
 void fn_2_32434(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3004,7 +3004,7 @@ void fn_2_32434(void *arg0, void *arg1) {
 // .text:0x000322E4 size:0x150 mapped:0x80671378
 void fn_2_322E4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3045,7 +3045,7 @@ void fn_2_322E4(void *arg0, void *arg1) {
 // .text:0x000320D8 size:0x20C mapped:0x8067116C
 void fn_2_320D8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3095,7 +3095,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
 // .text:0x00031F50 size:0x188 mapped:0x80670FE4
 void fn_2_31F50(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3140,7 +3140,7 @@ void fn_2_31F50(void *arg0, void *arg1) {
 // .text:0x00031D94 size:0x1BC mapped:0x80670E28
 void fn_2_31D94(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3188,7 +3188,7 @@ void fn_2_31D94(void *arg0, void *arg1) {
 // .text:0x00031BE0 size:0x1B4 mapped:0x80670C74
 void fn_2_31BE0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3238,7 +3238,7 @@ void fn_2_31BE0(void *arg0, void *arg1) {
 // .text:0x00031A90 size:0x150 mapped:0x80670B24
 void fn_2_31A90(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3279,7 +3279,7 @@ void fn_2_31A90(void *arg0, void *arg1) {
 // .text:0x00031880 size:0x210 mapped:0x80670914
 void fn_2_31880(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3332,7 +3332,7 @@ void fn_2_31880(void *arg0, void *arg1) {
 // .text:0x000316F8 size:0x188 mapped:0x8067078C
 void fn_2_316F8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3377,7 +3377,7 @@ void fn_2_316F8(void *arg0, void *arg1) {
 // .text:0x00031538 size:0x1C0 mapped:0x806705CC
 void fn_2_31538(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3425,7 +3425,7 @@ void fn_2_31538(void *arg0, void *arg1) {
 // .text:0x00031384 size:0x1B4 mapped:0x80670418
 void fn_2_31384(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3475,7 +3475,7 @@ void fn_2_31384(void *arg0, void *arg1) {
 // .text:0x00031250 size:0x134 mapped:0x806702E4
 void fn_2_31250(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3520,7 +3520,7 @@ void fn_2_31250(void *arg0, void *arg1) {
 // .text:0x0003109C size:0x1B4 mapped:0x80670130
 void fn_2_3109C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3570,7 +3570,7 @@ void fn_2_3109C(void *arg0, void *arg1) {
 // .text:0x00030EF8 size:0x1A4 mapped:0x8066FF8C
 void fn_2_30EF8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3623,7 +3623,7 @@ void fn_2_30EF8(void *arg0, void *arg1) {
 // .text:0x00030D80 size:0x178 mapped:0x8066FE14
 void fn_2_30D80(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3672,7 +3672,7 @@ void fn_2_30D80(void *arg0, void *arg1) {
 // .text:0x00030C4C size:0x134 mapped:0x8066FCE0
 void fn_2_30C4C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3717,7 +3717,7 @@ void fn_2_30C4C(void *arg0, void *arg1) {
 // .text:0x00030894 size:0x3B8 mapped:0x8066F928
 void fn_2_30894(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3809,7 +3809,7 @@ void fn_2_30894(void *arg0, void *arg1) {
 void fn_2_306D8(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
     s32 index;
 
     if (state != -1) {
@@ -3849,7 +3849,7 @@ void fn_2_306D8(void *sceneArg, void *recordArg) {
 // .text:0x0003039C size:0x33C mapped:0x8066F430
 void fn_2_3039C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3905,7 +3905,7 @@ void fn_2_3039C(void *arg0, void *arg1) {
 // .text:0x000300BC size:0x2E0 mapped:0x8066F150
 void fn_2_300BC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -3986,7 +3986,7 @@ void fn_2_300BC(void *arg0, void *arg1) {
 // .text:0x0002FE50 size:0x26C mapped:0x8066EEE4
 void fn_2_2FE50(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4053,7 +4053,7 @@ void fn_2_2FE50(void *arg0, void *arg1) {
 // .text:0x0002FD00 size:0x150 mapped:0x8066ED94
 void fn_2_2FD00(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4100,7 +4100,7 @@ void fn_2_2FD00(void *arg0, void *arg1) {
 // .text:0x0002FBCC size:0x134 mapped:0x8066EC60
 void fn_2_2FBCC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4145,7 +4145,7 @@ void fn_2_2FBCC(void *arg0, void *arg1) {
 // .text:0x0002FA7C size:0x150 mapped:0x8066EB10
 void fn_2_2FA7C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4192,7 +4192,7 @@ void fn_2_2FA7C(void *arg0, void *arg1) {
 // .text:0x0002F8A4 size:0x1D8 mapped:0x8066E938
 void fn_2_2F8A4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4243,7 +4243,7 @@ void fn_2_2F8A4(void *arg0, void *arg1) {
 // .text:0x0002F710 size:0x194 mapped:0x8066E7A4
 void fn_2_2F710(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4297,7 +4297,7 @@ void fn_2_2F710(void *arg0, void *arg1) {
 void fn_2_2F544(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -4355,7 +4355,7 @@ void fn_2_2F544(void *sceneArg, void *recordArg) {
 void fn_2_2EFCC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
     int digit;
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4458,7 +4458,7 @@ void fn_2_2EFCC(void *arg0, void *arg1) {
 // .text:0x0002EBE4 size:0x3E8 mapped:0x8066DC78
 void fn_2_2EBE4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4575,7 +4575,7 @@ void fn_2_2EBE4(void *arg0, void *arg1) {
 // .text:0x0002E7D0 size:0x414 mapped:0x8066D864
 void fn_2_2E7D0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4700,7 +4700,7 @@ void fn_2_2E7D0(void *arg0, void *arg1) {
 // .text:0x0002E5C8 size:0x208 mapped:0x8066D65C
 void fn_2_2E5C8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4753,7 +4753,7 @@ void fn_2_2E5C8(void *arg0, void *arg1) {
 // .text:0x0002E44C size:0x17C mapped:0x8066D4E0
 void fn_2_2E44C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4792,7 +4792,7 @@ void fn_2_2E44C(void *arg0, void *arg1) {
 // .text:0x0002E298 size:0x1B4 mapped:0x8066D32C
 void fn_2_2E298(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4842,7 +4842,7 @@ void fn_2_2E298(void *arg0, void *arg1) {
 // .text:0x0002E17C size:0x11C mapped:0x8066D210
 void fn_2_2E17C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4876,7 +4876,7 @@ void fn_2_2E17C(void *arg0, void *arg1) {
 // .text:0x0002DFC8 size:0x1B4 mapped:0x8066D05C
 void fn_2_2DFC8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4926,7 +4926,7 @@ void fn_2_2DFC8(void *arg0, void *arg1) {
 // .text:0x0002DE78 size:0x150 mapped:0x8066CF0C
 void fn_2_2DE78(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -4967,7 +4967,7 @@ void fn_2_2DE78(void *arg0, void *arg1) {
 // .text:0x0002DCA8 size:0x1D0 mapped:0x8066CD3C
 void fn_2_2DCA8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5017,7 +5017,7 @@ void fn_2_2DCA8(void *arg0, void *arg1) {
 // .text:0x0002DAA8 size:0x200 mapped:0x8066CB3C
 void fn_2_2DAA8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5074,7 +5074,7 @@ void fn_2_2DAA8(void *arg0, void *arg1) {
 // .text:0x0002D8C4 size:0x1E4 mapped:0x8066C958
 void fn_2_2D8C4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5129,7 +5129,7 @@ void fn_2_2D8C4(void *arg0, void *arg1) {
 // .text:0x0002D640 size:0x284 mapped:0x8066C6D4
 void fn_2_2D640(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5194,7 +5194,7 @@ void fn_2_2D640(void *arg0, void *arg1) {
 // .text:0x0002D508 size:0x138 mapped:0x8066C59C
 void fn_2_2D508(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5230,7 +5230,7 @@ void fn_2_2D508(void *arg0, void *arg1) {
 // .text:0x0002D0D4 size:0x434 mapped:0x8066C168
 void fn_2_2D0D4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5341,7 +5341,7 @@ void fn_2_2D0D4(void *arg0, void *arg1) {
 // .text:0x0002CF58 size:0x17C mapped:0x8066BFEC
 void fn_2_2CF58(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5390,7 +5390,7 @@ void fn_2_2CF58(void *arg0, void *arg1) {
 // .text:0x0002CDA4 size:0x1B4 mapped:0x8066BE38
 void fn_2_2CDA4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5440,7 +5440,7 @@ void fn_2_2CDA4(void *arg0, void *arg1) {
 // .text:0x0002CBCC size:0x1D8 mapped:0x8066BC60
 void fn_2_2CBCC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5490,7 +5490,7 @@ void fn_2_2CBCC(void *arg0, void *arg1) {
 // .text:0x0002CA30 size:0x19C mapped:0x8066BAC4
 void fn_2_2CA30(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5537,7 +5537,7 @@ void fn_2_2CA30(void *arg0, void *arg1) {
 // .text:0x0002C860 size:0x1D0 mapped:0x8066B8F4
 void fn_2_2C860(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5589,7 +5589,7 @@ void fn_2_2C860(void *arg0, void *arg1) {
 // .text:0x0002C698 size:0x1C8 mapped:0x8066B72C
 void fn_2_2C698(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5639,7 +5639,7 @@ void fn_2_2C698(void *arg0, void *arg1) {
 // .text:0x0002C4E4 size:0x1B4 mapped:0x8066B578
 void fn_2_2C4E4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5689,7 +5689,7 @@ void fn_2_2C4E4(void *arg0, void *arg1) {
 // .text:0x0002C378 size:0x16C mapped:0x8066B40C
 void fn_2_2C378(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5732,7 +5732,7 @@ void fn_2_2C378(void *arg0, void *arg1) {
 // .text:0x0002C1A8 size:0x1D0 mapped:0x8066B23C
 void fn_2_2C1A8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5776,7 +5776,7 @@ void fn_2_2C1A8(void *arg0, void *arg1) {
 // .text:0x0002BF20 size:0x288 mapped:0x8066AFB4
 void fn_2_2BF20(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5848,7 +5848,7 @@ void fn_2_2BF20(void *arg0, void *arg1) {
 // .text:0x0002BDA4 size:0x17C mapped:0x8066AE38
 void fn_2_2BDA4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5890,7 +5890,7 @@ void fn_2_2BDA4(void *arg0, void *arg1) {
 // .text:0x0002BB34 size:0x270 mapped:0x8066ABC8
 void fn_2_2BB34(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -5951,7 +5951,7 @@ void fn_2_2BB34(void *arg0, void *arg1) {
 // .text:0x0002B884 size:0x2B0 mapped:0x8066A918
 void fn_2_2B884(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6021,7 +6021,7 @@ void fn_2_2B884(void *arg0, void *arg1) {
 // .text:0x0002B654 size:0x230 mapped:0x8066A6E8
 void fn_2_2B654(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6078,7 +6078,7 @@ void fn_2_2B654(void *arg0, void *arg1) {
 // .text:0x0002B43C size:0x218 mapped:0x8066A4D0
 void fn_2_2B43C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6138,7 +6138,7 @@ void fn_2_2B43C(void *arg0, void *arg1) {
 // .text:0x0002B250 size:0x1EC mapped:0x8066A2E4
 void fn_2_2B250(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6191,7 +6191,7 @@ void fn_2_2B250(void *arg0, void *arg1) {
 // .text:0x0002B064 size:0x1EC mapped:0x8066A0F8
 void fn_2_2B064(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6244,7 +6244,7 @@ void fn_2_2B064(void *arg0, void *arg1) {
 // .text:0x0002AEDC size:0x188 mapped:0x80669F70
 void fn_2_2AEDC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6290,7 +6290,7 @@ void fn_2_2AEDC(void *arg0, void *arg1) {
 // .text:0x0002AD30 size:0x1AC mapped:0x80669DC4
 void fn_2_2AD30(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6336,7 +6336,7 @@ void fn_2_2AD30(void *arg0, void *arg1) {
 // .text:0x0002AA8C size:0x2A4 mapped:0x80669B20
 void fn_2_2AA8C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6405,7 +6405,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
 void fn_2_2A77C(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
     E(u8, CHAR_ID) charID;
     s32 rankRow;
     int missionCount;
@@ -6470,7 +6470,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
 void fn_2_2A338(void *sceneArg, void *recordArg) {
     ChallengeMenuRecord *rec = recordArg;
     MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
     s16 textId;
     ChallengeTrackingStruct *character;
     E(s16, STAR_MISSION_FLAG) flags;
@@ -6561,7 +6561,7 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
 // .text:0x0002A21C size:0x11C mapped:0x806692B0
 void fn_2_2A21C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6595,7 +6595,7 @@ void fn_2_2A21C(void *arg0, void *arg1) {
 // .text:0x0002A068 size:0x1B4 mapped:0x806690FC
 void fn_2_2A068(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6645,7 +6645,7 @@ void fn_2_2A068(void *arg0, void *arg1) {
 // .text:0x00029F18 size:0x150 mapped:0x80668FAC
 void fn_2_29F18(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6709,7 +6709,7 @@ void fn_2_29F18(void *arg0, void *arg1) {
 // .text:0x00029884 size:0x694 mapped:0x80668918
 void fn_2_29884(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6787,7 +6787,7 @@ void fn_2_29884(void *arg0, void *arg1) {
 // .text:0x0002926C size:0x618 mapped:0x80668300
 void fn_2_2926C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6862,7 +6862,7 @@ void fn_2_2926C(void *arg0, void *arg1) {
 // .text:0x00028EA0 size:0x3CC mapped:0x80667F34
 void fn_2_28EA0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -6963,7 +6963,7 @@ void fn_2_28EA0(void *arg0, void *arg1) {
 // .text:0x00028D24 size:0x17C mapped:0x80667DB8
 void fn_2_28D24(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7007,7 +7007,7 @@ void fn_2_28D24(void *arg0, void *arg1) {
 // .text:0x00028948 size:0x3DC mapped:0x806679DC
 void fn_2_28948(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7106,7 +7106,7 @@ void fn_2_28948(void *arg0, void *arg1) {
 // .text:0x00028794 size:0x1B4 mapped:0x80667828
 void fn_2_28794(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7156,7 +7156,7 @@ void fn_2_28794(void *arg0, void *arg1) {
 // .text:0x000284B0 size:0x2E4 mapped:0x80667544
 void fn_2_284B0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7240,7 +7240,7 @@ void fn_2_284B0(void *arg0, void *arg1) {
 // .text:0x0002835C size:0x154 mapped:0x806673F0
 void fn_2_2835C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7278,7 +7278,7 @@ void fn_2_2835C(void *arg0, void *arg1) {
 // .text:0x00028224 size:0x138 mapped:0x806672B8
 void fn_2_28224(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7314,7 +7314,7 @@ void fn_2_28224(void *arg0, void *arg1) {
 // .text:0x00028090 size:0x194 mapped:0x80667124
 void fn_2_28090(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7355,7 +7355,7 @@ void fn_2_28090(void *arg0, void *arg1) {
 // .text:0x00027EDC size:0x1B4 mapped:0x80666F70
 void fn_2_27EDC(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7405,7 +7405,7 @@ void fn_2_27EDC(void *arg0, void *arg1) {
 // .text:0x00027D8C size:0x150 mapped:0x80666E20
 void fn_2_27D8C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7446,7 +7446,7 @@ void fn_2_27D8C(void *arg0, void *arg1) {
 // .text:0x00027B7C size:0x210 mapped:0x80666C10
 void fn_2_27B7C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7499,7 +7499,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
 // .text:0x000279F4 size:0x188 mapped:0x80666A88
 void fn_2_279F4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7544,7 +7544,7 @@ void fn_2_279F4(void *arg0, void *arg1) {
 // .text:0x00027824 size:0x1D0 mapped:0x806668B8
 void fn_2_27824(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7593,7 +7593,7 @@ void fn_2_27824(void *arg0, void *arg1) {
 // .text:0x00027660 size:0x1C4 mapped:0x806666F4
 void fn_2_27660(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7639,7 +7639,7 @@ void fn_2_27660(void *arg0, void *arg1) {
 // .text:0x0002749C size:0x1C4 mapped:0x80666530
 void fn_2_2749C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7685,7 +7685,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
 // .text:0x000272E8 size:0x1B4 mapped:0x8066637C
 void fn_2_272E8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7742,7 +7742,7 @@ void fn_2_272BC(void *arg0, void *arg1) {
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
 void fn_2_270B8(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7803,7 +7803,7 @@ void fn_2_270B8(void *arg0, void *arg1) {
 // .text:0x00026F80 size:0x138 mapped:0x80666014
 void fn_2_26F80(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7834,7 +7834,7 @@ void fn_2_26F80(void *arg0, void *arg1) {
 // .text:0x00026C70 size:0x310 mapped:0x80665D04
 void fn_2_26C70(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -7924,7 +7924,7 @@ void fn_2_26C70(void *arg0, void *arg1) {
 void fn_2_26AF4(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
 
     if (state != -1) {
         rec->state = state;
@@ -7957,7 +7957,7 @@ void fn_2_26AF4(void *sceneArg, void *recordArg) {
 // .text:0x00026864 size:0x290 mapped:0x806658F8
 void fn_2_26864(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8032,7 +8032,7 @@ void fn_2_26864(void *arg0, void *arg1) {
 // .text:0x00026774 size:0xF0 mapped:0x80665808
 void fn_2_26774(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8062,7 +8062,7 @@ void fn_2_26774(void *arg0, void *arg1) {
 // .text:0x00026684 size:0xF0 mapped:0x80665718
 void fn_2_26684(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8093,7 +8093,7 @@ void fn_2_26684(void *arg0, void *arg1) {
 void fn_2_262D0(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+    s16 state = largeMenuTable_getRequestedState(rec);
     s32 flag;
 
     if (state != -1) {
@@ -8170,7 +8170,7 @@ void fn_2_262D0(void *sceneArg, void *recordArg) {
 // .text:0x00026170 size:0x160 mapped:0x80665204
 void fn_2_26170(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8209,7 +8209,7 @@ void fn_2_26170(void *arg0, void *arg1) {
 // .text:0x00026010 size:0x160 mapped:0x806650A4
 void fn_2_26010(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8248,7 +8248,7 @@ void fn_2_26010(void *arg0, void *arg1) {
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
 void fn_2_25EB0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8287,7 +8287,7 @@ void fn_2_25EB0(void *arg0, void *arg1) {
 // .text:0x00025D98 size:0x118 mapped:0x80664E2C
 void fn_2_25D98(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8327,7 +8327,7 @@ void fn_2_25D6C(void *arg0, void *arg1) {
 void fn_2_25A48(void *sceneArg, void *recordArg) {
     MenuScene *scene = sceneArg;
     ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53AA4(rec);
+    s16 state = smallMenuTable_getRequestedState(rec);
 
     if (state != -1) {
         rec->state = state;
@@ -8388,7 +8388,7 @@ void fn_2_25A1C(void *arg0, void *arg1) {
 // .text:0x0002587C size:0x1A0 mapped:0x80664910
 void fn_2_2587C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8442,7 +8442,7 @@ void fn_2_25850(void *arg0, void *arg1) {
 // .text:0x0002577C size:0xD4 mapped:0x80664810
 void fn_2_2577C(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8472,7 +8472,7 @@ void fn_2_2577C(void *arg0, void *arg1) {
 // .text:0x00025524 size:0x258 mapped:0x806645B8
 void fn_2_25524(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8531,7 +8531,7 @@ void fn_2_25524(void *arg0, void *arg1) {
 // .text:0x000253B0 size:0x174 mapped:0x80664444
 void fn_2_253B0(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8573,7 +8573,7 @@ void fn_2_253B0(void *arg0, void *arg1) {
 // .text:0x00025200 size:0x1B0 mapped:0x80664294
 void fn_2_25200(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8619,7 +8619,7 @@ void fn_2_25200(void *arg0, void *arg1) {
 // .text:0x00025050 size:0x1B0 mapped:0x806640E4
 void fn_2_25050(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8665,7 +8665,7 @@ void fn_2_25050(void *arg0, void *arg1) {
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
 void fn_2_24EC4(void *arg0, void *arg1) {
     s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+    s16 result = largeMenuTable_getRequestedState(arg1);
     if (result != -1) {
         *state = result;
     }
@@ -8939,11 +8939,11 @@ void fn_2_24488(void) {
         }
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -8964,11 +8964,11 @@ void fn_2_243BC(void) {
         item[12] = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -8989,10 +8989,10 @@ void fn_2_242FC(void) {
         item[13] = 0;
         break;
     }
-    fn_2_53F04(item);
-    fn_2_5400C();
+    smallMenuTable_updateEntries(item);
+    smallMenuTable_clearFlags();
     if (smallMenuTable[0x32A86] != 0) {
-        fn_2_53CEC(item);
+        smallMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[15] = 0;
@@ -9012,11 +9012,11 @@ void fn_2_24238(void) {
         item[12] = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -9036,11 +9036,11 @@ void fn_2_2416C(void) {
         item[12] = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         fn_8000F8F4(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
@@ -9050,7 +9050,7 @@ void fn_2_2416C(void) {
 }
 
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
-#define SCENE_STATE (*(s16 *)&lbl_2_bss_1A823C[0x32])
+#define SCENE_STATE (*(s16 *)&menuControlPtr[0x32])
 #define NEW_CHILD(func)                                           \
     {                                                             \
         DrawingSceneStruct *child = insertSceneTask(func, 2); \

@@ -12,7 +12,7 @@
 #include "main/file/assets.h"
 
 // Local prototypes for symbols owned by other units.
-s16 fn_2_53BC8(void *arg0);
+s16 largeMenuTable_getRequestedState(void *arg0);
 void fn_2_1FF10(s32 arg0);
 void fn_2_1FFC4(s32 arg0);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
@@ -1632,22 +1632,22 @@ void fn_2_587F8(void) {
                 if (menuWork->debugSelection == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < 32; i++) {
-                            lbl_2_bss_1A8240->_400[i] = (lbl_2_bss_1A8240->_400[i] + 3) % 4;
+                            savedRecords->_400[i] = (savedRecords->_400[i] + 3) % 4;
                         }
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
                         for (i = 0; i < 32; i++) {
-                            lbl_2_bss_1A8240->_400[i] = (lbl_2_bss_1A8240->_400[i] + 1) % 4;
+                            savedRecords->_400[i] = (savedRecords->_400[i] + 1) % 4;
                         }
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_R) {
                     for (i = 0; i < 32; i++) {
-                        lbl_2_bss_1A8240->characters[i]._13 = 70;
+                        savedRecords->characters[i]._13 = 70;
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_L) {
                     for (i = 0; i < 32; i++) {
-                        lbl_2_bss_1A8240->characters[i]._13 = 0;
+                        savedRecords->characters[i]._13 = 0;
                     }
                 }
                 break;
@@ -1711,12 +1711,12 @@ void fn_2_5853C(void) {
     s32 j;
 
     for (j = 0; j < 6; j++) {
-        menuWork->character.values[j] = lbl_2_bss_1A8240->characters[i].values[j];
-        menuWork->character.flags[j] = lbl_2_bss_1A8240->characters[i].flags[j];
+        menuWork->character.values[j] = savedRecords->characters[i].values[j];
+        menuWork->character.flags[j] = savedRecords->characters[i].flags[j];
     }
-    menuWork->character._13 = lbl_2_bss_1A8240->characters[i]._13;
-    menuWork->character._14 = lbl_2_bss_1A8240->characters[i]._14;
-    menuWork->character._12 = lbl_2_bss_1A8240->characters[i]._12;
+    menuWork->character._13 = savedRecords->characters[i]._13;
+    menuWork->character._14 = savedRecords->characters[i]._14;
+    menuWork->character._12 = savedRecords->characters[i]._12;
     fn_8006C2B4(menuWork->summary, &menuWork->character);
     memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
     memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
@@ -1741,7 +1741,7 @@ void fn_2_58510(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
 void fn_2_58470(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1763,7 +1763,7 @@ void fn_2_58470(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00058328 size:0x148 mapped:0x806973BC
 void fn_2_58328(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1790,7 +1790,7 @@ void fn_2_58328(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000581E0 size:0x148 mapped:0x80697274
 void fn_2_581E0(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1817,7 +1817,7 @@ void fn_2_581E0(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00058098 size:0x148 mapped:0x8069712C
 void fn_2_58098(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1844,7 +1844,7 @@ void fn_2_58098(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00057F50 size:0x148 mapped:0x80696FE4
 void fn_2_57F50(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1871,7 +1871,7 @@ void fn_2_57F50(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00057BF8 size:0x358 mapped:0x80696C8C
 void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -1933,7 +1933,7 @@ void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000579B4 size:0x244 mapped:0x80696A48
 void fn_2_579B4(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }

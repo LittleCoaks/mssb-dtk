@@ -36,8 +36,8 @@ enum {
     FILE_TASK_STEP_FINISH = 4,
 };
 
-static int lbl_2_bss_1598;
-extern MenuControl *lbl_2_bss_1A823C;
+static int afterMatchStep;
+extern MenuControl *menuControlPtr;
 extern u8 *menuWork;
 extern u8 *challengeState;
 extern u8 lbl_8037169C[0x1C];
@@ -49,7 +49,7 @@ int fn_2_46D00(void);
 
 #define WB(off) (menuWork[(off)])
 
-DebugMenuText lbl_2_data_2B78 = {
+DebugMenuText afterMatchDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -63,13 +63,13 @@ DebugMenuText lbl_2_data_2B78 = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-GXColor lbl_2_data_2E3C = { 0, 0, 0, 0 };
+GXColor afterMatchClearColor = { 0, 0, 0, 0 };
 
 // .text:0x0001A420 size:0xA8 mapped:0x806594B4
-BOOL fn_2_1A420(void) {
+BOOL challenge_applyResultAndCheckCleared(void) {
     BOOL found = FALSE;
 
-    if (lbl_2_bss_1A823C->sceneMode == 3) {
+    if (menuControlPtr->sceneMode == 3) {
         fn_2_4AB1C();
         if ((s8)WB(0x197843) == 0) {
             if (challengeState[0x441C] == 5) {
@@ -127,19 +127,19 @@ void afterMatch_drawTask(void) {
 void afterMatchScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    switch (lbl_2_bss_1598) {
+    switch (afterMatchStep) {
     case AFTER_MATCH_STEP_RESET:
         clearModelState();
         item->state = 0;
-        GXSetCopyClear(lbl_2_data_2E3C, 0xFFFFFF);
-        lbl_2_bss_1598 = AFTER_MATCH_STEP_FADE_IN;
+        GXSetCopyClear(afterMatchClearColor, 0xFFFFFF);
+        afterMatchStep = AFTER_MATCH_STEP_FADE_IN;
         break;
     case AFTER_MATCH_STEP_FADE_IN:
         sndVolume(0x7F, 0xA, 0xFF);
-        lbl_2_bss_1598 = AFTER_MATCH_STEP_DONE;
+        afterMatchStep = AFTER_MATCH_STEP_DONE;
         break;
     case 2:
-        lbl_2_bss_1598 = AFTER_MATCH_STEP_DONE;
+        afterMatchStep = AFTER_MATCH_STEP_DONE;
         break;
     case AFTER_MATCH_STEP_DONE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);

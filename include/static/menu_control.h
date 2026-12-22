@@ -5,7 +5,7 @@
 
 // The separate object right after inningSetting (.data:0x800E877C). The menus
 // REL addresses it as its own symbol (base +0, fields +0x30/+0x32) and keeps
-// a pointer to it in lbl_2_bss_1A823C.
+// a pointer to it in menuControlPtr.
 typedef struct _MenuControl {
     /*0x00*/ s16 rel;           // MENU_REL_STEP (menus/menu_boot.h); Rio reads 0 boot, 4 menu, 5 match
     /*0x02*/ u16 currentScene;  // the menu screenCode (5 main menu, 6 options, ...)

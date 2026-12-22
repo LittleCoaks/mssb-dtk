@@ -668,7 +668,7 @@ void fn_2_38538(void);
 void fn_2_38A40(void);
 void fn_2_6AF80(s32 index, u8 value);
 s32 fn_2_6AFD4(s32 index);
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 
 // Work area behind menuWork (the 0x190000 window).
 #define WORK_BASE() ((u8 *)menuWork + 0x190000)
@@ -881,7 +881,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_07:
             menuWork->_19783D = 1;
-            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+            if (*(s16 *)(menuControlPtr + 0x30) == 4) {
                 fn_2_72054(0, 0xC);
                 challengeState->_16C0 = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {

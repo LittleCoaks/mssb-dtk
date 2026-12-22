@@ -31,7 +31,7 @@ enum {
     OPTIONS_ITEM_COUNT = 3,
 };
 
-DebugMenuText lbl_2_data_2798 = {
+DebugMenuText optionsScreenDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

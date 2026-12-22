@@ -9,7 +9,7 @@
 #include "C3/control/frustum.h"
 
 extern u8 *menuWork;
-extern f32 lbl_2_bss_1A81D4[];
+extern f32 menuCamera[];
 extern f32 wrapAngleRad(f32 arg0);
 void fn_2_68DE8(s32 idx, void *dst);
 extern void applyYScale14Over15(void *arg0, void *arg1);
@@ -61,7 +61,7 @@ extern PadInput g_PadInput[4];
 #define MENU_CAM_IN_BOUNDS_TARGET_Z (MENU_CAM_IN_BOUNDS_TARGET + 8)
 #define CAM_PORT ((s8)CAM[MENU_WORK_ACTIVE_PORT])
 
-/* Fields of the camera block the scene passes in (lbl_2_bss_1A81D4). Note: Rep0DEMtxBlock in
+/* Fields of the camera block the scene passes in (menuCamera). Note: Rep0DEMtxBlock in
  * menus/rep_0DE0.h describes this block with a different layout. */
 #define CAMBLK_PITCH         0x30 /* u16: x rotation (debug free-look) */
 #define CAMBLK_YAW           0x32 /* u16: y rotation */
@@ -75,7 +75,7 @@ extern PadInput g_PadInput[4];
 #define CAMBLK_EYE_Y         (CAMBLK_EYE + 4)
 #define CAMBLK_EYE_Z         (CAMBLK_EYE + 8)
 #define CAMBLK_58            0x58 /* s32: cleared on snap; meaning unknown */
-#define CAMBLK_F(off)        (lbl_2_bss_1A81D4[(off) / 4])
+#define CAMBLK_F(off)        (menuCamera[(off) / 4])
 
 static inline Vec springStep(Vec target, Vec pos, Vec prev, f32 scale, f32 k, f32 damping, f32 rest) {
     Vec toTarget;
@@ -147,7 +147,7 @@ void menuCamera_setEyeFollowsSlot(u8 arg0) {
 
 // .text:0x00093C64 size:0x9A0 mapped:0x806D2CF8
 void menuCamera_snapToPreset(Mtx arg0) {
-    u8 *self = (u8 *)lbl_2_bss_1A81D4;
+    u8 *self = (u8 *)menuCamera;
     Mtx44 proj;
     Vec ang;
     Vec offset;

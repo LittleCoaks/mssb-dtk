@@ -29,14 +29,14 @@ extern u8 cardCheck[];
 extern int menuCursors[];
 extern u8 menuNumber[];
 extern u8 menuHeaderScreens[];
-static u8 lbl_2_bss_9E10[0x358];
+static u8 dictionaryDebugDrawEnabled[0x358];
 
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
 // definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
 // two are one object's; challenge_save_select.c reads them but cannot be the owner,
 // since -common on would also make its lbl_2_bss_9E08 (read here) common.
-u8 lbl_2_bss_33FBCC[0x24];
-u8 lbl_2_bss_33FB4C[0x5C]; // a MessageBoxOwner
+u8 challengeSaveSelectState[0x24];
+u8 challengeSaveSelectMessageBox[0x5C]; // a MessageBoxOwner
 
 void fn_2_52690(void);
 void fn_80035B50(int arg0);
@@ -44,7 +44,7 @@ void changeMenuScreen(u16 screen);
 void changeScene(u8 request, u16 duration);
 void menuTables_reset(void);
 void initMenuHeaderScene(void);
-void fn_2_5389C(void);
+void dictionary_updateUITask(void);
 void fn_2_1FFC4(s32 arg);
 void fn_2_1FF10(s32 arg);
 void fn_2_1FF14(s32 arg);
@@ -71,14 +71,14 @@ extern SmallMenuTable *smallMenuTable;
 extern LargeMenuTable *largeMenuTable;
 
 // .text:0x00054890 size:0x124 mapped:0x80693924
-void fn_2_54890(void) {
+void dictionary_openUI(void) {
     MenuTableTask *item;
 
     menuNumber[0] = MENU_HEADER_DICTIONARY;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(menuHeaderScreens + 0x5C8);
     insertSceneTask(initMenuHeaderScene, 0);
-    item = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
+    item = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
     item->state = 0;
     item->_1E = 0;
 
@@ -173,7 +173,7 @@ void smallMenuTable_addEntries(void *srcv, s32 count) {
 }
 
 // .text:0x00054120 size:0x114 mapped:0x806931B4
-void fn_2_54120(void) {
+void largeMenuTable_clearFlags(void) {
     s32 i;
 
     for (i = 0; i < LARGE_MENU_GROUPS; i++) {
@@ -194,7 +194,7 @@ void fn_2_54120(void) {
 }
 
 // .text:0x0005400C size:0x114 mapped:0x806930A0
-void fn_2_5400C(void) {
+void smallMenuTable_clearFlags(void) {
     s32 i;
 
     for (i = 0; i < SMALL_MENU_GROUPS; i++) {
@@ -215,7 +215,7 @@ void fn_2_5400C(void) {
 }
 
 // .text:0x00053F88 size:0x84 mapped:0x8069301C
-void fn_2_53F88(void *arg) {
+void largeMenuTable_updateEntries(void *arg) {
     s32 i;
     s32 j;
 
@@ -230,7 +230,7 @@ void fn_2_53F88(void *arg) {
 }
 
 // .text:0x00053F04 size:0x84 mapped:0x80692F98
-void fn_2_53F04(void *arg) {
+void smallMenuTable_updateEntries(void *arg) {
     s32 i;
     s32 j;
 
@@ -248,7 +248,7 @@ void fn_2_53F04(void *arg) {
     ((UIRecord *)graphicsRelatedArray[((MenuTableTask *)(scene))->firstHandle + (entry)->handle].object)
 
 // .text:0x00053DF8 size:0x10C mapped:0x80692E8C
-void fn_2_53DF8(void *arg) {
+void largeMenuTable_hideEntries(void *arg) {
     MenuEntry *entry;
     s32 i;
     s32 j;
@@ -265,7 +265,7 @@ void fn_2_53DF8(void *arg) {
 }
 
 // .text:0x00053CEC size:0x10C mapped:0x80692D80
-void fn_2_53CEC(void *arg) {
+void smallMenuTable_hideEntries(void *arg) {
     MenuEntry *entry;
     s32 i;
     s32 j;
@@ -282,7 +282,7 @@ void fn_2_53CEC(void *arg) {
 }
 
 // .text:0x00053BC8 size:0x124 mapped:0x80692C5C
-s16 fn_2_53BC8(void *arg) {
+s16 largeMenuTable_getRequestedState(void *arg) {
     s32 result = -1;
     MenuEntry *entry = arg;
 
@@ -317,7 +317,7 @@ s16 fn_2_53BC8(void *arg) {
 }
 
 // .text:0x00053AA4 size:0x124 mapped:0x80692B38
-s16 fn_2_53AA4(void *arg) {
+s16 smallMenuTable_getRequestedState(void *arg) {
     s32 result = -1;
     MenuEntry *entry = arg;
 
@@ -352,7 +352,7 @@ s16 fn_2_53AA4(void *arg) {
 }
 
 // .text:0x0005389C size:0x208 mapped:0x80692930
-void fn_2_5389C(void) {
+void dictionary_updateUITask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
 
     switch (item->state) {
@@ -365,9 +365,9 @@ void fn_2_5389C(void) {
         break;
     }
 
-    fn_2_53F88(item);
+    largeMenuTable_updateEntries(item);
 
-    fn_2_54120();
+    largeMenuTable_clearFlags();
 
     if (largeMenuTable->closeRequested != FALSE) {
         fn_8000F8F4(item);
@@ -384,7 +384,7 @@ void fn_2_5389C(void) {
 #define WORK_S32(offset) (*(s32 *)&menuWork[0x190000 + (offset)])
 
 // .text:0x000535B0 size:0x2EC mapped:0x80692644
-void fn_2_535B0(void) {
+void dictionary_debugMenuTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
     s32 i;
 
@@ -412,7 +412,7 @@ void fn_2_535B0(void) {
                         menuWork[0x190000 + 0x784A] = 1;
                         menuWork[0x190000 + 0x7846] = 0;
                         menuWork[0x190000 + 0x7845] = 1;
-                        lbl_2_bss_9E10[0] = 1;
+                        dictionaryDebugDrawEnabled[0] = 1;
                         item->phase = 2;
                     }
                 }
@@ -439,11 +439,11 @@ void fn_2_535B0(void) {
                         menuWork[0x190000 + 0x7845] = 0;
                         item->phase = 1;
                     } else if (flags & INPUT_BUTTON_A) {
-                        lbl_2_bss_9E10[0] ^= 1;
+                        dictionaryDebugDrawEnabled[0] ^= 1;
                     } else if (flags & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
                     }
-                    if ((s8)lbl_2_bss_9E10[0] != 0) {
+                    if ((s8)dictionaryDebugDrawEnabled[0] != 0) {
                         addMenuDrawCallback();
                     }
                 }
@@ -461,15 +461,15 @@ void fn_2_535B0(void) {
 
 // .text:0x00053408 size:0x1A8 mapped:0x8069249C
 void challengeSaveSelectScreen(void) {
-    switch (*(u16 *)lbl_2_bss_33FBCC) {
+    switch (*(u16 *)challengeSaveSelectState) {
     case 0:
         if (diskReadRelated(challengeMapTexturesFileDescriptor, 8) != 0) {
-            lbl_2_bss_33FBCC[0xD] = 0;
+            challengeSaveSelectState[0xD] = 0;
             if (*(u16 *)(menuControlVariables + 0x6) == 0x10) {
-                *(u16 *)lbl_2_bss_33FBCC = 1;
+                *(u16 *)challengeSaveSelectState = 1;
                 Static_Stats_Tables._4744[0x4756 - 0x4744] = 1;
             } else {
-                *(u16 *)lbl_2_bss_33FBCC = 2;
+                *(u16 *)challengeSaveSelectState = 2;
             }
             if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
@@ -478,7 +478,7 @@ void challengeSaveSelectScreen(void) {
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-                *(u16 *)lbl_2_bss_33FBCC = 0;
+                *(u16 *)challengeSaveSelectState = 0;
                 menuCursors[0x14] = 0;
                 *(s16 *)lbl_2_bss_9E08 = 0;
                 cardCheck[0x52] = 0;
@@ -487,13 +487,13 @@ void challengeSaveSelectScreen(void) {
         break;
     case 1:
         if (diskReadRelated(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
-            *(u16 *)lbl_2_bss_33FBCC = 2;
+            *(u16 *)challengeSaveSelectState = 2;
         }
         break;
     case 2:
         insertSceneTask(fn_2_52690, 0x2000);
         Static_Stats_Tables._472B = g_d_GameSettings._06;
-        *(u16 *)lbl_2_bss_33FBCC = (*(u16 *)lbl_2_bss_33FBCC) + 1;
+        *(u16 *)challengeSaveSelectState = (*(u16 *)challengeSaveSelectState) + 1;
         break;
     case 3:
         break;

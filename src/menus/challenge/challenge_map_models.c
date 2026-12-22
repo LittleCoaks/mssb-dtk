@@ -308,7 +308,7 @@ void menuCamera_setSpringPreset(s32 a);
 void actorRelated(void *a, u32 b, u32 c);
 void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
-extern u8 lbl_2_bss_1A81D4[];
+extern u8 menuCamera[];
 u8 *getCameraByMode(s32 idx);
 void fn_2_190DC(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
@@ -1255,7 +1255,7 @@ void fn_2_8B118(f32 x) {
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
 void fn_2_8AEE0(void) {
     fn_2_8ACE0();
-    PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(getCameraByMode(0) + 0x40));
+    PSMTXCopy((MtxPtr)menuCamera, (MtxPtr)(getCameraByMode(0) + 0x40));
     fn_2_190DC(lbl_2_bss_340140->actorTable, getCameraByMode(0) + 0x40);
 }
 

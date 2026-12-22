@@ -20,7 +20,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
 #include "header_rep_data.h"
 
-extern u8 lbl_2_bss_33FBCC[];
+extern u8 challengeSaveSelectState[];
 extern u8 *lbl_2_bss_3401BC;
 extern u8 menuCursors[];
 u8 lbl_2_bss_34009C[0xA4];
@@ -243,7 +243,7 @@ void fn_2_8A824(void) {
     s32 total;
     s32 i;
 
-    switch (lbl_2_bss_33FBCC[0x17]) {
+    switch (challengeSaveSelectState[0x17]) {
     case 0x49:
         fn_2_89038(node);
         break;
@@ -266,12 +266,12 @@ void fn_2_8A824(void) {
         fn_2_87998(node);
         break;
     case 0x50:
-        if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+        if (isEqual(challengeSaveSelectState[0x18], 0)) {
             fn_2_8A008(node);
-            lbl_2_bss_33FBCC[0x18] = 1;
-            lbl_2_bss_33FBCC[0x19] = 1;
+            challengeSaveSelectState[0x18] = 1;
+            challengeSaveSelectState[0x19] = 1;
         }
-        if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+        if (isEqual(challengeSaveSelectState[0x19], 1)) {
             done = 0;
             total = 0;
             for (i = 0; i < 3; i++) {
@@ -286,9 +286,9 @@ void fn_2_8A824(void) {
                 }
             }
             if (done == total) {
-                lbl_2_bss_33FBCC[0x17] = 0;
-                lbl_2_bss_33FBCC[0x18] = 0;
-                lbl_2_bss_33FBCC[0x19] = 0;
+                challengeSaveSelectState[0x17] = 0;
+                challengeSaveSelectState[0x18] = 0;
+                challengeSaveSelectState[0x19] = 0;
             }
         }
         break;
@@ -300,11 +300,11 @@ void fn_2_8A824(void) {
             sceneRecord(node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    if (lbl_2_bss_33FBCC[0x1A] != 0) {
-        lbl_2_bss_33FBCC[0x1A] = 0;
-        lbl_2_bss_33FBCC[0x17] = 0;
-        lbl_2_bss_33FBCC[0x18] = 0;
-        lbl_2_bss_33FBCC[0x19] = 0;
+    if (challengeSaveSelectState[0x1A] != 0) {
+        challengeSaveSelectState[0x1A] = 0;
+        challengeSaveSelectState[0x17] = 0;
+        challengeSaveSelectState[0x18] = 0;
+        challengeSaveSelectState[0x19] = 0;
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
         menuNumber[3] = 0;
@@ -401,7 +401,7 @@ void fn_2_89F70(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
     UIRecordDescriptor *desc;
 
-    switch (lbl_2_bss_33FBCC[5]) {
+    switch (challengeSaveSelectState[5]) {
     case 0:
         desc = lbl_2_data_2F7C4;
         break;
@@ -414,7 +414,7 @@ void fn_2_89F70(void) {
         break;
     }
     addGraphicsElementToScene(cur, desc);
-    lbl_2_bss_33FBCC[0xE] = 0;
+    challengeSaveSelectState[0xE] = 0;
     currentDrawingItem->func = fn_2_8975C;
 }
 
@@ -429,7 +429,7 @@ void fn_2_8975C(void) {
     s32 ret1;
     s32 ret2;
 
-    switch (lbl_2_bss_33FBCC[0x05]) {
+    switch (challengeSaveSelectState[0x05]) {
     case 0:
         n = 2;
         break;
@@ -442,12 +442,12 @@ void fn_2_8975C(void) {
         break;
     }
 
-    switch (lbl_2_bss_33FBCC[0x22]) {
+    switch (challengeSaveSelectState[0x22]) {
     case 0x51:
 
-        if (lbl_2_bss_33FBCC[0x20] == 0) {
+        if (challengeSaveSelectState[0x20] == 0) {
             sceneRecord(node, 1, 0)->playMode = UI_PLAY_FORWARD;
-            switch (lbl_2_bss_33FBCC[0x05]) {
+            switch (challengeSaveSelectState[0x05]) {
             case 0:
                 load_Icon(node, 3, 1, 0xCF, 0x13);
                 load_Icon(node, 4, 1, 0xCF, 0x18);
@@ -475,10 +475,10 @@ void fn_2_8975C(void) {
             for (k = 0; k < n; k++) {
                 sceneRecord(node, 3, k)->playMode = UI_PLAY_FORWARD;
             }
-            lbl_2_bss_33FBCC[0x20] = 1;
-            lbl_2_bss_33FBCC[0x21] = 1;
+            challengeSaveSelectState[0x20] = 1;
+            challengeSaveSelectState[0x21] = 1;
         }
-        if (lbl_2_bss_33FBCC[0x21] != 0) {
+        if (challengeSaveSelectState[0x21] != 0) {
             count = 0;
             total = 0;
             for (k = 0; k < n; k++) {
@@ -491,56 +491,56 @@ void fn_2_8975C(void) {
                 }
             }
             if (count == total) {
-                lbl_2_bss_33FBCC[0x20] = 0;
-                lbl_2_bss_33FBCC[0x21] = 0;
-                lbl_2_bss_33FBCC[0x22] = 0;
+                challengeSaveSelectState[0x20] = 0;
+                challengeSaveSelectState[0x21] = 0;
+                challengeSaveSelectState[0x22] = 0;
             }
         }
         break;
     case 0x52:
 
-        if (lbl_2_bss_33FBCC[0x20] == 0) {
+        if (challengeSaveSelectState[0x20] == 0) {
             sceneRecord(node, 0, 0)->playMode = UI_PLAY_BACKWARD;
             sceneRecord(node, 1, 0)->playMode = UI_PLAY_BACKWARD;
             for (k = 0; k < n; k++) {
                 sceneRecord(node, 3, k)->frame = 0x30000;
                 sceneRecord(node, 3, k)->playMode = UI_PLAY_BACKWARD;
             }
-            lbl_2_bss_33FBCC[0x20] = 1;
-            lbl_2_bss_33FBCC[0x21] = 1;
+            challengeSaveSelectState[0x20] = 1;
+            challengeSaveSelectState[0x21] = 1;
         }
-        if (lbl_2_bss_33FBCC[0x21] != 0) {
+        if (challengeSaveSelectState[0x21] != 0) {
             if (isEqual(maybeCheckAndResetGrapicsElement((MenuScene *)node, 1, 0) != 0, TRUE)) {
-                lbl_2_bss_33FBCC[0x20] = 0;
-                lbl_2_bss_33FBCC[0x21] = 0;
-                lbl_2_bss_33FBCC[0x22] = 0;
+                challengeSaveSelectState[0x20] = 0;
+                challengeSaveSelectState[0x21] = 0;
+                challengeSaveSelectState[0x22] = 0;
             }
         }
         break;
     case 0x53:
 
-        if (lbl_2_bss_33FBCC[0x20] == 0) {
+        if (challengeSaveSelectState[0x20] == 0) {
             ret1 = fn_2_895F8(FALSE);
             ret2 = fn_2_895F8(TRUE);
             sceneRecord(node, 3, ret1)->frame = 0x80000;
             sceneRecord(node, 3, ret1)->playMode = UI_PLAY_STOP;
             sceneRecord(node, 3, ret2)->frame = 0x30000;
             sceneRecord(node, 3, ret2)->playMode = UI_PLAY_STOP;
-            lbl_2_bss_33FBCC[0x20] = 1;
-            lbl_2_bss_33FBCC[0x21] = 1;
+            challengeSaveSelectState[0x20] = 1;
+            challengeSaveSelectState[0x21] = 1;
         }
-        if (lbl_2_bss_33FBCC[0x21] != 0) {
+        if (challengeSaveSelectState[0x21] != 0) {
             fn_2_895F8(FALSE);
             fn_2_895F8(TRUE);
-            lbl_2_bss_33FBCC[0x20] = 0;
-            lbl_2_bss_33FBCC[0x21] = 0;
-            lbl_2_bss_33FBCC[0x22] = 0;
+            challengeSaveSelectState[0x20] = 0;
+            challengeSaveSelectState[0x21] = 0;
+            challengeSaveSelectState[0x22] = 0;
         }
         break;
     }
 
-    if (lbl_2_bss_33FBCC[0x0E] != 0 && lbl_2_bss_33FBCC[0x21] == 0) {
-        lbl_2_bss_33FBCC[0x0E] = 0;
+    if (challengeSaveSelectState[0x0E] != 0 && challengeSaveSelectState[0x21] == 0) {
+        challengeSaveSelectState[0x0E] = 0;
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -550,11 +550,11 @@ void fn_2_8975C(void) {
 s32 fn_2_895F8(u8 useSaved) {
     s32 result;
     s32 v = *(s32 *)(menuCursors + 0x54);
-    s32 saved = *(s32 *)(lbl_2_bss_33FBCC + 0x1C);
+    s32 saved = *(s32 *)(challengeSaveSelectState + 0x1C);
 
     result = 0;
     v = useSaved ? saved : v;
-    switch (lbl_2_bss_33FBCC[0x05]) {
+    switch (challengeSaveSelectState[0x05]) {
     case 0:
         switch (v) {
         case 0:
@@ -629,7 +629,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
     s32 total;
     s32 value;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 value = lbl_80354768.files[i]._43BC;
@@ -674,10 +674,10 @@ void fn_2_89038(DrawingSceneStruct *node) {
                 sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
             }
         }
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
         done = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
@@ -703,9 +703,9 @@ void fn_2_89038(DrawingSceneStruct *node) {
             }
         }
         if (done == total) {
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }
@@ -715,7 +715,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
     s32 i;
     BOOL done;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
         sceneRecord(node, 0, 0)->frame = 0x190000;
         sceneRecord(node, 0, 0)->playMode = UI_PLAY_BACKWARD;
         for (i = 0; i < 3; i++) {
@@ -737,21 +737,21 @@ void fn_2_88D90(DrawingSceneStruct *node) {
                 }
             }
         }
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
 
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
         done = maybeCheckAndResetGrapicsElement((MenuScene *)node, 0, 0) != 0;
         if ((sceneRecord(node, 0, 0)->frame >> 16) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == TRUE) {
             *(u8 *)((u8 *)&Static_Stats_Tables + 0x48AF) = 1;
-            lbl_2_bss_33FBCC[0x1A] = 1;
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x1A] = 1;
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }
@@ -765,7 +765,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
     s32 total;
     s32 value;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
         fn_2_8A008(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
@@ -809,10 +809,10 @@ void fn_2_887F8(DrawingSceneStruct *node) {
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->frame = 0;
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
         sceneRecord(node, 4, *(s32 *)(menuCursors + 0x50))->flags |= UI_FLAG_VISIBLE;
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
         done = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
@@ -833,9 +833,9 @@ void fn_2_887F8(DrawingSceneStruct *node) {
             }
         }
         if (done == total) {
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }
@@ -846,7 +846,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
     s32 count;
     s32 total;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + 0x50)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0) && (s8)challengeSaveSelectState[0x0D] != *(s32 *)(menuCursors + 0x50)) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
@@ -858,7 +858,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                         sceneRecord(node, 0xB, i)->frame = 0x1A0000;
                         sceneRecord(node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     }
-                } else if ((s8)lbl_2_bss_33FBCC[0x0D] == i && i != (s8)lbl_2_bss_33FBCC[0x0F]) {
+                } else if ((s8)challengeSaveSelectState[0x0D] == i && i != (s8)challengeSaveSelectState[0x0F]) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 0x12;
                     sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
@@ -876,11 +876,11 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                 sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
             }
         }
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
 
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + 0x50)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1) && (s8)challengeSaveSelectState[0x0D] != *(s32 *)(menuCursors + 0x50)) {
         count = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
@@ -891,7 +891,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                         total++;
                         count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0xB, 0x16) != 0;
                     }
-                } else if ((s8)lbl_2_bss_33FBCC[0x0D] == i && i != (s8)lbl_2_bss_33FBCC[0x0F]) {
+                } else if ((s8)challengeSaveSelectState[0x0D] == i && i != (s8)challengeSaveSelectState[0x0F]) {
                     if (lbl_80354768.files[i]._1606 == 0 ||
                         (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
                         total++;
@@ -901,10 +901,10 @@ void fn_2_883C8(DrawingSceneStruct *node) {
             }
         }
         if (count == total) {
-            lbl_2_bss_33FBCC[0x0D] = *(s32 *)(menuCursors + 0x50);
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x0D] = *(s32 *)(menuCursors + 0x50);
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }
@@ -912,22 +912,22 @@ void fn_2_883C8(DrawingSceneStruct *node) {
 // .text:0x00088250 size:0x178 mapped:0x806C72E4
 
 void fn_2_88250(DrawingSceneStruct *node) {
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->elementIndex = 0x14;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->frame = 0;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->playMode = UI_PLAY_FORWARD;
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0xF])->elementIndex = 0x14;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0xF])->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0xF])->frame = 0;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0xF])->playMode = UI_PLAY_FORWARD;
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x13;
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0xF])->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0xF])->playMode = UI_PLAY_FORWARD;
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        sceneRecord(node, 0x42, (s8)challengeSaveSelectState[0xF])->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 0x42, (s8)challengeSaveSelectState[0xF])->playMode = UI_PLAY_FORWARD;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
-        lbl_2_bss_33FBCC[0x17] = 0;
-        lbl_2_bss_33FBCC[0x18] = 0;
-        lbl_2_bss_33FBCC[0x19] = 0;
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
+        challengeSaveSelectState[0x17] = 0;
+        challengeSaveSelectState[0x18] = 0;
+        challengeSaveSelectState[0x19] = 0;
     }
 }
 
@@ -937,23 +937,23 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
     s32 count;
     s32 total;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
         fn_2_8A008(node);
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->elementIndex = 0x12;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->frame = 0;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->playMode = UI_PLAY_FORWARD;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->elementIndex = 0x12;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->frame = 0;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->playMode = UI_PLAY_FORWARD;
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x12;
         sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, (s8)lbl_2_bss_33FBCC[0x10])->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0x10])->flags &= ~UI_FLAG_VISIBLE;
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0xD] = lbl_2_bss_33FBCC[0x10];
-        *(s32 *)(menuCursors + 0x50) = (s8)lbl_2_bss_33FBCC[0x10];
-        ((s8 *)lbl_2_bss_33FBCC)[0x10] = -1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        sceneRecord(node, 4, (s8)challengeSaveSelectState[0x10])->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 0x42, (s8)challengeSaveSelectState[0x10])->flags &= ~UI_FLAG_VISIBLE;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0xD] = challengeSaveSelectState[0x10];
+        *(s32 *)(menuCursors + 0x50) = (s8)challengeSaveSelectState[0x10];
+        ((s8 *)challengeSaveSelectState)[0x10] = -1;
+        challengeSaveSelectState[0x19] = 1;
     }
 
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
         count = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
@@ -970,9 +970,9 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
         if (count == total) {
             sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x13;
             sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }
@@ -986,7 +986,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
     s32 j;
     s32 value;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
+    if (isEqual(challengeSaveSelectState[0x18], 0)) {
         fn_2_8A008(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
@@ -1024,16 +1024,16 @@ void fn_2_87998(DrawingSceneStruct *node) {
                 }
             }
         }
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->frame = 0;
-        sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, (s8)lbl_2_bss_33FBCC[0x10])->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 66, (s8)lbl_2_bss_33FBCC[0x10])->flags &= ~UI_FLAG_VISIBLE;
-        ((s8 *)lbl_2_bss_33FBCC)[0x10] = -1;
-        lbl_2_bss_33FBCC[0x18] = 1;
-        lbl_2_bss_33FBCC[0x19] = 1;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->frame = 0;
+        sceneRecord(node, 7, (s8)challengeSaveSelectState[0x10])->playMode = UI_PLAY_FORWARD;
+        sceneRecord(node, 4, (s8)challengeSaveSelectState[0x10])->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 66, (s8)challengeSaveSelectState[0x10])->flags &= ~UI_FLAG_VISIBLE;
+        ((s8 *)challengeSaveSelectState)[0x10] = -1;
+        challengeSaveSelectState[0x18] = 1;
+        challengeSaveSelectState[0x19] = 1;
     }
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
+    if (isEqual(challengeSaveSelectState[0x19], 1)) {
         done = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
@@ -1062,9 +1062,9 @@ void fn_2_87998(DrawingSceneStruct *node) {
             }
         }
         if (done == total) {
-            lbl_2_bss_33FBCC[0x18] = 0;
-            lbl_2_bss_33FBCC[0x17] = 0;
-            lbl_2_bss_33FBCC[0x19] = 0;
+            challengeSaveSelectState[0x18] = 0;
+            challengeSaveSelectState[0x17] = 0;
+            challengeSaveSelectState[0x19] = 0;
         }
     }
 }

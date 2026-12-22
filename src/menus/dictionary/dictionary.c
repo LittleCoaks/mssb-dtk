@@ -40,7 +40,7 @@ int pushDictionaryAudioGroup(void);
 
 extern u8 *smallMenuTable;
 extern u8 *largeMenuTable;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
@@ -79,7 +79,7 @@ void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
-DebugMenuText lbl_2_data_1F8F0 = {
+DebugMenuText dictionaryDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -303,7 +303,7 @@ static inline void nodeSetRGB(TextGraphicsObject *node, u32 color) {
 
 // .text:0x0005786C size:0x148 mapped:0x80696900
 void fn_2_5786C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -331,7 +331,7 @@ void fn_2_5786C(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00057724 size:0x148 mapped:0x806967B8
 void fn_2_57724(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -359,7 +359,7 @@ void fn_2_57724(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x0005754C size:0x1D8 mapped:0x806965E0
 void fn_2_5754C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -391,7 +391,7 @@ void fn_2_5754C(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00057294 size:0x2B8 mapped:0x80696328
 void fn_2_57294(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -445,7 +445,7 @@ void fn_2_57294(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000570E4 size:0x1B0 mapped:0x80696178
 void fn_2_570E4(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -474,7 +474,7 @@ void fn_2_570E4(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00056E8C size:0x258 mapped:0x80695F20
 void fn_2_56E8C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -524,7 +524,7 @@ void fn_2_56E8C(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00056C34 size:0x258 mapped:0x80695CC8
 void fn_2_56C34(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
 
     if (result != -1) {
         rec->state = result;
@@ -574,7 +574,7 @@ void fn_2_56C34(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x0005699C size:0x298 mapped:0x80695A30
 void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
 
     if (result != -1) {
@@ -628,7 +628,7 @@ void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00056688 size:0x314 mapped:0x8069571C
 void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
     s32 ret;
     u8 *work;
@@ -691,7 +691,7 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000563C0 size:0x2C8 mapped:0x80695454
 void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     s16 stringIndex;
 
     if (result != -1) {
@@ -747,7 +747,7 @@ void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00056160 size:0x260 mapped:0x806951F4
 void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -791,7 +791,7 @@ void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00055FD8 size:0x188 mapped:0x8069506C
 void fn_2_55FD8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -829,7 +829,7 @@ void fn_2_55FD8(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00055DD8 size:0x200 mapped:0x80694E6C
 void fn_2_55DD8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -870,7 +870,7 @@ void fn_2_55DD8(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00055C5C size:0x17C mapped:0x80694CF0
 void fn_2_55C5C(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -911,7 +911,7 @@ void fn_2_55C5C(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00055AD4 size:0x188 mapped:0x80694B68
 void fn_2_55AD4(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
+    s16 result = largeMenuTable_getRequestedState(rec);
     if (result != -1) {
         rec->state = result;
     }
@@ -959,7 +959,7 @@ void fn_2_55A40(void) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
         screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
     }
-    *(u8 *)(lbl_2_bss_1A823C + 0x34) = 0;
+    *(u8 *)(menuControlPtr + 0x34) = 0;
 }
 
 // .text:0x0005597C size:0xC4 mapped:0x80694A10
@@ -1020,7 +1020,7 @@ void dictionaryScreen(void) {
     menuWork = (u8 *)&menuWorkBuffer;
     challengeState = &g_Challenge;
     superstarFlagsPtr = superstarUnlocked;
-    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    menuControlPtr = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;
 
@@ -1065,7 +1065,7 @@ void dictionaryScreen(void) {
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&menuHeaderScreens[0x5C8];
         insertSceneTask(initMenuHeaderScene, 0);
-        task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
+        task = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
         task->state = 0;
         task->_1E = 0;
         rows = dictionaryRowLayout;
@@ -1265,12 +1265,12 @@ void dictionaryScreen(void) {
             freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
         }
-        lbl_2_bss_1A823C[0x34] = 0;
+        menuControlPtr[0x34] = 0;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
 
     case 19:
-        task = (MenuTableTask *)insertSceneTask(fn_2_535B0, 2);
+        task = (MenuTableTask *)insertSceneTask(dictionary_debugMenuTask, 2);
         task->phase = 0;
         item->state = 0;
         menuControlVariables->currentState = 0x14;

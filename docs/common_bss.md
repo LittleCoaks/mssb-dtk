@@ -121,7 +121,7 @@ builds of the real units).
   common: once in the inflated slot, and once as the objects themselves. If
   the first common really takes `R` bytes and nothing after it is
   referenced, the gap to the next object is `R + 2 * P`. menus
-  `lbl_2_bss_B644` is `4 + 2 * 0x1188 = 0x2314`.
+  `menuRelBootStartTick` is `4 + 2 * 0x1188 = 0x2314`.
 - The demo builds' symbol lists (`config/US_DEMO`, `config/JP_DEMO`) test an
   inflation formula without a disc: where a type changed size between
   builds, the right formula holds in all of them.

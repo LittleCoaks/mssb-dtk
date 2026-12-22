@@ -92,27 +92,27 @@ extern struct {
     /* 0xF4 */ u8 _F4;
     u8 _F5[0xF8 - 0xF5];
 } *superstarFlagsPtr;
-extern SavedRecords *lbl_2_bss_1A8240;
+extern SavedRecords *savedRecords;
 extern s16 lbl_2_data_20C48[];
 
 static inline void copyLastScore(s32 i, s32 j) {
-    menuWork->rankings.groups[i][j].value = lbl_2_bss_1A8240->rankings.groups[6][j].value;
-    menuWork->rankings.groups[i][j]._4 = lbl_2_bss_1A8240->rankings.groups[6][j]._4;
-    menuWork->rankings.groups[i][j].index = lbl_2_bss_1A8240->rankings.groups[6][j].index;
+    menuWork->rankings.groups[i][j].value = savedRecords->rankings.groups[6][j].value;
+    menuWork->rankings.groups[i][j]._4 = savedRecords->rankings.groups[6][j]._4;
+    menuWork->rankings.groups[i][j].index = savedRecords->rankings.groups[6][j].index;
 }
 
 static inline void copyMappedScore(s32 i, s32 j) {
-    menuWork->rankings.groups[i][j].value = lbl_2_bss_1A8240->rankings.groups[lbl_2_data_20C48[i]][j].value;
-    menuWork->rankings.groups[i][j]._4 = lbl_2_bss_1A8240->rankings.groups[lbl_2_data_20C48[i]][j]._4;
-    menuWork->rankings.groups[i][j].index = lbl_2_bss_1A8240->rankings.groups[lbl_2_data_20C48[i]][j].index;
+    menuWork->rankings.groups[i][j].value = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j].value;
+    menuWork->rankings.groups[i][j]._4 = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j]._4;
+    menuWork->rankings.groups[i][j].index = savedRecords->rankings.groups[lbl_2_data_20C48[i]][j].index;
 }
 
 static inline void copyOverallRecords(void) {
     s32 j;
 
     for (j = 0; j < 5; j++) {
-        menuWork->rankings.overall[j].value = lbl_2_bss_1A8240->rankings.overall[j].value;
-        menuWork->rankings.overall[j].index = lbl_2_bss_1A8240->rankings.overall[j].index;
+        menuWork->rankings.overall[j].value = savedRecords->rankings.overall[j].value;
+        menuWork->rankings.overall[j].index = savedRecords->rankings.overall[j].index;
     }
 }
 

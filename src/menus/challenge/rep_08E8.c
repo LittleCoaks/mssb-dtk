@@ -40,7 +40,7 @@ typedef struct {
 
 extern u8 *challengeState;
 extern u8 *menuWork;
-extern u8 lbl_2_bss_1A81D4[];
+extern u8 menuCamera[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern u8 lbl_2_data_13228[];
@@ -56,7 +56,7 @@ extern Vec lbl_2_data_132EC;
 extern Vec lbl_2_data_132F8;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_12EB4[];
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u8 *currentDrawingItem;
 extern u32 memoryUsedOrStorage[];
@@ -246,7 +246,7 @@ void fn_2_4AB1C(void) {
 
 // .text:0x0004A6E8 size:0x434 mapped:0x8068977C
 void fn_2_4A6E8(void) {
-    s32 kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
+    s32 kind = *(s16 *)(menuControlPtr + 0x30);
 
     if (kind == 3) {
         if (*(s8 *)(menuWork + 0x197843) == 0) {
@@ -1034,20 +1034,20 @@ void fn_2_47FF8(void) {
                 fn_2_6A87C();
             } else {
                 fn_2_6A87C();
-                menuCamera_update(lbl_2_bss_1A81D4);
+                menuCamera_update(menuCamera);
             }
         } else if ((menuWork + 0x190000)[0x7846] == 2) {
             fn_2_9007C();
         } else {
-            menuCamera_update(lbl_2_bss_1A81D4);
+            menuCamera_update(menuCamera);
         }
     } else {
-        menuCamera_update(lbl_2_bss_1A81D4);
+        menuCamera_update(menuCamera);
     }
-    memcpy((u8 *)getCameraByMode(0) + 0x70, lbl_2_bss_1A81D4 + 0x4C, 12);
-    memcpy((u8 *)getCameraByMode(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
-    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
-    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(getCameraByMode(0)->view));
+    memcpy((u8 *)getCameraByMode(0) + 0x70, menuCamera + 0x4C, 12);
+    memcpy((u8 *)getCameraByMode(0) + 0x7C, menuCamera + 0x40, 12);
+    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(menuCamera + 0x3C);
+    PSMTXCopy((f32 (*)[4])menuCamera, (f32 (*)[4])(getCameraByMode(0)->view));
     graphics_relatedToVsScreen();
 }
 

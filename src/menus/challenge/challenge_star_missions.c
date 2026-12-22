@@ -11,7 +11,7 @@
 
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
-extern u8 *lbl_2_bss_1A823C;
+extern u8 *menuControlPtr;
 extern u8 challengeCaptainCharIDs[];
 
 extern u8 CharacterHandFiles[];
@@ -488,7 +488,7 @@ void fn_2_4358C(void) {
                         character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         continue;
                     }
-                    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
+                    if (*(s16 *)(menuControlPtr + 0x30) == 3) {
                         switch (type) {
                         case STAR_MISSION_TYPE_UNK_73:
                             if ((s8)menuWork[0x197843] == 0 && challengeState->opponentCaptain == target &&
@@ -518,7 +518,7 @@ void fn_2_4358C(void) {
                             }
                             break;
                         }
-                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 5) {
+                    } else if (*(s16 *)(menuControlPtr + 0x30) == 5) {
                         player = settings->_36;
                         if (type == STAR_MISSION_TYPE_UNK_65 && (s8)menuWork[0x197843] == 0 && player == charID &&
                             challengeState->difficulty >= minLevel) {
@@ -530,7 +530,7 @@ void fn_2_4358C(void) {
                                     STAR_MISSION_TRACKING_COMPLETED_SAVED;
                             }
                         }
-                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+                    } else if (*(s16 *)(menuControlPtr + 0x30) == 4) {
                         if (type == STAR_MISSION_TYPE_UNK_72 && (s8)menuWork[0x197843] == 0 &&
                             challengeState->difficulty >= minLevel &&
                             challenge_isCharRecruited(CHAR_ID_BOWSERJR) == FALSE) {
