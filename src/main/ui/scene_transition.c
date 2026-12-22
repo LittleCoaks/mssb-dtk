@@ -91,7 +91,7 @@ UIRecordDescriptor transitionRecordDescs[6] = {
     { 0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { 0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 1, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { UI_DESC_TEXT, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -292,8 +292,8 @@ void updateSceneTransition(void) {
             task->captionBlock = text_initializeNewChannel((MenuScene*)task, 4, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
             REC(task, 4)->flags |= UI_FLAG_VISIBLE;
             REC(task, 4)->rgba &= ~0xFF;
-            screenTextArray.blocks[task->captionBlock].justify = 1;
-            screenTextArray.blocks[task->captionBlock].verticalAlign = 1;
+            screenTextArray.blocks[task->captionBlock].justify = TEXT_JUSTIFY_CENTER;
+            screenTextArray.blocks[task->captionBlock].verticalAlign = TEXT_ALIGN_MIDDLE;
         }
     }
 
