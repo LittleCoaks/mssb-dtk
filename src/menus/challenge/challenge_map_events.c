@@ -162,7 +162,7 @@ void mapEvent_openNextArea(void) {
                     }
                 }
                 break;
-            case 3:
+            case CHALLENGE_CAPTAIN_DK:
                 break;
             }
             largeMenuTable->flags[MENU_REQUEST_RELOAD][15] = TRUE;

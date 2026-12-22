@@ -2258,7 +2258,7 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
             magnitude = abs16(menuWork->resultCoinTotal);
             break;
         }
-        if (magnitude == 0x2710) {
+        if (magnitude == COIN_LINE_HIDDEN) {
             overrideUIPartTexture(scene, entry->handle, 1, 0x2C, 0x17);
         } else {
             switch (entry->row) {
