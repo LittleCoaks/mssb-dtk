@@ -1173,7 +1173,7 @@ void practice_updateCompletionMenu(void) {
     case PRACTICE_COMPLETION_STATE_QUIT_PROMPT: {
         int menuResult = exitMenu_main(g_Controls[pauseControl.port].newButtonInput);
         switch (menuResult) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             if (g_Practice.progressNeedsSave != 0) {
                 messageBox_forceClosed();
                 endGame_resetSaveStage();
@@ -1182,7 +1182,7 @@ void practice_updateCompletionMenu(void) {
             }
             pauseControl.state = PRACTICE_COMPLETION_STATE_QUIT;
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PRACTICE_COMPLETION_STATE_CHOOSE;
             break;
         }
@@ -1390,7 +1390,7 @@ void practice_updatePauseMenu(void) {
     case PRACTICE_PAUSE_STATE_QUIT_PROMPT: {
         int menuResult = exitMenu_main(g_Controls[pauseControl.port].newButtonInput);
         switch (menuResult) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             pauseControl.state = PRACTICE_PAUSE_STATE_QUIT;
             if (g_Practice.progressNeedsSave != 0) {
                 messageBox_forceClosed();
@@ -1399,7 +1399,7 @@ void practice_updatePauseMenu(void) {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = PRACTICE_PAUSE_STATE_CHOOSE;
             break;
         }
