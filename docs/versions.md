@@ -189,6 +189,10 @@ These are the differences besides the rows for 50 Hz.
 
 `GYQP01` needs one more function: `pitchSetPhysicsConstants` in `pitcher.c`. Only three float registers are in the wrong order, for `veloZ`, its value before rounding, and `dz`. Until it matches, `pitcher.c` is linked from the original object.
 
+- The target has `veloZ` in f9, its value before rounding in f10 and `dz` in f11. Ours has f11, f9 and f10.
+- About 4,500 variants and the tracer didn't solve it. One form gets all three right: a separate local (`vz = pitchSpeed / pitchSpeedScaler; vz = -vz; ballVelocity.z = vz;`), a plain `dz` without `floatIdentity`, and `veloZ = floatIdentity(g_Pitcher.ballVelocity.z)`. It lacks one `fmr f3,f9` before the loop of `findFrameWhenUnhittable`, because the compiler merges the loop's variable with `veloZ`, and it breaks the USA release.
+- Next: start from that form and look for what keeps the loop's variable separate. `floatIdentity` came from the permuter, so the original is probably written differently.
+
 Two things in the config of `GYQJ01` and `GYQP01` are still open:
 
 - `nocommon menus` (see "The config files").
