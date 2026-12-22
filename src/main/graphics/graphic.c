@@ -89,7 +89,7 @@ void waitRetraceAndCopyDisp(void) {
     GXSetColorUpdate(GX_TRUE);
     VIFlush();
     GXDrawDone();
-    GXCopyDisp(g_Graphic.xfb, TRUE);
+    GXCopyDisp(g_Graphic.xfb, GX_TRUE);
 }
 
 void setNtsc480iMode(void) {
