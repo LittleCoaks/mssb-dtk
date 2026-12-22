@@ -134,7 +134,7 @@ void manageFileReadingProcess(void) {
                 }
             }
             break;
-        case 3:
+        case DVD_READ_DONE:
             g_DiskLoader.loadStatus.word = DISK_LOAD_NONE_RUNNING;
             if (g_DiskLoader.pendingBlock != NULL) {
                 freeAlignedMemoryBlock(g_DiskLoader.pendingBlock);

@@ -15,6 +15,7 @@ typedef enum _DVD_READ_STATE {
     DVD_READ_IDLE = 0,
     DVD_READ_RETRY = 1,
     DVD_READ_ACTIVE = 2,
+    DVD_READ_DONE = 3,     // the last ARAM write finished: manageFileReadingProcess frees the block
     DVD_READ_STREAM = 4
 } DVD_READ_STATE;
 
