@@ -32,7 +32,7 @@ f32 bodySim_getForceX(void);
 f32 bodySim_getForcePoint(void);
 void bodySim_drawForceParams(void);
 s32 bodySim_editForce(s32 row, u16 hold, u32 trg, u16 rep);
-void bodySim_drawSpinParams(void);
+void fn_1_1E28C(void);
 s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep);
 void bodySim_drawRod(RigidBody *rod);
 void bodySim_drawModeParams(s32 arg0);

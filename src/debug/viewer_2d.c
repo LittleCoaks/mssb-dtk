@@ -131,7 +131,7 @@ u32 DebugTexFiles[44] = {
     ASSET_TEX_DEBUG_MENU_ICONS_5,
 };
 E(u8, BOOL) lbl_1_data_FBC = TRUE;
-u16 gPage0Frame = 3;
+u16 gPage0TextureIndex = 3;
 
 static u16 lbl_1_bss_2FD6;
 static u16 lbl_1_bss_2FD4;
@@ -142,7 +142,7 @@ static DrawingSceneStruct *gPageScene;
 static void *gTextBank;
 static s32 gLoadIndex;
 static u16 lbl_1_bss_2FC2;
-static u16 gLoadFrame;
+static u16 gPage0PosIndex;
 static u16 lbl_1_bss_2FBE;
 static u16 lbl_1_bss_2FBC;
 static u16 lbl_1_bss_2FBA;
@@ -188,9 +188,9 @@ void viewer2D_texViewer(void) {
     case 0:
         relocateTextBank(gViewer2DTextBank);
         gTextBank = gViewer2DTextBank + 4;
-        gViewer2DText.fields.unk0 = 0;
-        clearBytes(gViewer2DText.fields.unk2, sizeof(gViewer2DText.fields.unk2));
-        gViewer2DText.fields.unkC = 0;
+        lbl_1_common_bss_47698.fields.unk0 = 0;
+        clearBytes(lbl_1_common_bss_47698.fields.unk2, sizeof(lbl_1_common_bss_47698.fields.unk2));
+        lbl_1_common_bss_47698.fields.unkC = 0;
         item->cursor = 0;
         gLoadIndex = 0;
         gTexturePage = 0;
@@ -431,18 +431,18 @@ void viewer2D_initPage0(void) {
         fn_8003664C(tag, 2, value / 10 + 10, 6);
     } else {
         addGraphicsElementToScene((DrawingSceneStruct *)item, gPage0AnimDesc);
-        pos = fn_80035F20(gPage0AnimDesc[0].tag, 1, gLoadFrame, -1);
+        pos = fn_80035F20(gPage0AnimDesc[0].tag, 1, gPage0PosIndex, -1);
         SCENE_REC(item, 0)->pos.x = pos->x / 2;
         SCENE_REC(item, 0)->pos.y = pos->y / 2;
         clearUIRecordFlags(1);
-        fn_8003664C(gPage0AnimDesc[0].tag, 0, gPage0Frame, 1);
-        gLoadFrame++;
-        if (gLoadFrame > 7) {
-            gLoadFrame = 0;
+        fn_8003664C(gPage0AnimDesc[0].tag, 0, gPage0TextureIndex, 1);
+        gPage0PosIndex++;
+        if (gPage0PosIndex > 7) {
+            gPage0PosIndex = 0;
         }
-        gPage0Frame++;
-        if (gPage0Frame > 9) {
-            gPage0Frame = 0;
+        gPage0TextureIndex++;
+        if (gPage0TextureIndex > 9) {
+            gPage0TextureIndex = 0;
         }
     }
     item->timer = 0;
@@ -557,9 +557,9 @@ void viewer2D_advancePage10Part(void) {
 
 // .text:0x00008C9C size:0x38
 void viewer2D_clearTextBuffer(void) {
-    gViewer2DText.fields.unk0 = 0;
-    clearBytes(gViewer2DText.fields.unk2, sizeof(gViewer2DText.fields.unk2));
-    gViewer2DText.fields.unkC = 0;
+    lbl_1_common_bss_47698.fields.unk0 = 0;
+    clearBytes(lbl_1_common_bss_47698.fields.unk2, sizeof(lbl_1_common_bss_47698.fields.unk2));
+    lbl_1_common_bss_47698.fields.unkC = 0;
 }
 
 // .text:0x00008B90 size:0x10C

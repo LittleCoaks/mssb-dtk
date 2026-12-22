@@ -13,7 +13,7 @@ typedef union ViewerResetState {
     u8 storage[0x18];
 } ViewerResetState; // mwld's common inflation gives it a 0x22D8 slot
 
-extern ViewerResetState gViewer2DText;
+extern ViewerResetState lbl_1_common_bss_47698;
 
 typedef struct SndTestState {
     /*0x00*/ u8 listener[0xC];

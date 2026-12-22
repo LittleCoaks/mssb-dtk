@@ -3595,7 +3595,7 @@ s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
 }
 
 // .text:0x0001E28C size:0x4
-void bodySim_drawSpinParams(void) {
+void fn_1_1E28C(void) {
     return;
 }
 
