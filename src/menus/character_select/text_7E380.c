@@ -552,11 +552,9 @@ void cssUnready(MenuScene *scene, s32 channel) {
                     if (i != (s8)captainPosition) {
                         CHANNEL_RECORD(scene, i, 0x4F)->flags &= ~UI_FLAG_VISIBLE;
                     } else {
-#if VERSION >= VERSION_US
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x3D)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_US
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x4F)->playMode = UI_PLAY_BACKWARD;
-#else
-                        CHANNEL_RECORD(scene, (s8)captainPosition, 0x4F)->playMode = UI_PLAY_FORWARD;
 #endif
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x4F)->flags |= UI_FLAG_VISIBLE;
                     }

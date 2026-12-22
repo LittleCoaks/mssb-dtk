@@ -466,8 +466,12 @@ void applyStarRelatedTransformations(void) {
     StarSparkParams p;
     Mtx mtx;
     Vec offset;
+#if VERSION >= VERSION_US
     Vec tmp;
     MagiBallModel* model;
+#else
+    MagiBallModel* model = &BALL_MODELS[0];
+#endif
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
@@ -476,6 +480,7 @@ void applyStarRelatedTransformations(void) {
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
     PSMTXInverse(getCameraByMode(0)->view, mtx);
     PSMTXMultVecSR(mtx, &offset, &offset);
+#if VERSION >= VERSION_US
     switch (g_Ball.currentStarSwing) {
     case CAPTAIN_STAR_TYPE_DK:
         model = &BALL_MODELS[7];
@@ -503,6 +508,11 @@ void applyStarRelatedTransformations(void) {
     offset.x += tmp.x;
     offset.y += tmp.y;
     offset.z += tmp.z;
+#else
+    offset.x += model->pos.x;
+    offset.y += model->pos.y;
+    offset.z += model->pos.z;
+#endif
     memcpy(&p.pos, &offset, sizeof(Vec));
     p.color[0] = rand() % 256;
     p.color[1] = rand() % 256;

@@ -35,11 +35,7 @@ typedef struct
 
     int BytesToRead;          // 0x338
     size_t CachedBytesToRead; // 0x33C
-#if VERSION >= VERSION_US
     int volatile ReadOffset;  // 0x340
-#else
-    int ReadOffset;  // 0x340
-#endif
     u32 bitBuffer;            // 0x344
     u8 * volatile DataWriteBottom;      // 0x348
     u8 *DataReadBottom;       // 0x34C

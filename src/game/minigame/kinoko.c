@@ -234,7 +234,7 @@ void kinoko_setRibbonHead(RibbonPoint* p, s8 bone, int frame) {
 // .text:0x0016B488 size:0x12C mapped:0x807AA51C
 void kinoko_getBonePos(Vec* pos, s8 bone) {
     if (pos == NULL) {
-        OSPanic("kinoko.c", US_JP(0x11C, 0x11D), "Ribbon Effect Pos Data None\n");
+        OSPanic("kinoko.c", US_JP(0x11C, 0x11D), US_JP("Ribbon Effect Pos Data None\n", "data none\n"));
     }
     memset(pos, 0, sizeof(Vec));
     if (!getAnimationCollisionOffset(RIBBON_STATE.playerSlot, bone, pos)) {
@@ -450,7 +450,11 @@ void kinoko_queueRibbonQuads(Ribbon* ribbon, u32* count) {
 
 // .text:0x00169984 size:0x37C mapped:0x807A8A18
 void kinoko_drawRibbons(void) {
+#if VERSION >= VERSION_US
     RibbonDepth tmp;
+#else
+    s32 tmp;
+#endif
     Mtx view;
     Vec center;
     RibbonDepth order[RIBBON_QUADS];
@@ -479,9 +483,15 @@ void kinoko_drawRibbons(void) {
     for (j = 0; j < RIBBON_QUADS - 1; j++) {
         for (i = j + 1; i < RIBBON_QUADS; i++) {
             if (order[j].z > order[i].z) {
+#if VERSION >= VERSION_US
                 memcpy(&tmp, &order[j], sizeof(RibbonDepth));
                 memcpy(&order[j], &order[i], sizeof(RibbonDepth));
                 memcpy(&order[i], &tmp, sizeof(RibbonDepth));
+#else
+                tmp = order[j].index;
+                order[j].index = order[i].index;
+                order[i].index = tmp;
+#endif
             }
         }
     }

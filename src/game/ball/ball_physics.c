@@ -1342,8 +1342,11 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
     if (g_Ball.Hit_HorizontalAngle < 0x1E0 || g_Ball.Hit_HorizontalAngle >= 0x620 ||
         (landingAngle < 0x100 && g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 10.0f) ||
         (landingAngle > 0x700 && g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 10.0f)) {
-        if (!(g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE && g_Ball.Hit_HorizontalAngle > 0x13C &&
+        if (
+#if VERSION >= VERSION_US
+            !(g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE && g_Ball.Hit_HorizontalAngle > 0x13C &&
               g_Ball.Hit_HorizontalAngle <= 0x6C4) &&
+#endif
             g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_DK && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_DIDDY &&
             (u8)(g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_YOSHI) > 1 &&
             (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - 5.0f ||
@@ -2187,7 +2190,9 @@ void processBallInAir_Landed(void) {
         g_Ball.knockoutProcessedFlag = 0;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
         g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
+#if VERSION >= VERSION_US
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
+#endif
         g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
     } else {
         g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
@@ -3179,8 +3184,10 @@ void setValsForPlantCatches(void) {
         g_Ball.currentStarSwing = 0;
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
         g_Ball.someCollisionInd = 1;
+#if VERSION >= VERSION_US
         g_Ball.warioWaluGarlicIsActive = 0;
         g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = 0;
+#endif
         g_Ball.physicsSubstruct.acceleration.x = lbl_3_rodata_590;
         g_Ball.physicsSubstruct.acceleration.y = lbl_3_rodata_590;
         g_Ball.physicsSubstruct.acceleration.z = lbl_3_rodata_590;
@@ -3212,6 +3219,7 @@ void ballState_thrown_to_holding(void) {
 }
 
 // .text:0x00006530 size:0x78 mapped:0x806455C4
+#if VERSION >= VERSION_US
 void chompCollision_processStarHitVariables(void) {
     g_Ball.someCollisionInd = 1;
     if (g_Ball.ballState == BALL_STATE_THROWN) {
@@ -3227,3 +3235,4 @@ void chompCollision_processStarHitVariables(void) {
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;
     processFielderAutoCatch();
 }
+#endif

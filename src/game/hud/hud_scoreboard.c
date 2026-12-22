@@ -2293,7 +2293,7 @@ void scoutMissionProgress_init(void) {
                     REC(scene, slot)->frame = 0;
                     achieved = *(const s8*)&scoutState.entries[i].achieved;
                     if (k < achieved) {
-                        REC(scene, slot)->frame = 1 << 16;
+                        REC(scene, slot)->frame = US_JP(1, 60) << 16;
                     } else if (k < scoutState.entries[i].amount + achieved) {
                         if (scene->unk1C == 2) {
                             REC(scene, slot)->frame = 40 << 16;
@@ -2345,7 +2345,7 @@ void scoutMissionProgress_update(void) {
             for (i = 0; i < scene->unk1A; i++) {
                 for (k = 1; k <= 5; k++) {
                     if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
-                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = 60 << 16;
+                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = US_JP(60, 1) << 16;
                     }
                 }
             }
@@ -2733,10 +2733,10 @@ void scoreTicker_update(HudDigitScene* scene) {
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
             REC_PREV_AT((scene), 6, (col))->elementIndex = lbl_3_data_F1FC[0];                              \
-            load_Icon((scene), (col) + 5, 1, 0xC4, (runs));                                                 \
+            load_Icon((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs));                                    \
         } else {                                                                                            \
-            load_Icon((scene), (col) + 5, 2, 0xC4, (runs) % 10);                                            \
-            load_Icon((scene), (col) + 5, 1, 0xC4, (runs) / 10);                                            \
+            load_Icon((scene), (col) + 5, 2, US_JP(0xC4, 0xBE), (runs) % 10);                               \
+            load_Icon((scene), (col) + 5, 1, US_JP(0xC4, 0xBE), (runs) / 10);                               \
         }                                                                                                   \
         if ((inning) < animRelated[0xCF] || ((inning) == animRelated[0xCF] && animRelated[0xD0] != 0)) {    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
@@ -2747,20 +2747,20 @@ void scoreTicker_update(HudDigitScene* scene) {
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
                     (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {             \
-                    load_Icon((scene), (col) + 0x10, 2, 0xC4, 0xB);                                         \
-                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                    load_Icon((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), 0xB);                            \
+                    load_Icon((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));                         \
                 } else {                                                                                    \
                     REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                   \
-                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                    load_Icon((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs));                         \
                 }                                                                                           \
             } else {                                                                                        \
-                load_Icon((scene), (col) + 0x10, 2, 0xC4, (runs) % 10);                                     \
-                load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs) / 10);                                     \
+                load_Icon((scene), (col) + 0x10, 2, US_JP(0xC4, 0xBE), (runs) % 10);                        \
+                load_Icon((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), (runs) / 10);                        \
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                           \
-            load_Icon((scene), (col) + 0x10, 1, 0xC4, 10);                                                  \
+            load_Icon((scene), (col) + 0x10, 1, US_JP(0xC4, 0xBE), 10);                                     \
         }                                                                                                   \
     } while (0)
 

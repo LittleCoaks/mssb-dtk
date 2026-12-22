@@ -82,9 +82,6 @@ static u8 lbl_3_bss_AF18[0x200];
 static Vec lbl_3_bss_AF0C;
 static f32 lbl_3_bss_AF08;
 static f32 lbl_3_bss_AF04;
-#if VERSION <= VERSION_JP
-static f32 lbl_3_bss_AF04_GYQJ01;
-#endif
 static f32 lbl_3_bss_AF00;
 static s32 lbl_3_bss_AEFC;
 static s32 lbl_3_bss_AEF8;

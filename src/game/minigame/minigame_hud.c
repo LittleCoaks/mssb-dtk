@@ -1545,7 +1545,11 @@ void minigameHudCharSelectUpdate(void) {
         }
     }
     for (i = 0; i < 4; i++) {
+#if VERSION >= VERSION_US
         if (g_Minigame.selectSlotState[i] >= 0 && g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].charReadyInd != 0) {
+#else
+        if (g_Minigame.selectSlotState[i] >= 0 && g_Minigame.selectSlots[i].charID >= 0) {
+#endif
             if (g_Minigame.selectSlots[i].charID != (HUD_RECORD_AT(scene, 62, i)->frame >> 16)) {
                 HUD_RECORD_AT(scene, 42, i)->frame = 0;
                 HUD_RECORD_AT(scene, 46, i)->frame = 0;

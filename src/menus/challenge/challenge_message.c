@@ -79,12 +79,12 @@ extern MenuScriptState *menuWork;
 extern struct {
     /* 0x000000 */ u8 _000000[0x162658];
     /* 0x162658 */ u8 _162658;
-    /* 0x162659 */ u8 _162659[0x162687 - 0x162659];
+    /* 0x162659 */ u8 _162659[US_JP(0x162687, 0x162686) - 0x162659];
     /* 0x162687 */ u8 windowActive[2];
     /* 0x162689 */ u8 _162689;
-    /* 0x16268A */ u8 _16268A[0x162842 - 0x16268A];
+    /* 0x16268A */ u8 _16268A[0x162842 - US_JP(0x16268A, 0x162689)];
     /* 0x162842 */ u8 _162842;
-    /* 0x162843 */ u8 _162843[0x162871 - 0x162843];
+    /* 0x162843 */ u8 _162843[US_JP(0x162871, 0x162870) - 0x162843];
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
     /* 0x162873 */ u8 _162873;
@@ -6850,10 +6850,10 @@ s32 menuMessageScript612[9] = {
 s32 menuMessageScript613[9] = {
     MSG_BEGIN,
     MSG_TEXT_NO_BUTTON_0(US_JP(852, 856)),
-    MSG_SHOW_CHOICES,
+    US_JP(MSG_SHOW_CHOICES, MSG_SHOW_GROUP_63),
     MSG_WAIT(3),
     MSG_CHOOSE_2,
-    MSG_HIDE_CHOICES,
+    US_JP(MSG_HIDE_CHOICES, MSG_HIDE_GROUP_63),
     MSG_END,
 };
 
@@ -7871,7 +7871,7 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_START_YES_NO:
             SCRIPT->_1972B4 = SCRIPT->pc[1];
-            SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
+            SCRIPT->_1972B6 = US_JP(lbl_2_data_38CC[SCRIPT->_1972B4], 0);
             SCRIPT->_1972B7 = 0;
             child = insertSceneTask(fn_2_39408, 2);
             *(s8 *)&child->unk_28 = 0;

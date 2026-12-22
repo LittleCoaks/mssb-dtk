@@ -8721,7 +8721,9 @@ void fn_2_24800(void) {
     s32 i;
     s32 j;
     s16 mode;
+#if VERSION >= VERSION_US
     s16 sel;
+#endif
     Vec pos;
 
     fn_2_6ACF4();
@@ -8735,13 +8737,16 @@ void fn_2_24800(void) {
     if (mode == 0) {
         fn_2_6ABFC(0, fn_2_4C3D8(challengeState->captain));
     } else if (mode != 4) {
+#if VERSION >= VERSION_US
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
             (sel = challengeState->_16C2) == 0xB && mode == 3) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
             fn_2_6AABC(0, &pos);
-        } else {
+        } else
+#endif
+        {
             fn_2_6ABFC(0, challengeState->_16C2);
         }
     }
@@ -9175,12 +9180,12 @@ void challenge_boardMain(void) {
         largeMenuTable[0x160000 + 0x2659] = 1;
         largeMenuTable[0x160000 + 0x265A] = 1;
         largeMenuTable[0x160000 + 0x265B] = 1;
-        largeMenuTable[0x160000 + 0x2676] = 1;
-        largeMenuTable[0x160000 + 0x2677] = 1;
-        largeMenuTable[0x160000 + 0x2678] = 1;
+        largeMenuTable[0x160000 + US_JP(0x2676, 0x2675)] = 1;
+        largeMenuTable[0x160000 + US_JP(0x2677, 0x2676)] = 1;
+        largeMenuTable[0x160000 + US_JP(0x2678, 0x2677)] = 1;
         largeMenuTable[0x160000 + 0x265F] = 1;
         largeMenuTable[0x160000 + 0x2663] = 1;
-        largeMenuTable[0x160000 + 0x268A] = 1;
+        largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 1;
         SCENE_STATE = 0xC;
         break;
     case 12:
@@ -9262,8 +9267,8 @@ void challenge_boardMain(void) {
         break;
     case 16:
         largeMenuTable[0x160000 + 0x2842] = 1;
-        largeMenuTable[0x160000 + 0x2871] = 1;
-        largeMenuTable[0x160000 + 0x2872] = 1;
+        largeMenuTable[0x160000 + US_JP(0x2871, 0x2870)] = 1;
+        largeMenuTable[0x160000 + US_JP(0x2872, 0x2871)] = 1;
         NEW_CHILD(fn_2_38538)
         SCENE_STATE = 0x11;
         break;
@@ -10140,7 +10145,7 @@ void challenge_boardMain(void) {
         break;
     case 76:
         WORK_S16(0x72B4) = 6;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[6];
+        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[6], 0);
         WORK_U8(0x72B7) = 0;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x4D;
@@ -10169,7 +10174,7 @@ void challenge_boardMain(void) {
         break;
     case 80:
         WORK_S16(0x72B4) = 7;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[7];
+        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[7], 0);
         WORK_U8(0x72B7) = 0;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x51;
@@ -10189,7 +10194,7 @@ void challenge_boardMain(void) {
     }
     case 82:
         WORK_S16(0x72B4) = 8;
-        WORK_U8(0x72B6) = lbl_2_data_38CC[8];
+        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[8], 2);
         WORK_U8(0x72B7) = 1;
         NEW_CHILD(fn_2_39408)
         SCENE_STATE = 0x53;

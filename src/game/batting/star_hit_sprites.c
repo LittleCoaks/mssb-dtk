@@ -206,11 +206,15 @@ void updatePitcherChargeEffect(void) {
 // .text:0x0006A414 size:0x428 mapped:0x806A94A8
 void animateStarHits_Pitches(void) {
     if (g_Pitcher.pitchTotalTimeCounter <= 0) {
+#if VERSION >= VERSION_US
         if (animRelated.captainStarEffect != CAPTAIN_STAR_EFFECT_NONE) {
             captainStarEffect_stop();
             animRelated.captainStarEffect = CAPTAIN_STAR_EFFECT_NONE;
         }
         return;
+#else
+        return;
+#endif
     }
     if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
         queueStarPitchEffect(0, g_Pitcher.starPitchType, g_Pitcher.windupCountdownUntilBallReleased);

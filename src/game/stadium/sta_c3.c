@@ -704,8 +704,10 @@ E(u8, BOOL) tryPlantCatchAndBeginSpitAim(YoshiPlantObj* plant) {
         aimDir.x = sinf_kludge(0.017453292f * plant->spitAngle);
         aimDir.y = 0.0f;
         aimDir.z = -cosf_kludge(0.017453292f * plant->spitAngle);
+#if VERSION >= VERSION_US
         PSVECNormalize(&facing, &facing);
         PSVECNormalize(&aimDir, &aimDir);
+#endif
         rad = acos(PSVECDotProduct(&facing, &aimDir));
         ang = rad;
         if (ang) {

@@ -694,7 +694,9 @@ void practiceLogicRelatedPause(void) {
     }
 }
 
+#if VERSION >= VERSION_US
 #pragma dont_inline on
+#endif
 void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
     s32 menu = 0;
@@ -704,7 +706,9 @@ void practiceMenuLogic(void) {
     }
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
+#if VERSION >= VERSION_US
         if (g_Practice.currentMessageDoneTyping != 0) {
+#endif
             switch (practiceCompletionMenu_actions[menu].actions[pauseControl.cursor]) {
             case 0:
                 pauseControl.state = 0xA;
@@ -721,7 +725,9 @@ void practiceMenuLogic(void) {
                 break;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+#if VERSION >= VERSION_US
         }
+#endif
     } else if (input->_08 & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {

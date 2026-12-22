@@ -1035,6 +1035,7 @@ void soundControl(void) {
                 return;
             }
             if (!g_d_GameSettings.exhibitionMatchInd) {
+#if VERSION >= VERSION_US
                 if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
                     g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
                     if (g_Minigame.winLossResult == 1) {
@@ -1042,7 +1043,9 @@ void soundControl(void) {
                     } else {
                         track = 0xD;
                     }
-                } else {
+                } else
+#endif
+                {
                     roster = g_Minigame.soloPlayerSlot;
                     if (g_Minigame.playerSlots.rank[roster] == 1 &&
                         g_Minigame.challenge_minigame_haven_tWonYetIndicator == 0) {

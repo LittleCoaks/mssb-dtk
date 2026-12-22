@@ -2320,6 +2320,12 @@ void minigameFieldingRelated_collisions(void) {
     int currentTeam;
     int collided;
     VecXYZ scratch;
+#if VERSION <= VERSION_JP
+    f32 outerX;
+    f32 outerZ;
+    f32 innerX;
+    f32 innerZ;
+#endif
 
     for (i = 0; i < 8; i++) {
         outer = &g_Fielders[i];
@@ -2339,6 +2345,12 @@ void minigameFieldingRelated_collisions(void) {
             dzSq = dz * dz;
             dist = fielderSqrt(dxSq + dzSq);
 
+#if VERSION <= VERSION_JP
+            outerX = outer->pos.x;
+            outerZ = outer->pos.z;
+            innerX = inner->pos.x;
+            innerZ = inner->pos.z;
+#endif
             sumRadius = fielderCollisionRadius_ByWeight[outer->Weight] + fielderCollisionRadius_ByWeight[inner->Weight];
             if (!(dist < sumRadius)) {
                 continue;
@@ -2350,9 +2362,11 @@ void minigameFieldingRelated_collisions(void) {
             nx = cx - outer->pos.x;
             nz = cz - outer->pos.z;
             dist = fielderSqrt(nx * nx + nz * nz);
+#if VERSION >= VERSION_US
             if (!(dist > 0.0f)) {
                 continue;
             }
+#endif
             nx /= dist;
             nz /= dist;
 
@@ -2401,13 +2415,13 @@ void minigameFieldingRelated_collisions(void) {
 
             collided = updateFielderPosition_checkFielderCollision(i, &scratch);
             if (collided != 0) {
-                outer->pos.x = outer->posXLastFrame;
-                outer->pos.z = outer->posZLastFrame;
+                outer->pos.x = US_JP(outer->posXLastFrame, outerX);
+                outer->pos.z = US_JP(outer->posZLastFrame, outerZ);
             }
             collided = updateFielderPosition_checkFielderCollision(j, &scratch);
             if (collided != 0) {
-                inner->pos.x = inner->posXLastFrame;
-                inner->pos.z = inner->posZLastFrame;
+                inner->pos.x = US_JP(inner->posXLastFrame, innerX);
+                inner->pos.z = US_JP(inner->posZLastFrame, innerZ);
             }
         }
     }
@@ -3399,11 +3413,13 @@ int fielderMovement_updateWallBounceApproach(int fielderIndex, f32* outX, f32* o
         return 0;
     }
 
+#if VERSION >= VERSION_US
     if (g_Ball.someCollisionInd) {
         fielder->aiDistToStandFromWallCollision = 0;
         return 0;
     }
 
+#endif
     if (flag == 0) {
         fielder->xPos5mAwayFromBallsCollisionSpotOnWall = *outX;
         fielder->zPos5mAwayFromBallsCollisionSpotOnWall = *outZ;
@@ -8922,10 +8938,12 @@ void autoMovement21_23_humanControlInitialSelectedFielders(int fielderIndex) {
             }
             fielder->movementAngle = angle;
 
+#if VERSION >= VERSION_US
             if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 &&
                 angle >= 0 && fielder->framesSinceStartedMoving > 10) {
                 g_FieldingLogic.somethingForTryingTagOutTargetBase = -1;
             }
+#endif
 
             if (angle >= 0) {
                 FielderDash* dash = g_FieldingLogic.dashPtr;
@@ -9069,6 +9087,7 @@ void updateHumanFielderMovementAngle(int fielderIndex) {
     }
     fielder->movementAngle = angle;
 
+#if VERSION >= VERSION_US
     if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0) {
         if (angle >= 0) {
             if (fielder->framesSinceStartedMoving > 10) {
@@ -9077,6 +9096,7 @@ void updateHumanFielderMovementAngle(int fielderIndex) {
         }
     }
 
+#endif
     if (angle < 0) {
         return;
     }
@@ -12504,7 +12524,10 @@ void fielding_prePitchAutomovement(void) {
     int i;
     InMemFielder* fielder;
 
-    if (pauseControl.isPaused == 0) {
+#if VERSION >= VERSION_US
+    if (pauseControl.isPaused == 0)
+#endif
+    {
         setFieldersAutoCoordsToStartingPositions();
 
         for (i = 2; i < 9; i++) {
@@ -14559,10 +14582,12 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
         return 0;
     }
 
+#if VERSION >= VERSION_US
     if (g_Ball.AtBat_ContactResult == -1) {
         return 0;
     }
 
+#endif
     if (g_Ball.framesSinceHit >= fielder->lockoutDuration + 5) {
     if (fielder->AI_Ind == 0) {
         if (fielder->wallActionAbility == 2) {
@@ -15310,8 +15335,12 @@ void catchAnimationProgression(int fielderIndex) {
 void finishFielderCatchAnimation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
+#if VERSION >= VERSION_US
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && fielderIndex != g_FieldingLogic.selectedFielder &&
         fielderIndex != -1) {
+#else
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && fielderIndex != -1) {
+#endif
         setFielderAutoMovement(fielderIndex, AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
     }
 
@@ -15500,8 +15529,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         fielder->stunFramesOnFireBall = (&g_hitShorts.fireballStunFrames)[g_Batter.lightFireballStunID];
     }
 
+#if VERSION >= VERSION_US
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding &&
         g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
+#else
+    if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
+#endif
         if (g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
             starMissionsQuantityBased(STAR_MISSION_EVENT_BALL_FIELDED, fielder->rosterLocation);
         }
