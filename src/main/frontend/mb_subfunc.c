@@ -516,19 +516,19 @@ void playStream(u8 streamId) {
         id = streamId;
         jukeboxSetVolume(streamVolumes[id][0], streamVolumes[id][0]);
         if (id == 12) {
-            jukeboxSetMode(0);
+            jukeboxSetMode(JUKEBOX_MODE_STOP_AT_END);
         } else {
-            jukeboxSetMode(2);
+            jukeboxSetMode(JUKEBOX_MODE_REPEAT_TRACK);
         }
         jukeboxQueueTrackUnchecked((char**)&streamDescriptors[id], &jukeboxWork[id], 0, NULL);
-        jukeboxCmd(4);
-        jukeboxCmd(1);
+        jukeboxCmd(JUKEBOX_CMD_NEXT);
+        jukeboxCmd(JUKEBOX_CMD_PLAY);
     }
 }
 
 void stopMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
-        jukeboxCmd(3);
+        jukeboxCmd(JUKEBOX_CMD_STOP);
         // Likely a bug: nothing in this unit queues a track from this array.
         jukeboxRemoveTrack(&unqueuedStreamTracks[index]);
     }
