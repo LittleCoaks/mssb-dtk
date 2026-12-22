@@ -1216,7 +1216,7 @@ void minigameHudBannerInit(void) {
         } else {
             element = minigameHudBannerElements[1];
         }
-    } else if (g_Practice.practiceMenuScreen == 6) {
+    } else if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
         element = minigameHudBannerElements[4];
     } else {
         element = minigameHudBannerElements[3];
@@ -1255,7 +1255,7 @@ void minigameHudBannerUpdate(void) {
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_MENU) {
             goto remove;
         }
-        if (g_Practice.practiceMenuScreen == 6) {
+        if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
             element = minigameHudBannerElements[4];
         } else {
             element = minigameHudBannerElements[3];
@@ -1326,7 +1326,7 @@ void minigameHudSelectInfoUpdate(void) {
     }
     mode = g_d_GameSettings.GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceMenuScreen == 6) {
+        if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
             goto remove;
         }
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_MENU) {
@@ -1366,7 +1366,7 @@ void minigameHudSelectInfoUpdate(void) {
         }
     } else if (scene->state == MINIGAME_SELECT_INFO_STATE_IDLE) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (g_Practice.practiceMenuScreen == 5 && g_Practice.practiceState == PRACTICE_STATE_3) {
+            if (g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_FREEPLAY && g_Practice.practiceState == PRACTICE_STATE_3) {
                 scene->state = MINIGAME_SELECT_INFO_STATE_SLIDE_OUT;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
@@ -3628,7 +3628,7 @@ void minigameHudBodStreak(void) {
     case MINIGAME_HUD_STATE_UPDATE:
         if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT
             && g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] >= 2) {
-            HUD_RECORD(scene, 0)->frame = (g_Batter.batterHand != 0) << 16;
+            HUD_RECORD(scene, 0)->frame = (g_Batter.batterHand != BATTING_HAND_RIGHT) << 16;
             n = g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0];
             if (n > 99) {
                 n = 99;
@@ -3950,7 +3950,7 @@ void minigameHudBodDistance(void) {
             } else {
                 minigameHudSeekRecordFrame(scene, 0, 10);
             }
-            if (g_Ball.deadBallReason != 0 && g_Ball.bODQualifyingHitInd != 0) {
+            if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE && g_Ball.bODQualifyingHitInd != 0) {
                 diff = g_Ball.Hit_HorizontalPower - scene->_20;
                 if (diff != 0) {
                     if (diff / 4 != 0) {
@@ -3959,7 +3959,7 @@ void minigameHudBodDistance(void) {
                         scene->_20 += diff / __abs(diff);
                     }
                 }
-            } else if (g_Ball.AtBat_ContactResult != 1 && g_Ball.hitWallInd == 0) {
+            } else if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_LANDED && g_Ball.hitWallInd == 0) {
                 scene->_20 = g_Ball.ballDistanceFromHome;
             }
             n = scene->_20;
@@ -4027,7 +4027,7 @@ void minigameHudBodPitchRoulette(void) {
         }
         break;
     case MINIGAME_BOD_PITCH_ROULETTE_STATE_CHOOSE:
-        if (g_Batter.batterHand != 0) {
+        if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
             HUD_RECORD(scene, 0)->elementIndex = US_JP(0x156, 0x158);
             HUD_RECORD(scene, 1)->elementIndex = US_JP(0x153, 0x155);
             HUD_RECORD(scene, 6)->elementIndex = US_JP(0x151, 0x153);
@@ -4572,7 +4572,7 @@ void minigameHudBarrelBatterChargeMeter(void) {
     case MINIGAME_HUD_STATE_SETUP:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudBarrelBatterChargeMeterRecords);
         i = 0;
-        HUD_RECORD(scene, 0)->elementIndex = US_JP(0x120, 0x122) + (g_Batter.batterHand != 0 ? -1 : 0);
+        HUD_RECORD(scene, 0)->elementIndex = US_JP(0x120, 0x122) + (g_Batter.batterHand != BATTING_HAND_RIGHT ? -1 : 0);
         do {
             j = 1;
             do {

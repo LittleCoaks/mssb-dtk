@@ -1378,20 +1378,20 @@ void toyFieldPause(void) {
         pauseControl.stateFrames = 0;
         break;
     case TOY_FIELD_PAUSE_STATE_RESUME:
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_RESUME_WAIT:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             SetGameStatus(GAME_STATUS_AT_BAT);
         }
         break;
     case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY:
-        pauseControl.optionListExit = 1;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_ANIMATE;
         pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT:
-        if (pauseControl.optionListExit == 3) {
+        if (pauseControl.optionListExit == OPTION_LIST_EXIT_DONE) {
             pauseControl.helpTopic = 2;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
             SetGameStatus(GAME_STATUS_HOW_TO_PLAY_SCREEN);
@@ -1416,7 +1416,7 @@ void toyFieldPause(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_d_GameSettings._13 = 1;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
@@ -1502,7 +1502,7 @@ void toyFieldPostMenu(void) {
     case TOY_FIELD_PAUSE_STATE_POST_EXIT: {
         BOOL start;
         hugeAnimStruct._307A = 0;
-        pauseControl.optionListExit = 2;
+        pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         start = FALSE;
         if (pauseControl.cursor == 0) {
             SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -1541,7 +1541,7 @@ void toyFieldPostMenu(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl.optionListExit = 2;
+            pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }

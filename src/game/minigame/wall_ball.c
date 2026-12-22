@@ -921,9 +921,9 @@ void wallBallCalc_WallsBroken(void) {
     if (g_Ball.pitchHangtimeCounter != 1) return;
 
     g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[3];
-    if (g_Pitcher.ChargePitchType == 3) {
+    if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
         g_Minigame.wallBallPitchPower = wallBall_pitchPowerAndCoinTable[2];
-    } else if (g_Pitcher.ChargePitchType >= 2) {
+    } else if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
         g_Minigame.wallBallPitchPower = (s16)LinearInterpolateToNewRange(
             g_Pitcher.pitchChargeUp, 0.0f, 1.0f, (f32)wallBall_pitchPowerAndCoinTable[0], (f32)wallBall_pitchPowerAndCoinTable[1]);
     }

@@ -1494,11 +1494,11 @@ void toyFieldHud_pointsChange(void) {
                             OFFSCREEN_RECORD_AT(scene, 1, i)->frame = 0;
                         }
                     } else if (points >= 100) {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != 0 ? 0 : 3) + 2) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 2) << 16;
                     } else if (points >= 10) {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != 0 ? 0 : 3) + 1) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = ((g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) + 1) << 16;
                     } else {
-                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = (g_Batter.batterHand != 0 ? 0 : 3) << 16;
+                        OFFSCREEN_RECORD_AT(scene, 1, i)->frame = (g_Batter.batterHand != BATTING_HAND_RIGHT ? 0 : 3) << 16;
                     }
                     overrideUIPartTexture(scene, 5 + i * 4, 1, icon, 0xB);
                     overrideUIPartTexture(scene, 6 + i * 4, 1, icon, points % 1000 / 100);
