@@ -57,6 +57,20 @@ typedef enum _PRACTICE_SCRIPT_OP {
     PRACTICE_OP_END = 0x7F00
 } PRACTICE_SCRIPT_OP;
 
+// The actions in practiceCompletionMenu_actions.
+typedef enum _PRACTICE_COMPLETION_ACTION {
+    PRACTICE_COMPLETION_ACTION_NEXT_LEVEL = 0,
+    PRACTICE_COMPLETION_ACTION_RETRY = 1,
+    PRACTICE_COMPLETION_ACTION_PRACTICE_MENU = 2,
+    PRACTICE_COMPLETION_ACTION_QUIT = 3,
+} PRACTICE_COMPLETION_ACTION;
+
+// Values of instructionComplete_readyToAdvance while an instruction waits for the A button.
+typedef enum _INSTRUCTION_WAIT {
+    INSTRUCTION_WAIT_FOR_A_FROZEN = 1, // the game is frozen while the player reads
+    INSTRUCTION_WAIT_FOR_A = 2,
+} INSTRUCTION_WAIT;
+
 #define SCRIPT_FRAMES(n) (0x8000 | (n))
 #define SCRIPT_TEXT(id) (0xB000 | (id))
 
@@ -1180,16 +1194,16 @@ void practiceMenuLogic(void) {
         if (g_Practice.currentMessageDoneTyping != 0) {
 #endif
             switch (practiceCompletionMenu_actions[menu].actions[pauseControl.cursor]) {
-            case 0:
+            case PRACTICE_COMPLETION_ACTION_NEXT_LEVEL:
                 pauseControl.state = PRACTICE_COMPLETION_STATE_NEXT_LEVEL_FADE;
                 break;
-            case 1:
+            case PRACTICE_COMPLETION_ACTION_RETRY:
                 pauseControl.state = PRACTICE_COMPLETION_STATE_RETRY_FADE;
                 break;
-            case 2:
+            case PRACTICE_COMPLETION_ACTION_PRACTICE_MENU:
                 pauseControl.state = PRACTICE_COMPLETION_STATE_PRACTICE_MENU_FADE;
                 break;
-            case 3:
+            case PRACTICE_COMPLETION_ACTION_QUIT:
                 exitMenu_resetFrame();
                 pauseControl.state = PRACTICE_COMPLETION_STATE_QUIT_PROMPT;
                 break;
@@ -1687,7 +1701,7 @@ void playPracticeCPUInputs(void) {
             g_Practice.currentMessageDoneTyping = 0;
             g_Practice.instructionNumber++;
         }
-        if (g_Practice.instructionComplete_readyToAdvance == 1) {
+        if (g_Practice.instructionComplete_readyToAdvance == INSTRUCTION_WAIT_FOR_A_FROZEN) {
             g_System.animationsFrozen = 1;
         }
         g_Practice.skipPracticeFrameInd = 1;
@@ -1741,11 +1755,11 @@ void playPracticeCPUInputs(void) {
             g_Practice.commandIndex++;
             return;
         case PRACTICE_OP_WAIT_FOR_A_FROZEN:
-            g_Practice.instructionComplete_readyToAdvance = 1;
+            g_Practice.instructionComplete_readyToAdvance = INSTRUCTION_WAIT_FOR_A_FROZEN;
             g_Practice.commandIndex++;
             return;
         case PRACTICE_OP_WAIT_FOR_A:
-            g_Practice.instructionComplete_readyToAdvance = 2;
+            g_Practice.instructionComplete_readyToAdvance = INSTRUCTION_WAIT_FOR_A;
             g_Practice.commandIndex++;
             return;
         case PRACTICE_OP_BATTING_PRESS:

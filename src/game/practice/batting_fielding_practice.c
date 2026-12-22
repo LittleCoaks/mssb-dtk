@@ -18,6 +18,13 @@
 #include "main/ui/File_0x800204cc.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_battingFieldingPractice
 #include "header_rep_data.h"
+
+// g_Practice.fieldingPlayStatus: whether a fielding practice play has counted toward the goal yet.
+typedef enum _FIELDING_PLAY_STATUS {
+    FIELDING_PLAY_PENDING = 0,
+    FIELDING_PLAY_COUNTED = 1,
+    FIELDING_PLAY_TIMED_OUT = 2,
+} FIELDING_PLAY_STATUS;
 #include "HugeAnimStruct.h"
 #include "game/math/game_math.h"
 #include "game/practice/practice_menu.h"
@@ -78,7 +85,7 @@ void fieldingPracticeSetup(void) {
         do {
             setFielderValues(i, i);
             i++;
-        } while (i < 9);
+        } while (i < PLAYERS_PER_TEAM);
         setInMemBatterConstants(0);
         initializeInMemRunner(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
@@ -236,7 +243,7 @@ void fieldingPracticeBeginPlay(void) {
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
     g_Practice.hitVariablesSetIndicator = FALSE;
-    g_Practice.fieldingPlayStatus = 0;
+    g_Practice.fieldingPlayStatus = FIELDING_PLAY_PENDING;
     g_Practice.fieldingSprintMaxed = FALSE;
     g_BallsStrikesOuts.outs = 0;
     g_Practice.frames_sincePlayStart = 0;
@@ -283,60 +290,60 @@ void fieldingPracticeCheckPlayEnd(void) {
             g_FieldingLogic.playOverCounter = 0;
             return;
         }
-    } else if (g_Practice.fieldingPlayStatus != 2) {
+    } else if (g_Practice.fieldingPlayStatus != FIELDING_PLAY_TIMED_OUT) {
         if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
             if (g_Ball.numThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[1];
-                if (g_Practice.fieldingPlayStatus == 0) {
-                    g_Practice.fieldingPlayStatus = 1;
+                if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
                     g_Practice.goalProgress++;
                 }
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
-            if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == 1) {
+            if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == FIELDING_PLAY_COUNTED) {
                 playEndFrame = fieldingPractice_frameThresholds[2];
-                if (g_Practice.fieldingPlayStatus == 0) {
-                    g_Practice.fieldingPlayStatus = 1;
+                if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
                     g_Practice.goalProgress++;
                 }
             }
             if (g_Runners[0].currentBase >= 1) {
                 if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                     playEndFrame = fieldingPractice_frameThresholds[2];
-                    if (g_Practice.fieldingPlayStatus == 0) {
-                        g_Practice.fieldingPlayStatus = 1;
+                    if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
+                        g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
                     }
                 }
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_SPRINT) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[3];
-                if (g_Practice.fieldingPlayStatus == 0) {
+                if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_Practice.fieldingSprintMaxed != 0) {
                         g_Practice.goalProgress++;
                     }
-                    g_Practice.fieldingPlayStatus = 1;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
                 }
             } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[4]) {
-                g_Practice.fieldingPlayStatus = 2;
+                g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_DIVE) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[5];
-                if (g_Practice.fieldingPlayStatus == 0) {
+                if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
-                    g_Practice.fieldingPlayStatus = 1;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
                 }
             } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[6]) {
-                g_Practice.fieldingPlayStatus = 2;
+                g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         }
         if (g_Practice.goalProgress >= guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
             g_Practice.goalReachedInd = TRUE;
         }
-        if (g_Practice.fieldingPlayStatus == 0) {
+        if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
             return;
         }
     }

@@ -61,17 +61,17 @@ void practiceMenu(void) {
     } else {
         SATURATING_INCREMENT_U16(g_Practice.practiceMenu_framesOnCurrMenuScreen);
         switch (g_Practice.practiceMenuScreen) {
-        case 0:
+        case PRACTICE_MENU_SCREEN_TYPE_SELECT:
             practice_mainMenu_stateHandling();
             break;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
+        case PRACTICE_MENU_SCREEN_PITCHING:
+        case PRACTICE_MENU_SCREEN_BATTING:
+        case PRACTICE_MENU_SCREEN_FIELDING:
+        case PRACTICE_MENU_SCREEN_BASERUNNING:
+        case PRACTICE_MENU_SCREEN_FREEPLAY:
             practice_subMenu_stateHandling();
             break;
-        case 6:
+        case PRACTICE_MENU_SCREEN_CHARACTER_SELECT:
             practiceMenu_characterSelectStateHandling();
             break;
         }
@@ -382,7 +382,7 @@ void practiceMenu_characterSelectStateHandling(void) {
     if (g_GameLogic.gameStatusStep <= 2) {
         int slot;
 
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < MINIGAME_PLAYER_COUNT; slot++) {
             g_Minigame.selectSlots[slot].charReadyPrevInd = g_Minigame.selectSlots[slot].charReadyInd;
             g_Minigame.selectSlots[slot].charReadyInd = TRUE;
         }
@@ -390,16 +390,16 @@ void practiceMenu_characterSelectStateHandling(void) {
 
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0: {
-        int slots[4];
+        int slots[MINIGAME_PLAYER_COUNT];
         int i;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             slots[i] = FALSE;
         }
         slots[g_Practice.playerPort] = TRUE;
         charGrid_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
         charGrid_setCursors(0, 0, 0, 0, 0, 0);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             CharacterStats* player;
 
             g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
@@ -414,7 +414,7 @@ void practiceMenu_characterSelectStateHandling(void) {
         g_GameLogic.framesInGameStatus_copy = 0;
         g_Practice.characterLoadStarted = FALSE;
         g_Practice.practiceState++;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             g_Minigame.charLoadPending[i] = TRUE;
         }
         break;
@@ -483,7 +483,7 @@ void practiceMenu_characterSelectStateHandling(void) {
 void practiceMenu_updateCharacterSelect(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         InputStruct* input;
 
         if (i != g_Practice.playerPort) {
