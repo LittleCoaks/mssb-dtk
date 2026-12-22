@@ -20,9 +20,6 @@
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
-// Actor slot of the CPU batter, as in batter.c.
-#define BATTER_ACTOR_INDEX 9
-
 // Which captain star swing or star pitch effect is playing.
 typedef enum _CAPTAIN_STAR_EFFECT {
     /* 0 */ CAPTAIN_STAR_EFFECT_NONE,
@@ -126,7 +123,7 @@ void updateBatterChargeEffect(void) {
     if (g_d_GameSettings.minigamesEnabled != FALSE) {
         actor = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
     } else {
-        actor = BATTER_ACTOR_INDEX;
+        actor = ACTOR_SLOT_BATTER;
     }
     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
         if (g_Batter.chargeFrames == 1) {
@@ -296,7 +293,7 @@ void dryBonesHitByPitch_update(void) {
     if (g_MatchHudState.dryBonesHitByPitchActive == FALSE) {
         return;
     }
-    actor = ANIM_OBJ(BATTER_ACTOR_INDEX);
+    actor = ANIM_OBJ(ACTOR_SLOT_BATTER);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         actor = ANIM_OBJ((s8)g_Minigame.rosterID);
     }

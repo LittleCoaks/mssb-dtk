@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/batting/star_swing_peach_daisy.h"
+#include "game/batting/star_effect_stage.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingPeachDaisy
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -14,16 +15,6 @@ extern s16 pitchConstantsArray[][7];
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
 extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, DaisyStarEffectParams* entry);
-
-// Stages of the star effect setup. 2 is a star swing once the live-ball scene has started.
-typedef enum _STAR_EFFECT_STAGE {
-    STAR_EFFECT_STAGE_PITCH = 0,
-    STAR_EFFECT_STAGE_SWING = 1,
-    STAR_EFFECT_STAGE_SWING_LIVE_BALL = 2,
-} STAR_EFFECT_STAGE;
-
-// Star effect values are fixed point, scaled by 100000.
-#define STAR_FIXED_POINT_SCALE 100000.0f
 
 // Star pitch effect. Values are multiplied by 100000, and target[0] is the z the pitch is followed to.
 static DriftParams starPitchTargets[2] = {
@@ -122,17 +113,17 @@ void daisyStarSwing_end(void) {
 // .text:0x0015BAA0 size:0x560 mapped:0x8079AB34
 void peachDaisyStarEffect_setup(BOOL isDaisy) {
     VecXYZ vA, vB, accel;
-    int stage; // 0 star pitch, 1 star swing, 2 star swing once the live-ball scene has started
+    int stage; // 0 before the hit (star pitch), 1 after the hit (star swing), 2 star swing once the live-ball scene has started
     int i;
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        stage = STAR_EFFECT_STAGE_SWING_LIVE_BALL;
+        stage = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         stage = g_Ball.framesSinceHit > 0;
     }
 
     switch (stage) {
-    case STAR_EFFECT_STAGE_PITCH:
+    case STAR_EFFECT_STAGE_BEFORE_HIT:
         if (g_SceneEffects.starEffectFrames != 0) {
             break;
         }
@@ -166,8 +157,8 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
         }
         break;
 
-    case STAR_EFFECT_STAGE_SWING:
-    case STAR_EFFECT_STAGE_SWING_LIVE_BALL:
+    case STAR_EFFECT_STAGE_AFTER_HIT:
+    case STAR_EFFECT_STAGE_LIVE_BALL:
         if (isDaisy) {
             daisySwingEffect.texture = g_SceneEffects.texture;
             memcpy(&vA, &g_Ball.ballPosition, sizeof(VecXYZ));

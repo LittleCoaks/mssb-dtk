@@ -101,6 +101,7 @@ void garlicStarSwing_update(void) {
         return;
     }
     if (node->stage == 0) {
+        // 0 is GARLIC_TRAIL_BEFORE_LIVE_BALL, 1 is GARLIC_TRAIL_LIVE_BALL.
         effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
     } else if (node->stage == 1) {
         node->stage = 2;
@@ -119,6 +120,7 @@ void garlicStarSwing_update(void) {
     decoyPos.x = g_Ball.warioStarHitCoords[2].x;
     decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
     decoyPos.z = g_Ball.warioStarHitCoords[2].z;
+    // GARLIC_TRAIL_AFTER_SPLIT - 1 is GARLIC_TRAIL_SPLIT, so a landing burst uses the split trail.
     if (effectIndex % GARLIC_TRAIL_STAGE_COUNT == GARLIC_TRAIL_AFTER_SPLIT) {
         PSVECSubtract((Vec*)&g_SceneEffects.garlicDecoyPrevPos, (Vec*)&decoyPos, (Vec*)&delta);
         if (PSVECMag((Vec*)&delta)) {

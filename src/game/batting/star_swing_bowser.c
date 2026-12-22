@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingBowser
 #include "game/batting/star_swing_bowser.h"
+#include "game/batting/star_effect_stage.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
@@ -8,10 +9,6 @@
 #include "main/effects/particle_effects.h"
 #include "main/system/system_state.h"
 
-
-// Effect stage for a star swing that started during the live-ball scene. Stages 0 and 1 come
-// from framesSinceHit and are not named here.
-#define STAR_EFFECT_STAGE_LIVE_BALL 2
 
 static BallTrailParams bowserStarSwingTrailParams[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},

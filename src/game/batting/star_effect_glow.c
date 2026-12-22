@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starEffectGlow
 #include "game/batting/star_effect_glow.h"
+#include "game/batting/star_effect_stage.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation/scene_fx.h"
@@ -35,11 +36,6 @@ typedef struct {
     u32 alpha;
 } StarGlowSize;
 
-// Effect stage for a star swing that started during the live-ball scene. Stages 0 and 1 come
-// from framesSinceHit and are not named here.
-#define STAR_EFFECT_STAGE_LIVE_BALL 2
-// Star effect values are fixed point, scaled by 100000.
-#define STAR_FIXED_POINT_SCALE 100000.0f
 
 void starEffectGlow_draw(StarGlowEntry* entry);
 

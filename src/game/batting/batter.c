@@ -1,4 +1,5 @@
 #include "game/batting/batter.h"
+#include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 
 /* batter.c never calls dolsqrtf2(), so keep it internal. With the header's
@@ -35,9 +36,6 @@ extern s16 bOD_hitVertAngleRanges[6][2];
 static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
 static int lbl_3_bss_30;   /* never referenced */
-
-// The batter's slot in hugeAnimStruct.objects outside the minigames
-#define BATTER_ACTOR_INDEX 9
 
 // framesBuntHeld counts up through the stages of a bunt; showing the bunt and drawing the bat back
 // each start from a fixed count.
@@ -307,7 +305,7 @@ int loadBatterActor(void) {
                        [g_GameLogic.battingTeamIsHome]
                        [g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome]][0];
     int charID;
-    int actorIndex = BATTER_ACTOR_INDEX;
+    int actorIndex = ACTOR_SLOT_BATTER;
 
     if (g_d_GameSettings.minigamesEnabled) {
         actorIndex = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
@@ -796,7 +794,7 @@ void starSwingSpendStars(void) {
                 g_AiLogic.batterAIABStrat = -1;
             }
 
-            actorIndex = BATTER_ACTOR_INDEX;
+            actorIndex = ACTOR_SLOT_BATTER;
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
             }
