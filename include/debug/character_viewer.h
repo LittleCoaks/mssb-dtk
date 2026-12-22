@@ -296,18 +296,19 @@ typedef struct MovingEffectTask {
     /*0x3F*/ E(u8, BOOL) atFeet;
 } MovingEffectTask;
 
-typedef struct DbgFog {
-    /*0x00*/ f32 f0;
+/* UIBlurState of main/graphics/screen_capture.c. */
+typedef struct DbgBlurState {
+    /*0x00*/ f32 scale;
     /*0x04*/ f32 f4;
-    /*0x08*/ f32 f8;
-    /*0x0C*/ f32 fC;
+    /*0x08*/ f32 jitterX;
+    /*0x0C*/ f32 jitterY;
     /*0x10*/ u8 pad10[4];
-    /*0x14*/ u16 h14;
+    /*0x14*/ u16 textureHeight;
     /*0x16*/ u8 pad16;
-    /*0x17*/ u8 f17;
+    /*0x17*/ u8 alpha;
     /*0x18*/ u8 pad18[5];
-    /*0x1D*/ u8 f1D;
-} DbgFog;
+    /*0x1D*/ u8 flags;
+} DbgBlurState;
 
 typedef struct DbgTreeNode {
     /*0x00*/ u8 pad0[8];

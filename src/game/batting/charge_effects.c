@@ -385,7 +385,7 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
     ActRelatedCtl* states[2];
-    StadiumModel* model = (StadiumModel*)&g_SceneEffects.actorList->entries[0];
+    ActorObjectEntry* model = &g_SceneEffects.actorList->entries[0];
     s32 i;
 
     handles[0] = g_SceneEffects.effects[0].file;
@@ -401,13 +401,13 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
         states[i]->s0C = 0;
         states[i]->f04 = entry->frame;
         fn_80024DB0((u8*)states[i]);
-        fn_80024FA4(model, handles[i], (u8*)states[i], -1);
+        fn_80024FA4((StadiumModel*)model, handles[i], (u8*)states[i], -1);
     } while (i-- != 0);
-    ((Actor*)model->root)->unk99 = 1;
-    setActorAnimFrame(model->root, entry->frame);
-    ACTSetSpeed((Actor*)model->root, 1.0f);
+    model->actor->unk99 = 1;
+    setActorAnimFrame(model->actor, entry->frame);
+    ACTSetSpeed(model->actor, 1.0f);
     fn_800BDA24(model);
-    model->root->drawFlags = 0xFF;
+    model->actor->unk98 = 0xFF;
     sknRelated(model, mtx);
 }
 

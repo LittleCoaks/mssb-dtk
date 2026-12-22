@@ -62,7 +62,7 @@ extern void fn_8002F1AC(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
-extern DbgFog lbl_803C5090;
+extern DbgBlurState lbl_803C5090;
 extern void startScreenCaptureTask(void);
 extern void fn_800330CC(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern void applyYScale14Over15(void *a, void *b);
@@ -2304,13 +2304,13 @@ void charView_update(void) {
         PSMTXCopy(gCharViewScene.view, gCaptureCubeDraw[drawBufferIndex].mtx);
         addDrawCallback(9, &gCaptureCubeDraw[drawBufferIndex]);
     }
-    lbl_803C5090.f1D = 1;
-    lbl_803C5090.f0 = 1.0f;
+    lbl_803C5090.flags = 1;
+    lbl_803C5090.scale = 1.0f;
     lbl_803C5090.f4 = 1.0f;
-    lbl_803C5090.f17 = 0xFF;
-    lbl_803C5090.f8 = 0.0f;
-    lbl_803C5090.fC = 0.0f;
-    lbl_803C5090.h14 = 0x1C0;
+    lbl_803C5090.alpha = 0xFF;
+    lbl_803C5090.jitterX = 0.0f;
+    lbl_803C5090.jitterY = 0.0f;
+    lbl_803C5090.textureHeight = 0x1C0;
     startScreenCaptureTask();
     addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
