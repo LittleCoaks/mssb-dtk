@@ -454,28 +454,28 @@ s8 ccsAI_dodgeDelayRangesSpecial[4][2] = {
     { 30, 40 },
     { 20, 30 },
 };
-s8 lbl_3_data_2197C[4] = { 10, 20, 30, 30 };
-s8 lbl_3_data_21980[4] = { 4, 5, 6, 7 };
+s8 ccsAI_stopChances[4] = { 10, 20, 30, 30 };
+s8 ccsAI_earliestStopCycles[4] = { 4, 5, 6, 7 };
 u8 sD_timeLimitSeconds[8] = { 60, 60, 60, 90, 60, 0, 0, 0 };
 f32 sD_fielderStartPositions[8] = { 0.0f, 1e+01f, -1e+01f, 2e+01f, 1e+01f, 2e+01f, 0.0f, 3e+01f };
 f32 sD_starSpawnPos[3] = { 0.0f, 4.0f, 2e+01f };
-f32 lbl_3_data_219B8[19] = {
+f32 sD_coinPhysicsConsts[19] = {
     0.28f, 0.3f, 0.05f, 0.18f, 0.03f, 0.25f, 0.55f, 0.5f,
     0.5f, 0.05f, 0.15f, -0.01f, 0.5f, 0.5f, 0.45f, 0.3f,
     0.05f, 0.08f, 0.25f,
 };
-s16 lbl_3_data_21A04[8] = { 15, 30, 1, 420, 128, 1, 10, 10 };
-f32 lbl_3_data_21A14[7] = { 14.0f, 15.0f, 1e+01f, 13.0f, 1.4f, 1.5f, 1.05f };
+s16 sD_coinConsts[8] = { 15, 30, 1, 420, 128, 1, 10, 10 };
+f32 sD_starConsts[7] = { 14.0f, 15.0f, 1e+01f, 13.0f, 1.4f, 1.5f, 1.05f };
 s16 sD_starTimings[6] = { 480, 420, 600, 90, 100, 10 };
 s16 sD_fireBarWaveTimes[2][2] = {
     { 500, 505 },
     { -1, -1 },
 };
 s16 sD_fireBarAngleStep = 2;
-f32 lbl_3_data_21A48[3] = { 0.0f, 0.5f, 2e+01f };
+f32 sD_fireBarCenter[3] = { 0.0f, 0.5f, 2e+01f };
 f32 sD_fireBarRadii[3] = { 2.0f, 13.0f, 0.4f };
 s16 sD_fireBarGrowParams[2] = { 60, 10 };
-f32 lbl_3_data_21A64[9] = {
+f32 sD_thwompConsts[9] = {
     3e+01f, 1.5f, 0.4f, 0.7f, 5e+01f, 0.5f, 6e+01f, 1.2e+02f,
     3e+02f,
 };
@@ -506,7 +506,7 @@ s16 sD_thwompTimingRanges[4][4][2] = {
         { 1, 3 },
 },
 };
-s16 lbl_3_data_21AD0[4][4] = {
+s16 sD_thwompHoverSeconds[4][4] = {
     { 4, 4, 3, 3 },
     { 4, 3, 2, 2 },
     { 4, 3, 2, 1 },
@@ -518,7 +518,7 @@ f32 sD_powerupConsts[6] = { 0.3f, 0.15f, -0.01f, 0.85f, 1.5f, 0.5f };
 s16 sD_powerupTimers[3] = { 60, 300, 300 };
 u8 sD_powerupRollThreshold = 80;
 f32 sD_stunPushFactors[2] = { 0.1f, 0.95f };
-s16 lbl_3_data_21B20[4] = { 90, 120, 180, 10 };
+s16 sD_frameConsts[4] = { 90, 120, 180, 10 };
 f32 sD_aiSprintThresholds[4] = { 1.0f, 1.2f, 1.3f, 1.3f };
 f32 sD_aiHolderChaseRadii[4] = { 3.0f, 4.0f, 5.0f, 6.0f };
 f32 sD_aiThwompAvoidRadii[4] = { 2.0f, 3.0f, 5.0f, 6.0f };
@@ -545,7 +545,7 @@ f32 pP_spawnerPositions[86] = {
     -1e+01f, 0.0f, 0.0f, -1e+01f, 1.5f, 1.75f,
 };
 f32 pP_spawnerYRanges[4] = { 0.35f, 1.0f, 0.35f, 1.0f };
-f32 lbl_3_data_21D2C[2] = { 0.0f, 1.0f };
+f32 pP_standYOffsets[2] = { 0.0f, 1.0f };
 f32 pP_goalBallPositions[36] = {
     -7.5f, 1.0f, -2.0f, -7.5f, 0.5f, -4.0f, -7.5f, 0.0f,
     -6.0f, -2.5f, 1.0f, -2.0f, -2.5f, 0.5f, -4.0f, -2.5f,
@@ -554,7 +554,7 @@ f32 pP_goalBallPositions[36] = {
     -4.0f, 7.5f, 0.0f, -6.0f,
 };
 s16 pP_spawnDelayRange[2] = { 30, 45 };
-s16 lbl_3_data_21DC8[5][6] = {
+s16 pP_bigPiranhaTimes[5][6] = {
     { 20, 30, 20, 50, 60, 50 },
     { 20, 30, 20, 50, 60, 50 },
     { 20, 30, 20, 50, 60, 50 },
@@ -564,7 +564,7 @@ s16 lbl_3_data_21DC8[5][6] = {
 s16 lbl_3_data_21E04[2] = { 180, 240 };
 u8 pP_timeLimitSeconds[8] = { 60, 60, 60, 90, 60, 0, 0, 0 };
 u8 pP_hitsRequiredByKind[8] = { 5, 5, 5, 5, 30, 40, 0, 0 };
-u8 lbl_3_data_21E18[4] = { 1, 1, 2, 2 };
+u8 pP_piranhaPoints[4] = { 1, 1, 2, 2 };
 u8 pP_throwFramesRange[2] = { 45, 30 };
 s8 pP_opponentRankWeights[3] = { 70, 20, 10 };
 f32 pP_ballPhysicsConsts[17] = {
@@ -572,7 +572,7 @@ f32 pP_ballPhysicsConsts[17] = {
     0.3f, 0.3f, 0.2f, -0.01f, 0.99f, 0.75f, 1.0f, 3.0f,
     0.01f,
 };
-s16 lbl_3_data_21E68[26] = {
+s16 pP_frameConsts[26] = {
     90, 10, 30, 15, 5, 30, 30, 30,
     40, 15, 180, 30, 115, 15, 30, 60,
     10, 90, 30, 0, 150, 50, 80, 60,
@@ -590,8 +590,8 @@ s16 pP_aiActionDelayRanges[4][2] = {
     { 8, 15 },
     { 8, 15 },
 };
-s8 lbl_3_data_21EBC[4] = { 70, 40, 20, 15 };
-s8 lbl_3_data_21EC0[4] = { 30, 50, 70, 85 };
+s8 pP_aiAnyThrowChance[4] = { 70, 40, 20, 15 };
+s8 pP_aiBombPlayerChance[4] = { 30, 50, 70, 85 };
 u8 minigameGrandPrixRankPoints[4] = { 10, 6, 3, 0 };
 u32 CommonUIFiles_minigame[62][4] = {
     { ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS },
@@ -1844,7 +1844,7 @@ void minigameCharLoadQueueUpdate(void) {
                 g_Minigame.charLoadQueue[0] = -1;
                 g_Minigame.charLoadPending[slot] = FALSE;
                 g_Minigame.charLoadStartedInd = FALSE;
-                fn_3_E1370(3);
+                minigame_applySelectedHandedness(3);
                 continue;
             }
             if (g_Minigame.selectSlots[slot].pendingCharID < 0) {
@@ -2344,7 +2344,7 @@ void minigameStartSwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_1:
         minigameCharLoadQueueUpdate();
         if (g_Minigame.charLoadQueue[0] < 0) {
-            fn_3_E1370(lbl_3_data_18918[g_Minigame.GameMode_MiniGame]);
+            minigame_applySelectedHandedness(lbl_3_data_18918[g_Minigame.GameMode_MiniGame]);
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
@@ -3797,6 +3797,6 @@ void minigameAwardCoins(void) {
     awardMinigameCoins();
 }
 
-void fn_3_106EB0(void) {
+void minigame_playItemSpawnSfx(void) {
     callSfx(0x30B);
 }

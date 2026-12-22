@@ -112,7 +112,7 @@ In `minigameHudBodPitchRoulette`, take the address of the scene timer
 at entry. Read the AI flag through `g_Minigame`. The add at +0x574
 then uses the same base as the roster ID load.
 
-In `fn_3_EC014`, take the address of `sndHandle` from `currentDrawingItem`
+In `toyFieldHud_slotMachine`, take the address of `sndHandle` from `currentDrawingItem`
 at entry. Use that pointer for all sound operations. This keeps the
 stadium ID in r28 across the first hazard sound call.
 

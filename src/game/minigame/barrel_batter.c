@@ -95,7 +95,7 @@ void barrelBatterSwitcher(void) {
         bB_LoadGame();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        fn_3_13207C();
+        bB_playStartSound();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
         bB_nextRound();
@@ -119,7 +119,7 @@ void barrelBatterSwitcher(void) {
         bB_nextRoundOrPostgame();
         break;
     case GAME_STATUS_INNING_TRANSITION:
-        fn_3_13119C();
+        bB_inningTransition();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
         bB_endGame();
@@ -215,7 +215,7 @@ void bB_LoadGame(void) {
 }
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
-void fn_3_13207C(void) {
+void bB_playStartSound(void) {
     sndFXStartEx(0x1bd, lbl_800EFBA4[6], 0x3f, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -365,7 +365,7 @@ void bB_nextRoundOrPostgame(void) {
 }
 
 // .text:0x0013119C size:0xF0 mapped:0x80770230
-void fn_3_13119C(void) {
+void bB_inningTransition(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);

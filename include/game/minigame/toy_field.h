@@ -3,13 +3,13 @@
 
 #include "mssbTypes.h"
 
-void fn_3_D8A10(void);
-void toyFieldApplyPanelEvent(void);
+void toyField_updateAllPanelsBonus(void);
+void toyField_applySlotEvent(void);
 void toyFieldPickEventTargets(void);
-void toyFieldRelated(void);
+void toyField_startSlotMachine(void);
 void toyFieldUpdateCoins(void);
 void toyFieldSpawnCoins(int count, int type);
-void toyFieldPoints(void);
+void toyField_processBallResult(void);
 void toyFieldApplyBallResult(void);
 void processToyFieldBallState(void);
 void toyFieldPostMenuInput(void);
@@ -18,18 +18,18 @@ void toyFieldPauseMenuInput(void);
 void toyFieldPause(void);
 void toyFieldWaitForPause(void);
 void toyFieldCheckForPause(void);
-void toyFieldStateTransitionRelated(void);
+void toyField_endOfGame(void);
 void toyFieldInningTransition(void);
 void toyFieldFinishTurn(void);
 void toyFieldLiveBallOutcome(void);
 void toyFieldLiveBall(void);
 void toyFieldAtBatOutcome(void);
-void initializeStgh2(void);
+void toyField_resetPlayStructs(void);
 void toyFieldAtBat(void);
 void toyFieldAwardPoints(int type);
 void minigameCalculateRankings(void);
 void toyFieldEndTurn(void);
-void initializeToyFieldSomething(void);
+void toyField_prepareNextPitch(void);
 void initializeMinigameData(void);
 void toyFieldAssignTurnRoles(void);
 void toyFieldTransitionPrepareNextPlay(void);

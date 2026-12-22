@@ -199,7 +199,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x806f6f84` | function | `vecDotProduct` | `DistanceSquared` |
 | `0x806fb370` | function | `animateDustCloudsBehindFielder_Runner` | `animateDustCloudsBehindFielder/Runner` |
 | `0x80712164` | function | `chompState3_longDistanceAttack_Stalk` | `chompState3-longDistanceAttack/Stalk` |
-| `0x8072c524` | function | `toyField_draw_theCoinsBesideThe_CoinsX2_Graphic` | `toyField_draw_theCoinsBesideThe"CoinsX2"Graphic` |
+| `0x8072c524` | function | `toyFieldHud_coinsX2Init` | `toyField_draw_theCoinsBesideThe"CoinsX2"Graphic` |
 | `0x8072c8ac` | function | `toyField_hud_scores_BallsStrikesOuts` | `toyField_hud_scores&BallsStrikesOuts` |
 | `0x807500cc` | function | `bOD_ScoreHomeRun` | `unused,BODRelated` |
 | `0x80752458` | function | `wallBallMultiplayer_AIControl` | `wallBallMultiplayer/AIControl` |

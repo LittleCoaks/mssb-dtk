@@ -33,7 +33,7 @@
 extern f32 wallBall_wallBounceConsts[];
 extern f32 wallBall_coinPhysicsConsts[];
 extern s16 wallBall_frameConsts[];
-extern f32 lbl_3_data_219B8[];
+extern f32 sD_coinPhysicsConsts[];
 extern f32 wallBall_wallMotionConsts[];
 extern f32 wallBall_wallStateOffsets[];
 extern VecXYZ wallBall_coinSpawnPositions[];
@@ -151,7 +151,7 @@ void wallBallSituationSwitcher(void) {
             u8* frames = (u8*)&g_Minigame;
             u8* vector = (u8*)&g_Minigame;
             f32 gravity = wallBall_coinPhysicsConsts[2];
-            f32 floor = lbl_3_data_219B8[14];
+            f32 floor = sD_coinPhysicsConsts[14];
             f32 bounce = wallBall_coinPhysicsConsts[3];
             f32 damping = wallBall_coinPhysicsConsts[4];
             s16 lifetime = wallBall_frameConsts[4];
@@ -463,7 +463,7 @@ void wallBallAtBat(void) {
         u8* frames = (u8*)&g_Minigame;
         u8* vector = (u8*)&g_Minigame;
         f32 gravity = wallBall_coinPhysicsConsts[2];
-        f32 floor = lbl_3_data_219B8[14];
+        f32 floor = sD_coinPhysicsConsts[14];
         f32 bounce = wallBall_coinPhysicsConsts[3];
         f32 damping = wallBall_coinPhysicsConsts[4];
         s16 lifetime = wallBall_frameConsts[4];
@@ -1114,7 +1114,7 @@ void wallBallUpdateCoins(void) {
     u8* frames = (u8*)&g_Minigame;
     u8* vector = (u8*)&g_Minigame;
     f32 gravity = wallBall_coinPhysicsConsts[2];
-    f32 floor = lbl_3_data_219B8[14];
+    f32 floor = sD_coinPhysicsConsts[14];
     f32 bounce = wallBall_coinPhysicsConsts[3];
     f32 damping = wallBall_coinPhysicsConsts[4];
     s16 lifetime = wallBall_frameConsts[4];

@@ -81,6 +81,6 @@ void minigames_0x26(void);
 void minigames_0x27(void);
 void minigameGrandPrixCheckWin(void);
 void minigameAwardCoins(void);
-void fn_3_106EB0(void);
+void minigame_playItemSpawnSfx(void);
 
 #endif // !__GAME_MINIGAME_MINIGAME_FRAMEWORK_H_

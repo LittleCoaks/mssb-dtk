@@ -3,31 +3,31 @@
 
 #include "mssbTypes.h"
 
-void toyfield_offScreenCharacterImage(void);
-void toyfield_offScreenCharacterImage_loadFn(void);
+void toyFieldHud_offScreenCharactersUpdate(void);
+void toyFieldHud_offScreenCharactersInit(void);
 void minigame_pointsTally(void);
-void fn_3_EA454(void);
-void fn_3_EA8FC(void);
+void minigameHud_finalScores(void);
+void toyFieldHud_pointsChange(void);
 void toyField_updateScoreHud(void);
 u32 toyFieldHud_shouldHideScore(void);
-void fn_3_EB6E0(void);
-u32 fn_3_EBFD4(void);
-void fn_3_EC014(void);
-void fn_3_EC804(void);
-void fn_3_ECBB0(void);
-void fn_3_ECD48(void);
+void minigameHud_atBatScores(void);
+u32 minigameHud_shouldHideAtBatScores(void);
+void toyFieldHud_slotMachine(void);
+void toyFieldHud_stealFromOne(void);
+void toyFieldHud_swapPoints(void);
+void toyFieldHud_stealFromAll(void);
 void toyFieldHud_runsScoredBannerUpdate(void);
 void toyFieldHud_runsScoredBannerInit(void);
-void fn_3_ED244(void);
-void fn_3_ED2A8(void);
-void fn_3_ED2F4(void);
-void toyField_draw_theCoinsBesideThe_CoinsX2_Graphic(void);
-void fn_3_ED4FC(void);
-void toyFieldDrawRelated_miniMap(void);
-void fn_3_ED6E0(void);
+void toyFieldHud_allPanelsBonusUpdate(void);
+void toyFieldHud_allPanelsBonusInit(void);
+void toyFieldHud_coinsX2Update(void);
+void toyFieldHud_coinsX2Init(void);
+void toyFieldHud_turnCounterUpdate(void);
+void toyFieldHud_turnCounterInit(void);
+void toyFieldHud_ballResultBannerUpdate(void);
 void toyFieldHud_ballResultBannerInit(void);
 void toyField_hud_scores_BallsStrikesOuts(void);
-void fn_3_EDA3C(void);
+void toyFieldHud_updateMenus(void);
 void toyfield_drawHud(void);
 
 #endif // !__GAME_MINIGAME_TOY_FIELD_HUD_H_

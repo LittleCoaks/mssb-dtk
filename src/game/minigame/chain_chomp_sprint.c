@@ -41,7 +41,7 @@ extern BOOL checkForPauses(void);
 extern void fn_80011578(void);
 extern void fn_800115C8(u8 player);
 extern void minigameQueueHudEvent(int a, int b);
-extern void fn_3_106EB0(void);
+extern void minigame_playItemSpawnSfx(void);
 extern void minigameCalculateRankings(void);
 extern void minigameHudCcsSyncDisplayedPoints(void);
 extern void chainChomp_spawnLaunchFlash(void);
@@ -72,8 +72,8 @@ extern s16 ccsAI_evadeLeadRanges[][2];
 extern s16 ccsAI_evadeLeadRangesBehind[][2];
 extern s8 ccsAI_dodgeDelayRanges[][2];
 extern s8 ccsAI_dodgeDelayRangesSpecial[][2];
-extern s8 lbl_3_data_2197C[];
-extern s8 lbl_3_data_21980[];
+extern s8 ccsAI_stopChances[];
+extern s8 ccsAI_earliestStopCycles[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
 #define CCS_SEGMENT_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.segmentItems))
@@ -906,7 +906,7 @@ void ccs_spawnItem(int item) {
         pos += 5;
     }
     if (g_Minigame.ccs.itemState[item] == 4) {
-        fn_3_106EB0();
+        minigame_playItemSpawnSfx();
     }
 }
 
@@ -1177,9 +1177,9 @@ void ccsAI_init(void) {
         ai = &players[i];
         strength = g_Minigame.playerSlots.aiStrength[i];
         ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
-        if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
-            if (lbl_3_data_21980[strength] < 8) {
-                ai->_6 = RandomInt_Game_Range(lbl_3_data_21980[strength], 8);
+        if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
+            if (ccsAI_earliestStopCycles[strength] < 8) {
+                ai->_6 = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], 8);
             } else {
                 ai->_6 = 8;
             }
@@ -1466,7 +1466,7 @@ void ccsAI_update(void) {
             break;
         case 9:
             if (g_Minigame.ccs.chompStateTimer % 120 >= 96) {
-                if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
+                if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
                     int lap = g_Minigame.ccs.chompStateTimer / 120 + 2;
                     int lastLap = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     if (lap < lastLap) {
@@ -1516,9 +1516,9 @@ void ccsAI_update(void) {
                 } else {
                     ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
                 }
-                if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
-                    if (lbl_3_data_21980[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
-                        ai->_6 = RandomInt_Game_Range(lbl_3_data_21980[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
+                if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
+                    if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
+                        ai->_6 = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
                     } else {
                         ai->_6 = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     }

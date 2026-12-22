@@ -33,22 +33,22 @@
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 
-f32 lbl_3_data_26698[3] = { 0.5f, 0.0f, -0.5f };
-s8 lbl_3_data_266A4 = -1;
-extern s16 lbl_3_data_21E68[26];
+f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
+s8 pP_pulseStep = -1;
+extern s16 pP_frameConsts[26];
 extern f32 pP_ballPhysicsConsts[17];
 extern f32 pP_spawnerYRanges[4];
-extern f32 lbl_3_data_21D2C[2];
+extern f32 pP_standYOffsets[2];
 extern VecXYZ pP_fielderStartPositions[4];
 extern s16 pP_spawnDelayRange[2];
 extern s16 lbl_3_data_21E04[2];
 extern u8 pP_hitsRequiredByKind[8];
 extern s16 pP_aiActionDelayRanges[4][2];
 extern u8 pP_aiActionWeights[4][4];
-extern s8 lbl_3_data_21EBC[4];
-extern s8 lbl_3_data_21EC0[4];
+extern s8 pP_aiAnyThrowChance[4];
+extern s8 pP_aiBombPlayerChance[4];
 extern u8 pP_throwFramesRange[2];
-extern s16 lbl_3_data_21DC8[5][6];
+extern s16 pP_bigPiranhaTimes[5][6];
 
 extern s16 barrelCollisionHitboxes[];
 extern VecXYZ pP_spawnerPositions[][4];
@@ -73,7 +73,7 @@ extern void bobOmbFuseSpark_removeFollow(s16 index);
 extern void fn_80062BE4(Vec* pos);
 extern VecXYZ pP_goalBallPositions[4][3];
 extern s8 pP_opponentRankWeights[3];
-extern u8 lbl_3_data_21E18[4];
+extern u8 pP_piranhaPoints[4];
 
 #define SATURATING_INCREMENT(counter) \
     if ((counter) < S16_MAX - 1) {    \
@@ -85,9 +85,9 @@ extern u8 lbl_3_data_21E18[4];
 
 static u8 lbl_3_bss_B840[0x10];
 static u8 pP_pulseTexels[4 * 4 * 4] ATTRIBUTE_ALIGN(32);
-static u32 lbl_3_bss_B7E4;
+static u32 pP_pulseFrame;
 static GXTexObj pP_pulseTexObj;
-static u8 lbl_3_bss_B7C1;
+static u8 pP_pulseDrawCount;
 static u8 lbl_3_bss_B7C0;
 
 
@@ -206,7 +206,7 @@ void pP_LoadGame(void) {
             fielder->pos.x = pP_fielderStartPositions[p].x;
             fielder->pos.y = pP_fielderStartPositions[p].y;
             fielder->pos.z = pP_fielderStartPositions[p].z;
-            fielder->actionYOffset = lbl_3_data_21D2C[1];
+            fielder->actionYOffset = pP_standYOffsets[1];
             fielder->lockoutDuration = 0;
             fielder->currentVelocity = 0.0f;
             fielder->desiredMovementDirection = 1.5707964f;
@@ -261,9 +261,9 @@ void pP_LoadGame(void) {
         PP.x_1CA3 = 0;
         PP.x_1CA4 = 0;
         if (g_Minigame.multiPlayerInd == 0) {
-            g_Minigame._1B4E = RandomInt_Game_Range(lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][0], lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][1]) * 60;
+            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][0], pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][1]) * 60;
         } else {
-            g_Minigame._1B4E = RandomInt_Game_Range(lbl_3_data_21DC8[4][0], lbl_3_data_21DC8[4][1]) * 60;
+            g_Minigame._1B4E = RandomInt_Game_Range(pP_bigPiranhaTimes[4][0], pP_bigPiranhaTimes[4][1]) * 60;
         }
         minigamesSetSomePointers();
         minigamesGXStuff();
@@ -340,7 +340,7 @@ void pP_UpdateTimeUp(void) {
     } else {
         if (g_Minigame.turnOverStatus == 1) {
             g_Minigame.turnOverStatus = 2;
-            g_GameLogic.CountdownUntilFade = lbl_3_data_21E68[17];
+            g_GameLogic.CountdownUntilFade = pP_frameConsts[17];
         }
         g_GameLogic.CountdownUntilFade--;
         if (g_GameLogic.CountdownUntilFade == 7) {
@@ -439,7 +439,7 @@ void pP_RefillHeldBalls(void) {
                     PP.x_1C1A[j] = 0;
                     PP.x_1C4C[j] = 0;
                     PP.spawnCount[i]++;
-                    if (PP.spawnCount[i] <= lbl_3_data_21E68[1]) {
+                    if (PP.spawnCount[i] <= pP_frameConsts[1]) {
                         int unusedIdx[PP_PLAYER_COUNT] = {0, 1, 2, 3};
                         openCount = 0;
                         for (k = 0; k < PP_PLAYER_COUNT; k++) {
@@ -507,7 +507,7 @@ void pP_UpdateThrownBall(int p) {
         if (PP.ballKind[p] != 5) {
             PP_BALL_VEL(p).x *= pP_ballPhysicsConsts[12];
             PP_BALL_VEL(p).z *= pP_ballPhysicsConsts[12];
-        } else if (PP.ballFrames[p] >= lbl_3_data_21E68[23]) {
+        } else if (PP.ballFrames[p] >= pP_frameConsts[23]) {
             victim = -1 - PP.ballTarget[p];
             piranhaPanic_spawnBombExplosion(&PP_BALL_POS(p));
             callSfx(0x309);
@@ -515,7 +515,7 @@ void pP_UpdateThrownBall(int p) {
             if (PP.playerState[victim] == 0 && PP.hitState[victim] == 0) {
                 fielder = &g_Fielders[(s8)PP.fielderIndex[victim]];
                 PP.hitState[victim] = 1;
-                PP.stateFrames[victim] = lbl_3_data_21E68[14];
+                PP.stateFrames[victim] = pP_frameConsts[14];
                 PP.hitCount[victim] = 0;
                 dir.x = dir.y = 0.0f;
                 dir.z = -1.0f;
@@ -558,7 +558,7 @@ void pP_UpdateThrownBall(int p) {
         sp = PP_SPAWNER(target);
         if (sp->mode == 2 && dist < pP_ballPhysicsConsts[1]) {
             if (PP.ballKind[p] == sp->kind || sp->kind == 4 || PP.ballKind[p] == 5) {
-                gain = (PP.ballKind[p] == 5) ? lbl_3_data_21E68[24] : 1;
+                gain = (PP.ballKind[p] == 5) ? pP_frameConsts[24] : 1;
                 memcpy(&hitPos, &PP_BALL_POS(p), sizeof(VecXYZ));
                 hitPos.y *= -1.0f;
                 if (PP.ballKind[p] == 5) {
@@ -579,7 +579,7 @@ void pP_UpdateThrownBall(int p) {
                     sp->hitsLeft = remaining;
                 }
                 PP.hitCount[player]++;
-                PP.scoreEntries[player][PP.scoreEntryCount[player]] = gain * lbl_3_data_21E18[sp->isBig * 2 + 1];
+                PP.scoreEntries[player][PP.scoreEntryCount[player]] = gain * pP_piranhaPoints[sp->isBig * 2 + 1];
                 PP.scoreEntryCount[player]++;
                 sp->queue[0] = -1;
                 sp->queue[1] = -1;
@@ -587,7 +587,7 @@ void pP_UpdateThrownBall(int p) {
                 sp->queue[3] = -1;
                 sp->_2E = 0;
                 if (sp->hitsLeft == 0) {
-                    PP.scoreEntries[player][PP.scoreEntryCount[player]] = lbl_3_data_21E18[sp->isBig * 2];
+                    PP.scoreEntries[player][PP.scoreEntryCount[player]] = pP_piranhaPoints[sp->isBig * 2];
                     PP.scoreEntryCount[player]++;
                     if (sp->kind == 4) {
                         PP.x_1CA3 = 0;
@@ -595,7 +595,7 @@ void pP_UpdateThrownBall(int p) {
                     } else if (PP.x_1CA2 != 0) {
                         PP.x_1CA2 = 2;
                     }
-                    sp->_1C = lbl_3_data_21E68[8] - lbl_3_data_21E68[9];
+                    sp->_1C = pP_frameConsts[8] - pP_frameConsts[9];
                     sp->_1A = 0;
                     sp->mode = 4;
                     PP.holeUsed[sp->kind] = 0;
@@ -626,7 +626,7 @@ void pP_UpdateThrownBall(int p) {
             return;
         }
     }
-    if (PP.ballFrames[p] > lbl_3_data_21E68[0]) {
+    if (PP.ballFrames[p] > pP_frameConsts[0]) {
         PP.ballState[p] = 0;
         PP.ballFrames[p] = 0;
         if (PP.ballKind[p] == 5) {
@@ -666,7 +666,7 @@ void pP_UpdatePlayers(void) {
             PP.stateFrames[i]--;
             if (PP.stateFrames[i] <= 0) {
                 PP.hitState[i] = 2;
-                PP.stateFrames[i] = lbl_3_data_21E68[15];
+                PP.stateFrames[i] = pP_frameConsts[15];
             } else {
                 fielder->pos.x = fielder->xMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.x;
                 fielder->pos.y += fielder->currentVelocity;
@@ -685,13 +685,13 @@ void pP_UpdatePlayers(void) {
                 fielder->pos.z = pP_fielderStartPositions[PP.goalIndex[i]].z;
                 PP.hitState[i] = 0;
                 PP.playerState[i] = 2;
-                fielder->actionYOffset = lbl_3_data_21D2C[0];
+                fielder->actionYOffset = pP_standYOffsets[0];
             }
         } else if (PP.swingFrames[i] >= 0) {
             int swing;
             PP.swingFrames[i]++;
-            swing = LERPToNewRange_Float(PP.hitCount[i], 0, lbl_3_data_21E68[19], lbl_3_data_21E68[2], lbl_3_data_21E68[3]);
-            if (PP.swingFrames[i] == lbl_3_data_21E68[4]) {
+            swing = LERPToNewRange_Float(PP.hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]);
+            if (PP.swingFrames[i] == pP_frameConsts[4]) {
                 pP_ReleaseThrow(i);
                 PP.heldBalls[i][0] = -1;
             } else if (PP.swingFrames[i] >= swing) {
@@ -795,9 +795,9 @@ void pP_UpdateCrouch(int p) {
     SATURATING_INCREMENT(PP.downFrames[p]);
     switch (PP.playerState[p]) {
         case 1:
-            delta = lbl_3_data_21D2C[0] - lbl_3_data_21D2C[1];
-            fielder->actionYOffset = delta * ((f32)PP.downFrames[p] / (f32)lbl_3_data_21E68[16]) + lbl_3_data_21D2C[1];
-            if (PP.downFrames[p] >= lbl_3_data_21E68[16]) {
+            delta = pP_standYOffsets[0] - pP_standYOffsets[1];
+            fielder->actionYOffset = delta * ((f32)PP.downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[1];
+            if (PP.downFrames[p] >= pP_frameConsts[16]) {
                 PP.playerState[p] = 2;
                 PP.downFrames[p] = 0;
             }
@@ -809,9 +809,9 @@ void pP_UpdateCrouch(int p) {
             }
             break;
         case 3:
-            delta = lbl_3_data_21D2C[1] - lbl_3_data_21D2C[0];
-            fielder->actionYOffset = delta * ((f32)PP.downFrames[p] / (f32)lbl_3_data_21E68[16]) + lbl_3_data_21D2C[0];
-            if (PP.downFrames[p] >= lbl_3_data_21E68[16]) {
+            delta = pP_standYOffsets[1] - pP_standYOffsets[0];
+            fielder->actionYOffset = delta * ((f32)PP.downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[0];
+            if (PP.downFrames[p] >= pP_frameConsts[16]) {
                 PP.playerState[p] = 0;
                 PP.downFrames[p] = 0;
             }
@@ -852,7 +852,7 @@ void pP_ReleaseThrow(int p) {
             PP_BALL_VEL(target).z = pos.z * scale;
             PP_BALL_VEL(target).y = pP_ballPhysicsConsts[10];
         } else {
-            s32 frames = lbl_3_data_21E68[23] + 10;
+            s32 frames = pP_frameConsts[23] + 10;
             PP_BALL_VEL(target).x = (fielder->throwTarget.x - PP.ballPos[target].x) / frames;
             PP_BALL_VEL(target).z = (fielder->throwTarget.z - PP.ballPos[target].z) / frames;
             PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[11] * frames) / 2.0f;
@@ -889,7 +889,7 @@ void pP_UpdatePiranhas(void) {
         } else if (sp->mode == 1) {
             sp->_1C--;
             delta = pP_spawnerYRanges[sp->isBig * 2 + 1] - pP_spawnerYRanges[sp->isBig * 2];
-            sp->pos.y = delta * ((f32)sp->_1A / (f32)lbl_3_data_21E68[5]) + pP_spawnerYRanges[sp->isBig * 2];
+            sp->pos.y = delta * ((f32)sp->_1A / (f32)pP_frameConsts[5]) + pP_spawnerYRanges[sp->isBig * 2];
             if (sp->_1C <= 0) {
                 sp->mode = 2;
                 sp->_1A = 0;
@@ -899,8 +899,8 @@ void pP_UpdatePiranhas(void) {
             pP_PiranhaSpit(k);
         } else if (sp->mode == 3) {
             delta = pP_spawnerYRanges[sp->isBig * 2] - pP_spawnerYRanges[sp->isBig * 2 + 1];
-            sp->pos.y = delta * ((f32)sp->_1A / (f32)lbl_3_data_21E68[6]) + pP_spawnerYRanges[sp->isBig * 2];
-            if (sp->_1A >= lbl_3_data_21E68[6]) {
+            sp->pos.y = delta * ((f32)sp->_1A / (f32)pP_frameConsts[6]) + pP_spawnerYRanges[sp->isBig * 2];
+            if (sp->_1A >= pP_frameConsts[6]) {
                 sp->mode = 0;
                 sp->_1A = 0;
                 PP.holeUsed[sp->kind] = 0;
@@ -912,7 +912,7 @@ void pP_UpdatePiranhas(void) {
             if (sp->_1C != 0) {
                 sp->_1C--;
             }
-            if (sp->_1A >= lbl_3_data_21E68[8]) {
+            if (sp->_1A >= pP_frameConsts[8]) {
                 sp->mode = 0;
                 sp->_1A = 0;
             }
@@ -934,7 +934,7 @@ void pP_ScheduleBigPiranha(void) {
         if (sp->mode != 2) {
             return;
         }
-        if (sp->_18 < lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3 - 1] * 60) {
+        if (sp->_18 < pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3 - 1] * 60) {
             return;
         }
         sp->mode = 3;
@@ -946,11 +946,11 @@ void pP_ScheduleBigPiranha(void) {
         return;
     }
     if (g_Minigame.multiPlayerInd == 0) {
-        low = lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3] * 60;
-        high = lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3 + 1] * 60;
+        low = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3] * 60;
+        high = pP_bigPiranhaTimes[g_Minigame.soloMinigameDifficulty][PP.x_1CA4 * 3 + 1] * 60;
     } else {
-        low = lbl_3_data_21DC8[4][PP.x_1CA4 * 3] * 60;
-        high = lbl_3_data_21DC8[4][PP.x_1CA4 * 3 + 1] * 60;
+        low = pP_bigPiranhaTimes[4][PP.x_1CA4 * 3] * 60;
+        high = pP_bigPiranhaTimes[4][PP.x_1CA4 * 3 + 1] * 60;
     }
     if (PP.frameCount < low || PP.frameCount > high) {
         PP.x_1CA2 = 0;
@@ -976,7 +976,7 @@ void pP_ScheduleBigPiranha(void) {
         sp->hitsLeft = pP_hitsRequiredByKind[PP.x_1CA4 + 4];
         sp->_18 = 0;
         sp->_1A = 0;
-        sp->_1C = lbl_3_data_21E68[5];
+        sp->_1C = pP_frameConsts[5];
         sp->_20 = 0;
         sp->_2E = 0;
         sp->pos.y = pP_spawnerYRanges[3];
@@ -1013,7 +1013,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 PP.spawner[idx].kind = free[RandomInt_Sim(freeCount)];
                 PP.holeUsed[PP.spawner[idx].kind] = TRUE;
                 PP.spawner[idx].hitsLeft = pP_hitsRequiredByKind[PP.spawner[idx].kind];
-                PP.spawner[idx]._1C = lbl_3_data_21E68[5];
+                PP.spawner[idx]._1C = pP_frameConsts[5];
                 PP.spawner[idx]._18 = 0;
                 PP.spawner[idx]._1A = 0;
                 PP.spawner[idx]._1E = 0;
@@ -1025,7 +1025,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 PP.spawner[idx]._34 = -1;
                 PP.spawner[idx]._14 = 0.0f;
                 PP.spawner[idx]._0C = 0.0f;
-                PP.spawner[idx].angle = lbl_3_data_26698[idx];
+                PP.spawner[idx].angle = pP_piranhaRestAngles[idx];
             }
         }
     }
@@ -1056,7 +1056,7 @@ void pP_PiranhaSpit(int idx) {
         if (sp->_20 == 1) {
             sp->_2E = 0;
         }
-        if (sp->_20 >= lbl_3_data_21E68[12]) {
+        if (sp->_20 >= pP_frameConsts[12]) {
             int i;
             sp->_20 = 0;
             for (i = 0; i < PP_PLAYER_COUNT; i++) {
@@ -1067,7 +1067,7 @@ void pP_PiranhaSpit(int idx) {
         }
     } else if (sp->_2E != 0) {
         sp->_26++;
-        if (sp->_26 == lbl_3_data_21E68[13]) {
+        if (sp->_26 == pP_frameConsts[13]) {
             pP_SpawnProjectile(idx, sp->queue[0]);
             sp->_34 = -1;
             sp->queue[0] = sp->queue[1];
@@ -1172,7 +1172,7 @@ void pP_UpdateProjectile(int idx) {
     int i;
 
     obj->_20++;
-    if (obj->_20 > lbl_3_data_21E68[10]) {
+    if (obj->_20 > pP_frameConsts[10]) {
         obj->state = 0;
         return;
     }
@@ -1216,7 +1216,7 @@ void pP_UpdateProjectile(int idx) {
                 return;
             }
             PP.hitState[i] = 1;
-            PP.stateFrames[i] = lbl_3_data_21E68[14];
+            PP.stateFrames[i] = pP_frameConsts[14];
             PP.hitCount[i] = 0;
             dir.x = obj->vel.x;
             dir.y = 0.0f;
@@ -1261,11 +1261,11 @@ void pP_SpawnProjectile(int arg, int owner) {
         dy = pP_fielderStartPositions[PP.goalIndex[owner]].y - obj->pos.y;
         dz = pP_fielderStartPositions[PP.goalIndex[owner]].z - obj->pos.z;
         scaled = 0.01f * ((f32)barrelCollisionHitboxes[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
-        yOffset = lbl_3_data_21D2C[1] + scaled;
+        yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
-        obj->vel.x = dx / (f32)lbl_3_data_21E68[21];
-        obj->vel.y = dy / (f32)lbl_3_data_21E68[21];
-        obj->vel.z = dz / (f32)lbl_3_data_21E68[21];
+        obj->vel.x = dx / (f32)pP_frameConsts[21];
+        obj->vel.y = dy / (f32)pP_frameConsts[21];
+        obj->vel.z = dz / (f32)pP_frameConsts[21];
         obj->state = 1;
         obj->_20 = 0;
         obj->_1C = owner;
@@ -1308,11 +1308,11 @@ void pP_SpawnLobbedProjectile(int idx) {
         dy = pP_fielderStartPositions[PP.goalIndex[sp->_35]].y - obj->pos.y;
         dz = pP_fielderStartPositions[PP.goalIndex[sp->_35]].z - obj->pos.z;
         scaled = 0.01f * ((f32)barrelCollisionHitboxes[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
-        yOffset = lbl_3_data_21D2C[1] + scaled;
+        yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
-        obj->vel.x = dx / (f32)lbl_3_data_21E68[22];
-        obj->vel.y = dy / (f32)lbl_3_data_21E68[22];
-        obj->vel.z = dz / (f32)lbl_3_data_21E68[22];
+        obj->vel.x = dx / (f32)pP_frameConsts[22];
+        obj->vel.y = dy / (f32)pP_frameConsts[22];
+        obj->vel.z = dz / (f32)pP_frameConsts[22];
         obj->_18 = 0.0f;
         obj->state = 2;
         obj->_20 = 0;
@@ -1395,11 +1395,11 @@ u8 pP_AIThrow(s8 slot, u8 force) {
         return FALSE;
     }
     targetKind = PP.ballKind[target];
-    if (!(targetKind == 5 && (count == 0 || RandomInt_Game(100) < lbl_3_data_21EC0[aiStrength]))) {
+    if (!(targetKind == 5 && (count == 0 || RandomInt_Game(100) < pP_aiBombPlayerChance[aiStrength]))) {
         if (count == 0) {
             return FALSE;
         }
-        if (RandomInt_Game(100) < lbl_3_data_21EBC[aiStrength]) {
+        if (RandomInt_Game(100) < pP_aiAnyThrowChance[aiStrength]) {
             hit = TRUE;
         }
         if (!hit) {
@@ -1492,7 +1492,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     i = 0;
     do {
         if (PP.ballState[i] == 6 && PP.ballKind[i] == 5 && slot == -1 - PP.ballTarget[i]) {
-            frames = lbl_3_data_21E68[23] - PP.ballFrames[i];
+            frames = pP_frameConsts[23] - PP.ballFrames[i];
             if (frames >= 0) {
                 if (frames < best) {
                     best = frames;
@@ -1524,7 +1524,7 @@ void pP_UpdateAI(void) {
                         if (target[i] >= 0) {
                             switch (RandomIndexFromWeights(pP_aiActionWeights[aiStrength], 4)) {
                                 case 0:
-                                    if (target[i] > LERPToNewRange_Float(PP.hitCount[i], 0, lbl_3_data_21E68[19], lbl_3_data_21E68[2], lbl_3_data_21E68[3]) + 3) {
+                                    if (target[i] > LERPToNewRange_Float(PP.hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]) + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = 1;
                                         }
@@ -1535,7 +1535,7 @@ void pP_UpdateAI(void) {
                                     }
                                     break;
                                 case 1:
-                                    if (target[i] > lbl_3_data_21E68[2] + 3) {
+                                    if (target[i] > pP_frameConsts[2] + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = 1;
                                         }
@@ -1623,9 +1623,9 @@ void pP_InitPulseTexture(void) {
     }
     GXInitTexObj(&pP_pulseTexObj, pP_pulseTexels, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_DISABLE);
     GXInitTexObjLOD(&pP_pulseTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_DISABLE, GX_DISABLE, GX_ANISO_1);
-    lbl_3_data_266A4 = -1;
-    lbl_3_bss_B7E4 = 0;
-    lbl_3_bss_B7C1 = 0;
+    pP_pulseStep = -1;
+    pP_pulseFrame = 0;
+    pP_pulseDrawCount = 0;
 }
 
 // .text:0x00142030 size:0x58 mapped:0x807810C4
@@ -1642,11 +1642,11 @@ void pP_UpdatePulseTexture(void) {
     int value;
     int i;
 
-    lbl_3_bss_B7E4 += !PauseSimulation;
-    if ((lbl_3_bss_B7E4 & 1) == 0) {
+    pP_pulseFrame += !PauseSimulation;
+    if ((pP_pulseFrame & 1) == 0) {
         u8* tex = ppPulseTexel(0, 0, 4);
         value = tex[0];
-        value += lbl_3_data_266A4 * 2;
+        value += pP_pulseStep * 2;
         if (value > 255) {
             value = 255;
         } else if (value < 0) {
@@ -1656,8 +1656,8 @@ void pP_UpdatePulseTexture(void) {
             tex[i] = value;
         }
         DCFlushRange(pP_pulseTexels, 0x40);
-        if (value + lbl_3_data_266A4 * 2 > 255 || value + lbl_3_data_266A4 * 2 < 0) {
-            lbl_3_data_266A4 *= -1;
+        if (value + pP_pulseStep * 2 > 255 || value + pP_pulseStep * 2 < 0) {
+            pP_pulseStep *= -1;
         }
     }
 }
@@ -1692,9 +1692,9 @@ void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, 
 
 // .text:0x00141C44 size:0x48 mapped:0x80780CD8
 void pP_CountPulseDraws(void) {
-    lbl_3_bss_B7C1++;
-    if (lbl_3_bss_B7C1 >= 6) {
-        lbl_3_bss_B7C1 = 0;
+    pP_pulseDrawCount++;
+    if (pP_pulseDrawCount >= 6) {
+        pP_pulseDrawCount = 0;
         DOClearTevSetupCallback();
     }
 }

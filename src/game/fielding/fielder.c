@@ -34,7 +34,7 @@ extern f32 fielderActionConstants[43];
 extern f32 fielderCollisionRadius_ByWeight[];
 extern f32 ballDashEffect_1_5;
 extern f32 lbl_3_data_46F4;
-extern f32 lbl_3_data_21A14[7];
+extern f32 sD_starConsts[7];
 extern f32 selectionKeepFielderLandingSpotDist;
 extern s16 fielderSelectionConsts[10];
 extern s16 wallBounceAIConsts_ByAILevel[3][5];
@@ -9315,7 +9315,7 @@ void setFielderVelocity_someSituation(int fielderIndex) {
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
         if ((s8)g_Minigame.starDashStarHolder == fielder->minigamePlayerSlot) {
-            fielder->currentVelocity = fielder->currentVelocity * lbl_3_data_21A14[6];
+            fielder->currentVelocity = fielder->currentVelocity * sD_starConsts[6];
         }
         if ((s8)g_Minigame.playerIDWithPowerup[0] == fielder->minigamePlayerSlot) {
             fielder->currentVelocity =

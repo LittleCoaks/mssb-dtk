@@ -80,7 +80,7 @@ typedef struct MinigameResultView {
 
 
 extern u8 mapping_minigame_Stadium[8];
-extern s16 lbl_3_data_18BB0[4];
+extern s16 toyField_coinLifetimeFrames[4];
 extern f32 resultsFielderMinigameOffsets[7][4];
 extern s16 minigameResultsFrames[2];
 
@@ -94,7 +94,7 @@ extern void toyfield_drawHud(void);
 extern void minigameGraphics(void);
 
 // .data:0x18D98, size 0x38.
-f32 lbl_3_data_18D98[14] = {
+f32 toyFieldCoinModelConsts[14] = {
     1.0f, 1.2f, 18.8f, 0.15f, 19.5f, 0.7f, 0.0f, 0.15f, 38.8f, 0.0f, -18.8f, 0.15f, 19.5f, -0.7f,
 };
 
@@ -368,7 +368,7 @@ void updateMinigameFielderAnimations(void) {
 }
 
 // .text:0x000E1370 size:0x108 mapped:0x80720404
-void fn_3_E1370(int mode) {
+void minigame_applySelectedHandedness(int mode) {
     MinigameAnimObj *obj;
     int i;
 
@@ -706,7 +706,7 @@ void toyFieldSetCoinScaleAndSpin(void) {
     for (i = 0; i < 30; i++) {
         rec = &ANIM_MODELS[i];
 
-        applyUniformScaleToObject(lbl_3_data_18D98[0], i);
+        applyUniformScaleToObject(toyFieldCoinModelConsts[0], i);
         rec->_14 = shortAngleToRad_Capped((s16)(rand() % SANG_MAX_ANGLE));
     }
 }
@@ -721,7 +721,7 @@ void toyFieldUpdateCoinModels(void) {
 
         if (g_Minigame.coinState[i] == 0) {
             rec->_26 = FALSE;
-        } else if (g_Minigame.coinFrameCounter[0] > lbl_3_data_18BB0[g_Minigame._199E * 2 + 1] &&
+        } else if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame._199E * 2 + 1] &&
                    (g_Minigame.coinFrameCounter[0] & 1) != 0) {
             rec->_26 = FALSE;
         } else {

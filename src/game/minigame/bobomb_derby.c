@@ -57,7 +57,7 @@ extern u8 bOD_multiInningsAndPitches[8];
  * first in the section, then the firework toggle at B699, then the block at B69C.
  * Nothing references that block either; docs/splits.md says why it is here. */
 static u8 lbl_3_bss_B69C[0x1C];
-static u8 lbl_3_bss_B699;
+static u8 bOD_biggerFireworkNextInd;
 static u8 lbl_3_bss_B698;
 extern void fn_8003414C(Mtx m);
 extern BOOL checkForPauses(void);
@@ -175,14 +175,14 @@ void bOD_AmbientFireworks(void) {
             pos.y = -10.0f * ((f32)rand() / 32767.0f) + -55.0f;
         }
 
-        if (lbl_3_bss_B699 != 0) {
+        if (bOD_biggerFireworkNextInd != 0) {
             count = rand() % 5 + 8;
         } else {
             count = rand() % 4 + 4;
         }
 
         maybeFireworks((int)&pos, (int)&cam->eye, count, 0);
-        lbl_3_bss_B699 = !lbl_3_bss_B699;
+        bOD_biggerFireworkNextInd = !bOD_biggerFireworkNextInd;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;
     } else {

@@ -114,8 +114,8 @@ extern u8 lbl_8037169C[];
 extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
-extern void fn_3_EA454(void);
-extern void fn_3_EB6E0(void);
+extern void minigameHud_finalScores(void);
+extern void minigameHud_atBatScores(void);
 extern UIRecordDescriptor minigameHudChallengeDifficultyRecords[];
 extern UIRecordDescriptor minigameHudDifficultyRecords[];
 extern UIRecordDescriptor minigameHudSelectInfoRecords[];
@@ -603,7 +603,7 @@ UIRecordDescriptor minigameHudCcsTargetMarkersRecords[9] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_25464[46] = {
+UIRecordDescriptor starDashScoreboardRecords[46] = {
     { 0, 0x5E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
     { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
@@ -652,7 +652,7 @@ UIRecordDescriptor lbl_3_data_25464[46] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_25A24[38] = {
+UIRecordDescriptor piranhaPanicScoreboardRecords[38] = {
     { 0, 0x50, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
     { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
@@ -979,7 +979,7 @@ void minigameHudSpawnBobombDerby(void) {
         insertSceneTask(minigameHudBodDistance, 2);
         insertSceneTask(minigameHudBodStreak, 2);
         insertSceneTask(minigameHudTargetPoints, 2);
-        insertSceneTask(fn_3_EB6E0, 2);
+        insertSceneTask(minigameHud_atBatScores, 2);
         animRelated[0xB7] = 0;
         animRelated[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
@@ -1024,7 +1024,7 @@ void minigameHudSpawnBarrelBatter(void) {
         }
         insertSceneTask(minigameHudPitchesRemaining, 2);
         insertSceneTask(minigameHudTargetPoints, 2);
-        insertSceneTask(fn_3_EB6E0, 2);
+        insertSceneTask(minigameHud_atBatScores, 2);
         animRelated[0xB7] = 0;
         animRelated[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
@@ -1055,7 +1055,7 @@ void minigameHudSpawnStarDash(void) {
         insertSceneTask(minigameHudPlayerMarkers, 2);
         insertSceneTask(minigameHudTimer, 2);
         insertSceneTask(minigameHudTargetPoints, 2);
-        insertSceneTask(fn_3_11E7C4, 2);
+        insertSceneTask(minigameHudStarDashScoreboard, 2);
         animRelated[0xB7] = 0;
         animRelated[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
@@ -1070,7 +1070,7 @@ void minigameHudSpawnPiranhaPanic(void) {
         insertSceneTask(minigameHudPlayerMarkers, 2);
         insertSceneTask(minigameHudTimer, 2);
         insertSceneTask(minigameHudTargetPoints, 2);
-        insertSceneTask(fn_3_11E364, 2);
+        insertSceneTask(minigameHudPiranhaPanicScoreboard, 2);
         animRelated[0xB7] = 0;
         animRelated[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
@@ -1972,7 +1972,7 @@ void minigameHudEndGameGraphics(void) {
             && g_Minigame.grandPrixInd == 0 && g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             insertSceneTask(mm_DrawResultCode, 2);
         }
-        insertSceneTask(fn_3_EA454, 2);
+        insertSceneTask(minigameHud_finalScores, 2);
         insertSceneTask(minigameHudResultBannerInit, 2);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU) {
@@ -4837,7 +4837,7 @@ void minigameHudCcsTargetMarkers(void) {
     }
 }
 
-void fn_3_11E7C4(void) {
+void minigameHudStarDashScoreboard(void) {
     u32 tied;
     u32 i;
     s32 leader;
@@ -4852,7 +4852,7 @@ void fn_3_11E7C4(void) {
     }
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25464);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, starDashScoreboardRecords);
         i = 0;
         do {
             load_Icon(scene, 9 + i, 1, 0x65, i);
@@ -4905,7 +4905,7 @@ void fn_3_11E7C4(void) {
     }
 }
 
-void fn_3_11E364(void) {
+void minigameHudPiranhaPanicScoreboard(void) {
     u32 tied;
     u32 i;
     s32 leader;
@@ -4921,7 +4921,7 @@ void fn_3_11E364(void) {
     }
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25A24);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, piranhaPanicScoreboardRecords);
         i = 0;
         do {
             load_Icon(scene, 9 + i, 1, 0x65, i);

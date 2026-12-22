@@ -136,12 +136,12 @@ static Vec sScreenQuadNear[4] ATTRIBUTE_ALIGN(32) = {
 #define GX_FIFO_U32 (*(volatile u32*)0xCC008000)
 #define GX_FIFO_U16 (*(volatile u16*)0xCC008000)
 
-static const f32 lbl_3_rodata_3D30 = 100000.0f;
+static const f32 sFixedPointScale = 100000.0f;
 static const f64 lbl_3_rodata_3D38 = 4503601774854144.0;
-static const f32 lbl_3_rodata_3D40 = 0.0f;
-static const f32 lbl_3_rodata_3D44 = -16777215.0f;
-static const f32 lbl_3_rodata_3D48 = 640.0f;
-static const f32 lbl_3_rodata_3D4C = 448.0f;
+static const f32 sScreenOrigin = 0.0f;
+static const f32 sScreenFarZ = -16777215.0f;
+static const f32 sScreenWidth = 640.0f;
+static const f32 sScreenHeight = 448.0f;
 
 // .text:0x0015FF28 size:0x650 mapped:0x8079EFBC
 void minigameWinnerSpotlight_draw(void* arg) {
@@ -189,14 +189,14 @@ void minigameWinnerSpotlight_draw(void* arg) {
                 }
                 PSMTXMultVec(camera->view, &overlay->beams[i].base, &transformed);
                 direction.x = transformed.x;
-                direction.y = lbl_3_rodata_3D40;
+                direction.y = sScreenOrigin;
                 direction.z = transformed.z;
                 if (PSVECMag(&direction)) {
                     PSVECNormalize(&direction, &direction);
                     PSVECScale(&direction, overlay->beams[i].baseRadius, &direction);
                 } else {
                     direction.x = overlay->beams[i].baseRadius;
-                    direction.z = lbl_3_rodata_3D40;
+                    direction.z = sScreenOrigin;
                 }
                 {
                     f32 x = transformed.x;
@@ -277,27 +277,27 @@ void minigameWinnerSpotlight_draw(void* arg) {
     GXLoadPosMtxImm(identity, GX_PNMTX0);
     SetDisplayStateTexture(NULL, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GX_FIFO_F32 = lbl_3_rodata_3D40;
-    GX_FIFO_F32 = lbl_3_rodata_3D40;
-    GX_FIFO_F32 = lbl_3_rodata_3D44;
+    GX_FIFO_F32 = sScreenOrigin;
+    GX_FIFO_F32 = sScreenOrigin;
+    GX_FIFO_F32 = sScreenFarZ;
     GX_FIFO_U32 = overlay->dimColor;
     GX_FIFO_U16 = 0;
     GX_FIFO_U16 = 0;
-    GX_FIFO_F32 = lbl_3_rodata_3D48;
-    GX_FIFO_F32 = lbl_3_rodata_3D40;
-    GX_FIFO_F32 = lbl_3_rodata_3D44;
+    GX_FIFO_F32 = sScreenWidth;
+    GX_FIFO_F32 = sScreenOrigin;
+    GX_FIFO_F32 = sScreenFarZ;
     GX_FIFO_U32 = overlay->dimColor;
     GX_FIFO_U16 = 1;
     GX_FIFO_U16 = 0;
-    GX_FIFO_F32 = lbl_3_rodata_3D48;
-    GX_FIFO_F32 = lbl_3_rodata_3D4C;
-    GX_FIFO_F32 = lbl_3_rodata_3D44;
+    GX_FIFO_F32 = sScreenWidth;
+    GX_FIFO_F32 = sScreenHeight;
+    GX_FIFO_F32 = sScreenFarZ;
     GX_FIFO_U32 = overlay->dimColor;
     GX_FIFO_U16 = 1;
     GX_FIFO_U16 = 1;
-    GX_FIFO_F32 = lbl_3_rodata_3D40;
-    GX_FIFO_F32 = lbl_3_rodata_3D4C;
-    GX_FIFO_F32 = lbl_3_rodata_3D44;
+    GX_FIFO_F32 = sScreenOrigin;
+    GX_FIFO_F32 = sScreenHeight;
+    GX_FIFO_F32 = sScreenFarZ;
     GX_FIFO_U32 = overlay->dimColor;
     GX_FIFO_U16 = 0;
     GX_FIFO_U16 = 1;
@@ -323,7 +323,7 @@ void minigameWinnerSpotlight_queue(int count, ...) {
     f32 beamHeight;
 
     sOverlays[drawBufferIndex].beamCount = count;
-    beamHeight = -((f32)sSettings.beamHeight / lbl_3_rodata_3D30);
+    beamHeight = -((f32)sSettings.beamHeight / sFixedPointScale);
     sOverlays[drawBufferIndex].groundTexture = &sState.textures->records[26];
     sOverlays[drawBufferIndex].dimColor = sState.dimColor;
     memset(counts, 0, sizeof(counts));
@@ -349,14 +349,14 @@ void minigameWinnerSpotlight_queue(int count, ...) {
                 }
                 while (counts[i]--) {
                     beam->enabled = TRUE;
-                    beam->top.x = coords->x / lbl_3_rodata_3D30 + actor->position.x;
-                    beam->top.y = beamHeight + (actor->position.y + (f32)coords->y / lbl_3_rodata_3D30);
+                    beam->top.x = coords->x / sFixedPointScale + actor->position.x;
+                    beam->top.y = beamHeight + (actor->position.y + (f32)coords->y / sFixedPointScale);
                     beam->top.z = actor->position.z;
                     beam->base.x = actor->position.x;
                     beam->base.y = actor->position.y;
                     beam->base.z = actor->position.z;
-                    beam->topHalfWidth = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][0] / lbl_3_rodata_3D30;
-                    beam->baseRadius = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][1] / lbl_3_rodata_3D30;
+                    beam->topHalfWidth = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][0] / sFixedPointScale;
+                    beam->baseRadius = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][1] / sFixedPointScale;
                     beam->topColor = coords->topColor;
                     beam->baseColor = coords->baseColor;
                     coords++;
