@@ -52,6 +52,10 @@ extern f32 bOD_bB_maxMovement[4];
 
 extern u8 highLevelSimulationFlag[4];
 extern s16 pitcherWindupFrames[];
+// Index into pitcherWindupFrames.
+#define WINDUP_FRAMES_REGULAR 0
+#define WINDUP_FRAMES_CHARGE 1
+#define WINDUP_FRAMES_CURVE 2
 extern s16 g_BatterAnimState[8];
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int popupCode, int unused);
@@ -65,15 +69,6 @@ static const f32 maxPitchCharge = 1.0f;
 #define AT_BAT_END_TRANSITION_FRAMES 0x78
 #define GAME_OVER_TRANSITION_FRAMES 0xC3
 #define HIT_BY_PITCH_TRANSITION_FRAMES 0x5A
-// Index into pitcherMoundMoveLimitsAndSteps.
-#define MOUND_MOVE_MIN_X 0
-#define MOUND_MOVE_MAX_X 1
-#define MOUND_MOVE_STEP 2
-#define MOUND_MOVE_OFF_CENTER_STEP 3
-// Index into pitcherWindupFrames.
-#define WINDUP_FRAMES_REGULAR 0
-#define WINDUP_FRAMES_CHARGE 1
-#define WINDUP_FRAMES_CURVE 2
 // Parabola coefficients are stored times 10000.
 #define PARABOLA_COEF_SCALE 10000.0f
 
@@ -271,7 +266,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.pitchCalledInd = 0;
     g_Pitcher.pickOffLoc = -1;
     g_Pitcher.pitchDidntResultInLiveBallInd = 0;
-    g_Pitcher.strikeOutOrWalk = 0;
+    g_Pitcher.strikeOutOrWalk = AT_BAT_END_NONE;
     g_Pitcher.framesUntilPitchGetsToBatter = -1;
     g_Pitcher.pitchChargeUp = 0.0f;
     g_Pitcher.pitchChargeUpAnimationProportion = 0.0f;
@@ -296,12 +291,14 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
+    // The regular value is overwritten a few lines down by the charge value.
     g_Pitcher.windupCountdownUntilBallReleased = pitcherWindupFrames[WINDUP_FRAMES_REGULAR];
     g_Pitcher.starPitchPositionAdjustment.x = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.y = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.z = 0.0f;
     g_Pitcher.chargePitchWindupFrames = pitcherWindupFrames[WINDUP_FRAMES_CHARGE];
     g_Pitcher.curvePitchWindupFrames = pitcherWindupFrames[WINDUP_FRAMES_CURVE];
+    // Overwrites the regular value set above.
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.chargePitchWindupFrames;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_Pitcher.AIInd = g_Practice.pitcherAIInd;

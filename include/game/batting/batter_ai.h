@@ -69,6 +69,11 @@ extern f32 batterAIBatterClassMultOnStealing[6]; // [class], then [4] at three b
 
 // Other files
 extern s16 perfectStealWindowFrames[4];
+// Mound move limits and steps, as indexes into pitcherMoundMoveLimitsAndSteps.
+#define MOUND_MOVE_MIN_X 0
+#define MOUND_MOVE_MAX_X 1
+#define MOUND_MOVE_STEP 2
+#define MOUND_MOVE_OFF_CENTER_STEP 3
 extern f32 pitcherMoundMoveLimitsAndSteps[4];
 extern f32 warioStarPitchOffsetAndDistances[3];
 extern int toyField_getOnlyHitPanel(void);

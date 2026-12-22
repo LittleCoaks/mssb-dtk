@@ -12,18 +12,14 @@
 
 
 
-// Mound move limits and steps, as indexes into pitcherMoundMoveLimitsAndSteps.
-#define MOUND_MOVE_MIN_X 0
-#define MOUND_MOVE_MAX_X 1
-#define MOUND_MOVE_STEP 2
-
-// Indexes into pitcherAIPitchStartFrames: a random range, and the fixed frame for a pitch down the middle.
-#define PITCHER_AI_START_FRAME_MIN 0
-#define PITCHER_AI_START_FRAME_MAX 1
-#define PITCHER_AI_START_FRAME_DOWN_THE_MIDDLE 2
-
 // Runners on every base, with the batter.
 #define RUNNER_MASK_BASES_LOADED 0x1111
+// Masks of runners at the start of a play: the batter's bit, plus the runners who started on the bases named.
+#define RUNNER_MASK_BATTER_SECOND (RUNNER_BIT_BATTER | RUNNER_BIT_ON_SECOND)
+#define RUNNER_MASK_BATTER_SECOND_THIRD (RUNNER_BIT_BATTER | RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)
+#define RUNNER_MASK_BATTER_THIRD (RUNNER_BIT_BATTER | RUNNER_BIT_ON_THIRD)
+#define RUNNER_MASK_BATTER_FIRST_SECOND (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND)
+#define RUNNER_MASK_BATTER_FIRST_THIRD (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_THIRD)
 
 // How the CPU curves the pitch: unset, straight, a random end point, or a chosen mound zone.
 typedef enum _AI_CURVE_TYPE {
@@ -120,7 +116,7 @@ void pitcherAISelectPitch(void) {
             starSituation = TRUE;
         } else if (g_Scores.Inning >= g_Scores.maxNumberOfExtraInnings && g_Scores.halfInning != 0 && g_BallsStrikesOuts.outs >= 2) {
             starSituation = TRUE;
-        } else if (g_RunningLogic.runnersAtStartOfPlayMask == 0x101 || g_RunningLogic.runnersAtStartOfPlayMask == 0x1101 || g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BASES_LOADED) {
+        } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND || g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND_THIRD || g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BASES_LOADED) {
             starSituation = TRUE;
         }
         if (starSituation) {
@@ -137,6 +133,7 @@ void pitcherAISelectPitch(void) {
             }
         }
     }
+    // runnersOnFieldMask has one bit per runner slot still on the field, not one per base.
     if (g_RunningLogic.runnersOnFieldMask == RUNNER_BIT_BATTER || g_RunningLogic.runnersOnFieldMask == 0x1101 || g_RunningLogic.runnersOnFieldMask == RUNNER_MASK_BASES_LOADED || g_RunningLogic.runnersOnFieldMask == 0x1001) {
         prob = chargePitchProb[0][g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     } else {
@@ -174,6 +171,7 @@ void pitcherAISetCurve(void) {
     if (g_AiLogic.aiPitchCurveType == AI_CURVE_STRAIGHT) {
         g_AiLogic.aiPitchCurveEndingX = 0.0f;
     } else if (g_AiLogic.aiPitchCurveType == AI_CURVE_RANDOM_END) {
+        // Nothing sets AI_CURVE_RANDOM_END, so this branch never runs.
         g_AiLogic.aiPitchCurveEndingX = 0.01f * RandomInt_Game_Range(-10, 10);
     } else if (g_AiLogic.aiPitchCurveType == AI_CURVE_TARGET_LOC) {
         tries = 0;
@@ -330,22 +328,22 @@ int aIPickoff(void) {
         return FALSE;
     }
     if (g_Pitcher.currentStateFrameCounter > g_AiLogic.AIFrameToBeginPitch - 10) {
-        if (g_RunningLogic.runnersAtStartOfPlayMask == 0x1011) {
+        if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_FIRST_THIRD) {
             if (RandomInt_Game(3) == 0) {
-                g_Pitcher.pickOffLoc = 3;
+                g_Pitcher.pickOffLoc = BASE_THIRD;
             } else {
-                g_Pitcher.pickOffLoc = 1;
+                g_Pitcher.pickOffLoc = BASE_FIRST;
             }
-        } else if (g_RunningLogic.runnersAtStartOfPlayMask == 0x1101) {
-            g_Pitcher.pickOffLoc = 3;
-        } else if (g_RunningLogic.runnersAtStartOfPlayMask == 0x111) {
-            g_Pitcher.pickOffLoc = 2;
-        } else if (g_RunningLogic.runnersAtStartOfPlayMask == 0x1001) {
-            g_Pitcher.pickOffLoc = 3;
-        } else if (g_RunningLogic.runnersAtStartOfPlayMask == 0x101) {
-            g_Pitcher.pickOffLoc = 2;
+        } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND_THIRD) {
+            g_Pitcher.pickOffLoc = BASE_THIRD;
+        } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_FIRST_SECOND) {
+            g_Pitcher.pickOffLoc = BASE_SECOND;
+        } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_THIRD) {
+            g_Pitcher.pickOffLoc = BASE_THIRD;
+        } else if (g_RunningLogic.runnersAtStartOfPlayMask == RUNNER_MASK_BATTER_SECOND) {
+            g_Pitcher.pickOffLoc = BASE_SECOND;
         } else {
-            g_Pitcher.pickOffLoc = 1;
+            g_Pitcher.pickOffLoc = BASE_FIRST;
         }
         return TRUE;
     }

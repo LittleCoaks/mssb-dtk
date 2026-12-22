@@ -49,9 +49,9 @@ typedef struct _PerfectPitchNode {
 } PerfectPitchNode;
 
 
-// Windup frames left when the star pitch effect starts, and when the charge is full.
+// Windup frames left when the star pitch effect starts, and when the charge glow starts.
 #define STAR_PITCH_EFFECT_START_FRAME 0x23
-#define PITCH_FULLY_CHARGED_FRAME 0x1E
+#define PITCH_CHARGE_GLOW_START_FRAME 0x1E
 
 static int perfectPitchTrailParams[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
@@ -91,7 +91,7 @@ void pitcherCharge_update(int actorIndex, int frame, f32 charge) {
             g_SceneEffects.starPitchEffectPos.z = actor->pos.z;
             g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_START;
         }
-        applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == PITCH_FULLY_CHARGED_FRAME);
+        applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == PITCH_CHARGE_GLOW_START_FRAME);
     }
 }
 

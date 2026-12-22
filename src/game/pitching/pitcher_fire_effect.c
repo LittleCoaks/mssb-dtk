@@ -1,4 +1,5 @@
 #include "game/pitching/pitcher_fire_effect.h"
+#include "game/batting/star_effect_stage.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_pitcher_fire_effect
 #include "header_rep_data.h"
@@ -29,8 +30,6 @@ typedef struct _FireEmitterConfig {
 } FireEmitterConfig;
 
 
-// Effect stage for a star swing that started during the live-ball scene.
-#define STAR_EFFECT_STAGE_LIVE_BALL 2
 // The fourth set of slots is for the pitcher's hand on fire.
 #define PITCHER_HAND_FIRE_SET 3
 
